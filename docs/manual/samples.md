@@ -74,7 +74,7 @@ While it runs, save any file in `samples/ember/module` and the change is built i
 | `samples/ember/module/noises` | An after-tick system that turns `happened` events into sound cues |
 | `samples/ember/module/pilot` | The autopilot as an input-phase system that writes the `input` resource |
 | `samples/ember/module/look` | The draw system: the arena, sparks, drifters, motes and the ember interpolated with the `view` resource's blend, the heat bar, score, level and the end of a run |
-| `samples/ember/live` | The engine side: building and loading the module, keys and pads into the `input` resource, the canvas and the sound bank behind the module's output, the watcher, swapping and settling, recording and replaying |
+| `samples/ember/live` | The engine side: building and loading the module, keys and pads into the `input` resource through the action file `ember.actions` ([input.md](input.md)), the canvas and the sound bank behind the module's output, the watcher, swapping and settling, recording and replaying |
 
 The module's files include each other from the module folder (`parts/parts.h`) and see only `lathe.h`. They are not part of `lathe.exe`.
 

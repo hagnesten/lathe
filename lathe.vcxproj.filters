@@ -307,6 +307,18 @@
     <Filter Include="src\image\transfer">
       <UniqueIdentifier>{D320C7D8-1474-EC62-63D5-617D5DA3458B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\input">
+      <UniqueIdentifier>{5878AE34-DF65-6E50-A273-F437FD97BC0F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input\actions">
+      <UniqueIdentifier>{A5F4ADFC-21B8-AB48-F1C1-0985CE9C737D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input\devices">
+      <UniqueIdentifier>{7C85EE30-0F01-7757-1D45-61F68650523F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input\maps">
+      <UniqueIdentifier>{9A16762B-8836-5F19-2054-B285323ACC15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\jobs">
       <UniqueIdentifier>{D43C7197-2BA5-7086-94C0-4ECA7EA775B1}</UniqueIdentifier>
     </Filter>
@@ -826,6 +838,9 @@
     <Filter Include="src\tests">
       <UniqueIdentifier>{5B27C6C5-60AB-DE40-084B-8DB342996995}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\actions_tests">
+      <UniqueIdentifier>{2E542898-ABEB-8AF6-0D01-C9C8D60D20B8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\areas">
       <UniqueIdentifier>{92978E55-5A6A-26DC-0631-5C0AE726FF4D}</UniqueIdentifier>
     </Filter>
@@ -1308,6 +1323,15 @@
     <ClCompile Include="src\image\transfer\transfer.cpp">
       <Filter>src\image\transfer</Filter>
     </ClCompile>
+    <ClCompile Include="src\input\actions\actions.cpp">
+      <Filter>src\input\actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\devices\devices.cpp">
+      <Filter>src\input\devices</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\maps\maps.cpp">
+      <Filter>src\input\maps</Filter>
+    </ClCompile>
     <ClCompile Include="src\jobs\graph\graph.cpp">
       <Filter>src\jobs\graph</Filter>
     </ClCompile>
@@ -1676,6 +1700,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\strings\writer\writer.cpp">
       <Filter>src\stock\strings\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\actions_tests\actions_tests.cpp">
+      <Filter>src\tests\actions_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\areas\areas.cpp">
       <Filter>src\tests\areas</Filter>
@@ -2177,6 +2204,15 @@
     <ClInclude Include="src\image\transfer\transfer.h">
       <Filter>src\image\transfer</Filter>
     </ClInclude>
+    <ClInclude Include="src\input\actions\actions.h">
+      <Filter>src\input\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\devices\devices.h">
+      <Filter>src\input\devices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\maps\maps.h">
+      <Filter>src\input\maps</Filter>
+    </ClInclude>
     <ClInclude Include="src\jobs\graph\graph.h">
       <Filter>src\jobs\graph</Filter>
     </ClInclude>
@@ -2596,6 +2632,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\threading\atomic\atomic.h">
       <Filter>src\stock\threading\atomic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\actions_tests\actions_tests.h">
+      <Filter>src\tests\actions_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\areas\areas.h">
       <Filter>src\tests\areas</Filter>

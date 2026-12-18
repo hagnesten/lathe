@@ -15,12 +15,12 @@
 #include "code/live/screen/screen.h"
 #include "samples/ember/game/game.h"
 #include "samples/ember/sounds/sounds.h"
+#include "input/actions/actions.h"
+#include "input/maps/maps.h"
 
 #define LIVE_TICK_NANOSECONDS 16666667ll
 #define LIVE_CATCH_UP 5
-#define LIVE_DEAD_ZONE 0.22f
-#define LIVE_DASH 0x01u
-#define LIVE_START 0x02u
+#define LIVE_ACTIONS "samples/ember/live/ember.actions"
 
 namespace ember {
 
@@ -43,7 +43,8 @@ namespace ember {
 		bool pads_on = false;
 		stock::list < uint8_t > font_bytes;
 		fonts::face font;
-		uint32_t held = 0;
+		input::action_map actions;
+		input::action_player player;
 		bool paused = false;
 		bool fullscreen = false;
 		bool quit = false;
@@ -53,6 +54,8 @@ namespace ember {
 	};
 
 	bool live_request ( code::build_request& asked, stock::text& folder );
+
+	bool live_actions ( live_game& state, stock::text& why );
 
 	bool live_prepare ( live_game& state, const game_options& options, bool window, stock::text& why );
 

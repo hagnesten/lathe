@@ -191,9 +191,9 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| Actions and contexts | Missing | | |
-| Rebinding with device glyphs | Missing | | |
-| Recording | Missing | | |
+| Actions and contexts | Partial | `src/input/devices`, `src/input/actions`, `src/input/maps` | Actions, bindings, chords, holds, taps, dead zones, curves, contexts and the action file ([manual](manual/input.md)): `actions_read_and_write_back`, `actions_refuse_broken_lines`, `actions_sample_sticks_axes_and_buttons`, `actions_press_hold_and_tap`, `actions_follow_chords_and_contexts`, `actions_fill_the_input_resource`. Context priorities and the editor view are missing. |
+| Rebinding with device glyphs | Partial | `src/input/actions` | Catching a key, button or axis and rebinding ([manual](manual/input.md#rebinding)): `actions_capture_for_rebinding`. The screen and device glyphs are missing. |
+| Recording | Partial | `src/world/replays` | The `input` resource recorded every tick with the world's hash: `replays_play_back_to_the_same_hashes`, `ember_modules_replay_identically`. Fuzzing from recordings is missing. |
 | Haptics | Missing | | |
 | Motion inputs | Missing | | |
 

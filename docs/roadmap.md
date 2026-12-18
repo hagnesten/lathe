@@ -134,7 +134,9 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Live code: watching files and building in the background | Done |
 | SDK: drawing, sound cues, the view resource, engine math | Done |
 | Ember as modules, changed while it runs, replay identical | Done |
-| Scenes on disk, patterns, input actions | Not started |
+| Input actions: bindings, chords, holds, taps, dead zones, curves, contexts, the action file, rebinding | Done |
+| Scenes on disk with stable ids, several loaded at once | Not started |
+| Patterns: nesting, overrides, variants, apply and revert | Not started |
 | Reflection: tokens, preprocessor lines, constant expressions | Done |
 | Reflection: declaration reader | Done |
 | Reflection: model and checks, generated registration and glue, `lathe reflect` | Done |

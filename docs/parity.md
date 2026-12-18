@@ -41,7 +41,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
 | Interface | 28 | 0 | 2 | 26 | 0 |
-| Input | 20 | 0 | 3 | 17 | 0 |
+| Input | 20 | 0 | 7 | 13 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 1 | 15 | 0 |
 | Networking | 28 | 0 | 0 | 26 | 2 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 36 | 725 | 31 |
+| Total | 799 | 7 | 40 | 721 | 31 |
 
 ## Editor: shell and views
 
@@ -759,10 +759,10 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Input actions | Input System actions | Enhanced Input actions | Named actions and axes bound to any device (6.11) | Missing | |
-| Contexts | Action Maps | Input Mapping Contexts | Contexts with priorities (6.11) | Missing | |
-| Triggers and modifiers | Interactions, Processors | Triggers, Modifiers | Chords, holds, taps, dead zones and curves (6.11) | Missing | |
-| Rebinding | Interactive rebinding | Player Mappable Input | Run-time rebinding with a ready-made screen (6.11) | Missing | |
+| Input actions | Input System actions | Enhanced Input actions | Named actions and axes bound to any device (6.11). Buttons, axes and sticks bound to keys, mouse buttons, pad buttons, pad axes and sticks, key pairs and squares, kept in a line file and filling the world's `input` resource each tick ([manual](manual/input.md)); editing maps in the editor is missing | Partial | `actions_read_and_write_back`, `actions_sample_sticks_axes_and_buttons`, `actions_fill_the_input_resource` |
+| Contexts | Action Maps | Input Mapping Contexts | Contexts with priorities (6.11). Named contexts switched on and off; priorities that let one context take a key from another are missing | Partial | `actions_follow_chords_and_contexts` |
+| Triggers and modifiers | Interactions, Processors | Triggers, Modifiers | Chords, holds, taps, dead zones and curves (6.11). All five, plus scale, thresholds and a flipped y; their editor view is missing | Partial | `actions_press_hold_and_tap`, `actions_follow_chords_and_contexts`, `actions_sample_sticks_axes_and_buttons` |
+| Rebinding | Interactive rebinding | Player Mappable Input | Run-time rebinding with a ready-made screen (6.11). Catching the next key, button or axis, rebinding and saving the map; the ready-made screen is missing | Partial | `actions_capture_for_rebinding` |
 | Legacy polling | Input Manager | Raw key state | Raw device state for game code (6.11) | Missing | |
 | Keyboard and mouse | Keyboard, Mouse | Keyboard, mouse | Keyboard and mouse (6.1) | Missing | |
 | Gamepads | Gamepad support | Gamepad support | Gamepads through XInput and HID with own report readers (6.1). XInput pads are read from the system with hot-plug, seats, presses and battery; the DualShock 4, DualSense, Switch Pro and generic HID report readers are built; reading HID devices from the system is next | Partial | `pads_xinput_reads_every_control`, `pads_hub_follows_plugs_presses_and_rumble`, `pads_dualsense_reads_every_control_on_both_links`, `pads_generic_reads_every_button_hat_and_axis` |
@@ -777,7 +777,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Local players | PlayerInputManager | Local players | Devices assigned to local players (6.11, new) | Missing | |
 | Input debugger | Input Debugger | showdebug enhancedinput | Device and action view in the profiler (6.11, 6.20, new) | Missing | |
 | Input injection for tests | InputTestFixture | Input injection | Inputs sent from tests and over MCP (6.11, 6.19) | Missing | |
-| Input recording | Input Recorder sample | - | Inputs recorded per tick for replays, tests and fuzzing (6.11). Ember records its input per tick; the engine-wide recorder comes with input actions in stage 2 | Partial | `ember_replay_round_trips` |
+| Input recording | Input Recorder sample | - | Inputs recorded per tick for replays, tests and fuzzing (6.11). The world's `input` resource is recorded every tick with the world's hash, and Ember as modules replays identically; fuzzing from recorded inputs is missing | Partial | `ember_replay_round_trips`, `replays_play_back_to_the_same_hashes`, `ember_modules_replay_identically` |
 | Fighting game input buffer | - | - | Input buffer with motion sequences (6.11) | Missing | |
 
 ## AI and navigation

@@ -1,0 +1,63 @@
+# Input actions
+
+`src/input` turns devices into what a game means: named actions read the same way whatever is held. Game code never sees keys or pads; it reads the world's `input` resource, which the actions fill once a tick, and which replays record.
+
+## Devices
+
+`input::devices_sample ( window, pads, frame )` (`src/input/devices`) copies every key, mouse button and connected pad into a `device_frame` for one tick. Actions read only from frames, so a test builds frames by hand and no input is ever sent to the system.
+
+## Actions
+
+An action map (`input::action_map`) holds named contexts and actions. Each action is a button, an axis or a stick, with any number of bindings:
+
+| Binding | Gives |
+| --- | --- |
+| `key "Space"` | A key, named as the keyboard layer names it |
+| `mouse left` | A mouse button: left, right, middle, back or forward |
+| `pad south` | A pad button, by the pad layer's names |
+| `axis right_trigger` | A pad axis |
+| `pair "Left" "Right"` | Two keys as an axis from -1 to 1 |
+| `keys "A" "D" "W" "S"` | Four keys (left, right, up, down) as a stick, kept to length one |
+| `stick left_x left_y` | Two pad axes as a stick |
+| `buttons dpad_left dpad_right dpad_up dpad_down` | Four pad buttons as a stick |
+
+Options after a binding: `dead` (a dead zone; round for sticks), `curve` (a power applied past the dead zone), `scale`, `threshold` (where an axis holds a button), `flip_y` (pads count up as positive, screens count down), `pad_number` (one pad seat instead of any) and `chord key "Left Control"` (another key, pad or mouse button that must be held).
+
+`input::actions_sample ( map, player, frame )` works out every action for the tick. A button is held while any binding is down, pressed on the tick it starts and released on the tick it ends. An axis adds its bindings and is clamped; a stick takes whichever binding is pushed furthest. Past its dead zone a stick is scaled back to full range, so a small push still reaches small speeds. An action with `hold N` presses after N ticks held; one with `tap N` presses on release if it was held at most N ticks.
+
+Each action belongs to a context, `game` unless named; `actions_context ( map, player, "menu", false )` turns a context off, and its actions read nothing until it is back on.
+
+`input::actions_fill ( map, player, input )` writes the tick's `lathe::input`: a stick aimed at `move` or `look` fills that stick, and a button with a bit sets that bit in `buttons` while held and in `pressed` on the tick it is pressed.
+
+## The action file
+
+`input::maps_read ( letters, size, map, why )` and `input::maps_write ( map, writer )` (`src/input/maps`) keep maps in the [line format](formats.md#lines):
+
+```
+lathe actions 1
+context menu
+action move stick move
+action dash button 0
+action start button 1 context menu
+action charge button 2 hold 30
+bind move keys "A" "D" "W" "S"
+bind move stick left_x left_y dead 0.22 flip_y
+bind dash key "Space"
+bind dash pad south
+bind dash axis right_trigger threshold 0.4
+bind save key "S" chord key "Left Control"
+```
+
+Reading refuses, with the line, an unknown key, pad button or axis, a bit outside 0 to 31, a dead zone outside 0 to 1, an action named twice, a binding before its action and a context not named yet. A map written and read again writes the same text.
+
+## Rebinding
+
+`input::actions_capture ( before, now, binding )` catches the first key, mouse button or pad button that went down between two frames, or a pad axis pushed past half, with its direction. `input::actions_rebind ( map, action, index, binding )` puts it in place of a binding or after the last one, and the map saves with the new key. A ready-made rebinding screen comes with the interface.
+
+## Ember
+
+Ember as modules reads its controls from `samples/ember/live/ember.actions` ([samples.md](samples.md#ember-as-modules)).
+
+## Tests
+
+`actions_read_and_write_back`, `actions_refuse_broken_lines`, `actions_sample_sticks_axes_and_buttons`, `actions_press_hold_and_tap`, `actions_follow_chords_and_contexts`, `actions_fill_the_input_resource`, `actions_capture_for_rebinding`.

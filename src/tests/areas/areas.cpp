@@ -1,4 +1,5 @@
 #include "tests/areas/areas.h"
+#include "tests/actions_tests/actions_tests.h"
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
@@ -65,6 +66,7 @@
 
 void tests::areas_add ( suite& into ) {
 
+	actions_tests ( into );
 	binary_tests ( into );
 	build_tests ( into );
 	canvas_tests ( into );

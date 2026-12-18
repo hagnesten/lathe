@@ -36,6 +36,35 @@ bool ember::live_request ( code::build_request& asked, stock::text& folder ) {
 
 }
 
+bool ember::live_actions ( live_game& state, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text root = stock::path_parent ( stock::path_parent ( state.asked.sdk ) );
+	stock::text path = stock::path_join ( root, LIVE_ACTIONS );
+	stock::text problem;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( !input::maps_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), state.actions, problem ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( path ).add ( ", " ).add ( problem ).get ( ) );
+
+		return false;
+
+	}
+
+	input::actions_start ( state.actions, state.player );
+
+	return true;
+
+}
+
 bool ember::live_prepare ( live_game& state, const game_options& options, bool window, stock::text& why ) {
 
 	state.options = options;
@@ -79,6 +108,9 @@ bool ember::live_prepare ( live_game& state, const game_options& options, bool w
 		return false;
 
 	}
+
+	if ( !live_actions ( state, why ) )
+		return false;
 
 	state.in = stock::create < world::world > ( );
 	world::world_start ( *state.in );
@@ -208,69 +240,12 @@ void ember::live_sound ( void* given, const char* cue, float volume, float pitch
 
 lathe::input ember::live_sample ( live_game& state, const os::window* shown ) {
 
+	input::device_frame frame;
 	lathe::input given;
-	uint32_t buttons = 0u;
 
-	auto held = [ shown ] ( os::key a, os::key b ) {
-
-		return shown && ( os::key_down ( shown, a ) || os::key_down ( shown, b ) );
-
-	};
-
-	float x = static_cast < float > ( ( held ( os::key::D, os::key::RIGHT ) ? 1 : 0 ) - ( held ( os::key::A, os::key::LEFT ) ? 1 : 0 ) );
-	float y = static_cast < float > ( ( held ( os::key::S, os::key::DOWN ) ? 1 : 0 ) - ( held ( os::key::W, os::key::UP ) ? 1 : 0 ) );
-
-	if ( held ( os::key::SPACE, os::key::SHIFT_LEFT ) || held ( os::key::SHIFT_RIGHT, os::key::J ) )
-		buttons |= LIVE_DASH;
-
-	if ( held ( os::key::ENTER, os::key::NUMPAD_ENTER ) )
-		buttons |= LIVE_START;
-
-	if ( state.pads_on ) {
-
-		for ( const os::pad_seat& seat : state.pads.seats ) {
-
-			if ( !seat.connected )
-				continue;
-
-			const os::pad_state& pad = seat.now;
-			float stick_x = os::pad_value ( pad, os::pad_axis::LEFT_X );
-			float stick_y = -os::pad_value ( pad, os::pad_axis::LEFT_Y );
-			float length = stock::sqrt ( stick_x * stick_x + stick_y * stick_y );
-
-			if ( length < LIVE_DEAD_ZONE ) {
-
-				stick_x = 0.0f;
-				stick_y = 0.0f;
-
-			} else {
-
-				float scale = stock::min ( 1.0f, ( length - LIVE_DEAD_ZONE ) / ( 1.0f - LIVE_DEAD_ZONE ) ) / length;
-
-				stick_x *= scale;
-				stick_y *= scale;
-
-			}
-
-			if ( stock::abs ( stick_x ) + stock::abs ( stick_y ) > stock::abs ( x ) + stock::abs ( y ) ) {
-
-				x = stick_x;
-				y = stick_y;
-
-			}
-
-			if ( os::pad_held ( pad, os::pad_button::SOUTH ) || os::pad_held ( pad, os::pad_button::RIGHT_SHOULDER ) || os::pad_held ( pad, os::pad_button::RIGHT_TRIGGER ) )
-				buttons |= LIVE_DASH | LIVE_START;
-
-		}
-
-	}
-
-	given.move.x = x;
-	given.move.y = y;
-	given.buttons = buttons;
-	given.pressed = buttons & ~state.held;
-	state.held = buttons;
+	input::devices_sample ( shown, state.pads_on ? &state.pads : nullptr, frame );
+	input::actions_sample ( state.actions, state.player, frame );
+	input::actions_fill ( state.actions, state.player, given );
 
 	return given;
 

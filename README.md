@@ -16,6 +16,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
+| Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |
 | GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
 | Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
 | Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
@@ -80,6 +81,7 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/files.md](docs/manual/files.md): files, folders and reads in the background.
 - [docs/manual/window.md](docs/manual/window.md): windows, keyboard, text input, mouse and cursors.
 - [docs/manual/pads.md](docs/manual/pads.md): gamepads.
+- [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [docs/manual/sound.md](docs/manual/sound.md): the sound device and the mixer.
 - [docs/manual/fonts.md](docs/manual/fonts.md): reading fonts.
 - [docs/manual/images.md](docs/manual/images.md): pictures and image formats.
