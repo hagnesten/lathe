@@ -3002,7 +3002,7 @@ code::operand code::expressions_lambda ( translation& t ) {
 	made.scope = t.records [ record_index ].members;
 	made.context = t.current;
 	made.record = record_index;
-	made.type = types_function ( t.types, result != 0 ? result : types_builtin ( type_kind::AUTO ), parameters.data ( ), parameters.count ( ), false );
+	made.type = types_function ( t.types, result != 0 ? result : types_auto ( t.types ), parameters.data ( ), parameters.count ( ), false );
 	made.flags = FUNCTION_LAMBDA | FUNCTION_CONST | FUNCTION_INTERNAL | FUNCTION_DEFINED;
 	made.body_first = t.at;
 	made.parameter_names = named.parameter_names;

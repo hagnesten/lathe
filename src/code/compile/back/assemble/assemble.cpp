@@ -1,0 +1,543 @@
+#include "code/compile/back/assemble/assemble.h"
+
+void code::assemble_layout ( machine_function& from, int32_t cookie_symbol, assemble_frame& frame ) {
+
+	const int32_t order [ 8 ] = { MACHINE_RBX, MACHINE_RBP, MACHINE_RSI, MACHINE_RDI, MACHINE_R12, MACHINE_R13, MACHINE_R14, MACHINE_R15 };
+
+	frame.push_count = 0;
+	frame.vector_count = 0;
+
+	for ( int32_t reg : order )
+		if ( from.saved & ( 1u << reg ) )
+			frame.pushed [ frame.push_count++ ] = reg;
+
+	for ( int32_t reg = MACHINE_XMM6; reg <= MACHINE_XMM15; reg++ )
+		if ( from.saved & ( 1u << reg ) )
+			frame.vectors [ frame.vector_count++ ] = reg;
+
+	int64_t offset = from.calls ? ( from.outgoing > 32 ? from.outgoing : 32 ) : 0;
+
+	offset = ( offset + 15 ) / 16 * 16;
+
+	for ( int32_t i = 0; i < frame.vector_count; i++ ) {
+
+		frame.vector_offsets [ i ] = static_cast < int32_t > ( offset );
+		offset += 16;
+
+	}
+
+	for ( machine_slot& slot : from.slots ) {
+
+		int32_t align = slot.align > 0 ? slot.align : 1;
+
+		if ( align > 16 )
+			align = 16;
+
+		offset = ( offset + align - 1 ) / align * align;
+		slot.offset = offset;
+		offset += slot.size > 0 ? slot.size : 1;
+
+	}
+
+	frame.cookie = -1;
+	frame.cookie_symbol = from.guarded ? cookie_symbol : -1;
+
+	if ( frame.cookie_symbol >= 0 ) {
+
+		offset = ( offset + 7 ) / 8 * 8;
+		frame.cookie = offset;
+		offset += 8;
+
+	}
+
+	int64_t pushes = 8 * frame.push_count;
+
+	frame.size = ( offset + pushes + 8 + 15 ) / 16 * 16 - pushes - 8;
+
+	if ( frame.size < 0 )
+		frame.size += 16;
+
+}
+
+bool code::assemble_resolve ( machine_operand& operand, const machine_function& from, const assemble_frame& frame ) {
+
+	if ( operand.kind != machine_kind::MEMORY )
+		return true;
+
+	if ( operand.slot >= 0 ) {
+
+		if ( operand.slot >= from.slots.count ( ) )
+			return false;
+
+		operand.reg = MACHINE_RSP;
+		operand.value += from.slots [ operand.slot ].offset;
+		operand.slot = -1;
+
+	}
+
+	if ( operand.incoming >= 0 ) {
+
+		operand.reg = MACHINE_RSP;
+		operand.value = frame.size + 8 * frame.push_count + 8 + 8 * static_cast < int64_t > ( operand.incoming );
+		operand.incoming = -1;
+
+	}
+
+	return true;
+
+}
+
+bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, stock::list < uint8_t >& codes, int32_t& prologue ) {
+
+	machine_instruction one;
+
+	codes.clear ( );
+
+	for ( int32_t i = 0; i < frame.push_count; i++ ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::PUSH;
+		one.a = machine_register ( frame.pushed [ i ], 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
+		codes.push ( static_cast < uint8_t > ( 0 | ( frame.pushed [ i ] << 4 ) ) );
+		codes.push ( 0 );
+
+	}
+
+	if ( frame.size > 0 ) {
+
+		for ( int64_t probe = ASSEMBLE_PAGE; probe <= frame.size; probe += ASSEMBLE_PAGE ) {
+
+			one = machine_instruction ( );
+			one.op = machine_op::MOV;
+			one.size = 8;
+			one.a = machine_register ( MACHINE_R11, 8 );
+			one.b = machine_memory ( MACHINE_RSP, -probe, 8 );
+
+			if ( !encode_one ( out, one, false ) )
+				return false;
+
+		}
+
+		one = machine_instruction ( );
+		one.op = machine_op::SUB;
+		one.size = 8;
+		one.a = machine_register ( MACHINE_RSP, 8 );
+		one.b = machine_immediate ( frame.size, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
+
+		if ( frame.size <= 128 ) {
+
+			codes.push ( static_cast < uint8_t > ( 2 | ( ( frame.size / 8 - 1 ) << 4 ) ) );
+			codes.push ( 0 );
+
+		} else if ( frame.size <= 524280 ) {
+
+			codes.push ( 1 );
+			codes.push ( 1 );
+			codes.push ( static_cast < uint8_t > ( ( frame.size / 8 ) & 0xFF ) );
+			codes.push ( static_cast < uint8_t > ( ( frame.size / 8 ) >> 8 ) );
+
+		} else {
+
+			codes.push ( static_cast < uint8_t > ( 1 | ( 1 << 4 ) ) );
+			codes.push ( 2 );
+
+			for ( int32_t k = 0; k < 4; k++ )
+				codes.push ( static_cast < uint8_t > ( ( frame.size >> ( k * 8 ) ) & 0xFF ) );
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < frame.vector_count; i++ ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::MOVAPS;
+		one.size = 16;
+		one.a = machine_memory ( MACHINE_RSP, frame.vector_offsets [ i ], 16 );
+		one.b = machine_register ( frame.vectors [ i ], 16 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
+		codes.push ( static_cast < uint8_t > ( 8 | ( ( frame.vectors [ i ] - MACHINE_XMM0 ) << 4 ) ) );
+		codes.push ( 1 );
+		codes.push ( static_cast < uint8_t > ( ( frame.vector_offsets [ i ] / 16 ) & 0xFF ) );
+		codes.push ( static_cast < uint8_t > ( ( frame.vector_offsets [ i ] / 16 ) >> 8 ) );
+
+	}
+
+	prologue = out.bytes.count ( );
+
+	if ( prologue > 255 )
+		return false;
+
+	if ( frame.cookie >= 0 ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::MOV;
+		one.size = 8;
+		one.a = machine_register ( MACHINE_RAX, 8 );
+		one.b = machine_symbol_memory ( frame.cookie_symbol, 0, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		one.op = machine_op::XOR;
+		one.b = machine_register ( MACHINE_RSP, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		one.op = machine_op::MOV;
+		one.a = machine_memory ( MACHINE_RSP, frame.cookie, 8 );
+		one.b = machine_register ( MACHINE_RAX, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, int32_t fail_label ) {
+
+	machine_instruction one;
+
+	if ( frame.cookie >= 0 ) {
+
+		one.op = machine_op::MOV;
+		one.size = 8;
+		one.a = machine_register ( MACHINE_RCX, 8 );
+		one.b = machine_memory ( MACHINE_RSP, frame.cookie, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		one.op = machine_op::XOR;
+		one.b = machine_register ( MACHINE_RSP, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		one.op = machine_op::CMP;
+		one.b = machine_symbol_memory ( frame.cookie_symbol, 0, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+		one = machine_instruction ( );
+		one.op = machine_op::JCC;
+		one.condition = MACHINE_CC_NE;
+		one.target = fail_label;
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+	}
+
+	for ( int32_t i = 0; i < frame.vector_count; i++ ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::MOVAPS;
+		one.size = 16;
+		one.a = machine_register ( frame.vectors [ i ], 16 );
+		one.b = machine_memory ( MACHINE_RSP, frame.vector_offsets [ i ], 16 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+	}
+
+	if ( frame.size > 0 ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::ADD;
+		one.size = 8;
+		one.a = machine_register ( MACHINE_RSP, 8 );
+		one.b = machine_immediate ( frame.size, 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+	}
+
+	for ( int32_t i = frame.push_count - 1; i >= 0; i-- ) {
+
+		one = machine_instruction ( );
+		one.op = machine_op::POP;
+		one.a = machine_register ( frame.pushed [ i ], 8 );
+
+		if ( !encode_one ( out, one, false ) )
+			return false;
+
+	}
+
+	encode_byte ( out, 0xC3 );
+
+	return true;
+
+}
+
+bool code::assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why ) {
+
+	int32_t blocks = from.blocks.count ( );
+	int32_t fail_label = blocks;
+	stock::list < int32_t > next;
+	int32_t ordinal = 0;
+
+	out.bytes.clear ( );
+	out.fixups.clear ( );
+	block_offsets.fill ( blocks + 1, 0 );
+	jump_fixups.clear ( );
+	next.fill ( blocks, -1 );
+
+	for ( int32_t b = blocks - 1, following = -1; b >= 0; b-- ) {
+
+		next [ b ] = following;
+
+		if ( !from.blocks [ b ].code.empty ( ) )
+			following = b;
+
+	}
+
+	if ( !assemble_prologue ( out, frame, codes, prologue ) ) {
+
+		why.add ( "the prologue cannot be encoded" );
+
+		return false;
+
+	}
+
+	for ( int32_t b = 0; b < blocks; b++ ) {
+
+		block_offsets [ b ] = out.bytes.count ( );
+
+		for ( const machine_instruction& given : from.blocks [ b ].code ) {
+
+			if ( given.op == machine_op::RET ) {
+
+				if ( !assemble_epilogue ( out, frame, fail_label ) ) {
+
+					why.add ( "the epilogue cannot be encoded" );
+
+					return false;
+
+				}
+
+				continue;
+
+			}
+
+			if ( given.op == machine_op::JMP && given.target == next [ b ] && &given == &from.blocks [ b ].code.back ( ) )
+				continue;
+
+			machine_instruction one = given;
+			bool jump = one.op == machine_op::JCC || one.op == machine_op::JMP;
+			bool short_jump = jump && ordinal < short_jumps.count ( ) && short_jumps [ ordinal ] != 0;
+
+			if ( !assemble_resolve ( one.a, from, frame ) || !assemble_resolve ( one.b, from, frame ) ) {
+
+				why.add ( "a stack slot is out of range" );
+
+				return false;
+
+			}
+
+			int32_t fixups_before = out.fixups.count ( );
+
+			if ( !encode_one ( out, one, short_jump ) ) {
+
+				why.add ( "cannot encode " ).add ( machine_op_name ( one.op ) );
+
+				return false;
+
+			}
+
+			if ( jump ) {
+
+				for ( int32_t f = fixups_before; f < out.fixups.count ( ); f++ ) {
+
+					jump_fixups.push ( f );
+					jump_fixups.push ( ordinal );
+
+				}
+
+				ordinal++;
+
+			}
+
+		}
+
+	}
+
+	block_offsets [ fail_label ] = out.bytes.count ( );
+
+	for ( int32_t f = 0; f < out.fixups.count ( ); f++ ) {
+
+		if ( out.fixups [ f ].label != fail_label )
+			continue;
+
+		jump_fixups.push ( f );
+		jump_fixups.push ( -1 );
+
+	}
+
+	if ( frame.cookie >= 0 ) {
+
+		const uint8_t fail [ 7 ] = { 0xB9, 0x02, 0x00, 0x00, 0x00, 0xCD, 0x29 };
+
+		for ( uint8_t one : fail )
+			encode_byte ( out, one );
+
+	}
+
+	return true;
+
+}
+
+void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, stock::list < uint8_t >& out ) {
+
+	stock::list < int32_t > starts;
+
+	for ( int32_t at = 0; at < codes.count ( ); ) {
+
+		starts.push ( at );
+		at += 3 + codes [ at + 2 ] * 2;
+
+	}
+
+	stock::list < uint8_t > slots;
+
+	for ( int32_t i = starts.count ( ) - 1; i >= 0; i-- ) {
+
+		int32_t at = starts [ i ];
+
+		slots.push ( codes [ at ] );
+		slots.push ( codes [ at + 1 ] );
+
+		for ( int32_t k = 0; k < codes [ at + 2 ] * 2; k++ )
+			slots.push ( codes [ at + 3 + k ] );
+
+	}
+
+	int32_t count = slots.count ( ) / 2;
+
+	out.clear ( );
+	out.push ( 1 );
+	out.push ( static_cast < uint8_t > ( prologue ) );
+	out.push ( static_cast < uint8_t > ( count ) );
+	out.push ( 0 );
+	out.add ( slots.data ( ), slots.count ( ) );
+
+	if ( count % 2 == 1 ) {
+
+		out.push ( 0 );
+		out.push ( 0 );
+
+	}
+
+}
+
+bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, assembled_function& out, stock::writer& why ) {
+
+	assemble_frame frame;
+	stock::list < uint8_t > short_jumps;
+	encode_output encoded;
+	stock::list < int32_t > offsets;
+	stock::list < int32_t > jump_fixups;
+	stock::list < uint8_t > codes;
+	int32_t prologue = 0;
+	int32_t jumps = 0;
+
+	assemble_layout ( from, cookie_symbol, frame );
+
+	for ( const machine_block& block : from.blocks )
+		for ( const machine_instruction& one : block.code )
+			if ( one.op == machine_op::JCC || one.op == machine_op::JMP )
+				jumps++;
+
+	short_jumps.fill ( jumps, 1 );
+
+	for ( int32_t pass = 0; ; pass++ ) {
+
+		if ( !assemble_body ( from, frame, short_jumps, encoded, offsets, jump_fixups, prologue, codes, why ) )
+			return false;
+
+		bool changed = false;
+
+		for ( int32_t i = 0; i < jump_fixups.count ( ); i += 2 ) {
+
+			const encode_fixup& fixup = encoded.fixups [ jump_fixups [ i ] ];
+			int32_t ordinal = jump_fixups [ i + 1 ];
+			int64_t distance = offsets [ fixup.label ] - ( fixup.offset + ( fixup.short_jump ? 1 : 4 ) );
+
+			if ( fixup.short_jump && ( distance < -128 || distance > 127 ) && ordinal >= 0 ) {
+
+				short_jumps [ ordinal ] = 0;
+				changed = true;
+
+			}
+
+		}
+
+		if ( !changed )
+			break;
+
+		if ( pass >= ASSEMBLE_MOST_PASSES ) {
+
+			why.add ( "the jumps do not settle" );
+
+			return false;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < jump_fixups.count ( ); i += 2 ) {
+
+		const encode_fixup& fixup = encoded.fixups [ jump_fixups [ i ] ];
+		int64_t distance = offsets [ fixup.label ] - ( fixup.offset + ( fixup.short_jump ? 1 : 4 ) );
+
+		for ( int32_t k = 0; k < ( fixup.short_jump ? 1 : 4 ); k++ )
+			encoded.bytes [ fixup.offset + k ] = static_cast < uint8_t > ( ( static_cast < uint64_t > ( distance ) >> ( k * 8 ) ) & 0xFF );
+
+	}
+
+	out.relocations.clear ( );
+
+	for ( const encode_fixup& fixup : encoded.fixups ) {
+
+		if ( fixup.symbol < 0 )
+			continue;
+
+		for ( int32_t k = 0; k < 4; k++ )
+			encoded.bytes [ fixup.offset + k ] = static_cast < uint8_t > ( ( static_cast < uint64_t > ( fixup.addend ) >> ( k * 8 ) ) & 0xFF );
+
+		assembled_relocation& made = out.relocations.emplace ( );
+
+		made.offset = fixup.offset;
+		made.symbol = fixup.symbol;
+
+	}
+
+	out.bytes = stock::move ( encoded.bytes );
+	out.prologue = prologue;
+	out.frame = frame.size;
+	assemble_unwind ( codes, prologue, out.unwind );
+
+	return true;
+
+}

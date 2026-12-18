@@ -61,6 +61,27 @@
     <Filter Include="src\code\compile">
       <UniqueIdentifier>{1D662E2E-871D-1594-EFB7-7E2EB9BE34C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\back">
+      <UniqueIdentifier>{A018E28B-A681-518B-1FF8-395C6DA30AE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\allocate">
+      <UniqueIdentifier>{DE2876CE-31F6-0998-AB3D-0AB4867B64ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\assemble">
+      <UniqueIdentifier>{76B34F5E-802E-57DA-C3C6-7F83B0FB3F55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\encode">
+      <UniqueIdentifier>{81F57F51-9B6E-868D-865C-B9D8193D0DE4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\generate">
+      <UniqueIdentifier>{DD8D19B1-8D93-7623-398E-FC404761804A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\machine">
+      <UniqueIdentifier>{53E5EBCC-9A20-3F84-FFA2-FE74C703763B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\back\select">
+      <UniqueIdentifier>{24EA3663-0998-9EC4-FA5E-633162F9E585}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
     </Filter>
@@ -115,11 +136,23 @@
     <Filter Include="src\code\compile\front\unit">
       <UniqueIdentifier>{002D6162-4117-DE27-B4B7-ACD72FD8D574}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\link">
+      <UniqueIdentifier>{B756A8E1-9875-7EE3-7146-B3E3573C7339}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\memory">
+      <UniqueIdentifier>{F2BB0650-061E-3301-588A-B45CDD6111B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle">
       <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\ir">
       <UniqueIdentifier>{3D977A7C-BFE1-6B4E-197C-EB41DC7429A0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\optimize">
+      <UniqueIdentifier>{8405F63E-5CED-F76D-5646-AB331169C587}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\ssa">
+      <UniqueIdentifier>{B0A21DD3-F33A-87E2-E717-8381A9EC0063}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\live">
       <UniqueIdentifier>{C4CF31E8-5A9A-A728-9E22-F7D055A8E894}</UniqueIdentifier>
@@ -553,6 +586,9 @@
     <Filter Include="src\os\memory\pages">
       <UniqueIdentifier>{B9824EDE-9915-0446-18BF-6150A70629B5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\memory\runnable">
+      <UniqueIdentifier>{92F195C3-7E03-0185-7C7D-C2BE9B157DAD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process">
       <UniqueIdentifier>{7E8788BD-E2AA-4CB6-743F-6D803F75F641}</UniqueIdentifier>
     </Filter>
@@ -657,6 +693,9 @@
     </Filter>
     <Filter Include="src\os\windows\kernel">
       <UniqueIdentifier>{24F70EAC-34E0-3199-9E8F-DB3D40A406CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\runnable">
+      <UniqueIdentifier>{786BB281-EFD1-5796-6640-F580B1D622AF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\sound">
       <UniqueIdentifier>{A110EBE7-697B-16B0-C6C3-67C56CDCDC3A}</UniqueIdentifier>
@@ -1083,6 +1122,9 @@
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\compile_back_tests">
+      <UniqueIdentifier>{4F57F1B9-809F-3F8C-13AE-351553F8323F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\compile_front_tests">
       <UniqueIdentifier>{79A3DB1F-144D-DF95-BDA2-44E77DB9F941}</UniqueIdentifier>
@@ -1545,6 +1587,24 @@
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\back\allocate\allocate.cpp">
+      <Filter>src\code\compile\back\allocate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\assemble\assemble.cpp">
+      <Filter>src\code\compile\back\assemble</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\encode\encode.cpp">
+      <Filter>src\code\compile\back\encode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\generate\generate.cpp">
+      <Filter>src\code\compile\back\generate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\machine\machine.cpp">
+      <Filter>src\code\compile\back\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\back\select\select.cpp">
+      <Filter>src\code\compile\back\select</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\calls\calls.cpp">
       <Filter>src\code\compile\front\calls</Filter>
     </ClCompile>
@@ -1590,8 +1650,17 @@
     <ClCompile Include="src\code\compile\front\types\types.cpp">
       <Filter>src\code\compile\front\types</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\link\memory\memory.cpp">
+      <Filter>src\code\compile\link\memory</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp">
       <Filter>src\code\compile\middle\ir</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp">
+      <Filter>src\code\compile\middle\optimize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp">
+      <Filter>src\code\compile\middle\ssa</Filter>
     </ClCompile>
     <ClCompile Include="src\code\live\checks\checks.cpp">
       <Filter>src\code\live\checks</Filter>
@@ -1928,6 +1997,9 @@
     </ClCompile>
     <ClCompile Include="src\os\memory\pages\pages.cpp">
       <Filter>src\os\memory\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\memory\runnable\runnable.cpp">
+      <Filter>src\os\memory\runnable</Filter>
     </ClCompile>
     <ClCompile Include="src\os\process\arguments\arguments.cpp">
       <Filter>src\os\process\arguments</Filter>
@@ -2318,6 +2390,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp">
+      <Filter>src\tests\compile_back_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp">
       <Filter>src\tests\compile_front_tests</Filter>
@@ -2771,6 +2846,24 @@
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\back\allocate\allocate.h">
+      <Filter>src\code\compile\back\allocate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\assemble\assemble.h">
+      <Filter>src\code\compile\back\assemble</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\encode\encode.h">
+      <Filter>src\code\compile\back\encode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\generate\generate.h">
+      <Filter>src\code\compile\back\generate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\machine\machine.h">
+      <Filter>src\code\compile\back\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\back\select\select.h">
+      <Filter>src\code\compile\back\select</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\calls\calls.h">
       <Filter>src\code\compile\front\calls</Filter>
     </ClInclude>
@@ -2822,8 +2915,17 @@
     <ClInclude Include="src\code\compile\front\unit\unit.h">
       <Filter>src\code\compile\front\unit</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\link\memory\memory.h">
+      <Filter>src\code\compile\link\memory</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\middle\ir\ir.h">
       <Filter>src\code\compile\middle\ir</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\optimize\optimize.h">
+      <Filter>src\code\compile\middle\optimize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\ssa\ssa.h">
+      <Filter>src\code\compile\middle\ssa</Filter>
     </ClInclude>
     <ClInclude Include="src\code\live\checks\checks.h">
       <Filter>src\code\live\checks</Filter>
@@ -3182,6 +3284,9 @@
     <ClInclude Include="src\os\memory\pages\pages.h">
       <Filter>src\os\memory\pages</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\memory\runnable\runnable.h">
+      <Filter>src\os\memory\runnable</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\arguments\arguments.h">
       <Filter>src\os\process\arguments</Filter>
     </ClInclude>
@@ -3268,6 +3373,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\kernel\kernel.h">
       <Filter>src\os\windows\kernel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\runnable\runnable.h">
+      <Filter>src\os\windows\runnable</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\sound\sound.h">
       <Filter>src\os\windows\sound</Filter>
@@ -3628,6 +3736,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h">
+      <Filter>src\tests\compile_back_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h">
       <Filter>src\tests\compile_front_tests</Filter>

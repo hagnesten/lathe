@@ -6,6 +6,7 @@
 #include "tests/canvas_tests/canvas_tests.h"
 #include "tests/capture_tests/capture_tests.h"
 #include "tests/codec_tests/codec_tests.h"
+#include "tests/compile_back_tests/compile_back_tests.h"
 #include "tests/compile_front_tests/compile_front_tests.h"
 #include "tests/containers_tests/containers_tests.h"
 #include "tests/content_tests/content_tests.h"
@@ -95,6 +96,7 @@ void tests::areas_add ( suite& into ) {
 	canvas_tests ( into );
 	capture_tests ( into );
 	codec_tests ( into );
+	compile_back_tests ( into );
 	compile_front_tests ( into );
 	containers_tests ( into );
 	content_tests ( into );

@@ -148,6 +148,8 @@ void code::statements_end ( translation& t ) {
 	emission& here = t.emissions [ t.emit ];
 	ir_function& made = t.module.functions [ here.ir ];
 
+	made.guarded = here.has_arrays;
+
 	if ( here.deduce_result ) {
 
 		here.deduce_result = false;

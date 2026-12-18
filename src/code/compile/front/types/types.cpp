@@ -369,6 +369,16 @@ int32_t code::types_template_id ( type_table& table, int32_t template_index, con
 
 }
 
+int32_t code::types_auto ( type_table& table ) {
+
+	type_entry shape;
+
+	shape.kind = type_kind::AUTO;
+
+	return types_intern ( table, shape, nullptr, nullptr );
+
+}
+
 int32_t code::types_dependent ( type_table& table ) {
 
 	type_entry shape;

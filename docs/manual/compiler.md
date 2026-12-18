@@ -16,6 +16,12 @@ The code lives in `src/code/compile`:
 | `front/expressions`, `front/convert`, `front/calls` | Expressions, conversions, overload resolution and calls by the Windows x64 rules |
 | `front/initialize`, `front/statements` | Initialization of locals and globals, statements and function bodies |
 | `front/lower`, `middle/ir` | The IR the front end writes |
+| `middle/ssa`, `middle/optimize` | SSA form and the optimizer |
+| `back/machine`, `back/select` | Machine code with virtual registers, chosen from the IR |
+| `back/allocate` | Register allocation |
+| `back/encode`, `back/assemble` | x86-64 encoding, frames, prologues, epilogues and unwind codes |
+| `back/generate` | One unit from IR to machine code |
+| `link/memory` | Loading a unit's code into executable memory, for tests and tools |
 
 ## Names
 
@@ -81,6 +87,26 @@ Every name is looked up as it is read, the way the language requires (`a * b;` d
 
 Virtual functions, base classes, constructors and destructors written by hand, `new` and `delete`, exceptions (`throw`, `try`), run-time type information, `goto` and labels, `static` local variables, `thread_local`, coroutines, conversion operators, function parameter packs, alias templates, variable templates, template template parameters, generic lambdas, capturing `this`, wide string literals, hexadecimal floating literals, `dllimport`. Errors stop after 50 per unit, and a unit that needs more than 400 million steps or nests deeper than 400 levels stops with an error.
 
+## The IR and the optimizer
+
+The front end writes each function as blocks of instructions on typed values (`b`, `i8` to `i64`, `f32`, `f64`): arithmetic, comparisons, conversions, loads and stores, calls, `phi`, jumps, branches and returns. Locals start as stack slots. `ssa_promote` removes blocks nothing reaches, builds the dominator tree (Cooper, Harvey and Kennedy) and its frontiers, and turns every slot whose address never escapes into SSA values with `phi`s, renaming without recursion so deep code cannot overflow the compiler's stack.
+
+`optimize_function` then repeats, until nothing changes: constant folding (integers wrap at their width; float math runs in the value's own precision with the processor's operations, and is never reassociated or contracted), identities that are exact (`x + 0`, `x * 1`, `x & -1` on integers only; `x + 0.0` is never removed because of `-0.0`), branches on constants become jumps, `phi`s with one value disappear, and values nothing uses are removed.
+
+## Code generation
+
+Instruction selection walks the SSA blocks and writes x86-64 instructions on virtual registers. Loads and stores fold `address + constant`, `address + index * 1, 2, 4 or 8`, stack slots and globals into one memory operand; `+` with a constant or a second register becomes `lea`; a comparison used only by the branch after it becomes `cmp` and one conditional jump; float comparisons follow the language's rules for NaN (`ucomiss` with the parity flag for `==` and `!=`). Float constants live in read-only data and are loaded relative to the instruction pointer; negation flips the sign bit with `xorps`. `phi`s become copies, with critical edges split.
+
+Calls follow the Windows x64 convention: the first four arguments in `rcx`, `rdx`, `r8`, `r9` or `xmm0` to `xmm3` by position, the rest on the stack above 32 bytes of shadow space, results in `rax` or `xmm0`. A class of 1, 2, 4 or 8 bytes is passed and returned in a register; larger classes are passed as a pointer to a copy and returned through a hidden pointer, which member functions always use, as MSVC and clang do. Generated code calls and is called by clang-built code without glue; the tests check this both ways.
+
+Registers are given by linear scan over live intervals. Fixed uses of a physical register (arguments, results, `rax` and `rdx` for division, `cl` for shifts) and every call's clobbers block the registers they need, so a value that lives across a call goes into `rbx`, `rbp`, `rsi`, `rdi`, `r12` to `r15` or `xmm6` to `xmm15`, which the prologue saves. When registers run out the interval that ends last is spilled to the stack; `r10`, `r11`, `xmm4` and `xmm5` are kept back for spill code.
+
+The frame keeps `rsp` 16-byte aligned at every call. Frames of 4 KB or more touch each page in order before `rsp` moves. Every function gets Windows x64 unwind codes (pushes, the allocation, saved vector registers) so debuggers and the system can walk the stack. Short jumps are used where they reach, found by encoding again until no jump grows.
+
+### Stack cookies
+
+A function with an array on its stack stores `__security_cookie` xor `rsp` below its locals in the prologue and checks it in every epilogue; a mismatch ends the process at once with `int 0x29` (fast fail, stack cookie code). `link/memory` gives the cookie a value that changes with the load address.
+
 ## Tests
 
-`translate_reads_glean_and_its_registration`, `translate_reads_ember_and_its_registration` (every unit of both samples and their generated registration, with no problems), `translate_lowers_a_function_to_ir`, `translate_refuses_what_it_does_not_support`, `translate_reports_type_errors_with_places`, `names_intern_once_and_keep_keywords_first`, `expand_replaces_object_and_function_macros`, `expand_stringizes_and_pastes`, `expand_paints_names_that_would_recurse`, `expand_spreads_variadic_arguments`, `expand_evaluates_conditions`, `expand_reports_errors_with_places`, `expand_includes_files_once`, `expand_refuses_runaway_input`, `expand_survives_mutated_source` (400 randomly changed files, each must finish).
+`encode_matches_the_intel_encodings` (42 instructions against the bytes in the Intel manual), `encode_refuses_impossible_operands`, `generated_integer_code_runs`, `generated_float_code_matches_the_host_bits`, `generated_code_passes_and_returns_by_the_windows_rules`, `generated_code_handles_control_flow_and_lambdas`, `generated_code_keeps_values_across_calls_and_spills`, `generated_code_guards_stack_arrays`, `translate_reads_glean_and_its_registration`, `translate_reads_ember_and_its_registration` (every unit of both samples and their generated registration, with no problems), `translate_lowers_a_function_to_ir`, `translate_refuses_what_it_does_not_support`, `translate_reports_type_errors_with_places`, `names_intern_once_and_keep_keywords_first`, `expand_replaces_object_and_function_macros`, `expand_stringizes_and_pastes`, `expand_paints_names_that_would_recurse`, `expand_spreads_variadic_arguments`, `expand_evaluates_conditions`, `expand_reports_errors_with_places`, `expand_includes_files_once`, `expand_refuses_runaway_input`, `expand_survives_mutated_source` (400 randomly changed files, each must finish).

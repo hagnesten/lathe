@@ -1,0 +1,29 @@
+#pragma once
+
+#include "code/compile/middle/ir/ir.h"
+
+#define OPTIMIZE_MOST_ROUNDS 8
+
+namespace code {
+
+	void optimize_function ( ir_module& module, ir_function& into );
+
+	bool optimize_fold ( ir_function& into );
+
+	bool optimize_fold_one ( ir_function& into, int32_t value, int32_t& replacement );
+
+	bool optimize_dead ( ir_function& into );
+
+	bool optimize_branches ( ir_function& into );
+
+	bool optimize_constant ( const ir_function& from, int32_t value, int64_t& number );
+
+	int32_t optimize_make_constant ( ir_function& into, ir_type type, int64_t number );
+
+	int64_t optimize_wrap ( ir_type type, int64_t number );
+
+	double optimize_real ( ir_type type, int64_t bits );
+
+	int64_t optimize_bits ( ir_type type, double value );
+
+}
