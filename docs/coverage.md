@@ -52,7 +52,7 @@ States: Done, Partial, Missing, Later.
 | Reflection generator | Missing | | |
 | Systems scheduled across cores from their signatures | Missing | | |
 | Modules as DLLs in development, one executable when shipped | Missing | | |
-| Build driver with compile commands and IDE project output | Missing | | |
+| Build driver with compile commands and IDE project output | Partial | `src/code/build/tools` | Tool finding and `lathe doctor` ([manual](manual/build.md)): `tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`. Compiling, linking, incremental builds, diagnostics and project files are missing. |
 | Live code with state kept and struct migration | Missing | | |
 | Errors as values with entity and field reports | Missing | | |
 | Coroutines for frame-side sequences | Missing | | |

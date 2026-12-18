@@ -3,6 +3,7 @@
 #include "program/measure/measure.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
+#include "code/build/tools/tools.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
 
@@ -31,6 +32,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--spawn-test" )
 		return tests::spawn_helper ( arguments );
 
+	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "doctor" )
+		return code::doctor_run ( option_value ( arguments, "--llvm" ) );
+
 	if ( option_given ( arguments, "--self-test" ) )
 		return tests::run_all ( option_value ( arguments, "--only" ) );
 
@@ -42,7 +46,7 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe --version                    print the version\n" );
+		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe --version                    print the version\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
 

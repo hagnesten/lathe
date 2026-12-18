@@ -27,6 +27,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
+    <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp" />
@@ -99,6 +100,7 @@
     <ClCompile Include="src\stock\strings\utf\utf.cpp" />
     <ClCompile Include="src\stock\strings\writer\writer.cpp" />
     <ClCompile Include="src\tests\areas\areas.cpp" />
+    <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
@@ -120,6 +122,7 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\gpu\device\device.h" />
     <ClInclude Include="src\gpu\vulkan\calls\calls.h" />
     <ClInclude Include="src\gpu\vulkan\opening\opening.h" />
@@ -208,6 +211,7 @@
     <ClInclude Include="src\stock\strings\writer\writer.h" />
     <ClInclude Include="src\stock\threading\atomic\atomic.h" />
     <ClInclude Include="src\tests\areas\areas.h" />
+    <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />

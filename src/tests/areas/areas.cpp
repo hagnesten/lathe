@@ -1,4 +1,5 @@
 #include "tests/areas/areas.h"
+#include "tests/build_tests/build_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
@@ -18,6 +19,7 @@
 
 void tests::areas_add ( suite& into ) {
 
+	build_tests ( into );
 	codec_tests ( into );
 	files_tests ( into );
 	gpu_tests ( into );

@@ -26,6 +26,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Memory: page source, general allocator, tags and counts | Done |
 | Lists, text, UTF-8 and UTF-16, writer | Done |
 | Console, clock, process, arguments | Done |
+| Child processes: arguments, pipes, time limits, kill on close | Done |
 | Self-test runner with a leak check per test | Done |
 | Arenas, pools, maps, sets, rings, sorting, hashing, random | Not started |
 | Number parsing and shortest round-trip number writing | Done |
@@ -73,3 +74,11 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Surfaces: swap chains, present modes, resize, HDR; `lathe --triangle` | Not started |
 | Interface checks and Lathe's own Vulkan call checker | Not started |
 | Background pipelines, pipeline cache, recording on several threads | Not started |
+
+## Stage 2
+
+| Piece | State |
+| --- | --- |
+| Build driver: tool finding and `lathe doctor` | Done |
+| Build driver: compile and link a module, incremental builds, diagnostics, project files, `lathe build` | Not started |
+| Module loader: load, check, start, stop, swap | Not started |

@@ -4,6 +4,15 @@
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code">
+      <UniqueIdentifier>{7EFF3911-7AD8-BF44-FAC1-8CED31565734}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\build">
+      <UniqueIdentifier>{A6E08B46-369D-5FA5-3322-04EF1E301304}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\build\tools">
+      <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu">
       <UniqueIdentifier>{F36F1BD3-E70F-0306-F9CC-E66391965857}</UniqueIdentifier>
     </Filter>
@@ -346,6 +355,9 @@
     <Filter Include="src\tests\areas">
       <UniqueIdentifier>{92978E55-5A6A-26DC-0631-5C0AE726FF4D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\build_tests">
+      <UniqueIdentifier>{7439CE1D-47C4-8F34-1A9B-C9013E498335}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
     </Filter>
@@ -405,6 +417,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\code\build\tools\tools.cpp">
+      <Filter>src\code\build\tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\device\device.cpp">
       <Filter>src\gpu\device</Filter>
     </ClCompile>
@@ -621,6 +636,9 @@
     <ClCompile Include="src\tests\areas\areas.cpp">
       <Filter>src\tests\areas</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\build_tests\build_tests.cpp">
+      <Filter>src\tests\build_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
     </ClCompile>
@@ -680,6 +698,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\code\build\tools\tools.h">
+      <Filter>src\code\build\tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\device\device.h">
       <Filter>src\gpu\device</Filter>
     </ClInclude>
@@ -943,6 +964,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\areas\areas.h">
       <Filter>src\tests\areas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\build_tests\build_tests.h">
+      <Filter>src\tests\build_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>

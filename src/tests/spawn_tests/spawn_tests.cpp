@@ -2,6 +2,7 @@
 #include "os/process/console/console.h"
 #include "os/process/control/control.h"
 #include "os/process/environment/environment.h"
+#include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/memory/bytes/bytes.h"
@@ -98,7 +99,10 @@ int32_t tests::spawn_helper ( const stock::list < stock::text >& arguments ) {
 
 	} else if ( mode == "folder" ) {
 
-		out.add ( os::process_folder ( ) );
+		stock::text here;
+
+		os::folder_current ( here );
+		out.add ( here );
 
 	} else if ( mode == "parent" ) {
 
@@ -127,7 +131,7 @@ os::spawn_settings tests::spawn_self ( const char* mode ) {
 
 	os::spawn_settings settings;
 
-	settings.program = os::process_path ( );
+	os::program_path ( settings.program );
 	settings.arguments.push ( "--spawn-test" );
 	settings.arguments.push ( mode );
 
@@ -276,11 +280,10 @@ void tests::spawn_waits_with_a_time_limit_and_kills ( check& report ) {
 
 void tests::spawn_passes_the_folder_and_environment ( check& report ) {
 
-	stock::text path = os::process_path ( );
 	os::spawn_settings settings = spawn_self ( "folder" );
 	os::process child;
 
-	settings.folder = path.part ( 0, path.find_last ( '/' ) );
+	os::folder_program ( settings.folder );
 	report.expect ( child.start ( settings ), "lathe starts itself in another folder" );
 	report.expect ( child.wait ( 20000000000ll ), "the child finishes" );
 	report.same ( child.output_text ( ), settings.folder.get ( ), "the child runs in the given folder" );
@@ -400,7 +403,7 @@ void tests::spawn_fails_cleanly_for_a_missing_program ( check& report ) {
 	settings.program = "";
 	report.expect ( !child.start ( settings ), "an empty program does not start" );
 
-	settings.program = os::process_path ( );
+	os::program_path ( settings.program );
 	settings.folder = "C:/lathe_no_such_folder";
 	report.expect ( !child.start ( settings ), "a missing folder does not start" );
 
