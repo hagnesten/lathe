@@ -32,6 +32,7 @@
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
+    <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp" />
     <ClCompile Include="src\fonts\file\cff\cff.cpp" />
     <ClCompile Include="src\fonts\file\cmap\cmap.cpp" />
     <ClCompile Include="src\fonts\file\face\face.cpp" />
@@ -234,6 +235,7 @@
     <ClInclude Include="src\code\reflect\problems\problems.h" />
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
+    <ClInclude Include="src\fonts\builtin\pixel\pixel.h" />
     <ClInclude Include="src\fonts\file\cff\cff.h" />
     <ClInclude Include="src\fonts\file\cmap\cmap.h" />
     <ClInclude Include="src\fonts\file\face\face.h" />

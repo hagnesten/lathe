@@ -31,6 +31,12 @@
     <Filter Include="src\fonts">
       <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\builtin">
+      <UniqueIdentifier>{34F481CB-47A0-4605-C7F5-AF962F92D193}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\builtin\pixel">
+      <UniqueIdentifier>{3D1974BC-44C5-D5E7-0EC0-FC688C44737B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\file">
       <UniqueIdentifier>{8A5A983A-C355-67EE-F389-F33B052CE025}</UniqueIdentifier>
     </Filter>
@@ -819,6 +825,9 @@
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp">
       <Filter>src\code\reflect\tokens</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp">
+      <Filter>src\fonts\builtin\pixel</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\file\cff\cff.cpp">
       <Filter>src\fonts\file\cff</Filter>
     </ClCompile>
@@ -1420,6 +1429,9 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\tokens\tokens.h">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\builtin\pixel\pixel.h">
+      <Filter>src\fonts\builtin\pixel</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\file\cff\cff.h">
       <Filter>src\fonts\file\cff</Filter>

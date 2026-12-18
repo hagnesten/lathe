@@ -22,6 +22,8 @@ namespace tests {
 
 	void glyphs_match_vulkan ( check& report );
 
+	void pixel_font_lands_on_whole_pixels ( check& report );
+
 	void text_tests ( suite& into );
 
 }

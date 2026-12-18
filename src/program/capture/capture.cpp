@@ -4,6 +4,7 @@
 #include "gpu/drawing/drawing.h"
 #include "image/png/png.h"
 #include "fonts/text/layout/layout.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -93,9 +94,9 @@ void program::capture_showcase ( graphics::canvas& paint, gpu::texture page, con
 			fonts::text_layout layout;
 			fonts::text_style style;
 
-			style.size = 22.0f;
+			style.size = 24.0f * static_cast < float > ( stock::max ( 1, width / CAPTURE_WIDTH ) );
 			fonts::layout_text ( *font, titles [ p ], stock::length ( titles [ p ] ), style, layout );
-			graphics::canvas_text ( paint, *font, 1, style.size, layout, left + 28, 144, pale );
+			graphics::canvas_text ( paint, *font, 1, style.size, layout, left + 28, 148, pale );
 
 		}
 
@@ -299,20 +300,14 @@ int32_t program::capture_run ( const stock::list < stock::text >& arguments ) {
 
 	stock::list < uint8_t > font_bytes;
 	fonts::face font;
-	bool with_font = false;
+	bool with_font = font_path ? os::file_load ( stock::text ( font_path ), font_bytes ) == os::file_error::NONE && fonts::face_open ( fonts::view { font_bytes.data ( ), font_bytes.count ( ) }, 0, font ) : fonts::pixel_font_open ( font_bytes, font );
 
-	if ( font_path ) {
+	if ( !with_font ) {
 
-		with_font = os::file_load ( stock::text ( font_path ), font_bytes ) == os::file_error::NONE && fonts::face_open ( fonts::view { font_bytes.data ( ), font_bytes.count ( ) }, 0, font );
+		out.add ( "cannot open the font " ).add ( font_path ? font_path : "Lathe Pixel" ).letter ( '\n' );
+		os::console_write ( out.get ( ), out.size ( ) );
 
-		if ( !with_font ) {
-
-			out.add ( "cannot open the font " ).add ( font_path ).letter ( '\n' );
-			os::console_write ( out.get ( ), out.size ( ) );
-
-			return 1;
-
-		}
+		return 1;
 
 	}
 

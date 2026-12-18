@@ -4,6 +4,8 @@
 #include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "graphics/glyphs/glyphs.h"
 #include "fonts/writing/builder/builder.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "fonts/raster/coverage/coverage.h"
 #include "stock/containers/lookup/lookup.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
@@ -281,7 +283,95 @@ void tests::glyphs_match_vulkan ( check& report ) {
 
 }
 
+void tests::pixel_font_lands_on_whole_pixels ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !report.expect ( fonts::pixel_font_open ( bytes, font ), "the built-in pixel font is built and opened" ) )
+		return;
+
+	report.expect ( font.units_per_em == 1000 && fonts::face_family ( font ) == "Lathe Pixel", "it names itself and has 1000 units per em" );
+
+	fonts::raster_work work;
+	int32_t wrong = 0;
+	int32_t first_wrong = -1;
+
+	for ( int32_t g = 0; g < PIXEL_FONT_COUNT; g++ ) {
+
+		uint32_t code = static_cast < uint32_t > ( PIXEL_FONT_FIRST + g );
+		uint32_t glyph = fonts::face_glyph ( font, code );
+		fonts::coverage made;
+
+		if ( glyph == 0 || fonts::face_glyph_metrics ( font, glyph ).advance != PIXEL_FONT_UNIT * 6 ) {
+
+			wrong++;
+
+			continue;
+
+		}
+
+		fonts::raster_glyph ( font, glyph, 8.0f, 0.0f, work, made );
+
+		for ( int32_t k = 0; k < made.height; k++ ) {
+
+			for ( int32_t j = 0; j < made.width; j++ ) {
+
+				int32_t c = made.left + j;
+				int32_t r = made.top + k + 7;
+				bool ink = c >= 0 && c < PIXEL_FONT_COLUMNS && r >= 0 && r < PIXEL_FONT_ROWS && fonts::pixel_font_rows [ g ] [ r ] [ c ] == '#';
+
+				if ( made.values [ k * made.width + j ] != ( ink ? 255 : 0 ) ) {
+
+					if ( wrong++ == 0 )
+						first_wrong = static_cast < int32_t > ( code );
+
+					k = made.height;
+
+					break;
+
+				}
+
+			}
+
+		}
+
+	}
+
+	stock::writer line;
+
+	line.add ( "every printable ASCII glyph draws its pattern exactly at 8 pixels, one design pixel to one screen pixel (first wrong code " ).number ( first_wrong ).letter ( ')' );
+	report.same ( wrong, 0, line.get ( ) );
+
+	fonts::coverage big;
+
+	fonts::raster_glyph ( font, fonts::face_glyph ( font, 'H' ), 16.0f, 0.0f, work, big );
+
+	bool doubled = true;
+
+	for ( int32_t k = 0; k < big.height; k++ ) {
+
+		for ( int32_t j = 0; j < big.width; j++ ) {
+
+			int32_t x = big.left + j;
+			int32_t y = big.top + k;
+			int32_t c = x >= 0 ? x / 2 : -1;
+			int32_t r = y + 14 >= 0 ? ( y + 14 ) / 2 : -1;
+			bool ink = c >= 0 && c < PIXEL_FONT_COLUMNS && r >= 0 && r < PIXEL_FONT_ROWS && fonts::pixel_font_rows [ 'H' - PIXEL_FONT_FIRST ] [ r ] [ c ] == '#';
+
+			doubled = doubled && big.values [ k * big.width + j ] == ( ink ? 255 : 0 );
+
+		}
+
+	}
+
+	report.expect ( doubled, "at 16 pixels each design pixel is a sharp 2 by 2 block" );
+
+}
+
 void tests::text_tests ( suite& into ) {
+
+	into.add ( "pixel_font_lands_on_whole_pixels", pixel_font_lands_on_whole_pixels );
 
 	into.add ( "lookup_finds_what_it_keeps", lookup_finds_what_it_keeps );
 	into.add ( "layout_places_glyphs_with_kerning_and_lines", layout_places_glyphs_with_kerning_and_lines );

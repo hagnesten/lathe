@@ -191,7 +191,7 @@ Coordinates are interface space: origin top-left, Y down, pixels. `canvas_begin`
 lathe --capture shot.png
 ```
 
-draws a frame without a window and writes it as a PNG: by default 1920x1080 on Vulkan, with `--size 1280x720` another size and `--reference` on the processor reference. `--font file` adds text with a font from a file. The frame is a showcase of the canvas (the picture above): circles, rounded and outlined boxes, lines with each cap, linear and radial gradients, turned boxes, tinted, turned and clipped sprites. The showcase is laid out at 1920x1080 and scaled through the canvas transform to other sizes. It takes about 15 ms on the development machine's GPU; the reference draws a 480x270 frame in about 0.6 s.
+draws a frame without a window and writes it as a PNG: by default 1920x1080 on Vulkan, with `--size 1280x720` another size and `--reference` on the processor reference. The panel titles use the built-in Lathe Pixel font, or with `--font file` a font from a file. The frame is a showcase of the canvas (the picture above): circles, rounded and outlined boxes, lines with each cap, linear and radial gradients, turned boxes, tinted, turned and clipped sprites. The showcase is laid out at 1920x1080 and scaled through the canvas transform to other sizes. It takes about 15 ms on the development machine's GPU; the reference draws a 480x270 frame in about 0.6 s.
 
 ## Tests
 

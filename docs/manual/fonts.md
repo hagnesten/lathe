@@ -60,6 +60,10 @@ A `coverage` is the bitmap (`width`, `height`, `values` top row first) and where
 
 `src/fonts/text/layout` places text. `layout_text ( font, letters, amount, style, out )` reads UTF-8 and gives each character's glyph with its pen position: advances and `kern` pairs scaled to `style.size` pixels per em, the first baseline one ascender down, a new line for `\n` one line height (ascender, descender and line gap, times `line_spacing`) down, and, when `style.wrap` is set, whole words moved to the next line when they would run past it. `out` also gives the widest line, the line count and the height. Shaping with `GSUB` and `GPOS`, bidirectional text, alignment and carets come later.
 
+## Lathe Pixel, the built-in pixel font
+
+`src/fonts/builtin/pixel` holds Lathe's first built-in typeface, made by code: every printable ASCII character drawn on a 5 by 7 grid with two rows below the baseline for descenders, kept as text patterns in `pixel_font_rows`. `pixel_font_open ( bytes, face )` builds it into a TrueType font in memory with the font builder (each horizontal run of a pattern row is one rectangle) and opens it. A design pixel is 125 units and an em is 8 design pixels, so at 8, 16, 24 and every multiple of 8 pixels each design pixel covers whole screen pixels and the text is perfectly sharp. Glyphs advance 6 design pixels; the ascender is 7, the descender 2 and the line gap 1. It is used for the sample game, debug drawing and `lathe --capture`; the interface typeface for the editor comes later.
+
 ## Safety
 
 Every offset and count is checked against the table it is in, and a bad table makes `face_open` or the glyph call fail rather than read outside the bytes. The tests feed truncated fonts at every length and fonts with random bytes changed.
@@ -72,4 +76,4 @@ Every offset and count is checked against the table it is in, and a bad table ma
 
 `built_font_opens_with_its_metrics`, `built_font_gives_outlines_with_exact_areas`, `composite_glyphs_place_their_parts`, `kern_table_gives_pair_values`, `names_decode_to_utf8`, `cff_font_gives_the_same_outlines_as_glyf`, `cff_charstrings_handle_every_curve_operator`, `cmap_formats_six_thirteen_and_fourteen_map_codes`, `collections_open_each_face`, `truncated_fonts_never_read_outside`, `corrupted_fonts_never_crash`.
 
-Rasterizing, the atlas and layout: `raster_covers_whole_pixels_exactly`, `raster_splits_pixels_by_area`, `raster_fills_by_winding`, `raster_places_a_glyph_bitmap`, `atlas_packs_each_glyph_once`, `layout_places_glyphs_with_kerning_and_lines`.
+Rasterizing, the atlas and layout: `raster_covers_whole_pixels_exactly`, `raster_splits_pixels_by_area`, `raster_fills_by_winding`, `raster_places_a_glyph_bitmap`, `atlas_packs_each_glyph_once`, `layout_places_glyphs_with_kerning_and_lines`, `pixel_font_lands_on_whole_pixels`.
