@@ -612,6 +612,7 @@ void shade::check_declare ( checker& state, node* declared ) {
 
 		made->declared = each;
 		made->constant = declared->constant;
+		each->refers = made;
 
 		if ( type_is_opaque ( of ) )
 			fail ( *state.report, each->where, "textures, samplers and buffers are declared outside functions" );

@@ -154,17 +154,12 @@ int32_t shade::texture_coordinates ( const type* texture, bool with_layer ) {
 const shade::type* shade::intrinsic_check ( checker& state, node*& slot, intrinsic which ) {
 
 	node* made = slot;
-	node** arguments [ 8 ] = { };
 	int32_t count = 0;
 	bool broken = false;
 
 	for ( node** at = &made->first; *at; at = &( *at )->next ) {
 
 		broken = check_expression ( state, *at )->kind == type_kind::BROKEN || broken;
-
-		if ( count < 8 )
-			arguments [ count ] = at;
-
 		count++;
 
 	}
@@ -189,7 +184,16 @@ const shade::type* shade::intrinsic_check ( checker& state, node*& slot, intrins
 
 	};
 
-	auto arg = [ & ] ( int32_t i ) -> node*& { return *arguments [ i ]; };
+	auto arg = [ & ] ( int32_t i ) -> node*& {
+
+		node** at = &made->first;
+
+		for ( int32_t k = 0; k < i; k++ )
+			at = &( *at )->next;
+
+		return *at;
+
+	};
 	const type* broken_type = state.types.broken;
 	const type* real = type_number ( state.types, scalar::FLOAT, 1 );
 

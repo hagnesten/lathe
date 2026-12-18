@@ -119,6 +119,8 @@ bool shade::fold_convert ( uint32_t bits, scalar from, scalar to, uint32_t& out 
 shade::node* shade::convert_node ( checker& state, node* from, const type* to ) {
 
 	uint32_t bits = 0;
+	node* next = from->next;
+	spot where = from->where;
 
 	if ( to->kind == type_kind::SCALAR && node_known ( from, bits ) ) {
 
@@ -126,25 +128,27 @@ shade::node* shade::convert_node ( checker& state, node* from, const type* to ) 
 
 		if ( fold_convert ( bits, from->of->of, to->of, out ) ) {
 
-			node* made = value_node ( state, to, out, from->where );
+			*from = *value_node ( state, to, out, where );
+			from->next = next;
 
-			made->next = from->next;
-			from->next = nullptr;
-
-			return made;
+			return from;
 
 		}
 
 	}
 
-	node* made = node_new ( *state.memory, node_kind::CONVERT, from->where );
+	node* inner = node_new ( *state.memory, from->kind, where );
 
-	made->first = from;
-	made->of = to;
-	made->next = from->next;
-	from->next = nullptr;
+	*inner = *from;
+	inner->next = nullptr;
+	*from = node ( );
+	from->kind = node_kind::CONVERT;
+	from->where = where;
+	from->first = inner;
+	from->of = to;
+	from->next = next;
 
-	return made;
+	return from;
 
 }
 
@@ -558,6 +562,18 @@ const shade::type* shade::check_binary ( checker& state, node*& slot ) {
 	uint32_t x = 0;
 	uint32_t y = 0;
 	uint32_t out = 0;
+
+	if ( ( operation == token_kind::AND_AND || operation == token_kind::BAR_BAR ) && result->kind == type_kind::SCALAR && node_known ( made->first, x ) ) {
+
+		bool decided = operation == token_kind::AND_AND ? x == 0 : x != 0;
+		node* kept = decided ? value_node ( state, result, x != 0 ? 1u : 0u, made->where ) : made->second;
+
+		kept->next = made->next;
+		slot = kept;
+
+		return result;
+
+	}
 
 	if ( result->kind == type_kind::SCALAR && node_known ( made->first, x ) && node_known ( made->second, y ) && fold_binary ( operation, x, y, made->first->of->of, out ) ) {
 
