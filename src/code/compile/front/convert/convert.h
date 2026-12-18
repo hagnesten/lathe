@@ -1,0 +1,50 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+#define CONVERT_EXACT 0
+#define CONVERT_PROMOTION 1
+#define CONVERT_STANDARD 2
+#define CONVERT_NONE -1
+
+namespace code {
+
+	operand convert_constant ( int32_t type, int64_t number );
+
+	operand convert_real ( int32_t type, double real );
+
+	operand convert_bool ( bool value );
+
+	operand convert_value ( translation& t, const operand& from );
+
+	int32_t convert_materialize ( translation& t, const operand& from );
+
+	operand convert_address ( translation& t, const operand& from );
+
+	int64_t convert_wrap ( const translation& t, int64_t value, int32_t type );
+
+	int32_t convert_promote ( translation& t, int32_t type );
+
+	int32_t convert_common ( translation& t, int32_t a, int32_t b );
+
+	operand convert_to ( translation& t, const operand& from, int32_t to, int32_t place, bool cast );
+
+	int32_t convert_rank ( translation& t, const operand& from, int32_t to );
+
+	bool convert_is_null ( const translation& t, const operand& from );
+
+	bool convert_condition ( translation& t, const operand& from, int32_t place, int32_t& value, int32_t& known );
+
+	operand convert_from_condition ( translation& t, int32_t value, int32_t known );
+
+	int32_t convert_bool_value ( translation& t, const operand& from, int32_t place );
+
+	operand convert_arithmetic ( translation& t, const operand& from, int32_t to );
+
+	double convert_float_value ( const translation& t, const operand& from );
+
+	int64_t convert_float_to_integer ( double value, int32_t size, bool is_signed );
+
+	bool convert_same_unqualified ( translation& t, int32_t a, int32_t b );
+
+}

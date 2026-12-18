@@ -1,0 +1,49 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	void scopes_start ( translation& t );
+
+	int32_t scopes_add ( translation& t, scope_kind kind, int32_t parent, int32_t name, int32_t entity );
+
+	uint64_t scopes_key ( int32_t scope, int32_t name );
+
+	int32_t scopes_declare ( translation& t, int32_t scope, int32_t name, symbol_kind kind );
+
+	int32_t scopes_head ( const translation& t, int32_t scope, int32_t name );
+
+	int32_t scopes_find_here ( const translation& t, int32_t scope, int32_t name );
+
+	int32_t scopes_find_used ( const translation& t, int32_t scope, int32_t name, int32_t depth );
+
+	int32_t scopes_find ( const translation& t, int32_t from, int32_t name );
+
+	int32_t scopes_enclosing_namespace ( const translation& t, int32_t scope );
+
+	int32_t scopes_record_of ( const translation& t, int32_t scope );
+
+	int32_t scopes_function_of ( const translation& t, int32_t scope );
+
+	void scopes_write_name ( const translation& t, int32_t scope, stock::writer& out );
+
+	void scopes_write_type ( const translation& t, int32_t type, stock::writer& out );
+
+	void scopes_write_arguments ( const translation& t, const template_argument* arguments, int32_t count, stock::writer& out );
+
+	stock::text scopes_type_text ( const translation& t, int32_t type );
+
+	int64_t scopes_size ( translation& t, int32_t type );
+
+	int32_t scopes_align ( translation& t, int32_t type );
+
+	bool scopes_complete ( translation& t, int32_t type, int32_t place );
+
+	void scopes_layout ( translation& t, int32_t record_index );
+
+	int32_t scopes_field ( const translation& t, int32_t record_index, int32_t name );
+
+	bool scopes_trivial_return ( const translation& t, int32_t type );
+
+}

@@ -64,11 +64,62 @@
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\calls">
+      <UniqueIdentifier>{DA32DF68-5200-0F7A-B4EE-FB809AA5622D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\convert">
+      <UniqueIdentifier>{2498485E-FC6F-4277-CFA2-502E50A9494E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\declarations">
+      <UniqueIdentifier>{97D1C0B4-164A-C88C-1F77-38CF16566493}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\entities">
+      <UniqueIdentifier>{29688237-A1C8-0772-5E2E-2BB51A8EDE08}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\expand">
       <UniqueIdentifier>{2E4AD06A-917C-3663-04CB-B47C7EBBF774}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\expressions">
+      <UniqueIdentifier>{93DBEB86-F592-053E-2599-A8DE4E10B6A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\initialize">
+      <UniqueIdentifier>{1141EE05-004A-0A75-D16D-84ECB1807FA4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\lower">
+      <UniqueIdentifier>{B3EF9A46-0DC1-14DB-48AA-DE1685D81A9D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\names">
       <UniqueIdentifier>{4FB7CCD4-038A-2441-7002-D6BC429F5B9F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\qualify">
+      <UniqueIdentifier>{C7DADEE3-08B4-E9BA-2AE1-2AD80E61505C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\reader">
+      <UniqueIdentifier>{BE24B4AE-74FC-FF03-DB21-1D86FEC76AC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\scopes">
+      <UniqueIdentifier>{2190F2B6-B811-BBF0-67EC-1E4E8DDF5F1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\statements">
+      <UniqueIdentifier>{3DFBD797-6AA1-0149-1787-90B3DB9CFBD8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\templates">
+      <UniqueIdentifier>{AB522B9A-3C21-3BF5-C0E3-3478D16A82A7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\translate">
+      <UniqueIdentifier>{1A0FA2FA-019C-5608-089A-F2E4710F442C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\types">
+      <UniqueIdentifier>{D4629E99-812C-23ED-9F69-AEBA35DF7390}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\unit">
+      <UniqueIdentifier>{002D6162-4117-DE27-B4B7-ACD72FD8D574}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle">
+      <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\ir">
+      <UniqueIdentifier>{3D977A7C-BFE1-6B4E-197C-EB41DC7429A0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\live">
       <UniqueIdentifier>{C4CF31E8-5A9A-A728-9E22-F7D055A8E894}</UniqueIdentifier>
@@ -1479,11 +1530,53 @@
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\calls\calls.cpp">
+      <Filter>src\code\compile\front\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\convert\convert.cpp">
+      <Filter>src\code\compile\front\convert</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\declarations\declarations.cpp">
+      <Filter>src\code\compile\front\declarations</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\expand\expand.cpp">
       <Filter>src\code\compile\front\expand</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\expressions\expressions.cpp">
+      <Filter>src\code\compile\front\expressions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\initialize\initialize.cpp">
+      <Filter>src\code\compile\front\initialize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\lower\lower.cpp">
+      <Filter>src\code\compile\front\lower</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\names\names.cpp">
       <Filter>src\code\compile\front\names</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\qualify\qualify.cpp">
+      <Filter>src\code\compile\front\qualify</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\reader\reader.cpp">
+      <Filter>src\code\compile\front\reader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\scopes\scopes.cpp">
+      <Filter>src\code\compile\front\scopes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\statements\statements.cpp">
+      <Filter>src\code\compile\front\statements</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\templates\templates.cpp">
+      <Filter>src\code\compile\front\templates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\translate\translate.cpp">
+      <Filter>src\code\compile\front\translate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\types\types.cpp">
+      <Filter>src\code\compile\front\types</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\ir\ir.cpp">
+      <Filter>src\code\compile\middle\ir</Filter>
     </ClCompile>
     <ClCompile Include="src\code\live\checks\checks.cpp">
       <Filter>src\code\live\checks</Filter>
@@ -2648,11 +2741,59 @@
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\calls\calls.h">
+      <Filter>src\code\compile\front\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\convert\convert.h">
+      <Filter>src\code\compile\front\convert</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\declarations\declarations.h">
+      <Filter>src\code\compile\front\declarations</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\entities\entities.h">
+      <Filter>src\code\compile\front\entities</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\expand\expand.h">
       <Filter>src\code\compile\front\expand</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\expressions\expressions.h">
+      <Filter>src\code\compile\front\expressions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\initialize\initialize.h">
+      <Filter>src\code\compile\front\initialize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\lower\lower.h">
+      <Filter>src\code\compile\front\lower</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\names\names.h">
       <Filter>src\code\compile\front\names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\qualify\qualify.h">
+      <Filter>src\code\compile\front\qualify</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\reader\reader.h">
+      <Filter>src\code\compile\front\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\scopes\scopes.h">
+      <Filter>src\code\compile\front\scopes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\statements\statements.h">
+      <Filter>src\code\compile\front\statements</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\templates\templates.h">
+      <Filter>src\code\compile\front\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\translate\translate.h">
+      <Filter>src\code\compile\front\translate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\types\types.h">
+      <Filter>src\code\compile\front\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\unit\unit.h">
+      <Filter>src\code\compile\front\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\ir\ir.h">
+      <Filter>src\code\compile\middle\ir</Filter>
     </ClInclude>
     <ClInclude Include="src\code\live\checks\checks.h">
       <Filter>src\code\live\checks</Filter>

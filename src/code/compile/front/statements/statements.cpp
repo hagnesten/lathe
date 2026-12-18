@@ -1,0 +1,1944 @@
+#include "code/compile/front/statements/statements.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/templates/templates.h"
+#include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/expressions/expressions.h"
+#include "code/compile/front/initialize/initialize.h"
+
+int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t outer ) {
+
+	int32_t ir = t.module.functions.count ( );
+
+	t.module.functions.emplace ( );
+
+	int32_t symbol = calls_symbol ( t, function_index );
+	const function one = t.functions [ function_index ];
+	bool member = calls_is_member ( t, function_index );
+	const type_entry type = types_at ( t.types, one.type );
+	int32_t result = type.base;
+	bool deduce = types_kind ( t.types, result ) == type_kind::AUTO;
+
+	if ( !deduce && types_is_record ( t.types, result ) )
+		scopes_complete ( t, result, one.place );
+
+	bool memory = !deduce && calls_memory_result ( t, result, member );
+	ir_function& made = t.module.functions [ ir ];
+
+	t.module.symbols [ symbol ].function = ir;
+	t.module.symbols [ symbol ].defined = true;
+	t.module.symbols [ symbol ].kind = ir_symbol_kind::FUNCTION;
+	made.symbol = symbol;
+	made.line = t.tokens [ one.body_first >= 0 ? one.body_first : one.place ].line;
+
+	if ( member )
+		made.parameters.push ( ir_type::I64 );
+
+	if ( memory )
+		made.parameters.push ( ir_type::I64 );
+
+	for ( int32_t i = 0; i < type.count; i++ )
+		made.parameters.push ( calls_abi_type ( t, t.types.lists [ type.first + i ] ) );
+
+	made.result = deduce ? ir_type::NONE : calls_result_type ( t, result, member );
+	made.entry = ir_block_add ( made );
+	ir_block_enter ( made, made.entry );
+
+	int32_t index = t.emissions.count ( );
+	emission& here = t.emissions.emplace ( );
+
+	here.function = function_index;
+	here.ir = ir;
+	here.outer = outer;
+	here.result_type = result;
+	here.memory_result = memory;
+	here.deduce_result = deduce;
+	t.emit = index;
+
+	int32_t next = 0;
+
+	if ( member ) {
+
+		int32_t record_type = t.records [ one.record ].type;
+
+		t.emissions [ index ].this_value = ir_parameter ( t.module.functions [ ir ], 0 );
+		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, record_type, ( one.flags & FUNCTION_CONST ) ? TYPES_CONST : 0 ) );
+		next = 1;
+
+	}
+
+	if ( memory )
+		t.emissions [ index ].sret = ir_parameter ( t.module.functions [ ir ], next++ );
+
+	int32_t scope = scopes_add ( t, scope_kind::PARAMETERS, one.context, -1, function_index );
+
+	t.current = scope;
+	t.emissions [ index ].closure_scope = scope;
+
+	for ( int32_t i = 0; i < type.count; i++ ) {
+
+		int32_t name = i < one.parameter_names.count ( ) ? one.parameter_names [ i ] : -1;
+		int32_t parameter_type = t.types.lists [ type.first + i ];
+		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
+
+		if ( name < 0 )
+			continue;
+
+		int32_t variable_index = t.variables.count ( );
+		variable& made_variable = t.variables.emplace ( );
+
+		made_variable.name = name;
+		made_variable.type = parameter_type;
+		made_variable.storage = storage_kind::PARAMETER;
+		made_variable.emission = index;
+		made_variable.place = one.place;
+
+		if ( types_is_reference ( t.types, parameter_type ) ) {
+
+			int32_t slot = lower_slot ( t, 8, 8 );
+
+			lower_store ( t, slot, value );
+			t.variables [ variable_index ].address = slot;
+			t.variables [ variable_index ].reference = true;
+
+		} else if ( types_is_record ( t.types, parameter_type ) ) {
+
+			int64_t size = scopes_size ( t, parameter_type );
+
+			if ( size == 1 || size == 2 || size == 4 || size == 8 ) {
+
+				int32_t slot = lower_slot ( t, size, scopes_align ( t, parameter_type ) );
+
+				lower_store ( t, slot, value );
+				t.variables [ variable_index ].address = slot;
+
+			} else {
+
+				t.variables [ variable_index ].address = value;
+
+			}
+
+		} else {
+
+			int64_t size = scopes_size ( t, parameter_type );
+			int32_t slot = lower_slot ( t, size > 0 ? size : 8, scopes_align ( t, parameter_type ) );
+
+			lower_store ( t, slot, value );
+			t.variables [ variable_index ].address = slot;
+
+		}
+
+		int32_t declared = scopes_declare ( t, scope, name, symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = variable_index;
+		t.symbols [ declared ].type = parameter_type;
+
+	}
+
+	return index;
+
+}
+
+void code::statements_end ( translation& t ) {
+
+	emission& here = t.emissions [ t.emit ];
+	ir_function& made = t.module.functions [ here.ir ];
+
+	if ( here.deduce_result ) {
+
+		here.deduce_result = false;
+		here.result_type = types_builtin ( type_kind::VOID );
+		made.result = ir_type::NONE;
+
+		const type_entry type = types_at ( t.types, t.functions [ here.function ].type );
+		stock::list < int32_t > parameters;
+
+		parameters.add ( t.types.lists.data ( ) + type.first, type.count );
+		t.functions [ here.function ].type = types_function ( t.types, here.result_type, parameters.data ( ), parameters.count ( ), false );
+
+	}
+
+	if ( !ir_block_open ( made ) )
+		return;
+
+	if ( types_kind ( t.types, here.result_type ) == type_kind::VOID )
+		ir_return ( made, -1 );
+	else
+		ir_add ( made, ir_op::TRAP, ir_type::NONE );
+
+}
+
+void code::statements_function ( translation& t, int32_t function_index ) {
+
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+	int32_t previous = t.emit;
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	t.discard = false;
+	t.pattern = false;
+	t.functions [ function_index ].emitted = true;
+	statements_begin ( t, function_index, -1 );
+	t.at = t.functions [ function_index ].body_first;
+	statements_block ( t );
+	statements_end ( t );
+	t.emit = previous;
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+}
+
+void code::statements_lambda ( translation& t, int32_t function_index, int32_t record_index, stock::list < int32_t >& captures, int32_t capture_default ) {
+
+	int32_t previous = t.emit;
+	int32_t current = t.current;
+	bool discard = t.discard;
+
+	t.discard = false;
+
+	int32_t index = statements_begin ( t, function_index, previous );
+
+	t.emissions [ index ].closure_record = record_index;
+	t.emissions [ index ].capture_default = capture_default;
+
+	for ( int32_t i = 0; i < captures.count ( ); i += 3 ) {
+
+		const variable outer = t.variables [ captures [ i ] ];
+		bool by_reference = captures [ i + 2 ] != 0;
+		int32_t referred = types_referred ( t.types, outer.type );
+		int32_t made_index = t.variables.count ( );
+		variable& made = t.variables.emplace ( );
+
+		made.name = outer.name;
+		made.type = by_reference ? types_reference ( t.types, referred ) : types_qualified ( t.types, referred, TYPES_CONST );
+		made.storage = storage_kind::CAPTURE;
+		made.emission = index;
+		made.reference = by_reference;
+		made.number = t.fields [ captures [ i + 1 ] ].offset;
+		made.place = outer.place;
+
+		int32_t declared = scopes_declare ( t, t.emissions [ index ].closure_scope, outer.name, symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = made_index;
+		t.symbols [ declared ].type = t.variables [ made_index ].type;
+
+	}
+
+	t.at = t.functions [ function_index ].body_first;
+	statements_block ( t );
+	statements_end ( t );
+	t.functions [ function_index ].body_end = t.at;
+	t.functions [ function_index ].emitted = true;
+
+	for ( int32_t value : t.emissions [ index ].captured )
+		captures.push ( value );
+
+	t.emit = previous;
+	t.current = current;
+	t.discard = discard;
+
+}
+
+void code::statements_block ( translation& t ) {
+
+	if ( !read_expect ( t, "{" ) )
+		return;
+
+	int32_t saved = t.current;
+
+	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
+
+		int32_t before = t.at;
+
+		statements_one ( t );
+
+		if ( t.at == before )
+			t.at++;
+
+	}
+
+	read_expect ( t, "}" );
+	t.current = saved;
+
+}
+
+void code::statements_one ( translation& t ) {
+
+	if ( !read_step ( t ) || !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return;
+
+	}
+
+	read_attributes ( t );
+
+	int32_t place = t.at;
+	const piece& one = read_peek ( t );
+
+	if ( piece_mark ( one, "{" ) ) {
+
+		statements_block ( t );
+
+	} else if ( piece_mark ( one, ";" ) ) {
+
+		t.at++;
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_IF ) {
+
+		statements_if ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_WHILE ) {
+
+		statements_while ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_DO ) {
+
+		statements_do ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_FOR ) {
+
+		statements_for ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_SWITCH ) {
+
+		statements_switch ( t );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_CASE || one.name == KEYWORD_DEFAULT ) ) {
+
+		statements_case ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_RETURN ) {
+
+		statements_return ( t );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_BREAK || one.name == KEYWORD_CONTINUE ) ) {
+
+		bool is_break = one.name == KEYWORD_BREAK;
+		emission& here = t.emissions [ t.emit ];
+
+		t.at++;
+
+		if ( is_break ? here.breaks.empty ( ) : here.continues.empty ( ) )
+			read_problem ( t, place, is_break ? "break is not inside a loop or a switch" : "continue is not inside a loop" );
+		else
+			lower_jump ( t, is_break ? here.breaks.back ( ) : here.continues.back ( ) );
+
+		read_expect ( t, ";" );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_GOTO || one.name == KEYWORD_TRY || one.name == KEYWORD_ASM || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+
+		read_problem ( t, place, one.name == KEYWORD_GOTO ? "goto is not supported" : one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : one.name == KEYWORD_ASM ? "use __asm { } for inline assembly" : "coroutines are not supported yet" );
+		read_skip_statement ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_STATIC_ASSERT ) {
+
+		declarations_static_assert ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_USING ) {
+
+		declarations_using ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name >= KEYWORD_FINAL && read_mark ( t, ":", 1 ) ) {
+
+		read_problem ( t, place, "labels are not supported" );
+		t.at += 2;
+
+	} else if ( statements_starts_declaration ( t ) ) {
+
+		statements_declaration ( t );
+
+	} else {
+
+		operand value = expressions_parse ( t );
+
+		if ( expressions_is_bad ( value ) || !read_expect ( t, ";" ) )
+			read_skip_statement ( t );
+
+	}
+
+	read_leave ( t );
+
+}
+
+bool code::statements_starts_declaration ( translation& t ) {
+
+	const piece& one = read_peek ( t );
+
+	if ( one.kind != token_kind::NAME && !piece_mark ( one, "::" ) )
+		return false;
+
+	if ( one.kind == token_kind::NAME && one.name >= 0 && one.name < KEYWORD_FINAL )
+		return qualify_starts_type ( t );
+
+	int32_t start = t.at;
+	int32_t type = 0;
+
+	if ( !qualify_type ( t, type ) ) {
+
+		t.at = start;
+
+		return false;
+
+	}
+
+	bool declaration = false;
+	const piece& next = read_peek ( t );
+
+	if ( next.kind == token_kind::NAME && next.name >= KEYWORD_FINAL ) {
+
+		declaration = true;
+
+	} else if ( piece_mark ( next, "*" ) || piece_mark ( next, "&" ) || piece_mark ( next, "&&" ) ) {
+
+		const piece& after = read_peek ( t, 1 );
+
+		declaration = ( after.kind == token_kind::NAME && ( after.name >= KEYWORD_FINAL || after.name == KEYWORD_CONST ) ) || piece_mark ( after, "*" ) || piece_mark ( after, "&" );
+
+	} else if ( piece_mark ( next, "(" ) ) {
+
+		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 );
+
+	} else if ( next.kind == token_kind::NAME && next.name == KEYWORD_CONST ) {
+
+		declaration = true;
+
+	}
+
+	t.at = start;
+
+	return declaration;
+
+}
+
+int32_t code::statements_local ( translation& t, int32_t name, int32_t type, int32_t place ) {
+
+	int64_t size = scopes_size ( t, type );
+
+	if ( size < 0 ) {
+
+		scopes_complete ( t, type, place );
+		size = 8;
+
+	}
+
+	int32_t index = t.variables.count ( );
+	variable& made = t.variables.emplace ( );
+
+	made.name = name;
+	made.type = type;
+	made.storage = storage_kind::LOCAL;
+	made.emission = t.emit;
+	made.place = place;
+	made.address = lower_slot ( t, size, scopes_align ( t, type ) );
+
+	if ( types_kind ( t.types, type ) == type_kind::ARRAY && t.emit >= 0 )
+		t.emissions [ t.emit ].has_arrays = true;
+
+	if ( name >= 0 ) {
+
+		int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = index;
+		t.symbols [ declared ].type = type;
+
+	}
+
+	return index;
+
+}
+
+int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place ) {
+
+	if ( value.kind == operand_kind::ADDRESS && !value.lvalue && types_is_record ( t.types, type ) && convert_same_unqualified ( t, value.type, type ) ) {
+
+		int32_t index = t.variables.count ( );
+		variable& made = t.variables.emplace ( );
+
+		made.name = name;
+		made.type = type;
+		made.storage = storage_kind::LOCAL;
+		made.emission = t.emit;
+		made.place = place;
+		made.address = value.value;
+
+		if ( name >= 0 ) {
+
+			int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::VARIABLE );
+
+			t.symbols [ declared ].entity = index;
+			t.symbols [ declared ].type = type;
+
+		}
+
+		return index;
+
+	}
+
+	int32_t index = statements_local ( t, name, type, place );
+	init_place at;
+
+	at.address = t.variables [ index ].address;
+	initialize_from ( t, at, type, value, place );
+
+	return index;
+
+}
+
+int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place ) {
+
+	int32_t referred = types_referred ( t.types, type );
+	int32_t address = -1;
+
+	if ( expressions_is_bad ( value ) )
+		return -1;
+
+	if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
+
+		if ( !value.lvalue && types_kind ( t.types, type ) == type_kind::REFERENCE && !types_is_const ( t.types, referred ) ) {
+
+			read_problem ( t, place, "a reference that is not const cannot bind to a temporary" );
+
+			return -1;
+
+		}
+
+		if ( types_is_const ( t.types, value.type ) && !types_is_const ( t.types, referred ) ) {
+
+			read_problem ( t, place, "this reference would drop const" );
+
+			return -1;
+
+		}
+
+		address = value.value;
+
+	} else {
+
+		if ( types_kind ( t.types, type ) == type_kind::REFERENCE && !types_is_const ( t.types, referred ) ) {
+
+			read_problem ( t, place, "a reference that is not const needs a value of its own type" );
+
+			return -1;
+
+		}
+
+		operand temporary = expressions_temporary ( t, referred, place );
+
+		if ( expressions_is_bad ( temporary ) )
+			return -1;
+
+		expressions_store ( t, temporary.value, referred, value, place );
+		address = temporary.value;
+
+	}
+
+	int32_t index = t.variables.count ( );
+	variable& made = t.variables.emplace ( );
+
+	made.name = name;
+	made.type = type;
+	made.storage = storage_kind::LOCAL;
+	made.emission = t.emit;
+	made.place = place;
+	made.reference = true;
+	made.address = lower_slot ( t, 8, 8 );
+	lower_store ( t, t.variables [ index ].address, address );
+
+	if ( name >= 0 ) {
+
+		int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = index;
+		t.symbols [ declared ].type = type;
+
+	}
+
+	return index;
+
+}
+
+void code::statements_declaration ( translation& t ) {
+
+	specifiers given;
+	int32_t place = t.at;
+
+	if ( !declarations_specifiers ( t, given ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( given.is_static && !given.is_constexpr ) {
+
+		read_problem ( t, place, "static local variables are not supported; keep state in the world" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( given.type == 0 ) {
+
+		read_problem ( t, place, "expected a type" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( read_take_mark ( t, ";" ) )
+		return;
+
+	bool is_auto = types_kind ( t.types, types_unqualified ( t.types, given.type ) ) == type_kind::AUTO;
+
+	for ( ;; ) {
+
+		if ( is_auto && ( read_mark ( t, "[" ) || ( ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) && read_mark ( t, "[", 1 ) ) ) ) {
+
+			bool by_reference = !read_mark ( t, "[" );
+
+			if ( by_reference )
+				t.at++;
+
+			statements_structured ( t, by_reference, nullptr, place );
+
+			return;
+
+		}
+
+		declarator named;
+
+		if ( !declarations_declarator ( t, given.type, named, false ) ) {
+
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		if ( given.is_typedef ) {
+
+			int32_t made = scopes_declare ( t, t.current, named.name, symbol_kind::TYPE );
+
+			t.symbols [ made ].type = named.type;
+
+		} else if ( types_kind ( t.types, named.type ) == type_kind::FUNCTION ) {
+
+			read_problem ( t, named.place, "local function declarations are not supported" );
+
+		} else {
+
+			int32_t type = named.type;
+			const type_entry& shape = types_at ( t.types, type );
+			int32_t inner = types_referred ( t.types, type );
+			bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
+
+			if ( deduced || types_is_reference ( t.types, type ) ) {
+
+				operand value;
+
+				if ( read_take_mark ( t, "=" ) ) {
+
+					value = read_mark ( t, "{" ) ? expressions_bad ( ) : expressions_assignment ( t );
+
+				} else if ( read_take_mark ( t, "{" ) ) {
+
+					value = expressions_assignment ( t );
+					read_expect ( t, "}" );
+
+				} else {
+
+					read_problem ( t, named.place, deduced ? "auto needs a value to start from" : "a reference needs a value to refer to" );
+
+				}
+
+				if ( expressions_is_bad ( value ) ) {
+
+					read_skip_statement ( t );
+
+					return;
+
+				}
+
+				if ( !deduced ) {
+
+					statements_bind_reference ( t, named.name, type, value, named.place );
+
+				} else if ( shape.kind == type_kind::REFERENCE || shape.kind == type_kind::RVALUE ) {
+
+					bool keep_const = types_is_const ( t.types, inner );
+					int32_t referred = types_qualified ( t.types, value.type, keep_const ? TYPES_CONST : 0 );
+
+					if ( shape.kind == type_kind::RVALUE && !value.lvalue )
+						statements_adopt ( t, named.name, types_unqualified ( t.types, value.type ), value, named.place );
+					else
+						statements_bind_reference ( t, named.name, types_reference ( t.types, referred ), value, named.place );
+
+				} else {
+
+					operand plain = types_is_record ( t.types, value.type ) ? value : convert_value ( t, value );
+					int32_t made_type = types_unqualified ( t.types, plain.type );
+
+					if ( value.kind == operand_kind::OVERLOADS ) {
+
+						read_problem ( t, named.place, "auto cannot hold a function name yet" );
+						read_skip_statement ( t );
+
+						return;
+
+					}
+
+					if ( types_is_const ( t.types, inner ) )
+						made_type = types_qualified ( t.types, made_type, TYPES_CONST );
+
+					statements_adopt ( t, named.name, made_type, plain, named.place );
+
+				}
+
+			} else {
+
+				if ( shape.kind == type_kind::ARRAY && shape.length < 0 ) {
+
+					int64_t length = -1;
+
+					if ( read_mark ( t, "=" ) && read_mark ( t, "{", 1 ) ) {
+
+						t.at++;
+						length = initialize_count ( t );
+						t.at--;
+
+					} else if ( read_mark ( t, "{" ) ) {
+
+						length = initialize_count ( t );
+
+					} else if ( read_mark ( t, "=" ) && read_peek ( t, 1 ).kind == token_kind::STRING ) {
+
+						stock::text value;
+
+						string_value ( read_peek ( t, 1 ).letters, read_peek ( t, 1 ).size, value );
+						length = value.size ( ) + 1;
+
+					}
+
+					if ( length <= 0 ) {
+
+						read_problem ( t, named.place, "an array without a size needs values to count" );
+						read_skip_statement ( t );
+
+						return;
+
+					}
+
+					type = types_array ( t.types, shape.base, length );
+
+				}
+
+				int32_t index = statements_local ( t, named.name, type, named.place );
+
+				initialize_local ( t, t.variables [ index ].address, type, named.place );
+
+			}
+
+		}
+
+		if ( read_failed ( t ) ) {
+
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		if ( read_take_mark ( t, "," ) )
+			continue;
+
+		if ( !read_expect ( t, ";" ) )
+			read_skip_statement ( t );
+
+		return;
+
+	}
+
+}
+
+int32_t code::statements_std_template ( translation& t, const char* name ) {
+
+	if ( t.std_scope < 0 )
+		return -1;
+
+	int32_t found = scopes_find_here ( t, t.std_scope, names_intern ( t.names, name ) );
+
+	if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TEMPLATE )
+		return -1;
+
+	return t.symbols [ found ].entity;
+
+}
+
+void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >& names, const stock::list < int32_t >& places, const operand& whole, int32_t place ) {
+
+	int32_t type = types_unqualified ( t.types, whole.type );
+	const type_entry shape = types_at ( t.types, type );
+	uint8_t qualifiers = types_at ( t.types, whole.type ).qualifiers;
+
+	if ( shape.kind == type_kind::ARRAY ) {
+
+		if ( shape.length != names.count ( ) ) {
+
+			read_problem ( t, place, "the number of names does not match the array" );
+
+			return;
+
+		}
+
+		int64_t size = scopes_size ( t, shape.base );
+
+		for ( int32_t i = 0; i < names.count ( ); i++ ) {
+
+			operand element;
+
+			element.kind = operand_kind::ADDRESS;
+			element.lvalue = true;
+			element.type = shape.base;
+			element.value = lower_offset ( t, whole.value, i * size );
+			statements_bind_reference ( t, names [ i ], types_reference ( t.types, shape.base ), element, places [ i ] );
+
+		}
+
+		return;
+
+	}
+
+	if ( shape.kind != type_kind::RECORD ) {
+
+		read_problem ( t, place, "structured bindings need an array or a class" );
+
+		return;
+
+	}
+
+	int32_t size_template = statements_std_template ( t, "tuple_size" );
+	int32_t count = -1;
+
+	if ( size_template >= 0 ) {
+
+		stock::list < template_argument > raw;
+		stock::list < template_argument > arguments;
+		template_argument one;
+
+		one.kind = argument_kind::TYPE;
+		one.type = type;
+		raw.push ( one );
+
+		if ( templates_normalize ( t, size_template, raw, arguments, place ) ) {
+
+			int32_t size_type = templates_instantiate ( t, size_template, arguments.data ( ), arguments.count ( ), place );
+			const type_entry& size_shape = types_at ( t.types, size_type );
+
+			if ( size_shape.kind == type_kind::RECORD && t.records [ size_shape.entity ].complete ) {
+
+				int32_t found = scopes_find_here ( t, t.records [ size_shape.entity ].members, names_intern ( t.names, "value" ) );
+
+				if ( found >= 0 && ( t.symbols [ found ].kind == symbol_kind::ENUMERATOR || t.symbols [ found ].kind == symbol_kind::VALUE ) )
+					count = static_cast < int32_t > ( t.symbols [ found ].value );
+
+			}
+
+		}
+
+	}
+
+	if ( count < 0 ) {
+
+		const record& made = t.records [ shape.entity ];
+
+		if ( made.fields.count ( ) != names.count ( ) ) {
+
+			read_problem ( t, place, "the number of names does not match the class's fields" );
+
+			return;
+
+		}
+
+		for ( int32_t i = 0; i < names.count ( ); i++ ) {
+
+			const field member = t.fields [ t.records [ shape.entity ].fields [ i ] ];
+			operand element;
+
+			element.kind = operand_kind::ADDRESS;
+			element.lvalue = true;
+			element.type = types_qualified ( t.types, member.type, qualifiers );
+			element.value = lower_offset ( t, whole.value, member.offset );
+			statements_bind_reference ( t, names [ i ], types_reference ( t.types, element.type ), element, places [ i ] );
+
+		}
+
+		return;
+
+	}
+
+	if ( count != names.count ( ) ) {
+
+		stock::writer message;
+
+		message.add ( "this binds " ).number ( names.count ( ) ).add ( " names but the type has " ).number ( count ).add ( " parts" );
+		read_problem ( t, place, message );
+
+		return;
+
+	}
+
+	int32_t element_template = statements_std_template ( t, "tuple_element" );
+	int32_t get_name = names_intern ( t.names, "get" );
+	int32_t getter = scopes_find_here ( t, t.records [ shape.entity ].members, get_name );
+
+	if ( element_template < 0 || getter < 0 || t.symbols [ getter ].kind != symbol_kind::TEMPLATE ) {
+
+		read_problem ( t, place, "a tuple-like class needs std::tuple_element and a member get < i > ( )" );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		stock::list < template_argument > raw;
+		stock::list < template_argument > arguments;
+		template_argument index;
+		template_argument whole_type;
+
+		index.kind = argument_kind::VALUE;
+		index.type = types_builtin ( type_kind::ULLONG );
+		index.value = i;
+		whole_type.kind = argument_kind::TYPE;
+		whole_type.type = type;
+		raw.push ( index );
+		raw.push ( whole_type );
+
+		if ( !templates_normalize ( t, element_template, raw, arguments, place ) )
+			return;
+
+		int32_t element_record = templates_instantiate ( t, element_template, arguments.data ( ), arguments.count ( ), place );
+		const type_entry& element_shape = types_at ( t.types, element_record );
+
+		if ( element_shape.kind != type_kind::RECORD ) {
+
+			read_problem ( t, place, "std::tuple_element has no definition for this type" );
+
+			return;
+
+		}
+
+		int32_t found = scopes_find_here ( t, t.records [ element_shape.entity ].members, names_intern ( t.names, "type" ) );
+
+		if ( found < 0 || t.symbols [ found ].kind != symbol_kind::TYPE ) {
+
+			read_problem ( t, place, "std::tuple_element has no type member" );
+
+			return;
+
+		}
+
+		int32_t element_type = t.symbols [ found ].type;
+		operand callee;
+		stock::list < operand > none;
+		template_argument explicit_index = index;
+
+		callee.kind = operand_kind::OVERLOADS;
+		callee.symbol = getter;
+		callee.object = whole.value;
+		callee.object_type = whole.type;
+		callee.type = types_builtin ( type_kind::VOID );
+		callee.explicit_first = types_store_arguments ( t.types, &explicit_index, 1 );
+		callee.explicit_count = 1;
+
+		operand got = calls_invoke ( t, callee, none, places [ i ] );
+
+		if ( expressions_is_bad ( got ) )
+			return;
+
+		int32_t reference = types_is_reference ( t.types, element_type ) ? types_reference ( t.types, types_referred ( t.types, element_type ) ) : types_reference ( t.types, types_qualified ( t.types, element_type, TYPES_CONST ) );
+
+		if ( !types_is_reference ( t.types, element_type ) && got.kind == operand_kind::ADDRESS )
+			got.lvalue = true;
+
+		statements_bind_reference ( t, names [ i ], reference, got, places [ i ] );
+
+	}
+
+}
+
+void code::statements_structured ( translation& t, bool by_reference, const operand* given, int32_t place ) {
+
+	stock::list < int32_t > names;
+	stock::list < int32_t > places;
+
+	t.at++;
+
+	while ( !read_end ( t ) && !read_mark ( t, "]" ) ) {
+
+		places.push ( t.at );
+
+		int32_t name = read_name ( t );
+
+		if ( name < 0 ) {
+
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		names.push ( name );
+
+		if ( !read_take_mark ( t, "," ) )
+			break;
+
+	}
+
+	if ( !read_expect ( t, "]" ) || names.empty ( ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	operand value;
+
+	if ( given ) {
+
+		value = *given;
+
+	} else if ( read_take_mark ( t, "=" ) ) {
+
+		value = expressions_assignment ( t );
+
+	} else if ( read_take_mark ( t, "{" ) ) {
+
+		value = expressions_assignment ( t );
+		read_expect ( t, "}" );
+
+	} else {
+
+		read_problem ( t, place, "structured bindings need a value" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	if ( expressions_is_bad ( value ) ) {
+
+		if ( !given )
+			read_skip_statement ( t );
+
+		return;
+
+	}
+
+	operand whole = value;
+
+	if ( by_reference ) {
+
+		if ( value.kind != operand_kind::ADDRESS ) {
+
+			read_problem ( t, place, "auto& [ ] needs a value with an address" );
+
+			return;
+
+		}
+
+	} else if ( !( value.kind == operand_kind::ADDRESS && !value.lvalue ) ) {
+
+		operand copy = expressions_temporary ( t, value.type, place );
+
+		if ( expressions_is_bad ( copy ) )
+			return;
+
+		expressions_store ( t, copy.value, copy.type, value, place );
+		whole = copy;
+
+	}
+
+	whole.lvalue = true;
+	statements_bind_tuple ( t, names, places, whole, place );
+
+	if ( !given )
+		read_expect ( t, ";" );
+
+}
+
+bool code::statements_condition ( translation& t, int32_t& value, int32_t& known ) {
+
+	int32_t place = t.at;
+
+	if ( !read_expect ( t, "(" ) )
+		return false;
+
+	if ( statements_starts_declaration ( t ) ) {
+
+		read_problem ( t, t.at, "declarations inside conditions are not supported yet" );
+		read_skip_to ( t, ")" );
+		read_take_mark ( t, ")" );
+
+		return false;
+
+	}
+
+	operand condition = expressions_parse ( t );
+
+	if ( !read_expect ( t, ")" ) || expressions_is_bad ( condition ) )
+		return false;
+
+	return convert_condition ( t, condition, place, value, known );
+
+}
+
+void code::statements_if ( translation& t ) {
+
+	int32_t place = t.at;
+
+	t.at++;
+
+	bool constant = read_take ( t, KEYWORD_CONSTEXPR );
+	int32_t value = -1;
+	int32_t known = -1;
+
+	if ( !statements_condition ( t, value, known ) ) {
+
+		statements_one ( t );
+
+		if ( read_take ( t, KEYWORD_ELSE ) )
+			statements_one ( t );
+
+		return;
+
+	}
+
+	if ( constant && known < 0 )
+		read_problem ( t, place, "if constexpr needs a constant condition" );
+
+	if ( known >= 0 ) {
+
+		bool discard = t.discard;
+
+		t.discard = discard || known == 0;
+		statements_one ( t );
+		t.discard = discard;
+
+		if ( read_take ( t, KEYWORD_ELSE ) ) {
+
+			t.discard = discard || known == 1;
+			statements_one ( t );
+			t.discard = discard;
+
+		}
+
+		return;
+
+	}
+
+	int32_t yes = lower_block ( t );
+	int32_t no = lower_block ( t );
+	int32_t done = lower_block ( t );
+
+	lower_branch ( t, value, yes, no );
+	lower_enter ( t, yes );
+	statements_one ( t );
+	lower_jump ( t, done );
+	lower_enter ( t, no );
+
+	if ( read_take ( t, KEYWORD_ELSE ) )
+		statements_one ( t );
+
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+
+}
+
+void code::statements_loop_body ( translation& t, int32_t exit, int32_t step ) {
+
+	if ( t.emit < 0 ) {
+
+		statements_one ( t );
+
+		return;
+
+	}
+
+	t.emissions [ t.emit ].breaks.push ( exit );
+	t.emissions [ t.emit ].continues.push ( step );
+	statements_one ( t );
+	t.emissions [ t.emit ].breaks.pop ( );
+	t.emissions [ t.emit ].continues.pop ( );
+
+}
+
+void code::statements_while ( translation& t ) {
+
+	t.at++;
+
+	int32_t head = lower_block ( t );
+	int32_t body = lower_block ( t );
+	int32_t exit = lower_block ( t );
+
+	lower_jump ( t, head );
+	lower_enter ( t, head );
+
+	int32_t value = -1;
+	int32_t known = -1;
+
+	if ( !statements_condition ( t, value, known ) ) {
+
+		statements_one ( t );
+
+		return;
+
+	}
+
+	if ( known >= 0 )
+		lower_jump ( t, known ? body : exit );
+	else
+		lower_branch ( t, value, body, exit );
+
+	bool discard = t.discard;
+
+	t.discard = discard || known == 0;
+	lower_enter ( t, body );
+	statements_loop_body ( t, exit, head );
+	lower_jump ( t, head );
+	t.discard = discard;
+	lower_enter ( t, exit );
+
+}
+
+void code::statements_do ( translation& t ) {
+
+	t.at++;
+
+	int32_t body = lower_block ( t );
+	int32_t test = lower_block ( t );
+	int32_t exit = lower_block ( t );
+
+	lower_jump ( t, body );
+	lower_enter ( t, body );
+	statements_loop_body ( t, exit, test );
+	lower_jump ( t, test );
+	lower_enter ( t, test );
+
+	if ( !read_take ( t, KEYWORD_WHILE ) ) {
+
+		read_problem ( t, t.at, "expected while after the body of do" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t value = -1;
+	int32_t known = -1;
+
+	if ( statements_condition ( t, value, known ) ) {
+
+		if ( known >= 0 )
+			lower_jump ( t, known ? body : exit );
+		else
+			lower_branch ( t, value, body, exit );
+
+	}
+
+	read_expect ( t, ";" );
+	lower_enter ( t, exit );
+
+}
+
+void code::statements_for ( translation& t ) {
+
+	t.at++;
+
+	if ( !read_mark ( t, "(" ) ) {
+
+		read_expect ( t, "(" );
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t open = t.at;
+	int32_t close = read_close_of ( t, open );
+	int32_t colon = -1;
+
+	for ( int32_t at = open + 1; at < close; at++ ) {
+
+		const piece& one = t.tokens [ at ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) ) {
+
+			at = read_close_of ( t, at );
+
+			continue;
+
+		}
+
+		if ( piece_mark ( one, ";" ) )
+			break;
+
+		if ( piece_mark ( one, ":" ) ) {
+
+			colon = at;
+
+			break;
+
+		}
+
+	}
+
+	int32_t saved = t.current;
+
+	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	if ( colon >= 0 ) {
+
+		statements_range_for ( t, open + 1, colon, close );
+		t.current = saved;
+
+		return;
+
+	}
+
+	t.at = open + 1;
+
+	if ( !read_take_mark ( t, ";" ) ) {
+
+		if ( statements_starts_declaration ( t ) )
+			statements_declaration ( t );
+		else {
+
+			expressions_parse ( t );
+			read_expect ( t, ";" );
+
+		}
+
+	}
+
+	int32_t head = lower_block ( t );
+	int32_t body = lower_block ( t );
+	int32_t step = lower_block ( t );
+	int32_t exit = lower_block ( t );
+	int32_t known = 1;
+
+	lower_jump ( t, head );
+	lower_enter ( t, head );
+
+	if ( !read_mark ( t, ";" ) ) {
+
+		int32_t place = t.at;
+		operand condition = expressions_parse ( t );
+		int32_t value = -1;
+
+		known = -1;
+
+		if ( convert_condition ( t, condition, place, value, known ) && known < 0 )
+			lower_branch ( t, value, body, exit );
+
+	}
+
+	if ( known >= 0 )
+		lower_jump ( t, known ? body : exit );
+
+	read_expect ( t, ";" );
+
+	int32_t step_first = t.at;
+
+	t.at = close + 1;
+
+	bool discard = t.discard;
+
+	t.discard = discard || known == 0;
+	lower_enter ( t, body );
+	statements_loop_body ( t, exit, step );
+	lower_jump ( t, step );
+	lower_enter ( t, step );
+
+	int32_t after = t.at;
+
+	t.at = step_first;
+
+	if ( t.at < close )
+		expressions_parse ( t );
+
+	if ( t.at != close )
+		read_problem ( t, t.at, "expected ) after the step of for" );
+
+	t.at = after;
+	lower_jump ( t, head );
+	t.discard = discard;
+	lower_enter ( t, exit );
+	t.current = saved;
+
+}
+
+void code::statements_declare_from ( translation& t, int32_t declaration, const operand& value ) {
+
+	specifiers given;
+	int32_t place = declaration;
+
+	t.at = declaration;
+
+	if ( !declarations_specifiers ( t, given ) || given.type == 0 ) {
+
+		read_problem ( t, place, "expected a declaration before :" );
+
+		return;
+
+	}
+
+	bool is_auto = types_kind ( t.types, types_unqualified ( t.types, given.type ) ) == type_kind::AUTO;
+
+	if ( is_auto && ( read_mark ( t, "[" ) || ( ( read_mark ( t, "&" ) || read_mark ( t, "&&" ) ) && read_mark ( t, "[", 1 ) ) ) ) {
+
+		bool by_reference = !read_mark ( t, "[" );
+
+		if ( by_reference )
+			t.at++;
+
+		statements_structured ( t, by_reference, &value, place );
+
+		return;
+
+	}
+
+	declarator named;
+
+	if ( !declarations_declarator ( t, given.type, named, false ) )
+		return;
+
+	int32_t type = named.type;
+	int32_t inner = types_referred ( t.types, type );
+	bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
+
+	if ( types_is_reference ( t.types, type ) ) {
+
+		int32_t referred = deduced ? types_qualified ( t.types, value.type, types_is_const ( t.types, inner ) ? TYPES_CONST : 0 ) : inner;
+
+		statements_bind_reference ( t, named.name, types_reference ( t.types, referred ), value, named.place );
+
+		return;
+
+	}
+
+	if ( deduced ) {
+
+		operand plain = types_is_record ( t.types, value.type ) ? value : convert_value ( t, value );
+		int32_t made_type = types_unqualified ( t.types, plain.type );
+
+		if ( types_is_const ( t.types, inner ) )
+			made_type = types_qualified ( t.types, made_type, TYPES_CONST );
+
+		statements_adopt ( t, named.name, made_type, plain, named.place );
+
+		return;
+
+	}
+
+	int32_t index = statements_local ( t, named.name, type, named.place );
+	init_place at;
+
+	at.address = t.variables [ index ].address;
+	initialize_from ( t, at, type, value, named.place );
+
+}
+
+void code::statements_range_for ( translation& t, int32_t declaration, int32_t colon, int32_t close ) {
+
+	int32_t place = colon;
+
+	t.at = colon + 1;
+
+	operand range = expressions_parse ( t );
+
+	if ( t.at != close )
+		read_problem ( t, t.at, "expected ) after the range of for" );
+
+	t.at = close + 1;
+
+	if ( expressions_is_bad ( range ) ) {
+
+		statements_one ( t );
+
+		return;
+
+	}
+
+	const type_entry shape = types_at ( t.types, types_unqualified ( t.types, range.type ) );
+	int32_t begin_variable = -1;
+	int32_t end_variable = -1;
+	bool pointers = false;
+
+	if ( shape.kind == type_kind::ARRAY ) {
+
+		operand first = convert_value ( t, range );
+		operand last = expressions_arithmetic ( t, mark_of ( "+" ), first, convert_constant ( types_builtin ( type_kind::LLONG ), shape.length ), place );
+
+		begin_variable = statements_adopt ( t, -1, first.type, first, place );
+		end_variable = statements_adopt ( t, -1, last.type, last, place );
+		pointers = true;
+
+	} else if ( shape.kind == type_kind::RECORD ) {
+
+		operand object = convert_address ( t, range );
+
+		if ( !range.lvalue && range.kind == operand_kind::ADDRESS )
+			object.lvalue = true;
+
+		object.lvalue = true;
+
+		int32_t begin_name = names_intern ( t.names, "begin" );
+		int32_t end_name = names_intern ( t.names, "end" );
+		int32_t begin_found = scopes_find_here ( t, t.records [ shape.entity ].members, begin_name );
+		int32_t end_found = scopes_find_here ( t, t.records [ shape.entity ].members, end_name );
+
+		if ( begin_found < 0 || end_found < 0 ) {
+
+			read_problem ( t, place, "a range for needs begin ( ) and end ( ) on this class" );
+			statements_one ( t );
+
+			return;
+
+		}
+
+		operand callee;
+		stock::list < operand > none;
+
+		callee.kind = operand_kind::OVERLOADS;
+		callee.object = object.value;
+		callee.object_type = object.type;
+		callee.type = types_builtin ( type_kind::VOID );
+		callee.symbol = begin_found;
+
+		operand first = calls_invoke ( t, callee, none, place );
+
+		callee.symbol = end_found;
+
+		operand last = calls_invoke ( t, callee, none, place );
+
+		if ( expressions_is_bad ( first ) || expressions_is_bad ( last ) ) {
+
+			statements_one ( t );
+
+			return;
+
+		}
+
+		pointers = types_is_pointer ( t.types, convert_value ( t, first ).type );
+		begin_variable = statements_adopt ( t, -1, types_unqualified ( t.types, pointers ? convert_value ( t, first ).type : first.type ), pointers ? convert_value ( t, first ) : first, place );
+		end_variable = statements_adopt ( t, -1, types_unqualified ( t.types, pointers ? convert_value ( t, last ).type : last.type ), pointers ? convert_value ( t, last ) : last, place );
+
+	} else {
+
+		read_problem ( t, place, "a range for needs an array or a class with begin and end" );
+		statements_one ( t );
+
+		return;
+
+	}
+
+	int32_t head = lower_block ( t );
+	int32_t body = lower_block ( t );
+	int32_t step = lower_block ( t );
+	int32_t exit = lower_block ( t );
+
+	lower_jump ( t, head );
+	lower_enter ( t, head );
+
+	operand current = expressions_variable ( t, begin_variable, place );
+	operand last = expressions_variable ( t, end_variable, place );
+	operand differs;
+
+	if ( pointers ) {
+
+		differs = expressions_compare ( t, mark_of ( "!=" ), current, last, place );
+
+	} else {
+
+		operand pair [ 2 ] = { current, last };
+		bool found = false;
+
+		differs = expressions_overloaded ( t, mark_of ( "!=" ), pair, 2, place, found );
+
+		if ( !found )
+			read_problem ( t, place, "the iterator has no != operator" );
+
+	}
+
+	int32_t value = -1;
+	int32_t known = -1;
+
+	if ( expressions_is_bad ( differs ) || !convert_condition ( t, differs, place, value, known ) ) {
+
+		statements_one ( t );
+
+		return;
+
+	}
+
+	if ( known >= 0 )
+		lower_jump ( t, known ? body : exit );
+	else
+		lower_branch ( t, value, body, exit );
+
+	lower_enter ( t, body );
+
+	int32_t saved = t.current;
+	int32_t after = t.at;
+
+	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	operand element = expressions_dereference ( t, expressions_variable ( t, begin_variable, place ), place );
+
+	if ( !expressions_is_bad ( element ) )
+		statements_declare_from ( t, declaration, element );
+
+	t.at = after;
+	statements_loop_body ( t, exit, step );
+	t.current = saved;
+	lower_jump ( t, step );
+	lower_enter ( t, step );
+
+	operand moving = expressions_variable ( t, begin_variable, place );
+
+	expressions_increment ( t, moving, true, false, place );
+	lower_jump ( t, head );
+	lower_enter ( t, exit );
+
+}
+
+void code::statements_switch ( translation& t ) {
+
+	int32_t place = t.at;
+
+	t.at++;
+
+	if ( !read_expect ( t, "(" ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	operand given = convert_value ( t, expressions_parse ( t ) );
+
+	read_expect ( t, ")" );
+
+	if ( expressions_is_bad ( given ) || !( types_is_integer ( t.types, given.type ) || types_kind ( t.types, given.type ) == type_kind::ENUM ) ) {
+
+		if ( !expressions_is_bad ( given ) )
+			read_problem ( t, place, "switch needs an integer or an enum" );
+
+		statements_one ( t );
+
+		return;
+
+	}
+
+	int32_t type = convert_promote ( t, given.type );
+	operand value = convert_arithmetic ( t, given, type );
+	int32_t dispatch = lower_block ( t );
+	int32_t exit = lower_block ( t );
+	switch_state& state = t.switches.emplace ( );
+
+	state.type = type;
+	state.emission = t.emit;
+	lower_jump ( t, dispatch );
+	lower_enter ( t, lower_block ( t ) );
+
+	if ( t.emit >= 0 )
+		t.emissions [ t.emit ].breaks.push ( exit );
+
+	statements_one ( t );
+
+	if ( t.emit >= 0 )
+		t.emissions [ t.emit ].breaks.pop ( );
+
+	lower_jump ( t, exit );
+	lower_enter ( t, dispatch );
+
+	switch_state done = stock::move ( t.switches.back ( ) );
+
+	t.switches.pop ( );
+
+	int32_t fallback = done.fallback >= 0 ? done.fallback : exit;
+
+	if ( value.kind == operand_kind::CONSTANT ) {
+
+		int32_t target = fallback;
+
+		for ( int32_t i = 0; i < done.values.count ( ); i++ )
+			if ( done.values [ i ] == value.number )
+				target = done.blocks [ i ];
+
+		lower_jump ( t, target );
+
+	} else {
+
+		ir_type ir = lower_type ( t, type );
+
+		for ( int32_t i = 0; i < done.values.count ( ); i++ ) {
+
+			int32_t next = lower_block ( t );
+
+			lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, value.value, lower_constant ( t, ir, done.values [ i ] ) ), done.blocks [ i ], next );
+			lower_enter ( t, next );
+
+		}
+
+		lower_jump ( t, fallback );
+
+	}
+
+	lower_enter ( t, exit );
+
+}
+
+void code::statements_case ( translation& t ) {
+
+	int32_t place = t.at;
+	bool is_default = read_is ( t, KEYWORD_DEFAULT );
+
+	t.at++;
+
+	if ( t.switches.empty ( ) || t.switches.back ( ).emission != t.emit ) {
+
+		read_problem ( t, place, is_default ? "default is not inside a switch" : "case is not inside a switch" );
+		read_skip_to ( t, ":" );
+		read_take_mark ( t, ":" );
+
+		return;
+
+	}
+
+	int64_t number = 0;
+
+	if ( !is_default ) {
+
+		operand value;
+
+		if ( !expressions_constant ( t, value ) ) {
+
+			read_skip_to ( t, ":" );
+			read_take_mark ( t, ":" );
+
+			return;
+
+		}
+
+		number = convert_arithmetic ( t, value, t.switches.back ( ).type ).number;
+
+	}
+
+	read_expect ( t, ":" );
+
+	int32_t block = lower_block ( t );
+
+	lower_jump ( t, block );
+	lower_enter ( t, block );
+
+	switch_state& state = t.switches.back ( );
+
+	if ( is_default ) {
+
+		if ( state.fallback >= 0 && block >= 0 )
+			read_problem ( t, place, "a switch has two defaults" );
+
+		state.fallback = block;
+
+		return;
+
+	}
+
+	if ( state.values.has ( number ) && block >= 0 )
+		read_problem ( t, place, "this case value is used twice" );
+
+	state.values.push ( number );
+	state.blocks.push ( block );
+
+}
+
+void code::statements_return ( translation& t ) {
+
+	int32_t place = t.at;
+
+	t.at++;
+
+	if ( t.emit < 0 ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t index = t.emit;
+
+	if ( read_take_mark ( t, ";" ) ) {
+
+		if ( t.emissions [ index ].deduce_result ) {
+
+			t.emissions [ index ].deduce_result = false;
+			t.emissions [ index ].result_type = types_builtin ( type_kind::VOID );
+
+		}
+
+		if ( types_kind ( t.types, t.emissions [ index ].result_type ) != type_kind::VOID )
+			read_problem ( t, place, "this function must return a value" );
+
+		lower_return ( t, -1 );
+
+		return;
+
+	}
+
+	operand value;
+
+	place = t.at;
+
+	if ( read_mark ( t, "{" ) ) {
+
+		if ( t.emissions [ index ].deduce_result || !types_is_record ( t.types, t.emissions [ index ].result_type ) ) {
+
+			read_problem ( t, place, "return { } needs a class result" );
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		value = expressions_temporary ( t, t.emissions [ index ].result_type, place );
+
+		init_place at;
+
+		at.address = value.value;
+		initialize_braced ( t, at, value.type, place );
+
+	} else {
+
+		value = expressions_parse ( t );
+
+	}
+
+	read_expect ( t, ";" );
+
+	if ( expressions_is_bad ( value ) )
+		return;
+
+	emission& here = t.emissions [ index ];
+
+	if ( here.deduce_result ) {
+
+		if ( types_is_record ( t.types, value.type ) ) {
+
+			read_problem ( t, place, "a lambda that returns a class needs -> type" );
+
+			return;
+
+		}
+
+		operand plain = convert_value ( t, value );
+
+		here.deduce_result = false;
+		here.result_type = types_unqualified ( t.types, plain.type );
+		t.module.functions [ here.ir ].result = calls_result_type ( t, here.result_type, true );
+
+		const type_entry type = types_at ( t.types, t.functions [ here.function ].type );
+		stock::list < int32_t > parameters;
+
+		parameters.add ( t.types.lists.data ( ) + type.first, type.count );
+		t.functions [ here.function ].type = types_function ( t.types, here.result_type, parameters.data ( ), parameters.count ( ), false );
+
+	}
+
+	int32_t result = t.emissions [ index ].result_type;
+
+	if ( types_kind ( t.types, result ) == type_kind::VOID ) {
+
+		if ( types_kind ( t.types, value.type ) != type_kind::VOID )
+			read_problem ( t, place, "a void function cannot return a value" );
+
+		lower_return ( t, -1 );
+
+		return;
+
+	}
+
+	if ( types_is_reference ( t.types, result ) ) {
+
+		if ( value.kind != operand_kind::ADDRESS || !convert_same_unqualified ( t, value.type, types_referred ( t.types, result ) ) ) {
+
+			read_problem ( t, place, "this function returns a reference and needs a value with an address" );
+
+			return;
+
+		}
+
+		lower_return ( t, value.value );
+
+		return;
+
+	}
+
+	if ( types_is_record ( t.types, result ) ) {
+
+		if ( !convert_same_unqualified ( t, value.type, result ) ) {
+
+			stock::writer message;
+
+			message.add ( "cannot return " );
+			scopes_write_type ( t, value.type, message );
+			message.add ( " from a function that returns " );
+			scopes_write_type ( t, result, message );
+			read_problem ( t, place, message );
+
+			return;
+
+		}
+
+		operand source = convert_address ( t, value );
+
+		if ( t.emissions [ index ].memory_result ) {
+
+			lower_copy ( t, t.emissions [ index ].sret, source.value, scopes_size ( t, result ) );
+			lower_return ( t, t.emissions [ index ].sret );
+
+			return;
+
+		}
+
+		lower_return ( t, lower_load ( t, calls_abi_type ( t, result ), source.value ) );
+
+		return;
+
+	}
+
+	operand converted = convert_to ( t, value, result, place, false );
+
+	if ( !expressions_is_bad ( converted ) )
+		lower_return ( t, convert_materialize ( t, converted ) );
+
+}

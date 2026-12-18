@@ -4,6 +4,11 @@
 #include "stock/numbers/random/random.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/memory/allocator/allocator.h"
+#include "code/compile/front/translate/translate.h"
+#include "code/build/driver/driver.h"
+#include "code/reflect/gather/gather.h"
+#include "code/reflect/emit/emit.h"
 
 stock::text tests::front_spell ( const code::expander& from ) {
 
@@ -334,7 +339,208 @@ void tests::expand_survives_mutated_source ( check& report ) {
 
 }
 
+stock::text tests::front_first_problem ( const code::problems& report ) {
+
+	for ( const code::problem& one : report.items ) {
+
+		if ( one.level != code::problem_level::ERROR )
+			continue;
+
+		stock::writer said;
+
+		said.add ( one.file ).letter ( ':' ).number ( one.line ).letter ( ':' ).number ( one.column ).add ( ": " ).add ( one.message );
+
+		return stock::text ( said.get ( ), said.size ( ) );
+
+	}
+
+	return stock::text ( "no problems" );
+
+}
+
+bool tests::front_translate ( const char* letters, code::translation& t, code::problems& report ) {
+
+	code::unit_settings settings;
+
+	return code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, t, report );
+
+}
+
+bool tests::front_sample ( const char* sample, check& report ) {
+
+	stock::text sdk;
+
+	if ( !code::build_sdk_folder ( sdk ) ) {
+
+		report.expect ( true, "the SDK is not beside this program" );
+
+		return false;
+
+	}
+
+	stock::text root = stock::path_parent ( stock::path_parent ( sdk ) );
+	stock::text folder = stock::path_join ( root, stock::text ( stock::writer ( ).add ( "samples/" ).add ( sample ).add ( "/module" ).get ( ) ) );
+	code::build_request asked;
+
+	if ( !report.expect ( code::build_gather_folder ( folder, asked ), "the sample's module folder is found" ) )
+		return false;
+
+	code::unit_settings settings;
+	int32_t units = 0;
+	bool fine = true;
+
+	settings.folders.push ( sdk );
+	settings.folders.push ( folder );
+	settings.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
+
+	for ( const stock::text& source : asked.sources ) {
+
+		if ( !source.ends ( ".cpp" ) )
+			continue;
+
+		code::translation* unit = stock::create < code::translation > ( );
+		code::problems problems;
+		bool read = code::translate_file ( source, settings, *unit, problems );
+
+		units++;
+		fine = report.expect ( read && problems.errors == 0, front_first_problem ( problems ).get ( ) ) && fine;
+		fine = report.expect ( unit->module.functions.count ( ) > 0, "each unit makes code" ) && fine;
+		stock::destroy ( unit );
+
+	}
+
+	code::model reflected;
+	code::problems gathered;
+	stock::writer generated;
+
+	if ( !report.expect ( code::gather_module ( sample, asked.sources, reflected, gathered ), "the reflection generator reads the sample" ) )
+		return false;
+
+	code::emit_module ( reflected, generated );
+
+	code::translation* unit = stock::create < code::translation > ( );
+	code::problems problems;
+	bool read = code::translate_text ( "generated.cpp", generated.get ( ), generated.size ( ), settings, *unit, problems );
+	bool exported = false;
+
+	for ( const code::ir_symbol& one : unit->module.symbols )
+		exported = exported || ( one.exported && one.name == "lathe_module" && one.defined );
+
+	fine = report.expect ( read && problems.errors == 0, front_first_problem ( problems ).get ( ) ) && fine;
+	fine = report.expect ( exported, "the registration exports lathe_module" ) && fine;
+	stock::destroy ( unit );
+
+	return report.expect ( units > 0, "the sample has source files" ) && fine;
+
+}
+
+void tests::translate_reads_glean_and_its_registration ( check& report ) {
+
+	front_sample ( "glean", report );
+
+}
+
+void tests::translate_reads_ember_and_its_registration ( check& report ) {
+
+	front_sample ( "ember", report );
+
+}
+
+void tests::translate_lowers_a_function_to_ir ( check& report ) {
+
+	code::translation* unit = stock::create < code::translation > ( );
+	code::problems problems;
+	const char* letters = "int add ( int a, int b ) {\n\treturn a + b * 2;\n}\nfloat half ( float x ) {\n\treturn x * 0.5f;\n}\nint folded ( ) {\n\treturn ( 7 * 6 + 1 ) / 2;\n}\n";
+
+	report.expect ( front_translate ( letters, *unit, problems ), front_first_problem ( problems ).get ( ) );
+
+	int32_t add = code::ir_symbol_find ( unit->module, "add(int,int)", 12 );
+	int32_t half = code::ir_symbol_find ( unit->module, "half(float)", 11 );
+	int32_t folded = code::ir_symbol_find ( unit->module, "folded()", 8 );
+
+	if ( !report.expect ( add >= 0 && half >= 0 && folded >= 0, "the functions get symbols named by their signature" ) ) {
+
+		stock::destroy ( unit );
+
+		return;
+
+	}
+
+	stock::writer text;
+
+	code::ir_write_function ( unit->module, unit->module.functions [ unit->module.symbols [ add ].function ], text );
+	code::ir_write_function ( unit->module, unit->module.functions [ unit->module.symbols [ half ].function ], text );
+	code::ir_write_function ( unit->module, unit->module.functions [ unit->module.symbols [ folded ].function ], text );
+
+	stock::text dump ( text.get ( ), text.size ( ) );
+
+	report.expect ( dump.find ( "mul.i32" ) >= 0 && dump.find ( "add.i32" ) >= 0, "integer math becomes i32 operations" );
+	report.expect ( dump.find ( "fmul.f32" ) >= 0 && dump.find ( "0.5f" ) >= 0, "float math stays in f32" );
+	report.expect ( dump.find ( "return 21" ) >= 0, "constant math folds at compile time" );
+	stock::destroy ( unit );
+
+}
+
+void tests::translate_refuses_what_it_does_not_support ( check& report ) {
+
+	const char* cases [ 6 ] = {
+		"struct a {\n\tvirtual void f ( );\n};",
+		"void f ( ) {\n\tint* p = new int;\n}",
+		"void f ( ) {\n\tgoto x;\n}",
+		"void f ( ) {\n\tstatic int n = 0;\n}",
+		"struct b {\n\tb ( ) { }\n};",
+		"void f ( ) {\n\tthrow 1;\n}"
+	};
+	const char* said [ 6 ] = { "virtual functions are not supported", "new and delete are not supported", "goto is not supported", "static local variables are not supported", "constructors are not supported yet", "exceptions are not supported" };
+	int32_t columns [ 6 ] = { 2, 11, 2, 2, 2, 2 };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		code::translation* unit = stock::create < code::translation > ( );
+		code::problems problems;
+
+		front_translate ( cases [ i ], *unit, problems );
+		report.expect ( front_has_problem ( problems, 2, columns [ i ], said [ i ] ), front_first_problem ( problems ).get ( ) );
+		stock::destroy ( unit );
+
+	}
+
+}
+
+void tests::translate_reports_type_errors_with_places ( check& report ) {
+
+	const char* cases [ 6 ] = {
+		"void f ( ) {\n\tundefined_thing = 1;\n}",
+		"struct p {\n\tint x;\n};\nvoid f ( ) {\n\tp one;\n\tone.y = 2;\n}",
+		"const int c = 1;\nvoid g ( ) {\n\tc = 2;\n}",
+		"void h ( int a ) { }\nvoid k ( ) {\n\th ( 1, 2 );\n}",
+		"int m ( ) {\n\treturn \"x\";\n}",
+		"void n ( ) {\n\tint a [ 2 ] = { 1, 2, 3 };\n}"
+	};
+	const char* said [ 6 ] = { "undefined_thing is not declared", "has no member named y", "the left side cannot be assigned", "no h takes these arguments", "cannot convert", "too many initializers" };
+	int32_t lines [ 6 ] = { 2, 6, 3, 3, 2, 2 };
+	int32_t columns [ 6 ] = { 2, 6, 4, 4, 9, 24 };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		code::translation* unit = stock::create < code::translation > ( );
+		code::problems problems;
+
+		report.expect ( !front_translate ( cases [ i ], *unit, problems ), "a broken unit does not translate" );
+		report.expect ( front_has_problem ( problems, lines [ i ], columns [ i ], said [ i ] ), front_first_problem ( problems ).get ( ) );
+		stock::destroy ( unit );
+
+	}
+
+}
+
 void tests::compile_front_tests ( suite& into ) {
+
+	into.add ( "translate_reads_glean_and_its_registration", translate_reads_glean_and_its_registration );
+	into.add ( "translate_reads_ember_and_its_registration", translate_reads_ember_and_its_registration );
+	into.add ( "translate_lowers_a_function_to_ir", translate_lowers_a_function_to_ir );
+	into.add ( "translate_refuses_what_it_does_not_support", translate_refuses_what_it_does_not_support );
+	into.add ( "translate_reports_type_errors_with_places", translate_reports_type_errors_with_places );
 
 	into.add ( "names_intern_once_and_keep_keywords_first", names_intern_once_and_keep_keywords_first );
 	into.add ( "expand_replaces_object_and_function_macros", expand_replaces_object_and_function_macros );

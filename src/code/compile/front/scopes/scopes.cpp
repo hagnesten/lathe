@@ -1,0 +1,524 @@
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/reader/reader.h"
+
+void code::scopes_start ( translation& t ) {
+
+	t.scopes.clear ( );
+	t.symbols.clear ( );
+	stock::lookup_clear ( t.symbol_index );
+	scopes_add ( t, scope_kind::NAMESPACE, -1, -1, -1 );
+
+}
+
+int32_t code::scopes_add ( translation& t, scope_kind kind, int32_t parent, int32_t name, int32_t entity ) {
+
+	scope& made = t.scopes.emplace ( );
+
+	made.kind = kind;
+	made.parent = parent;
+	made.name = name;
+	made.entity = entity;
+
+	return t.scopes.count ( ) - 1;
+
+}
+
+uint64_t code::scopes_key ( int32_t scope, int32_t name ) {
+
+	return ( static_cast < uint64_t > ( static_cast < uint32_t > ( scope ) ) << 32 ) | static_cast < uint32_t > ( name );
+
+}
+
+int32_t code::scopes_declare ( translation& t, int32_t scope, int32_t name, symbol_kind kind ) {
+
+	symbol& made = t.symbols.emplace ( );
+	int32_t index = t.symbols.count ( ) - 1;
+
+	made.kind = kind;
+	made.name = name;
+	made.scope = scope;
+	made.next = name >= 0 ? scopes_head ( t, scope, name ) : -1;
+
+	if ( name >= 0 )
+		stock::lookup_set ( t.symbol_index, scopes_key ( scope, name ), index );
+
+	return index;
+
+}
+
+int32_t code::scopes_head ( const translation& t, int32_t scope, int32_t name ) {
+
+	return stock::lookup_find ( t.symbol_index, scopes_key ( scope, name ) );
+
+}
+
+int32_t code::scopes_find_used ( const translation& t, int32_t scope, int32_t name, int32_t depth ) {
+
+	if ( depth > 16 )
+		return -1;
+
+	for ( int32_t used : t.scopes [ scope ].used ) {
+
+		int32_t found = scopes_head ( t, used, name );
+
+		if ( found < 0 )
+			found = scopes_find_used ( t, used, name, depth + 1 );
+
+		if ( found >= 0 )
+			return found;
+
+	}
+
+	return -1;
+
+}
+
+int32_t code::scopes_find_here ( const translation& t, int32_t scope, int32_t name ) {
+
+	if ( scope < 0 || name < 0 )
+		return -1;
+
+	int32_t found = scopes_head ( t, scope, name );
+
+	if ( found >= 0 )
+		return found;
+
+	return t.scopes [ scope ].used.empty ( ) ? -1 : scopes_find_used ( t, scope, name, 0 );
+
+}
+
+int32_t code::scopes_find ( const translation& t, int32_t from, int32_t name ) {
+
+	for ( int32_t walk = from; walk >= 0; walk = t.scopes [ walk ].parent ) {
+
+		int32_t found = scopes_find_here ( t, walk, name );
+
+		if ( found >= 0 )
+			return found;
+
+	}
+
+	return -1;
+
+}
+
+int32_t code::scopes_enclosing_namespace ( const translation& t, int32_t scope ) {
+
+	for ( int32_t walk = scope; walk >= 0; walk = t.scopes [ walk ].parent )
+		if ( t.scopes [ walk ].kind == scope_kind::NAMESPACE )
+			return walk;
+
+	return ENTITIES_GLOBAL_SCOPE;
+
+}
+
+int32_t code::scopes_record_of ( const translation& t, int32_t scope ) {
+
+	for ( int32_t walk = scope; walk >= 0; walk = t.scopes [ walk ].parent ) {
+
+		if ( t.scopes [ walk ].kind == scope_kind::RECORD )
+			return t.scopes [ walk ].entity;
+
+		if ( t.scopes [ walk ].kind == scope_kind::NAMESPACE )
+			return -1;
+
+	}
+
+	return -1;
+
+}
+
+int32_t code::scopes_function_of ( const translation& t, int32_t scope ) {
+
+	for ( int32_t walk = scope; walk >= 0; walk = t.scopes [ walk ].parent ) {
+
+		if ( t.scopes [ walk ].kind == scope_kind::PARAMETERS )
+			return t.scopes [ walk ].entity;
+
+		if ( t.scopes [ walk ].kind == scope_kind::NAMESPACE || t.scopes [ walk ].kind == scope_kind::RECORD )
+			return -1;
+
+	}
+
+	return -1;
+
+}
+
+void code::scopes_write_name ( const translation& t, int32_t from, stock::writer& out ) {
+
+	int32_t chain [ 64 ];
+	int32_t count = 0;
+
+	for ( int32_t walk = from; walk > 0 && count < 64; walk = t.scopes [ walk ].parent ) {
+
+		scope_kind kind = t.scopes [ walk ].kind;
+
+		if ( ( kind == scope_kind::NAMESPACE || kind == scope_kind::RECORD || kind == scope_kind::ENUM ) && t.scopes [ walk ].name >= 0 )
+			chain [ count++ ] = walk;
+
+	}
+
+	for ( int32_t i = count - 1; i >= 0; i-- ) {
+
+		const code::scope& one = t.scopes [ chain [ i ] ];
+
+		if ( i != count - 1 )
+			out.add ( "::" );
+
+		out.add ( names_letters ( t.names, one.name ) );
+
+		if ( one.kind == scope_kind::RECORD && one.entity >= 0 && t.records [ one.entity ].template_index >= 0 ) {
+
+			const record& made = t.records [ one.entity ];
+
+			out.letter ( '<' );
+			scopes_write_arguments ( t, t.types.arguments.data ( ) + made.arguments_first, made.arguments_count, out );
+			out.letter ( '>' );
+
+		}
+
+	}
+
+}
+
+void code::scopes_write_arguments ( const translation& t, const template_argument* arguments, int32_t count, stock::writer& out ) {
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const template_argument& one = arguments [ i ];
+
+		if ( i > 0 )
+			out.letter ( ',' );
+
+		if ( one.kind == argument_kind::TYPE )
+			scopes_write_type ( t, one.type, out );
+		else if ( one.kind == argument_kind::VALUE )
+			out.number ( one.value );
+		else if ( one.kind == argument_kind::VALUE_PARAM )
+			out.letter ( '$' ).number ( one.value );
+		else
+			scopes_write_arguments ( t, t.types.arguments.data ( ) + one.first, one.count, out );
+
+	}
+
+}
+
+void code::scopes_write_type ( const translation& t, int32_t type, stock::writer& out ) {
+
+	const type_entry& one = types_at ( t.types, type );
+	const char* names [ 22 ] = { "?", "void", "bool", "char", "signed char", "unsigned char", "wchar_t", "char8_t", "char16_t", "char32_t", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "long long", "unsigned long long", "float", "double", "long double", "decltype(nullptr)" };
+	bool prefix_const = ( one.qualifiers & TYPES_CONST ) && one.kind != type_kind::POINTER;
+
+	if ( prefix_const )
+		out.add ( "const " );
+
+	switch ( one.kind ) {
+
+		case type_kind::POINTER:
+
+			scopes_write_type ( t, one.base, out );
+			out.letter ( '*' );
+
+			if ( one.qualifiers & TYPES_CONST )
+				out.add ( " const" );
+
+			break;
+
+		case type_kind::REFERENCE:
+
+			scopes_write_type ( t, one.base, out );
+			out.letter ( '&' );
+
+			break;
+
+		case type_kind::RVALUE:
+
+			scopes_write_type ( t, one.base, out );
+			out.add ( "&&" );
+
+			break;
+
+		case type_kind::ARRAY:
+
+			scopes_write_type ( t, one.base, out );
+			out.letter ( '[' ).number ( one.length ).letter ( ']' );
+
+			break;
+
+		case type_kind::FUNCTION:
+
+			scopes_write_type ( t, one.base, out );
+			out.letter ( '(' );
+
+			for ( int32_t i = 0; i < one.count; i++ ) {
+
+				if ( i > 0 )
+					out.letter ( ',' );
+
+				scopes_write_type ( t, t.types.lists [ one.first + i ], out );
+
+			}
+
+			out.letter ( ')' );
+
+			break;
+
+		case type_kind::RECORD:
+
+			if ( one.entity >= 0 && one.entity < t.records.count ( ) )
+				scopes_write_name ( t, t.records [ one.entity ].members, out );
+
+			break;
+
+		case type_kind::ENUM:
+
+			if ( one.entity >= 0 && one.entity < t.enums.count ( ) ) {
+
+				const enumeration& made = t.enums [ one.entity ];
+
+				if ( made.scope > 0 ) {
+
+					scopes_write_name ( t, made.scope, out );
+					out.add ( "::" );
+
+				}
+
+				out.add ( made.name >= 0 ? names_letters ( t.names, made.name ) : "(unnamed enum)" );
+
+			}
+
+			break;
+
+		case type_kind::PARAM:
+
+			out.letter ( '$' ).number ( one.entity );
+
+			break;
+
+		case type_kind::TEMPLATE_ID:
+
+			if ( one.entity >= 0 && one.entity < t.templates.count ( ) )
+				out.add ( names_letters ( t.names, t.templates [ one.entity ].name ) );
+
+			out.letter ( '<' );
+			scopes_write_arguments ( t, t.types.arguments.data ( ) + one.first, one.count, out );
+			out.letter ( '>' );
+
+			break;
+
+		case type_kind::DEPENDENT:
+
+			out.add ( "(dependent)" );
+
+			break;
+
+		case type_kind::AUTO:
+
+			out.add ( "auto" );
+
+			break;
+
+		default:
+
+			out.add ( names [ static_cast < int32_t > ( one.kind ) < 22 ? static_cast < int32_t > ( one.kind ) : 0 ] );
+
+			break;
+
+	}
+
+}
+
+stock::text code::scopes_type_text ( const translation& t, int32_t type ) {
+
+	stock::writer out;
+
+	scopes_write_type ( t, type, out );
+
+	return stock::text ( out.get ( ), out.size ( ) );
+
+}
+
+int64_t code::scopes_size ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	switch ( one.kind ) {
+
+		case type_kind::ARRAY: {
+
+			int64_t element = scopes_size ( t, one.base );
+
+			if ( one.length < 0 || ( element > 0 && one.length > UNIT_MOST_OBJECT / element ) )
+				return -1;
+
+			return element * one.length;
+
+		}
+
+		case type_kind::RECORD:
+
+			return one.entity >= 0 && t.records [ one.entity ].complete ? t.records [ one.entity ].size : -1;
+
+		case type_kind::ENUM:
+
+			return one.entity >= 0 ? scopes_size ( t, t.enums [ one.entity ].underlying ) : 4;
+
+		case type_kind::VOID:
+		case type_kind::FUNCTION:
+
+			return -1;
+
+		default:
+
+			return types_builtin_size ( one.kind );
+
+	}
+
+}
+
+int32_t code::scopes_align ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	switch ( one.kind ) {
+
+		case type_kind::ARRAY:
+
+			return scopes_align ( t, one.base );
+
+		case type_kind::RECORD:
+
+			return one.entity >= 0 ? t.records [ one.entity ].align : 1;
+
+		case type_kind::ENUM:
+
+			return one.entity >= 0 ? scopes_align ( t, t.enums [ one.entity ].underlying ) : 4;
+
+		default: {
+
+			int32_t size = types_builtin_size ( one.kind );
+
+			return size > 0 ? size : 1;
+
+		}
+
+	}
+
+}
+
+bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return scopes_complete ( t, one.base, place );
+
+	if ( one.kind == type_kind::VOID ) {
+
+		read_problem ( t, place, "void is not a complete type here" );
+
+		return false;
+
+	}
+
+	if ( one.kind != type_kind::RECORD || t.records [ one.entity ].complete )
+		return true;
+
+	stock::writer message;
+
+	message.add ( "the type " );
+	scopes_write_type ( t, type, message );
+	message.add ( t.records [ one.entity ].defining ? " is used before its definition ends" : " is declared but not defined" );
+	read_problem ( t, place, message );
+
+	return false;
+
+}
+
+void code::scopes_layout ( translation& t, int32_t record_index ) {
+
+	int64_t offset = 0;
+	int64_t size = 0;
+	int32_t align = 1;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ ) {
+
+		int32_t index = t.records [ record_index ].fields [ i ];
+		int32_t type = t.fields [ index ].type;
+		int64_t field_size = scopes_size ( t, type );
+		int32_t field_align = scopes_align ( t, type );
+
+		if ( field_size < 0 ) {
+
+			read_problem ( t, t.fields [ index ].place, "a field needs a complete type" );
+			field_size = 0;
+
+		}
+
+		if ( field_align > align )
+			align = field_align;
+
+		if ( t.records [ record_index ].is_union ) {
+
+			t.fields [ index ].offset = 0;
+
+			if ( field_size > size )
+				size = field_size;
+
+			continue;
+
+		}
+
+		offset = ( offset + field_align - 1 ) / field_align * field_align;
+		t.fields [ index ].offset = offset;
+		offset += field_size;
+
+		if ( offset > UNIT_MOST_OBJECT ) {
+
+			read_problem ( t, t.fields [ index ].place, "this type is too large" );
+			offset = 0;
+
+		}
+
+	}
+
+	if ( !t.records [ record_index ].is_union )
+		size = offset;
+
+	size = ( size + align - 1 ) / align * align;
+
+	if ( size == 0 )
+		size = 1;
+
+	t.records [ record_index ].size = size;
+	t.records [ record_index ].align = align;
+	t.records [ record_index ].complete = true;
+	t.records [ record_index ].defining = false;
+
+}
+
+int32_t code::scopes_field ( const translation& t, int32_t record_index, int32_t name ) {
+
+	for ( int32_t index : t.records [ record_index ].fields )
+		if ( t.fields [ index ].name == name )
+			return index;
+
+	return -1;
+
+}
+
+bool code::scopes_trivial_return ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind != type_kind::RECORD )
+		return true;
+
+	const record& made = t.records [ one.entity ];
+
+	if ( made.user_constructor || made.user_destructor || made.user_copy )
+		return false;
+
+	return made.size == 1 || made.size == 2 || made.size == 4 || made.size == 8;
+
+}

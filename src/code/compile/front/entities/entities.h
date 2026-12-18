@@ -1,0 +1,220 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/containers/lookup/lookup.h"
+#include "code/compile/front/types/types.h"
+
+#define FUNCTION_CONST 0x0001u
+#define FUNCTION_STATIC 0x0002u
+#define FUNCTION_INLINE 0x0004u
+#define FUNCTION_EXTERN_C 0x0008u
+#define FUNCTION_EXPORT 0x0010u
+#define FUNCTION_DEFINED 0x0020u
+#define FUNCTION_CONSTEXPR 0x0040u
+#define FUNCTION_DELETED 0x0080u
+#define FUNCTION_DEFAULTED 0x0100u
+#define FUNCTION_NO_BUILTIN 0x0200u
+#define FUNCTION_LAMBDA 0x0400u
+#define FUNCTION_INTERNAL 0x0800u
+#define FUNCTION_OPERATOR 0x1000u
+#define FUNCTION_CONSTRUCTOR 0x2000u
+#define FUNCTION_DESTRUCTOR 0x4000u
+#define FUNCTION_SPECIALIZED 0x8000u
+#define ENTITIES_GLOBAL_SCOPE 0
+
+namespace code {
+
+	enum class symbol_kind : uint8_t {
+
+		NONE,
+		NAMESPACE,
+		TYPE,
+		VARIABLE,
+		FUNCTION,
+		ENUMERATOR,
+		FIELD,
+		TEMPLATE,
+		VALUE,
+		PACK
+
+	};
+
+	enum class scope_kind : uint8_t {
+
+		NAMESPACE,
+		RECORD,
+		ENUM,
+		BINDINGS,
+		PARAMETERS,
+		BLOCK
+
+	};
+
+	enum class storage_kind : uint8_t {
+
+		LOCAL,
+		GLOBAL,
+		PARAMETER,
+		CAPTURE
+
+	};
+
+	struct symbol {
+
+		symbol_kind kind = symbol_kind::NONE;
+		int32_t name = -1;
+		int32_t scope = -1;
+		int32_t next = -1;
+		int32_t type = 0;
+		int32_t entity = -1;
+		int64_t value = 0;
+		int32_t first = 0;
+		int32_t count = 0;
+
+	};
+
+	struct scope {
+
+		scope_kind kind = scope_kind::NAMESPACE;
+		int32_t parent = -1;
+		int32_t name = -1;
+		int32_t entity = -1;
+		stock::list < int32_t > used;
+		bool inline_namespace = false;
+
+	};
+
+	struct variable {
+
+		int32_t name = -1;
+		int32_t type = 0;
+		storage_kind storage = storage_kind::LOCAL;
+		int32_t address = -1;
+		int32_t symbol = -1;
+		int32_t emission = -1;
+		int32_t place = 0;
+		bool reference = false;
+		bool known = false;
+		bool extern_c = false;
+		int64_t number = 0;
+		double real = 0.0;
+
+	};
+
+	struct field {
+
+		int32_t name = -1;
+		int32_t type = 0;
+		int64_t offset = 0;
+		int32_t record = -1;
+		int32_t init_first = -1;
+		int32_t init_end = -1;
+		int32_t place = 0;
+
+	};
+
+	struct record {
+
+		int32_t name = -1;
+		int32_t scope = -1;
+		int32_t members = -1;
+		int32_t type = 0;
+		bool is_union = false;
+		bool complete = false;
+		bool defining = false;
+		bool is_lambda = false;
+		bool user_constructor = false;
+		bool user_destructor = false;
+		bool user_copy = false;
+		stock::list < int32_t > fields;
+		int64_t size = 0;
+		int32_t align = 1;
+		int32_t template_index = -1;
+		int32_t arguments_first = 0;
+		int32_t arguments_count = 0;
+		int32_t bindings = -1;
+		int32_t call_operator = -1;
+		int32_t place = 0;
+
+	};
+
+	struct enumeration {
+
+		int32_t name = -1;
+		int32_t scope = -1;
+		int32_t members = -1;
+		int32_t type = 0;
+		int32_t underlying = 0;
+		bool scoped = false;
+		bool fixed = false;
+		bool complete = false;
+		int32_t place = 0;
+
+	};
+
+	struct function {
+
+		int32_t name = -1;
+		int32_t scope = -1;
+		int32_t context = -1;
+		int32_t record = -1;
+		int32_t type = 0;
+		uint32_t flags = 0;
+		int32_t body_first = -1;
+		int32_t body_end = -1;
+		int32_t parameters_first = -1;
+		stock::list < int32_t > parameter_names;
+		stock::list < int32_t > defaults_first;
+		stock::list < int32_t > defaults_end;
+		int32_t template_index = -1;
+		int32_t arguments_first = 0;
+		int32_t arguments_count = 0;
+		int32_t symbol = -1;
+		int32_t place = 0;
+		int32_t closure = -1;
+		bool requested = false;
+		bool emitted = false;
+
+	};
+
+	struct template_parameter {
+
+		bool is_type = true;
+		bool pack = false;
+		int32_t name = -1;
+		int32_t value_type = 0;
+		int32_t type_first = -1;
+		int32_t type_end = -1;
+		int32_t default_first = -1;
+		int32_t default_end = -1;
+
+	};
+
+	struct template_instance {
+
+		int32_t key = 0;
+		int32_t entity = -1;
+
+	};
+
+	struct template_entry {
+
+		bool is_function = false;
+		int32_t name = -1;
+		int32_t scope = -1;
+		stock::list < template_parameter > parameters;
+		int32_t first = -1;
+		int32_t end = -1;
+		int32_t primary = -1;
+		stock::list < int32_t > partials;
+		int32_t pattern_first = -1;
+		int32_t pattern_end = -1;
+		stock::list < template_instance > instances;
+		int32_t record = -1;
+		int32_t place = 0;
+		bool has_body = false;
+
+	};
+
+}

@@ -1,0 +1,712 @@
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/templates/templates.h"
+#include "code/compile/front/expressions/expressions.h"
+
+bool code::calls_is_member ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	return one.record >= 0 && ( one.flags & FUNCTION_STATIC ) == 0;
+
+}
+
+int32_t code::calls_reference_rank ( translation& t, const operand& value, int32_t type ) {
+
+	const type_entry& reference = types_at ( t.types, type );
+	int32_t referred = reference.base;
+	bool referred_const = types_is_const ( t.types, referred );
+	bool same = convert_same_unqualified ( t, value.type, referred );
+
+	if ( value.kind == operand_kind::OVERLOADS )
+		return CONVERT_NONE;
+
+	if ( reference.kind == type_kind::REFERENCE ) {
+
+		if ( same && value.kind == operand_kind::ADDRESS && value.lvalue )
+			return types_is_const ( t.types, value.type ) && !referred_const ? CONVERT_NONE : CONVERT_EXACT;
+
+		if ( !referred_const )
+			return CONVERT_NONE;
+
+		if ( same )
+			return CONVERT_EXACT;
+
+		return types_is_record ( t.types, referred ) ? CONVERT_NONE : convert_rank ( t, value, referred );
+
+	}
+
+	if ( same && value.kind == operand_kind::ADDRESS && value.lvalue )
+		return CONVERT_NONE;
+
+	if ( same )
+		return CONVERT_EXACT;
+
+	return types_is_record ( t.types, referred ) ? CONVERT_NONE : convert_rank ( t, value, referred );
+
+}
+
+bool code::calls_viable ( translation& t, int32_t function_index, const operand& callee, stock::list < operand >& arguments, stock::list < int32_t >& ranks ) {
+
+	const function& one = t.functions [ function_index ];
+	const type_entry& type = types_at ( t.types, one.type );
+
+	ranks.clear ( );
+
+	if ( one.flags & FUNCTION_DELETED )
+		return false;
+
+	if ( arguments.count ( ) > type.count )
+		return false;
+
+	for ( int32_t i = arguments.count ( ); i < type.count; i++ )
+		if ( i >= one.defaults_first.count ( ) || one.defaults_first [ i ] < 0 )
+			return false;
+
+	if ( calls_is_member ( t, function_index ) && callee.object >= 0 && types_is_const ( t.types, callee.object_type ) && ( one.flags & FUNCTION_CONST ) == 0 )
+		return false;
+
+	for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
+
+		int32_t parameter = t.types.lists [ type.first + i ];
+		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : CONVERT_NONE ) : convert_rank ( t, arguments [ i ], parameter );
+
+		if ( rank < 0 )
+			return false;
+
+		ranks.push ( rank );
+
+	}
+
+	return true;
+
+}
+
+int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place ) {
+
+	int32_t best = -1;
+	bool best_template = false;
+	bool ambiguous = false;
+	stock::list < int32_t > best_ranks;
+	stock::list < int32_t > ranks;
+	int32_t name = t.symbols [ callee.symbol ].name;
+	bool explicit_given = callee.explicit_count >= 0;
+	int32_t considered = 0;
+
+	for ( int32_t walk = callee.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol one = t.symbols [ walk ];
+
+		if ( one.name != name || ( one.kind != symbol_kind::FUNCTION && one.kind != symbol_kind::TEMPLATE ) )
+			continue;
+
+		int32_t candidate = -1;
+		bool from_template = one.kind == symbol_kind::TEMPLATE;
+
+		if ( !from_template ) {
+
+			if ( explicit_given )
+				continue;
+
+			candidate = one.entity;
+
+		} else {
+
+			if ( !t.templates [ one.entity ].is_function )
+				continue;
+
+			int32_t failures = t.quiet_failures;
+
+			t.quiet++;
+			candidate = templates_function ( t, one.entity, explicit_given ? t.types.arguments.data ( ) + callee.explicit_first : nullptr, explicit_given ? callee.explicit_count : 0, arguments.data ( ), arguments.count ( ), place );
+			t.quiet--;
+
+			bool fine = t.quiet_failures == failures;
+
+			t.quiet_failures = failures;
+
+			if ( !fine || candidate < 0 )
+				continue;
+
+		}
+
+		considered++;
+
+		if ( !calls_viable ( t, candidate, callee, arguments, ranks ) || candidate == best )
+			continue;
+
+		if ( best < 0 ) {
+
+			best = candidate;
+			best_ranks = ranks;
+			best_template = from_template;
+
+			continue;
+
+		}
+
+		bool better = false;
+		bool worse = false;
+
+		for ( int32_t i = 0; i < ranks.count ( ); i++ ) {
+
+			if ( ranks [ i ] < best_ranks [ i ] )
+				better = true;
+			else if ( ranks [ i ] > best_ranks [ i ] )
+				worse = true;
+
+		}
+
+		if ( better && !worse ) {
+
+			best = candidate;
+			best_ranks = ranks;
+			best_template = from_template;
+			ambiguous = false;
+
+		} else if ( !better && !worse ) {
+
+			if ( best_template && !from_template ) {
+
+				best = candidate;
+				best_ranks = ranks;
+				best_template = false;
+				ambiguous = false;
+
+			} else if ( best_template == from_template ) {
+
+				ambiguous = true;
+
+			}
+
+		}
+
+	}
+
+	if ( best >= 0 && !ambiguous )
+		return best;
+
+	stock::writer message;
+
+	if ( ambiguous ) {
+
+		message.add ( "the call to " ).add ( names_letters ( t.names, name ) ).add ( " is ambiguous" );
+
+	} else {
+
+		message.add ( "no " ).add ( names_letters ( t.names, name ) ).add ( considered > 0 ? " takes these arguments: (" : " can be called here: (" );
+
+		for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
+
+			if ( i > 0 )
+				message.add ( ", " );
+
+			if ( arguments [ i ].kind == operand_kind::OVERLOADS )
+				message.add ( "a function" );
+			else
+				scopes_write_type ( t, arguments [ i ].type, message );
+
+		}
+
+		message.add ( ")" );
+
+	}
+
+	read_problem ( t, place, message );
+
+	return -1;
+
+}
+
+code::operand code::calls_default ( translation& t, int32_t function_index, int32_t index, int32_t place ) {
+
+	const function& one = t.functions [ function_index ];
+	int32_t first = one.defaults_first [ index ];
+	int32_t end = one.defaults_end [ index ];
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	t.discard = discard;
+	t.current = one.context;
+	t.at = first;
+
+	operand value = expressions_assignment ( t );
+
+	if ( t.at != end && !expressions_is_bad ( value ) )
+		read_problem ( t, first, "this default argument does not end where expected" );
+
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+	return value;
+
+}
+
+bool code::calls_memory_result ( translation& t, int32_t result_type, bool member ) {
+
+	if ( !types_is_record ( t.types, result_type ) )
+		return false;
+
+	return member || !scopes_trivial_return ( t, result_type );
+
+}
+
+code::ir_type code::calls_abi_type ( translation& t, int32_t type ) {
+
+	if ( types_is_reference ( t.types, type ) )
+		return ir_type::I64;
+
+	if ( types_is_record ( t.types, type ) ) {
+
+		int64_t size = scopes_size ( t, type );
+
+		switch ( size ) {
+
+			case 1: return ir_type::I8;
+			case 2: return ir_type::I16;
+			case 4: return ir_type::I32;
+			case 8: return ir_type::I64;
+			default: return ir_type::I64;
+
+		}
+
+	}
+
+	return lower_type ( t, type );
+
+}
+
+code::ir_type code::calls_result_type ( translation& t, int32_t result_type, bool member ) {
+
+	if ( types_kind ( t.types, result_type ) == type_kind::VOID )
+		return ir_type::NONE;
+
+	if ( calls_memory_result ( t, result_type, member ) )
+		return ir_type::I64;
+
+	return calls_abi_type ( t, result_type );
+
+}
+
+int32_t code::calls_pass ( translation& t, const operand& value, int32_t type, int32_t place ) {
+
+	if ( types_is_reference ( t.types, type ) ) {
+
+		int32_t referred = types_at ( t.types, type ).base;
+
+		if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) )
+			return value.value;
+
+		if ( types_is_record ( t.types, referred ) ) {
+
+			read_problem ( t, place, "this value cannot bind to the reference" );
+
+			return -1;
+
+		}
+
+		operand converted = convert_to ( t, value, referred, place, false );
+		int64_t size = scopes_size ( t, referred );
+		int32_t slot = lower_slot ( t, size > 0 ? size : 8, scopes_align ( t, referred ) );
+
+		lower_store ( t, slot, convert_materialize ( t, converted ) );
+
+		return slot;
+
+	}
+
+	if ( types_is_record ( t.types, type ) ) {
+
+		if ( !convert_same_unqualified ( t, value.type, type ) ) {
+
+			read_problem ( t, place, "this value cannot be passed as that class" );
+
+			return -1;
+
+		}
+
+		operand source = convert_address ( t, value );
+		int64_t size = scopes_size ( t, type );
+		ir_type abi = calls_abi_type ( t, type );
+
+		if ( size == 1 || size == 2 || size == 4 || size == 8 )
+			return lower_load ( t, abi, source.value );
+
+		int32_t copy = lower_slot ( t, size, scopes_align ( t, type ) );
+
+		lower_copy ( t, copy, source.value, size );
+
+		return copy;
+
+	}
+
+	operand converted = convert_to ( t, value, type, place, false );
+
+	return convert_materialize ( t, converted );
+
+}
+
+code::operand code::calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t place ) {
+
+	const type_entry type = types_at ( t.types, function_type );
+	int32_t result = type.base;
+	bool memory = calls_memory_result ( t, result, member );
+	stock::list < int32_t > values;
+	int32_t sret = -1;
+
+	if ( types_is_record ( t.types, result ) && !scopes_complete ( t, result, place ) )
+		return expressions_bad ( );
+
+	if ( member )
+		values.push ( this_value );
+
+	if ( memory ) {
+
+		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+		values.push ( sret );
+
+	}
+
+	for ( int32_t i = 0; i < arguments.count ( ) && i < type.count; i++ )
+		values.push ( calls_pass ( t, arguments [ i ], t.types.lists [ type.first + i ], place ) );
+
+	ir_type result_ir = calls_result_type ( t, result, member );
+	int32_t call = lower_call ( t, result_ir, callee_value, callee_value >= 0 ? -1 : symbol, values.data ( ), values.count ( ) );
+	operand made;
+
+	made.place = place;
+	made.type = types_referred ( t.types, result );
+
+	if ( types_kind ( t.types, result ) == type_kind::VOID )
+		return made;
+
+	if ( types_is_reference ( t.types, result ) ) {
+
+		made.kind = operand_kind::ADDRESS;
+		made.lvalue = true;
+		made.value = call;
+
+		return made;
+
+	}
+
+	if ( memory ) {
+
+		made.kind = operand_kind::ADDRESS;
+		made.type = types_unqualified ( t.types, result );
+		made.value = sret;
+
+		return made;
+
+	}
+
+	if ( types_is_record ( t.types, result ) ) {
+
+		made.kind = operand_kind::ADDRESS;
+		made.type = types_unqualified ( t.types, result );
+		made.value = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
+		lower_store ( t, made.value, call );
+
+		return made;
+
+	}
+
+	made.kind = operand_kind::VALUE;
+	made.type = types_unqualified ( t.types, result );
+	made.value = call;
+
+	return made;
+
+}
+
+code::operand code::calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place ) {
+
+	if ( t.functions [ function_index ].flags & FUNCTION_DELETED ) {
+
+		read_problem ( t, place, "this function is deleted" );
+
+		return expressions_bad ( );
+
+	}
+
+	bool member = calls_is_member ( t, function_index );
+
+	if ( member && object < 0 ) {
+
+		stock::writer message;
+
+		message.add ( names_letters ( t.names, t.functions [ function_index ].name ) ).add ( " is a member function and needs an object" );
+		read_problem ( t, place, message );
+
+		return expressions_bad ( );
+
+	}
+
+	int32_t type = t.functions [ function_index ].type;
+	int32_t wanted = types_at ( t.types, type ).count;
+
+	for ( int32_t i = arguments.count ( ); i < wanted; i++ ) {
+
+		operand value = calls_default ( t, function_index, i, place );
+
+		if ( expressions_is_bad ( value ) )
+			return value;
+
+		arguments.push ( value );
+
+	}
+
+	int32_t symbol = calls_symbol ( t, function_index );
+
+	return calls_emit ( t, type, member, object, -1, symbol, arguments, place );
+
+}
+
+code::operand code::calls_indirect ( translation& t, const operand& pointer, stock::list < operand >& arguments, int32_t place ) {
+
+	int32_t function_type = types_at ( t.types, pointer.type ).base;
+	const type_entry type = types_at ( t.types, function_type );
+
+	if ( arguments.count ( ) != type.count ) {
+
+		stock::writer message;
+
+		message.add ( "this function pointer takes " ).number ( type.count ).add ( " arguments but " ).number ( arguments.count ( ) ).add ( " were given" );
+		read_problem ( t, place, message );
+
+		return expressions_bad ( );
+
+	}
+
+	int32_t callee = convert_materialize ( t, pointer );
+
+	return calls_emit ( t, function_type, false, -1, callee, -1, arguments, place );
+
+}
+
+code::operand code::calls_invoke ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place ) {
+
+	for ( const operand& one : arguments )
+		if ( expressions_is_bad ( one ) )
+			return expressions_bad ( );
+
+	if ( callee.kind == operand_kind::OVERLOADS ) {
+
+		int32_t chosen = calls_resolve ( t, callee, arguments, place );
+
+		if ( chosen < 0 )
+			return expressions_bad ( );
+
+		int32_t object = callee.object;
+		int32_t object_type = callee.object_type;
+
+		if ( calls_is_member ( t, chosen ) && object < 0 && t.emit >= 0 && t.emissions [ t.emit ].this_value >= 0 && t.emissions [ t.emit ].closure_record < 0 ) {
+
+			int32_t record_type = types_at ( t.types, t.emissions [ t.emit ].this_type ).base;
+
+			if ( types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity == t.functions [ chosen ].record ) {
+
+				object = t.emissions [ t.emit ].this_value;
+				object_type = record_type;
+
+			}
+
+		}
+
+		return calls_function ( t, chosen, object, object_type, arguments, place );
+
+	}
+
+	if ( callee.kind == operand_kind::ADDRESS && types_is_record ( t.types, callee.type ) ) {
+
+		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, callee.type ) ).entity;
+		int32_t found = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator()" ) );
+
+		if ( found < 0 ) {
+
+			read_problem ( t, place, "this object cannot be called" );
+
+			return expressions_bad ( );
+
+		}
+
+		operand member;
+
+		member.kind = operand_kind::OVERLOADS;
+		member.symbol = found;
+		member.object = callee.value;
+		member.object_type = callee.type;
+		member.type = types_builtin ( type_kind::VOID );
+
+		return calls_invoke ( t, member, arguments, place );
+
+	}
+
+	operand value = convert_value ( t, callee );
+
+	if ( types_is_pointer ( t.types, value.type ) && types_kind ( t.types, types_at ( t.types, value.type ).base ) == type_kind::FUNCTION )
+		return calls_indirect ( t, value, arguments, place );
+
+	if ( !expressions_is_bad ( callee ) )
+		read_problem ( t, place, "this is not a function" );
+
+	return expressions_bad ( );
+
+}
+
+void code::calls_mangle ( translation& t, int32_t function_index, stock::writer& out ) {
+
+	const function& one = t.functions [ function_index ];
+
+	if ( ( one.flags & FUNCTION_EXTERN_C ) && one.record < 0 ) {
+
+		out.add ( names_letters ( t.names, one.name ) );
+
+		return;
+
+	}
+
+	int32_t owner = one.record >= 0 ? t.records [ one.record ].members : one.scope;
+
+	if ( owner > 0 ) {
+
+		stock::writer qualified;
+
+		scopes_write_name ( t, owner, qualified );
+
+		if ( !qualified.empty ( ) )
+			out.add ( qualified.get ( ), qualified.size ( ) ).add ( "::" );
+
+	}
+
+	out.add ( names_letters ( t.names, one.name ) );
+
+	if ( one.template_index >= 0 ) {
+
+		out.letter ( '<' );
+		scopes_write_arguments ( t, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, out );
+		out.letter ( '>' );
+
+	}
+
+	const type_entry type = types_at ( t.types, one.type );
+
+	out.letter ( '(' );
+
+	for ( int32_t i = 0; i < type.count; i++ ) {
+
+		if ( i > 0 )
+			out.letter ( ',' );
+
+		scopes_write_type ( t, t.types.lists [ type.first + i ], out );
+
+	}
+
+	out.letter ( ')' );
+
+	if ( one.flags & FUNCTION_CONST )
+		out.add ( " const" );
+
+}
+
+int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
+
+	if ( t.functions [ function_index ].symbol >= 0 )
+		return t.functions [ function_index ].symbol;
+
+	stock::writer name;
+
+	calls_mangle ( t, function_index, name );
+
+	const function& one = t.functions [ function_index ];
+	int32_t symbol = ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) ? -1 : ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+
+	if ( symbol < 0 ) {
+
+		if ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) )
+			name.add ( "@" ).number ( t.strings++ );
+
+		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::FUNCTION );
+
+	}
+
+	ir_symbol& made = t.module.symbols [ symbol ];
+
+	made.local = ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) != 0;
+	made.shared = ( one.flags & FUNCTION_INLINE ) != 0 && !made.local;
+	made.exported = ( one.flags & FUNCTION_EXPORT ) != 0;
+	made.file = t.tokens [ one.place ].file;
+	made.line = t.tokens [ one.place ].line;
+	t.functions [ function_index ].symbol = symbol;
+
+	if ( t.functions [ function_index ].body_first >= 0 )
+		calls_request ( t, function_index );
+
+	return symbol;
+
+}
+
+void code::calls_request ( translation& t, int32_t function_index ) {
+
+	function& one = t.functions [ function_index ];
+
+	if ( one.requested || one.body_first < 0 || ( one.flags & FUNCTION_LAMBDA ) )
+		return;
+
+	one.requested = true;
+	t.queue.push ( function_index );
+
+}
+
+int32_t code::calls_pick_for_type ( translation& t, const operand& overloads, int32_t function_type, int32_t place ) {
+
+	int32_t name = t.symbols [ overloads.symbol ].name;
+
+	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.name == name && one.kind == symbol_kind::FUNCTION && t.functions [ one.entity ].type == function_type && !calls_is_member ( t, one.entity ) ) {
+
+			calls_symbol ( t, one.entity );
+
+			return one.entity;
+
+		}
+
+	}
+
+	stock::writer message;
+
+	message.add ( "no " ).add ( names_letters ( t.names, name ) ).add ( " has the type " );
+	scopes_write_type ( t, function_type, message );
+	read_problem ( t, place, message );
+
+	return -1;
+
+}
+
+bool code::calls_overload_matches ( translation& t, const operand& overloads, int32_t function_type ) {
+
+	int32_t name = t.symbols [ overloads.symbol ].name;
+
+	for ( int32_t walk = overloads.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.name == name && one.kind == symbol_kind::FUNCTION && t.functions [ one.entity ].type == function_type && !calls_is_member ( t, one.entity ) )
+			return true;
+
+	}
+
+	return false;
+
+}

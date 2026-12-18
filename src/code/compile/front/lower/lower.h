@@ -1,0 +1,53 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	ir_function* lower_function ( translation& t );
+
+	bool lower_live ( const translation& t );
+
+	ir_type lower_type ( const translation& t, int32_t type );
+
+	int32_t lower_add ( translation& t, ir_op op, ir_type type, int32_t a = -1, int32_t b = -1, int32_t c = -1 );
+
+	int32_t lower_constant ( translation& t, ir_type type, int64_t number );
+
+	int32_t lower_real ( translation& t, ir_type type, double value );
+
+	int32_t lower_symbol ( translation& t, int32_t symbol );
+
+	int32_t lower_slot ( translation& t, int64_t size, int32_t align );
+
+	int32_t lower_load ( translation& t, ir_type type, int32_t address );
+
+	void lower_store ( translation& t, int32_t address, int32_t value );
+
+	void lower_copy ( translation& t, int32_t to, int32_t from, int64_t size );
+
+	void lower_zero ( translation& t, int32_t to, int64_t size );
+
+	int32_t lower_offset ( translation& t, int32_t address, int64_t offset );
+
+	int32_t lower_call ( translation& t, ir_type result, int32_t callee, int32_t symbol, const int32_t* arguments, int32_t count );
+
+	int32_t lower_block ( translation& t );
+
+	void lower_enter ( translation& t, int32_t block );
+
+	int32_t lower_here ( translation& t );
+
+	void lower_jump ( translation& t, int32_t block );
+
+	void lower_branch ( translation& t, int32_t condition, int32_t yes, int32_t no );
+
+	void lower_return ( translation& t, int32_t value );
+
+	int32_t lower_phi ( translation& t, ir_type type );
+
+	void lower_phi_add ( translation& t, int32_t phi, int32_t block, int32_t value );
+
+	bool lower_open ( translation& t );
+
+}

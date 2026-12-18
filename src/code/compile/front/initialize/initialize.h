@@ -1,0 +1,47 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+#define INITIALIZE_LOOP_ELEMENTS 8
+
+namespace code {
+
+	struct init_place {
+
+		int32_t address = -1;
+		int32_t symbol = -1;
+		int64_t offset = 0;
+
+	};
+
+	init_place initialize_at ( const init_place& base, int64_t offset );
+
+	int32_t initialize_address ( translation& t, const init_place& at );
+
+	void initialize_local ( translation& t, int32_t address, int32_t type, int32_t place );
+
+	void initialize_default ( translation& t, const init_place& at, int32_t type, int32_t place );
+
+	void initialize_value ( translation& t, const init_place& at, int32_t type, int32_t place );
+
+	void initialize_zero ( translation& t, const init_place& at, int64_t size );
+
+	void initialize_fields ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, bool zeroed, int32_t place );
+
+	void initialize_member ( translation& t, const init_place& at, int32_t record_index, int32_t field_index, int32_t place );
+
+	void initialize_braced ( translation& t, const init_place& at, int32_t type, int32_t place );
+
+	bool initialize_list ( translation& t, const init_place& at, int32_t type, bool braced, int32_t place );
+
+	void initialize_from ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
+
+	bool initialize_constant ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
+
+	bool initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place );
+
+	bool initialize_needs_code ( translation& t, int32_t type );
+
+	int64_t initialize_count ( translation& t );
+
+}

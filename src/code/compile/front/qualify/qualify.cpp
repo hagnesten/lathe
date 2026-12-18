@@ -1,0 +1,391 @@
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/templates/templates.h"
+
+int32_t code::qualify_pack_index ( const translation& t, int32_t symbol ) {
+
+	for ( int32_t i = t.packs.count ( ) - 1; i >= 0; i-- )
+		if ( t.packs [ i ].symbol == symbol )
+			return t.packs [ i ].index;
+
+	return -1;
+
+}
+
+bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out ) {
+
+	const symbol& one = t.symbols [ index ];
+
+	out.symbol = index;
+	out.kind = one.kind;
+	out.type = one.type;
+	out.value = one.value;
+
+	if ( one.kind != symbol_kind::PACK )
+		return true;
+
+	int32_t element = qualify_pack_index ( t, index );
+
+	if ( element < 0 || element >= one.count )
+		return true;
+
+	const template_argument& argument = t.types.arguments [ one.first + element ];
+
+	out.pack_element = element;
+
+	if ( argument.kind == argument_kind::TYPE ) {
+
+		out.kind = symbol_kind::TYPE;
+		out.type = argument.type;
+
+	} else {
+
+		out.kind = symbol_kind::VALUE;
+		out.type = argument.type;
+		out.value = argument.value;
+
+	}
+
+	return true;
+
+}
+
+int32_t code::qualify_scope_of_type ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::RECORD && one.entity >= 0 )
+		return t.records [ one.entity ].members;
+
+	if ( one.kind == type_kind::ENUM && one.entity >= 0 )
+		return t.enums [ one.entity ].members;
+
+	return -1;
+
+}
+
+int32_t code::qualify_scope_of_symbol ( translation& t, int32_t index ) {
+
+	const symbol& one = t.symbols [ index ];
+
+	if ( one.kind == symbol_kind::NAMESPACE )
+		return one.entity;
+
+	if ( one.kind == symbol_kind::TYPE )
+		return qualify_scope_of_type ( t, one.type );
+
+	return -1;
+
+}
+
+bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
+
+	int32_t start = t.at;
+	int32_t scope = -1;
+
+	out.symbol = -1;
+	out.kind = symbol_kind::NONE;
+	out.type = 0;
+	out.scope = -1;
+	out.name = -1;
+	out.place = t.at;
+	out.qualified = false;
+	out.has_arguments = false;
+	out.arguments.clear ( );
+	out.pack_element = -1;
+
+	if ( read_mark ( t, "::" ) ) {
+
+		scope = ENTITIES_GLOBAL_SCOPE;
+		out.qualified = true;
+		t.at++;
+
+	}
+
+	for ( ;; ) {
+
+		if ( !read_step ( t ) )
+			return false;
+
+		if ( scope >= 0 && read_is ( t, KEYWORD_TEMPLATE ) )
+			t.at++;
+
+		int32_t place = t.at;
+		int32_t name = -1;
+		const piece& here = read_peek ( t );
+
+		if ( read_is ( t, KEYWORD_OPERATOR ) ) {
+
+			name = qualify_operator_name ( t );
+
+			if ( name < 0 ) {
+
+				t.at = start;
+
+				return false;
+
+			}
+
+		} else if ( read_mark ( t, "~" ) && read_peek ( t, 1 ).kind == token_kind::NAME && scope >= 0 ) {
+
+			stock::writer spelled;
+			const piece& after = read_peek ( t, 1 );
+
+			spelled.letter ( '~' ).add ( after.letters, after.size );
+			name = names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
+			t.at += 2;
+
+		} else if ( here.kind == token_kind::NAME && here.name >= KEYWORD_FINAL ) {
+
+			name = here.name;
+			t.at++;
+
+		} else {
+
+			if ( scope >= 0 && !quiet )
+				read_problem ( t, t.at, "expected a name after ::" );
+
+			t.at = start;
+
+			return false;
+
+		}
+
+		int32_t found = scope < 0 ? scopes_find ( t, t.current, name ) : scopes_find_here ( t, scope, name );
+
+		out.name = name;
+		out.place = place;
+		out.scope = scope;
+
+		if ( found < 0 ) {
+
+			out.kind = symbol_kind::NONE;
+			out.symbol = -1;
+
+			if ( scope >= 0 && !quiet ) {
+
+				stock::writer message;
+
+				message.add ( names_letters ( t.names, name ) ).add ( " is not declared in " );
+				scopes_write_name ( t, scope, message );
+
+				if ( scope == ENTITIES_GLOBAL_SCOPE )
+					message.add ( "the global namespace" );
+
+				read_problem ( t, place, message );
+
+			}
+
+			if ( scope >= 0 ) {
+
+				t.at = start;
+
+				return false;
+
+			}
+
+			return true;
+
+		}
+
+		qualify_symbol_value ( t, found, out );
+
+		int32_t injected = -1;
+
+		if ( out.kind == symbol_kind::TYPE && read_mark ( t, "<" ) && types_kind ( t.types, out.type ) == type_kind::RECORD ) {
+
+			const record& named = t.records [ types_at ( t.types, out.type ).entity ];
+
+			if ( named.template_index >= 0 && named.name == name && t.scopes [ t.symbols [ found ].scope ].kind == scope_kind::RECORD ) {
+
+				injected = named.template_index;
+				out.kind = symbol_kind::TEMPLATE;
+
+			}
+
+		}
+
+		if ( out.kind == symbol_kind::TEMPLATE && read_mark ( t, "<" ) ) {
+
+			int32_t index = injected >= 0 ? injected : t.symbols [ found ].entity;
+			stock::list < template_argument > arguments;
+
+			if ( !templates_arguments ( t, index, arguments ) ) {
+
+				t.at = start;
+
+				return false;
+
+			}
+
+			if ( t.templates [ index ].is_function ) {
+
+				out.has_arguments = true;
+				out.arguments = stock::move ( arguments );
+
+				return true;
+
+			}
+
+			out.type = templates_instantiate ( t, index, arguments.data ( ), arguments.count ( ), place );
+			out.kind = symbol_kind::TYPE;
+
+			if ( out.type == 0 ) {
+
+				t.at = start;
+
+				return false;
+
+			}
+
+		}
+
+		if ( !read_mark ( t, "::" ) || ( read_peek ( t, 1 ).kind != token_kind::NAME && !read_mark ( t, "~", 1 ) ) )
+			return true;
+
+		if ( out.kind == symbol_kind::TYPE && types_is_dependent ( t.types, out.type ) ) {
+
+			while ( read_mark ( t, "::" ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
+
+				t.at += 2;
+
+				if ( read_mark ( t, "<" ) )
+					t.at = read_angle_close ( t, t.at ) + 1;
+
+			}
+
+			out.type = types_dependent ( t.types );
+
+			return true;
+
+		}
+
+		int32_t inner = out.kind == symbol_kind::NAMESPACE ? t.symbols [ found ].entity : out.kind == symbol_kind::TYPE ? qualify_scope_of_type ( t, out.type ) : -1;
+
+		if ( inner < 0 ) {
+
+			if ( !quiet ) {
+
+				stock::writer message;
+
+				message.add ( names_letters ( t.names, name ) ).add ( " has no members to name with ::" );
+				read_problem ( t, place, message );
+
+			}
+
+			t.at = start;
+
+			return false;
+
+		}
+
+		t.at++;
+		scope = inner;
+		out.qualified = true;
+
+	}
+
+}
+
+bool code::qualify_type ( translation& t, int32_t& type ) {
+
+	int32_t start = t.at;
+	const piece& first = read_peek ( t );
+
+	if ( !( first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL ) && !read_mark ( t, "::" ) )
+		return false;
+
+	resolved found;
+
+	if ( !qualify_parse ( t, found, true ) || found.kind != symbol_kind::TYPE ) {
+
+		t.at = start;
+
+		return false;
+
+	}
+
+	type = found.type;
+
+	return true;
+
+}
+
+bool code::qualify_starts_type ( translation& t ) {
+
+	const piece& first = read_peek ( t );
+
+	if ( first.kind == token_kind::NAME && first.name >= 0 && first.name < KEYWORD_FINAL ) {
+
+		switch ( first.name ) {
+
+			case KEYWORD_VOID: case KEYWORD_BOOL: case KEYWORD_CHAR: case KEYWORD_CHAR8_T: case KEYWORD_CHAR16_T: case KEYWORD_CHAR32_T: case KEYWORD_WCHAR_T:
+			case KEYWORD_SHORT: case KEYWORD_INT: case KEYWORD_LONG: case KEYWORD_SIGNED: case KEYWORD_UNSIGNED: case KEYWORD_FLOAT: case KEYWORD_DOUBLE:
+			case KEYWORD_INT64: case KEYWORD_AUTO: case KEYWORD_CONST: case KEYWORD_VOLATILE: case KEYWORD_STRUCT: case KEYWORD_CLASS: case KEYWORD_UNION:
+			case KEYWORD_ENUM: case KEYWORD_TYPENAME: case KEYWORD_DECLTYPE: case KEYWORD_CONSTEXPR: case KEYWORD_STATIC: case KEYWORD_INLINE:
+			case KEYWORD_TYPEDEF: case KEYWORD_EXTERN: case KEYWORD_CONSTINIT: case KEYWORD_CONSTEVAL: case KEYWORD_REGISTER: case KEYWORD_MUTABLE:
+			case KEYWORD_THREAD_LOCAL: case KEYWORD_VIRTUAL: case KEYWORD_EXPLICIT: case KEYWORD_FRIEND:
+
+				return true;
+
+			default:
+
+				return false;
+
+		}
+
+	}
+
+	int32_t start = t.at;
+	int32_t type = 0;
+	bool found = qualify_type ( t, type );
+
+	t.at = start;
+
+	return found;
+
+}
+
+int32_t code::qualify_operator_name ( translation& t ) {
+
+	int32_t place = t.at;
+	stock::writer spelled;
+
+	t.at++;
+	spelled.add ( "operator" );
+
+	if ( read_mark ( t, "(" ) && read_mark ( t, ")", 1 ) ) {
+
+		spelled.add ( "()" );
+		t.at += 2;
+
+	} else if ( read_mark ( t, "[" ) && read_mark ( t, "]", 1 ) ) {
+
+		spelled.add ( "[]" );
+		t.at += 2;
+
+	} else if ( read_peek ( t ).kind == token_kind::MARK ) {
+
+		const piece& mark = read_peek ( t );
+
+		spelled.add ( mark.letters, mark.size );
+		t.at++;
+
+	} else if ( read_is ( t, KEYWORD_NEW ) || read_is ( t, KEYWORD_DELETE ) ) {
+
+		read_problem ( t, place, "operator new and operator delete are not supported yet" );
+
+		return -1;
+
+	} else {
+
+		read_problem ( t, place, "conversion operators are not supported yet" );
+
+		return -1;
+
+	}
+
+	return names_intern ( t.names, spelled.get ( ), spelled.size ( ) );
+
+}

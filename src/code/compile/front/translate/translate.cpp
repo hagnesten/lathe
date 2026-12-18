@@ -1,0 +1,76 @@
+#include "code/compile/front/translate/translate.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/statements/statements.h"
+
+void code::translate_settings ( const unit_settings& settings, expand_settings& out ) {
+
+	out.folders = settings.folders;
+	out.defines = settings.defines;
+	out.predefined = true;
+
+}
+
+bool code::translate_file ( const stock::text& path, const unit_settings& settings, translation& t, problems& report ) {
+
+	expand_settings expanding;
+
+	translate_settings ( settings, expanding );
+	t.report = &report;
+
+	if ( !expand_path ( path, expanding, t.names, t.source, report ) )
+		return false;
+
+	return translate_run ( t );
+
+}
+
+bool code::translate_text ( const char* name, const char* letters, int32_t size, const unit_settings& settings, translation& t, problems& report ) {
+
+	expand_settings expanding;
+
+	translate_settings ( settings, expanding );
+	t.report = &report;
+
+	if ( !expand_text ( name, letters, size, expanding, t.names, t.source, report ) )
+		return false;
+
+	return translate_run ( t );
+
+}
+
+bool code::translate_run ( translation& t ) {
+
+	int32_t before = t.report->errors;
+
+	if ( t.source.out.empty ( ) )
+		return false;
+
+	t.tokens = t.source.out.data ( );
+	t.token_count = t.source.out.count ( );
+	t.at = 0;
+	t.module.symbols.reserve ( 256 );
+	types_start ( t.types );
+	scopes_start ( t );
+	t.current = ENTITIES_GLOBAL_SCOPE;
+	declarations_unit ( t );
+	translate_drain ( t );
+
+	return t.report->errors == before && !t.stopped;
+
+}
+
+void code::translate_drain ( translation& t ) {
+
+	for ( int32_t i = 0; i < t.queue.count ( ) && !t.stopped; i++ ) {
+
+		int32_t index = t.queue [ i ];
+
+		if ( t.functions [ index ].emitted || t.functions [ index ].body_first < 0 )
+			continue;
+
+		statements_function ( t, index );
+
+	}
+
+}

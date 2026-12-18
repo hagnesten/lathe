@@ -1,0 +1,759 @@
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/expressions/expressions.h"
+#include "code/compile/front/templates/templates.h"
+#include "stock/memory/bytes/bytes.h"
+
+code::init_place code::initialize_at ( const init_place& base, int64_t offset ) {
+
+	init_place made = base;
+
+	made.offset += offset;
+
+	return made;
+
+}
+
+int32_t code::initialize_address ( translation& t, const init_place& at ) {
+
+	return lower_offset ( t, at.address, at.offset );
+
+}
+
+void code::initialize_zero ( translation& t, const init_place& at, int64_t size ) {
+
+	if ( at.symbol >= 0 || size <= 0 )
+		return;
+
+	lower_zero ( t, initialize_address ( t, at ), size );
+
+}
+
+bool code::initialize_needs_code ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return initialize_needs_code ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD )
+		return false;
+
+	const record& made = t.records [ one.entity ];
+
+	for ( int32_t index : made.fields )
+		if ( t.fields [ index ].init_first >= 0 || initialize_needs_code ( t, t.fields [ index ].type ) )
+			return true;
+
+	return false;
+
+}
+
+void code::initialize_member ( translation& t, const init_place& at, int32_t record_index, int32_t field_index, int32_t place ) {
+
+	const field one = t.fields [ field_index ];
+	init_place inner = initialize_at ( at, one.offset );
+	stock::list < pack_index > packs;
+	int32_t saved_at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+	int32_t this_value = -1;
+	int32_t this_type = 0;
+
+	templates_save ( t, packs, saved_at, current, pattern, angle, split, discard );
+	t.discard = discard;
+
+	if ( t.emit >= 0 ) {
+
+		this_value = t.emissions [ t.emit ].this_value;
+		this_type = t.emissions [ t.emit ].this_type;
+
+		if ( at.symbol < 0 ) {
+
+			t.emissions [ t.emit ].this_value = initialize_address ( t, at );
+			t.emissions [ t.emit ].this_type = types_pointer ( t.types, t.records [ record_index ].type );
+
+		}
+
+	}
+
+	t.current = t.records [ record_index ].members;
+	t.at = one.init_first;
+
+	if ( read_mark ( t, "{" ) ) {
+
+		initialize_list ( t, inner, one.type, true, place );
+
+	} else {
+
+		operand value = expressions_assignment ( t );
+
+		if ( !expressions_is_bad ( value ) )
+			initialize_from ( t, inner, one.type, value, one.place );
+
+	}
+
+	if ( t.emit >= 0 ) {
+
+		t.emissions [ t.emit ].this_value = this_value;
+		t.emissions [ t.emit ].this_type = this_type;
+
+	}
+
+	templates_restore ( t, packs, saved_at, current, pattern, angle, split, discard );
+
+}
+
+void code::initialize_fields ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, bool zeroed, int32_t place ) {
+
+	stock::list < int32_t > fields = t.records [ record_index ].fields;
+
+	if ( t.records [ record_index ].is_union && first_field > 0 )
+		return;
+
+	for ( int32_t i = first_field; i < fields.count ( ); i++ ) {
+
+		const field one = t.fields [ fields [ i ] ];
+
+		if ( one.init_first >= 0 ) {
+
+			initialize_member ( t, at, record_index, fields [ i ], place );
+
+		} else if ( zeroed ) {
+
+			initialize_zero ( t, initialize_at ( at, one.offset ), scopes_size ( t, one.type ) );
+
+			if ( initialize_needs_code ( t, one.type ) )
+				initialize_default ( t, initialize_at ( at, one.offset ), one.type, place );
+
+		} else if ( initialize_needs_code ( t, one.type ) ) {
+
+			initialize_default ( t, initialize_at ( at, one.offset ), one.type, place );
+
+		}
+
+		if ( t.records [ record_index ].is_union )
+			return;
+
+	}
+
+}
+
+void code::initialize_default ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( !initialize_needs_code ( t, type ) )
+		return;
+
+	if ( one.kind == type_kind::RECORD ) {
+
+		initialize_fields ( t, at, one.entity, 0, false, place );
+
+		return;
+
+	}
+
+	if ( one.kind != type_kind::ARRAY )
+		return;
+
+	int64_t size = scopes_size ( t, one.base );
+
+	if ( at.symbol >= 0 || one.length <= INITIALIZE_LOOP_ELEMENTS || !lower_live ( t ) ) {
+
+		for ( int64_t i = 0; i < one.length; i++ )
+			initialize_default ( t, initialize_at ( at, i * size ), one.base, place );
+
+		return;
+
+	}
+
+	int32_t counter = lower_slot ( t, 8, 8 );
+	int32_t head = lower_block ( t );
+	int32_t body = lower_block ( t );
+	int32_t done = lower_block ( t );
+
+	lower_store ( t, counter, lower_constant ( t, ir_type::I64, 0 ) );
+	lower_jump ( t, head );
+	lower_enter ( t, head );
+
+	int32_t index = lower_load ( t, ir_type::I64, counter );
+
+	lower_branch ( t, lower_add ( t, ir_op::LT_U, ir_type::B, index, lower_constant ( t, ir_type::I64, one.length ) ), body, done );
+	lower_enter ( t, body );
+
+	init_place element;
+
+	element.address = lower_add ( t, ir_op::ADD, ir_type::I64, initialize_address ( t, at ), lower_add ( t, ir_op::MUL, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, size ) ) );
+	initialize_default ( t, element, one.base, place );
+	lower_store ( t, counter, lower_add ( t, ir_op::ADD, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 1 ) ) );
+	lower_jump ( t, head );
+	lower_enter ( t, done );
+
+}
+
+void code::initialize_value ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	initialize_zero ( t, at, scopes_size ( t, type ) );
+	initialize_default ( t, at, type, place );
+
+}
+
+bool code::initialize_constant ( translation& t, const init_place& at, int32_t type, const operand& given, int32_t place ) {
+
+	ir_symbol& data = t.module.symbols [ at.symbol ];
+	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry one = types_at ( t.types, plain );
+	int64_t size = scopes_size ( t, plain );
+
+	if ( at.offset < 0 || size < 0 || at.offset + size > data.bytes.count ( ) )
+		return false;
+
+	if ( one.kind == type_kind::ARRAY && given.kind == operand_kind::ADDRESS && given.global >= 0 && types_kind ( t.types, given.type ) == type_kind::ARRAY ) {
+
+		const ir_symbol& source = t.module.symbols [ given.global ];
+		int64_t amount = source.bytes.count ( ) - given.number;
+
+		if ( amount > size )
+			amount = size;
+
+		if ( amount > 0 && given.number >= 0 && source.relocations.empty ( ) && types_builtin_size ( types_kind ( t.types, one.base ) ) == 1 ) {
+
+			stock::list < uint8_t > copied;
+
+			copied.add ( source.bytes.data ( ) + given.number, static_cast < int32_t > ( amount ) );
+			stock::bytes_copy ( t.module.symbols [ at.symbol ].bytes.data ( ) + at.offset, copied.data ( ), amount );
+
+			return true;
+
+		}
+
+	}
+
+	if ( types_is_record ( t.types, plain ) || one.kind == type_kind::ARRAY ) {
+
+		read_problem ( t, place, "a global needs a constant initializer; no code runs when a module loads" );
+
+		return false;
+
+	}
+
+	operand value = convert_to ( t, given, plain, place, false );
+
+	if ( expressions_is_bad ( value ) )
+		return false;
+
+	if ( value.kind != operand_kind::CONSTANT ) {
+
+		read_problem ( t, place, "a global needs a constant initializer; no code runs when a module loads" );
+
+		return false;
+
+	}
+
+	uint8_t* bytes = t.module.symbols [ at.symbol ].bytes.data ( ) + at.offset;
+
+	if ( value.global >= 0 ) {
+
+		ir_relocation moved;
+
+		moved.offset = at.offset;
+		moved.symbol = value.global;
+		moved.addend = value.number;
+		t.module.symbols [ at.symbol ].relocations.push ( moved );
+		stock::bytes_zero ( bytes, 8 );
+
+		return true;
+
+	}
+
+	if ( types_is_floating ( t.types, plain ) ) {
+
+		if ( size == 4 ) {
+
+			float real = static_cast < float > ( value.real );
+
+			stock::bytes_copy ( bytes, &real, 4 );
+
+		} else {
+
+			double real = value.real;
+
+			stock::bytes_copy ( bytes, &real, 8 );
+
+		}
+
+		return true;
+
+	}
+
+	int64_t number = value.number;
+
+	stock::bytes_copy ( bytes, &number, size );
+
+	return true;
+
+}
+
+void code::initialize_from ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place ) {
+
+	if ( expressions_is_bad ( value ) )
+		return;
+
+	if ( at.symbol >= 0 ) {
+
+		initialize_constant ( t, at, type, value, place );
+
+		return;
+
+	}
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( one.kind == type_kind::ARRAY && value.kind == operand_kind::ADDRESS && types_kind ( t.types, value.type ) == type_kind::ARRAY && types_builtin_size ( types_kind ( t.types, one.base ) ) == 1 && value.global >= 0 ) {
+
+		int64_t size = scopes_size ( t, type );
+		int64_t given = scopes_size ( t, value.type );
+
+		if ( given > size ) {
+
+			read_problem ( t, place, "the string is longer than the array" );
+
+			return;
+
+		}
+
+		int32_t address = initialize_address ( t, at );
+
+		lower_copy ( t, address, value.value, given );
+
+		if ( given < size )
+			lower_zero ( t, lower_offset ( t, address, given ), size - given );
+
+		return;
+
+	}
+
+	expressions_store ( t, initialize_address ( t, at ), type, value, place );
+
+}
+
+bool code::initialize_list ( translation& t, const init_place& at, int32_t type, bool braced, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	bool angle = t.in_angle;
+
+	if ( !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return false;
+
+	}
+
+	t.in_angle = false;
+
+	if ( braced )
+		t.at++;
+
+	if ( one.kind != type_kind::ARRAY && one.kind != type_kind::RECORD ) {
+
+		if ( braced && read_take_mark ( t, "}" ) ) {
+
+			initialize_from ( t, at, type, types_is_floating ( t.types, type ) ? convert_real ( types_unqualified ( t.types, type ), 0.0 ) : convert_constant ( types_builtin ( type_kind::INT ), 0 ), place );
+			t.in_angle = angle;
+			read_leave ( t );
+
+			return true;
+
+		}
+
+		operand value = braced && read_mark ( t, "{" ) ? expressions_bad ( ) : expressions_assignment ( t );
+
+		if ( braced && read_mark ( t, "{" ) )
+			read_problem ( t, t.at, "too many braces around a single value" );
+
+		initialize_from ( t, at, type, value, place );
+
+		if ( braced ) {
+
+			read_take_mark ( t, "," );
+			read_expect ( t, "}" );
+
+		}
+
+		t.in_angle = angle;
+		read_leave ( t );
+
+		return true;
+
+	}
+
+	if ( one.kind == type_kind::ARRAY && braced && read_peek ( t ).kind == token_kind::STRING && types_builtin_size ( types_kind ( t.types, one.base ) ) == 1 ) {
+
+		operand value = expressions_assignment ( t );
+
+		initialize_from ( t, at, type, value, place );
+		read_take_mark ( t, "," );
+		read_expect ( t, "}" );
+		t.in_angle = angle;
+		read_leave ( t );
+
+		return true;
+
+	}
+
+	int32_t count = 0;
+	bool fine = true;
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		int64_t size = scopes_size ( t, one.base );
+
+		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < one.length ) ) {
+
+			if ( count >= one.length ) {
+
+				read_problem ( t, t.at, "too many initializers for this array" );
+				read_skip_to ( t, "}" );
+				fine = false;
+
+				break;
+
+			}
+
+			int32_t start = t.at;
+			int32_t end = read_element_end ( t, start, false );
+
+			if ( end > start && piece_mark ( t.tokens [ end - 1 ], "..." ) ) {
+
+				int32_t pack = -1;
+				int32_t length = 0;
+
+				if ( !templates_expansion ( t, start, end, pack, length ) ) {
+
+					read_problem ( t, start, "... must follow a pattern that names a parameter pack" );
+					fine = false;
+
+					break;
+
+				}
+
+				for ( int32_t k = 0; k < length && count < one.length; k++ ) {
+
+					pack_index index;
+
+					index.symbol = pack;
+					index.index = k;
+					t.packs.push ( index );
+					t.at = start;
+					initialize_from ( t, initialize_at ( at, count * size ), one.base, expressions_assignment ( t ), place );
+					t.packs.pop ( );
+					count++;
+
+				}
+
+				if ( length > 0 && count >= one.length && length > one.length ) {
+
+					read_problem ( t, start, "too many initializers for this array" );
+					fine = false;
+
+				}
+
+				t.at = end;
+
+				if ( !read_mark ( t, "," ) )
+					break;
+
+				t.at++;
+
+				continue;
+
+			}
+
+			init_place element = initialize_at ( at, count * size );
+			const type_entry inner = types_at ( t.types, one.base );
+
+			if ( read_mark ( t, "{" ) )
+				initialize_list ( t, element, one.base, true, place );
+			else if ( inner.kind == type_kind::ARRAY || inner.kind == type_kind::RECORD )
+				initialize_list ( t, element, one.base, false, place );
+			else
+				initialize_from ( t, element, one.base, expressions_assignment ( t ), place );
+
+			count++;
+
+			if ( read_failed ( t ) ) {
+
+				fine = false;
+
+				break;
+
+			}
+
+			if ( !read_mark ( t, "," ) )
+				break;
+
+			if ( !braced && ( count >= one.length || read_mark ( t, "}", 1 ) ) )
+				break;
+
+			t.at++;
+
+		}
+
+		if ( count < one.length ) {
+
+			initialize_zero ( t, initialize_at ( at, count * size ), ( one.length - count ) * size );
+
+			if ( initialize_needs_code ( t, one.base ) )
+				for ( int64_t i = count; i < one.length; i++ )
+					initialize_default ( t, initialize_at ( at, i * size ), one.base, place );
+
+		}
+
+	} else {
+
+		const record& made = t.records [ one.entity ];
+		stock::list < int32_t > fields = made.fields;
+		int32_t limit = made.is_union ? 1 : fields.count ( );
+
+		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < limit ) ) {
+
+			if ( count >= limit ) {
+
+				read_problem ( t, t.at, "too many initializers for this class" );
+				read_skip_to ( t, "}" );
+				fine = false;
+
+				break;
+
+			}
+
+			const field member = t.fields [ fields [ count ] ];
+			init_place inner_place = initialize_at ( at, member.offset );
+			const type_entry inner = types_at ( t.types, member.type );
+
+			if ( read_mark ( t, "{" ) )
+				initialize_list ( t, inner_place, member.type, true, place );
+			else if ( inner.kind == type_kind::ARRAY || inner.kind == type_kind::RECORD ) {
+
+				int32_t start = t.at;
+				operand value = expressions_assignment ( t );
+
+				if ( !expressions_is_bad ( value ) && convert_same_unqualified ( t, value.type, member.type ) ) {
+
+					initialize_from ( t, inner_place, member.type, value, place );
+
+				} else {
+
+					t.at = start;
+					initialize_list ( t, inner_place, member.type, false, place );
+
+				}
+
+			} else
+				initialize_from ( t, inner_place, member.type, expressions_assignment ( t ), place );
+
+			count++;
+
+			if ( read_failed ( t ) ) {
+
+				fine = false;
+
+				break;
+
+			}
+
+			if ( !read_mark ( t, "," ) )
+				break;
+
+			if ( !braced && ( count >= limit || read_mark ( t, "}", 1 ) ) )
+				break;
+
+			t.at++;
+
+		}
+
+		if ( count < limit )
+			initialize_fields ( t, at, one.entity, count, true, place );
+
+	}
+
+	if ( braced ) {
+
+		read_take_mark ( t, "," );
+
+		if ( !read_expect ( t, "}" ) )
+			fine = false;
+
+	}
+
+	t.in_angle = angle;
+	read_leave ( t );
+
+	return fine;
+
+}
+
+void code::initialize_braced ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	initialize_list ( t, at, type, true, place );
+
+}
+
+void code::initialize_local ( translation& t, int32_t address, int32_t type, int32_t place ) {
+
+	init_place at;
+
+	at.address = address;
+
+	if ( read_take_mark ( t, "=" ) ) {
+
+		if ( read_mark ( t, "{" ) )
+			initialize_list ( t, at, type, true, place );
+		else
+			initialize_from ( t, at, type, expressions_assignment ( t ), place );
+
+		return;
+
+	}
+
+	if ( read_mark ( t, "{" ) ) {
+
+		initialize_list ( t, at, type, true, place );
+
+		return;
+
+	}
+
+	if ( read_mark ( t, "(" ) ) {
+
+		stock::list < operand > arguments;
+
+		if ( !expressions_arguments ( t, arguments ) )
+			return;
+
+		if ( arguments.count ( ) != 1 ) {
+
+			read_problem ( t, place, "constructors are not supported yet; give one value in ( ) or use { }" );
+
+			return;
+
+		}
+
+		initialize_from ( t, at, type, arguments [ 0 ], place );
+
+		return;
+
+	}
+
+	initialize_default ( t, at, type, place );
+
+}
+
+bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place ) {
+
+	int64_t size = scopes_size ( t, type );
+
+	if ( size < 0 ) {
+
+		scopes_complete ( t, type, place );
+
+		return false;
+
+	}
+
+	ir_symbol& data = t.module.symbols [ symbol ];
+
+	data.bytes.fill ( static_cast < int32_t > ( size ), 0 );
+	data.size = size;
+	data.align = scopes_align ( t, type );
+	data.defined = true;
+	data.kind = types_is_const ( t.types, type ) ? ir_symbol_kind::READ_ONLY : ir_symbol_kind::DATA;
+
+	init_place at;
+	bool discard = t.discard;
+	int32_t emit = t.emit;
+
+	at.symbol = symbol;
+	t.discard = true;
+	t.emit = -1;
+
+	if ( read_take_mark ( t, "=" ) ) {
+
+		if ( read_mark ( t, "{" ) )
+			initialize_list ( t, at, type, true, place );
+		else
+			initialize_from ( t, at, type, expressions_assignment ( t ), place );
+
+	} else if ( read_mark ( t, "{" ) ) {
+
+		initialize_list ( t, at, type, true, place );
+
+	} else {
+
+		initialize_default ( t, at, type, place );
+
+	}
+
+	t.discard = discard;
+	t.emit = emit;
+
+	ir_symbol& done = t.module.symbols [ symbol ];
+	bool zero = done.relocations.empty ( );
+
+	for ( int32_t i = 0; zero && i < done.bytes.count ( ); i++ )
+		zero = done.bytes [ i ] == 0;
+
+	if ( zero && done.kind == ir_symbol_kind::DATA ) {
+
+		done.kind = ir_symbol_kind::ZEROED;
+		done.bytes.clear ( );
+
+	}
+
+	return true;
+
+}
+
+int64_t code::initialize_count ( translation& t ) {
+
+	int32_t close = read_close_of ( t, t.at );
+	int64_t count = 0;
+	bool any = false;
+
+	for ( int32_t at = t.at + 1; at < close; at++ ) {
+
+		const piece& one = t.tokens [ at ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) ) {
+
+			any = true;
+			at = read_close_of ( t, at );
+
+			continue;
+
+		}
+
+		if ( piece_mark ( one, "," ) ) {
+
+			count++;
+			any = false;
+
+			continue;
+
+		}
+
+		any = true;
+
+	}
+
+	return count + ( any ? 1 : 0 );
+
+}

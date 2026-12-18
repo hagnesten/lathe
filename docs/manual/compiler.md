@@ -8,6 +8,14 @@ The code lives in `src/code/compile`:
 | --- | --- |
 | `front/names` | Interned names: every identifier becomes a number once, keywords first |
 | `front/expand` | The preprocessor |
+| `front/types` | Interned types: one number per distinct type, so comparing types compares numbers |
+| `front/entities`, `front/unit` | Symbols, scopes, records, enums, functions, templates and the state of one unit |
+| `front/reader`, `front/qualify` | The token cursor, errors with places, limits, and qualified names with template arguments |
+| `front/declarations` | Namespaces, classes, enums, functions, globals, typedefs, `using`, `extern "C"`, `static_assert` |
+| `front/templates` | Template parameters and arguments, packs, partial specialization, deduction, instantiation |
+| `front/expressions`, `front/convert`, `front/calls` | Expressions, conversions, overload resolution and calls by the Windows x64 rules |
+| `front/initialize`, `front/statements` | Initialization of locals and globals, statements and function bodies |
+| `front/lower`, `middle/ir` | The IR the front end writes |
 
 ## Names
 
@@ -49,6 +57,30 @@ Every limit stops with an error at a file, line and column instead of running on
 | File size | 256 MB |
 | Errors | 100 per unit; the rest are left out and reading stops |
 
+## The front end
+
+`code::translate_file ( path, settings, unit, report )` preprocesses a file and turns it into IR in one pass: declarations are read and checked as they come, and each function body is checked and written as IR in the same walk over its tokens, with no syntax tree in between. Function bodies inside classes, inline functions and template instances are written only when something uses them, so a header full of inline code costs nothing until it is called. Template bodies are kept as token ranges and read again for each set of arguments; a template that is never used is never checked.
+
+Every name is looked up as it is read, the way the language requires (`a * b;` declares `b` when `a` is a type). Constants fold while they are read: integer math wraps the way the processor does, and float math is done in the type's own precision with the same operations the generated code would run, so a folded value has the same bits as the computed one.
+
+### C++ that is supported
+
+| Area | Supported |
+| --- | --- |
+| Types | `bool`, `char` and its signed, unsigned and Unicode forms, `short`, `int`, `long` (4 bytes), `long long`, `float`, `double`, pointers, references, rvalue references, arrays of any depth, function pointers, `const`, `auto` and `decltype` |
+| Classes | `struct`, `class` and `union` with fields, default member initializers, member functions (const or not), operators, nested types, member templates, forward declarations; the layout matches clang and MSVC on x64 |
+| Enums | Scoped and unscoped, with a fixed base type or without, nameless enums inside classes |
+| Namespaces | Nested, reopened, inline, `using namespace`, `using a::b`, `using x = type`, definitions with qualified names |
+| Templates | Class and function templates, value and type parameters, defaults, parameter packs, `sizeof...`, pack expansion in template arguments and braced lists, partial specialization with ordering, explicit specialization, argument deduction from calls, the injected class name |
+| Functions | Overloading with exact, promotion and conversion ranks, default arguments, `extern "C"`, `__declspec ( dllexport )`, `__attribute__ ( ( ... ) )`, function pointers |
+| Expressions | All arithmetic, bit, shift, comparison and logical operators with short-circuit, `?:`, assignment and compound assignment, `++` and `--`, `.`, `->`, `[ ]`, `&`, `*`, calls, `static_cast`, `reinterpret_cast`, `const_cast`, C casts and functional casts, `sizeof`, `alignof`, `__builtin_offsetof`, `__builtin_sqrtf`, `__builtin_sqrt`, string literals with joining, lambdas with `[ ]`, `[ & ]`, `[ = ]` and named captures |
+| Statements | Blocks, `if` and `if constexpr`, `while`, `do`, `for`, range `for` over arrays and classes with `begin` and `end`, `switch` with `case` and `default`, `break`, `continue`, `return`, structured bindings by value and by reference over arrays, plain classes and the tuple protocol (`std::tuple_size`, `std::tuple_element`, member `get`) |
+| Initialization | Default, value and aggregate initialization with nested braces, brace elision, string literals into char arrays, `T ( )`, `T { }`; globals must be set by constants and are written as data, so no code runs when a module loads |
+
+### What is refused, with an error at its place
+
+Virtual functions, base classes, constructors and destructors written by hand, `new` and `delete`, exceptions (`throw`, `try`), run-time type information, `goto` and labels, `static` local variables, `thread_local`, coroutines, conversion operators, function parameter packs, alias templates, variable templates, template template parameters, generic lambdas, capturing `this`, wide string literals, hexadecimal floating literals, `dllimport`. Errors stop after 50 per unit, and a unit that needs more than 400 million steps or nests deeper than 400 levels stops with an error.
+
 ## Tests
 
-`names_intern_once_and_keep_keywords_first`, `expand_replaces_object_and_function_macros`, `expand_stringizes_and_pastes`, `expand_paints_names_that_would_recurse`, `expand_spreads_variadic_arguments`, `expand_evaluates_conditions`, `expand_reports_errors_with_places`, `expand_includes_files_once`, `expand_refuses_runaway_input`, `expand_survives_mutated_source` (400 randomly changed files, each must finish).
+`translate_reads_glean_and_its_registration`, `translate_reads_ember_and_its_registration` (every unit of both samples and their generated registration, with no problems), `translate_lowers_a_function_to_ir`, `translate_refuses_what_it_does_not_support`, `translate_reports_type_errors_with_places`, `names_intern_once_and_keep_keywords_first`, `expand_replaces_object_and_function_macros`, `expand_stringizes_and_pastes`, `expand_paints_names_that_would_recurse`, `expand_spreads_variadic_arguments`, `expand_evaluates_conditions`, `expand_reports_errors_with_places`, `expand_includes_files_once`, `expand_refuses_runaway_input`, `expand_survives_mutated_source` (400 randomly changed files, each must finish).

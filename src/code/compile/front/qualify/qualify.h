@@ -1,0 +1,39 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	struct resolved {
+
+		int32_t symbol = -1;
+		symbol_kind kind = symbol_kind::NONE;
+		int32_t type = 0;
+		int32_t scope = -1;
+		int32_t name = -1;
+		int32_t place = 0;
+		bool qualified = false;
+		bool has_arguments = false;
+		stock::list < template_argument > arguments;
+		int64_t value = 0;
+		int32_t pack_element = -1;
+
+	};
+
+	bool qualify_parse ( translation& t, resolved& out, bool quiet );
+
+	bool qualify_type ( translation& t, int32_t& type );
+
+	bool qualify_starts_type ( translation& t );
+
+	int32_t qualify_operator_name ( translation& t );
+
+	int32_t qualify_scope_of_type ( translation& t, int32_t type );
+
+	int32_t qualify_scope_of_symbol ( translation& t, int32_t symbol );
+
+	int32_t qualify_pack_index ( const translation& t, int32_t symbol );
+
+	bool qualify_symbol_value ( translation& t, int32_t symbol, resolved& out );
+
+}

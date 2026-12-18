@@ -1,0 +1,148 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/containers/lookup/lookup.h"
+#include "stock/strings/text/text.h"
+#include "code/reflect/problems/problems.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/expand/expand.h"
+#include "code/compile/front/types/types.h"
+#include "code/compile/front/entities/entities.h"
+#include "code/compile/middle/ir/ir.h"
+
+#define UNIT_MOST_DEPTH 400
+#define UNIT_MOST_ERRORS 50
+#define UNIT_MOST_STEPS 400000000ll
+#define UNIT_MOST_INSTANCES 100000
+#define UNIT_MOST_OBJECT 1073741824ll
+
+namespace code {
+
+	enum class operand_kind : uint8_t {
+
+		NONE,
+		CONSTANT,
+		VALUE,
+		ADDRESS,
+		OVERLOADS,
+		TYPE
+
+	};
+
+	struct operand {
+
+		operand_kind kind = operand_kind::NONE;
+		bool lvalue = false;
+		bool condition = false;
+		int32_t type = 0;
+		int32_t value = -1;
+		int64_t number = 0;
+		double real = 0.0;
+		int32_t global = -1;
+		int32_t symbol = -1;
+		int32_t object = -1;
+		int32_t object_type = 0;
+		int32_t explicit_first = 0;
+		int32_t explicit_count = -1;
+		int32_t place = 0;
+
+	};
+
+	struct pack_index {
+
+		int32_t symbol = -1;
+		int32_t index = 0;
+
+	};
+
+	struct emission {
+
+		int32_t function = -1;
+		int32_t ir = -1;
+		int32_t this_value = -1;
+		int32_t this_type = 0;
+		int32_t result_type = 0;
+		int32_t sret = -1;
+		bool memory_result = false;
+		bool deduce_result = false;
+		stock::list < int32_t > breaks;
+		stock::list < int32_t > continues;
+		int32_t outer = -1;
+		int32_t closure_record = -1;
+		int32_t closure_scope = -1;
+		int32_t capture_default = 0;
+		int32_t returns = 0;
+		stock::list < int32_t > captured;
+		bool has_arrays = false;
+
+	};
+
+	struct switch_state {
+
+		stock::list < int64_t > values;
+		stock::list < int32_t > blocks;
+		int32_t fallback = -1;
+		int32_t type = 0;
+		int32_t emission = -1;
+
+	};
+
+	struct unit_settings {
+
+		stock::list < stock::text > folders;
+		stock::list < stock::text > defines;
+		bool optimize = true;
+		bool guards = true;
+
+	};
+
+	struct translation {
+
+		name_table names;
+		expander source;
+		problems* report = nullptr;
+		const piece* tokens = nullptr;
+		int32_t token_count = 0;
+		int32_t at = 0;
+		type_table types;
+		stock::list < symbol > symbols;
+		stock::lookup symbol_index;
+		stock::list < scope > scopes;
+		stock::list < variable > variables;
+		stock::list < field > fields;
+		stock::list < record > records;
+		stock::list < enumeration > enums;
+		stock::list < function > functions;
+		stock::list < template_entry > templates;
+		stock::lookup instances;
+		stock::lookup strings_seen;
+		int32_t current = 0;
+		ir_module module;
+		stock::list < emission > emissions;
+		int32_t emit = -1;
+		stock::list < int32_t > queue;
+		stock::list < pack_index > packs;
+		stock::list < switch_state > switches;
+		int32_t errors = 0;
+		int32_t quiet = 0;
+		int32_t quiet_failures = 0;
+		int32_t depth = 0;
+		int64_t steps = 0;
+		bool discard = false;
+		bool stopped = false;
+		bool in_angle = false;
+		bool pattern = false;
+		int32_t split_at = -1;
+		int32_t instantiating = -1;
+		int32_t instantiated = -1;
+		int32_t instantiating_first = 0;
+		int32_t instantiating_count = 0;
+		int32_t extern_c = 0;
+		int32_t strings = 0;
+		int32_t lambdas = 0;
+		int32_t std_scope = -1;
+
+	};
+
+}

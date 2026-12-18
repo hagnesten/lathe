@@ -1,0 +1,90 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	struct specifiers {
+
+		int32_t type = 0;
+		uint8_t qualifiers = 0;
+		uint8_t attributes = 0;
+		bool is_typedef = false;
+		bool is_inline = false;
+		bool is_constexpr = false;
+		bool is_static = false;
+		bool is_extern = false;
+		bool is_extern_c = false;
+		bool is_friend = false;
+		bool defined_type = false;
+		int32_t place = 0;
+
+	};
+
+	struct declarator {
+
+		int32_t name = -1;
+		int32_t scope = -1;
+		int32_t type = 0;
+		int32_t place = 0;
+		int32_t parameters_first = -1;
+		stock::list < int32_t > parameter_names;
+		stock::list < int32_t > defaults_first;
+		stock::list < int32_t > defaults_end;
+		bool member_const = false;
+		bool deleted = false;
+		bool defaulted = false;
+		bool has_body = false;
+		bool pack_parameter = false;
+		int32_t template_index = -1;
+		bool has_arguments = false;
+		stock::list < template_argument > arguments;
+		int32_t structured = -1;
+
+	};
+
+	void declarations_unit ( translation& t );
+
+	void declarations_one ( translation& t, bool member );
+
+	bool declarations_specifiers ( translation& t, specifiers& out );
+
+	bool declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract );
+
+	void declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic );
+
+	void declarations_suffixes ( translation& t, int32_t& type, declarator& out, int32_t depth );
+
+	int32_t declarations_type_id ( translation& t );
+
+	bool declarations_starts_type ( translation& t );
+
+	int32_t declarations_record ( translation& t, specifiers& given );
+
+	void declarations_record_body ( translation& t, int32_t record_index );
+
+	void declarations_member ( translation& t, int32_t record_index );
+
+	int32_t declarations_enum ( translation& t, specifiers& given );
+
+	void declarations_namespace ( translation& t );
+
+	void declarations_using ( translation& t );
+
+	void declarations_static_assert ( translation& t );
+
+	void declarations_linkage ( translation& t );
+
+	int32_t declarations_function ( translation& t, const specifiers& given, declarator& named, int32_t record_index );
+
+	void declarations_global ( translation& t, const specifiers& given, declarator& named );
+
+	void declarations_field ( translation& t, const specifiers& given, declarator& named, int32_t record_index );
+
+	int32_t declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, bool member_const );
+
+	void declarations_skip_body ( translation& t, int32_t& first, int32_t& end );
+
+	int32_t declarations_lambda_record ( translation& t );
+
+}

@@ -1,0 +1,43 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	operand calls_invoke ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
+
+	int32_t calls_resolve ( translation& t, const operand& callee, stock::list < operand >& arguments, int32_t place );
+
+	bool calls_viable ( translation& t, int32_t function_index, const operand& callee, stock::list < operand >& arguments, stock::list < int32_t >& ranks );
+
+	int32_t calls_reference_rank ( translation& t, const operand& value, int32_t type );
+
+	operand calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place );
+
+	operand calls_indirect ( translation& t, const operand& pointer, stock::list < operand >& arguments, int32_t place );
+
+	operand calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t place );
+
+	int32_t calls_pass ( translation& t, const operand& value, int32_t type, int32_t place );
+
+	operand calls_default ( translation& t, int32_t function_index, int32_t index, int32_t place );
+
+	int32_t calls_symbol ( translation& t, int32_t function_index );
+
+	void calls_request ( translation& t, int32_t function_index );
+
+	void calls_mangle ( translation& t, int32_t function_index, stock::writer& out );
+
+	bool calls_memory_result ( translation& t, int32_t result_type, bool member );
+
+	ir_type calls_abi_type ( translation& t, int32_t type );
+
+	ir_type calls_result_type ( translation& t, int32_t result_type, bool member );
+
+	int32_t calls_pick_for_type ( translation& t, const operand& overloads, int32_t function_type, int32_t place );
+
+	bool calls_overload_matches ( translation& t, const operand& overloads, int32_t function_type );
+
+	bool calls_is_member ( const translation& t, int32_t function_index );
+
+}

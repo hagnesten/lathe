@@ -1,0 +1,255 @@
+#include "code/compile/front/lower/lower.h"
+
+code::ir_function* code::lower_function ( translation& t ) {
+
+	if ( t.emit < 0 || t.discard )
+		return nullptr;
+
+	return &t.module.functions [ t.emissions [ t.emit ].ir ];
+
+}
+
+bool code::lower_live ( const translation& t ) {
+
+	return t.emit >= 0 && !t.discard;
+
+}
+
+code::ir_type code::lower_type ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	switch ( one.kind ) {
+
+		case type_kind::BOOL:
+		case type_kind::CHAR:
+		case type_kind::SCHAR:
+		case type_kind::UCHAR:
+		case type_kind::CHAR8:
+
+			return ir_type::I8;
+
+		case type_kind::SHORT:
+		case type_kind::USHORT:
+		case type_kind::WCHAR:
+		case type_kind::CHAR16:
+
+			return ir_type::I16;
+
+		case type_kind::INT:
+		case type_kind::UINT:
+		case type_kind::LONG:
+		case type_kind::ULONG:
+		case type_kind::CHAR32:
+
+			return ir_type::I32;
+
+		case type_kind::LLONG:
+		case type_kind::ULLONG:
+		case type_kind::POINTER:
+		case type_kind::NULLPTR:
+		case type_kind::REFERENCE:
+		case type_kind::RVALUE:
+
+			return ir_type::I64;
+
+		case type_kind::FLOAT:
+
+			return ir_type::F32;
+
+		case type_kind::DOUBLE:
+		case type_kind::LDOUBLE:
+
+			return ir_type::F64;
+
+		case type_kind::ENUM:
+
+			return one.entity >= 0 ? lower_type ( t, t.enums [ one.entity ].underlying ) : ir_type::I32;
+
+		default:
+
+			return ir_type::NONE;
+
+	}
+
+}
+
+int32_t code::lower_add ( translation& t, ir_op op, ir_type type, int32_t a, int32_t b, int32_t c ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( !into || into->values.count ( ) >= IR_MOST_VALUES )
+		return -1;
+
+	return ir_add ( *into, op, type, a, b, c );
+
+}
+
+int32_t code::lower_constant ( translation& t, ir_type type, int64_t number ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_constant ( *into, type, number ) : -1;
+
+}
+
+int32_t code::lower_real ( translation& t, ir_type type, double value ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( !into )
+		return -1;
+
+	return type == ir_type::F32 ? ir_float ( *into, static_cast < float > ( value ) ) : ir_double ( *into, value );
+
+}
+
+int32_t code::lower_symbol ( translation& t, int32_t symbol ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_symbol_address ( *into, symbol ) : -1;
+
+}
+
+int32_t code::lower_slot ( translation& t, int64_t size, int32_t align ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_slot ( *into, size, align ) : -1;
+
+}
+
+int32_t code::lower_load ( translation& t, ir_type type, int32_t address ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into && address >= 0 ? ir_load ( *into, type, address ) : -1;
+
+}
+
+void code::lower_store ( translation& t, int32_t address, int32_t value ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && address >= 0 && value >= 0 )
+		ir_store ( *into, address, value );
+
+}
+
+void code::lower_copy ( translation& t, int32_t to, int32_t from, int64_t size ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && to >= 0 && from >= 0 && to != from )
+		ir_copy_memory ( *into, to, from, size );
+
+}
+
+void code::lower_zero ( translation& t, int32_t to, int64_t size ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && to >= 0 )
+		ir_zero_memory ( *into, to, size );
+
+}
+
+int32_t code::lower_offset ( translation& t, int32_t address, int64_t offset ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into && address >= 0 ? ir_offset ( *into, address, offset ) : -1;
+
+}
+
+int32_t code::lower_call ( translation& t, ir_type result, int32_t callee, int32_t symbol, const int32_t* arguments, int32_t count ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_call ( *into, result, callee, symbol, arguments, count ) : -1;
+
+}
+
+int32_t code::lower_block ( translation& t ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_block_add ( *into ) : -1;
+
+}
+
+void code::lower_enter ( translation& t, int32_t block ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && block >= 0 )
+		ir_block_enter ( *into, block );
+
+}
+
+int32_t code::lower_here ( translation& t ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( !into )
+		return -1;
+
+	if ( !ir_block_open ( *into ) )
+		ir_block_enter ( *into, ir_block_add ( *into ) );
+
+	return into->current;
+
+}
+
+void code::lower_jump ( translation& t, int32_t block ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && block >= 0 )
+		ir_jump ( *into, block );
+
+}
+
+void code::lower_branch ( translation& t, int32_t condition, int32_t yes, int32_t no ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && condition >= 0 )
+		ir_branch ( *into, condition, yes, no );
+
+}
+
+void code::lower_return ( translation& t, int32_t value ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into )
+		ir_return ( *into, value );
+
+}
+
+int32_t code::lower_phi ( translation& t, ir_type type ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into ? ir_phi ( *into, type ) : -1;
+
+}
+
+void code::lower_phi_add ( translation& t, int32_t phi, int32_t block, int32_t value ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into && phi >= 0 )
+		ir_phi_add ( *into, phi, block, value );
+
+}
+
+bool code::lower_open ( translation& t ) {
+
+	ir_function* into = lower_function ( t );
+
+	return into && ir_block_open ( *into );
+
+}

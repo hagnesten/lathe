@@ -1,0 +1,57 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	void statements_function ( translation& t, int32_t function_index );
+
+	int32_t statements_begin ( translation& t, int32_t function_index, int32_t outer );
+
+	void statements_end ( translation& t );
+
+	void statements_lambda ( translation& t, int32_t function_index, int32_t record_index, stock::list < int32_t >& captures, int32_t capture_default );
+
+	void statements_block ( translation& t );
+
+	void statements_one ( translation& t );
+
+	bool statements_starts_declaration ( translation& t );
+
+	void statements_declaration ( translation& t );
+
+	int32_t statements_local ( translation& t, int32_t name, int32_t type, int32_t place );
+
+	int32_t statements_adopt ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place );
+
+	int32_t statements_bind_reference ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place );
+
+	void statements_structured ( translation& t, bool by_reference, const operand* given, int32_t place );
+
+	void statements_bind_tuple ( translation& t, const stock::list < int32_t >& names, const stock::list < int32_t >& places, const operand& whole, int32_t place );
+
+	bool statements_condition ( translation& t, int32_t& value, int32_t& known );
+
+	void statements_if ( translation& t );
+
+	void statements_while ( translation& t );
+
+	void statements_do ( translation& t );
+
+	void statements_for ( translation& t );
+
+	void statements_range_for ( translation& t, int32_t declaration, int32_t colon, int32_t close );
+
+	void statements_switch ( translation& t );
+
+	void statements_case ( translation& t );
+
+	void statements_return ( translation& t );
+
+	void statements_loop_body ( translation& t, int32_t exit, int32_t step );
+
+	void statements_declare_from ( translation& t, int32_t declaration, const operand& value );
+
+	int32_t statements_std_template ( translation& t, const char* name );
+
+}

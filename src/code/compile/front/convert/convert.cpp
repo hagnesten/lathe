@@ -1,0 +1,784 @@
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/calls/calls.h"
+
+code::operand code::convert_constant ( int32_t type, int64_t number ) {
+
+	operand made;
+
+	made.kind = operand_kind::CONSTANT;
+	made.type = type;
+	made.number = number;
+	made.real = static_cast < double > ( number );
+
+	return made;
+
+}
+
+code::operand code::convert_real ( int32_t type, double real ) {
+
+	operand made;
+
+	made.kind = operand_kind::CONSTANT;
+	made.type = type;
+	made.real = type == types_builtin ( type_kind::FLOAT ) ? static_cast < double > ( static_cast < float > ( real ) ) : real;
+
+	return made;
+
+}
+
+code::operand code::convert_bool ( bool value ) {
+
+	return convert_constant ( types_builtin ( type_kind::BOOL ), value ? 1 : 0 );
+
+}
+
+int64_t code::convert_wrap ( const translation& t, int64_t value, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+	type_kind kind = one.kind;
+
+	if ( kind == type_kind::ENUM && one.entity >= 0 )
+		return convert_wrap ( t, value, t.enums [ one.entity ].underlying );
+
+	if ( kind == type_kind::BOOL )
+		return value != 0 ? 1 : 0;
+
+	int32_t size = types_builtin_size ( kind );
+	bool is_signed = types_is_signed ( t.types, type );
+
+	if ( size == 1 )
+		return is_signed ? static_cast < int64_t > ( static_cast < int8_t > ( value ) ) : static_cast < int64_t > ( static_cast < uint8_t > ( value ) );
+
+	if ( size == 2 )
+		return is_signed ? static_cast < int64_t > ( static_cast < int16_t > ( value ) ) : static_cast < int64_t > ( static_cast < uint16_t > ( value ) );
+
+	if ( size == 4 )
+		return is_signed ? static_cast < int64_t > ( static_cast < int32_t > ( value ) ) : static_cast < int64_t > ( static_cast < uint32_t > ( value ) );
+
+	return value;
+
+}
+
+int32_t code::convert_promote ( translation& t, int32_t type ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry& one = types_at ( t.types, plain );
+
+	switch ( one.kind ) {
+
+		case type_kind::BOOL:
+		case type_kind::CHAR:
+		case type_kind::SCHAR:
+		case type_kind::UCHAR:
+		case type_kind::CHAR8:
+		case type_kind::SHORT:
+		case type_kind::USHORT:
+		case type_kind::WCHAR:
+		case type_kind::CHAR16:
+
+			return types_builtin ( type_kind::INT );
+
+		case type_kind::CHAR32:
+
+			return types_builtin ( type_kind::UINT );
+
+		case type_kind::ENUM: {
+
+			if ( one.entity < 0 )
+				return types_builtin ( type_kind::INT );
+
+			return convert_promote ( t, t.enums [ one.entity ].underlying );
+
+		}
+
+		default:
+
+			return plain;
+
+	}
+
+}
+
+int32_t code::convert_common ( translation& t, int32_t a, int32_t b ) {
+
+	int32_t left = types_unqualified ( t.types, a );
+	int32_t right = types_unqualified ( t.types, b );
+	type_kind left_kind = types_kind ( t.types, left );
+	type_kind right_kind = types_kind ( t.types, right );
+
+	if ( left_kind == type_kind::LDOUBLE || right_kind == type_kind::LDOUBLE || left_kind == type_kind::DOUBLE || right_kind == type_kind::DOUBLE )
+		return types_builtin ( type_kind::DOUBLE );
+
+	if ( left_kind == type_kind::FLOAT || right_kind == type_kind::FLOAT )
+		return types_builtin ( type_kind::FLOAT );
+
+	left = convert_promote ( t, left );
+	right = convert_promote ( t, right );
+
+	if ( left == right )
+		return left;
+
+	type_kind lk = types_kind ( t.types, left );
+	type_kind rk = types_kind ( t.types, right );
+	bool ls = types_is_signed ( t.types, left );
+	bool rs = types_is_signed ( t.types, right );
+	int32_t lr = types_rank ( lk );
+	int32_t rr = types_rank ( rk );
+
+	if ( ls == rs )
+		return lr >= rr ? left : right;
+
+	int32_t unsigned_type = ls ? right : left;
+	int32_t signed_type = ls ? left : right;
+	int32_t unsigned_rank = ls ? rr : lr;
+	int32_t signed_rank = ls ? lr : rr;
+
+	if ( unsigned_rank >= signed_rank )
+		return unsigned_type;
+
+	if ( types_builtin_size ( types_kind ( t.types, signed_type ) ) > types_builtin_size ( types_kind ( t.types, unsigned_type ) ) )
+		return signed_type;
+
+	switch ( types_kind ( t.types, signed_type ) ) {
+
+		case type_kind::LONG: return types_builtin ( type_kind::ULONG );
+		case type_kind::LLONG: return types_builtin ( type_kind::ULLONG );
+		default: return types_builtin ( type_kind::UINT );
+
+	}
+
+}
+
+code::operand code::convert_value ( translation& t, const operand& from ) {
+
+	if ( from.kind != operand_kind::ADDRESS )
+		return from;
+
+	const type_entry& one = types_at ( t.types, from.type );
+	operand made = from;
+
+	made.lvalue = false;
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		made.type = types_pointer ( t.types, one.base );
+
+		if ( from.global >= 0 ) {
+
+			made.kind = operand_kind::CONSTANT;
+
+			return made;
+
+		}
+
+		made.kind = operand_kind::VALUE;
+
+		return made;
+
+	}
+
+	if ( one.kind == type_kind::FUNCTION ) {
+
+		made.type = types_pointer ( t.types, from.type );
+		made.kind = from.global >= 0 ? operand_kind::CONSTANT : operand_kind::VALUE;
+
+		return made;
+
+	}
+
+	if ( one.kind == type_kind::RECORD )
+		return from;
+
+	made.kind = operand_kind::VALUE;
+	made.type = types_unqualified ( t.types, from.type );
+	made.global = -1;
+	made.value = lower_load ( t, lower_type ( t, from.type ), from.value );
+
+	return made;
+
+}
+
+int32_t code::convert_materialize ( translation& t, const operand& from ) {
+
+	if ( from.kind == operand_kind::VALUE )
+		return from.condition ? lower_add ( t, ir_op::EXTEND_U, ir_type::I8, from.value ) : from.value;
+
+	if ( from.kind == operand_kind::ADDRESS )
+		return convert_materialize ( t, convert_value ( t, from ) );
+
+	if ( from.kind != operand_kind::CONSTANT )
+		return -1;
+
+	if ( from.global >= 0 )
+		return lower_offset ( t, lower_symbol ( t, from.global ), from.number );
+
+	ir_type type = lower_type ( t, from.type );
+
+	if ( type == ir_type::F32 || type == ir_type::F64 )
+		return lower_real ( t, type, from.real );
+
+	return lower_constant ( t, type == ir_type::NONE ? ir_type::I32 : type, from.number );
+
+}
+
+code::operand code::convert_address ( translation& t, const operand& from ) {
+
+	if ( from.kind == operand_kind::ADDRESS )
+		return from;
+
+	operand made = from;
+	int64_t size = scopes_size ( t, from.type );
+	int32_t slot = lower_slot ( t, size > 0 ? size : 8, scopes_align ( t, from.type ) );
+	int32_t value = convert_materialize ( t, from );
+
+	lower_store ( t, slot, value );
+	made.kind = operand_kind::ADDRESS;
+	made.value = slot;
+	made.lvalue = false;
+	made.global = -1;
+
+	return made;
+
+}
+
+bool code::convert_is_null ( const translation& t, const operand& from ) {
+
+	if ( from.kind != operand_kind::CONSTANT || from.global >= 0 )
+		return false;
+
+	type_kind kind = types_kind ( t.types, from.type );
+
+	return kind == type_kind::NULLPTR || ( types_is_integer ( t.types, from.type ) && kind != type_kind::BOOL && from.number == 0 );
+
+}
+
+double code::convert_float_value ( const translation& t, const operand& from ) {
+
+	if ( types_is_floating ( t.types, from.type ) )
+		return from.real;
+
+	if ( !types_is_signed ( t.types, from.type ) && types_builtin_size ( types_kind ( t.types, from.type ) ) == 8 )
+		return static_cast < double > ( static_cast < uint64_t > ( from.number ) );
+
+	return static_cast < double > ( from.number );
+
+}
+
+int64_t code::convert_float_to_integer ( double value, int32_t size, bool is_signed ) {
+
+	if ( value != value )
+		return size == 8 || !is_signed ? static_cast < int64_t > ( 0x8000000000000000ull ) : static_cast < int64_t > ( static_cast < int32_t > ( 0x80000000u ) );
+
+	if ( is_signed || size < 8 ) {
+
+		if ( value >= 9223372036854775808.0 || value < -9223372036854775808.0 )
+			return static_cast < int64_t > ( 0x8000000000000000ull );
+
+		return static_cast < int64_t > ( value );
+
+	}
+
+	if ( value >= 18446744073709551616.0 || value <= -1.0 )
+		return 0;
+
+	return static_cast < int64_t > ( static_cast < uint64_t > ( value ) );
+
+}
+
+code::operand code::convert_arithmetic ( translation& t, const operand& from, int32_t to ) {
+
+	int32_t target = types_unqualified ( t.types, to );
+	operand made = from;
+	type_kind to_kind = types_kind ( t.types, target );
+
+	made.type = target;
+	made.lvalue = false;
+
+	if ( to_kind == type_kind::BOOL ) {
+
+		int32_t value = convert_bool_value ( t, from, from.place );
+
+		if ( from.kind == operand_kind::CONSTANT ) {
+
+			bool truth = types_is_floating ( t.types, from.type ) ? from.real != 0.0 : from.number != 0;
+
+			return convert_bool ( truth );
+
+		}
+
+		made.kind = operand_kind::VALUE;
+		made.value = value;
+
+		return made;
+
+	}
+
+	bool from_float = types_is_floating ( t.types, from.type );
+	bool to_float = types_is_floating ( t.types, target );
+	bool from_signed = types_is_signed ( t.types, from.type );
+	bool to_signed = types_is_signed ( t.types, target );
+	int32_t from_size = types_builtin_size ( types_kind ( t.types, from.type ) );
+	int32_t to_size = types_builtin_size ( to_kind );
+
+	if ( types_kind ( t.types, from.type ) == type_kind::ENUM ) {
+
+		const type_entry& one = types_at ( t.types, from.type );
+		int32_t under = one.entity >= 0 ? t.enums [ one.entity ].underlying : types_builtin ( type_kind::INT );
+
+		from_signed = types_is_signed ( t.types, under );
+		from_size = types_builtin_size ( types_kind ( t.types, under ) );
+
+	}
+
+	if ( to_kind == type_kind::ENUM ) {
+
+		const type_entry& one = types_at ( t.types, target );
+		int32_t under = one.entity >= 0 ? t.enums [ one.entity ].underlying : types_builtin ( type_kind::INT );
+
+		to_signed = types_is_signed ( t.types, under );
+		to_size = types_builtin_size ( types_kind ( t.types, under ) );
+
+	}
+
+	if ( from.kind == operand_kind::CONSTANT ) {
+
+		if ( to_float ) {
+
+			double value = convert_float_value ( t, from );
+
+			if ( !from_float && !from_signed && from_size == 8 )
+				return convert_real ( target, to_kind == type_kind::FLOAT ? static_cast < double > ( static_cast < float > ( static_cast < uint64_t > ( from.number ) ) ) : static_cast < double > ( static_cast < uint64_t > ( from.number ) ) );
+
+			if ( !from_float )
+				return convert_real ( target, to_kind == type_kind::FLOAT ? static_cast < double > ( static_cast < float > ( from.number ) ) : static_cast < double > ( from.number ) );
+
+			return convert_real ( target, value );
+
+		}
+
+		if ( from_float )
+			return convert_constant ( target, convert_wrap ( t, convert_float_to_integer ( from.real, to_size, to_signed ), target ) );
+
+		return convert_constant ( target, convert_wrap ( t, from.number, target ) );
+
+	}
+
+	int32_t value = convert_materialize ( t, from );
+	ir_type to_ir = lower_type ( t, target );
+	ir_type from_ir = lower_type ( t, from.type );
+
+	made.kind = operand_kind::VALUE;
+
+	if ( from_float && to_float ) {
+
+		if ( from_ir == to_ir )
+			made.value = value;
+		else
+			made.value = lower_add ( t, to_ir == ir_type::F64 ? ir_op::FLOAT_WIDEN : ir_op::FLOAT_NARROW, to_ir, value );
+
+		return made;
+
+	}
+
+	if ( !from_float && to_float ) {
+
+		if ( from_size < 4 ) {
+
+			value = lower_add ( t, from_signed ? ir_op::EXTEND_S : ir_op::EXTEND_U, ir_type::I32, value );
+			from_ir = ir_type::I32;
+			from_size = 4;
+			from_signed = true;
+
+		}
+
+		if ( !from_signed && from_size == 4 ) {
+
+			value = lower_add ( t, ir_op::EXTEND_U, ir_type::I64, value );
+			from_signed = true;
+
+		}
+
+		made.value = lower_add ( t, from_signed ? ir_op::INT_TO_FLOAT_S : ir_op::INT_TO_FLOAT_U, to_ir, value );
+
+		return made;
+
+	}
+
+	if ( from_float && !to_float ) {
+
+		if ( to_size == 8 ) {
+
+			made.value = lower_add ( t, to_signed ? ir_op::FLOAT_TO_INT_S : ir_op::FLOAT_TO_INT_U, ir_type::I64, value );
+
+			return made;
+
+		}
+
+		int32_t wide = lower_add ( t, ir_op::FLOAT_TO_INT_S, to_size == 4 && !to_signed ? ir_type::I64 : ir_type::I32, value );
+
+		made.value = to_size == 4 && to_signed ? wide : lower_add ( t, ir_op::TRUNCATE, to_ir, wide );
+
+		return made;
+
+	}
+
+	if ( to_size == from_size || to_ir == from_ir ) {
+
+		made.value = value;
+
+		return made;
+
+	}
+
+	if ( to_size < from_size )
+		made.value = lower_add ( t, ir_op::TRUNCATE, to_ir, value );
+	else
+		made.value = lower_add ( t, from_signed ? ir_op::EXTEND_S : ir_op::EXTEND_U, to_ir, value );
+
+	return made;
+
+}
+
+int32_t code::convert_bool_value ( translation& t, const operand& from, int32_t place ) {
+
+	int32_t value = -1;
+	int32_t known = -1;
+
+	convert_condition ( t, from, place, value, known );
+
+	if ( known >= 0 )
+		return lower_constant ( t, ir_type::I8, known );
+
+	return lower_add ( t, ir_op::EXTEND_U, ir_type::I8, value );
+
+}
+
+bool code::convert_condition ( translation& t, const operand& given, int32_t place, int32_t& value, int32_t& known ) {
+
+	operand from = convert_value ( t, given );
+	type_kind kind = types_kind ( t.types, from.type );
+
+	value = -1;
+	known = -1;
+
+	if ( from.kind == operand_kind::VALUE && from.condition ) {
+
+		value = from.value;
+
+		return true;
+
+	}
+
+	if ( from.kind == operand_kind::CONSTANT ) {
+
+		if ( from.global >= 0 )
+			known = 1;
+		else if ( types_is_floating ( t.types, from.type ) )
+			known = from.real != 0.0 ? 1 : 0;
+		else
+			known = from.number != 0 ? 1 : 0;
+
+		return true;
+
+	}
+
+	if ( from.kind != operand_kind::VALUE || !( types_is_scalar ( t.types, from.type ) ) ) {
+
+		stock::writer message;
+
+		message.add ( "a value of type " );
+		scopes_write_type ( t, from.type, message );
+		message.add ( " cannot be used as a condition" );
+		read_problem ( t, place, message );
+
+		return false;
+
+	}
+
+	ir_type type = lower_type ( t, from.type );
+
+	if ( kind == type_kind::FLOAT || kind == type_kind::DOUBLE || kind == type_kind::LDOUBLE )
+		value = lower_add ( t, ir_op::FNE, ir_type::B, from.value, lower_real ( t, type, 0.0 ) );
+	else
+		value = lower_add ( t, ir_op::NE, ir_type::B, from.value, lower_constant ( t, type, 0 ) );
+
+	return true;
+
+}
+
+code::operand code::convert_from_condition ( translation& t, int32_t value, int32_t known ) {
+
+	if ( known >= 0 )
+		return convert_bool ( known != 0 );
+
+	operand made;
+
+	made.kind = operand_kind::VALUE;
+	made.type = types_builtin ( type_kind::BOOL );
+	made.value = lower_add ( t, ir_op::EXTEND_U, ir_type::I8, value );
+
+	return made;
+
+}
+
+bool code::convert_same_unqualified ( translation& t, int32_t a, int32_t b ) {
+
+	return types_unqualified ( t.types, a ) == types_unqualified ( t.types, b );
+
+}
+
+code::operand code::convert_to ( translation& t, const operand& given, int32_t to, int32_t place, bool cast ) {
+
+	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
+	const type_entry& target_entry = types_at ( t.types, target );
+
+	if ( given.kind == operand_kind::OVERLOADS ) {
+
+		if ( target_entry.kind == type_kind::POINTER && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION ) {
+
+			int32_t chosen = calls_pick_for_type ( t, given, target_entry.base, place );
+
+			if ( chosen < 0 )
+				return operand ( );
+
+			operand made;
+			int32_t symbol = calls_symbol ( t, chosen );
+
+			made.kind = operand_kind::CONSTANT;
+			made.type = target;
+			made.global = symbol;
+			made.place = place;
+
+			return made;
+
+		}
+
+		read_problem ( t, place, "a function name is used where a value is needed" );
+
+		return operand ( );
+
+	}
+
+	operand from = convert_value ( t, given );
+	int32_t source = types_unqualified ( t.types, from.type );
+	type_kind from_kind = types_kind ( t.types, source );
+	type_kind to_kind = target_entry.kind;
+
+	from.place = place;
+
+	if ( source == target ) {
+
+		operand made = from;
+
+		made.type = target;
+		made.lvalue = false;
+
+		return made;
+
+	}
+
+	if ( to_kind == type_kind::VOID && cast ) {
+
+		operand made;
+
+		made.type = types_builtin ( type_kind::VOID );
+
+		return made;
+
+	}
+
+	bool from_arithmetic = types_is_arithmetic ( t.types, source ) || ( from_kind == type_kind::ENUM );
+	bool to_arithmetic = types_is_arithmetic ( t.types, target ) || to_kind == type_kind::ENUM;
+
+	if ( from_arithmetic && to_arithmetic ) {
+
+		bool scoped_from = from_kind == type_kind::ENUM && t.enums [ types_at ( t.types, source ).entity ].scoped;
+
+		if ( !cast && ( to_kind == type_kind::ENUM || ( scoped_from && to_kind != type_kind::BOOL ) ) ) {
+
+			stock::writer message;
+
+			message.add ( "cannot convert " );
+			scopes_write_type ( t, source, message );
+			message.add ( " to " );
+			scopes_write_type ( t, target, message );
+			message.add ( " without a cast" );
+			read_problem ( t, place, message );
+
+			return operand ( );
+
+		}
+
+		if ( !cast && scoped_from ) {
+
+			read_problem ( t, place, "a scoped enum needs a cast to become bool" );
+
+			return operand ( );
+
+		}
+
+		return convert_arithmetic ( t, from, target );
+
+	}
+
+	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::NULLPTR ) )
+		return convert_arithmetic ( t, from, target );
+
+	if ( to_kind == type_kind::POINTER ) {
+
+		if ( convert_is_null ( t, from ) ) {
+
+			operand made = convert_constant ( target, 0 );
+
+			made.place = place;
+
+			return made;
+
+		}
+
+		if ( from_kind == type_kind::POINTER ) {
+
+			int32_t from_base = types_at ( t.types, source ).base;
+			int32_t to_base = target_entry.base;
+			bool adds_const = !types_is_const ( t.types, from_base ) || types_is_const ( t.types, to_base );
+			bool same = types_unqualified ( t.types, from_base ) == types_unqualified ( t.types, to_base );
+			bool to_void = types_kind ( t.types, to_base ) == type_kind::VOID;
+
+			if ( cast || ( ( same || to_void ) && adds_const ) ) {
+
+				operand made = from;
+
+				made.type = target;
+
+				return made;
+
+			}
+
+		}
+
+		if ( cast && types_is_integer ( t.types, source ) ) {
+
+			operand wide = convert_arithmetic ( t, from, types_builtin ( type_kind::ULLONG ) );
+
+			wide.type = target;
+
+			return wide;
+
+		}
+
+	}
+
+	if ( cast && types_is_integer ( t.types, target ) && from_kind == type_kind::POINTER ) {
+
+		operand made = from;
+
+		made.type = types_builtin ( type_kind::ULLONG );
+
+		if ( made.kind == operand_kind::CONSTANT && made.global >= 0 ) {
+
+			read_problem ( t, place, "the address of a global is not a constant integer" );
+
+			return operand ( );
+
+		}
+
+		return convert_arithmetic ( t, made, target );
+
+	}
+
+	if ( to_kind == type_kind::RECORD && from_kind == type_kind::RECORD && types_at ( t.types, source ).entity == target_entry.entity ) {
+
+		operand made = from;
+
+		made.type = target;
+
+		return made;
+
+	}
+
+	stock::writer message;
+
+	message.add ( "cannot convert " );
+	scopes_write_type ( t, source, message );
+	message.add ( " to " );
+	scopes_write_type ( t, target, message );
+	read_problem ( t, place, message );
+
+	return operand ( );
+
+}
+
+int32_t code::convert_rank ( translation& t, const operand& given, int32_t to ) {
+
+	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
+	const type_entry& target_entry = types_at ( t.types, target );
+
+	if ( given.kind == operand_kind::OVERLOADS ) {
+
+		if ( target_entry.kind == type_kind::POINTER && types_kind ( t.types, target_entry.base ) == type_kind::FUNCTION )
+			return calls_overload_matches ( t, given, target_entry.base ) ? CONVERT_EXACT : CONVERT_NONE;
+
+		return CONVERT_NONE;
+
+	}
+
+	int32_t source = types_unqualified ( t.types, given.type );
+	const type_entry& source_entry = types_at ( t.types, source );
+
+	if ( source_entry.kind == type_kind::ARRAY )
+		source = types_pointer ( t.types, source_entry.base );
+	else if ( source_entry.kind == type_kind::FUNCTION )
+		source = types_pointer ( t.types, source );
+
+	if ( source == target )
+		return CONVERT_EXACT;
+
+	type_kind from_kind = types_kind ( t.types, source );
+	type_kind to_kind = target_entry.kind;
+
+	if ( from_kind == type_kind::POINTER && to_kind == type_kind::POINTER ) {
+
+		int32_t from_base = types_at ( t.types, source ).base;
+		int32_t to_base = target_entry.base;
+		bool adds_const = !types_is_const ( t.types, from_base ) || types_is_const ( t.types, to_base );
+
+		if ( !adds_const )
+			return CONVERT_NONE;
+
+		if ( types_unqualified ( t.types, from_base ) == types_unqualified ( t.types, to_base ) )
+			return CONVERT_EXACT;
+
+		if ( types_kind ( t.types, to_base ) == type_kind::VOID )
+			return CONVERT_STANDARD;
+
+		return CONVERT_NONE;
+
+	}
+
+	if ( to_kind == type_kind::POINTER && convert_is_null ( t, given ) )
+		return CONVERT_STANDARD;
+
+	if ( to_kind == type_kind::BOOL && ( from_kind == type_kind::POINTER || from_kind == type_kind::NULLPTR ) )
+		return CONVERT_STANDARD;
+
+	bool scoped_from = from_kind == type_kind::ENUM && source_entry.entity >= 0 && t.enums [ source_entry.entity ].scoped;
+	bool from_arithmetic = types_is_arithmetic ( t.types, source ) || ( from_kind == type_kind::ENUM && !scoped_from );
+
+	if ( from_arithmetic && types_is_arithmetic ( t.types, target ) ) {
+
+		if ( convert_promote ( t, source ) == target && source != target )
+			return CONVERT_PROMOTION;
+
+		if ( from_kind == type_kind::FLOAT && to_kind == type_kind::DOUBLE )
+			return CONVERT_PROMOTION;
+
+		return CONVERT_STANDARD;
+
+	}
+
+	return CONVERT_NONE;
+
+}
