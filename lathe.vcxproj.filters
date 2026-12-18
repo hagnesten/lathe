@@ -769,6 +769,9 @@
     <Filter Include="src\tests\areas">
       <UniqueIdentifier>{92978E55-5A6A-26DC-0631-5C0AE726FF4D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\binary_tests">
+      <UniqueIdentifier>{E454E0F5-C58F-4670-27DF-832D29BEC406}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\build_tests">
       <UniqueIdentifier>{7439CE1D-47C4-8F34-1A9B-C9013E498335}</UniqueIdentifier>
     </Filter>
@@ -951,6 +954,9 @@
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\binary">
+      <UniqueIdentifier>{2F358FDC-19E6-E931-B26C-0BF974E898D7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\commands">
       <UniqueIdentifier>{811C18AC-8ACE-BAF4-71D9-5F8C2864CCA7}</UniqueIdentifier>
@@ -1542,6 +1548,9 @@
     <ClCompile Include="src\tests\areas\areas.cpp">
       <Filter>src\tests\areas</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\binary_tests\binary_tests.cpp">
+      <Filter>src\tests\binary_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\build_tests\build_tests.cpp">
       <Filter>src\tests\build_tests</Filter>
     </ClCompile>
@@ -1721,6 +1730,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\binary\binary.cpp">
+      <Filter>src\world\binary</Filter>
     </ClCompile>
     <ClCompile Include="src\world\commands\commands.cpp">
       <Filter>src\world\commands</Filter>
@@ -2381,6 +2393,9 @@
     <ClInclude Include="src\tests\areas\areas.h">
       <Filter>src\tests\areas</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\binary_tests\binary_tests.h">
+      <Filter>src\tests\binary_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\build_tests\build_tests.h">
       <Filter>src\tests\build_tests</Filter>
     </ClInclude>
@@ -2560,6 +2575,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\binary\binary.h">
+      <Filter>src\world\binary</Filter>
     </ClInclude>
     <ClInclude Include="src\world\commands\commands.h">
       <Filter>src\world\commands</Filter>

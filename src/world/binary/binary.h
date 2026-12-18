@@ -1,0 +1,75 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "world/world/world.h"
+
+#define BINARY_MAGIC 0x444C574Cu
+#define BINARY_VERSION 1u
+#define BINARY_NAME_MOST 1024
+
+namespace world {
+
+	struct binary_field {
+
+		stock::text name;
+		field_kind kind = field_kind::INT32;
+		int32_t offset = 0;
+		int32_t count = 1;
+		int32_t record = -1;
+
+	};
+
+	struct binary_type {
+
+		stock::text name;
+		uint64_t layout_hash = 0;
+		int32_t size = 0;
+		type_role role = type_role::COMPONENT;
+		type_clock clock = type_clock::TICK;
+		stock::list < binary_field > fields;
+		int32_t current = TYPES_NONE;
+
+	};
+
+	struct binary_reader {
+
+		const uint8_t* bytes = nullptr;
+		int64_t size = 0;
+		int64_t at = 0;
+		bool fine = true;
+
+	};
+
+	void binary_put ( stock::list < uint8_t >& out, const void* from, int32_t size );
+
+	void binary_put_u32 ( stock::list < uint8_t >& out, uint32_t value );
+
+	void binary_put_u64 ( stock::list < uint8_t >& out, uint64_t value );
+
+	void binary_put_text ( stock::list < uint8_t >& out, const stock::text& value );
+
+	bool binary_take ( binary_reader& reader, void* to, int64_t size );
+
+	uint32_t binary_take_u32 ( binary_reader& reader );
+
+	uint64_t binary_take_u64 ( binary_reader& reader );
+
+	stock::text binary_take_text ( binary_reader& reader );
+
+	bool binary_write ( const world& from, stock::list < uint8_t >& out );
+
+	bool binary_read ( world& into, const uint8_t* bytes, int64_t size, stock::text& why );
+
+	bool binary_read_types ( binary_reader& reader, const world& into, stock::list < binary_type >& types );
+
+	double binary_number ( const uint8_t* at, field_kind kind );
+
+	void binary_put_number ( uint8_t* at, field_kind kind, double value );
+
+	bool binary_numeric ( field_kind kind );
+
+	void binary_convert ( const world& in, const stock::list < binary_type >& file_types, int32_t file_type, const uint8_t* old, int32_t to_type, uint8_t* out );
+
+}
