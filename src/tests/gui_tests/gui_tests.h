@@ -79,6 +79,10 @@ namespace tests {
 
 	void gui_audit_finds_trouble ( check& report );
 
+	bool gui_float_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, float y, bool down, double time, bool escape, int32_t& picked );
+
+	void gui_tips_and_choices ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

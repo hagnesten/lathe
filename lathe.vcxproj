@@ -104,6 +104,7 @@
     <ClCompile Include="src\gui\widgets\button\button.cpp" />
     <ClCompile Include="src\gui\widgets\check\check.cpp" />
     <ClCompile Include="src\gui\widgets\field\field.cpp" />
+    <ClCompile Include="src\gui\widgets\floating\floating.cpp" />
     <ClCompile Include="src\gui\widgets\grip\grip.cpp" />
     <ClCompile Include="src\gui\widgets\icon\icon.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
@@ -475,6 +476,7 @@
     <ClInclude Include="src\gui\widgets\button\button.h" />
     <ClInclude Include="src\gui\widgets\check\check.h" />
     <ClInclude Include="src\gui\widgets\field\field.h" />
+    <ClInclude Include="src\gui\widgets\floating\floating.h" />
     <ClInclude Include="src\gui\widgets\grip\grip.h" />
     <ClInclude Include="src\gui\widgets\icon\icon.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />

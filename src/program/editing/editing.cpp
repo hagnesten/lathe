@@ -710,6 +710,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
 
 			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
+			pointer.time = static_cast < double > ( now ) / 1.0e9;
 			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
 			pointer.wheel = 0.0f;
 			pointer.twice = false;

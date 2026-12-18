@@ -24,6 +24,7 @@
 #define SHELL_CURSOR_DOWN 2
 #define SHELL_MENU_NONE -1
 #define SHELL_FINDER_WIDTH 640.0f
+#define SHELL_WORKSPACES_READ 120
 
 namespace workshop {
 
@@ -75,6 +76,7 @@ namespace workshop {
 		stock::text words;
 		stock::text keys;
 		stock::text line;
+		stock::text tip;
 		bool ready = false;
 		bool asks = false;
 
@@ -156,6 +158,8 @@ namespace workshop {
 		stock::text finder_start;
 		stock::text scene_seen;
 		bool audit = false;
+		stock::list < stock::text > workspace_names;
+		int32_t workspace_read_at = -1000000;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;
@@ -197,6 +201,12 @@ namespace workshop {
 	void shell_show ( shell& made, dock_view view );
 
 	void shell_bar ( shell& made );
+
+	bool shell_button ( shell& made, const char* words, const char* action );
+
+	stock::text shell_tip ( const shell& made, const char* action );
+
+	void shell_workspaces ( shell& made );
 
 	void shell_menu_names ( const shell& made, stock::list < stock::text >& out );
 

@@ -1473,6 +1473,76 @@ void tests::shell_audits_clean ( check& report ) {
 
 }
 
+void tests::shell_frame_timed ( workshop::shell& made, float x, float y, bool down, double time ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.down = down;
+	pointer.inside = true;
+	pointer.time = time;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+
+}
+
+void tests::shell_bar_tips_and_workspaces ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_timed ( made, 0.0f, 0.0f, false, 0.0 );
+	shell_frame_timed ( made, 0.0f, 0.0f, false, 0.0 );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::CHOICE, "2D" );
+
+	if ( !report.expect ( found != nullptr, "the bar shows the workspace in use as a choice" ) )
+		return;
+
+	gui::node pick = *found;
+	gui::node play = *shell_node ( made, gui::node_kind::BUTTON, "Play" );
+
+	shell_frame_timed ( made, play.x + 4.0f, play.y + 4.0f, false, 1.0 );
+	shell_frame_timed ( made, play.x + 4.0f, play.y + 4.0f, false, 2.0 );
+
+	bool tip = false;
+
+	for ( const gui::node& one : made.ui.nodes )
+		tip = tip || ( one.kind == gui::node_kind::TEXT && one.words.starts ( "Copies the scene into a play" ) && one.words.find ( "(Ctrl+P)" ) > 0 );
+
+	report.expect ( tip, "resting on a button shows its action's description and shortcut" );
+
+	shell_frame_timed ( made, pick.x + 4.0f, pick.y + 4.0f, false, 3.0 );
+	shell_frame_timed ( made, pick.x + 4.0f, pick.y + 4.0f, true, 3.1 );
+	shell_frame_timed ( made, pick.x + 4.0f, pick.y + 4.0f, false, 3.2 );
+
+	const gui::node* code = shell_menu_item ( made, "Code" );
+
+	if ( !report.expect ( code != nullptr && shell_menu_item ( made, "2D" ), "pressing it lists the workspaces" ) )
+		return;
+
+	report.expect ( code->y + code->height <= 720.0f && code->y < pick.y && code->x + code->width <= 1280.0f, "above it, since the status bar is at the bottom of the window" );
+
+	gui::node target = *code;
+
+	shell_frame_timed ( made, target.x + 4.0f, target.y + 4.0f, false, 3.3 );
+	shell_frame_timed ( made, target.x + 4.0f, target.y + 4.0f, true, 3.4 );
+	shell_frame_timed ( made, target.x + 4.0f, target.y + 4.0f, false, 3.5 );
+	shell_frame_timed ( made, 0.0f, 0.0f, false, 3.6 );
+	shell_frame_timed ( made, 0.0f, 0.0f, false, 3.7 );
+	report.expect ( made.layout.name == "Code" && made.log.back ( ).starts ( "workspace_use name=\"Code\"" ) && shell_node ( made, gui::node_kind::CHOICE, "Code" ), "and picking one uses it through workspace_use" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -1493,5 +1563,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_inspector_checks_and_scrubs", shell_inspector_checks_and_scrubs );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 	into.add ( "shell_audits_clean", shell_audits_clean );
+	into.add ( "shell_bar_tips_and_workspaces", shell_bar_tips_and_workspaces );
 
 }

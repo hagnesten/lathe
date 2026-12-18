@@ -31,6 +31,7 @@ namespace gui {
 		float wheel = 0.0f;
 		bool twice = false;
 		bool right = false;
+		double time = 0.0;
 
 	};
 

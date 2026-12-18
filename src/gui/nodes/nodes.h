@@ -31,7 +31,8 @@ namespace gui {
 		TILE,
 		PICTURE,
 		CHECK,
-		SWATCH
+		SWATCH,
+		CHOICE
 
 	};
 
@@ -114,6 +115,7 @@ namespace gui {
 		float place_x = 0.0f;
 		float place_y = 0.0f;
 		bool blocks = false;
+		bool outlined = false;
 		float shrink = 0.0f;
 		bool cut_start = false;
 		bool cut_middle = false;
@@ -123,6 +125,7 @@ namespace gui {
 		float last_width = 0.0f;
 		glyph shape = glyph::FILE;
 		float color [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		stock::text tip;
 
 	};
 
@@ -160,6 +163,16 @@ namespace gui {
 		float drag_from_x = 0.0f;
 		double drag_value = 0.0;
 		bool dragging = false;
+		uint64_t tip_id = 0;
+		double tip_since = 0.0;
+		stock::text tip_words;
+		float tip_x = 0.0f;
+		float tip_y = 0.0f;
+		uint64_t popup_id = 0;
+		float popup_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		stock::list < stock::text > popup_options;
+		uint64_t popup_done = 0;
+		int32_t popup_pick = -1;
 
 	};
 

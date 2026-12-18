@@ -11,7 +11,10 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/arranging/arranging.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
+#include "os/files/folders/folders.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -128,6 +131,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_finder ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );
+	gui::floating ( ui );
 	gui::nodes_end ( ui );
 	shell_places ( made );
 	shell_rows ( made );
@@ -424,13 +428,13 @@ void workshop::shell_bar ( shell& made ) {
 
 		}
 
-		if ( gui::button ( ui, made.play.paused ? "Resume" : "Pause" ) )
+		if ( shell_button ( made, made.play.paused ? "Resume" : "Pause", "play_pause" ) )
 			shell_act ( made, made.play.paused ? "play_pause paused=false" : "play_pause" );
 
-		if ( made.play.paused && gui::button ( ui, "Step" ) )
+		if ( made.play.paused && shell_button ( made, "Step", "play_step" ) )
 			shell_act ( made, "play_step" );
 
-		if ( gui::button ( ui, "Stop" ) )
+		if ( shell_button ( made, "Stop", "play_stop" ) )
 			shell_play ( made, false );
 
 		gui::end ( ui );
@@ -439,17 +443,17 @@ void workshop::shell_bar ( shell& made ) {
 
 	}
 
-	if ( gui::button ( ui, "Play" ) )
+	if ( shell_button ( made, "Play", "play_start" ) )
 		shell_play ( made, true );
 
-	if ( made.at && made.at->game && gui::button ( ui, "Ship" ) ) {
+	if ( made.at && made.at->game && shell_button ( made, "Ship", "game_ship" ) ) {
 
 		shell_show ( made, dock_view::SHIP );
 		shell_act ( made, "game_ship" );
 
 	}
 
-	if ( gui::button ( ui, "Create" ) ) {
+	if ( shell_button ( made, "Create", "entity_create" ) ) {
 
 		stock::writer line;
 
@@ -462,13 +466,82 @@ void workshop::shell_bar ( shell& made ) {
 
 	}
 
-	if ( gui::button ( ui, "Undo" ) )
+	if ( shell_button ( made, "Undo", "edit_undo" ) )
 		shell_act ( made, "edit_undo" );
 
-	if ( gui::button ( ui, "Redo" ) )
+	if ( shell_button ( made, "Redo", "edit_redo" ) )
 		shell_act ( made, "edit_redo" );
 
 	gui::end ( ui );
+
+}
+
+bool workshop::shell_button ( shell& made, const char* words, const char* action ) {
+
+	int32_t at = made.ui.nodes.count ( );
+	bool clicked = gui::button ( made.ui, words );
+
+	gui::tip ( made.ui, at, shell_tip ( made, action ).get ( ) );
+
+	return clicked;
+
+}
+
+stock::text workshop::shell_tip ( const shell& made, const char* action ) {
+
+	const action_definition* one = made.registry ? actions_find ( *made.registry, action ) : nullptr;
+
+	if ( !one )
+		return stock::text ( );
+
+	stock::writer tip;
+
+	tip.add ( one->description );
+
+	if ( !one->shortcut.empty ( ) )
+		tip.add ( " (" ).add ( one->shortcut ).letter ( ')' );
+
+	return stock::text ( tip.get ( ), tip.size ( ) );
+
+}
+
+void workshop::shell_workspaces ( shell& made ) {
+
+	gui::context& ui = made.ui;
+
+	if ( made.workspace_names.empty ( ) || ui.frame - made.workspace_read_at >= SHELL_WORKSPACES_READ ) {
+
+		stock::list < os::folder_entry > found;
+
+		made.workspace_names.clear ( );
+		made.workspace_names.push ( stock::text ( "2D" ) );
+		made.workspace_names.push ( stock::text ( "Code" ) );
+		made.workspace_read_at = ui.frame;
+
+		if ( made.at && !made.at->workspaces.empty ( ) && os::folder_list ( made.at->workspaces, found ) == os::file_error::NONE ) {
+
+			os::folder_sort ( found );
+
+			for ( const os::folder_entry& one : found ) {
+
+				stock::text name = stock::path_stem ( one.name );
+
+				if ( !one.folder && one.name.ends ( ARRANGING_EXTENSION ) && !( one.name == ARRANGING_LAST ) && made.workspace_names.find ( name ) < 0 )
+					made.workspace_names.push ( name );
+
+			}
+
+		}
+
+	}
+
+	int32_t at = ui.nodes.count ( );
+	int32_t picked = -1;
+
+	if ( gui::choice ( ui, "workspace", made.layout.name.empty ( ) ? "Workspace" : made.layout.name.get ( ), made.workspace_names, picked ) && picked < made.workspace_names.count ( ) )
+		shell_act ( made, stock::text ( stock::writer ( ).add ( "workspace_use name=" ).add ( actions_quoted ( made.workspace_names [ picked ] ) ).get ( ) ).get ( ) );
+
+	gui::tip ( ui, at, shell_tip ( made, "workspace_use" ).get ( ) );
 
 }
 
@@ -563,6 +636,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 				entry.words = stock::text ( words.get ( ) );
 				entry.line = stock::text ( stock::writer ( ).add ( line.get ( ) ).letter ( ' ' ).add ( choice->name ).letter ( '=' ).add ( value ).get ( ) );
+				entry.tip = one.description;
 				entry.ready = ready;
 				out.push ( entry );
 
@@ -579,6 +653,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.line = open > 0 ? stock::text ( stock::writer ( ).add ( line.get ( ) ).letter ( ' ' ).get ( ) ) : stock::text ( line.get ( ) );
 		entry.asks = open > 0;
 		entry.ready = ready;
+		entry.tip = one.description;
 		out.push ( entry );
 
 	}
@@ -639,9 +714,16 @@ void workshop::shell_menu_drop ( shell& made ) {
 	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
 	gui::end ( ui );
 
-	for ( int32_t i = 0; i < entries.count ( ); i++ )
+	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
+
+		int32_t at = ui.nodes.count ( );
+
 		if ( gui::menu_item ( ui, entries [ i ].words.get ( ), entries [ i ].words.get ( ), entries [ i ].keys.get ( ), entries [ i ].ready, i ) )
 			picked = i;
+
+		gui::tip ( ui, at, entries [ i ].tip.get ( ) );
+
+	}
 
 	gui::end ( ui );
 
@@ -948,6 +1030,10 @@ void workshop::shell_status ( shell& made ) {
 	}
 
 	gui::label ( ui, steps.get ( ), gui::tone::TEXT_DIM );
+
+	if ( !made.hub )
+		shell_workspaces ( made );
+
 	gui::end ( ui );
 
 }

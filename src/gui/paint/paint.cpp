@@ -6,6 +6,7 @@
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/grip/grip.h"
 #include "gui/widgets/icon/icon.h"
+#include "gui/widgets/floating/floating.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -142,6 +143,18 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 		}
 
+	} else if ( one.kind == node_kind::CHOICE ) {
+
+		tone fill = one.selected || one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
+		const float* ink = style_color ( look, tone::TEXT_DIM );
+		float middle_x = one.x + one.width - one.padding - FLOATING_ARROW * 0.5f;
+		float middle_y = one.y + stock::round ( one.height * 0.5f );
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		paint_words ( ui, one, one.words, one.ink, paint, false );
+		graphics::canvas_line ( paint, middle_x - 4.0f, middle_y - 2.0f, middle_x, middle_y + 2.0f, 1.5f, ink );
+		graphics::canvas_line ( paint, middle_x, middle_y + 2.0f, middle_x + 4.0f, middle_y - 2.0f, 1.5f, ink );
+
 	} else if ( one.kind == node_kind::SWATCH ) {
 
 		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, one.color );
@@ -174,7 +187,7 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		if ( one.fill != tone::NONE )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, one.radius, style_color ( look, one.fill ) );
 
-		if ( one.blocks )
+		if ( one.blocks || one.outlined )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, one.radius, 1.0f, style_color ( look, tone::BORDER ) );
 
 		if ( one.kind == node_kind::TEXT )

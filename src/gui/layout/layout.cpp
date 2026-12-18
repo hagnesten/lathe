@@ -2,6 +2,7 @@
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
 #include "gui/widgets/menu/menu.h"
+#include "gui/widgets/floating/floating.h"
 #include "stock/containers/sorting/sorting.h"
 
 void gui::layout_measure ( context& ui, int32_t at ) {
@@ -45,7 +46,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	}
 
-	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::FIELD || one.kind == node_kind::TAB ) {
+	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::FIELD || one.kind == node_kind::TAB || one.kind == node_kind::CHOICE ) {
 
 		float width = 0.0f;
 		float height = 0.0f;
@@ -53,6 +54,9 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 		layout_text ( ui, one.words.get ( ), one.text_size, width, height );
 		content_width = stock::max ( content_width, width );
 		content_height = stock::max ( content_height, height );
+
+		if ( one.kind == node_kind::CHOICE )
+			content_width += FLOATING_ARROW + ( ui.look ? ui.look->space_small : 4.0f );
 
 		if ( one.kind == node_kind::FIELD && !one.hint.empty ( ) ) {
 

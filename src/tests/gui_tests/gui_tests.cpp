@@ -13,6 +13,7 @@
 #include "gui/widgets/tile/tile.h"
 #include "image/png/png.h"
 #include "gui/audit/audit.h"
+#include "gui/widgets/floating/floating.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -1057,6 +1058,110 @@ void tests::gui_audit_finds_trouble ( check& report ) {
 
 }
 
+bool tests::gui_float_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, float y, bool down, double time, bool escape, int32_t& picked ) {
+
+	gui::pointer_state pointer;
+	stock::list < stock::text > options;
+
+	options.push ( stock::text ( "First" ) );
+	options.push ( stock::text ( "Second" ) );
+	options.push ( stock::text ( "Third" ) );
+	pointer.x = x;
+	pointer.y = y;
+	pointer.down = down;
+	pointer.inside = true;
+	pointer.time = time;
+	ui.keys.escape = escape;
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::row ( ui, "bar", 8.0f );
+
+	int32_t at = ui.nodes.count ( );
+
+	gui::button ( ui, "Play" );
+	gui::tip ( ui, at, "Plays the scene" );
+
+	bool chosen = gui::choice ( ui, "pick", "First", options, picked );
+
+	gui::end ( ui );
+	gui::floating ( ui );
+	gui::nodes_end ( ui );
+	ui.keys = gui::keyboard_state ( );
+
+	return chosen;
+
+}
+
+void tests::gui_tips_and_choices ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	int32_t picked = -1;
+
+	fonts::pixel_font_open ( bytes, font );
+	gui_float_frame ( ui, look, &font, -10.0f, -10.0f, false, 0.0, false, picked );
+
+	gui::node play = ui.nodes [ 2 ];
+	gui::node pick = ui.nodes [ 3 ];
+
+	auto tip_shown = [ & ] ( ) {
+
+		for ( const gui::node& one : ui.nodes )
+			if ( one.kind == gui::node_kind::TEXT && one.words == "Plays the scene" )
+				return true;
+
+		return false;
+
+	};
+
+	gui_float_frame ( ui, look, &font, play.x + 4.0f, play.y + 4.0f, false, 1.0, false, picked );
+	gui_float_frame ( ui, look, &font, play.x + 4.0f, play.y + 4.0f, false, 1.3, false, picked );
+	report.expect ( !tip_shown ( ), "a tip waits while the pointer rests" );
+
+	gui_float_frame ( ui, look, &font, play.x + 4.0f, play.y + 4.0f, false, 1.7, false, picked );
+	report.expect ( tip_shown ( ) && ui.nodes.back ( ).kind == gui::node_kind::TEXT, "and shows after 0.6 seconds, over everything" );
+
+	gui_float_frame ( ui, look, &font, play.x + 4.0f, play.y + 4.0f, true, 1.8, false, picked );
+	gui_float_frame ( ui, look, &font, play.x + 4.0f, play.y + 4.0f, true, 1.9, false, picked );
+	report.expect ( !tip_shown ( ), "a press hides it" );
+
+	gui_float_frame ( ui, look, &font, play.x + 4.0f, play.y + 4.0f, false, 2.0, false, picked );
+	gui_float_frame ( ui, look, &font, pick.x + 4.0f, pick.y + 4.0f, false, 2.1, false, picked );
+	gui_float_frame ( ui, look, &font, pick.x + 4.0f, pick.y + 4.0f, true, 2.2, false, picked );
+	report.expect ( ui.popup_id == pick.id, "pressing a choice opens its list" );
+
+	gui_float_frame ( ui, look, &font, pick.x + 4.0f, pick.y + 4.0f, false, 2.3, false, picked );
+
+	const gui::node* second = nullptr;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::MENU_ITEM && one.words == "Second" )
+			second = &one;
+
+	if ( !report.expect ( second != nullptr && second->y > pick.y + pick.height, "below it, each option an entry" ) )
+		return;
+
+	gui::node target = *second;
+	bool chosen = false;
+
+	gui_float_frame ( ui, look, &font, target.x + 4.0f, target.y + 4.0f, false, 2.4, false, picked );
+	gui_float_frame ( ui, look, &font, target.x + 4.0f, target.y + 4.0f, true, 2.5, false, picked );
+	gui_float_frame ( ui, look, &font, target.x + 4.0f, target.y + 4.0f, false, 2.6, false, picked );
+	chosen = gui_float_frame ( ui, look, &font, target.x + 4.0f, target.y + 4.0f, false, 2.7, false, picked );
+	report.expect ( chosen && picked == 1 && ui.popup_id == 0, "picking one closes the list and the choice returns it" );
+
+	gui_float_frame ( ui, look, &font, pick.x + 4.0f, pick.y + 4.0f, true, 2.8, false, picked );
+	gui_float_frame ( ui, look, &font, pick.x + 4.0f, pick.y + 4.0f, false, 2.9, false, picked );
+	gui_float_frame ( ui, look, &font, pick.x + 4.0f, pick.y + 4.0f, false, 3.0, true, picked );
+	report.expect ( ui.popup_id == 0, "and Escape closes it" );
+
+	stock::text wrapped = gui::floating_wrap ( ui, stock::text ( "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen" ), 160.0f );
+
+	report.expect ( wrapped.find ( "\n" ) > 0 && wrapped.find ( "one two" ) == 0, "a long tip is broken into lines at spaces" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -1075,5 +1180,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_grids_wrap_tiles", gui_grids_wrap_tiles );
 	into.add ( "gui_pictures_show_in_tiles", gui_pictures_show_in_tiles );
 	into.add ( "gui_audit_finds_trouble", gui_audit_finds_trouble );
+	into.add ( "gui_tips_and_choices", gui_tips_and_choices );
 
 }

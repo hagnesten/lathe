@@ -54,6 +54,26 @@ void gui::nodes_end ( context& ui ) {
 	if ( !ui.pointer.down )
 		ui.active = 0;
 
+	const node* tipped = nullptr;
+
+	for ( const node& one : ui.nodes )
+		if ( one.hovered && !one.tip.empty ( ) )
+			tipped = &one;
+
+	if ( !tipped || ui.pointer.down || ui.popup_id != 0 ) {
+
+		ui.tip_id = 0;
+
+	} else if ( tipped->id != ui.tip_id ) {
+
+		ui.tip_id = tipped->id;
+		ui.tip_since = ui.pointer.time;
+		ui.tip_words = tipped->tip;
+		ui.tip_x = ui.pointer.x;
+		ui.tip_y = tipped->y + tipped->height;
+
+	}
+
 }
 
 int32_t gui::nodes_add ( context& ui, node_kind kind, const char* key, int32_t index ) {

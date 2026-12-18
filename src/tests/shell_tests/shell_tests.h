@@ -69,6 +69,10 @@ namespace tests {
 
 	void shell_audits_clean ( check& report );
 
+	void shell_frame_timed ( workshop::shell& made, float x, float y, bool down, double time );
+
+	void shell_bar_tips_and_workspaces ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );
