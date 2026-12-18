@@ -8,6 +8,7 @@ bool graphics::canvas_start ( canvas& paint, gpu::device on, gpu::format target 
 
 	paint = canvas ( );
 	paint.on = on;
+	paint.format = target;
 
 	if ( !shapes_begin ( paint.shapes, on, target ) ) {
 
@@ -47,6 +48,13 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( paint.post.finish_pipeline.value )
 		post_end ( paint.post );
 
+	if ( paint.lights_ready ) {
+
+		sprites_end ( paint.glow );
+		sprites_end ( paint.multiply );
+
+	}
+
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
@@ -63,9 +71,12 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	shapes_clear ( paint.shapes );
 	sprites_clear ( paint.sprites );
 	sprites_clear ( paint.crisp );
+	sprites_clear ( paint.glow );
+	sprites_clear ( paint.multiply );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scenes.clear ( );
+	paint.layers.clear ( );
 	paint.frame++;
 	canvas_targets_settle ( paint, false );
 	paint.width = width;
@@ -417,8 +428,9 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 	bool letters = glyphs_upload ( paint.text, list );
 	bool pictures = pictures_upload ( paint.pictures, paint.on, list );
 	bool scenes = canvas_scenes_render ( paint, list );
+	bool lights = canvas_lights_render ( paint, list );
 
-	return letters && pictures && scenes;
+	return letters && pictures && scenes && lights;
 
 }
 
@@ -622,6 +634,148 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
+bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, float x, float y, float width, float height ) {
+
+	float scale = canvas_scale ( paint );
+	int32_t wide = static_cast < int32_t > ( stock::round ( width * scale ) );
+	int32_t high = static_cast < int32_t > ( stock::round ( height * scale ) );
+
+	if ( wide <= 0 || high <= 0 )
+		return false;
+
+	if ( !paint.lights_tried ) {
+
+		gpu::blend_desc adding = gpu::blend_add ( );
+		gpu::blend_desc multiplying = gpu::blend_multiply ( );
+
+		paint.lights_tried = true;
+		paint.lights_ready = sprites_begin ( paint.glow, paint.on, gpu::format::RGBA16_FLOAT, true, true, false, &adding ) && sprites_begin ( paint.multiply, paint.on, paint.format, true, true, false, &multiplying );
+
+		if ( !paint.lights_ready )
+			paint.problem = paint.glow.problem.empty ( ) ? paint.multiply.problem : paint.glow.problem;
+
+	}
+
+	if ( !paint.lights_ready )
+		return false;
+
+	int32_t falloff = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_FALLOFF_KEY ), LIGHTING_FALLOFF_SIDE, lighting_falloff );
+	int32_t target = falloff >= 0 ? canvas_target ( paint, wide, high ) : -1;
+
+	if ( target < 0 )
+		return false;
+
+	const picture_slot& spots = paint.pictures.slots [ falloff ];
+	light_layer layer;
+	float left = 0.0f;
+	float top = 0.0f;
+
+	canvas_place ( paint, x, y, left, top );
+
+	for ( int32_t c = 0; ambient && c < 4; c++ )
+		layer.ambient [ c ] = ambient [ c ];
+
+	layer.target = target;
+	layer.width = wide;
+	layer.height = high;
+	layer.first = paint.glow.requests.count ( );
+
+	for ( int32_t i = 0; lights && i < count; i++ ) {
+
+		const flat_light& one = lights [ i ];
+		sprite spot;
+		float cx = 0.0f;
+		float cy = 0.0f;
+
+		if ( !( one.radius > 0.0f ) )
+			continue;
+
+		canvas_place ( paint, one.center [ 0 ], one.center [ 1 ], cx, cy );
+		spot.page = spots.texture;
+		spot.source [ 2 ] = static_cast < float > ( spots.width );
+		spot.source [ 3 ] = static_cast < float > ( spots.height );
+		spot.position [ 0 ] = cx - left;
+		spot.position [ 1 ] = cy - top;
+		spot.size [ 0 ] = one.radius * 2.0f * scale;
+		spot.size [ 1 ] = one.radius * 2.0f * scale;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			spot.tint [ c ] = stock::clamp ( one.color [ c ], 0.0f, 1.0f );
+
+		sprites_add ( paint.glow, spot );
+
+	}
+
+	layer.count = paint.glow.requests.count ( ) - layer.first;
+	paint.layers.push ( layer );
+
+	sprite over;
+
+	over.page = paint.targets [ target ].light;
+	over.source [ 2 ] = static_cast < float > ( wide );
+	over.source [ 3 ] = static_cast < float > ( high );
+	over.position [ 0 ] = left;
+	over.position [ 1 ] = top;
+	over.size [ 0 ] = width * scale;
+	over.size [ 1 ] = height * scale;
+	over.pivot [ 0 ] = 0.0f;
+	over.pivot [ 1 ] = 0.0f;
+	over.angle = canvas_turn ( paint );
+
+	int32_t first = paint.multiply.requests.count ( );
+
+	sprites_add ( paint.multiply, over );
+	canvas_note ( paint, canvas_kind::MULTIPLY, first, 1 );
+
+	return true;
+
+}
+
+bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
+
+	if ( paint.layers.empty ( ) || !paint.lights_ready )
+		return true;
+
+	bool fine = sprites_prepare ( paint.glow );
+
+	for ( const light_layer& layer : paint.layers ) {
+
+		if ( !fine )
+			break;
+
+		scene_target& target = paint.targets [ layer.target ];
+		gpu::pass_desc pass;
+		float camera [ 16 ] = { };
+
+		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.light );
+
+		for ( int32_t c = 0; c < 4; c++ )
+			pass.colors [ 0 ].clear.real [ c ] = layer.ambient [ c ];
+
+		pass.color_count = 1;
+		pass.width = target.width;
+		pass.height = target.height;
+		pass.name = "light layer";
+		fine = gpu::pass_begin ( list, pass );
+
+		if ( !fine )
+			break;
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
+		gpu::scissor_set ( list, 0, 0, target.width, target.height );
+		sprites_camera_pixels ( target.width, target.height, true, camera );
+
+		if ( layer.count > 0 )
+			fine = sprites_draw_span ( paint.glow, list, camera, layer.first, layer.count );
+
+		gpu::pass_end ( list );
+
+	}
+
+	return fine;
+
+}
+
 void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 	for ( int32_t i = paint.targets.count ( ) - 1; i >= 0; i-- ) {
@@ -634,6 +788,10 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 			continue;
 
 		sprites_forget ( paint.sprites, one.color );
+
+		if ( paint.lights_ready )
+			sprites_forget ( paint.multiply, one.light );
+
 		gpu::texture_destroy ( paint.on, one.color );
 		gpu::texture_destroy ( paint.on, one.light );
 		gpu::texture_destroy ( paint.on, one.depth );
@@ -646,7 +804,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 
-	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text );
+	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text ) && ( !paint.lights_ready || sprites_prepare ( paint.multiply ) );
 
 	for ( const canvas_item& item : paint.items ) {
 
@@ -664,6 +822,7 @@ bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 			case canvas_kind::SPRITE: fine = sprites_draw_span ( paint.sprites, list, paint.camera, item.first, item.count ); break;
 			case canvas_kind::TEXT: fine = glyphs_draw_span ( paint.text, list, paint.camera, item.first, item.count ); break;
 			case canvas_kind::CRISP: fine = sprites_draw_span ( paint.crisp, list, paint.camera, item.first, item.count ); break;
+			case canvas_kind::MULTIPLY: fine = sprites_draw_span ( paint.multiply, list, paint.camera, item.first, item.count ); break;
 
 		}
 

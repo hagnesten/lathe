@@ -41,6 +41,23 @@ A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bo
 
 With `solid` on, every painted tile collides in 2D physics ([physics.md](physics.md)) as part of a static body on the map's `layer`. The painted cells are merged into as few boxes as a row-by-row sweep finds, each run across a row grown down over the rows that repeat it, so a floor of any tiles is one box however long, and a body slides along it without catching on seams. Collision events name the map's entity. The scene view outlines the boxes in green when the map is selected.
 
+### Lights in 2D
+
+![Ledge at night: a dim blue global light over the level, and warm, blue, orange and green lamps lighting the tiles and the hero](../media/lights-2d.png)
+
+A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile maps. With no `light_2d` in the world nothing changes, so an unlit game looks as it always did; as soon as there is one, the view is lit.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `kind` | point | `point` shines from the entity's place; `global` lights everything evenly, and global lights add up |
+| `color` | warm white | the light's color |
+| `intensity` | 1 | multiplies the color |
+| `radius` | 4 | how far a point light reaches, in units, times the entity's scale; it is full at its middle, half at half the radius and gone at the radius, along a smooth curve |
+
+The light is gathered in a picture of its own the size of the view: cleared to the sum of the global lights, then each point light added as a soft spot. That picture multiplies what the engine drew, so pixel art keeps its own pixels and only grows darker or brighter by the light, and lights that overlap add. Game code draws after the engine, so text and other overlays it paints are not lit. A point light's color times its intensity counts up to 1 in each channel; for a brighter spot put two lights together.
+
+`samples/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps. The picture above is `lathe --editor --project samples/ledge/project/ledge.project --scene samples/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`.
+
 ## Solids and 3D cameras
 
 ![The game view drawing the room sample: a crate, a ball, a pillar and a cone on a ground plane, lit by the sun](../media/room.png)

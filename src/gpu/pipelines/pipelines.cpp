@@ -286,6 +286,20 @@ gpu::blend_desc gpu::blend_premultiplied ( ) {
 
 }
 
+gpu::blend_desc gpu::blend_multiply ( ) {
+
+	blend_desc made;
+
+	made.on = true;
+	made.color_from = blend_factor::TARGET_COLOR;
+	made.color_to = blend_factor::ZERO;
+	made.alpha_from = blend_factor::ZERO;
+	made.alpha_to = blend_factor::ONE;
+
+	return made;
+
+}
+
 gpu::blend_desc gpu::blend_add ( ) {
 
 	blend_desc made;

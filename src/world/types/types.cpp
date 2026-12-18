@@ -391,6 +391,27 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	stock::bytes_copy ( tiles.defaults.data ( ) + 52, &side, 4 );
 	types_add ( registry, stock::move ( tiles ), registry.tile_map_2d, why );
 
+	type_record lights;
+
+	lights.name = stock::text ( "light_2d" );
+	lights.clock = type_clock::TICK;
+	lights.size = TYPES_LIGHT_2D_SIZE;
+	lights.align = 4;
+	lights.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
+	lights.fields.back ( ).names.push ( stock::text ( "point" ) );
+	lights.fields.back ( ).names.push ( stock::text ( "global" ) );
+	lights.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	lights.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 20 ) );
+	lights.fields.push ( field_make ( "radius", field_kind::FLOAT32, 24 ) );
+	lights.defaults.fill ( TYPES_LIGHT_2D_SIZE, 0 );
+	types_put_float ( lights.defaults, 4, 1.0f );
+	types_put_float ( lights.defaults, 8, 0.86f );
+	types_put_float ( lights.defaults, 12, 0.62f );
+	types_put_float ( lights.defaults, 16, 1.0f );
+	types_put_float ( lights.defaults, 20, 1.0f );
+	types_put_float ( lights.defaults, 24, 4.0f );
+	types_add ( registry, stock::move ( lights ), registry.light_2d, why );
+
 }
 
 void world::types_builtin_components ( type_registry& registry ) {

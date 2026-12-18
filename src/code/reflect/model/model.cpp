@@ -732,6 +732,27 @@ void code::model_builtins ( model& into ) {
 
 	into.types.push ( stock::move ( tiles ) );
 
+	model_type glows;
+	const char* glow_fields [ 4 ] = { "kind", "color", "intensity", "radius" };
+	const model_kind glow_kinds [ 4 ] = { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32 };
+
+	glows.name = stock::text ( "lathe::light_2d" );
+	glows.register_name = stock::text ( "light_2d" );
+	glows.builtin = true;
+
+	for ( int32_t f = 0; f < 4; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( glow_fields [ f ] );
+		field.kind = glow_kinds [ f ];
+		field.record = f == 1 ? 2 : -1;
+		glows.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( glows ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

@@ -134,7 +134,7 @@ lathe ship --project samples/ledge/project/ledge.project
 | `samples/ledge/module/parts` | The `hero` (speed, acceleration, jump, size and its state), `coin` and `follow` components, and the `tally` resource |
 | `samples/ledge/module/rules` | `rules_run` runs and jumps the hero: two rays down from its middle (`lathe::rays`, passing through the hero itself) tell whether it stands; a jump pressed up to six ticks before landing still jumps (buffering), and one pressed up to six ticks after leaving a ledge too (coyote time); letting go early cuts the rise short. It flips and steps the hero's sheet. `rules_take` takes the coins it touches, `rules_count` counts those left, and `rules_follow` leads the camera ahead of the hero inside the level's edges |
 | `samples/ledge/module/look` | The tally with a shadow, and the time once every coin is taken |
-| `samples/ledge/project` | The project file, the scene and the action file |
+| `samples/ledge/project` | The project file, the scene, the action file, and `night.scene`, the same level at night lit by `light_2d` lamps ([play.md](play.md#lights-in-2d)) |
 
 ### Tests
 

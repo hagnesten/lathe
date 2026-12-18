@@ -386,6 +386,22 @@ namespace lathe {
 
 	};
 
+	enum light_2d_kind : uint32_t {
+
+		LIGHT_2D_POINT = 0,
+		LIGHT_2D_GLOBAL = 1
+
+	};
+
+	struct light_2d {
+
+		uint32_t kind = LIGHT_2D_POINT;
+		vector4 color = { 1.0f, 0.86f, 0.62f, 1.0f };
+		float intensity = 1.0f;
+		float radius = 4.0f;
+
+	};
+
 	struct flipbook {
 
 		uint32_t first = 0;

@@ -44,6 +44,9 @@
 #define TYPES_FLIPBOOK_SIZE 20
 #define TYPES_TILE_MAP_2D_SIZE 64
 #define TYPES_CAMERA_2D_SIZE 20
+#define TYPES_LIGHT_2D_SIZE 28
+#define TYPES_LIGHT_2D_POINT 0u
+#define TYPES_LIGHT_2D_GLOBAL 1u
 #define TYPES_TILE_MAP_SIDE_MOST 4096u
 #define TYPES_SPRITE_FLAT 0u
 #define TYPES_SPRITE_CAMERA 1u
@@ -173,6 +176,7 @@ namespace world {
 		int32_t sprite_2d = TYPES_NONE;
 		int32_t flipbook = TYPES_NONE;
 		int32_t tile_map_2d = TYPES_NONE;
+		int32_t light_2d = TYPES_NONE;
 
 	};
 

@@ -115,6 +115,7 @@
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
+    <ClCompile Include="src\graphics\lighting\lighting.cpp" />
     <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
@@ -374,6 +375,7 @@
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
+    <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
@@ -593,6 +595,7 @@
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
+    <ClInclude Include="src\graphics\lighting\lighting.h" />
     <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
@@ -877,6 +880,7 @@
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
+    <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />

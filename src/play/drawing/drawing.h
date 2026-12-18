@@ -121,6 +121,8 @@ namespace play {
 
 	int32_t drawing_rank ( const drawing_item& item );
 
+	bool drawing_lights_2d ( world::world& in, const drawing_frame& frame, float* ambient, stock::list < graphics::flat_light >& out );
+
 	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );
 
 	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );

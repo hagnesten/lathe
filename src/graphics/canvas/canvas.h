@@ -11,6 +11,7 @@
 #include "graphics/pictures/pictures.h"
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
+#include "graphics/lighting/lighting.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -60,7 +61,8 @@ namespace graphics {
 		SHAPE,
 		SPRITE,
 		TEXT,
-		CRISP
+		CRISP,
+		MULTIPLY
 
 	};
 
@@ -84,6 +86,12 @@ namespace graphics {
 		mesh_drawer meshes;
 		bool meshes_tried = false;
 		post_drawer post;
+		gpu::format format = gpu::format::RGBA8_UNORM;
+		sprite_drawer glow;
+		sprite_drawer multiply;
+		bool lights_tried = false;
+		bool lights_ready = false;
+		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
 		stock::list < scene_request > scenes;
 		int64_t frame = 0;
@@ -141,6 +149,10 @@ namespace graphics {
 	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height );
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
+
+	bool canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, float x, float y, float width, float height );
+
+	bool canvas_lights_render ( canvas& paint, gpu::commands list );
 
 	void canvas_targets_settle ( canvas& paint, bool everything );
 

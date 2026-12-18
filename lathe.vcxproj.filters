@@ -364,6 +364,9 @@
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\lighting">
+      <UniqueIdentifier>{C21C11DB-6450-93F1-017D-0C5D97720F65}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\meshes">
       <UniqueIdentifier>{39A7E735-15A8-9366-0F25-8188593CD473}</UniqueIdentifier>
     </Filter>
@@ -1360,6 +1363,9 @@
     <Filter Include="src\tests\ledge_tests">
       <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\lighting_tests">
+      <UniqueIdentifier>{8729F0F3-224A-AFC9-70BD-22414E16AAE0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\lines_tests">
       <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
     </Filter>
@@ -2003,6 +2009,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\lighting\lighting.cpp">
+      <Filter>src\graphics\lighting</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\meshes\meshes.cpp">
       <Filter>src\graphics\meshes</Filter>
@@ -2781,6 +2790,9 @@
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
       <Filter>src\tests\ledge_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp">
+      <Filter>src\tests\lighting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
       <Filter>src\tests\lines_tests</Filter>
     </ClCompile>
@@ -3433,6 +3445,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\lighting\lighting.h">
+      <Filter>src\graphics\lighting</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\meshes\meshes.h">
       <Filter>src\graphics\meshes</Filter>
@@ -4285,6 +4300,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
       <Filter>src\tests\ledge_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lighting_tests\lighting_tests.h">
+      <Filter>src\tests\lighting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\lines_tests\lines_tests.h">
       <Filter>src\tests\lines_tests</Filter>

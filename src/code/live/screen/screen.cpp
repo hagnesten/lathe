@@ -12,6 +12,16 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.pop = screen_pop;
 	out.scene = screen_scene;
 	out.picture = screen_picture;
+	out.lights = screen_lights;
+
+}
+
+void code::screen_lights ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, float width, float height ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_lights ( *screen.paint, ambient, lights, count, 0.0f, 0.0f, width, height );
 
 }
 

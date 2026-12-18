@@ -272,4 +272,6 @@ namespace gpu {
 
 	blend_desc blend_add ( );
 
+	blend_desc blend_multiply ( );
+
 }

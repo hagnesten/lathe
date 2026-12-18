@@ -155,6 +155,73 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 	}
 
+	stock::list < graphics::flat_light > glows;
+	float ambient [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	if ( output->lights && drawing_lights_2d ( in, frame, ambient, glows ) )
+		output->lights ( output->given, ambient, glows.data ( ), glows.count ( ), static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+
+}
+
+bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, float* ambient, stock::list < graphics::flat_light >& out ) {
+
+	out.clear ( );
+
+	if ( in.types.light_2d < 0 )
+		return false;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+	bool any = false;
+
+	world::query_add ( all, in.types.light_2d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			const uint8_t* cell = world::world_read ( in, chunk.ids [ r ], in.types.light_2d );
+			uint32_t kind = 0;
+			float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+			float intensity = 1.0f;
+			float radius = 0.0f;
+
+			stock::bytes_copy ( &kind, cell, 4 );
+			stock::bytes_copy ( color, cell + 4, 16 );
+			stock::bytes_copy ( &intensity, cell + 20, 4 );
+			stock::bytes_copy ( &radius, cell + 24, 4 );
+			any = true;
+
+			if ( kind == TYPES_LIGHT_2D_GLOBAL ) {
+
+				for ( int32_t c = 0; c < 3; c++ )
+					ambient [ c ] += color [ c ] * intensity;
+
+				continue;
+
+			}
+
+			world::placed_transform placed = drawing_place ( in, chunk.ids [ r ] );
+			graphics::flat_light made;
+			float grow = stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) );
+
+			made.center [ 0 ] = frame.left + frame.width * 0.5f + static_cast < float > ( ( placed.position.x - frame.x ) * frame.scale );
+			made.center [ 1 ] = frame.top + frame.height * 0.5f - static_cast < float > ( ( placed.position.y - frame.y ) * frame.scale );
+			made.radius = radius * grow * frame.scale;
+
+			for ( int32_t c = 0; c < 3; c++ )
+				made.color [ c ] = color [ c ] * intensity;
+
+			if ( made.radius > 0.0f )
+				out.push ( made );
+
+		}
+
+	}
+
+	return any;
+
 }
 
 int32_t play::drawing_rank ( const drawing_item& item ) {

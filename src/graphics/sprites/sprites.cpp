@@ -53,7 +53,7 @@ constinit const char* const graphics::sprite_shader_source =
 	"\treturn float4 ( from.tint.rgb, from.tint.a * sample ( sprite_page, sprite_filter, from.uv ).r );\n"
 	"}";
 
-bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage ) {
+bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage, const gpu::blend_desc* blend ) {
 
 	drawer = sprite_drawer ( );
 	drawer.on = on;
@@ -110,7 +110,7 @@ bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::forma
 	desc.attribute_count = 6;
 	desc.shape = gpu::topology::TRIANGLE_STRIP;
 	desc.colors [ 0 ] = target;
-	desc.blends [ 0 ] = gpu::blend_alpha ( );
+	desc.blends [ 0 ] = blend ? *blend : gpu::blend_alpha ( );
 	desc.color_count = 1;
 	desc.name = "sprites";
 	drawer.pipeline = gpu::pipeline_make ( on, desc );

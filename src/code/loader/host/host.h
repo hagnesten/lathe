@@ -7,6 +7,7 @@
 #include "world/schedule/schedule.h"
 #include "world/queries/queries.h"
 #include "sdk/lathe/lathe.h"
+#include "graphics/lighting/lighting.h"
 
 namespace graphics {
 
@@ -57,6 +58,7 @@ namespace code {
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
 		bool ( *ray ) ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) = nullptr;
+		void ( *lights ) ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, float width, float height ) = nullptr;
 
 	};
 
