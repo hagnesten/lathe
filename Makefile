@@ -180,6 +180,9 @@ SOURCES = \
 	src/navigation/building/regions/regions.cpp \
 	src/navigation/building/sources/sources.cpp \
 	src/navigation/building/tiles/tiles.cpp \
+	src/navigation/finding/flows/flows.cpp \
+	src/navigation/finding/grids/grids.cpp \
+	src/navigation/finding/paths/paths.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
@@ -362,6 +365,7 @@ SOURCES = \
 	src/tests/ember_tests/ember_tests.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
+	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
@@ -659,6 +663,9 @@ HEADERS = \
 	src/navigation/building/regions/regions.h \
 	src/navigation/building/sources/sources.h \
 	src/navigation/building/tiles/tiles.h \
+	src/navigation/finding/flows/flows.h \
+	src/navigation/finding/grids/grids.h \
+	src/navigation/finding/paths/paths.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
@@ -857,6 +864,7 @@ HEADERS = \
 	src/tests/ember_tests/ember_tests.h \
 	src/tests/feeding_tests/feeding_tests.h \
 	src/tests/files_tests/files_tests.h \
+	src/tests/finding_tests/finding_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/glean_tests/glean_tests.h \

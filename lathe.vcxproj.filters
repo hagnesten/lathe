@@ -571,6 +571,18 @@
     <Filter Include="src\navigation\building\tiles">
       <UniqueIdentifier>{2D9BB2D9-DCF4-C6A6-0182-62BA9F478BB1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\navigation\finding">
+      <UniqueIdentifier>{CC6130A7-94EE-3315-E69B-1404515F9907}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\finding\flows">
+      <UniqueIdentifier>{26FFC3EC-8158-E7A9-3807-3EFE8C8923FE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\finding\grids">
+      <UniqueIdentifier>{43F4694E-0BE3-6BE7-3637-7C050F52C8B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\finding\paths">
+      <UniqueIdentifier>{1483CE11-66F6-8B49-27B0-BDE482F93480}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\navigation\meshes">
       <UniqueIdentifier>{43CC84AB-630D-CE39-4FB2-D139E1E6B51D}</UniqueIdentifier>
     </Filter>
@@ -1293,6 +1305,9 @@
     </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\finding_tests">
+      <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
@@ -2166,6 +2181,15 @@
     <ClCompile Include="src\navigation\building\tiles\tiles.cpp">
       <Filter>src\navigation\building\tiles</Filter>
     </ClCompile>
+    <ClCompile Include="src\navigation\finding\flows\flows.cpp">
+      <Filter>src\navigation\finding\flows</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\finding\grids\grids.cpp">
+      <Filter>src\navigation\finding\grids</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\finding\paths\paths.cpp">
+      <Filter>src\navigation\finding\paths</Filter>
+    </ClCompile>
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp">
       <Filter>src\navigation\meshes\mesh</Filter>
     </ClCompile>
@@ -2702,6 +2726,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
+      <Filter>src\tests\finding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
@@ -3590,6 +3617,15 @@
     <ClInclude Include="src\navigation\building\tiles\tiles.h">
       <Filter>src\navigation\building\tiles</Filter>
     </ClInclude>
+    <ClInclude Include="src\navigation\finding\flows\flows.h">
+      <Filter>src\navigation\finding\flows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\finding\grids\grids.h">
+      <Filter>src\navigation\finding\grids</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\finding\paths\paths.h">
+      <Filter>src\navigation\finding\paths</Filter>
+    </ClInclude>
     <ClInclude Include="src\navigation\meshes\mesh\mesh.h">
       <Filter>src\navigation\meshes\mesh</Filter>
     </ClInclude>
@@ -4195,6 +4231,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\finding_tests\finding_tests.h">
+      <Filter>src\tests\finding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
