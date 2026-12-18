@@ -201,6 +201,7 @@
 #define LINUX_AT_PHENT 4
 #define LINUX_AT_PHNUM 5
 #define LINUX_AT_PAGESZ 6
+#define LINUX_AT_BASE 7
 #define LINUX_AT_RANDOM 25
 #define LINUX_AT_EXECFN 31
 #define LINUX_AT_SYSINFO_EHDR 33
@@ -230,6 +231,10 @@
 #define LINUX_LOCAL_PATH_ROOM 108
 
 #define LINUX_OPENER "/usr/bin/xdg-open"
+#define LINUX_PRELOADED "LATHE_PRELOADED"
+#define LINUX_PRELOAD "LD_PRELOAD"
+#define LINUX_R_OK 4
+#define LINUX_PATH_ROOM 4096
 
 #define LINUX_ERROR_MOST 4095
 
@@ -336,6 +341,8 @@ namespace os {
 		const uint8_t* vdso = nullptr;
 		uint8_t* stack_top = nullptr;
 		int64_t stack_size = 0;
+		const uint64_t* dynamic = nullptr;
+		bool hosted = false;
 		int32_t ( *clock_read ) ( int32_t clock, linux_time* into ) = nullptr;
 		int32_t ( *core_read ) ( uint32_t* core, uint32_t* node, void* cache ) = nullptr;
 
@@ -470,6 +477,10 @@ namespace os {
 	void linux_signals_begin ( );
 
 	void linux_vdso_begin ( );
+
+	void linux_preload ( );
+
+	bool linux_library_exists ( const char* name );
 
 }
 

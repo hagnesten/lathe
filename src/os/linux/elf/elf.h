@@ -27,6 +27,7 @@
 #define ELF_DT_INIT 12
 #define ELF_DT_FINI 13
 #define ELF_DT_SONAME 14
+#define ELF_DT_DEBUG 21
 #define ELF_DT_JMPREL 23
 #define ELF_DT_INIT_ARRAY 25
 #define ELF_DT_FINI_ARRAY 26
@@ -98,6 +99,26 @@ namespace os {
 
 	};
 
+	struct elf_link_map {
+
+		uintptr_t base;
+		const char* name;
+		const elf_dynamic* dynamic;
+		elf_link_map* next;
+		elf_link_map* previous;
+
+	};
+
+	struct elf_debug {
+
+		int32_t version;
+		elf_link_map* map;
+		uintptr_t brk;
+		int32_t state;
+		uintptr_t loader_base;
+
+	};
+
 	struct elf_symbols {
 
 		uintptr_t bias = 0;
@@ -111,6 +132,10 @@ namespace os {
 	};
 
 	bool elf_loaded_symbols ( const uint8_t* base, elf_symbols& out );
+
+	bool elf_mapped_symbols ( uintptr_t bias, const elf_dynamic* dynamic, elf_symbols& out );
+
+	elf_link_map* elf_loaded_list ( );
 
 	const elf_symbol* elf_symbol_find ( const elf_symbols& table, const char* name );
 

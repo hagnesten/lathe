@@ -9,21 +9,23 @@
 
 void tests::library_opens_and_finds_symbols ( check& report ) {
 
-	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 
-		report.skip ( "shared libraries on Linux wait for Lathe's own ELF loader" );
+	if ( !os::library_support ( ) ) {
+
+		report.skip ( "this program was built static, so the system loader did not start it and no shared library is loaded" );
 
 		return;
 
 	}
 
-	void* library = os::library_open ( "kernel32.dll" );
+	void* library = os::library_open ( windows ? "kernel32.dll" : "ld-linux-x86-64.so.2" );
 
 	report.expect ( library != nullptr, "a system library opens" );
-	report.expect ( os::library_find ( library, "GetTickCount64" ) != nullptr, "a symbol it exports is found" );
+	report.expect ( os::library_find ( library, windows ? "GetTickCount64" : "__tls_get_addr" ) != nullptr, "a symbol it exports is found" );
 	report.expect ( os::library_find ( library, "lathe_no_such_symbol" ) == nullptr, "a missing symbol is null" );
 	os::library_close ( library );
-	report.expect ( os::library_open ( "lathe_no_such_library.dll" ) == nullptr, "a missing library is null" );
+	report.expect ( os::library_open ( windows ? "lathe_no_such_library.dll" : "liblathe_no_such_library.so" ) == nullptr, "a missing library is null" );
 	report.expect ( os::library_find ( nullptr, "anything" ) == nullptr, "finding in no library is null" );
 
 }

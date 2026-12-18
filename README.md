@@ -8,7 +8,7 @@ No runtime library, no standard headers and no third-party code: memory, contain
 
 ## State
 
-Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests and opens windows, without sound or a GPU device so far.
+Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests, opens windows and draws with Vulkan, without sound so far.
 
 | Part | State |
 | --- | --- |
@@ -16,7 +16,8 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
 | OS layer for Linux by raw system calls (start, console, clock, memory, threads, locks, files, folders, mapping, watching, reads, spawning processes) | Working, tested |
 | Windows on Linux through the X11 wire protocol: open, move, resize, title, full screen, keyboard, mouse, focus, close, cursors, pictures put into the window | Working, tested |
-| Sound devices, gamepads, shared libraries and Vulkan on Linux | Not yet |
+| Vulkan on Linux: the system loader starts Lathe with libvulkan.so.1 loaded, and Lathe reads the loader's list of libraries to find it; Lathe itself still calls no C library function | Working, tested |
+| Sound devices, gamepads, game modules and presenting Vulkan frames to windows on Linux | Not yet |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |
@@ -68,7 +69,7 @@ make CONFIG=debug -j16
 make CONFIG=release -j16
 ```
 
-The result is `build/debug/linux/lathe` or `build/release/linux/lathe`, one static program that talks to the kernel directly and needs no C library. `make headers CONFIG=debug` also checks that every header compiles on its own, and `SYMBOLS=1` keeps debug information.
+The result is `build/debug/linux/lathe` or `build/release/linux/lathe`. It talks to the kernel directly and calls no C library function; the system loader starts it only so that Vulkan can be loaded, and Lathe reads the loader's list of libraries itself. Vulkan calls are made from the main thread, whose thread block the loader set up. `make static CONFIG=release` makes `build/release/linux/static/lathe`, a static program without Vulkan for headless runs. `make headers CONFIG=debug` checks that every header compiles on its own, and `SYMBOLS=1` keeps debug information.
 
 ## Run
 

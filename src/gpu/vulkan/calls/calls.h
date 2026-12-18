@@ -4,7 +4,6 @@
 #include "stock/strings/text/text.h"
 #include "gpu/vulkan_api/vulkan_api.h"
 
-#define VULKAN_LIBRARY_NAME "vulkan-1.dll"
 #define VULKAN_NO_LAYERS_SETTING "VK_LOADER_LAYERS_DISABLE"
 #define VULKAN_NO_LAYERS_VALUE "~implicit~"
 

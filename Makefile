@@ -2,16 +2,20 @@ CONFIG = debug
 OUT = build/$(CONFIG)/linux
 INTERMEDIATE = $(OUT)/intermediate
 PROGRAM = $(OUT)/lathe
+STATIC_PROGRAM = $(OUT)/static/lathe
 CXX = clang++
 LD = ld.lld
+LOADER = /lib64/ld-linux-x86-64.so.2
 
 FLAGS = --target=x86_64-unknown-linux-gnu -march=x86-64 -std=c++20 -O2 -Isrc -I. -D__stdcall= \
 	-nostdinc -nostdlib -ffreestanding -fno-exceptions -fno-rtti -fno-threadsafe-statics \
 	-fno-math-errno -ffp-contract=off -fno-strict-aliasing \
-	-fno-pic -fno-pie -fno-stack-protector -fno-stack-check -fcf-protection=none \
+	-fPIE -fno-plt -fno-stack-protector -fno-stack-check -fcf-protection=none \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
 	-Wall -Werror=global-constructors -Wno-unused-parameter -Wno-missing-braces -MMD -MP
-LINK_FLAGS = -static -nostdlib -e _start -z noexecstack -z max-page-size=4096 --build-id=none
+LINK_FLAGS = -nostdlib -e _start -z noexecstack -z max-page-size=4096 --build-id=none
+DYNAMIC_FLAGS = -pie --dynamic-linker=$(LOADER) -z now -z relro
+STATIC_FLAGS = -static
 
 ifeq ($(CONFIG),debug)
 FLAGS += -DLATHE_CHECKS
@@ -966,12 +970,24 @@ CHECKS = $(HEADERS:%.h=$(INTERMEDIATE)/%.checked)
 
 all: $(PROGRAM)
 
-$(PROGRAM): $(OBJECTS)
-	$(LD) $(LINK_FLAGS) -o $@ $(OBJECTS)
+static: $(STATIC_PROGRAM)
 
-$(INTERMEDIATE)/%.o: %.cpp
+$(PROGRAM): $(OBJECTS)
+	$(LD) $(LINK_FLAGS) $(DYNAMIC_FLAGS) -o $@ $(OBJECTS)
+
+$(STATIC_PROGRAM): $(OBJECTS)
+	@mkdir -p $(dir $@)
+	$(LD) $(LINK_FLAGS) $(STATIC_FLAGS) -o $@ $(OBJECTS)
+
+$(INTERMEDIATE)/%.o: %.cpp $(INTERMEDIATE)/flags.txt
 	@mkdir -p $(dir $@)
 	$(CXX) $(FLAGS) -c $< -o $@
+
+$(INTERMEDIATE)/flags.txt: FORCE
+	@mkdir -p $(dir $@)
+	@echo '$(FLAGS)' | cmp -s - $@ || echo '$(FLAGS)' > $@
+
+FORCE:
 
 headers: $(CHECKS)
 
@@ -983,6 +999,6 @@ $(INTERMEDIATE)/%.checked: %.h
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all headers clean
+.PHONY: all static headers clean FORCE
 
 -include $(OBJECTS:.o=.d)

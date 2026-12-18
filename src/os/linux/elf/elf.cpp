@@ -1,4 +1,5 @@
 #include "os/linux/elf/elf.h"
+#include "os/linux/kernel/kernel.h"
 
 #if defined ( __linux__ )
 
@@ -32,12 +33,21 @@ bool os::elf_loaded_symbols ( const uint8_t* base, elf_symbols& out ) {
 		if ( programs [ i ].type == ELF_PT_DYNAMIC )
 			dynamic = reinterpret_cast < const elf_dynamic* > ( out.bias + programs [ i ].address );
 
+	return dynamic && elf_mapped_symbols ( out.bias, dynamic, out );
+
+}
+
+bool os::elf_mapped_symbols ( uintptr_t bias, const elf_dynamic* dynamic, elf_symbols& out ) {
+
+	out = elf_symbols ( );
+	out.bias = bias;
+
 	if ( !dynamic )
 		return false;
 
 	for ( const elf_dynamic* each = dynamic; each->tag != ELF_DT_NULL; each++ ) {
 
-		uintptr_t at = out.bias + each->value;
+		uintptr_t at = each->value >= bias ? each->value : bias + each->value;
 
 		if ( each->tag == ELF_DT_SYMTAB )
 			out.symbols = reinterpret_cast < const elf_symbol* > ( at );
@@ -135,7 +145,34 @@ void* os::elf_symbol_address ( const elf_symbols& table, const char* name ) {
 
 	const elf_symbol* found = elf_symbol_find ( table, name );
 
-	return found ? reinterpret_cast < void* > ( table.bias + found->value ) : nullptr;
+	if ( !found )
+		return nullptr;
+
+	void* address = reinterpret_cast < void* > ( table.bias + found->value );
+
+	if ( ( found->info & 0xFu ) == ELF_STT_GNU_IFUNC )
+		address = reinterpret_cast < void* ( * ) ( ) > ( address ) ( );
+
+	return address;
+
+}
+
+os::elf_link_map* os::elf_loaded_list ( ) {
+
+	const uint64_t* dynamic = linux_process_now.dynamic;
+
+	for ( ; dynamic && dynamic [ 0 ] != ELF_DT_NULL; dynamic += 2 ) {
+
+		if ( dynamic [ 0 ] != ELF_DT_DEBUG )
+			continue;
+
+		const elf_debug* debug = reinterpret_cast < const elf_debug* > ( dynamic [ 1 ] );
+
+		return debug ? debug->map : nullptr;
+
+	}
+
+	return nullptr;
 
 }
 

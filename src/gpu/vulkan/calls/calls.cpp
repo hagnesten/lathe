@@ -11,12 +11,14 @@ bool gpu::vulkan_load_library ( stock::text& reason ) {
 	if ( library.create_instance )
 		return true;
 
+	const char* name = os::library_name ( os::known_library::VULKAN );
+
 	if ( !library.module )
-		library.module = os::library_open ( VULKAN_LIBRARY_NAME );
+		library.module = os::library_open ( name );
 
 	if ( !library.module ) {
 
-		reason = stock::text ( VULKAN_LIBRARY_NAME " was not found: no Vulkan driver is installed" );
+		reason = stock::writer ( ).add ( name ).add ( " was not found: no Vulkan driver is installed" ).take ( );
 
 		return false;
 
@@ -26,7 +28,7 @@ bool gpu::vulkan_load_library ( stock::text& reason ) {
 
 	if ( !library.get_instance_address ) {
 
-		reason = stock::text ( VULKAN_LIBRARY_NAME " has no vkGetInstanceProcAddr" );
+		reason = stock::writer ( ).add ( name ).add ( " has no vkGetInstanceProcAddr" ).take ( );
 
 		return false;
 
