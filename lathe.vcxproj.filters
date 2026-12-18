@@ -4,6 +4,24 @@
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu">
+      <UniqueIdentifier>{F36F1BD3-E70F-0306-F9CC-E66391965857}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\device">
+      <UniqueIdentifier>{E056AF23-4B63-3356-5375-D512FC2D988E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan">
+      <UniqueIdentifier>{94A2AFC9-C82D-E485-88E0-ECF4A4B9C779}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\calls">
+      <UniqueIdentifier>{9B70E0D8-B82B-ADA2-C735-4D7FCA19FACF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\opening">
+      <UniqueIdentifier>{06EC8C64-2118-1B99-44CF-A02110A67E08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan_api">
+      <UniqueIdentifier>{849534C2-0960-BD40-F34E-887DAFDEFAF3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image">
       <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
     </Filter>
@@ -325,6 +343,9 @@
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gpu_tests">
+      <UniqueIdentifier>{B1D6656C-4395-0AC0-2114-53396EF32514}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
     </Filter>
@@ -372,6 +393,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\gpu\device\device.cpp">
+      <Filter>src\gpu\device</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\calls\calls.cpp">
+      <Filter>src\gpu\vulkan\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\opening\opening.cpp">
+      <Filter>src\gpu\vulkan\opening</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
     </ClCompile>
@@ -579,6 +609,9 @@
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp">
+      <Filter>src\tests\gpu_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
     </ClCompile>
@@ -626,6 +659,18 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\gpu\device\device.h">
+      <Filter>src\gpu\device</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\calls\calls.h">
+      <Filter>src\gpu\vulkan\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\opening\opening.h">
+      <Filter>src\gpu\vulkan\opening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h">
+      <Filter>src\gpu\vulkan_api</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
     </ClInclude>
@@ -874,6 +919,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gpu_tests\gpu_tests.h">
+      <Filter>src\tests\gpu_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>

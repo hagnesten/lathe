@@ -62,7 +62,7 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| Device layer on Vulkan | Missing | | |
+| Device layer on Vulkan | Partial | `src/gpu/device`, `src/gpu/vulkan/calls`, `src/gpu/vulkan/opening`, `src/gpu/vulkan_api` | Opening a device ([manual](manual/gpu.md)): `gpu_adapters_list_with_names_and_reasons`, `gpu_device_opens_the_discrete_adapter_first`, `gpu_device_reports_limits_and_features`, `gpu_device_open_refuses_bad_choices`, `gpu_device_opens_by_index_and_by_name`, `gpu_device_handles_go_stale_after_close`. Resources, pipelines, commands, surfaces and the call checker are missing. |
 | Device layer on Direct3D 12 | Missing | | |
 | Device layer on Metal | Missing | | |
 | Shader language: lexer and parser with several errors per run | Done | `src/shade/lexer`, `src/shade/parser`, `src/shade/syntax` | `shade_lexer_reads_every_mark_and_keyword`, `shade_lexer_reads_numbers_exactly`, `shade_lexer_reports_bad_characters_and_numbers`, `shade_parser_follows_operator_precedence`, `shade_parser_reads_statements`, `shade_parser_reads_every_declaration`, `shade_parser_reports_several_errors_with_places`, `shade_parser_survives_truncated_input`, `shade_parser_survives_garbage_and_deep_nesting` |

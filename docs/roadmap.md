@@ -59,3 +59,16 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | SPIR-V 1.5 for vertex, pixel and compute | Not started |
 | Processor reference | Not started |
 | `lathe shade` developer command | Not started |
+
+## Stage 1: GPU layer
+
+| Piece | State |
+| --- | --- |
+| Vulkan declarations, loading the library, opening a device, limits and features | Done |
+| Handles, backend table, formats, device memory allocator | Not started |
+| Buffers, textures, views, samplers, uploads, copies, readback, deferred destruction, frames in flight | Not started |
+| Shaders, bind layouts and sets, graphics pipelines, passes, draws | Not started |
+| Compute, storage buffers and images, timestamps, names and labels | Not started |
+| Surfaces: swap chains, present modes, resize, HDR; `lathe --triangle` | Not started |
+| Interface checks and Lathe's own Vulkan call checker | Not started |
+| Background pipelines, pipeline cache, recording on several threads | Not started |
