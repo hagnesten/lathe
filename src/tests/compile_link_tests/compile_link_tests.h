@@ -1,0 +1,37 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "code/compile/link/coff/coff.h"
+#include "code/compile/link/linker/linker.h"
+
+namespace tests {
+
+	bool link_compile ( const char* letters, const char* name, code::coff_object& out, check& report );
+
+	bool link_write ( const stock::text& path, const stock::list < uint8_t >& bytes );
+
+	bool link_windows ( check& report );
+
+	stock::text link_problems_text ( const code::problems& report );
+
+	void coff_objects_survive_a_round_trip ( check& report );
+
+	void coff_big_objects_survive_a_round_trip ( check& report );
+
+	void archives_read_members_and_import_entries ( check& report );
+
+	void link_makes_a_dll_the_system_loads ( check& report );
+
+	void link_makes_a_program_that_runs ( check& report );
+
+	void link_imports_from_system_libraries ( check& report );
+
+	void link_reads_clang_objects_and_lld_reads_ours ( check& report );
+
+	void link_reports_missing_and_doubled_symbols ( check& report );
+
+	void link_survives_damaged_objects ( check& report );
+
+	void compile_link_tests ( suite& into );
+
+}

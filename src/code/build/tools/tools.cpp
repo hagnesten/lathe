@@ -29,6 +29,34 @@ const char* code::tool_source_name ( tool_source source ) {
 
 }
 
+const char* code::build_compiler_name ( build_compiler which ) {
+
+	return which == build_compiler::LATHE ? "lathe" : "clang";
+
+}
+
+bool code::build_compiler_named ( const char* name, build_compiler& out ) {
+
+	if ( stock::equal ( name, "lathe" ) ) {
+
+		out = build_compiler::LATHE;
+
+		return true;
+
+	}
+
+	if ( stock::equal ( name, "clang" ) ) {
+
+		out = build_compiler::CLANG;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
 stock::text code::tool_file ( const char* stem ) {
 
 	return stock::writer ( ).add ( stem ).add ( os::program_suffix ( ) ).take ( );

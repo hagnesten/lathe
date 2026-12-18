@@ -1362,10 +1362,23 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 
 		if ( read_mark ( t, "{" ) ) {
 
-			read_problem ( t, t.at, "a braced list as an argument is not supported yet" );
+			operand braced;
+
+			braced.kind = operand_kind::BRACED;
+			braced.type = types_builtin ( type_kind::VOID );
+			braced.number = t.at;
+			braced.place = t.at;
+			read_skip_balanced ( t );
+			out.push ( braced );
+
+			if ( read_take_mark ( t, "," ) )
+				continue;
+
+			bool fine = read_expect ( t, ")" );
+
 			t.in_angle = angle;
 
-			return false;
+			return fine;
 
 		}
 
@@ -2284,6 +2297,14 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t type, 
 		read_problem ( t, place, "constructors are not supported yet; a type here takes one value or none" );
 
 		return expressions_bad ( );
+
+	}
+
+	if ( arguments [ 0 ].kind == operand_kind::BRACED ) {
+
+		operand made = calls_braced ( t, arguments [ 0 ], type, place );
+
+		return types_is_scalar ( t.types, made.type ) && !expressions_is_bad ( made ) ? convert_value ( t, made ) : made;
 
 	}
 

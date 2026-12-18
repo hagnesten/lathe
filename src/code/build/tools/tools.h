@@ -13,6 +13,13 @@
 
 namespace code {
 
+	enum class build_compiler : uint8_t {
+
+		CLANG,
+		LATHE
+
+	};
+
 	enum class tool_source : int32_t {
 
 		NONE,
@@ -59,6 +66,10 @@ namespace code {
 	};
 
 	const char* tool_source_name ( tool_source source );
+
+	const char* build_compiler_name ( build_compiler which );
+
+	bool build_compiler_named ( const char* name, build_compiler& out );
 
 	stock::text tool_file ( const char* stem );
 

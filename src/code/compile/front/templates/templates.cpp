@@ -1053,7 +1053,7 @@ int32_t code::templates_function ( translation& t, int32_t template_index, const
 
 			int32_t actual = arguments [ i ].type;
 
-			if ( arguments [ i ].kind == operand_kind::OVERLOADS )
+			if ( arguments [ i ].kind == operand_kind::OVERLOADS || arguments [ i ].kind == operand_kind::BRACED )
 				continue;
 
 			if ( types_is_reference ( t.types, pattern ) ) {

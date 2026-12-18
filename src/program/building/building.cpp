@@ -15,7 +15,7 @@ int32_t program::building_run ( const stock::list < stock::text >& arguments ) {
 
 	for ( int32_t i = 3; i < arguments.count ( ); i++ ) {
 
-		if ( arguments [ i ] == "--out" || arguments [ i ] == "--llvm" ) {
+		if ( arguments [ i ] == "--out" || arguments [ i ] == "--llvm" || arguments [ i ] == "--compiler" ) {
 
 			i++;
 
@@ -38,9 +38,11 @@ int32_t program::building_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
-	if ( !name || asked.sources.empty ( ) ) {
+	const char* compiler = option_value ( arguments, "--compiler" );
 
-		out.add ( "usage: lathe build <module> <files...> [--out <folder>] [--release] [--verbose] [--llvm <folder>]\n" );
+	if ( !name || asked.sources.empty ( ) || ( compiler && !code::build_compiler_named ( compiler, asked.compiler ) ) ) {
+
+		out.add ( "usage: lathe build <module> <files...> [--out <folder>] [--release] [--verbose] [--compiler lathe|clang] [--llvm <folder>]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
 		return 2;

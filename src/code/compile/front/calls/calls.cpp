@@ -5,6 +5,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/expressions/expressions.h"
+#include "code/compile/front/initialize/initialize.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -72,6 +73,20 @@ bool code::calls_viable ( translation& t, int32_t function_index, const operand&
 	for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
 
 		int32_t parameter = t.types.lists [ type.first + i ];
+
+		if ( arguments [ i ].kind == operand_kind::BRACED ) {
+
+			int32_t rank = calls_braced_rank ( t, arguments [ i ], parameter );
+
+			if ( rank < 0 )
+				return false;
+
+			ranks.push ( rank );
+
+			continue;
+
+		}
+
 		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : CONVERT_NONE ) : convert_rank ( t, arguments [ i ], parameter );
 
 		if ( rank < 0 )
@@ -206,6 +221,8 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 
 			if ( arguments [ i ].kind == operand_kind::OVERLOADS )
 				message.add ( "a function" );
+			else if ( arguments [ i ].kind == operand_kind::BRACED )
+				message.add ( "a braced list" );
 			else
 				scopes_write_type ( t, arguments [ i ].type, message );
 
@@ -296,7 +313,84 @@ code::ir_type code::calls_result_type ( translation& t, int32_t result_type, boo
 
 }
 
-int32_t code::calls_pass ( translation& t, const operand& value, int32_t type, int32_t place ) {
+int32_t code::calls_braced_rank ( translation& t, const operand& value, int32_t parameter ) {
+
+	int32_t target = parameter;
+
+	if ( types_is_reference ( t.types, parameter ) ) {
+
+		target = types_at ( t.types, parameter ).base;
+
+		if ( types_kind ( t.types, parameter ) == type_kind::REFERENCE && !types_is_const ( t.types, target ) )
+			return CONVERT_NONE;
+
+	}
+
+	const type_entry& plain = types_at ( t.types, types_unqualified ( t.types, target ) );
+
+	if ( plain.kind == type_kind::RECORD || plain.kind == type_kind::ARRAY )
+		return CONVERT_USER;
+
+	int32_t open = static_cast < int32_t > ( value.number );
+	int32_t close = read_close_of ( t, open );
+
+	if ( close == open + 1 )
+		return CONVERT_EXACT;
+
+	for ( int32_t at = open + 1; at < close; at++ ) {
+
+		if ( piece_mark ( t.tokens [ at ], "," ) && at + 1 < close )
+			return CONVERT_NONE;
+
+		if ( piece_mark ( t.tokens [ at ], "(" ) || piece_mark ( t.tokens [ at ], "[" ) || piece_mark ( t.tokens [ at ], "{" ) )
+			at = read_close_of ( t, at );
+
+	}
+
+	return CONVERT_STANDARD;
+
+}
+
+code::operand code::calls_braced ( translation& t, const operand& value, int32_t type, int32_t place ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+
+	if ( !scopes_complete ( t, plain, place ) )
+		return expressions_bad ( );
+
+	int64_t size = scopes_size ( t, plain );
+	int32_t back = t.at;
+	init_place at;
+	operand made;
+
+	at.address = lower_slot ( t, size > 0 ? size : 1, scopes_align ( t, plain ) );
+	t.at = static_cast < int32_t > ( value.number );
+	initialize_braced ( t, at, plain, place );
+	t.at = back;
+	made.kind = operand_kind::ADDRESS;
+	made.type = plain;
+	made.value = at.address;
+	made.place = place;
+
+	return made;
+
+}
+
+int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, int32_t place ) {
+
+	operand value = given;
+
+	if ( given.kind == operand_kind::BRACED ) {
+
+		value = calls_braced ( t, given, types_is_reference ( t.types, type ) ? types_at ( t.types, type ).base : type, place );
+
+		if ( expressions_is_bad ( value ) )
+			return -1;
+
+		if ( !types_is_record ( t.types, value.type ) && types_kind ( t.types, value.type ) != type_kind::ARRAY && !types_is_reference ( t.types, type ) )
+			value = convert_value ( t, value );
+
+	}
 
 	if ( types_is_reference ( t.types, type ) ) {
 
@@ -566,7 +660,7 @@ void code::calls_mangle ( translation& t, int32_t function_index, stock::writer&
 
 	const function& one = t.functions [ function_index ];
 
-	if ( ( one.flags & FUNCTION_EXTERN_C ) && one.record < 0 ) {
+	if ( ( ( one.flags & FUNCTION_EXTERN_C ) && one.record < 0 ) || ( one.record < 0 && one.scope == ENTITIES_GLOBAL_SCOPE && stock::equal ( names_letters ( t.names, one.name ), "main" ) ) ) {
 
 		out.add ( names_letters ( t.names, one.name ) );
 

@@ -1,0 +1,17 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+
+namespace code {
+
+	bool system_windows_kit ( stock::text& root, stock::text& version );
+
+	void system_library_folders ( stock::list < stock::text >& out );
+
+	bool system_newest_version ( const stock::text& folder, stock::text& out );
+
+	bool system_version_less ( const stock::text& a, const stock::text& b );
+
+}

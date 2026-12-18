@@ -43,6 +43,7 @@ SOURCES = \
 	src/code/build/depends/depends.cpp \
 	src/code/build/diagnostics/diagnostics.cpp \
 	src/code/build/driver/driver.cpp \
+	src/code/build/inhouse/inhouse.cpp \
 	src/code/build/projects/projects.cpp \
 	src/code/build/tools/tools.cpp \
 	src/code/compile/back/allocate/allocate.cpp \
@@ -51,6 +52,7 @@ SOURCES = \
 	src/code/compile/back/generate/generate.cpp \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
+	src/code/compile/command/command.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/declarations.cpp \
@@ -66,10 +68,19 @@ SOURCES = \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
+	src/code/compile/link/archives/archives.cpp \
+	src/code/compile/link/coff/coff.cpp \
+	src/code/compile/link/image/image.cpp \
+	src/code/compile/link/inspect/inspect.cpp \
+	src/code/compile/link/layout/layout.cpp \
+	src/code/compile/link/linker/linker.cpp \
 	src/code/compile/link/memory/memory.cpp \
+	src/code/compile/link/objects/objects.cpp \
+	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
+	src/code/compile/units/units.cpp \
 	src/code/live/checks/checks.cpp \
 	src/code/live/screen/screen.cpp \
 	src/code/live/session/session.cpp \
@@ -264,6 +275,7 @@ SOURCES = \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
+	src/program/compiling/compiling.cpp \
 	src/program/doing/doing.cpp \
 	src/program/editing/editing.cpp \
 	src/program/entry/entry.cpp \
@@ -365,6 +377,8 @@ SOURCES = \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
+	src/tests/compile_link_tests/compile_link_tests.cpp \
+	src/tests/compile_samples_tests/compile_samples_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
@@ -530,6 +544,7 @@ HEADERS = \
 	src/code/build/depends/depends.h \
 	src/code/build/diagnostics/diagnostics.h \
 	src/code/build/driver/driver.h \
+	src/code/build/inhouse/inhouse.h \
 	src/code/build/projects/projects.h \
 	src/code/build/tools/tools.h \
 	src/code/compile/back/allocate/allocate.h \
@@ -538,6 +553,7 @@ HEADERS = \
 	src/code/compile/back/generate/generate.h \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
+	src/code/compile/command/command.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/declarations.h \
@@ -555,10 +571,19 @@ HEADERS = \
 	src/code/compile/front/translate/translate.h \
 	src/code/compile/front/types/types.h \
 	src/code/compile/front/unit/unit.h \
+	src/code/compile/link/archives/archives.h \
+	src/code/compile/link/coff/coff.h \
+	src/code/compile/link/image/image.h \
+	src/code/compile/link/inspect/inspect.h \
+	src/code/compile/link/layout/layout.h \
+	src/code/compile/link/linker/linker.h \
 	src/code/compile/link/memory/memory.h \
+	src/code/compile/link/objects/objects.h \
+	src/code/compile/link/system/system.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/optimize/optimize.h \
 	src/code/compile/middle/ssa/ssa.h \
+	src/code/compile/units/units.h \
 	src/code/live/checks/checks.h \
 	src/code/live/screen/screen.h \
 	src/code/live/session/session.h \
@@ -763,6 +788,7 @@ HEADERS = \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
+	src/program/compiling/compiling.h \
 	src/program/doing/doing.h \
 	src/program/editing/editing.h \
 	src/program/entry/entry.h \
@@ -877,6 +903,8 @@ HEADERS = \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \
+	src/tests/compile_link_tests/compile_link_tests.h \
+	src/tests/compile_samples_tests/compile_samples_tests.h \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \

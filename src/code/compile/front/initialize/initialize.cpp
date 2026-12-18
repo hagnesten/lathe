@@ -647,6 +647,18 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 
 		}
 
+		if ( arguments [ 0 ].kind == operand_kind::BRACED ) {
+
+			int32_t back = t.at;
+
+			t.at = static_cast < int32_t > ( arguments [ 0 ].number );
+			initialize_list ( t, at, type, true, place );
+			t.at = back;
+
+			return;
+
+		}
+
 		initialize_from ( t, at, type, arguments [ 0 ], place );
 
 		return;

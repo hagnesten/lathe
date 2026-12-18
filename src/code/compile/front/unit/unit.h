@@ -26,7 +26,8 @@ namespace code {
 		VALUE,
 		ADDRESS,
 		OVERLOADS,
-		TYPE
+		TYPE,
+		BRACED
 
 	};
 

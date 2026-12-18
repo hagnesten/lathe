@@ -12,7 +12,7 @@ Game code is C++ compiled by clang and linked by lld. Lathe does not ship either
 
 clang and lld must come from the same folder, so they are the same version.
 
-Lathe's own compiler and linker, `lathe cc`, are being built to replace both ([compiler.md](compiler.md)); until they build every sample, clang and lld stay the default.
+Lathe's own compiler and linker, `lathe cc`, build every sample without either tool: pass `--compiler lathe` to `lathe build` or `lathe ship`, or put `compiler lathe` in the project ([compiler.md](compiler.md)). clang and lld stay the default while Lathe's compiler grows its optimizer and debug information.
 
 ## Where Lathe looks
 

@@ -23,6 +23,7 @@ namespace code {
 		stock::text launch;
 		bool optimize = false;
 		bool debug_info = true;
+		build_compiler compiler = build_compiler::CLANG;
 
 	};
 
@@ -54,6 +55,8 @@ namespace code {
 	};
 
 	bool build_module ( const toolset& tools, const build_request& asked, build_result& out );
+
+	bool build_module_inhouse ( const build_request& asked, const stock::list < int32_t >& waiting, build_result& out );
 
 	bool build_generate ( const build_request& asked, build_result& out, stock::text& generated );
 

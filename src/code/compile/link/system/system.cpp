@@ -1,0 +1,107 @@
+#include "code/compile/link/system/system.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "os/process/environment/environment.h"
+#include "stock/strings/paths/paths.h"
+
+bool code::system_version_less ( const stock::text& a, const stock::text& b ) {
+
+	int32_t i = 0;
+	int32_t j = 0;
+
+	while ( i < a.size ( ) || j < b.size ( ) ) {
+
+		int64_t x = 0;
+		int64_t y = 0;
+
+		while ( i < a.size ( ) && a [ i ] >= '0' && a [ i ] <= '9' )
+			x = x * 10 + ( a [ i++ ] - '0' );
+
+		while ( j < b.size ( ) && b [ j ] >= '0' && b [ j ] <= '9' )
+			y = y * 10 + ( b [ j++ ] - '0' );
+
+		if ( x != y )
+			return x < y;
+
+		while ( i < a.size ( ) && ( a [ i ] < '0' || a [ i ] > '9' ) )
+			i++;
+
+		while ( j < b.size ( ) && ( b [ j ] < '0' || b [ j ] > '9' ) )
+			j++;
+
+	}
+
+	return false;
+
+}
+
+bool code::system_newest_version ( const stock::text& folder, stock::text& out ) {
+
+	stock::list < os::folder_entry > found;
+	bool any = false;
+
+	if ( os::folder_list ( folder, found ) != os::file_error::NONE )
+		return false;
+
+	for ( const os::folder_entry& one : found ) {
+
+		if ( !one.folder || one.name.empty ( ) || one.name [ 0 ] < '0' || one.name [ 0 ] > '9' )
+			continue;
+
+		if ( !any || system_version_less ( out, one.name ) )
+			out = one.name;
+
+		any = true;
+
+	}
+
+	return any;
+
+}
+
+bool code::system_windows_kit ( stock::text& root, stock::text& version ) {
+
+	const char* variables [ 2 ] = { "ProgramFiles(x86)", "ProgramFiles" };
+
+	for ( const char* variable : variables ) {
+
+		stock::text programs;
+
+		if ( !os::environment_get ( variable, programs ) )
+			continue;
+
+		stock::text kit = stock::path_join ( stock::path_normalize ( programs ), "Windows Kits/10" );
+
+		if ( system_newest_version ( stock::path_join ( kit, "Lib" ), version ) ) {
+
+			root = kit;
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+void code::system_library_folders ( stock::list < stock::text >& out ) {
+
+	stock::text root;
+	stock::text version;
+
+	if ( !system_windows_kit ( root, version ) )
+		return;
+
+	stock::text libraries = stock::path_join ( stock::path_join ( root, "Lib" ), version );
+	stock::text um = stock::path_join ( libraries, "um/x64" );
+	stock::text ucrt = stock::path_join ( libraries, "ucrt/x64" );
+
+	if ( os::file_is_folder ( um ) )
+		out.push ( um );
+
+	if ( os::file_is_folder ( ucrt ) )
+		out.push ( ucrt );
+
+}

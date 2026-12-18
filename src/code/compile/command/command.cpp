@@ -1,0 +1,342 @@
+#include "code/compile/command/command.h"
+#include "code/compile/units/units.h"
+#include "code/compile/front/translate/translate.h"
+#include "code/compile/link/linker/linker.h"
+#include "code/compile/link/objects/objects.h"
+#include "code/compile/link/system/system.h"
+#include "os/files/files/files.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/strings/paths/paths.h"
+
+const char* code::command_usage ( ) {
+
+	return "usage: lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target " COMMAND_TARGET "]\n"
+		"                [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]\n"
+		"                [-L folder] [-l library] [--ir]\n"
+		"  .cpp and .c files are compiled; .obj, .o and .lib files are linked with them.\n"
+		"  Without -c the result is linked into an executable, or a DLL with --dll.\n";
+
+}
+
+bool code::command_target_known ( const stock::text& target ) {
+
+	return target.empty ( ) || target == COMMAND_TARGET || target == "x86_64-windows" || target == "x86_64-windows-msvc" || target == "x86_64-pc-windows";
+
+}
+
+bool code::command_is_source ( const stock::text& path ) {
+
+	stock::text extension = link_lower ( stock::path_extension ( path ) );
+
+	return extension == "cpp" || extension == "cc" || extension == "cxx" || extension == "c";
+
+}
+
+bool code::command_parse ( const stock::list < stock::text >& arguments, int32_t first, command_options& out, stock::writer& why ) {
+
+	out = command_options ( );
+
+	for ( int32_t i = first; i < arguments.count ( ); i++ ) {
+
+		const stock::text& one = arguments [ i ];
+		bool more = i + 1 < arguments.count ( );
+
+		if ( one == "-o" || one == "-I" || one == "-D" || one == "-L" || one == "-l" || one == "--target" || one == "--entry" || one == "--export" ) {
+
+			if ( !more ) {
+
+				why.add ( one ).add ( " needs a value after it" );
+
+				return false;
+
+			}
+
+			const stock::text& value = arguments [ ++i ];
+
+			if ( one == "-o" )
+				out.output = value;
+			else if ( one == "-I" )
+				out.folders.push ( value );
+			else if ( one == "-D" )
+				out.defines.push ( value );
+			else if ( one == "-L" )
+				out.library_folders.push ( value );
+			else if ( one == "-l" )
+				out.libraries.push ( value );
+			else if ( one == "--target" )
+				out.target = value;
+			else if ( one == "--entry" )
+				out.entry = value;
+			else
+				out.exports.push ( value );
+
+			continue;
+
+		}
+
+		if ( one.size ( ) > 2 && ( one.starts ( "-I" ) || one.starts ( "-D" ) || one.starts ( "-L" ) || one.starts ( "-l" ) ) ) {
+
+			stock::text value = one.part ( 2, one.size ( ) - 2 );
+			char kind = one [ 1 ];
+
+			if ( kind == 'I' )
+				out.folders.push ( value );
+			else if ( kind == 'D' )
+				out.defines.push ( value );
+			else if ( kind == 'L' )
+				out.library_folders.push ( value );
+			else
+				out.libraries.push ( value );
+
+			continue;
+
+		}
+
+		if ( one.starts ( "--target=" ) ) {
+
+			out.target = one.part ( 9, one.size ( ) - 9 );
+
+			continue;
+
+		}
+
+		if ( one.size ( ) == 3 && one [ 0 ] == '-' && one [ 1 ] == 'O' && one [ 2 ] >= '0' && one [ 2 ] <= '3' ) {
+
+			out.level = one [ 2 ] - '0';
+
+			continue;
+
+		}
+
+		if ( one == "-c" ) {
+
+			out.compile_only = true;
+
+		} else if ( one == "-g" ) {
+
+			out.debug = true;
+
+		} else if ( one == "--dll" ) {
+
+			out.dll = true;
+
+		} else if ( one == "--ir" ) {
+
+			out.ir = true;
+
+		} else if ( one == "--windows" ) {
+
+			out.windows = true;
+
+		} else if ( one.starts ( "-" ) ) {
+
+			why.add ( "unknown option " ).add ( one );
+
+			return false;
+
+		} else if ( command_is_source ( one ) ) {
+
+			out.sources.push ( one );
+
+		} else {
+
+			out.objects.push ( one );
+
+		}
+
+	}
+
+	if ( !command_target_known ( out.target ) ) {
+
+		why.add ( "the target " ).add ( out.target ).add ( " is not one Lathe's compiler writes yet; it writes " COMMAND_TARGET );
+
+		return false;
+
+	}
+
+	if ( out.sources.empty ( ) && out.objects.empty ( ) ) {
+
+		why.add ( "no input files" );
+
+		return false;
+
+	}
+
+	if ( out.compile_only && out.sources.count ( ) > 1 && !out.output.empty ( ) ) {
+
+		why.add ( "-o with -c names one object, but " ).number ( out.sources.count ( ) ).add ( " files were given" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+stock::text code::command_object_name ( const stock::text& source, const stock::text& output, bool single ) {
+
+	if ( single && !output.empty ( ) )
+		return output;
+
+	return stock::writer ( ).add ( stock::path_stem ( source ) ).add ( ".obj" ).take ( );
+
+}
+
+stock::text code::command_output_name ( const command_options& options ) {
+
+	if ( !options.output.empty ( ) )
+		return options.output;
+
+	const stock::text& first = options.sources.empty ( ) ? options.objects [ 0 ] : options.sources [ 0 ];
+
+	return stock::writer ( ).add ( stock::path_stem ( first ) ).add ( options.dll ? ".dll" : ".exe" ).take ( );
+
+}
+
+bool code::command_compile ( const command_options& options, const stock::text& source, coff_object& out, problems& report, stock::writer& printed ) {
+
+	unit_settings settings;
+	translation* t = stock::create < translation > ( stock::memory_tag::CODE );
+
+	settings.folders = options.folders;
+	settings.defines = options.defines;
+	settings.optimize = options.level > 0;
+
+	bool fine = translate_file ( source, settings, *t, report );
+
+	if ( fine && options.ir )
+		for ( const ir_function& one : t->module.functions )
+			ir_write_function ( t->module, one, printed );
+
+	fine = fine && units_finish ( *t, source.get ( ), out, report );
+	stock::destroy ( t );
+
+	return fine;
+
+}
+
+int32_t code::command_run ( const command_options& options, stock::writer& out ) {
+
+	problems report;
+	stock::list < coff_object > made;
+	bool fine = true;
+
+	for ( const stock::text& source : options.sources ) {
+
+		coff_object object;
+
+		if ( !command_compile ( options, source, object, report, out ) ) {
+
+			fine = false;
+
+			continue;
+
+		}
+
+		if ( options.compile_only ) {
+
+			stock::list < uint8_t > bytes;
+			stock::text name = command_object_name ( source, options.output, options.sources.count ( ) == 1 );
+
+			coff_write ( object, bytes );
+
+			if ( os::file_replace ( name, bytes ) != os::file_error::NONE ) {
+
+				report.add ( problem_level::ERROR, name.get ( ), 0, 0, "cannot write the object file" );
+				fine = false;
+
+			}
+
+			continue;
+
+		}
+
+		made.push ( stock::move ( object ) );
+
+	}
+
+	if ( !fine || options.compile_only ) {
+
+		problems_write ( report, out );
+
+		return fine ? 0 : 1;
+
+	}
+
+	link_options linking;
+	stock::list < uint8_t > image;
+
+	linking.kind = options.dll ? link_kind::DLL : link_kind::EXECUTABLE;
+	linking.output = command_output_name ( options );
+	linking.subsystem = options.windows ? LINK_SUBSYSTEM_WINDOWS : LINK_SUBSYSTEM_CONSOLE;
+	linking.library_folders = options.library_folders;
+	linking.libraries = options.libraries;
+	linking.exports = options.exports;
+	linking.entry = options.entry;
+	system_library_folders ( linking.library_folders );
+
+	if ( !options.dll && linking.entry.empty ( ) ) {
+
+		link_known_import leave;
+
+		leave.dll = stock::text ( OBJECTS_EXIT_DLL );
+		leave.name = stock::text ( OBJECTS_EXIT_NAME );
+		linking.known.push ( leave );
+		linking.entry = stock::text ( OBJECTS_START_SYMBOL );
+		objects_start ( made.emplace ( ) );
+
+	}
+
+	for ( const stock::text& path : options.objects ) {
+
+		stock::list < uint8_t > bytes;
+		stock::writer why;
+
+		if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+			report.add ( problem_level::ERROR, path.get ( ), 0, 0, "cannot read this file" );
+			fine = false;
+
+			continue;
+
+		}
+
+		if ( archive_is ( bytes.data ( ), bytes.count ( ) ) ) {
+
+			linking.libraries.push ( path );
+
+			continue;
+
+		}
+
+		coff_object object;
+
+		if ( !coff_read ( bytes.data ( ), bytes.count ( ), path.get ( ), object, why ) ) {
+
+			report.add ( problem_level::ERROR, path.get ( ), 0, 0, why );
+			fine = false;
+
+			continue;
+
+		}
+
+		made.push ( stock::move ( object ) );
+
+	}
+
+	if ( fine )
+		fine = link_image ( made, linking, image, report );
+
+	if ( fine && os::file_replace ( linking.output, image ) != os::file_error::NONE ) {
+
+		report.add ( problem_level::ERROR, linking.output.get ( ), 0, 0, "cannot write the linked image" );
+		fine = false;
+
+	}
+
+	problems_write ( report, out );
+
+	return fine ? 0 : 1;
+
+}

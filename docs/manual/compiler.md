@@ -1,6 +1,6 @@
 # The compiler
 
-`lathe cc` is Lathe's own C++ compiler and linker (stage 5b). It reads the C++20 that the SDK and game modules use and will write the same PE modules that clang and lld write today, so a game needs no outside toolchain. This page says what is built, what each part accepts and refuses, and the limits it keeps.
+`lathe cc` is Lathe's own C++ compiler and linker (stage 5b). It reads the C++20 that the SDK and game modules use and writes the same PE modules that clang and lld write, so a game needs no outside toolchain: `lathe build --compiler lathe` and `lathe ship --compiler lathe` build Glean, Ember and Ledge with it, and the shipped games tick to the same world hashes as their clang builds. This page says what is built, what each part accepts and refuses, and the limits it keeps.
 
 The code lives in `src/code/compile`:
 
@@ -22,6 +22,78 @@ The code lives in `src/code/compile`:
 | `back/encode`, `back/assemble` | x86-64 encoding, frames, prologues, epilogues and unwind codes |
 | `back/generate` | One unit from IR to machine code |
 | `link/memory` | Loading a unit's code into executable memory, for tests and tools |
+| `link/objects` | A unit's machine code and data as a COFF object: sections, symbols, relocations, COMDATs and unwind data |
+| `link/coff`, `link/archives` | Reading and writing COFF objects (regular and big), reading archives and short import entries |
+| `link/linker`, `link/layout`, `link/image` | Symbol resolution, sections laid out, relocations applied, imports, exports, exception and relocation directories, the PE file |
+| `link/inspect` | Reading a PE image back, for tests and checks |
+| `link/system` | Finding the Windows SDK's import libraries |
+| `units` | One source file to one COFF object, with its dependency list |
+| `command` | `lathe cc` on the command line |
+
+## lathe cc
+
+```
+lathe cc <files...> [-o file] [-c] [-O0|-O1|-O2|-O3] [-g] [--target x86_64-pc-windows-msvc]
+         [-I folder] [-D name[=value]] [--dll] [--export name] [--entry name] [--windows]
+         [-L folder] [-l library] [--ir]
+```
+
+Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is linked: COFF objects from Lathe or from clang and MSVC, and archives (`.lib`). Without `-c` the result is linked into an executable, or into a DLL with `--dll`.
+
+| Option | Meaning |
+| --- | --- |
+| `-o file` | The output. Without it an executable or DLL is named after the first input, and `-c` writes `<stem>.obj` in the current folder |
+| `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
+| `-O0` to `-O3` | Accepted and recorded. Every level runs the same passes today (SSA, folding, the identities, dead code); the stages ahead add the rest |
+| `-g` | Accepted; no debug information is written yet |
+| `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`). Any other target is refused by name |
+| `-I`, `-D` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`), as one argument or two |
+| `--dll` | Link a DLL; `__declspec ( dllexport )` functions and data are its exports |
+| `--export name` | Export one more symbol, in the linker's `/EXPORT` form (`name`, `name=target`, `,DATA`, `,PRIVATE`, `,NONAME`, `,@ordinal`) |
+| `--entry name` | The entry point. An executable without one starts in a small piece of code Lathe adds, which calls `int main ( )` and passes its result to `ExitProcess` |
+| `--windows` | An executable for the Windows subsystem instead of the console |
+| `-L folder`, `-l name` | Library folders and libraries (`-lkernel32` finds `kernel32.lib`). The Windows SDK's `um` and `ucrt` folders are searched after the given ones |
+| `--ir` | Print each function's IR as the front end wrote it |
+
+Errors come back as `file:line:column: error: message`, the exit code is 0 when everything was written, 1 when compiling or linking failed and 2 for a wrong command line.
+
+## The linker
+
+`code::link_image ( objects, options, out, report )` links COFF objects already in memory; `code::link_files` reads them from files. Both search the libraries the options and the objects name.
+
+| Input | Accepted |
+| --- | --- |
+| Objects | x86-64 COFF, in the regular form and the big form (more than 65,279 sections); long section names in both `/123` and `//base64` spellings |
+| Archives | With or without the symbol index; long member names; members that are objects or short import entries (by name, by ordinal, no prefix, undecorated, export-as) |
+| Symbols | External, static, weak externals with their fallbacks (searched or not), common symbols (sized by the largest), `__ImageBase`, and the zero-valued guard and hybrid symbols the system libraries name |
+| COMDATs | Every selection: no duplicates, any, same size, exact match, largest, and associative sections that follow their leader in and out of the image |
+| Relocations | `ADDR64`, `ADDR32`, `ADDR32NB`, `REL32` to `REL32_5`, `SECTION`, `SECREL`, `ABSOLUTE` |
+| Directives | `/EXPORT`, `/INCLUDE`, `/ALTERNATENAME`, `/DEFAULTLIB`, `/NODEFAULTLIB` in `.drectve` |
+
+The image is PE32+ for x86-64 with 4 KB sections and 512-byte file alignment, based at `0x180000000` for a DLL and `0x140000000` for an executable, relocatable and high-entropy, NX-compatible. Sections that nothing reaches from the exports, the entry and the `/INCLUDE`s are left out when they are COMDATs (`/OPT:REF` for COMDATs). Pieces are grouped by output section and ordered by their full name, so `$` groupings sort the way the PE rules say. The linker writes:
+
+| Part | How |
+| --- | --- |
+| `.text`, `.rdata`, `.data`, `.pdata`, `.tls`, `.reloc` | Only the ones that hold something; code gaps are filled with `int3` |
+| Imports | One descriptor per DLL, lookup and address tables, hint and name entries, and a `jmp [slot]` thunk for each function called directly |
+| Exports | Sorted by name, with ordinals given or assigned from 1 |
+| Exception directory | Every kept `.pdata` entry, sorted by start address |
+| Base relocations | `DIR64` for every absolute 64-bit address, grouped by 4 KB page |
+| Load configuration | Made when code uses `__security_cookie` and nothing defines it: the cookie is the default value the system loader replaces with a random one when the image loads |
+| Checksum | The PE checksum over the whole file |
+
+What is refused, with an error naming the file: objects for another machine, objects built for link-time code generation (`/GL`), damaged section, symbol and relocation tables, symbols defined twice outside COMDATs, undefined symbols (with the object that used them), exports of undefined symbols, relocations that do not reach their target, relocation kinds not in the table, and images over 2 GB. The first 50 errors are reported.
+
+## Building game modules with Lathe's compiler
+
+The build driver takes `--compiler lathe` or `--compiler clang` (the default):
+
+```
+lathe build <module> <files...> --compiler lathe [--release]
+lathe ship --project game.project --compiler lathe
+```
+
+A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`, COFF), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL with no entry and no default libraries. clang and lld are not needed for this path; no PDB is written yet.
 
 ## Names
 
@@ -78,7 +150,7 @@ Every name is looked up as it is read, the way the language requires (`a * b;` d
 | Enums | Scoped and unscoped, with a fixed base type or without, nameless enums inside classes |
 | Namespaces | Nested, reopened, inline, `using namespace`, `using a::b`, `using x = type`, definitions with qualified names |
 | Templates | Class and function templates, value and type parameters, defaults, parameter packs, `sizeof...`, pack expansion in template arguments and braced lists, partial specialization with ordering, explicit specialization, argument deduction from calls, the injected class name |
-| Functions | Overloading with exact, promotion and conversion ranks, default arguments, `extern "C"`, `__declspec ( dllexport )`, `__attribute__ ( ( ... ) )`, function pointers |
+| Functions | Overloading with exact, promotion and conversion ranks, default arguments, `extern "C"`, `__declspec ( dllexport )`, `__attribute__ ( ( ... ) )`, function pointers, braced lists as arguments (`cast ( { x, y }, { 0.0f, -1.0f } )`: a class, array or `const&` parameter is initialized from the list, a scalar from one value or none; a braced list never deduces a template parameter) |
 | Expressions | All arithmetic, bit, shift, comparison and logical operators with short-circuit, `?:`, assignment and compound assignment, `++` and `--`, `.`, `->`, `[ ]`, `&`, `*`, calls, `static_cast`, `reinterpret_cast`, `const_cast`, C casts and functional casts, `sizeof`, `alignof`, `__builtin_offsetof`, `__builtin_sqrtf`, `__builtin_sqrt`, string literals with joining, lambdas with `[ ]`, `[ & ]`, `[ = ]` and named captures |
 | Statements | Blocks, `if` and `if constexpr`, `while`, `do`, `for`, range `for` over arrays and classes with `begin` and `end`, `switch` with `case` and `default`, `break`, `continue`, `return`, structured bindings by value and by reference over arrays, plain classes and the tuple protocol (`std::tuple_size`, `std::tuple_element`, member `get`) |
 | Initialization | Default, value and aggregate initialization with nested braces, brace elision, string literals into char arrays, `T ( )`, `T { }`; globals must be set by constants and are written as data, so no code runs when a module loads |
@@ -99,7 +171,7 @@ Instruction selection walks the SSA blocks and writes x86-64 instructions on vir
 
 Calls follow the Windows x64 convention: the first four arguments in `rcx`, `rdx`, `r8`, `r9` or `xmm0` to `xmm3` by position, the rest on the stack above 32 bytes of shadow space, results in `rax` or `xmm0`. A class of 1, 2, 4 or 8 bytes is passed and returned in a register; larger classes are passed as a pointer to a copy and returned through a hidden pointer, which member functions always use, as MSVC and clang do. Generated code calls and is called by clang-built code without glue; the tests check this both ways.
 
-Registers are given by linear scan over live intervals. Fixed uses of a physical register (arguments, results, `rax` and `rdx` for division, `cl` for shifts) and every call's clobbers block the registers they need, so a value that lives across a call goes into `rbx`, `rbp`, `rsi`, `rdi`, `r12` to `r15` or `xmm6` to `xmm15`, which the prologue saves. When registers run out the interval that ends last is spilled to the stack; `r10`, `r11`, `xmm4` and `xmm5` are kept back for spill code.
+Registers are given by linear scan over live intervals. Fixed uses of a physical register (arguments, results, `rax` and `rdx` for division, `cl` for shifts) and every call's clobbers block the registers they need, so a value that lives across a call goes into `rbx`, `rbp`, `rsi`, `rdi`, `r12` to `r15` or `xmm6` to `xmm15`, which the prologue saves. When registers run out the interval that ends last is spilled to the stack; `r10`, `r11`, `xmm4` and `xmm5` are kept back for spill code. Copies and clears longer than 128 bytes use `rep movsb` and `rep stosb`, and a function that does so saves `rsi` and `rdi` as the Windows rules require.
 
 The frame keeps `rsp` 16-byte aligned at every call. Frames of 4 KB or more touch each page in order before `rsp` moves. Every function gets Windows x64 unwind codes (pushes, the allocation, saved vector registers) so debuggers and the system can walk the stack. Short jumps are used where they reach, found by encoding again until no jump grows.
 
@@ -109,4 +181,4 @@ A function with an array on its stack stores `__security_cookie` xor `rsp` below
 
 ## Tests
 
-`encode_matches_the_intel_encodings` (42 instructions against the bytes in the Intel manual), `encode_refuses_impossible_operands`, `generated_integer_code_runs`, `generated_float_code_matches_the_host_bits`, `generated_code_passes_and_returns_by_the_windows_rules`, `generated_code_handles_control_flow_and_lambdas`, `generated_code_keeps_values_across_calls_and_spills`, `generated_code_guards_stack_arrays`, `translate_reads_glean_and_its_registration`, `translate_reads_ember_and_its_registration` (every unit of both samples and their generated registration, with no problems), `translate_lowers_a_function_to_ir`, `translate_refuses_what_it_does_not_support`, `translate_reports_type_errors_with_places`, `names_intern_once_and_keep_keywords_first`, `expand_replaces_object_and_function_macros`, `expand_stringizes_and_pastes`, `expand_paints_names_that_would_recurse`, `expand_spreads_variadic_arguments`, `expand_evaluates_conditions`, `expand_reports_errors_with_places`, `expand_includes_files_once`, `expand_refuses_runaway_input`, `expand_survives_mutated_source` (400 randomly changed files, each must finish).
+`lathe_built_glean_ticks_like_clang`, `lathe_built_ember_ticks_like_clang` and `lathe_built_ledge_ticks_like_clang` ship each sample twice, once built by clang and lld and once by Lathe's compiler and linker, play both for 900 ticks with the same held actions and require the same world hash after every tick. `coff_objects_survive_a_round_trip`, `coff_big_objects_survive_a_round_trip`, `archives_read_members_and_import_entries`, `link_makes_a_dll_the_system_loads` (exports, a relocated pointer, a COMDAT folded across two units and a guarded array, run through the system loader), `link_makes_a_program_that_runs`, `link_imports_from_system_libraries` (kernel32.lib from the Windows SDK), `link_reads_clang_objects_and_lld_reads_ours` (each linker reads the other compiler's objects), `link_reports_missing_and_doubled_symbols`, `link_survives_damaged_objects` (400 randomly changed objects, each must end), `generated_code_keeps_floats_and_saved_registers_across_calls`, `encode_matches_the_intel_encodings` (42 instructions against the bytes in the Intel manual), `encode_refuses_impossible_operands`, `generated_integer_code_runs`, `generated_float_code_matches_the_host_bits`, `generated_code_passes_and_returns_by_the_windows_rules`, `generated_code_handles_control_flow_and_lambdas`, `generated_code_keeps_values_across_calls_and_spills`, `generated_code_guards_stack_arrays`, `translate_reads_glean_and_its_registration`, `translate_reads_ember_and_its_registration` (every unit of both samples and their generated registration, with no problems), `translate_lowers_a_function_to_ir`, `translate_refuses_what_it_does_not_support`, `translate_reports_type_errors_with_places`, `names_intern_once_and_keep_keywords_first`, `expand_replaces_object_and_function_macros`, `expand_stringizes_and_pastes`, `expand_paints_names_that_would_recurse`, `expand_spreads_variadic_arguments`, `expand_evaluates_conditions`, `expand_reports_errors_with_places`, `expand_includes_files_once`, `expand_refuses_runaway_input`, `expand_survives_mutated_source` (400 randomly changed files, each must finish).

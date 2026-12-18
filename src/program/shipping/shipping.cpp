@@ -46,13 +46,16 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		actions = actions ? actions : from_project [ 3 ].empty ( ) ? nullptr : from_project [ 3 ].get ( );
 		asked.width = game.width;
 		asked.height = game.height;
+		asked.compiler = game.compiler;
 		asked.content = workshop::browsing_root ( game );
 
 	}
 
-	if ( !name || !scene || !module || ( option_value ( arguments, "--window" ) && !capture_size ( option_value ( arguments, "--window" ), asked.width, asked.height ) ) ) {
+	const char* compiler = option_value ( arguments, "--compiler" );
 
-		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH]\n       lathe ship --project file [--out folder]\n" );
+	if ( !name || !scene || !module || ( option_value ( arguments, "--window" ) && !capture_size ( option_value ( arguments, "--window" ), asked.width, asked.height ) ) || ( compiler && !code::build_compiler_named ( compiler, asked.compiler ) ) ) {
+
+		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH] [--compiler lathe|clang]\n       lathe ship --project file [--out folder] [--compiler lathe|clang]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
 		return 2;
@@ -60,8 +63,9 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	code::toolset tools;
+	bool found = code::tools_find ( code::tool_places_here ( nullptr ), tools ) || asked.compiler == code::build_compiler::LATHE;
 
-	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) || !code::build_sdk_folder ( asked.sdk ) || os::program_path ( asked.program ) != os::file_error::NONE ) {
+	if ( !found || !code::build_sdk_folder ( asked.sdk ) || os::program_path ( asked.program ) != os::file_error::NONE ) {
 
 		out.add ( "shipping builds the game code, so it needs clang, lld and the SDK beside this program; lathe doctor shows where they were looked for\n" );
 		os::console_write ( out.get ( ), out.size ( ) );

@@ -2,6 +2,7 @@
 #include "code/build/depends/depends.h"
 #include "code/build/diagnostics/diagnostics.h"
 #include "code/build/projects/projects.h"
+#include "code/build/inhouse/inhouse.h"
 #include "code/reflect/gather/gather.h"
 #include "code/reflect/emit/emit.h"
 #include "os/files/files/files.h"
@@ -28,9 +29,11 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 	for ( stock::text& folder : asked.includes )
 		folder = build_absolute ( folder );
 
-	if ( !tools.found ( ) ) {
+	bool own = asked.compiler == build_compiler::LATHE;
 
-		out.report.add ( problem_level::ERROR, "", 0, 0, "clang and lld were not found; lathe doctor shows where they were looked for" );
+	if ( !own && !tools.found ( ) ) {
+
+		out.report.add ( problem_level::ERROR, "", 0, 0, "clang and lld were not found; lathe doctor shows where they were looked for, and --compiler lathe builds without them" );
 
 		return false;
 
@@ -78,7 +81,7 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 	out.library = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( os::library_suffix ( ) ).get ( ) ) );
 
-	if ( os::system_now ( ) == os::system_kind::WINDOWS )
+	if ( os::system_now ( ) == os::system_kind::WINDOWS && !own )
 		out.symbols = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".pdb" ).get ( ) ) );
 
 	for ( int32_t i = 0; i < out.units.count ( ); i++ ) {
@@ -91,8 +94,13 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 		unit.object = build_object_name ( asked.folder, unit.source );
 		unit.depends = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".d" ).get ( ) );
 		unit.stamp = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".stamp" ).get ( ) );
-		build_compile_arguments ( asked, unit, arguments );
-		unit.command = build_arguments_hash ( tools.clang, arguments );
+
+		if ( own )
+			inhouse_compile_arguments ( asked, arguments );
+		else
+			build_compile_arguments ( asked, unit, arguments );
+
+		unit.command = build_arguments_hash ( own ? stock::text ( INHOUSE_COMPILER ) : tools.clang, arguments );
 
 		bool known = os::file_load ( unit.depends, bytes ) == os::file_error::NONE && depends_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), inputs );
 
@@ -108,7 +116,11 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 	}
 
-	projects_write ( tools, asked, out );
+	if ( tools.found ( ) )
+		projects_write ( tools, asked, out );
+
+	if ( own )
+		return build_module_inhouse ( asked, waiting, out );
 
 	for ( int32_t first = 0; first < waiting.count ( ); first += BUILD_AT_ONCE ) {
 
@@ -240,6 +252,49 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 		return false;
 
 	}
+
+	build_stamp_write ( stamp, command );
+	out.linked = true;
+	out.fine = true;
+
+	return true;
+
+}
+
+bool code::build_module_inhouse ( const build_request& asked, const stock::list < int32_t >& waiting, build_result& out ) {
+
+	bool fine = true;
+
+	for ( int32_t index : waiting )
+		fine = inhouse_compile ( asked, out.units [ index ], out ) && fine;
+
+	if ( !fine )
+		return false;
+
+	stock::list < stock::text > arguments;
+	stock::list < stock::text > inputs;
+
+	inhouse_link_arguments ( out, arguments );
+
+	for ( const build_unit& unit : out.units )
+		inputs.push ( unit.object );
+
+	uint64_t command = build_arguments_hash ( stock::text ( INHOUSE_LINKER ), arguments );
+	stock::text stamp ( stock::writer ( ).add ( out.library ).add ( ".stamp" ).get ( ) );
+
+	if ( build_up_to_date ( out.library, stamp, command, inputs ) ) {
+
+		out.fine = true;
+
+		return true;
+
+	}
+
+	os::file_remove ( stamp );
+	build_log_command ( stock::text ( INHOUSE_LINKER ), arguments, out.log );
+
+	if ( !inhouse_link ( out, out.report ) )
+		return false;
 
 	build_stamp_write ( stamp, command );
 	out.linked = true;

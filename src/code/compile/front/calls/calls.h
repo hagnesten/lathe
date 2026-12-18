@@ -18,7 +18,11 @@ namespace code {
 
 	operand calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t place );
 
-	int32_t calls_pass ( translation& t, const operand& value, int32_t type, int32_t place );
+	int32_t calls_pass ( translation& t, const operand& given, int32_t type, int32_t place );
+
+	int32_t calls_braced_rank ( translation& t, const operand& value, int32_t parameter );
+
+	operand calls_braced ( translation& t, const operand& value, int32_t type, int32_t place );
 
 	operand calls_default ( translation& t, int32_t function_index, int32_t index, int32_t place );
 

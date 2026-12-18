@@ -5,6 +5,7 @@
 #define CONVERT_EXACT 0
 #define CONVERT_PROMOTION 1
 #define CONVERT_STANDARD 2
+#define CONVERT_USER 3
 #define CONVERT_NONE -1
 
 namespace code {

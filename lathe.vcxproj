@@ -37,6 +37,7 @@
     <ClCompile Include="src\code\build\depends\depends.cpp" />
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
     <ClCompile Include="src\code\build\driver\driver.cpp" />
+    <ClCompile Include="src\code\build\inhouse\inhouse.cpp" />
     <ClCompile Include="src\code\build\projects\projects.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\code\compile\back\allocate\allocate.cpp" />
@@ -45,6 +46,7 @@
     <ClCompile Include="src\code\compile\back\generate\generate.cpp" />
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
+    <ClCompile Include="src\code\compile\command\command.cpp" />
     <ClCompile Include="src\code\compile\front\calls\calls.cpp" />
     <ClCompile Include="src\code\compile\front\convert\convert.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\declarations.cpp" />
@@ -60,10 +62,19 @@
     <ClCompile Include="src\code\compile\front\templates\templates.cpp" />
     <ClCompile Include="src\code\compile\front\translate\translate.cpp" />
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
+    <ClCompile Include="src\code\compile\link\archives\archives.cpp" />
+    <ClCompile Include="src\code\compile\link\coff\coff.cpp" />
+    <ClCompile Include="src\code\compile\link\image\image.cpp" />
+    <ClCompile Include="src\code\compile\link\inspect\inspect.cpp" />
+    <ClCompile Include="src\code\compile\link\layout\layout.cpp" />
+    <ClCompile Include="src\code\compile\link\linker\linker.cpp" />
     <ClCompile Include="src\code\compile\link\memory\memory.cpp" />
+    <ClCompile Include="src\code\compile\link\objects\objects.cpp" />
+    <ClCompile Include="src\code\compile\link\system\system.cpp" />
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
     <ClCompile Include="src\code\compile\middle\ssa\ssa.cpp" />
+    <ClCompile Include="src\code\compile\units\units.cpp" />
     <ClCompile Include="src\code\live\checks\checks.cpp" />
     <ClCompile Include="src\code\live\screen\screen.cpp" />
     <ClCompile Include="src\code\live\session\session.cpp" />
@@ -255,6 +266,7 @@
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
+    <ClCompile Include="src\program\compiling\compiling.cpp" />
     <ClCompile Include="src\program\doing\doing.cpp" />
     <ClCompile Include="src\program\editing\editing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
@@ -356,6 +368,8 @@
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp" />
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
+    <ClCompile Include="src\tests\compile_link_tests\compile_link_tests.cpp" />
+    <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
@@ -521,6 +535,7 @@
     <ClInclude Include="src\code\build\depends\depends.h" />
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />
     <ClInclude Include="src\code\build\driver\driver.h" />
+    <ClInclude Include="src\code\build\inhouse\inhouse.h" />
     <ClInclude Include="src\code\build\projects\projects.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\compile\back\allocate\allocate.h" />
@@ -529,6 +544,7 @@
     <ClInclude Include="src\code\compile\back\generate\generate.h" />
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
+    <ClInclude Include="src\code\compile\command\command.h" />
     <ClInclude Include="src\code\compile\front\calls\calls.h" />
     <ClInclude Include="src\code\compile\front\convert\convert.h" />
     <ClInclude Include="src\code\compile\front\declarations\declarations.h" />
@@ -546,10 +562,19 @@
     <ClInclude Include="src\code\compile\front\translate\translate.h" />
     <ClInclude Include="src\code\compile\front\types\types.h" />
     <ClInclude Include="src\code\compile\front\unit\unit.h" />
+    <ClInclude Include="src\code\compile\link\archives\archives.h" />
+    <ClInclude Include="src\code\compile\link\coff\coff.h" />
+    <ClInclude Include="src\code\compile\link\image\image.h" />
+    <ClInclude Include="src\code\compile\link\inspect\inspect.h" />
+    <ClInclude Include="src\code\compile\link\layout\layout.h" />
+    <ClInclude Include="src\code\compile\link\linker\linker.h" />
     <ClInclude Include="src\code\compile\link\memory\memory.h" />
+    <ClInclude Include="src\code\compile\link\objects\objects.h" />
+    <ClInclude Include="src\code\compile\link\system\system.h" />
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
     <ClInclude Include="src\code\compile\middle\ssa\ssa.h" />
+    <ClInclude Include="src\code\compile\units\units.h" />
     <ClInclude Include="src\code\live\checks\checks.h" />
     <ClInclude Include="src\code\live\screen\screen.h" />
     <ClInclude Include="src\code\live\session\session.h" />
@@ -759,6 +784,7 @@
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
+    <ClInclude Include="src\program\compiling\compiling.h" />
     <ClInclude Include="src\program\doing\doing.h" />
     <ClInclude Include="src\program\editing\editing.h" />
     <ClInclude Include="src\program\entry\entry.h" />
@@ -873,6 +899,8 @@
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h" />
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />
+    <ClInclude Include="src\tests\compile_link_tests\compile_link_tests.h" />
+    <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />

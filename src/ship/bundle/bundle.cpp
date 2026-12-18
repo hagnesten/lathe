@@ -37,6 +37,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	wanted.sdk = asked.sdk;
 	wanted.optimize = true;
 	wanted.debug_info = false;
+	wanted.compiler = asked.compiler;
 
 	if ( !code::build_gather_folder ( asked.module, wanted ) || wanted.sources.empty ( ) )
 		return ship_fail ( result, "the module folder has no game code: ", asked.module );
