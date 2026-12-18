@@ -140,6 +140,9 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 		one.content = used;
 		one.scroll = layout_snap ( stock::clamp ( one.scroll, 0.0f, stock::max ( 0.0f, used - inner_height ) ) );
+
+		if ( used > inner_height )
+			inner_width = stock::max ( 0.0f, inner_width - LAYOUT_SCROLL_ROOM );
 		place -= one.scroll;
 		over = 0.0f;
 		clip_x = stock::max ( clip_x, one.x );

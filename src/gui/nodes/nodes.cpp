@@ -54,6 +54,9 @@ void gui::nodes_end ( context& ui ) {
 	if ( !ui.pointer.down )
 		ui.active = 0;
 
+	if ( ui.focus != 0 && !nodes_find ( ui, ui.focus ) )
+		ui.focus = 0;
+
 	const node* tipped = nullptr;
 
 	for ( const node& one : ui.nodes )

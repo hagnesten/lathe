@@ -17,6 +17,7 @@ namespace gui {
 		bool home = false;
 		bool end = false;
 		bool tab = false;
+		stock::text chord;
 
 	};
 

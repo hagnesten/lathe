@@ -20,6 +20,7 @@
 #include "workshop/starter/starter.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/keying/keying.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
 #include "stock/strings/paths/paths.h"
@@ -42,6 +43,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	state.at.opener = doing_opener;
 	state.at.opener_given = &state;
+	state.at.registry = &state.registry;
 	made->audit = shot && option_given ( arguments, "--audit" );
 
 	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
@@ -178,6 +180,9 @@ bool program::editing_arrange ( doing_state& state, workshop::shell& made, const
 
 	if ( window && workshop::arranging_folder ( state.at.workspaces ) && !workspace && workshop::arranging_last_file ( last ) && os::file_exists ( last ) && workshop::arranging_load ( last, kept, why ) )
 		made.layout = kept;
+
+	if ( window && workshop::keying_file ( state.at.shortcuts ) )
+		workshop::keying_load ( state.registry, state.at.shortcuts );
 
 	if ( !workspace )
 		return true;
@@ -622,7 +627,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				keys.end = keys.end || got.pressed == os::key::END;
 				keys.tab = keys.tab || got.pressed == os::key::TAB;
 
-				if ( made.ui.focus == 0 && !got.repeat ) {
+				bool modifier = got.pressed >= os::key::CONTROL_LEFT && got.pressed <= os::key::META_RIGHT;
+
+				if ( !got.repeat && !modifier ) {
 
 					stock::writer chord;
 
@@ -636,7 +643,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 						chord.add ( "Alt+" );
 
 					chord.add ( os::key_name ( got.pressed ) );
-					workshop::shell_shortcut ( made, chord.get ( ) );
+					keys.chord = stock::text ( chord.get ( ) );
+
+					if ( made.ui.focus == 0 )
+						workshop::shell_shortcut ( made, chord.get ( ) );
 
 				}
 

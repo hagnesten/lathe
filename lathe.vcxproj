@@ -107,6 +107,7 @@
     <ClCompile Include="src\gui\widgets\floating\floating.cpp" />
     <ClCompile Include="src\gui\widgets\grip\grip.cpp" />
     <ClCompile Include="src\gui\widgets\icon\icon.cpp" />
+    <ClCompile Include="src\gui\widgets\keys\keys.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
     <ClCompile Include="src\gui\widgets\menu\menu.cpp" />
     <ClCompile Include="src\gui\widgets\number\number.cpp" />
@@ -293,6 +294,7 @@
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
+    <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
@@ -355,6 +357,7 @@
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
+    <ClCompile Include="src\workshop\keying\keying.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
@@ -372,6 +375,7 @@
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\ship\ship.cpp" />
+    <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
@@ -479,6 +483,7 @@
     <ClInclude Include="src\gui\widgets\floating\floating.h" />
     <ClInclude Include="src\gui\widgets\grip\grip.h" />
     <ClInclude Include="src\gui\widgets\icon\icon.h" />
+    <ClInclude Include="src\gui\widgets\keys\keys.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />
     <ClInclude Include="src\gui\widgets\menu\menu.h" />
     <ClInclude Include="src\gui\widgets\number\number.h" />
@@ -684,6 +689,7 @@
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
+    <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
@@ -746,6 +752,7 @@
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
+    <ClInclude Include="src\workshop\keying\keying.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
@@ -763,6 +770,7 @@
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\ship\ship.h" />
+    <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />

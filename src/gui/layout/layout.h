@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "gui/nodes/nodes.h"
 
+#define LAYOUT_SCROLL_ROOM 6.0f
+
 namespace gui {
 
 	void layout_measure ( context& ui, int32_t at );

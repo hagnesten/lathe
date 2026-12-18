@@ -1026,6 +1026,13 @@ void tests::gui_audit_finds_trouble ( check& report ) {
 	gui::size ( ui, gui::row ( ui, "narrow" ), 60.0f, 0.0f );
 	gui::grow ( ui, gui::label ( ui, "far too long for this" ), 1.0f );
 	gui::end ( ui );
+	gui::size ( ui, gui::row ( ui, "meant" ), 60.0f, 0.0f );
+
+	int32_t meant = gui::label ( ui, "cut on purpose here" );
+
+	gui::grow ( ui, meant, 1.0f );
+	gui::keep_start ( ui, meant );
+	gui::end ( ui );
 	gui::size ( ui, gui::row ( ui, "full" ), 100.0f, 30.0f );
 	gui::size ( ui, gui::column ( ui, "a" ), 80.0f, 20.0f );
 	gui::end ( ui );
@@ -1040,10 +1047,18 @@ void tests::gui_audit_finds_trouble ( check& report ) {
 	gui::end ( ui );
 	gui::overlay ( ui, "beyond", GUI_TEST_WIDTH - 40.0f, 10.0f, 100.0f, 20.0f, gui::tone::RAISED );
 	gui::end ( ui );
+	gui::row ( ui, "flat" );
+
+	int32_t flat = ui.nodes.count ( );
+	stock::text typed;
+
+	gui::text_field ( ui, "flat field", "", typed );
+	gui::size ( ui, flat, 120.0f, 0.0f );
+	gui::end ( ui );
 	gui::nodes_end ( ui );
 	gui::audit_run ( ui, notes );
 
-	int32_t kinds [ 4 ] = { };
+	int32_t kinds [ AUDIT_KINDS ] = { };
 
 	for ( const gui::audit_note& note : notes )
 		kinds [ note.kind ]++;
@@ -1054,7 +1069,9 @@ void tests::gui_audit_finds_trouble ( check& report ) {
 		gui::audit_write ( ui, notes [ 0 ], said );
 
 	report.expect ( kinds [ AUDIT_CUT ] == 1 && notes [ 0 ].words == "far too long for this" && said.get ( ) [ 0 ] == 'c', said.get ( ) );
+	report.expect ( ui.nodes [ meant ].cut_end, "text that may lose its end on purpose is not reported" );
 	report.expect ( kinds [ AUDIT_SPILL ] == 1 && kinds [ AUDIT_OVERLAP ] == 1 && kinds [ AUDIT_OUTSIDE ] == 1, "and it names a box that spills out of its row, two that overlap and one off the screen" );
+	report.expect ( kinds [ AUDIT_SQUASHED ] == 1, "and a control made shorter than a control should be" );
 
 }
 

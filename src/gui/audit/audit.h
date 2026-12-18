@@ -10,7 +10,10 @@
 #define AUDIT_OVERLAP 1
 #define AUDIT_SPILL 2
 #define AUDIT_OUTSIDE 3
+#define AUDIT_SQUASHED 4
+#define AUDIT_KINDS 5
 #define AUDIT_SLACK 0.5f
+#define AUDIT_LEAST_HEIGHT 0.75f
 
 namespace gui {
 

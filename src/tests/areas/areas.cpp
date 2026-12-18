@@ -29,6 +29,7 @@
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/json_tests/json_tests.h"
+#include "tests/keying_tests/keying_tests.h"
 #include "tests/lines_tests/lines_tests.h"
 #include "tests/links_tests/links_tests.h"
 #include "tests/live_tests/live_tests.h"
@@ -112,6 +113,7 @@ void tests::areas_add ( suite& into ) {
 	jobs_tests ( into );
 	journal_tests ( into );
 	json_tests ( into );
+	keying_tests ( into );
 	lines_tests ( into );
 	links_tests ( into );
 	live_tests ( into );

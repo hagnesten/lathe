@@ -21,6 +21,18 @@ void gui::audit_run ( const context& ui, stock::list < audit_note >& out ) {
 
 		}
 
+		bool control = one.kind == node_kind::FIELD || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::TAB || one.kind == node_kind::MENU_ITEM || one.kind == node_kind::CHOICE;
+		float least = ( ui.look ? ui.look->control_height : 28.0f ) * AUDIT_LEAST_HEIGHT;
+
+		if ( control && one.height > 0.0f && one.height < least ) {
+
+			note.kind = AUDIT_SQUASHED;
+			note.wanted = least;
+			note.room = one.height;
+			out.push ( note );
+
+		}
+
 		if ( one.width > 0.0f && one.height > 0.0f && ( one.x < -AUDIT_SLACK || one.y < -AUDIT_SLACK || one.x + one.width > ui.width + AUDIT_SLACK || one.y + one.height > ui.height + AUDIT_SLACK ) && one.clip_x <= -NODES_FAR + 1.0f ) {
 
 			note.kind = AUDIT_OUTSIDE;
@@ -62,7 +74,7 @@ bool gui::audit_cut ( const context& ui, const node& one, float& wanted, float& 
 
 	bool worded = one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::MENU_ITEM;
 
-	if ( !worded || one.words.empty ( ) || one.cut_start || one.cut_middle || one.shrink > 0.0f || one.words.find ( "\n" ) >= 0 || !ui.font )
+	if ( !worded || one.words.empty ( ) || one.cut_start || one.cut_middle || one.cut_end || one.shrink > 0.0f || one.words.find ( "\n" ) >= 0 || !ui.font )
 		return false;
 
 	float tall = 0.0f;
@@ -109,7 +121,7 @@ stock::text gui::audit_words ( const context& ui, int32_t at ) {
 
 void gui::audit_write ( const context& ui, const audit_note& note, stock::writer& out ) {
 
-	const char* kinds [ 4 ] = { "cut", "overlap", "spill", "outside" };
+	const char* kinds [ AUDIT_KINDS ] = { "cut", "overlap", "spill", "outside", "squashed" };
 	const node& one = ui.nodes [ note.node ];
 
 	out.add ( kinds [ note.kind ] ).add ( ": \"" ).add ( note.words ).add ( "\" at " ).number ( static_cast < int64_t > ( one.x ) ).letter ( ',' ).number ( static_cast < int64_t > ( one.y ) ).letter ( ' ' ).number ( static_cast < int64_t > ( one.width ) ).letter ( 'x' ).number ( static_cast < int64_t > ( one.height ) );

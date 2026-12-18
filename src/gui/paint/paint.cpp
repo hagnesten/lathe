@@ -58,7 +58,7 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		else
 			paint_words ( ui, one, one.words, one.ink, paint, false );
 
-		if ( one.focused && ui.font ) {
+		if ( one.focused && ui.font && one.caret >= 0 ) {
 
 			float before = 0.0f;
 			float tall = 0.0f;

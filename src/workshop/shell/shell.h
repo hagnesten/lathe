@@ -14,7 +14,8 @@
 #include "workshop/finding/finding.h"
 
 #define SHELL_BAR_HEIGHT 44.0f
-#define SHELL_STATUS_HEIGHT 28.0f
+#define SHELL_STATUS_HEIGHT 32.0f
+#define SHELL_STATUS_PADDING 2.0f
 #define SHELL_TIMELINE_WIDTH 320.0f
 #define SHELL_LOG_MOST 500
 #define SHELL_DRAG_START 6.0f
@@ -159,6 +160,8 @@ namespace workshop {
 		stock::text scene_seen;
 		bool audit = false;
 		stock::list < stock::text > workspace_names;
+		stock::text shortcuts_search;
+		stock::text shortcut_picked;
 		int32_t workspace_read_at = -1000000;
 		bool was_playing = false;
 		bool was_panning = false;

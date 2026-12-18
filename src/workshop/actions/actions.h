@@ -23,6 +23,8 @@ namespace workshop {
 
 	struct ship_report;
 
+	struct action_registry;
+
 	typedef bool ( *scene_opener ) ( void* given, const char* path, stock::text& why );
 
 	enum class argument_kind : uint8_t {
@@ -74,6 +76,8 @@ namespace workshop {
 		bool* finding = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
+		action_registry* registry = nullptr;
+		stock::text shortcuts;
 
 	};
 
@@ -94,6 +98,7 @@ namespace workshop {
 		stock::text description;
 		stock::text menu;
 		stock::text shortcut;
+		stock::text standard;
 		stock::text keywords;
 		uint32_t needs = 0;
 		bool journaled = true;

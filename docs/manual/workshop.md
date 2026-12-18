@@ -21,7 +21,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Part | Shows and does |
 | --- | --- |
 | Bar | The game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
-| Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)) and Content ([below](#the-content-view)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
+| Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)), Content ([below](#the-content-view)) and Shortcuts ([below](#shortcuts)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects. The Search field above keeps, as a flat list, the entities whose names hold what is typed, whatever its case, as it is typed. A double click renames in place: Enter runs `entity_rename`, Escape or a click elsewhere leaves the name. Dragging a row onto another runs `entity_move` to put it under that one, the target marked as the row moves; dropping it below the rows takes it back to the top. A right click opens a menu to create a child, rename, move to the top and destroy |
 | Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
@@ -33,7 +33,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 
 ![The Console tab: every action as the command that ran it, the command line below](../media/console.png)
 
-When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs the action whose shortcut it is: Ctrl+Z and Ctrl+Y undo and redo, Delete destroys the selected entity, Ctrl+Shift+N creates one, Ctrl+P plays. An action that takes an entity gets the selected one.
+When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs the action whose shortcut it is: Ctrl+Z and Ctrl+Y undo and redo, Delete destroys the selected entity, Ctrl+Shift+N creates one, Ctrl+P plays. An action that takes an entity gets the selected one. Every shortcut can be changed ([below](#shortcuts)).
 
 ## The content view
 
@@ -111,6 +111,36 @@ group 0 inspector
 `split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
 
 The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project samples/glean/project/glean.project --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
+
+## Shortcuts
+
+![The Shortcuts view beside the scene view: every action with its keys in a field](../media/shortcuts.png)
+
+Each action is registered with its own shortcut, and any can be changed. Window and Show view Shortcuts, or `view_show view=shortcuts`, opens the Shortcuts view (`src/workshop/views/shortcuts`): every action by title, its name and description in a tip, and its keys, or "none". The Search field keeps the actions whose title, name or keys hold what is typed, whatever its case.
+
+| Do | Does |
+| --- | --- |
+| Click an action's keys | Picks the action, its title in the accent, and waits, showing "Press keys"; while it waits no shortcut runs |
+| Press keys | With Ctrl, Shift and Alt held as wanted, runs `shortcut_set` with them; keys another action has are refused, the reason in the status bar |
+| Escape, or a click elsewhere | Stops waiting and leaves the keys as they were |
+| Clear | Shown while the picked action has keys: takes them away |
+| Reset | Shown while the picked action's keys are not its own: gives them back through `shortcut_reset` |
+| Reset all | Shown while any action's keys are not its own: gives every action its own back |
+
+| Action | Does |
+| --- | --- |
+| `shortcut_set action=edit_undo keys=Ctrl+Shift+U` | Gives an action the keys that run it, written as `Ctrl+`, `Shift+` and `Alt+` in that order and then one key; leaving `keys` out takes the shortcut away. Keys another action has, an action that does not exist and keys written another way are refused with the reason. It is not an undo step |
+| `shortcut_reset [action=edit_undo]` | Gives an action its own shortcut back, or every action when none is named; Edit and Reset shortcuts runs it for all. One action's own keys are refused while another action has them. It is not an undo step |
+
+The editor window keeps the shortcuts that differ from each action's own in `shortcuts.lines` in Lathe's settings folder, written after each change and read when it starts, so a shortcut set back to its own is dropped from the file:
+
+```
+lathe shortcuts 1
+shortcut edit_undo "Ctrl+Shift+U"
+shortcut entity_destroy ""
+```
+
+A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server. The picture above is `lathe --editor --project samples/glean/project/glean.project --view shortcuts --shot docs/media/shortcuts.png --size 1920x1080 --reference`.
 
 ## The scene view
 
@@ -292,4 +322,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `playing_records_and_checks_replays`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `shell_menus_run_actions`, `shell_inspector_checks_and_scrubs`, `shell_hierarchy_searches_renames_and_drags`, `content_lists_folders_first_with_kinds`, `content_actions_list_and_show`, `content_view_browses_the_game_folder`, `content_finder_finds_actions_entities_and_files`, `editing_opens_another_scene`, `shell_audits_clean`, `shell_bar_tips_and_workspaces`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `playing_records_and_checks_replays`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `shell_menus_run_actions`, `shell_inspector_checks_and_scrubs`, `shell_hierarchy_searches_renames_and_drags`, `content_lists_folders_first_with_kinds`, `content_actions_list_and_show`, `content_view_browses_the_game_folder`, `content_finder_finds_actions_entities_and_files`, `editing_opens_another_scene`, `shell_audits_clean`, `shell_bar_tips_and_workspaces`, `keying_sets_saves_and_loads_shortcuts`, `keying_view_edits_shortcuts`, `keying_resets_shortcuts`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

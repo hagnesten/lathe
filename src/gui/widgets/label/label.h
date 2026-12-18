@@ -9,4 +9,6 @@ namespace gui {
 
 	void keep_end ( context& ui, int32_t at );
 
+	void keep_start ( context& ui, int32_t at );
+
 }

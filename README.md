@@ -39,6 +39,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The editor's menu bar, made from the actions | Working, tested |
 | The finder on Ctrl+K over actions, entities and files | Working, tested |
 | The Content view: the game's folder as tiles in the editor | Working, tested |
+| Shortcuts recorded by pressing keys, kept for the next start | Working, tested |
 | 3D scene views | Not started |
 
 ## Build

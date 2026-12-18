@@ -17,3 +17,10 @@ void gui::keep_end ( context& ui, int32_t at ) {
 		ui.nodes [ at ].cut_start = true;
 
 }
+
+void gui::keep_start ( context& ui, int32_t at ) {
+
+	if ( at >= 0 && at < ui.nodes.count ( ) )
+		ui.nodes [ at ].cut_end = true;
+
+}

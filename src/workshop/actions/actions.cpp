@@ -5,6 +5,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
 #include "workshop/opening/opening.h"
+#include "workshop/keying/keying.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -62,6 +63,7 @@ bool workshop::actions_register ( action_registry& registry, const action_defini
 	}
 
 	registry.actions.push ( made );
+	registry.actions.back ( ).standard = made.shortcut;
 
 	return true;
 
@@ -672,6 +674,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	browsing_register ( registry );
 	finding_register ( registry );
 	opening_register ( registry );
+	keying_register ( registry );
 
 }
 

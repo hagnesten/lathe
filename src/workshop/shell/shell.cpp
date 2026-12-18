@@ -8,6 +8,7 @@
 #include "workshop/views/start/start.h"
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/content/content.h"
+#include "workshop/views/shortcuts/shortcuts.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
@@ -258,6 +259,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_ship ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::CONTENT ) )
 		views_content ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::SHORTCUTS ) )
+		views_shortcuts ( made );
 
 }
 
@@ -1003,7 +1006,7 @@ void workshop::shell_status ( shell& made ) {
 	stock::writer steps;
 
 	ui.nodes [ bar ].fill = gui::tone::PANEL;
-	ui.nodes [ bar ].padding = made.look.space_small;
+	ui.nodes [ bar ].padding = SHELL_STATUS_PADDING;
 	ui.nodes [ bar ].inset = made.look.space_small;
 	gui::size ( ui, bar, 0.0f, SHELL_STATUS_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
