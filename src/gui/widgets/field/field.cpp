@@ -52,6 +52,7 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 	one.focused = ui.focus == one.id;
 	one.words = one.focused ? ui.editing : stock::text ( shown ? shown : "" );
 	one.caret = ui.caret;
+	one.anchor = one.focused ? ui.anchor : -1;
 
 	return committed;
 

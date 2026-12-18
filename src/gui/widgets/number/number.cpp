@@ -98,6 +98,7 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 	one.focused = ui.focus == one.id;
 	one.words = one.focused ? ui.editing : stock::text ( shown ? shown : "" );
 	one.caret = ui.caret;
+	one.anchor = one.focused ? ui.anchor : -1;
 
 	return result;
 

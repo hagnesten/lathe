@@ -447,6 +447,14 @@ void tests::gui_fields_select_copy_cut_and_paste ( check& report ) {
 	chord ( "Ctrl+A" );
 	report.expect ( ui.anchor == 0 && ui.caret == 11 && gui::field_selected ( ui ) == "hello world", "Ctrl+A selects all the text" );
 
+	const gui::node* shown = nullptr;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::FIELD )
+			shown = &one;
+
+	report.expect ( shown && shown->anchor == 0 && shown->caret == 11, "and the field carries the selection to be painted" );
+
 	chord ( "Ctrl+C" );
 	report.expect ( clip.held == "hello world" && ui.editing == "hello world", "Ctrl+C copies the selection and leaves the text" );
 
