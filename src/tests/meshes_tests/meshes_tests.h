@@ -49,6 +49,10 @@ namespace tests {
 
 	void meshes_far_shadows_stay ( check& report );
 
+	void meshes_lamps_share_the_shadow_tiles ( check& report );
+
+	void meshes_lamps_cast_shadows ( check& report );
+
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );

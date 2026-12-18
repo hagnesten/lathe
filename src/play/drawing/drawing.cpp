@@ -493,6 +493,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 				found.lamp.toward [ 2 ] = toward.z;
 				found.lamp.outer = stock::cos ( stock::clamp ( cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
 				found.lamp.inner = stock::cos ( stock::clamp ( stock::min ( inner, cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+				found.lamp.shadows = cell [ 36 ] != 0 && intensity > 0.0f;
 
 				for ( int32_t i = 0; i < 3; i++ )
 					found.lamp.color [ i ] = color [ i ] * intensity;

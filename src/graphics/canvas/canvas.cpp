@@ -495,7 +495,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		gpu::pass_desc pass;
 		mesh_light light = request.view.light;
 
-		fine = meshes_shadow_pass ( paint.meshes, list, light, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = meshes_shadow_pass ( paint.meshes, list, light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_lamp_shadow_pass ( paint.meshes, list, light, request.view.items.data ( ), request.view.items.count ( ) );
 
 		if ( !fine )
 			break;

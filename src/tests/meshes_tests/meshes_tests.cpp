@@ -207,6 +207,107 @@ void tests::meshes_cascades_reach_far ( check& report ) {
 
 }
 
+void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
+
+	graphics::mesh_light light;
+
+	light.lamp_count = 5;
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		light.lamps [ i ].shadows = true;
+		light.lamps [ i ].range = 5.0f;
+
+	}
+
+	light.lamps [ 1 ].shadows = false;
+	light.lamps [ 4 ].spot = true;
+	graphics::meshes_lamp_tiles ( light );
+	report.expect ( light.lamps [ 0 ].shadow_first == 0 && light.lamps [ 0 ].shadow_tiles == 6 && light.lamps [ 1 ].shadow_first == -1 && light.lamps [ 2 ].shadow_first == 6, "point lights take six tiles each, in the order the drawer ranked them, and lights without shadows take none" );
+	report.expect ( light.lamps [ 3 ].shadow_first == -1 && light.lamps [ 4 ].shadow_first == 12 && light.lamps [ 4 ].shadow_tiles == 1 && light.lamp_tiles == 13, "a point light that no longer fits in the sixteen tiles goes without, and a spot light after it still gets one" );
+
+	float face [ 16 ] = { };
+	stock::matrix4 both;
+
+	graphics::meshes_lamp_matrix ( light.lamps [ 0 ], 0, face );
+	stock::bytes_copy ( &both, face, 64 );
+
+	stock::vector4 seen = both * stock::vector4 { 2.0f, 0.0f, 0.0f, 1.0f };
+
+	report.expect ( stock::abs ( seen.x / seen.w ) < 0.001f && stock::abs ( seen.y / seen.w ) < 0.001f, "a point light's first face looks down +X, so a point straight out along X lands in its middle" );
+
+}
+
+void tests::meshes_lamps_cast_shadows ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	meshes_shadow_case one;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		one.light.sun_color [ i ] = 0.0f;
+		one.light.ambient [ i ] = 0.05f;
+
+	}
+
+	one.light.lamp_count = 1;
+	one.light.lamps [ 0 ].position [ 0 ] = -2.0f;
+	one.light.lamps [ 0 ].position [ 1 ] = 2.5f;
+	one.light.lamps [ 0 ].position [ 2 ] = 0.0f;
+	one.light.lamps [ 0 ].range = 9.0f;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		one.light.lamps [ 0 ].color [ i ] = 3.0f;
+
+	const char* kinds [ 2 ] = { "point", "spot" };
+	int32_t shaded = ( meshes_ground_x ( 0.0f ) * MESHES_TEST_SIZE + meshes_ground_x ( 1.8f ) ) * 4;
+	int32_t open = ( meshes_ground_x ( 0.0f ) * MESHES_TEST_SIZE + meshes_ground_x ( -1.2f ) ) * 4;
+
+	for ( int32_t k = 0; k < 2; k++ ) {
+
+		stock::list < uint8_t > with;
+		stock::list < uint8_t > without;
+		stock::text why;
+		meshes_shadow_case lit = one;
+
+		if ( k == 1 ) {
+
+			lit.light.lamps [ 0 ].spot = true;
+			lit.light.lamps [ 0 ].toward [ 0 ] = 0.7071068f;
+			lit.light.lamps [ 0 ].toward [ 1 ] = -0.7071068f;
+			lit.light.lamps [ 0 ].toward [ 2 ] = 0.0f;
+			lit.light.lamps [ 0 ].outer = stock::cos ( 45.0f * stock::pi_float / 180.0f );
+			lit.light.lamps [ 0 ].inner = stock::cos ( 35.0f * stock::pi_float / 180.0f );
+
+		}
+
+		meshes_shadow_case plain = lit;
+
+		lit.light.lamps [ 0 ].shadows = true;
+
+		bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &lit, with, why ) && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &plain, without, why );
+
+		if ( !report.expect ( drawn && with.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4 && without.count ( ) == with.count ( ), why.empty ( ) ? "the cube beside a lamp is drawn with and without its shadow" : why.get ( ) ) )
+			break;
+
+		stock::writer said;
+
+		said.add ( "a " ).add ( kinds [ k ] ).add ( " light's shadow falls on the ground past the cube: " ).number ( with [ shaded ] ).add ( " with it, " ).number ( without [ shaded ] ).add ( " without" );
+		report.expect ( with [ shaded ] + 40 < without [ shaded ], said.get ( ) );
+		said = stock::writer ( );
+		said.add ( "and the ground on the lamp's side of the cube stays lit: " ).number ( with [ open ] ).add ( " against " ).number ( without [ open ] );
+		report.expect ( stock::abs ( static_cast < int32_t > ( with [ open ] ) - static_cast < int32_t > ( without [ open ] ) ) < 8, said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
 void tests::meshes_far_shadows_stay ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -544,6 +645,8 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
 	into.add ( "meshes_cascades_reach_far", meshes_cascades_reach_far );
 	into.add ( "meshes_far_shadows_stay", meshes_far_shadows_stay );
+	into.add ( "meshes_lamps_share_the_shadow_tiles", meshes_lamps_share_the_shadow_tiles );
+	into.add ( "meshes_lamps_cast_shadows", meshes_lamps_cast_shadows );
 	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

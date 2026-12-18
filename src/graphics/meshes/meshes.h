@@ -29,6 +29,17 @@
 #define MESH_SHADOW_BIAS_TEXELS 2.0f
 #define MESH_SHADOW_NUDGE_TEXELS 1.5f
 #define MESH_CASCADE_MARGIN_TEXELS 3.0f
+#define MESH_SHADOW_DRAW_DATA 80
+#define MESH_LAMP_SHADOW_SIZE 2048
+#define MESH_LAMP_TILE_SIZE 512
+#define MESH_LAMP_TILES 16
+#define MESH_LAMP_TILES_ACROSS 4
+#define MESH_LAMP_MATRICES_AT 280
+#define MESH_LAMP_NEAR 0.05f
+#define MESH_LAMP_FACE_FIELD 1.6929693f
+#define MESH_LAMP_SPOT_SPARE 1.1f
+#define MESH_LAMP_FAR_CLEAR 4.0f
+#define MESH_LIGHT_BYTES ( MESH_LIGHT_HEAD_BYTES + MESH_LAMPS_MOST * MESH_LAMP_BYTES + MESH_LAMP_TILES * 64 )
 #define MESH_FILES_MOST 256
 #define MESH_PICTURE_SIDE 8192
 #define MESH_POINT_FLOATS 12
@@ -105,6 +116,9 @@ namespace graphics {
 		float toward [ 3 ] = { 0.0f, 0.0f, -1.0f };
 		float outer = 0.7071068f;
 		float inner = 0.8660254f;
+		bool shadows = false;
+		int32_t shadow_first = -1;
+		int32_t shadow_tiles = 0;
 
 	};
 
@@ -117,6 +131,9 @@ namespace graphics {
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
 		float shadow_matrices [ MESH_CASCADES ] [ 16 ] = { };
 		bool shadow_ready = false;
+		float lamp_matrices [ MESH_LAMP_TILES ] [ 16 ] = { };
+		int32_t lamp_tiles = 0;
+		bool lamp_shadows_ready = false;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
 
@@ -157,6 +174,9 @@ namespace graphics {
 		gpu::texture shadow_color;
 		gpu::texture shadow_depth;
 		gpu::sampler shadow_filter;
+		gpu::texture lamp_shadow_color;
+		gpu::texture lamp_shadow_depth;
+		int32_t lamp_shadow_binding = 0;
 		int32_t shadow_size = MESH_SHADOW_SIZE;
 		gpu::buffer points;
 		gpu::buffer indices;
@@ -209,6 +229,14 @@ namespace graphics {
 	float meshes_cascade_depth ( int32_t cascade );
 
 	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
+
+	void meshes_lamp_tiles ( mesh_light& light );
+
+	void meshes_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* out );
+
+	bool meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
+
+	bool meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, gpu::buffer casters, int64_t offset, const int32_t* firsts, const int32_t* counts, const mesh_item* items, int32_t count );
 
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
 

@@ -6,6 +6,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/vectors/vectors.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "models/gltf/gltf.h"
 #include "image/png/png.h"
@@ -44,6 +45,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] buffer < float4 > mesh_lamps;\n"
 	"[pass] texture2d mesh_shadow;\n"
 	"[pass] sampler mesh_shadow_filter;\n"
+	"[pass] texture2d mesh_lamp_shadow;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -159,6 +161,29 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat fade = window * window / ( 1.0 + 8.0 * reach * reach );\n"
 	"\t\tif ( tint.w > 0.5 )\n"
 	"\t\t\tfade = fade * smoothstep ( aim.w, edge.x, dot ( -l, aim.xyz ) );\n"
+	"\t\tif ( edge.z > 0.5 && setup.w > 0.5 && fade > 0 ) {\n"
+	"\t\t\tfloat3 probe = from.world + n * ( gap * 0.008 + 0.01 );\n"
+	"\t\t\tfloat3 away = probe - place.xyz;\n"
+	"\t\t\tfloat3 size = abs ( away );\n"
+	"\t\t\tuint face = 0u;\n"
+	"\t\t\tif ( edge.z > 1.5 )\n"
+	"\t\t\t\tface = size.x >= size.y && size.x >= size.z ? ( away.x > 0 ? 0u : 1u ) : ( size.y >= size.z ? ( away.y > 0 ? 2u : 3u ) : ( away.z > 0 ? 4u : 5u ) );\n"
+	"\t\t\tuint tile = uint ( edge.y ) + face;\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 280u + tile * 4u ], mesh_lamps [ 281u + tile * 4u ], mesh_lamps [ 282u + tile * 4u ], mesh_lamps [ 283u + tile * 4u ] );\n"
+	"\t\t\tfloat4 by_lamp = caster * float4 ( probe, 1 );\n"
+	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
+	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
+	"\t\t\tfloat here = length ( away ) / place.w;\n"
+	"\t\t\tfloat open = 0;\n"
+	"\t\t\tfor ( int dy = -1; dy <= 1; dy++ ) {\n"
+	"\t\t\t\tfor ( int dx = -1; dx <= 1; dx++ ) {\n"
+	"\t\t\t\t\tfloat2 at = clamp ( tile_uv + float2 ( float ( dx ), float ( dy ) ) * edge.w, float2 ( edge.w ), float2 ( 1.0 - edge.w ) );\n"
+	"\t\t\t\t\tfloat nearest = sample_level ( mesh_lamp_shadow, mesh_shadow_filter, corner + at * 0.25, 0 ).r;\n"
+	"\t\t\t\t\topen += nearest < here - 0.004 ? 0.0 : 1.0;\n"
+	"\t\t\t\t}\n"
+	"\t\t\t}\n"
+	"\t\t\tfade = fade * open / 9.0;\n"
+	"\t\t}\n"
 	"\t\tcolor += mesh_shade ( n, seen, l, base.rgb, metal, rough ) * tint.rgb * fade;\n"
 	"\t}\n"
 	"\treturn float4 ( color, base.a );\n"
@@ -209,11 +234,13 @@ constinit const char* const graphics::mesh_shadow_source =
 	"\n"
 	"[draw] uniform shadow_camera {\n"
 	"\tfloat4x4 view_projection;\n"
+	"\tfloat4 eye;\n"
 	"}\n"
 	"\n"
 	"struct shadow_to_pixel {\n"
 	"\tfloat4 position : position;\n"
 	"\tfloat depth;\n"
+	"\tfloat3 world;\n"
 	"}\n"
 	"\n"
 	"vertex shadow_to_pixel shadow_vertex ( shadow_point point, shadow_instance from ) {\n"
@@ -221,10 +248,13 @@ constinit const char* const graphics::mesh_shadow_source =
 	"\tfloat4 world = from.across * point.position.x + from.up * point.position.y + from.forward * point.position.z + from.place;\n"
 	"\tout.position = shadow_camera.view_projection * world;\n"
 	"\tout.depth = out.position.z / out.position.w;\n"
+	"\tout.world = world.xyz;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
 	"pixel float4 shadow_pixel ( shadow_to_pixel from ) {\n"
+	"\tif ( shadow_camera.eye.w > 0 )\n"
+	"\t\treturn float4 ( length ( from.world - shadow_camera.eye.xyz ) * shadow_camera.eye.w, 0, 0, 1 );\n"
 	"\treturn float4 ( from.depth, 0, 0, 1 );\n"
 	"}";
 
@@ -257,7 +287,7 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.pixel = drawer.shadow_pixel;
 	desc.layout_count = 1;
 	desc.layouts [ 0 ] = drawer.shadow_layouts [ 0 ];
-	desc.draw_data_size = 64;
+	desc.draw_data_size = MESH_SHADOW_DRAW_DATA;
 	desc.streams [ 0 ].stride = SOLIDS_POINT_BYTES;
 	desc.streams [ 1 ].stride = MESH_INSTANCE_BYTES;
 	desc.streams [ 1 ].per_instance = true;
@@ -301,8 +331,16 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	drawer.shadow_color = gpu::texture_make ( on, color );
 	drawer.shadow_depth = gpu::texture_make ( on, depth );
 	drawer.shadow_filter = gpu::sampler_make ( on, filter );
+	color.width = MESH_LAMP_SHADOW_SIZE;
+	color.height = MESH_LAMP_SHADOW_SIZE;
+	color.name = "lamp shadow";
+	depth.width = MESH_LAMP_SHADOW_SIZE;
+	depth.height = MESH_LAMP_SHADOW_SIZE;
+	depth.name = "lamp shadow depth";
+	drawer.lamp_shadow_color = gpu::texture_make ( on, color );
+	drawer.lamp_shadow_depth = gpu::texture_make ( on, depth );
 
-	if ( !drawer.shadow_pipeline.value || !drawer.shadow_color.value || !drawer.shadow_depth.value || !drawer.shadow_filter.value ) {
+	if ( !drawer.shadow_pipeline.value || !drawer.shadow_color.value || !drawer.shadow_depth.value || !drawer.shadow_filter.value || !drawer.lamp_shadow_color.value || !drawer.lamp_shadow_depth.value ) {
 
 		drawer.problem = stock::text ( "the shadow pipeline, target or filter could not be made" );
 
@@ -355,6 +393,8 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 
 	for ( int32_t i = 0; i < MESH_LIGHT_HEAD_BYTES / 4; i++ )
 		out [ i ] = 0.0f;
+
+	out [ MESH_LIGHT_SETUP * 4 + 3 ] = light.lamp_shadows_ready && light.lamp_tiles > 0 ? 1.0f : 0.0f;
 
 	if ( !light.sun_shadows || !light.shadow_ready || shadow_size <= 0 )
 		return;
@@ -444,6 +484,7 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 		return false;
 
 	bool fine = true;
+	gpu::buffer casters = drawer.instances.buffer;
 
 	for ( int32_t c = 0; fine && c < MESH_CASCADES; c++ ) {
 
@@ -452,24 +493,140 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 
 		gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_CASCADE_SIZE ), static_cast < float > ( MESH_CASCADE_SIZE ) );
 		gpu::scissor_set ( list, left, top, MESH_CASCADE_SIZE, MESH_CASCADE_SIZE );
-		fine = gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, light.shadow_matrices [ c ], 64 ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
-
-		for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
-
-			if ( counts [ shape ] == 0 )
-				continue;
-
-			fine = gpu::draw_indexed ( list, drawer.solids.ranges [ shape ].index_count, counts [ shape ], drawer.solids.ranges [ shape ].first_index, 0, firsts [ shape ] );
-			drawer.draws++;
-
-		}
-
-		fine = fine && meshes_draw_files ( drawer, list, items, count, true );
+		fine = meshes_shadow_casters ( drawer, list, light.shadow_matrices [ c ], nullptr, casters, offset, firsts, counts, items, count );
 
 	}
 
 	gpu::pass_end ( list );
 	light.shadow_ready = fine;
+
+	return fine;
+
+}
+
+bool graphics::meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, const float* matrix, const float* eye, gpu::buffer casters, int64_t offset, const int32_t* firsts, const int32_t* counts, const mesh_item* items, int32_t count ) {
+
+	float data [ MESH_SHADOW_DRAW_DATA / 4 ] = { };
+
+	stock::bytes_copy ( data, matrix, 64 );
+
+	if ( eye )
+		stock::bytes_copy ( data + 16, eye, 16 );
+
+	bool fine = gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, data, MESH_SHADOW_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, casters, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+
+	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+
+		if ( counts [ shape ] == 0 )
+			continue;
+
+		fine = gpu::draw_indexed ( list, drawer.solids.ranges [ shape ].index_count, counts [ shape ], drawer.solids.ranges [ shape ].first_index, 0, firsts [ shape ] );
+		drawer.draws++;
+
+	}
+
+	return fine && meshes_draw_files ( drawer, list, items, count, true );
+
+}
+
+void graphics::meshes_lamp_tiles ( mesh_light& light ) {
+
+	light.lamp_tiles = 0;
+
+	for ( int32_t i = 0; i < light.lamp_count && i < MESH_LAMPS_MOST; i++ ) {
+
+		mesh_lamp& lamp = light.lamps [ i ];
+		int32_t needed = lamp.spot ? 1 : 6;
+
+		lamp.shadow_first = -1;
+		lamp.shadow_tiles = 0;
+
+		if ( !lamp.shadows || !( lamp.range > MESH_LAMP_NEAR ) || light.lamp_tiles + needed > MESH_LAMP_TILES )
+			continue;
+
+		lamp.shadow_first = light.lamp_tiles;
+		lamp.shadow_tiles = needed;
+
+		for ( int32_t face = 0; face < needed; face++ )
+			meshes_lamp_matrix ( lamp, lamp.spot ? -1 : face, light.lamp_matrices [ light.lamp_tiles + face ] );
+
+		light.lamp_tiles += needed;
+
+	}
+
+}
+
+void graphics::meshes_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* out ) {
+
+	const stock::vector3 faces [ 6 ] = { { 1.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, -1.0f } };
+	stock::vector3 from = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ] };
+	stock::vector3 toward = face >= 0 && face < 6 ? faces [ face ] : stock::normalize ( stock::vector3 { lamp.toward [ 0 ], lamp.toward [ 1 ], lamp.toward [ 2 ] } );
+	stock::vector3 up = stock::abs ( toward.y ) > 0.95f ? stock::vector3 { 0.0f, 0.0f, 1.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
+	float field = MESH_LAMP_FACE_FIELD;
+
+	if ( face < 0 )
+		field = stock::clamp ( stock::acos ( stock::clamp ( lamp.outer, -1.0f, 1.0f ) ) * 2.0f * MESH_LAMP_SPOT_SPARE, 0.05f, 2.9f );
+
+	stock::matrix4 look = stock::look_at ( from, from + toward, up );
+	stock::matrix4 lens = stock::perspective ( field, 1.0f, MESH_LAMP_NEAR, stock::max ( lamp.range, MESH_LAMP_NEAR * 2.0f ) );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( out, &both, 64 );
+
+}
+
+bool graphics::meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count ) {
+
+	light.lamp_shadows_ready = false;
+	meshes_lamp_tiles ( light );
+
+	if ( light.lamp_tiles == 0 || count <= 0 || !drawer.shadow_pipeline.value || !drawer.lamp_shadow_color.value )
+		return true;
+
+	int32_t firsts [ SOLIDS_COUNT ] = { };
+	int32_t counts [ SOLIDS_COUNT ] = { };
+	int64_t offset = 0;
+	gpu::pass_desc pass;
+
+	if ( meshes_instances_write ( drawer, items, count, true, firsts, counts, offset ) < 0 )
+		return false;
+
+	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, drawer.lamp_shadow_color );
+	pass.colors [ 0 ].clear.real [ 0 ] = MESH_LAMP_FAR_CLEAR;
+	pass.color_count = 1;
+	pass.depth.target = gpu::texture_view ( drawer.on, drawer.lamp_shadow_depth );
+	pass.depth.clear.depth = 0.0f;
+	pass.width = MESH_LAMP_SHADOW_SIZE;
+	pass.height = MESH_LAMP_SHADOW_SIZE;
+	pass.name = "lamp shadows";
+
+	if ( !gpu::pass_begin ( list, pass ) )
+		return false;
+
+	bool fine = true;
+	gpu::buffer casters = drawer.instances.buffer;
+
+	for ( int32_t i = 0; fine && i < light.lamp_count; i++ ) {
+
+		const mesh_lamp& lamp = light.lamps [ i ];
+		float eye [ 4 ] = { lamp.position [ 0 ], lamp.position [ 1 ], lamp.position [ 2 ], 1.0f / stock::max ( lamp.range, MESH_LAMP_NEAR ) };
+
+		for ( int32_t t = 0; fine && t < lamp.shadow_tiles; t++ ) {
+
+			int32_t tile = lamp.shadow_first + t;
+			int32_t left = ( tile % MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
+			int32_t top = ( tile / MESH_LAMP_TILES_ACROSS ) * MESH_LAMP_TILE_SIZE;
+
+			gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_LAMP_TILE_SIZE ), static_cast < float > ( MESH_LAMP_TILE_SIZE ) );
+			gpu::scissor_set ( list, left, top, MESH_LAMP_TILE_SIZE, MESH_LAMP_TILE_SIZE );
+			fine = meshes_shadow_casters ( drawer, list, light.lamp_matrices [ tile ], eye, casters, offset, firsts, counts, items, count );
+
+		}
+
+	}
+
+	gpu::pass_end ( list );
+	light.lamp_shadows_ready = fine;
 
 	return fine;
 
@@ -964,20 +1121,22 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) 
 
 	}
 
-	gpu::bind_item items [ 3 ];
+	gpu::bind_item items [ 4 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
 	items [ 0 ].data = drawer.lamp_memory.buffer;
 	items [ 0 ].offset = offset;
-	items [ 0 ].size = MESH_LIGHT_HEAD_BYTES + static_cast < int64_t > ( MESH_LAMPS_MOST ) * MESH_LAMP_BYTES;
+	items [ 0 ].size = MESH_LIGHT_BYTES;
 	items [ 1 ].slot = drawer.shadow_binding;
 	items [ 1 ].picture = gpu::texture_view ( drawer.on, drawer.shadow_color );
 	items [ 2 ].slot = drawer.shadow_filter_binding;
 	items [ 2 ].filter = drawer.shadow_filter;
+	items [ 3 ].slot = drawer.lamp_shadow_binding;
+	items [ 3 ].picture = gpu::texture_view ( drawer.on, drawer.lamp_shadow_color );
 	made.buffer = buffer;
 	made.offset = offset;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 3 );
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 4 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -1000,6 +1159,9 @@ void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
 	out [ 7 ] = lamp.spot ? 1.0f : 0.0f;
 	out [ 11 ] = lamp.outer;
 	out [ 12 ] = lamp.inner > lamp.outer ? lamp.inner : lamp.outer + 0.0001f;
+	out [ 13 ] = static_cast < float > ( lamp.shadow_first );
+	out [ 14 ] = lamp.shadow_first >= 0 ? static_cast < float > ( lamp.shadow_tiles ) : 0.0f;
+	out [ 15 ] = 1.0f / static_cast < float > ( MESH_LAMP_TILE_SIZE );
 
 }
 
@@ -1036,6 +1198,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.lamp_binding = shaders_binding ( pixel_code.reflect, "mesh_lamps" );
 	drawer.shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow" );
 	drawer.shadow_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow_filter" );
+	drawer.lamp_shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_lamp_shadow" );
 	drawer.picture_binding = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.bumps_binding = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.finish_binding = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -1155,6 +1318,8 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	gpu::texture_destroy ( drawer.on, drawer.shadow_color );
 	gpu::texture_destroy ( drawer.on, drawer.shadow_depth );
+	gpu::texture_destroy ( drawer.on, drawer.lamp_shadow_color );
+	gpu::texture_destroy ( drawer.on, drawer.lamp_shadow_depth );
 	gpu::sampler_destroy ( drawer.on, drawer.shadow_filter );
 
 	for ( const mesh_model_slot& one : drawer.files ) {
@@ -1224,13 +1389,14 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	float head [ MESH_LIGHT_HEAD_BYTES / 4 ] = { };
 	int32_t lamps = stock::clamp ( light.lamp_count, 0, MESH_LAMPS_MOST );
 	int64_t lamp_offset = 0;
-	uint8_t* lamp_into = instances_take ( drawer.on, drawer.lamp_memory, MESH_LIGHT_HEAD_BYTES + static_cast < int64_t > ( MESH_LAMPS_MOST ) * MESH_LAMP_BYTES, lamp_offset );
+	uint8_t* lamp_into = instances_take ( drawer.on, drawer.lamp_memory, MESH_LIGHT_BYTES, lamp_offset );
 
 	if ( !lamp_into )
 		return false;
 
 	meshes_light_head ( light, drawer.shadow_size, head );
 	stock::bytes_copy ( lamp_into, head, MESH_LIGHT_HEAD_BYTES );
+	stock::bytes_copy ( lamp_into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 
 	for ( int32_t i = 0; i < lamps; i++ ) {
 
