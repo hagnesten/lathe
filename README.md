@@ -19,6 +19,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
 | Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
 | Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
+| Ember, the first sample game, written directly against the engine | Playable, tested |
 | The world, live game code, the editor | Not started |
 
 ## Build
@@ -40,12 +41,19 @@ lathe --self-test --only list
 lathe --measure jobs
 lathe --triangle
 lathe --capture shot.png
+lathe --play ember
 lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
 lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `doctor` checks the tools that build game code.
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `doctor` checks the tools that build game code.
+
+## Ember
+
+![Ember mid-run: the ember, sparks, cold drifters and the heat bar](docs/media/ember.png)
+
+The first sample game, written directly against the engine: gather sparks to keep the ember warm and stay clear of the cold drifters. Shapes and text through the canvas, sounds made by code, a fixed 60 Hz tick and replays that end in the same state on every build. Controls and options are in [docs/manual/samples.md](docs/manual/samples.md).
 
 ## Docs
 
@@ -68,5 +76,6 @@ lathe --version
 - [docs/manual/gpu.md](docs/manual/gpu.md): the GPU layer, the Vulkan backend and the reference backend.
 - [docs/manual/shade.md](docs/manual/shade.md): the shader compiler, SPIR-V and the processor reference.
 - [docs/manual/graphics.md](docs/manual/graphics.md): the renderer, starting with the frame graph.
+- [docs/manual/samples.md](docs/manual/samples.md): the sample games, starting with Ember.
 - [docs/manual/build.md](docs/manual/build.md): building game code.
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code's declarations.

@@ -21,7 +21,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | --- | --- | --- | --- | --- | --- |
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
-| Programming model | 52 | 0 | 1 | 51 | 0 |
+| Programming model | 52 | 0 | 2 | 50 | 0 |
 | Core runtime | 22 | 4 | 12 | 6 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
@@ -41,19 +41,19 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
 | Interface | 28 | 0 | 2 | 26 | 0 |
-| Input | 20 | 0 | 0 | 20 | 0 |
+| Input | 20 | 0 | 1 | 19 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
-| Gameplay frameworks | 16 | 0 | 0 | 16 | 0 |
+| Gameplay frameworks | 16 | 0 | 1 | 15 | 0 |
 | Networking | 28 | 0 | 0 | 26 | 2 |
 | Cinematics | 22 | 0 | 0 | 21 | 1 |
 | Build and platforms | 30 | 0 | 0 | 25 | 5 |
 | Tools and profiling | 18 | 0 | 1 | 16 | 1 |
-| Testing | 11 | 0 | 1 | 10 | 0 |
+| Testing | 11 | 0 | 2 | 9 | 0 |
 | Languages | 13 | 0 | 0 | 13 | 0 |
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 28 | 736 | 31 |
+| Total | 799 | 4 | 32 | 732 | 31 |
 
 ## Editor: shell and views
 
@@ -181,7 +181,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Renames that keep data | FormerlySerializedAs | Core Redirects | Rename history attribute on fields and types (5) | Missing | |
 | Data validation | OnValidate | Data Validation | Validation rules in the asset database (6.17) | Missing | |
 | Web requests | UnityWebRequest | HTTP module | HTTP client on Lathe's own sockets and encryption (6.1, 6.14, new) | Missing | |
-| Random numbers | Random | Random streams | Seeded random streams per system (3.2) | Missing | |
+| Random numbers | Random | Random streams | Seeded random streams per system (3.2). PCG32 streams with unbiased ranges are built in `stock/numbers/random`; one stream per system comes with the world | Partial | `random_follows_the_pcg_reference`, `random_draws_are_fair_and_in_range` |
 | Native plug-ins and outside libraries | Native plug-ins, managed plug-ins | Third-Party Libraries | A module may link outside libraries by opting in. Run-time library loading exists today; the module loader does not (5) | Partial | `library_opens_and_finds_symbols` |
 | Code per scene | Scene scripts | Level Blueprint | Systems limited to one scene by a scene tag (6.2, new) | Missing | |
 | Code that builds objects at edit time | ExecuteAlways, OnValidate | Construction Script | Edit-phase systems rebuild a pattern from its fields (5, new) | Missing | |
@@ -777,7 +777,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Local players | PlayerInputManager | Local players | Devices assigned to local players (6.11, new) | Missing | |
 | Input debugger | Input Debugger | showdebug enhancedinput | Device and action view in the profiler (6.11, 6.20, new) | Missing | |
 | Input injection for tests | InputTestFixture | Input injection | Inputs sent from tests and over MCP (6.11, 6.19) | Missing | |
-| Input recording | Input Recorder sample | - | Inputs recorded per tick for replays, tests and fuzzing (6.11) | Missing | |
+| Input recording | Input Recorder sample | - | Inputs recorded per tick for replays, tests and fuzzing (6.11). Ember records its input per tick; the engine-wide recorder comes with input actions in stage 2 | Partial | `ember_replay_round_trips` |
 | Fighting game input buffer | - | - | Input buffer with motion sequences (6.11) | Missing | |
 
 ## AI and navigation
@@ -824,7 +824,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Data tables | - | Data Tables, Curve Tables | Tables of reflected structs and curves (6.17) | Missing | |
 | Game messages | - | Gameplay Message Router | Typed events between modules (6.2) | Missing | |
 | Starter projects | Templates: 3D, 2D, first-person, third-person | Templates: First Person, Third Person, Top Down, Vehicle | Project templates built from the kits (6.18, 6.16) | Missing | |
-| Sample games | Sample projects | Lyra, City Sample, Content Examples | The twelve sample games (9) | Missing | |
+| Sample games | Sample projects | Lyra, City Sample, Content Examples | The twelve sample games (9). Ember, the stage 1 game, is built; the twelve follow in later stages | Partial | `ember_rules_hold`, `ember_draws_on_the_reference` |
 | Genre kits | - | - | Fighting, rhythm, strategy, racing, turn-based, card, visual novel, roguelike (6.16) | Missing | |
 
 ## Networking
@@ -953,7 +953,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Play tests | Play mode tests | Functional Testing | Tests that run a world for some ticks and check it (6.20) | Missing | |
 | Picture tests | Graphics Test Framework | Screenshot comparison | Golden frames per feature with a tolerance (8) | Missing | |
 | Performance tests | Performance Testing package | Gauntlet, performance captures | Budget tests (8, 9) | Missing | |
-| Replay tests | Input Recorder sample | - | Replays with a state hash per tick (6.2, 8) | Missing | |
+| Replay tests | Input Recorder sample | - | Replays with a state hash per tick (6.2, 8). Ember's replay ends in a fixed hash in debug and release; a hash per tick comes with the world's replays | Partial | `ember_arena_is_deterministic`, `ember_replay_round_trips`, `ember_random_input_keeps_the_arena_sane` |
 | Same results everywhere | - | - | Same-tick tests across systems, builds and thread counts (8) | Missing | |
 | Fuzzing | - | - | Fuzzing with replay shrinking (6.20) | Missing | |
 | Test runner view | Test Runner window | Session Frontend automation tab | Tests view in the editor (6.18) | Missing | |

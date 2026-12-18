@@ -40,7 +40,7 @@ States: Done, Partial, Missing, Later.
 | Scenes: text files with stable ids, several loaded at once | Missing | | |
 | Snapshots: copy, diff, restore | Missing | | |
 | Rewind as a game feature and as a debugger | Missing | | |
-| Replays with a state hash per tick | Missing | | |
+| Replays with a state hash per tick | Partial | `samples/ember/replay`, `samples/ember/arena` | Ember ([manual](manual/samples.md#ember)): `ember_arena_is_deterministic`, `ember_replay_round_trips`, `ember_replay_refuses_damaged_files`, `ember_random_input_keeps_the_arena_sane`; the recorded run's final hash is a constant checked in debug and release. The world's replays with a hash every tick come in stage 2. |
 | Several worlds in one process | Missing | | |
 
 ## Game code

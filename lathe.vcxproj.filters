@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="samples">
+      <UniqueIdentifier>{2D8B460E-07C2-8FFC-4707-22171B54F284}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember">
+      <UniqueIdentifier>{54B7007B-3DF7-3DA6-DAC4-9559DEAD8856}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember\arena">
+      <UniqueIdentifier>{5AA42543-E574-2828-1D94-7BD13B6203F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember\game">
+      <UniqueIdentifier>{23CC5321-8547-3EC7-DA5D-9649E3F53C1F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember\paint">
+      <UniqueIdentifier>{5D590DC2-D858-E1FF-D654-101C380DABF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember\pilot">
+      <UniqueIdentifier>{DEEE0357-F084-B204-0198-1DC4C4BFFE78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember\replay">
+      <UniqueIdentifier>{0F76414A-A9A6-DCF3-65E0-B3701A978AD5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="samples\ember\sounds">
+      <UniqueIdentifier>{F92FC852-2027-9F3C-C031-6CEF4FA8CFEE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
@@ -183,6 +207,9 @@
     </Filter>
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\offscreen">
+      <UniqueIdentifier>{A5C037E6-AC55-875B-604E-4E336881AD60}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
@@ -411,6 +438,9 @@
     </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\play">
+      <UniqueIdentifier>{535959D1-CFD7-DC0A-4DED-0BD79985091B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\shading">
       <UniqueIdentifier>{09B90F2A-8B90-639D-2F19-C9FE4F7BDD6D}</UniqueIdentifier>
@@ -643,6 +673,9 @@
     <Filter Include="src\stock\numbers\printing">
       <UniqueIdentifier>{44144EDA-DE4C-595C-0CBF-6385FF64378B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\numbers\random">
+      <UniqueIdentifier>{345DF10B-F74F-D2F6-4962-16CC42A4529B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\numbers\tens">
       <UniqueIdentifier>{FEE9B580-3814-9AB6-09AF-41BF1DB56B25}</UniqueIdentifier>
     </Filter>
@@ -684,6 +717,9 @@
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\ember_tests">
+      <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
@@ -810,6 +846,24 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="samples\ember\arena\arena.cpp">
+      <Filter>samples\ember\arena</Filter>
+    </ClCompile>
+    <ClCompile Include="samples\ember\game\game.cpp">
+      <Filter>samples\ember\game</Filter>
+    </ClCompile>
+    <ClCompile Include="samples\ember\paint\paint.cpp">
+      <Filter>samples\ember\paint</Filter>
+    </ClCompile>
+    <ClCompile Include="samples\ember\pilot\pilot.cpp">
+      <Filter>samples\ember\pilot</Filter>
+    </ClCompile>
+    <ClCompile Include="samples\ember\replay\replay.cpp">
+      <Filter>samples\ember\replay</Filter>
+    </ClCompile>
+    <ClCompile Include="samples\ember\sounds\sounds.cpp">
+      <Filter>samples\ember\sounds</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
     </ClCompile>
@@ -932,6 +986,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
+      <Filter>src\graphics\offscreen</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
@@ -1094,6 +1151,9 @@
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\play\play.cpp">
+      <Filter>src\program\play</Filter>
     </ClCompile>
     <ClCompile Include="src\program\shading\shading.cpp">
       <Filter>src\program\shading</Filter>
@@ -1260,6 +1320,9 @@
     <ClCompile Include="src\stock\numbers\printing\printing.cpp">
       <Filter>src\stock\numbers\printing</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\numbers\random\random.cpp">
+      <Filter>src\stock\numbers\random</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
       <Filter>src\stock\numbers\tens</Filter>
     </ClCompile>
@@ -1289,6 +1352,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
+      <Filter>src\tests\ember_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
@@ -1415,6 +1481,24 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="samples\ember\arena\arena.h">
+      <Filter>samples\ember\arena</Filter>
+    </ClInclude>
+    <ClInclude Include="samples\ember\game\game.h">
+      <Filter>samples\ember\game</Filter>
+    </ClInclude>
+    <ClInclude Include="samples\ember\paint\paint.h">
+      <Filter>samples\ember\paint</Filter>
+    </ClInclude>
+    <ClInclude Include="samples\ember\pilot\pilot.h">
+      <Filter>samples\ember\pilot</Filter>
+    </ClInclude>
+    <ClInclude Include="samples\ember\replay\replay.h">
+      <Filter>samples\ember\replay</Filter>
+    </ClInclude>
+    <ClInclude Include="samples\ember\sounds\sounds.h">
+      <Filter>samples\ember\sounds</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
     </ClInclude>
@@ -1552,6 +1636,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\offscreen\offscreen.h">
+      <Filter>src\graphics\offscreen</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
@@ -1735,6 +1822,9 @@
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\play\play.h">
+      <Filter>src\program\play</Filter>
     </ClInclude>
     <ClInclude Include="src\program\shading\shading.h">
       <Filter>src\program\shading</Filter>
@@ -1925,6 +2015,9 @@
     <ClInclude Include="src\stock\numbers\printing\printing.h">
       <Filter>src\stock\numbers\printing</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\numbers\random\random.h">
+      <Filter>src\stock\numbers\random</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\numbers\tens\tens.h">
       <Filter>src\stock\numbers\tens</Filter>
     </ClInclude>
@@ -1957,6 +2050,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ember_tests\ember_tests.h">
+      <Filter>src\tests\ember_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>

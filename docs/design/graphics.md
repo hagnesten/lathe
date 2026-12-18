@@ -79,4 +79,4 @@ Every drawer has golden tests on the reference backend (exact pictures) and comp
 
 ## The stage 1 sample
 
-A small complete game written directly against these interfaces, before the world exists: sprites, shapes, text, sound, keyboard and gamepad. It proves the frame loop, pacing at the monitor's refresh rate, and the budgets above. It lives in `samples/first` and is rewritten as modules in stage 2.
+A small complete game written directly against these interfaces, before the world exists: shapes, text, sound, keyboard and gamepad, a fixed tick and replays. It proves the frame loop and the budgets above. It is Ember, in `samples/ember` ([manual](../manual/samples.md)), and is rewritten as modules in stage 2.

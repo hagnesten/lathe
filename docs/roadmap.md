@@ -29,7 +29,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Console, clock, process, arguments | Done |
 | Child processes: arguments, pipes, time limits, kill on close | Done |
 | Self-test runner with a leak check per test | Done |
-| Arenas, pools, maps, sets, rings, sorting, hashing, random | Not started |
+| Arenas, pools, maps, sets, rings, sorting, hashing, random | In progress: stable and radix sorting, the 64-bit key lookup, seeded PCG32 random streams |
 | Number parsing and shortest round-trip number writing | Done |
 | Math: scalar functions (rounding, exact remainders, blending, safe conversions) | Done |
 | Math: own sin, cos, exp, log, pow and the other elementary functions | Done |
@@ -94,7 +94,16 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Glyphs: distance-field text for scaled and 3D text | Not started |
 | Canvas: immediate drawing over the drawers, box clips, transforms | Done |
 | Canvas: clips of any shape through the stencil | Not started |
+| Drawing a canvas frame offscreen into pixels | Done |
 | `lathe --capture` | Done |
+
+## Stage 1: sample game
+
+| Piece | State |
+| --- | --- |
+| Ember: rules with a fixed tick, autopilot, screens, shapes and text, sounds made by code, keyboard | Done |
+| Ember: replays with a final state hash that matches in debug and release, fuzzing with random input | Done |
+| Ember: gamepads | Not started |
 
 ## Stage 1: text
 

@@ -27,6 +27,12 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
+    <ClCompile Include="samples\ember\arena\arena.cpp" />
+    <ClCompile Include="samples\ember\game\game.cpp" />
+    <ClCompile Include="samples\ember\paint\paint.cpp" />
+    <ClCompile Include="samples\ember\pilot\pilot.cpp" />
+    <ClCompile Include="samples\ember\replay\replay.cpp" />
+    <ClCompile Include="samples\ember\sounds\sounds.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
@@ -68,6 +74,7 @@
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
+    <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
@@ -122,6 +129,7 @@
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
+    <ClCompile Include="src\program\play\play.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
     <ClCompile Include="src\shade\calls\calls.cpp" />
@@ -177,6 +185,7 @@
     <ClCompile Include="src\stock\numbers\big\big.cpp" />
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp" />
     <ClCompile Include="src\stock\numbers\printing\printing.cpp" />
+    <ClCompile Include="src\stock\numbers\random\random.cpp" />
     <ClCompile Include="src\stock\numbers\tens\tens.cpp" />
     <ClCompile Include="src\stock\strings\paths\paths.cpp" />
     <ClCompile Include="src\stock\strings\text\text.cpp" />
@@ -187,6 +196,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
+    <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
@@ -230,6 +240,12 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="samples\ember\arena\arena.h" />
+    <ClInclude Include="samples\ember\game\game.h" />
+    <ClInclude Include="samples\ember\paint\paint.h" />
+    <ClInclude Include="samples\ember\pilot\pilot.h" />
+    <ClInclude Include="samples\ember\replay\replay.h" />
+    <ClInclude Include="samples\ember\sounds\sounds.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
     <ClInclude Include="src\code\reflect\problems\problems.h" />
@@ -276,6 +292,7 @@
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
+    <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
@@ -337,6 +354,7 @@
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
+    <ClInclude Include="src\program\play\play.h" />
     <ClInclude Include="src\program\shading\shading.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
@@ -400,6 +418,7 @@
     <ClInclude Include="src\stock\numbers\big\big.h" />
     <ClInclude Include="src\stock\numbers\parsing\parsing.h" />
     <ClInclude Include="src\stock\numbers\printing\printing.h" />
+    <ClInclude Include="src\stock\numbers\random\random.h" />
     <ClInclude Include="src\stock\numbers\tens\tens.h" />
     <ClInclude Include="src\stock\strings\paths\paths.h" />
     <ClInclude Include="src\stock\strings\text\text.h" />
@@ -411,6 +430,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
+    <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
