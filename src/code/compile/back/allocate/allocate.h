@@ -3,7 +3,7 @@
 #include "code/compile/back/machine/machine.h"
 #include "stock/strings/writer/writer.h"
 
-#define ALLOCATE_MOST_OPERANDS 8
+#define ALLOCATE_MOST_OPERANDS 48
 
 namespace code {
 

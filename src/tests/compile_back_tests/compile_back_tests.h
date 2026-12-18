@@ -64,6 +64,8 @@ namespace tests {
 
 	void generated_code_keeps_values_across_calls_and_spills ( check& report );
 
+	void generated_code_keeps_floats_and_saved_registers_across_calls ( check& report );
+
 	void generated_code_guards_stack_arrays ( check& report );
 
 	void compile_back_tests ( suite& into );

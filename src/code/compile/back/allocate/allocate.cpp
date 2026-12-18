@@ -430,6 +430,9 @@ void code::allocate_fixed ( allocate_state& s ) {
 				if ( machine_is_virtual ( reg ) )
 					continue;
 
+				if ( MACHINE_SAVED_MASK & ( 1u << reg ) )
+					f.saved |= 1u << reg;
+
 				if ( open [ reg ] >= 0 ) {
 
 					allocate_segment& made = s.fixed [ reg ].emplace ( );

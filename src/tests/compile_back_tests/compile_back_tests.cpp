@@ -503,6 +503,62 @@ void tests::generated_code_keeps_values_across_calls_and_spills ( check& report 
 
 }
 
+void tests::generated_code_keeps_floats_and_saved_registers_across_calls ( check& report ) {
+
+	const char* letters =
+		"inline float clamp ( float v, float low, float high ) { return v < low ? low : v > high ? high : v; }\n"
+		"float spread ( float a, float b, float c, float d ) { float x = clamp ( a, -1.0f, 1.0f ); float y = clamp ( b, -1.0f, 1.0f ); float z = clamp ( c, -1.0f, 1.0f ); float w = clamp ( d, -1.0f, 1.0f ); return x * 1000.0f + y * 100.0f + z * 10.0f + w; }\n"
+		"struct block { int values [ 64 ] = { }; };\n"
+		"int copies ( const block& from, int n ) { block a = from; block b = a; int total = n; for ( int i = 0; i < 64; i++ ) total += a.values [ i ] + b.values [ i ]; return total; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using four_floats = float ( * ) ( float, float, float, float );
+		using block_int = int32_t ( * ) ( const int32_t*, int32_t );
+
+		four_floats spread = reinterpret_cast < four_floats > ( back_function ( program, "spread(float,float,float,float)" ) );
+		block_int copies = reinterpret_cast < block_int > ( back_function ( program, "copies(const block&,int)" ) );
+		int32_t values [ 64 ];
+		int32_t total = 7;
+		bool saved = false;
+
+		for ( int32_t i = 0; i < 64; i++ ) {
+
+			values [ i ] = i * 3 - 50;
+			total += 2 * values [ i ];
+
+		}
+
+		for ( const code::generated_function& one : program.made.functions ) {
+
+			if ( program.unit->module.symbols [ one.symbol ].name != "copies(const block&,int)" )
+				continue;
+
+			bool rsi = false;
+			bool rdi = false;
+
+			for ( int32_t i = 0; i < one.code.prologue && i < one.code.bytes.count ( ); i++ ) {
+
+				rsi = rsi || one.code.bytes [ i ] == 0x56;
+				rdi = rdi || one.code.bytes [ i ] == 0x57;
+
+			}
+
+			saved = rsi && rdi;
+
+		}
+
+		report.expect ( spread ( 0.5f, -2.0f, 3.0f, 0.25f ) == 410.25f, "floats kept across calls are not left in xmm1 to xmm5, which calls may change" );
+		report.same ( copies ( values, 7 ), total, "large copies run" );
+		report.expect ( saved, "a function that copies with rsi and rdi saves them, as the Windows rules ask" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::generated_code_guards_stack_arrays ( check& report ) {
 
 	const char* letters = "int array_sum ( int extra ) { int values [ 5 ] = { 1, 2, 3, 4, 5 }; int s = extra; for ( int v : values ) s += v; return s; }\nint plain ( int x ) { return x + 1; }\n";
@@ -550,6 +606,7 @@ void tests::compile_back_tests ( suite& into ) {
 	into.add ( "generated_code_passes_and_returns_by_the_windows_rules", generated_code_passes_and_returns_by_the_windows_rules );
 	into.add ( "generated_code_handles_control_flow_and_lambdas", generated_code_handles_control_flow_and_lambdas );
 	into.add ( "generated_code_keeps_values_across_calls_and_spills", generated_code_keeps_values_across_calls_and_spills );
+	into.add ( "generated_code_keeps_floats_and_saved_registers_across_calls", generated_code_keeps_floats_and_saved_registers_across_calls );
 	into.add ( "generated_code_guards_stack_arrays", generated_code_guards_stack_arrays );
 
 }
