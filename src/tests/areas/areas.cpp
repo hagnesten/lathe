@@ -12,6 +12,7 @@
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/os_tests/os_tests.h"
+#include "tests/pads_tests/pads_tests.h"
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/printing_tests/printing_tests.h"
 #include "tests/reading_tests/reading_tests.h"
@@ -39,6 +40,7 @@ void tests::areas_add ( suite& into ) {
 	mixer_tests ( into );
 	numbers_tests ( into );
 	os_tests ( into );
+	pads_tests ( into );
 	picture_tests ( into );
 	printing_tests ( into );
 	reading_tests ( into );

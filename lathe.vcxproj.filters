@@ -133,6 +133,30 @@
     <Filter Include="src\os\devices">
       <UniqueIdentifier>{020F30E3-AC65-0EBA-DED2-788D041E434B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\devices\hid">
+      <UniqueIdentifier>{181E645C-8405-8FF9-2177-D8CFA076818D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\hid\report_descriptor">
+      <UniqueIdentifier>{E74917FE-C33E-22E2-C601-8DEB838F24CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads">
+      <UniqueIdentifier>{5518366C-8B46-AEC5-1839-220DA97F56F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads\generic">
+      <UniqueIdentifier>{CC2A8427-FBE7-983C-02EA-B9D79682BB59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads\pad_layout">
+      <UniqueIdentifier>{C0EE16E3-E469-D210-1261-BE1E89408FA4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads\pad_state">
+      <UniqueIdentifier>{47CC411A-9B32-8B71-B9C0-3A672F514210}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads\sony">
+      <UniqueIdentifier>{3F5C0E77-32FB-5F98-DA21-E95F603D8FAA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads\switch_pro">
+      <UniqueIdentifier>{065A605C-4EA9-EE62-92A5-34E2D291F51A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\devices\sound_device">
       <UniqueIdentifier>{95D263FA-2BD6-BF46-7CFE-A780A3FD2625}</UniqueIdentifier>
     </Filter>
@@ -514,6 +538,9 @@
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\pads_tests">
+      <UniqueIdentifier>{B1BC5E45-7CC7-0297-8D66-49842B541794}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
@@ -635,6 +662,24 @@
     </ClCompile>
     <ClCompile Include="src\jobs\queue\queue.cpp">
       <Filter>src\jobs\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
+      <Filter>src\os\devices\hid\report_descriptor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\pads\generic\generic.cpp">
+      <Filter>src\os\devices\pads\generic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\pads\pad_layout\pad_layout.cpp">
+      <Filter>src\os\devices\pads\pad_layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\pads\pad_state\pad_state.cpp">
+      <Filter>src\os\devices\pads\pad_state</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\pads\sony\sony.cpp">
+      <Filter>src\os\devices\pads\sony</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\pads\switch_pro\switch_pro.cpp">
+      <Filter>src\os\devices\pads\switch_pro</Filter>
     </ClCompile>
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
       <Filter>src\os\devices\sound_device</Filter>
@@ -906,6 +951,9 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\pads_tests\pads_tests.cpp">
+      <Filter>src\tests\pads_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
     </ClCompile>
@@ -1039,6 +1087,24 @@
     </ClInclude>
     <ClInclude Include="src\jobs\queue\queue.h">
       <Filter>src\jobs\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
+      <Filter>src\os\devices\hid\report_descriptor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\generic\generic.h">
+      <Filter>src\os\devices\pads\generic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\pad_layout\pad_layout.h">
+      <Filter>src\os\devices\pads\pad_layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\pad_state\pad_state.h">
+      <Filter>src\os\devices\pads\pad_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\sony\sony.h">
+      <Filter>src\os\devices\pads\sony</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\switch_pro\switch_pro.h">
+      <Filter>src\os\devices\pads\switch_pro</Filter>
     </ClInclude>
     <ClInclude Include="src\os\devices\sound_device\sound_device.h">
       <Filter>src\os\devices\sound_device</Filter>
@@ -1348,6 +1414,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pads_tests\pads_tests.h">
+      <Filter>src\tests\pads_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
