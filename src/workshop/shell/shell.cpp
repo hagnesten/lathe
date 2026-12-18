@@ -10,6 +10,8 @@
 #include "workshop/views/content/content.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
+#include "workshop/browsing/browsing.h"
+#include "gui/widgets/field/field.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -37,6 +39,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.layout = &made.layout;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
+	at.finding = &made.finding;
 	dock_workspace_2d ( made.layout );
 
 }
@@ -85,6 +88,14 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.context.open && ( ui.keys.escape || ( ( started || ( ui.pointer.right && !ui.was_right ) ) && !gui::nodes_over_block ( ui ) ) ) )
 		made.context.open = false;
 
+	if ( made.finding && made.finder_shown && ( ui.keys.escape || ( started && !gui::nodes_over_block ( ui ) ) ) ) {
+
+		made.finding = false;
+		made.finder_shown = false;
+		ui.focus = 0;
+
+	}
+
 	made.rows_building.clear ( );
 	made.rows_panel = -1;
 
@@ -103,6 +114,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_status ( made );
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
+	shell_finder ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );
 	gui::nodes_end ( ui );
@@ -691,6 +703,123 @@ void workshop::shell_context_menu ( shell& made ) {
 
 }
 
+void workshop::shell_finder ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	bool opening = made.finding && !made.finder_shown;
+
+	made.finder_shown = made.finding;
+
+	if ( !made.finding || !made.registry || !made.at )
+		return;
+
+	if ( opening ) {
+
+		made.finder_root = made.at->game ? browsing_root ( *made.at->game ) : stock::text ( );
+		made.finder_typed = stock::text ( );
+		finding_files ( made.finder_root, made.finder_files );
+
+	}
+
+	float width = stock::min ( SHELL_FINDER_WIDTH, ui.width - made.look.space * 4.0f );
+	int32_t box = gui::overlay ( ui, "finder", stock::round ( ( ui.width - width ) * 0.5f ), SHELL_BAR_HEIGHT + made.look.space * 2.0f, width, 0.0f, gui::tone::RAISED );
+
+	ui.nodes [ box ].padding = made.look.space;
+	ui.nodes [ box ].gap = made.look.space_small;
+	gui::blocking ( ui, box );
+
+	int32_t field = ui.nodes.count ( );
+	stock::text typed;
+	bool committed = gui::text_field ( ui, "find", made.finder_typed.get ( ), typed );
+
+	gui::field_hint ( ui, field, "Find actions, entities and files" );
+
+	if ( opening ) {
+
+		ui.focus = ui.nodes [ field ].id;
+		ui.editing = made.finder_start;
+		ui.caret = ui.editing.size ( );
+		made.finder_start = stock::text ( );
+
+	}
+
+	bool entered = committed && ui.keys.enter;
+
+	if ( committed )
+		made.finder_typed = typed;
+
+	stock::text query = ui.focus == ui.nodes [ field ].id ? ui.editing : made.finder_typed;
+	action_context here = *made.at;
+	stock::list < find_hit > hits;
+	const world::world* in = shell_world ( made );
+
+	here.selection.clear ( );
+
+	if ( made.selected )
+		here.selection.push ( made.selected );
+
+	finding_search ( *made.registry, here, in, made.doc ? made.doc->scene : 0, made.finder_root, made.finder_files, query.get ( ), hits );
+
+	int32_t picked = entered && !hits.empty ( ) && hits [ 0 ].ready ? 0 : -1;
+
+	for ( int32_t i = 0; i < hits.count ( ); i++ )
+		if ( gui::menu_item ( ui, hits [ i ].words.get ( ), hits [ i ].words.get ( ), hits [ i ].detail.get ( ), hits [ i ].ready, i ) )
+			picked = i;
+
+	if ( hits.empty ( ) )
+		gui::label ( ui, query.empty ( ) ? "Type to find" : "Nothing found", gui::tone::TEXT_DIM );
+
+	gui::end ( ui );
+
+	if ( picked < 0 )
+		return;
+
+	made.finding = false;
+	made.finder_shown = false;
+	ui.focus = 0;
+	shell_finder_pick ( made, hits [ picked ] );
+
+}
+
+void workshop::shell_finder_pick ( shell& made, const find_hit& hit ) {
+
+	if ( hit.kind == FINDING_ENTITY ) {
+
+		made.selected = hit.id;
+
+		const world::world* in = shell_world ( made );
+		world::entity one = in ? world::scenes_find ( *in, hit.id ) : world::entity ( );
+
+		if ( one.valid ( ) )
+			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( naming_title ( *in, one ) ).get ( ) );
+
+		return;
+
+	}
+
+	if ( hit.kind == FINDING_FILE ) {
+
+		made.content_folder = stock::path_parent ( hit.path );
+		made.content_picked = hit.path;
+		shell_show ( made, dock_view::CONTENT );
+
+		return;
+
+	}
+
+	if ( hit.asks ) {
+
+		made.console_wants = hit.line;
+		shell_show ( made, dock_view::CONSOLE );
+
+		return;
+
+	}
+
+	shell_act ( made, hit.line.get ( ) );
+
+}
+
 void workshop::shell_row_marks ( shell& made ) {
 
 	gui::context& ui = made.ui;
@@ -715,7 +844,7 @@ void workshop::shell_row_marks ( shell& made ) {
 
 	ui.nodes [ ghost ].padding = made.look.space_small;
 	ui.nodes [ ghost ].inset = made.look.space_small;
-	gui::label ( ui, one.valid ( ) ? views_entity_title ( *in, one ).get ( ) : "" );
+	gui::label ( ui, one.valid ( ) ? naming_title ( *in, one ).get ( ) : "" );
 	gui::end ( ui );
 
 }

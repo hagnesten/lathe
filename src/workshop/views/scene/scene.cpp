@@ -149,7 +149,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 		if ( one.valid ( ) ) {
 
-			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( views_entity_title ( *in, one ) ).get ( ) );
+			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( naming_title ( *in, one ) ).get ( ) );
 
 			double wx = 0.0;
 			double wy = 0.0;
@@ -220,7 +220,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		const char* done = made.drag.mode == SCENE_TURN ? "turned " : made.drag.mode == SCENE_SIZE ? "sized " : "moved ";
 
 		if ( made.drag.moved && journal_end ( *made.doc ) && moved.valid ( ) )
-			shell_say ( made, stock::text ( stock::writer ( ).add ( done ).add ( views_entity_title ( *in, moved ) ).get ( ) ).get ( ) );
+			shell_say ( made, stock::text ( stock::writer ( ).add ( done ).add ( naming_title ( *in, moved ) ).get ( ) ).get ( ) );
 
 		made.drag = scene_drag ( );
 
@@ -396,7 +396,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	for ( int32_t c = 0; c < 4; c++ )
 		reach = stock::max ( reach, points [ c ] [ 0 ] - sx );
 
-	views_scene_words ( made, paint, views_entity_title ( in, one ).get ( ), stock::round ( sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, gui::tone::TEXT ) );
+	views_scene_words ( made, paint, naming_title ( in, one ).get ( ), stock::round ( sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, gui::tone::TEXT ) );
 
 }
 

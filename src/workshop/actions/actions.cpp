@@ -3,6 +3,7 @@
 #include "workshop/playing/playing.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/finding/finding.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -647,6 +648,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	add ( "game_ship", "Ship game", "Builds the open project's game code optimized and writes a folder that runs the game on its own, with the scene as it is now.", "Game/Ship", "", "build export package release bundle", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT, false, shipping_game, stock::move ( ship ) );
 	arranging_register ( registry );
 	browsing_register ( registry );
+	finding_register ( registry );
 
 }
 

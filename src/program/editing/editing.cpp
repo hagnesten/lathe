@@ -132,6 +132,15 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( shot && option_given ( arguments, "--ship" ) )
 			workshop::shell_act ( *made, "game_ship" );
 
+		const char* find = shot ? option_value ( arguments, "--find" ) : nullptr;
+
+		if ( find ) {
+
+			made->finding = true;
+			made->finder_start = stock::text ( find );
+
+		}
+
 		const char* content = option_value ( arguments, "--content" );
 
 		if ( content && state.at.game ) {

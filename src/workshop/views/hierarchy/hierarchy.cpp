@@ -46,7 +46,7 @@ void workshop::views_hierarchy ( shell& made ) {
 			if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene )
 				continue;
 
-			if ( filter.empty ( ) ? !world::hierarchy_parent ( in, one ).valid ( ) : stock::contains_folded ( views_entity_title ( in, one ).get ( ), filter.get ( ) ) )
+			if ( filter.empty ( ) ? !world::hierarchy_parent ( in, one ).valid ( ) : stock::contains_folded ( naming_title ( in, one ).get ( ), filter.get ( ) ) )
 				shown.push ( one );
 
 		}
@@ -123,7 +123,7 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 	gui::context& ui = made.ui;
 	const world::world& in = *shell_world ( made );
 	uint64_t id = world::scene_key ( in, one );
-	stock::text name = views_entity_title ( in, one );
+	stock::text name = naming_title ( in, one );
 	stock::writer key;
 	bool started = ui.pointer.down && !ui.was_down;
 	bool right = ui.pointer.right && !ui.was_right;
@@ -248,7 +248,7 @@ stock::text workshop::views_entity_name ( const world::world& in, world::entity 
 	stock::writer name;
 	int32_t shown = 0;
 
-	name.add ( views_entity_title ( in, one ) );
+	name.add ( naming_title ( in, one ) );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ) && shown < 2; type++ ) {
 
@@ -261,26 +261,5 @@ stock::text workshop::views_entity_name ( const world::world& in, world::entity 
 	}
 
 	return stock::text ( name.get ( ), name.size ( ) );
-
-}
-
-stock::text workshop::views_entity_title ( const world::world& in, world::entity one ) {
-
-	const uint8_t* cell = in.types.name >= 0 ? world::world_read ( in, one, in.types.name ) : nullptr;
-
-	if ( cell ) {
-
-		world::store_handle handle;
-
-		stock::bytes_copy ( &handle, cell, sizeof ( world::store_handle ) );
-
-		const char* written = world::store_text ( in.data, handle );
-
-		if ( written && written [ 0 ] )
-			return stock::text ( written );
-
-	}
-
-	return stock::text ( stock::writer ( ).add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull ).get ( ) );
 
 }

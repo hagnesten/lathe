@@ -350,10 +350,12 @@
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
+    <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
+    <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
@@ -736,10 +738,12 @@
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
+    <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
+    <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />

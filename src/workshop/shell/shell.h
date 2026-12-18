@@ -11,6 +11,7 @@
 #include "workshop/docking/docking.h"
 #include "workshop/shipping/shipping.h"
 #include "workshop/listing/listing.h"
+#include "workshop/finding/finding.h"
 
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
@@ -22,6 +23,7 @@
 #define SHELL_CURSOR_ACROSS 1
 #define SHELL_CURSOR_DOWN 2
 #define SHELL_MENU_NONE -1
+#define SHELL_FINDER_WIDTH 640.0f
 
 namespace workshop {
 
@@ -146,6 +148,12 @@ namespace workshop {
 		int32_t rows_panel = -1;
 		dock_box rows_box;
 		context_menu context;
+		bool finding = false;
+		bool finder_shown = false;
+		stock::text finder_typed;
+		stock::list < stock::text > finder_files;
+		stock::text finder_root;
+		stock::text finder_start;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;
@@ -199,6 +207,10 @@ namespace workshop {
 	void shell_menu_pick ( shell& made, const menu_entry& entry );
 
 	void shell_context_menu ( shell& made );
+
+	void shell_finder ( shell& made );
+
+	void shell_finder_pick ( shell& made, const find_hit& hit );
 
 	void shell_row_marks ( shell& made );
 

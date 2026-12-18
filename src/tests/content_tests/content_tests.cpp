@@ -2,6 +2,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/finding/finding.h"
 #include "workshop/project/project.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
@@ -169,10 +170,92 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 
 }
 
+void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &opened;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t rocket = workshop::journal_create ( bench.doc );
+
+	workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( rocket ).add ( " name=Rocket" ).get ( ) ).get ( ) );
+
+	stock::list < stock::text > files;
+	stock::list < workshop::find_hit > hits;
+
+	workshop::finding_files ( game, files );
+	report.expect ( files.count ( ) == 5 && files.find ( stock::text ( "module/rules.cpp" ) ) >= 0, "the finder knows every file of the game, by its place in the game's folder, leaving out dotted names" );
+
+	workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, "rules", hits );
+	report.expect ( hits.count ( ) == 2 && hits [ 0 ].kind == FINDING_FILE && hits [ 0 ].words == "rules.cpp" && hits [ 0 ].detail == "file  module/rules.cpp", "it finds files by name" );
+
+	workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, "rock", hits );
+	report.expect ( hits.count ( ) == 1 && hits [ 0 ].kind == FINDING_ENTITY && hits [ 0 ].id == rocket, "entities by name" );
+
+	workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, "undo", hits );
+	report.expect ( !hits.empty ( ) && hits [ 0 ].kind == FINDING_ACTION && hits [ 0 ].words == "Undo" && hits [ 0 ].detail == "action  Ctrl+Z" && hits [ 0 ].line == "edit_undo", "and actions by name, title or keyword, with their shortcuts" );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( workshop::shell_shortcut ( made, "Ctrl+K" ) && made.finding, "Ctrl+K opens the finder, through finder_open" );
+
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.finder_shown && shell_hinted ( made, "Find actions" ) && made.ui.focus == shell_hinted ( made, "Find actions" )->id && shell_node ( made, gui::node_kind::TEXT, "Type to find" ), "over the editor, its field ready to type in" );
+
+	made.ui.keys.typed = stock::text ( "Rock" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_menu_item ( made, "Rocket" ) && shell_menu_item ( made, "Rocket" )->hint.starts ( "entity  @" ), "what is found is listed as it is typed" );
+
+	made.ui.keys.enter = true;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !made.finding && made.selected == rocket && made.status == "Selected Rocket", "Enter picks the first: an entity is selected" );
+
+	workshop::shell_shortcut ( made, "Ctrl+K" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	made.ui.keys.typed = stock::text ( "hero" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	if ( !report.expect ( shell_menu_item ( made, "hero.png" ) != nullptr, "files are found as their names are typed" ) )
+		return;
+
+	shell_click ( made, gui::node_kind::MENU_ITEM, "hero.png" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !made.finding && made.content_picked == stock::path_join ( game, "art/hero.png" ) && made.content_folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ), "a file is shown in the Content view, picked, even when the finder opens again right after a pick" );
+
+	workshop::shell_shortcut ( made, "Ctrl+K" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	made.ui.keys.escape = true;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !made.finding, "and Escape closes it" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::content_tests ( suite& into ) {
 
 	into.add ( "content_lists_folders_first_with_kinds", content_lists_folders_first_with_kinds );
 	into.add ( "content_actions_list_and_show", content_actions_list_and_show );
 	into.add ( "content_view_browses_the_game_folder", content_view_browses_the_game_folder );
+	into.add ( "content_finder_finds_actions_entities_and_files", content_finder_finds_actions_entities_and_files );
 
 }

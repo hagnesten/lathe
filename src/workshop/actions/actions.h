@@ -69,6 +69,7 @@ namespace workshop {
 		stock::text workspaces;
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;
+		bool* finding = nullptr;
 
 	};
 

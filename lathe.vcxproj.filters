@@ -1225,6 +1225,9 @@
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\finding">
+      <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\hub">
       <UniqueIdentifier>{7AB6DE79-71E9-1BF7-AF4D-2424C473B8CF}</UniqueIdentifier>
     </Filter>
@@ -1236,6 +1239,9 @@
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\naming">
+      <UniqueIdentifier>{B260EB76-B11D-10DA-C954-8F3A88259107}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
@@ -2313,6 +2319,9 @@
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\finding\finding.cpp">
+      <Filter>src\workshop\finding</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\hub\hub.cpp">
       <Filter>src\workshop\hub</Filter>
     </ClCompile>
@@ -2324,6 +2333,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\naming\naming.cpp">
+      <Filter>src\workshop\naming</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
@@ -3467,6 +3479,9 @@
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\finding\finding.h">
+      <Filter>src\workshop\finding</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\hub\hub.h">
       <Filter>src\workshop\hub</Filter>
     </ClInclude>
@@ -3478,6 +3493,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\naming\naming.h">
+      <Filter>src\workshop\naming</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>
