@@ -300,6 +300,50 @@ void tests::navigation_ramp_joins_two_floors ( check& report ) {
 
 }
 
+void tests::navigation_heights_follow_a_ramp_to_its_ends ( check& report ) {
+
+	navigation::source_set scene;
+	navigation::mesh built;
+	float worst = 0.0f;
+	int32_t missed = 0;
+
+	navigation_box ( scene, -15.0f, -1.0f, -15.0f, 15.0f, 0.0f, 15.0f, 1 );
+	navigation_box ( scene, -10.0f, 0.0f, -3.0f, -4.0f, 1.0f, 3.0f, 2 );
+	navigation_slab ( scene, -4.0f, 1.0f, 0.0f, 0.0f, -1.5f, 1.5f, 3 );
+	navigation_build ( scene, built );
+
+	navigation::mesh_view view = navigation::mesh_view_of ( built );
+
+	for ( int32_t row = -2; row <= 2; row++ ) {
+
+		for ( int32_t step = 0; step <= 60; step++ ) {
+
+			float x = 2.0f - static_cast < float > ( step ) * 0.125f;
+			float z = static_cast < float > ( row ) * 0.4f;
+			float wanted = stock::clamp ( -x * 0.25f, 0.0f, 1.0f );
+			int32_t found = navigation::queries_locate ( view, { x, wanted, z }, 0.3f, 0.3f );
+
+			if ( found < 0 ) {
+
+				missed++;
+
+				continue;
+
+			}
+
+			worst = stock::max ( worst, stock::abs ( navigation::queries_height ( view, found, { x, wanted, z } ) - wanted ) );
+
+		}
+
+	}
+
+	stock::writer line;
+
+	line.add ( "along a ramp from the ground up to a platform, the mesh's height is the ground's within 6 cm at every point, the ramp's thin ends included, worst " ).real ( worst );
+	report.expect ( missed == 0 && worst < 0.06f, line.get ( ) );
+
+}
+
 void tests::navigation_radius_closes_a_narrow_gap ( check& report ) {
 
 	navigation::source_set narrow;
@@ -510,6 +554,7 @@ void tests::navigation_tests ( suite& into ) {
 	into.add ( "navigation_voxels_leave_out_low_ceilings", navigation_voxels_leave_out_low_ceilings );
 	into.add ( "navigation_floor_with_a_hole_walks_around_it", navigation_floor_with_a_hole_walks_around_it );
 	into.add ( "navigation_ramp_joins_two_floors", navigation_ramp_joins_two_floors );
+	into.add ( "navigation_heights_follow_a_ramp_to_its_ends", navigation_heights_follow_a_ramp_to_its_ends );
 	into.add ( "navigation_radius_closes_a_narrow_gap", navigation_radius_closes_a_narrow_gap );
 	into.add ( "navigation_polygons_are_convex_and_linked_both_ways", navigation_polygons_are_convex_and_linked_both_ways );
 	into.add ( "navigation_tiles_join_at_their_edges", navigation_tiles_join_at_their_edges );

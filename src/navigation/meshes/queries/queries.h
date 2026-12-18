@@ -43,6 +43,8 @@ namespace navigation {
 
 	float queries_height ( const mesh_view& in, int32_t polygon, stock::vector3 point );
 
+	float queries_fan_height ( const mesh_view& in, int32_t polygon, stock::vector3 point );
+
 	stock::vector3 queries_on_segment ( stock::vector3 point, stock::vector3 from, stock::vector3 to );
 
 	stock::vector3 queries_closest_on ( const mesh_view& in, int32_t polygon, stock::vector3 point, bool& inside );

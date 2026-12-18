@@ -116,7 +116,46 @@ float navigation::queries_height ( const mesh_view& in, int32_t polygon, stock::
 
 	}
 
-	return total > QUERIES_WEIGHT_LEAST ? sum / total : plane;
+	return total > QUERIES_WEIGHT_LEAST ? sum / total : queries_fan_height ( in, polygon, point );
+
+}
+
+float navigation::queries_fan_height ( const mesh_view& in, int32_t polygon, stock::vector3 point ) {
+
+	const mesh_polygon& one = in.polygons [ polygon ];
+	stock::vector3 a = queries_corner ( in, polygon, 0 );
+	float best = -stock::float_most;
+	float height = a.y;
+
+	for ( int32_t i = 1; i + 1 < one.count; i++ ) {
+
+		stock::vector3 b = queries_corner ( in, polygon, i );
+		stock::vector3 c = queries_corner ( in, polygon, i + 1 );
+		float area = queries_side ( a, b, c );
+
+		if ( !( area > 0.0f ) )
+			continue;
+
+		float wa = queries_side ( b, c, point ) / area;
+		float wb = queries_side ( c, a, point ) / area;
+		float wc = queries_side ( a, b, point ) / area;
+		float least = stock::min ( wa, stock::min ( wb, wc ) );
+
+		if ( !( least > best ) )
+			continue;
+
+		best = least;
+		wa = stock::max ( wa, 0.0f );
+		wb = stock::max ( wb, 0.0f );
+		wc = stock::max ( wc, 0.0f );
+
+		float total = wa + wb + wc;
+
+		height = total > 0.0f ? ( a.y * wa + b.y * wb + c.y * wc ) / total : a.y;
+
+	}
+
+	return height;
 
 }
 

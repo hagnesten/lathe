@@ -49,6 +49,8 @@ namespace tests {
 
 	void navigating_agents_reach_their_targets_and_stop ( check& report );
 
+	void navigating_agents_climb_a_ramp_onto_a_platform ( check& report );
+
 	void navigating_agents_keep_apart ( check& report );
 
 	void navigating_areas_and_links_steer_agents ( check& report );

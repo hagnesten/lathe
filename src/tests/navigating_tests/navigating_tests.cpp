@@ -419,6 +419,51 @@ void tests::navigating_agents_reach_their_targets_and_stop ( check& report ) {
 
 }
 
+void tests::navigating_agents_climb_a_ramp_onto_a_platform ( check& report ) {
+
+	navigating_bench bench;
+	world::world& game = bench.game;
+	const stock::quaternion tilt = { 0.0f, 0.0f, -0.12218f, 0.99251f };
+
+	navigating_bench_start ( bench );
+	navigating_box ( game, 0.0, -0.5, 0.0, 30.0f, 1.0f, 30.0f );
+	navigating_box ( game, -7.0, 0.5, 0.0, 6.0f, 1.0f, 6.0f );
+
+	world::entity ramp = navigating_box ( game, -2.0243, 0.403, 0.0, 4.1231f, 0.2f, 3.0f );
+
+	stock::bytes_copy ( world::world_add ( game, ramp, game.types.rotation ), &tilt, 16 );
+	navigating_mesh ( game );
+
+	world::entity walker = navigating_walker ( game, 6.0, 0.0, -7.0f, 0.0f );
+	lathe::nav_agent_3d sent = navigating_agent ( game, walker );
+	bool climbing = false;
+	bool smooth = true;
+	double last = 0.0;
+
+	sent.target = { -7.0f, 1.0f, 0.0f };
+	stock::bytes_copy ( world::world_write ( game, walker, game.types.nav_agent_3d ), &sent, sizeof ( sent ) );
+
+	for ( int32_t tick = 0; tick < 600 && navigating_agent ( game, walker ).state != lathe::NAV_AGENT_ARRIVED; tick++ ) {
+
+		navigating_run ( bench, 1 );
+
+		stock::vector3d at = navigating_where ( game, walker );
+
+		climbing = climbing || ( at.x > -3.5 && at.x < -0.5 && at.y > 0.2 && at.y < 0.8 );
+		smooth = smooth && stock::abs ( at.y - last ) < 0.1;
+		last = at.y;
+
+	}
+
+	stock::vector3d at = navigating_where ( game, walker );
+	stock::writer line;
+
+	line.add ( "an agent sent onto a platform walks up the ramp and stands on top of it, at " ).real ( at.x ).letter ( ' ' ).real ( at.y ).letter ( ' ' ).real ( at.z );
+	report.expect ( navigating_agent ( game, walker ).state == lathe::NAV_AGENT_ARRIVED && stock::abs ( at.x + 7.0 ) < 0.15 && stock::abs ( at.y - 1.0 ) < 0.08, line.get ( ) );
+	report.expect ( climbing && smooth, "rising with the ramp on the way, never jumping up or down" );
+
+}
+
 void tests::navigating_agents_keep_apart ( check& report ) {
 
 	navigating_bench bench;
@@ -855,6 +900,7 @@ void tests::navigating_tests ( suite& into ) {
 	into.add ( "navigating_mesh_builds_from_static_solids", navigating_mesh_builds_from_static_solids );
 	into.add ( "navigating_mesh_rebuilds_only_when_the_scene_changes", navigating_mesh_rebuilds_only_when_the_scene_changes );
 	into.add ( "navigating_agents_reach_their_targets_and_stop", navigating_agents_reach_their_targets_and_stop );
+	into.add ( "navigating_agents_climb_a_ramp_onto_a_platform", navigating_agents_climb_a_ramp_onto_a_platform );
 	into.add ( "navigating_agents_keep_apart", navigating_agents_keep_apart );
 	into.add ( "navigating_areas_and_links_steer_agents", navigating_areas_and_links_steer_agents );
 	into.add ( "navigating_agents_under_a_parent_and_lifted", navigating_agents_under_a_parent_and_lifted );

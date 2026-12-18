@@ -33,6 +33,8 @@ namespace tests {
 
 	void navigation_ramp_joins_two_floors ( check& report );
 
+	void navigation_heights_follow_a_ramp_to_its_ends ( check& report );
+
 	void navigation_radius_closes_a_narrow_gap ( check& report );
 
 	void navigation_polygons_are_convex_and_linked_both_ways ( check& report );
