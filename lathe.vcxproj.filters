@@ -481,6 +481,9 @@
     <Filter Include="src\image\curves">
       <UniqueIdentifier>{66708FD9-4121-7AD6-E74E-635A7595BA29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\jpeg">
+      <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\output">
       <UniqueIdentifier>{004976AA-29D6-0651-5AC4-BEB0C09920D8}</UniqueIdentifier>
     </Filter>
@@ -1209,6 +1212,9 @@
     </Filter>
     <Filter Include="src\tests\journal_tests">
       <UniqueIdentifier>{B8DBC8EE-418A-DFD6-1BE7-D98567809CC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\jpeg_tests">
+      <UniqueIdentifier>{878EED1F-8989-38BA-624A-F18CDDDF7340}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\json_tests">
       <UniqueIdentifier>{F11A76B1-2EFF-3591-A83B-99BC5777B758}</UniqueIdentifier>
@@ -1941,6 +1947,9 @@
     <ClCompile Include="src\image\convert\convert.cpp">
       <Filter>src\image\convert</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\jpeg\jpeg.cpp">
+      <Filter>src\image\jpeg</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\picture\picture.cpp">
       <Filter>src\image\picture</Filter>
     </ClCompile>
@@ -2495,6 +2504,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp">
       <Filter>src\tests\journal_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp">
+      <Filter>src\tests\jpeg_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\json_tests\json_tests.cpp">
       <Filter>src\tests\json_tests</Filter>
@@ -3242,6 +3254,9 @@
     <ClInclude Include="src\image\curves\curves.h">
       <Filter>src\image\curves</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\jpeg\jpeg.h">
+      <Filter>src\image\jpeg</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\output\output.h">
       <Filter>src\image\output</Filter>
     </ClInclude>
@@ -3859,6 +3874,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\journal_tests\journal_tests.h">
       <Filter>src\tests\journal_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h">
+      <Filter>src\tests\jpeg_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\json_tests\json_tests.h">
       <Filter>src\tests\json_tests</Filter>

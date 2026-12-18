@@ -1,6 +1,7 @@
 #include "graphics/pictures/pictures.h"
 #include "gpu/frames/frames.h"
 #include "image/png/png.h"
+#include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
 #include "image/bmp/bmp.h"
 #include "image/convert/convert.h"
@@ -102,7 +103,7 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || os::file_load ( path, bytes ) != os::file_error::NONE )
 		return false;
 
-	bool fine = image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
+	bool fine = image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
 
 	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
 		return false;

@@ -150,6 +150,7 @@
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
+    <ClCompile Include="src\image\jpeg\jpeg.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
     <ClCompile Include="src\image\png\png.cpp" />
     <ClCompile Include="src\image\resize\resize.cpp" />
@@ -335,6 +336,7 @@
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
+    <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp" />
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
@@ -585,6 +587,7 @@
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\curves\curves.h" />
+    <ClInclude Include="src\image\jpeg\jpeg.h" />
     <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\picture\picture.h" />
     <ClInclude Include="src\image\png\png.h" />
@@ -791,6 +794,7 @@
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
+    <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h" />
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />

@@ -31,6 +31,7 @@
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/jpeg_tests/jpeg_tests.h"
 #include "tests/json_tests/json_tests.h"
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/lines_tests/lines_tests.h"
@@ -123,6 +124,7 @@ void tests::areas_add ( suite& into ) {
 	image_files_tests ( into );
 	jobs_tests ( into );
 	journal_tests ( into );
+	jpeg_tests ( into );
 	json_tests ( into );
 	keying_tests ( into );
 	lines_tests ( into );

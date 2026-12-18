@@ -9,6 +9,7 @@
 #include "stock/strings/paths/paths.h"
 #include "models/gltf/gltf.h"
 #include "image/png/png.h"
+#include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
 #include "image/bmp/bmp.h"
 #include "image/convert/convert.h"
@@ -654,7 +655,7 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 	if ( image.bytes.empty ( ) )
 		return made;
 
-	bool fine = image::png_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::tga_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::bmp_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK;
+	bool fine = image::png_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::tga_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::bmp_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK;
 
 	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) || plain.width > MESH_PICTURE_SIDE || plain.height > MESH_PICTURE_SIDE )
 		return made;
