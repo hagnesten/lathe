@@ -590,6 +590,94 @@ void tests::known_places_are_found ( check& report ) {
 
 }
 
+void tests::paths_join_and_split_into_parent_name_stem_and_extension ( check& report ) {
+
+	report.same ( stock::path_join ( "a/b", "c.txt" ), "a/b/c.txt", "join adds one slash" );
+	report.same ( stock::path_join ( "a/b/", "c.txt" ), "a/b/c.txt", "join does not double a slash" );
+	report.same ( stock::path_join ( "", "c.txt" ), "c.txt", "join onto nothing is the name" );
+	report.same ( stock::path_join ( "a", "" ), "a", "joining nothing is the folder" );
+	report.same ( stock::path_join ( "a", "C:/x" ), "C:/x", "joining an absolute path gives that path" );
+	report.same ( stock::path_join ( "a", "game:/x" ), "game:/x", "joining a mount path gives that path" );
+	report.same ( stock::path_join ( "C:/", "x" ), "C:/x", "join onto a drive root" );
+	report.same ( stock::path_parent ( "a/b/c.txt" ), "a/b", "the parent drops the last part" );
+	report.same ( stock::path_parent ( "a/b/" ), "a", "a trailing slash is not a part" );
+	report.same ( stock::path_parent ( "a//b" ), "a", "repeated slashes go with the part" );
+	report.same ( stock::path_parent ( "a" ), "", "a bare name has no parent" );
+	report.same ( stock::path_parent ( "C:/a" ), "C:/", "the parent of a top folder is the drive root" );
+	report.same ( stock::path_parent ( "C:/" ), "C:/", "the parent of a root is the root" );
+	report.same ( stock::path_parent ( "/a" ), "/", "the parent under a slash root is the slash" );
+	report.same ( stock::path_parent ( "//server/share/x" ), "//server/share", "the parent in a network path stops at the share" );
+	report.same ( stock::path_parent ( "game:/textures/rock.png" ), "game:/textures", "mount paths have parents" );
+	report.same ( stock::path_name ( "a/b/c.txt" ), "c.txt", "the name is the last part" );
+	report.same ( stock::path_name ( "a/b/" ), "b", "the name ignores a trailing slash" );
+	report.same ( stock::path_name ( "c.txt" ), "c.txt", "a bare name is its own name" );
+	report.same ( stock::path_name ( "C:/" ), "", "a root has no name" );
+	report.same ( stock::path_stem ( "a/rock.tar.gz" ), "rock.tar", "the stem drops the last extension" );
+	report.same ( stock::path_extension ( "a/rock.tar.gz" ), "gz", "the extension is after the last dot, without it" );
+	report.same ( stock::path_extension ( "a.b/rock" ), "", "a dot in a folder is not an extension" );
+	report.same ( stock::path_stem ( ".hidden" ), ".hidden", "a leading dot is not an extension" );
+	report.same ( stock::path_extension ( ".hidden" ), "", "so there is no extension" );
+	report.same ( stock::path_extension ( "end." ), "", "a trailing dot gives no extension" );
+	report.same ( stock::path_stem ( ".." ), "..", "dot dot is its own stem" );
+
+}
+
+void tests::paths_normalize_dots_and_slashes ( check& report ) {
+
+	const char* given [ ] = { "a/./b", "a/b/../c", "a//b///c", "a\\b\\c", "a/b/", "./a", "../a/../../b", "a/..", ".", "", "C:/a/../..", "C:\\x\\.\\y\\..", "/a/../../b", "//server/share/a/../b", "//server/share", "game:/textures/../sounds//hit.wav", "C:", "C:a/../b" };
+	const char* wanted [ ] = { "a/b", "a/c", "a/b/c", "a/b/c", "a/b", "a", "../../b", ".", ".", "", "C:/", "C:/x", "/b", "//server/share/b", "//server/share", "game:/sounds/hit.wav", "C:", "C:b" };
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( sizeof ( given ) / sizeof ( given [ 0 ] ) ); i++ ) {
+
+		stock::writer what;
+
+		what.add ( "normalizing " ).add ( given [ i ] );
+		report.same ( stock::path_normalize ( given [ i ] ), wanted [ i ], what.get ( ) );
+
+	}
+
+}
+
+void tests::paths_know_absolute_from_relative ( check& report ) {
+
+	report.expect ( stock::path_is_absolute ( "C:/a" ), "a drive path is absolute" );
+	report.expect ( stock::path_is_absolute ( "c:/" ), "a drive root is absolute" );
+	report.expect ( stock::path_is_absolute ( "/a" ), "a slash root is absolute" );
+	report.expect ( stock::path_is_absolute ( "//server/share" ), "a network path is absolute" );
+	report.expect ( stock::path_is_absolute ( "game:/a" ), "a mount path is absolute" );
+	report.expect ( !stock::path_is_absolute ( "a/b" ), "a plain path is relative" );
+	report.expect ( !stock::path_is_absolute ( "./a" ), "a dot path is relative" );
+	report.expect ( !stock::path_is_absolute ( "C:a" ), "a drive path without a slash is relative" );
+	report.expect ( !stock::path_is_absolute ( "" ), "nothing is relative" );
+	report.expect ( !stock::path_is_absolute ( "a b:/x" ), "a space ends a mount name" );
+
+}
+
+void tests::paths_relative_to_a_base ( check& report ) {
+
+	stock::text out;
+
+	report.expect ( stock::path_relative_to ( "C:/a/b/c.txt", "C:/a", out ), "a path below its base is relative" );
+	report.same ( out, "b/c.txt", "the relative path walks down" );
+	report.expect ( stock::path_relative_to ( "C:/a/x", "C:/a/b/c", out ), "a sibling path is relative" );
+	report.same ( out, "../../x", "the relative path walks up then down" );
+	report.expect ( stock::path_relative_to ( "C:/a", "c:/a/", out ), "drive letters match in any case" );
+	report.same ( out, ".", "the same folder is a dot" );
+	report.expect ( stock::path_relative_to ( "C:\\a\\.\\b", "C:/a/z/..", out ), "both sides are normalized first" );
+	report.same ( out, "b", "after normalizing" );
+	report.expect ( stock::path_relative_to ( "a/b", "a", out ), "relative paths relate too" );
+	report.same ( out, "b", "relative under relative" );
+	report.expect ( stock::path_relative_to ( "x", ".", out ), "a path relates to the dot folder" );
+	report.same ( out, "x", "relative to dot is itself" );
+	report.expect ( !stock::path_relative_to ( "D:/a", "C:/a", out ), "different drives do not relate" );
+	report.same ( out, "", "a failure leaves nothing" );
+	report.expect ( !stock::path_relative_to ( "C:/a", "a", out ), "absolute and relative do not relate" );
+	report.expect ( !stock::path_relative_to ( "a", "../b", out ), "a base above the start cannot be climbed out of" );
+	report.expect ( stock::path_relative_to ( "../a", "../b", out ), "shared leading climbs are fine" );
+	report.same ( out, "../a", "and relate" );
+
+}
+
 void tests::files_tests ( suite& into ) {
 
 	into.add ( "files_write_read_seek_and_truncate", files_write_read_seek_and_truncate );
@@ -608,5 +696,9 @@ void tests::files_tests ( suite& into ) {
 	into.add ( "folder_listings_are_sorted_and_carry_facts", folder_listings_are_sorted_and_carry_facts );
 	into.add ( "folder_walks_visit_the_whole_tree_in_order", folder_walks_visit_the_whole_tree_in_order );
 	into.add ( "known_places_are_found", known_places_are_found );
+	into.add ( "paths_join_and_split_into_parent_name_stem_and_extension", paths_join_and_split_into_parent_name_stem_and_extension );
+	into.add ( "paths_normalize_dots_and_slashes", paths_normalize_dots_and_slashes );
+	into.add ( "paths_know_absolute_from_relative", paths_know_absolute_from_relative );
+	into.add ( "paths_relative_to_a_base", paths_relative_to_a_base );
 
 }

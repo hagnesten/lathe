@@ -47,6 +47,14 @@ namespace tests {
 
 	void known_places_are_found ( check& report );
 
+	void paths_join_and_split_into_parent_name_stem_and_extension ( check& report );
+
+	void paths_normalize_dots_and_slashes ( check& report );
+
+	void paths_know_absolute_from_relative ( check& report );
+
+	void paths_relative_to_a_base ( check& report );
+
 	void files_tests ( suite& into );
 
 }

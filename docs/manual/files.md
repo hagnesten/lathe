@@ -8,6 +8,22 @@ Every path given to or returned by these calls is UTF-8 `stock::text` with forwa
 
 A path that is empty, holds a letter below 32, or is not valid UTF-8 is refused with `BAD_PATH` before the system sees it.
 
+## Path helpers
+
+`stock/strings/paths/paths.h`. Plain text work on the engine's path form; they touch no disk and name no system. Only `path_normalize` accepts backslashes; the others expect forward slashes.
+
+A path may start with a root: a drive or mount name with a slash (`C:/`, `game:/`), a lone slash (`/`), or a network share (`//server/share`). Such a path is absolute. A name and colon with no slash (`C:a`) is drive-relative and not absolute.
+
+| Call | Gives |
+| --- | --- |
+| `path_join ( folder, name )` | `folder/name` with exactly one slash between; `name` alone when it is absolute or `folder` is empty. |
+| `path_parent ( path )` | Everything before the last part: `a/b/c.txt` gives `a/b`, `C:/a` gives `C:/`, a root gives itself, a bare name gives nothing. |
+| `path_name ( path )` | The last part: `c.txt`. A trailing slash is ignored. |
+| `path_stem ( path )`, `path_extension ( path )` | The name split at its last dot: `rock.tar` and `gz` for `rock.tar.gz`. A leading dot (`.hidden`) or a trailing dot is not an extension. The extension has no dot. |
+| `path_normalize ( path )` | Backslashes become slashes, repeated slashes collapse, `.` parts go, `..` removes the part before it. Under a root, `..` above the root is dropped; in a relative path it is kept (`../../b`). A trailing slash goes. A path that reduces to nothing is `.`. |
+| `path_is_absolute ( path )` | Whether it starts with a root as above. |
+| `path_relative_to ( path, base, out )` | The path written relative to the base (`../../x`), after normalizing both. False when the roots differ (drive letters compare in any case), one is absolute and the other not, or the base climbs above where the path starts. |
+
 ## Errors
 
 Every call returns an `os::file_error`. Nothing crashes on a missing, locked or wrong-kind path.
