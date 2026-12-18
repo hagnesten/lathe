@@ -9,6 +9,7 @@
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
+#include "os/window/dialogs/dialogs.h"
 #include "os/time/clock/clock.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "os/files/files/files.h"
@@ -944,6 +945,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 				pointer.inside = false;
 
+			} else if ( got.kind == os::event_kind::FILES_DROPPED ) {
+
+				stock::list < stock::text > dropped;
+
+				os::event_texts ( got, dropped );
+				workshop::shell_dropped ( made, dropped );
+
 			} else if ( made.captured ) {
 
 				if ( got.kind == os::event_kind::KEY_DOWN && got.pressed == os::key::ESCAPE )
@@ -1001,6 +1009,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( quit )
 			break;
+
+		if ( made.import_asked ) {
+
+			stock::list < stock::text > picked;
+
+			made.import_asked = false;
+
+			if ( shown && feed.empty ( ) && os::dialog_open_files ( shown, "Import files", made.content_folder, picked ) )
+				workshop::shell_dropped ( made, picked );
+
+		}
 
 		for ( ; zoom_wheel >= 1.0f; zoom_wheel -= 1.0f )
 			workshop::shell_act ( made, "zoom_in" );

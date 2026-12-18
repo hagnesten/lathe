@@ -1,0 +1,48 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "content/ids/ids.h"
+#include "content/kinds/kinds.h"
+
+#define SIDECARS_ENDING ".asset"
+#define SIDECARS_HEADER "lathe asset 1"
+#define SIDECARS_BYTES_MOST 65536
+
+namespace content {
+
+	struct asset_setting {
+
+		stock::text name;
+		stock::text value;
+
+	};
+
+	struct sidecar {
+
+		asset_id id;
+		asset_kind kind = asset_kind::NONE;
+		stock::list < asset_setting > settings;
+
+	};
+
+	stock::text sidecars_path ( const stock::text& source );
+
+	bool sidecars_is ( const stock::text& path );
+
+	stock::text sidecars_source ( const stock::text& path );
+
+	stock::text sidecars_text ( const sidecar& from );
+
+	bool sidecars_parse ( const char* letters, int32_t size, sidecar& out, stock::text& why );
+
+	bool sidecars_load ( const stock::text& source, sidecar& out, stock::text& why );
+
+	bool sidecars_save ( const stock::text& source, const sidecar& from, stock::text& why );
+
+	const char* sidecars_setting ( const sidecar& from, const char* name, const char* fallback );
+
+	void sidecars_set ( sidecar& into, const char* name, const char* value );
+
+}

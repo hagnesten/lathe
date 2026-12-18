@@ -75,9 +75,45 @@ The view reads its folder and the tree again every 60 frames, so files made outs
 | --- | --- |
 | `content_list [folder=path]` | Lists a folder inside the game's folder, the game's folder when left out: one line for each entry with its kind, its size in bytes and its name, separated by tabs. Needs an open project |
 | `content_show folder=path` | Shows a folder inside the game's folder in the Content view. Needs the editor's window |
+| `scene_open path=file.scene` | Saves the open scene and opens another in its place. It works in the editor and over `lathe --mcp`, refuses the scene already open, a file it cannot read and anything not ending in `.scene`, and leaves the open scene as it was when the new one does not load. Shipping ships whichever scene is open |
 
 A folder is named from the game's folder (`folder=module/rules`) or in full. Either way it must stay inside the game's folder: `..` may step back up within it but not out of it.
-| `scene_open path=file.scene` | Saves the open scene and opens another in its place. It works in the editor and over `lathe --mcp`, refuses the scene already open, a file it cannot read and anything not ending in `.scene`, and leaves the open scene as it was when the new one does not load. Shipping ships whichever scene is open |
+
+### Importing files
+
+Files come into the game in three ways, all through the `content_import` action:
+
+- Drag files or folders from Explorer onto the editor window, anywhere on it. They are copied into the folder the Content view shows, and the view comes to the front with the first one picked.
+- Click Import in the Content view's bar, or Game > Import. The system's file dialog picks the files, and they go the same way. Linux has no file dialog yet: drag the files in, or use the action.
+- Run `content_import files="C:/Downloads/rock.png|C:/Downloads/trees" folder=art` from the console, `lathe do` or MCP. The paths are split by `|`.
+
+A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
+
+Every picture (PNG, JPEG, TGA, BMP, HDR), model (glTF, GLB), sound (WAV) and font (TTF, OTF, TTC) gets an asset file beside it, with `.asset` added to its name:
+
+```
+lathe asset 1
+id "da338c6702f824be7394661de440497e"
+kind picture
+```
+
+The id is 128 random bits from the system, written as 32 hex digits. It never changes, so check the asset files in with the files they sit beside. Import settings go below it as `setting name "value"` lines. The Content view does not show asset files. A file imported together with its asset file, from another Lathe game, keeps its id and its settings.
+
+The editor scans the game's folder (`content_scan`) when a project opens and after every import. Hidden folders and the `build` folder are left out.
+
+| The scan finds | It does |
+| --- | --- |
+| A picture, model, sound or font with no asset file | Writes one with a new id |
+| A file moved or renamed outside the editor, with its old asset file left behind | Moves that asset file beside it when the file's name is the same, so it keeps its id |
+| Two files with the same id, after a copy made with its asset file | The file the last scan saw at that path keeps the id; the other gets a new one |
+| An asset file it cannot read | Says so in the console and writes a new one |
+| An asset file whose file is gone | Removes it |
+
+| Action | Does |
+| --- | --- |
+| `content_import files=paths [folder=path]` | Copies files and folders into a folder of the game, the one the Content view shows when left out, else the game's folder, and writes their asset files. The value has a line for each file brought in: its new path, its kind and its id, separated by tabs. A file that is missing or cannot be copied is named in the message. Needs an open project |
+| `content_scan` | Scans the game's folder as above. The message counts the assets and what it changed; the value has a line for each asset with its id, kind and path from the game's folder. Needs an open project |
+| `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 
 The picture above is `lathe --editor --project samples/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view.
 

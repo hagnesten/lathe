@@ -78,6 +78,11 @@
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
+    <ClCompile Include="src\content\database\database.cpp" />
+    <ClCompile Include="src\content\ids\ids.cpp" />
+    <ClCompile Include="src\content\importing\importing.cpp" />
+    <ClCompile Include="src\content\kinds\kinds.cpp" />
+    <ClCompile Include="src\content\sidecars\sidecars.cpp" />
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp" />
     <ClCompile Include="src\fonts\file\cff\cff.cpp" />
     <ClCompile Include="src\fonts\file\cmap\cmap.cpp" />
@@ -207,6 +212,7 @@
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp" />
     <ClCompile Include="src\os\process\spawn\spawn.cpp" />
     <ClCompile Include="src\os\process\subsystem\subsystem.cpp" />
+    <ClCompile Include="src\os\random\entropy\entropy.cpp" />
     <ClCompile Include="src\os\start\runtime\runtime.cpp" />
     <ClCompile Include="src\os\threading\address_wait\address_wait.cpp" />
     <ClCompile Include="src\os\threading\events\events.cpp" />
@@ -217,6 +223,7 @@
     <ClCompile Include="src\os\window\appearance\appearance.cpp" />
     <ClCompile Include="src\os\window\clipboard\clipboard.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
+    <ClCompile Include="src\os\window\dialogs\dialogs.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
     <ClCompile Include="src\os\window\window\window.cpp" />
@@ -340,6 +347,7 @@
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp" />
+    <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
@@ -453,6 +461,7 @@
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
+    <ClCompile Include="src\workshop\imports\imports.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
@@ -555,6 +564,11 @@
     <ClInclude Include="src\code\reflect\problems\problems.h" />
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
+    <ClInclude Include="src\content\database\database.h" />
+    <ClInclude Include="src\content\ids\ids.h" />
+    <ClInclude Include="src\content\importing\importing.h" />
+    <ClInclude Include="src\content\kinds\kinds.h" />
+    <ClInclude Include="src\content\sidecars\sidecars.h" />
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h" />
     <ClInclude Include="src\fonts\file\cff\cff.h" />
     <ClInclude Include="src\fonts\file\cmap\cmap.h" />
@@ -691,6 +705,7 @@
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h" />
     <ClInclude Include="src\os\process\spawn\spawn.h" />
     <ClInclude Include="src\os\process\subsystem\subsystem.h" />
+    <ClInclude Include="src\os\random\entropy\entropy.h" />
     <ClInclude Include="src\os\start\runtime\runtime.h" />
     <ClInclude Include="src\os\threading\address_wait\address_wait.h" />
     <ClInclude Include="src\os\threading\events\events.h" />
@@ -701,6 +716,7 @@
     <ClInclude Include="src\os\window\appearance\appearance.h" />
     <ClInclude Include="src\os\window\clipboard\clipboard.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
+    <ClInclude Include="src\os\window\dialogs\dialogs.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\window\window.h" />
@@ -708,6 +724,7 @@
     <ClInclude Include="src\os\window\window_feed\window_feed.h" />
     <ClInclude Include="src\os\window\window_input\window_input.h" />
     <ClInclude Include="src\os\windows\desktop\desktop.h" />
+    <ClInclude Include="src\os\windows\dialogs\dialogs.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
     <ClInclude Include="src\os\windows\frame\frame.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
@@ -847,6 +864,7 @@
     <ClInclude Include="src\tests\actions_tests\actions_tests.h" />
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h" />
+    <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
@@ -961,6 +979,7 @@
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
+    <ClInclude Include="src\workshop\imports\imports.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />

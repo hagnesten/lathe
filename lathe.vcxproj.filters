@@ -205,6 +205,24 @@
     <Filter Include="src\code\reflect\tokens">
       <UniqueIdentifier>{67148411-7E2D-91E9-56A3-E1C1E940789F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content">
+      <UniqueIdentifier>{229FA851-2E56-3D26-76FE-59FB1420D18C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\database">
+      <UniqueIdentifier>{7D5153AF-193A-48BE-7898-6BB6C3B82049}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\ids">
+      <UniqueIdentifier>{2803A3F3-068D-70BC-B697-15C30D804686}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\importing">
+      <UniqueIdentifier>{0062EE06-B81C-B912-89D2-C5A3EE2EB462}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\kinds">
+      <UniqueIdentifier>{D69A07A8-C424-5813-5FD6-58CCA8277DF5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\sidecars">
+      <UniqueIdentifier>{83BFA34A-B90D-5AF1-6680-FC131EA3F0A9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts">
       <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
     </Filter>
@@ -697,6 +715,12 @@
     <Filter Include="src\os\process\subsystem">
       <UniqueIdentifier>{E419CF2E-5CFB-5308-8BB0-EAB573329818}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\random">
+      <UniqueIdentifier>{EADC8A30-D53D-EB3D-720C-80E2D57F6628}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\random\entropy">
+      <UniqueIdentifier>{2078428F-32BE-42D9-D0D5-ED9BABFFECDD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\start">
       <UniqueIdentifier>{225434FA-EBBF-11F9-B4C6-961938A2D46D}</UniqueIdentifier>
     </Filter>
@@ -739,6 +763,9 @@
     <Filter Include="src\os\window\cursors">
       <UniqueIdentifier>{E27A9C98-FDA1-A5F0-888F-323ED90587E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\dialogs">
+      <UniqueIdentifier>{522AD6FB-133B-9FDD-B181-4DACCE1BF976}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\keys">
       <UniqueIdentifier>{E9954AAE-5987-0A4D-B265-461A5670D89F}</UniqueIdentifier>
     </Filter>
@@ -762,6 +789,9 @@
     </Filter>
     <Filter Include="src\os\windows\desktop">
       <UniqueIdentifier>{21AC9FB9-8553-BF39-5FA5-C509E4E1D695}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\dialogs">
+      <UniqueIdentifier>{21684335-2D12-2849-9A03-836A40AC51A5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\files">
       <UniqueIdentifier>{F276ACEB-C640-6CA5-4157-A84D0EEFE02D}</UniqueIdentifier>
@@ -1258,6 +1288,9 @@
     <Filter Include="src\tests\arranging_tests">
       <UniqueIdentifier>{F7BED6C4-E8BE-0E03-A641-4E7919D5C131}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\assets_tests">
+      <UniqueIdentifier>{9F10E8C6-10D4-7055-947C-A6647F891C8F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\binary_tests">
       <UniqueIdentifier>{E454E0F5-C58F-4670-27DF-832D29BEC406}</UniqueIdentifier>
     </Filter>
@@ -1603,6 +1636,9 @@
     <Filter Include="src\workshop\hub">
       <UniqueIdentifier>{7AB6DE79-71E9-1BF7-AF4D-2424C473B8CF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\imports">
+      <UniqueIdentifier>{CD1FE8AF-EB91-A69D-9054-B2F7B37D8B61}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
     </Filter>
@@ -1904,6 +1940,21 @@
     </ClCompile>
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\database\database.cpp">
+      <Filter>src\content\database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\ids\ids.cpp">
+      <Filter>src\content\ids</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\importing\importing.cpp">
+      <Filter>src\content\importing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\kinds\kinds.cpp">
+      <Filter>src\content\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\sidecars\sidecars.cpp">
+      <Filter>src\content\sidecars</Filter>
     </ClCompile>
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp">
       <Filter>src\fonts\builtin\pixel</Filter>
@@ -2292,6 +2343,9 @@
     <ClCompile Include="src\os\process\subsystem\subsystem.cpp">
       <Filter>src\os\process\subsystem</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\random\entropy\entropy.cpp">
+      <Filter>src\os\random\entropy</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\start\runtime\runtime.cpp">
       <Filter>src\os\start\runtime</Filter>
     </ClCompile>
@@ -2321,6 +2375,9 @@
     </ClCompile>
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
       <Filter>src\os\window\cursors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\dialogs\dialogs.cpp">
+      <Filter>src\os\window\dialogs</Filter>
     </ClCompile>
     <ClCompile Include="src\os\window\keys\keys.cpp">
       <Filter>src\os\window\keys</Filter>
@@ -2691,6 +2748,9 @@
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp">
       <Filter>src\tests\arranging_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\assets_tests\assets_tests.cpp">
+      <Filter>src\tests\assets_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp">
       <Filter>src\tests\binary_tests</Filter>
     </ClCompile>
@@ -3030,6 +3090,9 @@
     <ClCompile Include="src\workshop\hub\hub.cpp">
       <Filter>src\workshop\hub</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\imports\imports.cpp">
+      <Filter>src\workshop\imports</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
     </ClCompile>
@@ -3331,6 +3394,21 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\tokens\tokens.h">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\database\database.h">
+      <Filter>src\content\database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\ids\ids.h">
+      <Filter>src\content\ids</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\importing\importing.h">
+      <Filter>src\content\importing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\kinds\kinds.h">
+      <Filter>src\content\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\sidecars\sidecars.h">
+      <Filter>src\content\sidecars</Filter>
     </ClInclude>
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h">
       <Filter>src\fonts\builtin\pixel</Filter>
@@ -3740,6 +3818,9 @@
     <ClInclude Include="src\os\process\subsystem\subsystem.h">
       <Filter>src\os\process\subsystem</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\random\entropy\entropy.h">
+      <Filter>src\os\random\entropy</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\start\runtime\runtime.h">
       <Filter>src\os\start\runtime</Filter>
     </ClInclude>
@@ -3770,6 +3851,9 @@
     <ClInclude Include="src\os\window\cursors\cursors.h">
       <Filter>src\os\window\cursors</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\dialogs\dialogs.h">
+      <Filter>src\os\window\dialogs</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\keys\keys.h">
       <Filter>src\os\window\keys</Filter>
     </ClInclude>
@@ -3790,6 +3874,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\desktop\desktop.h">
       <Filter>src\os\windows\desktop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\dialogs\dialogs.h">
+      <Filter>src\os\windows\dialogs</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\files\files.h">
       <Filter>src\os\windows\files</Filter>
@@ -4208,6 +4295,9 @@
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h">
       <Filter>src\tests\arranging_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\assets_tests\assets_tests.h">
+      <Filter>src\tests\assets_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\binary_tests\binary_tests.h">
       <Filter>src\tests\binary_tests</Filter>
     </ClInclude>
@@ -4549,6 +4639,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\hub\hub.h">
       <Filter>src\workshop\hub</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\imports\imports.h">
+      <Filter>src\workshop\imports</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>

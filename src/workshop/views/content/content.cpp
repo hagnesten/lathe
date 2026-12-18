@@ -71,6 +71,8 @@ void workshop::views_content ( shell& made ) {
 	gui::size ( ui, bar, 0.0f, CONTENT_BAR );
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	views_content_crumbs ( made, root );
+	if ( shell_tool ( made, "Import", "content_import_pick", gui::glyph::ADD, gui::tone::TEXT ) )
+		shell_act ( made, "content_import_pick" );
 
 	int32_t search = ui.nodes.count ( );
 	stock::text typed;

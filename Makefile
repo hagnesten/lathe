@@ -84,6 +84,11 @@ SOURCES = \
 	src/code/reflect/problems/problems.cpp \
 	src/code/reflect/source/source.cpp \
 	src/code/reflect/tokens/tokens.cpp \
+	src/content/database/database.cpp \
+	src/content/ids/ids.cpp \
+	src/content/importing/importing.cpp \
+	src/content/kinds/kinds.cpp \
+	src/content/sidecars/sidecars.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
 	src/fonts/file/cff/cff.cpp \
 	src/fonts/file/cmap/cmap.cpp \
@@ -217,6 +222,7 @@ SOURCES = \
 	src/os/process/machine_lock/machine_lock.cpp \
 	src/os/process/spawn/spawn.cpp \
 	src/os/process/subsystem/subsystem.cpp \
+	src/os/random/entropy/entropy.cpp \
 	src/os/start/runtime/runtime.cpp \
 	src/os/threading/address_wait/address_wait.cpp \
 	src/os/threading/events/events.cpp \
@@ -227,6 +233,7 @@ SOURCES = \
 	src/os/window/appearance/appearance.cpp \
 	src/os/window/clipboard/clipboard.cpp \
 	src/os/window/cursors/cursors.cpp \
+	src/os/window/dialogs/dialogs.cpp \
 	src/os/window/keys/keys.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/window/window.cpp \
@@ -349,6 +356,7 @@ SOURCES = \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
+	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
@@ -462,6 +470,7 @@ SOURCES = \
 	src/workshop/finding/finding.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/hub/hub.cpp \
+	src/workshop/imports/imports.cpp \
 	src/workshop/journal/journal.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/listing/listing.cpp \
@@ -564,6 +573,11 @@ HEADERS = \
 	src/code/reflect/problems/problems.h \
 	src/code/reflect/source/source.h \
 	src/code/reflect/tokens/tokens.h \
+	src/content/database/database.h \
+	src/content/ids/ids.h \
+	src/content/importing/importing.h \
+	src/content/kinds/kinds.h \
+	src/content/sidecars/sidecars.h \
 	src/fonts/builtin/pixel/pixel.h \
 	src/fonts/file/cff/cff.h \
 	src/fonts/file/cmap/cmap.h \
@@ -707,6 +721,7 @@ HEADERS = \
 	src/os/process/machine_lock/machine_lock.h \
 	src/os/process/spawn/spawn.h \
 	src/os/process/subsystem/subsystem.h \
+	src/os/random/entropy/entropy.h \
 	src/os/start/runtime/runtime.h \
 	src/os/threading/address_wait/address_wait.h \
 	src/os/threading/events/events.h \
@@ -717,6 +732,7 @@ HEADERS = \
 	src/os/window/appearance/appearance.h \
 	src/os/window/clipboard/clipboard.h \
 	src/os/window/cursors/cursors.h \
+	src/os/window/dialogs/dialogs.h \
 	src/os/window/keys/keys.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/window/window.h \
@@ -852,6 +868,7 @@ HEADERS = \
 	src/tests/actions_tests/actions_tests.h \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
+	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/build_tests/build_tests.h \
@@ -966,6 +983,7 @@ HEADERS = \
 	src/workshop/finding/finding.h \
 	src/workshop/handling/handling.h \
 	src/workshop/hub/hub.h \
+	src/workshop/imports/imports.h \
 	src/workshop/journal/journal.h \
 	src/workshop/keying/keying.h \
 	src/workshop/listing/listing.h \

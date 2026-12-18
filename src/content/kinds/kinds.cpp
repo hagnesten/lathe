@@ -1,0 +1,40 @@
+#include "content/kinds/kinds.h"
+#include "stock/strings/paths/paths.h"
+
+content::asset_kind content::kinds_of ( const stock::text& path ) {
+
+	const char* endings [ 14 ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "gltf", "glb", "wav", "ttf", "otf", "ttc", "asset", "" };
+	asset_kind kinds [ 14 ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::NONE, asset_kind::NONE };
+	stock::text ending = stock::path_extension ( path );
+
+	if ( ending.empty ( ) )
+		return asset_kind::NONE;
+
+	for ( int32_t i = 0; i < 13; i++ )
+		if ( stock::equal_folded ( ending.get ( ), endings [ i ] ) )
+			return kinds [ i ];
+
+	return asset_kind::NONE;
+
+}
+
+const char* content::kinds_name ( asset_kind kind ) {
+
+	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font" };
+	int32_t at = static_cast < int32_t > ( kind );
+
+	return at >= 0 && at < KINDS_COUNT ? names [ at ] : "none";
+
+}
+
+content::asset_kind content::kinds_named ( const char* letters, int32_t size ) {
+
+	stock::text named ( letters ? letters : "", letters ? size : 0 );
+
+	for ( int32_t i = 0; i < KINDS_COUNT; i++ )
+		if ( named == kinds_name ( static_cast < asset_kind > ( i ) ) )
+			return static_cast < asset_kind > ( i );
+
+	return asset_kind::NONE;
+
+}

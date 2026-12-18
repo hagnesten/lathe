@@ -1,0 +1,351 @@
+#include "tests/assets_tests/assets_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/content_tests/content_tests.h"
+#include "content/ids/ids.h"
+#include "content/kinds/kinds.h"
+#include "content/sidecars/sidecars.h"
+#include "content/database/database.h"
+#include "content/importing/importing.h"
+#include "workshop/actions/actions.h"
+#include "workshop/imports/imports.h"
+#include "workshop/listing/listing.h"
+#include "workshop/project/project.h"
+#include "os/random/entropy/entropy.h"
+#include "os/window/dialogs/dialogs.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::assets_bench ( stock::text& root, stock::text& game ) {
+
+	if ( os::folder_temp_make ( "lathe-assets", root ) != os::file_error::NONE )
+		return false;
+
+	game = stock::path_normalize ( stock::path_join ( root, "Game" ) );
+
+	const char* folders [ 7 ] = { "", "art", "sounds", "module", ".hidden", "build", "art/deep" };
+
+	for ( const char* folder : folders )
+		os::folder_create ( folder [ 0 ] ? stock::path_join ( game, folder ) : game );
+
+	build_write ( game, "art/hero.png", "hero" );
+	build_write ( game, "art/tiles.PNG", "tiles" );
+	build_write ( game, "art/deep/coin.png", "coin" );
+	build_write ( game, "sounds/jump.wav", "jump" );
+	build_write ( game, "module/rules.cpp", "int rules;\n" );
+	build_write ( game, ".hidden/secret.png", "kept out" );
+	build_write ( game, "build/made.png", "kept out" );
+
+	return true;
+
+}
+
+void tests::asset_ids_are_random_and_read_back ( check& report ) {
+
+	uint8_t first [ 64 ] = { };
+	uint8_t second [ 64 ] = { };
+	bool differ = false;
+
+	report.expect ( os::entropy_fill ( first, 64 ) && os::entropy_fill ( second, 64 ), "the system gives random bytes" );
+
+	for ( int32_t i = 0; i < 64; i++ )
+		differ = differ || first [ i ] != second [ i ];
+
+	report.expect ( differ && os::entropy_fill ( first, 0 ) && !os::entropy_fill ( nullptr, 4 ), "two draws differ, an empty draw is fine and no buffer is refused" );
+
+	content::asset_id a;
+	content::asset_id b;
+	content::asset_id back;
+
+	content::ids_make ( a );
+	content::ids_make ( b );
+
+	stock::text written = content::ids_text ( a );
+
+	report.expect ( !content::ids_empty ( a ) && !content::ids_same ( a, b ) && written.size ( ) == IDS_LETTERS, "ids are 128 random bits written as 32 hex digits" );
+	report.expect ( content::ids_read ( written.get ( ), written.size ( ), back ) && content::ids_same ( back, a ), "and read back the same" );
+	report.expect ( content::ids_text ( content::asset_id { 0x0123456789abcdefull, 0x1ull } ) == "0123456789abcdef0000000000000001", "the high word comes first with leading zeros kept" );
+	report.expect ( !content::ids_read ( "0123", 4, back ) && !content::ids_read ( "0123456789abcdef000000000000000g", 32, back ) && !content::ids_read ( "00000000000000000000000000000000", 32, back ), "short text, a letter that is not hex and the empty id are refused" );
+
+	content::asset_id mesh = content::ids_part ( a, stock::text ( "mesh Body" ) );
+
+	report.expect ( content::ids_same ( mesh, content::ids_part ( a, stock::text ( "mesh Body" ) ) ) && !content::ids_same ( mesh, content::ids_part ( a, stock::text ( "mesh Head" ) ) ) && !content::ids_same ( mesh, content::ids_part ( b, stock::text ( "mesh Body" ) ) ), "a part's id comes from its file's id and its name, the same every time" );
+
+}
+
+void tests::asset_sidecars_round_trip_and_refuse_bad_text ( check& report ) {
+
+	content::sidecar made;
+	content::sidecar back;
+	stock::text why;
+
+	made.id = content::asset_id { 0xfeedfacecafebeefull, 0x0011223344556677ull };
+	made.kind = content::asset_kind::PICTURE;
+	content::sidecars_set ( made, "filter", "pixel" );
+	content::sidecars_set ( made, "note", "a \"quoted\" word" );
+	content::sidecars_set ( made, "filter", "smooth" );
+
+	stock::text written = content::sidecars_text ( made );
+
+	report.same ( written, "lathe asset 1\nid \"feedfacecafebeef0011223344556677\"\nkind picture\nsetting filter \"smooth\"\nsetting note \"a \\\"quoted\\\" word\"\n", "an asset file is lines: its id, kind and settings, a setting set twice kept once" );
+	report.expect ( content::sidecars_parse ( written.get ( ), written.size ( ), back, why ) && content::ids_same ( back.id, made.id ) && back.kind == content::asset_kind::PICTURE && back.settings.count ( ) == 2, why.get ( ) );
+	report.expect ( stock::text ( content::sidecars_setting ( back, "note", "" ) ) == "a \"quoted\" word" && stock::text ( content::sidecars_setting ( back, "gone", "fallback" ) ) == "fallback", "settings read back, and one that is not there gives the fallback" );
+
+	const char* crlf = "lathe asset 1\r\nid \"feedfacecafebeef0011223344556677\"\r\nkind sound\r\n";
+
+	report.expect ( content::sidecars_parse ( crlf, stock::length ( crlf ), back, why ) && back.kind == content::asset_kind::SOUND, "Windows line ends are read too" );
+
+	const char* wrong [ 5 ] = { "", "lathe scene 1\nid \"feedfacecafebeef0011223344556677\"\n", "lathe asset 2\nid \"feedfacecafebeef0011223344556677\"\n", "lathe asset 1\nkind picture\n", "lathe asset 1\nid \"feed\"\n" };
+	bool refused = true;
+
+	for ( const char* one : wrong )
+		refused = refused && !content::sidecars_parse ( one, stock::length ( one ), back, why ) && !why.empty ( );
+
+	report.expect ( refused, "no header, another header or version, no id or a short id are refused with a reason" );
+	report.expect ( content::sidecars_path ( stock::text ( "art/hero.png" ) ) == "art/hero.png.asset" && content::sidecars_is ( stock::text ( "art/hero.png.asset" ) ) && !content::sidecars_is ( stock::text ( ".asset" ) ) && content::sidecars_source ( stock::text ( "art/hero.png.asset" ) ) == "art/hero.png", "an asset file sits beside its file with .asset added" );
+
+}
+
+void tests::asset_kinds_come_from_endings ( check& report ) {
+
+	const char* names [ 12 ] = { "a.png", "b.JPG", "c.jpeg", "d.tga", "e.bmp", "f.hdr", "g.gltf", "h.GLB", "i.wav", "j.ttf", "k.otf", "l.ttc" };
+	content::asset_kind kinds [ 12 ] = { content::asset_kind::PICTURE, content::asset_kind::PICTURE, content::asset_kind::PICTURE, content::asset_kind::PICTURE, content::asset_kind::PICTURE, content::asset_kind::PICTURE, content::asset_kind::MODEL, content::asset_kind::MODEL, content::asset_kind::SOUND, content::asset_kind::FONT, content::asset_kind::FONT, content::asset_kind::FONT };
+	bool fine = true;
+
+	for ( int32_t i = 0; i < 12; i++ )
+		fine = fine && content::kinds_of ( stock::text ( names [ i ] ) ) == kinds [ i ];
+
+	report.expect ( fine, "pictures, models, sounds and fonts are known by their endings in any case" );
+	report.expect ( content::kinds_of ( stock::text ( "rules.cpp" ) ) == content::asset_kind::NONE && content::kinds_of ( stock::text ( "hero.png.asset" ) ) == content::asset_kind::NONE && content::kinds_of ( stock::text ( "png" ) ) == content::asset_kind::NONE && content::kinds_of ( stock::text ( ".png" ) ) == content::asset_kind::NONE, "code, asset files and names with no ending are not assets" );
+	report.expect ( content::kinds_named ( "model", 5 ) == content::asset_kind::MODEL && content::kinds_named ( "rock", 4 ) == content::asset_kind::NONE && stock::text ( content::kinds_name ( content::asset_kind::FONT ) ) == "font", "kinds have names that read back" );
+
+}
+
+void tests::content_scan_keeps_asset_ids ( check& report ) {
+
+	stock::text root;
+	stock::text game;
+	stock::text why;
+
+	if ( !report.expect ( assets_bench ( root, game ), "a game folder is made to scan" ) )
+		return;
+
+	content::asset_database base;
+	content::asset_scan scan;
+
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.found == 4 && scan.made == 4 && base.records.count ( ) == 4, why.get ( ) );
+
+	stock::text hero = stock::path_join ( game, "art/hero.png" );
+	stock::text tiles = stock::path_join ( game, "art/tiles.PNG" );
+	stock::text jump = stock::path_join ( game, "sounds/jump.wav" );
+
+	report.expect ( os::file_exists ( content::sidecars_path ( hero ) ) && os::file_exists ( content::sidecars_path ( jump ) ) && os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/deep/coin.png" ) ) ), "every picture and sound gets an asset file" );
+	report.expect ( !os::file_exists ( content::sidecars_path ( stock::path_join ( game, "module/rules.cpp" ) ) ) && !os::file_exists ( content::sidecars_path ( stock::path_join ( game, ".hidden/secret.png" ) ) ) && !os::file_exists ( content::sidecars_path ( stock::path_join ( game, "build/made.png" ) ) ), "but not code, hidden folders or the build folder" );
+
+	const content::asset_record* found = content::database_at ( base, hero );
+
+	if ( !report.expect ( found && found->kind == content::asset_kind::PICTURE, "the database finds an asset by its path" ) )
+		return;
+
+	content::asset_id hero_id = found->id;
+	int64_t written = 0;
+	int64_t later = 0;
+
+	report.expect ( content::database_find ( base, hero_id ) == found, "and by its id" );
+	os::file_modified ( content::sidecars_path ( hero ), written );
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.found == 4 && scan.made == 0 && scan.renewed == 0 && content::ids_same ( content::database_at ( base, hero )->id, hero_id ), "a second scan writes nothing and keeps every id" );
+	os::file_modified ( content::sidecars_path ( hero ), later );
+	report.expect ( later == written, "the asset file is not touched" );
+
+	os::folder_create ( stock::path_join ( game, "art/heroes" ) );
+	os::file_rename ( hero, stock::path_join ( game, "art/heroes/hero.png" ) );
+
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.adopted == 1 && scan.made == 0 && scan.dropped == 0, "a file moved without its asset file takes the one it left behind" );
+	found = content::database_at ( base, stock::path_join ( game, "art/heroes/hero.png" ) );
+	report.expect ( found && content::ids_same ( found->id, hero_id ) && !os::file_exists ( content::sidecars_path ( hero ) ), "so it keeps its id, and the left one is gone" );
+
+	stock::text copy = stock::path_join ( game, "art/tiles copy.png" );
+	content::asset_id tiles_id = content::database_at ( base, tiles )->id;
+
+	os::file_copy ( tiles, copy );
+	os::file_copy ( content::sidecars_path ( tiles ), content::sidecars_path ( copy ) );
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.renewed == 1 && scan.found == 5, "a file copied with its asset file gets a new id" );
+	report.expect ( content::database_at ( base, copy ) && content::database_at ( base, tiles ) && !content::ids_same ( content::database_at ( base, copy )->id, content::database_at ( base, tiles )->id ) && content::ids_same ( content::database_at ( base, tiles )->id, tiles_id ), "the first one by name keeps the old id" );
+
+	os::file_remove ( jump );
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.dropped == 1 && scan.found == 4 && !os::file_exists ( content::sidecars_path ( jump ) ), "an asset file whose file is gone is removed" );
+
+	os::file_save ( content::sidecars_path ( tiles ), "lathe asset 1\nid \"nonsense\"\n", 28 );
+	report.expect ( content::database_scan ( base, game, scan, why ) && scan.renewed == 1 && scan.problems.count ( ) == 1 && scan.problems [ 0 ].find ( "new id" ) >= 0, "a broken asset file is reported and given a new id" );
+
+	content::sidecar fixed;
+
+	report.expect ( content::sidecars_load ( tiles, fixed, why ) && fixed.kind == content::asset_kind::PICTURE && !content::ids_empty ( fixed.id ), "and written again whole" );
+	report.expect ( !content::database_scan ( base, stock::path_join ( game, "gone" ), scan, why ) && !why.empty ( ), "a folder that is not there cannot be scanned" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::content_import_copies_files_with_their_asset_files ( check& report ) {
+
+	stock::text root;
+	stock::text game;
+	stock::text why;
+
+	if ( !report.expect ( assets_bench ( root, game ), "a game folder is made to import into" ) )
+		return;
+
+	stock::text outside = stock::path_join ( root, "Downloads" );
+	stock::text art = stock::path_join ( game, "art" );
+
+	os::folder_create ( outside );
+	os::folder_create ( stock::path_join ( outside, "pack" ) );
+	os::folder_create ( stock::path_join ( outside, "pack/.git" ) );
+	build_write ( outside, "rock.png", "rock" );
+	build_write ( outside, "hero.png", "another hero" );
+	build_write ( outside, "notes.txt", "notes" );
+	build_write ( outside, "pack/tree.glb", "tree" );
+	build_write ( outside, "pack/.git/head.png", "kept out" );
+
+	stock::list < stock::text > files;
+	stock::list < content::import_result > done;
+
+	files.push ( stock::path_join ( outside, "rock.png" ) );
+	files.push ( stock::path_join ( outside, "hero.png" ) );
+	files.push ( stock::path_join ( outside, "notes.txt" ) );
+	files.push ( stock::path_join ( outside, "pack" ) );
+	files.push ( stock::path_join ( outside, "gone.png" ) );
+
+	int32_t fine = content::importing_files ( files, art, done );
+
+	report.same ( fine, 4, "four files come in and the missing one does not" );
+	report.expect ( os::file_exists ( stock::path_join ( art, "rock.png" ) ) && os::file_exists ( content::sidecars_path ( stock::path_join ( art, "rock.png" ) ) ), "a picture is copied with an asset file beside it" );
+	report.expect ( os::file_exists ( stock::path_join ( art, "hero 2.png" ) ) && os::file_exists ( content::sidecars_path ( stock::path_join ( art, "hero 2.png" ) ) ), "a taken name gets a number" );
+	report.expect ( os::file_exists ( stock::path_join ( art, "notes.txt" ) ) && !os::file_exists ( content::sidecars_path ( stock::path_join ( art, "notes.txt" ) ) ), "a file that is not an asset is copied as it is" );
+	report.expect ( os::file_exists ( stock::path_join ( art, "pack/tree.glb" ) ) && os::file_exists ( content::sidecars_path ( stock::path_join ( art, "pack/tree.glb" ) ) ) && !os::file_exists ( stock::path_join ( art, "pack/.git" ) ), "a folder comes in whole, hidden folders left out" );
+
+	bool missing = false;
+
+	for ( const content::import_result& one : done )
+		missing = missing || ( !one.fine && one.why.find ( "does not exist" ) >= 0 );
+
+	report.expect ( missing, "a file that is not there is reported" );
+
+	content::sidecar carried;
+
+	carried.id = content::asset_id { 0x1111111111111111ull, 0x2222222222222222ull };
+	carried.kind = content::asset_kind::PICTURE;
+	content::sidecars_set ( carried, "filter", "pixel" );
+	content::sidecars_save ( stock::path_join ( outside, "rock.png" ), carried, why );
+	files.clear ( );
+	files.push ( stock::path_join ( outside, "rock.png" ) );
+	files.push ( content::sidecars_path ( stock::path_join ( outside, "rock.png" ) ) );
+	report.same ( content::importing_files ( files, stock::path_join ( game, "sounds" ), done ), 1, "a file brought with its asset file comes in once" );
+
+	content::sidecar kept;
+
+	report.expect ( content::sidecars_load ( stock::path_join ( game, "sounds/rock.png" ), kept, why ) && content::ids_same ( kept.id, carried.id ) && stock::text ( content::sidecars_setting ( kept, "filter", "" ) ) == "pixel", "and keeps its id and settings" );
+
+	files.clear ( );
+	files.push ( stock::path_join ( art, "hero.png" ) );
+	report.expect ( content::importing_files ( files, art, done ) == 1 && done [ 0 ].to == stock::path_join ( art, "hero.png" ) && os::file_exists ( content::sidecars_path ( stock::path_join ( art, "hero.png" ) ) ) && !os::file_exists ( stock::path_join ( art, "hero 3.png" ) ), "a file already in the folder is not copied, only given its asset file" );
+
+	files.clear ( );
+	files.push ( art );
+	report.expect ( content::importing_files ( files, stock::path_join ( art, "deep" ), done ) == 0 && !done [ 0 ].fine && done [ 0 ].why.find ( "holds the folder" ) >= 0, "a folder is not imported into itself" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::content_import_action_brings_files_into_the_game ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+	stock::text outside = stock::path_join ( root, "Elsewhere" );
+	workshop::action_registry registry;
+	workshop::action_context at;
+	stock::text shown;
+
+	os::folder_create ( outside );
+	build_write ( outside, "coin.png", "coin" );
+	build_write ( outside, "theme.wav", "theme" );
+	workshop::actions_builtin ( registry );
+	at.game = &opened;
+
+	stock::list < stock::text > files;
+
+	files.push ( stock::path_join ( outside, "coin.png" ) );
+	files.push ( stock::path_join ( outside, "theme.wav" ) );
+
+	stock::text line = workshop::imports_line ( files, stock::text ( "sounds" ) );
+	workshop::action_result done = workshop::actions_command ( registry, at, line.get ( ) );
+
+	report.expect ( done.fine && done.message.starts ( "imported 2 files into " ) && done.message.ends ( stock::path_join ( game, "sounds" ).get ( ) ), done.message.get ( ) );
+	report.expect ( done.value.starts ( stock::path_join ( game, "sounds/coin.png" ).get ( ) ) && done.value.find ( "\tpicture\t" ) > 0 && done.value.find ( "\tsound\t" ) > 0, done.value.get ( ) );
+
+	at.content = &shown;
+	shown = stock::path_join ( game, "art" );
+	files.pop ( );
+	done = workshop::actions_command ( registry, at, workshop::imports_line ( files, stock::text ( ) ).get ( ) );
+	report.expect ( done.fine && os::file_exists ( stock::path_join ( game, "art/coin.png" ) ), "with no folder named, files go to the folder the Content view shows" );
+
+	stock::list < workshop::listing_entry > listed;
+
+	report.expect ( workshop::listing_read ( stock::path_join ( game, "art" ), listed, why ) && listed.count ( ) == 2 && listed [ 0 ].name == "coin.png" && listed [ 1 ].name == "hero.png", "the Content view does not show asset files" );
+
+	workshop::action_result outside_folder = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "content_import files=\"" ).add ( stock::path_join ( outside, "coin.png" ) ).add ( "\" folder=\"" ).add ( outside ).letter ( '"' ).get ( ) ).get ( ) );
+	workshop::action_result nothing = workshop::actions_command ( registry, at, "content_import files=\" | \"" );
+	workshop::action_result missing = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "content_import files=\"" ).add ( stock::path_join ( outside, "gone.png" ) ).letter ( '"' ).get ( ) ).get ( ) );
+
+	report.expect ( !outside_folder.fine && outside_folder.message.find ( "not inside the game's folder" ) >= 0, "files only go into the game" );
+	report.expect ( !nothing.fine && nothing.message == "no files were named", "naming no files is refused" );
+	report.expect ( !missing.fine && missing.message.starts ( "imported 0 of 1 file into " ) && missing.message.find ( "does not exist" ) > 0, missing.message.get ( ) );
+
+	workshop::action_result scan = workshop::actions_command ( registry, at, "content_scan" );
+
+	report.expect ( scan.fine && scan.message == "4 assets: 1 new, 0 moved, 0 given new ids, 0 left behind removed", scan.message.get ( ) );
+	report.expect ( scan.value.find ( "\tpicture\tart/hero.png\n" ) >= IDS_LETTERS && scan.value.find ( "\tsound\tsounds/theme.wav\n" ) > 0, scan.value.get ( ) );
+	report.expect ( !workshop::actions_command ( registry, at, "content_import_pick" ).fine, "picking files in a dialog needs the editor's window" );
+
+	stock::list < stock::text > split;
+
+	workshop::imports_split ( " a.png |b.wav||  c d.png ", split );
+	report.expect ( split.count ( ) == 3 && split [ 0 ] == "a.png" && split [ 1 ] == "b.wav" && split [ 2 ] == "c d.png", "files are split by bars, spaces around them trimmed" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::dialog_splits_picked_files ( check& report ) {
+
+	const wchar_t one [ ] = L"C:\\art\\hero.png\0\0";
+	const wchar_t many [ ] = L"C:\\art\0hero.png\0coin.png\0\0";
+	stock::list < stock::text > out;
+
+	os::dialog_split_files ( one, 17, out );
+	report.expect ( out.count ( ) == 1 && out [ 0 ] == "C:\\art\\hero.png", "one picked file comes back whole" );
+	os::dialog_split_files ( many, 27, out );
+	report.expect ( out.count ( ) == 2 && out [ 0 ] == "C:\\art/hero.png" && out [ 1 ] == "C:\\art/coin.png", "many come back as the folder and each name" );
+	os::dialog_split_files ( nullptr, 0, out );
+	report.expect ( out.empty ( ), "nothing gives nothing" );
+
+}
+
+void tests::assets_tests ( suite& into ) {
+
+	into.add ( "asset_ids_are_random_and_read_back", asset_ids_are_random_and_read_back );
+	into.add ( "asset_sidecars_round_trip_and_refuse_bad_text", asset_sidecars_round_trip_and_refuse_bad_text );
+	into.add ( "asset_kinds_come_from_endings", asset_kinds_come_from_endings );
+	into.add ( "content_scan_keeps_asset_ids", content_scan_keeps_asset_ids );
+	into.add ( "content_import_copies_files_with_their_asset_files", content_import_copies_files_with_their_asset_files );
+	into.add ( "content_import_action_brings_files_into_the_game", content_import_action_brings_files_into_the_game );
+	into.add ( "dialog_splits_picked_files", dialog_splits_picked_files );
+
+}

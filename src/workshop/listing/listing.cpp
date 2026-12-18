@@ -23,7 +23,7 @@ bool workshop::listing_read ( const stock::text& folder, stock::list < listing_e
 
 		for ( const os::folder_entry& one : found ) {
 
-			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) )
+			if ( one.name.empty ( ) || one.name [ 0 ] == '.' || one.folder != ( pass == 0 ) || ( !one.folder && one.name.ends ( ".asset" ) ) )
 				continue;
 
 			listing_entry made;

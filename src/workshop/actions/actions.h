@@ -90,6 +90,7 @@ namespace workshop {
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;
 		bool* finding = nullptr;
+		bool* import_asked = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
 		action_registry* registry = nullptr;

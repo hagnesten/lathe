@@ -12,6 +12,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/imports/imports.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/keying/keying.h"
 #include "gui/widgets/field/field.h"
@@ -59,6 +60,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
+	at.import_asked = &made.import_asked;
 	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
 
@@ -89,6 +91,13 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 			shell_say ( made, "no code file is open to save" );
 		else
 			views_code_save ( made, made.code_active );
+
+	}
+
+	if ( made.at && made.at->game && !( made.at->game->file == made.assets_seen ) ) {
+
+		made.assets_seen = made.at->game->file;
+		shell_assets ( made );
 
 	}
 
@@ -1383,6 +1392,67 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	if ( made.selected && made.doc && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
+
+}
+
+void workshop::shell_dropped ( shell& made, const stock::list < stock::text >& files ) {
+
+	if ( files.empty ( ) || !made.registry || !made.at )
+		return;
+
+	if ( !made.at->game ) {
+
+		shell_say ( made, "open a project to import files into it" );
+		made.status_wrong = true;
+
+		return;
+
+	}
+
+	stock::text line = imports_line ( files, stock::text ( ) );
+	action_result done = actions_command ( *made.registry, *made.at, line.get ( ) );
+	stock::writer said;
+
+	said.add ( "content_import" ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
+	shell_say ( made, done.message.get ( ) );
+	made.status_wrong = !done.fine;
+	made.log.back ( ) = stock::text ( said.get ( ), said.size ( ) );
+
+	int32_t end = done.value.find ( "\t" );
+
+	if ( done.fine && end > 0 )
+		made.content_picked = done.value.part ( 0, end );
+
+	made.content_read_at = -1000000;
+	made.content_tree_at = -1000000;
+	shell_show ( made, dock_view::CONTENT );
+	shell_assets ( made );
+
+}
+
+void workshop::shell_assets ( shell& made ) {
+
+	content::asset_scan report;
+	stock::text why;
+
+	if ( !made.at || !made.at->game )
+		return;
+
+	if ( !content::database_scan ( made.assets, browsing_root ( *made.at->game ), report, why ) ) {
+
+		made.log.push ( why );
+
+		return;
+
+	}
+
+	for ( const stock::text& one : report.problems )
+		made.log.push ( one );
+
+	if ( report.made + report.adopted + report.renewed + report.dropped == 0 )
+		return;
+
+	made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( report.found ).add ( " assets, " ).number ( report.made ).add ( " new, " ).number ( report.adopted ).add ( " moved, " ).number ( report.renewed ).add ( " given new ids, " ).number ( report.dropped ).add ( " left behind removed" ).get ( ) ) );
 
 }
 

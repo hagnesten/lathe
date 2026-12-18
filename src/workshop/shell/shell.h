@@ -17,6 +17,7 @@
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
+#include "content/database/database.h"
 
 #define SHELL_BAR_HEIGHT 36.0f
 #define SHELL_MENU_HEIGHT 28.0f
@@ -281,6 +282,9 @@ namespace workshop {
 		bool stats_shown = false;
 		int32_t frame_cap = 0;
 		frame_stats stats;
+		bool import_asked = false;
+		content::asset_database assets;
+		stock::text assets_seen;
 
 	};
 
@@ -355,6 +359,10 @@ namespace workshop {
 	void shell_status_part ( shell& made, const char* key, const char* words, gui::glyph shape );
 
 	void shell_act ( shell& made, const char* line );
+
+	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
+
+	void shell_assets ( shell& made );
 
 	const world::world* shell_world ( const shell& made );
 
