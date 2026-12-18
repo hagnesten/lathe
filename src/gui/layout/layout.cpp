@@ -44,6 +44,9 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	}
 
+	if ( one.scrolls && one.axis == node_axis::COLUMN )
+		content_height = 0.0f;
+
 	one.measured_width = one.want_width > 0.0f ? one.want_width : layout_snap ( content_width + ( one.padding + one.inset ) * 2.0f );
 	one.measured_height = one.want_height > 0.0f ? one.want_height : layout_snap ( content_height + one.padding * 2.0f );
 
@@ -84,10 +87,32 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 	float over = stock::max ( 0.0f, used - ( row ? inner_width : inner_height ) );
 	float place = row ? inner_x : inner_y;
 	float given = 0.0f;
+	float clip_x = one.clip_x;
+	float clip_y = one.clip_y;
+	float clip_right = one.clip_right;
+	float clip_bottom = one.clip_bottom;
+
+	if ( one.scrolls && !row ) {
+
+		one.content = used;
+		one.scroll = layout_snap ( stock::clamp ( one.scroll, 0.0f, stock::max ( 0.0f, used - inner_height ) ) );
+		place -= one.scroll;
+		over = 0.0f;
+		clip_x = stock::max ( clip_x, one.x );
+		clip_y = stock::max ( clip_y, one.y );
+		clip_right = stock::min ( clip_right, one.x + one.width );
+		clip_bottom = stock::min ( clip_bottom, one.y + one.height );
+
+	}
 
 	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
 
 		node& inner = ui.nodes [ child ];
+
+		inner.clip_x = clip_x;
+		inner.clip_y = clip_y;
+		inner.clip_right = clip_right;
+		inner.clip_bottom = clip_bottom;
 		float along = row ? inner.measured_width : inner.measured_height;
 		float across = row ? inner.measured_height : inner.measured_width;
 		float room = row ? inner_height : inner_width;

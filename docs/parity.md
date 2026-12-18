@@ -728,7 +728,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | --- | --- | --- | --- | --- | --- |
 | Interface system | UI Toolkit, Unity UI | UMG, Slate | One retained interface system for games and the editor (6.12) | Missing | |
 | Immediate-mode interface | IMGUI | Slate declarative syntax | An immediate-style API on top of the retained tree (6.12). Built for boxes, labels and buttons, with ids kept by key ([manual](manual/gui.md)); the rest of the widgets are missing | Partial | `gui_ids_follow_keys`, `gui_buttons_click_once` |
-| Layout | Flexbox in UI Toolkit, Layout Groups | Panels: Canvas, Horizontal, Vertical, Grid, Overlay | Flex, grid, anchors and scrolling (6.12). Rows and columns with gaps, padding, growth and alignment are built; grid, anchors and scrolling are missing | Partial | `gui_lays_out_rows_and_columns` |
+| Layout | Flexbox in UI Toolkit, Layout Groups | Panels: Canvas, Horizontal, Vertical, Grid, Overlay | Flex, grid, anchors and scrolling (6.12). Rows and columns with gaps, padding, growth and alignment, and scrolling columns that clip their children, are built; grid and anchors are missing | Partial | `gui_lays_out_rows_and_columns`, `gui_scrollers_scroll_and_clip` |
 | Anchors and scaling | Rect Transform anchors, Canvas Scaler, Panel Settings | Anchors, DPI Scaling | Anchors and a DPI-aware scale (6.12) | Missing | |
 | Style sheets | USS | Slate styles, widget styles | Style sheets, themes and states (6.12) | Missing | |
 | Templates | UXML | Widget Blueprints | Interface documents in text with reusable parts (6.12, new) | Missing | |

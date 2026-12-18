@@ -102,6 +102,7 @@
     <ClCompile Include="src\gui\widgets\button\button.cpp" />
     <ClCompile Include="src\gui\widgets\field\field.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
+    <ClCompile Include="src\gui\widgets\scroller\scroller.cpp" />
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp" />
     <ClCompile Include="src\gui\widgets\slider\slider.cpp" />
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp" />
@@ -443,6 +444,7 @@
     <ClInclude Include="src\gui\widgets\button\button.h" />
     <ClInclude Include="src\gui\widgets\field\field.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />
+    <ClInclude Include="src\gui\widgets\scroller\scroller.h" />
     <ClInclude Include="src\gui\widgets\selectable\selectable.h" />
     <ClInclude Include="src\gui\widgets\slider\slider.h" />
     <ClInclude Include="src\gui\widgets\viewport\viewport.h" />

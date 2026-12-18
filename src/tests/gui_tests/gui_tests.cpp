@@ -6,6 +6,7 @@
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/slider/slider.h"
+#include "gui/widgets/scroller/scroller.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -480,6 +481,73 @@ void tests::gui_sliders_follow_the_pointer ( check& report ) {
 
 }
 
+void tests::gui_scroll_frame ( gui::context& ui, const gui::theme& look, float x, float y, float wheel ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.inside = true;
+	pointer.wheel = wheel;
+	gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::column ( ui, "holder" );
+
+	gui::size ( ui, holder, 200.0f, 100.0f );
+	gui::scroller ( ui, "list" );
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		stock::writer key;
+
+		key.add ( "item " ).number ( i );
+
+		int32_t item = gui::column ( ui, key.get ( ), 0.0f, 0.0f );
+
+		gui::size ( ui, item, 0.0f, 30.0f );
+		gui::end ( ui );
+
+	}
+
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+}
+
+void tests::gui_scrollers_scroll_and_clip ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+
+	gui_scroll_frame ( ui, look, 300.0f, 150.0f, 0.0f );
+
+	const gui::node& list = ui.nodes [ 2 ];
+
+	report.expect ( list.scrolls && list.height == 100.0f && list.content == 300.0f && ui.nodes [ 3 ].y == 0.0f && ui.nodes [ 12 ].y == 270.0f, "a scroller keeps its children whole and knows how tall they are" );
+
+	gui_scroll_frame ( ui, look, 50.0f, 50.0f, -1.0f );
+	report.expect ( ui.nodes [ 2 ].scroll == 48.0f && ui.nodes [ 3 ].y == -48.0f, "a wheel notch over it scrolls them up by 48 pixels" );
+
+	gui_scroll_frame ( ui, look, 50.0f, 50.0f, -10.0f );
+	report.expect ( ui.nodes [ 2 ].scroll == 200.0f && ui.nodes [ 12 ].y == 70.0f, "and it stops at the end" );
+
+	gui_scroll_frame ( ui, look, 50.0f, 50.0f, 10.0f );
+	report.expect ( ui.nodes [ 2 ].scroll == 0.0f, "and at the start" );
+
+	gui_scroll_frame ( ui, look, 300.0f, 150.0f, -1.0f );
+	report.expect ( ui.nodes [ 2 ].scroll == 0.0f, "the wheel away from it does nothing" );
+
+	gui_scroll_frame ( ui, look, 50.0f, 130.0f, 0.0f );
+	gui_scroll_frame ( ui, look, 50.0f, 130.0f, 0.0f );
+	report.expect ( !ui.nodes [ 7 ].hovered && ui.nodes [ 7 ].y == 120.0f && ui.nodes [ 7 ].clip_bottom == 100.0f, "a child scrolled out of sight is clipped, so the pointer below cannot reach it" );
+
+	gui_scroll_frame ( ui, look, 50.0f, 40.0f, 0.0f );
+	gui_scroll_frame ( ui, look, 50.0f, 40.0f, 0.0f );
+	report.expect ( ui.nodes [ 4 ].hovered, "while one in sight is hovered as usual" );
+
+}
+
 void tests::gui_viewport_paint ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	gui_viewport_seen& seen = *static_cast < gui_viewport_seen* > ( given );
@@ -561,6 +629,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
+	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 
 }

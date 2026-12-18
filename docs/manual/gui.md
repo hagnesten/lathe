@@ -23,7 +23,7 @@ gui::nodes_end ( ui );
 gui::paint_all ( ui, canvas );
 ```
 
-Code says each frame what should exist; calls return what happened. Behind the calls is a tree of nodes, kept from frame to frame and matched by id, so hover, press and later focus and scroll stay with the right thing.
+Code says each frame what should exist; calls return what happened. Behind the calls is a tree of nodes, kept from frame to frame and matched by id, so hover, press, focus and scroll stay with the right thing.
 
 ## Ids
 
@@ -40,6 +40,7 @@ A node's id comes from its parent's id, a key (a label or any text) and an index
 | `align ( ui, node, how )` | Start, center, end, or stretch across (the default; a fixed size is kept) |
 | `selectable ( ui, words, selected )` | A row that highlights when hovered and shows the accent when selected; returns true when clicked |
 | `viewport ( ui, key, draw, given )` | A growing box whose contents are drawn by `draw ( given, canvas, x, y, width, height )` at paint time, clipped to the box; the editor's game view is one. A viewport whose node is marked focused gets a frame in the accent tone, as the game view does while it holds the keys |
+| `scroller ( ui, key, gap, padding )` | A column that grows into the room it is given and scrolls when its children are taller: they keep their whole sizes, are moved up by the scroll, and are clipped to it, for drawing and for the pointer, so a child out of sight cannot be hovered or clicked. A wheel notch over it scrolls 48 pixels, the first scroller under the pointer taking the wheel; the scroll stops at both ends and a thin bar shows where it is. `end ( ui )` closes it |
 | `slider ( ui, key, value, least, most, out )` | A track with a thumb, a control's height tall and 160 px wide unless sized. A press on it takes the pointer: while held, the thumb follows it, clamped to the ends, and the call returns true with the new value in `out` whenever it changes. A press that starts elsewhere does not grab it. The editor's timeline is one |
 | `text_field ( ui, key, shown, out )` | A field showing a value. A click focuses it with the value and the caret at the end; typing, Backspace, Delete, Left, Right, Home and End edit at the caret, a whole UTF-8 character at a time. Enter, or a click elsewhere, commits: it returns true with the text in `out`. Escape lets go without committing. Only one field holds focus. `field_hint ( ui, node, words )` gives it a hint drawn in the dim tone while it is empty and not focused |
 
@@ -61,4 +62,4 @@ The interface reads a `pointer_state` (position, whether the main button is down
 
 ## Tests
 
-`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_viewports_draw_inside_their_box`.
+`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_scrollers_scroll_and_clip`, `gui_viewports_draw_inside_their_box`.

@@ -5,6 +5,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/scroller/scroller.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
 
@@ -35,6 +36,7 @@ void workshop::views_inspector ( shell& made ) {
 	title.letter ( '@' ).natural ( made.selected );
 	gui::label ( ui, views_entity_name ( in, one ).get ( ) );
 	gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM );
+	gui::scroller ( ui, "fields", made.look.space_small );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
 
@@ -136,6 +138,7 @@ void workshop::views_inspector ( shell& made ) {
 
 	}
 
+	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( !pending.empty ( ) )

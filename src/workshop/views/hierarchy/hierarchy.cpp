@@ -4,6 +4,7 @@
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/selectable/selectable.h"
+#include "gui/widgets/scroller/scroller.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/memory/bytes/bytes.h"
@@ -16,6 +17,7 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	gui::size ( ui, side, SHELL_SIDE_WIDTH, 0.0f );
 	gui::label ( ui, "Hierarchy", gui::tone::TEXT_DIM );
+	gui::scroller ( ui, "rows", made.look.space_small );
 
 	if ( made.doc ) {
 
@@ -48,6 +50,7 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	}
 
+	gui::end ( ui );
 	gui::end ( ui );
 
 }

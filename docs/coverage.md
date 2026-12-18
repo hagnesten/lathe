@@ -202,7 +202,7 @@ States: Done, Partial, Missing, Later.
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
 | Core tree and immediate-style API | Partial | `src/gui/nodes`, `src/gui/widgets` | Nodes kept between frames and matched by id, built by immediate calls; labels, buttons, selectable rows, viewports, sliders, and text fields with focus, keyboard editing and hints ([manual](manual/gui.md)): `gui_ids_follow_keys`, `gui_buttons_click_once`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_viewports_draw_inside_their_box`. Checkboxes, menus, trees, drag and drop and the other widgets are missing. |
-| Layout | Partial | `src/gui/layout` | Rows and columns with gaps, padding, fixed sizes, growth by weight and alignment, on whole pixels ([manual](manual/gui.md#layout)): `gui_lays_out_rows_and_columns`. Grids, anchors, scrolling and virtual lists are missing. |
+| Layout | Partial | `src/gui/layout` | Rows and columns with gaps, padding, fixed sizes, growth by weight and alignment, on whole pixels ([manual](manual/gui.md#layout)): `gui_lays_out_rows_and_columns`. Scrolling columns that clip their children for drawing and for the pointer, used by the hierarchy and the inspector: `gui_scrollers_scroll_and_clip`. Grids, anchors and virtual lists are missing. |
 | Style, themes, transitions | Partial | `src/gui/style`, `src/gui/paint` | Dark and light themes from one table of tones and sizes, painted through the canvas ([manual](manual/gui.md#themes)): `gui_paints_on_the_reference`. Rules per class and state, and transitions, are missing. |
 | Content: text, images, vector, video, 3D views | Missing | | |
 | Binding | Missing | | |

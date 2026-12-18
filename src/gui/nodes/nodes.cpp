@@ -14,6 +14,7 @@ void gui::nodes_begin ( context& ui, const theme& look, const fonts::face* font,
 	ui.was_down = ui.pointer.down;
 	ui.pointer = pointer;
 	ui.frame++;
+	ui.wheel_used = false;
 
 	int32_t root = nodes_add ( ui, node_kind::BOX, "root", 0 );
 
@@ -53,7 +54,7 @@ int32_t gui::nodes_add ( context& ui, node_kind kind, const char* key, int32_t i
 
 	if ( before ) {
 
-		made.hovered = input_hits ( ui.pointer, before->x, before->y, before->width, before->height );
+		made.hovered = nodes_hit ( ui.pointer, *before );
 		made.pressed = before->pressed;
 
 	}
@@ -143,5 +144,11 @@ bool gui::nodes_press ( context& ui, int32_t at ) {
 	one.pressed = ui.active == one.id && ui.pointer.down;
 
 	return clicked;
+
+}
+
+bool gui::nodes_hit ( const pointer_state& pointer, const node& one ) {
+
+	return input_hits ( pointer, one.x, one.y, one.width, one.height ) && pointer.x >= one.clip_x && pointer.y >= one.clip_y && pointer.x < one.clip_right && pointer.y < one.clip_bottom;
 
 }

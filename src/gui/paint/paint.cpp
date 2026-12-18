@@ -2,6 +2,7 @@
 #include "fonts/text/layout/layout.h"
 #include "gui/layout/layout.h"
 #include "gui/widgets/slider/slider.h"
+#include "gui/widgets/scroller/scroller.h"
 #include "stock/math/scalar/scalar.h"
 
 void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
@@ -95,8 +96,26 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	}
 
+	if ( one.scrolls )
+		graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
+
 	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next )
 		paint_node ( ui, child, paint );
+
+	if ( !one.scrolls )
+		return;
+
+	graphics::canvas_clip_pop ( paint );
+
+	float inner = one.height - one.padding * 2.0f;
+
+	if ( inner <= 0.0f || one.content <= inner + 0.5f )
+		return;
+
+	float tall = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( one.height * inner / one.content ) );
+	float top = one.y + stock::round ( ( one.height - tall ) * ( one.scroll / ( one.content - inner ) ) );
+
+	graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, top, SCROLLER_BAR, tall, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
 
 }
 

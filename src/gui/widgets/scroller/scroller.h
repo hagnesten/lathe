@@ -1,0 +1,13 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "gui/nodes/nodes.h"
+
+#define SCROLLER_STEP 48.0f
+#define SCROLLER_BAR 3.0f
+
+namespace gui {
+
+	int32_t scroller ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f );
+
+}

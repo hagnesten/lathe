@@ -41,6 +41,10 @@ namespace tests {
 
 	void gui_sliders_follow_the_pointer ( check& report );
 
+	void gui_scroll_frame ( gui::context& ui, const gui::theme& look, float x, float y, float wheel );
+
+	void gui_scrollers_scroll_and_clip ( check& report );
+
 	struct gui_viewport_seen {
 
 		gui::context* ui = nullptr;

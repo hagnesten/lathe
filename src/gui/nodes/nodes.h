@@ -11,6 +11,7 @@
 #define NODES_NONE -1
 #define NODES_ROOT_ID 0x4C41544845475549ull
 #define NODES_FACE 1u
+#define NODES_FAR 1.0e9f
 
 namespace gui {
 
@@ -80,6 +81,13 @@ namespace gui {
 		float amount = 0.0f;
 		viewport_draw draw = nullptr;
 		void* given = nullptr;
+		bool scrolls = false;
+		float scroll = 0.0f;
+		float content = 0.0f;
+		float clip_x = -NODES_FAR;
+		float clip_y = -NODES_FAR;
+		float clip_right = NODES_FAR;
+		float clip_bottom = NODES_FAR;
 
 	};
 
@@ -101,6 +109,7 @@ namespace gui {
 		stock::list < int32_t > open;
 		uint64_t active = 0;
 		int32_t frame = 0;
+		bool wheel_used = false;
 
 	};
 
@@ -123,5 +132,7 @@ namespace gui {
 	node& nodes_last ( context& ui );
 
 	bool nodes_press ( context& ui, int32_t at );
+
+	bool nodes_hit ( const pointer_state& pointer, const node& one );
 
 }
