@@ -112,6 +112,12 @@ The first sample game, written directly against the engine: gather sparks to kee
 
 The stage 3 game, made in the editor and shipped: gather every coin while the walls stand in the way. Its level was built with the editor's own actions over MCP, every wall, coin and the player a named shape that the engine draws; its game code in `samples/glean/module` is only the rules and the tally. `lathe ship --project samples/glean/project/glean.project` makes the folder that runs it. Details are in [docs/manual/samples.md](docs/manual/samples.md#glean).
 
+## Ledge
+
+![Ledge: a hero on a level painted from tiles, coins over the pits](docs/media/ledge.png)
+
+The start of the stage 4 platformer. Its level is painted from a tile sheet into tile maps whose solid tiles the 2D physics world stands the hero on; the hero runs and jumps with buffering and coyote time, checking the ground with ray casts from its game code. Details are in [docs/manual/samples.md](docs/manual/samples.md#ledge).
+
 ## Editor
 
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)

@@ -576,6 +576,7 @@ void code::model_builtins ( model& into ) {
 
 	model_type camera;
 	model_field height;
+	model_field background;
 
 	camera.name = stock::text ( "lathe::camera_2d" );
 	camera.register_name = stock::text ( "camera_2d" );
@@ -583,6 +584,10 @@ void code::model_builtins ( model& into ) {
 	height.name = stock::text ( "height" );
 	height.kind = model_kind::FLOAT32;
 	camera.fields.push ( stock::move ( height ) );
+	background.name = stock::text ( "background" );
+	background.kind = model_kind::RECORD;
+	background.record = 2;
+	camera.fields.push ( stock::move ( background ) );
 	into.types.push ( stock::move ( camera ) );
 
 	const char* solids [ 8 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d", "animation_3d", "post_3d", "sky_3d", "sound_3d" };

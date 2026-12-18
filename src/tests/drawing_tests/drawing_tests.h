@@ -32,6 +32,8 @@ namespace tests {
 
 	void drawing_places_shapes_in_the_view ( check& report );
 
+	void drawing_camera_background_fills_the_view ( check& report );
+
 	void drawing_types_match_the_sdk ( check& report );
 
 	void drawing_picture_record ( void* given, const code::module_picture& one );

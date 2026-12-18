@@ -378,6 +378,7 @@ SOURCES = \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
 	src/tests/json_tests/json_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
+	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lines_tests/lines_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
@@ -872,6 +873,7 @@ HEADERS = \
 	src/tests/jpeg_tests/jpeg_tests.h \
 	src/tests/json_tests/json_tests.h \
 	src/tests/keying_tests/keying_tests.h \
+	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lines_tests/lines_tests.h \
 	src/tests/links_tests/links_tests.h \
 	src/tests/live_tests/live_tests.h \

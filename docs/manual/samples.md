@@ -111,3 +111,31 @@ The level is 20 entities: a camera, a floor, seven walls, eight coins and the pl
 ### Tests
 
 `glean_ships_and_gathers` ships the project, opens the bundle, holds the `move` action up for two seconds and checks that the two coins above the player are gathered and the top wall stops it, then holds it left against the left wall.
+
+## Ledge
+
+![Ledge playing in the editor's game view: the hero on a painted tile level under a sky-blue camera background, coins over the pits](../media/ledge.png)
+
+The start of the stage 4 platformer: run, jump the pits and take the coins along a level painted from tiles. The level is two tile maps, a solid ground and a background of water, bushes and a tree, both painted with `tiles_paint` through `lathe do`, so it is the same map the brush makes in the scene view ([editor.md](editor.md#painting-tiles)). The hero is a dynamic 2D body that cannot turn; its game code sets how fast it runs and jumps, and the physics world stops it on the solid tiles.
+
+| Key | Gamepad | Does |
+| --- | --- | --- |
+| A and D, or arrows | Left stick or d-pad | Run |
+| Space | South button | Jump; a tap hops, holding jumps higher |
+
+```
+lathe --editor --project samples/ledge/project/ledge.project
+lathe ship --project samples/ledge/project/ledge.project
+```
+
+| Folder | Holds |
+| --- | --- |
+| `samples/ledge/art` | The tile sheet (eight tiles: grass, dirt, stone, brick, water, sand, wood, leaves), the hero's four frames and the coin, drawn by code |
+| `samples/ledge/module/parts` | The `hero` (speed, acceleration, jump, size and its state), `coin` and `follow` components, and the `tally` resource |
+| `samples/ledge/module/rules` | `rules_run` runs and jumps the hero: two rays down from its middle (`lathe::rays`, passing through the hero itself) tell whether it stands; a jump pressed up to six ticks before landing still jumps (buffering), and one pressed up to six ticks after leaving a ledge too (coyote time); letting go early cuts the rise short. It flips and steps the hero's sheet. `rules_take` takes the coins it touches, `rules_count` counts those left, and `rules_follow` leads the camera ahead of the hero inside the level's edges |
+| `samples/ledge/module/look` | The tally with a shadow, and the time once every coin is taken |
+| `samples/ledge/project` | The project file, the scene and the action file |
+
+### Tests
+
+`ledge_ships_runs_and_jumps` ships the project, opens the bundle, checks the hero lands on the painted grass with eight coins to take, holds `move` right until the hero reaches the first pit, taps `jump`, and checks it hops the pit, lands on the far side and takes the coin above the pit on the way.

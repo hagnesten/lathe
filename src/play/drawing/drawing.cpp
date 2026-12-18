@@ -110,6 +110,22 @@ void play::drawing_shapes ( world::system_context& context ) {
 	drawing_frame frame = drawing_frame_of ( camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 	stock::list < code::module_picture > cells;
 
+	if ( output->shape && camera.background [ 3 ] > 0.0f ) {
+
+		lathe::shape sky;
+
+		sky.center [ 0 ] = static_cast < float > ( facts.width ) * 0.5f;
+		sky.center [ 1 ] = static_cast < float > ( facts.height ) * 0.5f;
+		sky.size [ 0 ] = static_cast < float > ( facts.width );
+		sky.size [ 1 ] = static_cast < float > ( facts.height );
+
+		for ( int32_t c = 0; c < 4; c++ )
+			sky.color [ c ] = camera.background [ c ];
+
+		output->shape ( output->given, sky );
+
+	}
+
 	for ( const drawing_item& item : items ) {
 
 		if ( item.tiles ) {
@@ -257,8 +273,10 @@ play::drawing_camera play::drawing_find_camera ( world::world& in ) {
 
 			world::placed_transform placed = drawing_place ( in, one );
 			float height = DRAWING_HEIGHT;
+			const uint8_t* cell = world::world_read ( in, one, in.types.camera_2d );
 
-			stock::bytes_copy ( &height, world::world_read ( in, one, in.types.camera_2d ), 4 );
+			stock::bytes_copy ( &height, cell, 4 );
+			stock::bytes_copy ( found.background, cell + 4, 16 );
 			found.x = placed.position.x;
 			found.y = placed.position.y;
 			found.height = height > 0.0f ? height : DRAWING_HEIGHT;

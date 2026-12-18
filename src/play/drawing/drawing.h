@@ -45,6 +45,7 @@ namespace play {
 		double x = 0.0;
 		double y = 0.0;
 		float height = DRAWING_HEIGHT;
+		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	};
 

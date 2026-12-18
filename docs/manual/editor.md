@@ -185,6 +185,8 @@ While the game plays, the view shows the play world and nothing can be moved. Th
 
 ### Painting tiles
 
+![Painting Ledge's ground: the brush held in the bar, the brick tile picked in the palette, the map's collision boxes in green](../media/tiles.png)
+
 When the selected entity has a `tile_map_2d` ([play.md](play.md#tile-maps)), the bar at the view's top left gains three tools, and a palette of the map's sheet, up to eight tiles across, sits in the bottom left corner. A click on a tile in the palette picks it and takes up the brush. Each tool is an action, so its key, the finder and MCP clients reach it the same way:
 
 | Tool | Key | Does |

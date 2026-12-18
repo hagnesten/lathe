@@ -218,6 +218,7 @@ namespace lathe {
 	struct camera_2d {
 
 		float height = 10.0f;
+		vector4 background = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	};
 

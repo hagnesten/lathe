@@ -108,6 +108,42 @@ void tests::drawing_places_shapes_in_the_view ( check& report ) {
 
 }
 
+void tests::drawing_camera_background_fills_the_view ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_output output;
+	drawing_seen seen;
+	lathe::view facts;
+	lathe::camera_2d lens;
+	lathe::shape_2d look;
+
+	world::world_start ( game );
+	output.given = &seen;
+	output.shape = drawing_record;
+	play::drawing_add ( plan, &output );
+	world::schedule_build ( plan );
+	facts.width = 200;
+	facts.height = 100;
+	stock::bytes_copy ( world::resource_add ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+
+	world::entity eye = drawing_entity ( game, 5.0, 3.0, 0.0 );
+	world::entity box = drawing_entity ( game, 5.0, 3.0, 0.0 );
+
+	stock::bytes_copy ( world::world_add ( game, eye, game.types.camera_2d ), &lens, sizeof ( lathe::camera_2d ) );
+	stock::bytes_copy ( world::world_add ( game, box, game.types.shape_2d ), &look, sizeof ( lathe::shape_2d ) );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	report.expect ( seen.shapes.count ( ) == 1, "a camera with a clear background adds nothing behind the scene" );
+
+	lens.background = { 0.46f, 0.7f, 0.92f, 1.0f };
+	stock::bytes_copy ( world::world_write ( game, eye, game.types.camera_2d ), &lens, sizeof ( lathe::camera_2d ) );
+	seen.shapes.clear ( );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+
+	report.expect ( seen.shapes.count ( ) == 2 && drawing_near ( seen.shapes [ 0 ].size [ 0 ], 200.0f ) && drawing_near ( seen.shapes [ 0 ].size [ 1 ], 100.0f ) && drawing_near ( seen.shapes [ 0 ].center [ 0 ], 100.0f ) && seen.shapes [ 0 ].color [ 2 ] == 0.92f, "with a background it fills the whole view in its color first, under everything" );
+
+}
+
 void tests::drawing_picture_record ( void* given, const code::module_picture& one ) {
 
 	drawing_seen& seen = *static_cast < drawing_seen* > ( given );
@@ -370,6 +406,7 @@ void tests::drawing_types_match_the_sdk ( check& report ) {
 void tests::drawing_tests ( suite& into ) {
 
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
+	into.add ( "drawing_camera_background_fills_the_view", drawing_camera_background_fills_the_view );
 	into.add ( "drawing_places_sprites_with_shapes", drawing_places_sprites_with_shapes );
 	into.add ( "drawing_sprites_stay_crisp_or_smooth", drawing_sprites_stay_crisp_or_smooth );
 	into.add ( "drawing_flipbooks_step_sprite_frames", drawing_flipbooks_step_sprite_frames );

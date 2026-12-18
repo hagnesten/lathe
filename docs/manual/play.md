@@ -21,7 +21,7 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 | Component | Fields |
 | --- | --- |
 | `shape_2d` | `kind`: 0 a box, 1 a circle; `color`: red, green, blue and alpha. The default is a white box |
-| `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default |
+| `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default; `background`: a color filling the whole view before anything else is drawn, clear (nothing) by default |
 | `sprite_2d` | `picture`: a PNG, JPEG, TGA or BMP in the game's folder; `color`, multiplying it; `size`, in units times the scale (1 by 1); `pivot`, the point of the picture on the entity's place from 0, 0 at the bottom left to 1, 1 at the top right (the middle by default); `frame`, `columns` and `rows`, to show one cell of a sprite sheet, counted across the rows from the top left; `flip_x` and `flip_y`; `smooth`, off by default so pixel art keeps square texels, on to blend them when scaled |
 | `tile_map_2d` | A grid of tiles cut from one sheet: `picture` and its `columns` and `rows`; `cells`, the painted tiles; `color`; `cell`, the size of one tile in units (1 by 1); `width` and `height`, the map in tiles (16 by 16); `smooth`; `solid` and `layer`, for collisions |
 
@@ -32,6 +32,8 @@ The view is centered on the `camera_2d` entity with the smallest stable id, and 
 The editor's scene view fills each shape in its color and draws each sprite and tile map under the entity's outline, with a thin line around a map's edge ([workshop.md](editor.md#the-scene-view)). The picture above is `lathe --editor --shot docs/media/shapes.png --size 1920x1080 --reference --view game`.
 
 ### Tile maps
+
+![Ledge's level: a solid ground map and a background map painted from one tile sheet, the ground's collision boxes outlined in green, the palette in the corner](../media/tiles.png)
 
 A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bottom left corner there, columns run right and rows run up, each `cell` units across, all turned and scaled with the entity. Each tile holds a number: 0 is empty, and n shows cell n - 1 of the sheet, counted across the rows from the top left like a sprite's `frame`, so a sheet four across and two down offers tiles 1 to 8. Only the tiles in view are drawn, each as one crisp picture, so a map thousands of tiles across costs what fits on screen. A map is drawn at its own depth among the shapes and sprites, after a shape and before a sprite on the same entity.
 

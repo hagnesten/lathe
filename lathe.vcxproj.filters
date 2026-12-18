@@ -1342,6 +1342,9 @@
     <Filter Include="src\tests\keying_tests">
       <UniqueIdentifier>{1C62C678-D70B-DF17-3C4B-285A948036F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ledge_tests">
+      <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\lines_tests">
       <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
     </Filter>
@@ -2747,6 +2750,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp">
       <Filter>src\tests\keying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
+      <Filter>src\tests\ledge_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
       <Filter>src\tests\lines_tests</Filter>
@@ -4237,6 +4243,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keying_tests\keying_tests.h">
       <Filter>src\tests\keying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
+      <Filter>src\tests\ledge_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\lines_tests\lines_tests.h">
       <Filter>src\tests\lines_tests</Filter>

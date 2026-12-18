@@ -523,10 +523,11 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	types_add ( registry, stock::move ( shape_2d ), registry.shape_2d, why );
 
-	type_record camera_2d = add ( "camera_2d", type_clock::TICK, 4, 4, registry.camera_2d );
+	type_record camera_2d = add ( "camera_2d", type_clock::TICK, TYPES_CAMERA_2D_SIZE, 4, registry.camera_2d );
 
 	camera_2d.fields.push ( field_make ( "height", field_kind::FLOAT32, 0 ) );
-	camera_2d.defaults.fill ( 4, 0 );
+	camera_2d.fields.push ( field_make ( "background", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	camera_2d.defaults.fill ( TYPES_CAMERA_2D_SIZE, 0 );
 	types_put_float ( camera_2d.defaults, 0, 10.0f );
 	types_add ( registry, stock::move ( camera_2d ), registry.camera_2d, why );
 
