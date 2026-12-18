@@ -6,12 +6,14 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "code/loader/host/host.h"
+#include "code/live/screen/screen.h"
+#include "graphics/canvas/canvas.h"
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
 
 #define PLAY_STEP ( 1.0 / 60.0 )
 
-namespace workshop {
+namespace play {
 
 	struct play_state {
 
@@ -41,6 +43,8 @@ namespace workshop {
 	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
 
 	bool play_tick ( play_state& state, const input::device_frame* now );
+
+	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time );
 
 	void play_stop ( play_state& state );
 

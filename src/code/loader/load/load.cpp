@@ -36,12 +36,36 @@ bool code::load_module ( const stock::text& built, int32_t serial, loaded_module
 
 	}
 
-	void* library = os::library_open ( load_backslashes ( copy ).get ( ) );
+	if ( !load_entry ( built, copy, out, why ) ) {
+
+		os::file_remove ( copy );
+
+		return false;
+
+	}
+
+	out.copy = copy;
+	out.serial = serial;
+
+	return true;
+
+}
+
+bool code::load_in_place ( const stock::text& built, loaded_module& out, stock::text& why ) {
+
+	load_release ( out );
+
+	return load_entry ( built, built, out, why );
+
+}
+
+bool code::load_entry ( const stock::text& built, const stock::text& opened, loaded_module& out, stock::text& why ) {
+
+	void* library = os::library_open ( load_backslashes ( opened ).get ( ) );
 
 	if ( !library ) {
 
-		os::file_remove ( copy );
-		why = stock::text ( stock::writer ( ).add ( "Windows could not load " ).add ( copy ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "Windows could not load " ).add ( opened ).get ( ) );
 
 		return false;
 
@@ -52,7 +76,6 @@ bool code::load_module ( const stock::text& built, int32_t serial, loaded_module
 	if ( !entry ) {
 
 		os::library_close ( library );
-		os::file_remove ( copy );
 		why = stock::text ( stock::writer ( ).add ( built ).add ( " has no " LOAD_ENTRY "; build it with lathe build so its registration is generated" ).get ( ) );
 
 		return false;
@@ -60,10 +83,8 @@ bool code::load_module ( const stock::text& built, int32_t serial, loaded_module
 	}
 
 	out.built = built;
-	out.copy = copy;
 	out.library = library;
 	out.entry = entry;
-	out.serial = serial;
 
 	return true;
 

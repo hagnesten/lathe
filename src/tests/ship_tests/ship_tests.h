@@ -1,0 +1,20 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "ship/player/player.h"
+
+namespace tests {
+
+	void ship_manifests_read_back ( check& report );
+
+	void ship_manifests_refuse_mistakes ( check& report );
+
+	double ship_mover_x ( const ship::player_state& state, uint64_t id );
+
+	void ship_bundles_run_on_their_own ( check& report );
+
+	void ship_refuses_what_it_cannot_ship ( check& report );
+
+	void ship_tests ( suite& into );
+
+}

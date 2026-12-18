@@ -29,6 +29,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
 | The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
 | The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
+| Shipping a game for Windows as a folder that runs on its own | Working, tested |
 | Scene views, docking, content browser, rewind in the editor | Not started |
 
 ## Build
@@ -59,11 +60,13 @@ lathe do level.scene entity_create
 lathe tools
 lathe --mcp --scene level.scene
 lathe --editor --scene level.scene
+lathe ship Ember --scene ember.scene --module samples/ember/module
+lathe --run Ember.game --check 60
 lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, `tools` lists every action as an MCP tool, and `--mcp` serves them to an MCP client such as Claude Code. `doctor` checks the tools that build game code.
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, `tools` lists every action as an MCP tool, and `--mcp` serves them to an MCP client such as Claude Code. `ship` makes a folder that runs a game on its own, and `--run` plays a shipped game. `doctor` checks the tools that build game code.
 
 ## Ember
 
@@ -78,6 +81,12 @@ The first sample game, written directly against the engine: gather sparks to kee
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
 
 `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
+
+## Shipping
+
+![Ember shipped with lathe ship, drawn by the bundle's own program](docs/media/shipped.png)
+
+`lathe ship Ember --scene ember.scene --module samples/ember/module --actions samples/ember/live/ember.actions` builds the game code optimized and writes a folder holding `Ember.exe`, the module, the scene, the action file and `Ember.game`. That folder runs on its own: `Ember.exe` plays the game in a window through the same play code as the editor, and `Ember.exe --check 60` runs it without a window and prints its world hash. Details are in [docs/manual/ship.md](docs/manual/ship.md).
 
 ## Docs
 
@@ -110,3 +119,4 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/live.md](docs/manual/live.md): changing game code while it runs.
 - [docs/manual/workshop.md](docs/manual/workshop.md): the editor: the journal behind undo, actions and their doors, the MCP server.
 - [docs/manual/gui.md](docs/manual/gui.md): the interface system the editor and games are built from.
+- [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.

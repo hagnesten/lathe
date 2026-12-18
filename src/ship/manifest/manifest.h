@@ -1,0 +1,33 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
+
+#define MANIFEST_VERSION 1
+#define MANIFEST_EXTENSION ".game"
+#define MANIFEST_SMALLEST 64
+#define MANIFEST_LARGEST 16384
+
+namespace ship {
+
+	struct game_manifest {
+
+		stock::text name;
+		stock::text scene;
+		stock::text module;
+		stock::text actions;
+		int32_t width = 1280;
+		int32_t height = 720;
+
+	};
+
+	void manifest_write ( const game_manifest& game, stock::lines_writer& out );
+
+	bool manifest_read ( const char* letters, int32_t size, game_manifest& out, stock::text& why );
+
+	bool manifest_text ( const stock::lines_document& document, int32_t line, stock::text& out );
+
+	bool manifest_file_name ( const stock::text& name );
+
+}

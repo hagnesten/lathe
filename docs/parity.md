@@ -46,14 +46,14 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Gameplay frameworks | 16 | 0 | 1 | 15 | 0 |
 | Networking | 28 | 0 | 0 | 26 | 2 |
 | Cinematics | 22 | 0 | 0 | 21 | 1 |
-| Build and platforms | 30 | 0 | 0 | 25 | 5 |
+| Build and platforms | 30 | 0 | 3 | 22 | 5 |
 | Tools and profiling | 18 | 0 | 1 | 16 | 1 |
 | Testing | 11 | 0 | 2 | 9 | 0 |
 | Languages | 13 | 0 | 0 | 13 | 0 |
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 75 | 686 | 31 |
+| Total | 799 | 7 | 78 | 683 | 31 |
 
 ## Editor: shell and views
 
@@ -891,8 +891,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17) | Missing | |
-| Windows | Windows player | Windows | Windows x64 and ARM64 (2, 6.17) | Missing | |
+| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17). `lathe ship` for Windows with the game's name, window size, scene, module and action file ([manual](manual/ship.md)); the ship view and other targets are missing | Partial | `ship_bundles_run_on_their_own`, `ship_manifests_read_back` |
+| Windows | Windows player | Windows | Windows x64 and ARM64 (2, 6.17). Windows x64 games ship as a folder that runs on its own ([manual](manual/ship.md)); ARM64 is missing | Partial | `ship_bundles_run_on_their_own` |
 | Linux | Linux player | Linux | Linux x64 and ARM64 (2, 6.17) | Missing | |
 | Steam Deck | Linux player | Linux, Steam Deck | Steam Deck profile (11) | Missing | |
 | macOS | macOS player | macOS | macOS with Metal (2, 6.17) | Missing | |
@@ -907,7 +907,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Visual headsets as platforms | visionOS, Android XR, Meta Quest | Meta Quest, OpenXR | Later: needs a headset | Later | |
 | Cross-building | Build Support modules | Remote builds, cross-compile toolchains | clang targets: one Windows machine builds every target (2) | Missing | |
 | Cooking for a target | Build asset processing | Cooking | Cooking per target (6.17) | Missing | |
-| One-command build | BuildPipeline, command line | BuildCookRun, BuildGraph | `lathe ship` (6.17) | Missing | |
+| One-command build | BuildPipeline, command line | BuildCookRun, BuildGraph | `lathe ship` (6.17). One command builds the game code optimized, bundles it with the player, the scene and the action file, and runs the bundle once to prove it ([manual](manual/ship.md)); cooking content is missing | Partial | `ship_bundles_run_on_their_own`, `ship_refuses_what_it_cannot_ship` |
 | Package signing | Code signing, keystore | Signing settings | Package signing written here (6.17) | Missing | |
 | Install chunks | Play Asset Delivery, on-demand resources | Chunk installs, ChunkDownloader | Packs by streaming order and install chunk (6.17) | Missing | |
 | Size reports | Build report | Size Map, cook stats | Size report with each ship (6.17) | Missing | |

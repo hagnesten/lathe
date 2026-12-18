@@ -72,6 +72,6 @@ Editing happens in an authoring world. Play copies it into a play world and runs
 | `src/workshop/journal` | Documents, operations, transactions, undo |
 | `src/workshop/shell` | Window, docking, menus, finder, shortcuts, workspaces, hub |
 | `src/workshop/views/<name>` | One folder per view |
-| `src/workshop/play` | Play worlds and their controls |
+| `src/play` | Play worlds and their controls, shared with shipped games |
 | `src/workshop/mcp` | The server, tool schemas, client names, the activity feed |
 | `src/workshop/collab` | Live sessions |

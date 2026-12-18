@@ -29,6 +29,10 @@ namespace code {
 
 	bool load_module ( const stock::text& built, int32_t serial, loaded_module& out, stock::text& why );
 
+	bool load_in_place ( const stock::text& built, loaded_module& out, stock::text& why );
+
+	bool load_entry ( const stock::text& built, const stock::text& opened, loaded_module& out, stock::text& why );
+
 	void load_release ( loaded_module& module );
 
 	stock::text load_copy_name ( const stock::text& built, int32_t serial, int32_t attempt );

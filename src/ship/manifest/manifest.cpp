@@ -1,0 +1,155 @@
+#include "ship/manifest/manifest.h"
+#include "stock/strings/writer/writer.h"
+
+void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out ) {
+
+	stock::lines_word ( out, "lathe" );
+	stock::lines_word ( out, "game" );
+	stock::lines_integer ( out, MANIFEST_VERSION );
+	stock::lines_end ( out );
+	stock::lines_word ( out, "name" );
+	stock::lines_text ( out, game.name.get ( ), game.name.size ( ) );
+	stock::lines_end ( out );
+	stock::lines_word ( out, "scene" );
+	stock::lines_text ( out, game.scene.get ( ), game.scene.size ( ) );
+	stock::lines_end ( out );
+	stock::lines_word ( out, "module" );
+	stock::lines_text ( out, game.module.get ( ), game.module.size ( ) );
+	stock::lines_end ( out );
+
+	if ( !game.actions.empty ( ) ) {
+
+		stock::lines_word ( out, "actions" );
+		stock::lines_text ( out, game.actions.get ( ), game.actions.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
+	stock::lines_word ( out, "window" );
+	stock::lines_integer ( out, game.width );
+	stock::lines_integer ( out, game.height );
+	stock::lines_end ( out );
+
+}
+
+bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out, stock::text& why ) {
+
+	stock::lines_document document;
+
+	out = game_manifest ( );
+
+	if ( !stock::lines_read ( letters, size, document ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.line ).add ( ": " ).add ( document.problem ).get ( ) );
+
+		return false;
+
+	}
+
+	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
+
+	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "game" ) ) {
+
+		why = stock::text ( "line 1: not a Lathe game" );
+
+		return false;
+
+	}
+
+	if ( !version || version->kind != stock::lines_kind::NUMBER || version->integer != MANIFEST_VERSION ) {
+
+		why = stock::text ( "line 1: a game of another version" );
+
+		return false;
+
+	}
+
+	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {
+
+		stock::writer said;
+		bool fine = true;
+
+		if ( stock::lines_word_is ( document, line, 0, "name" ) ) {
+
+			fine = manifest_text ( document, line, out.name );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "scene" ) ) {
+
+			fine = manifest_text ( document, line, out.scene ) && manifest_file_name ( out.scene );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "module" ) ) {
+
+			fine = manifest_text ( document, line, out.module ) && manifest_file_name ( out.module );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "actions" ) ) {
+
+			fine = manifest_text ( document, line, out.actions ) && manifest_file_name ( out.actions );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
+
+			const stock::lines_token* wide = stock::lines_token_at ( document, line, 1 );
+			const stock::lines_token* tall = stock::lines_token_at ( document, line, 2 );
+
+			fine = wide && tall && wide->whole && tall->whole && wide->integer >= MANIFEST_SMALLEST && tall->integer >= MANIFEST_SMALLEST && wide->integer <= MANIFEST_LARGEST && tall->integer <= MANIFEST_LARGEST;
+
+			if ( fine ) {
+
+				out.width = static_cast < int32_t > ( wide->integer );
+				out.height = static_cast < int32_t > ( tall->integer );
+
+			}
+
+		} else {
+
+			fine = false;
+
+		}
+
+		if ( !fine ) {
+
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module or actions with a file name beside the game, or window with a width and height" );
+			why = stock::text ( said.get ( ), said.size ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	if ( out.scene.empty ( ) || out.module.empty ( ) ) {
+
+		why = stock::text ( "a game names its scene and its module" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool ship::manifest_text ( const stock::lines_document& document, int32_t line, stock::text& out ) {
+
+	const stock::lines_token* token = stock::lines_token_at ( document, line, 1 );
+
+	if ( !token || token->kind != stock::lines_kind::TEXT || stock::lines_tokens ( document, line ) != 2 )
+		return false;
+
+	out = stock::text ( stock::lines_letters ( document, token ), token->text_size );
+
+	return true;
+
+}
+
+bool ship::manifest_file_name ( const stock::text& name ) {
+
+	if ( name.empty ( ) || name == "." || name == ".." )
+		return false;
+
+	for ( int32_t i = 0; i < name.size ( ); i++ )
+		if ( name [ i ] == '/' || name [ i ] == '\\' || name [ i ] == ':' || static_cast < uint8_t > ( name [ i ] ) < 32 )
+			return false;
+
+	return true;
+
+}

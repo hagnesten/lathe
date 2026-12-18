@@ -154,7 +154,7 @@ void workshop::shell_play ( shell& made, bool on ) {
 	if ( !on ) {
 
 		shell_capture ( made, false );
-		play_stop ( made.play );
+		play::play_stop ( made.play );
 		made.at->playing = false;
 		made.status = stock::text ( "Stopped; the scene is as it was" );
 
@@ -165,7 +165,7 @@ void workshop::shell_play ( shell& made, bool on ) {
 	if ( !made.doc )
 		return;
 
-	if ( play_start ( made.play, *made.doc->in, made.modules ) ) {
+	if ( play::play_start ( made.play, *made.doc->in, made.modules ) ) {
 
 		made.at->playing = true;
 		made.status = stock::text ( "Playing a copy of the scene" );
@@ -182,7 +182,7 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
 
-		if ( !play_tick ( made.play, made.captured ? &made.held : nullptr ) ) {
+		if ( !play::play_tick ( made.play, made.captured ? &made.held : nullptr ) ) {
 
 			made.status = made.play.problem;
 			made.play.paused = true;

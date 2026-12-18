@@ -4,7 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
-#include "workshop/play/play.h"
+#include "play/session/session.h"
 #include "code/live/screen/screen.h"
 
 #define SHELL_SIDE_WIDTH 280.0f
@@ -25,7 +25,7 @@ namespace workshop {
 		uint64_t selected = 0;
 		stock::text status;
 		bool dark = true;
-		play_state play;
+		play::play_state play;
 		stock::list < code::module_entry > modules;
 		code::module_host* authoring_host = nullptr;
 		world::schedule* authoring_plan = nullptr;

@@ -156,6 +156,7 @@
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
     <ClCompile Include="src\os\window\window_input\window_input.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
+    <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
@@ -165,8 +166,10 @@
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\play\play.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
+    <ClCompile Include="src\program\running\running.cpp" />
     <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
+    <ClCompile Include="src\program\shipping\shipping.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
     <ClCompile Include="src\shade\calls\calls.cpp" />
     <ClCompile Include="src\shade\checker\checker.cpp" />
@@ -189,6 +192,9 @@
     <ClCompile Include="src\shade\store\store.cpp" />
     <ClCompile Include="src\shade\syntax\syntax.cpp" />
     <ClCompile Include="src\shade\types\types.cpp" />
+    <ClCompile Include="src\ship\bundle\bundle.cpp" />
+    <ClCompile Include="src\ship\manifest\manifest.cpp" />
+    <ClCompile Include="src\ship\player\player.cpp" />
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp" />
     <ClCompile Include="src\sound\formats\wav\wav.cpp" />
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
@@ -302,6 +308,7 @@
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp" />
+    <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
@@ -321,7 +328,6 @@
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
-    <ClCompile Include="src\workshop\play\play.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
@@ -488,6 +494,7 @@
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
+    <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
@@ -497,8 +504,10 @@
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\play\play.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
+    <ClInclude Include="src\program\running\running.h" />
     <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
+    <ClInclude Include="src\program\shipping\shipping.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\shade\calls\calls.h" />
@@ -523,6 +532,9 @@
     <ClInclude Include="src\shade\store\store.h" />
     <ClInclude Include="src\shade\syntax\syntax.h" />
     <ClInclude Include="src\shade\types\types.h" />
+    <ClInclude Include="src\ship\bundle\bundle.h" />
+    <ClInclude Include="src\ship\manifest\manifest.h" />
+    <ClInclude Include="src\ship\player\player.h" />
     <ClInclude Include="src\sound\effects\limiter\limiter.h" />
     <ClInclude Include="src\sound\formats\wav\wav.h" />
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
@@ -646,6 +658,7 @@
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shell_tests\shell_tests.h" />
+    <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
@@ -665,7 +678,6 @@
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
-    <ClInclude Include="src\workshop\play\play.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />

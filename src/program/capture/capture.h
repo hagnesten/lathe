@@ -33,6 +33,8 @@ namespace program {
 
 	bool capture_frame ( gpu::device on, int32_t width, int32_t height, const fonts::face* font, stock::list < uint8_t >& pixels, stock::text& why );
 
+	bool capture_save ( const char* file, int32_t width, int32_t height, const stock::list < uint8_t >& pixels );
+
 	int32_t capture_run ( const stock::list < stock::text >& arguments );
 
 }

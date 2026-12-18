@@ -245,6 +245,21 @@ bool program::capture_frame ( gpu::device on, int32_t width, int32_t height, con
 
 }
 
+bool program::capture_save ( const char* file, int32_t width, int32_t height, const stock::list < uint8_t >& pixels ) {
+
+	image::picture shot;
+	stock::list < uint8_t > encoded;
+
+	if ( width <= 0 || height <= 0 || pixels.count ( ) < static_cast < int64_t > ( width ) * height * 4 )
+		return false;
+
+	shot.create ( width, height, image::layout::RGBA8 );
+	stock::bytes_copy ( shot.pixels, pixels.data ( ), shot.bytes ( ) );
+
+	return image::png_write ( shot, encoded ) && os::file_save ( stock::text ( file ), encoded ) == os::file_error::NONE;
+
+}
+
 int32_t program::capture_run ( const stock::list < stock::text >& arguments ) {
 
 	stock::writer out;
@@ -309,13 +324,7 @@ int32_t program::capture_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
-	image::picture shot;
-	stock::list < uint8_t > encoded;
-
-	shot.create ( width, height, image::layout::RGBA8 );
-	stock::bytes_copy ( shot.pixels, pixels.data ( ), shot.bytes ( ) );
-
-	if ( !image::png_write ( shot, encoded ) || os::file_save ( stock::text ( file ), encoded ) != os::file_error::NONE ) {
+	if ( !capture_save ( file, width, height, pixels ) ) {
 
 		out.add ( "cannot write " ).add ( file ).letter ( '\n' );
 		os::console_write ( out.get ( ), out.size ( ) );

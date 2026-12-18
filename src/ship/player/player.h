@@ -1,0 +1,54 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "world/world/world.h"
+#include "world/schedule/schedule.h"
+#include "world/scenes/scenes.h"
+#include "code/loader/host/host.h"
+#include "code/loader/load/load.h"
+#include "code/live/screen/screen.h"
+#include "fonts/file/face/face.h"
+#include "play/session/session.h"
+#include "ship/manifest/manifest.h"
+
+namespace ship {
+
+	struct player_state {
+
+		game_manifest game;
+		stock::text folder;
+		world::world* authored = nullptr;
+		world::schedule authored_plan;
+		code::module_host authored_host;
+		world::scene_set set;
+		code::loaded_module module;
+		play::play_state play;
+		stock::list < uint8_t > font_bytes;
+		fonts::face font;
+		code::live_screen screen;
+
+		player_state ( ) = default;
+
+		player_state ( const player_state& ) = delete;
+
+		player_state& operator = ( const player_state& ) = delete;
+
+		~player_state ( );
+
+	};
+
+	bool player_open ( player_state& state, const stock::text& path, stock::text& why );
+
+	bool player_load ( const stock::text& folder, const stock::text& name, stock::list < uint8_t >& bytes, stock::text& why );
+
+	bool player_ticks ( player_state& state, int32_t ticks, const input::device_frame* now );
+
+	uint64_t player_hash ( const player_state& state );
+
+	void player_draw ( player_state& state, graphics::canvas& paint, float width, float height, double time );
+
+	void player_close ( player_state& state );
+
+}

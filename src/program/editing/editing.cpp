@@ -4,7 +4,6 @@
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
-#include "image/png/png.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
@@ -115,7 +114,7 @@ bool program::editing_controls ( workshop::shell& made, const char* path, stock:
 
 	}
 
-	if ( !workshop::play_controls ( made.play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) ) {
+	if ( !play::play_controls ( made.play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) ) {
 
 		out.add ( path ).add ( ", " ).add ( why ).letter ( '\n' );
 
@@ -194,17 +193,7 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	}
 
-	image::picture shot;
-	stock::list < uint8_t > encoded;
-
-	if ( drawn ) {
-
-		shot.create ( width, height, image::layout::RGBA8 );
-		stock::bytes_copy ( shot.pixels, pixels.data ( ), shot.bytes ( ) );
-
-	}
-
-	if ( !drawn || !image::png_write ( shot, encoded ) || os::file_save ( stock::text ( path ), encoded ) != os::file_error::NONE ) {
+	if ( !drawn || !capture_save ( path, width, height, pixels ) ) {
 
 		out.add ( "the shot failed: " ).add ( why ).letter ( '\n' );
 		os::console_write ( out.get ( ), out.size ( ) );

@@ -1,0 +1,206 @@
+#include "tests/ship_tests/ship_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/driver_tests/driver_tests.h"
+#include "ship/bundle/bundle.h"
+#include "ship/manifest/manifest.h"
+#include "world/scenes/scenes.h"
+#include "world/resources/resources.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "os/process/spawn/spawn.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void tests::ship_manifests_read_back ( check& report ) {
+
+	ship::game_manifest game;
+	ship::game_manifest back;
+	stock::lines_writer out;
+	stock::text why;
+
+	game.name = stock::text ( "Spark Run" );
+	game.scene = stock::text ( "level one.scene" );
+	game.module = stock::text ( "game.dll" );
+	game.actions = stock::text ( "keys.actions" );
+	game.width = 800;
+	game.height = 600;
+	ship::manifest_write ( game, out );
+
+	bool read = ship::manifest_read ( out.out.get ( ), out.out.size ( ), back, why );
+
+	report.expect ( read && back.name == "Spark Run" && back.scene == "level one.scene" && back.module == "game.dll" && back.actions == "keys.actions" && back.width == 800 && back.height == 600, why.empty ( ) ? "a game reads back as it was written" : why.get ( ) );
+
+	stock::lines_writer bare;
+
+	game.actions = stock::text ( );
+	ship::manifest_write ( game, bare );
+	report.expect ( stock::text ( bare.out.get ( ), bare.out.size ( ) ).find ( "actions" ) < 0 && ship::manifest_read ( bare.out.get ( ), bare.out.size ( ), back, why ) && back.actions.empty ( ), "a game without an action file has no actions line" );
+
+}
+
+void tests::ship_manifests_refuse_mistakes ( check& report ) {
+
+	ship::game_manifest back;
+	stock::text why;
+	const char* scene = "lathe scene 1\n";
+	const char* newer = "lathe game 2\nscene \"a.scene\"\nmodule \"game.dll\"\n";
+	const char* climbing = "lathe game 1\nscene \"../a.scene\"\nmodule \"game.dll\"\n";
+	const char* moduleless = "lathe game 1\nscene \"a.scene\"\n";
+	const char* tiny = "lathe game 1\nscene \"a.scene\"\nmodule \"game.dll\"\nwindow 8 8\n";
+	const char* unknown = "lathe game 1\nscene \"a.scene\"\nmodule \"game.dll\"\nspeed 9\n";
+
+	report.expect ( !ship::manifest_read ( scene, stock::length ( scene ), back, why ) && why == "line 1: not a Lathe game", "a scene is not a game" );
+	report.expect ( !ship::manifest_read ( newer, stock::length ( newer ), back, why ) && why == "line 1: a game of another version", "a game of another version is refused" );
+	report.expect ( !ship::manifest_read ( climbing, stock::length ( climbing ), back, why ) && why.starts ( "line 2:" ), "files must sit beside the game, never in a folder above it" );
+	report.expect ( !ship::manifest_read ( moduleless, stock::length ( moduleless ), back, why ) && why == "a game names its scene and its module", "a game without its module is refused" );
+	report.expect ( !ship::manifest_read ( tiny, stock::length ( tiny ), back, why ) && why.starts ( "line 4:" ), "a window too small to use is refused" );
+	report.expect ( !ship::manifest_read ( unknown, stock::length ( unknown ), back, why ) && why.starts ( "line 4:" ), "an unknown line is refused" );
+
+}
+
+double tests::ship_mover_x ( const ship::player_state& state, uint64_t id ) {
+
+	if ( !state.play.in )
+		return -1.0;
+
+	world::entity one = world::scenes_find ( *state.play.in, id );
+	const uint8_t* cell = one.valid ( ) && world::world_has ( *state.play.in, one, state.play.in->types.position ) ? world::world_read ( *state.play.in, one, state.play.in->types.position ) : nullptr;
+	double x = -1.0;
+
+	if ( cell )
+		stock::bytes_copy ( &x, cell, 8 );
+
+	return x;
+
+}
+
+void tests::ship_bundles_run_on_their_own ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	stock::text root;
+
+	if ( !driver_prepare ( "ship_bundles_run_on_their_own", tools, asked.sdk, root ) )
+		return;
+
+	stock::text module = stock::path_join ( root, "module" );
+
+	os::folder_create ( module );
+	build_write ( module, "game.h", driver_header ( ) );
+	build_write ( module, "game.cpp", driver_code ( false ) );
+	build_write ( root, "level.scene", "lathe scene 1\n@7 entity\n@7 position.value 0.0 0.0 0.0\n@7 game::mover.speed 4\n@7 game::mover.lane 2\n" );
+	build_write ( root, "keys.actions", "lathe actions 1\naction move stick move\nbind move keys \"A\" \"D\" \"W\" \"S\"\n" );
+	os::program_path ( asked.program );
+	asked.name = stock::text ( "Mover" );
+	asked.scene = stock::path_join ( root, "level.scene" );
+	asked.module = module;
+	asked.actions = stock::path_join ( root, "keys.actions" );
+	asked.out = stock::path_join ( root, "Mover" );
+	asked.build = stock::path_join ( root, "objects" );
+
+	ship::ship_result made;
+	bool shipped = ship::ship_make ( asked, tools, made );
+
+	if ( !report.expect ( shipped, made.problem.get ( ) ) ) {
+
+		stock::writer said;
+
+		code::problems_write ( made.report, said );
+		report.expect ( false, said.get ( ) );
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	bool complete = made.files.count ( ) == 5;
+
+	for ( const stock::text& file : made.files )
+		complete = complete && os::file_exists ( file );
+
+	report.expect ( complete && os::file_exists ( stock::path_join ( asked.out, "Mover.exe" ) ) && os::file_exists ( stock::path_join ( asked.out, "game.dll" ) ), "the bundle holds the player, the module, the scene, the action file and the game" );
+
+	{
+
+		ship::player_state played;
+		stock::text why;
+		bool opened = ship::player_open ( played, made.game, why );
+
+		report.expect ( opened && played.play.controlled && played.game.name == "Mover", why.empty ( ) ? "the bundle opens with its actions" : why.get ( ) );
+
+		if ( opened ) {
+
+			ship::player_ticks ( played, BUNDLE_CHECK_TICKS, nullptr );
+
+			double x = ship_mover_x ( played, 7 );
+
+			report.expect ( x > 3.999 && x < 4.001, "the module's systems move the scene's entity, four units in a second" );
+			report.expect ( ship::player_hash ( played ) == made.hash && made.hash != 0, "and the world ends the same as when it was shipped" );
+
+		}
+
+	}
+
+	os::spawn_settings settings;
+	os::process child;
+	stock::writer wanted;
+
+	settings.program = stock::path_join ( asked.out, "Mover.exe" );
+	settings.folder = root;
+	settings.arguments.push ( stock::text ( "--check" ) );
+	settings.arguments.push ( stock::text ( "60" ) );
+	wanted.add ( "Mover: tick 60, world hash " ).hex ( made.hash, 16 );
+
+	bool ran = child.start ( settings ) && child.wait ( BUILD_WAIT ) && child.exit_code ( ) == 0;
+	stock::text said = child.output_text ( );
+
+	report.expect ( ran && said.find ( wanted.get ( ) ) >= 0, ran ? said.get ( ) : "the shipped program runs" );
+	child.close ( );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::ship_refuses_what_it_cannot_ship ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	ship::ship_result made;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-ship", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	os::program_path ( asked.program );
+	asked.name = stock::text ( "Game" );
+	asked.scene = stock::path_join ( root, "missing.scene" );
+	asked.module = root;
+	asked.out = stock::path_join ( root, "out" );
+	report.expect ( !ship::ship_make ( asked, tools, made ) && made.problem.starts ( "there is no scene file" ), "a missing scene is named" );
+
+	asked.name = stock::text ( "a/b" );
+	report.expect ( !ship::ship_make ( asked, tools, made ) && made.problem.starts ( "a game's name must be a plain file name" ), "a name with a folder in it is refused" );
+
+	asked.name = stock::text ( "Game" );
+	build_write ( root, "level.scene", "lathe scene 1\n" );
+	asked.scene = stock::path_join ( root, "level.scene" );
+	asked.module = stock::path_join ( root, "nowhere" );
+	report.expect ( !ship::ship_make ( asked, tools, made ) && made.problem.starts ( "there is no module folder" ), "a missing module folder is named" );
+	report.expect ( !os::file_exists ( asked.out ), "and nothing is written" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::ship_tests ( suite& into ) {
+
+	into.add ( "ship_manifests_read_back", ship_manifests_read_back );
+	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );
+	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );
+	into.add ( "ship_refuses_what_it_cannot_ship", ship_refuses_what_it_cannot_ship );
+
+}

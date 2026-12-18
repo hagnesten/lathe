@@ -1,17 +1,17 @@
-#include "workshop/play/play.h"
+#include "play/session/session.h"
 #include "world/binary/binary.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 
-workshop::play_state::~play_state ( ) {
+play::play_state::~play_state ( ) {
 
 	play_stop ( *this );
 
 }
 
-bool workshop::play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules ) {
+bool play::play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules ) {
 
 	stock::list < uint8_t > bytes;
 	stock::text why;
@@ -62,7 +62,7 @@ bool workshop::play_start ( play_state& state, const world::world& authored, con
 
 }
 
-bool workshop::play_controls ( play_state& state, const char* text, int32_t size, stock::text& why ) {
+bool play::play_controls ( play_state& state, const char* text, int32_t size, stock::text& why ) {
 
 	input::action_map read;
 
@@ -77,7 +77,7 @@ bool workshop::play_controls ( play_state& state, const char* text, int32_t size
 
 }
 
-bool workshop::play_tick ( play_state& state, const input::device_frame* now ) {
+bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( !state.playing || !state.in )
 		return false;
@@ -120,7 +120,33 @@ bool workshop::play_tick ( play_state& state, const input::device_frame* now ) {
 
 }
 
-void workshop::play_stop ( play_state& state ) {
+void play::play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time ) {
+
+	if ( !plan.built )
+		return;
+
+	uint8_t* seen = world::resource_add ( in, world::types_find ( in.types, "view" ) );
+	lathe::view facts;
+	const float shift [ 6 ] = { 1.0f, 0.0f, 0.0f, 1.0f, x, y };
+
+	facts.width = static_cast < int32_t > ( width );
+	facts.height = static_cast < int32_t > ( height );
+	facts.blend = 1.0f;
+	facts.time = time;
+
+	if ( seen )
+		stock::bytes_copy ( seen, &facts, sizeof ( lathe::view ) );
+
+	screen.paint = &paint;
+	code::screen_output ( screen, host.output );
+	graphics::canvas_transform_push ( paint, shift );
+	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
+	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
+	graphics::canvas_transform_pop ( paint );
+
+}
+
+void play::play_stop ( play_state& state ) {
 
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );

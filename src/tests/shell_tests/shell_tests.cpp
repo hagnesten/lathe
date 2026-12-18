@@ -385,7 +385,7 @@ void tests::shell_plays_with_the_keyboard ( check& report ) {
 	workshop::journal_create ( bench.doc );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 
-	if ( !report.expect ( workshop::play_controls ( made.play, controls, stock::text ( controls ).size ( ), why ), why.get ( ) ) )
+	if ( !report.expect ( play::play_controls ( made.play, controls, stock::text ( controls ).size ( ), why ), why.get ( ) ) )
 		return;
 
 	shell_frame_at ( made, nullptr, false );
