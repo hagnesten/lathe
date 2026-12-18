@@ -29,6 +29,8 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 
 	state.at.play = play;
 	state.at.modules = &modules;
+	state.at.opener = doing_opener;
+	state.at.opener_given = &state;
 
 	if ( state.at.game && !state.opened.actions.empty ( ) ) {
 

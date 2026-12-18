@@ -61,22 +61,8 @@ void workshop::views_ship ( shell& made ) {
 
 	line.add ( "game_ship" );
 
-	if ( !made.ship_folder.empty ( ) ) {
-
-		line.add ( " out=\"" );
-
-		for ( int32_t i = 0; i < made.ship_folder.size ( ); i++ ) {
-
-			if ( made.ship_folder [ i ] == '"' || made.ship_folder [ i ] == '\\' )
-				line.letter ( '\\' );
-
-			line.letter ( made.ship_folder [ i ] );
-
-		}
-
-		line.letter ( '"' );
-
-	}
+	if ( !made.ship_folder.empty ( ) )
+		line.add ( " out=" ).add ( actions_quoted ( made.ship_folder ) );
 
 	shell_act ( made, line.get ( ) );
 

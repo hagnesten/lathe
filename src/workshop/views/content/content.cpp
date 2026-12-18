@@ -55,7 +55,7 @@ void workshop::views_content ( shell& made ) {
 		if ( done == TILE_PICKED )
 			made.content_picked = one.path;
 
-		if ( done == TILE_OPENED && one.kind == listing_kind::FOLDER )
+		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || one.kind == listing_kind::SCENE ) )
 			opened = one.path;
 
 	}
@@ -70,18 +70,7 @@ void workshop::views_content ( shell& made ) {
 
 	stock::writer line;
 
-	line.add ( "content_show folder=\"" );
-
-	for ( int32_t i = 0; i < opened.size ( ); i++ ) {
-
-		if ( opened [ i ] == '"' || opened [ i ] == '\\' )
-			line.letter ( '\\' );
-
-		line.letter ( opened [ i ] );
-
-	}
-
-	line.letter ( '"' );
+	line.add ( opened.ends ( ".scene" ) ? "scene_open path=" : "content_show folder=" ).add ( actions_quoted ( opened ) );
 	shell_act ( made, line.get ( ) );
 
 }

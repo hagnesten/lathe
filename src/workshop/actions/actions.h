@@ -23,6 +23,8 @@ namespace workshop {
 
 	struct ship_report;
 
+	typedef bool ( *scene_opener ) ( void* given, const char* path, stock::text& why );
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -70,6 +72,8 @@ namespace workshop {
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;
 		bool* finding = nullptr;
+		scene_opener opener = nullptr;
+		void* opener_given = nullptr;
 
 	};
 
@@ -131,6 +135,8 @@ namespace workshop {
 	action_argument actions_argument ( const char* name, argument_kind kind, const char* tip, bool required, const char* fallback );
 
 	uint64_t actions_id ( const char* value );
+
+	stock::text actions_quoted ( const stock::text& value );
 
 	bool actions_entity_create ( action_context& at, const action_values& given, action_result& out );
 

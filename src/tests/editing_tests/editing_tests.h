@@ -11,6 +11,8 @@ namespace tests {
 
 	void editing_opens_a_project_from_the_start_page ( check& report );
 
+	void editing_opens_another_scene ( check& report );
+
 	void editing_tests ( suite& into );
 
 }

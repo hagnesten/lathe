@@ -356,6 +356,7 @@
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
+    <ClCompile Include="src\workshop\opening\opening.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
@@ -744,6 +745,7 @@
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
+    <ClInclude Include="src\workshop\opening\opening.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />

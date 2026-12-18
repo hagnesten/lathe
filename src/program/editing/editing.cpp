@@ -39,6 +39,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	int32_t height = CAPTURE_HEIGHT;
 	int32_t result = 1;
 
+	state.at.opener = doing_opener;
+	state.at.opener_given = &state;
+
 	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
 
 		out.add ( "usage: lathe --editor [--project file] [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference]\n" );

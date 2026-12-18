@@ -305,18 +305,7 @@ stock::text workshop::views_field_line ( uint64_t id, const char* key, const sto
 
 	stock::writer line;
 
-	line.add ( "field_set id=@" ).natural ( id ).add ( " field=" ).add ( key ).add ( " values=\"" );
-
-	for ( int32_t i = 0; i < values.size ( ); i++ ) {
-
-		if ( values [ i ] == '"' || values [ i ] == '\\' )
-			line.letter ( '\\' );
-
-		line.letter ( values [ i ] );
-
-	}
-
-	line.letter ( '"' );
+	line.add ( "field_set id=@" ).natural ( id ).add ( " field=" ).add ( key ).add ( " values=" ).add ( actions_quoted ( values ) );
 
 	return stock::text ( line.get ( ), line.size ( ) );
 

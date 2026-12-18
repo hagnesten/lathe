@@ -34,6 +34,10 @@ namespace program {
 
 	bool doing_save ( doing_state& state, stock::text& why );
 
+	bool doing_switch ( doing_state& state, const char* file, stock::text& why );
+
+	bool doing_opener ( void* given, const char* path, stock::text& why );
+
 	void doing_close ( doing_state& state );
 
 	stock::text doing_line ( const stock::list < stock::text >& arguments, int32_t first );

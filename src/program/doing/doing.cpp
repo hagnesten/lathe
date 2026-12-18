@@ -7,6 +7,8 @@
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "world/scenes/scenes.h"
 
 bool program::doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out, const char* build_name ) {
 
@@ -109,6 +111,59 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 		state.at.game = &state.opened;
 
 	return true;
+
+}
+
+bool program::doing_switch ( doing_state& state, const char* file, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text path = stock::path_normalize ( stock::text ( file ? file : "" ) );
+
+	if ( !state.game || !state.at.doc ) {
+
+		why = stock::text ( "no scene is open" );
+
+		return false;
+
+	}
+
+	if ( path == stock::path_normalize ( state.file ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( stock::path_name ( path ) ).add ( " is already open" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( !doing_save ( state, why ) )
+		return false;
+
+	uint32_t scene = world::scenes_load ( *state.game, state.set, path.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why );
+
+	if ( scene == SCENE_NONE )
+		return false;
+
+	world::scenes_unload ( *state.game, state.set, state.scene );
+	state.scene = scene;
+	state.file = path;
+	workshop::journal_open ( state.doc, path.get ( ), *state.game, state.set, state.scene );
+	state.at.doc = &state.doc;
+
+	return true;
+
+}
+
+bool program::doing_opener ( void* given, const char* path, stock::text& why ) {
+
+	return doing_switch ( *static_cast < doing_state* > ( given ), path, why );
 
 }
 

@@ -152,6 +152,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Interface system: grids, menus, the rest of the widgets, the audit | Partial: menus, tabs, grips, overlays that hold the pointer, wrapping grids, icons, tiles, pictures, check boxes, draggable numbers, swatches, double clicks, text cut to fit; choices, tooltips, context menus and the audit next |
 | Views: the inspector's controls by field type, numbers dragged as one step | Done |
 | Views: hierarchy search, rename in place, drag to reparent, right-click menu, `entity_rename` | Done |
+| Shell: the finder on Ctrl+K; `scene_open` from the Content view, the finder and MCP | Done |
 | Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: docked tab views with saved workspaces, the menu bar, shortcuts, the finder over actions, entities and files, and the start page with the 2D starter; editable shortcuts next |
 | Views: the editor window with hierarchy, inspector, action bar and status bar, `lathe --editor` | Done |
 | Views: editing values in the inspector, text fields with keyboard editing | Done |

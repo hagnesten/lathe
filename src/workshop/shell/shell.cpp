@@ -40,6 +40,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
+	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
 
 }
@@ -52,6 +53,16 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 		shell_show ( made, made.play.playing ? dock_view::GAME : dock_view::SCENE );
 		made.was_playing = made.play.playing;
+
+	}
+
+	if ( made.doc && !( made.doc->name == made.scene_seen ) ) {
+
+		made.scene_seen = made.doc->name;
+		made.selected = 0;
+		made.renaming = 0;
+		made.context.open = false;
+		made.camera.framed = false;
 
 	}
 
@@ -792,6 +803,14 @@ void workshop::shell_finder_pick ( shell& made, const find_hit& hit ) {
 
 		if ( one.valid ( ) )
 			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( naming_title ( *in, one ) ).get ( ) );
+
+		return;
+
+	}
+
+	if ( hit.kind == FINDING_FILE && hit.path.ends ( ".scene" ) ) {
+
+		shell_act ( made, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( actions_quoted ( hit.path ) ).get ( ) ).get ( ) );
 
 		return;
 

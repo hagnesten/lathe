@@ -4,6 +4,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
+#include "workshop/opening/opening.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -572,6 +573,27 @@ workshop::action_argument workshop::actions_argument ( const char* name, argumen
 
 }
 
+stock::text workshop::actions_quoted ( const stock::text& value ) {
+
+	stock::writer line;
+
+	line.letter ( '"' );
+
+	for ( int32_t i = 0; i < value.size ( ); i++ ) {
+
+		if ( value [ i ] == '"' || value [ i ] == '\\' )
+			line.letter ( '\\' );
+
+		line.letter ( value [ i ] );
+
+	}
+
+	line.letter ( '"' );
+
+	return stock::text ( line.get ( ), line.size ( ) );
+
+}
+
 uint64_t workshop::actions_id ( const char* value ) {
 
 	stock::text whole ( value ? value : "" );
@@ -649,6 +671,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	arranging_register ( registry );
 	browsing_register ( registry );
 	finding_register ( registry );
+	opening_register ( registry );
 
 }
 

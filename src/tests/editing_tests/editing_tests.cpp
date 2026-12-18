@@ -184,9 +184,92 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 
 }
 
+void tests::editing_opens_another_scene ( check& report ) {
+
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-scenes", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text first = stock::path_join ( root, "first.scene" );
+	stock::text second = stock::path_join ( root, "second.scene" );
+
+	build_write ( root, "first.scene", "lathe scene 1\n@5 entity\n@5 position.value 1.0 0.0 0.0\n" );
+	build_write ( root, "second.scene", "lathe scene 1\n@7 entity\n@7 position.value 2.0 0.0 0.0\n@8 entity\n" );
+	build_write ( root, "notes.txt", "not a scene" );
+
+	{
+
+		program::doing_state state;
+		stock::writer out;
+		stock::list < uint8_t > bytes;
+		fonts::face font;
+		workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::TESTS );
+
+		state.at.opener = program::doing_opener;
+		state.at.opener_given = &state;
+
+		if ( !report.expect ( program::doing_open ( state, first.get ( ), nullptr, "editor", out, "scenes-test" ), out.get ( ) ) ) {
+
+			stock::destroy ( made );
+			program::doing_close ( state );
+			os::folder_remove_tree ( root );
+
+			return;
+
+		}
+
+		fonts::pixel_font_open ( bytes, font );
+		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, true );
+		made->selected = 5;
+		workshop::shell_act ( *made, "field_set id=@5 field=position.value values=\"3 0 0\"" );
+		workshop::shell_act ( *made, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( workshop::actions_quoted ( second ) ).get ( ) ).get ( ) );
+
+		stock::list < uint8_t > saved;
+
+		os::file_load ( first, saved );
+
+		stock::text written ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) );
+
+		report.expect ( made->status == "opened second.scene" && state.doc.steps.empty ( ) && stock::path_name ( state.doc.name ) == "second.scene", made->status.get ( ) );
+		report.expect ( written.find ( "@5 position.value 3.0 0.0 0.0" ) >= 0, "the scene that was open is saved first, with its last change" );
+		report.expect ( world::scenes_find ( *state.game, 7 ).valid ( ) && world::scenes_find ( *state.game, 8 ).valid ( ) && !world::scenes_find ( *state.game, 5 ).valid ( ), "the world holds the new scene's entities and none of the old one's" );
+
+		workshop::shell_frame ( *made, 1280.0f, 720.0f, gui::pointer_state ( ) );
+		report.expect ( made->selected == 0 && made->scene_seen == state.doc.name, "the editor drops the selection and frames the new scene" );
+
+		workshop::action_result again = workshop::actions_command ( state.registry, state.at, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( workshop::actions_quoted ( second ) ).get ( ) ).get ( ) );
+		workshop::action_result missing = workshop::actions_command ( state.registry, state.at, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( workshop::actions_quoted ( stock::path_join ( root, "gone.scene" ) ) ).get ( ) ).get ( ) );
+		workshop::action_result text = workshop::actions_command ( state.registry, state.at, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( workshop::actions_quoted ( stock::path_join ( root, "notes.txt" ) ) ).get ( ) ).get ( ) );
+
+		report.expect ( !again.fine && again.message.find ( "already open" ) >= 0 && !missing.fine && missing.message.starts ( "cannot read" ) && !text.fine, "the open scene, a missing file and a file that is not a scene are refused" );
+
+		workshop::action_context nowhere = state.at;
+
+		nowhere.opener = nullptr;
+		report.expect ( !workshop::actions_command ( state.registry, nowhere, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( workshop::actions_quoted ( first ) ).get ( ) ).get ( ) ).fine, "and without the editor or MCP there is nothing to open it in" );
+
+		workshop::action_result back = workshop::actions_command ( state.registry, state.at, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( workshop::actions_quoted ( first ) ).get ( ) ).get ( ) );
+
+		report.expect ( back.fine && world::scenes_find ( *state.game, 5 ).valid ( ) && !world::scenes_find ( *state.game, 7 ).valid ( ), "and the first opens again as it was saved" );
+		stock::destroy ( made );
+		program::doing_close ( state );
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::editing_tests ( suite& into ) {
 
 	into.add ( "editing_swaps_new_code_while_playing", editing_swaps_new_code_while_playing );
 	into.add ( "editing_opens_a_project_from_the_start_page", editing_opens_a_project_from_the_start_page );
+	into.add ( "editing_opens_another_scene", editing_opens_another_scene );
 
 }
