@@ -14,6 +14,7 @@
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
+#include "tests/json_tests/json_tests.h"
 #include "tests/math_functions_tests/math_functions_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
@@ -61,6 +62,7 @@ void tests::areas_add ( suite& into ) {
 	graph_tests ( into );
 	image_files_tests ( into );
 	jobs_tests ( into );
+	json_tests ( into );
 	math_functions_tests ( into );
 	math_scalar_tests ( into );
 	math_space_tests ( into );

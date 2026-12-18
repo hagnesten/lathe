@@ -1,0 +1,66 @@
+# Data formats
+
+`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON comes first; CSV, INI, XML and the line format for scenes follow.
+
+## JSON
+
+### Reading
+
+```
+stock::json_document document;
+
+if ( stock::json_read ( letters, size, document ) ) {
+
+	int32_t volume = stock::json_member ( document, 0, "volume" );
+	double level = stock::json_number_of ( document, volume, 1.0 );
+
+}
+```
+
+`json_read` reads one value (usually an object) into a `json_document`: every value is a `json_node` in one list, the root at index 0, with children linked by index (`first`, `next`, `last`, `count`), and every string unescaped into one shared buffer of letters, each ended by a zero byte so it can be used as C text. Nothing else is allocated per value.
+
+| Call | Gives |
+| --- | --- |
+| `json_member ( document, object, name )` | The member with that name, or `JSON_NO_NODE`; when a name is repeated, the last one |
+| `json_item ( document, list, index )` | The item at an index |
+| `json_kind_of`, `json_at` | The kind (`NOTHING` for null, `TRUTH`, `NUMBER`, `TEXT`, `LIST`, `OBJECT`) and the node itself |
+| `json_text_of`, `json_key_of` | A string value and a member's name (`text_size` and `key_size` give their byte lengths, since a string may hold `\u0000`) |
+| `json_number_of`, `json_integer_of`, `json_truth_of` | Values with a fallback for the wrong kind or a missing node |
+
+A number is read once into a correctly rounded `double` with stock's own scanner. When it has no fraction or exponent and fits, it is also kept exactly as an `int64_t` (`whole`, `integer`), so ids past 2^53 survive.
+
+### What it accepts
+
+By default exactly RFC 8259, with a UTF-8 byte order mark skipped:
+
+- Numbers as the grammar gives them: no leading zeros, no `+`, no bare `.` or exponent, no `NaN` or `Infinity`; a number too large for a double is refused.
+- Strings must be valid UTF-8 with no raw control characters; escapes are the eight single letters and `\uXXXX`, with surrogate pairs joined into one code point and a surrogate on its own refused.
+- Nothing may follow the value but white space.
+- Values nest at most 256 deep (`json_options.depth_most`), so a hostile document cannot run the reader out of stack.
+
+`json_options.comments` allows `//` and `/* */` comments and `json_options.trailing_commas` a comma before a closing bracket, for hand-written settings files.
+
+A refused document leaves `problem` (the reason), `line` and `column` (counted in code points from 1) and no half-read nodes.
+
+### Writing
+
+```
+stock::json_writer to;
+
+to.pretty = true;
+stock::json_begin_object ( to );
+stock::json_key ( to, "name" );
+stock::json_write_text ( to, "Ember" );
+stock::json_key ( to, "sizes" );
+stock::json_begin_list ( to );
+stock::json_write_integer ( to, 8 );
+stock::json_write_number ( to, 0.25 );
+stock::json_end ( to );
+stock::json_end ( to );
+```
+
+writes into `to.out`, a `stock::writer`. Commas, and in pretty mode new lines and two-space indents (`indent`), are placed by the writer; empty lists and objects stay on one line. Numbers use the shortest digits that read back to the same double, so a written and re-read number keeps its bits; NaN and infinities, which JSON cannot hold, are written as `null`. Strings escape quotes, backslashes and control characters and keep other UTF-8 as it is. `json_write_node` writes any read node back out, so reading and writing compact output gives the same text.
+
+### Tests
+
+`json_reads_every_kind_of_value`, `json_accepts_what_the_standard_allows`, `json_refuses_what_the_standard_refuses`, `json_options_allow_comments_and_trailing_commas`, `json_writes_and_reads_back` (including 2,000 random doubles with the same bits), `json_reports_where_it_failed`, `json_survives_damaged_input` (20,000 randomly damaged and cut documents).

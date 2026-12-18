@@ -175,6 +175,7 @@
     <ClCompile Include="src\stock\containers\lookup\lookup.cpp" />
     <ClCompile Include="src\stock\containers\sorting\sorting.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
+    <ClCompile Include="src\stock\formats\json\json.cpp" />
     <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
     <ClCompile Include="src\stock\math\half\half.cpp" />
     <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp" />
@@ -215,6 +216,7 @@
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
+    <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\math_references.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
@@ -421,6 +423,7 @@
     <ClInclude Include="src\stock\essentials\check\check.h" />
     <ClInclude Include="src\stock\essentials\endian\endian.h" />
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
+    <ClInclude Include="src\stock\formats\json\json.h" />
     <ClInclude Include="src\stock\math\double_double\double_double.h" />
     <ClInclude Include="src\stock\math\exponential\exponential.h" />
     <ClInclude Include="src\stock\math\half\half.h" />
@@ -463,6 +466,7 @@
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
+    <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\math_references.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />

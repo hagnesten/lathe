@@ -65,6 +65,7 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/math.md](docs/manual/math.md): the math library and the engine's axis, matrix and unit conventions.
 - [docs/manual/tests.md](docs/manual/tests.md): how tests are written and run.
 - [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.
+- [docs/manual/formats.md](docs/manual/formats.md): data formats, starting with JSON.
 - [docs/manual/threads.md](docs/manual/threads.md): threads, locks, events and per-thread storage.
 - [docs/manual/jobs.md](docs/manual/jobs.md): the job pool, parallel loops and the task graph.
 - [docs/manual/files.md](docs/manual/files.md): files, folders and reads in the background.

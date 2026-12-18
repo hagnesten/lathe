@@ -22,7 +22,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 2 | 50 | 0 |
-| Core runtime | 22 | 6 | 10 | 6 | 0 |
+| Core runtime | 22 | 6 | 11 | 5 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 2 | 29 | 1 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 6 | 32 | 730 | 31 |
+| Total | 799 | 6 | 33 | 729 | 31 |
 
 ## Editor: shell and views
 
@@ -201,7 +201,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Compression | LZ4 and LZMA | Oodle Data, zlib | DEFLATE with zlib and gzip framing is built, reading and writing; Lathe's own fast codec for loading and strong codec for packs are not (6.1) | Partial | `inflate_reads_hand_checked_streams`, `inflate_rejects_malformed_streams`, `deflate_writes_the_known_small_streams`, `deflate_round_trips_varied_data`, `inflate_survives_random_bytes` |
 | Child processes | System.Diagnostics.Process | Platform process creation | Child processes with exact argument quoting, captured output, fed input, time limits and kill on close; used by the build driver and version control (6.1, 5) | Done | `spawn_quotes_hostile_arguments_back_exactly`, `spawn_captures_a_megabyte_on_both_streams`, `spawn_waits_with_a_time_limit_and_kills`, `spawn_kills_children_when_their_parent_exits` |
 | File access | File APIs, async read manager | Platform file layer, pak mounting | Files, folders, safe replace, known places and memory mapping are built; async reads, the mount table of loose files and packs, and file watching are not (6.1) | Partial | `files_write_read_seek_and_truncate`, `whole_files_save_load_and_replace`, `folder_walks_visit_the_whole_tree_in_order`, `paths_longer_than_260_characters_work`, `maps_read_a_file_and_write_through_to_it` |
-| JSON | JsonUtility, JSON serialization | Json module | JSON reader and writer; reflected structs to and from JSON (6.1) | Missing | |
+| JSON | JsonUtility, JSON serialization | Json module | JSON reader and writer; reflected structs to and from JSON (6.1). The reader (strict RFC 8259, with comments and trailing commas on request) and the writer are built; reflected structs come with the reflection generator in stage 2 | Partial | `json_accepts_what_the_standard_allows`, `json_refuses_what_the_standard_refuses`, `json_writes_and_reads_back`, `json_survives_damaged_input` |
 | CSV, XML and INI | TextAsset parsing | CSV and XML parsers, config files | CSV, XML and INI readers and writers (6.1) | Missing | |
 | Unicode data | .NET globalization | ICU | Categories, case, normalization, line breaking, bidirectional text (6.1) | Missing | |
 | Windows and display modes | Screen, full-screen modes | Game User Settings, window modes | Windows with events, several at once, monitors, per-monitor DPI and borderless full screen are built; HDR is not (6.1) | Partial | `window_opens_hidden_with_its_size_title_and_handle`, `window_translates_maximize_restore_and_dpi_changes`, `monitors_list_the_primary_first_with_work_areas`, `window_goes_fullscreen_on_a_monitor_and_back` |
