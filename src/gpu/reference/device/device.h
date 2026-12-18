@@ -1,0 +1,38 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "gpu/reference/objects/objects.h"
+
+namespace gpu {
+
+	void reference_adapter_fill ( adapter& into );
+
+	bool reference_adapters ( stock::list < adapter >& into );
+
+	void* reference_open ( const device_options& options, adapter& chosen, limits& limit, features& feature, stock::text& reason );
+
+	void reference_close ( void* native );
+
+	void reference_wait_idle ( void* native );
+
+	bool reference_format_usable ( void* native, format which, uint32_t uses );
+
+	void reference_memory_used ( void* native, memory_totals& into );
+
+	uint64_t reference_completed ( void* native );
+
+	bool reference_wait_for ( void* native, uint64_t value, int64_t timeout );
+
+	uint64_t reference_signal ( void* native );
+
+	void* reference_surface_make ( void* native, const surface_desc& desc, surface_images& images, stock::text& reason );
+
+	void reference_surface_drop ( void* native, void* object );
+
+	int32_t reference_surface_acquire ( void* native, void* object, surface_images& images, bool& remade );
+
+	void reference_surfaces_present ( void* native, void* const* objects, const int32_t* indices, int32_t count );
+
+}

@@ -44,6 +44,11 @@
     <ClCompile Include="src\gpu\formats\formats.cpp" />
     <ClCompile Include="src\gpu\frames\frames.cpp" />
     <ClCompile Include="src\gpu\pipelines\pipelines.cpp" />
+    <ClCompile Include="src\gpu\reference\commands\commands.cpp" />
+    <ClCompile Include="src\gpu\reference\device\device.cpp" />
+    <ClCompile Include="src\gpu\reference\objects\objects.cpp" />
+    <ClCompile Include="src\gpu\reference\raster\raster.cpp" />
+    <ClCompile Include="src\gpu\reference\table\table.cpp" />
     <ClCompile Include="src\gpu\resources\resources.cpp" />
     <ClCompile Include="src\gpu\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
@@ -168,6 +173,7 @@
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
+    <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
@@ -221,6 +227,11 @@
     <ClInclude Include="src\gpu\frames\frames.h" />
     <ClInclude Include="src\gpu\handles\handles.h" />
     <ClInclude Include="src\gpu\pipelines\pipelines.h" />
+    <ClInclude Include="src\gpu\reference\commands\commands.h" />
+    <ClInclude Include="src\gpu\reference\device\device.h" />
+    <ClInclude Include="src\gpu\reference\objects\objects.h" />
+    <ClInclude Include="src\gpu\reference\raster\raster.h" />
+    <ClInclude Include="src\gpu\reference\table\table.h" />
     <ClInclude Include="src\gpu\resources\resources.h" />
     <ClInclude Include="src\gpu\surfaces\surfaces.h" />
     <ClInclude Include="src\gpu\vulkan\calls\calls.h" />
@@ -363,6 +374,7 @@
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
+    <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />

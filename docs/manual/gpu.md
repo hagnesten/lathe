@@ -23,7 +23,7 @@ gpu::device_close ( device );
 
 | Field of `device_options` | Meaning |
 | --- | --- |
-| `backend` | `backend_kind::VULKAN`. `REFERENCE` is refused until the reference backend is built on the processor reference (`src/shade/processor`). |
+| `backend` | `backend_kind::VULKAN`, or `REFERENCE` for the processor reference, which needs no GPU (see [The reference backend](#the-reference-backend)). |
 | `adapter` | An index from `adapters_list`, or `GPU_ADAPTER_ANY` to let the layer pick. |
 | `adapter_named` | Picks the first adapter whose name contains this text (case matters). Used when `adapter` is `GPU_ADAPTER_ANY`. |
 | `overlays_off` | Sets `VK_LOADER_LAYERS_DISABLE=~implicit~` in the process before the loader is used, so overlay and capture layers installed on the machine stay out. The self-tests always set it. |
@@ -86,11 +86,11 @@ The Vulkan device gets one queue from the first family that draws and computes. 
 
 Every object is a 32-bit handle: a 20-bit index and a 12-bit generation (`gpu/handles`). A destroyed or never-made handle finds nothing, so using it is refused instead of crashing, and a slot reused later has a new generation so old copies of the handle stay dead.
 
-The front functions in `gpu/resources` and `gpu/frames` check their arguments and then call the backend through one table of function pointers (`gpu/backend`). The Vulkan backend fills it in `gpu/vulkan/table`; the processor reference will fill the same table.
+The front functions in `gpu/resources` and `gpu/frames` check their arguments and then call the backend through one table of function pointers (`gpu/backend`). The Vulkan backend fills it in `gpu/vulkan/table` and the reference backend in `gpu/reference/table`.
 
 ## Formats
 
-`gpu::format` lists the formats the layer knows: 8, 16 and 32-bit unsigned and signed normalized, integer and float formats in one to four channels, sRGB forms, `BGRA8`, `RGB10A2`, `RG11B10_FLOAT`, `RGB9E5_FLOAT`, four depth formats, BC1 to BC7 and ASTC 4x4, 6x6 and 8x8. `format_about` gives each one's block size in bytes and pixels, channels, bits, number kind and packing. `format_encode` turns a `clear_value` into the exact bytes the format stores (rounding to nearest, sRGB by the standard curve, half floats, the packed and shared-exponent forms), and `format_encode_depth` does the same for depth. `format_usable ( device, format, uses )` says whether the device can use a format for the given uses.
+`gpu::format` lists the formats the layer knows: 8, 16 and 32-bit unsigned and signed normalized, integer and float formats in one to four channels, sRGB forms, `BGRA8`, `RGB10A2`, `RG11B10_FLOAT`, `RGB9E5_FLOAT`, four depth formats, BC1 to BC7 and ASTC 4x4, 6x6 and 8x8. `format_about` gives each one's block size in bytes and pixels, channels, bits, number kind and packing. `format_encode` turns a `clear_value` into the exact bytes the format stores (rounding to nearest, sRGB by the standard curve, half floats, the packed and shared-exponent forms), and `format_encode_depth` does the same for depth. `format_decode` is the inverse: stored bytes to a `clear_value`, with normalized and sRGB values turned back into linear floats and depth into `depth`. `format_usable ( device, format, uses )` says whether the device can use a format for the given uses.
 
 ## Resources
 
@@ -179,6 +179,24 @@ Each frame, `surface_acquire` gives the texture to draw into, or no texture whil
 
 The layer keeps the current layout and last use of every image and puts the barriers in itself, so a copy after a clear or a read after a copy is always ordered. Buffers are ordered with memory barriers around each transfer, and every list ends with a barrier that makes its writes visible to the processor. Lists must be submitted in the order they were recorded; recording on several threads comes later.
 
+## The reference backend
+
+`backend_kind::REFERENCE` draws on the processor. It fills the same backend table as Vulkan, so everything above works unchanged: one adapter, "Lathe processor reference", of kind `PROCESSOR`, with desktop-like limits and no surfaces. Command lists are recorded and run when they are submitted, so a ticket is finished as soon as `commands_submit` returns. It is slow and exact: tests and golden pictures use it on machines without a GPU.
+
+| Piece | How |
+| --- | --- |
+| Memory | Buffers and textures are plain bytes in each format's own layout; copies, fills and clears move bytes, and `format_decode` and `format_encode` read and write texels |
+| Shaders | `shader_make` reads the SPIR-V with `shade::processor_load`; vertex, pixel and compute stages run on `src/shade/processor` with bindings made from the bound sets and the draw data |
+| Vertices | Attributes are read from the vertex streams in every `vertex_format`, per vertex or per instance; indexed draws read 16 or 32-bit indices; indirect draws read their arguments from the buffer |
+| Triangles | Clipped against the near and far planes, mapped through the viewport with clip-space Y up like the Vulkan backend, snapped to 1/256 of a pixel, and filled by edge functions with the top-left rule. Counterclockwise triangles face front; culling, strips and wireframe follow the pipeline |
+| Pixels | Shaded as 2x2 blocks with helper lanes, so derivatives and automatic mip levels work; attributes interpolate with perspective correction, `Flat` inputs come from the first vertex |
+| Output | Depth test and write with the pipeline's comparison, then blending per target with every factor and operation, write masks, and clamping for normalized formats; sRGB targets blend in linear light |
+| Lines and points | One pixel wide, shaded one pixel at a time |
+
+Multisampling, compressed formats, stencil tests and seamless filtering across cube faces are not done yet, and everything runs on one thread.
+
+`reference_matches_vulkan_on_scenes` draws three scenes on Vulkan and on the reference: depth testing, culling, a strip and a scissored draw match exactly; sprites with a uniform, a texture and alpha blending within one step; a perspective quad with linear filtering within two steps (the GPU blends with fewer bits).
+
 ## Tests
 
 Every test that opens a device first takes the machine-wide lock `lathe_gpu`, turns overlay layers off, and reports itself skipped (not failed) when no Vulkan adapter can be used.
@@ -188,7 +206,7 @@ Every test that opens a device first takes the machine-wide lock `lathe_gpu`, tu
 | `gpu_adapters_list_with_names_and_reasons` | Every adapter has its index, a name and a version; unusable ones say why |
 | `gpu_device_opens_the_discrete_adapter_first` | The default pick is a discrete adapter when one is usable |
 | `gpu_device_reports_limits_and_features` | Limits meet the Vulkan minimums; draw data is 128 bytes, four bind sets |
-| `gpu_device_open_refuses_bad_choices` | Missing indexes, unknown names, unusable adapters, the reference backend and a second device are refused with reasons |
+| `gpu_device_open_refuses_bad_choices` | Missing indexes, unknown names, unusable adapters, reference adapters other than 0 and a second device are refused with reasons |
 | `gpu_device_opens_by_index_and_by_name` | An adapter can be chosen by index and by part of its name |
 | `gpu_device_handles_go_stale_after_close` | Handles go stale after closing and stay stale after a new open |
 | `half_floats_convert_exactly` | Half and small float conversion: known values, ties to even, every half round trips |
@@ -204,3 +222,7 @@ Every test that opens a device first takes the machine-wide lock `lathe_gpu`, tu
 | `gpu_vertex_colors_blend_across_the_triangle` | Corner colors blend by barycentric weight to within two steps everywhere |
 | `gpu_drawing_refuses_misuse` | Bad SPIR-V, pipelines without the right shaders, draws outside a pass or before a pipeline, passes larger than their targets or inside another pass, oversized draw data, dispatches with a graphics pipeline |
 | `gpu_surface_presents_frames_to_a_hidden_window` | 36 frames acquired, drawn and presented to a hidden window, which is resized halfway; the swap chain follows the new size |
+| `reference_device_opens_without_hardware` | The reference backend opens with no GPU, one processor adapter, its limits and formats |
+| `reference_copies_round_trip_exactly` | Uploads, copies out, fills and buffer copies on the reference, byte for byte |
+| `reference_draws_the_triangle_test` | The hand-made triangle shaders draw on the reference with barycentric colors within one step |
+| `reference_matches_vulkan_on_scenes` | Three scenes match Vulkan pixel for pixel (see above) |

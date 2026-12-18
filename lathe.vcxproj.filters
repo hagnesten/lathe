@@ -88,6 +88,24 @@
     <Filter Include="src\gpu\pipelines">
       <UniqueIdentifier>{2ABBF469-8405-42A9-D38D-2232F1023B00}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\reference">
+      <UniqueIdentifier>{158DC018-DB11-D039-B5C5-ED23ADBE7D6F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\reference\commands">
+      <UniqueIdentifier>{1E7C557D-DFB8-28E2-CD70-3BC76B54559B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\reference\device">
+      <UniqueIdentifier>{70C645D3-AF2E-97C4-0241-8F9458ACB959}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\reference\objects">
+      <UniqueIdentifier>{3A44C09C-C385-F03D-A0F8-0D69CD8BDA68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\reference\raster">
+      <UniqueIdentifier>{55FEE566-C949-02D8-310B-3D6866881190}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\reference\table">
+      <UniqueIdentifier>{1415E84E-587C-EE49-8A82-E9934FE0D36F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\resources">
       <UniqueIdentifier>{8F336A99-6934-09B7-BAF3-3C7BDE02BE25}</UniqueIdentifier>
     </Filter>
@@ -613,6 +631,9 @@
     <Filter Include="src\tests\gpu_drawing_tests">
       <UniqueIdentifier>{762435B3-AC0E-8C3D-8ED0-6D5C13363DF6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gpu_reference_tests">
+      <UniqueIdentifier>{F288092F-816F-50DE-2141-152A0FD65FE9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\gpu_resources_tests">
       <UniqueIdentifier>{A7ABB7DB-3196-D2D2-571D-3800A85B1BD3}</UniqueIdentifier>
     </Filter>
@@ -758,6 +779,21 @@
     </ClCompile>
     <ClCompile Include="src\gpu\pipelines\pipelines.cpp">
       <Filter>src\gpu\pipelines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\reference\commands\commands.cpp">
+      <Filter>src\gpu\reference\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\reference\device\device.cpp">
+      <Filter>src\gpu\reference\device</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\reference\objects\objects.cpp">
+      <Filter>src\gpu\reference\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\reference\raster\raster.cpp">
+      <Filter>src\gpu\reference\raster</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\reference\table\table.cpp">
+      <Filter>src\gpu\reference\table</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\resources\resources.cpp">
       <Filter>src\gpu\resources</Filter>
@@ -1131,6 +1167,9 @@
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp">
       <Filter>src\tests\gpu_drawing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp">
+      <Filter>src\tests\gpu_reference_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp">
       <Filter>src\tests\gpu_resources_tests</Filter>
     </ClCompile>
@@ -1285,6 +1324,21 @@
     </ClInclude>
     <ClInclude Include="src\gpu\pipelines\pipelines.h">
       <Filter>src\gpu\pipelines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\reference\commands\commands.h">
+      <Filter>src\gpu\reference\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\reference\device\device.h">
+      <Filter>src\gpu\reference\device</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\reference\objects\objects.h">
+      <Filter>src\gpu\reference\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\reference\raster\raster.h">
+      <Filter>src\gpu\reference\raster</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\reference\table\table.h">
+      <Filter>src\gpu\reference\table</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\resources\resources.h">
       <Filter>src\gpu\resources</Filter>
@@ -1711,6 +1765,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h">
       <Filter>src\tests\gpu_drawing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h">
+      <Filter>src\tests\gpu_reference_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h">
       <Filter>src\tests\gpu_resources_tests</Filter>

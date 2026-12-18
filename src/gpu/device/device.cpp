@@ -1,6 +1,8 @@
 #include "gpu/device/device.h"
 #include "gpu/vulkan/opening/opening.h"
 #include "gpu/vulkan/table/table.h"
+#include "gpu/reference/table/table.h"
+#include "gpu/reference/device/device.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/check/check.h"
@@ -14,7 +16,10 @@ bool gpu::adapters_list ( backend_kind backend, bool overlays_off, stock::list <
 	if ( backend == backend_kind::VULKAN )
 		return vulkan_adapters ( overlays_off, into, reason );
 
-	reason = stock::text ( "the reference backend is not built yet" );
+	if ( backend == backend_kind::REFERENCE )
+		return reference_adapters ( into );
+
+	reason = stock::text ( "there is no such backend" );
 
 	return false;
 
@@ -36,7 +41,7 @@ gpu::device gpu::device_open ( const device_options& options, stock::text& reaso
 
 	if ( !calls ) {
 
-		reason = stock::text ( "the reference backend is not built yet" );
+		reason = stock::text ( "there is no such backend" );
 
 		return made;
 
@@ -165,7 +170,10 @@ const char* gpu::adapter_kind_name ( adapter_kind kind ) {
 
 const gpu::backend_calls* gpu::backend_table ( backend_kind backend ) {
 
-	return backend == backend_kind::VULKAN ? &vulkan_table : nullptr;
+	if ( backend == backend_kind::VULKAN )
+		return &vulkan_table;
+
+	return backend == backend_kind::REFERENCE ? &reference_table : nullptr;
 
 }
 

@@ -181,8 +181,10 @@ void tests::gpu_device_open_refuses_bad_choices ( check& report ) {
 	report.expect ( !gpu::device_valid ( none ) && reason.find ( "in its name" ) >= 0, "a name nobody has gives no device and says so" );
 	options.adapter_named = nullptr;
 	options.backend = gpu::backend_kind::REFERENCE;
+	options.adapter = 4;
 	none = gpu::device_open ( options, reason );
-	report.expect ( !gpu::device_valid ( none ) && !reason.empty ( ), "the reference backend is refused until it exists" );
+	report.expect ( !gpu::device_valid ( none ) && reason.find ( "one adapter" ) >= 0, "the reference backend has only adapter 0" );
+	options.adapter = GPU_ADAPTER_ANY;
 	options.backend = gpu::backend_kind::VULKAN;
 
 	for ( int32_t i = 0; i < session.adapters.count ( ); i++ ) {
