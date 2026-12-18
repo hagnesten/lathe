@@ -1,6 +1,7 @@
 #include "tests/files_tests/files_tests.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/files/mapping/mapping.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -678,6 +679,130 @@ void tests::paths_relative_to_a_base ( check& report ) {
 
 }
 
+void tests::maps_read_a_file_and_write_through_to_it ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "mapped.bin" );
+	stock::list < uint8_t > pattern;
+	stock::list < uint8_t > back;
+	bool right = true;
+
+	for ( int32_t i = 0; i < 100000; i++ )
+		pattern.push ( static_cast < uint8_t > ( i * 13 + ( i >> 9 ) ) );
+
+	os::file_save ( path, pattern );
+
+	{
+
+		os::file_map view;
+
+		report.expect ( view.open ( path, os::map_mode::READ ) == os::file_error::NONE, "a file maps read-only" );
+		report.same ( view.size, pattern.count ( ), "the map covers the whole file" );
+		report.expect ( view.data != nullptr && !view.writable, "the map has data and is read-only" );
+
+		for ( int32_t i = 0; i < pattern.count ( ) && view.data; i++ )
+			right = right && view.data [ i ] == pattern [ i ];
+
+		report.expect ( right, "the mapped bytes are the file's bytes" );
+		report.expect ( os::file_save ( path, "x", 1 ) == os::file_error::BUSY, "a mapped file cannot be overwritten" );
+		report.expect ( os::file_remove ( path ) == os::file_error::BUSY, "a mapped file cannot be removed" );
+
+		os::file_map second;
+
+		report.expect ( second.open ( path, os::map_mode::READ ) == os::file_error::NONE, "a file maps read-only twice" );
+
+	}
+
+	{
+
+		os::file_map edit;
+
+		report.expect ( edit.open ( path, os::map_mode::WRITE ) == os::file_error::NONE, "a file maps read-write" );
+		report.expect ( edit.writable && edit.size == pattern.count ( ), "the read-write map covers the file" );
+
+		if ( edit.data ) {
+
+			edit.data [ 0 ] = 'L';
+			edit.data [ 99999 ] = 'Z';
+
+		}
+
+		report.expect ( edit.flush ( ) == os::file_error::NONE, "a read-write map flushes" );
+
+		os::file_map moved ( stock::move ( edit ) );
+
+		report.expect ( !edit.is_open ( ) && moved.is_open ( ), "a map moves" );
+
+	}
+
+	report.expect ( os::file_load ( path, back ) == os::file_error::NONE && back.count ( ) == pattern.count ( ), "the file loads after unmapping" );
+	report.expect ( back.count ( ) == 100000 && back [ 0 ] == 'L' && back [ 99999 ] == 'Z' && back [ 1 ] == pattern [ 1 ], "writes through the map reach the file" );
+	report.expect ( os::file_remove ( path ) == os::file_error::NONE, "an unmapped file is removed" );
+	files_clean ( report, folder );
+
+}
+
+void tests::maps_grow_empty_files_and_fail_cleanly ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "empty.bin" );
+	int64_t before = os::handles_open ( );
+	int64_t size = 0;
+
+	os::file_save ( path, nullptr, 0 );
+
+	{
+
+		os::file_map view;
+
+		report.expect ( view.open ( path, os::map_mode::READ ) == os::file_error::NONE, "an empty file maps" );
+		report.expect ( view.is_open ( ) && view.size == 0 && view.data == nullptr, "an empty map has no data" );
+		report.expect ( view.flush ( ) == os::file_error::NONE, "an empty map flushes" );
+		report.expect ( view.open ( path, os::map_mode::READ, 10 ) == os::file_error::BAD_REQUEST, "a read map cannot ask for a size" );
+		report.expect ( view.open ( path, os::map_mode::WRITE, -1 ) == os::file_error::BAD_REQUEST, "a negative size is refused" );
+		report.expect ( view.open ( path, os::map_mode::WRITE, 8192 ) == os::file_error::NONE, "a write map grows a file" );
+		report.expect ( view.size == 8192 && view.data && view.data [ 8191 ] == 0, "the grown part is zeros" );
+
+	}
+
+	report.expect ( os::file_size ( path, size ) == os::file_error::NONE && size == 8192, "the file keeps the grown size" );
+
+	{
+
+		os::file_map view;
+
+		report.expect ( view.open ( files_in ( folder, "made.bin" ), os::map_mode::WRITE, 100 ) == os::file_error::NONE, "a write map with a size makes a missing file" );
+		report.expect ( view.open ( files_in ( folder, "missing.bin" ), os::map_mode::READ ) == os::file_error::NOT_FOUND, "mapping a missing file says not found" );
+		report.expect ( !view.is_open ( ), "a failed map is closed" );
+		report.expect ( view.open ( files_in ( folder, "missing.bin" ), os::map_mode::WRITE ) == os::file_error::NOT_FOUND, "a write map without a size needs the file" );
+		report.expect ( view.open ( folder, os::map_mode::READ ) == os::file_error::NOT_FILE, "mapping a folder says not a file" );
+		report.expect ( view.flush ( ) == os::file_error::CLOSED, "flushing a closed map says closed" );
+
+	}
+
+	{
+
+		os::file holder;
+		os::file_map view;
+
+		holder.open ( path, os::file_mode::UPDATE, os::file_share::NONE );
+		report.expect ( view.open ( path, os::map_mode::READ ) == os::file_error::BUSY, "mapping a file held without sharing says busy" );
+
+	}
+
+	report.same ( os::handles_open ( ), before, "maps leak no handles" );
+	files_clean ( report, folder );
+
+}
+
 void tests::files_tests ( suite& into ) {
 
 	into.add ( "files_write_read_seek_and_truncate", files_write_read_seek_and_truncate );
@@ -700,5 +825,7 @@ void tests::files_tests ( suite& into ) {
 	into.add ( "paths_normalize_dots_and_slashes", paths_normalize_dots_and_slashes );
 	into.add ( "paths_know_absolute_from_relative", paths_know_absolute_from_relative );
 	into.add ( "paths_relative_to_a_base", paths_relative_to_a_base );
+	into.add ( "maps_read_a_file_and_write_through_to_it", maps_read_a_file_and_write_through_to_it );
+	into.add ( "maps_grow_empty_files_and_fail_cleanly", maps_grow_empty_files_and_fail_cleanly );
 
 }

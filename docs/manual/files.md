@@ -116,6 +116,26 @@ Reads and writes of any size are split into pieces of at most 1 GB.
 
 A `folder_entry` has `name`, `size` (0 for folders), `modified`, `folder` and `link`.
 
+## Memory maps
+
+`os/files/mapping/mapping.h`.
+
+```cpp
+os::file_map view;
+
+if ( view.open ( "C:/game/level.bin", os::map_mode::READ ) == os::file_error::NONE )
+	use ( view.data, view.size );
+```
+
+| Call | Does |
+| --- | --- |
+| `file_map::open ( path, READ )` | Maps a whole existing file read-only. Other readers and read-only maps may open it; writers get `BUSY`. |
+| `file_map::open ( path, WRITE, least )` | Maps a whole file read-write. With `least` above 0 a missing file is made and a shorter file grows to `least` bytes (the new bytes are zeros); with 0 the file must exist. A read map refuses a `least`. |
+| `flush ( )` | Writes changed pages to the file and the file to the disk. |
+| `close ( )` | Unmaps and closes; the destructor does the same. A `file_map` moves but does not copy. |
+
+`data` and `size` describe the mapped bytes. An empty file maps with `data` null and `size` 0. While a map is open the file cannot be removed, overwritten or truncated (`BUSY`).
+
 ## Known places
 
 | Call | Gives |

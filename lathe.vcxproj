@@ -35,6 +35,7 @@
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp" />
     <ClCompile Include="src\os\files\files\files.cpp" />
     <ClCompile Include="src\os\files\folders\folders.cpp" />
+    <ClCompile Include="src\os\files\mapping\mapping.cpp" />
     <ClCompile Include="src\os\memory\pages\pages.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
     <ClCompile Include="src\os\process\console\console.cpp" />
@@ -93,6 +94,7 @@
     <ClInclude Include="src\os\devices\sound_device\sound_device.h" />
     <ClInclude Include="src\os\files\files\files.h" />
     <ClInclude Include="src\os\files\folders\folders.h" />
+    <ClInclude Include="src\os\files\mapping\mapping.h" />
     <ClInclude Include="src\os\memory\pages\pages.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
     <ClInclude Include="src\os\process\console\console.h" />

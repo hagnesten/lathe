@@ -55,6 +55,10 @@ namespace tests {
 
 	void paths_relative_to_a_base ( check& report );
 
+	void maps_read_a_file_and_write_through_to_it ( check& report );
+
+	void maps_grow_empty_files_and_fail_cleanly ( check& report );
+
 	void files_tests ( suite& into );
 
 }
