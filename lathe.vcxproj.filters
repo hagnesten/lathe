@@ -58,6 +58,9 @@
     <Filter Include="src\host">
       <UniqueIdentifier>{E429A470-C521-F9AE-F870-DF83CE303F9B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\address_wait">
+      <UniqueIdentifier>{3B8FCCC3-08FF-822E-6CE8-8CCDFC3793EB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\arguments">
       <UniqueIdentifier>{9EA55094-BD33-0059-9AC3-F4E76281DA3E}</UniqueIdentifier>
     </Filter>
@@ -70,8 +73,14 @@
     <Filter Include="src\host\environment">
       <UniqueIdentifier>{1B390FC9-9F90-208E-BA22-A953B07EFFCA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\events">
+      <UniqueIdentifier>{B8C10DC0-47AE-6BE4-5CC7-BB91BB8B7439}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\library">
       <UniqueIdentifier>{D280E2D3-079F-9E03-FE30-9C1D72DE491E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\locks">
+      <UniqueIdentifier>{3D528FA1-5397-08D4-6567-BD0C29C05349}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\machine_lock">
       <UniqueIdentifier>{C73D8938-626D-258B-0111-5F3ED3A62254}</UniqueIdentifier>
@@ -85,8 +94,17 @@
     <Filter Include="src\host\runtime">
       <UniqueIdentifier>{C15BFDE6-037B-0B5C-E1B4-998A601B1EAF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\thread_storage">
+      <UniqueIdentifier>{69F1D9AF-ADA0-D114-37D6-436B3321A56D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\threads">
+      <UniqueIdentifier>{64021449-B198-638B-5FCE-B17188B922A1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\win32">
       <UniqueIdentifier>{DEFB0236-948C-4245-CC43-4F76F1C46AF5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\win32_threads">
+      <UniqueIdentifier>{78088A12-C57E-0704-1E17-81723427003D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
@@ -120,6 +138,9 @@
     </Filter>
     <Filter Include="src\proof\suite">
       <UniqueIdentifier>{DCC0C4C6-497F-3D8C-6BD2-219E1245A155}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\threads_proof">
+      <UniqueIdentifier>{1E1D675E-405D-0001-C195-0599D80ECF10}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade">
       <UniqueIdentifier>{0284714A-E90E-69FE-9C6E-5FFC801C83F8}</UniqueIdentifier>
@@ -162,6 +183,9 @@
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\address_wait\address_wait.cpp">
+      <Filter>src\host\address_wait</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\arguments\arguments.cpp">
       <Filter>src\host\arguments</Filter>
     </ClCompile>
@@ -174,8 +198,14 @@
     <ClCompile Include="src\host\environment\environment.cpp">
       <Filter>src\host\environment</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\events\events.cpp">
+      <Filter>src\host\events</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\library\library.cpp">
       <Filter>src\host\library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\locks\locks.cpp">
+      <Filter>src\host\locks</Filter>
     </ClCompile>
     <ClCompile Include="src\host\machine_lock\machine_lock.cpp">
       <Filter>src\host\machine_lock</Filter>
@@ -188,6 +218,12 @@
     </ClCompile>
     <ClCompile Include="src\host\runtime\runtime.cpp">
       <Filter>src\host\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\thread_storage\thread_storage.cpp">
+      <Filter>src\host\thread_storage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\threads\threads.cpp">
+      <Filter>src\host\threads</Filter>
     </ClCompile>
     <ClCompile Include="src\program\commands\commands.cpp">
       <Filter>src\program\commands</Filter>
@@ -212,6 +248,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\suite\suite.cpp">
       <Filter>src\proof\suite</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\threads_proof\threads_proof.cpp">
+      <Filter>src\proof\threads_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <Filter>src\shade\program</Filter>
@@ -266,6 +305,9 @@
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\address_wait\address_wait.h">
+      <Filter>src\host\address_wait</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\arguments\arguments.h">
       <Filter>src\host\arguments</Filter>
     </ClInclude>
@@ -278,8 +320,14 @@
     <ClInclude Include="src\host\environment\environment.h">
       <Filter>src\host\environment</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\events\events.h">
+      <Filter>src\host\events</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\library\library.h">
       <Filter>src\host\library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\locks\locks.h">
+      <Filter>src\host\locks</Filter>
     </ClInclude>
     <ClInclude Include="src\host\machine_lock\machine_lock.h">
       <Filter>src\host\machine_lock</Filter>
@@ -293,8 +341,17 @@
     <ClInclude Include="src\host\runtime\runtime.h">
       <Filter>src\host\runtime</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\thread_storage\thread_storage.h">
+      <Filter>src\host\thread_storage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\threads\threads.h">
+      <Filter>src\host\threads</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\win32\win32.h">
       <Filter>src\host\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\win32_threads\win32_threads.h">
+      <Filter>src\host\win32_threads</Filter>
     </ClInclude>
     <ClInclude Include="src\program\commands\commands.h">
       <Filter>src\program\commands</Filter>
@@ -322,6 +379,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\suite\suite.h">
       <Filter>src\proof\suite</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\threads_proof\threads_proof.h">
+      <Filter>src\proof\threads_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\shade\program\program.h">
       <Filter>src\shade\program</Filter>

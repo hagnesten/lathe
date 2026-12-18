@@ -43,3 +43,4 @@ lathe --version
 - [docs/manual/base.md](docs/manual/base.md): the base library.
 - [docs/manual/proof.md](docs/manual/proof.md): how tests are written and run.
 - [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.
+- [docs/manual/threads.md](docs/manual/threads.md): threads, locks, events and per-thread storage.

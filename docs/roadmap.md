@@ -30,7 +30,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Arenas, pools, maps, sets, rings, sorting, hashing, random | Not started |
 | Number parsing and shortest round-trip number writing | Not started |
 | Math: vectors, matrices, quaternions, own sin, cos, exp, log, pow | Not started |
-| Files, file watching, threads, locks | Not started |
+| Files, file watching | Not started |
+| Threads, locks, signals, semaphores, events, address wait, per-thread storage | Done |
 | Jobs | Not started |
 | Window, keyboard, mouse, and the 240 fps clear | Not started |
 | Checksums (CRC-32, CRC-32C, Adler-32), SHA-1, SHA-256, SHA-512, base64, hex | Done |
