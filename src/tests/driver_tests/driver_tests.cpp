@@ -81,7 +81,7 @@ bool tests::driver_prepare ( const char* test, code::toolset& tools, stock::text
 
 	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
 
-		build_skipped ( test, "clang and lld are not installed" );
+		build_tools_skipped ( test );
 
 		return false;
 

@@ -13,6 +13,16 @@ void tests::build_skipped ( const char* test, const char* why ) {
 
 }
 
+void tests::build_tools_skipped ( const char* test ) {
+
+	stock::writer why;
+
+	why.add ( code::tool_file ( TOOLS_CLANG ) ).add ( " and " ).add ( code::tool_file ( code::tool_linker ( ) ) );
+	why.add ( os::system_now ( ) == os::system_kind::WINDOWS ? " are not installed" : " were not found on PATH" );
+	build_skipped ( test, why.take ( ).get ( ) );
+
+}
+
 bool tests::build_write ( const stock::text& root, const char* relative, const char* content ) {
 
 	stock::text path = stock::path_join ( root, relative );
@@ -180,7 +190,7 @@ void tests::tools_found_here_report_their_versions ( check& report ) {
 
 	if ( !code::tools_find ( code::tool_places_here ( nullptr ), set ) ) {
 
-		build_skipped ( "tools_found_here_report_their_versions", "clang and lld are not installed" );
+		build_tools_skipped ( "tools_found_here_report_their_versions" );
 
 		return;
 

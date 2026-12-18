@@ -7,6 +7,8 @@ namespace tests {
 
 	void build_skipped ( const char* test, const char* why );
 
+	void build_tools_skipped ( const char* test );
+
 	bool build_write ( const stock::text& root, const char* relative, const char* content );
 
 	void tools_search_follows_the_order ( check& report );

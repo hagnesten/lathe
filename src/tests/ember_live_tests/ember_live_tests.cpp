@@ -45,7 +45,7 @@ bool tests::ember_live_ready ( const char* test, stock::text& root, stock::text&
 
 	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
 
-		build_skipped ( test, "clang and lld are not installed" );
+		build_tools_skipped ( test );
 
 		return false;
 

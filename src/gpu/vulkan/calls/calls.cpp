@@ -13,6 +13,14 @@ bool gpu::vulkan_load_library ( stock::text& reason ) {
 
 	const char* name = os::library_name ( os::known_library::VULKAN );
 
+	if ( !os::library_support ( ) ) {
+
+		reason = stock::writer ( ).add ( "this build of Lathe is static and cannot load " ).add ( name ).take ( );
+
+		return false;
+
+	}
+
 	if ( !library.module )
 		library.module = os::library_open ( name );
 
