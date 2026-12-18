@@ -63,7 +63,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Checker: names, types, overloads, conversions, stage rules, constant folding, options, imports | Done |
 | Layout and reflection: sets, bindings, locations, std140 and std430 offsets | Done |
 | SPIR-V 1.5 for vertex, pixel and compute | Done |
-| Processor reference | Not started |
+| Processor reference | Done |
 | `lathe shade` developer command | Done |
 
 ## Stage 1: GPU layer

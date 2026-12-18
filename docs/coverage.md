@@ -72,7 +72,7 @@ States: Done, Partial, Missing, Later.
 | SPIR-V target | Done | `src/shade/spirv/emit`, `src/shade/spirv/code`, `src/program/shading` | `shade_spirv_modules_are_well_formed`, `shade_spirv_output_is_stable_and_follows_options`, `shade_compute_matches_the_cpu`, `shade_sprites_draw_with_compiled_shaders` ([manual](manual/shade.md#spir-v)) |
 | DXIL target | Missing | | |
 | Metal text target | Missing | | |
-| Processor reference for every shader | Missing | | |
+| Processor reference for every shader | Done | `src/shade/processor` | `processor_runs_the_compute_test_like_the_cpu`, `processor_runs_the_sprite_shaders`, `processor_samples_like_vulkan`, `processor_refuses_bad_modules_and_endless_loops`, `shade_probe_matches_the_processor` ([manual](manual/shade.md#the-processor-reference)) |
 | Frame graph | Missing | | |
 | Pipeline variants, disk cache, background compile | Missing | | |
 | Async readback | Missing | | |

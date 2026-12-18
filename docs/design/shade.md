@@ -137,12 +137,12 @@ Errors carry file, line and column, and one compile reports every error it can f
 | Checker | `src/shade/checker` | Names, types, overloads, conversions, stage rules; folds constants and resolves options; produces the checked tree, in which every node has its final type |
 | Layout | `src/shade/layout` | Sets, bindings, locations, block offsets, reflection |
 | SPIR-V | `src/shade/spirv` | Checked tree to SPIR-V 1.5, structured control flow kept as written |
-| Reference | `src/shade/reference` | Runs the checked tree on the processor |
+| Processor reference | `src/shade/processor` | Runs SPIR-V on the processor |
 
-The checked tree is the one form every target and the reference read. It stays structured (ifs and loops, not a flat graph), which is what SPIR-V, Metal text and WGSL all want.
+The checked tree is the one form every target reads. It stays structured (ifs and loops, not a flat graph), which is what SPIR-V, Metal text and WGSL all want.
 
 ## The processor reference
 
-`src/shade/reference` runs an entry point directly from the checked tree. Pixel functions run four pixels at a time as a 2x2 block, so `ddx`, `ddy` and automatic mip selection have their neighbors. Textures are plain memory with nearest, linear and mip-mapped sampling written here; buffers and blocks are plain memory. Every built-in is implemented with Lathe's own math functions, so the reference gives the same bits on every machine.
+`src/shade/processor` runs a SPIR-V module, not the checked tree. That way it checks the code the compiler actually produced, and the reference GPU backend can run exactly the words the device layer is handed, as a driver would. Pixel functions run four pixels at a time as a 2x2 block in lockstep, so `ddx`, `ddy` and automatic mip selection have their neighbors. Textures are reached through callbacks that return texels; nearest, linear and mip-mapped filtering, address modes, cube faces, gather and depth compare follow the Vulkan rules and are written here. Buffers and blocks are plain bytes read with their std140 or std430 offsets. Every built-in is implemented with Lathe's own math functions, so the reference gives the same bits on every machine.
 
 The reference is used three ways: tests compare each GPU backend against it (with a small tolerance, since GPUs round differently), the reference GPU backend uses it to draw whole frames without a GPU, and tools run shaders on the processor for baking and previews.

@@ -114,6 +114,12 @@
     <ClCompile Include="src\shade\lexer\lexer.cpp" />
     <ClCompile Include="src\shade\parser\parser.cpp" />
     <ClCompile Include="src\shade\problems\problems.cpp" />
+    <ClCompile Include="src\shade\processor\memory\memory.cpp" />
+    <ClCompile Include="src\shade\processor\module\module.cpp" />
+    <ClCompile Include="src\shade\processor\numbers\numbers.cpp" />
+    <ClCompile Include="src\shade\processor\pictures\pictures.cpp" />
+    <ClCompile Include="src\shade\processor\run\run.cpp" />
+    <ClCompile Include="src\shade\processor\step\step.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
     <ClCompile Include="src\shade\spirv\code\code.cpp" />
     <ClCompile Include="src\shade\spirv\emit\emit.cpp" />
@@ -183,6 +189,7 @@
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
+    <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
@@ -294,6 +301,13 @@
     <ClInclude Include="src\shade\lexer\lexer.h" />
     <ClInclude Include="src\shade\parser\parser.h" />
     <ClInclude Include="src\shade\problems\problems.h" />
+    <ClInclude Include="src\shade\processor\memory\memory.h" />
+    <ClInclude Include="src\shade\processor\module\module.h" />
+    <ClInclude Include="src\shade\processor\numbers\numbers.h" />
+    <ClInclude Include="src\shade\processor\pictures\pictures.h" />
+    <ClInclude Include="src\shade\processor\run\run.h" />
+    <ClInclude Include="src\shade\processor\state\state.h" />
+    <ClInclude Include="src\shade\processor\step\step.h" />
     <ClInclude Include="src\shade\program\program.h" />
     <ClInclude Include="src\shade\spirv\code\code.h" />
     <ClInclude Include="src\shade\spirv\emit\emit.h" />
@@ -370,6 +384,7 @@
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
+    <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />

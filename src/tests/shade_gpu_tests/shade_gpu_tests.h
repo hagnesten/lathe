@@ -48,6 +48,8 @@ namespace tests {
 
 	void shade_sprites_draw_with_compiled_shaders ( check& report );
 
+	void shade_probe_matches_the_processor ( check& report );
+
 	void shade_gpu_tests ( suite& into );
 
 }

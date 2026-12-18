@@ -30,7 +30,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
 | Lighting | 28 | 0 | 0 | 28 | 0 |
-| Materials and shaders | 32 | 0 | 4 | 28 | 0 |
+| Materials and shaders | 32 | 0 | 6 | 26 | 0 |
 | Post-processing | 13 | 0 | 0 | 13 | 0 |
 | Sky, water and volumes | 13 | 0 | 0 | 13 | 0 |
 | Terrain and foliage | 15 | 0 | 0 | 15 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 21 | 743 | 31 |
+| Total | 799 | 4 | 23 | 741 | 31 |
 
 ## Editor: shell and views
 
@@ -474,8 +474,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Shader cache | Shader cache | Derived Data Cache for shaders | Cooked shaders cached by content hash (6.3, 6.17) | Missing | |
 | Background shader compile | Asynchronous shader compilation | Asynchronous shader compiling | Background compile with a fallback (6.3) | Missing | |
 | Compute shaders | Compute shaders | Global shaders, compute passes | Compute in the shader language: entry points with a group size, thread ids, uniforms and buffers compile and run on the GPU, checked against the CPU; storage images compile but no test runs them yet (6.3) | Partial | `shade_compute_matches_the_cpu` |
-| Shader debugging | RenderDoc and PIX integration | RenderDoc plugin, shader debugging | The processor reference runs any shader step by step; pixel history in the frame debugger (6.3, 6.20) | Missing | |
-| Shaders checked without a driver | - | - | Every shader compared against the processor reference in the self-tests (6.3) | Missing | |
+| Shader debugging | RenderDoc and PIX integration | RenderDoc plugin, shader debugging | The processor reference runs any shader one instruction at a time; the stepping view and pixel history in the frame debugger are not built (6.3, 6.20) | Partial | `processor_samples_like_vulkan` |
+| Shaders checked without a driver | - | - | Every shader compared against the processor reference in the self-tests: the reference runs compute, vertex and pixel shaders and matches the GPU on the test shaders; the engine's own shaders are not written yet (6.3) | Partial | `processor_runs_the_compute_test_like_the_cpu`, `shade_probe_matches_the_processor` |
 | Textures | Texture import settings | Texture assets, texture groups | Texture kinds with cook settings (6.17) | Missing | |
 | Texture processing | Texture import: sRGB, alpha, mipmap generation, resizing | Texture settings: sRGB, Mip Gen Settings, resizing | Picture layouts, sRGB and linear conversion, premultiplied alpha, flips, crops, resizing in linear light and mip chains are built; the cook step around them is not (6.17) | Partial | `srgb_transfer_is_the_exact_curve`, `alpha_premultiplies_in_linear_light`, `resize_box_averages_in_linear_light`, `mip_chain_halves_down_to_one_pixel` |
 | Texture compression | BC, ASTC and ETC formats | BC, ASTC and ETC formats, Oodle Texture | Own BC1-7 and ASTC encoders; ETC2 added for older phones (6.17, new for ETC2) | Missing | |

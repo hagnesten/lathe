@@ -73,7 +73,7 @@ From [conventions.md](conventions.md): clip-space Y up, depth 0 to 1, counter-cl
 | Backend | Folder | State |
 | --- | --- | --- |
 | Vulkan 1.3 | `src/gpu/vulkan`, with the API declared by hand in `src/gpu/vulkan_api` and the library loaded at run time | First |
-| Processor reference | `src/gpu/reference` | Second. A software rasterizer that runs shaders through `src/shade/reference`. Slow and exact: the same pictures on every machine. Used by tests, by golden pictures for the docs and wherever no GPU exists. |
+| Processor reference | `src/gpu/reference` | Second. A software rasterizer that runs shaders through `src/shade/processor`. Slow and exact: the same pictures on every machine. Used by tests, by golden pictures for the docs and wherever no GPU exists. |
 | Direct3D 12, Metal, WebGPU | | With the other targets |
 
 ### Vulkan notes

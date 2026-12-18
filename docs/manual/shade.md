@@ -111,6 +111,7 @@ Uniform blocks and draw constants follow the std140 rules and buffers the std430
 | Checker | `shade/checker`, `shade/expressions`, `shade/calls` | Names and scopes, types, overloads, the conversion rules, swizzles, constructors, built-in functions, stage rules, constant folding and options. Rewrites the tree in place into the checked tree: every node has its final type, names become variables, calls become `INVOKE`, `INTRINSIC` or `CONSTRUCT`, implicit conversions become explicit `CONVERT` nodes, and every constant expression becomes a `VALUE`. |
 | Layout | `shade/layout` | Sets and bindings, draw constants, std140 and std430 offsets, input and output locations, the reflection |
 | SPIR-V | `shade/spirv/words`, `shade/spirv/emit`, `shade/spirv/code` | The checked tree to a SPIR-V 1.5 module: types, constants and resources in `emit`, statements and expressions in `code`, the word builder in `words`. See [SPIR-V](#spir-v). |
+| Processor reference | `shade/processor` | Runs SPIR-V on the processor: `module` reads it, `memory` handles pointers and block layouts, `numbers` the arithmetic and GLSL.std.450, `pictures` texture access, `step` one instruction, `run` the lockstep scheduler and the calls above. See [The processor reference](#the-processor-reference). |
 
 `syntax_write` prints a tree as nested lists, `(binary + (name a) (number 1))`, which is what the parser tests compare against.
 
@@ -164,6 +165,45 @@ lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
 ```
 
 prints every error as `file:line:column: message`, or the stage, the word count, the inputs, outputs and resources with their locations, sets and bindings, and writes the words to `--out` when it is given. Imports are read from the folder of the importing file. The exit code is 0 when the shader compiles.
+
+## The processor reference
+
+`src/shade/processor` runs a compiled SPIR-V module on the processor. It is how shaders are checked without a driver, and the base of the reference GPU backend.
+
+```cpp
+shade::processor_module module;
+stock::text why;
+
+if ( !shade::processor_load ( compiled.words.data ( ), compiled.words.count ( ), module, why ) )
+	report ( why );
+
+shade::processor_bindings bound;
+shade::processor_buffer particles;
+
+particles.set = 1;
+particles.binding = 0;
+particles.bytes = data;
+particles.size = size;
+bound.buffers.push ( particles );
+shade::processor_dispatch ( module, bound, groups, 1, 1, why );
+```
+
+| Call | Does |
+| --- | --- |
+| `processor_load ( words, count, module, why )` | Reads a module: types, constants, variables, decorations, functions. Refuses words that are not SPIR-V, instructions that run past the end, ids outside the bound and modules without an entry point. |
+| `processor_prepare ( run, module, bound )` | Matches every resource variable to a binding by set and binding number. A resource or draw data the shader uses and nobody bound is an error here, before anything runs. |
+| `processor_invoke ( run, lanes, count )` | Runs the entry point for 1 to 4 invocations. Each `processor_stage_values` carries the inputs by location (four words each, one location per matrix column) and the built-ins, and receives the outputs the same way, plus `position`, `depth` and `killed`. |
+| `processor_dispatch ( module, bound, x, y, z, why )` | Runs every invocation of a compute dispatch with its thread, group and local ids |
+
+Bindings are plain: a `processor_buffer` is bytes, read and written with the block's std140 or std430 offsets, matrix strides and row order from the module's decorations. A `processor_picture` gives its size, layers and mips and a `read` callback that returns one texel as four words (floats, or whole numbers for integer textures); storage images add a `write` callback. A `processor_filter` is a sampler: filters, mip filter, address modes (repeat, mirror, clamp, border), compare operation and level of detail bias and range. Draw constants come from `draw_data`.
+
+Four invocations passed together are a 2x2 pixel block: lane 0 top left, 1 top right, 2 bottom left, 3 bottom right. They run in lockstep: at every step the lanes at the earliest point in the code run one instruction together, so lanes that branch apart meet again at the merge block, and `ddx`, `ddy`, `fwidth` and implicit-level sampling read their neighbors' values at the same instruction. `ddx` and `ddy` are fine derivatives; the coarse ones use the top-left pair.
+
+Sampling follows the Vulkan rules: the level of detail comes from the coordinates' derivatives scaled by the texture size (the cube-face formula for cube maps), magnification below level 0, nearest or linear mip selection, bilinear or trilinear filtering with the address modes, cube faces chosen by the major axis, `gather` returning the four texels in Vulkan's order, and depth compare applied per texel before filtering. Cube maps clamp at face edges instead of filtering across them.
+
+Numbers follow the shader rules: float arithmetic in single precision, transcendental functions computed in double precision and rounded once, integer division and remainder by zero give 0, float to integer conversion saturates and turns NaN into 0, shifts of 32 or more give 0 (or the sign for arithmetic shifts). A run that takes more than `steps_most` steps (50 million by default) stops with an error, so a shader that loops forever cannot hang a test.
+
+`shade_probe_matches_the_processor` draws a probe shader on the GPU and runs it on the reference: sampling with automatic and explicit levels, gather, fetch, compare, size, levels and derivatives agree within 1/512.
 
 ## Errors you will meet
 

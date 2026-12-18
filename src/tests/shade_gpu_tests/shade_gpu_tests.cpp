@@ -2,6 +2,9 @@
 #include "tests/gpu_tests/gpu_tests.h"
 #include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "tests/shade_parser_tests/shade_parser_tests.h"
+#include "tests/shade_processor_tests/shade_processor_tests.h"
+#include "shade/processor/module/module.h"
+#include "shade/processor/run/run.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/essentials/basics/basics.h"
@@ -778,9 +781,245 @@ void tests::shade_sprites_draw_with_compiled_shaders ( check& report ) {
 
 }
 
+void tests::shade_probe_matches_the_processor ( check& report ) {
+
+	gpu_session session;
+
+	if ( !gpu_begin ( "shade_probe_matches_the_processor", report, session ) )
+		return;
+
+	gpu::device on = session.device;
+	shade::result pixel_code;
+	shade::result vertex_codes [ 2 ];
+	shade::option quads [ 2 ];
+
+	for ( int32_t q = 0; q < 2; q++ ) {
+
+		quads [ q ].name = stock::text ( "QUAD" );
+		quads [ q ].value = q;
+		report.expect ( shade_gpu_compile ( processor_probe_source, "cover", &quads [ q ], 1, vertex_codes [ q ] ), "the covering vertex entry compiles" );
+
+	}
+
+	report.expect ( shade_gpu_compile ( processor_probe_source, "probe", nullptr, 0, pixel_code ), "the probe entry compiles" );
+
+	shade::processor_module module;
+	shade::processor_bindings reference_bound;
+	shade::processor_run run;
+	stock::text why;
+
+	processor_probe_bindings ( pixel_code.reflect, reference_bound );
+
+	if ( !report.expect ( shade::processor_load ( pixel_code.words.data ( ), pixel_code.words.count ( ), module, why ) && shade::processor_prepare ( run, module, reference_bound ), "the reference takes the probe" ) ) {
+
+		gpu_end ( session );
+
+		return;
+
+	}
+
+	const shade::reflection* stages [ 2 ] = { &vertex_codes [ 0 ].reflect, &pixel_code.reflect };
+	gpu::bind_layout layouts [ 4 ];
+	gpu::shader pixel = shade_gpu_shader ( on, pixel_code );
+	gpu::shader vertices [ 2 ] = { shade_gpu_shader ( on, vertex_codes [ 0 ] ), shade_gpu_shader ( on, vertex_codes [ 1 ] ) };
+	gpu::pipeline pipes [ 2 ];
+
+	report.expect ( shade_gpu_layouts ( on, stages, 2, layouts ), "layouts are made" );
+
+	for ( int32_t q = 0; q < 2; q++ ) {
+
+		gpu::pipeline_desc desc;
+
+		desc.vertex = vertices [ q ];
+		desc.pixel = pixel;
+		desc.layout_count = 3;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			desc.layouts [ i ] = layouts [ i ];
+
+		for ( int32_t t = 0; t < 5; t++ )
+			desc.colors [ t ] = gpu::format::RGBA32_FLOAT;
+
+		desc.color_count = 5;
+		desc.name = "probe";
+		pipes [ q ] = gpu::pipeline_make ( on, desc );
+
+	}
+
+	gpu::texture_desc picture_desc;
+	gpu::texture_desc shadow_desc;
+	gpu::texture_desc target_desc;
+	gpu::sampler_desc smooth_desc;
+	gpu::sampler_desc compare_desc;
+
+	picture_desc.pixels = gpu::format::RGBA32_FLOAT;
+	picture_desc.width = 4;
+	picture_desc.height = 4;
+	picture_desc.mips = 3;
+	shadow_desc.pixels = gpu::format::D32_FLOAT;
+	shadow_desc.width = 2;
+	shadow_desc.height = 2;
+	target_desc.pixels = gpu::format::RGBA32_FLOAT;
+	target_desc.width = 2;
+	target_desc.height = 2;
+	target_desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_SOURCE;
+	smooth_desc.u = gpu::address::CLAMP;
+	smooth_desc.v = gpu::address::CLAMP;
+	compare_desc.u = gpu::address::CLAMP;
+	compare_desc.v = gpu::address::CLAMP;
+	compare_desc.comparing = true;
+	compare_desc.compare_with = gpu::compare::LESS;
+
+	gpu::texture picture = gpu::texture_make ( on, picture_desc );
+	gpu::texture shadow = gpu::texture_make ( on, shadow_desc );
+	gpu::sampler smooth = gpu::sampler_make ( on, smooth_desc );
+	gpu::sampler shadow_test = gpu::sampler_make ( on, compare_desc );
+	gpu::texture targets [ 5 ];
+	gpu::buffer readback = gpu_readback_buffer ( on, 5 * 64 );
+	gpu::bind_item items [ 4 ];
+	const char* names [ 4 ] = { "picture", "smooth", "shadow", "shadow_test" };
+
+	for ( int32_t t = 0; t < 5; t++ )
+		targets [ t ] = gpu::texture_make ( on, target_desc );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		int32_t set = 0;
+
+		processor_binding_of ( pixel_code.reflect, names [ i ], set, items [ i ].slot );
+
+	}
+
+	items [ 0 ].picture = gpu::texture_view ( on, picture );
+	items [ 1 ].filter = smooth;
+	items [ 2 ].picture = gpu::texture_view ( on, shadow );
+	items [ 3 ].filter = shadow_test;
+
+	gpu::bind_set material = gpu::bind_set_make ( on, layouts [ 2 ], items, 4 );
+
+	report.expect ( pipes [ 0 ].value != 0 && pipes [ 1 ].value != 0 && picture.value != 0 && shadow.value != 0 && material.value != 0, "pipelines, textures and the material set are made" );
+
+	float mips [ 3 ] [ 64 ] = { };
+	const float depths [ 4 ] = { 0.2f, 0.8f, 0.6f, 0.4f };
+
+	for ( int32_t mip = 0; mip < 3; mip++ )
+		for ( int32_t y = 0; y < ( 4 >> mip ); y++ )
+			for ( int32_t x = 0; x < ( 4 >> mip ); x++ )
+				processor_probe_value ( x, y, mip, mips [ mip ] + ( y * ( 4 >> mip ) + x ) * 4 );
+
+	int32_t worst_probe = -1;
+	float worst = 0.0f;
+
+	for ( int32_t q = 0; q < 2; q++ ) {
+
+		gpu::frame_begin ( on );
+
+		gpu::commands list = gpu::commands_begin ( on );
+		gpu::pass_desc pass;
+		bool drawn = true;
+
+		if ( q == 0 ) {
+
+			for ( int32_t mip = 0; mip < 3; mip++ )
+				drawn = drawn && gpu::upload_to_texture ( list, picture, mip, 0, mips [ mip ], ( 4 >> mip ) * 16 );
+
+			drawn = drawn && gpu::upload_to_texture ( list, shadow, 0, 0, depths, 8 );
+
+		}
+
+		for ( int32_t t = 0; t < 5; t++ )
+			pass.colors [ t ].target = gpu::texture_view ( on, targets [ t ] );
+
+		pass.color_count = 5;
+		pass.width = 2;
+		pass.height = 2;
+		drawn = drawn && gpu::pass_begin ( list, pass ) && gpu::pipeline_set ( list, pipes [ q ] ) && gpu::bind_set_use ( list, 2, material ) && gpu::draw ( list, 3 );
+		gpu::pass_end ( list );
+
+		for ( int32_t t = 0; t < 5; t++ ) {
+
+			gpu::texture_copy region;
+
+			region.buffer_offset = t * 64;
+			region.width = 2;
+			region.height = 2;
+			drawn = drawn && gpu::copy_to_buffer ( list, targets [ t ], readback, region );
+
+		}
+
+		uint64_t ticket = gpu::commands_submit ( on, list );
+
+		gpu::frame_end ( on );
+
+		float seen [ 5 ] [ 16 ] = { };
+
+		drawn = drawn && gpu::read ( on, readback, ticket, 0, seen, sizeof ( seen ), true );
+		report.expect ( drawn, "the probe quad is drawn and read back" );
+
+		shade::processor_stage_values lanes [ 4 ];
+
+		report.expect ( processor_probe_quad ( run, q, lanes ), "the reference runs the same quad" );
+
+		for ( int32_t probe = 0; drawn && probe < 5; probe++ ) {
+
+			for ( int32_t lane = 0; lane < 4; lane++ ) {
+
+				for ( int32_t c = 0; c < 4; c++ ) {
+
+					float gpu_value = seen [ probe ] [ lane * 4 + c ];
+					float reference = __builtin_bit_cast ( float, lanes [ lane ].locations [ probe ] [ c ] );
+					float miss = stock::abs ( gpu_value - reference );
+
+					if ( !( miss <= worst ) ) {
+
+						worst = miss;
+						worst_probe = probe;
+
+					}
+
+				}
+
+			}
+
+		}
+
+	}
+
+	stock::writer line;
+
+	line.add ( "every probe matches the hardware within 1/512 (worst " ).real ( worst ).add ( " in probe " ).number ( worst_probe ).letter ( ')' );
+	report.expect ( worst <= 1.0f / 512.0f, line.get ( ) );
+
+	gpu::bind_set_destroy ( on, material );
+
+	for ( int32_t q = 0; q < 2; q++ ) {
+
+		gpu::pipeline_destroy ( on, pipes [ q ] );
+		gpu::shader_destroy ( on, vertices [ q ] );
+
+	}
+
+	gpu::shader_destroy ( on, pixel );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		gpu::bind_layout_destroy ( on, layouts [ i ] );
+
+	for ( int32_t t = 0; t < 5; t++ )
+		gpu::texture_destroy ( on, targets [ t ] );
+
+	gpu::texture_destroy ( on, picture );
+	gpu::texture_destroy ( on, shadow );
+	gpu::sampler_destroy ( on, smooth );
+	gpu::sampler_destroy ( on, shadow_test );
+	gpu::buffer_destroy ( on, readback );
+	gpu_end ( session );
+
+}
+
 void tests::shade_gpu_tests ( suite& into ) {
 
 	into.add ( "shade_compute_matches_the_cpu", shade_compute_matches_the_cpu );
 	into.add ( "shade_sprites_draw_with_compiled_shaders", shade_sprites_draw_with_compiled_shaders );
+	into.add ( "shade_probe_matches_the_processor", shade_probe_matches_the_processor );
 
 }

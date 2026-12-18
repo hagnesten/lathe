@@ -23,7 +23,7 @@ gpu::device_close ( device );
 
 | Field of `device_options` | Meaning |
 | --- | --- |
-| `backend` | `backend_kind::VULKAN`. `REFERENCE` is refused until the processor reference exists. |
+| `backend` | `backend_kind::VULKAN`. `REFERENCE` is refused until the reference backend is built on the processor reference (`src/shade/processor`). |
 | `adapter` | An index from `adapters_list`, or `GPU_ADAPTER_ANY` to let the layer pick. |
 | `adapter_named` | Picks the first adapter whose name contains this text (case matters). Used when `adapter` is `GPU_ADAPTER_ANY`. |
 | `overlays_off` | Sets `VK_LOADER_LAYERS_DISABLE=~implicit~` in the process before the loader is used, so overlay and capture layers installed on the machine stay out. The self-tests always set it. |

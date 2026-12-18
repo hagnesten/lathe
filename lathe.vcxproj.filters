@@ -379,6 +379,30 @@
     <Filter Include="src\shade\problems">
       <UniqueIdentifier>{8B7EF4C9-D4F9-15BD-6BEA-1364744C003D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\shade\processor">
+      <UniqueIdentifier>{A918684C-AA80-554B-CED4-A3BEE2C7A5C5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\memory">
+      <UniqueIdentifier>{C660515E-7C7D-B058-76FB-12C183D40AA0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\module">
+      <UniqueIdentifier>{324227FD-4771-7EF1-5DC1-F950AE7EE6AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\numbers">
+      <UniqueIdentifier>{3ACE0999-9389-2B86-6162-55965DC27009}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\pictures">
+      <UniqueIdentifier>{E8D9B5E6-C546-4545-6532-0B010C0739EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\run">
+      <UniqueIdentifier>{53FAFAAA-67EC-31D8-CC09-13D74CD39E78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\state">
+      <UniqueIdentifier>{70A1BDC4-3F83-E54B-25CC-E518E6388B14}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\processor\step">
+      <UniqueIdentifier>{18CA4CD7-1DC1-5DAC-3DC0-FF587B2A0394}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\shade\program">
       <UniqueIdentifier>{00C39032-B6B1-F446-0631-088B71DACE0E}</UniqueIdentifier>
     </Filter>
@@ -651,6 +675,9 @@
     </Filter>
     <Filter Include="src\tests\shade_parser_tests">
       <UniqueIdentifier>{4F8EFD70-5AC0-327D-7FF9-D8138A7E0C21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shade_processor_tests">
+      <UniqueIdentifier>{C52DBC85-B1F4-5910-DB49-FC38D5F60BC9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\shade_spirv_tests">
       <UniqueIdentifier>{44A3B3F2-45DB-13B7-EE9B-5947B0804042}</UniqueIdentifier>
@@ -942,6 +969,24 @@
     <ClCompile Include="src\shade\problems\problems.cpp">
       <Filter>src\shade\problems</Filter>
     </ClCompile>
+    <ClCompile Include="src\shade\processor\memory\memory.cpp">
+      <Filter>src\shade\processor\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\processor\module\module.cpp">
+      <Filter>src\shade\processor\module</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\processor\numbers\numbers.cpp">
+      <Filter>src\shade\processor\numbers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\processor\pictures\pictures.cpp">
+      <Filter>src\shade\processor\pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\processor\run\run.cpp">
+      <Filter>src\shade\processor\run</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\processor\step\step.cpp">
+      <Filter>src\shade\processor\step</Filter>
+    </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <Filter>src\shade\program</Filter>
     </ClCompile>
@@ -1148,6 +1193,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp">
       <Filter>src\tests\shade_parser_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp">
+      <Filter>src\tests\shade_processor_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp">
       <Filter>src\tests\shade_spirv_tests</Filter>
@@ -1478,6 +1526,27 @@
     <ClInclude Include="src\shade\problems\problems.h">
       <Filter>src\shade\problems</Filter>
     </ClInclude>
+    <ClInclude Include="src\shade\processor\memory\memory.h">
+      <Filter>src\shade\processor\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\module\module.h">
+      <Filter>src\shade\processor\module</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\numbers\numbers.h">
+      <Filter>src\shade\processor\numbers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\pictures\pictures.h">
+      <Filter>src\shade\processor\pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\run\run.h">
+      <Filter>src\shade\processor\run</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\state\state.h">
+      <Filter>src\shade\processor\state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\processor\step\step.h">
+      <Filter>src\shade\processor\step</Filter>
+    </ClInclude>
     <ClInclude Include="src\shade\program\program.h">
       <Filter>src\shade\program</Filter>
     </ClInclude>
@@ -1705,6 +1774,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h">
       <Filter>src\tests\shade_parser_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h">
+      <Filter>src\tests\shade_processor_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h">
       <Filter>src\tests\shade_spirv_tests</Filter>
