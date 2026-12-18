@@ -27,6 +27,8 @@ namespace tests {
 
 	void ember_events_play_through_the_mixer ( check& report );
 
+	void ember_pads_steer_dash_and_pick ( check& report );
+
 	void ember_draws_on_the_reference ( check& report );
 
 	void ember_tests ( suite& into );

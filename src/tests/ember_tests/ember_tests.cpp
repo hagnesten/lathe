@@ -390,6 +390,52 @@ void tests::ember_events_play_through_the_mixer ( check& report ) {
 
 }
 
+void tests::ember_pads_steer_dash_and_pick ( check& report ) {
+
+	ember::game* state = stock::create < ember::game > ( );
+	os::pad_seat& seat = state->pads.seats [ 0 ];
+
+	state->play = stock::create < ember::arena > ( );
+	state->pads_on = true;
+	seat.connected = true;
+	os::pad_move ( seat.now, os::pad_axis::LEFT_X, 0.15f );
+
+	ember::arena_input given = ember::game_input ( *state, nullptr );
+
+	report.expect ( given.move_x == 0 && given.move_y == 0 && given.buttons == 0, "a stick resting in the dead zone does not move the ember" );
+	os::pad_move ( seat.now, os::pad_axis::LEFT_X, 1.0f );
+	os::pad_move ( seat.now, os::pad_axis::LEFT_Y, 1.0f );
+	given = ember::game_input ( *state, nullptr );
+	report.expect ( given.move_x == 90 && given.move_y == -90, "a stick pushed into a corner moves at full speed, up the screen" );
+	os::pad_move ( seat.now, os::pad_axis::LEFT_X, 0.0f );
+	os::pad_move ( seat.now, os::pad_axis::LEFT_Y, 0.0f );
+	os::pad_press ( seat.now, os::pad_button::DPAD_LEFT, true );
+	os::pad_press ( seat.now, os::pad_button::SOUTH, true );
+	given = ember::game_input ( *state, nullptr );
+	report.expect ( given.move_x == -127 && given.move_y == 0 && given.buttons == ARENA_BUTTON_DASH, "the d-pad moves and the south button dashes" );
+	state->pads_on = false;
+	given = ember::game_input ( *state, nullptr );
+	report.expect ( given.move_x == 0 && given.buttons == 0, "pads are not read when the hub is off" );
+
+	ember::game_button ( *state, os::pad_button::EAST );
+	report.expect ( state->screen == ember::game_screen::TITLE, "back does nothing on the title" );
+	ember::game_button ( *state, os::pad_button::SOUTH );
+	report.expect ( state->screen == ember::game_screen::PLAYING, "the south button starts a run" );
+	ember::game_button ( *state, os::pad_button::SOUTH );
+	report.expect ( state->screen == ember::game_screen::PLAYING, "and does not pause it" );
+	ember::game_button ( *state, os::pad_button::START );
+	report.expect ( state->screen == ember::game_screen::PAUSED, "start pauses" );
+	ember::game_button ( *state, os::pad_button::START );
+	report.expect ( state->screen == ember::game_screen::PLAYING, "and goes on" );
+	ember::game_button ( *state, os::pad_button::START );
+	ember::game_button ( *state, os::pad_button::EAST );
+	report.expect ( state->screen == ember::game_screen::TITLE, "back leaves a paused run" );
+	stock::destroy ( state->play );
+	state->play = nullptr;
+	stock::destroy ( state );
+
+}
+
 void tests::ember_draws_on_the_reference ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -458,6 +504,7 @@ void tests::ember_tests ( suite& into ) {
 	into.add ( "ember_replay_refuses_damaged_files", ember_replay_refuses_damaged_files );
 	into.add ( "ember_sounds_are_made_by_code", ember_sounds_are_made_by_code );
 	into.add ( "ember_events_play_through_the_mixer", ember_events_play_through_the_mixer );
+	into.add ( "ember_pads_steer_dash_and_pick", ember_pads_steer_dash_and_pick );
 	into.add ( "ember_draws_on_the_reference", ember_draws_on_the_reference );
 
 }

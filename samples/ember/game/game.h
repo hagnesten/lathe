@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "os/window/window/window.h"
+#include "os/devices/pads/pad_hub/pad_hub.h"
 #include "gpu/device/device.h"
 #include "graphics/canvas/canvas.h"
 #include "fonts/file/face/face.h"
@@ -16,6 +17,7 @@
 #define GAME_CATCH_UP 5
 #define GAME_TITLE_RESTART 150
 #define GAME_TICK_NANOSECONDS 16666667ll
+#define GAME_DEAD_ZONE 0.22f
 
 namespace ember {
 
@@ -59,6 +61,8 @@ namespace ember {
 		int64_t ticks = 0;
 		sound_bank bank;
 		speaker voice;
+		os::pad_hub pads;
+		bool pads_on = false;
 		stock::list < uint8_t > font_bytes;
 		fonts::face font;
 		bool fullscreen = false;
@@ -82,9 +86,17 @@ namespace ember {
 
 	arena_input game_keys ( const os::window* shown );
 
+	arena_input game_input ( const game& state, const os::window* shown );
+
 	void game_begin_play ( game& state );
 
 	void game_key ( game& state, os::window* shown, os::key pressed );
+
+	void game_button ( game& state, os::pad_button pressed );
+
+	void game_pads ( game& state, int64_t now );
+
+	void game_rumble ( game& state, uint32_t events );
 
 	void game_tick ( game& state, const arena_input& keys );
 

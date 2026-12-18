@@ -58,6 +58,9 @@ bool ember::game_prepare ( game& state, const game_options& options, stock::text
 	if ( !options.quiet && options.frames <= 0 && sounds_make ( state.bank ) )
 		speaker_open ( state.voice );
 
+	if ( options.frames <= 0 )
+		state.pads_on = os::pads_start ( state.pads );
+
 	if ( state.watching || options.pilot || options.frames > 0 )
 		game_begin_play ( state );
 
@@ -67,6 +70,8 @@ bool ember::game_prepare ( game& state, const game_options& options, stock::text
 
 void ember::game_release ( game& state ) {
 
+	os::pads_stop ( state.pads );
+	state.pads_on = false;
 	speaker_close ( state.voice );
 	stock::destroy ( state.play );
 	stock::destroy ( state.attract );
@@ -98,6 +103,65 @@ ember::arena_input ember::game_keys ( const os::window* shown ) {
 		keys.buttons |= ARENA_BUTTON_DASH;
 
 	return keys;
+
+}
+
+ember::arena_input ember::game_input ( const game& state, const os::window* shown ) {
+
+	arena_input given = game_keys ( shown );
+
+	if ( !state.pads_on )
+		return given;
+
+	float x = static_cast < float > ( given.move_x ) / 127.0f;
+	float y = static_cast < float > ( given.move_y ) / 127.0f;
+
+	for ( const os::pad_seat& seat : state.pads.seats ) {
+
+		if ( !seat.connected )
+			continue;
+
+		const os::pad_state& pad = seat.now;
+		float stick_x = os::pad_value ( pad, os::pad_axis::LEFT_X );
+		float stick_y = -os::pad_value ( pad, os::pad_axis::LEFT_Y );
+		float length = stock::sqrt ( stick_x * stick_x + stick_y * stick_y );
+
+		if ( length < GAME_DEAD_ZONE ) {
+
+			stick_x = 0.0f;
+			stick_y = 0.0f;
+
+		} else {
+
+			float scale = stock::min ( 1.0f, ( length - GAME_DEAD_ZONE ) / ( 1.0f - GAME_DEAD_ZONE ) ) / length;
+
+			stick_x *= scale;
+			stick_y *= scale;
+
+		}
+
+		if ( os::pad_held ( pad, os::pad_button::DPAD_LEFT ) || os::pad_held ( pad, os::pad_button::DPAD_RIGHT ) )
+			stick_x = os::pad_held ( pad, os::pad_button::DPAD_LEFT ) ? -1.0f : 1.0f;
+
+		if ( os::pad_held ( pad, os::pad_button::DPAD_UP ) || os::pad_held ( pad, os::pad_button::DPAD_DOWN ) )
+			stick_y = os::pad_held ( pad, os::pad_button::DPAD_UP ) ? -1.0f : 1.0f;
+
+		if ( stock::abs ( stick_x ) + stock::abs ( stick_y ) > stock::abs ( x ) + stock::abs ( y ) ) {
+
+			x = stick_x;
+			y = stick_y;
+
+		}
+
+		if ( os::pad_held ( pad, os::pad_button::SOUTH ) || os::pad_held ( pad, os::pad_button::RIGHT_SHOULDER ) || os::pad_held ( pad, os::pad_button::LEFT_SHOULDER ) || os::pad_held ( pad, os::pad_button::RIGHT_TRIGGER ) )
+			given.buttons |= ARENA_BUTTON_DASH;
+
+	}
+
+	given.move_x = pilot_axis ( x );
+	given.move_y = pilot_axis ( y );
+
+	return given;
 
 }
 
@@ -178,6 +242,83 @@ void ember::game_key ( game& state, os::window* shown, os::key pressed ) {
 
 }
 
+void ember::game_button ( game& state, os::pad_button pressed ) {
+
+	bool start = pressed == os::pad_button::START;
+	bool confirm = start || pressed == os::pad_button::SOUTH;
+	bool back = pressed == os::pad_button::EAST;
+
+	switch ( state.screen ) {
+
+		case game_screen::TITLE:
+
+			if ( confirm )
+				game_begin_play ( state );
+
+			break;
+
+		case game_screen::PLAYING:
+
+			if ( start )
+				state.screen = game_screen::PAUSED;
+
+			break;
+
+		case game_screen::PAUSED:
+
+			if ( confirm )
+				state.screen = game_screen::PLAYING;
+			else if ( back ) {
+
+				game_save_tape ( state );
+				state.screen = game_screen::TITLE;
+
+			}
+
+			break;
+
+		case game_screen::OVER:
+
+			if ( confirm )
+				game_begin_play ( state );
+			else if ( back )
+				state.screen = game_screen::TITLE;
+
+			break;
+
+	}
+
+}
+
+void ember::game_pads ( game& state, int64_t now ) {
+
+	os::pads_poll ( state.pads, now );
+
+	const os::pad_button watched [ 3 ] = { os::pad_button::START, os::pad_button::SOUTH, os::pad_button::EAST };
+
+	for ( const os::pad_seat& seat : state.pads.seats )
+		for ( os::pad_button one : watched )
+			if ( os::pad_went_down ( seat, one ) )
+				game_button ( state, one );
+
+}
+
+void ember::game_rumble ( game& state, uint32_t events ) {
+
+	if ( !state.pads_on || events == 0 )
+		return;
+
+	int64_t now = os::clock_now ( );
+
+	if ( events & ARENA_EVENT_OVER )
+		os::pads_rumble_all ( state.pads, 1.0f, 0.7f, 450000000ll, now );
+	else if ( events & ARENA_EVENT_HIT )
+		os::pads_rumble_all ( state.pads, 0.75f, 0.35f, 180000000ll, now );
+	else if ( events & ARENA_EVENT_LEVEL )
+		os::pads_rumble_all ( state.pads, 0.0f, 0.3f, 120000000ll, now );
+
+}
+
 void ember::game_tick ( game& state, const arena_input& keys ) {
 
 	state.ticks++;
@@ -248,6 +389,7 @@ void ember::game_tick ( game& state, const arena_input& keys ) {
 
 	arena_step ( play, given );
 	speaker_events ( state.voice, state.bank, play );
+	game_rumble ( state, play.events );
 	speaker_hum ( state.voice, state.bank, 0.22f );
 
 	if ( !state.watching && play.over && play.tick - play.over_tick >= GAME_OVER_DELAY )
@@ -359,7 +501,7 @@ void ember::game_draw_title ( graphics::canvas& paint, const fonts::face& font, 
 	paint_words ( paint, font, "EMBER", paint_text_size ( view, 96.0f ), x, middle - 210.0f * s, paint_align::CENTER, amber );
 	paint_words ( paint, font, "Gather sparks to stay warm. Keep clear of the cold drifters.", body, x, middle - 40.0f * s, paint_align::CENTER, pale );
 	paint_words ( paint, font, "Press Enter or Space to start", body, x, middle + 20.0f * s, paint_align::CENTER, call );
-	paint_words ( paint, font, "Move  WASD or arrows     Dash  Space or Shift     Pause  Esc", body, x, middle + 110.0f * s, paint_align::CENTER, dim );
+	paint_words ( paint, font, "Move  WASD, arrows or stick     Dash  Space, Shift or A     Pause  Esc or Start", body, x, middle + 110.0f * s, paint_align::CENTER, dim );
 
 	if ( best > 0 ) {
 
@@ -383,7 +525,7 @@ void ember::game_draw_paused ( graphics::canvas& paint, const fonts::face& font,
 	float middle = view.top + ARENA_HEIGHT * 0.5f * s;
 
 	paint_words ( paint, font, "PAUSED", paint_text_size ( view, 64.0f ), x, middle - 60.0f * s, paint_align::CENTER, pale );
-	paint_words ( paint, font, "Enter to go on     Q to leave", view.text, x, middle + 30.0f * s, paint_align::CENTER, dim );
+	paint_words ( paint, font, "Enter or A to go on     Q or B to leave", view.text, x, middle + 30.0f * s, paint_align::CENTER, dim );
 
 }
 
@@ -411,7 +553,7 @@ void ember::game_draw_over ( graphics::canvas& paint, const fonts::face& font, c
 	paint_words ( paint, font, score.get ( ), paint_text_size ( view, 32.0f ), x, middle - 60.0f * s, paint_align::CENTER, pale );
 	paint_words ( paint, font, record.get ( ), view.text, x, middle - 10.0f * s, paint_align::CENTER, new_best ? amber : dim );
 	paint_words ( paint, font, facts.get ( ), view.text, x, middle + 30.0f * s, paint_align::CENTER, dim );
-	paint_words ( paint, font, "Enter to play again     Esc for the title", view.text, x, middle + 110.0f * s, paint_align::CENTER, pale );
+	paint_words ( paint, font, "Enter or A to play again     Esc or B for the title", view.text, x, middle + 110.0f * s, paint_align::CENTER, pale );
 
 }
 
@@ -512,6 +654,9 @@ int32_t ember::game_run ( const game_options& options ) {
 		int64_t now = os::clock_now ( );
 		int32_t steps = 0;
 
+		if ( state->pads_on )
+			game_pads ( *state, now );
+
 		waiting += now - previous;
 		previous = now;
 
@@ -520,7 +665,7 @@ int32_t ember::game_run ( const game_options& options ) {
 
 		while ( waiting >= GAME_TICK_NANOSECONDS && steps < GAME_CATCH_UP ) {
 
-			game_tick ( *state, game_keys ( shown ) );
+			game_tick ( *state, game_input ( *state, shown ) );
 			waiting -= GAME_TICK_NANOSECONDS;
 			steps++;
 
