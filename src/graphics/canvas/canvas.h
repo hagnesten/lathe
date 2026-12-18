@@ -144,7 +144,11 @@ namespace graphics {
 
 	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp );
 
+	bool canvas_live_picture ( canvas& paint, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version, float x, float y, float shown_width, float shown_height );
+
 	bool canvas_picture_made ( canvas& paint, const stock::text& key, picture_maker maker, float x, float y, float width, float height );
+
+	int32_t canvas_reload ( canvas& paint, const stock::text& path );
 
 	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
 

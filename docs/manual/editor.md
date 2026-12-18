@@ -101,6 +101,8 @@ The id is 128 random bits from the system, written as 32 hex digits. It never ch
 
 The editor scans the game's folder (`content_scan`) when a project opens and after every import. Hidden folders and the `build` folder are left out.
 
+While the editor runs, it watches the game's folder. A picture or model changed by another program, saved again from a paint program or exported again from a modeler, is read again in place. The scene view, the Game view, the Content view's tiles and a game playing in the editor show the new one on the next frame, and the status bar names what was reloaded. A file caught half written keeps the picture it had until it is whole. New, moved and removed files start a scan.
+
 | The scan finds | It does |
 | --- | --- |
 | A picture, model, sound or font with no asset file | Writes one with a new id |

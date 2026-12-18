@@ -88,6 +88,8 @@ namespace program {
 
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );
 
+	void editing_assets ( workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root );
+
 	bool editing_clipboard_read ( void* given, stock::text& out );
 
 	bool editing_clipboard_write ( void* given, const stock::text& words );

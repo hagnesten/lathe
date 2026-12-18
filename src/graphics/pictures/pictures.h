@@ -23,6 +23,7 @@ namespace graphics {
 		bool failed = false;
 		bool waiting = false;
 		int64_t used = 0;
+		uint64_t version = 0;
 
 	};
 
@@ -42,6 +43,10 @@ namespace graphics {
 	int32_t pictures_made ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t side, picture_maker maker );
 
 	int32_t pictures_slot ( picture_cache& cache, gpu::device on, picture_slot& made );
+
+	int32_t pictures_live ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version );
+
+	int32_t pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path );
 
 	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 

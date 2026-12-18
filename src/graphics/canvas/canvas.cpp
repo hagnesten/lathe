@@ -296,6 +296,44 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 
 }
 
+int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
+
+	int32_t done = pictures_reload ( paint.pictures, paint.on, path );
+
+	if ( paint.meshes_tried ) {
+
+		paint.meshes.content_root = paint.content_root;
+		done += meshes_reload ( paint.meshes, path );
+
+	}
+
+	return done;
+
+}
+
+bool graphics::canvas_live_picture ( canvas& paint, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version, float x, float y, float shown_width, float shown_height ) {
+
+	int32_t at = pictures_live ( paint.pictures, paint.on, key, width, height, rgba, version );
+
+	if ( at < 0 || shown_width <= 0.0f || shown_height <= 0.0f )
+		return false;
+
+	const picture_slot& slot = paint.pictures.slots [ at ];
+	sprite one;
+
+	one.page = slot.texture;
+	one.source [ 2 ] = static_cast < float > ( slot.width );
+	one.source [ 3 ] = static_cast < float > ( slot.height );
+	one.position [ 0 ] = x + shown_width * 0.5f;
+	one.position [ 1 ] = y + shown_height * 0.5f;
+	one.size [ 0 ] = shown_width;
+	one.size [ 1 ] = shown_height;
+	canvas_sprite_placed ( paint, one, true );
+
+	return true;
+
+}
+
 bool graphics::canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height ) {
 
 	int32_t at = pictures_find ( paint.pictures, paint.on, path );

@@ -10,6 +10,14 @@
 #include "workshop/imports/imports.h"
 #include "workshop/listing/listing.h"
 #include "workshop/project/project.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/models_tests/models_tests.h"
+#include "workshop/shell/shell.h"
+#include "graphics/pictures/pictures.h"
+#include "graphics/meshes/meshes.h"
+#include "image/png/png.h"
+#include "image/picture/picture.h"
+#include "os/files/watching/watching.h"
 #include "os/random/entropy/entropy.h"
 #include "os/window/dialogs/dialogs.h"
 #include "os/files/files/files.h"
@@ -323,6 +331,178 @@ void tests::content_import_action_brings_files_into_the_game ( check& report ) {
 
 }
 
+bool tests::assets_png ( const stock::text& path, int32_t width, int32_t height, uint8_t red ) {
+
+	image::picture made;
+	stock::list < uint8_t > encoded;
+
+	made.create ( width, height, image::layout::RGBA8 );
+
+	for ( int64_t i = 0; i < made.bytes ( ); i += 4 ) {
+
+		made.pixels [ i ] = red;
+		made.pixels [ i + 1 ] = 10;
+		made.pixels [ i + 2 ] = 20;
+		made.pixels [ i + 3 ] = 255;
+
+	}
+
+	return image::png_write ( made, encoded ) && os::file_replace ( path, encoded.data ( ), encoded.count ( ) ) == os::file_error::NONE;
+
+}
+
+void tests::assets_reload_in_place ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-reload", root ) == os::file_error::NONE, "a folder is made for the files" ) )
+		return;
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::text hero = stock::path_normalize ( stock::path_join ( root, "hero.png" ) );
+	graphics::picture_cache cache;
+
+	assets_png ( hero, 4, 4, 200 );
+
+	int32_t full = graphics::pictures_full ( cache, on, stock::text ( "hero.png" ), root );
+	int32_t small = graphics::pictures_find ( cache, on, hero );
+
+	report.expect ( full >= 0 && small >= 0 && full != small && cache.slots [ full ].width == 4 && cache.slots [ full ].pixels [ 0 ] == 200, "a picture is read once at full size and once as a thumbnail" );
+
+	assets_png ( hero, 8, 2, 50 );
+
+	uint64_t version = cache.slots [ full ].version;
+	gpu::texture before = cache.slots [ full ].texture;
+
+	report.same ( graphics::pictures_reload ( cache, on, hero ), 2, "a changed file reloads every slot that holds it" );
+	report.expect ( cache.slots [ full ].width == 8 && cache.slots [ full ].height == 2 && cache.slots [ full ].pixels [ 0 ] == 50 && cache.slots [ full ].waiting && cache.slots [ full ].version == version + 1, "in place, with the new size and pixels waiting to go up" );
+	report.expect ( cache.slots [ full ].texture.value != 0 && cache.slots [ full ].texture.value != before.value, "a new size makes a new texture" );
+	report.same ( graphics::pictures_reload ( cache, on, stock::path_join ( root, "other.png" ) ), 0, "a file nothing holds reloads nothing" );
+
+	os::file_replace ( hero, "not a picture", 13 );
+	report.expect ( graphics::pictures_reload ( cache, on, hero ) == 0 && cache.slots [ full ].width == 8 && !cache.slots [ full ].failed, "a file caught half written keeps the picture it had" );
+
+	stock::text missing = stock::path_join ( root, "later.png" );
+	int32_t later = graphics::pictures_find ( cache, on, missing );
+
+	report.expect ( later < 0, "a picture that is not there yet fails" );
+	assets_png ( missing, 2, 2, 90 );
+	report.expect ( graphics::pictures_reload ( cache, on, missing ) == 1 && !cache.slots.back ( ).failed && cache.slots.back ( ).width == 2, "and shows once its file is made" );
+
+	const uint8_t first [ 16 ] = { 1, 2, 3, 255, 4, 5, 6, 255, 7, 8, 9, 255, 10, 11, 12, 255 };
+	const uint8_t wide [ 32 ] = { 9, 9, 9, 255 };
+	stock::text key ( "live:painter" );
+	int32_t live = graphics::pictures_live ( cache, on, key, 2, 2, first, 1 );
+
+	report.expect ( live >= 0 && cache.slots [ live ].waiting && cache.slots [ live ].pixels [ 4 ] == 4, "a live picture is made from pixels in memory" );
+	cache.slots [ live ].waiting = false;
+	report.expect ( graphics::pictures_live ( cache, on, key, 2, 2, first, 1 ) == live && !cache.slots [ live ].waiting, "the same version goes up only once" );
+
+	gpu::texture held = cache.slots [ live ].texture;
+
+	report.expect ( graphics::pictures_live ( cache, on, key, 4, 2, wide, 2 ) == live && cache.slots [ live ].waiting && cache.slots [ live ].width == 4 && cache.slots [ live ].texture.value != held.value, "a new version goes up again, in a new texture when its size changed" );
+	report.expect ( graphics::pictures_live ( cache, on, key, 0, 2, wide, 3 ) < 0 && graphics::pictures_live ( cache, on, key, 2, 2, nullptr, 3 ) < 0, "no size or no pixels is refused" );
+
+	stock::list < uint8_t > quad;
+	stock::list < uint8_t > door;
+	stock::text model = stock::path_normalize ( stock::path_join ( root, "thing.glb" ) );
+	graphics::mesh_drawer drawer;
+
+	models_quad_glb ( nullptr, nullptr, quad );
+	models_door_glb ( door );
+	os::file_save ( model, quad );
+	drawer.on = on;
+	drawer.content_root = root;
+
+	int32_t slot = graphics::meshes_file ( drawer, stock::text ( "thing.glb" ) );
+
+	report.expect ( slot >= 0 && drawer.files [ slot ].clips.empty ( ), "a model is read from its file" );
+	os::file_replace ( model, door.data ( ), door.count ( ) );
+	report.expect ( graphics::meshes_reload ( drawer, model ) == 1 && !drawer.files [ slot ].failed && !drawer.files [ slot ].uploaded && !drawer.files [ slot ].clips.empty ( ) && drawer.files [ slot ].path == "thing.glb", "a changed model is read again in its slot, to go up again" );
+
+	for ( graphics::mesh_model_slot& one : drawer.files ) {
+
+		gpu::buffer_destroy ( on, one.points );
+		gpu::buffer_destroy ( on, one.indices );
+
+	}
+
+	graphics::pictures_stop ( cache, on );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::assets_changes_rescan_and_reload ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < os::watch_event > changes;
+	stock::list < stock::text > reload;
+
+	workshop::actions_builtin ( registry );
+	at.game = &opened;
+	made.registry = &registry;
+	made.at = &at;
+	build_write ( game, "art/new.png", "new" );
+
+	const os::watch_change kinds [ 5 ] = { os::watch_change::CREATED, os::watch_change::CHANGED, os::watch_change::CHANGED, os::watch_change::CHANGED, os::watch_change::REMOVED };
+	const char* paths [ 5 ] = { "art/new.png", "art/hero.png", "module/rules.cpp", "art/hero.png", "art/old.png" };
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		os::watch_event one;
+
+		one.change = kinds [ i ];
+		one.path = stock::text ( paths [ i ] );
+		changes.push ( one );
+
+	}
+
+	made.content_read_at = 5;
+	workshop::shell_files_changed ( made, game, changes, reload );
+	report.expect ( reload.count ( ) == 2 && reload [ 0 ] == stock::path_join ( game, "art/new.png" ) && reload [ 1 ] == stock::path_join ( game, "art/hero.png" ), "changed and new pictures are reloaded once each, code and removed files are not" );
+	report.expect ( os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/new.png" ) ) ) && made.assets.records.count ( ) == 2, "a new file starts a scan that gives it an asset file" );
+	report.expect ( made.content_read_at < 0, "and the Content view reads its folder again" );
+
+	os::file_remove ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) );
+	changes.clear ( );
+
+	os::watch_event edited;
+
+	edited.change = os::watch_change::CHANGED;
+	edited.path = stock::text ( "art/hero.png" );
+	changes.push ( edited );
+	workshop::shell_files_changed ( made, game, changes, reload );
+	report.expect ( reload.count ( ) == 1 && !os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) ), "a file changed in place is only reloaded, with no scan" );
+
+	changes [ 0 ].change = os::watch_change::OVERFLOW;
+	changes [ 0 ].path = stock::text ( );
+	workshop::shell_files_changed ( made, game, changes, reload );
+	report.expect ( reload.empty ( ) && os::file_exists ( content::sidecars_path ( stock::path_join ( game, "art/hero.png" ) ) ), "when the watcher lost track, everything is scanned" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::dialog_splits_picked_files ( check& report ) {
 
 	const wchar_t one [ ] = L"C:\\art\\hero.png\0\0";
@@ -347,5 +527,7 @@ void tests::assets_tests ( suite& into ) {
 	into.add ( "content_import_copies_files_with_their_asset_files", content_import_copies_files_with_their_asset_files );
 	into.add ( "content_import_action_brings_files_into_the_game", content_import_action_brings_files_into_the_game );
 	into.add ( "dialog_splits_picked_files", dialog_splits_picked_files );
+	into.add ( "assets_reload_in_place", assets_reload_in_place );
+	into.add ( "assets_changes_rescan_and_reload", assets_changes_rescan_and_reload );
 
 }

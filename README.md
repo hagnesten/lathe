@@ -46,6 +46,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | The finder on Ctrl+K over actions, entities and files | Working, tested |
 | The Content view: the game's folder as tiles in the editor | Working, tested |
 | Importing files dragged from Explorer or picked in the file dialog; asset files with permanent ids kept right by a scan | Working, tested |
+| Pictures and models changed on disk reload in the editor and in a game playing in it | Working, tested |
 | Shortcuts recorded by pressing keys, kept for the next start | Working, tested |
 | Interface zoom from 50 to 200 percent with Ctrl and the wheel or Ctrl and = and - | Working, tested |
 | The editor's own title bar and window icon; dark and light themes following Windows; hover colors that ease in and out | Working, tested |

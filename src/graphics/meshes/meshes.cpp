@@ -916,10 +916,20 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, const stock::text& path ) {
 		return -1;
 
 	mesh_model_slot made;
-	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || drawer.content_root.empty ( );
-	stock::text full = rooted ? path : stock::path_join ( drawer.content_root, path );
 
 	made.path = path;
+	meshes_file_fill ( drawer, made );
+	drawer.files.push ( stock::move ( made ) );
+
+	return drawer.files.back ( ).failed ? -1 : drawer.files.count ( ) - 1;
+
+}
+
+void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
+
+	bool rooted = made.path.find ( ":" ) >= 0 || made.path.starts ( "/" ) || drawer.content_root.empty ( );
+	stock::text full = rooted ? made.path : stock::path_join ( drawer.content_root, made.path );
+
 	made.failed = !models::gltf_load ( full, made.data, made.problem );
 
 	if ( !made.failed ) {
@@ -947,9 +957,59 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, const stock::text& path ) {
 
 	}
 
-	drawer.files.push ( stock::move ( made ) );
+}
 
-	return drawer.files.back ( ).failed ? -1 : drawer.files.count ( ) - 1;
+int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path ) {
+
+	stock::text wanted = stock::path_normalize ( path );
+	int32_t done = 0;
+
+	for ( mesh_model_slot& one : drawer.files ) {
+
+		bool rooted = one.path.find ( ":" ) >= 0 || one.path.starts ( "/" ) || drawer.content_root.empty ( );
+
+		if ( !( stock::path_normalize ( rooted ? one.path : stock::path_join ( drawer.content_root, one.path ) ) == wanted ) )
+			continue;
+
+		if ( one.points.value )
+			gpu::buffer_destroy ( drawer.on, one.points );
+
+		if ( one.indices.value )
+			gpu::buffer_destroy ( drawer.on, one.indices );
+
+		for ( gpu::texture& picture : one.pictures )
+			if ( picture.value )
+				gpu::texture_destroy ( drawer.on, picture );
+
+		mesh_model_slot fresh;
+
+		fresh.path = one.path;
+		fresh.used = one.used;
+		one = stock::move ( fresh );
+		meshes_file_fill ( drawer, one );
+		done++;
+
+	}
+
+	for ( mesh_picture_slot& one : drawer.picture_files ) {
+
+		bool rooted = one.path.find ( ":" ) >= 0 || one.path.starts ( "/" ) || drawer.content_root.empty ( );
+
+		if ( !( stock::path_normalize ( rooted ? one.path : stock::path_join ( drawer.content_root, one.path ) ) == wanted ) )
+			continue;
+
+		if ( one.texture.value )
+			gpu::texture_destroy ( drawer.on, one.texture );
+
+		one.texture = gpu::texture ( );
+		one.failed = false;
+		one.uploaded = false;
+		one.problem = stock::text ( );
+		done++;
+
+	}
+
+	return done;
 
 }
 

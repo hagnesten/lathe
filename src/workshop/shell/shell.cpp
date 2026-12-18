@@ -1430,6 +1430,46 @@ void workshop::shell_dropped ( shell& made, const stock::list < stock::text >& f
 
 }
 
+void workshop::shell_files_changed ( shell& made, const stock::text& root, const stock::list < os::watch_event >& changes, stock::list < stock::text >& reload ) {
+
+	bool rescan = false;
+
+	reload.clear ( );
+
+	for ( const os::watch_event& one : changes ) {
+
+		if ( one.change == os::watch_change::OVERFLOW ) {
+
+			rescan = true;
+
+			continue;
+
+		}
+
+		stock::text path = stock::path_normalize ( stock::path_join ( root, one.path ) );
+		bool side = content::sidecars_is ( path );
+		content::asset_kind kind = content::kinds_of ( path );
+
+		if ( one.change != os::watch_change::CHANGED && ( side || kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) )
+			rescan = true;
+
+		if ( kind != content::asset_kind::NONE && one.change != os::watch_change::REMOVED && reload.find ( path ) < 0 )
+			reload.push ( path );
+
+	}
+
+	if ( rescan )
+		shell_assets ( made );
+
+	if ( !changes.empty ( ) ) {
+
+		made.content_read_at = -1000000;
+		made.content_tree_at = -1000000;
+
+	}
+
+}
+
 void workshop::shell_assets ( shell& made ) {
 
 	content::asset_scan report;

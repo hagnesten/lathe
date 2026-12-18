@@ -596,6 +596,50 @@ bool program::editing_watch ( doing_state& state, code::live_watch& watch ) {
 
 }
 
+void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root ) {
+
+	stock::text wanted = made.at && made.at->game ? workshop::browsing_root ( *made.at->game ) : stock::text ( );
+
+	if ( !( wanted == root ) ) {
+
+		watch.stop ( );
+		root = wanted;
+
+		if ( !root.empty ( ) )
+			watch.start ( root );
+
+	}
+
+	stock::list < os::watch_event > changes;
+	stock::list < stock::text > reload;
+
+	if ( !watch.watching ( ) || watch.poll ( changes ) != os::file_error::NONE || changes.empty ( ) )
+		return;
+
+	workshop::shell_files_changed ( made, root, changes, reload );
+
+	int32_t done = 0;
+	stock::text first;
+
+	for ( const stock::text& one : reload ) {
+
+		if ( graphics::canvas_reload ( paint, one ) <= 0 )
+			continue;
+
+		if ( done == 0 )
+			first = stock::path_name ( one );
+
+		done++;
+
+	}
+
+	if ( done == 1 )
+		workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).add ( first ).get ( ) ).get ( ) );
+	else if ( done > 1 )
+		workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "reloaded " ).number ( done ).add ( " files" ).get ( ) ).get ( ) );
+
+}
+
 void program::editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch ) {
 
 	bool fine = false;
@@ -856,6 +900,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
 	code::live_watch watch;
 	bool watching = frames <= 0 && editing_watch ( state, watch );
+	os::folder_watch assets_watch;
+	stock::text assets_root;
 	int64_t drawn = 0;
 	int64_t save_after = 0;
 	stock::text save_failed;
@@ -1052,6 +1098,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( watching )
 			editing_swap ( state, made, watch );
+
+		if ( frames <= 0 )
+			editing_assets ( made, paint, assets_watch, assets_root );
 
 		if ( made.play.playing && !made.play.paused ) {
 

@@ -18,6 +18,7 @@
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
 #include "content/database/database.h"
+#include "os/files/watching/watching.h"
 
 #define SHELL_BAR_HEIGHT 36.0f
 #define SHELL_MENU_HEIGHT 28.0f
@@ -363,6 +364,8 @@ namespace workshop {
 	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
 
 	void shell_assets ( shell& made );
+
+	void shell_files_changed ( shell& made, const stock::text& root, const stock::list < os::watch_event >& changes, stock::list < stock::text >& reload );
 
 	const world::world* shell_world ( const shell& made );
 

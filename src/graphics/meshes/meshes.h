@@ -330,6 +330,10 @@ namespace graphics {
 
 	int32_t meshes_file ( mesh_drawer& drawer, const stock::text& path );
 
+	void meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made );
+
+	int32_t meshes_reload ( mesh_drawer& drawer, const stock::text& path );
+
 	int32_t meshes_file_find ( const mesh_drawer& drawer, const stock::text& path );
 
 	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
