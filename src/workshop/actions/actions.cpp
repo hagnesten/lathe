@@ -6,6 +6,8 @@
 #include "workshop/finding/finding.h"
 #include "workshop/opening/opening.h"
 #include "workshop/keying/keying.h"
+#include "workshop/making/making.h"
+#include "workshop/editors/editors.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -675,6 +677,8 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	finding_register ( registry );
 	opening_register ( registry );
 	keying_register ( registry );
+	making_register ( registry );
+	editors_register ( registry );
 
 }
 

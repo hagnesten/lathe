@@ -556,6 +556,13 @@ void tests::driver_writes_compile_commands_and_a_project ( check& report ) {
 	report.expect ( parsed && written.find ( "<ConfigurationType>Makefile</ConfigurationType>" ) >= 0 && written.find ( "<NMakeBuildCommandLine>" ) >= 0 && written.find ( "build game" ) >= 0, "a Visual Studio project that builds through lathe build" );
 	report.expect ( written.find ( "<ClCompile Include=" ) >= 0 && written.find ( "game.cpp" ) >= 0 && written.find ( "<ClInclude Include=" ) >= 0 && written.find ( "LATHE_MODULE=1" ) >= 0, "with the module's files and the SDK for the editor's code help" );
 	report.expect ( code::projects_guid ( stock::text ( "game" ) ) == code::projects_guid ( stock::text ( "game" ) ).get ( ) && code::projects_guid ( stock::text ( "game" ) ).size ( ) == 38 && !( code::projects_guid ( stock::text ( "game" ) ) == code::projects_guid ( stock::text ( "other" ) ) ), "the project's id is the same on every build and differs between modules" );
+	report.expect ( written.find ( "<LocalDebuggerCommand>" ) >= 0 && written.find ( "lathe.exe</LocalDebuggerCommand>" ) >= 0 && written.find ( "<LocalDebuggerCommandArguments>--editor" ) >= 0, "F5 in Visual Studio starts the windowed editor under the debugger" );
+
+	stock::list < uint8_t > solution_bytes;
+	bool solved = os::file_load ( code::projects_solution_path ( asked ), solution_bytes ) == os::file_error::NONE;
+	stock::text solution ( reinterpret_cast < const char* > ( solution_bytes.data ( ) ), solution_bytes.count ( ) );
+
+	report.expect ( solved && solution.starts ( "Microsoft Visual Studio Solution File, Format Version 12.00" ) && solution.find ( "\"game.vcxproj\"" ) >= 0 && solution.find ( code::projects_guid ( stock::text ( "game" ) ).get ( ) ) >= 0 && solution.find ( ".Debug|x64.Build.0 = Debug|x64" ) >= 0, "and a solution holding the project, named after the build folder, opens it" );
 	os::folder_remove_tree ( root );
 
 }

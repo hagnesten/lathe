@@ -25,6 +25,7 @@ namespace program {
 		uint32_t scene = 0;
 		workshop::project opened;
 		stock::text module_folder;
+		stock::text launch;
 
 	};
 

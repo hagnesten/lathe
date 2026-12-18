@@ -118,9 +118,65 @@ void tests::space_view_orbits_picks_and_moves ( check& report ) {
 
 }
 
+void tests::space_makes_3d_objects ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	int32_t steps = bench.doc.at;
+	workshop::action_result ball = workshop::actions_command ( registry, at, "entity_create_3d kind=sphere" );
+	world::entity made = ball.fine ? world::scenes_find ( bench.game, workshop::actions_id ( ball.value.get ( ) ) ) : world::entity ( );
+	uint32_t shape = 9;
+	double placed [ 3 ] = { };
+
+	if ( !report.expect ( made.valid ( ) && ball.message == "created a sphere", "entity_create_3d makes a sphere" ) )
+		return;
+
+	stock::bytes_copy ( &shape, world::world_read ( bench.game, made, bench.game.types.mesh_3d ), 4 );
+	stock::bytes_copy ( placed, world::world_read ( bench.game, made, bench.game.types.position ), 24 );
+	report.expect ( shape == 1 && stock::abs ( placed [ 1 ] - 0.5 ) < 0.001 && bench.doc.at == steps + 1, "standing on the ground, as one step" );
+
+	workshop::action_result eye = workshop::actions_command ( registry, at, "entity_create_3d kind=camera" );
+	workshop::action_result sun = workshop::actions_command ( registry, at, "entity_create_3d kind=light" );
+	world::entity camera = eye.fine ? world::scenes_find ( bench.game, workshop::actions_id ( eye.value.get ( ) ) ) : world::entity ( );
+	world::entity light = sun.fine ? world::scenes_find ( bench.game, workshop::actions_id ( sun.value.get ( ) ) ) : world::entity ( );
+
+	report.expect ( camera.valid ( ) && world::world_has ( bench.game, camera, bench.game.types.camera_3d ) && light.valid ( ) && world::world_has ( bench.game, light, bench.game.types.light_3d ), "and a camera and a sun" );
+	report.expect ( !workshop::actions_command ( registry, at, "entity_create_3d kind=teapot" ).fine, "an unknown kind is refused" );
+	report.expect ( workshop::views_space_wanted ( bench.game, bench.doc.scene ), "a scene with them opens the scene view in 3D" );
+
+}
+
+void tests::space_opens_code_in_visual_studio ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+
+	workshop::actions_builtin ( registry );
+	report.expect ( !workshop::actions_command ( registry, at, "code_open" ).fine, "with no game code there is nothing to open" );
+
+	at.studio = stock::text ( "C:/games/glean/glean.sln" );
+
+	workshop::action_result whole = workshop::actions_command ( registry, at, "code_open" );
+	workshop::action_result one = workshop::actions_command ( registry, at, "code_open file=\"C:/games/glean/rules.cpp\" line=42" );
+
+	report.expect ( whole.fine && whole.value == "\"C:/games/glean/glean.sln\"", "code_open opens the game's solution" );
+	report.expect ( one.fine && one.value == "/Edit \"C:/games/glean/rules.cpp\" /Command \"Edit.GoTo 42\"", "or one file at a line, in the Visual Studio already open" );
+	report.expect ( whole.message.starts ( "Visual Studio would open" ), "without the editor's window it only says what it would run, so tests open nothing" );
+	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open in Visual Studio", "it is in the Game menu" );
+
+}
+
 void tests::space_tests ( suite& into ) {
 
 	into.add ( "space_boxes_are_hit_by_rays", space_boxes_are_hit_by_rays );
+	into.add ( "space_makes_3d_objects", space_makes_3d_objects );
+	into.add ( "space_opens_code_in_visual_studio", space_opens_code_in_visual_studio );
 	into.add ( "space_view_orbits_picks_and_moves", space_view_orbits_picks_and_moves );
 
 }

@@ -24,7 +24,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Tool row | On the left Create, Undo and Redo, each running its action; Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. In the middle Play, Pause and Step, the ones that cannot run now dim; while playing, Stop takes Play's place, Pause becomes Resume when paused, and the timeline replaces the tools on the left. On the right Ship with a project, and the workspace in use, a choice that lists 2D, Code and the saved workspaces and runs `workspace_use` for the one picked |
 | Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)), Content ([below](#the-content-view)) and Shortcuts ([below](#shortcuts)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id with an icon for what it is (a camera, a box or circle shape, or a cube for anything else), scrolling when there are more than fit. A parent has an arrow before it: a click on the arrow folds its children away or opens them again. A click elsewhere on the row selects. The Search field above keeps, as a flat list, the entities whose names hold what is typed, whatever its case, as it is typed. A double click renames in place: Enter runs `entity_rename`, Escape or a click elsewhere leaves the name. Dragging a row onto another runs `entity_move` to put it under that one, the target marked as the row moves; dropping it below the rows takes it back to the top. A right click opens a menu to create a child, rename, move to the top and destroy |
-| Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
+| Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked, and a double click opens the file at that line in Visual Studio ([below](#code-in-visual-studio)). With a module, Open in Visual Studio at the top opens the game's solution. A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
 | Game view | Kept to the game's window shape (the project's `window`, or 16 by 9) and centered, with black around it: the engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
@@ -61,6 +61,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Click a tile | Picks it; the line at the bottom shows its name, kind, size and path |
 | Double click a folder | Opens it, through `content_show`, so the console shows it |
 | Double click a scene | Opens it in the editor in place of the open scene, through `scene_open`: the open scene is saved first, the new one comes with an empty undo history, the selection is dropped and the scene view frames it |
+| Double click code | Opens a `.cpp` or `.h` file in Visual Studio through `code_open` ([below](#code-in-visual-studio)) |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
 | Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
 | Type in Search | Keeps the entries whose names hold the words, whatever their case |
@@ -191,6 +192,8 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 | Click | Selects the nearest solid, camera or light under the pointer, by its box; a click on nothing clears the selection |
 | Drag an entity | Moves it along the ground at its own height, keeping where it was grabbed; one "Move entity" step. Ctrl snaps to half units |
 
+Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder` and `cone` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, and `light` a sun (`light_3d`) turned down from above. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth ([graphics.md](graphics.md#canvas)).
+
 The picture above is `lathe --editor --scene samples/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference`.
 
 ## Projects
@@ -244,6 +247,20 @@ While the game plays, its play world keeps a snapshot every 30 ticks and the inp
 
 With a module, the editor's window watches the module's folder. Save a file there and the module is built in the background ([live.md](live.md)); when the build is fine, the authored world takes the new code with every entity and value kept, and so does the play world if the game is playing, so the game goes on from the same tick with the new rules. The status bar says how long the build took. Rewind starts again from the swap, since older marks hold the old code's layouts. A change that does not build leaves the old code running, puts the first problem in the status bar and lists every problem in the Code tab.
 
+### Code in Visual Studio
+
+Game code is written in Visual Studio, as with other engines. Each build of a module writes a solution beside its Visual Studio project ([build.md](build.md#your-own-editor-and-debugger)): building it in Visual Studio runs `lathe build`, and F5 starts the editor on the project under Visual Studio's debugger, so breakpoints in the module stop the game as it plays.
+
+| Do | Does |
+| --- | --- |
+| Game and Open in Visual Studio, or Open in Visual Studio in the Code view | Opens the solution |
+| Double click a problem in the Code view | Opens its file at its line |
+| Double click a `.cpp` or `.h` in the Content view | Opens the file |
+
+| Action | Does |
+| --- | --- |
+| `code_open [file=path] [line=12]` | Opens the game's solution in Visual Studio, or one file at a line in the Visual Studio already open (`/Edit "file" /Command "Edit.GoTo 12"`). Visual Studio is the newest one the installer's `vswhere` names; without one, the system's own program for the file opens it. It needs a project with a module, is not a step, and outside the editor's window only says what it would run |
+
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
 ## The journal
@@ -290,7 +307,7 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), `entity_create_3d` ([above](#in-3d)), `code_open` ([above](#code-in-visual-studio)), the shortcut actions ([above](#shortcuts)), the zoom actions, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
 
 ## Play tools
 

@@ -71,9 +71,10 @@ Every build also writes two files into the build folder, only when their text ch
 | File | For |
 | --- | --- |
 | `compile_commands.json` | Editors and tools that read the clang compilation database: each file with its folder, its object and the exact clang command |
-| `<module>.vcxproj` | Visual Studio: a makefile project whose build runs `lathe build` with the same files and folder, lists the module's files, and gives the SDK and the module's include folders and `LATHE_MODULE=1` to the editor's code help. Its id comes from the module's name, so it stays the same from build to build |
+| `<module>.vcxproj` | Visual Studio: a makefile project whose build runs `lathe build` with the same files and folder, lists the module's files, and gives the SDK and the module's include folders and `LATHE_MODULE=1` to the editor's code help. Its id comes from the module's name, so it stays the same from build to build. Its debugger settings start the windowed `lathe.exe` with `--editor` and the project, or the module and scene, the build was asked for, so F5 opens the editor on the game under the debugger |
+| `<folder>.sln` | A solution named after the build folder, holding the project in Debug for x64, so the game opens in Visual Studio with a double click |
 
-The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded.
+The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded. The editor's Open in Visual Studio opens the solution ([workshop.md](workshop.md#code-in-visual-studio)).
 
 ### Messages
 

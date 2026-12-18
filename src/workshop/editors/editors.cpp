@@ -1,0 +1,137 @@
+#include "workshop/editors/editors.h"
+#include "os/files/files/files.h"
+#include "os/process/environment/environment.h"
+#include "os/process/spawn/spawn.h"
+#include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::editors_register ( action_registry& registry ) {
+
+	stock::list < action_argument > place;
+	action_definition made;
+	stock::text why;
+
+	place.push ( actions_argument ( "file", argument_kind::TEXT, "A file of the game's code to open; the game's whole solution when left out", false, "" ) );
+	place.push ( actions_argument ( "line", argument_kind::WHOLE, "The line to go to in the file", false, "0" ) );
+	place [ 1 ].least = 0.0;
+	made.journaled = false;
+	made.name = stock::text ( "code_open" );
+	made.title = stock::text ( "Open in Visual Studio" );
+	made.description = stock::text ( "Opens the game's code in Visual Studio: its solution, which builds with Lathe and starts the editor under the debugger, or one file at a line." );
+	made.menu = stock::text ( "Game/Open in Visual Studio" );
+	made.keywords = stock::text ( "visual studio ide code script edit solution sln debug" );
+	made.arguments = place;
+	made.run = editors_open;
+	actions_register ( registry, made, why );
+
+}
+
+void workshop::editors_arguments ( const stock::text& solution, const char* file, int64_t line, stock::text& out ) {
+
+	stock::writer made;
+
+	if ( file && file [ 0 ] ) {
+
+		made.add ( "/Edit \"" ).add ( file ).letter ( '"' );
+
+		if ( line > 0 )
+			made.add ( " /Command \"Edit.GoTo " ).number ( line ).letter ( '"' );
+
+	} else {
+
+		made.letter ( '"' ).add ( solution ).letter ( '"' );
+
+	}
+
+	out = stock::text ( made.get ( ), made.size ( ) );
+
+}
+
+bool workshop::editors_find_studio ( stock::text& devenv ) {
+
+	stock::text programs;
+
+	if ( !os::environment_get ( "ProgramFiles(x86)", programs ) )
+		return false;
+
+	stock::text finder = stock::path_join ( programs, EDITORS_FINDER );
+
+	if ( !os::file_exists ( finder ) )
+		return false;
+
+	os::process run;
+	os::spawn_settings settings;
+
+	settings.program = finder;
+	settings.arguments.push ( stock::text ( "-latest" ) );
+	settings.arguments.push ( stock::text ( "-property" ) );
+	settings.arguments.push ( stock::text ( "productPath" ) );
+
+	if ( !run.start ( settings ) || !run.wait ( EDITORS_WAIT ) )
+		return false;
+
+	stock::text said = run.output_text ( );
+	int32_t end = 0;
+
+	while ( end < said.size ( ) && said [ end ] != '\r' && said [ end ] != '\n' )
+		end++;
+
+	devenv = said.part ( 0, end );
+
+	return !devenv.empty ( ) && os::file_exists ( devenv );
+
+}
+
+bool workshop::editors_open ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* file = given.get ( "file" );
+	const char* line_text = given.get ( "line" );
+	int64_t line = 0;
+	bool one_file = file && file [ 0 ];
+
+	if ( line_text )
+		stock::scan_number ( line_text, stock::length ( line_text ), line );
+
+	if ( at.studio.empty ( ) && !one_file ) {
+
+		out.message = stock::text ( "there is no game code here to open; open a project with a module" );
+
+		return false;
+
+	}
+
+	stock::text arguments;
+
+	editors_arguments ( at.studio, file, line, arguments );
+	out.value = arguments;
+
+	if ( !at.launch ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "Visual Studio would open with " ).add ( arguments ).get ( ) );
+
+		return true;
+
+	}
+
+	stock::text devenv;
+
+	if ( editors_find_studio ( devenv ) ) {
+
+		if ( !at.launch ( devenv, arguments, out.message ) )
+			return false;
+
+		out.message = stock::text ( one_file ? "opened the file in Visual Studio" : "opened the game's code in Visual Studio" );
+
+		return true;
+
+	}
+
+	if ( !at.launch ( one_file ? stock::text ( file ) : at.studio, stock::text ( ), out.message ) )
+		return false;
+
+	out.message = stock::text ( "Visual Studio was not found, so the system's own program for it opened it" );
+
+	return true;
+
+}

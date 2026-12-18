@@ -505,6 +505,9 @@
     <Filter Include="src\os\process\environment">
       <UniqueIdentifier>{6F3D069B-50A9-9E10-FD39-80DB5EE7DA47}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\launch">
+      <UniqueIdentifier>{87C54483-F747-2FFD-29B3-C926557E978B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process\library">
       <UniqueIdentifier>{654CE843-0606-4D1B-AC8A-CAEA530FEBFC}</UniqueIdentifier>
     </Filter>
@@ -573,6 +576,9 @@
     </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\desktop">
+      <UniqueIdentifier>{21AC9FB9-8553-BF39-5FA5-C509E4E1D695}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\files">
       <UniqueIdentifier>{F276ACEB-C640-6CA5-4157-A84D0EEFE02D}</UniqueIdentifier>
@@ -1258,6 +1264,9 @@
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\editors">
+      <UniqueIdentifier>{55BFF9B0-4E1C-0EF7-23DA-06F3CDD6CE51}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
     </Filter>
@@ -1272,6 +1281,9 @@
     </Filter>
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\making">
+      <UniqueIdentifier>{2E1D1A4D-1AAE-B4A6-363F-8BAA8A13BD3A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
@@ -1778,6 +1790,9 @@
     </ClCompile>
     <ClCompile Include="src\os\process\environment\environment.cpp">
       <Filter>src\os\process\environment</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\process\launch\launch.cpp">
+      <Filter>src\os\process\launch</Filter>
     </ClCompile>
     <ClCompile Include="src\os\process\library\library.cpp">
       <Filter>src\os\process\library</Filter>
@@ -2397,6 +2412,9 @@
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\editors\editors.cpp">
+      <Filter>src\workshop\editors</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
     </ClCompile>
@@ -2411,6 +2429,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\making\making.cpp">
+      <Filter>src\workshop\making</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
@@ -2933,6 +2954,9 @@
     <ClInclude Include="src\os\process\environment\environment.h">
       <Filter>src\os\process\environment</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\process\launch\launch.h">
+      <Filter>src\os\process\launch</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\library\library.h">
       <Filter>src\os\process\library</Filter>
     </ClInclude>
@@ -2986,6 +3010,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\window_input\window_input.h">
       <Filter>src\os\window\window_input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\desktop\desktop.h">
+      <Filter>src\os\windows\desktop</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\files\files.h">
       <Filter>src\os\windows\files</Filter>
@@ -3602,6 +3629,9 @@
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\editors\editors.h">
+      <Filter>src\workshop\editors</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
     </ClInclude>
@@ -3616,6 +3646,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\making\making.h">
+      <Filter>src\workshop\making</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>

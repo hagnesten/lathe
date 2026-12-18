@@ -21,7 +21,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | --- | --- | --- | --- | --- | --- |
 | Editor: shell and views | 51 | 1 | 20 | 30 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
-| Programming model | 52 | 0 | 18 | 34 | 0 |
+| Programming model | 52 | 0 | 19 | 33 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 8 | 16 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 8 | 98 | 662 | 31 |
+| Total | 799 | 8 | 99 | 661 | 31 |
 
 ## Editor: shell and views
 
@@ -162,11 +162,11 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | One-per-world services | - | Programming Subsystems, Game Instance | Resources: one instance per world, kept across scene loads (5). Resources are built and kept through live swaps; keeping them across scene changes comes with scene changes | Partial | `modules_run_systems_through_the_sdk`, `live_swaps_code_and_keeps_state` |
 | Code modules | Assembly definitions | Modules | A game is a set of modules: DLLs in development, one executable when shipped (5). Modules as DLLs are built; the single shipped executable is missing | Partial | `driver_builds_loads_and_runs_a_module` |
 | Build tool for game code | Script compilation pipeline | UnrealBuildTool | `lathe build`: generator, clang and lld, changed files only (5). Built ([manual](manual/build.md)); the editor's build view is missing | Partial | `driver_builds_only_what_changed`, `driver_reports_errors_with_places` |
-| IDE support | Visual Studio, Rider and VS Code integration | Visual Studio, Rider, VS Code and Xcode setup, UnrealVS | `compile_commands.json`, a Visual Studio project and debugger settings (5). Both files are written with every build, and modules link with debug information; Rider and VS Code settings are missing | Partial | `driver_writes_compile_commands_and_a_project` |
+| IDE support | Visual Studio, Rider and VS Code integration | Visual Studio, Rider, VS Code and Xcode setup, UnrealVS | `compile_commands.json`, a Visual Studio project and debugger settings (5). The compilation database, a project whose F5 starts the editor on the game under the debugger, and a solution are written with every build, modules link with debug information, and the editor opens the solution, a file or a problem's line in Visual Studio ([manual](manual/workshop.md#code-in-visual-studio)); VS Code tasks and launch settings are missing | Partial | `driver_writes_compile_commands_and_a_project`, `space_opens_code_in_visual_studio` |
 | New code from templates | Script templates | C++ Class Wizard | `lathe new component`, `system`, `behavior`, `module` (5) | Missing | |
 | Code reload while running | Domain reload, Hot Reload of scripts in Play mode | Live Coding, Hot Reload | Live code: a one-file change runs in under a second with state kept (5). Built and used on Ember as modules ([manual](manual/live.md)), and in the editor, where a saved change reaches the authored scene and the game while it plays ([manual](manual/workshop.md#changing-code-while-it-plays)); the one-second budget test on a large project is missing | Partial | `live_swaps_code_and_keeps_state`, `ember_modules_change_while_running`, `editing_swaps_new_code_while_playing` |
-| Compile errors in the editor | Console errors, Safe Mode | Compiler Results, Live Coding log | Code errors view with jump to the developer's editor; old code keeps running (5, 6.18). Errors come back as records with file, line and column, the old code keeps running, and the editor's Code tab lists them with the source around each ([manual](manual/workshop.md#the-editor-window)); jumping to the developer's editor is missing | Partial | `driver_reports_errors_with_places`, `live_keeps_running_code_when_a_build_fails`, `shell_code_tab_shows_problems`, `editing_swaps_new_code_while_playing` |
-| Debugging game code | C# debugging | C++ debugging, Blueprint Debugger | The developer's native debugger; rewind as a debugger (5, 6.2) | Missing | |
+| Compile errors in the editor | Console errors, Safe Mode | Compiler Results, Live Coding log | Code errors view with jump to the developer's editor; old code keeps running (5, 6.18). Errors come back as records with file, line and column, the old code keeps running, and the editor's Code tab lists them with the source around each ([manual](manual/workshop.md#the-editor-window)); a double click opens the problem's line in Visual Studio ([manual](manual/workshop.md#code-in-visual-studio)); a picture of the view holding problems is missing | Partial | `driver_reports_errors_with_places`, `live_keeps_running_code_when_a_build_fails`, `shell_code_tab_shows_problems`, `editing_swaps_new_code_while_playing`, `space_opens_code_in_visual_studio` |
+| Debugging game code | C# debugging | C++ debugging, Blueprint Debugger | The developer's native debugger; rewind as a debugger (5, 6.2). F5 in the game's solution starts the editor under Visual Studio's debugger, with the module's debug information, so breakpoints stop the game as it plays ([manual](manual/build.md#your-own-editor-and-debugger)); rewind as a debugger is missing | Partial | `driver_writes_compile_commands_and_a_project` |
 | Build flags and symbols | Scripting symbols, conditional compilation | Build configurations, target rules | Flags per module and per target in the project file (5, new) | Missing | |
 | Unused code removal | Managed code stripping | Linker dead stripping | Whole-program link drops unused code (5) | Missing | |
 | Code analysis | Roslyn analyzers, source generators | Static Code Analysis, Include What You Use, Clang Sanitizers | The generator's checks on components and systems; clang analyzers and sanitizers on development builds (5, new). The generator's checks are built; analyzers and sanitizers are missing | Partial | `generator_model_reports_mistakes` |

@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
+#include "code/build/projects/projects.h"
 #include "os/files/files/files.h"
 #include "os/process/console/console.h"
 #include "os/time/clock/clock.h"
@@ -39,6 +40,22 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		asked.name = stock::text ( "module" );
 		asked.sdk = sdk;
 		asked.folder = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), stock::text ( stock::writer ( ).add ( "build/modules/" ).add ( build_name ? stock::text ( build_name ) : stock::path_name ( stock::text ( module ) ) ).get ( ) ) );
+		asked.launch = state.launch;
+
+		if ( asked.launch.empty ( ) ) {
+
+			stock::writer launch;
+
+			launch.add ( "--editor --module \"" ).add ( code::projects_backslashes ( state.module_folder ) ).letter ( '"' );
+
+			if ( file )
+				launch.add ( " --scene \"" ).add ( code::projects_backslashes ( code::build_absolute ( stock::text ( file ) ) ) ).letter ( '"' );
+
+			asked.launch = stock::text ( launch.get ( ), launch.size ( ) );
+
+		}
+
+		state.at.studio = code::projects_solution_path ( asked );
 
 		if ( code::live_add ( *state.live, tools, asked, made ) == LIVE_NONE ) {
 
@@ -101,6 +118,7 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 		module_path = module ? stock::text ( module ) : workshop::project_path ( state.opened, state.opened.module );
 		scene = scene_path.get ( );
 		module = module_path.get ( );
+		state.launch = stock::text ( stock::writer ( ).add ( "--editor --project \"" ).add ( code::projects_backslashes ( code::build_absolute ( stock::text ( path ) ) ) ).letter ( '"' ).get ( ) );
 
 	}
 

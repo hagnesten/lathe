@@ -3,6 +3,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/icon/icon.h"
 #include "os/files/files/files.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -11,22 +12,39 @@ void workshop::views_code ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	int32_t box = gui::panel ( ui, "code", gui::tone::PANEL, made.look.space_small, made.look.space );
+	stock::text opening;
+	stock::writer head;
 
 	gui::grow ( ui, box, 1.0f );
 
+	if ( made.problems.items.empty ( ) )
+		head.add ( "No build problems" );
+	else
+		head.number ( made.problems.errors ).add ( made.problems.errors == 1 ? " error, " : " errors, " ).number ( made.problems.warnings ).add ( made.problems.warnings == 1 ? " warning in the last build" : " warnings in the last build" );
+
+	int32_t top = gui::row ( ui, "top", made.look.space );
+	int32_t said = gui::label ( ui, head.get ( ), gui::tone::TEXT_DIM );
+
+	gui::align ( ui, top, gui::node_align::CENTER );
+	gui::grow ( ui, said, 1.0f );
+	gui::keep_start ( ui, said );
+
+	if ( made.at && !made.at->studio.empty ( ) && shell_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
+		opening = stock::text ( "code_open" );
+
+	gui::end ( ui );
+
 	if ( made.problems.items.empty ( ) ) {
 
-		gui::label ( ui, "No build problems", gui::tone::TEXT_DIM );
 		gui::end ( ui );
+
+		if ( !opening.empty ( ) )
+			shell_act ( made, opening.get ( ) );
 
 		return;
 
 	}
 
-	stock::writer head;
-
-	head.number ( made.problems.errors ).add ( made.problems.errors == 1 ? " error, " : " errors, " ).number ( made.problems.warnings ).add ( made.problems.warnings == 1 ? " warning in the last build" : " warnings in the last build" );
-	gui::label ( ui, head.get ( ), gui::tone::TEXT_DIM );
 	gui::scroller ( ui, "problems", made.look.space_small );
 
 	for ( int32_t i = 0; i < made.problems.items.count ( ); i++ ) {
@@ -36,8 +54,14 @@ void workshop::views_code ( shell& made ) {
 
 		row.add ( stock::path_name ( one.file ) ).letter ( ':' ).number ( one.line ).letter ( ':' ).number ( one.column ).add ( "  " ).add ( code::problem_level_name ( one.level ) ).add ( ": " ).add ( one.message );
 
+		int32_t at = ui.nodes.count ( );
+		bool started = ui.pointer.down && !ui.was_down;
+
 		if ( gui::selectable ( ui, row.get ( ), made.problem_picked == i, i ) )
 			made.problem_picked = i;
+
+		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered )
+			opening = stock::text ( stock::writer ( ).add ( "code_open file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
 
 	}
 
@@ -47,6 +71,9 @@ void workshop::views_code ( shell& made ) {
 		views_code_source ( made, made.problems.items [ made.problem_picked ] );
 
 	gui::end ( ui );
+
+	if ( !opening.empty ( ) )
+		shell_act ( made, opening.get ( ) );
 
 }
 

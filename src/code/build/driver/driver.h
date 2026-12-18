@@ -20,6 +20,7 @@ namespace code {
 		stock::list < stock::text > includes;
 		stock::text folder;
 		stock::text sdk;
+		stock::text launch;
 		bool optimize = false;
 		bool debug_info = true;
 

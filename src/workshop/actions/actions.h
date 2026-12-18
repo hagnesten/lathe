@@ -71,6 +71,8 @@ namespace workshop {
 		const stock::list < code::module_entry >* modules = nullptr;
 		dock_layout* layout = nullptr;
 		float* zoom = nullptr;
+		stock::text studio;
+		bool ( *launch ) ( const stock::text& program, const stock::text& arguments, stock::text& why ) = nullptr;
 		stock::text workspaces;
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;

@@ -1,6 +1,8 @@
 #include "code/build/projects/projects.h"
 #include "code/reflect/gather/gather.h"
 #include "os/files/folders/folders.h"
+#include "os/files/files/files.h"
+#include "stock/strings/writer/writer.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/formats/json/json.h"
 #include "stock/formats/xml/xml.h"
@@ -104,6 +106,9 @@ void code::projects_studio ( const build_request& asked, const build_result& mad
 	element ( "NMakeIncludeSearchPath", includes.get ( ) );
 	element ( "NMakePreprocessorDefinitions", "LATHE_MODULE=1" );
 	element ( "AdditionalOptions", "/std:c++20" );
+	element ( "LocalDebuggerCommand", projects_backslashes ( projects_windowed ( lathe ) ).get ( ) );
+	element ( "LocalDebuggerCommandArguments", asked.launch.empty ( ) ? "--editor" : asked.launch.get ( ) );
+	element ( "DebuggerFlavor", "WindowsLocalDebugger" );
 	stock::xml_end ( to );
 	stock::xml_begin ( to, "ItemGroup" );
 
@@ -151,6 +156,35 @@ stock::text code::projects_guid ( const stock::text& name ) {
 
 }
 
+stock::text code::projects_windowed ( const stock::text& lathe ) {
+
+	if ( !lathe.ends ( ".com" ) )
+		return lathe;
+
+	stock::text windowed = stock::text ( stock::writer ( ).add ( lathe.part ( 0, lathe.size ( ) - 4 ) ).add ( ".exe" ).get ( ) );
+
+	return os::file_exists ( windowed ) ? windowed : lathe;
+
+}
+
+void code::projects_solution ( const build_request& asked, stock::writer& out ) {
+
+	stock::text guid = projects_guid ( asked.name );
+
+	out.add ( "Microsoft Visual Studio Solution File, Format Version 12.00\r\n# Visual Studio Version 17\r\nVisualStudioVersion = 17.0.31903.59\r\nMinimumVisualStudioVersion = 10.0.40219.1\r\n" );
+	out.add ( "Project(\"" PROJECTS_CPP_KIND "\") = \"" ).add ( asked.name ).add ( "\", \"" ).add ( asked.name ).add ( ".vcxproj\", \"" ).add ( guid ).add ( "\"\r\nEndProject\r\n" );
+	out.add ( "Global\r\n\tGlobalSection(SolutionConfigurationPlatforms) = preSolution\r\n\t\tDebug|x64 = Debug|x64\r\n\tEndGlobalSection\r\n\tGlobalSection(ProjectConfigurationPlatforms) = postSolution\r\n" );
+	out.add ( "\t\t" ).add ( guid ).add ( ".Debug|x64.ActiveCfg = Debug|x64\r\n\t\t" ).add ( guid ).add ( ".Debug|x64.Build.0 = Debug|x64\r\n" );
+	out.add ( "\tEndGlobalSection\r\nEndGlobal\r\n" );
+
+}
+
+stock::text code::projects_solution_path ( const build_request& asked ) {
+
+	return stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( stock::path_name ( asked.folder ) ).add ( ".sln" ).get ( ) ) );
+
+}
+
 stock::text code::projects_backslashes ( const stock::text& path ) {
 
 	stock::writer out;
@@ -166,15 +200,19 @@ bool code::projects_write ( const toolset& tools, const build_request& asked, co
 
 	stock::writer commands;
 	stock::writer studio;
+	stock::writer solution;
 	stock::text lathe;
 	stock::writer project_name;
 
 	projects_commands ( tools, asked, made, commands );
 	os::program_path ( lathe );
 	projects_studio ( asked, made, lathe, studio );
+	projects_solution ( asked, solution );
 	project_name.add ( asked.name ).add ( ".vcxproj" );
 
 	bool fine = build_write_if_changed ( stock::path_join ( asked.folder, PROJECTS_COMMANDS ), commands.get ( ), commands.size ( ) );
+
+	fine = build_write_if_changed ( projects_solution_path ( asked ), solution.get ( ), solution.size ( ) ) && fine;
 
 	return build_write_if_changed ( stock::path_join ( asked.folder, stock::text ( project_name.get ( ) ) ), studio.get ( ), studio.size ( ) ) && fine;
 

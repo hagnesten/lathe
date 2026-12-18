@@ -5,6 +5,7 @@
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "fonts/system/system.h"
+#include "os/process/launch/launch.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
@@ -49,6 +50,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	state.at.opener = doing_opener;
 	state.at.opener_given = &state;
 	state.at.registry = &state.registry;
+
+	if ( !shot && option_number ( arguments, "--frames", 0 ) <= 0 )
+		state.at.launch = os::launch;
 	made->audit = shot && option_given ( arguments, "--audit" );
 	made->zoom = static_cast < float > ( stock::clamp ( option_number ( arguments, "--zoom", EDITING_ZOOM_SAME ), EDITING_ZOOM_LEAST, EDITING_ZOOM_MOST ) ) / 100.0f;
 

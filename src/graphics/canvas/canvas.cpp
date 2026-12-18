@@ -351,8 +351,8 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
-	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) );
-	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) );
+	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) ) * CANVAS_SCENE_SAMPLES;
+	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) ) * CANVAS_SCENE_SAMPLES;
 
 	if ( pixels_wide <= 0 || pixels_high <= 0 )
 		return false;

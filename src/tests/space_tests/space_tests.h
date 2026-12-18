@@ -9,6 +9,10 @@ namespace tests {
 
 	void space_view_orbits_picks_and_moves ( check& report );
 
+	void space_makes_3d_objects ( check& report );
+
+	void space_opens_code_in_visual_studio ( check& report );
+
 	void space_tests ( suite& into );
 
 }

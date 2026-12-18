@@ -15,6 +15,7 @@
 #define CANVAS_SAME_SCALE 0.001f
 #define CANVAS_TARGETS_MOST 8
 #define CANVAS_TARGET_IDLE 120
+#define CANVAS_SCENE_SAMPLES 2
 
 namespace graphics {
 
