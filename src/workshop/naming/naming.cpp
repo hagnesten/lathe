@@ -60,6 +60,16 @@ stock::text workshop::naming_label ( const char* name ) {
 
 		}
 
+		if ( letter == ':' ) {
+
+			out.letter ( letter );
+			start = true;
+			digits = false;
+
+			continue;
+
+		}
+
 		if ( start )
 			digits = letter >= '0' && letter <= '9';
 
