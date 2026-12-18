@@ -2,6 +2,7 @@
 #include "workshop/writing/writing.h"
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
+#include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -189,6 +190,30 @@ void tests::suggesting_completes_names ( check& report ) {
 	workshop::suggesting_find ( index, doc, ask, found );
 	report.expect ( !found.empty ( ) && found [ 0 ].name == "return" && found [ 0 ].kind == workshop::suggestion_kind::KEYWORD, "keywords are offered too" );
 	report.expect ( workshop::suggesting_score ( stock::text ( "player_jump" ), stock::text ( "pj" ) ) > 0 && workshop::suggesting_score ( stock::text ( "player_jump" ), stock::text ( "jp" ) ) < 0, "letters may skip ahead but must start the name" );
+
+	const char* elsewhere = "void g ( ) {\n\tother::spin_once ( );\n\tother::sp\n}";
+
+	workshop::writing_set ( doc, elsewhere, stock::length ( elsewhere ) );
+	doc.caret = workshop::text_spot { 2, 10 };
+	workshop::suggesting_context ( doc, ask );
+	workshop::suggesting_find ( index, doc, ask, found );
+	report.expect ( !found.empty ( ) && found [ 0 ].name == "spin_once", "a name the index does not know is offered from the file's own uses after the same ::" );
+
+	stock::text sdk;
+
+	if ( report.expect ( code::build_sdk_folder ( sdk ), "the SDK is found beside the program" ) ) {
+
+		const char* game = "void f ( ) {\n\tlathe::cl\n}";
+
+		workshop::suggesting_build ( index, stock::path_join ( sdk, "lathe.h" ), stock::text ( ) );
+		workshop::writing_set ( doc, game, stock::length ( game ) );
+		doc.caret = workshop::text_spot { 1, 10 };
+		workshop::suggesting_context ( doc, ask );
+		workshop::suggesting_find ( index, doc, ask, found );
+		report.expect ( !found.empty ( ) && found [ 0 ].name == "clamp" && found [ 0 ].kind == workshop::suggestion_kind::FUNCTION, "the SDK's own functions are offered after lathe::" );
+
+	}
+
 	os::folder_remove_tree ( root );
 
 }

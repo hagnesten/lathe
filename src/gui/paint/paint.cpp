@@ -7,6 +7,7 @@
 #include "gui/widgets/grip/grip.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/logos/logos.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/utf/utf.h"
@@ -258,7 +259,7 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f - lead, one.cut_start, one.cut_middle );
+	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead, one.cut_start, one.cut_middle );
 
 	style.size = one.text_size;
 
@@ -389,6 +390,22 @@ void gui::paint_logo ( const theme& look, float x, float y, float size, graphics
 	graphics::canvas_rounded ( paint, x + 5.5f * u, y + 4.5f * u, 3.0f * u, 11.0f * u, 1.5f * u, mark );
 	graphics::canvas_rounded ( paint, x + 5.5f * u, y + 12.5f * u, 9.5f * u, 3.0f * u, 1.5f * u, mark );
 	graphics::canvas_circle ( paint, x + 13.0f * u, y + 6.5f * u, 2.0f * u, mark );
+
+}
+
+void gui::paint_hexagon ( graphics::canvas& paint, float cx, float cy, float radius, const float* ink ) {
+
+	float half = radius * 0.5f;
+	float wide = radius * 0.8660254f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		graphics::shape made = graphics::shape_rectangle ( cx - wide, cy - half, wide * 2.0f, radius, ink );
+
+		made.angle = static_cast < float > ( i ) * 1.0471976f;
+		graphics::canvas_shape ( paint, made );
+
+	}
 
 }
 
@@ -544,7 +561,49 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	}
 
-	if ( shape == glyph::SOURCE || shape == glyph::HEADER || shape == glyph::SHADER || shape == glyph::TEXT_FILE ) {
+	if ( shape == glyph::RULER ) {
+
+		graphics::canvas_frame ( paint, x + 1.0f * u, y + 2.5f * u, 14.0f * u, 3.0f * u, 0.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 5.0f * u, y + 5.5f * u, x + 5.0f * u, y + 13.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 2.5f * u, y + 5.5f * u, x + 5.0f * u, y + 13.5f * u, line, ink );
+		graphics::canvas_frame ( paint, x + 7.5f * u, y + 1.5f * u, 4.0f * u, 5.0f * u, 0.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.0f * u, y + 6.5f * u, x + 8.0f * u, y + 13.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 10.5f * u, y + 6.5f * u, x + 8.0f * u, y + 13.5f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::SOURCE && graphics::canvas_picture_made ( paint, stock::text ( LOGOS_CPP_KEY ), logos_cpp_pixels, x, y, size, size ) )
+		return;
+
+	if ( shape == glyph::SOURCE ) {
+
+		float bright = ink [ 0 ] * 0.299f + ink [ 1 ] * 0.587f + ink [ 2 ] * 0.114f;
+		float mark = bright > 0.6f ? 0.08f : 1.0f;
+		float letters [ 4 ] = { mark, mark, mark, ink [ 3 ] };
+		float arm = 0.85f * u;
+		float thick = stock::max ( 1.0f, 0.85f * u );
+
+		paint_hexagon ( paint, x + 8.0f * u, y + 8.0f * u, 7.75f * u, ink );
+		graphics::canvas_frame ( paint, x + 2.75f * u, y + 4.0f * u, 8.0f * u, 8.0f * u, 4.0f * u, 1.9f * u, letters );
+		graphics::canvas_rectangle ( paint, x + 8.0f * u, y + 6.4f * u, 2.75f * u, 3.2f * u, ink );
+
+		for ( int32_t i = 0; i < 2; i++ ) {
+
+			float cx = x + ( 10.9f + 2.25f * static_cast < float > ( i ) ) * u;
+			float cy = y + 8.0f * u;
+
+			graphics::canvas_rectangle ( paint, cx - arm, cy - thick * 0.5f, arm * 2.0f, thick, letters );
+			graphics::canvas_rectangle ( paint, cx - thick * 0.5f, cy - arm, thick, arm * 2.0f, letters );
+
+		}
+
+		return;
+
+	}
+
+	if ( shape == glyph::HEADER || shape == glyph::SHADER || shape == glyph::TEXT_FILE ) {
 
 		graphics::canvas_line ( paint, x + 3.0f * u, y + 1.5f * u, x + 9.5f * u, y + 1.5f * u, line, ink );
 		graphics::canvas_line ( paint, x + 9.5f * u, y + 1.5f * u, x + 13.0f * u, y + 5.0f * u, line, ink );
@@ -552,14 +611,7 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 		graphics::canvas_line ( paint, x + 13.0f * u, y + 14.5f * u, x + 3.0f * u, y + 14.5f * u, line, ink );
 		graphics::canvas_line ( paint, x + 3.0f * u, y + 14.5f * u, x + 3.0f * u, y + 1.5f * u, line, ink );
 
-		if ( shape == glyph::SOURCE ) {
-
-			graphics::canvas_rectangle ( paint, x + 4.5f * u, y + 9.0f * u, 3.0f * u, line, ink );
-			graphics::canvas_rectangle ( paint, x + 6.0f * u - line * 0.5f, y + 7.5f * u, line, 3.0f * u, ink );
-			graphics::canvas_rectangle ( paint, x + 8.5f * u, y + 9.0f * u, 3.0f * u, line, ink );
-			graphics::canvas_rectangle ( paint, x + 10.0f * u - line * 0.5f, y + 7.5f * u, line, 3.0f * u, ink );
-
-		} else if ( shape == glyph::HEADER ) {
+		if ( shape == glyph::HEADER ) {
 
 			graphics::canvas_line ( paint, x + 6.0f * u, y + 6.0f * u, x + 6.0f * u, y + 12.5f * u, line, ink );
 			graphics::canvas_line ( paint, x + 6.0f * u, y + 9.5f * u, x + 7.5f * u, y + 8.5f * u, line, ink );

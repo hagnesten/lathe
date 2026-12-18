@@ -125,6 +125,7 @@
     <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\input\input.cpp" />
     <ClCompile Include="src\gui\layout\layout.cpp" />
+    <ClCompile Include="src\gui\logos\logos.cpp" />
     <ClCompile Include="src\gui\nodes\nodes.cpp" />
     <ClCompile Include="src\gui\paint\paint.cpp" />
     <ClCompile Include="src\gui\style\style.cpp" />
@@ -555,6 +556,7 @@
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\layout\layout.h" />
+    <ClInclude Include="src\gui\logos\logos.h" />
     <ClInclude Include="src\gui\nodes\nodes.h" />
     <ClInclude Include="src\gui\paint\paint.h" />
     <ClInclude Include="src\gui\style\style.h" />

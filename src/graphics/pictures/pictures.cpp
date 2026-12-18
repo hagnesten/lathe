@@ -8,6 +8,7 @@
 #include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 
 int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path ) {
 
@@ -33,6 +34,43 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 	made.path = path;
 	made.used = cache.clock;
 	made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels );
+
+	return pictures_slot ( cache, on, made );
+
+}
+
+int32_t graphics::pictures_made ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t side, picture_maker maker ) {
+
+	stock::text named = stock::text ( stock::writer ( ).add ( key ).letter ( '@' ).number ( side ).get ( ) );
+
+	cache.clock++;
+
+	for ( int32_t at = 0; at < cache.slots.count ( ); at++ ) {
+
+		if ( cache.slots [ at ].path == named ) {
+
+			cache.slots [ at ].used = cache.clock;
+
+			return cache.slots [ at ].failed ? -1 : at;
+
+		}
+
+	}
+
+	if ( cache.slots.count ( ) >= PICTURES_MOST || !maker )
+		return -1;
+
+	picture_slot made;
+
+	made.path = named;
+	made.used = cache.clock;
+	made.failed = side <= 0 || side > PICTURES_SIDE || !maker ( side, made.width, made.height, made.pixels ) || made.pixels.count ( ) != made.width * made.height * 4;
+
+	return pictures_slot ( cache, on, made );
+
+}
+
+int32_t graphics::pictures_slot ( picture_cache& cache, gpu::device on, picture_slot& made ) {
 
 	if ( !made.failed ) {
 

@@ -246,6 +246,25 @@ bool graphics::canvas_picture ( canvas& paint, const stock::text& path, float x,
 
 }
 
+bool graphics::canvas_picture_made ( canvas& paint, const stock::text& key, picture_maker maker, float x, float y, float width, float height ) {
+
+	int32_t side = static_cast < int32_t > ( stock::ceil ( stock::max ( width, height ) * canvas_scale ( paint ) ) );
+	int32_t at = pictures_made ( paint.pictures, paint.on, key, side, maker );
+
+	if ( at < 0 || width <= 0.0f || height <= 0.0f )
+		return false;
+
+	const picture_slot& slot = paint.pictures.slots [ at ];
+	float scale = stock::min ( width / static_cast < float > ( slot.width ), height / static_cast < float > ( slot.height ) ) * canvas_scale ( paint );
+	float shown_width = static_cast < float > ( slot.width ) * scale / canvas_scale ( paint );
+	float shown_height = static_cast < float > ( slot.height ) * scale / canvas_scale ( paint );
+
+	canvas_sprite ( paint, slot.texture, nullptr, x + stock::round ( ( width - shown_width ) * 0.5f ), y + stock::round ( ( height - shown_height ) * 0.5f ), shown_width, shown_height, nullptr );
+
+	return true;
+
+}
+
 void graphics::canvas_text ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color ) {
 
 	float place_x = 0.0f;

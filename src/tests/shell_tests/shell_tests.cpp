@@ -1000,8 +1000,19 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	made.ui.keys.typed = stock::text ( "li" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( doc.lines.count ( ) == 13 && made.code_suggesting && !made.code_suggested.empty ( ) && made.code_suggested [ 0 ].name == "line", "typing a name offers the names that start with it" );
+	int32_t offered = -1;
 
+	for ( int32_t i = 0; i < made.code_suggested.count ( ); i++ )
+		if ( made.code_suggested [ i ].name == "line" )
+			offered = i;
+
+	report.expect ( doc.lines.count ( ) == 13 && made.code_suggesting && offered >= 0, "typing a name offers the names that start with it, the file's own words among them" );
+
+	for ( int32_t i = 0; i < offered; i++ )
+		made.ui.keys.chords.push ( stock::text ( "Down" ) );
+
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.code_suggesting && made.code_pick == offered, "Down walks the offered names" );
 	made.ui.keys.chords.push ( stock::text ( "Tab" ) );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( doc.lines [ 12 ] == "line" && !made.code_suggesting && doc.caret.column == 4, "Tab puts in the offered name" );

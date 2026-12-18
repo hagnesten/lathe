@@ -32,7 +32,13 @@ namespace graphics {
 
 	};
 
+	typedef bool ( *picture_maker ) ( int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
+
 	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
+
+	int32_t pictures_made ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t side, picture_maker maker );
+
+	int32_t pictures_slot ( picture_cache& cache, gpu::device on, picture_slot& made );
 
 	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 

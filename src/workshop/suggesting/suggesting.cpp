@@ -272,9 +272,10 @@ void workshop::suggesting_find ( const suggestion_index& index, const text_docum
 
 	}
 
-	if ( !ask.members && ask.owner.empty ( ) && ask.prefix.size ( ) >= 1 ) {
+	if ( !ask.members && ( ask.owner.empty ( ) ? ask.prefix.size ( ) >= 1 : found.empty ( ) ) ) {
 
 		int32_t words = 0;
+		stock::text after = stock::text ( stock::writer ( ).add ( ask.owner ).add ( "::" ).get ( ) );
 
 		for ( int32_t line = 0; line < doc.lines.count ( ) && words < SUGGESTING_WORDS_MOST; line++ ) {
 
@@ -299,6 +300,9 @@ void workshop::suggesting_find ( const suggestion_index& index, const text_docum
 				words++;
 
 				if ( at - start < SUGGESTING_WORD_LEAST || ( line == ask.from.line && start == ask.from.column ) )
+					continue;
+
+				if ( !ask.owner.empty ( ) && ( start < after.size ( ) || !( here.part ( start - after.size ( ), after.size ( ) ) == after ) ) )
 					continue;
 
 				stock::text word = here.part ( start, at - start );

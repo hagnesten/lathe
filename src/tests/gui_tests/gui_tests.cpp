@@ -1051,6 +1051,28 @@ void tests::gui_grids_wrap_tiles ( check& report ) {
 
 	report.expect ( name && name->words == "glean.\nactions", name ? name->words.get ( ) : "the long name is shown" );
 
+	int32_t first = -1;
+
+	for ( int32_t i = 0; i < ui.nodes.count ( ) && first < 0; i++ )
+		if ( ui.nodes [ i ].kind == gui::node_kind::TILE )
+			first = i;
+
+	int32_t mark = gui::tile_icon ( ui, first );
+	const gui::node* label = nullptr;
+
+	for ( int32_t i = first + 1; i < ui.nodes.count ( ) && !label; i++ )
+		if ( ui.nodes [ i ].parent == first && ui.nodes [ i ].kind == gui::node_kind::TEXT )
+			label = &ui.nodes [ i ];
+
+	if ( report.expect ( mark >= 0 && label, "a tile holds its icon and its name" ) ) {
+
+		float above = ui.nodes [ mark ].y - ui.nodes [ first ].y;
+		float below = ui.nodes [ first ].y + ui.nodes [ first ].height - ( label->y + label->height );
+
+		report.expect ( stock::abs ( above - below ) <= 1.0f, "the icon and the name sit in the middle of the tile, as much room above as below" );
+
+	}
+
 	float x = tiles [ 2 ].x + 20.0f;
 	float y = tiles [ 2 ].y + 20.0f;
 
@@ -1059,9 +1081,10 @@ void tests::gui_grids_wrap_tiles ( check& report ) {
 	report.expect ( gui_grid_frame ( ui, look, &font, x, y, true, true ) == TILE_OPENED * 10 + 2, "and a double click opens it on the second press" );
 	gui_grid_frame ( ui, look, &font, x, y, false, false );
 
-	gui::node icon = ui.nodes [ tiles.count ( ) > 0 ? 4 : 0 ];
+	int32_t shown = gui::tile_icon ( ui, 3 );
+	gui::node icon = ui.nodes [ shown >= 0 ? shown : 0 ];
 
-	report.expect ( icon.kind == gui::node_kind::ICON && icon.width == TILE_ICON && icon.shape == gui::glyph::FOLDER, "each tile shows its icon above its name" );
+	report.expect ( shown >= 0 && icon.kind == gui::node_kind::ICON && icon.width == TILE_ICON && icon.shape == gui::glyph::FOLDER, "each tile shows its icon above its name" );
 
 }
 

@@ -14,4 +14,6 @@ namespace gui {
 
 	stock::text tile_lines ( const context& ui, const stock::text& words, float room );
 
+	int32_t tile_icon ( const context& ui, int32_t at );
+
 }

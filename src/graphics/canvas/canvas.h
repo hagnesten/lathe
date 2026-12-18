@@ -122,6 +122,8 @@ namespace graphics {
 
 	bool canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height );
 
+	bool canvas_picture_made ( canvas& paint, const stock::text& key, picture_maker maker, float x, float y, float width, float height );
+
 	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
 
 	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height );

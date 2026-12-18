@@ -113,8 +113,10 @@ void workshop::views_content ( shell& made ) {
 		int32_t place = ui.nodes.count ( );
 		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
 
-		if ( place + 1 < ui.nodes.count ( ) && ui.nodes [ place + 1 ].kind == gui::node_kind::ICON )
-			views_content_tint ( ui, place + 1, one.path, one.kind );
+		int32_t mark = gui::tile_icon ( ui, place );
+
+		if ( mark >= 0 )
+			views_content_tint ( ui, mark, one.path, one.kind );
 
 		shown++;
 
@@ -243,10 +245,10 @@ stock::text workshop::views_content_folders ( shell& made ) {
 			made.content_opened_to = made.content_folder;
 			made.content_picked = one.path;
 
-			if ( twice && ( one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE ) )
-				opened = one.path;
-
 		}
+
+		if ( twice && !one.folder && ( one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE ) )
+			opened = one.path;
 
 		if ( done == TREE_FOLDED && one.folder ) {
 
@@ -312,6 +314,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 
 	const float folder [ 3 ] = { 0.84f, 0.69f, 0.36f };
 	const float source [ 3 ] = { 0.36f, 0.58f, 0.96f };
+	const float cpp [ 3 ] = { 0.0f, 0.349f, 0.612f };
 	const float header [ 3 ] = { 0.66f, 0.47f, 0.92f };
 	const float shader [ 3 ] = { 0.33f, 0.76f, 0.55f };
 	const float scene [ 3 ] = { 0.95f, 0.6f, 0.27f };
@@ -338,7 +341,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 	} else if ( kind == listing_kind::CODE ) {
 
 		shape = gui::glyph::SOURCE;
-		tint = source;
+		tint = cpp;
 
 	} else if ( kind == listing_kind::SCENE || kind == listing_kind::PATTERN ) {
 

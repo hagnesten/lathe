@@ -397,6 +397,9 @@
     <Filter Include="src\gui\layout">
       <UniqueIdentifier>{02F29365-4D2D-F763-9EE9-A195BE3A6C22}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\logos">
+      <UniqueIdentifier>{D186935D-0E45-7C12-E589-143C1D5D4EB4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\nodes">
       <UniqueIdentifier>{EFA7EEC8-3CA7-95E2-0F7D-AEE611719F59}</UniqueIdentifier>
     </Filter>
@@ -1851,6 +1854,9 @@
     <ClCompile Include="src\gui\layout\layout.cpp">
       <Filter>src\gui\layout</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\logos\logos.cpp">
+      <Filter>src\gui\logos</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\nodes\nodes.cpp">
       <Filter>src\gui\nodes</Filter>
     </ClCompile>
@@ -3136,6 +3142,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\layout\layout.h">
       <Filter>src\gui\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\logos\logos.h">
+      <Filter>src\gui\logos</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\nodes\nodes.h">
       <Filter>src\gui\nodes</Filter>

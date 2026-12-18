@@ -15,6 +15,9 @@
 #define CODE_WHEEL_LINES 3.0f
 #define CODE_FIND_WIDTH 260.0f
 #define CODE_CARET 1.5f
+#define CODE_POPUP_SHOWN 8
+#define CODE_CALIPER "Caliper"
+#define CODE_CALIPER_KEYS "Tab inserts   Esc closes"
 
 namespace workshop {
 
@@ -71,6 +74,12 @@ namespace workshop {
 	void views_code_paste ( shell& made, text_document& doc );
 
 	void views_code_popup_box ( const shell& made, const text_document& doc, float* box );
+
+	void views_code_caliper ( const shell& made, graphics::canvas& paint, const float* box );
+
+	int32_t views_code_popup_rows ( const shell& made );
+
+	void views_code_popup_follow ( shell& made );
 
 	stock::text views_code_spaces ( const stock::text& line, int32_t from, int32_t to, int32_t visual );
 

@@ -1,6 +1,7 @@
 #include "gui/widgets/tile/tile.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/label/label.h"
+#include "gui/widgets/boxes/boxes.h"
 #include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
 #include "stock/strings/writer/writer.h"
@@ -30,6 +31,7 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 	stock::text lines = room > 0.0f ? tile_lines ( ui, stock::text ( words ? words : "" ), room ) : stock::text ( words ? words : "" );
 
 	nodes_push ( ui, at );
+	space ( ui, "above", 1.0f );
 
 	if ( shown && shown [ 0 ] )
 		picture ( ui, "icon", shown, TILE_ICON, tone::TEXT_DIM );
@@ -40,9 +42,20 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 
 	ui.nodes [ name ].words = lines;
 	ui.nodes [ name ].cut_middle = true;
+	space ( ui, "below", 1.0f );
 	nodes_pop ( ui );
 
 	return result;
+
+}
+
+int32_t gui::tile_icon ( const context& ui, int32_t at ) {
+
+	for ( int32_t i = at + 1; at >= 0 && i < ui.nodes.count ( ); i++ )
+		if ( ui.nodes [ i ].parent == at && ui.nodes [ i ].kind == node_kind::ICON )
+			return i;
+
+	return NODES_NONE;
 
 }
 

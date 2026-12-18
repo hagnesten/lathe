@@ -13,6 +13,7 @@ int32_t gui::tree_row ( context& ui, const char* words, glyph shape, int32_t dep
 	one.ink = tone::TEXT;
 	one.padding = ui.look ? ui.look->space_small : 4.0f;
 	one.inset = lead + TREE_FOLD;
+	one.left_inset = true;
 	one.want_height = TREE_ROW;
 	one.iconic = true;
 	one.shape = shape;

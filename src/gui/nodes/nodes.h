@@ -99,7 +99,8 @@ namespace gui {
 		SOURCE,
 		HEADER,
 		SHADER,
-		TEXT_FILE
+		TEXT_FILE,
+		RULER
 
 	};
 
@@ -195,6 +196,7 @@ namespace gui {
 		bool bar_room = false;
 		bool tinted = false;
 		int32_t anchor = -1;
+		bool left_inset = false;
 
 	};
 

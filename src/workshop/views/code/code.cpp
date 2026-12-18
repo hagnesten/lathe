@@ -284,10 +284,15 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 
 		if ( gui::input_hits ( ui.pointer, popup [ 0 ], popup [ 1 ], popup [ 2 ], popup [ 3 ] ) ) {
 
-			int32_t row = static_cast < int32_t > ( ( ui.pointer.y - popup [ 1 ] - made.look.space_small ) / CODE_POPUP_ROW );
+			int32_t row = static_cast < int32_t > ( stock::floor ( ( ui.pointer.y - popup [ 1 ] - made.look.space_small ) / CODE_POPUP_ROW ) );
 
-			made.code_pick = stock::clamp ( row, 0, made.code_suggested.count ( ) - 1 );
-			views_code_accept ( made, doc );
+			if ( row >= 0 && row < views_code_popup_rows ( made ) && made.code_popup_first + row < made.code_suggested.count ( ) ) {
+
+				made.code_pick = made.code_popup_first + row;
+				views_code_accept ( made, doc );
+
+			}
+
 			started = false;
 
 		}
@@ -341,6 +346,8 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 		views_code_reveal ( made, doc, width, height );
 
 	}
+
+	views_code_popup_follow ( made );
 
 	float most = stock::max ( 0.0f, static_cast < float > ( doc.lines.count ( ) ) * line - height + line * 3.0f );
 
@@ -639,6 +646,7 @@ void workshop::views_code_suggest ( shell& made, text_document& doc, bool forced
 	suggesting_find ( made.code_index, doc, ask, made.code_suggested );
 	made.code_ask = ask;
 	made.code_pick = 0;
+	made.code_popup_first = 0;
 	made.code_suggesting = !made.code_suggested.empty ( );
 
 }
@@ -670,7 +678,7 @@ void workshop::views_code_index ( shell& made ) {
 	stock::text module;
 
 	if ( code::build_sdk_folder ( sdk ) )
-		header = stock::path_join ( sdk, "lathe/lathe.h" );
+		header = stock::path_join ( sdk, "lathe.h" );
 
 	if ( made.at && made.at->game && !made.at->game->module.empty ( ) )
 		module = project_path ( *made.at->game, made.at->game->module );
@@ -955,13 +963,57 @@ void workshop::views_code_popup_box ( const shell& made, const text_document& do
 	const stock::text& here = doc.lines [ stock::clamp ( made.code_ask.from.line, 0, doc.lines.count ( ) - 1 ) ];
 	float across = made.code_box [ 0 ] + gutter + CODE_MARGIN + static_cast < float > ( writing_visual ( here, made.code_ask.from.column ) ) * advance - doc.scroll_x - made.look.space_small;
 	float below = made.code_box [ 1 ] + static_cast < float > ( doc.caret.line + 1 ) * line - doc.scroll_y;
-	float tall = static_cast < float > ( made.code_suggested.count ( ) ) * CODE_POPUP_ROW + made.look.space_small * 2.0f;
+	float tall = static_cast < float > ( views_code_popup_rows ( made ) + 1 ) * CODE_POPUP_ROW + made.look.space_small * 3.0f;
 	float bottom = made.code_box [ 1 ] + made.code_box [ 3 ];
 
 	box [ 0 ] = stock::clamp ( across, made.code_box [ 0 ], stock::max ( made.code_box [ 0 ], made.code_box [ 0 ] + made.code_box [ 2 ] - CODE_POPUP_WIDTH ) );
 	box [ 1 ] = below + tall > bottom && below - line - tall >= made.code_box [ 1 ] ? below - line - tall : below;
 	box [ 2 ] = CODE_POPUP_WIDTH;
 	box [ 3 ] = tall;
+
+}
+
+int32_t workshop::views_code_popup_rows ( const shell& made ) {
+
+	return stock::min ( made.code_suggested.count ( ), CODE_POPUP_SHOWN );
+
+}
+
+void workshop::views_code_popup_follow ( shell& made ) {
+
+	int32_t rows = views_code_popup_rows ( made );
+
+	if ( made.code_pick < made.code_popup_first )
+		made.code_popup_first = made.code_pick;
+	else if ( made.code_pick >= made.code_popup_first + rows )
+		made.code_popup_first = made.code_pick - rows + 1;
+
+	made.code_popup_first = stock::clamp ( made.code_popup_first, 0, stock::max ( 0, made.code_suggested.count ( ) - rows ) );
+
+}
+
+void workshop::views_code_caliper ( const shell& made, graphics::canvas& paint, const float* box ) {
+
+	if ( !made.font )
+		return;
+
+	const gui::theme& look = made.look;
+	float top = box [ 1 ] + box [ 3 ] - look.space_small - CODE_POPUP_ROW;
+	fonts::text_layout name;
+	fonts::text_layout keys;
+	fonts::text_style small;
+
+	small.size = look.text;
+	fonts::layout_text ( *made.font, CODE_CALIPER, stock::length ( CODE_CALIPER ), small, name );
+	fonts::layout_text ( *made.font, CODE_CALIPER_KEYS, stock::length ( CODE_CALIPER_KEYS ), small, keys );
+	graphics::canvas_rectangle ( paint, box [ 0 ] + 1.0f, top - look.space_small * 0.5f, box [ 2 ] - 2.0f, 1.0f, gui::style_color ( look, gui::tone::BORDER ) );
+
+	float lift = gui::paint_text_top ( made.ui, look.text, top, CODE_POPUP_ROW, name );
+	const float* accent = gui::style_color ( look, gui::tone::ACCENT );
+
+	gui::paint_icon ( made.ui, gui::glyph::RULER, box [ 0 ] + look.space, top + ( CODE_POPUP_ROW - 14.0f ) * 0.5f, 14.0f, accent, paint );
+	graphics::canvas_text ( paint, *made.font, made.ui.face, look.text, name, box [ 0 ] + look.space * 2.0f + 14.0f, lift, accent );
+	graphics::canvas_text ( paint, *made.font, made.ui.face, look.text, keys, box [ 0 ] + box [ 2 ] - look.space - stock::ceil ( keys.width ), lift, gui::style_color ( look, gui::tone::TEXT_DIM ) );
 
 }
 
@@ -1106,7 +1158,12 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 				coloring_color ( run.tone, made.dark, color );
 
-				if ( run.tone != code_tone::PLAIN || shown.find ( " " ) != 0 )
+				bool blank = true;
+
+				for ( int32_t i = 0; blank && i < shown.size ( ); i++ )
+					blank = shown [ i ] == ' ';
+
+				if ( !blank )
 					views_code_text ( paint, *font, face_id, shown.get ( ), shown.size ( ), left + static_cast < float > ( visual ) * advance, top + lift, color );
 
 			}
@@ -1169,10 +1226,15 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 		graphics::canvas_rounded ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], look.radius, raised );
 		graphics::canvas_frame ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], look.radius, 1.0f, gui::style_color ( look, gui::tone::BORDER ) );
 
-		for ( int32_t i = 0; i < made.code_suggested.count ( ); i++ ) {
+		for ( int32_t row = 0; row < views_code_popup_rows ( made ); row++ ) {
+
+			int32_t i = made.code_popup_first + row;
+
+			if ( i >= made.code_suggested.count ( ) )
+				break;
 
 			const suggestion& one = made.code_suggested [ i ];
-			float top = box [ 1 ] + look.space_small + static_cast < float > ( i ) * CODE_POPUP_ROW;
+			float top = box [ 1 ] + look.space_small + static_cast < float > ( row ) * CODE_POPUP_ROW;
 			code_tone tone = one.kind == suggestion_kind::KEYWORD ? code_tone::KEYWORD : one.kind == suggestion_kind::TYPE ? code_tone::TYPE : one.kind == suggestion_kind::FUNCTION ? code_tone::FUNCTION : one.kind == suggestion_kind::VALUE ? code_tone::NUMBER : code_tone::PLAIN;
 			gui::glyph shape = one.kind == suggestion_kind::KEYWORD ? gui::glyph::KEYS : one.kind == suggestion_kind::TYPE ? gui::glyph::BOX : one.kind == suggestion_kind::FUNCTION ? gui::glyph::CODE : one.kind == suggestion_kind::FIELD ? gui::glyph::ENTITY : one.kind == suggestion_kind::VALUE ? gui::glyph::LIST : gui::glyph::TEXT_FILE;
 			float color [ 4 ] = { };
@@ -1202,6 +1264,8 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 			}
 
 		}
+
+		views_code_caliper ( made, paint, box );
 
 	}
 
