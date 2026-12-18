@@ -11,12 +11,33 @@
 
 namespace world {
 
+	struct world_resource {
+
+		int32_t type = TYPES_NONE;
+		stock::list < uint8_t > bytes;
+		uint64_t written = 0;
+
+	};
+
+	struct event_queue {
+
+		int32_t type = TYPES_NONE;
+		int32_t size = 0;
+		stock::list < uint8_t > next;
+		stock::list < uint8_t > now;
+
+	};
+
 	struct world {
 
 		type_registry types;
 		entity_table entities;
 		stock::list < table > tables;
 		stock::table < uint64_t, int32_t > signatures;
+		stock::list < world_resource > resources;
+		stock::table < int32_t, int32_t > resource_index;
+		stock::list < event_queue > events;
+		stock::table < int32_t, int32_t > event_index;
 		uint64_t tick = 1;
 
 		world ( ) = default;

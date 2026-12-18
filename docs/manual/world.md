@@ -1,6 +1,6 @@
 # The world
 
-`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities and queries. Systems and the schedule, commands, snapshots and the stored forms come next.
+`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources and events. Systems and the schedule, snapshots and the stored forms come next.
 
 ## Type records
 
@@ -64,6 +64,24 @@ world::query_finish ( game, moving );
 ```
 
 `query_next` hands out one chunk at a time in table order and then chunk order, which is the same on every machine: its row count, its entity ids and one array per term (null for tags and `WITHOUT`). A chunk handed to a query with `WRITE` access is marked written at the world's tick. A chunk with a `CHANGED` term is skipped unless that term's array was written after the tick of the query's last `query_finish`. `query_count` counts matching rows.
+## Deferred commands
+
+Systems never change the shape of the world while they run. They record changes in a `command_list` (`src/world/commands`), one per system or per job, and the lists are applied together at the next sync point.
+
+| Call | Records |
+| --- | --- |
+| `commands_create ( list, types, count )` | A new entity; returns a fresh id that later commands in the same list can name |
+| `commands_destroy`, `commands_add`, `commands_remove` | Structural changes; `commands_add` may carry the component's bytes |
+| `commands_set` | A component's new bytes |
+| `commands_emit` | An event |
+
+`commands_at ( list, system, chunk, row )` sets the place the following commands come from. `commands_apply ( world, lists, count )` sorts every command by system, then chunk, then row, then list, then the order it was recorded in, and applies them in that order, so the result and the ids handed out are the same however many jobs recorded them and in whatever order the lists arrive. Fresh ids are turned into the real ones as their entities are made; commands naming dead entities are skipped. The lists are emptied afterwards.
+
+## Resources and events
+
+A resource is one value of a `RESOURCE` type per world (`src/world/resources`): `resource_add` makes it from the type's defaults, `resource_read` reads it, and `resource_write` gives it for writing and marks it with the tick.
+
+Events (`src/world/events`) are values of `EVENT` types. Emitted through command lists, they are posted in command order into the type's queue for the next phase; `events_advance`, run at each phase boundary, makes them readable through `events_read ( world, type, count )` for one phase, then drops them.
 ## Tests
 
-`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`.
+`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`.

@@ -28,10 +28,27 @@ tests::world_test_types tests::world_test_register ( world::world& into ) {
 	turn.fields.push ( world::field_make ( "rotation", world::field_kind::RECORD, 0, 1, into.types.quaternion ) );
 	player.name = stock::text ( "player" );
 	player.role = world::type_role::TAG;
+
+	world::type_record clock;
+	world::type_record bump;
+
+	clock.name = stock::text ( "clock" );
+	clock.role = world::type_role::RESOURCE;
+	clock.size = 8;
+	clock.align = 8;
+	clock.fields.push ( world::field_make ( "ticks", world::field_kind::INT64, 0 ) );
+	bump.name = stock::text ( "bump" );
+	bump.role = world::type_role::EVENT;
+	bump.size = 8;
+	bump.align = 4;
+	bump.fields.push ( world::field_make ( "amount", world::field_kind::INT32, 0 ) );
+	bump.fields.push ( world::field_make ( "order", world::field_kind::INT32, 4 ) );
 	world::types_add ( into.types, health, made.health, why );
 	world::types_add ( into.types, spot, made.spot, why );
 	world::types_add ( into.types, turn, made.turn, why );
 	world::types_add ( into.types, player, made.player, why );
+	world::types_add ( into.types, clock, made.clock, why );
+	world::types_add ( into.types, bump, made.bump, why );
 
 	return made;
 
@@ -430,6 +447,133 @@ void tests::world_queries_skip_unchanged_chunks ( check& report ) {
 
 }
 
+void tests::world_commands_apply_in_a_fixed_order ( check& report ) {
+
+	auto run = [ & ] ( bool swapped, uint32_t& first_index, uint32_t& second_index, float& amount, bool& tagged ) {
+
+		world::world game;
+
+		world::world_start ( game );
+
+		world_test_types types = world_test_register ( game );
+		world::entity doomed = world::world_create_with ( game, &types.spot, 1 );
+		world::entity kept = world::world_create_with ( game, &types.spot, 1 );
+		world::command_list a;
+		world::command_list b;
+		float seven = 7.0f;
+		uint8_t bytes [ 12 ] = { };
+
+		bytes [ 0 ] = 1;
+		stock::bytes_copy ( bytes + 4, &seven, 4 );
+		world::commands_at ( a, 1, 1, 0 );
+
+		world::entity made_a = world::commands_create ( a, &types.health, 1 );
+
+		world::commands_set ( a, made_a, types.health, bytes, 12 );
+		world::commands_at ( b, 1, 0, 3 );
+
+		world::entity made_b = world::commands_create ( b, &types.spot, 1 );
+
+		world::commands_add ( b, made_b, types.player );
+		world::commands_at ( a, 0, 5, 0 );
+		world::commands_destroy ( a, doomed );
+		world::commands_destroy ( a, doomed );
+		world::commands_add ( b, doomed, types.turn );
+		world::commands_remove ( b, kept, types.spot );
+
+		world::command_list* lists [ 2 ] = { swapped ? &b : &a, swapped ? &a : &b };
+
+		world::commands_apply ( game, lists, 2 );
+
+		world::query spots;
+		world::query healthy;
+		world::query_walk walk;
+		world::query_chunk chunk;
+
+		world::query_add ( spots, types.player, world::query_access::WITH );
+		world::query_add ( healthy, types.health, world::query_access::READ );
+		first_index = world::query_next ( game, spots, walk, chunk ) ? chunk.ids [ 0 ].index : 99;
+		walk = world::query_walk ( );
+		second_index = world::query_next ( game, healthy, walk, chunk ) ? chunk.ids [ 0 ].index : 99;
+		amount = 0.0f;
+
+		if ( second_index != 99 )
+			stock::bytes_copy ( &amount, chunk.arrays [ 0 ] + 4, 4 );
+
+		tagged = world::world_count ( game ) == 3 && !world::world_has ( game, kept, types.spot ) && a.commands.empty ( ) && b.commands.empty ( );
+
+		return doomed.index;
+
+	};
+
+	uint32_t first = 0;
+	uint32_t second = 0;
+	uint32_t first_swapped = 0;
+	uint32_t second_swapped = 0;
+	float amount = 0.0f;
+	float amount_swapped = 0.0f;
+	bool fine = false;
+	bool fine_swapped = false;
+	uint32_t doomed = run ( false, first, second, amount, fine );
+
+	run ( true, first_swapped, second_swapped, amount_swapped, fine_swapped );
+	report.expect ( first == doomed && second == 2, "commands run by system, then chunk, then row: the destroy frees an index the next create reuses" );
+	report.expect ( first == first_swapped && second == second_swapped && amount == amount_swapped, "the order the lists come in changes nothing" );
+	report.expect ( amount == 7.0f, "a value set on a freshly made entity lands" );
+	report.expect ( fine && fine_swapped, "commands on dead entities are skipped, removals apply, and the lists are emptied" );
+
+}
+
+void tests::world_resources_and_events ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+
+	game.tick = 4;
+
+	uint8_t* clock = world::resource_add ( game, types.clock );
+	int64_t ticks = 0;
+
+	report.expect ( clock != nullptr && clock [ 0 ] == 0 && world::resource_find ( game, types.clock )->written == 4, "a resource starts from its defaults" );
+	report.expect ( world::resource_add ( game, types.health ) == nullptr && world::resource_read ( game, types.health ) == nullptr, "a component is not a resource" );
+	game.tick = 6;
+	ticks = 42;
+	stock::bytes_copy ( world::resource_write ( game, types.clock ), &ticks, 8 );
+	ticks = 0;
+	stock::bytes_copy ( &ticks, world::resource_read ( game, types.clock ), 8 );
+	report.expect ( ticks == 42 && world::resource_find ( game, types.clock )->written == 6 && world::resource_add ( game, types.clock ) == world::resource_read ( game, types.clock ), "one value per world, marked when written" );
+
+	world::command_list early;
+	world::command_list late;
+	const int32_t first [ 2 ] = { 10, 1 };
+	const int32_t second [ 2 ] = { 20, 2 };
+	int32_t count = 0;
+
+	world::commands_at ( late, 3, 0, 0 );
+	world::commands_emit ( late, types.bump, second, 8 );
+	world::commands_at ( early, 2, 0, 0 );
+	world::commands_emit ( early, types.bump, first, 8 );
+
+	world::command_list* lists [ 2 ] = { &late, &early };
+
+	world::commands_apply ( game, lists, 2 );
+	world::events_read ( game, types.bump, count );
+	report.same ( count, 0, "events are not read in the phase that writes them" );
+	world::events_advance ( game );
+
+	const int32_t* seen = reinterpret_cast < const int32_t* > ( world::events_read ( game, types.bump, count ) );
+
+	report.expect ( count == 2 && seen [ 1 ] == 1 && seen [ 3 ] == 2, "they arrive in the next phase, in system order" );
+	world::events_advance ( game );
+	world::events_read ( game, types.bump, count );
+	report.same ( count, 0, "and are gone the phase after" );
+	report.expect ( !world::events_post ( game, types.bump, first, 4 ) && !world::events_post ( game, types.clock, first, 8 ), "an event of the wrong size or type is refused" );
+
+}
+
 void tests::world_tests ( suite& into ) {
 
 	into.add ( "world_types_describe_their_layout", world_types_describe_their_layout );
@@ -440,5 +584,7 @@ void tests::world_tests ( suite& into ) {
 	into.add ( "world_writes_mark_their_chunks", world_writes_mark_their_chunks );
 	into.add ( "world_queries_match_and_walk_chunks", world_queries_match_and_walk_chunks );
 	into.add ( "world_queries_skip_unchanged_chunks", world_queries_skip_unchanged_chunks );
+	into.add ( "world_commands_apply_in_a_fixed_order", world_commands_apply_in_a_fixed_order );
+	into.add ( "world_resources_and_events", world_resources_and_events );
 
 }

@@ -1,0 +1,203 @@
+#include "world/commands/commands.h"
+#include "world/events/events.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/memory/bytes/bytes.h"
+
+void world::commands_at ( command_list& into, uint32_t system, uint32_t chunk, uint32_t row ) {
+
+	into.system = system;
+	into.chunk = chunk;
+	into.row = row;
+
+}
+
+world::command& world::commands_push ( command_list& into, command_kind kind, entity target, int32_t type ) {
+
+	command made;
+
+	made.kind = kind;
+	made.target = target;
+	made.type = type;
+	made.system = into.system;
+	made.chunk = into.chunk;
+	made.row = into.row;
+	made.sequence = into.commands.count ( );
+	into.commands.push ( made );
+
+	return into.commands.back ( );
+
+}
+
+void world::commands_bytes ( command_list& into, command& made, const void* bytes, int32_t size ) {
+
+	if ( !bytes || size <= 0 )
+		return;
+
+	made.data_from = into.data.count ( );
+	made.data_size = size;
+	into.data.add ( static_cast < const uint8_t* > ( bytes ), size );
+
+}
+
+world::entity world::commands_create ( command_list& into, const int32_t* types, int32_t count ) {
+
+	entity fresh = { into.fresh++, COMMANDS_FRESH };
+	command& made = commands_push ( into, command_kind::CREATE, fresh, TYPES_NONE );
+
+	made.types_from = into.types.count ( );
+	made.types_count = count > 0 && types ? count : 0;
+	into.types.add ( types, made.types_count );
+
+	return fresh;
+
+}
+
+void world::commands_destroy ( command_list& into, entity which ) {
+
+	commands_push ( into, command_kind::DESTROY, which, TYPES_NONE );
+
+}
+
+void world::commands_add ( command_list& into, entity which, int32_t type, const void* bytes, int32_t size ) {
+
+	command& made = commands_push ( into, command_kind::ADD, which, type );
+
+	commands_bytes ( into, made, bytes, size );
+
+}
+
+void world::commands_remove ( command_list& into, entity which, int32_t type ) {
+
+	commands_push ( into, command_kind::REMOVE, which, type );
+
+}
+
+void world::commands_set ( command_list& into, entity which, int32_t type, const void* bytes, int32_t size ) {
+
+	command& made = commands_push ( into, command_kind::SET, which, type );
+
+	commands_bytes ( into, made, bytes, size );
+
+}
+
+void world::commands_emit ( command_list& into, int32_t type, const void* bytes, int32_t size ) {
+
+	command& made = commands_push ( into, command_kind::EMIT, entity ( ), type );
+
+	commands_bytes ( into, made, bytes, size );
+
+}
+
+bool world::commands_fresh ( entity which ) {
+
+	return which.generation == COMMANDS_FRESH;
+
+}
+
+void world::commands_apply ( world& in, command_list* const* lists, int32_t count ) {
+
+	stock::list < command_order > order;
+	stock::list < stock::list < entity > > created;
+
+	for ( int32_t l = 0; l < count; l++ ) {
+
+		stock::list < entity > made;
+
+		made.fill ( static_cast < int32_t > ( lists [ l ]->fresh ), entity ( ) );
+		created.push ( stock::move ( made ) );
+
+		for ( int32_t c = 0; c < lists [ l ]->commands.count ( ); c++ )
+			order.push ( command_order { l, c } );
+
+	}
+
+	stock::sort_stable ( order, [ & ] ( const command_order& a, const command_order& b ) {
+
+		const command& x = lists [ a.list ]->commands [ a.at ];
+		const command& y = lists [ b.list ]->commands [ b.at ];
+
+		if ( x.system != y.system )
+			return x.system < y.system;
+
+		if ( x.chunk != y.chunk )
+			return x.chunk < y.chunk;
+
+		if ( x.row != y.row )
+			return x.row < y.row;
+
+		if ( a.list != b.list )
+			return a.list < b.list;
+
+		return x.sequence < y.sequence;
+
+	} );
+
+	for ( const command_order& at : order ) {
+
+		command_list& list = *lists [ at.list ];
+		const command& one = list.commands [ at.at ];
+		entity target = one.target;
+		const uint8_t* bytes = one.data_size > 0 ? list.data.data ( ) + one.data_from : nullptr;
+
+		if ( one.kind != command_kind::CREATE && commands_fresh ( target ) )
+			target = target.index < static_cast < uint32_t > ( created [ at.list ].count ( ) ) ? created [ at.list ] [ static_cast < int32_t > ( target.index ) ] : entity ( );
+
+		switch ( one.kind ) {
+
+			case command_kind::CREATE:
+
+				created [ at.list ] [ static_cast < int32_t > ( target.index ) ] = world_create_with ( in, list.types.data ( ) + one.types_from, one.types_count );
+
+				break;
+
+			case command_kind::DESTROY:
+
+				world_destroy ( in, target );
+
+				break;
+
+			case command_kind::ADD:
+			case command_kind::SET: {
+
+				uint8_t* place = one.kind == command_kind::ADD ? world_add ( in, target, one.type ) : world_write ( in, target, one.type );
+				const type_record* record = types_at ( in.types, one.type );
+
+				if ( place && bytes && record && one.data_size == record->size )
+					stock::bytes_copy ( place, bytes, one.data_size );
+
+				break;
+
+			}
+
+			case command_kind::REMOVE:
+
+				world_remove ( in, target, one.type );
+
+				break;
+
+			case command_kind::EMIT:
+
+				events_post ( in, one.type, bytes, one.data_size );
+
+				break;
+
+		}
+
+	}
+
+	for ( int32_t l = 0; l < count; l++ )
+		commands_clear ( *lists [ l ] );
+
+}
+
+void world::commands_clear ( command_list& list ) {
+
+	list.commands.clear ( );
+	list.data.clear ( );
+	list.types.clear ( );
+	list.fresh = 0;
+	list.system = 0;
+	list.chunk = 0;
+	list.row = 0;
+
+}

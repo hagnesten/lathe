@@ -26,6 +26,10 @@ void world::world_release ( world& of ) {
 
 	of.tables.clear ( );
 	of.signatures.clear ( );
+	of.resources.clear ( );
+	of.resource_index.clear ( );
+	of.events.clear ( );
+	of.event_index.clear ( );
 
 }
 

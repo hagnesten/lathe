@@ -3,6 +3,9 @@
 #include "tests/suite/suite.h"
 #include "world/world/world.h"
 #include "world/queries/queries.h"
+#include "world/commands/commands.h"
+#include "world/resources/resources.h"
+#include "world/events/events.h"
 
 namespace tests {
 
@@ -12,6 +15,8 @@ namespace tests {
 		int32_t spot = TYPES_NONE;
 		int32_t turn = TYPES_NONE;
 		int32_t player = TYPES_NONE;
+		int32_t clock = TYPES_NONE;
+		int32_t bump = TYPES_NONE;
 
 	};
 
@@ -32,6 +37,10 @@ namespace tests {
 	void world_queries_match_and_walk_chunks ( check& report );
 
 	void world_queries_skip_unchanged_chunks ( check& report );
+
+	void world_commands_apply_in_a_fixed_order ( check& report );
+
+	void world_resources_and_events ( check& report );
 
 	void world_tests ( suite& into );
 

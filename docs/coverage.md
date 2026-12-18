@@ -33,9 +33,9 @@ States: Done, Partial, Missing, Later.
 | --- | --- | --- | --- |
 | Entities in chunks, add and remove without stalls, per-entity buffers | Partial | `src/world/types`, `src/world/entities`, `src/world/tables`, `src/world/world` | Type records, ids, tables and chunks ([manual](manual/world.md)): `world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`. Deferred changes and the store for per-entity buffers are missing. |
 | Queries compiled from system signatures, change filters | Partial | `src/world/queries` | Queries with read, write, with, without and changed terms ([manual](manual/world.md#queries)): `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`. Building them from system signatures comes with the reflection generator. |
-| Schedule: phases, ordering, deferred commands in a fixed order | Missing | | |
+| Schedule: phases, ordering, deferred commands in a fixed order | Partial | `src/world/commands` | Deferred commands applied by system, chunk and row ([manual](manual/world.md#deferred-commands)): `world_commands_apply_in_a_fixed_order`. Phases and the system graph are missing. |
 | Hierarchy, 2D and 3D transforms, 64-bit positions | Missing | | |
-| Events, timers, tick-side state machines | Missing | | |
+| Events, timers, tick-side state machines | Partial | `src/world/events`, `src/world/resources` | Events read in the phase after they are written, and resources ([manual](manual/world.md#resources-and-events)): `world_resources_and_events`. Timers and state machines are missing. |
 | Patterns: nesting, overrides, variants, apply and revert | Missing | | |
 | Scenes: text files with stable ids, several loaded at once | Missing | | |
 | Snapshots: copy, diff, restore | Missing | | |

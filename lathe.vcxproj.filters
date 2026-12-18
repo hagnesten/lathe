@@ -937,11 +937,20 @@
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\commands">
+      <UniqueIdentifier>{811C18AC-8ACE-BAF4-71D9-5F8C2864CCA7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\entities">
       <UniqueIdentifier>{19749CF7-DF83-0E5D-FFA7-7804622BDCBD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\events">
+      <UniqueIdentifier>{FD388760-2769-9C59-57B9-0B6F611918B7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\queries">
       <UniqueIdentifier>{EA817072-EF87-CF57-7445-4805E700E8F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\resources">
+      <UniqueIdentifier>{1B7E37F3-4708-B726-5AA2-9B71F2FC5D2E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
@@ -1662,11 +1671,20 @@
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\commands\commands.cpp">
+      <Filter>src\world\commands</Filter>
+    </ClCompile>
     <ClCompile Include="src\world\entities\entities.cpp">
       <Filter>src\world\entities</Filter>
     </ClCompile>
+    <ClCompile Include="src\world\events\events.cpp">
+      <Filter>src\world\events</Filter>
+    </ClCompile>
     <ClCompile Include="src\world\queries\queries.cpp">
       <Filter>src\world\queries</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\resources\resources.cpp">
+      <Filter>src\world\resources</Filter>
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
@@ -2459,11 +2477,20 @@
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\commands\commands.h">
+      <Filter>src\world\commands</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\entities\entities.h">
       <Filter>src\world\entities</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\events\events.h">
+      <Filter>src\world\events</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\queries\queries.h">
       <Filter>src\world\queries</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\resources\resources.h">
+      <Filter>src\world\resources</Filter>
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>
