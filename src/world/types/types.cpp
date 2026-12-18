@@ -734,6 +734,21 @@ void world::types_builtin_components ( type_registry& registry ) {
 	stock::bytes_copy ( sprite_2d.defaults.data ( ) + 48, &single, 4 );
 	types_add ( registry, stock::move ( sprite_2d ), registry.sprite_2d, why );
 
+	type_record flipbook = add ( "flipbook", type_clock::TICK, TYPES_FLIPBOOK_SIZE, 4, registry.flipbook );
+
+	flipbook.fields.push ( field_make ( "first", field_kind::UINT32, 0 ) );
+	flipbook.fields.push ( field_make ( "count", field_kind::UINT32, 4 ) );
+	flipbook.fields.push ( field_make ( "rate", field_kind::FLOAT32, 8 ) );
+	flipbook.fields.push ( field_make ( "time", field_kind::FLOAT32, 12 ) );
+	flipbook.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 16 ) );
+	flipbook.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 17 ) );
+	flipbook.defaults.fill ( TYPES_FLIPBOOK_SIZE, 0 );
+	stock::bytes_copy ( flipbook.defaults.data ( ) + 4, &single, 4 );
+	types_put_float ( flipbook.defaults, 8, 12.0f );
+	flipbook.defaults [ 16 ] = 1;
+	flipbook.defaults [ 17 ] = 1;
+	types_add ( registry, stock::move ( flipbook ), registry.flipbook, why );
+
 }
 
 void world::types_builtin_physics ( type_registry& registry ) {

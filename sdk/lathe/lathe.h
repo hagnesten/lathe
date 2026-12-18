@@ -384,6 +384,17 @@ namespace lathe {
 
 	};
 
+	struct flipbook {
+
+		uint32_t first = 0;
+		uint32_t count = 1;
+		float rate = 12.0f;
+		float time = 0.0f;
+		bool loop = true;
+		bool playing = true;
+
+	};
+
 	enum particles_3d_blend : uint32_t {
 
 		PARTICLES_3D_ALPHA = 0,

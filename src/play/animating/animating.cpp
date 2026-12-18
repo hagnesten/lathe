@@ -2,6 +2,7 @@
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
 
 void play::animating_add ( world::schedule& plan ) {
 
@@ -19,13 +20,68 @@ void play::animating_add ( world::schedule& plan ) {
 
 }
 
+void play::animating_pages ( world::world& in, float step ) {
+
+	if ( in.types.flipbook < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.flipbook, world::query_access::WRITE );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			uint8_t* cell = world::world_write ( in, one, in.types.flipbook );
+			uint32_t first = 0;
+			uint32_t count = 1;
+			float rate = 0.0f;
+			float time = 0.0f;
+
+			if ( !cell )
+				continue;
+
+			stock::bytes_copy ( &first, cell, 4 );
+			stock::bytes_copy ( &count, cell + 4, 4 );
+			stock::bytes_copy ( &rate, cell + 8, 4 );
+			stock::bytes_copy ( &time, cell + 12, 4 );
+
+			if ( cell [ 17 ] != 0 ) {
+
+				time += step;
+				stock::bytes_copy ( cell + 12, &time, 4 );
+
+			}
+
+			uint32_t frame = animating_page ( first, count, rate, time, cell [ 16 ] != 0 );
+
+			if ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) )
+				stock::bytes_copy ( world::world_write ( in, one, in.types.sprite_2d ) + 40, &frame, 4 );
+
+		}
+
+	}
+
+}
+
+uint32_t play::animating_page ( uint32_t first, uint32_t count, float rate, float time, bool loop ) {
+
+	if ( count == 0 || !( rate > 0.0f ) || !( time > 0.0f ) )
+		return first;
+
+	uint64_t step = static_cast < uint64_t > ( time * rate );
+
+	return first + static_cast < uint32_t > ( loop ? step % count : stock::min < uint64_t > ( step, count - 1 ) );
+
+}
+
 void play::animating_tick ( world::system_context& context ) {
 
 	world::world& in = *context.in;
-
-	if ( in.types.animation_3d < 0 )
-		return;
-
 	const uint8_t* ticked = in.types.tick >= 0 ? world::resource_read ( in, in.types.tick ) : nullptr;
 	double step = ANIMATING_STEP;
 
@@ -33,6 +89,11 @@ void play::animating_tick ( world::system_context& context ) {
 		stock::bytes_copy ( &step, ticked, 8 );
 
 	if ( !( step > 0.0 ) )
+		return;
+
+	animating_pages ( in, static_cast < float > ( step ) );
+
+	if ( in.types.animation_3d < 0 )
 		return;
 
 	world::query all;

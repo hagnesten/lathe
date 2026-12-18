@@ -13,4 +13,8 @@ namespace play {
 
 	void animating_tick ( world::system_context& context );
 
+	void animating_pages ( world::world& in, float step );
+
+	uint32_t animating_page ( uint32_t first, uint32_t count, float rate, float time, bool loop );
+
 }

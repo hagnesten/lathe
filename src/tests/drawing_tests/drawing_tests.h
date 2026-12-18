@@ -42,6 +42,8 @@ namespace tests {
 
 	void drawing_sprites_stay_crisp_or_smooth ( check& report );
 
+	void drawing_flipbooks_step_sprite_frames ( check& report );
+
 	void drawing_tests ( suite& into );
 
 }

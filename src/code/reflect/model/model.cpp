@@ -670,6 +670,26 @@ void code::model_builtins ( model& into ) {
 
 	into.types.push ( stock::move ( flat ) );
 
+	model_type pages;
+	const char* page_fields [ 6 ] = { "first", "count", "rate", "time", "loop", "playing" };
+	const model_kind page_kinds [ 6 ] = { model_kind::UINT32, model_kind::UINT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::BOOLEAN };
+
+	pages.name = stock::text ( "lathe::flipbook" );
+	pages.register_name = stock::text ( "flipbook" );
+	pages.builtin = true;
+
+	for ( int32_t f = 0; f < 6; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( page_fields [ f ] );
+		field.kind = page_kinds [ f ];
+		pages.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( pages ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

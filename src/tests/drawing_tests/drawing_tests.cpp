@@ -168,7 +168,39 @@ void tests::drawing_places_sprites_with_shapes ( check& report ) {
 
 }
 
-bool tests::drawing_crisp_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+void tests::drawing_flipbooks_step_sprite_frames ( check& report ) {
+
+	report.expect ( play::animating_page ( 4, 3, 10.0f, 0.25f, true ) == 6 && play::animating_page ( 4, 3, 10.0f, 0.35f, true ) == 4 && play::animating_page ( 4, 3, 10.0f, 0.95f, false ) == 6, "ten frames a second over three frames from the fifth: 0.25 seconds in is the seventh, looping wraps back, and without looping it holds the last" );
+
+	world::world game;
+	world::schedule plan;
+	lathe::flipbook pages;
+	lathe::sprite_2d hero;
+	const double step [ 2 ] = { 0.1, 0.0 };
+	uint32_t frame = 0;
+
+	world::world_start ( game );
+	play::animating_add ( plan );
+	world::schedule_build ( plan );
+	stock::bytes_copy ( world::resource_add ( game, game.types.tick ), step, 16 );
+
+	world::entity one = drawing_entity ( game, 0.0, 0.0, 0.0 );
+
+	pages.first = 2;
+	pages.count = 4;
+	pages.rate = 10.0f;
+	stock::bytes_copy ( world::world_add ( game, one, game.types.sprite_2d ), &hero, sizeof ( lathe::sprite_2d ) );
+	stock::bytes_copy ( world::world_add ( game, one, game.types.flipbook ), &pages, sizeof ( lathe::flipbook ) );
+
+	for ( int32_t t = 0; t < 3; t++ )
+		world::schedule_run_phase ( plan, game, world::phase::TICK, nullptr );
+
+	stock::bytes_copy ( &frame, world::world_read ( game, one, game.types.sprite_2d ) + 40, 4 );
+	report.expect ( frame == 5, "three ticks of a tenth of a second move the sprite three frames on from the third" );
+
+}
+
+bool tests::drawing_crisp_fill (graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	const stock::text& root = *static_cast < const stock::text* > ( given );
 	const float center [ 2 ] = { 16.0f, 8.0f };
@@ -340,6 +372,7 @@ void tests::drawing_tests ( suite& into ) {
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
 	into.add ( "drawing_places_sprites_with_shapes", drawing_places_sprites_with_shapes );
 	into.add ( "drawing_sprites_stay_crisp_or_smooth", drawing_sprites_stay_crisp_or_smooth );
+	into.add ( "drawing_flipbooks_step_sprite_frames", drawing_flipbooks_step_sprite_frames );
 	into.add ( "drawing_places_meshes_for_a_camera", drawing_places_meshes_for_a_camera );
 	into.add ( "drawing_types_match_the_sdk", drawing_types_match_the_sdk );
 
