@@ -1,6 +1,11 @@
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
+#include "tests/scene_tests/scene_tests.h"
 #include "play/navigating/navigating.h"
+#include "workshop/wayfinding/wayfinding.h"
+#include "workshop/journal/journal.h"
+#include "world/scenes/scenes.h"
+#include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
 #include "world/resources/resources.h"
 #include "world/store/store.h"
@@ -752,6 +757,98 @@ void tests::navigating_builds_and_steps_within_budget ( check& report ) {
 
 }
 
+void tests::navigating_editor_bakes_and_draws_the_mesh ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	navigation::mesh_view view;
+	float height = 0.0f;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	workshop::action_result ground = workshop::actions_command ( registry, at, "entity_create_3d kind=plane" );
+	int32_t steps = bench.doc.at;
+	workshop::action_result made = workshop::actions_command ( registry, at, "navigation_create" );
+	world::entity mesh = workshop::journal_entity ( bench.doc, workshop::actions_id ( made.value.get ( ) ) );
+
+	report.expect ( ground.fine && made.fine && mesh.valid ( ) && bench.doc.at == steps + 1 && bench.doc.steps [ steps ].title == "Create navigation mesh", made.message.empty ( ) ? "Entity, Navigation mesh makes a named entity as one step" : made.message.get ( ) );
+	report.expect ( play::navigating_view ( bench.game, mesh, view ) && view.polygon_count > 0 && navigation_on ( view, 2.0f, 0.0f, 2.0f, height ), "and bakes its nav_mesh_3d from the scene at once, the ground plane walkable" );
+
+	uint64_t before = navigating_mesh_hash ( bench.game, mesh );
+	workshop::action_result cube = workshop::actions_command ( registry, at, "entity_create_3d kind=cube" );
+	workshop::action_result baked = workshop::actions_command ( registry, at, "navigation_bake" );
+
+	play::navigating_view ( bench.game, mesh, view );
+	report.expect ( cube.fine && baked.fine && baked.message.find ( "baked 1 navigation mesh" ) >= 0 && navigating_mesh_hash ( bench.game, mesh ) != before && !navigation_on ( view, 0.0f, 0.0f, 0.0f, height ) && navigation_on ( view, 2.0f, 0.0f, 2.0f, height ), "baking again after a cube is placed on the ground closes the ground under it" );
+
+	workshop::actions_command ( registry, at, "edit_undo" );
+	report.expect ( navigating_mesh_hash ( bench.game, mesh ) == before, "undoing the bake brings back the mesh it replaced" );
+	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "navigation_bake id=" ).add ( cube.value ).get ( ) ).fine, "and baking an entity with no nav_mesh_3d is refused" );
+
+	stock::list < graphics::mesh_line > lines;
+	stock::list < graphics::mesh_line > over;
+	const double eye [ 3 ] = { 0.0, 8.0, 8.0 };
+
+	workshop::wayfinding_overlay ( bench.game, mesh, eye, 12.0f, lines, over );
+	report.expect ( lines.count ( ) > 20 && over.empty ( ), "the 3D scene view tints a selected mesh and outlines its edges" );
+
+	uint64_t walker = workshop::journal_create ( bench.doc );
+	world::entity one = workshop::journal_entity ( bench.doc, walker );
+
+	workshop::journal_set ( bench.doc, walker, "position.value", "4 0 4" );
+	workshop::journal_set ( bench.doc, walker, "nav_agent_3d.target", "-4 0 -4" );
+	workshop::journal_set ( bench.doc, walker, "nav_agent_3d.going", "true" );
+	lines.clear ( );
+	workshop::wayfinding_overlay ( bench.game, one, eye, 12.0f, lines, over );
+	report.expect ( lines.empty ( ) && over.count ( ) >= 3, "a selected agent shows the path it would take, before the game is played" );
+
+	over.clear ( );
+	workshop::wayfinding_overlay ( bench.game, mesh, eye, 12.0f, lines, over );
+	report.expect ( over.count ( ) >= 3, "and so does every agent on a selected mesh" );
+
+}
+
+void tests::navigating_baked_mesh_survives_a_scene_round_trip ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	world::world copy;
+	world::scene_set loaded;
+	stock::lines_writer written;
+	stock::text why;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	workshop::actions_command ( registry, at, "entity_create_3d kind=plane" );
+	workshop::actions_command ( registry, at, "entity_create_3d kind=cube" );
+
+	workshop::action_result made = workshop::actions_command ( registry, at, "navigation_create" );
+	uint64_t id = workshop::actions_id ( made.value.get ( ) );
+	world::entity mesh = workshop::journal_entity ( bench.doc, id );
+
+	world::scenes_save ( bench.game, bench.scene, written );
+	scene_test_register ( copy );
+	world::scenes_start ( loaded, 12 );
+
+	uint32_t scene = world::scenes_load ( copy, loaded, "level", written.out.get ( ), written.out.size ( ), why );
+	world::entity again = world::scenes_find ( copy, id );
+
+	if ( !report.expect ( scene != SCENE_NONE && again.valid ( ), why.empty ( ) ? "a scene with a baked navigation mesh saves and loads" : why.get ( ) ) )
+		return;
+
+	lathe::nav_mesh_3d desc = navigating_baked ( copy, again );
+	play::navigating_inputs inputs;
+
+	report.expect ( navigating_mesh_hash ( copy, again ) == navigating_mesh_hash ( bench.game, mesh ) && desc.built == navigating_baked ( bench.game, mesh ).built, "with the baked bytes and the hash of what they were built from unchanged" );
+	report.expect ( play::navigating_gather ( copy, again, desc, inputs ) == desc.built && inputs.solids.count ( ) == 2, "so the game uses the mesh baked in the editor as it is, building nothing on its first tick" );
+
+}
+
 void tests::navigating_tests ( suite& into ) {
 
 	into.add ( "navigating_types_match_the_sdk", navigating_types_match_the_sdk );
@@ -764,5 +861,7 @@ void tests::navigating_tests ( suite& into ) {
 	into.add ( "navigating_rewind_replays_the_same_bits", navigating_rewind_replays_the_same_bits );
 	into.add ( "navigating_scene_ends_in_fixed_bits", navigating_scene_ends_in_fixed_bits );
 	into.add ( "navigating_builds_and_steps_within_budget", navigating_builds_and_steps_within_budget );
+	into.add ( "navigating_editor_bakes_and_draws_the_mesh", navigating_editor_bakes_and_draws_the_mesh );
+	into.add ( "navigating_baked_mesh_survives_a_scene_round_trip", navigating_baked_mesh_survives_a_scene_round_trip );
 
 }

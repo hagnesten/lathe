@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "tests/journal_tests/journal_tests.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "stock/math/positions/positions.h"
@@ -59,6 +60,10 @@ namespace tests {
 	void navigating_scene_ends_in_fixed_bits ( check& report );
 
 	void navigating_builds_and_steps_within_budget ( check& report );
+
+	void navigating_editor_bakes_and_draws_the_mesh ( check& report );
+
+	void navigating_baked_mesh_survives_a_scene_round_trip ( check& report );
 
 	void navigating_tests ( suite& into );
 
