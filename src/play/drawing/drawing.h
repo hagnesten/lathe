@@ -46,6 +46,7 @@ namespace play {
 		double y = 0.0;
 		float height = DRAWING_HEIGHT;
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		float pixels = 0.0f;
 
 	};
 
@@ -68,6 +69,7 @@ namespace play {
 		float top = 0.0f;
 		float width = 0.0f;
 		float height = 0.0f;
+		bool snap = false;
 
 	};
 
@@ -89,7 +91,9 @@ namespace play {
 
 	float drawing_turn ( const stock::quaternion& rotation );
 
-	lathe::shape drawing_shape ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height );
+	lathe::shape drawing_shape ( const world::world& in, const drawing_item& item, const drawing_frame& view );
+
+	void drawing_snap ( const drawing_frame& view, float* center, const float* size );
 
 	void drawing_meshes ( world::system_context& context );
 

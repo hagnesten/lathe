@@ -308,6 +308,9 @@ void play::tiling_pictures ( const world::world& in, world::entity one, const wo
 			made.flip_y = unit_y < 0.0;
 			made.crisp = !map.smooth;
 
+			if ( turn == 0.0 )
+				drawing_snap ( frame, made.center, made.size );
+
 			for ( int32_t i = 0; i < 4; i++ )
 				made.color [ i ] = map.color [ i ];
 

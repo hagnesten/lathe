@@ -10,7 +10,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `lathe::entity` | An id: index and generation |
 | `vector2`, `vector3`, `vector4`, `quaternion`, `vector2d`, `vector3d` | Math values laid out like the engine's |
 | `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
-| `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units, `background`); see [play.md](play.md#shapes-and-cameras) |
+| `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units, `background`, `pixels` for pixel art); see [play.md](play.md#shapes-and-cameras) |
 | `mesh_3d`, `camera_3d`, `light_3d` | A solid the engine draws in 3D (`shape` `MESH_3D_CUBE`, `SPHERE`, `PLANE`, `CYLINDER` or `CONE`, `color`), the 3D camera (`field_y` in degrees, `near`, `far`, `background`) and lights (`kind` `LIGHT_3D_SUN`, `LIGHT_3D_POINT` or `LIGHT_3D_SPOT`, `color`, `intensity`, `range`, `cone`, `inner`, `shadows`); see [play.md](play.md#solids-and-3d-cameras) |
 | `sprite_2d` | A picture in a 2D scene, or one cell of a sprite sheet: `picture`, `color`, `size`, `pivot`, `frame`, `columns`, `rows`, `flip_x`, `flip_y`, `smooth`; see [play.md](play.md#shapes-and-cameras) |
 | `flipbook` | Steps a `sprite_2d` through cells of its sheet on the tick: `first`, `count`, `rate`, `time`, `loop`, `playing`; see [play.md](play.md#shapes-and-cameras) |

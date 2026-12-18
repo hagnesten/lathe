@@ -21,7 +21,7 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 | Component | Fields |
 | --- | --- |
 | `shape_2d` | `kind`: 0 a box, 1 a circle; `color`: red, green, blue and alpha. The default is a white box |
-| `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default; `background`: a color filling the whole view before anything else is drawn, clear (nothing) by default |
+| `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default; `background`: a color filling the whole view before anything else is drawn, clear (nothing) by default; `pixels`: for pixel art, how many art pixels make one unit (0, off, by default). With `pixels` set the view zooms by whole steps only, the step that comes nearest to showing `height` units, and the camera and every shape, sprite and tile that is not turned land on whole screen pixels, so pixel art stays square and never shimmers as the camera moves |
 | `sprite_2d` | `picture`: a PNG, JPEG, TGA or BMP in the game's folder; `color`, multiplying it; `size`, in units times the scale (1 by 1); `pivot`, the point of the picture on the entity's place from 0, 0 at the bottom left to 1, 1 at the top right (the middle by default); `frame`, `columns` and `rows`, to show one cell of a sprite sheet, counted across the rows from the top left; `flip_x` and `flip_y`; `smooth`, off by default so pixel art keeps square texels, on to blend them when scaled |
 | `tile_map_2d` | A grid of tiles cut from one sheet: `picture` and its `columns` and `rows`; `cells`, the painted tiles; `color`; `cell`, the size of one tile in units (1 by 1); `width` and `height`, the map in tiles (16 by 16); `smooth`; `solid` and `layer`, for collisions |
 

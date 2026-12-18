@@ -144,6 +144,74 @@ void tests::drawing_camera_background_fills_the_view ( check& report ) {
 
 }
 
+void tests::drawing_pixel_cameras_land_on_whole_pixels ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_output output;
+	drawing_seen seen;
+	lathe::view facts;
+	lathe::camera_2d lens;
+	lathe::sprite_2d hero;
+	lathe::shape_2d block;
+	world::store_handle path;
+
+	world::world_start ( game );
+	output.given = &seen;
+	output.shape = drawing_record;
+	output.picture = drawing_picture_record;
+	play::drawing_add ( plan, &output );
+	world::schedule_build ( plan );
+	facts.width = 320;
+	facts.height = 180;
+	stock::bytes_copy ( world::resource_add ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+
+	world::entity eye = drawing_entity ( game, 0.03, 0.01, 0.0 );
+	world::entity one = drawing_entity ( game, 0.3, 0.2, 0.0 );
+	world::entity two = drawing_entity ( game, -1.13, 0.47, 0.0 );
+
+	stock::bytes_copy ( world::world_add ( game, eye, game.types.camera_2d ), &lens, sizeof ( lathe::camera_2d ) );
+
+	uint8_t* cell = world::world_add ( game, one, game.types.sprite_2d );
+
+	stock::bytes_copy ( cell, &hero, sizeof ( lathe::sprite_2d ) );
+	world::store_text_set ( game.data, path, "art/hero.png" );
+	stock::bytes_copy ( cell, &path, 8 );
+	stock::bytes_copy ( world::world_add ( game, two, game.types.shape_2d ), &block, sizeof ( lathe::shape_2d ) );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+
+	auto whole = [ ] ( float value ) {
+
+		return stock::abs ( value - stock::round ( value ) ) < 0.001f;
+
+	};
+
+	report.expect ( seen.pictures.count ( ) == 1 && !whole ( seen.pictures [ 0 ].center [ 0 ] - seen.pictures [ 0 ].size [ 0 ] * 0.5f ), "without pixels set, a sprite lands where its place falls, between pixels" );
+
+	lens.pixels = 16.0f;
+	stock::bytes_copy ( world::world_write ( game, eye, game.types.camera_2d ), &lens, sizeof ( lathe::camera_2d ) );
+	seen.pictures.clear ( );
+	seen.shapes.clear ( );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+
+	if ( !report.expect ( seen.pictures.count ( ) == 1 && seen.shapes.count ( ) == 1, "a pixel camera draws the same things" ) )
+		return;
+
+	const code::module_picture& sprite = seen.pictures [ 0 ];
+	const lathe::shape& box = seen.shapes [ 0 ];
+
+	report.expect ( drawing_near ( sprite.size [ 0 ], 16.0f ), "at sixteen art pixels a unit and a view 180 high, one art pixel is one screen pixel, the whole step that comes nearest to showing ten units" );
+	report.expect ( whole ( sprite.center [ 0 ] - sprite.size [ 0 ] * 0.5f ) && whole ( sprite.center [ 1 ] - sprite.size [ 1 ] * 0.5f ) && whole ( box.center [ 0 ] - box.size [ 0 ] * 0.5f ) && whole ( box.center [ 1 ] - box.size [ 1 ] * 0.5f ), "and a sprite's and a shape's edges land on whole screen pixels" );
+
+	facts.height = 360;
+	facts.width = 641;
+	stock::bytes_copy ( world::resource_write ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+	seen.pictures.clear ( );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	report.expect ( seen.pictures.count ( ) == 1 && drawing_near ( seen.pictures [ 0 ].size [ 0 ], 32.0f ) && whole ( seen.pictures [ 0 ].center [ 0 ] - 16.0f ), "a view 360 high doubles every art pixel, still on whole pixels with an odd width" );
+
+}
+
 void tests::drawing_picture_record ( void* given, const code::module_picture& one ) {
 
 	drawing_seen& seen = *static_cast < drawing_seen* > ( given );
@@ -407,6 +475,7 @@ void tests::drawing_tests ( suite& into ) {
 
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
 	into.add ( "drawing_camera_background_fills_the_view", drawing_camera_background_fills_the_view );
+	into.add ( "drawing_pixel_cameras_land_on_whole_pixels", drawing_pixel_cameras_land_on_whole_pixels );
 	into.add ( "drawing_places_sprites_with_shapes", drawing_places_sprites_with_shapes );
 	into.add ( "drawing_sprites_stay_crisp_or_smooth", drawing_sprites_stay_crisp_or_smooth );
 	into.add ( "drawing_flipbooks_step_sprite_frames", drawing_flipbooks_step_sprite_frames );

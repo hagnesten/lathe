@@ -142,7 +142,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 		if ( !item.sprite ) {
 
-			output->shape ( output->given, drawing_shape ( in, item, camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) ) );
+			output->shape ( output->given, drawing_shape ( in, item, frame ) );
 
 			continue;
 
@@ -240,7 +240,33 @@ play::drawing_frame play::drawing_frame_of ( const drawing_camera& camera, float
 	made.width = width;
 	made.height = height;
 
+	if ( camera.pixels > 0.0f && camera.height > 0.0f ) {
+
+		float zoom = stock::max ( 1.0f, stock::round ( height / ( camera.height * camera.pixels ) ) );
+
+		made.scale = zoom * camera.pixels;
+		made.x = stock::round ( camera.x * made.scale ) / made.scale;
+		made.y = stock::round ( camera.y * made.scale ) / made.scale;
+		made.snap = true;
+
+	}
+
 	return made;
+
+}
+
+void play::drawing_snap ( const drawing_frame& view, float* center, const float* size ) {
+
+	if ( !view.snap )
+		return;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		float half = stock::round ( size [ i ] ) * 0.5f;
+
+		center [ i ] = stock::round ( center [ i ] - half ) + half;
+
+	}
 
 }
 
@@ -291,6 +317,9 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 
 	out.center [ 0 ] = view.left + view.width * 0.5f + static_cast < float > ( item.placed.position.x - view.x ) * scale + shift_x * c - shift_y * s;
 	out.center [ 1 ] = view.top + view.height * 0.5f - static_cast < float > ( item.placed.position.y - view.y ) * scale + shift_x * s + shift_y * c;
+
+	if ( out.angle == 0.0f )
+		drawing_snap ( view, out.center, out.size );
 
 	return true;
 
@@ -344,6 +373,7 @@ play::drawing_camera play::drawing_find_camera ( world::world& in ) {
 
 			stock::bytes_copy ( &height, cell, 4 );
 			stock::bytes_copy ( found.background, cell + 4, 16 );
+			stock::bytes_copy ( &found.pixels, cell + 20, 4 );
 			found.x = placed.position.x;
 			found.y = placed.position.y;
 			found.height = height > 0.0f ? height : DRAWING_HEIGHT;
@@ -364,12 +394,12 @@ float play::drawing_turn ( const stock::quaternion& rotation ) {
 
 }
 
-lathe::shape play::drawing_shape ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height ) {
+lathe::shape play::drawing_shape ( const world::world& in, const drawing_item& item, const drawing_frame& view ) {
 
 	lathe::shape made;
 	const uint8_t* cell = world::world_read ( in, item.one, in.types.shape_2d );
 	uint32_t kind = 0;
-	float scale = height / camera.height;
+	float scale = view.scale;
 
 	if ( cell ) {
 
@@ -379,11 +409,14 @@ lathe::shape play::drawing_shape ( const world::world& in, const drawing_item& i
 	}
 
 	made.kind = kind == lathe::SHAPE_2D_CIRCLE ? lathe::shape_kind::ELLIPSE : lathe::shape_kind::BOX;
-	made.center [ 0 ] = width * 0.5f + static_cast < float > ( item.placed.position.x - camera.x ) * scale;
-	made.center [ 1 ] = height * 0.5f - static_cast < float > ( item.placed.position.y - camera.y ) * scale;
+	made.center [ 0 ] = view.left + view.width * 0.5f + static_cast < float > ( item.placed.position.x - view.x ) * scale;
+	made.center [ 1 ] = view.top + view.height * 0.5f - static_cast < float > ( item.placed.position.y - view.y ) * scale;
 	made.size [ 0 ] = stock::abs ( item.placed.scale.x ) * scale;
 	made.size [ 1 ] = stock::abs ( item.placed.scale.y ) * scale;
 	made.angle = -drawing_turn ( item.placed.rotation );
+
+	if ( made.angle == 0.0f )
+		drawing_snap ( view, made.center, made.size );
 
 	return made;
 

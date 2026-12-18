@@ -219,6 +219,7 @@ namespace lathe {
 
 		float height = 10.0f;
 		vector4 background = { 0.0f, 0.0f, 0.0f, 0.0f };
+		float pixels = 0.0f;
 
 	};
 

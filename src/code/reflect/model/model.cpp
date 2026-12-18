@@ -588,6 +588,12 @@ void code::model_builtins ( model& into ) {
 	background.kind = model_kind::RECORD;
 	background.record = 2;
 	camera.fields.push ( stock::move ( background ) );
+
+	model_field pixels;
+
+	pixels.name = stock::text ( "pixels" );
+	pixels.kind = model_kind::FLOAT32;
+	camera.fields.push ( stock::move ( pixels ) );
 	into.types.push ( stock::move ( camera ) );
 
 	const char* solids [ 8 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d", "animation_3d", "post_3d", "sky_3d", "sound_3d" };
