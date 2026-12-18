@@ -2,6 +2,8 @@
 
 Every feature area of Unity 6 and Unreal Engine 5, row by row, with Lathe's answer to each. The rows follow the table of contents of the Unity 6 Manual, the Unity package list, the High Definition Render Pipeline manual and the table of contents of the Unreal Engine 5 documentation. Lathe is finished only when no row here is Partial or Missing.
 
+Sources, as checked on 2026-12-18: the Unity 6 Manual's top-level contents were read from docs.unity.com. The Unreal Engine 5 contents page is drawn by script and could not be read; single Unreal pages could, so the Unreal column comes from those pages and from public knowledge of Unreal Engine 5.6, and has not been checked entry by entry against the live contents.
+
 ## States
 
 | State | Meaning |
@@ -26,9 +28,17 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Import and export formats | 32 | 0 | 0 | 31 | 1 |
 | 2D | 32 | 0 | 0 | 32 | 0 |
 | Cameras | 17 | 0 | 0 | 17 | 0 |
-| Total | 270 | 3 | 11 | 252 | 4 |
+| Rendering | 46 | 0 | 0 | 45 | 1 |
+| Lighting | 28 | 0 | 0 | 28 | 0 |
+| Materials and shaders | 31 | 0 | 0 | 31 | 0 |
+| Post-processing | 13 | 0 | 0 | 13 | 0 |
+| Sky, water and volumes | 13 | 0 | 0 | 13 | 0 |
+| Terrain and foliage | 15 | 0 | 0 | 15 | 0 |
+| World building | 16 | 0 | 0 | 16 | 0 |
+| Visual effects | 18 | 0 | 0 | 18 | 0 |
+| Total | 450 | 3 | 11 | 431 | 5 |
 
-The remaining sections (rendering, lighting, materials, effects, animation, physics, sound, video, interface, AI, input, networking, world building, cinematics, platforms, tools, testing, languages, access, XR and services) are being added.
+The remaining sections (animation, physics, sound, video, interface, input, AI, gameplay frameworks, networking, cinematics, platforms, tools, testing, languages, access, XR and services) are being added.
 
 ## Editor: shell and views
 
@@ -279,7 +289,7 @@ The remaining sections (rendering, lighting, materials, effects, animation, phys
 | Fonts | TTF, OTF | TTF, OTF | Own TrueType and OpenType reader (6.4, 6.17) | Missing | |
 | Terrain height images | RAW heightmap import and export | Heightmap import and export | 16-bit PNG and RAW height images in and out of terrain (6.5, new) | Missing | |
 | Point clouds | - | LiDAR Point Cloud Plugin | PLY, LAS and XYZ point clouds, drawn with the splat path (6.5, 6.17, new for LAS and XYZ) | Missing | |
-| Gaussian splats | - | Gaussian Splats | Gaussian splat import and drawing (6.5) | Missing | |
+| Gaussian splats | - | - | Gaussian splat import and drawing (6.5) | Missing | |
 | Volume files | - | OpenVDB import to Sparse Volume Textures | OpenVDB reader into sparse volumes (6.5, new) | Missing | |
 | Light profile files | IES importer | IES Light Profiles | IES reader for light profiles (6.5) | Missing | |
 | Data tables | - | CSV and JSON import to Data Tables | CSV, JSON and XML into data tables bound to reflected structs (6.17) | Missing | |
@@ -344,3 +354,223 @@ The remaining sections (rendering, lighting, materials, effects, animation, phys
 | Rails and cranes | Cinemachine Spline Dolly | Camera Rig Rail, Camera Rig Crane | Rail rigs on splines (6.16) | Missing | |
 | 2D framing | Cinemachine Confiner 2D, Target Group | - | 2D rig with rooms, limits and group framing (6.16) | Missing | |
 | First-person view layer | - | First Person Rendering | A first-person layer with its own field of view and depth range (6.5, new) | Missing | |
+
+## Rendering
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Render pipelines | Universal Render Pipeline, High Definition Render Pipeline, Built-in Render Pipeline | Deferred renderer, forward renderer, mobile renderer | One renderer with quality tiers per device; there is no pipeline to choose (6.5, new for tiers) | Missing | |
+| Custom render pipelines | Scriptable Render Pipeline | - | The frame graph is data; modules add, replace and drop passes (6.3) | Missing | |
+| Render graph | Render Graph in URP and HDRP | Render Dependency Graph | Frame graph: passes declare reads and writes; barriers, memory reuse and unused passes dropped (6.3) | Missing | |
+| Custom passes | Renderer Features, Custom Pass | Scene View Extensions, post-process materials | Modules insert passes at named points of the frame graph (6.3, new) | Missing | |
+| Graphics interfaces | Direct3D 11 and 12, Vulkan, Metal, OpenGL ES, WebGL, WebGPU | Direct3D 11 and 12, Vulkan, Metal | Device layer on Vulkan, Direct3D 12, Metal and WebGPU (6.3, 2) | Missing | |
+| Bindless resources | Bindless in GPU Resident Drawer | Bindless resources | Bindless resource tables in the device layer (6.3) | Missing | |
+| Forward and deferred shading | Forward, Forward+, Deferred, Deferred+ | Deferred and forward shading | Visibility buffer with clustered lights; a forward path for glass, small devices and the web (6.5, new for the forward path) | Missing | |
+| GPU-driven drawing | GPU Resident Drawer, BatchRendererGroup | GPU Scene, instance culling | GPU-driven drawing in clusters (6.5) | Missing | |
+| Occlusion culling | Baked occlusion culling, GPU occlusion culling | Hardware occlusion queries, HZB occlusion, precomputed visibility | Two-pass hierarchical depth occlusion with nothing to bake (6.5) | Missing | |
+| Draw batching | SRP Batcher, static and dynamic batching, GPU instancing | Automatic instancing, merged draws | Bindless tables and instance lists make every draw part of a batch (6.3, 6.5) | Missing | |
+| Instanced meshes | RenderMeshInstanced, Entities Graphics | Instanced and Hierarchical Instanced Static Mesh | Instance lists drawn as clusters (6.5) | Missing | |
+| Virtualized geometry | - | Nanite | Virtual geometry: a cluster hierarchy built at cook time by Lathe's own simplifier, streamed by need (6.5) | Missing | |
+| Visibility buffer | - | Nanite visibility buffer | Visibility buffer (6.5) | Missing | |
+| Level of detail | LOD Group, Mesh LOD | Static Mesh LODs, automatic LOD generation | Classic LOD chains from Lathe's own simplifier as the fallback (6.5) | Missing | |
+| LOD transitions | LOD cross-fade, LOD bias | Dithered LOD transitions, LOD distance scale | Screen-size thresholds with dithered cross-fades and a per-view bias (6.5, new) | Missing | |
+| Far-distance merged geometry | - | Hierarchical LOD | Merged far versions of geometry in streaming cells (6.15) | Missing | |
+| Mesh simplification | Mesh LOD generation | Mesh reduction, Proxy Geometry tool | Lathe's own simplifier, also as an editor action (6.5) | Missing | |
+| Virtual texturing | Streaming Virtual Texturing | Streaming and Runtime Virtual Texturing | Virtual textures for terrain and large surfaces (6.5) | Missing | |
+| Texture streaming | Mipmap Streaming | Texture Streaming, texture pool | Mips streamed by screen need within a memory budget (6.5, 6.17, new) | Missing | |
+| Mesh streaming | - | Nanite streaming | Cluster pages streamed by need (6.5) | Missing | |
+| Mesh shaders | - | Mesh shader path in Nanite | Mesh shader path for clusters where the GPU has it; compute raster otherwise (6.5, new) | Missing | |
+| Variable rate shading | Variable Rate Shading | Variable Rate Shading | Shading-rate images from contrast and motion where supported (6.5, new) | Missing | |
+| Anti-aliasing | FXAA, SMAA, TAA, MSAA | TSR, TAA, FXAA, MSAA | Temporal anti-aliasing; MSAA on the forward path; a post-process edge filter (6.5, new for MSAA and the edge filter) | Missing | |
+| Temporal upscaling | Spatial-Temporal Post-processing | Temporal Super Resolution | Lathe's own temporal upscaler (6.5) | Missing | |
+| Vendor upscalers and frame generation | DLSS, FSR | DLSS, FSR, XeSS plugins | Vendor libraries are not linked; the own upscaler covers quality, and own frame interpolation covers generated frames (6.5, new for frame interpolation) | Missing | |
+| Dynamic resolution | Dynamic Resolution | Dynamic Resolution | Render scale moved each frame to hold the frame budget (6.5, new) | Missing | |
+| HDR display output | HDR Output | HDR display output | HDR output (6.5) | Missing | |
+| Color management | Linear color space, color gamut settings | Working Color Space, OpenColorIO | Linear rendering in a chosen working space; color transforms written here (6.5, new for working spaces) | Missing | |
+| Hardware ray tracing | Ray Tracing in HDRP | Hardware Ray Tracing | Ray-traced shadows, reflections and global light where the hardware has it (6.5) | Missing | |
+| Path tracer | Path Tracing in HDRP | Path Tracer | Path tracer for reference images, baking and stills (6.5) | Missing | |
+| Quality levels | Quality settings | Scalability settings | Quality tiers switchable while the game runs (6.5, new) | Missing | |
+| Settings per device | Platform quality settings, Device Filtering | Device Profiles | Device profiles choose tiers by GPU and platform (6.5, 6.17, new) | Missing | |
+| Pipeline warm-up | Shader warmup, PSO tracing | PSO Precaching, bundled PSO caches | Pipeline cache on disk; background compile with a fallback so no frame waits (6.3) | Missing | |
+| Stencil and custom depth | Stencil, Render Objects | Custom Depth-Stencil | Per-object stencil and a custom depth target in the frame graph (6.5, new) | Missing | |
+| Meshes | Mesh Renderer, Mesh Filter | Static Mesh Component | Mesh components (6.5) | Missing | |
+| Skinned meshes | Skinned Mesh Renderer | Skeletal Mesh Component | Skinned and morphing meshes (6.5) | Missing | |
+| Meshes built from code | Mesh API | Procedural Mesh Component, Dynamic Mesh Component | Meshes built from game code each tick or frame (6.5, new) | Missing | |
+| Lines and trails | Line Renderer, Trail Renderer | Cable Component, Niagara ribbons | Lines and trails through the effects graph's ribbons (6.5) | Missing | |
+| Decals | Decal Projector | Deferred Decals, DBuffer decals | Decals (6.5) | Missing | |
+| Impostors | Billboard Renderer, Billboard Asset | Impostor baker | Impostors baked at cook time (6.5) | Missing | |
+| Crowd drawing | - | Animation sharing, vertex animation textures | Crowds from animation textures (6.5) | Missing | |
+| Hair and fur | Hair package, HDRP hair shader | Groom strands | Hair strands (6.5) | Missing | |
+| Transparency order | Transparent sort, sorting priority | Translucency sort priority, Order Independent Translucency | Sorted transparency with an order-independent mode (6.5, new for the order-independent mode) | Missing | |
+| Debug views of the renderer | Rendering Debugger | Buffer Visualization, View Modes, Show Flags | Every debug view of the renderer in the scene view (6.18) | Missing | |
+| Screenshots | ScreenCapture | High Resolution Screenshot | Async readback for screenshots; tiled captures above screen size (6.3, new for tiles) | Missing | |
+| Several GPUs | - | Multi-GPU for nDisplay and the path tracer | Later: needs a second GPU, which this PC lacks | Later | |
+
+## Lighting
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Light types | Directional, Point, Spot, Area lights | Directional, Point, Spot, Rect and Sky Light | Sun, point, spot, area and sky (6.5) | Missing | |
+| Many lights | Forward+ and Deferred+ light lists | Clustered deferred lighting, MegaLights | Thousands of lights through clustered lists; stochastic many-light sampling in the ray-traced tier (6.5, new for sampling) | Missing | |
+| Physical light units | Physical light units in HDRP | Lux, candela and nits units | Physical units on every light and on the camera exposure (6.5, new) | Missing | |
+| Light profiles | IES profiles | IES Light Profiles | Light profiles (6.5) | Missing | |
+| Light cookies and functions | Light cookies | Light Functions | Light functions (6.5) | Missing | |
+| Light linking | Rendering Layers, light layers | Lighting Channels | Light layers through the filter matrix (6.5) | Missing | |
+| Cascaded shadows | Shadow cascades | Cascaded Shadow Maps | Cascades as the fallback for virtual shadow maps (6.5, new for the fallback) | Missing | |
+| Virtual shadow maps | - | Virtual Shadow Maps | Virtual shadow maps for every light type (6.5) | Missing | |
+| Contact shadows | Contact Shadows | Contact Shadows | Contact shadows (6.5) | Missing | |
+| Ray-traced shadows | Ray-traced shadows | Ray Traced Shadows | Ray-traced shadows (6.5) | Missing | |
+| Distance field shadows | - | Distance Field Soft Shadows | Distance-field shadows in the dynamic tier (6.5) | Missing | |
+| Capsule shadows | - | Capsule Shadows | Soft character shadows from capsule proxies (6.5, new) | Missing | |
+| Mesh distance fields | SDF Bake Tool | Mesh Distance Fields, Global Distance Field | Distance fields built at cook time (6.5) | Missing | |
+| Baked lightmaps | Progressive Lightmapper | GPU Lightmass, CPU Lightmass | Baked tier: lightmaps from Lathe's own path tracer (6.5) | Missing | |
+| Lightmap coordinates | Generate Lightmap UVs | Lightmap UV generation | Own chart unwrapping and packing for lightmap coordinates (6.5, new) | Missing | |
+| Light probes | Light Probes, Adaptive Probe Volumes | Volumetric Lightmaps | Probe volumes from the baker (6.5) | Missing | |
+| Lighting scenarios | APV Lighting Scenarios | Lighting Scenarios | Probe and lightmap sets per scenario, blended at run time (6.5, new) | Missing | |
+| Dynamic global illumination | Enlighten Realtime GI, screen-space and ray-traced GI | Lumen | Dynamic tier for any GPU: distance fields plus a surface cache (6.5) | Missing | |
+| Ray-traced global illumination | Ray-Traced Global Illumination | Lumen with hardware ray tracing | Ray-traced tier with reservoir resampling and Lathe's own denoiser (6.5) | Missing | |
+| Screen-space global illumination | Screen Space Global Illumination | Screen Space Global Illumination | Screen-space bounce as the lowest dynamic setting (6.5, new) | Missing | |
+| Ambient occlusion | SSAO, ray-traced AO | SSAO, distance field AO, ray-traced AO | Screen-space, distance-field and ray-traced ambient occlusion (6.5, new as a named row) | Missing | |
+| Reflection probes | Reflection Probes, Planar Reflection Probe | Sphere and Box Reflection Captures, Planar Reflections | Probes and planar reflections (6.5) | Missing | |
+| Screen-space reflections | Screen Space Reflection | Screen Space Reflections | Screen-space reflections (6.5) | Missing | |
+| Ray-traced reflections | Ray-Traced Reflections | Lumen reflections, ray-traced reflections | Ray-traced and distance-field reflections, picked per tier (6.5) | Missing | |
+| Sky lighting | Environment lighting, ambient probe | Sky Light with real-time capture | Sky light captured live from the atmosphere (6.5) | Missing | |
+| Emissive surfaces as lights | Emission with global illumination | Emissive materials in Lumen | Emissive materials feed every global light tier (6.5) | Missing | |
+| Bake view | Lighting window | Build Lighting, Lightmass settings | Light baking view in the 3D tools (6.18) | Missing | |
+| Baking on several machines | - | Swarm distributed Lightmass | A bake split across machines on the local network (6.5, new) | Missing | |
+
+## Materials and shaders
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Physically based surfaces | Lit shader: metallic and specular | Default Lit, physically based materials | Physically based surface model (6.5) | Missing | |
+| Special surface models | StackLit, Hair, Fabric, Eye shaders | Clear Coat, Cloth, Hair, Eye, Subsurface, Thin Translucent | Clear coat, cloth, skin, hair, eyes, glass and foliage (6.5) | Missing | |
+| Layered materials | StackLit, Layered Lit | Substrate, Material Layers | Material layers (6.5) | Missing | |
+| Subsurface scattering | Subsurface Scattering, Diffusion Profiles | Subsurface Profiles | Skin with subsurface profiles (6.5) | Missing | |
+| Glass and refraction | Transparent surfaces, refraction | Translucency, refraction | Glass with screen-space refraction (6.5) | Missing | |
+| Material graph | Shader Graph | Material Editor | Material graph that compiles to the shader language (6.5) | Missing | |
+| Graph functions | Sub Graphs | Material Functions | Subgraphs in the material graph (6.5) | Missing | |
+| Material instances | Material variants, MaterialPropertyBlock | Material Instances, dynamic material instances | Instances that override graph parameters, also from game code at run time (6.5) | Missing | |
+| Global material parameters | Global shader properties | Material Parameter Collections | Global material parameters set from game code (6.5, new) | Missing | |
+| Hand-written shaders | ShaderLab and HLSL | Custom nodes, USF shader files | Lathe's own shader language, `.shade` (6.3) | Missing | |
+| Shader compiler | Shader compilation with DXC | Shader compiler, ShaderCompileWorker | Own compiler: lexer, parser, checker, IR, optimizer; SPIR-V, DXIL and Metal text (6.3) | Missing | |
+| Shader variants | Shader keywords, variant stripping | Static switches, permutations | Variants by specialization (6.3) | Missing | |
+| Shader cache | Shader cache | Derived Data Cache for shaders | Cooked shaders cached by content hash (6.3, 6.17) | Missing | |
+| Background shader compile | Asynchronous shader compilation | Asynchronous shader compiling | Background compile with a fallback (6.3) | Missing | |
+| Compute shaders | Compute shaders | Global shaders, compute passes | Compute in the shader language (6.3) | Missing | |
+| Shader debugging | RenderDoc and PIX integration | RenderDoc plugin, shader debugging | The processor reference runs any shader step by step; pixel history in the frame debugger (6.3, 6.20) | Missing | |
+| Shaders checked without a driver | - | - | Every shader compared against the processor reference in the self-tests (6.3) | Missing | |
+| Textures | Texture import settings | Texture assets, texture groups | Texture kinds with cook settings (6.17) | Missing | |
+| Texture compression | BC, ASTC and ETC formats | BC, ASTC and ETC formats, Oodle Texture | Own BC1-7 and ASTC encoders; ETC2 added for older phones (6.17, new for ETC2) | Missing | |
+| Texture arrays, volumes and cubes | Texture2DArray, Texture3D, Cubemap | Texture arrays, volume textures, cube maps | Arrays, volumes and cubes in the device layer (6.3) | Missing | |
+| Procedural textures | - | Texture Graph | A texture graph that bakes textures from noise, shapes and filters (6.5, new) | Missing | |
+| Material baking | - | Material baking in Merge Actors | Bake a material graph to textures (6.5, new) | Missing | |
+| Vertex offsets | Vertex displacement in Shader Graph | World Position Offset | Vertex offsets in the material graph (6.5) | Missing | |
+| Displacement | Tessellation in HDRP | Nanite Tessellation, displacement | Displacement on virtual geometry (6.5, new) | Missing | |
+| Parallax mapping | Parallax Occlusion Mapping | Bump Offset, Parallax Occlusion Mapping | Parallax occlusion in the material graph (6.5, new) | Missing | |
+| Quality switches in materials | Shader LOD, quality keywords | Material Quality Level switch | Quality switch nodes tied to tiers (6.5, new) | Missing | |
+| Full-screen materials | Fullscreen Shader Graph | Post Process Materials | Post materials from the material graph (6.5) | Missing | |
+| Decal materials | Decal Shader Graph | Deferred Decal material domain | Decal materials (6.5) | Missing | |
+| Interface materials | UI Shader Graph | User Interface material domain | Interface materials from the graph (6.12, new) | Missing | |
+| Sprite materials | Sprite Lit and Unlit graphs | Paper 2D sprite materials | Sprite materials from the graph (6.4, 6.5) | Missing | |
+| Material cost view | Shader Graph preview | Material Stats, Material Analyzer | Instruction counts per target and a live preview in the graph (6.5, new) | Missing | |
+
+## Post-processing
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Post-process volumes | Volume framework | Post Process Volume | Post settings as volumes that blend by position (6.5, new for volumes) | Missing | |
+| Bloom | Bloom | Bloom, convolution bloom | Bloom (6.5) | Missing | |
+| Depth of field | Depth of Field | Cinematic Depth of Field | Depth of field (6.5) | Missing | |
+| Motion blur | Motion Blur | Motion Blur | Motion blur (6.5) | Missing | |
+| Exposure | Exposure: fixed, automatic, curve | Auto Exposure, Local Exposure | Exposure with automatic and local modes (6.5) | Missing | |
+| Tone mapping | Tonemapping: ACES, Neutral | Filmic tone mapper | Tone mapping (6.5) | Missing | |
+| Color grading | Color Adjustments, Channel Mixer, Lift Gamma Gain, Shadows Midtones Highlights, LUTs | Color Grading, LUTs | Grading with LUTs (6.5) | Missing | |
+| White balance | White Balance | White Balance | White balance in grading (6.5) | Missing | |
+| Lens effects | Chromatic Aberration, Vignette, Lens Distortion, Panini Projection | Chromatic Aberration, Vignette, Lens Distortion | Lens effects (6.5) | Missing | |
+| Lens flares | Lens Flare (SRP), Screen Space Lens Flare | Lens Flares | Lens flares, from sources and from the screen (6.5) | Missing | |
+| Film grain | Film Grain | Film Grain | Film grain (6.5) | Missing | |
+| Sharpening | Contrast Adaptive Sharpening | Tonemapper sharpen | Sharpening after the upscaler (6.5) | Missing | |
+| Custom post effects | Custom post-processing, Fullscreen Pass | Post Process Materials | Post materials (6.5) | Missing | |
+
+## Sky, water and volumes
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Physical sky | Physically Based Sky | Sky Atmosphere | Physical atmosphere (6.5) | Missing | |
+| Day and night | - | Sun Position Calculator, sky with time of day | Day and night with stars and moon (6.5) | Missing | |
+| Volumetric clouds | Volumetric Clouds | Volumetric Clouds | Volumetric clouds (6.5) | Missing | |
+| Height fog | Fog | Exponential Height Fog | Fog (6.5) | Missing | |
+| Volumetric fog | Volumetric fog, Local Volumetric Fog | Volumetric Fog, Local Fog Volumes | Volumetric fog with local volumes (6.5) | Missing | |
+| Light shafts | Volumetric light | Light Shafts | Light shafts (6.5) | Missing | |
+| Sparse volumes | - | Heterogeneous Volumes, Sparse Volume Textures | Smoke and fire volumes from the effects graph and OpenVDB files (6.5) | Missing | |
+| Ocean | Water System: ocean | Water: Ocean | Ocean with waves (6.5) | Missing | |
+| Rivers and lakes | Water System: river, pool | Water: River, Lake | Lakes and rivers on splines (6.5, 6.15) | Missing | |
+| Foam, caustics and deformers | Water foam, caustics, deformers | Water waves, caustics | Foam and caustics (6.5) | Missing | |
+| Buoyancy | Water surface queries | Buoyancy Component | Buoyancy (6.5, 6.9) | Missing | |
+| Underwater | Underwater rendering | Underwater post process | Underwater fog and post (6.5, new) | Missing | |
+| Water simulation | - | Water fluid simulation, shallow water | Living terrain water and the tick-side fluid solver (6.7) | Missing | |
+
+## Terrain and foliage
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Height terrain | Terrain | Landscape | Height terrain (6.5) | Missing | |
+| Sculpting and painting | Terrain Tools | Landscape Sculpt and Paint modes | Sculpt and paint tools (6.5, 6.18) | Missing | |
+| Terrain layers | Terrain Layers | Landscape layers and layer blending | Layers with virtual texturing (6.5) | Missing | |
+| Non-destructive terrain edits | - | Landscape Edit Layers | Edit layers on terrain that can be hidden, reordered and merged (6.5, new) | Missing | |
+| Terrain from brushes | - | Landmass brushes | Shape brushes blended into the height field (6.5, new) | Missing | |
+| Holes | Terrain holes | Landscape visibility mask | Holes (6.5) | Missing | |
+| Terrain splines | Splines package | Landscape Splines | Splines that cut, raise and paint terrain (6.15) | Missing | |
+| Erosion | Terrain Tools erosion | Water and Landmass erosion | Erosion in the procedural kit (6.7) | Missing | |
+| Large terrain | Neighbor terrains, tiles | Landscape in World Partition | Terrain streamed in cells (6.5, 6.15) | Missing | |
+| Terrain collision | Terrain Collider | Landscape collision | Height field shape (6.9) | Missing | |
+| Grass and details | Terrain details | Landscape Grass Types, Grass Tool | Grass in instanced clusters with wind (6.5) | Missing | |
+| Foliage painting | Paint Trees, details painting | Foliage Mode | Foliage painting in the 3D tools (6.5, 6.18) | Missing | |
+| Procedural foliage | - | Procedural Foliage Tool | Scattering rules in the placement graph (6.15) | Missing | |
+| Tree making | Tree Editor | SpeedTree integration | Lathe's own tree maker in the procedural kit (6.7, new) | Missing | |
+| Wind | Wind Zone | Wind Directional Source | Wind from the weather system (6.15) | Missing | |
+
+## World building
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Open world streaming | Additive scene loading by hand | World Partition | Streaming cells loaded by distance and need (6.15) | Missing | |
+| Loading by volume | Trigger-driven scene loading | Level Streaming Volumes | Streaming by volumes as well as by distance (6.15) | Missing | |
+| Conditional world layers | - | Data Layers | Layers of a world loaded by condition: story state, platform, editor-only (6.15, new) | Missing | |
+| Editing part of a big world | - | World Partition loading regions, minimap | A world map view of cells; load regions by box in the editor (6.15, 6.18, new) | Missing | |
+| Large coordinates | Floating origin by hand | Large World Coordinates | 64-bit positions and camera-relative drawing (6.15) | Missing | |
+| Moving origin | - | Origin rebasing | Moving reference frames (6.15) | Missing | |
+| Procedural placement | - | Procedural Content Generation framework | Placement graph (6.15) | Missing | |
+| Splines | Splines package | Spline Component | Splines for roads, rivers, fences and cables (6.15) | Missing | |
+| Meshes along splines | Spline Extrude, Spline Instantiate | Spline Mesh Component | Meshes swept and bent along splines (6.15) | Missing | |
+| Blockout | ProBuilder | Geometry brushes, Modeling Mode | Blockout brushes with boolean cuts (6.15) | Missing | |
+| Modeling in the editor | ProBuilder, Polybrush | Modeling Mode | Polygon editing, bevel, booleans and UV tools in the 3D tools; full modeling through the Kiln link (6.18, 6.17, new for polygon editing) | Missing | |
+| Mesh painting | Polybrush | Mesh Paint Mode | Vertex color and texture painting on meshes (6.18, new) | Missing | |
+| Mesh operations from code | - | Geometry Scripting | Mesh operations callable from game code and as actions (6.15, new) | Missing | |
+| Mesh view | Model import settings | Static Mesh Editor | A mesh view: collision, LOD, materials, sockets (6.18, new) | Missing | |
+| Modular snapping | ProGrids | Socket snapping | Snap points on patterns (6.18, new) | Missing | |
+| Cables | - | Cable Component | Ropes on splines (6.9, 6.15) | Missing | |
+
+## Visual effects
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| GPU particles | Visual Effect Graph | Niagara | Effects graph simulated on the GPU (6.5) | Missing | |
+| Processor particles | Particle System | Niagara CPU simulation, Cascade | Tick-side effects for outcomes that matter; processor simulation for small effects (6.5) | Missing | |
+| Ribbons and trails | Trails, VFX Graph strips | Niagara Ribbon renderer | Ribbons (6.5) | Missing | |
+| Mesh particles | Mesh output | Mesh renderer | Meshes (6.5) | Missing | |
+| Particle lights | Light output | Light renderer | Lights (6.5) | Missing | |
+| Particle decals | Decal output | Decal renderer | Decals (6.5) | Missing | |
+| Particle collision | Depth and distance field collision | Depth buffer and distance field collision | Collision with depth and distance fields (6.5) | Missing | |
+| Particle events | GPU events | Niagara events, Data Channels | Events between emitters and out to game code (6.5, new for game code) | Missing | |
+| Grid simulations | - | Simulation Stages, Grid 2D and 3D | Grid stages in the effects graph (6.5, 6.7, new) | Missing | |
+| Effect fluids | - | Niagara Fluids | Particle liquids and smoke (6.7) | Missing | |
+| Flipbook baking | Flipbook Player, texture sheet animation | SubUV, Niagara Flipbook baker | Flipbook playback, and baking 3D effects into sheets (6.5, new for baking) | Missing | |
+| Point caches | Point Cache Bake Tool | - | Point caches sampled from meshes (6.5, new) | Missing | |
+| Effects debugger | VFX Control, debug views | Niagara Debugger, FX Outliner | Counts, bounds, timings, pause and step per effect (6.5, 6.20, new) | Missing | |
+| Effect budgets | - | Effect Types, scalability | Budgets per effect type and tier (6.5, new) | Missing | |
+| Effect templates | VFX templates | Emitter and system templates | Effect templates in the content browser (6.5, new) | Missing | |
+| Effect parameters | Exposed properties | User Parameters | Effect fields bound to components (6.5) | Missing | |
+| Effects in the interface | - | Niagara UI Renderer | Effects drawn inside the interface (6.12, new) | Missing | |
+| 2D particles | Particle System in 2D | - | The same effects graph on flat content (6.4) | Missing | |
