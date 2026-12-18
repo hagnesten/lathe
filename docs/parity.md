@@ -22,7 +22,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 1 | 51 | 0 |
-| Core runtime | 21 | 3 | 11 | 7 | 0 |
+| Core runtime | 22 | 4 | 12 | 6 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 0 | 31 | 1 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 798 | 3 | 17 | 740 | 38 |
+| Total | 799 | 4 | 18 | 739 | 38 |
 
 ## Editor: shell and views
 
@@ -198,7 +198,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Math library | Mathematics | Core math types | Scalar functions are built (rounding, min and max, lerp, exact fmod and remainder, stepping, saturating conversions); vectors, matrices, quaternions, fixed point, SIMD and own sin, cos, exp, log and pow are not (6.1) | Partial | `scalar_rounding_matches_whole_number_arithmetic`, `scalar_fmod_is_exact`, `scalar_remainder_rounds_the_quotient_to_even`, `scalar_integer_conversions_saturate` |
 | Checksums and hashes | Hash128 | CRC, SHA-1, fast hashes | CRC-32, CRC-32C, Adler-32, SHA-1, SHA-256 and SHA-512 are built; a fast content hash is not (6.1) | Partial | `crc32_matches_the_published_check_values`, `crc32c_matches_the_rfc_3720_vectors`, `sha1_matches_the_fips_vectors`, `sha256_matches_the_fips_vectors`, `sha512_matches_the_fips_vectors` |
 | Base64 and hex text | .NET Convert | FBase64, hex helpers | Base64 in standard, URL and bare forms; hex (6.1) | Done | `base64_matches_the_rfc_4648_vectors`, `base64_url_and_bare_forms`, `base64_rejects_malformed_text`, `hex_round_trips_and_rejects_bad_digits` |
-| Compression | LZ4 and LZMA | Oodle Data, zlib | Lathe's own codecs: a fast one for loading and a strong one for packs (6.1) | Missing | |
+| Compression | LZ4 and LZMA | Oodle Data, zlib | DEFLATE with zlib and gzip framing is built, reading and writing; Lathe's own fast codec for loading and strong codec for packs are not (6.1) | Partial | `inflate_reads_hand_checked_streams`, `inflate_rejects_malformed_streams`, `deflate_writes_the_known_small_streams`, `deflate_round_trips_varied_data`, `inflate_survives_random_bytes` |
+| Child processes | System.Diagnostics.Process | Platform process creation | Child processes with exact argument quoting, captured output, fed input, time limits and kill on close; used by the build driver and version control (6.1, 5) | Done | `spawn_quotes_hostile_arguments_back_exactly`, `spawn_captures_a_megabyte_on_both_streams`, `spawn_waits_with_a_time_limit_and_kills`, `spawn_kills_children_when_their_parent_exits` |
 | File access | File APIs, async read manager | Platform file layer, pak mounting | Files, folders, safe replace, known places and memory mapping are built; async reads, the mount table of loose files and packs, and file watching are not (6.1) | Partial | `files_write_read_seek_and_truncate`, `whole_files_save_load_and_replace`, `folder_walks_visit_the_whole_tree_in_order`, `paths_longer_than_260_characters_work`, `maps_read_a_file_and_write_through_to_it` |
 | JSON | JsonUtility, JSON serialization | Json module | JSON reader and writer; reflected structs to and from JSON (6.1) | Missing | |
 | CSV, XML and INI | TextAsset parsing | CSV and XML parsers, config files | CSV, XML and INI readers and writers (6.1) | Missing | |
