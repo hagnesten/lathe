@@ -54,7 +54,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.listener = &state.hearing;
 	state.host.output.sound = hearing_output_cue;
 	hearing_start ( state.hearing, state.aloud );
-	bodies_add ( state.plan );
+	bodies_add ( state.plan, &state.in->types );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
 

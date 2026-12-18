@@ -52,6 +52,8 @@ namespace tests {
 
 	void bodies_editor_fits_a_collider_to_the_solid ( check& report );
 
+	void bodies_inspector_names_kinds_and_shapes ( check& report );
+
 	void bodies_tests ( suite& into );
 
 }

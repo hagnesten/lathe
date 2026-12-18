@@ -1,8 +1,11 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "workshop/actions/actions.h"
+#include "workshop/views/space/space.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
 #include "world/snapshots/snapshots.h"
@@ -23,7 +26,7 @@ void tests::bodies_bench_start ( bodies_bench& bench ) {
 
 	world::world_start ( bench.game );
 	bench.plan = world::schedule ( );
-	play::bodies_add ( bench.plan );
+	play::bodies_add ( bench.plan, &bench.game.types );
 	world::schedule_build ( bench.plan );
 	stock::bytes_copy ( world::resource_add ( bench.game, bench.game.types.tick ), step, 16 );
 
@@ -227,6 +230,10 @@ void tests::bodies_fall_and_rest_on_colliders ( check& report ) {
 	world::entity drum = bodies_solid ( game, -3.0, 2.0, 0.0, TYPES_COLLIDER_CYLINDER, true );
 
 	bodies_size ( game, ground, 20.0f, 1.0f, 20.0f );
+
+	int32_t system = world::schedule_find ( bench.plan, BODIES_SYSTEM );
+
+	report.expect ( system >= 0 && bench.plan.systems [ system ].when == world::phase::TICK && bench.plan.systems [ system ].writes.has ( game.types.position ) && bench.plan.systems [ system ].reads.has ( game.types.collider_3d ), "physics is one engine system on the tick that says what it reads and writes" );
 	bodies_run ( bench, 180 );
 
 	stock::vector3d at_crate = bodies_where ( game, crate );
@@ -455,6 +462,12 @@ void tests::bodies_outlines_follow_the_collider ( check& report ) {
 	report.expect ( play::bodies_collider_lines ( game, tile, lines ) && lines.count ( ) == 8, "a 2D box by four edges in its plane" );
 	report.expect ( !play::bodies_collider_lines ( game, bare, lines ), "and an entity with no collider has no outline" );
 
+	stock::list < graphics::mesh_line > drawn;
+	const double eye [ 3 ] = { 0.0, 0.0, 10.0 };
+
+	workshop::views_space_collider ( game, crate, eye, drawn );
+	report.expect ( drawn.count ( ) == 12 && drawn [ 0 ].color [ 1 ] > drawn [ 0 ].color [ 0 ], "the scene view draws a selected box collider as twelve green lines" );
+
 }
 
 void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
@@ -507,6 +520,35 @@ void tests::bodies_editor_fits_a_collider_to_the_solid ( check& report ) {
 
 }
 
+void tests::bodies_inspector_names_kinds_and_shapes ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t crate = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, crate, "rigid_body_3d.kind", "1" );
+	workshop::journal_set ( bench.doc, crate, "collider_3d.shape", "2" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = crate;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Kinematic" ) != nullptr, "the inspector shows a body's kind by name, as a choice" );
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Capsule" ) != nullptr, "and a collider's shape" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Gravity Scale" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "Angular Velocity" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "Bounce" ) != nullptr, "and names the fields in words" );
+
+}
+
 void tests::bodies_tests ( suite& into ) {
 
 	into.add ( "bodies_types_match_the_sdk", bodies_types_match_the_sdk );
@@ -519,5 +561,6 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_children_move_in_their_parents_frame", bodies_children_move_in_their_parents_frame );
 	into.add ( "bodies_outlines_follow_the_collider", bodies_outlines_follow_the_collider );
 	into.add ( "bodies_editor_fits_a_collider_to_the_solid", bodies_editor_fits_a_collider_to_the_solid );
+	into.add ( "bodies_inspector_names_kinds_and_shapes", bodies_inspector_names_kinds_and_shapes );
 
 }

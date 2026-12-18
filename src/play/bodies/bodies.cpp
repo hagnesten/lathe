@@ -12,7 +12,7 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
-void play::bodies_add ( world::schedule& plan ) {
+void play::bodies_add ( world::schedule& plan, const world::type_registry* types ) {
 
 	if ( world::schedule_find ( plan, BODIES_SYSTEM ) >= 0 )
 		return;
@@ -23,6 +23,22 @@ void play::bodies_add ( world::schedule& plan ) {
 	made.when = world::phase::TICK;
 	made.run = bodies_tick;
 	made.module = -1;
+
+	if ( types ) {
+
+		const int32_t reads [ 8 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children };
+		const int32_t writes [ 9 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d };
+
+		for ( int32_t type : reads )
+			if ( type >= 0 )
+				made.reads.push ( type );
+
+		for ( int32_t type : writes )
+			if ( type >= 0 )
+				made.writes.push ( type );
+
+	}
+
 	world::schedule_add ( plan, made );
 	plan.built = false;
 

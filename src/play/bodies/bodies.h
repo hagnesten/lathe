@@ -19,7 +19,7 @@
 
 namespace play {
 
-	void bodies_add ( world::schedule& plan );
+	void bodies_add ( world::schedule& plan, const world::type_registry* types = nullptr );
 
 	void bodies_tick ( world::system_context& context );
 
