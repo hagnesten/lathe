@@ -652,6 +652,9 @@
     <Filter Include="src\stock\formats\json">
       <UniqueIdentifier>{8D44A996-8B92-5C93-9C42-72B72F343DDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\formats\xml">
+      <UniqueIdentifier>{4D6B6DD7-2E07-0729-F3AB-326D6575B705}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math">
       <UniqueIdentifier>{BDE2A647-B62B-210D-DDDA-7DED1D421798}</UniqueIdentifier>
     </Filter>
@@ -903,6 +906,9 @@
     </Filter>
     <Filter Include="src\tests\window_tests">
       <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\xml_tests">
+      <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -1359,6 +1365,9 @@
     <ClCompile Include="src\stock\formats\json\json.cpp">
       <Filter>src\stock\formats\json</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\formats\xml\xml.cpp">
+      <Filter>src\stock\formats\xml</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\exponential\exponential.cpp">
       <Filter>src\stock\math\exponential</Filter>
     </ClCompile>
@@ -1586,6 +1595,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\window_tests\window_tests.cpp">
       <Filter>src\tests\window_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
+      <Filter>src\tests\xml_tests</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2108,6 +2120,9 @@
     <ClInclude Include="src\stock\formats\json\json.h">
       <Filter>src\stock\formats\json</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\formats\xml\xml.h">
+      <Filter>src\stock\formats\xml</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\double_double\double_double.h">
       <Filter>src\stock\math\double_double</Filter>
     </ClInclude>
@@ -2341,6 +2356,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\window_tests\window_tests.h">
       <Filter>src\tests\window_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\xml_tests\xml_tests.h">
+      <Filter>src\tests\xml_tests</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

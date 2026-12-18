@@ -1,6 +1,6 @@
 # Data formats
 
-`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON, CSV and INI are here; XML and the line format for scenes follow.
+`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON, CSV, INI and XML are here; the line format for scenes follows.
 
 ## JSON
 
@@ -94,3 +94,27 @@ A line that is none of these, an empty key, a section never closed, text after a
 ### Tests
 
 `csv_reads_fields_quotes_and_line_ends`, `csv_refuses_broken_quotes`, `csv_writes_and_reads_back`, `ini_reads_sections_keys_and_comments`, `ini_refuses_broken_lines`, `ini_writes_and_reads_back`, `tables_text_survive_damaged_input`.
+
+## XML
+
+`xml_read ( letters, size, document, options )` reads XML 1.0 and refuses anything that is not well formed. Like JSON, the document is one list of `xml_node`s (elements and texts, children linked by index, the root element at index 0), one list of `xml_attribute`s and one buffer of letters with every name, value and text unescaped and ended by a zero byte.
+
+| Call | Gives |
+| --- | --- |
+| `xml_name_of`, `xml_text_of` | An element's name, a text node's letters |
+| `xml_attribute_of ( document, node, name )` | An attribute's value, or null |
+| `xml_child ( document, node, name )` | The first child element with that name, or of any name when `name` is null |
+| `xml_next_named ( document, node )` | The next sibling element with the same name |
+| `xml_inner_text ( document, node, out )` | All text inside an element, in order |
+
+Each element also keeps its `line`, for messages from importers.
+
+What it reads: the XML declaration (only as the very first thing), comments, processing instructions (skipped), a DOCTYPE without declarations (skipped), elements, attributes in either quote, text, CDATA sections, the five predefined entities and decimal and hex character references. Text in one element between child elements becomes one text node, with comments taken out and CDATA joined in; text that is only white space is dropped unless `keep_blank_text` is set. Line ends become line feeds, and in attribute values tabs and line ends become spaces, as the standard says.
+
+What it refuses, with `problem`, `line` and `column`: invalid UTF-8 and characters XML does not allow, names that break the name rules, mismatched or missing end tags, a second root or text outside the root, an attribute given twice or without quotes, `<` in an attribute value, any entity other than the five, character references to characters XML does not allow, `--` inside a comment, `]]>` in text, and elements nested deeper than `depth_most` (256). A DOCTYPE with its own declarations is refused, so no entity can expand into more text.
+
+`xml_writer` writes documents: `xml_declaration`, `xml_begin ( to, name )`, `xml_write_attribute`, `xml_write_text` and `xml_end` (which closes an element with no content as `<name/>`). With `pretty` set, child elements go on their own lines indented by `indent` spaces, except inside an element that holds text, which stays on one line so its text is unchanged. Attribute values escape quotes, `<`, `>`, `&`, tabs and line ends; text escapes `<`, `>`, `&` and carriage returns.
+
+### Tests
+
+`xml_reads_elements_attributes_and_text`, `xml_refuses_what_is_not_well_formed`, `xml_writes_and_reads_back`, `xml_reports_where_it_failed`, `xml_survives_damaged_input`.
