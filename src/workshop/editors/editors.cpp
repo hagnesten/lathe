@@ -108,7 +108,7 @@ bool workshop::editors_open ( action_context& at, const action_values& given, ac
 
 	if ( !at.launch ) {
 
-		out.message = stock::text ( stock::writer ( ).add ( "Visual Studio would open with " ).add ( arguments ).get ( ) );
+		out.message = stock::text ( "Visual Studio would open with" );
 
 		return true;
 

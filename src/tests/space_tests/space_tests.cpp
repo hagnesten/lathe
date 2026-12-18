@@ -188,6 +188,7 @@ void tests::space_opens_code_in_visual_studio ( check& report ) {
 	report.expect ( whole.fine && whole.value == "\"C:/games/glean/glean.sln\"", "code_open opens the game's solution" );
 	report.expect ( one.fine && one.value == "/Edit \"C:/games/glean/rules.cpp\" /Command \"Edit.GoTo 42\"", "or one file at a line, in the Visual Studio already open" );
 	report.expect ( whole.message.starts ( "Visual Studio would open" ), "without the editor's window it only says what it would run, so tests open nothing" );
+	report.expect ( whole.message.find ( "glean.sln" ) < 0, "what it would run comes once, as its value, since MCP and lathe do write the value after the message" );
 	report.expect ( workshop::actions_find ( registry, "code_open" )->menu == "Game/Open in Visual Studio", "it is in the Game menu" );
 
 }
