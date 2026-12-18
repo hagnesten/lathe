@@ -58,6 +58,18 @@
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile">
+      <UniqueIdentifier>{1D662E2E-871D-1594-EFB7-7E2EB9BE34C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front">
+      <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\expand">
+      <UniqueIdentifier>{2E4AD06A-917C-3663-04CB-B47C7EBBF774}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\names">
+      <UniqueIdentifier>{4FB7CCD4-038A-2441-7002-D6BC429F5B9F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\live">
       <UniqueIdentifier>{C4CF31E8-5A9A-A728-9E22-F7D055A8E894}</UniqueIdentifier>
     </Filter>
@@ -1006,6 +1018,9 @@
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\compile_front_tests">
+      <UniqueIdentifier>{79A3DB1F-144D-DF95-BDA2-44E77DB9F941}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\containers_tests">
       <UniqueIdentifier>{89C965EC-1935-931A-F5FD-1725A221A05E}</UniqueIdentifier>
     </Filter>
@@ -1445,6 +1460,12 @@
     </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\expand\expand.cpp">
+      <Filter>src\code\compile\front\expand</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\names\names.cpp">
+      <Filter>src\code\compile\front\names</Filter>
     </ClCompile>
     <ClCompile Include="src\code\live\checks\checks.cpp">
       <Filter>src\code\live\checks</Filter>
@@ -2160,6 +2181,9 @@
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp">
+      <Filter>src\tests\compile_front_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp">
       <Filter>src\tests\containers_tests</Filter>
     </ClCompile>
@@ -2590,6 +2614,12 @@
     </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\expand\expand.h">
+      <Filter>src\code\compile\front\expand</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\names\names.h">
+      <Filter>src\code\compile\front\names</Filter>
     </ClInclude>
     <ClInclude Include="src\code\live\checks\checks.h">
       <Filter>src\code\live\checks</Filter>
@@ -3379,6 +3409,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h">
+      <Filter>src\tests\compile_front_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\containers_tests\containers_tests.h">
       <Filter>src\tests\containers_tests</Filter>

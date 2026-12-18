@@ -1,0 +1,228 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/memory/arena/arena.h"
+#include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
+#include "code/reflect/problems/problems.h"
+#include "code/reflect/tokens/tokens.h"
+#include "code/reflect/source/source.h"
+#include "code/reflect/constants/constants.h"
+#include "code/compile/front/names/names.h"
+
+#define EXPAND_PAINTED 0x20
+#define EXPAND_PLACEMARKER 0x40
+#define EXPAND_MOST_INCLUDES 200
+#define EXPAND_MOST_CONTEXTS 4096
+#define EXPAND_MOST_PIECES 2097152
+#define EXPAND_MOST_ERRORS 100
+#define EXPAND_MOST_PARAMETERS 256
+#define EXPAND_MOST_FILE_BYTES 268435456
+#define EXPAND_BUILT_IN "<built-in>"
+#define EXPAND_COMMAND_LINE "<command line>"
+
+namespace code {
+
+	enum class expand_builtin : uint8_t {
+
+		NONE,
+		FILE_NAME,
+		LINE,
+		COUNTER,
+		DATE,
+		TIME,
+		PRAGMA
+
+	};
+
+	struct piece {
+
+		const char* letters = "";
+		int32_t size = 0;
+		int32_t name = -1;
+		int32_t file = 0;
+		int32_t line = 0;
+		int32_t column = 0;
+		uint32_t mark = 0;
+		int16_t slot = -1;
+		token_kind kind = token_kind::END;
+		uint8_t flags = 0;
+
+	};
+
+	struct expand_file {
+
+		stock::text path;
+		stock::text folder;
+		source_file source;
+		int32_t found_in = -1;
+		bool once = false;
+
+	};
+
+	struct expand_macro {
+
+		int32_t name = -1;
+		int32_t first = 0;
+		int32_t count = 0;
+		int32_t parameters = 0;
+		int32_t file = 0;
+		int32_t line = 0;
+		bool function_like = false;
+		bool variadic = false;
+		bool active = false;
+		bool removed = false;
+		expand_builtin builtin = expand_builtin::NONE;
+
+	};
+
+	struct expand_level {
+
+		int32_t file = 0;
+		lexer state;
+		int32_t branches = 0;
+
+	};
+
+	struct expand_context {
+
+		int32_t first = 0;
+		int32_t count = 0;
+		int32_t at = 0;
+		int32_t macro = -1;
+		bool barrier = false;
+
+	};
+
+	struct expand_settings {
+
+		stock::list < stock::text > folders;
+		stock::list < stock::text > defines;
+		bool predefined = true;
+
+	};
+
+	struct expander {
+
+		name_table* names = nullptr;
+		stock::list < expand_file > files;
+		stock::list < expand_macro > macros;
+		stock::list < int32_t > macro_of;
+		stock::list < piece > bodies;
+		stock::list < expand_level > levels;
+		stock::list < source_branch > branches;
+		stock::list < expand_context > contexts;
+		stock::list < piece > pool;
+		stock::list < piece > held;
+		stock::list < piece > out;
+		stock::list < stock::text > folders;
+		stock::list < stock::text > included;
+		stock::arena made;
+		problems* report = nullptr;
+		int32_t counter = 0;
+		int32_t errors = 0;
+		int32_t main_file = 0;
+		int32_t last_line = 0;
+		int64_t produced = 0;
+		bool stopped = false;
+
+	};
+
+	const char* expand_predefined ( );
+
+	void expand_begin ( const expand_settings& settings, name_table& names, expander& into, problems& report );
+
+	bool expand_path ( const stock::text& path, const expand_settings& settings, name_table& names, expander& into, problems& report );
+
+	bool expand_text ( const char* name, const char* letters, int32_t size, const expand_settings& settings, name_table& names, expander& into, problems& report );
+
+	void expand_run_text ( expander& into, const char* name, const char* letters, int32_t size, bool keep );
+
+	int32_t expand_add_file ( expander& into, const stock::text& path, const char* letters, int32_t size );
+
+	bool expand_push_file ( expander& into, int32_t file, const piece* at );
+
+	void expand_run ( expander& into, bool keep );
+
+	void expand_problem ( expander& into, const piece& at, const char* message );
+
+	void expand_problem ( expander& into, const piece& at, const stock::writer& message );
+
+	void expand_warning ( expander& into, const piece& at, const stock::writer& message );
+
+	piece expand_piece ( expander& into, int32_t file, const token& one );
+
+	bool expand_file_token ( expander& into, piece& out );
+
+	void expand_read_line ( expander& into, stock::list < piece >& line );
+
+	bool expand_skipping ( const expander& into );
+
+	void expand_directive ( expander& into, const piece& hash, stock::list < piece >& line );
+
+	void expand_conditional ( expander& into, const piece& name, stock::list < piece >& line, bool skipping );
+
+	void expand_define ( expander& into, const stock::list < piece >& line );
+
+	void expand_undefine ( expander& into, const stock::list < piece >& line );
+
+	void expand_include ( expander& into, const piece& at, stock::list < piece >& line, bool next );
+
+	bool expand_include_path ( expander& into, const piece& at, const stock::list < piece >& line, int32_t first, stock::text& path, bool& angled );
+
+	bool expand_find_include ( expander& into, const stock::text& asked, bool angled, bool next, stock::text& found, int32_t& found_in );
+
+	bool expand_condition ( expander& into, const piece& at, stock::list < piece >& line, int32_t first );
+
+	int32_t expand_find ( const expander& into, int32_t name );
+
+	int32_t expand_new_macro ( expander& into, int32_t name );
+
+	bool expand_raw ( expander& into, piece& out, bool& from_context );
+
+	void expand_unread ( expander& into, const piece& one, bool from_context );
+
+	bool expand_next ( expander& into, piece& out );
+
+	bool expand_invoke ( expander& into, int32_t macro, const piece& name );
+
+	bool expand_arguments ( expander& into, const piece& name, const expand_macro& macro, stock::list < piece >& tokens, stock::list < int32_t >& starts );
+
+	void expand_substitute ( expander& into, const expand_macro& macro, const piece* body, int32_t count, const stock::list < piece >& tokens, const stock::list < int32_t >& starts, stock::list < piece >& out );
+
+	void expand_argument_range ( const stock::list < piece >& tokens, const stock::list < int32_t >& starts, int32_t slot, int32_t& first, int32_t& end );
+
+	void expand_paste_all ( expander& into, const piece& name, stock::list < piece >& list );
+
+	bool expand_paste ( expander& into, const piece& left, const piece& right, piece& out );
+
+	piece expand_stringize ( expander& into, const piece& at, const piece* tokens, int32_t count );
+
+	void expand_isolated ( expander& into, const piece* in, int32_t count, stock::list < piece >& out );
+
+	bool expand_push_context ( expander& into, const piece* items, int32_t count, int32_t macro, bool barrier, const piece& at );
+
+	bool expand_builtin_value ( expander& into, int32_t macro, const piece& name );
+
+	piece expand_made ( expander& into, const piece& at, const char* letters, int32_t size, token_kind kind );
+
+	piece expand_number ( expander& into, const piece& at, int64_t value );
+
+	bool piece_is ( const piece& one, const char* name );
+
+	bool piece_mark ( const piece& one, const char* mark );
+
+	stock::text piece_text ( const piece& one );
+
+	bool piece_same ( const piece& a, const piece& b );
+
+	constant_state expand_zero_value ( void* context, const char* name, int32_t size, int32_t depth, constant& out );
+
+	bool expand_known_builtin ( const char* letters, int32_t size );
+
+	bool expand_known_attribute ( const char* letters, int32_t size );
+
+	const char* expand_file_path ( const expander& into, int32_t file );
+
+}

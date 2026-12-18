@@ -12,6 +12,8 @@ Game code is C++ compiled by clang and linked by lld. Lathe does not ship either
 
 clang and lld must come from the same folder, so they are the same version.
 
+Lathe's own compiler and linker, `lathe cc`, are being built to replace both ([compiler.md](compiler.md)); until they build every sample, clang and lld stay the default.
+
 ## Where Lathe looks
 
 In this order; the first folder that holds both `clang.exe` and `lld-link.exe` is used.

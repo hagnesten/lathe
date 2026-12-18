@@ -1,0 +1,166 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/memory/arena/arena.h"
+
+#define NAMES_FIRST_SLOTS 1024
+#define NAMES_MOST 16777216
+
+namespace code {
+
+	enum keyword : int32_t {
+
+		KEYWORD_ALIGNAS,
+		KEYWORD_ALIGNOF,
+		KEYWORD_ASM,
+		KEYWORD_AUTO,
+		KEYWORD_BOOL,
+		KEYWORD_BREAK,
+		KEYWORD_CASE,
+		KEYWORD_CATCH,
+		KEYWORD_CHAR,
+		KEYWORD_CHAR8_T,
+		KEYWORD_CHAR16_T,
+		KEYWORD_CHAR32_T,
+		KEYWORD_CLASS,
+		KEYWORD_CONCEPT,
+		KEYWORD_CONST,
+		KEYWORD_CONSTEVAL,
+		KEYWORD_CONSTEXPR,
+		KEYWORD_CONSTINIT,
+		KEYWORD_CONST_CAST,
+		KEYWORD_CONTINUE,
+		KEYWORD_CO_AWAIT,
+		KEYWORD_CO_RETURN,
+		KEYWORD_CO_YIELD,
+		KEYWORD_DECLTYPE,
+		KEYWORD_DEFAULT,
+		KEYWORD_DELETE,
+		KEYWORD_DO,
+		KEYWORD_DOUBLE,
+		KEYWORD_DYNAMIC_CAST,
+		KEYWORD_ELSE,
+		KEYWORD_ENUM,
+		KEYWORD_EXPLICIT,
+		KEYWORD_EXPORT,
+		KEYWORD_EXTERN,
+		KEYWORD_FALSE,
+		KEYWORD_FLOAT,
+		KEYWORD_FOR,
+		KEYWORD_FRIEND,
+		KEYWORD_GOTO,
+		KEYWORD_IF,
+		KEYWORD_INLINE,
+		KEYWORD_INT,
+		KEYWORD_LONG,
+		KEYWORD_MUTABLE,
+		KEYWORD_NAMESPACE,
+		KEYWORD_NEW,
+		KEYWORD_NOEXCEPT,
+		KEYWORD_NULLPTR,
+		KEYWORD_OPERATOR,
+		KEYWORD_PRIVATE,
+		KEYWORD_PROTECTED,
+		KEYWORD_PUBLIC,
+		KEYWORD_REGISTER,
+		KEYWORD_REINTERPRET_CAST,
+		KEYWORD_REQUIRES,
+		KEYWORD_RETURN,
+		KEYWORD_SHORT,
+		KEYWORD_SIGNED,
+		KEYWORD_SIZEOF,
+		KEYWORD_STATIC,
+		KEYWORD_STATIC_ASSERT,
+		KEYWORD_STATIC_CAST,
+		KEYWORD_STRUCT,
+		KEYWORD_SWITCH,
+		KEYWORD_TEMPLATE,
+		KEYWORD_THIS,
+		KEYWORD_THREAD_LOCAL,
+		KEYWORD_THROW,
+		KEYWORD_TRUE,
+		KEYWORD_TRY,
+		KEYWORD_TYPEDEF,
+		KEYWORD_TYPEID,
+		KEYWORD_TYPENAME,
+		KEYWORD_UNION,
+		KEYWORD_UNSIGNED,
+		KEYWORD_USING,
+		KEYWORD_VIRTUAL,
+		KEYWORD_VOID,
+		KEYWORD_VOLATILE,
+		KEYWORD_WCHAR_T,
+		KEYWORD_WHILE,
+		KEYWORD_DECLSPEC,
+		KEYWORD_ATTRIBUTE,
+		KEYWORD_OFFSETOF,
+		KEYWORD_SQRTF,
+		KEYWORD_SQRT,
+		KEYWORD_INT64,
+		KEYWORD_FORCEINLINE,
+		KEYWORD_CDECL,
+		KEYWORD_STDCALL,
+		KEYWORD_RESTRICT,
+		KEYWORD_TRIVIALLY_COPYABLE,
+		KEYWORD_TRIVIALLY_DESTRUCTIBLE,
+		KEYWORD_MUL_OVERFLOW,
+		KEYWORD_ADD_OVERFLOW,
+		KEYWORD_SUB_OVERFLOW,
+		KEYWORD_EXPECT,
+		KEYWORD_UNREACHABLE,
+		KEYWORD_TRAP,
+		KEYWORD_BIT_CAST,
+		KEYWORD_FINAL,
+		KEYWORD_OVERRIDE,
+		KEYWORD_DEFINED,
+		KEYWORD_VA_ARGS,
+		KEYWORD_VA_OPT,
+		KEYWORD_HAS_INCLUDE,
+		KEYWORD_HAS_INCLUDE_NEXT,
+		KEYWORD_HAS_ATTRIBUTE,
+		KEYWORD_HAS_CPP_ATTRIBUTE,
+		KEYWORD_HAS_BUILTIN,
+		KEYWORD_HAS_FEATURE,
+		KEYWORD_PRAGMA_OPERATOR,
+		KEYWORD_COUNT
+
+	};
+
+	struct name_entry {
+
+		const char* letters = "";
+		int32_t size = 0;
+		uint32_t hash = 0;
+
+	};
+
+	struct name_table {
+
+		stock::list < int32_t > slots;
+		stock::list < name_entry > entries;
+		stock::arena letters;
+
+	};
+
+	extern const char* const names_keywords [ KEYWORD_COUNT ];
+
+	void names_start ( name_table& table );
+
+	uint32_t names_hash ( const char* letters, int32_t size );
+
+	int32_t names_intern ( name_table& table, const char* letters, int32_t size );
+
+	int32_t names_intern ( name_table& table, const char* letters );
+
+	int32_t names_find ( const name_table& table, const char* letters, int32_t size );
+
+	void names_grow ( name_table& table );
+
+	const char* names_letters ( const name_table& table, int32_t name );
+
+	int32_t names_size ( const name_table& table, int32_t name );
+
+	bool names_is ( const name_table& table, int32_t name, const char* letters );
+
+}

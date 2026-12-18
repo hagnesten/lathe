@@ -39,6 +39,8 @@
     <ClCompile Include="src\code\build\driver\driver.cpp" />
     <ClCompile Include="src\code\build\projects\projects.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
+    <ClCompile Include="src\code\compile\front\expand\expand.cpp" />
+    <ClCompile Include="src\code\compile\front\names\names.cpp" />
     <ClCompile Include="src\code\live\checks\checks.cpp" />
     <ClCompile Include="src\code\live\screen\screen.cpp" />
     <ClCompile Include="src\code\live\session\session.cpp" />
@@ -277,6 +279,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
+    <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
@@ -422,6 +425,8 @@
     <ClInclude Include="src\code\build\driver\driver.h" />
     <ClInclude Include="src\code\build\projects\projects.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
+    <ClInclude Include="src\code\compile\front\expand\expand.h" />
+    <ClInclude Include="src\code\compile\front\names\names.h" />
     <ClInclude Include="src\code\live\checks\checks.h" />
     <ClInclude Include="src\code\live\screen\screen.h" />
     <ClInclude Include="src\code\live\session\session.h" />
@@ -685,6 +690,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
+    <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
