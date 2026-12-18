@@ -75,6 +75,8 @@ namespace tests {
 
 	void gui_grids_wrap_tiles ( check& report );
 
+	void gui_pictures_show_in_tiles ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

@@ -1,0 +1,43 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "gpu/resources/resources.h"
+#include "gpu/device/device.h"
+
+#define PICTURES_SIDE 128
+#define PICTURES_MOST 256
+#define PICTURES_FILE_MOST 67108864ll
+
+namespace graphics {
+
+	struct picture_slot {
+
+		stock::text path;
+		gpu::texture texture;
+		int32_t width = 0;
+		int32_t height = 0;
+		stock::list < uint8_t > pixels;
+		bool failed = false;
+		bool waiting = false;
+		int64_t used = 0;
+
+	};
+
+	struct picture_cache {
+
+		stock::list < picture_slot > slots;
+		int64_t clock = 0;
+
+	};
+
+	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
+
+	bool pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
+
+	bool pictures_upload ( picture_cache& cache, gpu::device on, gpu::commands list );
+
+	void pictures_stop ( picture_cache& cache, gpu::device on );
+
+}

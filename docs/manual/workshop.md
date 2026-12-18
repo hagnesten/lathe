@@ -38,7 +38,7 @@ When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs th
 
 ![The Content view below the scene, showing Glean's project folder with its action file, project and scene](../media/content.png)
 
-The Content view (`src/workshop/views/content`) shows the open project's game folder, the one that holds its `project` folder. Each entry is a tile with an icon for its kind and its name, broken onto a second line at a dot or dash when it is long; folders come first, each group by name, and names starting with a dot are left out. The kinds come from the ending (`src/workshop/listing`): folder, project, scene, code (`.cpp`, `.h`, `.shade`), picture, sound, actions, replay, workspace, game and pattern files, and plain files.
+The Content view (`src/workshop/views/content`) shows the open project's game folder, the one that holds its `project` folder. Each entry is a tile with an icon for its kind, or for a picture (PNG, TGA, BMP) the picture itself shrunk to fit, and its name, broken onto a second line at a dot or dash when it is long; folders come first, each group by name, and names starting with a dot are left out. The kinds come from the ending (`src/workshop/listing`): folder, project, scene, code (`.cpp`, `.h`, `.shade`), picture, sound, actions, replay, workspace, game and pattern files, and plain files.
 
 | Do | Does |
 | --- | --- |

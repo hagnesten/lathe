@@ -28,7 +28,8 @@ namespace gui {
 		GRIP,
 		MENU_ITEM,
 		ICON,
-		TILE
+		TILE,
+		PICTURE
 
 	};
 

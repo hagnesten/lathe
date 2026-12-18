@@ -8,6 +8,7 @@
 #include "graphics/sprites/sprites.h"
 #include "graphics/shapes/shapes.h"
 #include "graphics/glyphs/glyphs.h"
+#include "graphics/pictures/pictures.h"
 
 #define CANVAS_DEPTH 32
 
@@ -36,6 +37,7 @@ namespace graphics {
 		shape_drawer shapes;
 		sprite_drawer sprites;
 		glyph_drawer text;
+		picture_cache pictures;
 		stock::list < canvas_item > items;
 		int32_t clips [ CANVAS_DEPTH ] [ 4 ] = { };
 		int32_t clip_depth = 0;
@@ -75,6 +77,8 @@ namespace graphics {
 	void canvas_line ( canvas& paint, float x0, float y0, float x1, float y1, float width, const float* color );
 
 	void canvas_sprite ( canvas& paint, gpu::texture page, const float* source, float x, float y, float width, float height, const float* tint );
+
+	bool canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height );
 
 	void canvas_text ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color );
 

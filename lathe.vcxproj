@@ -90,6 +90,7 @@
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
+    <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
@@ -454,6 +455,7 @@
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
+    <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />

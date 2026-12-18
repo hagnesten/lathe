@@ -130,6 +130,11 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 		paint_glyph ( one, style_color ( look, one.ink ), paint );
 
+	} else if ( one.kind == node_kind::PICTURE ) {
+
+		if ( !graphics::canvas_picture ( paint, one.words, one.x, one.y, one.width, one.height ) )
+			paint_glyph ( one, style_color ( look, one.ink ), paint );
+
 	} else if ( one.kind == node_kind::GRIP ) {
 
 		if ( one.hovered || one.pressed ) {

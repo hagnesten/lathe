@@ -13,3 +13,14 @@ int32_t gui::icon ( context& ui, const char* key, glyph shape, float size, tone 
 	return at;
 
 }
+
+int32_t gui::picture ( context& ui, const char* key, const char* path, float size, tone ink, int32_t index ) {
+
+	int32_t at = icon ( ui, key, glyph::PICTURE, size, ink, index );
+
+	ui.nodes [ at ].kind = node_kind::PICTURE;
+	ui.nodes [ at ].words = stock::text ( path ? path : "" );
+
+	return at;
+
+}

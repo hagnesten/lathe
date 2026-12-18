@@ -1,0 +1,146 @@
+#include "graphics/pictures/pictures.h"
+#include "gpu/frames/frames.h"
+#include "image/png/png.h"
+#include "image/tga/tga.h"
+#include "image/bmp/bmp.h"
+#include "image/convert/convert.h"
+#include "image/resize/resize.h"
+#include "os/files/files/files.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+
+int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path ) {
+
+	cache.clock++;
+
+	for ( int32_t at = 0; at < cache.slots.count ( ); at++ ) {
+
+		if ( cache.slots [ at ].path == path ) {
+
+			cache.slots [ at ].used = cache.clock;
+
+			return cache.slots [ at ].failed ? -1 : at;
+
+		}
+
+	}
+
+	if ( cache.slots.count ( ) >= PICTURES_MOST )
+		return -1;
+
+	picture_slot made;
+
+	made.path = path;
+	made.used = cache.clock;
+	made.failed = !pictures_load ( path, PICTURES_SIDE, made.width, made.height, made.pixels );
+
+	if ( !made.failed ) {
+
+		gpu::texture_desc desc;
+
+		desc.pixels = gpu::format::RGBA8_UNORM;
+		desc.width = made.width;
+		desc.height = made.height;
+		desc.name = "picture";
+		made.texture = gpu::texture_make ( on, desc );
+		made.failed = made.texture.value == 0;
+		made.waiting = !made.failed;
+
+	}
+
+	cache.slots.push ( stock::move ( made ) );
+
+	return cache.slots.back ( ).failed ? -1 : cache.slots.count ( ) - 1;
+
+}
+
+bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba ) {
+
+	stock::list < uint8_t > bytes;
+	int64_t size = 0;
+	image::picture read;
+	image::picture plain;
+
+	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || os::file_load ( path, bytes ) != os::file_error::NONE )
+		return false;
+
+	bool fine = image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
+
+	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+		return false;
+
+	width = plain.width;
+	height = plain.height;
+
+	if ( width > side || height > side ) {
+
+		float scale = static_cast < float > ( side ) / static_cast < float > ( stock::max ( width, height ) );
+		image::picture smaller;
+
+		width = stock::max ( 1, static_cast < int32_t > ( static_cast < float > ( width ) * scale + 0.5f ) );
+		height = stock::max ( 1, static_cast < int32_t > ( static_cast < float > ( height ) * scale + 0.5f ) );
+
+		if ( !image::resize ( plain, width, height, image::filter::BOX, smaller ) )
+			return false;
+
+		plain = stock::move ( smaller );
+
+	}
+
+	rgba.clear ( );
+	rgba.add ( plain.pixels, static_cast < int32_t > ( plain.bytes ( ) ) );
+
+	return true;
+
+}
+
+bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::commands list ) {
+
+	bool fine = true;
+
+	for ( picture_slot& slot : cache.slots ) {
+
+		if ( !slot.waiting )
+			continue;
+
+		int64_t bytes = static_cast < int64_t > ( slot.width ) * slot.height * 4;
+		gpu::upload_slice room = gpu::upload ( on, bytes );
+
+		if ( !room.write ) {
+
+			slot.failed = true;
+			slot.waiting = false;
+			fine = false;
+
+			continue;
+
+		}
+
+		stock::bytes_copy ( room.write, slot.pixels.data ( ), bytes );
+
+		gpu::texture_copy region;
+
+		region.buffer_offset = room.offset;
+		region.row_pixels = slot.width;
+		region.rows = slot.height;
+		region.width = slot.width;
+		region.height = slot.height;
+		fine = gpu::copy_to_texture ( list, room.from, slot.texture, region ) && fine;
+		slot.waiting = false;
+		slot.pixels.clear ( );
+
+	}
+
+	return fine;
+
+}
+
+void graphics::pictures_stop ( picture_cache& cache, gpu::device on ) {
+
+	for ( picture_slot& slot : cache.slots )
+		if ( slot.texture.value )
+			gpu::texture_destroy ( on, slot.texture );
+
+	cache = picture_cache ( );
+
+}

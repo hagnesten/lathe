@@ -6,11 +6,11 @@
 #define TILE_NONE 0
 #define TILE_PICKED 1
 #define TILE_OPENED 2
-#define TILE_ICON 40.0f
+#define TILE_ICON 44.0f
 
 namespace gui {
 
-	int32_t tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index = 0 );
+	int32_t tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index = 0, const char* shown = nullptr );
 
 	stock::text tile_lines ( const context& ui, const stock::text& words, float room );
 

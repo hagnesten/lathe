@@ -39,6 +39,7 @@ bool graphics::canvas_start ( canvas& paint, gpu::device on, gpu::format target 
 
 void graphics::canvas_stop ( canvas& paint ) {
 
+	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
 	glyphs_end ( paint.text );
@@ -219,6 +220,24 @@ void graphics::canvas_sprite ( canvas& paint, gpu::texture page, const float* so
 
 }
 
+bool graphics::canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height ) {
+
+	int32_t at = pictures_find ( paint.pictures, paint.on, path );
+
+	if ( at < 0 || width <= 0.0f || height <= 0.0f )
+		return false;
+
+	const picture_slot& slot = paint.pictures.slots [ at ];
+	float scale = stock::min ( width / static_cast < float > ( slot.width ), height / static_cast < float > ( slot.height ) );
+	float shown_width = stock::round ( static_cast < float > ( slot.width ) * scale );
+	float shown_height = stock::round ( static_cast < float > ( slot.height ) * scale );
+
+	canvas_sprite ( paint, slot.texture, nullptr, x + stock::round ( ( width - shown_width ) * 0.5f ), y + stock::round ( ( height - shown_height ) * 0.5f ), shown_width, shown_height, nullptr );
+
+	return true;
+
+}
+
 void graphics::canvas_text ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color ) {
 
 	float place_x = 0.0f;
@@ -293,7 +312,10 @@ void graphics::canvas_transform_pop ( canvas& paint ) {
 
 bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 
-	return glyphs_upload ( paint.text, list );
+	bool letters = glyphs_upload ( paint.text, list );
+	bool pictures = pictures_upload ( paint.pictures, paint.on, list );
+
+	return letters && pictures;
 
 }
 

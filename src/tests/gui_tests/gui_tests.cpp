@@ -11,6 +11,10 @@
 #include "gui/widgets/grip/grip.h"
 #include "gui/widgets/menu/menu.h"
 #include "gui/widgets/tile/tile.h"
+#include "image/png/png.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "gui/paint/paint.h"
 #include "gui/layout/layout.h"
 #include "graphics/offscreen/offscreen.h"
@@ -901,6 +905,103 @@ void tests::gui_grids_wrap_tiles ( check& report ) {
 
 }
 
+void tests::gui_pictures_show_in_tiles ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-pictures", root ) != os::file_error::NONE ) {
+
+		gpu::device_close ( on );
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	image::picture red;
+	stock::list < uint8_t > bytes;
+	stock::text path = stock::path_join ( root, "red.png" );
+	stock::text junk = stock::path_join ( root, "junk.png" );
+
+	red.create ( 16, 8, image::layout::RGBA8 );
+
+	for ( int32_t i = 0; i < 16 * 8; i++ ) {
+
+		red.pixels [ i * 4 + 0 ] = 255;
+		red.pixels [ i * 4 + 1 ] = 0;
+		red.pixels [ i * 4 + 2 ] = 0;
+		red.pixels [ i * 4 + 3 ] = 255;
+
+	}
+
+	image::png_write ( red, bytes );
+	os::file_replace ( path, bytes );
+	os::file_replace ( junk, "not a picture", 13 );
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+	gui_picture picture;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	for ( int32_t frame = 0; frame < 2; frame++ ) {
+
+		gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, nowhere );
+		gui::size ( ui, gui::column ( ui, "holder" ), 300.0f, 0.0f );
+		gui::grid ( ui, "grid", 128.0f, 108.0f, 4.0f );
+		gui::tile ( ui, "red", "red.png", gui::glyph::PICTURE, false, 0, path.get ( ) );
+		gui::tile ( ui, "junk", "junk.png", gui::glyph::PICTURE, false, 1, junk.get ( ) );
+		gui::end ( ui );
+		gui::end ( ui );
+		gui::nodes_end ( ui );
+
+	}
+
+	picture.ui = &ui;
+
+	bool drawn = graphics::offscreen_draw ( on, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, clear, gui_picture_fill, &picture, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+	if ( !report.expect ( drawn, drawn ? "the tiles draw on the reference" : why.get ( ) ) )
+		return;
+
+	stock::list < gui::node > shown;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::PICTURE )
+			shown.push ( one );
+
+	if ( !report.expect ( shown.count ( ) == 2, "a picture's tile shows the picture in place of an icon" ) )
+		return;
+
+	auto at = [ & ] ( float x, float y ) {
+
+		const uint8_t* pixel = pixels.data ( ) + ( static_cast < int64_t > ( y ) * GUI_TEST_WIDTH + static_cast < int64_t > ( x ) ) * 4;
+
+		return pixel [ 0 ] > 240 && pixel [ 1 ] < 16 && pixel [ 2 ] < 16;
+
+	};
+
+	const gui::node& good = shown [ 0 ];
+	const gui::node& bad = shown [ 1 ];
+	float middle_x = good.x + good.width * 0.5f;
+	float middle_y = good.y + good.height * 0.5f;
+
+	report.expect ( at ( middle_x, middle_y ) && at ( good.x + 2.0f, middle_y ) && at ( good.x + good.width - 3.0f, middle_y ), "the picture fills its square's width" );
+	report.expect ( !at ( middle_x, good.y + 3.0f ) && !at ( middle_x, good.y + good.height - 3.0f ), "keeping its shape, half as tall as it is wide" );
+	report.expect ( !at ( bad.x + bad.width * 0.5f, bad.y + bad.height * 0.5f ), "a file that does not read as a picture shows the picture icon" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -917,5 +1018,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_blocking_overlays_hold_the_pointer", gui_blocking_overlays_hold_the_pointer );
 	into.add ( "gui_tabs_shrink_to_fit", gui_tabs_shrink_to_fit );
 	into.add ( "gui_grids_wrap_tiles", gui_grids_wrap_tiles );
+	into.add ( "gui_pictures_show_in_tiles", gui_pictures_show_in_tiles );
 
 }

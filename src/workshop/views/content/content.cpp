@@ -50,7 +50,7 @@ void workshop::views_content ( shell& made ) {
 	for ( int32_t i = 0; i < made.content_entries.count ( ); i++ ) {
 
 		const listing_entry& one = made.content_entries [ i ];
-		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i );
+		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
 
 		if ( done == TILE_PICKED )
 			made.content_picked = one.path;

@@ -5,7 +5,7 @@
 #include "gui/paint/paint.h"
 #include "stock/strings/writer/writer.h"
 
-int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index ) {
+int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape, bool selected, int32_t index, const char* shown ) {
 
 	int32_t at = nodes_add ( ui, node_kind::TILE, key, index );
 	bool started = ui.pointer.down && !ui.was_down;
@@ -30,7 +30,11 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 	stock::text lines = room > 0.0f ? tile_lines ( ui, stock::text ( words ? words : "" ), room ) : stock::text ( words ? words : "" );
 
 	nodes_push ( ui, at );
-	icon ( ui, "icon", shape, TILE_ICON, selected ? tone::ACCENT_TEXT : tone::TEXT_DIM );
+
+	if ( shown && shown [ 0 ] )
+		picture ( ui, "icon", shown, TILE_ICON, selected ? tone::ACCENT_TEXT : tone::TEXT_DIM );
+	else
+		icon ( ui, "icon", shape, TILE_ICON, selected ? tone::ACCENT_TEXT : tone::TEXT_DIM );
 
 	int32_t name = label ( ui, words, selected ? tone::ACCENT_TEXT : tone::TEXT );
 
