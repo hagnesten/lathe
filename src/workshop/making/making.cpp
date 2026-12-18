@@ -3,14 +3,19 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/listing/listing.h"
 #include "models/gltf/gltf.h"
+#include "os/files/files/files.h"
+#include "image/png/png.h"
+#include "image/jpeg/jpeg.h"
+#include "image/tga/tga.h"
+#include "image/bmp/bmp.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::making_register ( action_registry& registry ) {
 
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light" };
+	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "sky", "sprite" };
 	stock::list < action_argument > made_of;
-	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a solid, a 3D camera, a sun (light), a point light or a spot light", true, nullptr );
+	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a solid, a 3D camera, a sun (light), a point light, a spot light, a sky or a sprite card", true, nullptr );
 	action_definition made;
 	stock::text why;
 
@@ -21,9 +26,9 @@ void workshop::making_register ( action_registry& registry ) {
 	made_of.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
 	made.name = stock::text ( "entity_create_3d" );
 	made.title = stock::text ( "Create 3D object" );
-	made.description = stock::text ( "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle or a spot light aimed down at it. It is selected and is one step." );
+	made.description = stock::text ( "Makes a named entity ready for a 3D scene: a solid standing on the ground, a camera looking at the middle from above, a sun shining down at a slant, a point light hanging over the middle, a spot light aimed down at it, a sky, or an upright sprite card. It is selected and is one step." );
 	made.menu = stock::text ( "Entity/3D object" );
-	made.keywords = stock::text ( "cube sphere plane cylinder cone camera light sun point spot lamp bulb torch mesh solid primitive add new" );
+	made.keywords = stock::text ( "cube sphere plane cylinder cone camera light sun point spot lamp bulb torch sky skybox sprite card billboard mesh solid primitive add new" );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
 	made.journaled = true;
 	made.arguments = made_of;
@@ -41,6 +46,65 @@ void workshop::making_register ( action_registry& registry ) {
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
 	made.run = making_model;
 	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A PNG, JPEG, TGA or BMP picture in the game's folder, relative to it", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
+	made.name = stock::text ( "entity_create_sprite" );
+	made.title = stock::text ( "Create sprite from picture" );
+	made.description = stock::text ( "Makes an entity named after a picture file that shows it as an upright card in the 3D scene, one meter high, lit and casting its shape as a shadow. It is selected and is one step." );
+	made.keywords = stock::text ( "sprite picture png card billboard flat place add" );
+	made.run = making_sprite;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::making_sprite ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* path = given.get ( "path" );
+	uint64_t parent = actions_id ( given.get ( "parent" ) );
+	stock::text root = browsing_root ( *at.game );
+	stock::text relative;
+	stock::list < uint8_t > bytes;
+	image::picture read;
+
+	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "the picture must be a file inside the game's folder, " ).add ( root ).get ( ) );
+
+		return false;
+
+	}
+
+	bool readable = os::file_load ( stock::path_join ( root, relative ), bytes ) == os::file_error::NONE && ( image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK );
+
+	if ( !readable || read.height <= 0 ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "the picture cannot be read: " ).add ( relative ).get ( ) );
+
+		return false;
+
+	}
+
+	uint64_t id = journal_create ( *at.doc );
+	stock::text named = stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).get ( ) );
+	stock::text placed = stock::text ( stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).get ( ) );
+	stock::writer size;
+
+	size.fixed ( static_cast < double > ( read.width ) / static_cast < double > ( read.height ), 3 ).add ( " 1" );
+
+	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && journal_set ( *at.doc, id, "position.value", "0 0 0" ) && journal_set ( *at.doc, id, "sprite_3d.picture", placed.get ( ) ) && journal_set ( *at.doc, id, "sprite_3d.size", size.get ( ) ) && journal_set ( *at.doc, id, "sprite_3d.facing", "2" );
+
+	if ( fine && parent )
+		fine = journal_move ( *at.doc, id, parent, 0 );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( read.width ).letter ( 'x' ).number ( read.height ).get ( ) );
+
+	return true;
 
 }
 
@@ -107,7 +171,7 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 
 int32_t workshop::making_kind ( const char* name ) {
 
-	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light" };
+	const char* kinds [ MAKING_KINDS ] = { "cube", "sphere", "plane", "cylinder", "cone", "camera", "light", "point_light", "spot_light", "sky", "sprite" };
 
 	for ( int32_t i = 0; i < MAKING_KINDS; i++ )
 		if ( name && stock::equal ( name, kinds [ i ] ) )
@@ -119,13 +183,13 @@ int32_t workshop::making_kind ( const char* name ) {
 
 bool workshop::making_object ( action_context& at, const action_values& given, action_result& out ) {
 
-	const char* titles [ MAKING_KINDS ] = { "\"Cube\"", "\"Sphere\"", "\"Plane\"", "\"Cylinder\"", "\"Cone\"", "\"Camera\"", "\"Sun\"", "\"Point light\"", "\"Spot light\"" };
+	const char* titles [ MAKING_KINDS ] = { "\"Cube\"", "\"Sphere\"", "\"Plane\"", "\"Cylinder\"", "\"Cone\"", "\"Camera\"", "\"Sun\"", "\"Point light\"", "\"Spot light\"", "\"Sky\"", "\"Sprite\"" };
 	int32_t kind = making_kind ( given.get ( "kind" ) );
 	uint64_t parent = actions_id ( given.get ( "parent" ) );
 
 	if ( kind < 0 ) {
 
-		out.message = stock::text ( "the kind is cube, sphere, plane, cylinder, cone, camera, light, point_light or spot_light" );
+		out.message = stock::text ( "the kind is cube, sphere, plane, cylinder, cone, camera, light, point_light, spot_light, sky or sprite" );
 
 		return false;
 
@@ -155,6 +219,14 @@ bool workshop::making_object ( action_context& at, const action_values& given, a
 	} else if ( kind == MAKING_SUN + 1 ) {
 
 		fine = fine && journal_set ( *at.doc, id, "position.value", "0 2.5 0" ) && journal_set ( *at.doc, id, "light_3d.kind", "1" ) && journal_set ( *at.doc, id, "light_3d.color", "1 0.86 0.66 1" ) && journal_set ( *at.doc, id, "light_3d.intensity", "1.5" ) && journal_set ( *at.doc, id, "light_3d.range", "8" );
+
+	} else if ( kind == MAKING_SKY ) {
+
+		fine = fine && journal_set ( *at.doc, id, "sky_3d.intensity", "1" );
+
+	} else if ( kind == MAKING_SPRITE ) {
+
+		fine = fine && journal_set ( *at.doc, id, "position.value", "0 0 0" ) && journal_set ( *at.doc, id, "sprite_3d.facing", "2" ) && journal_set ( *at.doc, id, "sprite_3d.color", "0.82 0.82 0.84 1" );
 
 	} else {
 

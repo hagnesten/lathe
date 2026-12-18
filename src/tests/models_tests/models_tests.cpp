@@ -1009,6 +1009,28 @@ void tests::models_place_and_ship_from_files ( check& report ) {
 
 	ship::ship_scene_files ( stock::text ( "lathe scene 1\n@1 entity\n@1 model_3d.path \"art/crate.glb\"\n@2 entity\n@2 model_3d.path \"art/crate.glb\"\n@2 name.value \"x\"\n" ), named );
 	report.expect ( named.count ( ) == 1 && named [ 0 ] == "art/crate.glb", "shipping lists each model a scene names once" );
+
+	image::picture tall;
+	stock::list < uint8_t > png;
+
+	tall.create ( 32, 64, image::layout::RGBA8 );
+	image::png_write ( tall, png );
+	os::file_replace ( stock::path_join ( root, stock::text ( "art/tree.png" ) ), png.data ( ), png.count ( ) );
+
+	workshop::action_result card = workshop::actions_command ( registry, at, "entity_create_sprite path=\"art/tree.png\"" );
+	world::entity sprite = card.fine ? world::scenes_find ( bench.game, workshop::actions_id ( card.value.get ( ) ) ) : world::entity ( );
+	float size [ 2 ] = { };
+	uint32_t facing = 0;
+
+	if ( sprite.valid ( ) ) {
+
+		stock::bytes_copy ( size, world::world_read ( bench.game, sprite, bench.game.types.sprite_3d ) + 24, 8 );
+		stock::bytes_copy ( &facing, world::world_read ( bench.game, sprite, bench.game.types.sprite_3d ) + 40, 4 );
+
+	}
+
+	report.expect ( sprite.valid ( ) && stock::abs ( size [ 0 ] - 0.5f ) < 0.001f && size [ 1 ] == 1.0f && facing == TYPES_SPRITE_UPRIGHT, card.message.empty ( ) ? "entity_create_sprite makes an upright card as wide for its height as the picture" : card.message.get ( ) );
+	report.expect ( !workshop::actions_command ( registry, at, "entity_create_sprite path=\"art/broken.glb\"" ).fine, "a file that is not a picture is refused" );
 	os::folder_remove_tree ( root );
 
 }
