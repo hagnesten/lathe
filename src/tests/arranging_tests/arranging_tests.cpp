@@ -76,6 +76,10 @@ void tests::arranging_saves_and_uses_workspaces ( check& report ) {
 	report.expect ( saved.fine && os::file_exists ( stock::path_join ( at.workspaces, "Mine.workspace" ) ) && layout.name == "Mine", saved.message.get ( ) );
 	report.expect ( !workshop::actions_command ( registry, at, "workspace_save name=2D" ).fine && !workshop::actions_command ( registry, at, "workspace_save name=../out" ).fine, "a built-in name or one that is not a plain file name is refused" );
 
+	workshop::action_result last = workshop::actions_command ( registry, at, "workspace_save name=last" );
+
+	report.expect ( !last.fine && !workshop::actions_command ( registry, at, "workspace_save name=Last" ).fine && !os::file_exists ( stock::path_join ( at.workspaces, "last.workspace" ) ) && layout.name == "Mine", "last is refused in any case, since the window keeps its own arrangement under that name and would write over it" );
+
 	workshop::action_result code = workshop::actions_command ( registry, at, "workspace_use name=Code" );
 
 	report.expect ( code.fine && layout.name == "Code" && docking_group_of ( layout, workshop::dock_view::CONSOLE ) != docking_group_of ( layout, workshop::dock_view::CODE ), "workspace_use switches to a built-in workspace" );

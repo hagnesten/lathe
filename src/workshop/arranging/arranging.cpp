@@ -450,6 +450,14 @@ bool workshop::arranging_save ( action_context& at, const action_values& given, 
 	if ( !arranging_file ( at, name, path, out.message ) )
 		return false;
 
+	if ( stock::equal_folded ( stock::path_name ( path ).get ( ), ARRANGING_LAST ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( name ).add ( " is where the window keeps its own arrangement; save under another name" ).get ( ) );
+
+		return false;
+
+	}
+
 	dock_layout kept = *at.layout;
 
 	kept.name = stock::text ( name );
