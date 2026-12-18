@@ -26,10 +26,10 @@ The editor draws its own title bar: the menu row is the window's caption, so dra
 | Tool row | On the left Create, Undo and Redo, each running its action; Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. In the middle Play, Pause and Step, the ones that cannot run now dim; while playing, Stop takes Play's place, Pause becomes Resume when paused, and the timeline replaces the tools on the left. On the right Ship with a project, and the workspace in use, a choice that lists 2D, Code and the saved workspaces and runs `workspace_use` for the one picked |
 | Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)), Content ([below](#the-content-view)) and Shortcuts ([below](#shortcuts)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id with an icon for what it is (a camera, a box or circle shape, or a cube for anything else), scrolling when there are more than fit. A parent has an arrow before it: a click on the arrow folds its children away or opens them again. A click elsewhere on the row selects. The Search field above keeps, as a flat list, the entities whose names hold what is typed, whatever its case, as it is typed. A double click renames in place: Enter runs `entity_rename`, Escape or a click elsewhere leaves the name. Dragging a row onto another runs `entity_move` to put it under that one, the target marked as the row moves; dropping it below the rows takes it back to the top. A right click opens a menu to create a child, rename, move to the top and destroy |
-| Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked, and a double click opens the file at that line in Visual Studio ([below](#code-in-visual-studio)). With a module, Open in Visual Studio at the top opens the game's solution. A build that works clears the errors |
+| Code | The code editor ([below](#the-code-editor)) with a tab for each open file, and the problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. A click on a problem opens its file in the editor at its line. With a module, the `{ }` button at the top opens the game's solution in Visual Studio ([below](#code-in-visual-studio)). A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
-| Game view | Kept to the game's window shape (the project's `window`, or 16 by 9) and centered, with black around it: the engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
+| Game view | Kept to the game's window shape (the project's `window`, or 16 by 9) and centered, with black around it: the engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view. The bar above it holds Stats and Frame rate ([below](#the-game-view)) |
 | Inspector | The selected entity's icon, name and id with a button that destroys it, and below them, scrolling when they do not fit, each of its components as a section: a header with its name in title case (`shape_2d` shows as Shape 2D) that folds the section away or opens it when clicked, and a button that removes the component; then every field, its name on the left, its value on the right by its type: a box to check for true and false; a number for each part of a number or a vector of numbers (x, y, z and w), with a swatch before the four parts of a field named `color`; other values in a field, written as in scene files. A number can be typed after a click, and is set exactly as typed, or dragged left and right, a hundredth a pixel (one for whole numbers) and kept to thousandths, the pointer showing a resize arrow over it; the whole drag is one step, its value showing in the scene as it moves, and the console logs it once. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. The remove button on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; the destroy button runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
 | Status bar | The last action's message, after a check mark, or after a warning sign when the action was refused; then, each after a thin rule with its icon, the number of steps and whether the scene is saved (the tick while playing), and the interface's zoom when it is not 100% |
 | Tips | Resting the pointer on a tool or a menu entry for 0.6 seconds shows its action's description, with its shortcut |
@@ -63,7 +63,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Click a tile | Picks it; the line at the bottom shows its name, kind, size and path |
 | Double click a folder | Opens it, through `content_show`, so the console shows it |
 | Double click a scene | Opens it in the editor in place of the open scene, through `scene_open`: the open scene is saved first, the new one comes with an empty undo history, the selection is dropped and the scene view frames it |
-| Double click code | Opens a `.cpp` or `.h` file in Visual Studio through `code_open` ([below](#code-in-visual-studio)) |
+| Double click code | Opens a `.cpp` or `.h` file in the code editor through `code_edit` ([below](#the-code-editor)); a `.cpp` shows the C++ logo, a `.h` a purple page |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
 | Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
 | Type in Search | Keeps the entries whose names hold the words, whatever their case |
@@ -272,13 +272,58 @@ Game code is written in Visual Studio, as with other engines. Each build of a mo
 
 | Do | Does |
 | --- | --- |
-| Game and Open in Visual Studio, or Open in Visual Studio in the Code view | Opens the solution |
-| Double click a problem in the Code view | Opens its file at its line |
-| Double click a `.cpp` or `.h` in the Content view | Opens the file |
+| Game and Open in Visual Studio, or the `{ }` button in the Code view | Opens the solution |
 
 | Action | Does |
 | --- | --- |
 | `code_open [file=path] [line=12]` | Opens the game's solution in Visual Studio, or one file at a line in the Visual Studio already open (`/Edit "file" /Command "Edit.GoTo 12"`). Visual Studio is the newest one the installer's `vswhere` names; without one, the system's own program for the file opens it. It needs a project with a module, is not a step, and outside the editor's window only says what it would run |
+
+### The code editor
+
+The Code view edits the game's code in Lathe itself. Double click a `.cpp` or `.h` in the Content view, in its folders or in its tiles, or click a problem in the Code view, and the file opens in a tab, at the problem's line. Each open file has a tab with its mark, a dot while it has changes that are not saved, and a close button; closing a file with changes warns once, and closing it again drops them. Saving runs the same build as saving from another editor, so a game that is playing takes the change at once. Problems from the last build are underlined where they are, and their message shows under the pointer.
+
+The editor colors keywords, types (the game's own types too), functions, numbers, strings, comments, directives and namespaces, in colors for the dark and the light theme. It keeps the file's line ends, indents a new line as the one above it and one step more after `{`, and steps a `}` typed on an indented line back out.
+
+| Keys | Do |
+| --- | --- |
+| Ctrl+S | Save |
+| Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, redo; letters typed in a row are one step |
+| Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V | Select all, copy, cut, paste; with nothing selected, copy and cut take the whole line |
+| Ctrl+D | Duplicate the line or the selection |
+| Ctrl+/ | Comment or uncomment the lines |
+| Tab, Shift+Tab | Indent; on a selection, indent or outdent every line |
+| Ctrl+F, F3, Shift+F3 | Find, next, back |
+| Ctrl+Space | Ask Caliper for names here |
+| Arrows, Home, End, Page Up, Page Down | Move; Ctrl moves by words or to the ends of the file, Shift selects |
+| Double click | Select a word |
+| Esc | Close Caliper or find, then give the keys back to the editor's shortcuts |
+
+| Action | Does |
+| --- | --- |
+| `code_edit file=path [line=12]` | Opens a file in the code editor, at a line when one is given |
+| `code_save` | Saves the file in front |
+
+### Caliper
+
+Caliper is the code editor's completion. Typing a name, a `.` or `->` after a variable, or `::` after a namespace or type opens it under the caret with the names that fit, best first: names that start with what was typed, then names that start with it in another case, then names whose letters come in order (`pj` finds `player_jump`). Each shows its kind and, for a function, its parameters. Up and Down pick, Tab or Enter put the name in, Esc closes it, and a click takes one. It shows eight at a time and scrolls with the pick.
+
+It knows the C++ keywords, everything `lathe/lathe.h` declares, and the structs, fields, enums, values and functions in the module's `.h` and `.cpp` files, read with the same reader reflection uses; after `.` it finds the variable's type a few hundred lines back and offers that type's fields. A name it does not know after `owner::` is offered from the file's own uses after the same `owner::`, and words already in the file are offered too. The names are read again after every save and every build.
+
+## The Game view
+
+The bar over the Game view shows the game's size, and its settings for while it runs:
+
+| Setting | Does |
+| --- | --- |
+| Stats | Shows frames a second, the mean time a frame took and the slowest frame in the last half second, the entities in the world and the tick, in the game's top right corner |
+| Frame rate | Unlimited, 30, 60, 120, 144 or 240 frames a second. A cap spares the processor and the graphics card; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. The game's own ticks stay at 60 a second either way |
+
+Both are kept with the theme in `%APPDATA%\Lathe\appearance.lines` and come back the next time.
+
+| Action | Does |
+| --- | --- |
+| `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
+| `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
