@@ -722,7 +722,7 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 	part.first_index = first_index;
 	part.index_count = out.indices.count ( ) - first_index;
-	gltf_material ( file, gltf_child ( json, primitive, "material", -1 ), part );
+	gltf_material ( file, gltf_child ( json, primitive, "material", -1 ), part, out );
 
 	if ( part.index_count > 0 )
 		out.parts.push ( part );
@@ -731,7 +731,7 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 }
 
-void models::gltf_material ( const gltf_file& file, int32_t material, model_part& part ) {
+void models::gltf_material ( const gltf_file& file, int32_t material, model_part& part, model& made ) {
 
 	const stock::json_document& json = file.json;
 	int32_t found = material >= 0 ? stock::json_item ( json, stock::json_member ( json, 0, "materials" ), material ) : -1;
@@ -747,5 +747,50 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 
 	for ( int32_t i = 0; base >= 0 && i < 4; i++ )
 		part.color [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, base, i ), 1.0 ) );
+
+	int32_t texture = gltf_child ( json, stock::json_member ( json, surface, "baseColorTexture" ), "index", -1 );
+	int32_t source = gltf_child ( json, stock::json_item ( json, stock::json_member ( json, 0, "textures" ), texture ), "source", -1 );
+
+	if ( source >= 0 )
+		part.image = gltf_image ( file, source, made );
+
+}
+
+int32_t models::gltf_image ( const gltf_file& file, int32_t source, model& made ) {
+
+	for ( int32_t i = 0; i < made.images.count ( ); i++ )
+		if ( made.images [ i ].source == source )
+			return made.images [ i ].bytes.empty ( ) ? -1 : i;
+
+	const stock::json_document& json = file.json;
+	int32_t image = stock::json_item ( json, stock::json_member ( json, 0, "images" ), source );
+	const char* uri = stock::json_text_of ( json, stock::json_member ( json, image, "uri" ) );
+	const char* name = stock::json_text_of ( json, stock::json_member ( json, image, "name" ) );
+	int32_t chosen_view = gltf_child ( json, image, "bufferView", -1 );
+	model_image found;
+	stock::text why;
+
+	found.source = source;
+	found.name = stock::text ( name ? name : uri ? uri : "" );
+
+	if ( uri ) {
+
+		gltf_uri_bytes ( file, uri, found.bytes, why );
+
+	} else if ( chosen_view >= 0 ) {
+
+		int32_t view = stock::json_item ( json, stock::json_member ( json, 0, "bufferViews" ), chosen_view );
+		int32_t buffer = gltf_child ( json, view, "buffer", -1 );
+		int64_t start = gltf_child ( json, view, "byteOffset", 0 );
+		int64_t length = gltf_child ( json, view, "byteLength", 0 );
+
+		if ( view >= 0 && buffer >= 0 && buffer < file.buffers.count ( ) && start >= 0 && length > 0 && start + length <= file.buffers [ buffer ].count ( ) )
+			found.bytes.add ( file.buffers [ buffer ].data ( ) + start, static_cast < int32_t > ( length ) );
+
+	}
+
+	made.images.push ( stock::move ( found ) );
+
+	return made.images.back ( ).bytes.empty ( ) ? -1 : made.images.count ( ) - 1;
 
 }

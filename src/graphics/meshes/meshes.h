@@ -22,6 +22,7 @@
 #define MESH_SHADOW_DEPTH 200.0f
 #define MESH_SHADOW_BIAS 0.06f
 #define MESH_FILES_MOST 256
+#define MESH_PICTURE_SIDE 8192
 
 namespace graphics {
 
@@ -55,6 +56,7 @@ namespace graphics {
 		gpu::buffer points;
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;
+		stock::list < gpu::texture > pictures;
 		models::model data;
 		bool failed = false;
 		bool uploaded = false;
@@ -97,6 +99,13 @@ namespace graphics {
 
 	};
 
+	struct mesh_material_set {
+
+		uint32_t texture = 0;
+		gpu::bind_set set;
+
+	};
+
 	struct mesh_drawer {
 
 		gpu::device on;
@@ -125,6 +134,12 @@ namespace graphics {
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
 		stock::text content_root;
+		gpu::texture white;
+		gpu::sampler picture_filter;
+		bool white_filled = false;
+		stock::list < mesh_material_set > materials;
+		int32_t picture_binding = 0;
+		int32_t picture_filter_binding = 0;
 		int32_t lamp_binding = 0;
 		int32_t shadow_binding = 0;
 		int32_t shadow_filter_binding = 0;
@@ -162,6 +177,10 @@ namespace graphics {
 	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
+
+	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, gpu::texture picture );
+
+	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 

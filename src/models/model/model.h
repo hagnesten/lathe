@@ -24,6 +24,15 @@ namespace models {
 		int32_t index_count = 0;
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		stock::text material;
+		int32_t image = -1;
+
+	};
+
+	struct model_image {
+
+		int32_t source = -1;
+		stock::text name;
+		stock::list < uint8_t > bytes;
 
 	};
 
@@ -32,6 +41,7 @@ namespace models {
 		stock::list < model_vertex > vertices;
 		stock::list < uint32_t > indices;
 		stock::list < model_part > parts;
+		stock::list < model_image > images;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 

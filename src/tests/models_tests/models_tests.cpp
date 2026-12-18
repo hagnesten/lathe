@@ -9,6 +9,8 @@
 #include "world/scenes/scenes.h"
 #include "world/store/store.h"
 #include "graphics/offscreen/offscreen.h"
+#include "image/png/png.h"
+#include "image/picture/picture.h"
 #include "gpu/frames/frames.h"
 #include "stock/math/matrices/matrices.h"
 #include "os/files/files/files.h"
@@ -229,6 +231,85 @@ void tests::models_draw_from_files ( check& report ) {
 
 }
 
+void tests::models_draw_textures ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-textures", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	image::picture split;
+	stock::list < uint8_t > png;
+
+	split.create ( 2, 1, image::layout::RGBA8 );
+	split.pixels [ 0 ] = 230;
+	split.pixels [ 1 ] = 20;
+	split.pixels [ 2 ] = 20;
+	split.pixels [ 3 ] = 255;
+	split.pixels [ 4 ] = 20;
+	split.pixels [ 5 ] = 20;
+	split.pixels [ 6 ] = 230;
+	split.pixels [ 7 ] = 255;
+	image::png_write ( split, png );
+
+	const float positions [ 12 ] = { -1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 0.0f, -1.0f, 1.0f, 0.0f };
+	const float uvs [ 8 ] = { 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f };
+	const uint16_t indices [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > file;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( positions ), 48 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( uvs ), 32 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( indices ), 12 );
+
+	int32_t picture_at = bytes.count ( );
+
+	bytes.add ( png.data ( ), png.count ( ) );
+
+	stock::writer json;
+
+	json.add ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": " ).number ( bytes.count ( ) ).add ( " } ], " );
+	json.add ( "\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 48 }, { \"buffer\": 0, \"byteOffset\": 48, \"byteLength\": 32 }, { \"buffer\": 0, \"byteOffset\": 80, \"byteLength\": 12 }, { \"buffer\": 0, \"byteOffset\": " ).number ( picture_at ).add ( ", \"byteLength\": " ).number ( png.count ( ) ).add ( " } ], " );
+	json.add ( "\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC2\" }, { \"bufferView\": 2, \"componentType\": 5123, \"count\": 6, \"type\": \"SCALAR\" } ], " );
+	json.add ( "\"images\": [ { \"bufferView\": 3, \"mimeType\": \"image/png\" } ], \"textures\": [ { \"source\": 0 } ], " );
+	json.add ( "\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorTexture\": { \"index\": 0 } } } ], " );
+	json.add ( "\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0, \"TEXCOORD_0\": 1 }, \"indices\": 2, \"material\": 0 } ] } ] }" );
+	models_glb ( stock::text ( json.get ( ), json.size ( ) ), bytes, file );
+	os::file_replace ( stock::path_join ( root, "quad.glb" ), file.data ( ), file.count ( ) );
+
+	models::model read;
+	stock::text why;
+
+	report.expect ( models::gltf_load ( stock::path_join ( root, "quad.glb" ), read, why ) && read.images.count ( ) == 1 && read.parts [ 0 ].image == 0 && read.images [ 0 ].bytes.count ( ) == png.count ( ), why.empty ( ) ? "a base color texture embedded in the GLB is read with its part" : why.get ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > pixels;
+	bool drawn = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_fill, &root, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4, why.empty ( ) ? "the textured model is drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* left = pixels.data ( ) + ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 - 8 ) * 4;
+	const uint8_t* right = pixels.data ( ) + ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 + 8 ) * 4;
+	stock::writer said;
+
+	said.add ( "its picture shows across it, red on the left and blue on the right: " ).number ( left [ 0 ] ).letter ( '/' ).number ( left [ 2 ] ).add ( " and " ).number ( right [ 0 ] ).letter ( '/' ).number ( right [ 2 ] );
+	report.expect ( left [ 0 ] > left [ 2 ] * 2 && right [ 2 ] > right [ 0 ] * 2, said.get ( ) );
+
+}
+
 void tests::models_place_and_ship_from_files ( check& report ) {
 
 	stock::text root;
@@ -289,6 +370,7 @@ void tests::models_place_and_ship_from_files ( check& report ) {
 void tests::models_tests ( suite& into ) {
 
 	into.add ( "models_draw_from_files", models_draw_from_files );
+	into.add ( "models_draw_textures", models_draw_textures );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );

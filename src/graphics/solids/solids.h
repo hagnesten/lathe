@@ -6,7 +6,7 @@
 #define SOLIDS_COUNT 5
 #define SOLIDS_SEGMENTS 32
 #define SOLIDS_RINGS 16
-#define SOLIDS_POINT_BYTES 24
+#define SOLIDS_POINT_BYTES 32
 
 namespace graphics {
 
@@ -24,6 +24,7 @@ namespace graphics {
 
 		float position [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float normal [ 3 ] = { 0.0f, 1.0f, 0.0f };
+		float uv [ 2 ] = { 0.0f, 0.0f };
 
 	};
 

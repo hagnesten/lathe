@@ -73,6 +73,8 @@ namespace models {
 
 	bool gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, model& out, stock::text& why );
 
-	void gltf_material ( const gltf_file& file, int32_t material, model_part& part );
+	void gltf_material ( const gltf_file& file, int32_t material, model_part& part, model& made );
+
+	int32_t gltf_image ( const gltf_file& file, int32_t source, model& made );
 
 }

@@ -50,6 +50,15 @@ void graphics::solids_quad ( solid_set& out, const float* corner, const float* a
 	uint32_t b = solids_point ( out, corner [ 0 ] + across [ 0 ], corner [ 1 ] + across [ 1 ], corner [ 2 ] + across [ 2 ], normal [ 0 ], normal [ 1 ], normal [ 2 ] );
 	uint32_t c = solids_point ( out, corner [ 0 ] + across [ 0 ] + up [ 0 ], corner [ 1 ] + across [ 1 ] + up [ 1 ], corner [ 2 ] + across [ 2 ] + up [ 2 ], normal [ 0 ], normal [ 1 ], normal [ 2 ] );
 	uint32_t d = solids_point ( out, corner [ 0 ] + up [ 0 ], corner [ 1 ] + up [ 1 ], corner [ 2 ] + up [ 2 ], normal [ 0 ], normal [ 1 ], normal [ 2 ] );
+	const float corners [ 4 ] [ 2 ] = { { 0.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 0.0f }, { 0.0f, 0.0f } };
+	uint32_t made [ 4 ] = { a, b, c, d };
+
+	for ( int32_t k = 0; k < 4; k++ ) {
+
+		out.points [ static_cast < int32_t > ( made [ k ] ) ].uv [ 0 ] = corners [ k ] [ 0 ];
+		out.points [ static_cast < int32_t > ( made [ k ] ) ].uv [ 1 ] = corners [ k ] [ 1 ];
+
+	}
 
 	solids_triangle ( out, a, b, c );
 	solids_triangle ( out, a, c, d );
