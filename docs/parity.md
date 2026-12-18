@@ -11,7 +11,7 @@ Sources, as checked on 2026-12-18: the Unity 6 Manual's top-level contents were 
 | Done | Built, with its editor view, action, self-test, docs and pictures. Rows below the editor (base and host) need the test and docs only. |
 | Partial | Part of it is built and tested. The Lathe column says which part. |
 | Missing | Not built yet. |
-| Later | Not before 1.0. Allowed only for console platforms (licensed SDKs and dev kits), VR and AR (needs a headset to prove), stores, ads, analytics, cloud builds and other paid outside services (not engine code), Unreal's own binary asset formats (closed), and features that need hardware this PC does not have. The Lathe column gives the reason. |
+| Later | Not before 1.0. Allowed only for console platforms (licensed SDKs and dev kits), VR and AR (needs a headset to prove), stores, ads, analytics, cloud builds and other paid outside services (not engine code), Unreal's own binary asset formats (closed), and the own C++ compiler, wiring graphs and the mod script machine (after 1.0). Everything else gets a real answer, and features for hardware this PC lacks are proven by tests that need no hardware. The Lathe column gives the reason. |
 
 How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engine, or a dash when it has nothing built in. `Lathe` gives the planned answer in the plan's own names, followed by the plan section that covers it; `new` after the section means the plan does not list the feature yet. `Proof` names the self-tests once there are any.
 
@@ -28,15 +28,15 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Import and export formats | 32 | 0 | 0 | 31 | 1 |
 | 2D | 32 | 0 | 0 | 32 | 0 |
 | Cameras | 17 | 0 | 0 | 17 | 0 |
-| Rendering | 46 | 0 | 0 | 45 | 1 |
+| Rendering | 46 | 0 | 0 | 46 | 0 |
 | Lighting | 28 | 0 | 0 | 28 | 0 |
-| Materials and shaders | 32 | 0 | 1 | 31 | 0 |
+| Materials and shaders | 32 | 0 | 2 | 30 | 0 |
 | Post-processing | 13 | 0 | 0 | 13 | 0 |
 | Sky, water and volumes | 13 | 0 | 0 | 13 | 0 |
 | Terrain and foliage | 15 | 0 | 0 | 15 | 0 |
 | World building | 16 | 0 | 0 | 16 | 0 |
 | Visual effects | 18 | 0 | 0 | 18 | 0 |
-| Animation | 44 | 0 | 0 | 43 | 1 |
+| Animation | 44 | 0 | 0 | 44 | 0 |
 | Physics | 30 | 0 | 0 | 30 | 0 |
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
@@ -45,15 +45,15 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 0 | 16 | 0 |
 | Networking | 28 | 0 | 0 | 26 | 2 |
-| Cinematics | 22 | 0 | 0 | 17 | 5 |
-| Build and platforms | 30 | 0 | 0 | 24 | 6 |
+| Cinematics | 22 | 0 | 0 | 21 | 1 |
+| Build and platforms | 30 | 0 | 0 | 25 | 5 |
 | Tools and profiling | 18 | 0 | 1 | 16 | 1 |
 | Testing | 11 | 0 | 1 | 10 | 0 |
 | Languages | 13 | 0 | 0 | 13 | 0 |
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 18 | 739 | 38 |
+| Total | 799 | 4 | 19 | 745 | 31 |
 
 ## Editor: shell and views
 
@@ -272,7 +272,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Text and binary data assets | Text assets | File assets | Data table and text table kinds, plus kinds a game registers (6.17) | Missing | |
 | Live link to a modeling tool | - | Send to Unreal, Live Link for content tools | Kiln link: a model saved in Kiln updates in the editor and in a running game (6.17) | Missing | |
 | Asset store | Unity Asset Store | Fab | Later: a store is a paid outside service, not engine code | Later | |
-| Scanned asset library | - | Quixel Bridge | Later: an outside content service | Later | |
+| Scanned asset library | - | Quixel Bridge | Later: a paid outside content service | Later | |
 | Cloud asset management | Asset Manager | - | Later: a paid outside service | Later | |
 
 ## Import and export formats
@@ -420,7 +420,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Transparency order | Transparent sort, sorting priority | Translucency sort priority, Order Independent Translucency | Sorted transparency with an order-independent mode (6.5, new for the order-independent mode) | Missing | |
 | Debug views of the renderer | Rendering Debugger | Buffer Visualization, View Modes, Show Flags | Every debug view of the renderer in the scene view (6.18) | Missing | |
 | Screenshots | ScreenCapture | High Resolution Screenshot | Async readback for screenshots; tiled captures above screen size (6.3, new for tiles) | Missing | |
-| Several GPUs | - | Multi-GPU for nDisplay and the path tracer | Later: needs a second GPU, which this PC lacks | Later | |
+| Several GPUs | - | Multi-GPU for nDisplay and the path tracer | The device layer lists every GPU and takes an explicit device choice; split-frame and one-device-per-view modes; tested by opening the one GPU twice as two devices (6.3, new) | Missing | |
 
 ## Lighting
 
@@ -469,7 +469,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Material instances | Material variants, MaterialPropertyBlock | Material Instances, dynamic material instances | Instances that override graph parameters, also from game code at run time (6.5) | Missing | |
 | Global material parameters | Global shader properties | Material Parameter Collections | Global material parameters set from game code (6.5, new) | Missing | |
 | Hand-written shaders | ShaderLab and HLSL | Custom nodes, USF shader files | Lathe's own shader language, `.shade` (6.3) | Missing | |
-| Shader compiler | Shader compilation with DXC | Shader compiler, ShaderCompileWorker | Own compiler: lexer, parser, checker, IR, optimizer; SPIR-V, DXIL and Metal text (6.3) | Missing | |
+| Shader compiler | Shader compilation with DXC | Shader compiler, ShaderCompileWorker | Own compiler: the lexer and parser with several errors per run are built; the checker, IR, optimizer and the SPIR-V, DXIL and Metal text targets are not (6.3) | Partial | `shade_lexer_reads_every_mark_and_keyword`, `shade_lexer_reads_numbers_exactly`, `shade_parser_follows_operator_precedence`, `shade_parser_reads_every_declaration` |
 | Shader variants | Shader keywords, variant stripping | Static switches, permutations | Variants by specialization (6.3) | Missing | |
 | Shader cache | Shader cache | Derived Data Cache for shaders | Cooked shaders cached by content hash (6.3, 6.17) | Missing | |
 | Background shader compile | Asynchronous shader compilation | Asynchronous shader compiling | Background compile with a fallback (6.3) | Missing | |
@@ -639,7 +639,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Recording animation | Recorder animation clips, GameObject Recorder | Take Recorder | Record any field during play into a clip (6.8, 6.2, new) | Missing | |
 | Animation preview | Animation preview window | Animation editor viewport | Preview world per editor view (6.2, 6.18) | Missing | |
 | Stepped animation | - | - | Per-material stepped animation, on twos or threes (6.5, 6.6) | Missing | |
-| Motion capture devices | - | Live Link with capture hardware | Later: needs motion capture hardware this PC lacks (suits, optical rigs, depth-camera phones) | Later | |
+| Motion capture devices | - | Live Link with capture hardware | Live poses read from the open streaming protocols capture systems send (OSC and VRPN-style UDP streams), retargeted onto skeletons; tested with a sender inside the test on loopback (6.8, new) | Missing | |
 
 ## Physics
 
@@ -858,7 +858,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Web requests and sockets | UnityWebRequest | HTTP, WebSockets | HTTP and WebSocket clients on own sockets and encryption (6.14, new) | Missing | |
 | Voice chat | Vivox | Voice chat interfaces | Opus voice chat with spatial playback (6.10) | Missing | |
 | Game hosting service | Multiplay Hosting | - | Later: a paid outside service; the headless server runs on any machine | Later | |
-| Platform online services | Unity Gaming Services | Online Subsystems, Epic Online Services | Later: accounts, friends and achievements are outside services | Later | |
+| Platform online services | Unity Gaming Services | Online Subsystems, Epic Online Services | Later: accounts, friends and achievements are paid outside services | Later | |
 
 ## Cinematics
 
@@ -881,10 +881,10 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Virtual camera | Virtual Camera app | VCam | A camera driven by a gamepad or a phone page served over the local network (6.8, new) | Missing | |
 | Compositing | Compositor | Composure | Layers of views and images combined in post (6.5, new) | Missing | |
 | Scripting sequences | Timeline API | Sequencer scripting | Sequencer actions and MCP tools (6.8, 6.19) | Missing | |
-| LED stage walls | - | nDisplay, In-Camera VFX | Later: needs an LED volume and a cluster of render machines | Later | |
-| Lighting control rigs | - | DMX | Later: needs DMX hardware | Later | |
-| Timecode and genlock | - | Timecode, genlock | Later: needs genlock and timecode hardware | Later | |
-| Video input and output cards | - | Blackmagic and AJA media | Later: needs capture and output cards | Later | |
+| LED stage walls | - | nDisplay, In-Camera VFX | Clustered views: several processes each draw one off-axis slice of a shared camera, with frame lock over the network; tested with a cluster on loopback (6.5, 6.14, new) | Missing | |
+| Lighting control rigs | - | DMX | DMX over Art-Net and sACN, sent and received from tracks and game code; tested on loopback (6.8, 6.14, new) | Missing | |
+| Timecode and genlock | - | Timecode, genlock | Timecode read as LTC decoded from sound and MTC from MIDI messages, driving the sequencer clock; tested with LTC and MTC built inside the test (6.8, 6.10, new) | Missing | |
+| Video input and output cards | - | Blackmagic and AJA media | Video in and out through the operating system's video capture interfaces in the OS layer; the test lists devices and is skipped when none are present (6.1, new) | Missing | |
 | Virtual scouting | - | VR scouting | Later: needs a headset | Later | |
 
 ## Build and platforms
@@ -902,7 +902,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Chrome OS | ChromeOS | - | Chrome OS through the Android layer (2) | Missing | |
 | Web | Web (WebGL, WebGPU) | - | Web on WASM and WebGPU (2) | Missing | |
 | Embedded Linux | Embedded Linux | Linux ARM64 | Embedded Linux from the Linux layer (2, new) | Missing | |
-| QNX | QNX | - | Later: licensed SDK and target hardware | Later | |
+| QNX | QNX | - | A stage 11 target behind the OS layer, built with QNX's free non-commercial SDK (2, 11, new) | Missing | |
 | Consoles | PlayStation, Xbox, Nintendo Switch | PlayStation, Xbox, Nintendo Switch | Later: licensed SDKs and dev kits | Later | |
 | Visual headsets as platforms | visionOS, Android XR, Meta Quest | Meta Quest, OpenXR | Later: needs a headset | Later | |
 | Cross-building | Build Support modules | Remote builds, cross-compile toolchains | clang targets: one Windows machine builds every target (2) | Missing | |
@@ -1016,12 +1016,12 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Analytics | Analytics | Analytics providers | Later: a paid outside service | Later | |
 | Cloud save | Cloud Save | EOS Player Data Storage | Later: a paid outside service | Later | |
 | Cloud code and remote settings | Cloud Code, Remote Config | - | Later: paid outside services | Later | |
-| Leaderboards and achievements | Leaderboards | EOS leaderboards and achievements | Later: outside services | Later | |
-| Accounts | Authentication | Epic Account Services | Later: outside services | Later | |
+| Leaderboards and achievements | Leaderboards | EOS leaderboards and achievements | Later: paid outside services | Later | |
+| Accounts | Authentication | Epic Account Services | Later: a paid outside service | Later | |
 | In-game economy | Economy | - | Later: a paid outside service | Later | |
 | Content delivery service | Cloud Content Delivery | - | Later: a paid outside service; packs download from any web host (6.17) | Later | |
 | Hosted version control | Unity Version Control | - | Later: a paid outside service; Lathe drives git (6.18) | Later | |
-| Anti-cheat service | - | Easy Anti-Cheat | Later: an outside service; server-side re-simulation covers server games (6.14) | Later | |
+| Anti-cheat service | - | Easy Anti-Cheat | Later: a paid outside service; server-side re-simulation covers server games (6.14) | Later | |
 | Streaming the game from a server | - | Pixel Streaming | Frames encoded with the own video codec and sent to a browser page (6.14, 6.17, new) | Missing | |
 
 ## Beyond both
