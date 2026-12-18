@@ -156,6 +156,7 @@
     <ClCompile Include="src\shade\syntax\syntax.cpp" />
     <ClCompile Include="src\shade\types\types.cpp" />
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp" />
+    <ClCompile Include="src\sound\formats\wav\wav.cpp" />
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
     <ClCompile Include="src\sound\mixing\levels\levels.cpp" />
     <ClCompile Include="src\sound\mixing\mixer\mixer.cpp" />
@@ -255,6 +256,7 @@
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
+    <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
@@ -403,6 +405,7 @@
     <ClInclude Include="src\shade\syntax\syntax.h" />
     <ClInclude Include="src\shade\types\types.h" />
     <ClInclude Include="src\sound\effects\limiter\limiter.h" />
+    <ClInclude Include="src\sound\formats\wav\wav.h" />
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
     <ClInclude Include="src\sound\mixing\levels\levels.h" />
     <ClInclude Include="src\sound\mixing\mixer\mixer.h" />
@@ -512,6 +515,7 @@
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
+    <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />

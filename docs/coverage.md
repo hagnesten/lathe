@@ -184,7 +184,7 @@ States: Done, Partial, Missing, Later.
 | Music with beat-synced transitions | Missing | | |
 | Sound clock and latency calibration | Missing | | |
 | Synthesis graph | Missing | | |
-| Formats: WAV, FLAC, Vorbis, Opus, MP3, ADPCM, MOD, XM, IT, MIDI | Missing | | |
+| Formats: WAV, FLAC, Vorbis, Opus, MP3, ADPCM, MOD, XM, IT, MIDI | Partial | `src/sound/formats/wav` | WAV read and written ([manual](manual/sound.md#wav-files)): `wav_round_trips_every_kind`, `wav_reads_other_depths_and_skips_chunks`, `wav_refuses_damaged_files`, `wav_survives_random_damage`. FLAC, Vorbis, Opus, MP3, ADPCM, the tracker formats and MIDI are missing. |
 | Voice chat | Missing | | |
 
 ## Input

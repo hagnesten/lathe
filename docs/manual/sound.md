@@ -89,3 +89,19 @@ mix.mix ( frames, count );
 ### Mixer tests
 
 `levels_match_known_values`, `pan_law_keeps_power_constant`, `mixer_one_sine_equals_two_at_half_gain`, `mixer_voice_is_silent_before_its_start_sample`, `mixer_pan_keeps_output_power`, `mixer_loops_without_a_seam`, `mixer_fades_move_in_bounded_steps`, `mixer_pause_holds_the_position_and_resume_continues`, `mixer_seek_moves_to_the_frame`, `mixer_virtual_voice_returns_at_the_right_position`, `mixer_limiter_holds_the_peak`, `mixer_buses_apply_gain_mute_solo_and_sends`, `mixer_refuses_send_cycles_and_bad_voices`, `mixer_pitch_moves_through_the_clip_faster`, `mixer_mix_never_allocates`, `mixer_queue_keeps_order_across_threads`, `resampler_round_trip_keeps_a_sweep_clean`, `mixer_cost_is_measured`. All render to memory; none makes a sound.
+
+## WAV files
+
+`sound/formats/wav` reads WAVE files from memory into a `clip` and writes a clip back out.
+
+`wav_read ( bytes, size, clip, facts )` walks the RIFF chunks, skipping any it does not use (odd-sized chunks are padded as RIFF requires), and reads `fmt `, `data` and `smpl`. It takes whole-number PCM at 8 bits (unsigned around 128), 16, 24 and 32 bits, IEEE float at 32 and 64 bits, the extensible header for any of these, and up to 64 channels. Samples become floats with full scale at 1 (whole numbers divided by 2^(bits-1)); float samples are kept as they are, above 1 included. The first loop in a `smpl` chunk becomes the clip's loop. A `data` chunk that runs past the end of the file gives the whole frames there are and sets `facts.cut`.
+
+| Status | When |
+| --- | --- |
+| `NOT_WAVE` | Not RIFF, or RIFF but not WAVE |
+| `DAMAGED` | No `fmt ` or `data`, a second `fmt `, a format chunk too short, no channels or sample rate, a depth that is not whole bytes, a block size that does not match |
+| `UNSUPPORTED` | A compressed format, a depth other than the ones above, more than 64 channels, more than 2^31 frames |
+
+`wav_write ( clip, kind, out )` writes 16 or 24-bit PCM (rounded to nearest, clamped) or 32-bit float, using the extensible header for more than two channels and for 24 bits, and a `smpl` chunk when the clip has a loop.
+
+Tests: `wav_round_trips_every_kind`, `wav_reads_other_depths_and_skips_chunks`, `wav_refuses_damaged_files`, `wav_survives_random_damage`.

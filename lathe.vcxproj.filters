@@ -541,6 +541,12 @@
     <Filter Include="src\sound\effects\limiter">
       <UniqueIdentifier>{C64F043C-CACE-C7C6-1D1E-B95EF4F0A655}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\formats">
+      <UniqueIdentifier>{EEFA6BBA-E5CE-2114-7250-3DB07F7A48F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\wav">
+      <UniqueIdentifier>{0749D5AD-AB42-C3E3-3142-74E0E2253C77}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\mixing">
       <UniqueIdentifier>{0A65D10A-EC20-603C-9FB6-27CA3A83B017}</UniqueIdentifier>
     </Filter>
@@ -906,6 +912,9 @@
     </Filter>
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\wav_tests">
+      <UniqueIdentifier>{93BD5AE5-B32F-E8B0-E26E-F24CAD0311B5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\window_input_tests">
       <UniqueIdentifier>{CEEA0F7E-9048-934C-9919-CA7D6AF96B58}</UniqueIdentifier>
@@ -1305,6 +1314,9 @@
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp">
       <Filter>src\sound\effects\limiter</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\wav\wav.cpp">
+      <Filter>src\sound\formats\wav</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp">
       <Filter>src\sound\mixing\command_queue</Filter>
     </ClCompile>
@@ -1601,6 +1613,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\wav_tests\wav_tests.cpp">
+      <Filter>src\tests\wav_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp">
       <Filter>src\tests\window_input_tests</Filter>
@@ -2042,6 +2057,9 @@
     <ClInclude Include="src\sound\effects\limiter\limiter.h">
       <Filter>src\sound\effects\limiter</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\formats\wav\wav.h">
+      <Filter>src\sound\formats\wav</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h">
       <Filter>src\sound\mixing\command_queue</Filter>
     </ClInclude>
@@ -2368,6 +2386,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\wav_tests\wav_tests.h">
+      <Filter>src\tests\wav_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h">
       <Filter>src\tests\window_input_tests</Filter>

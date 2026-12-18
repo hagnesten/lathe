@@ -44,6 +44,7 @@
 #include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/text_tests/text_tests.h"
 #include "tests/threads_tests/threads_tests.h"
+#include "tests/wav_tests/wav_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/xml_tests/xml_tests.h"
@@ -95,6 +96,7 @@ void tests::areas_add ( suite& into ) {
 	tables_text_tests ( into );
 	text_tests ( into );
 	threads_tests ( into );
+	wav_tests ( into );
 	window_tests ( into );
 	window_input_tests ( into );
 	xml_tests ( into );

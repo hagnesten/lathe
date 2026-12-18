@@ -25,7 +25,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 1 | 23 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
-| Import and export formats | 32 | 0 | 2 | 29 | 1 |
+| Import and export formats | 32 | 0 | 3 | 28 | 1 |
 | 2D | 32 | 0 | 1 | 31 | 0 |
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 34 | 727 | 31 |
+| Total | 799 | 7 | 35 | 726 | 31 |
 
 ## Editor: shell and views
 
@@ -299,7 +299,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Layered image files | 2D PSD Importer | - | PSD with layers kept as separate sprites (6.17) | Missing | |
 | Pixel art tool files | 2D Aseprite Importer | - | Aseprite reader: frames, layers, tags, slices (6.17) | Missing | |
 | Sprite sheet and tile map files | - | Paper 2D import of sprite sheet JSON and Tiled maps | Tiled, LDtk and sprite sheet JSON readers (6.17) | Missing | |
-| Sound files | WAV, AIFF, MP3, Ogg Vorbis | WAV, AIFF, FLAC, Ogg Vorbis, Opus | WAV, FLAC, Vorbis, Opus, MP3 and ADPCM; AIFF added (6.10, new for AIFF) | Missing | |
+| Sound files | WAV, AIFF, MP3, Ogg Vorbis | WAV, AIFF, FLAC, Ogg Vorbis, Opus | WAV, FLAC, Vorbis, Opus, MP3 and ADPCM; AIFF added (6.10, new for AIFF). WAV is read (8, 16, 24 and 32-bit whole, 32 and 64-bit float, extensible, loops) and written; the others are next | Partial | `wav_round_trips_every_kind`, `wav_reads_other_depths_and_skips_chunks`, `wav_refuses_damaged_files` |
 | Tracker music | Tracker Modules: MOD, IT, S3M, XM | - | MOD, XM and IT; S3M added (6.10, new for S3M) | Missing | |
 | MIDI files | - | MIDI file import in Harmonix | MIDI with SF2 instruments (6.10) | Missing | |
 | Fonts | TTF, OTF | TTF, OTF | Own TrueType and OpenType reader: TrueType, CFF and collections are read and rasterized with exact coverage; the import step and the OpenType layout tables are not (6.4, 6.17) | Partial | `built_font_opens_with_its_metrics`, `cff_font_gives_the_same_outlines_as_glyf`, `raster_places_a_glyph_bitmap` |

@@ -48,7 +48,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Unicode tables | Not started |
 | Sound device: device lists, output and input streams, latency, device-change notices | Done |
 | Mixer: voices, real and virtual voices, buses, sends, limiter, resampling, command queue | Done |
-| Mixer: WAV, effects, streaming voices, synthesis, `lathe tone` | Not started |
+| Mixer: WAV, effects, streaming voices, synthesis, `lathe tone` | In progress: WAV read and written |
 | Gamepads: the pad model, DualShock 4, DualSense, Switch Pro and generic HID report readers | Done |
 | Gamepads: XInput and HID devices, hot-plug, rumble and lights; sockets | In progress: XInput pads with hot-plug, seats, presses, battery and timed rumble |
 | Pictures: layouts, sRGB, alpha, flips, turns, crops, resize filters, mip chains | Done |
