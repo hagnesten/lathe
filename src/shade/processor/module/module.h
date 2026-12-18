@@ -79,6 +79,7 @@ namespace shade {
 		int32_t memory = -1;
 		uint32_t initial = 0;
 		bool global = true;
+		bool flat = false;
 
 	};
 

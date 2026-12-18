@@ -262,6 +262,8 @@ void shade::processor_decorate ( processor_module& into, const processor_instruc
 		record.location = static_cast < int32_t > ( value );
 	else if ( decoration == SPIRV_DECORATION_BUILT_IN )
 		record.built = static_cast < int32_t > ( value );
+	else if ( decoration == 14u )
+		record.flat = true;
 
 }
 
