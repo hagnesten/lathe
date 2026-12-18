@@ -28,7 +28,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
 | The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
 | The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
-| The editor's shell, views and play in the editor | Not started |
+| The editor window: hierarchy, inspector, action bar, status bar | Working, tested |
+| Editing in the inspector, scene views, docking, play in the editor | Not started |
 
 ## Build
 
@@ -57,6 +58,7 @@ lathe build game game.h game.cpp
 lathe do level.scene entity_create
 lathe tools
 lathe --mcp --scene level.scene
+lathe --editor --scene level.scene
 lathe doctor
 lathe --version
 ```
@@ -70,6 +72,12 @@ lathe --version
 The first sample game, written directly against the engine: gather sparks to keep the ember warm and stay clear of the cold drifters. Shapes and text through the canvas, sounds made by code, a fixed 60 Hz tick and replays that end in the same state on every build. Controls and options are in [docs/manual/samples.md](docs/manual/samples.md).
 
 `lathe --play ember --modules` runs the same game written as game code in `samples/ember/module`: components, resources and systems built by clang into a module. Save a file while it runs and the change is built in the background and swapped in at the next tick with every entity kept; recordings replay with the world's hash the same on every tick.
+
+## Editor
+
+![The editor: hierarchy, inspector, action bar and status bar](docs/media/editor.png)
+
+`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
 
 ## Docs
 

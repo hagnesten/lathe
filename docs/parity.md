@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 5 | 46 | 0 |
+| Editor: shell and views | 51 | 0 | 6 | 45 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 17 | 35 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 69 | 692 | 31 |
+| Total | 799 | 7 | 70 | 691 | 31 |
 
 ## Editor: shell and views
 
@@ -62,7 +62,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Docked window layout | Editor layouts, dockable windows | Dockable tabs, saved layouts | Docked tab views with saved workspaces (6.18) | Missing | |
 | Project launcher | Unity Hub | Project Browser, Epic Games Launcher | Project hub with recent projects and templates (6.18) | Missing | |
 | Project templates | Project templates, Feature sets | Templates, custom templates | Templates in the project hub; any project can be saved as one (6.18) | Missing | |
-| Scene tree | Hierarchy window | Outliner | Hierarchy view (6.18) | Missing | |
+| Scene tree | Hierarchy window | Outliner | Hierarchy view (6.18). The scene's entities as a tree, selected by clicking ([manual](manual/workshop.md#the-editor-window)); dragging, renaming, search and context menus are missing | Partial | `shell_lists_and_inspects_the_scene` |
 | Property editing | Inspector window | Details panel | Inspector built from reflection (6.18) | Missing | |
 | Editing many objects as a table | Multi-object editing in the Inspector | Property Matrix | The inspector edits a whole selection; a table mode with one row per object (6.18, new) | Missing | |
 | Asset browser | Project window | Content Browser, Content Drawer | Content browser with live thumbnails (6.18) | Missing | |

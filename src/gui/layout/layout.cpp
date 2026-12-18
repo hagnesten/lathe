@@ -29,7 +29,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 	float content_width = one.axis == node_axis::ROW ? main : cross;
 	float content_height = one.axis == node_axis::ROW ? cross : main;
 
-	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON ) {
+	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE ) {
 
 		float width = 0.0f;
 		float height = 0.0f;
@@ -40,7 +40,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	}
 
-	one.measured_width = one.want_width > 0.0f ? one.want_width : layout_snap ( content_width + one.padding * 2.0f );
+	one.measured_width = one.want_width > 0.0f ? one.want_width : layout_snap ( content_width + ( one.padding + one.inset ) * 2.0f );
 	one.measured_height = one.want_height > 0.0f ? one.want_height : layout_snap ( content_height + one.padding * 2.0f );
 
 }
@@ -55,9 +55,9 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 	one.height = layout_snap ( height );
 
 	bool row = one.axis == node_axis::ROW;
-	float inner_x = one.x + one.padding;
+	float inner_x = one.x + one.padding + one.inset;
 	float inner_y = one.y + one.padding;
-	float inner_width = stock::max ( 0.0f, one.width - one.padding * 2.0f );
+	float inner_width = stock::max ( 0.0f, one.width - ( one.padding + one.inset ) * 2.0f );
 	float inner_height = stock::max ( 0.0f, one.height - one.padding * 2.0f );
 	float used = 0.0f;
 	float weights = 0.0f;
@@ -77,6 +77,7 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 		used += one.gap * static_cast < float > ( children - 1 );
 
 	float free = stock::max ( 0.0f, ( row ? inner_width : inner_height ) - used );
+	float over = stock::max ( 0.0f, used - ( row ? inner_width : inner_height ) );
 	float place = row ? inner_x : inner_y;
 	float given = 0.0f;
 
@@ -98,6 +99,9 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 			given += share;
 
 		}
+
+		if ( over > 0.0f && weights > 0.0f && inner.grow > 0.0f )
+			along = stock::max ( 0.0f, along - layout_snap ( over * inner.grow / weights ) );
 
 		float offset = 0.0f;
 

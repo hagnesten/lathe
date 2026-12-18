@@ -2,6 +2,26 @@
 
 `src/workshop` is Lathe's editor. It is being built in stage 3; the design is in [design/workshop.md](../design/workshop.md). This page covers the parts that exist.
 
+## The editor window
+
+![The editor with a scene of three entities, one selected](../media/editor.png)
+
+```
+lathe --editor --scene level.scene [--light] [--module folder]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light]
+```
+
+The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`):
+
+| Part | Shows and does |
+| --- | --- |
+| Bar | The scene's name; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it |
+| Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents. A click selects |
+| Inspector | The selected entity's name and id, and each of its components with every field's value, written as in scene files |
+| Status bar | The last action's message, the number of steps, and whether the scene is saved |
+
+A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
+
 ## The journal
 
 Every change the editor makes to a document goes through the journal (`src/workshop/journal`), so every change can be undone, redone, saved and, later, sent to collaborators. A document is one scene in a world with its scene set.
@@ -75,4 +95,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

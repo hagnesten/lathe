@@ -1,0 +1,29 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "graphics/canvas/canvas.h"
+#include "gpu/device/device.h"
+#include "workshop/shell/shell.h"
+#include "program/doing/doing.h"
+
+namespace program {
+
+	struct editing_picture {
+
+		workshop::shell* made = nullptr;
+
+	};
+
+	int32_t editing_run ( const stock::list < stock::text >& arguments );
+
+	void editing_demo ( doing_state& state, workshop::shell& made );
+
+	bool editing_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference );
+
+	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames );
+
+}

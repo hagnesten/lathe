@@ -17,7 +17,8 @@ namespace gui {
 
 		BOX,
 		TEXT,
-		BUTTON
+		BUTTON,
+		SELECTABLE
 
 	};
 
@@ -51,6 +52,7 @@ namespace gui {
 		float want_height = 0.0f;
 		float grow = 0.0f;
 		float padding = 0.0f;
+		float inset = 0.0f;
 		float gap = 0.0f;
 		tone fill = tone::NONE;
 		tone ink = tone::TEXT;
@@ -65,6 +67,7 @@ namespace gui {
 		float height = 0.0f;
 		bool hovered = false;
 		bool pressed = false;
+		bool selected = false;
 
 	};
 

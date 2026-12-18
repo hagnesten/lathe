@@ -101,6 +101,7 @@
     <ClCompile Include="src\gui\widgets\boxes\boxes.cpp" />
     <ClCompile Include="src\gui\widgets\button\button.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
+    <ClCompile Include="src\gui\widgets\selectable\selectable.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
@@ -157,6 +158,7 @@
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\doing\doing.cpp" />
+    <ClCompile Include="src\program\editing\editing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\play\play.cpp" />
@@ -297,6 +299,7 @@
     <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
+    <ClCompile Include="src\tests\shell_tests\shell_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
@@ -316,6 +319,9 @@
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
+    <ClCompile Include="src\workshop\shell\shell.cpp" />
+    <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
+    <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
@@ -416,6 +422,7 @@
     <ClInclude Include="src\gui\widgets\boxes\boxes.h" />
     <ClInclude Include="src\gui\widgets\button\button.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />
+    <ClInclude Include="src\gui\widgets\selectable\selectable.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
@@ -479,6 +486,7 @@
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\doing\doing.h" />
+    <ClInclude Include="src\program\editing\editing.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\play\play.h" />
@@ -631,6 +639,7 @@
     <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
+    <ClInclude Include="src\tests\shell_tests\shell_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
@@ -650,6 +659,9 @@
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
+    <ClInclude Include="src\workshop\shell\shell.h" />
+    <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
+    <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />

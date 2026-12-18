@@ -1,0 +1,19 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "workshop/shell/shell.h"
+
+namespace tests {
+
+	const gui::node* shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words );
+
+	void shell_frame_at ( workshop::shell& made, const gui::node* target, bool down );
+
+	void shell_lists_and_inspects_the_scene ( check& report );
+
+	void shell_buttons_run_actions ( check& report );
+
+	void shell_tests ( suite& into );
+
+}

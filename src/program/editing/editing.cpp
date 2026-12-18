@@ -1,0 +1,297 @@
+#include "program/editing/editing.h"
+#include "program/commands/commands.h"
+#include "program/capture/capture.h"
+#include "gui/paint/paint.h"
+#include "graphics/offscreen/offscreen.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "image/png/png.h"
+#include "os/window/window/window.h"
+#include "os/window/window_events/window_events.h"
+#include "os/files/files/files.h"
+#include "os/process/console/console.h"
+#include "gpu/frames/frames.h"
+#include "gpu/drawing/drawing.h"
+#include "gpu/surfaces/surfaces.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
+
+	doing_state state;
+	stock::writer out;
+	stock::list < uint8_t > font_bytes;
+	fonts::face font;
+	workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::EDITOR );
+	const char* scene = option_value ( arguments, "--scene" );
+	const char* shot = option_value ( arguments, "--shot" );
+	int32_t width = CAPTURE_WIDTH;
+	int32_t height = CAPTURE_HEIGHT;
+	int32_t result = 1;
+
+	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
+
+		out.add ( "usage: lathe --editor [--scene file] [--light] [--shot file.png --size WxH --reference]\n" );
+		os::console_write ( out.get ( ), out.size ( ) );
+		stock::destroy ( made );
+
+		return 2;
+
+	}
+
+	if ( doing_open ( state, scene, option_value ( arguments, "--module" ), "editor", out ) ) {
+
+		if ( !state.at.doc ) {
+
+			world::scenes_start ( state.set, 7 );
+			state.scene = world::scenes_open ( state.set, "untitled.scene" );
+			workshop::journal_open ( state.doc, "untitled.scene", *state.game, state.set, state.scene );
+			state.at.doc = &state.doc;
+
+		}
+
+		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
+
+		if ( shot && !scene )
+			editing_demo ( state, *made );
+
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
+
+	} else {
+
+		os::console_write ( out.get ( ), out.size ( ) );
+
+	}
+
+	stock::destroy ( made );
+	doing_close ( state );
+
+	return result;
+
+}
+
+void program::editing_demo ( doing_state& state, workshop::shell& made ) {
+
+	if ( !made.registry || !state.at.doc || state.doc.at > 0 )
+		return;
+
+	workshop::shell_act ( made, "entity_create" );
+
+	uint64_t root = made.selected;
+	stock::writer place;
+
+	place.add ( "field_set id=@" ).natural ( root ).add ( " field=position.value values=\"0 2.5 -4\"" );
+	workshop::shell_act ( made, place.get ( ) );
+	workshop::shell_act ( made, "entity_create" );
+
+	stock::writer turn;
+
+	turn.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=rotation_2d.angle values=0.75" );
+	workshop::shell_act ( made, turn.get ( ) );
+	made.selected = root;
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_create parent=@" ).natural ( root ).get ( ) ).get ( ) );
+
+	stock::writer grow;
+
+	grow.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=scale.value values=\"2 2 1\"" );
+	workshop::shell_act ( made, grow.get ( ) );
+	made.status = stock::text ( "Ready" );
+
+}
+
+bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	editing_picture& picture = *static_cast < editing_picture* > ( given );
+
+	gui::paint_all ( picture.made->ui, paint );
+
+	return true;
+
+}
+
+int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference ) {
+
+	gpu::device_options options;
+	stock::text why;
+	stock::writer out;
+	gui::pointer_state away;
+	stock::list < uint8_t > pixels;
+
+	options.overlays_off = true;
+	options.backend = reference ? gpu::backend_kind::REFERENCE : gpu::backend_kind::VULKAN;
+
+	workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), away );
+	workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), away );
+
+	gpu::device on = gpu::device_open ( options, why );
+	bool drawn = false;
+
+	if ( gpu::device_valid ( on ) ) {
+
+		editing_picture picture;
+		const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+
+		picture.made = &made;
+		drawn = graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why );
+		gpu::device_close ( on );
+
+	}
+
+	image::picture shot;
+	stock::list < uint8_t > encoded;
+
+	if ( drawn ) {
+
+		shot.create ( width, height, image::layout::RGBA8 );
+		stock::bytes_copy ( shot.pixels, pixels.data ( ), shot.bytes ( ) );
+
+	}
+
+	if ( !drawn || !image::png_write ( shot, encoded ) || os::file_save ( stock::text ( path ), encoded ) != os::file_error::NONE ) {
+
+		out.add ( "the shot failed: " ).add ( why ).letter ( '\n' );
+		os::console_write ( out.get ( ), out.size ( ) );
+
+		return 1;
+
+	}
+
+	out.add ( "wrote " ).add ( path ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).letter ( '\n' );
+	os::console_write ( out.get ( ), out.size ( ) );
+
+	return 0;
+
+}
+
+int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames ) {
+
+	stock::text why;
+	gpu::device_options wanted;
+	gpu::device on = gpu::device_open ( wanted, why );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		stock::writer out;
+
+		out.add ( "no GPU device: " ).add ( why ).letter ( '\n' );
+		os::console_write ( out.get ( ), out.size ( ) );
+
+		return 1;
+
+	}
+
+	os::window_options shape;
+
+	shape.title = "Lathe";
+	shape.width = 1600;
+	shape.height = 900;
+	shape.activate = frames <= 0;
+	shape.focusable = frames <= 0;
+	shape.behind = frames > 0;
+
+	os::window* shown = os::window_open ( shape );
+	os::window_native native = os::window_native_handle ( shown );
+	gpu::surface_desc surface_wanted;
+
+	surface_wanted.module = native.module;
+	surface_wanted.window = native.handle;
+	surface_wanted.mode = gpu::present_mode::MAILBOX;
+
+	gpu::surface screen = gpu::surface_make ( on, surface_wanted );
+	graphics::canvas paint;
+	gui::pointer_state pointer;
+	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
+	int64_t drawn = 0;
+
+	while ( !quit ) {
+
+		os::window_pump ( );
+
+		os::event got;
+
+		while ( os::event_next ( got ) ) {
+
+			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
+
+				quit = true;
+
+			} else if ( got.kind == os::event_kind::MOUSE_MOVED || got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP ) {
+
+				pointer.x = static_cast < float > ( got.x );
+				pointer.y = static_cast < float > ( got.y );
+				pointer.inside = true;
+
+				if ( got.button == os::mouse_button::LEFT && got.kind != os::event_kind::MOUSE_MOVED )
+					pointer.down = got.kind == os::event_kind::MOUSE_DOWN;
+
+			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
+
+				pointer.inside = false;
+
+			}
+
+		}
+
+		if ( quit )
+			break;
+
+		gpu::frame_begin ( on );
+
+		gpu::texture image = gpu::surface_acquire ( on, screen );
+
+		if ( image.value != 0 ) {
+
+			int32_t width = gpu::surface_width ( on, screen );
+			int32_t height = gpu::surface_height ( on, screen );
+			gpu::commands list = gpu::commands_begin ( on );
+			gpu::pass_desc pass;
+			const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+
+			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
+			graphics::canvas_begin ( paint, width, height );
+			gui::paint_all ( made.ui, paint );
+			graphics::canvas_upload ( paint, list );
+			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
+
+			for ( int32_t c = 0; c < 4; c++ )
+				pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
+
+			pass.color_count = 1;
+			pass.width = width;
+			pass.height = height;
+
+			if ( gpu::pass_begin ( list, pass ) ) {
+
+				graphics::canvas_draw ( paint, list );
+				gpu::pass_end ( list );
+
+			}
+
+			gpu::commands_submit ( on, list );
+
+		}
+
+		gpu::frame_end ( on );
+		drawn++;
+
+		stock::text saved;
+
+		if ( !doing_save ( state, saved ) )
+			made.status = saved;
+
+		if ( frames > 0 && drawn >= frames )
+			quit = true;
+
+	}
+
+	gpu::wait_idle ( on );
+	graphics::canvas_stop ( paint );
+
+	if ( screen.value )
+		gpu::surface_destroy ( on, screen );
+
+	os::window_close ( shown );
+	gpu::device_close ( on );
+
+	return 0;
+
+}

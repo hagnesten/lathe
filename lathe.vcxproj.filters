@@ -307,6 +307,9 @@
     <Filter Include="src\gui\widgets\label">
       <UniqueIdentifier>{24AF6B68-3F72-4568-A2F3-C0DE7A144634}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\selectable">
+      <UniqueIdentifier>{FC8EBC6E-BA24-BBE1-8F56-50EA3C454151}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image">
       <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
     </Filter>
@@ -543,6 +546,9 @@
     </Filter>
     <Filter Include="src\program\doing">
       <UniqueIdentifier>{CFBB06A1-5A71-9ACA-8584-7C692DA5295B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\editing">
+      <UniqueIdentifier>{C6E62592-7B4F-F713-048D-5CD6697C4436}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\entry">
       <UniqueIdentifier>{D025E8CE-3B23-6651-E943-627BA1637345}</UniqueIdentifier>
@@ -1057,6 +1063,9 @@
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shell_tests">
+      <UniqueIdentifier>{19C8A7ED-75F7-A19A-5EE7-A1722335880A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\snapshots_tests">
       <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
     </Filter>
@@ -1116,6 +1125,18 @@
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\shell">
+      <UniqueIdentifier>{5CC69F68-E42C-C556-84F4-E6C6935FA846}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views">
+      <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\hierarchy">
+      <UniqueIdentifier>{12CE156A-6FD6-7578-92C9-5A8266D1EA7A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\inspector">
+      <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
@@ -1401,6 +1422,9 @@
     <ClCompile Include="src\gui\widgets\label\label.cpp">
       <Filter>src\gui\widgets\label</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\widgets\selectable\selectable.cpp">
+      <Filter>src\gui\widgets\selectable</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
     </ClCompile>
@@ -1568,6 +1592,9 @@
     </ClCompile>
     <ClCompile Include="src\program\doing\doing.cpp">
       <Filter>src\program\doing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\editing\editing.cpp">
+      <Filter>src\program\editing</Filter>
     </ClCompile>
     <ClCompile Include="src\program\entry\entry.cpp">
       <Filter>src\program\entry</Filter>
@@ -1989,6 +2016,9 @@
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shell_tests\shell_tests.cpp">
+      <Filter>src\tests\shell_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
       <Filter>src\tests\snapshots_tests</Filter>
     </ClCompile>
@@ -2045,6 +2075,15 @@
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\shell\shell.cpp">
+      <Filter>src\workshop\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp">
+      <Filter>src\workshop\views\hierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
+      <Filter>src\workshop\views\inspector</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -2342,6 +2381,9 @@
     <ClInclude Include="src\gui\widgets\label\label.h">
       <Filter>src\gui\widgets\label</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\widgets\selectable\selectable.h">
+      <Filter>src\gui\widgets\selectable</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
     </ClInclude>
@@ -2530,6 +2572,9 @@
     </ClInclude>
     <ClInclude Include="src\program\doing\doing.h">
       <Filter>src\program\doing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\editing\editing.h">
+      <Filter>src\program\editing</Filter>
     </ClInclude>
     <ClInclude Include="src\program\entry\entry.h">
       <Filter>src\program\entry</Filter>
@@ -2987,6 +3032,9 @@
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\shell_tests\shell_tests.h">
+      <Filter>src\tests\shell_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
       <Filter>src\tests\snapshots_tests</Filter>
     </ClInclude>
@@ -3043,6 +3091,15 @@
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\shell\shell.h">
+      <Filter>src\workshop\shell</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h">
+      <Filter>src\workshop\views\hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\inspector\inspector.h">
+      <Filter>src\workshop\views\inspector</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

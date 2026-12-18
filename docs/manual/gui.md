@@ -38,6 +38,9 @@ A node's id comes from its parent's id, a key (a label or any text) and an index
 | `size ( ui, node, width, height )` | A fixed width or height; 0 keeps the size of the content |
 | `grow ( ui, node, weight )`, `space ( ui, key, weight )` | Takes a share of the free room, by weight |
 | `align ( ui, node, how )` | Start, center, end, or stretch across (the default; a fixed size is kept) |
+| `selectable ( ui, words, selected )` | A row that highlights when hovered and shows the accent when selected; returns true when clicked |
+
+When children need more room than there is, the growing ones give it back by weight, and text is clipped to its own box, so nothing spills over a neighbor. A node's `inset` adds padding on the left and right only, for bars whose height is fixed.
 
 Measuring goes from the leaves up and arranging from the root down. Text is measured with the font it will be drawn in. Free room is shared by weight with the remainder given to the last grower, so nothing is lost, and every position and size is rounded to whole pixels.
 

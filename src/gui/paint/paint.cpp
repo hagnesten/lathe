@@ -21,6 +21,15 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
 		paint_words ( ui, one, paint, true );
 
+	} else if ( one.kind == node_kind::SELECTABLE ) {
+
+		tone fill = one.selected ? tone::ACCENT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
+
+		if ( fill != tone::NONE )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
+		paint_words ( ui, one, paint, false );
+
 	} else {
 
 		if ( one.fill != tone::NONE )
@@ -47,12 +56,14 @@ void gui::paint_words ( const context& ui, const node& one, graphics::canvas& pa
 	style.size = one.text_size;
 	fonts::layout_text ( *ui.font, one.words.get ( ), one.words.size ( ), style, made );
 
-	float x = one.x + one.padding;
+	float x = one.x + one.padding + one.inset;
 	float y = one.y + stock::round ( ( one.height - stock::ceil ( stock::max ( made.height, made.line_height ) ) ) * 0.5f );
 
 	if ( centered )
 		x = one.x + stock::round ( ( one.width - stock::ceil ( made.width ) ) * 0.5f );
 
+	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
 	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, one.ink ) );
+	graphics::canvas_clip_pop ( paint );
 
 }
