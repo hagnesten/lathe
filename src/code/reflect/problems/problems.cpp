@@ -9,7 +9,7 @@ void code::problems::add ( problem_level level, const char* file, int32_t line, 
 	else
 		notes++;
 
-	if ( items.count ( ) >= PROBLEMS_MOST ) {
+	if ( items.count ( ) >= REFLECT_PROBLEMS_MOST ) {
 
 		dropped++;
 

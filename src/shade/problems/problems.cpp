@@ -37,7 +37,7 @@ void shade::problem_add ( problems& to, spot where, const char* format, const pi
 		if ( each.file == where.file && each.at == where.at )
 			return;
 
-	if ( to.spots.count ( ) >= PROBLEMS_MOST ) {
+	if ( to.spots.count ( ) >= SHADE_PROBLEMS_MOST ) {
 
 		to.full = true;
 

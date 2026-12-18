@@ -6,7 +6,7 @@
 #include "shade/program/program.h"
 #include "shade/store/store.h"
 
-#define PROBLEMS_MOST 64
+#define SHADE_PROBLEMS_MOST 64
 
 namespace shade {
 

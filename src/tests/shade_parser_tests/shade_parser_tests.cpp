@@ -296,7 +296,7 @@ void tests::shade_parser_survives_truncated_input ( check& report ) {
 		shade_parse_text ( shade_sprite_source, cut, tree, errors );
 		complained += errors.empty ( ) ? 0 : 1;
 
-		if ( !report.expect ( errors.count ( ) <= PROBLEMS_MOST, "errors stay bounded" ) )
+		if ( !report.expect ( errors.count ( ) <= SHADE_PROBLEMS_MOST, "errors stay bounded" ) )
 			return;
 
 		if ( cut == size )
@@ -333,7 +333,7 @@ void tests::shade_parser_survives_garbage_and_deep_nesting ( check& report ) {
 
 		shade_parse_text ( junk.data ( ), junk.count ( ), tree, errors );
 
-		if ( !report.expect ( errors.count ( ) <= PROBLEMS_MOST, "garbage gives bounded errors" ) )
+		if ( !report.expect ( errors.count ( ) <= SHADE_PROBLEMS_MOST, "garbage gives bounded errors" ) )
 			return;
 
 	}

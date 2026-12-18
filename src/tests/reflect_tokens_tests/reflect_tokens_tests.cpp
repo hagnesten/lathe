@@ -507,7 +507,7 @@ void tests::tokens_survive_garbage_truncation_and_deep_nesting ( check& report )
 		code::problems problems;
 
 		code::source_read ( "noise.h", noise.data ( ), noise.count ( ), file, problems );
-		bounded = bounded && file.tokens.count ( ) <= size + 1 && problems.count ( ) <= PROBLEMS_MOST && file.tokens.back ( ).kind == code::token_kind::END;
+		bounded = bounded && file.tokens.count ( ) <= size + 1 && problems.count ( ) <= REFLECT_PROBLEMS_MOST && file.tokens.back ( ).kind == code::token_kind::END;
 
 	}
 
@@ -556,7 +556,7 @@ void tests::tokens_survive_garbage_truncation_and_deep_nesting ( check& report )
 
 	problems.clear ( );
 	code::source_read ( "open.h", open.get ( ), open.size ( ), file, problems );
-	report.expect ( problems.errors == 5000 && problems.count ( ) == PROBLEMS_MOST && problems.dropped == 5000 - PROBLEMS_MOST, "thousands of open branches are counted and the list is capped" );
+	report.expect ( problems.errors == 5000 && problems.count ( ) == REFLECT_PROBLEMS_MOST && problems.dropped == 5000 - REFLECT_PROBLEMS_MOST, "thousands of open branches are counted and the list is capped" );
 
 	stock::writer bad;
 

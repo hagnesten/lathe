@@ -5,7 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
 
-#define PROBLEMS_MOST 1000
+#define REFLECT_PROBLEMS_MOST 1000
 
 namespace code {
 
