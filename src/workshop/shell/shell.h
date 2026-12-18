@@ -111,6 +111,28 @@ namespace workshop {
 
 	};
 
+	struct scene_orbit {
+
+		double pivot [ 3 ] = { 0.0, 0.0, 0.0 };
+		float yaw = 0.6f;
+		float pitch = 0.45f;
+		float distance = 12.0f;
+		bool framed = false;
+
+	};
+
+	struct space_drag {
+
+		uint64_t id = 0;
+		double start [ 3 ] = { 0.0, 0.0, 0.0 };
+		double local [ 3 ] = { 0.0, 0.0, 0.0 };
+		double height = 0.0;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		bool moved = false;
+
+	};
+
 	struct shell {
 
 		document* doc = nullptr;
@@ -135,6 +157,13 @@ namespace workshop {
 		input::device_frame held;
 		scene_camera camera;
 		scene_drag drag;
+		bool scene_3d = false;
+		bool scene_mode_set = false;
+		scene_orbit orbit;
+		space_drag lifting;
+		bool was_orbiting = false;
+		float orbit_x = 0.0f;
+		float orbit_y = 0.0f;
 		dock_layout layout;
 		dock_drag dragging;
 		stock::list < dock_place > places;

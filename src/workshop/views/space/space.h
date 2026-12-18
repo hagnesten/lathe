@@ -1,0 +1,62 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/math/matrices/matrices.h"
+#include "graphics/canvas/canvas.h"
+#include "world/links/transforms/transforms.h"
+#include "workshop/shell/shell.h"
+
+#define SPACE_FIELD_Y 60.0f
+#define SPACE_NEAR 0.05f
+#define SPACE_FAR 5000.0f
+#define SPACE_TURN 0.006f
+#define SPACE_PITCH_MOST 1.5f
+#define SPACE_ZOOM 0.85f
+#define SPACE_NEAREST 0.5f
+#define SPACE_FARTHEST 2000.0f
+#define SPACE_GRID_HALF 50
+#define SPACE_GRID_MAJOR 10
+#define SPACE_GRID_LIFT 0.0008
+#define SPACE_GIZMO 0.3f
+#define SPACE_FRUSTUM 1.0f
+#define SPACE_SUN_ARROW 1.5f
+#define SPACE_DRAG_START 3.0f
+#define SPACE_HIT_FAR 1.0e30f
+
+namespace workshop {
+
+	bool views_space_wanted ( const world::world& in, uint32_t scene );
+
+	void views_space ( shell& made, float x, float y, float width, float height );
+
+	void views_space_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_space_frame ( shell& made );
+
+	void views_space_eye ( const scene_orbit& orbit, double* eye );
+
+	void views_space_matrix ( const scene_orbit& orbit, float aspect, float* view_projection );
+
+	void views_space_ray ( const scene_orbit& orbit, float x, float y, float width, float height, float px, float py, double* from, float* toward );
+
+	uint64_t views_space_pick ( const shell& made, const world::world& in, const double* from, const float* toward, float& distance );
+
+	bool views_space_hit_box ( const world::placed_transform& placed, float size, const double* from, const float* toward, float& distance );
+
+	bool views_space_counts ( const world::world& in, world::entity one, bool& solid );
+
+	void views_space_grid ( const double* eye, bool dark, stock::list < graphics::mesh_line >& out );
+
+	void views_space_modes ( shell& made, float x, float y );
+
+	bool views_space_mode_button ( shell& made, const char* words, bool picked );
+
+	void views_space_box ( const world::placed_transform& placed, float size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	void views_space_gizmos ( const world::world& in, uint32_t scene, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	void views_space_line ( stock::list < graphics::mesh_line >& out, const double* eye, const double* from, const double* to, const float* color );
+
+	void views_space_move ( shell& made, const world::world& in, float x, float y, float width, float height );
+
+}

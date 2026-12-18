@@ -1,6 +1,7 @@
 #include "workshop/views/scene/scene.h"
 #include "play/drawing/drawing.h"
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/views/space/space.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -16,11 +17,34 @@
 void workshop::views_scene ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t at = gui::viewport ( ui, "scene", views_scene_draw, &made );
+	const world::world* shown = shell_world ( made );
+
+	if ( !made.scene_mode_set && shown && made.doc ) {
+
+		made.scene_3d = views_space_wanted ( *shown, made.doc->scene );
+		made.scene_mode_set = true;
+
+	}
+
+	int32_t at = gui::viewport ( ui, "scene", made.scene_3d ? views_space_draw : views_scene_draw, &made );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
 
 	if ( !before )
 		return;
+
+	gui::node area = *before;
+
+	views_space_modes ( made, area.x, area.y );
+
+	if ( made.scene_3d ) {
+
+		views_space ( made, area.x, area.y, area.width, area.height );
+
+		return;
+
+	}
+
+	before = &area;
 
 	if ( !made.camera.framed )
 		views_scene_frame ( made, before->width, before->height );

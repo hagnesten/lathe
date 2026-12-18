@@ -74,6 +74,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		made.renaming = 0;
 		made.context.open = false;
 		made.camera.framed = false;
+		made.orbit.framed = false;
+		made.scene_mode_set = false;
 
 	}
 

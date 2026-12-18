@@ -473,7 +473,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
 		gpu::scissor_set ( list, 0, 0, target.width, target.height );
-		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.light, request.view.items.data ( ), request.view.items.count ( ) );
+		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
 		gpu::pass_end ( list );
 
 	}

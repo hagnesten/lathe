@@ -25,6 +25,7 @@ namespace graphics {
 		float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		mesh_light light;
 		stock::list < mesh_item > items;
+		stock::list < mesh_line > lines;
 
 	};
 

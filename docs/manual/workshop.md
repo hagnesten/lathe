@@ -177,6 +177,22 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 
 While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`.
 
+### In 3D
+
+![The scene view in 3D: the room sample's solids on a ground grid with its red X and blue Z axes, the camera's frustum and the sun drawn as outlines](../media/scene-3d.png)
+
+The 2D and 3D buttons at the top left of the scene view switch it between the flat view above and a 3D view (`src/workshop/views/space`). A scene that holds any `mesh_3d`, `camera_3d` or `light_3d` opens in 3D. The 3D view draws the scene's solids as the game does ([play.md](play.md#solids-and-3d-cameras)), lit by the scene's sun, over a grid on the ground, a unit a line and a brighter line every ten, with the X axis in red and the Z axis in blue. Cameras are drawn as the outline of what they see and lights as a small box with an arrow down their -Z. The selected entity is outlined in the accent tone. The view looks at a point from around it; the first time it frames the scene's solids, leaving out ground planes.
+
+| Do | Does |
+| --- | --- |
+| Drag with the right button | Turns the view about the point it looks at |
+| Drag with the middle button | Moves the view and the point it looks at, across the screen |
+| Wheel | Moves the eye nearer or farther, by 15% a notch |
+| Click | Selects the nearest solid, camera or light under the pointer, by its box; a click on nothing clears the selection |
+| Drag an entity | Moves it along the ground at its own height, keeping where it was grabbed; one "Move entity" step. Ctrl snaps to half units |
+
+The picture above is `lathe --editor --scene samples/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference`.
+
 ## Projects
 
 ```

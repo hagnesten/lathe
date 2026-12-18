@@ -721,10 +721,28 @@ void gpu::reference_point ( reference_raster& raster, const reference_vertex& at
 
 }
 
-void gpu::reference_line ( reference_raster& raster, const reference_vertex& from, const reference_vertex& to ) {
+void gpu::reference_line ( reference_raster& raster, const reference_vertex& given_from, const reference_vertex& given_to ) {
 
 	reference_drawing& state = *raster.state;
 	const float* view = state.viewport;
+	reference_vertex from = given_from;
+	reference_vertex to = given_to;
+
+	for ( int32_t plane = 0; plane < 2; plane++ ) {
+
+		double da = plane == 0 ? from.clip [ 2 ] : from.clip [ 3 ] - from.clip [ 2 ];
+		double db = plane == 0 ? to.clip [ 2 ] : to.clip [ 3 ] - to.clip [ 2 ];
+
+		if ( da < 0.0 && db < 0.0 )
+			return;
+
+		if ( da < 0.0 )
+			from = reference_vertex_between ( from, to, da / ( da - db ) );
+		else if ( db < 0.0 )
+			to = reference_vertex_between ( from, to, da / ( da - db ) );
+
+	}
+
 	double w0 = from.clip [ 3 ];
 	double w1 = to.clip [ 3 ];
 

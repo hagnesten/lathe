@@ -1201,6 +1201,9 @@
     <Filter Include="src\tests\sound_tools">
       <UniqueIdentifier>{3C3C2A9E-7431-DED3-1CB2-212CCF6CAD9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\space_tests">
+      <UniqueIdentifier>{3E871D71-DD25-F9A1-528C-96E8CA687880}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\spawn_tests">
       <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
     </Filter>
@@ -1323,6 +1326,9 @@
     </Filter>
     <Filter Include="src\workshop\views\shortcuts">
       <UniqueIdentifier>{EE00F5A8-E3D6-706F-E2C8-B11437F890B2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\space">
+      <UniqueIdentifier>{BCF86EEA-65FB-66D7-400F-CD28ACC70DB8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
@@ -2337,6 +2343,9 @@
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp">
       <Filter>src\tests\sound_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\space_tests\space_tests.cpp">
+      <Filter>src\tests\space_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
       <Filter>src\tests\spawn_tests</Filter>
     </ClCompile>
@@ -2453,6 +2462,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp">
       <Filter>src\workshop\views\shortcuts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\space\space.cpp">
+      <Filter>src\workshop\views\space</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
@@ -3536,6 +3548,9 @@
     <ClInclude Include="src\tests\sound_tools\sound_tools.h">
       <Filter>src\tests\sound_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\space_tests\space_tests.h">
+      <Filter>src\tests\space_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
       <Filter>src\tests\spawn_tests</Filter>
     </ClInclude>
@@ -3652,6 +3667,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h">
       <Filter>src\workshop\views\shortcuts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\space\space.h">
+      <Filter>src\workshop\views\space</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>

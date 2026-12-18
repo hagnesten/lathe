@@ -69,6 +69,7 @@
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/snapshots_tests/snapshots_tests.h"
 #include "tests/sound_tests/sound_tests.h"
+#include "tests/space_tests/space_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/stock_tests/stock_tests.h"
@@ -154,6 +155,7 @@ void tests::areas_add ( suite& into ) {
 	ship_tests ( into );
 	snapshots_tests ( into );
 	sound_tests ( into );
+	space_tests ( into );
 	spawn_tests ( into );
 	sprites_tests ( into );
 	stock_tests ( into );
