@@ -1,0 +1,37 @@
+# Roadmap
+
+Lathe is built in stages. Each stage ends with a working engine and a sample game made with it. The build is Windows only until the engine works there; other systems are stage 11.
+
+| Stage | Builds | Ends with | State |
+| --- | --- | --- | --- |
+| 0 | Base, host layer, jobs, self-test runner, ledgers, project files | A window cleared at 240 fps | In progress |
+| 1 | Vulkan layer, shader language with SPIR-V and a processor reference, frame graph, sprites, shapes, text, sound mixer | A small 2D game written directly against the engine | Not started |
+| 2 | World, reflection generator, build driver, live code, scenes, patterns, input actions, snapshots, replays | The same game as modules, changed while it runs | Not started |
+| 3 | Editor shell, viewport, hierarchy, inspector, content, undo, play in editor, actions, MCP, project hub, ship | A 2D game made in the editor and shipped | Not started |
+| 4 | All of 2D: tiles, sprite and bone animation, 2D physics, 2D light and global light, pixel pipeline, makers, 2D importers, grain | A platformer with its level editor inside, and a falling-sand roguelite | Not started |
+| 5 | 3D core: import, materials, lights, shadows, animation, 3D physics, navigation, AI, spatial sound, post; the 2D and 3D mix | A pixel action RPG lit by 3D lights | Not started |
+| 6 | Big renderer: virtual geometry, virtual shadows, global light, ray tracing, upscaler, path tracer and baker, effects graph, water, sky, terrain, stylized | An open-world vista inside budget | Not started |
+| 7 | Worlds: streaming, large worlds, placement, voxels, sculpt volumes, living terrain, cloth, fluids, vehicles, crowds, portals, nested scenes, motion matching, sequencer | An adventure, a racer, a destruction sandbox and a portal puzzle | Not started |
+| 8 | Online: transport, replication, prediction, rollback, lockstep, servers, voice, join codes; live collaboration and the MCP activity feed | A fighting game, a strategy skirmish and an arena shooter | Not started |
+| 9 | Interface designer, languages, access, kits, saves, profiler, frame debugger, rewind debugger, crash reports, fuzzing, patches, mods | A rhythm game and a visual novel | Not started |
+| 10 | Real-use review: finish all twelve games, write every tutorial, fix every gap | Twelve shipped games | Not started |
+| 11 | Every other target: Linux, Direct3D 12, ARM64, the web, Android and Chrome OS, macOS and iOS; a packager and a one-button export for each | The samples built for each target | Not started |
+| 12 | Version 1.0 release builds, docs complete | 1.0 | Not started |
+
+## Stage 0
+
+| Piece | State |
+| --- | --- |
+| Project files, build settings, startup without a runtime library | Done |
+| Memory: page source, general allocator, tags and counts | Done |
+| Lists, text, UTF-8 and UTF-16, writer | Done |
+| Console, clock, process, arguments | Done |
+| Self-test runner with a leak check per test | Done |
+| Arenas, pools, maps, sets, rings, sorting, hashing, random | Not started |
+| Number parsing and shortest round-trip number writing | Not started |
+| Math: vectors, matrices, quaternions, own sin, cos, exp, log, pow | Not started |
+| Files, file watching, threads, locks | Not started |
+| Jobs | Not started |
+| Window, keyboard, mouse, and the 240 fps clear | Not started |
+| Data formats, compression, Unicode tables | Not started |
+| Gamepads, sound device, sockets | Not started |

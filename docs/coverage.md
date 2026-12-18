@@ -1,0 +1,322 @@
+# Coverage
+
+Every planned feature, its state, where it lives and the self-test that proves it. A row is Done only with its editor view, action, test, docs and pictures; rows below the editor (base, host, jobs) need the test and docs only.
+
+States: Done, Partial, Missing, Later.
+
+## Base and host
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Memory: page source, general allocator, tags with counts | Partial | `src/host/pages`, `src/base/memory` | `memory_slots_cover_every_size`, `memory_blocks_keep_their_bytes`, `memory_counts_follow_use`. Arenas, pools, budgets and the leak report at exit are missing. |
+| Containers: lists | Partial | `src/base/list` | `list_grows_and_keeps_order`, `list_inserts_and_removes`, `list_runs_constructors_and_destructors`. Maps, sets, rings and sparse sets are missing. |
+| Text: UTF-8 strings, UTF-16 conversion, writer | Partial | `src/base/text`, `src/base/utf`, `src/base/writer` | `text_compares_and_searches`, `utf8_reads_and_writes_every_length`, `utf8_rejects_bad_bytes`, `wide_text_round_trips`, `writer_formats_numbers`. String ids, paths, number parsing and shortest number writing are missing. |
+| Bytes: copy, move, fill, compare | Done | `src/base/bytes` | `bytes_copy_fill_and_compare`, `bytes_move_handles_overlap` |
+| Math: vectors, matrices, quaternions, 64-bit positions, fixed point, SIMD, own sin, cos, exp, log, pow | Missing | | |
+| Jobs: work-stealing threads, parallel loops, fixed merge order, fibers | Missing | | |
+| Files: async reads, mount table, watching, memory mapping | Missing | | |
+| Data: JSON, CSV, XML, INI, scene text format, hashing, compression | Missing | | |
+| Unicode: categories, case, normalization, line breaking, bidirectional text | Missing | | |
+| Window: fullscreen, borderless, monitors, DPI, HDR, cursor, clipboard, drag and drop, IME | Missing | | |
+| Devices: keyboard, mouse, pen, touch, gamepads, wheels | Missing | | |
+| Sound device | Missing | | |
+| Sockets | Missing | | |
+| Startup, console, clock, process, arguments | Done | `src/program/entry`, `src/host/runtime`, `src/host/console`, `src/host/clock`, `src/host/process`, `src/host/arguments` | `arguments_split_like_windows`; the runner itself uses the console and clock |
+| Self-test runner with a leak check per test | Done | `src/proof/suite`, `src/proof/runner`, `src/proof/areas` | Every run |
+
+## World
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Entities in chunks, add and remove without stalls, per-entity buffers | Missing | | |
+| Queries compiled from system signatures, change filters | Missing | | |
+| Schedule: phases, ordering, deferred commands in a fixed order | Missing | | |
+| Hierarchy, 2D and 3D transforms, 64-bit positions | Missing | | |
+| Events, timers, tick-side state machines | Missing | | |
+| Patterns: nesting, overrides, variants, apply and revert | Missing | | |
+| Scenes: text files with stable ids, several loaded at once | Missing | | |
+| Snapshots: copy, diff, restore | Missing | | |
+| Rewind as a game feature and as a debugger | Missing | | |
+| Replays with a state hash per tick | Missing | | |
+| Several worlds in one process | Missing | | |
+
+## Game code
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| `sdk/lathe.h`: one header, no standard headers | Missing | | |
+| Attributes for components, resources, events, systems, behaviors, fields | Missing | | |
+| Reflection generator | Missing | | |
+| Systems scheduled across cores from their signatures | Missing | | |
+| Modules as DLLs in development, one executable when shipped | Missing | | |
+| Build driver with compile commands and IDE project output | Missing | | |
+| Live code with state kept and struct migration | Missing | | |
+| Errors as values with entity and field reports | Missing | | |
+| Coroutines for frame-side sequences | Missing | | |
+| Templates for new components, systems, behaviors, modules | Missing | | |
+
+## GPU layer and shader language
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Device layer on Vulkan | Missing | | |
+| Device layer on Direct3D 12 | Missing | | |
+| Device layer on Metal | Missing | | |
+| Shader language: lexer, parser, checker, IR, optimizer | Missing | | |
+| SPIR-V target | Missing | | |
+| DXIL target | Missing | | |
+| Metal text target | Missing | | |
+| Processor reference for every shader | Missing | | |
+| Frame graph | Missing | | |
+| Pipeline variants, disk cache, background compile | Missing | | |
+| Async readback | Missing | | |
+
+## 2D drawing
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Sprites: batching, atlases, 9-slice, sorting | Missing | | |
+| Sprite animation | Missing | | |
+| Bones in 2D with a rig editor | Missing | | |
+| Tiles: square, isometric, hexagonal, auto-tiling | Missing | | |
+| Vector art and vector animation | Missing | | |
+| Text: font reader, shaping, bidirectional lines, color glyphs, built-in font | Missing | | |
+| 2D light with normal and height maps, soft shadows | Missing | | |
+| 2D global light | Missing | | |
+| Pixel art pipeline | Missing | | |
+| Glyph grids | Missing | | |
+| Makers: pixel painter, tile and palette editors, sound maker, tracker | Missing | | |
+
+## 3D drawing
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| GPU-driven geometry with occlusion culling and a visibility buffer | Missing | | |
+| Virtual geometry with classic LOD as the fallback | Missing | | |
+| Materials and the material graph | Missing | | |
+| Lights: sun, point, spot, area, sky, clustered lists | Missing | | |
+| Shadows: virtual shadow maps, contact, ray-traced | Missing | | |
+| Global light, baked tier | Missing | | |
+| Global light, dynamic tier for any GPU | Missing | | |
+| Global light, ray-traced tier with own denoiser | Missing | | |
+| Reflections | Missing | | |
+| Path tracer | Missing | | |
+| Volumes: fog, shafts, clouds, smoke | Missing | | |
+| Sky and water | Missing | | |
+| Terrain, planet terrain, foliage | Missing | | |
+| Effects graph | Missing | | |
+| Stylized: toon, outlines, hatching, shading normals, stepped animation | Missing | | |
+| Post: anti-aliasing, upscaler, depth of field, motion blur, bloom, exposure, grading, HDR | Missing | | |
+| Views: split screen, picture in picture, render to texture | Missing | | |
+| Decals, skinning, morphs, crowds, hair, splats, impostors | Missing | | |
+
+## The 2D and 3D mix
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Flats | Missing | | |
+| Turned sprites | Missing | | |
+| Pixel-mode meshes | Missing | | |
+| Depth sprites | Missing | | |
+| Painted scenes | Missing | | |
+| Flatten | Missing | | |
+| Plane physics | Missing | | |
+| Billboards with correct shadows | Missing | | |
+| Era looks | Missing | | |
+| Mixed resolution | Missing | | |
+
+## Simulated worlds
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Grain | Missing | | |
+| Voxels with destruction | Missing | | |
+| Sculpt volumes | Missing | | |
+| Living terrain | Missing | | |
+| Fluids | Missing | | |
+| Procedural kit | Missing | | |
+
+## Animation
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Clips, curves, events, compression | Missing | | |
+| Graphs: state machines, blend spaces, layers, masks | Missing | | |
+| IK | Missing | | |
+| Motion matching | Missing | | |
+| Retargeting | Missing | | |
+| Physics blend and active ragdolls | Missing | | |
+| Faces and lip sync | Missing | | |
+| Procedural motion | Missing | | |
+| Sequencer | Missing | | |
+
+## Physics
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Shapes and convex decomposition | Missing | | |
+| Collision detection with continuous handling | Missing | | |
+| Solver, islands, sleeping, fixed order across cores | Missing | | |
+| Joints | Missing | | |
+| Queries | Missing | | |
+| Character controllers | Missing | | |
+| Vehicles | Missing | | |
+| Cloth, ropes, soft bodies | Missing | | |
+| Destruction | Missing | | |
+| Portals and moving frames | Missing | | |
+
+## Sound
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Mixer, buses, sends, snapshots, streaming | Missing | | |
+| Effects | Missing | | |
+| Spatial sound with own head model, occlusion, reverb zones | Missing | | |
+| Music with beat-synced transitions | Missing | | |
+| Sound clock and latency calibration | Missing | | |
+| Synthesis graph | Missing | | |
+| Formats: WAV, FLAC, Vorbis, Opus, MP3, ADPCM, MOD, XM, IT, MIDI | Missing | | |
+| Voice chat | Missing | | |
+
+## Input
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Actions and contexts | Missing | | |
+| Rebinding with device glyphs | Missing | | |
+| Recording | Missing | | |
+| Haptics | Missing | | |
+| Motion inputs | Missing | | |
+
+## Interface
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Core tree and immediate-style API | Missing | | |
+| Layout | Missing | | |
+| Style, themes, transitions | Missing | | |
+| Content: text, images, vector, video, 3D views | Missing | | |
+| Binding | Missing | | |
+| Navigation | Missing | | |
+| World interface | Missing | | |
+| Languages | Missing | | |
+| Access | Missing | | |
+| Designer | Missing | | |
+
+## AI and navigation
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Navigation meshes, links, areas, 2D navigation | Missing | | |
+| Paths and flow fields | Missing | | |
+| Crowds | Missing | | |
+| Behavior trees, state machines, utility, planners | Missing | | |
+| Senses and world queries | Missing | | |
+| Bots | Missing | | |
+
+## Networking
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Transport with own encryption | Missing | | |
+| Replication | Missing | | |
+| Prediction and lag compensation | Missing | | |
+| Rollback | Missing | | |
+| Lockstep | Missing | | |
+| Servers: headless build, relay, lobby, matchmaker | Missing | | |
+| Network simulator and several clients in the editor | Missing | | |
+| Replays and spectating | Missing | | |
+| Join codes | Missing | | |
+
+## World building
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Streaming with merged far geometry | Missing | | |
+| Large worlds | Missing | | |
+| Placement graph and splines | Missing | | |
+| Blockout brushes | Missing | | |
+| Portals | Missing | | |
+| Nested scenes | Missing | | |
+| Weather | Missing | | |
+
+## Gameplay kits
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Cameras | Missing | | |
+| Characters | Missing | | |
+| Abilities | Missing | | |
+| Items and saves | Missing | | |
+| Dialogue and quests | Missing | | |
+| Genre kits | Missing | | |
+
+## Assets and builds
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Asset database | Missing | | |
+| Importers: models | Missing | | |
+| Importers: images | Missing | | |
+| Importers: 2D tools | Missing | | |
+| Importers: fonts and data | Missing | | |
+| Kiln link | Missing | | |
+| Cooking with own texture and mesh encoders | Missing | | |
+| Hot reload of every asset type | Missing | | |
+| Packs and patches | Missing | | |
+| Ship for Windows | Missing | | |
+| Ship for Linux | Missing | | |
+| Ship for the web | Missing | | |
+| Ship for Android and Chrome OS | Missing | | |
+| Ship for macOS and iOS | Missing | | |
+| Mods | Missing | | |
+| Unity import | Missing | | |
+
+## Editor
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Shell: docked tab views, workspaces, finder, shortcuts, undo, project hub | Missing | | |
+| Scene views | Missing | | |
+| Hierarchy, inspector, content browser, console, code errors | Missing | | |
+| Play in editor with pause, step, rewind | Missing | | |
+| Graph editors | Missing | | |
+| 2D tools | Missing | | |
+| 3D tools | Missing | | |
+| Timeline tools | Missing | | |
+| Production views | Missing | | |
+| Remote attach | Missing | | |
+| Code view | Missing | | |
+
+## MCP and live collaboration
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| A tool for every action | Missing | | |
+| Play tools | Missing | | |
+| Headless and watch modes | Missing | | |
+| Client names | Missing | | |
+| Activity feed | Missing | | |
+| Live sessions | Missing | | |
+
+## Tools
+
+| Feature | State | Where | Proof |
+| --- | --- | --- | --- |
+| Profiler | Missing | | |
+| Frame debugger | Missing | | |
+| Console and settings | Missing | | |
+| Crash reports | Missing | | |
+| Fuzzing | Missing | | |
+| Test runner in the editor and over MCP | Missing | | |
+| Debug drawing | Missing | | |
+
+## Later
+
+| Feature | Why |
+| --- | --- |
+| Consoles | Their SDKs are licensed and need dev kits. |
+| VR and AR | Needs a headset to prove. |
+| Stores, ads, analytics, cloud builds | Paid outside services, not engine code. |
+| Unreal asset import | A closed binary format. |
+| Own C++ compiler | clang is the outside tool for now. |

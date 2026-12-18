@@ -1,0 +1,44 @@
+# Lathe
+
+A game engine and editor written from scratch in C++. 2D and 3D share one scene, game code is native C++ that reloads while the game runs, and every editor action is also an MCP tool.
+
+No runtime library, no standard headers and no third-party code: memory, containers, text, math, the renderer, physics, sound, networking and the tools are all written here.
+
+## State
+
+Early. The build is Windows only for now; other systems come after the engine works on Windows. What exists today is listed in [docs/coverage.md](docs/coverage.md), and the order of work is in [docs/roadmap.md](docs/roadmap.md).
+
+| Part | State |
+| --- | --- |
+| Base (memory, lists, text, UTF-8, writer) | Working, tested |
+| Host layer for Windows (console, clock, pages, process, arguments) | Working, tested |
+| Self-test runner | Working |
+| Everything else | Not started |
+
+## Build
+
+Visual Studio 2022 with the ClangCL toolset.
+
+```
+msbuild lathe.vcxproj /p:Configuration=Debug /p:Platform=x64
+msbuild lathe.vcxproj /p:Configuration=Release /p:Platform=x64
+```
+
+The result is `build\debug\windows\lathe.exe` or `build\release\windows\lathe.exe`. Release builds have no debug information.
+
+## Run
+
+```
+lathe --self-test
+lathe --self-test --only list
+lathe --version
+```
+
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind.
+
+## Docs
+
+- [docs/roadmap.md](docs/roadmap.md): the stages and where the work is.
+- [docs/coverage.md](docs/coverage.md): every planned feature, its state and the test that proves it.
+- [docs/manual/base.md](docs/manual/base.md): the base library.
+- [docs/manual/proof.md](docs/manual/proof.md): how tests are written and run.
