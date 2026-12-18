@@ -4,6 +4,7 @@
 #include "os/process/environment/environment.h"
 #include "os/process/spawn/spawn.h"
 #include "os/process/console/console.h"
+#include "os/process/machine/machine.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -25,6 +26,18 @@ const char* code::tool_source_name ( tool_source source ) {
 		default: return "nowhere";
 
 	}
+
+}
+
+stock::text code::tool_file ( const char* stem ) {
+
+	return stock::writer ( ).add ( stem ).add ( os::program_suffix ( ) ).take ( );
+
+}
+
+const char* code::tool_linker ( ) {
+
+	return os::system_now ( ) == os::system_kind::WINDOWS ? TOOLS_LLD : TOOLS_LLD_ELF;
 
 }
 
@@ -85,19 +98,22 @@ void code::tools_look ( const stock::text& folder, tool_source source, toolset& 
 
 	look.folder = clean;
 	look.source = source;
-	look.clang = os::file_exists ( stock::path_join ( clean, TOOLS_CLANG ) ) && !os::file_is_folder ( stock::path_join ( clean, TOOLS_CLANG ) );
-	look.lld = os::file_exists ( stock::path_join ( clean, TOOLS_LLD ) ) && !os::file_is_folder ( stock::path_join ( clean, TOOLS_LLD ) );
+	stock::text clang = stock::path_join ( clean, tool_file ( TOOLS_CLANG ) );
+	stock::text lld = stock::path_join ( clean, tool_file ( tool_linker ( ) ) );
+
+	look.clang = os::file_exists ( clang ) && !os::file_is_folder ( clang );
+	look.lld = os::file_exists ( lld ) && !os::file_is_folder ( lld );
 
 	if ( into.found ( ) || !look.clang || !look.lld )
 		return;
 
 	into.folder = clean;
 	into.source = source;
-	into.clang = stock::path_join ( clean, TOOLS_CLANG );
-	into.lld = stock::path_join ( clean, TOOLS_LLD );
+	into.clang = clang;
+	into.lld = lld;
 
-	if ( os::file_exists ( stock::path_join ( clean, TOOLS_CLANG_CL ) ) )
-		into.clang_cl = stock::path_join ( clean, TOOLS_CLANG_CL );
+	if ( os::file_exists ( stock::path_join ( clean, tool_file ( TOOLS_CLANG_CL ) ) ) )
+		into.clang_cl = stock::path_join ( clean, tool_file ( TOOLS_CLANG_CL ) );
 
 }
 
@@ -245,7 +261,8 @@ bool code::tools_find ( const tool_places& places, toolset& out ) {
 
 	while ( at < places.path.size ( ) ) {
 
-		int32_t end = places.path.find ( ";", at );
+		const char separator [ 2 ] = { os::path_list_separator ( ), 0 };
+		int32_t end = places.path.find ( separator, at );
 
 		if ( end < 0 )
 			end = places.path.size ( );
@@ -378,9 +395,19 @@ stock::text code::tools_report ( const toolset& set ) {
 	} else {
 
 		out.add ( "\nclang and lld were not found, so game code cannot be built. Install one of:\n" );
-		out.add ( "  Visual Studio 2022 or later (any edition, Build Tools included) with the component \"C++ Clang Compiler for Windows\"\n" );
-		out.add ( "  LLVM for Windows from llvm.org, into its default folder\n" );
-		out.add ( "or set " TOOLS_ENVIRONMENT " to a folder that holds " TOOLS_CLANG " and " TOOLS_LLD ".\n" );
+
+		if ( os::system_now ( ) == os::system_kind::WINDOWS ) {
+
+			out.add ( "  Visual Studio 2022 or later (any edition, Build Tools included) with the component \"C++ Clang Compiler for Windows\"\n" );
+			out.add ( "  LLVM for Windows from llvm.org, into its default folder\n" );
+
+		} else {
+
+			out.add ( "  the clang and lld packages of this system, so that clang and ld.lld are on PATH\n" );
+
+		}
+
+		out.add ( "or set " TOOLS_ENVIRONMENT " to a folder that holds " ).add ( tool_file ( TOOLS_CLANG ) ).add ( " and " ).add ( tool_file ( tool_linker ( ) ) ).add ( ".\n" );
 
 	}
 

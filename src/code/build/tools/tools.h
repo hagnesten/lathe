@@ -4,9 +4,10 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 
-#define TOOLS_CLANG "clang.exe"
-#define TOOLS_CLANG_CL "clang-cl.exe"
-#define TOOLS_LLD "lld-link.exe"
+#define TOOLS_CLANG "clang"
+#define TOOLS_CLANG_CL "clang-cl"
+#define TOOLS_LLD "lld-link"
+#define TOOLS_LLD_ELF "ld.lld"
 #define TOOLS_ENVIRONMENT "LATHE_LLVM"
 #define TOOLS_VERSION_WAIT 30000000000ll
 
@@ -58,6 +59,10 @@ namespace code {
 	};
 
 	const char* tool_source_name ( tool_source source );
+
+	stock::text tool_file ( const char* stem );
+
+	const char* tool_linker ( );
 
 	tool_places tool_places_here ( const char* setting );
 

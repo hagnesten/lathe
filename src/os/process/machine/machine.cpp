@@ -41,6 +41,24 @@ int64_t os::machine_memory ( ) {
 
 }
 
+const char* os::program_suffix ( ) {
+
+	return ".exe";
+
+}
+
+const char* os::library_suffix ( ) {
+
+	return ".dll";
+
+}
+
+char os::path_list_separator ( ) {
+
+	return ';';
+
+}
+
 #elif defined ( __linux__ )
 
 os::system_kind os::system_now ( ) {
@@ -57,6 +75,24 @@ int64_t os::machine_memory ( ) {
 		return 0;
 
 	return static_cast < int64_t > ( facts.total_memory * ( facts.memory_unit > 0 ? facts.memory_unit : 1u ) );
+
+}
+
+const char* os::program_suffix ( ) {
+
+	return "";
+
+}
+
+const char* os::library_suffix ( ) {
+
+	return ".so";
+
+}
+
+char os::path_list_separator ( ) {
+
+	return ':';
 
 }
 

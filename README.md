@@ -17,7 +17,8 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | OS layer for Linux by raw system calls (start, console, clock, memory, threads, locks, files, folders, mapping, watching, reads, spawning processes) | Working, tested |
 | Windows on Linux through the X11 wire protocol: open, move, resize, title, full screen, keyboard, mouse, focus, close, cursors, pictures put into the window | Working, tested |
 | Vulkan on Linux: the system loader starts Lathe with libvulkan.so.1 loaded, and Lathe reads the loader's list of libraries to find it; Lathe itself still calls no C library function | Working, tested |
-| Sound devices, gamepads, game modules and presenting Vulkan frames to windows on Linux | Not yet |
+| Game code on Linux: clang and ld.lld found on PATH, modules built as ELF shared objects and mapped by Lathe's own loader, live reload, and `lathe ship` making a Linux folder | Working, tested |
+| Sound devices, gamepads and presenting Vulkan frames to windows on Linux | Not yet |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |

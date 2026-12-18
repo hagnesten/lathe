@@ -1,6 +1,7 @@
 #include "code/loader/load/load.h"
 #include "os/files/files/files.h"
 #include "os/process/library/library.h"
+#include "os/process/machine/machine.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -65,7 +66,7 @@ bool code::load_entry ( const stock::text& built, const stock::text& opened, loa
 
 	if ( !library ) {
 
-		why = stock::text ( stock::writer ( ).add ( "Windows could not load " ).add ( opened ).get ( ) );
+		why = stock::text ( stock::writer ( ).add ( "the system could not load " ).add ( opened ).get ( ) );
 
 		return false;
 
@@ -113,7 +114,7 @@ stock::text code::load_copy_name ( const stock::text& built, int32_t serial, int
 	if ( attempt > 0 )
 		name.letter ( '-' ).number ( attempt );
 
-	name.add ( ".dll" );
+	name.add ( os::library_suffix ( ) );
 
 	return stock::path_join ( stock::path_parent ( built ), stock::text ( name.get ( ), name.size ( ) ) );
 

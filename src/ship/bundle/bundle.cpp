@@ -4,6 +4,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
+#include "os/process/machine/machine.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/formats/json/json.h"
 #include "stock/strings/paths/paths.h"
@@ -54,10 +55,10 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game_manifest game;
 	stock::writer program_name;
 
-	program_name.add ( asked.name ).add ( ".exe" );
+	program_name.add ( asked.name ).add ( os::program_suffix ( ) );
 	game.name = asked.name;
 	game.scene = stock::path_name ( asked.scene );
-	game.module = stock::text ( BUNDLE_MODULE );
+	game.module = stock::writer ( ).add ( BUNDLE_MODULE ).add ( os::library_suffix ( ) ).take ( );
 	game.actions = asked.actions.empty ( ) ? stock::text ( ) : stock::path_name ( asked.actions );
 	game.width = asked.width;
 	game.height = asked.height;
@@ -70,7 +71,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	stock::text marked;
 
-	if ( !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), true, marked ) )
+	if ( os::system_now ( ) == os::system_kind::WINDOWS && !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), true, marked ) )
 		return ship_fail ( result, "cannot make the game a windowed program: ", marked );
 
 	if ( asked.scene_text.empty ( ) ) {

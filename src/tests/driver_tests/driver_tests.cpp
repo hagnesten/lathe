@@ -10,6 +10,7 @@
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/process/machine/machine.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -302,7 +303,7 @@ void tests::driver_builds_only_what_changed ( check& report ) {
 
 	asked.optimize = true;
 	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 2, "changed options compile everything again" );
-	report.expect ( made.log.find ( "-O2" ) >= 0 && made.log.find ( "/opt:ref" ) >= 0, "and the commands are kept in the log" );
+	report.expect ( made.log.find ( "-O2" ) >= 0 && made.log.find ( os::system_now ( ) == os::system_kind::WINDOWS ? "/opt:ref" : "--gc-sections" ) >= 0, "and the commands are kept in the log" );
 	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
 
 }
@@ -541,7 +542,7 @@ void tests::driver_writes_compile_commands_and_a_project ( check& report ) {
 		const char* file = stock::json_text_of ( commands, stock::json_member ( commands, item, "file" ) );
 		const char* clang = stock::json_text_of ( commands, stock::json_item ( commands, arguments, 0 ) );
 
-		shaped = shaped && file && stock::text ( file ).ends ( ".cpp" ) && clang && stock::text ( clang ).ends ( "clang.exe" ) && stock::json_member ( commands, item, "directory" ) >= 0;
+		shaped = shaped && file && stock::text ( file ).ends ( ".cpp" ) && clang && stock::text ( clang ).ends ( code::tool_file ( TOOLS_CLANG ).get ( ) ) && stock::json_member ( commands, item, "directory" ) >= 0;
 		entries++;
 
 	}
@@ -556,7 +557,7 @@ void tests::driver_writes_compile_commands_and_a_project ( check& report ) {
 	report.expect ( parsed && written.find ( "<ConfigurationType>Makefile</ConfigurationType>" ) >= 0 && written.find ( "<NMakeBuildCommandLine>" ) >= 0 && written.find ( "build game" ) >= 0, "a Visual Studio project that builds through lathe build" );
 	report.expect ( written.find ( "<ClCompile Include=" ) >= 0 && written.find ( "game.cpp" ) >= 0 && written.find ( "<ClInclude Include=" ) >= 0 && written.find ( "LATHE_MODULE=1" ) >= 0, "with the module's files and the SDK for the editor's code help" );
 	report.expect ( code::projects_guid ( stock::text ( "game" ) ) == code::projects_guid ( stock::text ( "game" ) ).get ( ) && code::projects_guid ( stock::text ( "game" ) ).size ( ) == 38 && !( code::projects_guid ( stock::text ( "game" ) ) == code::projects_guid ( stock::text ( "other" ) ) ), "the project's id is the same on every build and differs between modules" );
-	report.expect ( written.find ( "<LocalDebuggerCommand>" ) >= 0 && written.find ( "lathe.exe</LocalDebuggerCommand>" ) >= 0 && written.find ( "<LocalDebuggerCommandArguments>--editor" ) >= 0, "F5 in Visual Studio starts the windowed editor under the debugger" );
+	report.expect ( written.find ( "<LocalDebuggerCommand>" ) >= 0 && written.find ( os::system_now ( ) == os::system_kind::WINDOWS ? "lathe.exe</LocalDebuggerCommand>" : "lathe</LocalDebuggerCommand>" ) >= 0 && written.find ( "<LocalDebuggerCommandArguments>--editor" ) >= 0, "F5 in Visual Studio starts the windowed editor under the debugger" );
 
 	stock::list < uint8_t > solution_bytes;
 	bool solved = os::file_load ( code::projects_solution_path ( asked ), solution_bytes ) == os::file_error::NONE;

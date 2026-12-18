@@ -3,6 +3,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
+#include "os/process/machine/machine.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -22,9 +23,48 @@ bool tests::build_write ( const stock::text& root, const char* relative, const c
 
 }
 
+void tests::tools_are_found_on_path ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-tools-path", root ) == os::file_error::NONE, "a test folder is made" ) )
+		return;
+
+	stock::text clang = code::tool_file ( TOOLS_CLANG );
+	stock::text linker = code::tool_file ( code::tool_linker ( ) );
+	bool made = build_write ( root, stock::path_join ( "only clang", clang ).get ( ), "" );
+
+	made = build_write ( root, stock::path_join ( "both", clang ).get ( ), "" ) && made;
+	made = build_write ( root, stock::path_join ( "both", linker ).get ( ), "" ) && made;
+	report.expect ( made, "the made-up folders are written" );
+
+	code::tool_places places;
+	code::toolset set;
+	stock::writer path;
+
+	path.add ( root ).add ( "/missing" ).letter ( os::path_list_separator ( ) ).add ( root ).add ( "/only clang" ).letter ( os::path_list_separator ( ) ).letter ( os::path_list_separator ( ) ).add ( root ).add ( "/both" );
+	places.path = path.take ( );
+	report.expect ( code::tools_find ( places, set ) && set.source == code::tool_source::PATH, "the tools are found on PATH" );
+	report.same ( set.folder, stock::path_join ( root, "both" ).get ( ), "in the first folder that holds both" );
+	report.expect ( set.clang.ends ( clang.get ( ) ) && set.lld.ends ( linker.get ( ) ), "named as this system names them" );
+	report.expect ( set.looked.count ( ) == 3 && set.looked [ 1 ].clang && !set.looked [ 1 ].lld, "every folder is listed, the one with only clang as such" );
+	os::file_remove ( stock::path_join ( root, stock::path_join ( "both", linker ).get ( ) ) );
+	report.expect ( !code::tools_find ( places, set ), "nothing is found when the linker is missing" );
+	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
+
+}
+
 void tests::tools_search_follows_the_order ( check& report ) {
 
 	stock::text root;
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "the search through Visual Studio and LLVM installs is the Windows search; tools_are_found_on_path covers this system" );
+
+		return;
+
+	}
 
 	if ( !report.expect ( os::folder_temp_make ( "lathe-tools", root ) == os::file_error::NONE, "a test folder is made" ) )
 		return;
@@ -156,6 +196,7 @@ void tests::tools_found_here_report_their_versions ( check& report ) {
 void tests::build_tests ( suite& into ) {
 
 	into.add ( "tools_search_follows_the_order", tools_search_follows_the_order );
+	into.add ( "tools_are_found_on_path", tools_are_found_on_path );
 	into.add ( "tools_read_the_visual_studio_setup_file", tools_read_the_visual_studio_setup_file );
 	into.add ( "tools_found_here_report_their_versions", tools_found_here_report_their_versions );
 

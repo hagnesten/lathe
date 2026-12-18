@@ -7,7 +7,7 @@
 #include "code/reflect/problems/problems.h"
 #include "ship/manifest/manifest.h"
 
-#define BUNDLE_MODULE "game.dll"
+#define BUNDLE_MODULE "game"
 #define BUNDLE_CHECK_TICKS 60
 #define BUNDLE_MODEL_FIELD "model_3d.path"
 

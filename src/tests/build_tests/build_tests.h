@@ -11,6 +11,8 @@ namespace tests {
 
 	void tools_search_follows_the_order ( check& report );
 
+	void tools_are_found_on_path ( check& report );
+
 	void tools_read_the_visual_studio_setup_file ( check& report );
 
 	void tools_found_here_report_their_versions ( check& report );

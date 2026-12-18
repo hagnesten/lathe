@@ -23,7 +23,7 @@ After a ship it reports how long it took, the world hash after the 60 checking t
 
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
 2. Builds the module with optimization and without debug information. Its objects go to `build/modules/<name>-ship`.
-3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the module as `game.dll`, the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there.
+3. Copies into the bundle folder (`build/ship/<name>` unless `--out` says otherwise): the module as `game.dll`, the scene, the action file and this program as `<name>.exe`, marked as a windowed program so no console opens beside the game (`os::subsystem_set`); run from a terminal it still prints there. On Linux the module is `game.so` and the player is this program as `<name>`, with no suffix and its run permission kept.
 4. Writes `<name>.game`, the game file below.
 5. Opens the bundle as a player would and runs it for 60 ticks. If that fails, the ship fails. The world hash at the end is printed.
 

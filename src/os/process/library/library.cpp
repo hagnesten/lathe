@@ -48,6 +48,26 @@ void* os::library_open ( const char* name ) {
 	if ( !name || !name [ 0 ] )
 		return nullptr;
 
+	stock::text path ( name );
+	bool file = false;
+
+	for ( int32_t i = 0; i < path.size ( ); i++ ) {
+
+		if ( path.letters [ i ] == '\\' )
+			path.letters [ i ] = '/';
+
+		file = file || path.letters [ i ] == '/';
+
+	}
+
+	if ( file ) {
+
+		stock::text why;
+
+		return elf_module_open ( path.get ( ), why );
+
+	}
+
 	for ( elf_link_map* each = elf_loaded_list ( ); each; each = each->next ) {
 
 		const char* path = each->name;
@@ -72,9 +92,21 @@ void* os::library_open ( const char* name ) {
 void* os::library_find ( void* library, const char* symbol ) {
 
 	elf_symbols table;
+
+	if ( !library || !symbol )
+		return nullptr;
+
+	if ( elf_module_known ( library ) ) {
+
+		const elf_module* module = static_cast < const elf_module* > ( library );
+
+		return elf_mapped_symbols ( module->bias, module->dynamic, table ) ? elf_symbol_address ( table, symbol ) : nullptr;
+
+	}
+
 	elf_link_map* map = static_cast < elf_link_map* > ( library );
 
-	if ( !map || !symbol || !elf_mapped_symbols ( map->base, map->dynamic, table ) )
+	if ( !elf_mapped_symbols ( map->base, map->dynamic, table ) )
 		return nullptr;
 
 	return elf_symbol_address ( table, symbol );
@@ -82,6 +114,9 @@ void* os::library_find ( void* library, const char* symbol ) {
 }
 
 void os::library_close ( void* library ) {
+
+	if ( library && elf_module_known ( library ) )
+		elf_module_close ( static_cast < elf_module* > ( library ) );
 
 }
 

@@ -28,4 +28,10 @@ namespace os {
 
 	int64_t machine_memory ( );
 
+	const char* program_suffix ( );
+
+	const char* library_suffix ( );
+
+	char path_list_separator ( );
+
 }

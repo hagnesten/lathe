@@ -123,8 +123,13 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 	for ( const stock::text& file : made.files )
 		complete = complete && os::file_exists ( file );
 
-	report.expect ( complete && os::file_exists ( stock::path_join ( asked.out, "Mover.exe" ) ) && os::file_exists ( stock::path_join ( asked.out, "game.dll" ) ), "the bundle holds the player, the module, the scene, the action file and the game" );
-	report.expect ( os::subsystem_of ( stock::path_join ( asked.out, "Mover.exe" ) ) == SUBSYSTEM_WINDOWED, "the game is a windowed program, so no console opens beside it" );
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
+	stock::text player = stock::path_join ( asked.out, stock::writer ( ).add ( "Mover" ).add ( os::program_suffix ( ) ).take ( ) );
+
+	report.expect ( complete && os::file_exists ( player ) && os::file_exists ( stock::path_join ( asked.out, stock::writer ( ).add ( "game" ).add ( os::library_suffix ( ) ).take ( ) ) ), "the bundle holds the player, the module, the scene, the action file and the game" );
+
+	if ( windows )
+		report.expect ( os::subsystem_of ( player ) == SUBSYSTEM_WINDOWED, "the game is a windowed program, so no console opens beside it" );
 
 	{
 
@@ -147,7 +152,7 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 
 	}
 
-	{
+	if ( windows ) {
 
 		ship::player_state played;
 		stock::text why;
@@ -166,7 +171,7 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 	os::process child;
 	stock::writer wanted;
 
-	settings.program = stock::path_join ( asked.out, "Mover.exe" );
+	settings.program = player;
 	settings.folder = root;
 	settings.arguments.push ( stock::text ( "--check" ) );
 	settings.arguments.push ( stock::text ( "60" ) );

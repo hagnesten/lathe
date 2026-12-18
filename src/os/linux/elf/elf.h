@@ -1,8 +1,23 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/threading/atomic/atomic.h"
+#include "stock/strings/text/text.h"
 
 #if defined ( __linux__ )
+
+#define ELF_ET_DYN 3u
+#define ELF_EM_X86_64 62u
+#define ELF_PF_X 1u
+#define ELF_PF_W 2u
+#define ELF_PF_R 4u
+#define ELF_MODULE_PAGE 4096ull
+#define ELF_R_NONE 0u
+#define ELF_R_64 1u
+#define ELF_R_GLOB_DAT 6u
+#define ELF_R_JUMP_SLOT 7u
+#define ELF_R_RELATIVE 8u
+#define ELF_R_IRELATIVE 37u
 
 #define ELF_PT_NULL 0u
 #define ELF_PT_LOAD 1u
@@ -99,6 +114,33 @@ namespace os {
 
 	};
 
+	struct elf_relocation {
+
+		uint64_t offset;
+		uint64_t info;
+		int64_t addend;
+
+	};
+
+	struct elf_module {
+
+		uint8_t* base = nullptr;
+		int64_t size = 0;
+		uintptr_t bias = 0;
+		const elf_dynamic* dynamic = nullptr;
+		elf_module* next = nullptr;
+
+	};
+
+	struct elf_modules {
+
+		stock::spin lock;
+		elf_module* first = nullptr;
+
+	};
+
+	extern elf_modules elf_modules_now;
+
 	struct elf_link_map {
 
 		uintptr_t base;
@@ -136,6 +178,18 @@ namespace os {
 	bool elf_mapped_symbols ( uintptr_t bias, const elf_dynamic* dynamic, elf_symbols& out );
 
 	elf_link_map* elf_loaded_list ( );
+
+	elf_module* elf_module_open ( const char* path, stock::text& why );
+
+	void elf_module_close ( elf_module* module );
+
+	bool elf_module_known ( const void* handle );
+
+	bool elf_module_relocate ( elf_module& module, const elf_symbols& table, stock::text& why );
+
+	void elf_module_calls ( const elf_module& module, int64_t list_tag, int64_t size_tag, int64_t single_tag, bool backward );
+
+	int32_t elf_protection ( uint32_t flags );
 
 	const elf_symbol* elf_symbol_find ( const elf_symbols& table, const char* name );
 

@@ -7,6 +7,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/spawn/spawn.h"
+#include "os/process/machine/machine.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -75,8 +76,10 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 	stock::list < int32_t > waiting;
 
-	out.library = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".dll" ).get ( ) ) );
-	out.symbols = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".pdb" ).get ( ) ) );
+	out.library = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( os::library_suffix ( ) ).get ( ) ) );
+
+	if ( os::system_now ( ) == os::system_kind::WINDOWS )
+		out.symbols = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".pdb" ).get ( ) ) );
 
 	for ( int32_t i = 0; i < out.units.count ( ); i++ ) {
 
@@ -271,11 +274,13 @@ bool code::build_generate ( const build_request& asked, build_result& out, stock
 void code::build_compile_arguments ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out ) {
 
 	const char* fixed [ 17 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-ffp-contract=off", "-fno-math-errno", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
+	const char* elf [ 19 ] = { "--target=x86_64-unknown-linux-gnu", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-fPIC", "-fdeclspec", "-ffp-contract=off", "-fno-math-errno", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-ignored-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
 
 	out.clear ( );
 
-	for ( const char* one : fixed )
-		out.push ( stock::text ( one ) );
+	for ( int32_t i = 0; i < ( windows ? 17 : 19 ); i++ )
+		out.push ( stock::text ( windows ? fixed [ i ] : elf [ i ] ) );
 
 	out.push ( stock::text ( "-I" ) );
 	out.push ( gather_forward_slashes ( asked.sdk ) );
@@ -291,7 +296,9 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 	if ( asked.debug_info ) {
 
 		out.push ( stock::text ( "-g" ) );
-		out.push ( stock::text ( "-gcodeview" ) );
+
+		if ( windows )
+			out.push ( stock::text ( "-gcodeview" ) );
 
 	}
 
@@ -310,6 +317,33 @@ void code::build_link_arguments ( const build_request& asked, const build_result
 	const char* fixed [ 7 ] = { "/nologo", "/dll", "/noentry", "/nodefaultlib", "/machine:x64", "/incremental:no", "/noimplib" };
 
 	out.clear ( );
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		const char* elf [ 6 ] = { "-shared", "-nostdlib", "-z", "noexecstack", "--build-id=none", "--no-undefined" };
+
+		for ( const char* one : elf )
+			out.push ( stock::text ( one ) );
+
+		out.push ( stock::text ( "-o" ) );
+		out.push ( made.library );
+
+		if ( asked.optimize ) {
+
+			out.push ( stock::text ( "--gc-sections" ) );
+			out.push ( stock::text ( "--icf=all" ) );
+
+		}
+
+		if ( !asked.debug_info )
+			out.push ( stock::text ( "--strip-all" ) );
+
+		for ( const build_unit& unit : made.units )
+			out.push ( unit.object );
+
+		return;
+
+	}
 
 	for ( const char* one : fixed )
 		out.push ( stock::text ( one ) );

@@ -29,6 +29,8 @@ In this order; the first folder that holds both `clang.exe` and `lld-link.exe` i
 
 Lathe reads the installer's records itself; it does not run `vswhere`.
 
+On Linux the tools are `clang` and `ld.lld`, looked for in the `--llvm` folder, then `LATHE_LLVM`, then every folder on `PATH` (separated by `:`). A module is built for `x86_64-unknown-linux-gnu` with `-fPIC` and linked by `ld.lld -shared -nostdlib` into `<module>.so`. Lathe maps the `.so` with its own loader, which applies the relocations such a module holds and refuses a module that needs another shared library or has `thread_local` variables.
+
 ## lathe doctor
 
 ```
