@@ -16,6 +16,7 @@
 #define BODIES_RING_STEPS 32
 #define BODIES_CONTACTS_3D 0
 #define BODIES_CONTACTS_2D 1
+#define BODIES_TILE_KEY 0x8000000000000000ull
 
 namespace play {
 
@@ -36,6 +37,10 @@ namespace play {
 	void bodies_define ( const world::world& in, world::entity one, int32_t body_type, bool flat, physics::body_definition& out );
 
 	void bodies_step ( world::world& in, float step, bool flat );
+
+	void bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting );
+
+	bool bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
 
 	void bodies_load ( world::world& in, int32_t slot, physics::space& into );
 

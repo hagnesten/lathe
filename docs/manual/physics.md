@@ -71,7 +71,7 @@ The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, 
 
 ## 2D bodies
 
-`rigid_body_2d` and `collider_2d` work the same way on `position_2d` and `rotation_2d`, with `velocity` as a `vector2`, `angular_velocity` in radians a second and `collision_2d` events. A `collider_2d` is a box (`size`), a circle (`radius`) or a capsule (`radius` and `height`, upright). 2D bodies run on the same solver as 3D ones, held to the plane z = 0 and turning only about z, in a world of their own: 2D and 3D bodies do not touch each other.
+`rigid_body_2d` and `collider_2d` work the same way on `position_2d` and `rotation_2d`, with `velocity` as a `vector2`, `angular_velocity` in radians a second and `collision_2d` events. A `collider_2d` is a box (`size`), a circle (`radius`) or a capsule (`radius` and `height`, upright). 2D bodies run on the same solver as 3D ones, held to the plane z = 0 and turning only about z, in a world of their own: 2D and 3D bodies do not touch each other. A `tile_map_2d` with `solid` on adds its painted tiles to the 2D world as static boxes, merged across runs of cells ([play.md](play.md#tile-maps)).
 
 ## In the editor
 

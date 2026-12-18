@@ -37,6 +37,8 @@ A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bo
 
 `cells` is kept in the scene as one buffer: two 16-bit numbers for the columns and rows it holds, then one 16-bit number per tile, row by row from the bottom. Making the map wider or taller keeps every painted tile where it was, and making it smaller only hides the tiles past its edge until it grows again. The inspector shows its size, not its bytes.
 
+With `solid` on, every painted tile collides in 2D physics ([physics.md](physics.md)) as part of a static body on the map's `layer`. The painted cells are merged into as few boxes as a row-by-row sweep finds, each run across a row grown down over the rows that repeat it, so a floor of any tiles is one box however long, and a body slides along it without catching on seams. Collision events name the map's entity. The scene view outlines the boxes in green when the map is selected.
+
 ## Solids and 3D cameras
 
 ![The game view drawing the room sample: a crate, a ball, a pillar and a cone on a ground plane, lit by the sun](../media/room.png)

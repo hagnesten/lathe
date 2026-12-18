@@ -29,6 +29,7 @@ bool play::tiling_read ( const world::world& in, world::entity one, tiling_map& 
 	stock::bytes_copy ( &out.height, cell + 52, 4 );
 	out.smooth = cell [ 56 ] != 0;
 	out.solid = cell [ 57 ] != 0;
+	stock::bytes_copy ( &out.layer, cell + 60, 4 );
 	out.picture = world::store_text ( in.data, picture );
 	out.columns = stock::clamp < uint32_t > ( out.columns, 1u, TYPES_SPRITE_SHEET_MOST );
 	out.rows = stock::clamp < uint32_t > ( out.rows, 1u, TYPES_SPRITE_SHEET_MOST );
@@ -171,6 +172,63 @@ void play::tiling_cell_center ( const tiling_map& map, const world::placed_trans
 
 	wx = placed.position.x + lx * c - ly * s;
 	wy = placed.position.y + lx * s + ly * c;
+
+}
+
+void play::tiling_solid_rects ( const tiling_map& map, stock::list < tiling_rect >& out ) {
+
+	out.clear ( );
+
+	int32_t across = static_cast < int32_t > ( stock::min ( map.width, map.stored_width ) );
+	int32_t down = static_cast < int32_t > ( stock::min ( map.height, map.stored_height ) );
+
+	if ( !map.cells || across <= 0 || down <= 0 )
+		return;
+
+	stock::list < uint8_t > claimed;
+
+	claimed.fill ( across * down, 0 );
+
+	for ( int32_t y = 0; y < down; y++ ) {
+
+		for ( int32_t x = 0; x < across; x++ ) {
+
+			if ( claimed [ y * across + x ] || tiling_at ( map, x, y ) == 0 )
+				continue;
+
+			int32_t wide = 1;
+
+			while ( x + wide < across && !claimed [ y * across + x + wide ] && tiling_at ( map, x + wide, y ) != 0 )
+				wide++;
+
+			int32_t high = 1;
+			bool grows = true;
+
+			while ( grows && y + high < down ) {
+
+				for ( int32_t i = 0; i < wide && grows; i++ )
+					grows = !claimed [ ( y + high ) * across + x + i ] && tiling_at ( map, x + i, y + high ) != 0;
+
+				if ( grows )
+					high++;
+
+			}
+
+			for ( int32_t row = y; row < y + high; row++ )
+				for ( int32_t i = 0; i < wide; i++ )
+					claimed [ row * across + x + i ] = 1;
+
+			tiling_rect made;
+
+			made.x = x;
+			made.y = y;
+			made.width = wide;
+			made.height = high;
+			out.push ( made );
+
+		}
+
+	}
 
 }
 

@@ -1,5 +1,6 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/tiling/tiling.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -26,7 +27,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 8 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children };
+		const int32_t reads [ 9 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d };
 		const int32_t writes [ 9 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d };
 
 		for ( int32_t type : reads )
@@ -324,6 +325,9 @@ void play::bodies_step ( world::world& in, float step, bool flat ) {
 
 	}
 
+	if ( flat )
+		bodies_tiles ( in, space, owners, resting );
+
 	bodies_load ( in, slot, space );
 
 	if ( !owners.empty ( ) )
@@ -342,6 +346,109 @@ void play::bodies_step ( world::world& in, float step, bool flat ) {
 
 	bodies_save ( in, slot, space );
 	bodies_post ( in, space, owners, flat );
+
+}
+
+void play::bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting ) {
+
+	if ( in.types.tile_map_2d < 0 )
+		return;
+
+	stock::list < world::entity > maps;
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.tile_map_2d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) )
+		for ( int32_t r = 0; r < chunk.count; r++ )
+			maps.push ( chunk.ids [ r ] );
+
+	stock::sort_stable ( maps, [ ] ( world::entity a, world::entity b ) {
+
+		return bodies_key ( a ) < bodies_key ( b );
+
+	} );
+
+	stock::list < tiling_rect > rects;
+
+	for ( world::entity one : maps ) {
+
+		tiling_map map;
+
+		if ( !tiling_read ( in, one, map ) || !map.solid )
+			continue;
+
+		tiling_solid_rects ( map, rects );
+
+		world::placed_transform placed = drawing_place ( in, one );
+		stock::vector3 sizes = stock::abs ( placed.scale );
+
+		for ( int32_t i = 0; i < rects.count ( ); i++ ) {
+
+			const tiling_rect& one_rect = rects [ i ];
+			physics::body_definition made;
+			double wx = 0.0;
+			double wy = 0.0;
+
+			tiling_cell_center ( map, placed, one_rect.x + one_rect.width * 0.5, one_rect.y + one_rect.height * 0.5, wx, wy );
+			made.key = BODIES_TILE_KEY | ( static_cast < uint64_t > ( one.index & 0x7FFFFFFFu ) << 32 ) | static_cast < uint64_t > ( static_cast < uint32_t > ( i ) );
+			made.kind = physics::body_kind::STATIC;
+			made.position = stock::rough ( stock::vector3d { wx, wy, 0.0 } );
+			made.rotation = stock::normalize ( placed.rotation );
+			made.locks = BODIES_PLANE;
+			made.has_shape = true;
+			made.collider.kind = physics::shape_kind::BOX;
+			made.collider.half = { stock::max ( static_cast < float > ( one_rect.width ) * map.cell [ 0 ] * sizes.x * 0.5f, BODIES_SMALLEST ), stock::max ( static_cast < float > ( one_rect.height ) * map.cell [ 1 ] * sizes.y * 0.5f, BODIES_SMALLEST ), BODIES_FLAT_DEPTH };
+			made.collider.layer = map.layer;
+			physics::space_add_body ( space, made );
+			owners.push ( one );
+			resting.push ( 0 );
+
+		}
+
+	}
+
+}
+
+bool play::bodies_tile_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out ) {
+
+	tiling_map map;
+	stock::list < tiling_rect > rects;
+
+	if ( !tiling_read ( in, one, map ) || !map.solid )
+		return false;
+
+	tiling_solid_rects ( map, rects );
+
+	world::placed_transform placed = drawing_place ( in, one );
+	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
+
+	for ( const tiling_rect& rect : rects ) {
+
+		stock::vector3d points [ 4 ];
+
+		for ( int32_t c = 0; c < 4; c++ ) {
+
+			double wx = 0.0;
+			double wy = 0.0;
+
+			tiling_cell_center ( map, placed, rect.x + corners [ c ] [ 0 ] * rect.width, rect.y + corners [ c ] [ 1 ] * rect.height, wx, wy );
+			points [ c ] = { wx, wy, 0.0 };
+
+		}
+
+		for ( int32_t c = 0; c < 4; c++ ) {
+
+			out.push ( points [ c ] );
+			out.push ( points [ ( c + 1 ) % 4 ] );
+
+		}
+
+	}
+
+	return !rects.empty ( );
 
 }
 
@@ -568,7 +675,7 @@ bool play::bodies_collider_lines ( const world::world& in, world::entity one, st
 	out.clear ( );
 
 	if ( !solid && !flat )
-		return false;
+		return bodies_tile_lines ( in, one, out );
 
 	world::placed_transform placed = drawing_place ( in, one );
 	physics::space scratch;

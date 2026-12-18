@@ -28,6 +28,10 @@ namespace tests {
 
 	void tiling_brush_strokes_paint_the_scene_view ( check& report );
 
+	void tiling_solid_cells_merge_into_few_boxes ( check& report );
+
+	void tiling_solid_maps_hold_bodies_up ( check& report );
+
 	void tiling_tests ( suite& into );
 
 }

@@ -26,6 +26,16 @@ namespace play {
 		uint32_t stored_height = 0;
 		bool smooth = false;
 		bool solid = false;
+		uint32_t layer = 0;
+
+	};
+
+	struct tiling_rect {
+
+		int32_t x = 0;
+		int32_t y = 0;
+		int32_t width = 0;
+		int32_t height = 0;
 
 	};
 
@@ -40,5 +50,7 @@ namespace play {
 	void tiling_cell_center ( const tiling_map& map, const world::placed_transform& placed, double x, double y, double& wx, double& wy );
 
 	void tiling_pictures ( const world::world& in, world::entity one, const world::placed_transform& placed, const drawing_frame& frame, stock::list < code::module_picture >& out );
+
+	void tiling_solid_rects ( const tiling_map& map, stock::list < tiling_rect >& out );
 
 }

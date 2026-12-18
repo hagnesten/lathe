@@ -8,6 +8,9 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "tests/bodies_tests/bodies_tests.h"
+#include "play/bodies/bodies.h"
+#include "stock/math/scalar/scalar.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "world/resources/resources.h"
 #include "world/lines/lines.h"
@@ -430,6 +433,97 @@ void tests::tiling_brush_strokes_paint_the_scene_view ( check& report ) {
 
 }
 
+void tests::tiling_solid_cells_merge_into_few_boxes ( check& report ) {
+
+	world::world game;
+	play::tiling_map map;
+	stock::list < play::tiling_rect > rects;
+
+	world::world_start ( game );
+
+	world::entity one = tiling_map_make ( game, 6, 4, "art/tiles.png" );
+
+	for ( int32_t y = 0; y < 2; y++ )
+		for ( int32_t x = 0; x < 6; x++ )
+			play::tiling_set ( game, one, x, y, 1 + static_cast < uint32_t > ( x % 3 ) );
+
+	play::tiling_set ( game, one, 0, 3, 4 );
+	play::tiling_set ( game, one, 1, 3, 4 );
+	play::tiling_set ( game, one, 5, 3, 2 );
+	play::tiling_read ( game, one, map );
+	play::tiling_solid_rects ( map, rects );
+
+	int32_t area = 0;
+	bool exact = true;
+
+	for ( const play::tiling_rect& rect : rects ) {
+
+		area += rect.width * rect.height;
+
+		for ( int32_t y = rect.y; y < rect.y + rect.height; y++ )
+			for ( int32_t x = rect.x; x < rect.x + rect.width; x++ )
+				exact = exact && play::tiling_at ( map, x, y ) != 0;
+
+	}
+
+	report.expect ( rects.count ( ) == 3 && area == 15 && exact && rects [ 0 ].width == 6 && rects [ 0 ].height == 2, "two full rows of any tiles become one box, and the rest a box for each run, covering every painted cell and no empty one" );
+
+	stock::list < stock::vector3d > lines;
+	uint8_t* cell = world::world_write ( game, one, game.types.tile_map_2d );
+
+	report.expect ( !play::bodies_collider_lines ( game, one, lines ), "a map that is not solid has no collider to outline" );
+
+	cell [ 57 ] = 1;
+	report.expect ( play::bodies_collider_lines ( game, one, lines ) && lines.count ( ) == 24, "a solid one outlines each of its boxes in the scene view" );
+
+}
+
+void tests::tiling_solid_maps_hold_bodies_up ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+
+	bodies_bench_start ( bench );
+
+	world::entity ground = tiling_map_make ( game, 20, 2, "art/tiles.png" );
+	world::entity water = tiling_map_make ( game, 4, 1, "art/tiles.png" );
+	const double ground_at [ 3 ] = { -10.0, -2.0, 0.0 };
+	const double water_at [ 3 ] = { 20.0, -1.0, 0.0 };
+
+	stock::bytes_copy ( world::world_write ( game, ground, game.types.position ), ground_at, 24 );
+	stock::bytes_copy ( world::world_write ( game, water, game.types.position ), water_at, 24 );
+
+	for ( int32_t x = 0; x < 20; x++ ) {
+
+		play::tiling_set ( game, ground, x, 0, 2 );
+		play::tiling_set ( game, ground, x, 1, 1 );
+
+	}
+
+	for ( int32_t x = 0; x < 4; x++ )
+		play::tiling_set ( game, water, x, 0, 5 );
+
+	world::world_write ( game, ground, game.types.tile_map_2d ) [ 57 ] = 1;
+
+	world::entity ball = bodies_flat ( game, 0.0, 3.0, lathe::COLLIDER_2D_CIRCLE, true );
+	world::entity sinker = bodies_flat ( game, 22.0, 3.0, lathe::COLLIDER_2D_CIRCLE, true );
+
+	bodies_run ( bench, 150 );
+
+	double ball_at [ 2 ] = { };
+	double sinker_at [ 2 ] = { };
+
+	stock::bytes_copy ( ball_at, world::world_read ( game, ball, game.types.position_2d ), 16 );
+	stock::bytes_copy ( sinker_at, world::world_read ( game, sinker, game.types.position_2d ), 16 );
+
+	stock::writer line;
+
+	line.add ( "a ball dropped on a solid tile map rests on its top row, at " ).real ( ball_at [ 1 ] );
+	report.expect ( stock::abs ( ball_at [ 1 ] - 0.5 ) < 0.02, line.get ( ) );
+	report.expect ( sinker_at [ 1 ] < -5.0, "and one dropped on a map that is not solid falls through it" );
+
+}
+
 void tests::tiling_tests ( suite& into ) {
 
 	into.add ( "tiling_types_match_the_sdk", tiling_types_match_the_sdk );
@@ -441,5 +535,7 @@ void tests::tiling_tests ( suite& into ) {
 	into.add ( "tiling_actions_paint_and_fill_as_one_step_each", tiling_actions_paint_and_fill_as_one_step_each );
 	into.add ( "tiling_brush_tools_switch_by_action", tiling_brush_tools_switch_by_action );
 	into.add ( "tiling_brush_strokes_paint_the_scene_view", tiling_brush_strokes_paint_the_scene_view );
+	into.add ( "tiling_solid_cells_merge_into_few_boxes", tiling_solid_cells_merge_into_few_boxes );
+	into.add ( "tiling_solid_maps_hold_bodies_up", tiling_solid_maps_hold_bodies_up );
 
 }
