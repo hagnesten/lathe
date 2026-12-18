@@ -1,0 +1,52 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "stock/strings/text/text.h"
+
+#define FILES_PROOF_LONG 300
+
+namespace tests {
+
+	bool files_scratch ( check& report, stock::text& folder );
+
+	void files_clean ( check& report, const stock::text& folder );
+
+	stock::text files_in ( const stock::text& folder, const char* name );
+
+	bool files_holds ( const stock::text& path, const char* wanted );
+
+	void files_write_read_seek_and_truncate ( check& report );
+
+	void files_read_and_write_at_offsets ( check& report );
+
+	void whole_files_save_load_and_replace ( check& report );
+
+	void file_facts_report_existence_kind_size_and_time ( check& report );
+
+	void files_remove_rename_and_copy ( check& report );
+
+	void missing_files_fail_with_not_found ( check& report );
+
+	void files_held_without_sharing_report_busy ( check& report );
+
+	void folders_where_files_are_expected_are_refused ( check& report );
+
+	void closed_files_and_bad_requests_fail_cleanly ( check& report );
+
+	void names_with_spaces_and_non_ascii_letters_work ( check& report );
+
+	void paths_longer_than_260_characters_work ( check& report );
+
+	void file_work_leaks_no_handles ( check& report );
+
+	void folders_are_created_with_parents_and_removed ( check& report );
+
+	void folder_listings_are_sorted_and_carry_facts ( check& report );
+
+	void folder_walks_visit_the_whole_tree_in_order ( check& report );
+
+	void known_places_are_found ( check& report );
+
+	void files_tests ( suite& into );
+
+}

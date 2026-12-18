@@ -1,0 +1,612 @@
+#include "tests/files_tests/files_tests.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "stock/containers/list/list.h"
+#include "stock/memory/bytes/bytes.h"
+
+bool tests::files_scratch ( check& report, stock::text& folder ) {
+
+	return report.expect ( os::folder_temp_make ( "lathe-files-test", folder ) == os::file_error::NONE, "a scratch folder is made in the temp folder" );
+
+}
+
+void tests::files_clean ( check& report, const stock::text& folder ) {
+
+	report.expect ( os::folder_remove_tree ( folder ) == os::file_error::NONE, "the scratch folder is removed" );
+	report.expect ( !os::file_exists ( folder ), "the scratch folder is gone" );
+
+}
+
+stock::text tests::files_in ( const stock::text& folder, const char* name ) {
+
+	return stock::path_join ( folder, name );
+
+}
+
+bool tests::files_holds ( const stock::text& path, const char* wanted ) {
+
+	stock::list < uint8_t > got;
+	int32_t amount = stock::length ( wanted );
+
+	if ( os::file_load ( path, got ) != os::file_error::NONE )
+		return false;
+
+	return got.count ( ) == amount && stock::bytes_equal ( got.data ( ), wanted, amount );
+
+}
+
+void tests::files_write_read_seek_and_truncate ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "plain.bin" );
+	char back [ 16 ] = { };
+	int64_t got = 0;
+	int64_t size = 0;
+
+	{
+
+		os::file out;
+
+		report.expect ( out.open ( path, os::file_mode::WRITE ) == os::file_error::NONE, "a new file opens for writing" );
+		report.expect ( out.write ( "hello world", 11 ) == os::file_error::NONE, "writing succeeds" );
+		report.same ( out.position ( ), 11, "the position moves past what was written" );
+		report.expect ( out.flush ( ) == os::file_error::NONE, "flushing succeeds" );
+		report.expect ( out.size ( size ) == os::file_error::NONE, "the size of an open file is read" );
+		report.same ( size, 11, "the size counts every byte" );
+		report.expect ( out.seek ( 6 ) == os::file_error::NONE, "seeking succeeds" );
+		report.expect ( out.read ( back, 5, got ) == os::file_error::NONE, "reading after a seek succeeds" );
+		report.same ( got, 5, "five bytes come back" );
+		report.expect ( stock::bytes_equal ( back, "world", 5 ), "the bytes after the seek are read" );
+		report.expect ( out.read ( back, 5, got ) == os::file_error::NONE, "reading at the end is not an error" );
+		report.same ( got, 0, "reading at the end gives nothing" );
+		report.expect ( out.truncate ( 5 ) == os::file_error::NONE, "truncating succeeds" );
+		report.expect ( out.size ( size ) == os::file_error::NONE && size == 5, "truncating shortens the file" );
+		report.expect ( out.truncate ( 4096 ) == os::file_error::NONE, "truncating can also grow a file" );
+		report.expect ( out.size ( size ) == os::file_error::NONE && size == 4096, "growing sets the new size" );
+		report.expect ( out.truncate ( 5 ) == os::file_error::NONE, "and shrink it again" );
+
+	}
+
+	report.expect ( files_holds ( path, "hello" ), "the closed file holds what was kept" );
+
+	{
+
+		os::file more;
+
+		report.expect ( more.open ( path, os::file_mode::UPDATE ) == os::file_error::NONE, "an existing file opens for update" );
+		report.expect ( more.seek ( 5 ) == os::file_error::NONE && more.write ( "!", 1 ) == os::file_error::NONE, "update appends after a seek" );
+
+	}
+
+	report.expect ( files_holds ( path, "hello!" ), "updating keeps the old bytes" );
+
+	{
+
+		os::file fresh;
+
+		report.expect ( fresh.open ( path, os::file_mode::CREATE ) == os::file_error::EXISTS, "create-only refuses an existing file" );
+		report.expect ( !fresh.is_open ( ), "a refused open leaves the file closed" );
+		report.expect ( fresh.open ( files_in ( folder, "new.bin" ), os::file_mode::CREATE ) == os::file_error::NONE, "create-only makes a new file" );
+
+	}
+
+	{
+
+		os::file wipe;
+
+		report.expect ( wipe.open ( path, os::file_mode::WRITE ) == os::file_error::NONE, "write mode opens an existing file" );
+
+	}
+
+	report.expect ( os::file_size ( path, size ) == os::file_error::NONE && size == 0, "write mode empties an existing file" );
+	files_clean ( report, folder );
+
+}
+
+void tests::files_read_and_write_at_offsets ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "offsets.bin" );
+	stock::list < uint8_t > pattern;
+	stock::list < uint8_t > back;
+	int64_t put = 0;
+	int64_t got = 0;
+	bool right = true;
+
+	for ( int32_t i = 0; i < 70000; i++ )
+		pattern.push ( static_cast < uint8_t > ( i * 7 + ( i >> 8 ) ) );
+
+	os::file data;
+
+	report.expect ( data.open ( path, os::file_mode::WRITE ) == os::file_error::NONE, "the file opens" );
+	report.expect ( data.write_at ( 1000, pattern.data ( ), pattern.count ( ), &put ) == os::file_error::NONE, "a write at an offset succeeds" );
+	report.same ( put, pattern.count ( ), "every byte is written" );
+	report.same ( data.position ( ), 0, "writing at an offset leaves the position alone" );
+	back.resize ( pattern.count ( ) );
+	report.expect ( data.read_at ( 1000, back.data ( ), back.count ( ), got ) == os::file_error::NONE, "a read at an offset succeeds" );
+	report.same ( got, pattern.count ( ), "every byte is read" );
+
+	for ( int32_t i = 0; i < pattern.count ( ); i++ )
+		right = right && back [ i ] == pattern [ i ];
+
+	report.expect ( right, "the bytes read match the bytes written" );
+	report.expect ( data.read_at ( 0, back.data ( ), 1000, got ) == os::file_error::NONE && got == 1000, "the gap before an offset write reads back" );
+	report.expect ( back [ 0 ] == 0 && back [ 999 ] == 0, "the gap is zeros" );
+	report.expect ( data.read_at ( 70990, back.data ( ), 100, got ) == os::file_error::NONE, "a read past the end succeeds" );
+	report.same ( got, 10, "a read past the end gives only what is there" );
+	report.expect ( data.read_at ( 1000000, back.data ( ), 100, got ) == os::file_error::NONE && got == 0, "a read far past the end gives nothing" );
+	data.close ( );
+	files_clean ( report, folder );
+
+}
+
+void tests::whole_files_save_load_and_replace ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "whole.txt" );
+	stock::list < uint8_t > bytes;
+	stock::list < os::folder_entry > entries;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( "first" ), 5 );
+	report.expect ( os::file_save ( path, bytes ) == os::file_error::NONE, "a byte list saves" );
+	report.expect ( files_holds ( path, "first" ), "and loads back" );
+	report.expect ( os::file_save ( path, "second take", 11 ) == os::file_error::NONE, "saving again overwrites" );
+	report.expect ( files_holds ( path, "second take" ), "the new contents load back" );
+	report.expect ( os::file_replace ( path, "third", 5 ) == os::file_error::NONE, "a safe replace succeeds" );
+	report.expect ( files_holds ( path, "third" ), "a safe replace swaps in the new contents" );
+	report.expect ( os::file_replace ( files_in ( folder, "made.txt" ), bytes ) == os::file_error::NONE, "a safe replace makes a missing file" );
+	report.expect ( files_holds ( files_in ( folder, "made.txt" ), "first" ), "with the right contents" );
+	report.expect ( os::folder_list ( folder, entries ) == os::file_error::NONE, "the folder lists" );
+	report.same ( entries.count ( ), 2, "no temporary file is left beside the target" );
+	report.expect ( os::file_save ( files_in ( folder, "empty.txt" ), nullptr, 0 ) == os::file_error::NONE, "an empty file saves" );
+	report.expect ( os::file_load ( files_in ( folder, "empty.txt" ), bytes ) == os::file_error::NONE, "an empty file loads" );
+	report.same ( bytes.count ( ), 0, "an empty file loads as nothing" );
+	files_clean ( report, folder );
+
+}
+
+void tests::file_facts_report_existence_kind_size_and_time ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "facts.txt" );
+	os::file_facts facts;
+	int64_t size = 0;
+	int64_t modified = 0;
+	int64_t now = os::calendar_now ( );
+
+	report.expect ( os::file_save ( path, "twelve bytes", 12 ) == os::file_error::NONE, "a file saves" );
+	report.expect ( os::file_exists ( path ), "a saved file exists" );
+	report.expect ( !os::file_is_folder ( path ), "a file is not a folder" );
+	report.expect ( os::file_exists ( folder ) && os::file_is_folder ( folder ), "a folder exists and is a folder" );
+	report.expect ( os::file_size ( path, size ) == os::file_error::NONE, "the size is read" );
+	report.same ( size, 12, "the size is right" );
+	report.expect ( os::file_modified ( path, modified ) == os::file_error::NONE, "the modified time is read" );
+	report.expect ( modified > now - 60000000000ll && modified < now + 60000000000ll, "the modified time is now on the calendar clock" );
+	report.expect ( os::file_look ( folder, facts ) == os::file_error::NONE && facts.folder && facts.size == 0, "a folder's facts say folder" );
+	report.expect ( os::file_size ( folder, size ) == os::file_error::NOT_FILE, "a folder has no file size" );
+	files_clean ( report, folder );
+
+}
+
+void tests::files_remove_rename_and_copy ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text a = files_in ( folder, "a.txt" );
+	stock::text b = files_in ( folder, "b.txt" );
+	stock::text c = files_in ( folder, "c.txt" );
+	stock::text d = files_in ( folder, "d.txt" );
+
+	os::file_save ( a, "alpha", 5 );
+	os::file_save ( c, "gamma", 5 );
+	report.expect ( os::file_rename ( a, b ) == os::file_error::NONE, "a file renames" );
+	report.expect ( !os::file_exists ( a ) && files_holds ( b, "alpha" ), "the contents move to the new name" );
+	report.expect ( os::file_rename ( b, c ) == os::file_error::EXISTS, "renaming onto a file is refused unless asked" );
+	report.expect ( files_holds ( c, "gamma" ), "a refused rename leaves the target alone" );
+	report.expect ( os::file_rename ( b, c, true ) == os::file_error::NONE, "renaming with replace succeeds" );
+	report.expect ( files_holds ( c, "alpha" ) && !os::file_exists ( b ), "the target is replaced" );
+	report.expect ( os::file_copy ( c, d ) == os::file_error::NONE, "a file copies" );
+	report.expect ( files_holds ( d, "alpha" ) && files_holds ( c, "alpha" ), "both files hold the contents" );
+	os::file_save ( a, "other", 5 );
+	report.expect ( os::file_copy ( a, d ) == os::file_error::EXISTS, "copying onto a file is refused unless asked" );
+	report.expect ( os::file_copy ( a, d, true ) == os::file_error::NONE && files_holds ( d, "other" ), "copying with replace overwrites" );
+	report.expect ( os::file_remove ( d ) == os::file_error::NONE && !os::file_exists ( d ), "a file is removed" );
+	report.expect ( os::file_remove ( d ) == os::file_error::NOT_FOUND, "removing it again says not found" );
+	report.expect ( os::folder_create ( files_in ( folder, "inner" ) ) == os::file_error::NONE, "a folder is made" );
+	report.expect ( os::file_rename ( files_in ( folder, "inner" ), files_in ( folder, "moved" ) ) == os::file_error::NONE, "a folder renames too" );
+	report.expect ( os::file_is_folder ( files_in ( folder, "moved" ) ), "the renamed folder is there" );
+	files_clean ( report, folder );
+
+}
+
+void tests::missing_files_fail_with_not_found ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text missing = files_in ( folder, "missing.txt" );
+	stock::text deeper = files_in ( folder, "no/such/folder/file.txt" );
+	stock::list < uint8_t > bytes;
+	stock::list < os::folder_entry > entries;
+	os::file_facts facts;
+	os::file file;
+	int64_t size = 7;
+
+	bytes.push ( 1 );
+	report.expect ( file.open ( missing, os::file_mode::READ ) == os::file_error::NOT_FOUND, "opening a missing file says not found" );
+	report.expect ( file.open ( missing, os::file_mode::UPDATE ) == os::file_error::NONE, "update makes a missing file" );
+	file.close ( );
+	os::file_remove ( missing );
+	report.expect ( file.open ( deeper, os::file_mode::WRITE ) == os::file_error::NOT_FOUND, "writing into a missing folder says not found" );
+	report.expect ( os::file_load ( missing, bytes ) == os::file_error::NOT_FOUND, "loading a missing file says not found" );
+	report.same ( bytes.count ( ), 0, "a failed load leaves the list empty" );
+	report.expect ( os::file_look ( missing, facts ) == os::file_error::NOT_FOUND, "facts of a missing file say not found" );
+	report.expect ( os::file_size ( missing, size ) == os::file_error::NOT_FOUND && size == 0, "the size of a missing file is not found and zero" );
+	report.expect ( !os::file_exists ( missing ) && !os::file_is_folder ( missing ), "a missing file does not exist" );
+	report.expect ( os::file_remove ( missing ) == os::file_error::NOT_FOUND, "removing a missing file says not found" );
+	report.expect ( os::file_rename ( missing, files_in ( folder, "x.txt" ) ) == os::file_error::NOT_FOUND, "renaming a missing file says not found" );
+	report.expect ( os::file_copy ( missing, files_in ( folder, "x.txt" ) ) == os::file_error::NOT_FOUND, "copying a missing file says not found" );
+	report.expect ( os::file_replace ( deeper, "x", 1 ) == os::file_error::NOT_FOUND, "replacing into a missing folder says not found" );
+	report.expect ( os::folder_list ( files_in ( folder, "nothing" ), entries ) == os::file_error::NOT_FOUND, "listing a missing folder says not found" );
+	report.expect ( os::folder_remove ( files_in ( folder, "nothing" ) ) == os::file_error::NOT_FOUND, "removing a missing folder says not found" );
+	report.expect ( os::folder_remove_tree ( files_in ( folder, "nothing" ) ) == os::file_error::NOT_FOUND, "removing a missing tree says not found" );
+	files_clean ( report, folder );
+
+}
+
+void tests::files_held_without_sharing_report_busy ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text path = files_in ( folder, "held.txt" );
+	stock::list < uint8_t > bytes;
+	stock::list < os::folder_entry > entries;
+
+	os::file_save ( path, "kept", 4 );
+
+	{
+
+		os::file holder;
+		os::file other;
+
+		report.expect ( holder.open ( path, os::file_mode::UPDATE, os::file_share::NONE ) == os::file_error::NONE, "a file opens without sharing" );
+		report.expect ( other.open ( path, os::file_mode::READ ) == os::file_error::BUSY, "a second open says busy" );
+		report.expect ( os::file_load ( path, bytes ) == os::file_error::BUSY, "loading a held file says busy" );
+		report.expect ( os::file_save ( path, "x", 1 ) == os::file_error::BUSY, "saving a held file says busy" );
+		report.expect ( os::file_remove ( path ) == os::file_error::BUSY, "removing a held file says busy" );
+		report.expect ( os::file_replace ( path, "x", 1 ) != os::file_error::NONE, "replacing a held file fails" );
+		report.expect ( os::folder_list ( folder, entries ) == os::file_error::NONE && entries.count ( ) == 1, "a failed replace leaves no temporary file" );
+		report.expect ( os::file_exists ( path ), "a held file still has facts" );
+
+	}
+
+	report.expect ( files_holds ( path, "kept" ), "a held file keeps its contents" );
+
+	{
+
+		os::file reader;
+		os::file second;
+
+		report.expect ( reader.open ( path, os::file_mode::READ ) == os::file_error::NONE, "a reader opens" );
+		report.expect ( second.open ( path, os::file_mode::READ ) == os::file_error::NONE, "readers share by default" );
+		report.expect ( os::file_load ( path, bytes ) == os::file_error::NONE, "a file being read loads" );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
+void tests::folders_where_files_are_expected_are_refused ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text inner = files_in ( folder, "inner" );
+	stock::text path = files_in ( folder, "plain.txt" );
+	stock::list < uint8_t > bytes;
+	stock::list < os::folder_entry > entries;
+	os::file file;
+
+	os::folder_create ( inner );
+	os::file_save ( path, "x", 1 );
+	report.expect ( file.open ( inner, os::file_mode::READ ) == os::file_error::NOT_FILE, "opening a folder as a file says not a file" );
+	report.expect ( os::file_load ( inner, bytes ) == os::file_error::NOT_FILE, "loading a folder says not a file" );
+	report.expect ( os::file_save ( inner, "x", 1 ) == os::file_error::NOT_FILE, "saving over a folder says not a file" );
+	report.expect ( os::file_remove ( inner ) == os::file_error::NOT_FILE, "removing a folder as a file says not a file" );
+	report.expect ( os::file_is_folder ( inner ), "the folder is untouched" );
+	report.expect ( os::folder_list ( path, entries ) == os::file_error::NOT_FOLDER, "listing a file says not a folder" );
+	report.expect ( os::folder_create ( path ) == os::file_error::NOT_FOLDER, "making a folder where a file is says not a folder" );
+	report.expect ( os::folder_create ( files_in ( folder, "plain.txt/below" ) ) == os::file_error::NOT_FOLDER, "making a folder under a file says not a folder" );
+	report.expect ( os::folder_remove ( path ) == os::file_error::NOT_FOLDER, "removing a file as a folder says not a folder" );
+	report.expect ( os::folder_remove_tree ( path ) == os::file_error::NOT_FOLDER, "removing a file as a tree says not a folder" );
+	report.expect ( file.open ( files_in ( folder, "plain.txt/x.txt" ), os::file_mode::READ ) != os::file_error::NONE, "a file used as a folder fails" );
+	report.expect ( files_holds ( path, "x" ), "the file is untouched" );
+	files_clean ( report, folder );
+
+}
+
+void tests::closed_files_and_bad_requests_fail_cleanly ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	os::file file;
+	char room [ 4 ] = { };
+	int64_t got = 5;
+	int64_t size = 5;
+
+	report.expect ( !file.is_open ( ), "a new file is closed" );
+	report.expect ( file.read ( room, 4, got ) == os::file_error::CLOSED && got == 0, "reading a closed file says closed" );
+	report.expect ( file.write ( room, 4 ) == os::file_error::CLOSED, "writing a closed file says closed" );
+	report.expect ( file.size ( size ) == os::file_error::CLOSED && size == 0, "the size of a closed file says closed" );
+	report.expect ( file.seek ( 0 ) == os::file_error::CLOSED, "seeking a closed file says closed" );
+	report.expect ( file.truncate ( 0 ) == os::file_error::CLOSED, "truncating a closed file says closed" );
+	report.expect ( file.flush ( ) == os::file_error::CLOSED, "flushing a closed file says closed" );
+	file.close ( );
+	report.expect ( file.open ( "", os::file_mode::READ ) == os::file_error::BAD_PATH, "an empty path is a bad path" );
+	report.expect ( file.open ( "bad\x01name", os::file_mode::READ ) == os::file_error::BAD_PATH, "a control letter is a bad path" );
+	report.expect ( file.open ( "bad\xC3name", os::file_mode::READ ) == os::file_error::BAD_PATH, "broken UTF-8 is a bad path" );
+	report.expect ( file.open ( files_in ( folder, "a*b" ), os::file_mode::WRITE ) == os::file_error::BAD_PATH, "a wildcard name is a bad path" );
+	report.expect ( file.open ( files_in ( folder, "ok.bin" ), os::file_mode::WRITE ) == os::file_error::NONE, "a good path opens" );
+	report.expect ( file.seek ( -1 ) == os::file_error::BAD_REQUEST, "a negative seek is refused" );
+	report.expect ( file.read_at ( -1, room, 4, got ) == os::file_error::BAD_REQUEST, "a negative offset is refused" );
+	report.expect ( file.write_at ( 0, nullptr, 4 ) == os::file_error::BAD_REQUEST, "writing from nothing is refused" );
+	report.expect ( file.truncate ( -1 ) == os::file_error::BAD_REQUEST, "a negative size is refused" );
+
+	os::file moved ( stock::move ( file ) );
+
+	report.expect ( !file.is_open ( ) && moved.is_open ( ), "moving a file moves its handle" );
+	moved.close ( );
+	report.same ( os::file_error_name ( os::file_error::BUSY ), "busy", "errors have names" );
+	files_clean ( report, folder );
+
+}
+
+void tests::names_with_spaces_and_non_ascii_letters_work ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text inner = files_in ( folder, "\xC3\xA9t\xC3\xA9 and spaces" );
+	stock::text path = stock::path_join ( inner, "\xE6\x97\xA5\xE6\x9C\xAC.txt" );
+	stock::list < os::folder_entry > entries;
+
+	report.expect ( os::folder_create ( inner ) == os::file_error::NONE, "a folder with accents and spaces is made" );
+	report.expect ( os::file_save ( path, "nihon", 5 ) == os::file_error::NONE, "a file with a Japanese name saves" );
+	report.expect ( files_holds ( path, "nihon" ), "and loads back" );
+	report.expect ( os::folder_list ( inner, entries ) == os::file_error::NONE && entries.count ( ) == 1, "the folder lists one entry" );
+
+	if ( entries.count ( ) == 1 )
+		report.same ( entries [ 0 ].name, "\xE6\x97\xA5\xE6\x9C\xAC.txt", "the listed name comes back as the same UTF-8" );
+
+	report.expect ( os::folder_list ( folder, entries ) == os::file_error::NONE && entries.count ( ) == 1, "the outer folder lists one entry" );
+
+	if ( entries.count ( ) == 1 )
+		report.same ( entries [ 0 ].name, "\xC3\xA9t\xC3\xA9 and spaces", "the folder name comes back the same" );
+
+	files_clean ( report, folder );
+
+}
+
+void tests::paths_longer_than_260_characters_work ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text deep = folder;
+	stock::writer part;
+	stock::list < os::folder_entry > entries;
+
+	part.repeat ( 'd', 60 );
+
+	while ( deep.size ( ) < FILES_PROOF_LONG )
+		deep = stock::path_join ( deep, part.get ( ) );
+
+	stock::text path = stock::path_join ( deep, "long.txt" );
+
+	report.expect ( path.size ( ) > 260, "the path is longer than 260 characters" );
+	report.expect ( os::folder_create ( deep ) == os::file_error::NONE, "a deep folder chain is made" );
+	report.expect ( os::file_save ( path, "far", 3 ) == os::file_error::NONE, "a file at a long path saves" );
+	report.expect ( files_holds ( path, "far" ), "and loads back" );
+	report.expect ( os::file_exists ( path ), "a long path has facts" );
+	report.expect ( os::file_copy ( path, stock::path_join ( deep, "copy.txt" ) ) == os::file_error::NONE, "a long path copies" );
+	report.expect ( os::folder_walk ( folder, entries ) == os::file_error::NONE, "a long tree walks" );
+	report.expect ( entries.count ( ) >= 6, "the walk finds every folder and both files" );
+	files_clean ( report, folder );
+
+}
+
+void tests::file_work_leaks_no_handles ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < uint8_t > bytes;
+	stock::list < os::folder_entry > entries;
+	int64_t before = os::handles_open ( );
+
+	for ( int32_t round = 0; round < 20; round++ ) {
+
+		os::file holder;
+		os::file other;
+		stock::text path = files_in ( folder, "round.txt" );
+
+		os::file_save ( path, "data", 4 );
+		os::file_load ( path, bytes );
+		os::file_replace ( path, "more", 4 );
+		os::file_copy ( path, files_in ( folder, "copy.txt" ), true );
+		holder.open ( path, os::file_mode::READ, os::file_share::NONE );
+		other.open ( path, os::file_mode::READ );
+		os::file_load ( files_in ( folder, "missing" ), bytes );
+		os::folder_list ( folder, entries );
+		os::folder_list ( files_in ( folder, "missing" ), entries );
+		os::folder_walk ( folder, entries );
+
+	}
+
+	report.same ( os::handles_open ( ), before, "the handle count is the same after many opens and failures" );
+	files_clean ( report, folder );
+
+}
+
+void tests::folders_are_created_with_parents_and_removed ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::text deep = files_in ( folder, "a/b/c/d" );
+
+	report.expect ( os::folder_create ( deep ) == os::file_error::NONE, "a folder is made with all its parents" );
+	report.expect ( os::file_is_folder ( deep ), "the deepest folder exists" );
+	report.expect ( os::folder_create ( deep ) == os::file_error::NONE, "making an existing folder succeeds" );
+	report.expect ( os::folder_create ( files_in ( folder, "a/b/c/d/" ) ) == os::file_error::NONE, "a trailing slash is fine" );
+	report.expect ( os::folder_remove ( files_in ( folder, "a/b" ) ) == os::file_error::NOT_EMPTY, "removing a folder with contents says not empty" );
+	report.expect ( os::folder_remove ( deep ) == os::file_error::NONE, "an empty folder is removed" );
+	report.expect ( !os::file_exists ( deep ), "the removed folder is gone" );
+	os::file_save ( files_in ( folder, "a/b/c/file.txt" ), "x", 1 );
+	report.expect ( os::folder_remove_tree ( files_in ( folder, "a" ) ) == os::file_error::NONE, "a whole tree is removed" );
+	report.expect ( !os::file_exists ( files_in ( folder, "a" ) ), "the tree is gone" );
+	files_clean ( report, folder );
+
+}
+
+void tests::folder_listings_are_sorted_and_carry_facts ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < os::folder_entry > entries;
+
+	os::file_save ( files_in ( folder, "b.txt" ), "bbb", 3 );
+	os::file_save ( files_in ( folder, "Z.txt" ), "z", 1 );
+	os::file_save ( files_in ( folder, "a.txt" ), "aaaaa", 5 );
+	os::folder_create ( files_in ( folder, "c" ) );
+	report.expect ( os::folder_list ( folder, entries ) == os::file_error::NONE, "the folder lists" );
+	report.same ( entries.count ( ), 4, "every entry is listed and the dot entries are not" );
+
+	if ( entries.count ( ) == 4 ) {
+
+		report.same ( entries [ 0 ].name, "Z.txt", "upper case sorts first by byte" );
+		report.same ( entries [ 1 ].name, "a.txt", "then a" );
+		report.same ( entries [ 2 ].name, "b.txt", "then b" );
+		report.same ( entries [ 3 ].name, "c", "then the folder" );
+		report.same ( entries [ 1 ].size, 5, "a file entry carries its size" );
+		report.expect ( !entries [ 1 ].folder && entries [ 3 ].folder, "entries say which are folders" );
+		report.expect ( entries [ 1 ].modified > 1700000000000000000ll, "entries carry a modified time" );
+
+	}
+
+	report.expect ( os::folder_list ( files_in ( folder, "c" ), entries ) == os::file_error::NONE && entries.empty ( ), "an empty folder lists nothing" );
+	files_clean ( report, folder );
+
+}
+
+void tests::folder_walks_visit_the_whole_tree_in_order ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < os::folder_entry > entries;
+	const char* wanted [ ] = { "a.txt", "c", "c/d.txt", "c/e", "c/e/f.txt", "z.txt" };
+
+	os::folder_create ( files_in ( folder, "c/e" ) );
+	os::file_save ( files_in ( folder, "z.txt" ), "z", 1 );
+	os::file_save ( files_in ( folder, "a.txt" ), "a", 1 );
+	os::file_save ( files_in ( folder, "c/d.txt" ), "d", 1 );
+	os::file_save ( files_in ( folder, "c/e/f.txt" ), "f", 1 );
+	report.expect ( os::folder_walk ( folder, entries ) == os::file_error::NONE, "the tree walks" );
+	report.same ( entries.count ( ), 6, "every file and folder is visited" );
+
+	for ( int32_t i = 0; i < 6 && i < entries.count ( ); i++ )
+		report.same ( entries [ i ].name, wanted [ i ], "entries come parent first, sorted, relative to the root" );
+
+	report.expect ( os::folder_walk ( files_in ( folder, "none" ), entries ) == os::file_error::NOT_FOUND, "walking a missing folder says not found" );
+	files_clean ( report, folder );
+
+}
+
+void tests::known_places_are_found ( check& report ) {
+
+	stock::text temp;
+	stock::text program;
+	stock::text program_folder;
+	stock::text current;
+	stock::text settings;
+
+	report.expect ( os::folder_temp ( temp ) == os::file_error::NONE, "the temp folder is found" );
+	report.expect ( os::file_is_folder ( temp ), "the temp folder exists" );
+	report.expect ( temp.find ( "\\" ) < 0 && !temp.ends ( "/" ), "the temp folder uses forward slashes and no trailing slash" );
+	report.expect ( os::program_path ( program ) == os::file_error::NONE, "the program path is found" );
+	report.expect ( program.ends ( ".exe" ) && os::file_exists ( program ), "the program path names the running program" );
+	report.expect ( os::folder_program ( program_folder ) == os::file_error::NONE, "the program folder is found" );
+	report.same ( program_folder, stock::path_parent ( program ).get ( ), "the program folder holds the program" );
+	report.expect ( os::folder_current ( current ) == os::file_error::NONE && os::file_is_folder ( current ), "the current folder is found" );
+	report.expect ( os::folder_settings ( "lathe", settings ) == os::file_error::NONE, "the settings folder is found" );
+	report.expect ( settings.ends ( "/lathe" ) && settings.find ( "\\" ) < 0, "the settings folder is named for the program" );
+
+}
+
+void tests::files_tests ( suite& into ) {
+
+	into.add ( "files_write_read_seek_and_truncate", files_write_read_seek_and_truncate );
+	into.add ( "files_read_and_write_at_offsets", files_read_and_write_at_offsets );
+	into.add ( "whole_files_save_load_and_replace", whole_files_save_load_and_replace );
+	into.add ( "file_facts_report_existence_kind_size_and_time", file_facts_report_existence_kind_size_and_time );
+	into.add ( "files_remove_rename_and_copy", files_remove_rename_and_copy );
+	into.add ( "missing_files_fail_with_not_found", missing_files_fail_with_not_found );
+	into.add ( "files_held_without_sharing_report_busy", files_held_without_sharing_report_busy );
+	into.add ( "folders_where_files_are_expected_are_refused", folders_where_files_are_expected_are_refused );
+	into.add ( "closed_files_and_bad_requests_fail_cleanly", closed_files_and_bad_requests_fail_cleanly );
+	into.add ( "names_with_spaces_and_non_ascii_letters_work", names_with_spaces_and_non_ascii_letters_work );
+	into.add ( "paths_longer_than_260_characters_work", paths_longer_than_260_characters_work );
+	into.add ( "file_work_leaks_no_handles", file_work_leaks_no_handles );
+	into.add ( "folders_are_created_with_parents_and_removed", folders_are_created_with_parents_and_removed );
+	into.add ( "folder_listings_are_sorted_and_carry_facts", folder_listings_are_sorted_and_carry_facts );
+	into.add ( "folder_walks_visit_the_whole_tree_in_order", folder_walks_visit_the_whole_tree_in_order );
+	into.add ( "known_places_are_found", known_places_are_found );
+
+}

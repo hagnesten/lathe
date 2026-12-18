@@ -1,0 +1,115 @@
+# Files
+
+The file pieces of `src/os`. Their headers name no operating-system type; the Windows calls behind them are declared in `os/windows/files/files.h`, which also holds the shared helpers that turn engine paths into Windows paths and Windows error codes into `file_error`.
+
+## Paths
+
+Every path given to or returned by these calls is UTF-8 `stock::text` with forward slashes: `C:/Users/me/game/data.bin`. Relative paths resolve against the current folder. Inside the OS layer a path is made absolute, `.` and `..` are resolved, slashes become backslashes, and the `\\?\` (or `\\?\UNC\`) prefix is added, so paths longer than 260 characters work everywhere. Paths that come back (listings, known places) use forward slashes and never end in a slash, except a drive root like `C:/`.
+
+A path that is empty, holds a letter below 32, or is not valid UTF-8 is refused with `BAD_PATH` before the system sees it.
+
+## Errors
+
+Every call returns an `os::file_error`. Nothing crashes on a missing, locked or wrong-kind path.
+
+| Error | Means |
+| --- | --- |
+| `NONE` | It worked. |
+| `NOT_FOUND` | The file, folder or a folder on the way is missing. |
+| `DENIED` | The system refused access (permissions, read-only). |
+| `EXISTS` | The target is already there and replacing was not asked for. |
+| `BUSY` | Another handle holds the file without sharing, or it is mapped. |
+| `FULL` | The disk or quota is full. |
+| `NOT_FILE` | A folder was given where a file was expected. |
+| `NOT_FOLDER` | A file was given where a folder was expected. |
+| `NOT_EMPTY` | A folder to remove still has contents. |
+| `BAD_PATH` | The path is malformed (wildcards, bad UTF-8, control letters, too long for the system). |
+| `BAD_REQUEST` | A negative offset or size, or data missing for a write. |
+| `TOO_LARGE` | A whole-file load larger than a byte list can hold (2 GB). |
+| `CLOSED` | The file object holds no open file. |
+| `CANCELED` | The operation was canceled. |
+| `NO_MEMORY` | The system ran out of memory. |
+| `FAILED` | Anything else. |
+
+`file_error_name ( error )` gives a short lowercase name for messages.
+
+## Open files
+
+`os/files/files/files.h`.
+
+```cpp
+os::file save;
+
+if ( save.open ( "C:/game/save.bin", os::file_mode::WRITE ) == os::file_error::NONE )
+	save.write ( data, size );
+```
+
+| Mode | Opens |
+| --- | --- |
+| `READ` | An existing file for reading. |
+| `WRITE` | For reading and writing; creates the file or empties an existing one. |
+| `UPDATE` | For reading and writing; creates the file or keeps an existing one as it is. |
+| `CREATE` | For reading and writing; only a new file, `EXISTS` otherwise. |
+
+| Share | Lets other handles |
+| --- | --- |
+| `USUAL` | Read, write and delete when this handle reads; only read when it writes. |
+| `ALL` | Read, write and delete. |
+| `READERS` | Read. |
+| `NONE` | Nothing; any other open fails with `BUSY`. |
+
+| Call | Does |
+| --- | --- |
+| `open ( path, mode, share )` | Opens; closes whatever the object held first. |
+| `close ( )`, `is_open ( )` | The destructor closes too. A `file` moves but does not copy. |
+| `read ( into, size, got )`, `write ( from, size )` | At the file's own position, which then moves. Reading at the end gives `got == 0` and `NONE`. |
+| `read_at ( offset, into, size, got )`, `write_at ( offset, from, size, put )` | At an offset, without moving the position. Writing past the end grows the file with zeros. |
+| `seek ( to )`, `position ( )` | Sets and reads the position. Seeking past the end is allowed. |
+| `size ( out )`, `truncate ( size )` | Reads the size; sets it, shorter or longer. |
+| `flush ( )` | Pushes written data to the disk. |
+
+Reads and writes of any size are split into pieces of at most 1 GB.
+
+## Whole files and facts
+
+| Call | Does |
+| --- | --- |
+| `file_load ( path, bytes )` | Reads a whole file into a `stock::list < uint8_t >`. The list is empty on failure. |
+| `file_save ( path, data, size )`, `file_save ( path, bytes )` | Creates or overwrites a file. |
+| `file_replace ( path, data, size )`, `file_replace ( path, bytes )` | Writes a temporary file beside the target, flushes it, and renames it over the target in one step, so a crash leaves either the old or the new file, never half of one. The temporary file is removed when anything fails. |
+| `file_look ( path, facts )` | `file_facts`: size, modified time (nanoseconds since 1970 UTC, like `os::calendar_now`), whether it is a folder, whether it is a link. Works on files held open without sharing. |
+| `file_exists`, `file_is_folder` | True or false. |
+| `file_size`, `file_modified` | One fact; `file_size` of a folder is `NOT_FILE`. |
+| `file_remove ( path )` | Removes a file. A folder gives `NOT_FILE`. |
+| `file_rename ( from, to, replace )` | Renames or moves a file or folder, across drives too. Without `replace` an existing target gives `EXISTS`. |
+| `file_copy ( from, to, replace )` | Copies a file. |
+| `file_forget ( path )` | Asks the system to drop its cached copy of a file, for cold-read measurements. |
+| `handles_open ( )` | How many system handles the process holds; tests use it to prove nothing leaks. |
+
+## Folders
+
+`os/files/folders/folders.h`.
+
+| Call | Does |
+| --- | --- |
+| `folder_create ( path )` | Makes a folder and every missing parent. An existing folder is fine; an existing file gives `NOT_FOLDER`. |
+| `folder_remove ( path )` | Removes an empty folder; `NOT_EMPTY` otherwise. |
+| `folder_remove_tree ( path )` | Removes a folder and everything in it. Links inside are removed, not followed. A drive root is refused. It keeps going past failures and returns the first. |
+| `folder_list ( path, entries )` | The entries of one folder, without `.` and `..`, sorted by the bytes of their UTF-8 names. |
+| `folder_walk ( path, entries )` | Every entry below a folder, names relative to it (`c/e/f.txt`), each folder right before its contents, siblings sorted. Links to folders are listed but not entered. |
+
+A `folder_entry` has `name`, `size` (0 for folders), `modified`, `folder` and `link`.
+
+## Known places
+
+| Call | Gives |
+| --- | --- |
+| `folder_temp ( out )` | The system temp folder. |
+| `folder_temp_make ( label, out )` | Makes a new, uniquely named folder in the temp folder (`label-process-serial-time`). Tests use it for everything they write. |
+| `folder_current ( out )` | The current folder. |
+| `program_path ( out )`, `folder_program ( out )` | The running program's path and its folder. |
+| `folder_settings ( program, out )` | The per-user settings folder for a program (`%APPDATA%/program`). Only the path; it is not created. |
+
+## Tests
+
+`src/tests/files_tests`. Each test makes its own folder with `folder_temp_make` and removes it again. They cover reading, writing, offsets, truncating, saves, safe replaces, facts, renames, copies, missing files, files held open without sharing, folders where files are expected, closed files and bad requests, names with spaces and non-ASCII letters (`été and spaces/日本.txt`), paths longer than 260 characters, an unchanged handle count after many opens and failures, folder creation and removal, sorted listings, tree walks and the known places.

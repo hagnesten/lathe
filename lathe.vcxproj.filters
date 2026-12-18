@@ -34,6 +34,15 @@
     <Filter Include="src\os\devices\sound_device">
       <UniqueIdentifier>{95D263FA-2BD6-BF46-7CFE-A780A3FD2625}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\files">
+      <UniqueIdentifier>{7F3E23ED-1A20-2CEF-3170-AEE12F7E5C2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\files\files">
+      <UniqueIdentifier>{427E8D54-7CAC-4005-6E07-05C6F12BC559}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\files\folders">
+      <UniqueIdentifier>{062B1A0B-84B2-3CC4-EE90-7F5414BD28DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\memory">
       <UniqueIdentifier>{F2B4DCFF-BE95-7D8E-AE29-5D4263386D74}</UniqueIdentifier>
     </Filter>
@@ -93,6 +102,9 @@
     </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\files">
+      <UniqueIdentifier>{F276ACEB-C640-6CA5-4157-A84D0EEFE02D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\kernel">
       <UniqueIdentifier>{24F70EAC-34E0-3199-9E8F-DB3D40A406CE}</UniqueIdentifier>
@@ -196,6 +208,9 @@
     <Filter Include="src\stock\strings">
       <UniqueIdentifier>{672BE00A-C738-1D21-F2CB-70EB3E5DF0F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\strings\paths">
+      <UniqueIdentifier>{1D671DD3-AA4D-6616-A039-5FB33EB3B09C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\strings\text">
       <UniqueIdentifier>{7497C277-9B67-8B6D-AFE8-5FA247B31755}</UniqueIdentifier>
     </Filter>
@@ -219,6 +234,9 @@
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\files_tests">
+      <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\math_scalar_tests">
       <UniqueIdentifier>{0BCBECA9-58E8-2FFC-B854-59104C6A896C}</UniqueIdentifier>
@@ -270,6 +288,12 @@
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
       <Filter>src\os\devices\sound_device</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\files\files\files.cpp">
+      <Filter>src\os\files\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\files\folders\folders.cpp">
+      <Filter>src\os\files\folders</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\memory\pages\pages.cpp">
       <Filter>src\os\memory\pages</Filter>
     </ClCompile>
@@ -311,6 +335,9 @@
     </ClCompile>
     <ClCompile Include="src\os\time\clock\clock.cpp">
       <Filter>src\os\time\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\windows\files\files.cpp">
+      <Filter>src\os\windows\files</Filter>
     </ClCompile>
     <ClCompile Include="src\program\commands\commands.cpp">
       <Filter>src\program\commands</Filter>
@@ -357,6 +384,9 @@
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
       <Filter>src\stock\numbers\tens</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\strings\paths\paths.cpp">
+      <Filter>src\stock\strings\paths</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\strings\text\text.cpp">
       <Filter>src\stock\strings\text</Filter>
     </ClCompile>
@@ -371,6 +401,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\files_tests\files_tests.cpp">
+      <Filter>src\tests\files_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp">
       <Filter>src\tests\math_scalar_tests</Filter>
@@ -425,6 +458,12 @@
     <ClInclude Include="src\os\devices\sound_device\sound_device.h">
       <Filter>src\os\devices\sound_device</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\files\files\files.h">
+      <Filter>src\os\files\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\files\folders\folders.h">
+      <Filter>src\os\files\folders</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\memory\pages\pages.h">
       <Filter>src\os\memory\pages</Filter>
     </ClInclude>
@@ -466,6 +505,9 @@
     </ClInclude>
     <ClInclude Include="src\os\time\clock\clock.h">
       <Filter>src\os\time\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\files\files.h">
+      <Filter>src\os\windows\files</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\kernel\kernel.h">
       <Filter>src\os\windows\kernel</Filter>
@@ -539,6 +581,9 @@
     <ClInclude Include="src\stock\numbers\tens\tens.h">
       <Filter>src\stock\numbers\tens</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\strings\paths\paths.h">
+      <Filter>src\stock\strings\paths</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\strings\text\text.h">
       <Filter>src\stock\strings\text</Filter>
     </ClInclude>
@@ -556,6 +601,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\files_tests\files_tests.h">
+      <Filter>src\tests\files_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h">
       <Filter>src\tests\math_scalar_tests</Filter>

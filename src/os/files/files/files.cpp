@@ -1,0 +1,543 @@
+#include "os/files/files/files.h"
+#include "os/windows/kernel/kernel.h"
+#include "os/windows/files/files.h"
+#include "os/process/control/control.h"
+#include "stock/strings/utf/utf.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/strings/writer/writer.h"
+
+constinit stock::atomic < uint32_t > os::file_serial;
+
+os::file::file ( file&& other ) : handle ( other.handle ), at ( other.at ) {
+
+	other.handle = nullptr;
+	other.at = 0;
+
+}
+
+os::file::~file ( ) {
+
+	close ( );
+
+}
+
+os::file& os::file::operator = ( file&& other ) {
+
+	if ( this != &other ) {
+
+		close ( );
+		handle = other.handle;
+		at = other.at;
+		other.handle = nullptr;
+		other.at = 0;
+
+	}
+
+	return *this;
+
+}
+
+os::file_error os::file::open ( const stock::text& path, file_mode mode, file_share share ) {
+
+	stock::list < wchar_t > wide;
+
+	close ( );
+
+	file_error bad = win32_path ( path, wide );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	uint32_t access = mode == file_mode::READ ? WIN32_GENERIC_READ : WIN32_GENERIC_READ | WIN32_GENERIC_WRITE;
+	uint32_t creation = mode == file_mode::READ ? WIN32_OPEN_EXISTING : mode == file_mode::WRITE ? WIN32_CREATE_ALWAYS : mode == file_mode::UPDATE ? WIN32_OPEN_ALWAYS : WIN32_CREATE_NEW;
+	uint32_t sharing = WIN32_SHARE_READ;
+
+	if ( share == file_share::ALL || ( share == file_share::USUAL && mode == file_mode::READ ) )
+		sharing = WIN32_SHARE_READ | WIN32_SHARE_WRITE | WIN32_SHARE_DELETE;
+
+	if ( share == file_share::NONE )
+		sharing = 0;
+
+	void* made = CreateFileW ( wide.data ( ), access, sharing, nullptr, creation, WIN32_ATTRIBUTE_NORMAL, nullptr );
+
+	if ( made == WIN32_HANDLE_NONE )
+		return win32_failure ( wide.data ( ), GetLastError ( ) );
+
+	handle = made;
+	at = 0;
+
+	return file_error::NONE;
+
+}
+
+void os::file::close ( ) {
+
+	if ( handle )
+		CloseHandle ( handle );
+
+	handle = nullptr;
+	at = 0;
+
+}
+
+bool os::file::is_open ( ) const {
+
+	return handle != nullptr;
+
+}
+
+os::file_error os::file::read ( void* into, int64_t size, int64_t& got ) {
+
+	file_error bad = read_at ( at, into, size, got );
+
+	at += got;
+
+	return bad;
+
+}
+
+os::file_error os::file::write ( const void* from, int64_t size ) {
+
+	int64_t put = 0;
+	file_error bad = write_at ( at, from, size, &put );
+
+	at += put;
+
+	return bad;
+
+}
+
+os::file_error os::file::read_at ( int64_t offset, void* into, int64_t size, int64_t& got ) const {
+
+	uint8_t* out = static_cast < uint8_t* > ( into );
+
+	got = 0;
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( offset < 0 || size < 0 || ( size > 0 && !into ) )
+		return file_error::BAD_REQUEST;
+
+	while ( got < size ) {
+
+		win32_overlapped where = { };
+		int64_t from = offset + got;
+		uint32_t part = static_cast < uint32_t > ( stock::min < int64_t > ( size - got, FILES_PART_MOST ) );
+		uint32_t done = 0;
+
+		where.offset = static_cast < uint32_t > ( from );
+		where.offset_high = static_cast < uint32_t > ( from >> 32 );
+
+		if ( !ReadFile ( handle, out + got, part, &done, &where ) ) {
+
+			uint32_t code = GetLastError ( );
+
+			return code == WIN32_ERROR_HANDLE_EOF ? file_error::NONE : win32_error ( code );
+
+		}
+
+		if ( done == 0 )
+			break;
+
+		got += done;
+
+	}
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file::write_at ( int64_t offset, const void* from, int64_t size, int64_t* put ) {
+
+	const uint8_t* in = static_cast < const uint8_t* > ( from );
+	int64_t sent = 0;
+	file_error bad = file_error::NONE;
+
+	if ( put )
+		*put = 0;
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( offset < 0 || size < 0 || ( size > 0 && !from ) )
+		return file_error::BAD_REQUEST;
+
+	while ( sent < size && bad == file_error::NONE ) {
+
+		win32_overlapped where = { };
+		int64_t to = offset + sent;
+		uint32_t part = static_cast < uint32_t > ( stock::min < int64_t > ( size - sent, FILES_PART_MOST ) );
+		uint32_t done = 0;
+
+		where.offset = static_cast < uint32_t > ( to );
+		where.offset_high = static_cast < uint32_t > ( to >> 32 );
+
+		if ( !WriteFile ( handle, in + sent, part, &done, &where ) )
+			bad = win32_error ( GetLastError ( ) );
+		else if ( done == 0 )
+			bad = file_error::FULL;
+
+		sent += done;
+
+	}
+
+	if ( put )
+		*put = sent;
+
+	return bad;
+
+}
+
+os::file_error os::file::size ( int64_t& out ) const {
+
+	out = 0;
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( !GetFileSizeEx ( handle, &out ) )
+		return win32_error ( GetLastError ( ) );
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file::seek ( int64_t to ) {
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( to < 0 )
+		return file_error::BAD_REQUEST;
+
+	at = to;
+
+	return file_error::NONE;
+
+}
+
+int64_t os::file::position ( ) const {
+
+	return at;
+
+}
+
+os::file_error os::file::truncate ( int64_t size ) {
+
+	win32_end_of_file end = { size };
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( size < 0 )
+		return file_error::BAD_REQUEST;
+
+	if ( !SetFileInformationByHandle ( handle, WIN32_FILE_INFO_END_OF_FILE, &end, sizeof ( end ) ) )
+		return win32_error ( GetLastError ( ) );
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file::flush ( ) {
+
+	if ( !handle )
+		return file_error::CLOSED;
+
+	if ( !FlushFileBuffers ( handle ) )
+		return win32_error ( GetLastError ( ) );
+
+	return file_error::NONE;
+
+}
+
+const char* os::file_error_name ( file_error error ) {
+
+	const char* names [ static_cast < int32_t > ( file_error::COUNT ) ] = { "none", "not found", "denied", "exists", "busy", "full", "not a file", "not a folder", "not empty", "bad path", "bad request", "too large", "closed", "canceled", "no memory", "failed" };
+	int32_t which = static_cast < int32_t > ( error );
+
+	return which >= 0 && which < static_cast < int32_t > ( file_error::COUNT ) ? names [ which ] : "unknown";
+
+}
+
+os::file_error os::file_load ( const stock::text& path, stock::list < uint8_t >& out ) {
+
+	file from;
+	int64_t size = 0;
+	int64_t got = 0;
+
+	out.clear ( );
+
+	file_error bad = from.open ( path, file_mode::READ );
+
+	if ( bad == file_error::NONE )
+		bad = from.size ( size );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	if ( size > FILES_LOAD_MOST )
+		return file_error::TOO_LARGE;
+
+	out.resize ( static_cast < int32_t > ( size ) );
+	bad = from.read ( out.data ( ), size, got );
+	out.cut ( bad == file_error::NONE ? static_cast < int32_t > ( got ) : 0 );
+
+	return bad;
+
+}
+
+os::file_error os::file_save ( const stock::text& path, const void* data, int64_t size ) {
+
+	file to;
+	file_error bad = to.open ( path, file_mode::WRITE );
+
+	if ( bad == file_error::NONE )
+		bad = to.write ( data, size );
+
+	return bad;
+
+}
+
+os::file_error os::file_save ( const stock::text& path, const stock::list < uint8_t >& data ) {
+
+	return file_save ( path, data.data ( ), data.count ( ) );
+
+}
+
+os::file_error os::file_replace ( const stock::text& path, const void* data, int64_t size ) {
+
+	stock::list < wchar_t > wide;
+	file_error bad = win32_path ( path, wide );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	int32_t folder = wide.count ( );
+
+	while ( folder > 0 && wide [ folder - 1 ] != L'\\' )
+		folder--;
+
+	for ( int32_t tries = 0; tries < FILES_REPLACE_TRIES; tries++ ) {
+
+		stock::list < wchar_t > beside;
+		stock::list < wchar_t > name;
+		stock::writer label;
+		file temp;
+
+		label.add ( "~lathe-" ).hex ( process_id ( ), 0 ).letter ( '-' ).hex ( file_serial.add ( 1 ), 0 ).add ( ".tmp" );
+		stock::widen ( label.get ( ), label.size ( ), name );
+		beside.add ( wide.data ( ), folder );
+		beside.add ( name.data ( ), name.count ( ) );
+		beside.push ( 0 );
+
+		void* made = CreateFileW ( beside.data ( ), WIN32_GENERIC_READ | WIN32_GENERIC_WRITE, 0, nullptr, WIN32_CREATE_NEW, WIN32_ATTRIBUTE_NORMAL, nullptr );
+
+		if ( made == WIN32_HANDLE_NONE ) {
+
+			uint32_t code = GetLastError ( );
+
+			if ( code == WIN32_ERROR_FILE_EXISTS || code == WIN32_ERROR_ALREADY_EXISTS )
+				continue;
+
+			return win32_failure ( beside.data ( ), code );
+
+		}
+
+		temp.handle = made;
+		bad = temp.write ( data, size );
+
+		if ( bad == file_error::NONE )
+			bad = temp.flush ( );
+
+		temp.close ( );
+
+		if ( bad == file_error::NONE && !MoveFileExW ( beside.data ( ), wide.data ( ), WIN32_MOVE_REPLACE | WIN32_MOVE_WRITE_THROUGH ) )
+			bad = win32_failure ( wide.data ( ), GetLastError ( ) );
+
+		if ( bad != file_error::NONE )
+			DeleteFileW ( beside.data ( ) );
+
+		return bad;
+
+	}
+
+	return file_error::EXISTS;
+
+}
+
+os::file_error os::file_replace ( const stock::text& path, const stock::list < uint8_t >& data ) {
+
+	return file_replace ( path, data.data ( ), data.count ( ) );
+
+}
+
+os::file_error os::file_look ( const stock::text& path, file_facts& out ) {
+
+	stock::list < wchar_t > wide;
+	win32_file_facts found = { };
+
+	out = file_facts ( );
+
+	file_error bad = win32_path ( path, wide );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	if ( !GetFileAttributesExW ( wide.data ( ), 0, &found ) ) {
+
+		win32_find_data seen;
+		uint32_t code = GetLastError ( );
+
+		if ( code != WIN32_ERROR_SHARING_VIOLATION )
+			return win32_error ( code );
+
+		void* search = FindFirstFileW ( wide.data ( ), &seen );
+
+		if ( search == WIN32_HANDLE_NONE )
+			return win32_error ( GetLastError ( ) );
+
+		FindClose ( search );
+		found.attributes = seen.attributes;
+		found.written = seen.written;
+		found.size_high = seen.size_high;
+		found.size_low = seen.size_low;
+
+	}
+
+	out.folder = ( found.attributes & WIN32_ATTRIBUTE_DIRECTORY ) != 0;
+	out.link = ( found.attributes & WIN32_ATTRIBUTE_REPARSE ) != 0;
+	out.size = out.folder ? 0 : static_cast < int64_t > ( ( static_cast < uint64_t > ( found.size_high ) << 32 ) | found.size_low );
+	out.modified = win32_time ( found.written );
+
+	return file_error::NONE;
+
+}
+
+bool os::file_exists ( const stock::text& path ) {
+
+	file_facts facts;
+
+	return file_look ( path, facts ) == file_error::NONE;
+
+}
+
+bool os::file_is_folder ( const stock::text& path ) {
+
+	file_facts facts;
+
+	return file_look ( path, facts ) == file_error::NONE && facts.folder;
+
+}
+
+os::file_error os::file_size ( const stock::text& path, int64_t& out ) {
+
+	file_facts facts;
+	file_error bad = file_look ( path, facts );
+
+	out = facts.size;
+
+	return bad == file_error::NONE && facts.folder ? file_error::NOT_FILE : bad;
+
+}
+
+os::file_error os::file_modified ( const stock::text& path, int64_t& out ) {
+
+	file_facts facts;
+	file_error bad = file_look ( path, facts );
+
+	out = facts.modified;
+
+	return bad;
+
+}
+
+os::file_error os::file_remove ( const stock::text& path ) {
+
+	stock::list < wchar_t > wide;
+	file_error bad = win32_path ( path, wide );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	if ( !DeleteFileW ( wide.data ( ) ) )
+		return win32_failure ( wide.data ( ), GetLastError ( ) );
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_rename ( const stock::text& from, const stock::text& to, bool replace ) {
+
+	stock::list < wchar_t > wide_from;
+	stock::list < wchar_t > wide_to;
+	file_error bad = win32_path ( from, wide_from );
+
+	if ( bad == file_error::NONE )
+		bad = win32_path ( to, wide_to );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	if ( !MoveFileExW ( wide_from.data ( ), wide_to.data ( ), WIN32_MOVE_COPY_ALLOWED | ( replace ? WIN32_MOVE_REPLACE : 0u ) ) )
+		return win32_failure ( wide_to.data ( ), GetLastError ( ) );
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_copy ( const stock::text& from, const stock::text& to, bool replace ) {
+
+	stock::list < wchar_t > wide_from;
+	stock::list < wchar_t > wide_to;
+	file_error bad = win32_path ( from, wide_from );
+
+	if ( bad == file_error::NONE )
+		bad = win32_path ( to, wide_to );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	if ( !CopyFileW ( wide_from.data ( ), wide_to.data ( ), replace ? 0 : 1 ) ) {
+
+		uint32_t code = GetLastError ( );
+
+		bad = win32_failure ( wide_from.data ( ), code );
+
+		return bad == file_error::DENIED ? win32_failure ( wide_to.data ( ), code ) : bad;
+
+	}
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_forget ( const stock::text& path ) {
+
+	stock::list < wchar_t > wide;
+	file_error bad = win32_path ( path, wide );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	void* made = CreateFileW ( wide.data ( ), WIN32_GENERIC_READ, WIN32_SHARE_READ | WIN32_SHARE_WRITE | WIN32_SHARE_DELETE, nullptr, WIN32_OPEN_EXISTING, WIN32_FLAG_NO_BUFFERING, nullptr );
+
+	if ( made == WIN32_HANDLE_NONE )
+		return win32_failure ( wide.data ( ), GetLastError ( ) );
+
+	CloseHandle ( made );
+
+	return file_error::NONE;
+
+}
+
+int64_t os::handles_open ( ) {
+
+	uint32_t count = 0;
+
+	GetProcessHandleCount ( GetCurrentProcess ( ), &count );
+
+	return count;
+
+}

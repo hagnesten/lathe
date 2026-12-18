@@ -33,6 +33,8 @@
     <ClCompile Include="src\image\resize\resize.cpp" />
     <ClCompile Include="src\image\transfer\transfer.cpp" />
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp" />
+    <ClCompile Include="src\os\files\files\files.cpp" />
+    <ClCompile Include="src\os\files\folders\folders.cpp" />
     <ClCompile Include="src\os\memory\pages\pages.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
     <ClCompile Include="src\os\process\console\console.cpp" />
@@ -47,6 +49,7 @@
     <ClCompile Include="src\os\threading\thread_storage\thread_storage.cpp" />
     <ClCompile Include="src\os\threading\threads\threads.cpp" />
     <ClCompile Include="src\os\time\clock\clock.cpp" />
+    <ClCompile Include="src\os\windows\files\files.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
@@ -62,11 +65,13 @@
     <ClCompile Include="src\stock\numbers\big\big.cpp" />
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp" />
     <ClCompile Include="src\stock\numbers\tens\tens.cpp" />
+    <ClCompile Include="src\stock\strings\paths\paths.cpp" />
     <ClCompile Include="src\stock\strings\text\text.cpp" />
     <ClCompile Include="src\stock\strings\utf\utf.cpp" />
     <ClCompile Include="src\stock\strings\writer\writer.cpp" />
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
+    <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -86,6 +91,8 @@
     <ClInclude Include="src\image\resize\resize.h" />
     <ClInclude Include="src\image\transfer\transfer.h" />
     <ClInclude Include="src\os\devices\sound_device\sound_device.h" />
+    <ClInclude Include="src\os\files\files\files.h" />
+    <ClInclude Include="src\os\files\folders\folders.h" />
     <ClInclude Include="src\os\memory\pages\pages.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
     <ClInclude Include="src\os\process\console\console.h" />
@@ -100,6 +107,7 @@
     <ClInclude Include="src\os\threading\thread_storage\thread_storage.h" />
     <ClInclude Include="src\os\threading\threads\threads.h" />
     <ClInclude Include="src\os\time\clock\clock.h" />
+    <ClInclude Include="src\os\windows\files\files.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
@@ -124,12 +132,14 @@
     <ClInclude Include="src\stock\numbers\big\big.h" />
     <ClInclude Include="src\stock\numbers\parsing\parsing.h" />
     <ClInclude Include="src\stock\numbers\tens\tens.h" />
+    <ClInclude Include="src\stock\strings\paths\paths.h" />
     <ClInclude Include="src\stock\strings\text\text.h" />
     <ClInclude Include="src\stock\strings\utf\utf.h" />
     <ClInclude Include="src\stock\strings\writer\writer.h" />
     <ClInclude Include="src\stock\threading\atomic\atomic.h" />
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
+    <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
