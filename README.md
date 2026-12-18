@@ -81,3 +81,4 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/world.md](docs/manual/world.md): the world that holds all game state.
 - [docs/manual/build.md](docs/manual/build.md): building game code.
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code's declarations.
+- [docs/manual/sdk.md](docs/manual/sdk.md): the header game code includes, and how modules register.

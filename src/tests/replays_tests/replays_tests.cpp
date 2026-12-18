@@ -58,7 +58,7 @@ void tests::replays_prepare ( world::world& game, replays_setup& setup, bool pop
 
 	world::world_start ( game );
 	setup.types = world_test_register ( game );
-	input.name = stock::text ( "input" );
+	input.name = stock::text ( "pad_input" );
 	input.role = world::type_role::RESOURCE;
 	input.size = 8;
 	input.align = 4;
@@ -117,7 +117,7 @@ void tests::replays_play_back_to_the_same_hashes ( check& report ) {
 	replays_record ( tape, 120 );
 	report.same ( world::replay_ticks ( tape ), 120, "a hundred and twenty ticks are recorded with their hashes" );
 	world::replay_save ( tape, bytes );
-	report.expect ( world::replay_load ( bytes.data ( ), bytes.count ( ), loaded ) && loaded.hashes.count ( ) == 120 && loaded.input_name == "input", "the replay survives a trip through bytes" );
+	report.expect ( world::replay_load ( bytes.data ( ), bytes.count ( ), loaded ) && loaded.hashes.count ( ) == 120 && loaded.input_name == "pad_input", "the replay survives a trip through bytes" );
 
 	world::world alone;
 	replays_setup setup;

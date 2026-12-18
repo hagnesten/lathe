@@ -47,13 +47,13 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| `sdk/lathe.h`: one header, no standard headers | Missing | | |
+| `sdk/lathe.h`: one header, no standard headers | Partial | `sdk/lathe`, `src/code/loader/host` | The SDK's types, queries with structured bindings, commands, events, resources and the engine table ([manual](manual/sdk.md)): `modules_register_types_and_systems`, `modules_run_systems_through_the_sdk`. Filters in queries, behaviors, enums and asset handles are missing. |
 | Attributes for components, resources, events, systems, behaviors, fields | Missing | | |
 | Reflection generator | Partial | `src/code/reflect` | Tokens, preprocessor lines and constant expressions ([manual](manual/reflect.md)): `tokens_read_every_number_form`, `tokens_read_every_operator_and_digraph`, `source_reads_only_the_taken_branches`, `constants_evaluate_integer_expressions`, `tokens_survive_garbage_truncation_and_deep_nesting`. The declaration reader ([manual](manual/reflect.md#declarations)): `declarations_read_components_and_systems`, `declarations_read_enums_nesting_and_templates`, `declarations_report_what_they_cannot_read`, `declarations_survive_any_tokens`. The model and its checks, layout and the emitter are missing. |
-| Systems scheduled across cores from their signatures | Missing | | |
+| Systems scheduled across cores from their signatures | Partial | `src/world/schedule`, `src/code/loader/host` | Module systems join the schedule with their reads and writes and run on jobs: `modules_run_systems_through_the_sdk`, `schedule_on_jobs_matches_one_by_one`. Reading the access sets from signatures comes with the generator. |
 | Modules as DLLs in development, one executable when shipped | Missing | | |
 | Build driver with compile commands and IDE project output | Partial | `src/code/build/tools` | Tool finding and `lathe doctor` ([manual](manual/build.md)): `tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`. Compiling, linking, incremental builds, diagnostics and project files are missing. |
-| Live code with state kept and struct migration | Missing | | |
+| Live code with state kept and struct migration | Partial | `src/world/binary` | Struct migration by field name, the core of keeping state across a reload: `binary_converts_changed_layouts`. Watching, building, swapping and rolling back are missing. |
 | Errors as values with entity and field reports | Missing | | |
 | Coroutines for frame-side sequences | Missing | | |
 | Templates for new components, systems, behaviors, modules | Missing | | |

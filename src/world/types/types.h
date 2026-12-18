@@ -103,6 +103,8 @@ namespace world {
 		int32_t rotation_2d = TYPES_NONE;
 		int32_t scale_2d = TYPES_NONE;
 		int32_t world_transform = TYPES_NONE;
+		int32_t tick = TYPES_NONE;
+		int32_t input = TYPES_NONE;
 
 	};
 

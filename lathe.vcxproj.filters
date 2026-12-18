@@ -25,6 +25,12 @@
     <Filter Include="samples\ember\sounds">
       <UniqueIdentifier>{F92FC852-2027-9F3C-C031-6CEF4FA8CFEE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="sdk">
+      <UniqueIdentifier>{F7A46B94-E049-408B-5FBE-3DF440280CA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="sdk\lathe">
+      <UniqueIdentifier>{1FB2B801-F895-C145-A977-0D743F703C39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
@@ -36,6 +42,12 @@
     </Filter>
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\loader">
+      <UniqueIdentifier>{4790BF33-5436-CE2F-61A1-0E96D34D6F00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\loader\host">
+      <UniqueIdentifier>{56C184AC-3E49-571E-CB96-EBE04B52BBBB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\reflect">
       <UniqueIdentifier>{68372A49-23CB-3581-29B8-9B5656B5755F}</UniqueIdentifier>
@@ -853,6 +865,9 @@
     <Filter Include="src\tests\mixer_tests">
       <UniqueIdentifier>{18998480-5599-F0A2-AE73-8A5FCA60B0D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\modules_tests">
+      <UniqueIdentifier>{EAE9C9DD-773E-5174-FD22-0D8CC22A9AB8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\numbers_tests">
       <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
     </Filter>
@@ -1037,6 +1052,9 @@
     </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\loader\host\host.cpp">
+      <Filter>src\code\loader\host</Filter>
     </ClCompile>
     <ClCompile Include="src\code\reflect\constants\constants.cpp">
       <Filter>src\code\reflect\constants</Filter>
@@ -1644,6 +1662,9 @@
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp">
       <Filter>src\tests\mixer_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\modules_tests\modules_tests.cpp">
+      <Filter>src\tests\modules_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
       <Filter>src\tests\numbers_tests</Filter>
     </ClCompile>
@@ -1820,8 +1841,14 @@
     <ClInclude Include="samples\ember\sounds\sounds.h">
       <Filter>samples\ember\sounds</Filter>
     </ClInclude>
+    <ClInclude Include="sdk\lathe\lathe.h">
+      <Filter>sdk\lathe</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\loader\host\host.h">
+      <Filter>src\code\loader\host</Filter>
     </ClInclude>
     <ClInclude Include="src\code\reflect\constants\constants.h">
       <Filter>src\code\reflect\constants</Filter>
@@ -2500,6 +2527,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h">
       <Filter>src\tests\mixer_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\modules_tests\modules_tests.h">
+      <Filter>src\tests\modules_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
       <Filter>src\tests\numbers_tests</Filter>

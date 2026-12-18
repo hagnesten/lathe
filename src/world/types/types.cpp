@@ -432,6 +432,22 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	types_add ( registry, stock::move ( placed ), registry.world_transform, why );
 
+	type_record tick = add ( "tick", type_clock::TICK, 16, 8, registry.tick );
+
+	tick.role = type_role::RESOURCE;
+	tick.fields.push ( field_make ( "step", field_kind::FLOAT64, 0 ) );
+	tick.fields.push ( field_make ( "number", field_kind::INT64, 8 ) );
+	types_add ( registry, stock::move ( tick ), registry.tick, why );
+
+	type_record input = add ( "input", type_clock::TICK, 24, 4, registry.input );
+
+	input.role = type_role::RESOURCE;
+	input.fields.push ( field_make ( "move", field_kind::RECORD, 0, 1, registry.vector2 ) );
+	input.fields.push ( field_make ( "look", field_kind::RECORD, 8, 1, registry.vector2 ) );
+	input.fields.push ( field_make ( "buttons", field_kind::UINT32, 16 ) );
+	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
+	types_add ( registry, stock::move ( input ), registry.input, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

@@ -1,0 +1,56 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "code/loader/host/host.h"
+#include "sdk/lathe/lathe.h"
+
+namespace tests {
+
+	struct module_mover {
+
+		float speed = 4.0f;
+		int32_t lane = 0;
+
+	};
+
+	struct module_made {
+
+		int32_t count = 0;
+
+	};
+
+	struct module_tally {
+
+		int32_t heard = 0;
+
+	};
+
+	struct module_ids {
+
+		int32_t mover = -1;
+		int32_t made = -1;
+		int32_t tally = -1;
+		int32_t position = -1;
+		int32_t tick = -1;
+
+	};
+
+	extern module_ids module_known;
+
+	void module_move ( lathe::query < lathe::position&, const module_mover& > things, const lathe::tick& now, lathe::commands make, lathe::emit < module_made > tell );
+
+	void module_count ( lathe::events < module_made > heard, module_tally& total );
+
+	void module_move_glue ( lathe::context& at );
+
+	void module_count_glue ( lathe::context& at );
+
+	int32_t module_entry ( lathe::registry* into );
+
+	void modules_register_types_and_systems ( check& report );
+
+	void modules_run_systems_through_the_sdk ( check& report );
+
+	void modules_tests ( suite& into );
+
+}

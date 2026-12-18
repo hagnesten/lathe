@@ -1,0 +1,40 @@
+# The SDK
+
+Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standard headers, so a module builds fast and keeps the same-bits promise; the design is in [design/code.md](../design/code.md).
+
+## What it holds
+
+| Part | Is |
+| --- | --- |
+| `int8_t` to `uint64_t`, `size_t` | The same typedefs the engine uses |
+| `lathe::entity` | An id: index and generation |
+| `vector2`, `vector3`, `vector4`, `quaternion`, `vector2d`, `vector3d` | Math values laid out like the engine's |
+| `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
+| `tick`, `input` | The built-in resources: the step and tick number, and the sampled input |
+| `text`, `buffer < type >` | Handles into the world's store |
+| `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
+| `commands` | Deferred changes: `create < types... > ( )`, `destroy`, `add`, `remove`, `set` |
+| `events < type >`, `emit < type >` | Reading last phase's events, and sending one |
+| `resource < type > ( context, write )` | A world resource |
+| `type_info`, `field_info`, `system_info`, `query_info`, `registry`, `engine` | Registration, and the table of engine calls |
+
+A query is walked with a range-based `for`, and each row unpacks into references:
+
+```
+for ( auto [ at, how ] : things )
+	at.value.x += how.speed * now.step;
+```
+
+Rows are walked chunk by chunk; inside a chunk each part is a plain array, so the loop is a loop over arrays and never calls the engine. The header declares `std::tuple_size` and `std::tuple_element` itself for its own row type, which is all structured bindings need.
+
+## Registering a module
+
+A module exports one function, `int32_t lathe_module ( lathe::registry* into )`. It registers its types with `into->calls->type_add` (name, size, alignment, role, clock, fields with offsets taken by `__builtin_offsetof`, and the struct's own default values), finds the engine's types with `type_find`, and adds each system with `system_add`: its name, phase, the function that builds its parameters and calls it, what it reads and writes, its order constraints and its queries. `lathe::id_of < type > ( )` gives a registered type's id; a module defines it for each type it uses. The reflection generator will write all of this from the attributes in game code; until it does, it can be written by hand, as the tests do.
+
+## The engine side
+
+`code::module_host` (`src/code/loader/host`) fills the `engine` table for a world and a schedule. `module_register ( host, entry, why )` calls a module's registration function. Types become world type records; a type registered again with the same layout keeps its id, and with another layout is refused. Each system becomes a schedule system whose run builds a `lathe::context` over the world's system context, so its queries walk the world's chunks, its commands go into its own command list in schedule order, and its resources and events are the world's.
+
+## Tests
+
+`modules_register_types_and_systems`, `modules_run_systems_through_the_sdk`.

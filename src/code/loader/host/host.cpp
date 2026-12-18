@@ -1,0 +1,370 @@
+#include "code/loader/host/host.h"
+#include "world/commands/commands.h"
+#include "world/resources/resources.h"
+#include "world/events/events.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+code::module_host::~module_host ( ) {
+
+	module_host_stop ( *this );
+
+}
+
+void code::module_host_start ( module_host& host, world::world& in, world::schedule& plan ) {
+
+	module_host_stop ( host );
+	host.in = &in;
+	host.plan = &plan;
+	host.calls = lathe::engine ( );
+	host.calls.type_add = module_type_add;
+	host.calls.type_find = module_type_find;
+	host.calls.system_add = module_system_add;
+	host.calls.chunk_next = module_chunk_next;
+	host.calls.resource = module_resource;
+	host.calls.create = module_create;
+	host.calls.destroy = module_destroy;
+	host.calls.add = module_add;
+	host.calls.remove = module_remove;
+	host.calls.set = module_set;
+	host.calls.emit = module_emit;
+	host.calls.events = module_events;
+
+}
+
+void code::module_host_stop ( module_host& host ) {
+
+	for ( module_system* one : host.systems )
+		stock::destroy ( one );
+
+	host.systems.clear ( );
+	host.in = nullptr;
+	host.plan = nullptr;
+
+}
+
+bool code::module_register ( module_host& host, module_entry entry, stock::text& why ) {
+
+	if ( !entry || !host.in || !host.plan ) {
+
+		why = stock::text ( "there is no module or no world to register it in" );
+
+		return false;
+
+	}
+
+	lathe::registry into;
+
+	into.calls = &host.calls;
+	into.self = &host;
+	host.problem = stock::text ( );
+
+	int32_t result = entry ( &into );
+
+	if ( result != 0 || !host.problem.empty ( ) ) {
+
+		why = host.problem.empty ( ) ? stock::text ( "the module refused to register" ) : host.problem;
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+code::module_host* code::module_host_of ( lathe::registry* into ) {
+
+	return into ? static_cast < module_host* > ( into->self ) : nullptr;
+
+}
+
+code::module_bridge* code::module_bridge_of ( lathe::context* at ) {
+
+	return at ? static_cast < module_bridge* > ( at->self ) : nullptr;
+
+}
+
+int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* info ) {
+
+	module_host* host = module_host_of ( into );
+
+	if ( !host || !info || !info->name )
+		return -1;
+
+	world::type_record record;
+	stock::text why;
+	int32_t id = TYPES_NONE;
+
+	record.name = stock::text ( info->name );
+	record.size = info->size;
+	record.align = info->align;
+	record.role = static_cast < world::type_role > ( info->role );
+	record.clock = static_cast < world::type_clock > ( info->clock );
+	record.interpolated = info->interpolated;
+
+	if ( record.role == world::type_role::TAG )
+		record.size = 0;
+
+	for ( int32_t i = 0; i < info->field_count; i++ ) {
+
+		const lathe::field_info& field = info->fields [ i ];
+		world::field_record made = world::field_make ( field.name, static_cast < world::field_kind > ( field.kind ), field.offset, field.count, field.record );
+
+		made.was = stock::text ( field.was ? field.was : "" );
+		record.fields.push ( stock::move ( made ) );
+
+	}
+
+	if ( info->defaults && record.size > 0 )
+		record.defaults.add ( static_cast < const uint8_t* > ( info->defaults ), record.size );
+
+	int32_t known = world::types_find ( host->in->types, info->name );
+
+	if ( known != TYPES_NONE ) {
+
+		world::type_record copy = record;
+
+		world::types_ranges ( host->in->types, copy );
+
+		if ( world::types_layout_hash ( host->in->types, copy ) == host->in->types.types [ known ].layout_hash )
+			return known;
+
+		stock::writer problem;
+
+		problem.add ( info->name ).add ( " is already registered with another layout" );
+		host->problem = stock::text ( problem.get ( ) );
+
+		return -1;
+
+	}
+
+	if ( !world::types_add ( host->in->types, stock::move ( record ), id, why ) ) {
+
+		host->problem = why;
+
+		return -1;
+
+	}
+
+	return id;
+
+}
+
+int32_t code::module_type_find ( lathe::registry* into, const char* name ) {
+
+	module_host* host = module_host_of ( into );
+
+	return host ? world::types_find ( host->in->types, name ) : -1;
+
+}
+
+int32_t code::module_system_add ( lathe::registry* into, const lathe::system_info* info ) {
+
+	module_host* host = module_host_of ( into );
+
+	if ( !host || !info || !info->name || !info->run )
+		return -1;
+
+	module_system* made = stock::create < module_system > ( stock::memory_tag::CODE );
+	world::system_record record;
+
+	made->name = stock::text ( info->name );
+	made->run = info->run;
+
+	for ( int32_t q = 0; q < info->query_count; q++ ) {
+
+		world::query query;
+		const lathe::query_info& asked = info->queries [ q ];
+
+		for ( int32_t t = 0; t < asked.count; t++ )
+			world::query_add ( query, asked.types [ t ], static_cast < world::query_access > ( asked.accesses [ t ] ) );
+
+		made->queries.push ( stock::move ( query ) );
+
+	}
+
+	record.name = made->name;
+	record.when = static_cast < world::phase > ( info->when );
+	record.run = module_system_run;
+	record.given = made;
+
+	for ( int32_t i = 0; i < info->read_count; i++ )
+		record.reads.push ( info->reads [ i ] );
+
+	for ( int32_t i = 0; i < info->write_count; i++ )
+		record.writes.push ( info->writes [ i ] );
+
+	for ( int32_t i = 0; i < info->before_count; i++ )
+		record.before.push ( stock::text ( info->before [ i ] ) );
+
+	for ( int32_t i = 0; i < info->after_count; i++ )
+		record.after.push ( stock::text ( info->after [ i ] ) );
+
+	made->index = world::schedule_add ( *host->plan, record );
+	host->systems.push ( made );
+
+	return made->index;
+
+}
+
+void code::module_system_run ( world::system_context& context ) {
+
+	module_system* owner = static_cast < module_system* > ( context.record->given );
+	module_bridge bridge;
+	lathe::context at;
+	lathe::engine calls;
+
+	calls.chunk_next = module_chunk_next;
+	calls.resource = module_resource;
+	calls.create = module_create;
+	calls.destroy = module_destroy;
+	calls.add = module_add;
+	calls.remove = module_remove;
+	calls.set = module_set;
+	calls.emit = module_emit;
+	calls.events = module_events;
+	bridge.system = &context;
+	bridge.owner = owner;
+	at.calls = &calls;
+	at.self = &bridge;
+	at.position = context.position;
+	owner->run ( at );
+
+	for ( world::query& query : owner->queries )
+		world::query_finish ( *context.in, query );
+
+}
+
+bool code::module_chunk_next ( lathe::context* at, int32_t query, int32_t* walk, lathe::chunk_view* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || query < 0 || query >= bridge->owner->queries.count ( ) || !walk || !out )
+		return false;
+
+	world::query& asked = bridge->owner->queries [ query ];
+	world::query_walk place;
+	world::query_chunk chunk;
+
+	place.table_at = walk [ 0 ];
+	place.chunk_at = walk [ 1 ];
+
+	bool found = world::query_next ( *bridge->system->in, asked, place, chunk );
+
+	walk [ 0 ] = place.table_at;
+	walk [ 1 ] = place.chunk_at;
+
+	if ( !found )
+		return false;
+
+	*out = lathe::chunk_view ( );
+	out->count = chunk.count;
+	out->ids = reinterpret_cast < const lathe::entity* > ( chunk.ids );
+
+	for ( int32_t i = 0; i < QUERY_TERMS_MOST && i < LATHE_QUERY_TERMS; i++ )
+		out->arrays [ i ] = chunk.arrays [ i ];
+
+	return true;
+
+}
+
+void* code::module_resource ( lathe::context* at, int32_t type, bool write ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge )
+		return nullptr;
+
+	world::world& in = *bridge->system->in;
+
+	if ( !world::resource_find ( in, type ) )
+		return world::resource_add ( in, type );
+
+	return write ? world::resource_write ( in, type ) : const_cast < uint8_t* > ( world::resource_read ( in, type ) );
+
+}
+
+lathe::entity code::module_create ( lathe::context* at, const int32_t* types, int32_t count ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	return bridge ? module_entity ( world::commands_create ( *bridge->system->commands, types, count ) ) : lathe::entity ( );
+
+}
+
+void code::module_destroy ( lathe::context* at, lathe::entity which ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_destroy ( *bridge->system->commands, module_entity ( which ) );
+
+}
+
+void code::module_add ( lathe::context* at, lathe::entity which, int32_t type, const void* bytes, int32_t size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_add ( *bridge->system->commands, module_entity ( which ), type, bytes, size );
+
+}
+
+void code::module_remove ( lathe::context* at, lathe::entity which, int32_t type ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_remove ( *bridge->system->commands, module_entity ( which ), type );
+
+}
+
+void code::module_set ( lathe::context* at, lathe::entity which, int32_t type, const void* bytes, int32_t size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_set ( *bridge->system->commands, module_entity ( which ), type, bytes, size );
+
+}
+
+void code::module_emit ( lathe::context* at, int32_t type, const void* bytes, int32_t size ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( bridge )
+		world::commands_emit ( *bridge->system->commands, type, bytes, size );
+
+}
+
+const void* code::module_events ( lathe::context* at, int32_t type, int32_t* count ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	int32_t found = 0;
+	const void* first = bridge ? world::events_read ( *bridge->system->in, type, found ) : nullptr;
+
+	if ( count )
+		*count = found;
+
+	return first;
+
+}
+
+world::entity code::module_entity ( lathe::entity which ) {
+
+	return world::entity { which.index, which.generation };
+
+}
+
+lathe::entity code::module_entity ( world::entity which ) {
+
+	lathe::entity made;
+
+	made.index = which.index;
+	made.generation = which.generation;
+
+	return made;
+
+}
