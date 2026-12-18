@@ -544,6 +544,42 @@
     <Filter Include="src\models\model">
       <UniqueIdentifier>{27225538-D1CE-A45E-8B3B-AF0D90E7A256}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\navigation">
+      <UniqueIdentifier>{7A5D654F-D7F6-ABB3-D14B-CE81A6762D49}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building">
+      <UniqueIdentifier>{05BB3F43-3CE9-2116-833B-30EE88CE8933}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\heights">
+      <UniqueIdentifier>{5C15C0A8-2483-C94C-BC58-AB5D64925D1C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\openings">
+      <UniqueIdentifier>{6FF6A7CF-173C-C9E7-21FA-DC1F5A0D2B0E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\outlines">
+      <UniqueIdentifier>{DD93770D-4213-E6E7-6510-3AA91C688EF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\polygons">
+      <UniqueIdentifier>{ADDF1B4F-866D-9857-AB1F-3B8ACFEA8889}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\regions">
+      <UniqueIdentifier>{5AA28FC2-8052-14EF-A8BF-5CEF065902C8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\sources">
+      <UniqueIdentifier>{BC004372-7846-2928-3F8C-7555D31805E2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\building\tiles">
+      <UniqueIdentifier>{2D9BB2D9-DCF4-C6A6-0182-62BA9F478BB1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\meshes">
+      <UniqueIdentifier>{43CC84AB-630D-CE39-4FB2-D139E1E6B51D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\meshes\mesh">
+      <UniqueIdentifier>{1D84F2DB-6704-5503-275A-07DC572AFA38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\navigation\meshes\queries">
+      <UniqueIdentifier>{2ACD4485-ED06-4D21-0FA1-70EC92154607}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
@@ -1033,6 +1069,9 @@
     <Filter Include="src\stock\containers">
       <UniqueIdentifier>{51F04D8E-28D2-37E1-A472-9E98D2EC6E5D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\containers\heap">
+      <UniqueIdentifier>{582DEC97-A97A-3864-85A7-411EB3644B43}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\containers\list">
       <UniqueIdentifier>{B9090BE4-D12C-6674-C366-0B3167948DAB}</UniqueIdentifier>
     </Filter>
@@ -1344,6 +1383,9 @@
     </Filter>
     <Filter Include="src\tests\modules_tests">
       <UniqueIdentifier>{EAE9C9DD-773E-5174-FD22-0D8CC22A9AB8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\navigation_tests">
+      <UniqueIdentifier>{2F01493C-B645-0328-3B26-F343421CCCD6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\numbers_tests">
       <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
@@ -2100,6 +2142,33 @@
     <ClCompile Include="src\models\model\model.cpp">
       <Filter>src\models\model</Filter>
     </ClCompile>
+    <ClCompile Include="src\navigation\building\heights\heights.cpp">
+      <Filter>src\navigation\building\heights</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\building\openings\openings.cpp">
+      <Filter>src\navigation\building\openings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\building\outlines\outlines.cpp">
+      <Filter>src\navigation\building\outlines</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\building\polygons\polygons.cpp">
+      <Filter>src\navigation\building\polygons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\building\regions\regions.cpp">
+      <Filter>src\navigation\building\regions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\building\sources\sources.cpp">
+      <Filter>src\navigation\building\sources</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\building\tiles\tiles.cpp">
+      <Filter>src\navigation\building\tiles</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp">
+      <Filter>src\navigation\meshes\mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
+      <Filter>src\navigation\meshes\queries</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClCompile>
@@ -2720,6 +2789,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp">
       <Filter>src\tests\modules_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp">
+      <Filter>src\tests\navigation_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
       <Filter>src\tests\numbers_tests</Filter>
@@ -3491,6 +3563,33 @@
     <ClInclude Include="src\models\model\model.h">
       <Filter>src\models\model</Filter>
     </ClInclude>
+    <ClInclude Include="src\navigation\building\heights\heights.h">
+      <Filter>src\navigation\building\heights</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\openings\openings.h">
+      <Filter>src\navigation\building\openings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\outlines\outlines.h">
+      <Filter>src\navigation\building\outlines</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\polygons\polygons.h">
+      <Filter>src\navigation\building\polygons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\regions\regions.h">
+      <Filter>src\navigation\building\regions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\sources\sources.h">
+      <Filter>src\navigation\building\sources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\building\tiles\tiles.h">
+      <Filter>src\navigation\building\tiles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\meshes\mesh\mesh.h">
+      <Filter>src\navigation\meshes\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="src\navigation\meshes\queries\queries.h">
+      <Filter>src\navigation\meshes\queries</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClInclude>
@@ -3890,6 +3989,9 @@
     <ClInclude Include="src\stock\codecs\sha\sha.h">
       <Filter>src\stock\codecs\sha</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\containers\heap\heap.h">
+      <Filter>src\stock\containers\heap</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\containers\list\list.h">
       <Filter>src\stock\containers\list</Filter>
     </ClInclude>
@@ -4177,6 +4279,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\modules_tests\modules_tests.h">
       <Filter>src\tests\modules_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\navigation_tests\navigation_tests.h">
+      <Filter>src\tests\navigation_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
       <Filter>src\tests\numbers_tests</Filter>

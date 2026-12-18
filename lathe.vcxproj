@@ -167,6 +167,15 @@
     <ClCompile Include="src\jobs\queue\queue.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
+    <ClCompile Include="src\navigation\building\heights\heights.cpp" />
+    <ClCompile Include="src\navigation\building\openings\openings.cpp" />
+    <ClCompile Include="src\navigation\building\outlines\outlines.cpp" />
+    <ClCompile Include="src\navigation\building\polygons\polygons.cpp" />
+    <ClCompile Include="src\navigation\building\regions\regions.cpp" />
+    <ClCompile Include="src\navigation\building\sources\sources.cpp" />
+    <ClCompile Include="src\navigation\building\tiles\tiles.cpp" />
+    <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp" />
+    <ClCompile Include="src\navigation\meshes\queries\queries.cpp" />
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp" />
@@ -374,6 +383,7 @@
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
+    <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
@@ -632,6 +642,15 @@
     <ClInclude Include="src\jobs\queue\queue.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
     <ClInclude Include="src\models\model\model.h" />
+    <ClInclude Include="src\navigation\building\heights\heights.h" />
+    <ClInclude Include="src\navigation\building\openings\openings.h" />
+    <ClInclude Include="src\navigation\building\outlines\outlines.h" />
+    <ClInclude Include="src\navigation\building\polygons\polygons.h" />
+    <ClInclude Include="src\navigation\building\regions\regions.h" />
+    <ClInclude Include="src\navigation\building\sources\sources.h" />
+    <ClInclude Include="src\navigation\building\tiles\tiles.h" />
+    <ClInclude Include="src\navigation\meshes\mesh\mesh.h" />
+    <ClInclude Include="src\navigation\meshes\queries\queries.h" />
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
     <ClInclude Include="src\os\devices\pads\generic\generic.h" />
     <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h" />
@@ -765,6 +784,7 @@
     <ClInclude Include="src\stock\codecs\inflate\inflate.h" />
     <ClInclude Include="src\stock\codecs\match\match.h" />
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
+    <ClInclude Include="src\stock\containers\heap\heap.h" />
     <ClInclude Include="src\stock\containers\list\list.h" />
     <ClInclude Include="src\stock\containers\lookup\lookup.h" />
     <ClInclude Include="src\stock\containers\pool\pool.h" />
@@ -861,6 +881,7 @@
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
+    <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />

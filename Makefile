@@ -173,6 +173,15 @@ SOURCES = \
 	src/jobs/queue/queue.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/model/model.cpp \
+	src/navigation/building/heights/heights.cpp \
+	src/navigation/building/openings/openings.cpp \
+	src/navigation/building/outlines/outlines.cpp \
+	src/navigation/building/polygons/polygons.cpp \
+	src/navigation/building/regions/regions.cpp \
+	src/navigation/building/sources/sources.cpp \
+	src/navigation/building/tiles/tiles.cpp \
+	src/navigation/meshes/mesh/mesh.cpp \
+	src/navigation/meshes/queries/queries.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
 	src/os/devices/pads/generic/generic.cpp \
 	src/os/devices/pads/pad_hub/pad_hub.cpp \
@@ -383,6 +392,7 @@ SOURCES = \
 	src/tests/mixer_tests/mixer_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
+	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
@@ -641,6 +651,15 @@ HEADERS = \
 	src/jobs/queue/queue.h \
 	src/models/gltf/gltf.h \
 	src/models/model/model.h \
+	src/navigation/building/heights/heights.h \
+	src/navigation/building/openings/openings.h \
+	src/navigation/building/outlines/outlines.h \
+	src/navigation/building/polygons/polygons.h \
+	src/navigation/building/regions/regions.h \
+	src/navigation/building/sources/sources.h \
+	src/navigation/building/tiles/tiles.h \
+	src/navigation/meshes/mesh/mesh.h \
+	src/navigation/meshes/queries/queries.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
 	src/os/devices/pads/generic/generic.h \
 	src/os/devices/pads/pad_hub/pad_hub.h \
@@ -770,6 +789,7 @@ HEADERS = \
 	src/stock/codecs/inflate/inflate.h \
 	src/stock/codecs/match/match.h \
 	src/stock/codecs/sha/sha.h \
+	src/stock/containers/heap/heap.h \
 	src/stock/containers/list/list.h \
 	src/stock/containers/lookup/lookup.h \
 	src/stock/containers/pool/pool.h \
@@ -866,6 +886,7 @@ HEADERS = \
 	src/tests/mixer_tests/mixer_tests.h \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
+	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
