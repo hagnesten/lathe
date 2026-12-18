@@ -38,6 +38,8 @@ namespace tests {
 
 	void live_refuses_a_swap_that_cannot_schedule ( check& report );
 
+	void live_watch_builds_changes_in_the_background ( check& report );
+
 	void live_tests ( suite& into );
 
 }

@@ -1,0 +1,147 @@
+#include "gui/nodes/nodes.h"
+#include "gui/layout/layout.h"
+#include "stock/codecs/hashing/hashing.h"
+
+void gui::nodes_begin ( context& ui, const theme& look, const fonts::face* font, float width, float height, const pointer_state& pointer ) {
+
+	ui.previous = stock::move ( ui.nodes );
+	ui.nodes.clear ( );
+	ui.open.clear ( );
+	ui.look = &look;
+	ui.font = font;
+	ui.width = width;
+	ui.height = height;
+	ui.was_down = ui.pointer.down;
+	ui.pointer = pointer;
+	ui.frame++;
+
+	int32_t root = nodes_add ( ui, node_kind::BOX, "root", 0 );
+
+	ui.nodes [ root ].want_width = width;
+	ui.nodes [ root ].want_height = height;
+	ui.nodes [ root ].fill = tone::BACKGROUND;
+	nodes_push ( ui, root );
+
+}
+
+void gui::nodes_end ( context& ui ) {
+
+	if ( ui.nodes.empty ( ) )
+		return;
+
+	layout_measure ( ui, 0 );
+	layout_arrange ( ui, 0, 0.0f, 0.0f, ui.width, ui.height );
+
+	if ( !ui.pointer.down )
+		ui.active = 0;
+
+}
+
+int32_t gui::nodes_add ( context& ui, node_kind kind, const char* key, int32_t index ) {
+
+	node made;
+	int32_t parent = ui.open.empty ( ) ? NODES_NONE : ui.open.back ( );
+
+	made.id = nodes_id ( ui, key, index );
+	made.kind = kind;
+	made.parent = parent;
+
+	if ( ui.look )
+		made.text_size = ui.look->text;
+
+	const node* before = nodes_before ( ui, made.id );
+
+	if ( before ) {
+
+		made.hovered = input_hits ( ui.pointer, before->x, before->y, before->width, before->height );
+		made.pressed = before->pressed;
+
+	}
+
+	int32_t at = ui.nodes.count ( );
+
+	ui.nodes.push ( stock::move ( made ) );
+
+	if ( parent != NODES_NONE ) {
+
+		node& holder = ui.nodes [ parent ];
+
+		if ( holder.last == NODES_NONE )
+			holder.first = at;
+		else
+			ui.nodes [ holder.last ].next = at;
+
+		holder.last = at;
+
+	}
+
+	return at;
+
+}
+
+void gui::nodes_push ( context& ui, int32_t at ) {
+
+	ui.open.push ( at );
+
+}
+
+void gui::nodes_pop ( context& ui ) {
+
+	if ( ui.open.count ( ) > 1 )
+		ui.open.pop ( );
+
+}
+
+uint64_t gui::nodes_id ( const context& ui, const char* key, int32_t index ) {
+
+	uint64_t seed = ui.open.empty ( ) ? NODES_ROOT_ID : ui.nodes [ ui.open.back ( ) ].id;
+	const char* letters = key ? key : "";
+
+	return stock::hash_bytes ( letters, stock::length ( letters ), seed ^ stock::hash_of ( static_cast < uint64_t > ( index ) + HASH_THIRD ) );
+
+}
+
+const gui::node* gui::nodes_before ( const context& ui, uint64_t id ) {
+
+	for ( const node& one : ui.previous )
+		if ( one.id == id )
+			return &one;
+
+	return nullptr;
+
+}
+
+const gui::node* gui::nodes_find ( const context& ui, uint64_t id ) {
+
+	for ( const node& one : ui.nodes )
+		if ( one.id == id )
+			return &one;
+
+	return nullptr;
+
+}
+
+gui::node& gui::nodes_last ( context& ui ) {
+
+	return ui.nodes.back ( );
+
+}
+
+bool gui::nodes_press ( context& ui, int32_t at ) {
+
+	node& one = ui.nodes [ at ];
+	bool started = ui.pointer.down && !ui.was_down;
+	bool ended = !ui.pointer.down && ui.was_down;
+	bool clicked = false;
+
+	if ( one.hovered && started )
+		ui.active = one.id;
+
+	if ( ended && ui.active == one.id && one.hovered )
+		clicked = true;
+
+	one.pressed = ui.active == one.id && ui.pointer.down;
+
+	return clicked;
+
+}

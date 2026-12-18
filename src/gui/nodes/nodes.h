@@ -1,0 +1,108 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "fonts/file/face/face.h"
+#include "gui/style/style.h"
+#include "gui/input/input.h"
+
+#define NODES_NONE -1
+#define NODES_ROOT_ID 0x4C41544845475549ull
+#define NODES_FACE 1u
+
+namespace gui {
+
+	enum class node_kind : uint8_t {
+
+		BOX,
+		TEXT,
+		BUTTON
+
+	};
+
+	enum class node_axis : uint8_t {
+
+		ROW,
+		COLUMN
+
+	};
+
+	enum class node_align : uint8_t {
+
+		START,
+		CENTER,
+		END,
+		STRETCH
+
+	};
+
+	struct node {
+
+		uint64_t id = 0;
+		int32_t parent = NODES_NONE;
+		int32_t first = NODES_NONE;
+		int32_t last = NODES_NONE;
+		int32_t next = NODES_NONE;
+		node_kind kind = node_kind::BOX;
+		node_axis axis = node_axis::COLUMN;
+		node_align align = node_align::STRETCH;
+		float want_width = 0.0f;
+		float want_height = 0.0f;
+		float grow = 0.0f;
+		float padding = 0.0f;
+		float gap = 0.0f;
+		tone fill = tone::NONE;
+		tone ink = tone::TEXT;
+		float radius = 0.0f;
+		float text_size = 16.0f;
+		stock::text words;
+		float measured_width = 0.0f;
+		float measured_height = 0.0f;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+		bool hovered = false;
+		bool pressed = false;
+
+	};
+
+	struct context {
+
+		const theme* look = nullptr;
+		const fonts::face* font = nullptr;
+		uint32_t face = NODES_FACE;
+		pointer_state pointer;
+		bool was_down = false;
+		float width = 0.0f;
+		float height = 0.0f;
+		stock::list < node > nodes;
+		stock::list < node > previous;
+		stock::list < int32_t > open;
+		uint64_t active = 0;
+		int32_t frame = 0;
+
+	};
+
+	void nodes_begin ( context& ui, const theme& look, const fonts::face* font, float width, float height, const pointer_state& pointer );
+
+	void nodes_end ( context& ui );
+
+	int32_t nodes_add ( context& ui, node_kind kind, const char* key, int32_t index );
+
+	void nodes_push ( context& ui, int32_t at );
+
+	void nodes_pop ( context& ui );
+
+	uint64_t nodes_id ( const context& ui, const char* key, int32_t index );
+
+	const node* nodes_before ( const context& ui, uint64_t id );
+
+	const node* nodes_find ( const context& ui, uint64_t id );
+
+	node& nodes_last ( context& ui );
+
+	bool nodes_press ( context& ui, int32_t at );
+
+}

@@ -43,4 +43,4 @@ Module state that must survive a swap belongs in resources; a module's own globa
 
 ## Tests
 
-`live_swaps_code_and_keeps_state`, `live_converts_changed_components`, `live_rolls_back_a_bad_first_tick`, `live_keeps_running_code_when_a_build_fails`, `live_refuses_a_swap_that_cannot_schedule`, and the whole loop on a real game: `ember_modules_change_while_running` ([samples.md](samples.md#ember-as-modules)).
+`live_swaps_code_and_keeps_state`, `live_converts_changed_components`, `live_rolls_back_a_bad_first_tick`, `live_keeps_running_code_when_a_build_fails`, `live_refuses_a_swap_that_cannot_schedule`, `live_watch_builds_changes_in_the_background`, and the whole loop on a real game: `ember_modules_change_while_running` ([samples.md](samples.md#ember-as-modules)).

@@ -1,0 +1,73 @@
+#include "gui/widgets/boxes/boxes.h"
+
+int32_t gui::row ( context& ui, const char* key, float gap, float padding ) {
+
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+
+	ui.nodes [ at ].axis = node_axis::ROW;
+	ui.nodes [ at ].gap = gap;
+	ui.nodes [ at ].padding = padding;
+	nodes_push ( ui, at );
+
+	return at;
+
+}
+
+int32_t gui::column ( context& ui, const char* key, float gap, float padding ) {
+
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+
+	ui.nodes [ at ].axis = node_axis::COLUMN;
+	ui.nodes [ at ].gap = gap;
+	ui.nodes [ at ].padding = padding;
+	nodes_push ( ui, at );
+
+	return at;
+
+}
+
+int32_t gui::panel ( context& ui, const char* key, tone fill, float gap, float padding ) {
+
+	int32_t at = column ( ui, key, gap, padding );
+
+	ui.nodes [ at ].fill = fill;
+	ui.nodes [ at ].radius = ui.look ? ui.look->radius : 0.0f;
+
+	return at;
+
+}
+
+void gui::end ( context& ui ) {
+
+	nodes_pop ( ui );
+
+}
+
+void gui::size ( context& ui, int32_t at, float width, float height ) {
+
+	ui.nodes [ at ].want_width = width;
+	ui.nodes [ at ].want_height = height;
+
+}
+
+void gui::grow ( context& ui, int32_t at, float weight ) {
+
+	ui.nodes [ at ].grow = weight;
+
+}
+
+void gui::align ( context& ui, int32_t at, node_align how ) {
+
+	ui.nodes [ at ].align = how;
+
+}
+
+int32_t gui::space ( context& ui, const char* key, float weight ) {
+
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+
+	ui.nodes [ at ].grow = weight;
+
+	return at;
+
+}

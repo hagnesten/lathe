@@ -1,0 +1,58 @@
+#include "gui/paint/paint.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/math/scalar/scalar.h"
+
+void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
+
+	if ( !ui.nodes.empty ( ) )
+		paint_node ( ui, 0, paint );
+
+}
+
+void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) {
+
+	const node& one = ui.nodes [ at ];
+	const theme& look = *ui.look;
+
+	if ( one.kind == node_kind::BUTTON ) {
+
+		tone fill = one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		paint_words ( ui, one, paint, true );
+
+	} else {
+
+		if ( one.fill != tone::NONE )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, one.radius, style_color ( look, one.fill ) );
+
+		if ( one.kind == node_kind::TEXT )
+			paint_words ( ui, one, paint, false );
+
+	}
+
+	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next )
+		paint_node ( ui, child, paint );
+
+}
+
+void gui::paint_words ( const context& ui, const node& one, graphics::canvas& paint, bool centered ) {
+
+	if ( !ui.font || one.words.empty ( ) )
+		return;
+
+	fonts::text_layout made;
+	fonts::text_style style;
+
+	style.size = one.text_size;
+	fonts::layout_text ( *ui.font, one.words.get ( ), one.words.size ( ), style, made );
+
+	float x = one.x + one.padding;
+	float y = one.y + stock::round ( ( one.height - stock::ceil ( stock::max ( made.height, made.line_height ) ) ) * 0.5f );
+
+	if ( centered )
+		x = one.x + stock::round ( ( one.width - stock::ceil ( made.width ) ) * 0.5f );
+
+	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, one.ink ) );
+
+}

@@ -1,0 +1,260 @@
+#include "tests/gui_tests/gui_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/button/button.h"
+#include "gui/paint/paint.h"
+#include "graphics/offscreen/offscreen.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "gpu/device/device.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::gui_picture_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	gui_picture& picture = *static_cast < gui_picture* > ( given );
+
+	gui::paint_all ( *picture.ui, paint );
+
+	return true;
+
+}
+
+bool tests::gui_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, float y, bool down ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.down = down;
+	pointer.inside = x >= 0.0f;
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::panel ( ui, "holder", gui::tone::PANEL, 8.0f, 8.0f );
+
+	gui::size ( ui, holder, 200.0f, 0.0f );
+	gui::label ( ui, "Lathe" );
+
+	bool clicked = gui::button ( ui, "Play" );
+
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return clicked;
+
+}
+
+void tests::gui_lays_out_rows_and_columns ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+
+	gui::nodes_begin ( ui, look, nullptr, 400.0f, 300.0f, nowhere );
+
+	int32_t side = gui::panel ( ui, "side", gui::tone::PANEL, 4.0f, 8.0f );
+
+	gui::size ( ui, side, 120.0f, 0.0f );
+
+	int32_t a = gui::column ( ui, "a" );
+
+	gui::size ( ui, a, 100.0f, 20.0f );
+	gui::end ( ui );
+
+	int32_t b = gui::column ( ui, "b" );
+
+	gui::size ( ui, b, 50.0f, 30.0f );
+	gui::end ( ui );
+	gui::end ( ui );
+
+	int32_t bar = gui::row ( ui, "bar", 10.0f, 0.0f );
+
+	gui::size ( ui, bar, 300.0f, 40.0f );
+
+	int32_t left = gui::space ( ui, "left", 1.0f );
+	int32_t middle = gui::column ( ui, "middle" );
+
+	gui::size ( ui, middle, 50.0f, 0.0f );
+	gui::end ( ui );
+
+	int32_t right = gui::space ( ui, "right", 2.0f );
+
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	const gui::node& s = ui.nodes [ side ];
+	const gui::node& first = ui.nodes [ a ];
+	const gui::node& second = ui.nodes [ b ];
+
+	report.expect ( s.x == 0.0f && s.y == 0.0f && s.width == 120.0f && s.height == 70.0f, "a padded column fits its children and keeps its fixed width" );
+	report.expect ( first.x == 8.0f && first.y == 8.0f && first.width == 100.0f && first.height == 20.0f, "the first child sits inside the padding" );
+	report.expect ( second.x == 8.0f && second.y == 32.0f && second.width == 50.0f && second.height == 30.0f, "the next one follows after the gap" );
+
+	const gui::node& l = ui.nodes [ left ];
+	const gui::node& m = ui.nodes [ middle ];
+	const gui::node& r = ui.nodes [ right ];
+
+	report.expect ( l.x == 0.0f && l.width == 77.0f && m.x == 87.0f && m.width == 50.0f && r.x == 147.0f && r.width == 153.0f, "free room is shared by weight, in whole pixels, with nothing lost" );
+	report.expect ( ui.nodes [ bar ].y == 70.0f && l.height == 40.0f && m.height == 40.0f, "children stretch across their row" );
+
+	bool whole = true;
+
+	for ( const gui::node& one : ui.nodes )
+		whole = whole && one.x == stock::round ( one.x ) && one.y == stock::round ( one.y ) && one.width == stock::round ( one.width ) && one.height == stock::round ( one.height );
+
+	report.expect ( whole, "every node lands on whole pixels" );
+
+}
+
+void tests::gui_buttons_click_once ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+
+	if ( !report.expect ( fonts::pixel_font_open ( bytes, font ), "the pixel font opens" ) )
+		return;
+
+	gui_frame ( ui, look, &font, -1.0f, -1.0f, false );
+
+	const gui::node* play = nullptr;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::BUTTON )
+			play = &one;
+
+	if ( !report.expect ( play && play->width > 16.0f && play->height == look.control_height, "the button is laid out to its text and the theme's height" ) )
+		return;
+
+	float x = play->x + play->width * 0.5f;
+	float y = play->y + play->height * 0.5f;
+	int32_t clicks = 0;
+
+	clicks += gui_frame ( ui, look, &font, x, y, false ) ? 1 : 0;
+
+	bool hovered = false;
+
+	for ( const gui::node& one : ui.nodes )
+		hovered = hovered || ( one.kind == gui::node_kind::BUTTON && one.hovered );
+
+	clicks += gui_frame ( ui, look, &font, x, y, true ) ? 1 : 0;
+
+	bool pressed = false;
+
+	for ( const gui::node& one : ui.nodes )
+		pressed = pressed || ( one.kind == gui::node_kind::BUTTON && one.pressed );
+
+	report.expect ( hovered && pressed && clicks == 0, "the pointer over it hovers, and pressing does not click yet" );
+
+	int32_t released = gui_frame ( ui, look, &font, x, y, false ) ? 1 : 0;
+
+	clicks += released;
+	clicks += gui_frame ( ui, look, &font, x, y, false ) ? 1 : 0;
+	report.expect ( released == 1 && clicks == 1, "releasing over it clicks once" );
+
+	gui_frame ( ui, look, &font, 300.0f, 150.0f, true );
+	gui_frame ( ui, look, &font, x, y, true );
+	report.expect ( !gui_frame ( ui, look, &font, x, y, false ), "a press that started elsewhere does not click" );
+
+	gui_frame ( ui, look, &font, x, y, true );
+	report.expect ( !gui_frame ( ui, look, &font, 300.0f, 150.0f, false ), "and releasing away from it does not click" );
+
+}
+
+void tests::gui_ids_follow_keys ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+	uint64_t first [ 3 ] = { };
+	uint64_t second [ 3 ] = { };
+
+	gui::nodes_begin ( ui, look, nullptr, 100.0f, 100.0f, nowhere );
+	first [ 0 ] = ui.nodes [ gui::label ( ui, "alpha" ) ].id;
+	first [ 1 ] = ui.nodes [ gui::label ( ui, "beta" ) ].id;
+	first [ 2 ] = ui.nodes [ gui::label ( ui, "beta", gui::tone::TEXT, 1 ) ].id;
+	gui::nodes_end ( ui );
+
+	gui::nodes_begin ( ui, look, nullptr, 100.0f, 100.0f, nowhere );
+	second [ 1 ] = ui.nodes [ gui::label ( ui, "beta" ) ].id;
+	second [ 0 ] = ui.nodes [ gui::label ( ui, "alpha" ) ].id;
+	gui::row ( ui, "group" );
+	second [ 2 ] = ui.nodes [ gui::label ( ui, "alpha" ) ].id;
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	report.expect ( first [ 0 ] != 0 && first [ 0 ] != first [ 1 ] && first [ 0 ] == second [ 0 ] && first [ 1 ] == second [ 1 ], "a node keeps its id when the order changes" );
+	report.expect ( first [ 1 ] != first [ 2 ], "the same key with another index is another node" );
+	report.expect ( second [ 2 ] != second [ 0 ], "the same key under another parent is another node" );
+
+}
+
+void tests::gui_paints_on_the_reference ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui_picture picture;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	fonts::pixel_font_open ( bytes, font );
+	gui_frame ( ui, look, &font, -1.0f, -1.0f, false );
+	gui_frame ( ui, look, &font, -1.0f, -1.0f, false );
+	picture.ui = &ui;
+
+	bool drawn = graphics::offscreen_draw ( on, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, clear, gui_picture_fill, &picture, pixels, why );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, drawn ? "the interface draws on the reference" : why.get ( ) ) )
+		return;
+
+	auto near = [ & ] ( int32_t x, int32_t y, gui::tone which ) {
+
+		const float* want = gui::style_color ( look, which );
+		const uint8_t* at = pixels.data ( ) + ( static_cast < int64_t > ( y ) * GUI_TEST_WIDTH + x ) * 4;
+		bool close = true;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			close = close && stock::abs ( static_cast < float > ( at [ c ] ) / 255.0f - want [ c ] ) < 0.03f;
+
+		return close;
+
+	};
+
+	const gui::node* play = nullptr;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::BUTTON )
+			play = &one;
+
+	int32_t lit = 0;
+
+	for ( int32_t y = 8; y < 24; y++ )
+		for ( int32_t x = 8; x < 60; x++ )
+			lit += pixels [ ( y * GUI_TEST_WIDTH + x ) * 4 ] > 160 ? 1 : 0;
+
+	report.expect ( near ( 300, 150, gui::tone::BACKGROUND ), "the background takes the theme's color" );
+	report.expect ( near ( 196, 40, gui::tone::PANEL ), "the panel takes its own" );
+	report.expect ( play && near ( static_cast < int32_t > ( play->x ) + 2, static_cast < int32_t > ( play->y + play->height * 0.5f ), gui::tone::CONTROL ), "the button is drawn as a control" );
+	report.expect ( lit > 20, "the label's text is drawn in light pixels" );
+
+}
+
+void tests::gui_tests ( suite& into ) {
+
+	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
+	into.add ( "gui_buttons_click_once", gui_buttons_click_once );
+	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
+	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
+
+}

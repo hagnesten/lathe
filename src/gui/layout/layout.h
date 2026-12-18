@@ -1,0 +1,16 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "gui/nodes/nodes.h"
+
+namespace gui {
+
+	void layout_measure ( context& ui, int32_t at );
+
+	void layout_arrange ( context& ui, int32_t at, float x, float y, float width, float height );
+
+	void layout_text ( const context& ui, const char* words, float size, float& width, float& height );
+
+	float layout_snap ( float value );
+
+}

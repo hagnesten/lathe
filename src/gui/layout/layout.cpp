@@ -1,0 +1,144 @@
+#include "gui/layout/layout.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/math/scalar/scalar.h"
+
+void gui::layout_measure ( context& ui, int32_t at ) {
+
+	node& one = ui.nodes [ at ];
+	float main = 0.0f;
+	float cross = 0.0f;
+	int32_t children = 0;
+
+	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+		layout_measure ( ui, child );
+
+		const node& inner = ui.nodes [ child ];
+		float along = one.axis == node_axis::ROW ? inner.measured_width : inner.measured_height;
+		float across = one.axis == node_axis::ROW ? inner.measured_height : inner.measured_width;
+
+		main += along;
+		cross = stock::max ( cross, across );
+		children++;
+
+	}
+
+	if ( children > 1 )
+		main += one.gap * static_cast < float > ( children - 1 );
+
+	float content_width = one.axis == node_axis::ROW ? main : cross;
+	float content_height = one.axis == node_axis::ROW ? cross : main;
+
+	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON ) {
+
+		float width = 0.0f;
+		float height = 0.0f;
+
+		layout_text ( ui, one.words.get ( ), one.text_size, width, height );
+		content_width = stock::max ( content_width, width );
+		content_height = stock::max ( content_height, height );
+
+	}
+
+	one.measured_width = one.want_width > 0.0f ? one.want_width : layout_snap ( content_width + one.padding * 2.0f );
+	one.measured_height = one.want_height > 0.0f ? one.want_height : layout_snap ( content_height + one.padding * 2.0f );
+
+}
+
+void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float width, float height ) {
+
+	node& one = ui.nodes [ at ];
+
+	one.x = layout_snap ( x );
+	one.y = layout_snap ( y );
+	one.width = layout_snap ( width );
+	one.height = layout_snap ( height );
+
+	bool row = one.axis == node_axis::ROW;
+	float inner_x = one.x + one.padding;
+	float inner_y = one.y + one.padding;
+	float inner_width = stock::max ( 0.0f, one.width - one.padding * 2.0f );
+	float inner_height = stock::max ( 0.0f, one.height - one.padding * 2.0f );
+	float used = 0.0f;
+	float weights = 0.0f;
+	int32_t children = 0;
+
+	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+		const node& inner = ui.nodes [ child ];
+
+		used += row ? inner.measured_width : inner.measured_height;
+		weights += inner.grow;
+		children++;
+
+	}
+
+	if ( children > 1 )
+		used += one.gap * static_cast < float > ( children - 1 );
+
+	float free = stock::max ( 0.0f, ( row ? inner_width : inner_height ) - used );
+	float place = row ? inner_x : inner_y;
+	float given = 0.0f;
+
+	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+		node& inner = ui.nodes [ child ];
+		float along = row ? inner.measured_width : inner.measured_height;
+		float across = row ? inner.measured_height : inner.measured_width;
+		float room = row ? inner_height : inner_width;
+
+		if ( weights > 0.0f && inner.grow > 0.0f ) {
+
+			float share = layout_snap ( free * inner.grow / weights );
+
+			if ( inner.next == NODES_NONE || given + share > free )
+				share = free - given;
+
+			along += share;
+			given += share;
+
+		}
+
+		float offset = 0.0f;
+
+		if ( one.align == node_align::STRETCH && ( row ? inner.want_height : inner.want_width ) <= 0.0f )
+			across = room;
+		else if ( one.align == node_align::CENTER )
+			offset = layout_snap ( ( room - across ) * 0.5f );
+		else if ( one.align == node_align::END )
+			offset = room - across;
+
+		if ( row )
+			layout_arrange ( ui, child, place, inner_y + offset, along, across );
+		else
+			layout_arrange ( ui, child, inner_x + offset, place, across, along );
+
+		place += along + one.gap;
+
+	}
+
+}
+
+void gui::layout_text ( const context& ui, const char* words, float size, float& width, float& height ) {
+
+	width = 0.0f;
+	height = 0.0f;
+
+	if ( !ui.font || !words || !words [ 0 ] )
+		return;
+
+	fonts::text_layout made;
+	fonts::text_style style;
+
+	style.size = size;
+	fonts::layout_text ( *ui.font, words, stock::length ( words ), style, made );
+	width = stock::ceil ( made.width );
+	height = stock::ceil ( stock::max ( made.height, made.line_height ) );
+
+}
+
+float gui::layout_snap ( float value ) {
+
+	return stock::round ( value );
+
+}

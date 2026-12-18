@@ -277,6 +277,36 @@
     <Filter Include="src\graphics\sprites">
       <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui">
+      <UniqueIdentifier>{6E9F81A2-0E12-D909-A1D2-8F64FDB6D57B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\input">
+      <UniqueIdentifier>{134ADDE3-FEB4-5D9C-019C-D40F6C4721BC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\layout">
+      <UniqueIdentifier>{02F29365-4D2D-F763-9EE9-A195BE3A6C22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\nodes">
+      <UniqueIdentifier>{EFA7EEC8-3CA7-95E2-0F7D-AEE611719F59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\paint">
+      <UniqueIdentifier>{8E2CDD2C-A0AB-EC8B-9EDF-6B77287F76A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\style">
+      <UniqueIdentifier>{977005B9-E7DE-EEA3-B34B-D9C84EA1349B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets">
+      <UniqueIdentifier>{F6A5FA6B-9A04-2C51-A40C-6D013A88F9A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets\boxes">
+      <UniqueIdentifier>{AE6F5C20-04AB-0D52-F8E3-F3A3B5E2276D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets\button">
+      <UniqueIdentifier>{31103F98-1520-6415-2A9F-877E0705B6FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets\label">
+      <UniqueIdentifier>{24AF6B68-3F72-4568-A2F3-C0DE7A144634}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image">
       <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
     </Filter>
@@ -907,6 +937,9 @@
     <Filter Include="src\tests\graph_tests">
       <UniqueIdentifier>{18E1EC5D-3C17-8CDA-177D-9F66CB19645F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gui_tests">
+      <UniqueIdentifier>{BCCBF095-190C-8F2E-642D-A5F6BE187C89}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
     </Filter>
@@ -1343,6 +1376,30 @@
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
       <Filter>src\graphics\sprites</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\input\input.cpp">
+      <Filter>src\gui\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\layout\layout.cpp">
+      <Filter>src\gui\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\nodes\nodes.cpp">
+      <Filter>src\gui\nodes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\paint\paint.cpp">
+      <Filter>src\gui\paint</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\style\style.cpp">
+      <Filter>src\gui\style</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\boxes\boxes.cpp">
+      <Filter>src\gui\widgets\boxes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\button\button.cpp">
+      <Filter>src\gui\widgets\button</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\label\label.cpp">
+      <Filter>src\gui\widgets\label</Filter>
     </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
@@ -1812,6 +1869,9 @@
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp">
       <Filter>src\tests\graph_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
+      <Filter>src\tests\gui_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
     </ClCompile>
@@ -2257,6 +2317,30 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sprites\sprites.h">
       <Filter>src\graphics\sprites</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\input\input.h">
+      <Filter>src\gui\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\layout\layout.h">
+      <Filter>src\gui\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\nodes\nodes.h">
+      <Filter>src\gui\nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\paint\paint.h">
+      <Filter>src\gui\paint</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\style\style.h">
+      <Filter>src\gui\style</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\boxes\boxes.h">
+      <Filter>src\gui\widgets\boxes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\button\button.h">
+      <Filter>src\gui\widgets\button</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\label\label.h">
+      <Filter>src\gui\widgets\label</Filter>
     </ClInclude>
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
@@ -2782,6 +2866,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\graph_tests\graph_tests.h">
       <Filter>src\tests\graph_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gui_tests\gui_tests.h">
+      <Filter>src\tests\gui_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>

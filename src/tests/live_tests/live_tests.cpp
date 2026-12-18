@@ -5,6 +5,8 @@
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
+#include "code/live/watch/watch.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -312,6 +314,66 @@ void tests::live_refuses_a_swap_that_cannot_schedule ( check& report ) {
 
 }
 
+void tests::live_watch_builds_changes_in_the_background ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_watch_builds_changes_in_the_background", bench, game, plan, live, report ) )
+		return;
+
+	stock::text folder = stock::path_join ( bench.root, "game" );
+
+	live_write ( bench, "game/empty.h", "" );
+	os::folder_create ( stock::path_join ( folder, "inner" ) );
+
+	uint64_t before = code::watch_signature ( folder );
+
+	report.expect ( before != 0 && code::watch_signature ( folder ) == before, "a folder's signature is steady while nothing changes" );
+
+	code::live_watch watch;
+
+	report.expect ( code::watch_start ( watch, bench.tools, bench.asked, folder ), "the watcher starts" );
+	live_write ( bench, "game/game.cpp", driver_code ( true ) );
+	report.expect ( code::watch_signature ( folder ) != before, "and changes when a file does, with folders and empty files beside it" );
+
+	bool fine = false;
+	stock::text library;
+	code::problems problems;
+	int64_t took = 0;
+	bool taken = false;
+
+	for ( int32_t i = 0; i < 300 && !taken; i++ ) {
+
+		taken = code::watch_take ( watch, fine, library, problems, took );
+
+		if ( !taken )
+			os::clock_rest ( 50000000ll );
+
+	}
+
+	report.expect ( taken && fine && !library.empty ( ), "the change is built on the watcher's thread and handed over" );
+
+	if ( taken && fine ) {
+
+		for ( int32_t t = 0; t < 2; t++ )
+			world::schedule_tick ( plan, game, nullptr );
+
+		report.expect ( code::live_swap ( live, 0, library ), "the built library swaps in" );
+		code::watch_done ( watch );
+		world::schedule_tick ( plan, game, nullptr );
+		report.expect ( live_all_x ( game, bench, 8.0 ) && code::live_settle ( live, true ), "and the next tick runs the changed code" );
+
+	}
+
+	code::watch_stop ( watch );
+	code::live_stop ( live );
+	os::folder_remove_tree ( bench.root );
+
+}
+
 void tests::live_tests ( suite& into ) {
 
 	into.add ( "live_swaps_code_and_keeps_state", live_swaps_code_and_keeps_state );
@@ -319,5 +381,6 @@ void tests::live_tests ( suite& into ) {
 	into.add ( "live_rolls_back_a_bad_first_tick", live_rolls_back_a_bad_first_tick );
 	into.add ( "live_keeps_running_code_when_a_build_fails", live_keeps_running_code_when_a_build_fails );
 	into.add ( "live_refuses_a_swap_that_cannot_schedule", live_refuses_a_swap_that_cannot_schedule );
+	into.add ( "live_watch_builds_changes_in_the_background", live_watch_builds_changes_in_the_background );
 
 }

@@ -27,7 +27,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Game code built by clang and lld into modules that load and run in the world | Working, tested |
 | Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
 | The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
-| The editor: interface, views, play in the editor | Not started |
+| The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
+| The editor's shell, views and play in the editor | Not started |
 
 ## Build
 
@@ -99,4 +100,5 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code, checking it and generating its registration.
 - [docs/manual/sdk.md](docs/manual/sdk.md): the header game code includes, and how modules register.
 - [docs/manual/live.md](docs/manual/live.md): changing game code while it runs.
-- [docs/manual/workshop.md](docs/manual/workshop.md): the editor, starting with the journal behind undo.
+- [docs/manual/workshop.md](docs/manual/workshop.md): the editor: the journal behind undo, actions and their doors, the MCP server.
+- [docs/manual/gui.md](docs/manual/gui.md): the interface system the editor and games are built from.

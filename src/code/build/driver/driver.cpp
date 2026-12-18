@@ -337,10 +337,10 @@ void code::build_link_arguments ( const build_request& asked, const build_result
 
 uint64_t code::build_arguments_hash ( const stock::text& program, const stock::list < stock::text >& arguments ) {
 
-	uint64_t hash = stock::hash_of ( program );
+	uint64_t hash = stock::hash_bytes ( program.get ( ), program.size ( ), HASH_FIRST );
 
 	for ( const stock::text& one : arguments )
-		hash = stock::hash_fold ( hash, stock::hash_of ( one ) );
+		hash = stock::hash_bytes ( one.get ( ), one.size ( ) + 1, hash );
 
 	return hash;
 

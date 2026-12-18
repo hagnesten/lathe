@@ -84,9 +84,10 @@ uint64_t code::watch_signature ( const stock::text& folder ) {
 
 	for ( const os::folder_entry& entry : found ) {
 
-		hash = stock::hash_fold ( hash, stock::hash_of ( entry.name ) );
-		hash = stock::hash_fold ( hash, stock::hash_of ( entry.size ) );
-		hash = stock::hash_fold ( hash, stock::hash_of ( entry.modified ) );
+		const int64_t facts [ 2 ] = { entry.size, entry.modified };
+
+		hash = stock::hash_bytes ( entry.name.get ( ), entry.name.size ( ), hash );
+		hash = stock::hash_bytes ( facts, sizeof ( facts ), hash );
 
 	}
 

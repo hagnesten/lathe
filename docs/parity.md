@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 4 | 47 | 0 |
+| Editor: shell and views | 51 | 0 | 5 | 46 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 17 | 35 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -40,7 +40,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Physics | 30 | 0 | 0 | 30 | 0 |
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
-| Interface | 28 | 0 | 2 | 26 | 0 |
+| Interface | 28 | 0 | 4 | 24 | 0 |
 | Input | 20 | 0 | 7 | 13 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 1 | 15 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 66 | 695 | 31 |
+| Total | 799 | 7 | 69 | 692 | 31 |
 
 ## Editor: shell and views
 
@@ -75,7 +75,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Undo history | Undo History window | Undo History panel | Undo and redo from the journal, with a list of transactions (3.1, 6.18). The journal with steps, grouping, undo, redo and the saved point is built ([manual](manual/workshop.md#the-journal)); the history view is missing | Partial | `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point` |
 | Editor preferences | Preferences window | Editor Preferences | Settings view; user settings kept apart from project settings (6.18) | Missing | |
 | Project settings | Project Settings window | Project Settings | Project settings are documents edited in the settings view (6.18) | Missing | |
-| Themes | Editor theme, Colors preferences | Editor appearance settings | Dark and light themes from one token table (6.12, 6.18) | Missing | |
+| Themes | Editor theme, Colors preferences | Editor appearance settings | Dark and light themes from one token table (6.12, 6.18). Both themes from one table of tones and sizes are built; switching them in the editor's settings is missing | Partial | `gui_paints_on_the_reference` |
 | Color picking | Color picker, HDR color picker, gradient editor | Color Picker | Color field with a picker, HDR values and gradients (6.12) | Missing | |
 | Curve editing | Curve editor | Curve Editor, curve assets | Curve fields in the inspector and the animation editor's curve view (6.18) | Missing | |
 | Math in number fields | Numeric field expressions | Math expressions in numeric fields | Number fields accept expressions (6.12, new) | Missing | |
@@ -727,8 +727,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
 | Interface system | UI Toolkit, Unity UI | UMG, Slate | One retained interface system for games and the editor (6.12) | Missing | |
-| Immediate-mode interface | IMGUI | Slate declarative syntax | An immediate-style API on top of the retained tree (6.12) | Missing | |
-| Layout | Flexbox in UI Toolkit, Layout Groups | Panels: Canvas, Horizontal, Vertical, Grid, Overlay | Flex, grid, anchors and scrolling (6.12) | Missing | |
+| Immediate-mode interface | IMGUI | Slate declarative syntax | An immediate-style API on top of the retained tree (6.12). Built for boxes, labels and buttons, with ids kept by key ([manual](manual/gui.md)); the rest of the widgets are missing | Partial | `gui_ids_follow_keys`, `gui_buttons_click_once` |
+| Layout | Flexbox in UI Toolkit, Layout Groups | Panels: Canvas, Horizontal, Vertical, Grid, Overlay | Flex, grid, anchors and scrolling (6.12). Rows and columns with gaps, padding, growth and alignment are built; grid, anchors and scrolling are missing | Partial | `gui_lays_out_rows_and_columns` |
 | Anchors and scaling | Rect Transform anchors, Canvas Scaler, Panel Settings | Anchors, DPI Scaling | Anchors and a DPI-aware scale (6.12) | Missing | |
 | Style sheets | USS | Slate styles, widget styles | Style sheets, themes and states (6.12) | Missing | |
 | Templates | UXML | Widget Blueprints | Interface documents in text with reusable parts (6.12, new) | Missing | |

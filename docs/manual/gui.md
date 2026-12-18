@@ -1,0 +1,58 @@
+# The interface system
+
+`src/gui` is one interface system for the editor and for games. The design is in [design/gui.md](../design/gui.md); this page covers what exists.
+
+## A frame
+
+```
+gui::context ui;
+gui::theme look = gui::style_dark ( );
+
+gui::nodes_begin ( ui, look, &font, width, height, pointer );
+
+int32_t side = gui::panel ( ui, "side", gui::tone::PANEL, 8.0f, 8.0f );
+
+gui::size ( ui, side, 240.0f, 0.0f );
+gui::label ( ui, "Scene" );
+
+if ( gui::button ( ui, "Play" ) )
+	start_playing ( );
+
+gui::end ( ui );
+gui::nodes_end ( ui );
+gui::paint_all ( ui, canvas );
+```
+
+Code says each frame what should exist; calls return what happened. Behind the calls is a tree of nodes, kept from frame to frame and matched by id, so hover, press and later focus and scroll stay with the right thing.
+
+## Ids
+
+A node's id comes from its parent's id, a key (a label or any text) and an index. The same key under the same parent is the same node in every frame, whatever order the code builds things in; the same key with another index, or under another parent, is another node.
+
+## Layout
+
+| Call | Does |
+| --- | --- |
+| `row ( ui, key, gap, padding )`, `column ( ... )` | A box that lays its children out across or down, with a gap between them and padding inside; `end ( ui )` closes it |
+| `panel ( ui, key, tone, gap, padding )` | A column with a fill and the theme's corner radius |
+| `size ( ui, node, width, height )` | A fixed width or height; 0 keeps the size of the content |
+| `grow ( ui, node, weight )`, `space ( ui, key, weight )` | Takes a share of the free room, by weight |
+| `align ( ui, node, how )` | Start, center, end, or stretch across (the default; a fixed size is kept) |
+
+Measuring goes from the leaves up and arranging from the root down. Text is measured with the font it will be drawn in. Free room is shared by weight with the remainder given to the last grower, so nothing is lost, and every position and size is rounded to whole pixels.
+
+## Themes
+
+A theme is a table of tones (background, panel, raised, border, text, dim text, accent, accent text, and control at rest, hovered and pressed) and sizes (a 4 px corner radius, 4, 8 and 16 px spacing, 16 px text, 28 px controls). `style_dark` and `style_light` are built in.
+
+## Input
+
+The interface reads a `pointer_state` (position, whether the button is down, whether the pointer is inside), given each frame; it never reads the system itself, so tests drive it by passing values. A node is hovered when the pointer is inside where it was last frame. A button presses when the pointer goes down over it and clicks once, when the pointer comes up over it after that; a press that started elsewhere, or a release away from it, does not click.
+
+## Painting
+
+`paint_all ( ui, canvas )` draws the tree in order through the canvas ([graphics.md](graphics.md)): fills as rounded rectangles, buttons in their control tone for their state with centered text, labels at the start of their box, centered down it.
+
+## Tests
+
+`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`.

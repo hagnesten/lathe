@@ -93,6 +93,14 @@
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
+    <ClCompile Include="src\gui\input\input.cpp" />
+    <ClCompile Include="src\gui\layout\layout.cpp" />
+    <ClCompile Include="src\gui\nodes\nodes.cpp" />
+    <ClCompile Include="src\gui\paint\paint.cpp" />
+    <ClCompile Include="src\gui\style\style.cpp" />
+    <ClCompile Include="src\gui\widgets\boxes\boxes.cpp" />
+    <ClCompile Include="src\gui\widgets\button\button.cpp" />
+    <ClCompile Include="src\gui\widgets\label\label.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
@@ -249,6 +257,7 @@
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
+    <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
@@ -399,6 +408,14 @@
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
+    <ClInclude Include="src\gui\input\input.h" />
+    <ClInclude Include="src\gui\layout\layout.h" />
+    <ClInclude Include="src\gui\nodes\nodes.h" />
+    <ClInclude Include="src\gui\paint\paint.h" />
+    <ClInclude Include="src\gui\style\style.h" />
+    <ClInclude Include="src\gui\widgets\boxes\boxes.h" />
+    <ClInclude Include="src\gui\widgets\button\button.h" />
+    <ClInclude Include="src\gui\widgets\label\label.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
@@ -574,6 +591,7 @@
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
+    <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
