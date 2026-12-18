@@ -40,6 +40,7 @@
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/stock_tests/stock_tests.h"
+#include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/text_tests/text_tests.h"
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/window_tests/window_tests.h"
@@ -88,6 +89,7 @@ void tests::areas_add ( suite& into ) {
 	spawn_tests ( into );
 	sprites_tests ( into );
 	stock_tests ( into );
+	tables_text_tests ( into );
 	text_tests ( into );
 	threads_tests ( into );
 	window_tests ( into );

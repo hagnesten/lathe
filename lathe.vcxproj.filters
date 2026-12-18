@@ -643,6 +643,12 @@
     <Filter Include="src\stock\formats">
       <UniqueIdentifier>{F4AE3DF5-69FE-6614-D981-8DB6079AFE48}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\formats\csv">
+      <UniqueIdentifier>{82D62232-A57F-4A38-D96E-46F0910693DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\formats\ini">
+      <UniqueIdentifier>{5CE6A209-7B9A-456D-4CAB-EFE514292258}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\formats\json">
       <UniqueIdentifier>{8D44A996-8B92-5C93-9C42-72B72F343DDD}</UniqueIdentifier>
     </Filter>
@@ -882,6 +888,9 @@
     </Filter>
     <Filter Include="src\tests\suite">
       <UniqueIdentifier>{9341764C-AA07-B936-F38A-244C24D8E437}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tables_text_tests">
+      <UniqueIdentifier>{50EF2D41-DD0C-324B-5FA2-C550ECFC0911}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\text_tests">
       <UniqueIdentifier>{A2E46A6D-F342-98DB-040D-298A115603A3}</UniqueIdentifier>
@@ -1341,6 +1350,12 @@
     <ClCompile Include="src\stock\essentials\check\check.cpp">
       <Filter>src\stock\essentials\check</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\formats\csv\csv.cpp">
+      <Filter>src\stock\formats\csv</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\formats\ini\ini.cpp">
+      <Filter>src\stock\formats\ini</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\formats\json\json.cpp">
       <Filter>src\stock\formats\json</Filter>
     </ClCompile>
@@ -1556,6 +1571,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\suite\suite.cpp">
       <Filter>src\tests\suite</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp">
+      <Filter>src\tests\tables_text_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\text_tests\text_tests.cpp">
       <Filter>src\tests\text_tests</Filter>
@@ -2081,6 +2099,12 @@
     <ClInclude Include="src\stock\essentials\integers\integers.h">
       <Filter>src\stock\essentials\integers</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\formats\csv\csv.h">
+      <Filter>src\stock\formats\csv</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\formats\ini\ini.h">
+      <Filter>src\stock\formats\ini</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\formats\json\json.h">
       <Filter>src\stock\formats\json</Filter>
     </ClInclude>
@@ -2302,6 +2326,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\suite\suite.h">
       <Filter>src\tests\suite</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h">
+      <Filter>src\tests\tables_text_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\text_tests\text_tests.h">
       <Filter>src\tests\text_tests</Filter>

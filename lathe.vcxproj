@@ -175,6 +175,8 @@
     <ClCompile Include="src\stock\containers\lookup\lookup.cpp" />
     <ClCompile Include="src\stock\containers\sorting\sorting.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
+    <ClCompile Include="src\stock\formats\csv\csv.cpp" />
+    <ClCompile Include="src\stock\formats\ini\ini.cpp" />
     <ClCompile Include="src\stock\formats\json\json.cpp" />
     <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
     <ClCompile Include="src\stock\math\half\half.cpp" />
@@ -247,6 +249,7 @@
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
+    <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
@@ -423,6 +426,8 @@
     <ClInclude Include="src\stock\essentials\check\check.h" />
     <ClInclude Include="src\stock\essentials\endian\endian.h" />
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
+    <ClInclude Include="src\stock\formats\csv\csv.h" />
+    <ClInclude Include="src\stock\formats\ini\ini.h" />
     <ClInclude Include="src\stock\formats\json\json.h" />
     <ClInclude Include="src\stock\math\double_double\double_double.h" />
     <ClInclude Include="src\stock\math\exponential\exponential.h" />
@@ -497,6 +502,7 @@
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
+    <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />

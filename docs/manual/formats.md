@@ -1,6 +1,6 @@
 # Data formats
 
-`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON comes first; CSV, INI, XML and the line format for scenes follow.
+`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON, CSV and INI are here; XML and the line format for scenes follow.
 
 ## JSON
 
@@ -64,3 +64,33 @@ writes into `to.out`, a `stock::writer`. Commas, and in pretty mode new lines an
 ### Tests
 
 `json_reads_every_kind_of_value`, `json_accepts_what_the_standard_allows`, `json_refuses_what_the_standard_refuses`, `json_options_allow_comments_and_trailing_commas`, `json_writes_and_reads_back` (including 2,000 random doubles with the same bits), `json_reports_where_it_failed`, `json_survives_damaged_input` (20,000 randomly damaged and cut documents).
+
+## CSV
+
+`csv_read ( letters, size, table, options )` reads comma-separated values as RFC 4180 gives them: fields in double quotes may hold separators, quotes written twice and line ends; rows end at CRLF, LF or a lone CR; a byte order mark is skipped and a last line end makes no empty row. `csv_options.separator` picks another separator (a tab, a semicolon). By default a quote inside a field that does not start with one is refused; `strict_quotes = false` keeps it as a letter.
+
+Fields are kept like JSON strings: one buffer of letters, each field ended by a zero byte, and a list of where each row starts.
+
+| Call | Gives |
+| --- | --- |
+| `csv_rows`, `csv_fields ( table, row )` | How many rows, and fields in a row |
+| `csv_field ( table, row, column )`, `csv_field_size` | A field as C text and its length, null past the end |
+| `csv_column ( table, name )` | The column whose first-row field is `name` |
+
+`table.ragged` is set when rows have different numbers of fields, and `columns_most` is the widest row. A refused table leaves `problem` and `line`. `csv_write_field ( out, value, size, separator, first )` quotes a field only when it holds the separator, a quote or a line end, and `csv_end_row` ends a row with CRLF.
+
+## INI
+
+`ini_read ( letters, size, document )` reads settings files: `[section]` lines, `key = value` lines, and comment lines starting with `;` or `#`. Keys before the first section belong to the section with no name. Keys and values are trimmed; a `;` or `#` after a space ends an unquoted value, so `path = a#b` keeps its mark. A value in double quotes keeps its spaces and comment marks and reads `\"`, `\\`, `\n`, `\r` and `\t`. A section that appears twice is one section, and a key that appears twice gives its last value.
+
+| Call | Gives |
+| --- | --- |
+| `ini_find ( document, section, key )` | The value as C text, or null |
+| `ini_number`, `ini_truth` | A value read as a number, or as `true`, `yes`, `on`, `1`, `false`, `no`, `off` or `0`; false when it is missing or does not read |
+| `ini_write_section`, `ini_write_entry` | Write them back; a value is quoted only when it needs to be |
+
+A line that is none of these, an empty key, a section never closed, text after a section name and a quoted value never closed are refused with the line number.
+
+### Tests
+
+`csv_reads_fields_quotes_and_line_ends`, `csv_refuses_broken_quotes`, `csv_writes_and_reads_back`, `ini_reads_sections_keys_and_comments`, `ini_refuses_broken_lines`, `ini_writes_and_reads_back`, `tables_text_survive_damaged_input`.
