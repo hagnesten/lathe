@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
+| Editor: shell and views | 51 | 0 | 2 | 49 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 17 | 35 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 60 | 701 | 31 |
+| Total | 799 | 7 | 61 | 700 | 31 |
 
 ## Editor: shell and views
 
@@ -72,7 +72,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Log view | Console window | Output Log, Message Log | Console view (6.18) | Missing | |
 | Tool bar and status bar | Toolbar, Status bar, Background Tasks window | Level Editor Toolbar, status bar | Menu bar, tool bar and a status bar that shows background work (6.18) | Missing | |
 | Shortcut editing | Shortcuts Manager | Keyboard Shortcuts editor | Shortcuts are data on each action and editable (3.4, 6.18) | Missing | |
-| Undo history | Undo History window | Undo History panel | Undo and redo from the journal, with a list of transactions (3.1, 6.18) | Missing | |
+| Undo history | Undo History window | Undo History panel | Undo and redo from the journal, with a list of transactions (3.1, 6.18). The journal with steps, grouping, undo, redo and the saved point is built ([manual](manual/workshop.md#the-journal)); the history view is missing | Partial | `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point` |
 | Editor preferences | Preferences window | Editor Preferences | Settings view; user settings kept apart from project settings (6.18) | Missing | |
 | Project settings | Project Settings window | Project Settings | Project settings are documents edited in the settings view (6.18) | Missing | |
 | Themes | Editor theme, Colors preferences | Editor appearance settings | Dark and light themes from one token table (6.12, 6.18) | Missing | |

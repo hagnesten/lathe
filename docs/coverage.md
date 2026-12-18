@@ -285,7 +285,7 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| Shell: docked tab views, workspaces, finder, shortcuts, undo, project hub | Missing | | |
+| Shell: docked tab views, workspaces, finder, shortcuts, undo, project hub | Partial | `src/workshop/journal` | Undo, redo, grouped steps and the saved point through the journal ([manual](manual/workshop.md#the-journal)): `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`. Docked views, workspaces, the finder, shortcuts and the project hub are missing. |
 | Scene views | Missing | | |
 | Hierarchy, inspector, content browser, console, code errors | Missing | | |
 | Play in editor with pause, step, rewind | Missing | | |

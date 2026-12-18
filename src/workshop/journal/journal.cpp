@@ -1,0 +1,420 @@
+#include "workshop/journal/journal.h"
+#include "world/lines/lines.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::journal_open ( document& doc, const char* name, world::world& in, world::scene_set& set, uint32_t scene ) {
+
+	doc = document ( );
+	doc.name = stock::text ( name ? name : "" );
+	doc.in = &in;
+	doc.set = &set;
+	doc.scene = scene;
+
+}
+
+void workshop::journal_begin ( document& doc, const char* title, const char* actor ) {
+
+	if ( doc.open )
+		return;
+
+	doc.pending = journal_step ( );
+	doc.pending.title = stock::text ( title ? title : "" );
+	doc.pending.actor = stock::text ( actor ? actor : "" );
+	doc.open = true;
+
+}
+
+bool workshop::journal_end ( document& doc ) {
+
+	if ( !doc.open )
+		return false;
+
+	doc.open = false;
+	journal_merge ( doc.pending );
+
+	if ( doc.pending.ops.empty ( ) )
+		return false;
+
+	while ( doc.steps.count ( ) > doc.at )
+		doc.steps.pop ( );
+
+	if ( doc.saved > doc.at )
+		doc.saved = JOURNAL_LOST;
+
+	doc.steps.push ( stock::move ( doc.pending ) );
+	doc.at = doc.steps.count ( );
+	doc.pending = journal_step ( );
+
+	return true;
+
+}
+
+void workshop::journal_cancel ( document& doc ) {
+
+	if ( !doc.open )
+		return;
+
+	for ( int32_t i = doc.pending.ops.count ( ) - 1; i >= 0; i-- )
+		journal_apply ( doc, doc.pending.ops [ i ], false );
+
+	doc.pending = journal_step ( );
+	doc.open = false;
+
+}
+
+stock::text workshop::journal_capture ( const world::world& in, world::entity one, int32_t type ) {
+
+	stock::lines_writer out;
+
+	if ( !world::entities_alive ( in.entities, one ) )
+		return stock::text ( );
+
+	if ( type == TYPES_NONE )
+		world::scene_write_entity ( in, one, out );
+	else
+		world::scene_write_component ( in, one, type, out );
+
+	return stock::text ( out.out.get ( ), out.out.size ( ) );
+
+}
+
+bool workshop::journal_record ( document& doc, uint64_t id, int32_t type, const stock::text& before, const char* title ) {
+
+	journal_op op;
+	bool own = !doc.open;
+
+	op.id = id;
+	op.type = type == TYPES_NONE ? stock::text ( ) : doc.in->types.types [ type ].name;
+	op.before = before;
+	op.after = journal_capture ( *doc.in, journal_entity ( doc, id ), type );
+
+	if ( own )
+		journal_begin ( doc, title, "" );
+
+	doc.pending.ops.push ( stock::move ( op ) );
+
+	if ( own )
+		journal_end ( doc );
+
+	return true;
+
+}
+
+uint64_t workshop::journal_create ( document& doc ) {
+
+	world::entity made = world::scenes_create ( *doc.in, *doc.set, doc.scene );
+	uint64_t id = world::scene_key ( *doc.in, made );
+
+	journal_record ( doc, id, TYPES_NONE, stock::text ( ), "Create entity" );
+
+	return id;
+
+}
+
+bool workshop::journal_destroy ( document& doc, uint64_t id ) {
+
+	world::entity one = journal_entity ( doc, id );
+
+	if ( !one.valid ( ) )
+		return journal_fail ( doc, "there is no entity with that id in the document" );
+
+	const world::entity* children = nullptr;
+
+	if ( world::hierarchy_children ( *doc.in, one, children ) > 0 )
+		return journal_fail ( doc, "the entity has children; destroy or move them first" );
+
+	journal_op op;
+	bool own = !doc.open;
+
+	op.id = id;
+	op.before = journal_capture ( *doc.in, one, TYPES_NONE );
+
+	if ( own )
+		journal_begin ( doc, "Destroy entity", "" );
+
+	journal_apply ( doc, op, true );
+	doc.pending.ops.push ( stock::move ( op ) );
+
+	if ( own )
+		journal_end ( doc );
+
+	return true;
+
+}
+
+bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const char* values ) {
+
+	world::entity one = journal_entity ( doc, id );
+	stock::text whole ( path ? path : "" );
+	int32_t dot = whole.find ( "." );
+	int32_t type = journal_type ( doc, dot >= 0 ? whole.part ( 0, dot ).get ( ) : whole.get ( ) );
+
+	if ( !one.valid ( ) )
+		return journal_fail ( doc, "there is no entity with that id in the document" );
+
+	if ( type == TYPES_NONE || dot < 0 )
+		return journal_fail ( doc, "a field is named as type.field, of a type kept in scenes" );
+
+	stock::text before = journal_capture ( *doc.in, one, type );
+	stock::writer line;
+	stock::text why;
+
+	line.letter ( '@' ).natural ( id ).letter ( ' ' ).add ( whole ).letter ( ' ' ).add ( values ? values : "" ).letter ( '\n' );
+
+	if ( !world::scene_apply ( *doc.in, doc.scene, line.get ( ), line.size ( ), why ) ) {
+
+		stock::text ignored;
+
+		if ( !before.empty ( ) )
+			world::scene_apply ( *doc.in, doc.scene, before.get ( ), before.size ( ), ignored );
+		else if ( world::world_has ( *doc.in, one, type ) )
+			world::world_remove ( *doc.in, one, type );
+
+		return journal_fail ( doc, why.get ( ) );
+
+	}
+
+	stock::writer title;
+
+	title.add ( "Set " ).add ( whole );
+
+	return journal_record ( doc, id, type, before, title.get ( ) );
+
+}
+
+bool workshop::journal_add ( document& doc, uint64_t id, const char* type_name ) {
+
+	world::entity one = journal_entity ( doc, id );
+	int32_t type = journal_type ( doc, type_name );
+
+	if ( !one.valid ( ) || type == TYPES_NONE )
+		return journal_fail ( doc, "the entity or the type is not known" );
+
+	if ( world::world_has ( *doc.in, one, type ) )
+		return journal_fail ( doc, "the entity already has that component" );
+
+	world::world_add ( *doc.in, one, type );
+
+	stock::writer title;
+
+	title.add ( "Add " ).add ( type_name );
+
+	return journal_record ( doc, id, type, stock::text ( ), title.get ( ) );
+
+}
+
+bool workshop::journal_remove ( document& doc, uint64_t id, const char* type_name ) {
+
+	world::entity one = journal_entity ( doc, id );
+	int32_t type = journal_type ( doc, type_name );
+
+	if ( !one.valid ( ) || type == TYPES_NONE || !world::world_has ( *doc.in, one, type ) )
+		return journal_fail ( doc, "the entity does not have that component" );
+
+	stock::text before = journal_capture ( *doc.in, one, type );
+	journal_op op;
+	bool own = !doc.open;
+
+	op.id = id;
+	op.type = doc.in->types.types [ type ].name;
+	op.before = before;
+
+	if ( own ) {
+
+		stock::writer title;
+
+		title.add ( "Remove " ).add ( type_name );
+		journal_begin ( doc, title.get ( ), "" );
+
+	}
+
+	journal_apply ( doc, op, true );
+	doc.pending.ops.push ( stock::move ( op ) );
+
+	if ( own )
+		journal_end ( doc );
+
+	return true;
+
+}
+
+bool workshop::journal_move ( document& doc, uint64_t id, uint64_t parent, int32_t order ) {
+
+	world::entity one = journal_entity ( doc, id );
+	world::entity holder = parent ? journal_entity ( doc, parent ) : world::entity ( );
+	int32_t type = doc.in->types.parent;
+
+	if ( !one.valid ( ) || ( parent && !holder.valid ( ) ) )
+		return journal_fail ( doc, "the entity or its new parent is not in the document" );
+
+	if ( holder.valid ( ) && ( holder == one || world::hierarchy_descends ( *doc.in, holder, one ) ) )
+		return journal_fail ( doc, "an entity cannot move under itself" );
+
+	stock::text before = journal_capture ( *doc.in, one, type );
+	world::entity old = world::hierarchy_parent ( *doc.in, one );
+
+	if ( holder.valid ( ) ) {
+
+		world::hierarchy_set_parent ( *doc.in, one, holder, order );
+
+	} else if ( world::world_has ( *doc.in, one, type ) ) {
+
+		if ( old.valid ( ) )
+			world::hierarchy_unlist ( *doc.in, old, one );
+
+		world::world_remove ( *doc.in, one, type );
+
+	}
+
+	return journal_record ( doc, id, type, before, "Move entity" );
+
+}
+
+bool workshop::journal_undo ( document& doc ) {
+
+	if ( doc.open || doc.at <= 0 )
+		return false;
+
+	const journal_step& step = doc.steps [ doc.at - 1 ];
+
+	for ( int32_t i = step.ops.count ( ) - 1; i >= 0; i-- )
+		journal_apply ( doc, step.ops [ i ], false );
+
+	doc.at--;
+
+	return true;
+
+}
+
+bool workshop::journal_redo ( document& doc ) {
+
+	if ( doc.open || doc.at >= doc.steps.count ( ) )
+		return false;
+
+	const journal_step& step = doc.steps [ doc.at ];
+
+	for ( const journal_op& op : step.ops )
+		journal_apply ( doc, op, true );
+
+	doc.at++;
+
+	return true;
+
+}
+
+bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward ) {
+
+	world::world& in = *doc.in;
+	const stock::text& text = forward ? op.after : op.before;
+	world::entity one = journal_entity ( doc, op.id );
+	int32_t type = op.type.empty ( ) ? TYPES_NONE : journal_type ( doc, op.type.get ( ) );
+	stock::text why;
+
+	if ( text.empty ( ) ) {
+
+		if ( !one.valid ( ) )
+			return true;
+
+		if ( type == TYPES_NONE || type == in.types.parent ) {
+
+			world::entity parent = world::hierarchy_parent ( in, one );
+
+			if ( parent.valid ( ) )
+				world::hierarchy_unlist ( in, parent, one );
+
+		}
+
+		if ( type == TYPES_NONE )
+			world::world_destroy ( in, one );
+		else if ( world::world_has ( in, one, type ) )
+			world::world_remove ( in, one, type );
+
+		return true;
+
+	}
+
+	if ( type == TYPES_NONE && one.valid ( ) ) {
+
+		for ( int32_t each = 0; each < in.types.types.count ( ); each++ ) {
+
+			if ( !world::scene_saved ( in, each ) || !world::world_has ( in, one, each ) )
+				continue;
+
+			stock::writer line;
+
+			line.letter ( '@' ).natural ( op.id ).letter ( ' ' ).add ( in.types.types [ each ].name );
+
+			if ( text.find ( line.get ( ) ) < 0 ) {
+
+				if ( each == in.types.parent && world::hierarchy_parent ( in, one ).valid ( ) )
+					world::hierarchy_unlist ( in, world::hierarchy_parent ( in, one ), one );
+
+				world::world_remove ( in, one, each );
+
+			}
+
+		}
+
+	}
+
+	return world::scene_apply ( in, doc.scene, text.get ( ), text.size ( ), why ) ? true : journal_fail ( doc, why.get ( ) );
+
+}
+
+bool workshop::journal_dirty ( const document& doc ) {
+
+	return doc.at != doc.saved;
+
+}
+
+void workshop::journal_saved ( document& doc ) {
+
+	doc.saved = doc.at;
+
+}
+
+void workshop::journal_merge ( journal_step& step ) {
+
+	stock::list < journal_op > merged;
+
+	for ( journal_op& op : step.ops ) {
+
+		if ( !merged.empty ( ) && merged.back ( ).id == op.id && merged.back ( ).type == op.type && !op.type.empty ( ) ) {
+
+			merged.back ( ).after = op.after;
+
+			continue;
+
+		}
+
+		merged.push ( stock::move ( op ) );
+
+	}
+
+	step.ops = stock::move ( merged );
+
+}
+
+bool workshop::journal_fail ( document& doc, const char* what ) {
+
+	doc.problem = stock::text ( what ? what : "" );
+
+	return false;
+
+}
+
+world::entity workshop::journal_entity ( const document& doc, uint64_t id ) {
+
+	return id ? world::scenes_find ( *doc.in, id ) : world::entity ( );
+
+}
+
+int32_t workshop::journal_type ( const document& doc, const char* name ) {
+
+	int32_t type = world::types_find ( doc.in->types, name ? name : "" );
+
+	return type != TYPES_NONE && world::scene_saved ( *doc.in, type ) ? type : TYPES_NONE;
+
+}

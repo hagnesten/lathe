@@ -26,7 +26,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Reflection: reading game code, checking it, writing its registration | Working, tested |
 | Game code built by clang and lld into modules that load and run in the world | Working, tested |
 | Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
-| The editor | Not started |
+| The editor: the journal behind undo and redo | Working, tested |
+| The editor: actions, interface, views, play, MCP | Not started |
 
 ## Build
 
@@ -95,3 +96,4 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code, checking it and generating its registration.
 - [docs/manual/sdk.md](docs/manual/sdk.md): the header game code includes, and how modules register.
 - [docs/manual/live.md](docs/manual/live.md): changing game code while it runs.
+- [docs/manual/workshop.md](docs/manual/workshop.md): the editor, starting with the journal behind undo.

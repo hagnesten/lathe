@@ -249,6 +249,7 @@
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
+    <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
@@ -299,6 +300,7 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
+    <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
@@ -566,6 +568,7 @@
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
+    <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
@@ -616,6 +619,7 @@
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
+    <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />

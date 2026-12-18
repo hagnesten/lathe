@@ -907,6 +907,9 @@
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\journal_tests">
+      <UniqueIdentifier>{B8DBC8EE-418A-DFD6-1BE7-D98567809CC1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\json_tests">
       <UniqueIdentifier>{F11A76B1-2EFF-3591-A83B-99BC5777B758}</UniqueIdentifier>
     </Filter>
@@ -1056,6 +1059,12 @@
     </Filter>
     <Filter Include="src\tests\xml_tests">
       <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop">
+      <UniqueIdentifier>{0813B812-E54D-9252-389F-B1C48A02C01F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\journal">
+      <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
@@ -1785,6 +1794,9 @@
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\journal_tests\journal_tests.cpp">
+      <Filter>src\tests\journal_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\json_tests\json_tests.cpp">
       <Filter>src\tests\json_tests</Filter>
     </ClCompile>
@@ -1934,6 +1946,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\journal\journal.cpp">
+      <Filter>src\workshop\journal</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -2732,6 +2747,9 @@
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\journal_tests\journal_tests.h">
+      <Filter>src\tests\journal_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\json_tests\json_tests.h">
       <Filter>src\tests\json_tests</Filter>
     </ClInclude>
@@ -2881,6 +2899,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\journal\journal.h">
+      <Filter>src\workshop\journal</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

@@ -6,8 +6,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | --- | --- | --- | --- |
 | 0 | Stock (the standard library), the OS layer, jobs, self-test runner, ledgers, project files | A window cleared at 240 fps | In progress |
 | 1 | Vulkan layer, shader language with SPIR-V and a processor reference, frame graph, sprites, shapes, text, sound mixer | A small 2D game written directly against the engine | In progress |
-| 2 | World, reflection generator, build driver, live code, scenes, patterns, input actions, snapshots, replays | The same game as modules, changed while it runs | In progress |
-| 3 | Editor shell, viewport, hierarchy, inspector, content, undo, play in editor, actions, MCP, project hub, ship | A 2D game made in the editor and shipped | Not started |
+| 2 | World, reflection generator, build driver, live code, scenes, patterns, input actions, snapshots, replays | The same game as modules, changed while it runs | Done on Windows |
+| 3 | Editor shell, viewport, hierarchy, inspector, content, undo, play in editor, actions, MCP, project hub, ship | A 2D game made in the editor and shipped | In progress |
 | 4 | All of 2D: tiles, sprite and bone animation, 2D physics, 2D light and global light, pixel pipeline, makers, 2D importers, grain | A platformer with its level editor inside, and a falling-sand roguelite | Not started |
 | 5 | 3D core: import, materials, lights, shadows, animation, 3D physics, navigation, AI, spatial sound, post; the 2D and 3D mix | A pixel action RPG lit by 3D lights | Not started |
 | 6 | Big renderer: virtual geometry, virtual shadows, global light, ray tracing, upscaler, path tracer and baker, effects graph, water, sky, terrain, stylized | An open-world vista inside budget | Not started |
@@ -140,3 +140,14 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Reflection: tokens, preprocessor lines, constant expressions | Done |
 | Reflection: declaration reader | Done |
 | Reflection: model and checks, generated registration and glue, `lathe reflect` | Done |
+
+## Stage 3
+
+| Piece | State |
+| --- | --- |
+| Journal: operations with their inverse, transactions, undo and redo, the saved point | Done |
+| Actions: the registry and its doors (menu, shortcut, finder, MCP tool, command, undo step) | Not started |
+| Interface system: nodes, layout, style, input, paint, widgets | Not started |
+| Shell: docking, menus, finder, shortcuts, workspaces, project hub | Not started |
+| Views: scene, game, hierarchy, inspector, content, console, code errors | Not started |
+| Play in the editor, MCP server, ship | Not started |

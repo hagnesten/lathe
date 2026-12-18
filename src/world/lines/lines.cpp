@@ -286,6 +286,79 @@ bool world::scene_read ( world& into, const char* letters, int32_t size, stock::
 
 bool world::scene_read_scene ( world& into, const char* letters, int32_t size, uint32_t scene, stock::text& why ) {
 
+	return scene_read_with ( into, letters, size, scene, false, why );
+
+}
+
+bool world::scene_apply ( world& into, uint32_t scene, const char* letters, int32_t size, stock::text& why ) {
+
+	stock::writer whole;
+
+	whole.add ( "lathe scene 1\n" ).add ( letters, size );
+
+	return scene_read_with ( into, whole.get ( ), whole.size ( ), scene, true, why );
+
+}
+
+void world::scene_write_component ( const world& in, entity one, int32_t type, stock::lines_writer& out ) {
+
+	const type_record* record = types_at ( in.types, type );
+
+	if ( !record || !world_has ( in, one, type ) )
+		return;
+
+	uint64_t key = scene_key ( in, one );
+	const uint8_t* cell = world_read ( in, one, type );
+
+	if ( !cell || record->fields.empty ( ) ) {
+
+		stock::lines_reference ( out, key );
+		stock::lines_word ( out, record->name.get ( ) );
+		stock::lines_end ( out );
+
+		return;
+
+	}
+
+	for ( const field_record& field : record->fields ) {
+
+		stock::writer path;
+
+		path.add ( record->name ).letter ( '.' ).add ( field.name );
+		stock::lines_reference ( out, key );
+		stock::lines_word ( out, path.get ( ) );
+		scene_write_field ( in, field, cell + field.offset, out );
+		stock::lines_end ( out );
+
+	}
+
+}
+
+void world::scene_write_entity ( const world& in, entity one, stock::lines_writer& out ) {
+
+	stock::list < int32_t > saved;
+
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
+		if ( scene_saved ( in, type ) && world_has ( in, one, type ) )
+			saved.push ( type );
+
+	stock::sort_stable ( saved, [ & ] ( int32_t a, int32_t b ) {
+
+		return in.types.types [ a ].name < in.types.types [ b ].name;
+
+	} );
+
+	stock::lines_reference ( out, scene_key ( in, one ) );
+	stock::lines_word ( out, "entity" );
+	stock::lines_end ( out );
+
+	for ( int32_t type : saved )
+		scene_write_component ( in, one, type, out );
+
+}
+
+bool world::scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, stock::text& why ) {
+
 	stock::lines_document document;
 
 	if ( !stock::lines_read ( letters, size, document ) ) {
@@ -304,8 +377,11 @@ bool world::scene_read_scene ( world& into, const char* letters, int32_t size, u
 	reader.document = &document;
 	reader.into = &into;
 	reader.scene = scene;
+	reader.existing = existing;
 
-	if ( scene != SCENE_NONE )
+	if ( existing )
+		scene_index ( into, reader.ids );
+	else if ( scene != SCENE_NONE )
 		scene_index ( into, reader.loaded );
 
 	if ( stock::lines_count ( document ) == 0 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "scene" ) || !stock::lines_token_at ( document, 0, 2 ) || stock::lines_token_at ( document, 0, 2 )->integer != SCENE_VERSION ) {
@@ -343,6 +419,24 @@ bool world::scene_read_scene ( world& into, const char* letters, int32_t size, u
 
 		if ( cell )
 			stock::bytes_copy ( cell + link.offset, target, 8 );
+
+	}
+
+	if ( existing ) {
+
+		for ( entity child : reader.touched ) {
+
+			entity parent = hierarchy_parent ( into, child );
+
+			if ( !parent.valid ( ) )
+				continue;
+
+			hierarchy_unlist ( into, parent, child );
+			hierarchy_list ( into, parent, child, hierarchy_order ( into, child ) );
+
+		}
+
+		return true;
 
 	}
 
@@ -398,6 +492,18 @@ bool world::scene_read_lines ( scene_reader& reader ) {
 			return scene_fail ( reader, "a type that is not registered for scenes" );
 
 		const type_record& record = into.types.types [ type ];
+
+		if ( reader.existing && type == into.types.parent && !reader.unlisted.has ( holder ) ) {
+
+			entity before = hierarchy_parent ( into, holder );
+
+			if ( before.valid ( ) )
+				hierarchy_unlist ( into, before, holder );
+
+			reader.unlisted.push ( holder );
+
+		}
+
 		uint8_t* cell = world_has ( into, holder, type ) ? world_write ( into, holder, type ) : world_add ( into, holder, type );
 
 		if ( dot < 0 ) {
@@ -448,8 +554,14 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 
 	const entity* known = reader.ids.find ( id );
 
-	if ( known )
+	if ( known ) {
+
+		if ( reader.existing && !reader.touched.has ( *known ) )
+			reader.touched.push ( *known );
+
 		return *known;
+
+	}
 
 	if ( reader.scene != SCENE_NONE && ( id == 0 || reader.loaded.find ( id ) ) )
 		return entity ( );
@@ -457,6 +569,9 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 	entity made = world_create ( *reader.into );
 
 	reader.ids.set ( id, made );
+
+	if ( reader.existing )
+		reader.touched.push ( made );
 
 	if ( reader.scene != SCENE_NONE ) {
 

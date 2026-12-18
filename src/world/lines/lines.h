@@ -27,8 +27,11 @@ namespace world {
 		const stock::lines_document* document = nullptr;
 		world* into = nullptr;
 		uint32_t scene = SCENE_NONE;
+		bool existing = false;
 		stock::table < uint64_t, entity > ids;
 		stock::table < uint64_t, entity > loaded;
+		stock::list < entity > touched;
+		stock::list < entity > unlisted;
 		stock::list < scene_link > links;
 		int32_t line = 0;
 		int32_t token = 0;
@@ -58,6 +61,14 @@ namespace world {
 	void scene_index ( const world& in, stock::table < uint64_t, entity >& out );
 
 	bool scene_read_scene ( world& into, const char* letters, int32_t size, uint32_t scene, stock::text& why );
+
+	void scene_write_component ( const world& in, entity one, int32_t type, stock::lines_writer& out );
+
+	void scene_write_entity ( const world& in, entity one, stock::lines_writer& out );
+
+	bool scene_apply ( world& into, uint32_t scene, const char* letters, int32_t size, stock::text& why );
+
+	bool scene_read_with ( world& into, const char* letters, int32_t size, uint32_t scene, bool existing, stock::text& why );
 
 	void scene_write_values ( const world& in, const type_record& record, const uint8_t* cell, stock::lines_writer& out );
 
