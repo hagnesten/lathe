@@ -98,6 +98,23 @@ int32_t world::table_column_of ( const table& of, int32_t type ) {
 
 }
 
+int32_t world::table_chunk_make ( table& into, uint64_t tick ) {
+
+	table_chunk made;
+
+	made.block = stock::allocate ( into.chunk_bytes + 64, stock::memory_tag::WORLD );
+
+	if ( !made.block )
+		return -1;
+
+	made.memory = reinterpret_cast < uint8_t* > ( ( reinterpret_cast < uintptr_t > ( made.block ) + 63 ) & ~static_cast < uintptr_t > ( 63 ) );
+	made.written.fill ( into.columns.count ( ), tick );
+	into.chunks.push ( stock::move ( made ) );
+
+	return into.chunks.count ( ) - 1;
+
+}
+
 bool world::table_push ( const type_registry& registry, table& into, entity which, uint64_t tick, int32_t& chunk, int32_t& row ) {
 
 	chunk = -1;
@@ -114,21 +131,11 @@ bool world::table_push ( const type_registry& registry, table& into, entity whic
 
 	}
 
-	if ( chunk < 0 ) {
+	if ( chunk < 0 )
+		chunk = table_chunk_make ( into, tick );
 
-		table_chunk made;
-
-		made.block = stock::allocate ( into.chunk_bytes + 64, stock::memory_tag::WORLD );
-
-		if ( !made.block )
-			return false;
-
-		made.memory = reinterpret_cast < uint8_t* > ( ( reinterpret_cast < uintptr_t > ( made.block ) + 63 ) & ~static_cast < uintptr_t > ( 63 ) );
-		made.written.fill ( into.columns.count ( ), tick );
-		into.chunks.push ( stock::move ( made ) );
-		chunk = into.chunks.count ( ) - 1;
-
-	}
+	if ( chunk < 0 )
+		return false;
 
 	table_chunk& place = into.chunks [ chunk ];
 

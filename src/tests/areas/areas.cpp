@@ -38,6 +38,7 @@
 #include "tests/shade_processor_tests/shade_processor_tests.h"
 #include "tests/shade_spirv_tests/shade_spirv_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
+#include "tests/snapshots_tests/snapshots_tests.h"
 #include "tests/sound_tests/sound_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
@@ -92,6 +93,7 @@ void tests::areas_add ( suite& into ) {
 	shade_processor_tests ( into );
 	shade_spirv_tests ( into );
 	shapes_tests ( into );
+	snapshots_tests ( into );
 	sound_tests ( into );
 	spawn_tests ( into );
 	sprites_tests ( into );

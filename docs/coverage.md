@@ -38,10 +38,10 @@ States: Done, Partial, Missing, Later.
 | Events, timers, tick-side state machines | Partial | `src/world/events`, `src/world/resources` | Events read in the phase after they are written, and resources ([manual](manual/world.md#resources-and-events)): `world_resources_and_events`. Timers and state machines are missing. |
 | Patterns: nesting, overrides, variants, apply and revert | Missing | | |
 | Scenes: text files with stable ids, several loaded at once | Missing | | |
-| Snapshots: copy, diff, restore | Missing | | |
+| Snapshots: copy, diff, restore | Partial | `src/world/snapshots` | Copy, restore, tick-state hash, row diffs and the ring ([manual](manual/world.md#snapshots)): `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`, `snapshots_compare_finds_changed_rows`, `snapshots_rewind_and_replay`. Copying only the arrays written since a base snapshot is missing. |
 | Rewind as a game feature and as a debugger | Missing | | |
 | Replays with a state hash per tick | Partial | `samples/ember/replay`, `samples/ember/arena` | Ember ([manual](manual/samples.md#ember)): `ember_arena_is_deterministic`, `ember_replay_round_trips`, `ember_replay_refuses_damaged_files`, `ember_random_input_keeps_the_arena_sane`; the recorded run's final hash is a constant checked in debug and release. The world's replays with a hash every tick come in stage 2. |
-| Several worlds in one process | Missing | | |
+| Several worlds in one process | Partial | `src/world/world` | A world holds no global state; tests run many side by side and restore one world's snapshot into another: `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`. A server and clients sharing one editor process come with networking. |
 
 ## Game code
 

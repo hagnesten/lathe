@@ -47,6 +47,8 @@ namespace world {
 
 	int32_t table_column_of ( const table& of, int32_t type );
 
+	int32_t table_chunk_make ( table& into, uint64_t tick );
+
 	bool table_push ( const type_registry& registry, table& into, entity which, uint64_t tick, int32_t& chunk, int32_t& row );
 
 	entity table_remove ( table& from, int32_t chunk, int32_t row );

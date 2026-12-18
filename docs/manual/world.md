@@ -1,6 +1,6 @@
 # The world
 
-`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule. Snapshots, links and transforms, and the stored forms come next.
+`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule, and snapshots. Links and transforms, the store for buffers and texts, and the stored forms come next.
 
 ## Type records
 
@@ -91,6 +91,19 @@ The phases are `INPUT`, `BEFORE_TICK`, `TICK`, `AFTER_TICK`, `FRAME` and `DRAW`.
 `schedule_run_phase ( schedule, world, phase, pool )` moves the world's change tick on, makes last phase's events readable, gives each system its own command list keyed by its place in the phase, and runs the systems: with a job pool, as a task graph in which a system waits only for earlier systems that write what it touches or touch what it writes, so the result is exactly the one running them one after another gives; without one, one by one. At the end of the phase every system's commands are applied together in that order: the sync point. `schedule_tick` runs the three tick phases.
 
 A test runs twelve systems over 3,000 entities for 30 ticks on eight workers and alone, and checks the two worlds hash the same.
+## Snapshots
+
+`src/world/snapshots` copies, restores, hashes and compares whole worlds.
+
+| Call | Does |
+| --- | --- |
+| `snapshot_take ( world, snapshot )` | Copies every chunk of every table with its write ticks, the entity table with its free list, resources, pending events and the change tick |
+| `snapshot_restore ( world, snapshot )` | Puts it all back. Tables are found by their sets of types, so a snapshot also restores into a fresh world with the same types registered; tables that were empty in the snapshot are emptied. Ids handed out afterwards are the ones the original would have handed out |
+| `snapshot_hash ( world )` | A 64-bit hash of tick state only: entity slots and the free list, then each table with rows in table and chunk order, its entity ids and its `TICK` components through their data ranges only, `TICK` resources and pending events. Padding and `FRAME` components never reach it |
+| `snapshot_compare ( world, before, after, diff )` | The cells that differ between two snapshots, as rows per table, chunk and component (column -1 is the entity ids), and whether the entity table or resources changed |
+| `ring_start`, `ring_push`, `ring_back ( ring, ticks )` | A ring of the last N snapshots; `ring_back ( ring, 0 )` is the newest |
+
+Restoring a snapshot from N ticks ago and running the same ticks again reaches the same hash; a test checks this. A system's own variables, and a query's last-run tick, are not in the world, so anything a system needs after a rewind belongs in a resource.
 ## Tests
 
-`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`.
+`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`, `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`, `snapshots_compare_finds_changed_rows`, `snapshots_rewind_and_replay`.

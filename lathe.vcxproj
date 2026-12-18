@@ -250,6 +250,7 @@
     <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
+    <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
@@ -270,6 +271,7 @@
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
     <ClCompile Include="src\world\schedule\schedule.cpp" />
+    <ClCompile Include="src\world\snapshots\snapshots.cpp" />
     <ClCompile Include="src\world\tables\tables.cpp" />
     <ClCompile Include="src\world\types\types.cpp" />
     <ClCompile Include="src\world\world\world.cpp" />
@@ -522,6 +524,7 @@
     <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
+    <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
@@ -542,6 +545,7 @@
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\resources\resources.h" />
     <ClInclude Include="src\world\schedule\schedule.h" />
+    <ClInclude Include="src\world\snapshots\snapshots.h" />
     <ClInclude Include="src\world\tables\tables.h" />
     <ClInclude Include="src\world\types\types.h" />
     <ClInclude Include="src\world\world\world.h" />

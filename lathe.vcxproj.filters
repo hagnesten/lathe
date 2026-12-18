@@ -895,6 +895,9 @@
     <Filter Include="src\tests\shapes_tests">
       <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\snapshots_tests">
+      <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
     </Filter>
@@ -957,6 +960,9 @@
     </Filter>
     <Filter Include="src\world\schedule">
       <UniqueIdentifier>{457D7C1A-4B51-6517-0ACB-BB9D10C60848}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\snapshots">
+      <UniqueIdentifier>{DCD45823-C11D-6622-4A98-8B4A1A763F99}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
@@ -1638,6 +1644,9 @@
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
       <Filter>src\tests\shapes_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
+      <Filter>src\tests\snapshots_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
     </ClCompile>
@@ -1697,6 +1706,9 @@
     </ClCompile>
     <ClCompile Include="src\world\schedule\schedule.cpp">
       <Filter>src\world\schedule</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\snapshots\snapshots.cpp">
+      <Filter>src\world\snapshots</Filter>
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
@@ -2450,6 +2462,9 @@
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
       <Filter>src\tests\shapes_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
+      <Filter>src\tests\snapshots_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>
     </ClInclude>
@@ -2509,6 +2524,9 @@
     </ClInclude>
     <ClInclude Include="src\world\schedule\schedule.h">
       <Filter>src\world\schedule</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\snapshots\snapshots.h">
+      <Filter>src\world\snapshots</Filter>
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>
