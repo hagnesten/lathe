@@ -21,7 +21,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | --- | --- | --- | --- | --- | --- |
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
-| Programming model | 52 | 0 | 3 | 49 | 0 |
+| Programming model | 52 | 0 | 17 | 35 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 7 | 17 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 46 | 715 | 31 |
+| Total | 799 | 7 | 60 | 701 | 31 |
 
 ## Editor: shell and views
 
@@ -145,13 +145,13 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Job system | C# Job System | Tasks System | Work-stealing jobs, parallel loops, fixed merge order (6.1) | Missing | |
 | Automatic threading of game code | Entities system scheduling | Mass processors | Systems are scheduled across cores from what their signatures read and write (5) | Missing | |
 | High-performance compiled code | Burst | - | Game code is native clang code, whole-program optimized when shipped (5) | Missing | |
-| Reflection | C# reflection, Unity Properties | Reflection System: UCLASS, UPROPERTY, UFUNCTION, Unreal Header Tool | Reflection generator over attributes; no macros in user code (5) | Missing | |
-| Field attributes | SerializeField, Range, Tooltip and others | Property and metadata specifiers | Field attributes for ranges, units, tips, replication, save and rename history (5) | Missing | |
-| Object serialization | Script serialization | UObject serialization | World chunks written and read with field-by-field migration (3.1) | Missing | |
+| Reflection | C# reflection, Unity Properties | Reflection System: UCLASS, UPROPERTY, UFUNCTION, Unreal Header Tool | Reflection generator over attributes; no macros in user code (5). The reader, the model with its checks and the generated registration are built ([manual](manual/reflect.md)); the editor's use of the type records is missing | Partial | `generator_model_reads_a_module`, `generator_emits_registration_and_glue` |
+| Field attributes | SerializeField, Range, Tooltip and others | Property and metadata specifiers | Field attributes for ranges, units, tips, replication, save and rename history (5). Rename history (`was`) works; ranges, units, tips, replication and save are read and checked but not used yet | Partial | `generator_model_reads_a_module`, `live_converts_changed_components` |
+| Object serialization | Script serialization | UObject serialization | World chunks written and read with field-by-field migration (3.1). The binary form with migration by field name, and scenes as lines, are built | Partial | `binary_round_trips_a_world`, `binary_converts_changed_layouts`, `scene_lines_round_trip_a_world` |
 | Memory management for game objects | Garbage collector, incremental collection | Garbage collection, smart pointer library | No collector: the engine owns all state in chunks; ids carry a generation (3.1, 6.2) | Missing | |
-| Object references | Object references, instance ids | Object pointers, weak and soft references | Entity links and asset handles that survive a copy; a link to a dead entity reads as none (3.1) | Missing | |
-| Events and delegates | UnityEvent, C# events, SendMessage | Delegates, Event Dispatchers | Typed event queues read in a fixed order (6.2) | Missing | |
-| Update order | Event function execution order, Script Execution Order | Tick groups, Actor Ticking | Schedule: phases, declared before and after, order by data use (6.2) | Missing | |
+| Object references | Object references, instance ids | Object pointers, weak and soft references | Entity links and asset handles that survive a copy; a link to a dead entity reads as none (3.1). Entity links survive saves, scenes and patterns; asset handles are missing | Partial | `scene_lines_round_trip_a_world`, `patterns_place_trees`, `links_refuse_loops_and_read_dead_as_none` |
+| Events and delegates | UnityEvent, C# events, SendMessage | Delegates, Event Dispatchers | Typed event queues read in a fixed order (6.2). Built, and used from game code through the SDK; timers on events are missing | Partial | `modules_run_systems_through_the_sdk`, `driver_draws_and_plays_through_the_sdk` |
+| Update order | Event function execution order, Script Execution Order | Tick groups, Actor Ticking | Schedule: phases, declared before and after, order by data use (6.2). Built, with order read from system attributes; splitting one system across cores is missing | Partial | `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_on_jobs_matches_one_by_one` |
 | Custom main loop | PlayerLoop | - | Phases and the system graph are data a module can extend (6.2) | Missing | |
 | Fixed time step | FixedUpdate, Time settings | Fixed tick, Physics Sub-Stepping | Two clocks: a fixed tick and a per-frame clock that interpolates (3.2) | Missing | |
 | Time scale and pause | Time.timeScale | Time dilation, pause | Tick rate, pause and time scale are per world (3.2, new for time scale) | Missing | |
@@ -159,17 +159,17 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Asynchronous code | Awaitable | Tasks, async loading | Jobs with fibers for waits (6.1) | Missing | |
 | Timers | Invoke, InvokeRepeating | Gameplay Timers | Timers that save and rewind with the world (6.2) | Missing | |
 | Value-over-time graphs | - | Blueprint Timelines | Property clips played by the animation system (6.8) | Missing | |
-| One-per-world services | - | Programming Subsystems, Game Instance | Resources: one instance per world, kept across scene loads (5) | Missing | |
-| Code modules | Assembly definitions | Modules | A game is a set of modules: DLLs in development, one executable when shipped (5) | Missing | |
-| Build tool for game code | Script compilation pipeline | UnrealBuildTool | `lathe build`: generator, clang and lld, changed files only (5) | Missing | |
-| IDE support | Visual Studio, Rider and VS Code integration | Visual Studio, Rider, VS Code and Xcode setup, UnrealVS | `compile_commands.json`, a Visual Studio project and debugger settings (5) | Missing | |
+| One-per-world services | - | Programming Subsystems, Game Instance | Resources: one instance per world, kept across scene loads (5). Resources are built and kept through live swaps; keeping them across scene changes comes with scene changes | Partial | `modules_run_systems_through_the_sdk`, `live_swaps_code_and_keeps_state` |
+| Code modules | Assembly definitions | Modules | A game is a set of modules: DLLs in development, one executable when shipped (5). Modules as DLLs are built; the single shipped executable is missing | Partial | `driver_builds_loads_and_runs_a_module` |
+| Build tool for game code | Script compilation pipeline | UnrealBuildTool | `lathe build`: generator, clang and lld, changed files only (5). Built ([manual](manual/build.md)); the editor's build view is missing | Partial | `driver_builds_only_what_changed`, `driver_reports_errors_with_places` |
+| IDE support | Visual Studio, Rider and VS Code integration | Visual Studio, Rider, VS Code and Xcode setup, UnrealVS | `compile_commands.json`, a Visual Studio project and debugger settings (5). Both files are written with every build, and modules link with debug information; Rider and VS Code settings are missing | Partial | `driver_writes_compile_commands_and_a_project` |
 | New code from templates | Script templates | C++ Class Wizard | `lathe new component`, `system`, `behavior`, `module` (5) | Missing | |
-| Code reload while running | Domain reload, Hot Reload of scripts in Play mode | Live Coding, Hot Reload | Live code: a one-file change runs in under a second with state kept (5) | Missing | |
-| Compile errors in the editor | Console errors, Safe Mode | Compiler Results, Live Coding log | Code errors view with jump to the developer's editor; old code keeps running (5, 6.18) | Missing | |
+| Code reload while running | Domain reload, Hot Reload of scripts in Play mode | Live Coding, Hot Reload | Live code: a one-file change runs in under a second with state kept (5). Built and used on Ember as modules ([manual](manual/live.md)); the one-second budget test on a large project is missing | Partial | `live_swaps_code_and_keeps_state`, `ember_modules_change_while_running` |
+| Compile errors in the editor | Console errors, Safe Mode | Compiler Results, Live Coding log | Code errors view with jump to the developer's editor; old code keeps running (5, 6.18). Errors come back as records with file, line and column and the old code keeps running; the editor view is missing | Partial | `driver_reports_errors_with_places`, `live_keeps_running_code_when_a_build_fails` |
 | Debugging game code | C# debugging | C++ debugging, Blueprint Debugger | The developer's native debugger; rewind as a debugger (5, 6.2) | Missing | |
 | Build flags and symbols | Scripting symbols, conditional compilation | Build configurations, target rules | Flags per module and per target in the project file (5, new) | Missing | |
 | Unused code removal | Managed code stripping | Linker dead stripping | Whole-program link drops unused code (5) | Missing | |
-| Code analysis | Roslyn analyzers, source generators | Static Code Analysis, Include What You Use, Clang Sanitizers | The generator's checks on components and systems; clang analyzers and sanitizers on development builds (5, new) | Missing | |
+| Code analysis | Roslyn analyzers, source generators | Static Code Analysis, Include What You Use, Clang Sanitizers | The generator's checks on components and systems; clang analyzers and sanitizers on development builds (5, new). The generator's checks are built; analyzers and sanitizers are missing | Partial | `generator_model_reports_mistakes` |
 | Standard library use | .NET class libraries | C++ standard library, limited | Off by default; a module can opt in and gives up the fast build and identical tick for its own code (5) | Missing | |
 | Settings files | ProjectSettings assets | Configuration Files | Settings as text files per project and per user (6.1, 6.20) | Missing | |
 | Console variables | - | Console Variables and Commands | Console commands and settings, in editor and game (6.20) | Missing | |
@@ -178,7 +178,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Asset references in code | Direct references, AssetReference | Hard and soft object references, TSubclassOf | Asset handles by id; a handle is valid at once and the data arrives when read (6.17) | Missing | |
 | Asynchronous asset loading | Addressables async loading, Resources.LoadAsync | Asynchronous Asset Loading | Async reads on jobs; handles are counted and unloaded after a grace time (6.1, 6.17) | Missing | |
 | Asynchronous scene loading | SceneManager.LoadSceneAsync | Asynchronous Level Loading | Several scenes loaded at once; scene streaming (6.2, 6.15) | Missing | |
-| Renames that keep data | FormerlySerializedAs | Core Redirects | Rename history attribute on fields and types (5) | Missing | |
+| Renames that keep data | FormerlySerializedAs | Core Redirects | Rename history attribute on fields and types (5). Field renames with `[[lathe::was]]` keep data through saves and live swaps; type renames are missing | Partial | `binary_converts_changed_layouts`, `live_converts_changed_components` |
 | Data validation | OnValidate | Data Validation | Validation rules in the asset database (6.17) | Missing | |
 | Web requests | UnityWebRequest | HTTP module | HTTP client on Lathe's own sockets and encryption (6.1, 6.14, new) | Missing | |
 | Random numbers | Random | Random streams | Seeded random streams per system (3.2). PCG32 streams with unbiased ranges are built in `stock/numbers/random`; one stream per system comes with the world | Partial | `random_follows_the_pcg_reference`, `random_draws_are_fair_and_in_range` |

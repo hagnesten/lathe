@@ -37,6 +37,7 @@
     <ClCompile Include="src\code\build\depends\depends.cpp" />
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
     <ClCompile Include="src\code\build\driver\driver.cpp" />
+    <ClCompile Include="src\code\build\projects\projects.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\code\live\checks\checks.cpp" />
     <ClCompile Include="src\code\live\screen\screen.cpp" />
@@ -329,6 +330,7 @@
     <ClInclude Include="src\code\build\depends\depends.h" />
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />
     <ClInclude Include="src\code\build\driver\driver.h" />
+    <ClInclude Include="src\code\build\projects\projects.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\live\checks\checks.h" />
     <ClInclude Include="src\code\live\screen\screen.h" />

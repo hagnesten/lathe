@@ -1,6 +1,7 @@
 #include "code/build/driver/driver.h"
 #include "code/build/depends/depends.h"
 #include "code/build/diagnostics/diagnostics.h"
+#include "code/build/projects/projects.h"
 #include "code/reflect/gather/gather.h"
 #include "code/reflect/emit/emit.h"
 #include "os/files/files/files.h"
@@ -74,6 +75,9 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 	stock::list < int32_t > waiting;
 
+	out.library = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".dll" ).get ( ) ) );
+	out.symbols = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".pdb" ).get ( ) ) );
+
 	for ( int32_t i = 0; i < out.units.count ( ); i++ ) {
 
 		build_unit& unit = out.units [ i ];
@@ -100,6 +104,8 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 		waiting.push ( i );
 
 	}
+
+	projects_write ( tools, asked, out );
 
 	for ( int32_t first = 0; first < waiting.count ( ); first += BUILD_AT_ONCE ) {
 
@@ -175,8 +181,6 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 	stock::list < stock::text > arguments;
 	stock::list < stock::text > inputs;
 
-	out.library = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".dll" ).get ( ) ) );
-	out.symbols = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".pdb" ).get ( ) ) );
 	build_link_arguments ( asked, out, arguments );
 
 	for ( const build_unit& unit : out.units )

@@ -35,6 +35,8 @@ namespace tests {
 
 	void driver_draws_and_plays_through_the_sdk ( check& report );
 
+	void driver_writes_compile_commands_and_a_project ( check& report );
+
 	const char* driver_header ( );
 
 	const char* driver_code ( bool doubled );

@@ -52,6 +52,9 @@
     <Filter Include="src\code\build\driver">
       <UniqueIdentifier>{F2013355-7C5B-E9E2-F9A9-557E4B10DD62}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\projects">
+      <UniqueIdentifier>{F5439CD8-8292-1C59-F565-64DB0A1EDA35}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
     </Filter>
@@ -1146,6 +1149,9 @@
     <ClCompile Include="src\code\build\driver\driver.cpp">
       <Filter>src\code\build\driver</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\build\projects\projects.cpp">
+      <Filter>src\code\build\projects</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
     </ClCompile>
@@ -2017,6 +2023,9 @@
     </ClInclude>
     <ClInclude Include="src\code\build\driver\driver.h">
       <Filter>src\code\build\driver</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\projects\projects.h">
+      <Filter>src\code\build\projects</Filter>
     </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>

@@ -64,6 +64,17 @@ A module is built freestanding: `-ffreestanding -nostdinc -fno-exceptions -fno-r
 
 Each object has two files beside it: clang's dependency list (`.o.d`) and a stamp holding a hash of the exact command (`.o.stamp`). An object is up to date when it exists, its stamp matches the command it would be built with now, and nothing it depends on, its source and every header it included, is newer. The library is linked again only when an object changed, it is missing, or its link command changed. Changing an option such as `--release` builds everything again. `--verbose` prints every command run.
 
+### Your own editor and debugger
+
+Every build also writes two files into the build folder, only when their text changes:
+
+| File | For |
+| --- | --- |
+| `compile_commands.json` | Editors and tools that read the clang compilation database: each file with its folder, its object and the exact clang command |
+| `<module>.vcxproj` | Visual Studio: a makefile project whose build runs `lathe build` with the same files and folder, lists the module's files, and gives the SDK and the module's include folders and `LATHE_MODULE=1` to the editor's code help. Its id comes from the module's name, so it stays the same from build to build |
+
+The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded.
+
 ### Messages
 
 clang's and lld's messages come back as problems with file, line, column, level (error, warning or note) and text, the same as the generator's, so the editor and `lathe build` show them the same way:
@@ -75,4 +86,4 @@ lld-link: error: undefined symbol: void __cdecl game::helper(void)
 
 ## Tests
 
-`tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`, `driver_reads_dependency_files`, `driver_reads_clang_and_lld_diagnostics`, `driver_builds_loads_and_runs_a_module`, `driver_builds_only_what_changed`, `driver_reports_errors_with_places`. The tests that run clang are skipped, and say so, on a machine without it.
+`tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`, `driver_reads_dependency_files`, `driver_reads_clang_and_lld_diagnostics`, `driver_builds_loads_and_runs_a_module`, `driver_builds_only_what_changed`, `driver_reports_errors_with_places`, `driver_writes_compile_commands_and_a_project`. The tests that run clang are skipped, and say so, on a machine without it.

@@ -2,6 +2,9 @@
 #include "tests/build_tests/build_tests.h"
 #include "code/build/depends/depends.h"
 #include "code/build/diagnostics/diagnostics.h"
+#include "code/build/projects/projects.h"
+#include "stock/formats/json/json.h"
+#include "stock/formats/xml/xml.h"
 #include "code/loader/load/load.h"
 #include "code/loader/host/host.h"
 #include "world/resources/resources.h"
@@ -499,6 +502,64 @@ void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
 
 }
 
+void tests::driver_writes_compile_commands_and_a_project ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "driver_writes_compile_commands_and_a_project", tools, sdk, root ) )
+		return;
+
+	code::build_request asked;
+	code::build_result made;
+
+	build_write ( root, "game/game.h", driver_header ( ) );
+	build_write ( root, "game/game.cpp", driver_code ( false ) );
+	code::build_gather_folder ( stock::path_join ( root, "game" ), asked );
+	asked.name = stock::text ( "game" );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+	asked.debug_info = false;
+
+	report.expect ( code::build_module ( tools, asked, made ), "the module builds" );
+
+	stock::list < uint8_t > bytes;
+	stock::json_document commands;
+	bool read = os::file_load ( stock::path_join ( asked.folder, PROJECTS_COMMANDS ), bytes ) == os::file_error::NONE && stock::json_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), commands );
+	int32_t entries = 0;
+	bool shaped = read;
+
+	for ( int32_t i = 0; read && i < 8; i++ ) {
+
+		int32_t item = stock::json_item ( commands, 0, i );
+
+		if ( item < 0 )
+			break;
+
+		int32_t arguments = stock::json_member ( commands, item, "arguments" );
+		const char* file = stock::json_text_of ( commands, stock::json_member ( commands, item, "file" ) );
+		const char* clang = stock::json_text_of ( commands, stock::json_item ( commands, arguments, 0 ) );
+
+		shaped = shaped && file && stock::text ( file ).ends ( ".cpp" ) && clang && stock::text ( clang ).ends ( "clang.exe" ) && stock::json_member ( commands, item, "directory" ) >= 0;
+		entries++;
+
+	}
+
+	report.expect ( read && entries == 2 && shaped, "compile_commands.json lists both files with the exact clang command" );
+
+	stock::list < uint8_t > project_bytes;
+	stock::xml_document project;
+	bool parsed = os::file_load ( stock::path_join ( asked.folder, "game.vcxproj" ), project_bytes ) == os::file_error::NONE && stock::xml_read ( reinterpret_cast < const char* > ( project_bytes.data ( ) ), project_bytes.count ( ), project );
+	stock::text written ( reinterpret_cast < const char* > ( project_bytes.data ( ) ), project_bytes.count ( ) );
+
+	report.expect ( parsed && written.find ( "<ConfigurationType>Makefile</ConfigurationType>" ) >= 0 && written.find ( "<NMakeBuildCommandLine>" ) >= 0 && written.find ( "build game" ) >= 0, "a Visual Studio project that builds through lathe build" );
+	report.expect ( written.find ( "<ClCompile Include=" ) >= 0 && written.find ( "game.cpp" ) >= 0 && written.find ( "<ClInclude Include=" ) >= 0 && written.find ( "LATHE_MODULE=1" ) >= 0, "with the module's files and the SDK for the editor's code help" );
+	report.expect ( code::projects_guid ( stock::text ( "game" ) ) == code::projects_guid ( stock::text ( "game" ) ).get ( ) && code::projects_guid ( stock::text ( "game" ) ).size ( ) == 38 && !( code::projects_guid ( stock::text ( "game" ) ) == code::projects_guid ( stock::text ( "other" ) ) ), "the project's id is the same on every build and differs between modules" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::driver_tests ( suite& into ) {
 
 	into.add ( "driver_reads_dependency_files", driver_reads_dependency_files );
@@ -507,5 +568,6 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
 	into.add ( "driver_draws_and_plays_through_the_sdk", driver_draws_and_plays_through_the_sdk );
+	into.add ( "driver_writes_compile_commands_and_a_project", driver_writes_compile_commands_and_a_project );
 
 }

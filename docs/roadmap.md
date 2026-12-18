@@ -128,7 +128,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | World: replays with a hash every tick | Done |
 | Build driver: tool finding and `lathe doctor` | Done |
 | Build driver: compile and link a module, incremental builds, diagnostics, `lathe build` | Done |
-| Build driver: compile commands and IDE project files | Not started |
+| Build driver: compile commands and IDE project files | Done |
 | Module loader: load, register, run | Done |
 | Module loader: stop, swap while running, roll back | Done |
 | Live code: watching files and building in the background | Done |
