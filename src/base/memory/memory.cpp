@@ -230,7 +230,7 @@ int64_t base::memory_bytes ( ) {
 
 const char* base::memory_tag_name ( memory_tag tag ) {
 
-	const char* names [ static_cast < int32_t > ( memory_tag::COUNT ) ] = { "general", "list", "text", "map", "arena", "pool", "files", "jobs", "proof" };
+	const char* names [ static_cast < int32_t > ( memory_tag::COUNT ) ] = { "general", "list", "text", "map", "arena", "pool", "files", "jobs", "proof", "data", "math", "window", "input", "sound", "net", "gpu", "shade", "world", "code", "render", "assets", "editor" };
 
 	return names [ static_cast < int32_t > ( tag ) ];
 

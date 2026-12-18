@@ -23,6 +23,19 @@ namespace base {
 		FILES,
 		JOBS,
 		PROOF,
+		DATA,
+		MATH,
+		WINDOW,
+		INPUT,
+		SOUND,
+		NET,
+		GPU,
+		SHADE,
+		WORLD,
+		CODE,
+		RENDER,
+		ASSETS,
+		EDITOR,
 		COUNT
 
 	};
