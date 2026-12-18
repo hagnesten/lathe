@@ -14,10 +14,11 @@ namespace tests {
 		float ambient [ 4 ] = { };
 		float width = 0.0f;
 		stock::list < graphics::flat_light > lights;
+		stock::list < float > points;
 
 	};
 
-	void lighting_record ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, float width, float height );
+	void lighting_record ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height );
 
 	bool lighting_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
@@ -26,6 +27,16 @@ namespace tests {
 	void lighting_lights_come_from_the_world ( check& report );
 
 	void lighting_layer_multiplies_the_picture ( check& report );
+
+	bool lighting_inside ( const stock::list < double >& polygon, double x, double y );
+
+	bool lighting_half_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void lighting_shadows_stop_at_casters ( check& report );
+
+	void lighting_shadowed_lights_come_from_the_world ( check& report );
+
+	void lighting_shadowed_light_fills_only_its_polygon ( check& report );
 
 	void lighting_tests ( suite& into );
 

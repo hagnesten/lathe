@@ -53,10 +53,13 @@ A `light_2d` lights everything the engine draws in 2D: shapes, sprites and tile 
 | `color` | warm white | the light's color |
 | `intensity` | 1 | multiplies the color |
 | `radius` | 4 | how far a point light reaches, in units, times the entity's scale; it is full at its middle, half at half the radius and gone at the radius, along a smooth curve |
+| `shadows` | off | whether solid tile maps and 2D colliders cast shadows from this light |
 
 The light is gathered in a picture of its own the size of the view: cleared to the sum of the global lights, then each point light added as a soft spot. That picture multiplies what the engine drew, so pixel art keeps its own pixels and only grows darker or brighter by the light, and lights that overlap add. Game code draws after the engine, so text and other overlays it paints are not lit. A point light's color times its intensity counts up to 1 in each channel; for a brighter spot put two lights together.
 
-`samples/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps. The picture above is `lathe --editor --project samples/ledge/project/ledge.project --scene samples/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`.
+With `shadows` on, the light reaches only what it can see. The casters are every solid `tile_map_2d`, as the boxes its tiles merge into, and every `collider_2d` that is not a sensor: a box, a circle as an octagon, a capsule as its box. The light's lit area is found on the processor each frame by casting a ray toward each end of every caster edge within its reach, and a hair either side of it; the nearest hits, in angle order, outline what it lights. The light is drawn as a fan over that outline, with the same smooth falloff, so shadows are sharp-edged and fall straight away from the light. Each caster within the light's reach is lit on its own face too, so walls and floors catch the light instead of standing black against it. A light inside a caster, such as a lamp the hero carries, is not shut in by it.
+
+`samples/ledge/project/night.scene` is Ledge at night with a dim blue global light and four lamps that cast shadows. The picture above is `lathe --editor --project samples/ledge/project/ledge.project --scene samples/ledge/project/night.scene --view game --play-ticks 30 --shot docs/media/lights-2d.png --size 1920x1080 --reference`.
 
 ## Solids and 3D cameras
 

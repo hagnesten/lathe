@@ -52,6 +52,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 		sprites_end ( paint.glow );
 		sprites_end ( paint.multiply );
+		fans_end ( paint.fans );
 
 	}
 
@@ -73,6 +74,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	sprites_clear ( paint.crisp );
 	sprites_clear ( paint.glow );
 	sprites_clear ( paint.multiply );
+	fans_clear ( paint.fans );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scenes.clear ( );
@@ -634,7 +636,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
-bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, float x, float y, float width, float height ) {
+bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, const float* points, int32_t point_count, float x, float y, float width, float height ) {
 
 	float scale = canvas_scale ( paint );
 	int32_t wide = static_cast < int32_t > ( stock::round ( width * scale ) );
@@ -649,10 +651,10 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 		gpu::blend_desc multiplying = gpu::blend_multiply ( );
 
 		paint.lights_tried = true;
-		paint.lights_ready = sprites_begin ( paint.glow, paint.on, gpu::format::RGBA16_FLOAT, true, true, false, &adding ) && sprites_begin ( paint.multiply, paint.on, paint.format, true, true, false, &multiplying );
+		paint.lights_ready = sprites_begin ( paint.glow, paint.on, gpu::format::RGBA16_FLOAT, true, true, false, &adding ) && sprites_begin ( paint.multiply, paint.on, paint.format, true, true, false, &multiplying ) && fans_begin ( paint.fans, paint.on, gpu::format::RGBA16_FLOAT, adding );
 
 		if ( !paint.lights_ready )
-			paint.problem = paint.glow.problem.empty ( ) ? paint.multiply.problem : paint.glow.problem;
+			paint.problem = !paint.glow.problem.empty ( ) ? paint.glow.problem : !paint.multiply.problem.empty ( ) ? paint.multiply.problem : paint.fans.problem;
 
 	}
 
@@ -678,7 +680,9 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 	layer.target = target;
 	layer.width = wide;
 	layer.height = high;
+	layer.falloff = falloff;
 	layer.first = paint.glow.requests.count ( );
+	layer.fan_first = paint.fans.vertices.count ( );
 
 	for ( int32_t i = 0; lights && i < count; i++ ) {
 
@@ -691,6 +695,53 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 			continue;
 
 		canvas_place ( paint, one.center [ 0 ], one.center [ 1 ], cx, cy );
+
+		if ( one.count >= 3 && points && one.first >= 0 && one.first + one.count <= point_count ) {
+
+			float middle [ 2 ] = { cx - left, cy - top };
+			float middle_uv [ 2 ] = { 0.5f, 0.5f };
+			float span = one.radius * 2.0f * scale;
+			float tint [ 4 ] = { };
+
+			for ( int32_t c = 0; c < 4; c++ )
+				tint [ c ] = stock::clamp ( one.color [ c ], 0.0f, 1.0f );
+
+			if ( one.convex ) {
+
+				canvas_place ( paint, points [ one.first * 2 ], points [ one.first * 2 + 1 ], middle [ 0 ], middle [ 1 ] );
+				middle_uv [ 0 ] = ( middle [ 0 ] - cx ) / span + 0.5f;
+				middle_uv [ 1 ] = ( middle [ 1 ] - cy ) / span + 0.5f;
+				middle [ 0 ] -= left;
+				middle [ 1 ] -= top;
+
+			}
+
+			for ( int32_t p = one.convex ? 1 : 0; p < ( one.convex ? one.count - 1 : one.count ); p++ ) {
+
+				const float* from = points + ( one.first + p ) * 2;
+				const float* to = points + ( one.first + ( p + 1 ) % one.count ) * 2;
+				float a [ 2 ] = { };
+				float b [ 2 ] = { };
+				float uv_a [ 2 ] = { };
+				float uv_b [ 2 ] = { };
+
+				canvas_place ( paint, from [ 0 ], from [ 1 ], a [ 0 ], a [ 1 ] );
+				canvas_place ( paint, to [ 0 ], to [ 1 ], b [ 0 ], b [ 1 ] );
+				uv_a [ 0 ] = ( a [ 0 ] - cx ) / span + 0.5f;
+				uv_a [ 1 ] = ( a [ 1 ] - cy ) / span + 0.5f;
+				uv_b [ 0 ] = ( b [ 0 ] - cx ) / span + 0.5f;
+				uv_b [ 1 ] = ( b [ 1 ] - cy ) / span + 0.5f;
+				a [ 0 ] -= left;
+				a [ 1 ] -= top;
+				b [ 0 ] -= left;
+				b [ 1 ] -= top;
+				fans_triangle ( paint.fans, middle, a, b, middle_uv, uv_a, uv_b, tint );
+
+			}
+
+			continue;
+
+		}
 		spot.page = spots.texture;
 		spot.source [ 2 ] = static_cast < float > ( spots.width );
 		spot.source [ 3 ] = static_cast < float > ( spots.height );
@@ -707,6 +758,7 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 	}
 
 	layer.count = paint.glow.requests.count ( ) - layer.first;
+	layer.fan_count = paint.fans.vertices.count ( ) - layer.fan_first;
 	paint.layers.push ( layer );
 
 	sprite over;
@@ -736,7 +788,7 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 	if ( paint.layers.empty ( ) || !paint.lights_ready )
 		return true;
 
-	bool fine = sprites_prepare ( paint.glow );
+	bool fine = sprites_prepare ( paint.glow ) && fans_prepare ( paint.fans );
 
 	for ( const light_layer& layer : paint.layers ) {
 
@@ -767,6 +819,9 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 
 		if ( layer.count > 0 )
 			fine = sprites_draw_span ( paint.glow, list, camera, layer.first, layer.count );
+
+		if ( fine && layer.fan_count > 0 && layer.falloff >= 0 )
+			fine = fans_draw_span ( paint.fans, list, camera, paint.pictures.slots [ layer.falloff ].texture, layer.fan_first, layer.fan_count );
 
 		gpu::pass_end ( list );
 

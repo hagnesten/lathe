@@ -13,6 +13,9 @@ namespace graphics {
 		float center [ 2 ] = { 0.0f, 0.0f };
 		float radius = 1.0f;
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		int32_t first = 0;
+		int32_t count = 0;
+		bool convex = false;
 
 	};
 
@@ -22,6 +25,9 @@ namespace graphics {
 		int32_t target = -1;
 		int32_t first = 0;
 		int32_t count = 0;
+		int32_t fan_first = 0;
+		int32_t fan_count = 0;
+		int32_t falloff = -1;
 		int32_t width = 0;
 		int32_t height = 0;
 

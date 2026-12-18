@@ -35,6 +35,6 @@ namespace code {
 
 	void screen_picture ( void* given, const module_picture& one );
 
-	void screen_lights ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, float width, float height );
+	void screen_lights ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height );
 
 }

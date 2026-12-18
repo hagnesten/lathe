@@ -400,6 +400,7 @@ namespace lathe {
 		vector4 color = { 1.0f, 0.86f, 0.62f, 1.0f };
 		float intensity = 1.0f;
 		float radius = 4.0f;
+		bool shadows = false;
 
 	};
 

@@ -12,6 +12,7 @@
 #include "graphics/meshes/meshes.h"
 #include "graphics/post/post.h"
 #include "graphics/lighting/lighting.h"
+#include "graphics/fans/fans.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -89,6 +90,7 @@ namespace graphics {
 		gpu::format format = gpu::format::RGBA8_UNORM;
 		sprite_drawer glow;
 		sprite_drawer multiply;
+		fan_drawer fans;
 		bool lights_tried = false;
 		bool lights_ready = false;
 		stock::list < light_layer > layers;
@@ -150,7 +152,7 @@ namespace graphics {
 
 	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
 
-	bool canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, float x, float y, float width, float height );
+	bool canvas_lights ( canvas& paint, const float* ambient, const flat_light* lights, int32_t count, const float* points, int32_t point_count, float x, float y, float width, float height );
 
 	bool canvas_lights_render ( canvas& paint, gpu::commands list );
 

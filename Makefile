@@ -118,6 +118,7 @@ SOURCES = \
 	src/gpu/vulkan/surfaces/surfaces.cpp \
 	src/gpu/vulkan/table/table.cpp \
 	src/graphics/canvas/canvas.cpp \
+	src/graphics/fans/fans.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/graph/graph.cpp \
 	src/graphics/instances/instances.cpp \
@@ -251,6 +252,7 @@ SOURCES = \
 	src/play/picture/picture.cpp \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
+	src/play/shadowing/shadowing.cpp \
 	src/play/tiling/tiling.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
@@ -601,6 +603,7 @@ HEADERS = \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
 	src/graphics/canvas/canvas.h \
+	src/graphics/fans/fans.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/graph/graph.h \
 	src/graphics/instances/instances.h \
@@ -739,6 +742,7 @@ HEADERS = \
 	src/play/picture/picture.h \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
+	src/play/shadowing/shadowing.h \
 	src/play/tiling/tiling.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \

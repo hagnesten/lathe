@@ -1,6 +1,7 @@
 #include "play/drawing/drawing.h"
 #include "play/animating/animating.h"
 #include "play/tiling/tiling.h"
+#include "play/shadowing/shadowing.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/queries/queries.h"
@@ -156,16 +157,33 @@ void play::drawing_shapes ( world::system_context& context ) {
 	}
 
 	stock::list < graphics::flat_light > glows;
+	stock::list < float > outline;
 	float ambient [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-	if ( output->lights && drawing_lights_2d ( in, frame, ambient, glows ) )
-		output->lights ( output->given, ambient, glows.data ( ), glows.count ( ), static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	if ( output->lights && drawing_lights_2d ( in, frame, ambient, glows, outline ) )
+		output->lights ( output->given, ambient, glows.data ( ), glows.count ( ), outline.data ( ), outline.count ( ) / 2, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 
 }
 
-bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, float* ambient, stock::list < graphics::flat_light >& out ) {
+void play::drawing_points ( const drawing_frame& frame, const stock::list < double >& world_points, stock::list < float >& out ) {
+
+	for ( int32_t p = 0; p + 1 < world_points.count ( ); p += 2 ) {
+
+		out.push ( frame.left + frame.width * 0.5f + static_cast < float > ( ( world_points [ p ] - frame.x ) * frame.scale ) );
+		out.push ( frame.top + frame.height * 0.5f - static_cast < float > ( ( world_points [ p + 1 ] - frame.y ) * frame.scale ) );
+
+	}
+
+}
+
+bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, float* ambient, stock::list < graphics::flat_light >& out, stock::list < float >& points ) {
 
 	out.clear ( );
+	points.clear ( );
+
+	stock::list < shadow_edge > edges;
+	stock::list < double > polygon;
+	bool gathered = false;
 
 	if ( in.types.light_2d < 0 )
 		return false;
@@ -213,8 +231,66 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, flo
 			for ( int32_t c = 0; c < 3; c++ )
 				made.color [ c ] = color [ c ] * intensity;
 
-			if ( made.radius > 0.0f )
-				out.push ( made );
+			if ( !( made.radius > 0.0f ) )
+				continue;
+
+			if ( cell [ 28 ] != 0 ) {
+
+				if ( !gathered ) {
+
+					shadowing_edges ( in, edges );
+					gathered = true;
+
+				}
+
+				shadowing_polygon ( placed.position.x, placed.position.y, static_cast < double > ( radius * grow ), edges, polygon );
+				made.first = points.count ( ) / 2;
+				made.count = polygon.count ( ) / 2;
+				drawing_points ( frame, polygon, points );
+
+				double reach = static_cast < double > ( radius * grow );
+
+				for ( int32_t e = 0; e < edges.count ( ); ) {
+
+					int32_t caster = edges [ e ].caster;
+					int32_t end = e;
+					double low_x = edges [ e ].ax;
+					double high_x = edges [ e ].ax;
+					double low_y = edges [ e ].ay;
+					double high_y = edges [ e ].ay;
+
+					polygon.clear ( );
+
+					while ( end < edges.count ( ) && edges [ end ].caster == caster ) {
+
+						polygon.push ( edges [ end ].ax );
+						polygon.push ( edges [ end ].ay );
+						low_x = stock::min ( low_x, edges [ end ].ax );
+						high_x = stock::max ( high_x, edges [ end ].ax );
+						low_y = stock::min ( low_y, edges [ end ].ay );
+						high_y = stock::max ( high_y, edges [ end ].ay );
+						end++;
+
+					}
+
+					e = end;
+
+					if ( high_x < placed.position.x - reach || low_x > placed.position.x + reach || high_y < placed.position.y - reach || low_y > placed.position.y + reach )
+						continue;
+
+					graphics::flat_light lit = made;
+
+					lit.first = points.count ( ) / 2;
+					lit.count = polygon.count ( ) / 2;
+					lit.convex = true;
+					drawing_points ( frame, polygon, points );
+					out.push ( lit );
+
+				}
+
+			}
+
+			out.push ( made );
 
 		}
 

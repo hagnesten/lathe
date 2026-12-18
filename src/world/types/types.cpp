@@ -403,6 +403,7 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	lights.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
 	lights.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 20 ) );
 	lights.fields.push ( field_make ( "radius", field_kind::FLOAT32, 24 ) );
+	lights.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 28 ) );
 	lights.defaults.fill ( TYPES_LIGHT_2D_SIZE, 0 );
 	types_put_float ( lights.defaults, 4, 1.0f );
 	types_put_float ( lights.defaults, 8, 0.86f );

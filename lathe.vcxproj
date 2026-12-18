@@ -112,6 +112,7 @@
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
+    <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
@@ -242,6 +243,7 @@
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
+    <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
@@ -592,6 +594,7 @@
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
+    <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
@@ -734,6 +737,7 @@
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
+    <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
