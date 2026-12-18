@@ -64,6 +64,7 @@ namespace graphics {
 		float sun_color [ 3 ] = { 1.0f, 0.97f, 0.92f };
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
+		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
 		float shadow_matrix [ 16 ] = { };
 		bool shadow_ready = false;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
@@ -127,7 +128,7 @@ namespace graphics {
 
 	bool meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on );
 
-	void meshes_shadow_matrix ( const mesh_light& light, float* out );
+	void meshes_shadow_matrix ( const mesh_light& light, int32_t size, float* out );
 
 	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
 

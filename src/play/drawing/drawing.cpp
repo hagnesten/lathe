@@ -327,6 +327,9 @@ void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& orig
 void play::drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out ) {
 
 	out.lamp_count = 0;
+	out.origin [ 0 ] = origin.x;
+	out.origin [ 1 ] = origin.y;
+	out.origin [ 2 ] = origin.z;
 
 	if ( in.types.light_3d < 0 )
 		return;

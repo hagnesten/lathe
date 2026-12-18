@@ -250,13 +250,18 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 }
 
-void graphics::meshes_shadow_matrix ( const mesh_light& light, float* out ) {
+void graphics::meshes_shadow_matrix ( const mesh_light& light, int32_t size, float* out ) {
 
 	stock::vector3 toward = stock::normalize ( stock::vector3 { light.sun [ 0 ], light.sun [ 1 ], light.sun [ 2 ] } );
 	stock::vector3 up = stock::abs ( toward.y ) > 0.95f ? stock::vector3 { 1.0f, 0.0f, 0.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
 	stock::vector3 from = toward * ( -MESH_SHADOW_DEPTH * 0.5f );
 	stock::matrix4 look = stock::look_at ( from, { 0.0f, 0.0f, 0.0f }, up );
-	stock::matrix4 lens = stock::orthographic ( -MESH_SHADOW_REACH, MESH_SHADOW_REACH, -MESH_SHADOW_REACH, MESH_SHADOW_REACH, 0.0f, MESH_SHADOW_DEPTH );
+	double texel = static_cast < double > ( MESH_SHADOW_REACH ) * 2.0 / static_cast < double > ( size > 0 ? size : MESH_SHADOW_SIZE );
+	double across = static_cast < double > ( look.columns [ 0 ].x ) * light.origin [ 0 ] + static_cast < double > ( look.columns [ 1 ].x ) * light.origin [ 1 ] + static_cast < double > ( look.columns [ 2 ].x ) * light.origin [ 2 ];
+	double upward = static_cast < double > ( look.columns [ 0 ].y ) * light.origin [ 0 ] + static_cast < double > ( look.columns [ 1 ].y ) * light.origin [ 1 ] + static_cast < double > ( look.columns [ 2 ].y ) * light.origin [ 2 ];
+	float slide_x = static_cast < float > ( across - stock::floor ( across / texel ) * texel );
+	float slide_y = static_cast < float > ( upward - stock::floor ( upward / texel ) * texel );
+	stock::matrix4 lens = stock::orthographic ( -MESH_SHADOW_REACH - slide_x, MESH_SHADOW_REACH - slide_x, -MESH_SHADOW_REACH - slide_y, MESH_SHADOW_REACH - slide_y, 0.0f, MESH_SHADOW_DEPTH );
 	stock::matrix4 both = lens * look;
 
 	stock::bytes_copy ( out, &both, 64 );
@@ -326,7 +331,7 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 	int64_t offset = 0;
 	gpu::pass_desc pass;
 
-	meshes_shadow_matrix ( light, light.shadow_matrix );
+	meshes_shadow_matrix ( light, drawer.shadow_size, light.shadow_matrix );
 
 	if ( meshes_instances_write ( drawer, items, count, true, firsts, counts, offset ) < 0 )
 		return false;

@@ -208,6 +208,68 @@ void tests::meshes_sun_casts_shadows ( check& report ) {
 
 }
 
+float tests::meshes_shadow_texel ( const graphics::mesh_light& light, const double* point, int32_t axis ) {
+
+	float matrix [ 16 ] = { };
+	stock::matrix4 both;
+
+	graphics::meshes_shadow_matrix ( light, MESH_SHADOW_SIZE, matrix );
+	stock::bytes_copy ( &both, matrix, 64 );
+
+	stock::vector4 seen = both * stock::vector4 { static_cast < float > ( point [ 0 ] - light.origin [ 0 ] ), static_cast < float > ( point [ 1 ] - light.origin [ 1 ] ), static_cast < float > ( point [ 2 ] - light.origin [ 2 ] ), 1.0f };
+	float place = ( ( axis == 0 ? seen.x : seen.y ) / seen.w * 0.5f + 0.5f ) * static_cast < float > ( MESH_SHADOW_SIZE );
+
+	return place - stock::floor ( place );
+
+}
+
+void tests::meshes_shadows_stay_on_the_world_grid ( check& report ) {
+
+	graphics::mesh_light light;
+	const double point [ 3 ] = { 3.3, 0.4, 1.7 };
+	bool same = true;
+	bool moved = false;
+	float first_x = 0.0f;
+	float first_y = 0.0f;
+
+	light.sun [ 0 ] = 0.4f;
+	light.sun [ 1 ] = -1.0f;
+	light.sun [ 2 ] = 0.3f;
+
+	for ( int32_t step = 0; step < 6; step++ ) {
+
+		light.origin [ 0 ] = 0.137 * static_cast < double > ( step );
+		light.origin [ 1 ] = 0.051 * static_cast < double > ( step );
+		light.origin [ 2 ] = -0.093 * static_cast < double > ( step );
+
+		float x = meshes_shadow_texel ( light, point, 0 );
+		float y = meshes_shadow_texel ( light, point, 1 );
+
+		if ( step == 0 ) {
+
+			first_x = x;
+			first_y = y;
+
+		}
+
+		same = same && stock::abs ( x - first_x ) < 0.02f && stock::abs ( y - first_y ) < 0.02f;
+
+	}
+
+	report.expect ( same, "as the camera moves, a point in the world keeps its place within its shadow texel, so shadow edges do not crawl" );
+
+	light.origin [ 0 ] = 0.0;
+	light.origin [ 1 ] = 0.0;
+	light.origin [ 2 ] = 0.0;
+
+	float rest = meshes_shadow_texel ( light, point, 0 );
+
+	light.origin [ 0 ] = 0.011;
+	moved = stock::abs ( meshes_shadow_texel ( light, point, 0 ) - rest ) < 0.02f;
+	report.expect ( moved, "even for a move smaller than a texel" );
+
+}
+
 bool tests::meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	graphics::scene_view view;
@@ -310,5 +372,6 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_draw_lit_solids_with_depth", meshes_draw_lit_solids_with_depth );
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
 	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
+	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
 
 }

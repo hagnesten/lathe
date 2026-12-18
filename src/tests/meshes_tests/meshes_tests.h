@@ -16,6 +16,10 @@ namespace tests {
 
 	void meshes_sun_casts_shadows ( check& report );
 
+	void meshes_shadows_stay_on_the_world_grid ( check& report );
+
+	float meshes_shadow_texel ( const graphics::mesh_light& light, const double* point, int32_t axis );
+
 	bool meshes_shadow_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
