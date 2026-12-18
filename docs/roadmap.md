@@ -39,7 +39,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Threads, locks, signals, semaphores, events, address wait, per-thread storage | Done |
 | Jobs: work-stealing pool, parallel loops with a fixed merge order, task graph | Done |
 | Jobs: fibers for waits | Not started |
-| Window, keyboard, mouse, and the 240 fps clear | In progress: windows, events, monitors, DPI, full screen |
+| Window, keyboard, mouse, and the 240 fps clear | In progress: windows, events, monitors, DPI, full screen, keyboard, text, mouse, cursors |
 | Checksums (CRC-32, CRC-32C, Adler-32), SHA-1, SHA-256, SHA-512, base64, hex | Done |
 | Compression: DEFLATE decode and encode with zlib and gzip framing | Done |
 | Compression: own fast and strong codecs | Not started |

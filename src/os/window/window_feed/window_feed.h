@@ -19,4 +19,16 @@ namespace os {
 
 	void window_feed_dpi ( window* to, uint32_t dpi );
 
+	void window_feed_focus ( window* to, bool focused );
+
+	void window_feed_key ( window* to, key which, bool down );
+
+	void window_feed_text ( window* to, uint32_t unit );
+
+	void window_feed_mouse_move ( window* to, int32_t x, int32_t y );
+
+	void window_feed_button ( window* to, mouse_button which, bool down, int32_t x, int32_t y );
+
+	void window_feed_wheel ( window* to, float steps, int32_t x, int32_t y );
+
 }

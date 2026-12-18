@@ -1,0 +1,319 @@
+#include "tests/window_input_tests/window_input_tests.h"
+#include "tests/window_tests/window_tests.h"
+#include "os/window/window_feed/window_feed.h"
+#include "os/window/keys/keys.h"
+
+int32_t tests::window_input_collect ( const os::window* from, stock::list < os::event >& out ) {
+
+	os::event got;
+
+	out.clear ( );
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) )
+		if ( got.from == from )
+			out.push ( got );
+
+	return out.count ( );
+
+}
+
+int32_t tests::window_input_count ( const stock::list < os::event >& events, os::event_kind kind ) {
+
+	int32_t found = 0;
+
+	for ( const os::event& each : events )
+		if ( each.kind == kind )
+			found++;
+
+	return found;
+
+}
+
+const os::event* tests::window_input_find ( const stock::list < os::event >& events, os::event_kind kind ) {
+
+	for ( const os::event& each : events )
+		if ( each.kind == kind )
+			return &each;
+
+	return nullptr;
+
+}
+
+void tests::keys_map_scan_codes_both_ways ( check& report ) {
+
+	int32_t broken = 0;
+	int32_t named = 0;
+
+	for ( int32_t i = 1; i < static_cast < int32_t > ( os::key::COUNT ); i++ ) {
+
+		os::key each = static_cast < os::key > ( i );
+		uint32_t code = os::key_code ( each );
+
+		if ( code != 0 && os::key_from_code ( code ) != each )
+			broken++;
+
+		const char* name = os::key_name ( each );
+
+		if ( name && name [ 0 ] )
+			named++;
+
+	}
+
+	report.same ( broken, 0, "every key's scan code reads back as the same key" );
+	report.same ( named, static_cast < int32_t > ( os::key::COUNT ) - 1, "every key has a name" );
+	report.expect ( os::key_from_code ( 0x1E ) == os::key::A && os::key_from_code ( 0x2C ) == os::key::Z, "letters by position" );
+	report.expect ( os::key_from_code ( 0x1C ) == os::key::ENTER && os::key_from_code ( 0x1C | KEYS_EXTENDED ) == os::key::NUMPAD_ENTER, "the extended bit tells the two enter keys apart" );
+	report.expect ( os::key_from_code ( 0x48 | KEYS_EXTENDED ) == os::key::UP && os::key_from_code ( 0x48 ) == os::key::NUMPAD_8, "the arrow and the keypad eight share a scan code" );
+	report.expect ( os::key_from_code ( 0x1D ) == os::key::CONTROL_LEFT && os::key_from_code ( 0x1D | KEYS_EXTENDED ) == os::key::CONTROL_RIGHT, "left and right control" );
+	report.expect ( os::key_from_code ( 0x1FF ) == os::key::NONE && os::key_from_code ( 0 ) == os::key::NONE, "unknown codes are no key" );
+	report.expect ( os::key_label ( os::key::A ).size ( ) > 0, "keys have a label from the current layout" );
+
+}
+
+void tests::key_messages_become_key_events_with_repeats ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	window_input_collect ( opened, got );
+	os::window_feed_key ( opened, os::key::A, true );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::KEY_DOWN ), 1, "a key down is one event" );
+	report.expect ( got.count ( ) > 0 && got [ 0 ].pressed == os::key::A && !got [ 0 ].repeat && got [ 0 ].code == 0x1E, "it names the key, its scan code, and is not a repeat" );
+	report.expect ( os::key_down ( opened, os::key::A ), "the key is held" );
+	os::window_feed_key ( opened, os::key::A, true );
+	window_input_collect ( opened, got );
+	report.expect ( got.count ( ) == 1 && got [ 0 ].kind == os::event_kind::KEY_DOWN && got [ 0 ].repeat, "a second down while held is a repeat" );
+	os::window_feed_key ( opened, os::key::A, false );
+	window_input_collect ( opened, got );
+	report.expect ( got.count ( ) == 1 && got [ 0 ].kind == os::event_kind::KEY_UP && got [ 0 ].pressed == os::key::A, "a key up" );
+	report.expect ( !os::key_down ( opened, os::key::A ), "the key is no longer held" );
+	os::window_feed_key ( opened, os::key::A, false );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::KEY_UP ), 0, "a key up for a key not held is dropped" );
+	os::window_feed_key ( opened, os::key::UP, true );
+	os::window_feed_key ( opened, os::key::NUMPAD_ENTER, true );
+	window_input_collect ( opened, got );
+	report.expect ( got.count ( ) == 2 && got [ 0 ].pressed == os::key::UP && got [ 1 ].pressed == os::key::NUMPAD_ENTER, "extended keys arrive as themselves" );
+	os::window_feed_key ( opened, os::key::UP, false );
+	os::window_feed_key ( opened, os::key::NUMPAD_ENTER, false );
+	window_input_collect ( opened, got );
+	os::window_close ( opened );
+
+}
+
+void tests::held_modifiers_ride_on_later_events ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::window_feed_key ( opened, os::key::SHIFT_LEFT, true );
+	os::window_feed_key ( opened, os::key::CONTROL_RIGHT, true );
+	os::window_feed_key ( opened, os::key::K, true );
+	window_input_collect ( opened, got );
+
+	uint32_t held = got.count ( ) == 3 ? got [ 2 ].modifiers : 0u;
+
+	report.expect ( ( held & WINDOW_MODIFIER_SHIFT ) != 0 && ( held & WINDOW_MODIFIER_CONTROL ) != 0, "shift and control are on the next key" );
+	report.expect ( ( held & WINDOW_MODIFIER_ALT ) == 0 && ( held & WINDOW_MODIFIER_META ) == 0, "and nothing else" );
+	report.same ( os::key_modifiers ( opened ) & ( WINDOW_MODIFIER_SHIFT | WINDOW_MODIFIER_CONTROL ), WINDOW_MODIFIER_SHIFT | WINDOW_MODIFIER_CONTROL, "the window reports them too" );
+	os::window_feed_key ( opened, os::key::SHIFT_LEFT, false );
+	os::window_feed_key ( opened, os::key::CONTROL_RIGHT, false );
+	os::window_feed_key ( opened, os::key::K, false );
+	window_input_collect ( opened, got );
+	report.same ( got.count ( ) == 3 ? got [ 2 ].modifiers & ( WINDOW_MODIFIER_SHIFT | WINDOW_MODIFIER_CONTROL ) : 99u, 0, "released modifiers are gone" );
+	os::window_close ( opened );
+
+}
+
+void tests::text_messages_join_surrogates_and_drop_controls ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::window_feed_text ( opened, 0x41 );
+	os::window_feed_text ( opened, 0xE9 );
+	os::window_feed_text ( opened, 0xD83D );
+	os::window_feed_text ( opened, 0xDE00 );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::TEXT ), 3, "three characters" );
+	report.expect ( got.count ( ) == 3 && got [ 0 ].code == 0x41 && got [ 1 ].code == 0xE9 && got [ 2 ].code == 0x1F600, "a surrogate pair becomes one code point" );
+	os::window_feed_text ( opened, 0x08 );
+	os::window_feed_text ( opened, 0x0D );
+	os::window_feed_text ( opened, 0x7F );
+	os::window_feed_text ( opened, 0x9B );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::TEXT ), 0, "control characters are not text" );
+	os::window_feed_text ( opened, 0xDE00 );
+	os::window_feed_text ( opened, 0xD83D );
+	os::window_feed_text ( opened, 0x42 );
+	window_input_collect ( opened, got );
+	report.expect ( got.count ( ) == 3 && got [ 0 ].code == 0xFFFD && got [ 1 ].code == 0xFFFD && got [ 2 ].code == 0x42, "lone surrogates become replacement characters" );
+	os::window_close ( opened );
+
+}
+
+void tests::mouse_messages_become_mouse_events ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	window_input_collect ( opened, got );
+	os::window_feed_mouse_move ( opened, 10, 20 );
+	window_input_collect ( opened, got );
+
+	const os::event* moved = window_input_find ( got, os::event_kind::MOUSE_MOVED );
+
+	report.expect ( window_input_count ( got, os::event_kind::MOUSE_ENTERED ) >= 1, "the first move enters" );
+	report.same ( window_input_count ( got, os::event_kind::MOUSE_MOVED ), 1, "and moves" );
+	report.expect ( moved && moved->x == 10 && moved->y == 20, "at the given point" );
+	os::window_feed_mouse_move ( opened, 10, 20 );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::MOUSE_MOVED ), 0, "a move to the same point is no move" );
+	os::window_feed_mouse_move ( opened, -5, 300 );
+	window_input_collect ( opened, got );
+	moved = window_input_find ( got, os::event_kind::MOUSE_MOVED );
+	report.expect ( moved && moved->x == -5 && moved->y == 300, "points outside the window keep their sign" );
+	os::window_feed_button ( opened, os::mouse_button::LEFT, true, 30, 40 );
+	window_input_collect ( opened, got );
+
+	const os::event* pressed = window_input_find ( got, os::event_kind::MOUSE_DOWN );
+
+	report.expect ( pressed && pressed->button == os::mouse_button::LEFT && pressed->x == 30 && pressed->y == 40, "a left press" );
+	report.expect ( os::mouse_down ( opened, os::mouse_button::LEFT ), "the button is held" );
+	os::window_feed_button ( opened, os::mouse_button::LEFT, false, 31, 41 );
+	os::window_feed_button ( opened, os::mouse_button::RIGHT, false, 31, 41 );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::MOUSE_UP ), 1, "a release of a held button only" );
+	report.expect ( !os::mouse_down ( opened, os::mouse_button::LEFT ), "the button is no longer held" );
+	os::window_feed_button ( opened, os::mouse_button::FORWARD, true, 1, 1 );
+	os::window_feed_button ( opened, os::mouse_button::BACK, true, 1, 1 );
+	window_input_collect ( opened, got );
+
+	int32_t sides = 0;
+
+	for ( const os::event& each : got )
+		if ( each.kind == os::event_kind::MOUSE_DOWN )
+			sides = sides * 10 + ( each.button == os::mouse_button::FORWARD ? 1 : each.button == os::mouse_button::BACK ? 2 : 9 );
+
+	report.same ( sides, 12, "the side buttons are told apart" );
+	os::window_feed_button ( opened, os::mouse_button::FORWARD, false, 1, 1 );
+	os::window_feed_button ( opened, os::mouse_button::BACK, false, 1, 1 );
+	os::window_feed_wheel ( opened, -1.0f, 50, 60 );
+	window_input_collect ( opened, got );
+
+	int32_t wheels = 0;
+
+	for ( const os::event& each : got ) {
+
+		if ( each.kind != os::event_kind::MOUSE_WHEEL )
+			continue;
+
+		wheels++;
+		report.close ( each.delta_y, -1.0, 0.0, "one step toward the user" );
+		report.expect ( each.x == 50 && each.y == 60, "at the window point under the mouse" );
+
+	}
+
+	report.same ( wheels, 1, "one wheel event" );
+	os::window_close ( opened );
+
+}
+
+void tests::losing_focus_releases_held_keys ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::window_feed_key ( opened, os::key::W, true );
+	os::window_feed_key ( opened, os::key::D, true );
+	window_input_collect ( opened, got );
+	os::window_feed_focus ( opened, true );
+	os::window_feed_focus ( opened, false );
+	window_input_collect ( opened, got );
+	report.same ( window_input_count ( got, os::event_kind::KEY_UP ), 2, "both held keys are released" );
+	report.same ( window_input_count ( got, os::event_kind::FOCUS_LOST ), 1, "and the focus loss is reported" );
+	report.expect ( !os::key_down ( opened, os::key::W ) && !os::key_down ( opened, os::key::D ), "nothing is left held" );
+	os::window_close ( opened );
+
+}
+
+void tests::cursors_are_made_from_pixels_and_chosen_per_window ( check& report ) {
+
+	stock::list < uint32_t > pixels;
+
+	pixels.resize ( 32 * 24 );
+
+	for ( int32_t i = 0; i < pixels.count ( ); i++ )
+		pixels [ i ] = ( i % 32 ) < 16 ? 0xFF2060E0u : 0x80FFFFFFu;
+
+	os::cursor* made = os::cursor_make ( pixels.data ( ), 32, 24, 5, 7 );
+	int32_t width = 0;
+	int32_t height = 0;
+	int32_t hot_x = 0;
+	int32_t hot_y = 0;
+
+	if ( !report.expect ( made != nullptr, "a cursor is made from pixels" ) )
+		return;
+
+	report.expect ( os::cursor_read ( made, width, height, hot_x, hot_y ), "it can be read back" );
+	report.expect ( width == 32 && height == 24, "with its size" );
+	report.expect ( hot_x == 5 && hot_y == 7, "and its hot spot" );
+	report.expect ( os::cursor_make ( pixels.data ( ), 0, 24, 0, 0 ) == nullptr && os::cursor_make ( nullptr, 8, 8, 0, 0 ) == nullptr && os::cursor_make ( pixels.data ( ), 300, 2, 0, 0 ) == nullptr, "bad sizes and missing pixels are refused" );
+
+	int32_t missing = 0;
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( os::cursor_shape::COUNT ); i++ )
+		if ( static_cast < os::cursor_shape > ( i ) != os::cursor_shape::HIDDEN && static_cast < os::cursor_shape > ( i ) != os::cursor_shape::CUSTOM && !os::cursor_system ( static_cast < os::cursor_shape > ( i ) ) )
+			missing++;
+
+	report.same ( missing, 0, "every system shape exists" );
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+
+	if ( report.expect ( opened != nullptr, "a hidden window opens" ) ) {
+
+		os::window_set_custom_cursor ( opened, made );
+		report.expect ( opened->input.shape == os::cursor_shape::CUSTOM && opened->input.custom == made, "the window takes the custom cursor" );
+		os::cursor_free ( made );
+		made = nullptr;
+		report.expect ( opened->input.shape == os::cursor_shape::ARROW && opened->input.custom == nullptr, "freeing it puts the arrow back" );
+		os::window_set_cursor ( opened, os::cursor_shape::CUSTOM );
+		report.expect ( opened->input.shape == os::cursor_shape::ARROW, "asking for a custom cursor without one gives the arrow" );
+		os::window_set_cursor ( opened, os::cursor_shape::TEXT );
+		report.expect ( opened->input.shape == os::cursor_shape::TEXT, "shapes are kept per window" );
+		os::window_close ( opened );
+
+	}
+
+	os::cursor_free ( made );
+
+}
+
+void tests::window_input_tests ( suite& into ) {
+
+	into.add ( "keys_map_scan_codes_both_ways", keys_map_scan_codes_both_ways );
+	into.add ( "key_messages_become_key_events_with_repeats", key_messages_become_key_events_with_repeats );
+	into.add ( "held_modifiers_ride_on_later_events", held_modifiers_ride_on_later_events );
+	into.add ( "text_messages_join_surrogates_and_drop_controls", text_messages_join_surrogates_and_drop_controls );
+	into.add ( "mouse_messages_become_mouse_events", mouse_messages_become_mouse_events );
+	into.add ( "losing_focus_releases_held_keys", losing_focus_releases_held_keys );
+	into.add ( "cursors_are_made_from_pixels_and_chosen_per_window", cursors_are_made_from_pixels_and_chosen_per_window );
+
+}

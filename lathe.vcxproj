@@ -73,10 +73,13 @@
     <ClCompile Include="src\os\threading\thread_storage\thread_storage.cpp" />
     <ClCompile Include="src\os\threading\threads\threads.cpp" />
     <ClCompile Include="src\os\time\clock\clock.cpp" />
+    <ClCompile Include="src\os\window\cursors\cursors.cpp" />
+    <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
     <ClCompile Include="src\os\window\window\window.cpp" />
     <ClCompile Include="src\os\window\window_events\window_events.cpp" />
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
+    <ClCompile Include="src\os\window\window_input\window_input.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
@@ -140,6 +143,7 @@
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
+    <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -193,11 +197,13 @@
     <ClInclude Include="src\os\threading\thread_storage\thread_storage.h" />
     <ClInclude Include="src\os\threading\threads\threads.h" />
     <ClInclude Include="src\os\time\clock\clock.h" />
+    <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\window\window.h" />
     <ClInclude Include="src\os\window\window_events\window_events.h" />
     <ClInclude Include="src\os\window\window_feed\window_feed.h" />
+    <ClInclude Include="src\os\window\window_input\window_input.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
@@ -274,6 +280,7 @@
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
+    <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -1,6 +1,9 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+
+#define KEYS_EXTENDED 0x100u
 
 namespace os {
 
@@ -157,5 +160,22 @@ namespace os {
 		COUNT
 
 	};
+
+	struct key_table {
+
+		uint16_t codes [ static_cast < int32_t > ( key::COUNT ) ] = { };
+		const char* names [ static_cast < int32_t > ( key::COUNT ) ] = { };
+
+	};
+
+	extern const key_table keys_now;
+
+	key key_from_code ( uint32_t code );
+
+	uint32_t key_code ( key of );
+
+	const char* key_name ( key of );
+
+	stock::text key_label ( key of );
 
 }

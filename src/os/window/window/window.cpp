@@ -112,6 +112,9 @@ void os::window_pump ( ) {
 
 	events_settle ( );
 
+	for ( window* each : system->open )
+		window_input_frame ( each );
+
 	void* caller = system->pump_fiber ? window_current_fiber ( ) : nullptr;
 
 	if ( !caller ) {
@@ -207,6 +210,7 @@ os::window* os::window_open ( const window_options& options ) {
 	}
 
 	system->open.push ( made );
+	DragAcceptFiles ( handle, 1 );
 	window_read_client ( made );
 
 	if ( made->width != width || made->height != height )
@@ -238,6 +242,13 @@ void os::window_close ( window* closing ) {
 		return;
 
 	system->open.remove ( at );
+	closing->input.capture_wanted = false;
+	closing->focused = false;
+	window_apply_capture ( closing );
+	window_register_raw ( closing, false );
+
+	if ( GetCapture ( ) == closing->handle )
+		ReleaseCapture ( );
 
 	if ( closing->handle ) {
 
@@ -632,6 +643,11 @@ void os::window_note_focus ( window* changed, bool focused ) {
 		return;
 
 	changed->focused = focused;
+
+	if ( !focused )
+		window_release_input ( changed );
+
+	window_apply_capture ( changed );
 	event_push ( event_make ( changed, focused ? event_kind::FOCUS_GAINED : event_kind::FOCUS_LOST ) );
 
 }
@@ -667,6 +683,10 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 
 	int32_t low = static_cast < int16_t > ( static_cast < uint16_t > ( static_cast < uintptr_t > ( lparam ) & 0xFFFFu ) );
 	int32_t high = static_cast < int16_t > ( static_cast < uint16_t > ( ( static_cast < uintptr_t > ( lparam ) >> 16 ) & 0xFFFFu ) );
+	intptr_t answered = 0;
+
+	if ( window_input_message ( on, message, wparam, lparam, answered ) )
+		return answered;
 
 	switch ( message ) {
 

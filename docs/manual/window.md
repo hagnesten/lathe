@@ -7,7 +7,9 @@ The window side of the OS layer lives in `src/os/window`. Its headers name no Wi
 | `os/window/window` | Opening, closing, showing, placing and sizing windows, full screen, the event pump, the native handle |
 | `os/window/window_events` | The event queue and the event struct |
 | `os/window/monitors` | Monitor list, work areas, scale and refresh rate, per-monitor DPI awareness |
-| `os/window/keys` | The `os::key` enum: keys by physical position |
+| `os/window/keys` | The `os::key` enum: keys by physical position, scan codes both ways, names and layout labels |
+| `os/window/window_input` | Keyboard, text, IME, mouse, raw mouse motion, capture, dropped files: what each window holds and the events it reports |
+| `os/window/cursors` | System cursor shapes and cursors made from pixels |
 | `os/window/window_feed` | Messages a test sends to its own window to drive the event translation |
 
 ## Windows
@@ -83,8 +85,36 @@ Events are plain structs in one queue for all windows. `from` names the window. 
 | `DPI_CHANGED` | `code`: dots per inch, `scale` |
 | `MONITOR_CHANGED` | The window moved onto another monitor |
 | `MONITORS_CHANGED` | A monitor was added, removed or changed mode |
+| `KEY_DOWN`, `KEY_UP` | `pressed`: the key; `code`: the scan code with `KEYS_EXTENDED` for extended keys; `repeat`: a down while already held; `modifiers` |
+| `TEXT` | `code`: one Unicode code point, surrogate pairs joined; control characters are never text |
+| `COMPOSITION_STARTED`, `COMPOSITION_UPDATED`, `COMPOSITION_COMMITTED`, `COMPOSITION_ENDED` | An input method's text being composed: the text (`event_text`) and `caret` in code points. The committed text also arrives as `TEXT` events. |
+| `MOUSE_MOVED` | `x`, `y`: window pixels, which may be outside the window while a button is held |
+| `MOUSE_MOTION` | `delta_x`, `delta_y`: raw device motion while the mouse is captured, unaffected by pointer speed and screen edges |
+| `MOUSE_DOWN`, `MOUSE_UP` | `button` (`LEFT`, `RIGHT`, `MIDDLE`, `BACK`, `FORWARD`), `x`, `y`, `modifiers` |
+| `MOUSE_WHEEL` | `delta_x`, `delta_y` in wheel steps (fractions on smooth wheels), positive away from the user and to the right |
+| `MOUSE_ENTERED`, `MOUSE_LEFT` | The pointer came over the window or left it |
+| `FILES_DROPPED` | `x`, `y` and the UTF-8 paths (`event_texts`) |
 
 Opening a window reports nothing; the first events are the ones that follow.
+
+## Keyboard and mouse
+
+Keys are named by where they are on the keyboard, not by what they type: `os::key::W` is the key right of `Q` on any layout, so movement keys work the same on AZERTY. `key_label ( key )` gives what the key types on the current layout, for showing in menus; text input always comes from `TEXT` events, never from keys.
+
+| Function | Does |
+| --- | --- |
+| `key_down ( window, key )`, `mouse_down ( window, button )` | Held now |
+| `key_modifiers ( window )` | `WINDOW_MODIFIER_SHIFT`, `CONTROL`, `ALT`, `META`, `CAPS_LOCK`, `NUM_LOCK` |
+| `key_from_code`, `key_code`, `key_name`, `key_label` | Scan codes both ways, a fixed English name, the layout's label |
+| `window_capture_mouse ( window, on )` | Keeps the pointer inside the window and turns on raw `MOUSE_MOTION`, for games that look around with the mouse. It holds only while the window has focus. |
+| `window_text_input ( window, on )` | Turns the input method on or off for the window |
+| `window_text_area ( window, x, y, width, height )` | Where the text being typed is, so the input method's candidate list opens beside it |
+
+AltGr arrives as itself, never as a fake left Control. When a window loses focus every held key and button is released with its up event, so nothing stays stuck down. Pressing a button captures the mouse until all buttons are up, so a drag that leaves the window keeps reporting.
+
+## Cursors
+
+`window_set_cursor ( window, shape )` picks one of the system shapes (`ARROW`, `TEXT`, `HAND`, the resize arrows, `CROSSHAIR`, `WAIT`, `PROGRESS`, `NOT_ALLOWED`, `HIDDEN`). `cursor_make ( pixels, width, height, hot_x, hot_y )` makes a cursor from straight-alpha 32-bit pixels up to 256 by 256, and `window_set_custom_cursor` shows it. Each window keeps its own choice; freeing a cursor that a window shows puts the arrow back.
 
 ## Monitors
 
@@ -98,6 +128,8 @@ There is no flicker: the window class has no background brush, erasing is refuse
 
 ## Tests
 
-`window_opens_hidden_with_its_size_title_and_handle`, `window_moves_and_resizes_with_events`, `windows_get_their_own_events`, `window_shown_without_activation_never_takes_focus`, `window_translates_maximize_restore_and_dpi_changes`, `monitors_list_the_primary_first_with_work_areas`, `window_goes_fullscreen_on_a_monitor_and_back`, `window_closed_with_events_waiting_drops_them`.
+`window_opens_hidden_with_its_size_title_and_handle`, `window_moves_and_resizes_with_events`, `windows_get_their_own_events`, `window_shown_without_activation_never_takes_focus`, `window_translates_maximize_restore_and_dpi_changes`, `monitors_list_the_primary_first_with_work_areas`, `window_goes_fullscreen_on_a_monitor_and_back`, `window_closed_with_events_waiting_drops_them`, `keys_map_scan_codes_both_ways`, `key_messages_become_key_events_with_repeats`, `held_modifiers_ride_on_later_events`, `text_messages_join_surrogates_and_drop_controls`, `mouse_messages_become_mouse_events`, `losing_focus_releases_held_keys`, `cursors_are_made_from_pixels_and_chosen_per_window`.
+
+Input method composition, dropped files and raw mouse motion are not yet covered by a test: each needs input from a real device or the shell.
 
 The tests open their windows hidden, or shown without activation, unfocusable and below the other windows. They never send input to the desktop: they post messages to their own windows (`os/window/window_feed`) to drive the event translation, and they never change the display mode or move the cursor.

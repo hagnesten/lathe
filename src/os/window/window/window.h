@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/monitors/monitors.h"
+#include "os/window/window_input/window_input.h"
 
 #define WINDOW_CENTERED ( -2147483647 - 1 )
 #define WINDOW_MODAL_TIMER 0x4C41u
@@ -64,6 +65,7 @@ namespace os {
 		int32_t saved_height = 0;
 		uint32_t saved_style = 0;
 		bool saved_maximized = false;
+		window_input input;
 
 	};
 

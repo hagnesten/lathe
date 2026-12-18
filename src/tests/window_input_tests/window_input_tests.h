@@ -1,0 +1,30 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "os/window/window/window.h"
+
+namespace tests {
+
+	int32_t window_input_collect ( const os::window* from, stock::list < os::event >& out );
+
+	int32_t window_input_count ( const stock::list < os::event >& events, os::event_kind kind );
+
+	const os::event* window_input_find ( const stock::list < os::event >& events, os::event_kind kind );
+
+	void keys_map_scan_codes_both_ways ( check& report );
+
+	void key_messages_become_key_events_with_repeats ( check& report );
+
+	void held_modifiers_ride_on_later_events ( check& report );
+
+	void text_messages_join_surrogates_and_drop_controls ( check& report );
+
+	void mouse_messages_become_mouse_events ( check& report );
+
+	void losing_focus_releases_held_keys ( check& report );
+
+	void cursors_are_made_from_pixels_and_chosen_per_window ( check& report );
+
+	void window_input_tests ( suite& into );
+
+}
