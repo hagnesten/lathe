@@ -134,6 +134,10 @@ extern "C" {
 
 	__declspec ( dllimport ) void __stdcall Sleep ( uint32_t milliseconds );
 
+	__declspec ( dllimport ) void* __stdcall CreateWaitableTimerExW ( void* security, const wchar_t* name, uint32_t flags, uint32_t access );
+
+	__declspec ( dllimport ) int32_t __stdcall SetWaitableTimer ( void* timer, const int64_t* due, int32_t period, void* routine, void* given, int32_t resume );
+
 	__declspec ( dllimport ) uint32_t __stdcall GetLastError ( );
 
 	__declspec ( dllimport ) void* __stdcall CreateFileW ( const wchar_t* path, uint32_t access, uint32_t share, void* security, uint32_t creation, uint32_t flags, void* pattern );

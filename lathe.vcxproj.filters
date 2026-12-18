@@ -1249,6 +1249,9 @@
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\pacing_tests">
+      <UniqueIdentifier>{E8B79739-940E-F995-94F2-8B8045B6B365}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\pad_hub_tests">
       <UniqueIdentifier>{B5076763-8752-F0E2-49CF-C3155B7B4067}</UniqueIdentifier>
     </Filter>
@@ -1431,6 +1434,9 @@
     </Filter>
     <Filter Include="src\workshop\opening">
       <UniqueIdentifier>{7E1C8D3A-7B2D-2038-B578-1EF0D48CBCA0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\pacing">
+      <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
@@ -2517,6 +2523,9 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp">
+      <Filter>src\tests\pacing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp">
       <Filter>src\tests\pad_hub_tests</Filter>
     </ClCompile>
@@ -2696,6 +2705,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\opening\opening.cpp">
       <Filter>src\workshop\opening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\pacing\pacing.cpp">
+      <Filter>src\workshop\pacing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
@@ -3863,6 +3875,9 @@
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\pacing_tests\pacing_tests.h">
+      <Filter>src\tests\pacing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h">
       <Filter>src\tests\pad_hub_tests</Filter>
     </ClInclude>
@@ -4042,6 +4057,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\opening\opening.h">
       <Filter>src\workshop\opening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\pacing\pacing.h">
+      <Filter>src\workshop\pacing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>

@@ -16,6 +16,7 @@
 #include "workshop/writing/writing.h"
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
+#include "workshop/pacing/pacing.h"
 
 #define SHELL_BAR_HEIGHT 36.0f
 #define SHELL_MENU_HEIGHT 28.0f
@@ -275,6 +276,10 @@ namespace workshop {
 		bool code_find_focus = false;
 		int32_t code_closing = -1;
 		uint64_t code_editor = 0;
+		int32_t code_popup_first = 0;
+		bool stats_shown = false;
+		int32_t frame_cap = 0;
+		frame_stats stats;
 
 	};
 

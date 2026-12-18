@@ -349,6 +349,7 @@
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
+    <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
@@ -409,6 +410,7 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
+    <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
@@ -799,6 +801,7 @@
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
+    <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
@@ -859,6 +862,7 @@
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
+    <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />

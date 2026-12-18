@@ -18,6 +18,7 @@
 #define EDITING_APPEARANCE "appearance.lines"
 #define EDITING_CATCH_UP 5
 #define EDITING_TWICE 450000000ll
+#define EDITING_SAVE_RETRY 60
 #define EDITING_TWICE_REACH 4.0f
 #define EDITING_ZOOM_SAME 100
 #define EDITING_ZOOM_LEAST 50
@@ -77,7 +78,9 @@ namespace program {
 
 	int32_t editing_theme_read ( const stock::text& path );
 
-	bool editing_theme_keep ( const stock::text& path, int32_t mode );
+	void editing_view_read ( const stock::text& path, bool& stats, int32_t& cap );
+
+	bool editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap );
 
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
 

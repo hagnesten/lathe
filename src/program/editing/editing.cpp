@@ -10,6 +10,7 @@
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
 #include "os/time/clock/clock.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
@@ -388,6 +389,9 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 	else
 		made.theme_mode = editing_theme_file ( path ) ? editing_theme_read ( path ) : ARRANGING_THEME_SYSTEM;
 
+	if ( !shot && editing_theme_file ( path ) )
+		editing_view_read ( path, made.stats_shown, made.frame_cap );
+
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );
 
@@ -425,13 +429,41 @@ int32_t program::editing_theme_read ( const stock::text& path ) {
 
 }
 
-bool program::editing_theme_keep ( const stock::text& path, int32_t mode ) {
+void program::editing_view_read ( const stock::text& path, bool& stats, int32_t& cap ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
+		return;
+
+	stock::text written ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+	int32_t at = written.find ( "\nframes " );
+
+	stats = written.find ( "\nstats \"on\"" ) >= 0;
+
+	if ( at < 0 )
+		return;
+
+	int32_t start = at + 8;
+	int32_t end = start;
+	int64_t read = 0;
+
+	while ( end < written.size ( ) && written [ end ] >= '0' && written [ end ] <= '9' )
+		end++;
+
+	if ( end > start && stock::scan_number ( written.get ( ) + start, end - start, read ).fine )
+		cap = workshop::pacing_rate_value ( workshop::pacing_rate_index ( static_cast < int32_t > ( read ) ) );
+
+}
+
+bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap ) {
 
 	const char* names [ 3 ] = { "system", "dark", "light" };
 	stock::writer lines;
 	stock::text folder = stock::path_parent ( path );
 
 	lines.add ( "lathe appearance 1\ntheme \"" ).add ( names [ stock::clamp ( mode, 0, 2 ) ] ).add ( "\"\n" );
+	lines.add ( "stats \"" ).add ( stats ? "on" : "off" ).add ( "\"\nframes " ).number ( cap ).letter ( '\n' );
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;
@@ -815,8 +847,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	code::live_watch watch;
 	bool watching = frames <= 0 && editing_watch ( state, watch );
 	int64_t drawn = 0;
+	int64_t save_after = 0;
+	stock::text save_failed;
 	int64_t previous = os::clock_now ( );
+	int64_t paced = previous;
 	int64_t waiting = 0;
+	bool stats_kept = made.stats_shown;
+	int32_t cap_kept = made.frame_cap;
 	int32_t cursor = SHELL_CURSOR_ARROW;
 	int64_t pressed_at = 0;
 	float zoom_wheel = 0.0f;
@@ -1011,6 +1048,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		workshop::pacing_count ( made.stats, static_cast < double > ( now ) / 1.0e9, static_cast < double > ( now - previous ) / 1.0e9 );
 		previous = now;
 		gpu::frame_begin ( on );
 
@@ -1055,11 +1093,14 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			}
 
 			stock::text appearance;
+			bool changed = made.theme_mode != theme_kept || made.stats_shown != stats_kept || made.frame_cap != cap_kept;
 
-			if ( made.theme_mode != theme_kept && frames <= 0 && editing_theme_file ( appearance ) )
-				editing_theme_keep ( appearance, made.theme_mode );
+			if ( changed && frames <= 0 && editing_theme_file ( appearance ) )
+				editing_theme_keep ( appearance, made.theme_mode, made.stats_shown, made.frame_cap );
 
 			theme_kept = made.theme_mode;
+			stats_kept = made.stats_shown;
+			cap_kept = made.frame_cap;
 
 			if ( made.cursor != cursor ) {
 
@@ -1092,6 +1133,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		gpu::frame_end ( on );
 
+		if ( made.frame_cap > 0 && feed.empty ( ) ) {
+
+			paced = workshop::pacing_next ( paced, os::clock_now ( ), made.frame_cap );
+			os::clock_rest_until ( paced );
+
+		} else {
+
+			paced = os::clock_now ( );
+
+		}
+
 		for ( const feed_step& step : feed ) {
 
 			if ( step.frame == drawn && step.kind == FEEDING_GRAB )
@@ -1106,8 +1158,20 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		stock::text saved;
 
-		if ( !doing_save ( state, saved ) )
-			workshop::shell_say ( made, saved.get ( ) );
+		if ( drawn >= save_after && !doing_save ( state, saved ) ) {
+
+			save_after = drawn + EDITING_SAVE_RETRY;
+
+			if ( !( saved == save_failed ) )
+				workshop::shell_say ( made, saved.get ( ) );
+
+			save_failed = saved;
+
+		} else if ( drawn >= save_after ) {
+
+			save_failed = stock::text ( );
+
+		}
 
 		if ( frames > 0 && drawn >= frames )
 			quit = true;

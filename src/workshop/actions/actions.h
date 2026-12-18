@@ -80,6 +80,8 @@ namespace workshop {
 		stock::text* code_file = nullptr;
 		int32_t* code_line = nullptr;
 		bool* code_save = nullptr;
+		bool* stats_shown = nullptr;
+		int32_t* frame_cap = nullptr;
 		stock::text studio;
 		bool ( *launch ) ( const stock::text& program, const stock::text& arguments, stock::text& why ) = nullptr;
 		stock::text workspaces;

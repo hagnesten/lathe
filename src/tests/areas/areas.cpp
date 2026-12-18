@@ -46,6 +46,7 @@
 #include "tests/modules_tests/modules_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/os_tests/os_tests.h"
+#include "tests/pacing_tests/pacing_tests.h"
 #include "tests/pad_hub_tests/pad_hub_tests.h"
 #include "tests/pads_tests/pads_tests.h"
 #include "tests/patterns_tests/patterns_tests.h"
@@ -136,6 +137,7 @@ void tests::areas_add ( suite& into ) {
 	modules_tests ( into );
 	numbers_tests ( into );
 	os_tests ( into );
+	pacing_tests ( into );
 	pad_hub_tests ( into );
 	pads_tests ( into );
 	patterns_tests ( into );

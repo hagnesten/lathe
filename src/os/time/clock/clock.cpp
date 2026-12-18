@@ -38,3 +38,30 @@ void os::clock_rest ( int64_t nanoseconds ) {
 	Sleep ( static_cast < uint32_t > ( ( nanoseconds + 999999 ) / 1000000 ) );
 
 }
+
+void os::clock_rest_until ( int64_t deadline ) {
+
+	int64_t left = deadline - clock_now ( );
+
+	if ( left <= 0 )
+		return;
+
+	if ( left > CLOCK_SPIN ) {
+
+		void* timer = CreateWaitableTimerExW ( nullptr, nullptr, CLOCK_TIMER_HIGH_RESOLUTION, CLOCK_TIMER_ACCESS );
+		int64_t due = -( ( left - CLOCK_SPIN ) / 100 );
+
+		if ( timer && due < 0 && SetWaitableTimer ( timer, &due, 0, nullptr, nullptr, 0 ) )
+			WaitForSingleObject ( timer, CLOCK_FOREVER );
+		else if ( !timer )
+			Sleep ( static_cast < uint32_t > ( ( left - CLOCK_SPIN ) / 1000000 ) );
+
+		if ( timer )
+			CloseHandle ( timer );
+
+	}
+
+	while ( clock_now ( ) < deadline )
+		SwitchToThread ( );
+
+}

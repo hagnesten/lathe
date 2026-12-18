@@ -53,6 +53,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.code_file = &made.code_wanted;
 	at.code_line = &made.code_wanted_line;
 	at.code_save = &made.code_save_wanted;
+	at.stats_shown = &made.stats_shown;
+	at.frame_cap = &made.frame_cap;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
@@ -821,6 +823,7 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
 		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
 		{ "game_ship", gui::glyph::SHIP }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
+		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS },
 		{ "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
 		{ "scene_open", gui::glyph::SCENE }, { "workspace_use", gui::glyph::LIST }, { "workspace_save", gui::glyph::SAVE }, { "zoom_in", gui::glyph::ZOOM },
 		{ "zoom_out", gui::glyph::ZOOM_OUT }, { "zoom_reset", gui::glyph::SEARCH }, { "window_minimize", gui::glyph::MINIMIZE }, { "window_maximize", gui::glyph::MAXIMIZE },
