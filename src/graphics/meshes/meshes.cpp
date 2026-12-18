@@ -14,6 +14,10 @@
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
 #include "image/bmp/bmp.h"
+#include "image/hdr/hdr.h"
+#include "os/files/files/files.h"
+#include "stock/math/half/half.h"
+#include "stock/strings/writer/writer.h"
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
 #include "gpu/device/device.h"
@@ -48,6 +52,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_shadow;\n"
 	"[pass] sampler mesh_shadow_filter;\n"
 	"[pass] texture2d mesh_lamp_shadow;\n"
+	"[pass] texture2d mesh_sky;\n"
+	"[pass] sampler mesh_sky_filter;\n"
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
@@ -158,6 +164,18 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tlit_sky = lerp ( middle, above, 0.6 ) * sky_top.w;\n"
 	"\t\tsky_seen = lerp ( straight, middle, rough );\n"
 	"\t}\n"
+	"\tfloat4 panorama = mesh_lamps [ 33u ];\n"
+	"\tif ( panorama.w > 0 ) {\n"
+	"\t\tfloat3 pn = float3 ( n.x * panorama.x - n.z * panorama.y, n.y, n.x * panorama.y + n.z * panorama.x );\n"
+	"\t\tfloat3 heard = mesh_lamps [ 24u ].rgb * 0.282095;\n"
+	"\t\theard += mesh_lamps [ 25u ].rgb * ( 0.488603 * pn.y ) + mesh_lamps [ 26u ].rgb * ( 0.488603 * pn.z ) + mesh_lamps [ 27u ].rgb * ( 0.488603 * pn.x );\n"
+	"\t\theard += mesh_lamps [ 28u ].rgb * ( 1.092548 * pn.x * pn.y ) + mesh_lamps [ 29u ].rgb * ( 1.092548 * pn.y * pn.z ) + mesh_lamps [ 30u ].rgb * ( 0.315392 * ( 3.0 * pn.z * pn.z - 1.0 ) );\n"
+	"\t\theard += mesh_lamps [ 31u ].rgb * ( 1.092548 * pn.x * pn.z ) + mesh_lamps [ 32u ].rgb * ( 0.546274 * ( pn.x * pn.x - pn.y * pn.y ) );\n"
+	"\t\tlit_sky = max ( heard, float3 ( 0.0 ) ) * sky_top.w;\n"
+	"\t\tfloat3 pb = float3 ( bounce.x * panorama.x - bounce.z * panorama.y, bounce.y, bounce.x * panorama.y + bounce.z * panorama.x );\n"
+	"\t\tfloat2 at = float2 ( atan2 ( pb.x, -pb.z ) * 0.15915494 + 0.5, acos ( clamp ( pb.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"\t\tsky_seen = sample_level ( mesh_sky, mesh_sky_filter, at, rough * panorama.z ).rgb * panorama.w;\n"
+	"\t}\n"
 	"\tfloat grazing = pow ( 1.0 - max ( dot ( n, seen ), 0.0 ), 5.0 );\n"
 	"\tfloat3 sheen = f0 + ( max ( float3 ( 1.0 - rough ), f0 ) - f0 ) * grazing;\n"
 	"\tfloat hidden = lerp ( 1.0, sample ( mesh_shade, mesh_picture_filter, from.uv ).r, from.glow.w );\n"
@@ -165,10 +183,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tcolor += mesh_shade ( n, seen, toward, base.rgb, metal, rough ) * mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tuint count = uint ( mesh_camera.eye.w );\n"
 	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
-	"\t\tfloat4 place = mesh_lamps [ 24u + k * 4u ];\n"
-	"\t\tfloat4 tint = mesh_lamps [ 24u + k * 4u + 1u ];\n"
-	"\t\tfloat4 aim = mesh_lamps [ 24u + k * 4u + 2u ];\n"
-	"\t\tfloat4 edge = mesh_lamps [ 24u + k * 4u + 3u ];\n"
+	"\t\tfloat4 place = mesh_lamps [ 36u + k * 4u ];\n"
+	"\t\tfloat4 tint = mesh_lamps [ 36u + k * 4u + 1u ];\n"
+	"\t\tfloat4 aim = mesh_lamps [ 36u + k * 4u + 2u ];\n"
+	"\t\tfloat4 edge = mesh_lamps [ 36u + k * 4u + 3u ];\n"
 	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
 	"\t\tfloat gap = length ( to_lamp );\n"
 	"\t\tif ( gap >= place.w )\n"
@@ -187,7 +205,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tif ( edge.z > 1.5 )\n"
 	"\t\t\t\tface = size.x >= size.y && size.x >= size.z ? ( away.x > 0 ? 0u : 1u ) : ( size.y >= size.z ? ( away.y > 0 ? 2u : 3u ) : ( away.z > 0 ? 4u : 5u ) );\n"
 	"\t\t\tuint tile = uint ( edge.y ) + face;\n"
-	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 280u + tile * 4u ], mesh_lamps [ 281u + tile * 4u ], mesh_lamps [ 282u + tile * 4u ], mesh_lamps [ 283u + tile * 4u ] );\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 292u + tile * 4u ], mesh_lamps [ 293u + tile * 4u ], mesh_lamps [ 294u + tile * 4u ], mesh_lamps [ 295u + tile * 4u ] );\n"
 	"\t\t\tfloat4 by_lamp = caster * float4 ( probe, 1 );\n"
 	"\t\t\tfloat2 tile_uv = float2 ( by_lamp.x / by_lamp.w * 0.5 + 0.5, 0.5 - by_lamp.y / by_lamp.w * 0.5 );\n"
 	"\t\t\tfloat2 corner = float2 ( float ( tile & 3u ), float ( tile >> 2u ) ) * 0.25;\n"
@@ -235,6 +253,9 @@ constinit const char* const graphics::mesh_line_source =
 	"}";
 
 constinit const char* const graphics::mesh_sky_source =
+	"[pass] texture2d sky_panorama;\n"
+	"[pass] sampler sky_panorama_filter;\n"
+	"\n"
 	"[draw] uniform sky_camera {\n"
 	"\tfloat4 across;\n"
 	"\tfloat4 upward;\n"
@@ -262,6 +283,11 @@ constinit const char* const graphics::mesh_sky_source =
 	"pixel float4 sky_pixel ( sky_to_pixel from ) {\n"
 	"\tfloat3 look = normalize ( sky_camera.across.xyz * from.at.x + sky_camera.upward.xyz * from.at.y + sky_camera.ahead.xyz );\n"
 	"\tfloat3 c = look.y >= 0 ? lerp ( sky_camera.horizon.rgb, sky_camera.top.rgb, sqrt ( look.y ) ) : lerp ( sky_camera.horizon.rgb, sky_camera.ground.rgb, sqrt ( -look.y ) );\n"
+	"\tif ( sky_camera.ahead.w > 0 ) {\n"
+	"\t\tfloat3 p = float3 ( look.x * sky_camera.across.w - look.z * sky_camera.upward.w, look.y, look.x * sky_camera.upward.w + look.z * sky_camera.across.w );\n"
+	"\t\tfloat2 at = float2 ( atan2 ( p.x, -p.z ) * 0.15915494 + 0.5, acos ( clamp ( p.y, -1.0, 1.0 ) ) * 0.31830989 );\n"
+	"\t\tc = sample_level ( sky_panorama, sky_panorama_filter, at, 0 ).rgb * sky_camera.ahead.w;\n"
+	"\t}\n"
 	"\tfloat facing = dot ( look, sky_camera.sun.xyz );\n"
 	"\tfloat edge = sky_camera.sun.w;\n"
 	"\tc += sky_camera.sun_color.rgb * ( smoothstep ( edge - ( 1.0 - edge ) * 0.15, edge, facing ) * sky_camera.sun_color.w + pow ( max ( facing, 0.0 ), 800.0 ) * 0.5 );\n"
@@ -1185,15 +1211,16 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) {
 
 	uint32_t buffer = drawer.lamp_memory.buffer.value;
+	gpu::texture sky = meshes_sky_texture ( drawer );
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		if ( one.buffer == buffer && one.offset == offset )
+		if ( one.buffer == buffer && one.offset == offset && one.sky == sky.value )
 			return one.set;
 
 	bool stale = false;
 
 	for ( const mesh_lamp_set& one : drawer.lamp_sets )
-		stale = stale || one.buffer != buffer;
+		stale = stale || one.buffer != buffer || one.sky != sky.value;
 
 	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST ) {
 
@@ -1204,7 +1231,7 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) 
 
 	}
 
-	gpu::bind_item items [ 4 ];
+	gpu::bind_item items [ 6 ];
 	mesh_lamp_set made;
 
 	items [ 0 ].slot = drawer.lamp_binding;
@@ -1217,9 +1244,14 @@ gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) 
 	items [ 2 ].filter = drawer.shadow_filter;
 	items [ 3 ].slot = drawer.lamp_shadow_binding;
 	items [ 3 ].picture = gpu::texture_view ( drawer.on, drawer.lamp_shadow_color );
+	items [ 4 ].slot = drawer.sky_binding;
+	items [ 4 ].picture = gpu::texture_view ( drawer.on, sky );
+	items [ 5 ].slot = drawer.sky_filter_binding;
+	items [ 5 ].filter = drawer.sky_filter;
 	made.buffer = buffer;
 	made.offset = offset;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 4 );
+	made.sky = sky.value;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], items, 6 );
 
 	if ( made.set.value )
 		drawer.lamp_sets.push ( made );
@@ -1282,6 +1314,8 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow" );
 	drawer.shadow_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow_filter" );
 	drawer.lamp_shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_lamp_shadow" );
+	drawer.sky_binding = shaders_binding ( pixel_code.reflect, "mesh_sky" );
+	drawer.sky_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_sky_filter" );
 	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
 	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
 	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
@@ -1400,10 +1434,23 @@ bool graphics::meshes_sky_begin ( mesh_drawer& drawer, gpu::device on, gpu::form
 
 	}
 
+	gpu::sampler_desc filter;
+
+	filter.larger = gpu::filter::LINEAR;
+	filter.smaller = gpu::filter::LINEAR;
+	filter.between_mips = gpu::filter::LINEAR;
+	filter.u = gpu::address::REPEAT;
+	filter.v = gpu::address::CLAMP;
+	filter.w = gpu::address::CLAMP;
+	filter.name = "sky";
+	drawer.sky_filter = gpu::sampler_make ( on, filter );
+	drawer.panorama_binding = shaders_binding ( pixel_code.reflect, "sky_panorama" );
+	drawer.panorama_filter_binding = shaders_binding ( pixel_code.reflect, "sky_panorama_filter" );
 	desc.vertex = drawer.sky_vertex;
 	desc.pixel = drawer.sky_pixel;
-	desc.layout_count = 1;
+	desc.layout_count = 2;
 	desc.layouts [ 0 ] = drawer.sky_layouts [ 0 ];
+	desc.layouts [ 1 ] = drawer.sky_layouts [ 1 ];
 	desc.draw_data_size = MESH_SKY_DRAW_DATA;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
@@ -1415,7 +1462,7 @@ bool graphics::meshes_sky_begin ( mesh_drawer& drawer, gpu::device on, gpu::form
 	desc.name = "sky";
 	drawer.sky_pipeline = gpu::pipeline_make ( on, desc );
 
-	if ( !drawer.sky_pipeline.value ) {
+	if ( !drawer.sky_pipeline.value || !drawer.sky_filter.value ) {
 
 		drawer.problem = stock::text ( "the sky pipeline could not be made" );
 
@@ -1470,6 +1517,202 @@ void graphics::meshes_sky_data ( const mesh_light& light, const float* view_proj
 
 }
 
+bool graphics::meshes_sky_ready ( const mesh_drawer& drawer, const mesh_light& light ) {
+
+	return light.sky && !light.sky_picture.empty ( ) && light.sky_picture == drawer.sky_path && drawer.sky_picture.value != 0;
+
+}
+
+gpu::texture graphics::meshes_sky_texture ( const mesh_drawer& drawer ) {
+
+	return drawer.sky_picture.value ? drawer.sky_picture : drawer.white;
+
+}
+
+gpu::bind_set graphics::meshes_panorama_set ( mesh_drawer& drawer ) {
+
+	gpu::texture picture = meshes_sky_texture ( drawer );
+
+	if ( drawer.panorama_set.value && drawer.panorama_texture == picture.value )
+		return drawer.panorama_set;
+
+	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
+
+	gpu::bind_item items [ 2 ];
+
+	items [ 0 ].slot = drawer.panorama_binding;
+	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
+	items [ 1 ].slot = drawer.panorama_filter_binding;
+	items [ 1 ].filter = drawer.sky_filter;
+	drawer.panorama_set = gpu::bind_set_make ( drawer.on, drawer.sky_layouts [ 1 ], items, 2 );
+	drawer.panorama_texture = picture.value;
+
+	return drawer.panorama_set;
+
+}
+
+void graphics::meshes_sky_basis ( const float* d, float* out ) {
+
+	out [ 0 ] = 0.282095f;
+	out [ 1 ] = 0.488603f * d [ 1 ];
+	out [ 2 ] = 0.488603f * d [ 2 ];
+	out [ 3 ] = 0.488603f * d [ 0 ];
+	out [ 4 ] = 1.092548f * d [ 0 ] * d [ 1 ];
+	out [ 5 ] = 1.092548f * d [ 1 ] * d [ 2 ];
+	out [ 6 ] = 0.315392f * ( 3.0f * d [ 2 ] * d [ 2 ] - 1.0f );
+	out [ 7 ] = 1.092548f * d [ 0 ] * d [ 2 ];
+	out [ 8 ] = 0.546274f * ( d [ 0 ] * d [ 0 ] - d [ 1 ] * d [ 1 ] );
+
+}
+
+void graphics::meshes_sky_sh ( const image::picture& panorama, float* out ) {
+
+	const float bands [ MESH_SH_TERMS ] = { 1.0f, 2.0f / 3.0f, 2.0f / 3.0f, 2.0f / 3.0f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f };
+	double sums [ MESH_SH_TERMS * 3 ] = { };
+
+	for ( int32_t i = 0; i < MESH_SH_TERMS * 3; i++ )
+		out [ i ] = 0.0f;
+
+	if ( panorama.empty ( ) || panorama.form != image::layout::RGBA32F )
+		return;
+
+	float wide = static_cast < float > ( panorama.width );
+	float high = static_cast < float > ( panorama.height );
+
+	for ( int32_t y = 0; y < panorama.height; y++ ) {
+
+		float theta = ( static_cast < float > ( y ) + 0.5f ) / high * stock::pi_float;
+		float rise = stock::cos ( theta );
+		float spread = stock::sin ( theta );
+		float area = ( 2.0f * stock::pi_float / wide ) * ( stock::pi_float / high ) * spread;
+		const uint8_t* row = panorama.row ( y );
+
+		for ( int32_t x = 0; x < panorama.width; x++ ) {
+
+			float phi = ( ( static_cast < float > ( x ) + 0.5f ) / wide - 0.5f ) * 2.0f * stock::pi_float;
+			float d [ 3 ] = { spread * stock::sin ( phi ), rise, -spread * stock::cos ( phi ) };
+			float basis [ MESH_SH_TERMS ] = { };
+			float color [ 4 ] = { };
+
+			stock::bytes_copy ( color, row + x * 16, 16 );
+			meshes_sky_basis ( d, basis );
+
+			for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
+				for ( int32_t c = 0; c < 3; c++ )
+					sums [ k * 3 + c ] += static_cast < double > ( stock::max ( color [ c ], 0.0f ) * basis [ k ] * area );
+
+		}
+
+	}
+
+	for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
+		for ( int32_t c = 0; c < 3; c++ )
+			out [ k * 3 + c ] = static_cast < float > ( sums [ k * 3 + c ] ) * bands [ k ];
+
+}
+
+bool graphics::meshes_sky_load ( mesh_drawer& drawer, gpu::commands list, const stock::text& path ) {
+
+	if ( path == drawer.sky_path )
+		return drawer.sky_picture.value != 0;
+
+	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
+	drawer.sky_picture = gpu::texture ( );
+	drawer.sky_path = path;
+	drawer.sky_levels = 0;
+	drawer.sky_problem = stock::text ( );
+
+	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || drawer.content_root.empty ( );
+	stock::text full = rooted ? path : stock::path_join ( drawer.content_root, path );
+	stock::list < uint8_t > bytes;
+	image::picture read;
+	image::picture plain;
+
+	if ( os::file_load ( full, bytes ) != os::file_error::NONE ) {
+
+		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path ).add ( " cannot be read" ).get ( ) );
+
+		return false;
+
+	}
+
+	bool decoded = image::hdr_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
+	stock::list < image::picture > levels;
+
+	if ( !decoded || !image::convert ( read, image::layout::RGBA32F, plain ) || !image::mip_chain ( plain, image::filter::BOX, levels ) || levels.empty ( ) ) {
+
+		drawer.sky_problem = stock::text ( stock::writer ( ).add ( "the sky picture " ).add ( path ).add ( " is not a picture Lathe reads" ).get ( ) );
+
+		return false;
+
+	}
+
+	int32_t first = 0;
+
+	while ( first + 1 < levels.count ( ) && levels [ first ].width > MESH_SKY_SIDE )
+		first++;
+
+	int32_t small = first;
+
+	while ( small + 1 < levels.count ( ) && levels [ small ].width > MESH_SKY_SH_SIDE )
+		small++;
+
+	meshes_sky_sh ( levels [ small ], drawer.sky_sh );
+
+	gpu::texture_desc desc;
+
+	desc.width = levels [ first ].width;
+	desc.height = levels [ first ].height;
+	desc.mips = levels.count ( ) - first;
+	desc.pixels = gpu::format::RGBA16_FLOAT;
+	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+	desc.name = "sky picture";
+	drawer.sky_picture = gpu::texture_make ( drawer.on, desc );
+
+	bool sent = drawer.sky_picture.value != 0;
+	stock::list < uint16_t > halves;
+
+	for ( int32_t level = first; sent && level < levels.count ( ); level++ ) {
+
+		const image::picture& one = levels [ level ];
+
+		halves.resize ( one.width * one.height * 4 );
+
+		for ( int32_t y = 0; y < one.height; y++ ) {
+
+			const uint8_t* row = one.row ( y );
+
+			for ( int32_t x = 0; x < one.width * 4; x++ ) {
+
+				float value = 0.0f;
+
+				stock::bytes_copy ( &value, row + x * 4, 4 );
+				halves [ y * one.width * 4 + x ] = stock::half_from_float ( stock::clamp ( value, 0.0f, MESH_SKY_BRIGHTEST ) );
+
+			}
+
+		}
+
+		sent = gpu::upload_to_texture ( list, drawer.sky_picture, level - first, 0, halves.data ( ), static_cast < int64_t > ( one.width ) * 8 );
+
+	}
+
+	if ( !sent ) {
+
+		gpu::texture_destroy ( drawer.on, drawer.sky_picture );
+		drawer.sky_picture = gpu::texture ( );
+		drawer.sky_problem = stock::text ( "the sky picture could not be sent to the graphics card" );
+
+		return false;
+
+	}
+
+	drawer.sky_levels = levels.count ( ) - first;
+
+	return true;
+
+}
+
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
@@ -1478,6 +1721,9 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::pipeline_destroy ( drawer.on, drawer.sky_pipeline );
 	gpu::shader_destroy ( drawer.on, drawer.sky_vertex );
 	gpu::shader_destroy ( drawer.on, drawer.sky_pixel );
+	gpu::bind_set_destroy ( drawer.on, drawer.panorama_set );
+	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
+	gpu::sampler_destroy ( drawer.on, drawer.sky_filter );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
 	gpu::shader_destroy ( drawer.on, drawer.line_vertex );
@@ -1556,13 +1802,26 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const mesh_item* items, int32_t count ) {
 
+	bool panorama = meshes_sky_ready ( drawer, light );
+	float turn = light.sky_turn * stock::pi_float / 180.0f;
+
 	if ( light.sky && drawer.sky_pipeline.value ) {
 
 		float sky [ MESH_SKY_DRAW_DATA / 4 ] = { };
+		gpu::bind_set pictured = meshes_panorama_set ( drawer );
 
 		meshes_sky_data ( light, view_projection, eye, sky );
 
-		if ( !gpu::pipeline_set ( list, drawer.sky_pipeline ) || !gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) || !gpu::draw ( list, 3 ) )
+		if ( panorama ) {
+
+			sky [ 3 ] = stock::cos ( turn );
+			sky [ 7 ] = stock::sin ( turn );
+			sky [ 11 ] = light.sky_intensity;
+			sky [ 19 ] = 0.0f;
+
+		}
+
+		if ( !pictured.value || !gpu::pipeline_set ( list, drawer.sky_pipeline ) || !gpu::bind_set_use ( list, 1, pictured ) || !gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) || !gpu::draw ( list, 3 ) )
 			return false;
 
 	}
@@ -1587,6 +1846,20 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 		return false;
 
 	meshes_light_head ( light, drawer.shadow_size, head );
+
+	if ( panorama ) {
+
+		for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
+			for ( int32_t c = 0; c < 3; c++ )
+				head [ ( MESH_LIGHT_SH + k ) * 4 + c ] = drawer.sky_sh [ k * 3 + c ] * light.sky_intensity;
+
+		head [ MESH_LIGHT_PANORAMA * 4 ] = stock::cos ( turn );
+		head [ MESH_LIGHT_PANORAMA * 4 + 1 ] = stock::sin ( turn );
+		head [ MESH_LIGHT_PANORAMA * 4 + 2 ] = static_cast < float > ( stock::max ( drawer.sky_levels - 1, 0 ) );
+		head [ MESH_LIGHT_PANORAMA * 4 + 3 ] = light.sky_intensity;
+
+	}
+
 	stock::bytes_copy ( lamp_into, head, MESH_LIGHT_HEAD_BYTES );
 	stock::bytes_copy ( lamp_into + MESH_LAMP_MATRICES_AT * 16, light.lamp_matrices, MESH_LAMP_TILES * 64 );
 

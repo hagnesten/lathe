@@ -565,8 +565,17 @@ void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
 
 			}
 
+			world::store_handle handle;
+
+			stock::bytes_copy ( &handle, cell + 64, 8 );
+
+			const char* picture = world::store_text ( in.data, handle );
+
 			out.sun_size = stock::clamp ( values [ 13 ], 0.0f, 20.0f );
 			out.sky_light = stock::clamp ( values [ 14 ], 0.0f, 4.0f );
+			out.sky_turn = values [ 15 ] == values [ 15 ] ? values [ 15 ] : 0.0f;
+			out.sky_intensity = bright;
+			out.sky_picture = stock::text ( picture ? picture : "" );
 			out.sky = true;
 			best = key;
 

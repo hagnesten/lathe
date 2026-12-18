@@ -16,6 +16,14 @@ namespace tests {
 
 	};
 
+	struct meshes_panorama_case {
+
+		graphics::mesh_light light;
+		stock::text root;
+		bool floor = false;
+
+	};
+
 	struct meshes_shadow_case {
 
 		graphics::mesh_light light;
@@ -60,6 +68,14 @@ namespace tests {
 	void meshes_sky_lights_surfaces ( check& report );
 
 	void meshes_sky_comes_from_the_world ( check& report );
+
+	float meshes_sh_at ( const float* sh, float x, float y, float z, int32_t channel );
+
+	void meshes_sky_pictures_light_by_harmonics ( check& report );
+
+	bool meshes_panorama_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void meshes_sky_pictures_draw_and_light ( check& report );
 
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 

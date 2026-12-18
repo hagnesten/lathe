@@ -484,6 +484,10 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
 
+	for ( const scene_request& request : paint.scenes )
+		if ( request.view.light.sky && !request.view.light.sky_picture.empty ( ) )
+			meshes_sky_load ( paint.meshes, list, request.view.light.sky_picture );
+
 	fine = fine && meshes_files_upload ( paint.meshes, list );
 
 	for ( const scene_request& request : paint.scenes ) {

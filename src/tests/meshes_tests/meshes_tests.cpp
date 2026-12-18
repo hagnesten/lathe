@@ -2,6 +2,10 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "graphics/offscreen/offscreen.h"
 #include "play/drawing/drawing.h"
+#include "image/hdr/hdr.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "gpu/frames/frames.h"
 #include "graphics/solids/solids.h"
 #include "stock/math/matrices/matrices.h"
@@ -329,6 +333,169 @@ void tests::meshes_sky_comes_from_the_world ( check& report ) {
 	stock::bytes_copy ( world::world_add ( game, one, game.types.sky_3d ), &chosen, sizeof ( lathe::sky_3d ) );
 	play::drawing_light ( game, origin, light );
 	report.expect ( light.sky && stock::abs ( light.sky_top [ 2 ] - 1.5f ) < 0.001f && light.sky_light == 0.25f && light.sun_size == 1.0f, "a sky_3d gives its colors times its intensity, its light share and its sun's size" );
+
+}
+
+float tests::meshes_sh_at ( const float* sh, float x, float y, float z, int32_t channel ) {
+
+	const float d [ 3 ] = { x, y, z };
+	float basis [ MESH_SH_TERMS ] = { };
+	float total = 0.0f;
+
+	graphics::meshes_sky_basis ( d, basis );
+
+	for ( int32_t k = 0; k < MESH_SH_TERMS; k++ )
+		total += sh [ k * 3 + channel ] * basis [ k ];
+
+	return total;
+
+}
+
+void tests::meshes_sky_pictures_light_by_harmonics ( check& report ) {
+
+	image::picture even;
+	image::picture half;
+	float sh [ MESH_SH_TERMS * 3 ] = { };
+
+	even.create ( 64, 32, image::layout::RGBA32F );
+	half.create ( 64, 32, image::layout::RGBA32F );
+
+	for ( int32_t y = 0; y < 32; y++ ) {
+
+		for ( int32_t x = 0; x < 64; x++ ) {
+
+			const float one [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+			const float split [ 4 ] = { y < 16 ? 1.0f : 0.0f, 0.0f, 0.0f, 1.0f };
+
+			stock::bytes_copy ( even.row ( y ) + x * 16, one, 16 );
+			stock::bytes_copy ( half.row ( y ) + x * 16, split, 16 );
+
+		}
+
+	}
+
+	graphics::meshes_sky_sh ( even, sh );
+
+	bool flat = true;
+	const float normals [ 4 ] [ 3 ] = { { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } };
+
+	for ( int32_t i = 0; i < 4; i++ )
+		flat = flat && stock::abs ( meshes_sh_at ( sh, normals [ i ] [ 0 ], normals [ i ] [ 1 ], normals [ i ] [ 2 ], 0 ) - 1.0f ) < 0.02f;
+
+	report.expect ( flat, "a sky of even brightness one lights every surface with one, whichever way it faces" );
+
+	graphics::meshes_sky_sh ( half, sh );
+
+	float up = meshes_sh_at ( sh, 0.0f, 1.0f, 0.0f, 0 );
+	float down = meshes_sh_at ( sh, 0.0f, -1.0f, 0.0f, 0 );
+	float side = meshes_sh_at ( sh, 1.0f, 0.0f, 0.0f, 0 );
+	stock::writer said;
+
+	said.add ( "a sky lit only above lights floors fully, walls by half and ceilings hardly: " ).number ( static_cast < int32_t > ( up * 100.0f ) ).letter ( ' ' ).number ( static_cast < int32_t > ( side * 100.0f ) ).letter ( ' ' ).number ( static_cast < int32_t > ( down * 100.0f ) );
+	report.expect ( up > 0.9f && stock::abs ( side - 0.5f ) < 0.05f && down < 0.1f, said.get ( ) );
+
+}
+
+bool tests::meshes_panorama_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const meshes_panorama_case& one = *static_cast < const meshes_panorama_case* > ( given );
+	graphics::scene_view view;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	paint.content_root = one.root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.light = one.light;
+
+	if ( one.floor ) {
+
+		graphics::mesh_item floor;
+		stock::matrix4 placed = stock::translation ( { 0.0f, -1.0f, 0.0f } ) * stock::scaling ( { 20.0f, 1.0f, 20.0f } );
+
+		floor.shape = graphics::solid::PLANE;
+		stock::bytes_copy ( floor.model, &placed, 64 );
+		view.items.push ( floor );
+
+	}
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_sky_pictures_draw_and_light ( check& report ) {
+
+	meshes_panorama_case one;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-sky", one.root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	image::picture panorama;
+	stock::list < uint8_t > file;
+
+	panorama.create ( 64, 32, image::layout::RGB32F );
+
+	for ( int32_t y = 0; y < 32; y++ ) {
+
+		for ( int32_t x = 0; x < 64; x++ ) {
+
+			const float color [ 3 ] = { y < 16 ? 0.0f : 1.0f, 0.0f, y < 16 ? 1.0f : 0.0f };
+
+			stock::bytes_copy ( panorama.row ( y ) + x * 12, color, 12 );
+
+		}
+
+	}
+
+	image::hdr_write ( panorama, file );
+	os::file_replace ( stock::path_join ( one.root, "sky.hdr" ), file.data ( ), file.count ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( one.root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > open;
+	stock::list < uint8_t > floored;
+	stock::text why;
+
+	one.light.sky = true;
+	one.light.sky_picture = stock::text ( "sky.hdr" );
+	one.light.sky_light = 1.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		one.light.sun_color [ c ] = 0.0f;
+		one.light.ambient [ c ] = 0.0f;
+
+	}
+
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_panorama_fill, &one, open, why );
+
+	one.floor = true;
+	drawn = drawn && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_panorama_fill, &one, floored, why );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+	if ( !report.expect ( drawn && open.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4 && floored.count ( ) == open.count ( ), why.empty ( ) ? "a scene under an HDR sky picture is drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* top = open.data ( ) + ( 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	const uint8_t* bottom = open.data ( ) + ( ( MESHES_TEST_SIZE - 3 ) * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	const uint8_t* ground = floored.data ( ) + ( ( MESHES_TEST_SIZE - 3 ) * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	stock::writer said;
+
+	said.add ( "the picture fills the view, blue above the horizon and red below: " ).number ( top [ 2 ] ).letter ( '/' ).number ( top [ 0 ] ).add ( " and " ).number ( bottom [ 0 ] ).letter ( '/' ).number ( bottom [ 2 ] );
+	report.expect ( top [ 2 ] > 200 && top [ 0 ] < 20 && bottom [ 0 ] > 200 && bottom [ 2 ] < 20, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "and a white floor facing its blue half is lit blue: " ).number ( ground [ 2 ] ).letter ( '/' ).number ( ground [ 0 ] );
+	report.expect ( ground [ 2 ] > ground [ 0 ] + 100, said.get ( ) );
 
 }
 
@@ -775,6 +942,8 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_sky_fills_the_background", meshes_sky_fills_the_background );
 	into.add ( "meshes_sky_lights_surfaces", meshes_sky_lights_surfaces );
 	into.add ( "meshes_sky_comes_from_the_world", meshes_sky_comes_from_the_world );
+	into.add ( "meshes_sky_pictures_light_by_harmonics", meshes_sky_pictures_light_by_harmonics );
+	into.add ( "meshes_sky_pictures_draw_and_light", meshes_sky_pictures_draw_and_light );
 	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

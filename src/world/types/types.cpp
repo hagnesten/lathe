@@ -597,7 +597,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	types_put_float ( post_3d.defaults, 24, 1.0f );
 	types_add ( registry, stock::move ( post_3d ), registry.post_3d, why );
 
-	type_record sky_3d = add ( "sky_3d", type_clock::TICK, TYPES_SKY_3D_SIZE, 4, registry.sky_3d );
+	type_record sky_3d = add ( "sky_3d", type_clock::TICK, TYPES_SKY_3D_SIZE, 8, registry.sky_3d );
 	const float top [ 4 ] = { 0.22f, 0.4f, 0.75f, 1.0f };
 	const float horizon [ 4 ] = { 0.65f, 0.74f, 0.85f, 1.0f };
 	const float ground [ 4 ] = { 0.25f, 0.23f, 0.21f, 1.0f };
@@ -608,6 +608,8 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sky_3d.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 48 ) );
 	sky_3d.fields.push ( field_make ( "sun_size", field_kind::FLOAT32, 52 ) );
 	sky_3d.fields.push ( field_make ( "light", field_kind::FLOAT32, 56 ) );
+	sky_3d.fields.push ( field_make ( "turn", field_kind::FLOAT32, 60 ) );
+	sky_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 64 ) );
 	sky_3d.defaults.fill ( TYPES_SKY_3D_SIZE, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ ) {

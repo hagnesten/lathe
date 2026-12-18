@@ -9,6 +9,7 @@
 #include "graphics/instances/instances.h"
 #include "graphics/solids/solids.h"
 #include "models/model/model.h"
+#include "image/picture/picture.h"
 
 #define MESH_INSTANCE_BYTES 112
 #define MESH_MATERIAL_PICTURES 5
@@ -16,10 +17,16 @@
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
 #define MESH_LAMP_BYTES 64
-#define MESH_LIGHT_HEAD_BYTES 384
+#define MESH_LIGHT_HEAD_BYTES 576
 #define MESH_LIGHT_SETUP 16
 #define MESH_LIGHT_CASCADE_KNOBS 17
-#define MESH_LIGHT_LAMPS_AT 24
+#define MESH_LIGHT_SH 24
+#define MESH_LIGHT_PANORAMA 33
+#define MESH_LIGHT_LAMPS_AT 36
+#define MESH_SKY_SIDE 4096
+#define MESH_SKY_SH_SIDE 256
+#define MESH_SKY_BRIGHTEST 60000.0f
+#define MESH_SH_TERMS 9
 #define MESH_LAMP_SETS_MOST 16
 #define MESH_SHADOW_SIZE 2048
 #define MESH_CASCADES 4
@@ -35,7 +42,7 @@
 #define MESH_LAMP_TILE_SIZE 512
 #define MESH_LAMP_TILES 16
 #define MESH_LAMP_TILES_ACROSS 4
-#define MESH_LAMP_MATRICES_AT 280
+#define MESH_LAMP_MATRICES_AT 292
 #define MESH_LAMP_NEAR 0.05f
 #define MESH_LAMP_FACE_FIELD 1.6929693f
 #define MESH_LAMP_SPOT_SPARE 1.1f
@@ -147,6 +154,9 @@ namespace graphics {
 		float sky_ground [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float sky_light = 0.5f;
 		float sun_size = 1.0f;
+		float sky_turn = 0.0f;
+		float sky_intensity = 1.0f;
+		stock::text sky_picture;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
 
@@ -156,6 +166,7 @@ namespace graphics {
 
 		uint32_t buffer = 0;
 		int64_t offset = 0;
+		uint32_t sky = 0;
 		gpu::bind_set set;
 
 	};
@@ -192,6 +203,18 @@ namespace graphics {
 		gpu::shader sky_pixel;
 		gpu::bind_layout sky_layouts [ 4 ];
 		gpu::pipeline sky_pipeline;
+		gpu::sampler sky_filter;
+		int32_t sky_binding = 0;
+		int32_t sky_filter_binding = 0;
+		int32_t panorama_binding = 0;
+		int32_t panorama_filter_binding = 0;
+		stock::text sky_path;
+		gpu::texture sky_picture;
+		int32_t sky_levels = 0;
+		float sky_sh [ MESH_SH_TERMS * 3 ] = { };
+		stock::text sky_problem;
+		gpu::bind_set panorama_set;
+		uint32_t panorama_texture = 0;
 		int32_t shadow_size = MESH_SHADOW_SIZE;
 		gpu::buffer points;
 		gpu::buffer indices;
@@ -228,6 +251,18 @@ namespace graphics {
 	bool meshes_sky_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
 
 	void meshes_sky_data ( const mesh_light& light, const float* view_projection, const float* eye, float* out );
+
+	bool meshes_sky_load ( mesh_drawer& drawer, gpu::commands list, const stock::text& path );
+
+	void meshes_sky_sh ( const image::picture& panorama, float* out );
+
+	void meshes_sky_basis ( const float* d, float* out );
+
+	bool meshes_sky_ready ( const mesh_drawer& drawer, const mesh_light& light );
+
+	gpu::texture meshes_sky_texture ( const mesh_drawer& drawer );
+
+	gpu::bind_set meshes_panorama_set ( mesh_drawer& drawer );
 
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
 

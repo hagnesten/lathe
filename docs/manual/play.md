@@ -59,6 +59,10 @@ Add a `sky_3d` to any entity to put a sky behind the scene in place of the camer
 | `intensity` | 1 | how bright all three are |
 | `sun_size` | 1 | the sun's disc across, in degrees, drawn in the sun light's color thirty times brighter than white so it blooms; 0 hides it |
 | `light` | 0.5 | how much of the sky lights surfaces |
+| `turn` | 0 | degrees the picture turns about the up axis |
+| `picture` | empty | a panorama in the game's folder to use in place of the three colors: Radiance `.hdr` (Lathe's own reader, `src/image/hdr`, with its run-length lines) for real light levels, or PNG, JPEG, TGA or BMP |
+
+A picture is an equirectangular panorama, twice as wide as it is high, its middle column looking down -Z and its top row straight up. When it is read, it is cut down to at most 4096 wide, sent to the graphics card in half floats with a full chain of smaller copies, and boiled down to nine spherical-harmonic colors that hold how much light reaches a surface from each way it can face. Surfaces then take their sky light from those colors, so a bright sun in the picture lights the side facing it, and reflections look the picture up along the reflected direction, in a smaller copy the rougher the surface. With a picture the sun disc is not drawn; the picture has its own. Without a picture:
 
 The sky is drawn first in each 3D view, from each pixel's direction: from the horizon up toward `top` and down toward `ground` by the square root of how far it points up or down, so the horizon band stays narrow. The same sky then lights everything: surfaces take its color from the directions they face, from `top` for a floor to `horizon` for a wall, times `light`, and reflections show it sharply on smooth surfaces and as its average on rough ones, so polished metal mirrors the sky. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
 
