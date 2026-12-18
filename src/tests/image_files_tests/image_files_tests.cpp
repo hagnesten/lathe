@@ -1,6 +1,8 @@
 #include "tests/image_files_tests/image_files_tests.h"
 #include "image/bmp/bmp.h"
 #include "image/tga/tga.h"
+#include "image/hdr/hdr.h"
+#include "stock/math/scalar/scalar.h"
 #include "image/convert/convert.h"
 #include "image/output/output.h"
 #include "stock/memory/bytes/bytes.h"
@@ -635,6 +637,106 @@ void tests::tga_refuses_damaged_files ( check& report ) {
 
 }
 
+void tests::hdr_writes_and_reads_back ( check& report ) {
+
+	const int32_t widths [ 2 ] = { 20, 5 };
+
+	for ( int32_t w = 0; w < 2; w++ ) {
+
+		image::picture made;
+		image::picture read;
+		stock::list < uint8_t > file;
+
+		made.create ( widths [ w ], 3, image::layout::RGB32F );
+
+		for ( int32_t y = 0; y < 3; y++ ) {
+
+			for ( int32_t x = 0; x < widths [ w ]; x++ ) {
+
+				float rgb [ 3 ] = { static_cast < float > ( x ) * 0.37f, y == 1 ? 1000.0f : 0.25f, x < 4 ? 0.0f : 0.001f * static_cast < float > ( x + y ) };
+
+				stock::bytes_copy ( made.row ( y ) + x * 12, rgb, 12 );
+
+			}
+
+		}
+
+		bool fine = image::hdr_write ( made, file ) && image::hdr_read ( file.data ( ), file.count ( ), read ) == image::status::OK && read.width == made.width && read.height == 3 && read.form == image::layout::RGB32F;
+
+		for ( int32_t y = 0; fine && y < 3; y++ ) {
+
+			for ( int32_t x = 0; fine && x < made.width; x++ ) {
+
+				float wanted [ 3 ] = { };
+				float got [ 3 ] = { };
+
+				stock::bytes_copy ( wanted, made.row ( y ) + x * 12, 12 );
+				stock::bytes_copy ( got, read.row ( y ) + x * 12, 12 );
+
+				float largest = stock::max ( stock::max ( wanted [ 0 ], wanted [ 1 ] ), wanted [ 2 ] );
+
+				for ( int32_t c = 0; c < 3; c++ )
+					fine = fine && stock::abs ( got [ c ] - wanted [ c ] ) <= largest / 128.0f;
+
+			}
+
+		}
+
+		report.expect ( fine, w == 0 ? "a float picture written as RGBE with per-channel runs reads back within the format's precision" : "and so does one too narrow for runs, written flat" );
+
+	}
+
+}
+
+void tests::hdr_reads_old_runs_and_bottom_up ( check& report ) {
+
+	stock::list < uint8_t > file;
+	image::picture read;
+	const char* head = "#?RADIANCE\nGAMMA=1\nFORMAT=32-bit_rle_rgbe\n\n+Y 2 +X 3\n";
+	const uint8_t bottom [ 8 ] = { 128, 64, 32, 129, 1, 1, 1, 2 };
+	const uint8_t top [ 12 ] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+	file.add ( reinterpret_cast < const uint8_t* > ( head ), stock::text ( head ).size ( ) );
+	file.add ( bottom, 8 );
+	file.add ( top, 12 );
+
+	bool fine = image::hdr_read ( file.data ( ), file.count ( ), read ) == image::status::OK && read.width == 3 && read.height == 2;
+	float corner [ 3 ] = { };
+	float above [ 3 ] = { 1.0f, 1.0f, 1.0f };
+
+	if ( fine ) {
+
+		stock::bytes_copy ( corner, read.row ( 1 ) + 24, 12 );
+		stock::bytes_copy ( above, read.row ( 0 ), 12 );
+
+	}
+
+	report.expect ( fine && stock::abs ( corner [ 0 ] - 128.5f / 128.0f ) < 0.0001f && stock::abs ( corner [ 1 ] - 64.5f / 128.0f ) < 0.0001f, "an old-style run repeats the pixel before it, and +Y puts the first line at the bottom" );
+	report.expect ( fine && above [ 0 ] == 0.0f && above [ 2 ] == 0.0f, "a zero exponent is black" );
+
+}
+
+void tests::hdr_refuses_damaged_files ( check& report ) {
+
+	image::picture read;
+	stock::list < uint8_t > file;
+	const char* wrong = "P6\n1 1\n255\n";
+	const char* xyz = "#?RADIANCE\nFORMAT=32-bit_rle_xyze\n\n-Y 1 +X 1\n";
+	const char* short_pixels = "#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 2 +X 2\n";
+	const char* no_size = "#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y +X 2\n";
+	const char* runs = "#?RADIANCE\n\n-Y 1 +X 8\n";
+	const uint8_t overlong [ 6 ] = { 2, 2, 0, 8, 200, 7 };
+
+	report.expect ( image::hdr_read ( reinterpret_cast < const uint8_t* > ( wrong ), stock::text ( wrong ).size ( ), read ) == image::status::NOT_THIS_FORMAT, "a file without the Radiance signature is another format" );
+	report.expect ( image::hdr_read ( reinterpret_cast < const uint8_t* > ( xyz ), stock::text ( xyz ).size ( ), read ) == image::status::UNSUPPORTED, "XYZE pictures are not read" );
+	report.expect ( image::hdr_read ( reinterpret_cast < const uint8_t* > ( short_pixels ), stock::text ( short_pixels ).size ( ), read ) == image::status::TRUNCATED && read.empty ( ), "missing pixels are truncated" );
+	report.expect ( image::hdr_read ( reinterpret_cast < const uint8_t* > ( no_size ), stock::text ( no_size ).size ( ), read ) == image::status::BAD_HEADER, "a size line without a number is a bad header" );
+	file.add ( reinterpret_cast < const uint8_t* > ( runs ), stock::text ( runs ).size ( ) );
+	file.add ( overlong, 6 );
+	report.expect ( image::hdr_read ( file.data ( ), file.count ( ), read ) == image::status::BAD_DATA, "a run longer than the line is bad data" );
+
+}
+
 void tests::image_files_tests ( suite& into ) {
 
 	into.add ( "bmp_reads_palette_depths", bmp_reads_palette_depths );
@@ -647,5 +749,8 @@ void tests::image_files_tests ( suite& into ) {
 	into.add ( "tga_follows_the_extension_alpha_kind", tga_follows_the_extension_alpha_kind );
 	into.add ( "tga_writes_and_reads_back", tga_writes_and_reads_back );
 	into.add ( "tga_refuses_damaged_files", tga_refuses_damaged_files );
+	into.add ( "hdr_writes_and_reads_back", hdr_writes_and_reads_back );
+	into.add ( "hdr_reads_old_runs_and_bottom_up", hdr_reads_old_runs_and_bottom_up );
+	into.add ( "hdr_refuses_damaged_files", hdr_refuses_damaged_files );
 
 }

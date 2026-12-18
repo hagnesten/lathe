@@ -40,6 +40,12 @@ namespace tests {
 
 	void tga_refuses_damaged_files ( check& report );
 
+	void hdr_writes_and_reads_back ( check& report );
+
+	void hdr_reads_old_runs_and_bottom_up ( check& report );
+
+	void hdr_refuses_damaged_files ( check& report );
+
 	void image_files_tests ( suite& into );
 
 }

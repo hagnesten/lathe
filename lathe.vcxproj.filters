@@ -484,6 +484,9 @@
     <Filter Include="src\image\curves">
       <UniqueIdentifier>{66708FD9-4121-7AD6-E74E-635A7595BA29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\hdr">
+      <UniqueIdentifier>{BD032F3F-C505-EC65-EF48-B57DDF75DD65}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\jpeg">
       <UniqueIdentifier>{A974D40C-09E1-3180-F2CA-6FF66290F250}</UniqueIdentifier>
     </Filter>
@@ -1959,6 +1962,9 @@
     <ClCompile Include="src\image\convert\convert.cpp">
       <Filter>src\image\convert</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\hdr\hdr.cpp">
+      <Filter>src\image\hdr</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\jpeg\jpeg.cpp">
       <Filter>src\image\jpeg</Filter>
     </ClCompile>
@@ -3274,6 +3280,9 @@
     </ClInclude>
     <ClInclude Include="src\image\curves\curves.h">
       <Filter>src\image\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\hdr\hdr.h">
+      <Filter>src\image\hdr</Filter>
     </ClInclude>
     <ClInclude Include="src\image\jpeg\jpeg.h">
       <Filter>src\image\jpeg</Filter>
