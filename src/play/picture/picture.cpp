@@ -1,0 +1,83 @@
+#include "play/picture/picture.h"
+#include "graphics/offscreen/offscreen.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "gpu/device/device.h"
+#include "image/png/png.h"
+#include "stock/memory/bytes/bytes.h"
+
+bool play::play_picture ( play_state& state, int32_t width, int32_t height, stock::list < uint8_t >& pixels, stock::text& why ) {
+
+	if ( !state.playing || !state.in ) {
+
+		why = stock::text ( "nothing is playing" );
+
+		return false;
+
+	}
+
+	if ( width < PICTURE_LEAST || height < PICTURE_LEAST || width > PICTURE_MOST || height > PICTURE_MOST ) {
+
+		why = stock::text ( "a picture is 16 to 4096 pixels on each side" );
+
+		return false;
+
+	}
+
+	stock::list < uint8_t > font_bytes;
+	fonts::face font;
+	picture_job job;
+	gpu::device_options options;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	options.overlays_off = true;
+	options.backend = gpu::backend_kind::REFERENCE;
+
+	if ( !fonts::pixel_font_open ( font_bytes, font ) ) {
+
+		why = stock::text ( "the pixel font could not be built" );
+
+		return false;
+
+	}
+
+	job.play = &state;
+	job.screen.font = &font;
+	job.width = static_cast < float > ( width );
+	job.height = static_cast < float > ( height );
+
+	gpu::device on = gpu::device_open ( options, why );
+
+	if ( !gpu::device_valid ( on ) )
+		return false;
+
+	bool drawn = graphics::offscreen_draw ( on, width, height, clear, picture_fill, &job, pixels, why );
+
+	gpu::device_close ( on );
+
+	return drawn;
+
+}
+
+bool play::picture_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	picture_job& job = *static_cast < picture_job* > ( given );
+	play_state& state = *job.play;
+
+	play_draw ( *state.in, state.plan, state.host, job.screen, paint, 0.0f, 0.0f, job.width, job.height, static_cast < double > ( state.ticks ) * PLAY_STEP );
+
+	return true;
+
+}
+
+bool play::picture_png ( const stock::list < uint8_t >& pixels, int32_t width, int32_t height, stock::list < uint8_t >& out ) {
+
+	image::picture shot;
+
+	if ( pixels.count ( ) < static_cast < int64_t > ( width ) * height * 4 || !shot.create ( width, height, image::layout::RGBA8 ) )
+		return false;
+
+	stock::bytes_copy ( shot.pixels, pixels.data ( ), shot.bytes ( ) );
+
+	return image::png_write ( shot, out );
+
+}

@@ -170,4 +170,5 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Projects: a project file, `--project`, the Ship button and `game_ship` | Done |
 | Play tools: start, stop, pause, step, hold actions, read entities and status, as actions and MCP tools | Done |
 | Rewind in the editor: marks and inputs, `play_rewind`, the timeline | Done |
-| Pictures and replays over MCP, the ship view | Not started |
+| Pictures over MCP: `play_picture` | Done |
+| Replays over MCP, the ship view | Not started |

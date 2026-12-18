@@ -135,20 +135,25 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
 | `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
 | `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |
+| `play_picture out=file.png [width=1280] [height=720]` | Draws the game as it is, the engine's shapes and the game's own drawing, into a PNG with the reference renderer: no window and no GPU needed |
 | `play_read id=@id` | Returns the entity from the play world, every saved component written as in scene files |
 | `play_status` | Stopped, or the tick, paused or not, the entity count, the ticks rewind can reach and the world hash |
 | `play_pause [paused=false]` | Pauses, or lets it go on |
 | `play_stop` | Throws the play world away; the scene is as it was |
 
-An agent builds a level with the editing actions, then plays it:
+An agent builds a level with the editing actions, then plays it and looks. This is Glean ([samples.md](samples.md#glean)) through `lathe --mcp --project samples/glean/project/glean.project`:
 
 ```
 lathe: Claude Code ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0
-lathe: Claude Code ran lathe_play_hold action=move ticks=60 x=1: holding move for 60 ticks
+lathe: Claude Code ran lathe_play_hold action=move ticks=120 x=0 y=1: holding move for 120 ticks
 lathe: Claude Code ran lathe_play_step ticks=120: tick 120
-lathe: Claude Code ran lathe_play_status: paused at tick 120, 6 entities
+lathe: Claude Code ran lathe_play_hold action=move ticks=75 x=1 y=0: holding move for 75 ticks
+lathe: Claude Code ran lathe_play_step ticks=75: tick 195
+lathe: Claude Code ran lathe_play_picture out=<path>: drew tick 195, 1280x720
 lathe: Claude Code ran lathe_play_stop: stopped; the scene is as it was
 ```
+
+![The picture the agent took: two coins gathered on the way up, the player against the top wall](../media/glean-agent.png)
 
 ```
 lathe do level.scene entity_create
@@ -178,4 +183,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_shortcuts_and_the_console`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_shortcuts_and_the_console`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

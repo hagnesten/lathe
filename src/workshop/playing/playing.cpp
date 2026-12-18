@@ -1,5 +1,7 @@
 #include "workshop/playing/playing.h"
 #include "world/lines/lines.h"
+#include "play/picture/picture.h"
+#include "os/files/files/files.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -31,6 +33,19 @@ void workshop::playing_register ( action_registry& registry ) {
 	hold [ 3 ].least = -1.0;
 	hold [ 3 ].most = 1.0;
 	read.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+
+	stock::list < action_argument > picture;
+
+	picture.push ( actions_argument ( "out", argument_kind::TEXT, "The PNG file to write", true, nullptr ) );
+	picture.push ( actions_argument ( "width", argument_kind::WHOLE, "The picture's width in pixels", false, "1280" ) );
+	picture.push ( actions_argument ( "height", argument_kind::WHOLE, "The picture's height in pixels", false, "720" ) );
+
+	for ( int32_t i = 1; i < 3; i++ ) {
+
+		picture [ i ].least = PICTURE_LEAST;
+		picture [ i ].most = PICTURE_MOST;
+
+	}
 
 	stock::list < action_argument > rewind;
 
@@ -96,6 +111,15 @@ void workshop::playing_register ( action_registry& registry ) {
 	made.keywords = stock::text ( "back undo time travel scrub timeline" );
 	made.arguments = rewind;
 	made.run = playing_rewind;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_picture" );
+	made.title = stock::text ( "Take a picture" );
+	made.description = stock::text ( "Draws the game as it is now, the engine's shapes and the game's own drawing, into a PNG file, without a window." );
+	made.menu = stock::text ( "Play/Take a picture" );
+	made.keywords = stock::text ( "screenshot image capture png look see" );
+	made.arguments = picture;
+	made.run = playing_picture;
 	actions_register ( registry, made, why );
 
 	made.name = stock::text ( "play_read" );
@@ -220,6 +244,38 @@ bool workshop::playing_rewind ( action_context& at, const action_values& given, 
 	at.play->paused = true;
 	out.message = stock::text ( stock::writer ( ).add ( tick < from ? "back at tick " : "at tick " ).number ( tick ).get ( ) );
 	out.value = playing_hash ( *at.play->in );
+
+	return true;
+
+}
+
+bool workshop::playing_picture ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t width = static_cast < int32_t > ( playing_whole ( given.get ( "width" ) ) );
+	int32_t height = static_cast < int32_t > ( playing_whole ( given.get ( "height" ) ) );
+	stock::text path ( given.get ( "out" ) );
+	stock::list < uint8_t > pixels;
+	stock::list < uint8_t > encoded;
+	stock::text why;
+
+	if ( !play::play_picture ( *at.play, width, height, pixels, why ) ) {
+
+		out.message = why;
+
+		return false;
+
+	}
+
+	if ( !play::picture_png ( pixels, width, height, encoded ) || os::file_save ( path, encoded ) != os::file_error::NONE ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "drew tick " ).number ( at.play->ticks ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).get ( ) );
+	out.value = path;
 
 	return true;
 

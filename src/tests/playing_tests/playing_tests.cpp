@@ -3,6 +3,10 @@
 #include "tests/mcp_tests/mcp_tests.h"
 #include "workshop/mcp/mcp.h"
 #include "play/drawing/drawing.h"
+#include "image/png/png.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -291,6 +295,63 @@ void tests::playing_swaps_code_and_plays_on ( check& report ) {
 
 }
 
+void tests::playing_takes_pictures ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	play::play_state play;
+	stock::list < code::module_entry > modules;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-picture", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.play = &play;
+	at.modules = &modules;
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "position.value", "0 0 0" );
+	workshop::journal_set ( bench.doc, one, "scale.value", "2 2 1" );
+	workshop::journal_set ( bench.doc, one, "shape_2d.color", "1 0 0 1" );
+
+	stock::text path = stock::path_join ( root, "shot.png" );
+	stock::writer line;
+
+	line.add ( "play_picture out=\"" ).add ( path ).add ( "\" width=64 height=36" );
+	report.expect ( workshop::actions_command ( registry, at, line.get ( ) ).message == "this needs the game to be playing; run play_start first", "a picture needs the game playing" );
+	workshop::actions_command ( registry, at, "play_start paused=true" );
+
+	workshop::action_result taken = workshop::actions_command ( registry, at, line.get ( ) );
+	stock::list < uint8_t > bytes;
+	image::picture back;
+	bool read = taken.fine && os::file_load ( path, bytes ) == os::file_error::NONE && image::png_read ( bytes.data ( ), bytes.count ( ), back ) == image::status::OK;
+
+	report.expect ( read && taken.message == "drew tick 0, 64x36" && taken.value == path && back.width == 64 && back.height == 36, taken.message.get ( ) );
+
+	if ( read ) {
+
+		const uint8_t* middle = back.pixels + ( 18 * 64 + 32 ) * 4;
+		const uint8_t* corner = back.pixels;
+
+		report.expect ( middle [ 0 ] > 240 && middle [ 1 ] < 16 && middle [ 2 ] < 16 && corner [ 0 ] < 16 && corner [ 1 ] < 16 && corner [ 2 ] < 16, "the engine's red box is in the middle of a black picture" );
+
+	}
+
+	workshop::actions_command ( registry, at, "play_stop" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::playing_tests ( suite& into ) {
 
 	into.add ( "playing_runs_through_actions", playing_runs_through_actions );
@@ -298,5 +359,6 @@ void tests::playing_tests ( suite& into ) {
 	into.add ( "playing_answers_over_mcp", playing_answers_over_mcp );
 	into.add ( "playing_rewinds_and_plays_on", playing_rewinds_and_plays_on );
 	into.add ( "playing_swaps_code_and_plays_on", playing_swaps_code_and_plays_on );
+	into.add ( "playing_takes_pictures", playing_takes_pictures );
 
 }
