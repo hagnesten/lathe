@@ -953,7 +953,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Play tests | Play mode tests | Functional Testing | Tests that run a world for some ticks and check it (6.20) | Missing | |
 | Picture tests | Graphics Test Framework | Screenshot comparison | Golden frames per feature with a tolerance (8) | Missing | |
 | Performance tests | Performance Testing package | Gauntlet, performance captures | Budget tests (8, 9) | Missing | |
-| Replay tests | Input Recorder sample | - | Replays with a state hash per tick (6.2, 8). Ember's replay ends in a fixed hash in debug and release; a hash per tick comes with the world's replays | Partial | `ember_arena_is_deterministic`, `ember_replay_round_trips`, `ember_random_input_keeps_the_arena_sane` |
+| Replay tests | Input Recorder sample | - | Replays with a state hash per tick (6.2, 8). Ember's replay ends in a fixed hash in debug and release, and world replays check a hash every tick and name the first tick that differs; the first system and field come next | Partial | `ember_replay_round_trips`, `replays_play_back_to_the_same_hashes`, `replays_find_the_first_tick_that_differs` |
 | Same results everywhere | - | - | Same-tick tests across systems, builds and thread counts (8) | Missing | |
 | Fuzzing | - | - | Fuzzing with replay shrinking (6.20) | Missing | |
 | Test runner view | Test Runner window | Session Frontend automation tab | Tests view in the editor (6.18) | Missing | |

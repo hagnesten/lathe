@@ -125,6 +125,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | World: type records, entity ids, tables of 16 KB chunks, adding and removing components | Done |
 | World: queries, deferred commands, resources, events, the schedule on jobs | Done |
 | World: snapshots, hashing, diffs, the ring; links and transforms; binary and line forms | Done |
+| World: replays with a hash every tick | Done |
 | Build driver: tool finding and `lathe doctor` | Done |
 | Build driver: compile and link a module, incremental builds, diagnostics, project files, `lathe build` | Not started |
 | Module loader: load, check, start, stop, swap | Not started |

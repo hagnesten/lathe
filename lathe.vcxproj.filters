@@ -877,6 +877,9 @@
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\replays_tests">
+      <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
@@ -981,6 +984,9 @@
     </Filter>
     <Filter Include="src\world\queries">
       <UniqueIdentifier>{EA817072-EF87-CF57-7445-4805E700E8F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\replays">
+      <UniqueIdentifier>{07756132-98E3-137B-3E5B-59F50621B07A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\resources">
       <UniqueIdentifier>{1B7E37F3-4708-B726-5AA2-9B71F2FC5D2E}</UniqueIdentifier>
@@ -1656,6 +1662,9 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
+      <Filter>src\tests\replays_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
@@ -1754,6 +1763,9 @@
     </ClCompile>
     <ClCompile Include="src\world\queries\queries.cpp">
       <Filter>src\world\queries</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\replays\replays.cpp">
+      <Filter>src\world\replays</Filter>
     </ClCompile>
     <ClCompile Include="src\world\resources\resources.cpp">
       <Filter>src\world\resources</Filter>
@@ -2501,6 +2513,9 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\replays_tests\replays_tests.h">
+      <Filter>src\tests\replays_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
     </ClInclude>
@@ -2599,6 +2614,9 @@
     </ClInclude>
     <ClInclude Include="src\world\queries\queries.h">
       <Filter>src\world\queries</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\replays\replays.h">
+      <Filter>src\world\replays</Filter>
     </ClInclude>
     <ClInclude Include="src\world\resources\resources.h">
       <Filter>src\world\resources</Filter>

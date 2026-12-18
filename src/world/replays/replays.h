@@ -1,0 +1,47 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "world/world/world.h"
+#include "world/schedule/schedule.h"
+
+#define REPLAYS_MAGIC 0x504C5257u
+#define REPLAYS_VERSION 1u
+
+namespace world {
+
+	struct world_replay {
+
+		stock::text input_name;
+		int32_t input_size = 0;
+		stock::list < uint8_t > start;
+		stock::list < uint8_t > inputs;
+		stock::list < uint64_t > hashes;
+
+	};
+
+	struct replay_check {
+
+		bool fine = false;
+		int32_t ticks = 0;
+		int32_t first_bad = -1;
+		uint64_t wanted = 0;
+		uint64_t got = 0;
+		stock::text problem;
+
+	};
+
+	bool replay_begin ( world_replay& tape, const world& from, int32_t input_type );
+
+	bool replay_tick ( world_replay& tape, world& in, schedule& plan, jobs::pool* on, const void* input );
+
+	int32_t replay_ticks ( const world_replay& tape );
+
+	replay_check replay_play ( const world_replay& tape, world& into, schedule& plan, jobs::pool* on );
+
+	void replay_save ( const world_replay& tape, stock::list < uint8_t >& out );
+
+	bool replay_load ( const uint8_t* bytes, int64_t size, world_replay& out );
+
+}
