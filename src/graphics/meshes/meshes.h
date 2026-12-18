@@ -104,6 +104,8 @@ namespace graphics {
 	struct mesh_material_set {
 
 		uint32_t texture = 0;
+		uint32_t bumps = 0;
+		uint32_t finish = 0;
 		gpu::bind_set set;
 
 	};
@@ -137,10 +139,13 @@ namespace graphics {
 		stock::list < mesh_model_slot > files;
 		stock::text content_root;
 		gpu::texture white;
+		gpu::texture flat;
 		gpu::sampler picture_filter;
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
 		int32_t picture_binding = 0;
+		int32_t bumps_binding = 0;
+		int32_t finish_binding = 0;
 		int32_t picture_filter_binding = 0;
 		int32_t lamp_binding = 0;
 		int32_t shadow_binding = 0;
@@ -180,7 +185,9 @@ namespace graphics {
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
 
-	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, gpu::texture picture );
+	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, gpu::texture picture, gpu::texture bumps, gpu::texture finish );
+
+	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
 
 	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
 

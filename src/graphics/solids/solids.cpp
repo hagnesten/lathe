@@ -52,11 +52,21 @@ void graphics::solids_quad ( solid_set& out, const float* corner, const float* a
 	uint32_t d = solids_point ( out, corner [ 0 ] + up [ 0 ], corner [ 1 ] + up [ 1 ], corner [ 2 ] + up [ 2 ], normal [ 0 ], normal [ 1 ], normal [ 2 ] );
 	const float corners [ 4 ] [ 2 ] = { { 0.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 0.0f }, { 0.0f, 0.0f } };
 	uint32_t made [ 4 ] = { a, b, c, d };
+	float length = stock::sqrt ( across [ 0 ] * across [ 0 ] + across [ 1 ] * across [ 1 ] + across [ 2 ] * across [ 2 ] );
+	float side [ 3 ] = { normal [ 1 ] * across [ 2 ] - normal [ 2 ] * across [ 1 ], normal [ 2 ] * across [ 0 ] - normal [ 0 ] * across [ 2 ], normal [ 0 ] * across [ 1 ] - normal [ 1 ] * across [ 0 ] };
+	float hand = side [ 0 ] * up [ 0 ] + side [ 1 ] * up [ 1 ] + side [ 2 ] * up [ 2 ] > 0.0f ? -1.0f : 1.0f;
 
 	for ( int32_t k = 0; k < 4; k++ ) {
 
-		out.points [ static_cast < int32_t > ( made [ k ] ) ].uv [ 0 ] = corners [ k ] [ 0 ];
-		out.points [ static_cast < int32_t > ( made [ k ] ) ].uv [ 1 ] = corners [ k ] [ 1 ];
+		solid_point& one = out.points [ static_cast < int32_t > ( made [ k ] ) ];
+
+		one.uv [ 0 ] = corners [ k ] [ 0 ];
+		one.uv [ 1 ] = corners [ k ] [ 1 ];
+
+		for ( int32_t axis = 0; axis < 3; axis++ )
+			one.tangent [ axis ] = length > 0.0f ? across [ axis ] / length : ( axis == 0 ? 1.0f : 0.0f );
+
+		one.tangent [ 3 ] = hand;
 
 	}
 

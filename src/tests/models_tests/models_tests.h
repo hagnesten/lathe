@@ -13,6 +13,8 @@ namespace tests {
 
 	void models_draw_textures ( check& report );
 
+	void models_draw_bumps ( check& report );
+
 	void models_place_and_ship_from_files ( check& report );
 
 	bool models_draw_fill ( graphics::canvas& paint, gpu::commands list, void* given );

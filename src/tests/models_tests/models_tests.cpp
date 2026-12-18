@@ -310,6 +310,82 @@ void tests::models_draw_textures ( check& report ) {
 
 }
 
+void tests::models_draw_bumps ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-bumps", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	image::picture split;
+	stock::list < uint8_t > png;
+	const uint8_t texels [ 8 ] = { 128, 128, 255, 255, 238, 128, 191, 255 };
+
+	split.create ( 2, 1, image::layout::RGBA8 );
+
+	for ( int32_t i = 0; i < 8; i++ )
+		split.pixels [ i ] = texels [ i ];
+
+	image::png_write ( split, png );
+
+	const float positions [ 12 ] = { -1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 0.0f, -1.0f, 1.0f, 0.0f };
+	const float uvs [ 8 ] = { 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f };
+	const uint16_t indices [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > file;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( positions ), 48 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( uvs ), 32 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( indices ), 12 );
+
+	int32_t picture_at = bytes.count ( );
+
+	bytes.add ( png.data ( ), png.count ( ) );
+
+	stock::writer json;
+
+	json.add ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": " ).number ( bytes.count ( ) ).add ( " } ], " );
+	json.add ( "\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 48 }, { \"buffer\": 0, \"byteOffset\": 48, \"byteLength\": 32 }, { \"buffer\": 0, \"byteOffset\": 80, \"byteLength\": 12 }, { \"buffer\": 0, \"byteOffset\": " ).number ( picture_at ).add ( ", \"byteLength\": " ).number ( png.count ( ) ).add ( " } ], " );
+	json.add ( "\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC2\" }, { \"bufferView\": 2, \"componentType\": 5123, \"count\": 6, \"type\": \"SCALAR\" } ], " );
+	json.add ( "\"images\": [ { \"bufferView\": 3, \"mimeType\": \"image/png\" } ], \"textures\": [ { \"source\": 0 } ], " );
+	json.add ( "\"materials\": [ { \"normalTexture\": { \"index\": 0 }, \"pbrMetallicRoughness\": { \"metallicFactor\": 0.0, \"roughnessFactor\": 1.0 } } ], " );
+	json.add ( "\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0, \"TEXCOORD_0\": 1 }, \"indices\": 2, \"material\": 0 } ] } ] }" );
+	models_glb ( stock::text ( json.get ( ), json.size ( ) ), bytes, file );
+	os::file_replace ( stock::path_join ( root, "quad.glb" ), file.data ( ), file.count ( ) );
+
+	models::model read;
+	stock::text why;
+
+	report.expect ( models::gltf_load ( stock::path_join ( root, "quad.glb" ), read, why ) && read.parts [ 0 ].bumps == 0 && stock::abs ( read.vertices [ 0 ].tangent [ 0 ] - 1.0f ) < 0.001f, why.empty ( ) ? "a normal map is read with its part, and tangents are made along the texture's U" : why.get ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > pixels;
+	bool drawn = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_fill, &root, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4, why.empty ( ) ? "the bumped model is drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* left = pixels.data ( ) + ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 - 8 ) * 4;
+	const uint8_t* right = pixels.data ( ) + ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 + 8 ) * 4;
+	stock::writer said;
+
+	said.add ( "where the normal map leans the surface away from the sun it is darker: " ).number ( left [ 0 ] ).add ( " flat, " ).number ( right [ 0 ] ).add ( " leaning" );
+	report.expect ( left [ 0 ] > right [ 0 ] + 30, said.get ( ) );
+
+}
+
 void tests::models_place_and_ship_from_files ( check& report ) {
 
 	stock::text root;
@@ -371,6 +447,7 @@ void tests::models_tests ( suite& into ) {
 
 	into.add ( "models_draw_from_files", models_draw_from_files );
 	into.add ( "models_draw_textures", models_draw_textures );
+	into.add ( "models_draw_bumps", models_draw_bumps );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );

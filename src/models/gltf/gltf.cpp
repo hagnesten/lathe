@@ -591,6 +591,8 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	gltf_view normals;
 	gltf_view uvs;
 	gltf_view indices;
+	gltf_view tangents;
+	bool has_tangents = gltf_child ( json, attributes, "TANGENT", -1 ) >= 0;
 	bool has_normals = gltf_child ( json, attributes, "NORMAL", -1 ) >= 0;
 	bool has_uvs = gltf_child ( json, attributes, "TEXCOORD_0", -1 ) >= 0;
 	bool has_indices = gltf_child ( json, primitive, "indices", -1 ) >= 0;
@@ -604,6 +606,15 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	if ( positions.components != 3 || positions.component != GLTF_FLOAT ) {
 
 		why = stock::text ( "positions must be three floats" );
+
+		return false;
+
+	}
+
+	if ( has_tangents && ( !gltf_accessor ( file, gltf_child ( json, attributes, "TANGENT", -1 ), tangents, why ) || tangents.components != 4 || tangents.count != positions.count ) ) {
+
+		if ( why.empty ( ) )
+			why = stock::text ( "the tangents do not match the positions" );
 
 		return false;
 
@@ -645,6 +656,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 		for ( int32_t a = 0; has_uvs && a < 2; a++ )
 			one.uv [ a ] = gltf_value ( uvs, v, a );
+
+		for ( int32_t a = 0; has_tangents && a < 4; a++ )
+			one.tangent [ a ] = gltf_value ( tangents, v, a );
 
 		out.vertices.push ( one );
 
@@ -716,6 +730,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	if ( !has_normals )
 		model_normals ( out, base, first_index );
 
+	if ( !has_tangents )
+		model_tangents ( out, base, first_index );
+
 	model_place ( out, base, world );
 
 	model_part part;
@@ -750,11 +767,25 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 	for ( int32_t i = 0; base >= 0 && i < 4; i++ )
 		part.color [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, base, i ), 1.0 ) );
 
+	int32_t textures = stock::json_member ( json, 0, "textures" );
 	int32_t texture = gltf_child ( json, stock::json_member ( json, surface, "baseColorTexture" ), "index", -1 );
-	int32_t source = gltf_child ( json, stock::json_item ( json, stock::json_member ( json, 0, "textures" ), texture ), "source", -1 );
+	int32_t source = gltf_child ( json, stock::json_item ( json, textures, texture ), "source", -1 );
+	int32_t bumpy = stock::json_member ( json, found, "normalTexture" );
+	int32_t bump_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, bumpy, "index", -1 ) ), "source", -1 );
+	int32_t finish_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, stock::json_member ( json, surface, "metallicRoughnessTexture" ), "index", -1 ) ), "source", -1 );
 
 	if ( source >= 0 )
 		part.image = gltf_image ( file, source, made );
+
+	if ( bump_source >= 0 ) {
+
+		part.bumps = gltf_image ( file, bump_source, made );
+		part.bump_scale = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, bumpy, "scale" ), 1.0 ) );
+
+	}
+
+	if ( finish_source >= 0 )
+		part.finish = gltf_image ( file, finish_source, made );
 
 }
 

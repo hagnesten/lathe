@@ -21,6 +21,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 position;\n"
 	"\tfloat3 normal;\n"
 	"\tfloat2 uv;\n"
+	"\tfloat4 tangent;\n"
 	"}\n"
 	"\n"
 	"struct mesh_instance {\n"
@@ -44,6 +45,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"[pass] texture2d mesh_shadow;\n"
 	"[pass] sampler mesh_shadow_filter;\n"
 	"[material] texture2d mesh_picture;\n"
+	"[material] texture2d mesh_bumps;\n"
+	"[material] texture2d mesh_finish;\n"
 	"[material] sampler mesh_picture_filter;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
@@ -52,7 +55,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 world;\n"
 	"\tfloat4 color;\n"
 	"\tfloat2 uv;\n"
-	"\tfloat2 finish;\n"
+	"\tfloat3 finish;\n"
+	"\tfloat4 tangent;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_shade ( float3 n, float3 v, float3 l, float3 base, float metal, float rough ) {\n"
@@ -84,17 +88,27 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.world = world.xyz;\n"
 	"\tout.color = from.color;\n"
 	"\tout.uv = point.uv;\n"
-	"\tout.finish = from.surface.xy;\n"
+	"\tout.finish = from.surface.xyz;\n"
+	"\tfloat4 along = from.across * point.tangent.x + from.up * point.tangent.y + from.forward * point.tangent.z;\n"
+	"\tout.tangent = float4 ( along.xyz, point.tangent.w );\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
 	"pixel float4 mesh_pixel ( mesh_to_pixel from ) {\n"
 	"\tfloat4 base = from.color * sample ( mesh_picture, mesh_picture_filter, from.uv );\n"
+	"\tfloat4 worn = sample ( mesh_finish, mesh_picture_filter, from.uv );\n"
+	"\tfloat3 bump = sample ( mesh_bumps, mesh_picture_filter, from.uv ).xyz * 2.0 - 1.0;\n"
 	"\tfloat3 n = normalize ( from.normal );\n"
 	"\tfloat3 toward = normalize ( -mesh_camera.sun.xyz );\n"
 	"\tfloat3 seen = normalize ( mesh_camera.eye.xyz - from.world );\n"
 	"\tif ( dot ( n, seen ) < 0 )\n"
 	"\t\tn = -n;\n"
+	"\tfloat3 t = from.tangent.xyz - n * dot ( n, from.tangent.xyz );\n"
+	"\tif ( dot ( t, t ) > 0.000001 ) {\n"
+	"\t\tt = normalize ( t );\n"
+	"\t\tfloat3 b = cross ( n, t ) * ( from.tangent.w < 0 ? -1.0 : 1.0 );\n"
+	"\t\tn = normalize ( t * ( bump.x * from.finish.z ) + b * ( bump.y * from.finish.z ) + n * bump.z );\n"
+	"\t}\n"
 	"\tfloat lit = max ( dot ( n, toward ), 0.0 );\n"
 	"\tfloat unshaded = 1.0;\n"
 	"\tfloat4 setup = mesh_lamps [ 4u ];\n"
@@ -113,8 +127,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tunshaded = open / 9.0;\n"
 	"\t\t}\n"
 	"\t}\n"
-	"\tfloat metal = clamp ( from.finish.x, 0.0, 1.0 );\n"
-	"\tfloat rough = clamp ( from.finish.y, 0.04, 1.0 );\n"
+	"\tfloat metal = clamp ( from.finish.x * worn.b, 0.0, 1.0 );\n"
+	"\tfloat rough = clamp ( from.finish.y * worn.g, 0.04, 1.0 );\n"
 	"\tfloat sky = 0.5 + 0.5 * n.y;\n"
 	"\tfloat3 f0 = lerp ( float3 ( 0.04 ), base.rgb, metal );\n"
 	"\tfloat3 bounce = reflect ( -seen, n );\n"
@@ -175,6 +189,7 @@ constinit const char* const graphics::mesh_shadow_source =
 	"\tfloat3 position;\n"
 	"\tfloat3 normal;\n"
 	"\tfloat2 uv;\n"
+	"\tfloat4 tangent;\n"
 	"}\n"
 	"\n"
 	"struct shadow_instance {\n"
@@ -244,11 +259,12 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.attributes [ 0 ] = gpu::vertex_attribute { 0, 0, gpu::vertex_format::FLOAT3, 0 };
 	desc.attributes [ 1 ] = gpu::vertex_attribute { 1, 0, gpu::vertex_format::FLOAT3, 12 };
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
+	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 
 	for ( int32_t i = 0; i < 6; i++ )
-		desc.attributes [ 3 + i ] = gpu::vertex_attribute { 3 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
+		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 9;
+	desc.attribute_count = 10;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
@@ -487,6 +503,9 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 			points.push ( vertex.uv [ 0 ] );
 			points.push ( vertex.uv [ 1 ] );
 
+			for ( int32_t a = 0; a < 4; a++ )
+				points.push ( vertex.tangent [ a ] );
+
 		}
 
 		for ( const models::model_image& image : one.data.images )
@@ -545,8 +564,10 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			if ( !casters_only ) {
 
-				bool pictured = part.image >= 0 && part.image < file.pictures.count ( ) && file.pictures [ part.image ].value;
-				gpu::bind_set look = meshes_material_set ( drawer, pictured ? file.pictures [ part.image ] : drawer.white );
+				gpu::texture picture = meshes_file_picture ( file, part.image, drawer.white );
+				gpu::texture bumps = meshes_file_picture ( file, part.bumps, drawer.flat );
+				gpu::texture finish = meshes_file_picture ( file, part.finish, drawer.white );
+				gpu::bind_set look = meshes_material_set ( drawer, picture, bumps, finish );
 
 				fine = look.value && gpu::bind_set_use ( list, 2, look );
 
@@ -555,7 +576,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			}
 
-			float surface [ 4 ] = { part.metal, part.rough, 0.0f, 0.0f };
+			float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, 0.0f };
 
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, color, 16 );
@@ -655,21 +676,33 @@ bool graphics::meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, cons
 
 }
 
-gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, gpu::texture picture ) {
+gpu::texture graphics::meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback ) {
+
+	return index >= 0 && index < file.pictures.count ( ) && file.pictures [ index ].value ? file.pictures [ index ] : fallback;
+
+}
+
+gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, gpu::texture picture, gpu::texture bumps, gpu::texture finish ) {
 
 	for ( const mesh_material_set& one : drawer.materials )
-		if ( one.texture == picture.value )
+		if ( one.texture == picture.value && one.bumps == bumps.value && one.finish == finish.value )
 			return one.set;
 
-	gpu::bind_item items [ 2 ];
+	gpu::bind_item items [ 4 ];
 	mesh_material_set made;
 
 	items [ 0 ].slot = drawer.picture_binding;
 	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
-	items [ 1 ].slot = drawer.picture_filter_binding;
-	items [ 1 ].filter = drawer.picture_filter;
+	items [ 1 ].slot = drawer.bumps_binding;
+	items [ 1 ].picture = gpu::texture_view ( drawer.on, bumps );
+	items [ 2 ].slot = drawer.finish_binding;
+	items [ 2 ].picture = gpu::texture_view ( drawer.on, finish );
+	items [ 3 ].slot = drawer.picture_filter_binding;
+	items [ 3 ].filter = drawer.picture_filter;
 	made.texture = picture.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, 2 );
+	made.bumps = bumps.value;
+	made.finish = finish.value;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, 4 );
 
 	if ( made.set.value )
 		drawer.materials.push ( made );
@@ -816,6 +849,8 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow" );
 	drawer.shadow_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow_filter" );
 	drawer.picture_binding = shaders_binding ( pixel_code.reflect, "mesh_picture" );
+	drawer.bumps_binding = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
+	drawer.finish_binding = shaders_binding ( pixel_code.reflect, "mesh_finish" );
 	drawer.picture_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_picture_filter" );
 	desc.vertex = drawer.vertex;
 	desc.pixel = drawer.pixel;
@@ -831,11 +866,12 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.attributes [ 0 ] = gpu::vertex_attribute { 0, 0, gpu::vertex_format::FLOAT3, 0 };
 	desc.attributes [ 1 ] = gpu::vertex_attribute { 1, 0, gpu::vertex_format::FLOAT3, 12 };
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
+	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 
 	for ( int32_t i = 0; i < 6; i++ )
-		desc.attributes [ 3 + i ] = gpu::vertex_attribute { 3 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
+		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 9;
+	desc.attribute_count = 10;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
@@ -870,9 +906,11 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	smooth.v = gpu::address::REPEAT;
 	smooth.name = "mesh pictures";
 	drawer.white = gpu::texture_make ( on, blank );
+	blank.name = "mesh flat";
+	drawer.flat = gpu::texture_make ( on, blank );
 	drawer.picture_filter = gpu::sampler_make ( on, smooth );
 
-	if ( !drawer.white.value || !drawer.picture_filter.value ) {
+	if ( !drawer.white.value || !drawer.flat.value || !drawer.picture_filter.value ) {
 
 		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
 
@@ -945,6 +983,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 		gpu::bind_set_destroy ( drawer.on, one.set );
 
 	gpu::texture_destroy ( drawer.on, drawer.white );
+	gpu::texture_destroy ( drawer.on, drawer.flat );
 	gpu::sampler_destroy ( drawer.on, drawer.picture_filter );
 
 	gpu::buffer_destroy ( drawer.on, drawer.points );
@@ -960,8 +999,9 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 	if ( !drawer.white_filled ) {
 
 		const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
+		const uint8_t flat [ 4 ] = { 128, 128, 255, 255 };
 
-		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 );
+		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 );
 
 		if ( !drawer.white_filled )
 			return false;
@@ -1028,7 +1068,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	constants [ 31 ] = static_cast < float > ( lamps );
 
-	gpu::bind_set plain = meshes_material_set ( drawer, drawer.white );
+	gpu::bind_set plain = meshes_material_set ( drawer, drawer.white, drawer.flat, drawer.white );
 	bool fine = lamp_set.value && plain.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {

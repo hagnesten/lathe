@@ -79,18 +79,96 @@ void models::model_normals ( model& made, int32_t first_vertex, int32_t first_in
 
 }
 
+void models::model_tangents ( model& made, int32_t first_vertex, int32_t first_index ) {
+
+	stock::list < float > along;
+	stock::list < float > across;
+	int32_t count = made.vertices.count ( ) - first_vertex;
+
+	if ( count <= 0 )
+		return;
+
+	along.fill ( count * 3, 0.0f );
+	across.fill ( count * 3, 0.0f );
+
+	for ( int32_t i = first_index; i + 2 < made.indices.count ( ); i += 3 ) {
+
+		int32_t corner [ 3 ] = { static_cast < int32_t > ( made.indices [ i ] ), static_cast < int32_t > ( made.indices [ i + 1 ] ), static_cast < int32_t > ( made.indices [ i + 2 ] ) };
+
+		if ( corner [ 0 ] < first_vertex || corner [ 1 ] < first_vertex || corner [ 2 ] < first_vertex || corner [ 0 ] >= made.vertices.count ( ) || corner [ 1 ] >= made.vertices.count ( ) || corner [ 2 ] >= made.vertices.count ( ) )
+			continue;
+
+		const model_vertex& a = made.vertices [ corner [ 0 ] ];
+		const model_vertex& b = made.vertices [ corner [ 1 ] ];
+		const model_vertex& c = made.vertices [ corner [ 2 ] ];
+		float e1 [ 3 ] = { b.position [ 0 ] - a.position [ 0 ], b.position [ 1 ] - a.position [ 1 ], b.position [ 2 ] - a.position [ 2 ] };
+		float e2 [ 3 ] = { c.position [ 0 ] - a.position [ 0 ], c.position [ 1 ] - a.position [ 1 ], c.position [ 2 ] - a.position [ 2 ] };
+		float du1 = b.uv [ 0 ] - a.uv [ 0 ];
+		float dv1 = b.uv [ 1 ] - a.uv [ 1 ];
+		float du2 = c.uv [ 0 ] - a.uv [ 0 ];
+		float dv2 = c.uv [ 1 ] - a.uv [ 1 ];
+		float area = du1 * dv2 - du2 * dv1;
+
+		if ( stock::abs ( area ) < MODEL_FLAT_NORMAL )
+			continue;
+
+		float r = 1.0f / area;
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+
+			int32_t at = ( corner [ k ] - first_vertex ) * 3;
+
+			for ( int32_t axis = 0; axis < 3; axis++ ) {
+
+				along [ at + axis ] += ( e1 [ axis ] * dv2 - e2 [ axis ] * dv1 ) * r;
+				across [ at + axis ] += ( e2 [ axis ] * du1 - e1 [ axis ] * du2 ) * r;
+
+			}
+
+		}
+
+	}
+
+	for ( int32_t v = 0; v < count; v++ ) {
+
+		model_vertex& one = made.vertices [ first_vertex + v ];
+		stock::vector3 n = { one.normal [ 0 ], one.normal [ 1 ], one.normal [ 2 ] };
+		stock::vector3 t = { along [ v * 3 ], along [ v * 3 + 1 ], along [ v * 3 + 2 ] };
+		stock::vector3 b = { across [ v * 3 ], across [ v * 3 + 1 ], across [ v * 3 + 2 ] };
+		stock::vector3 flat = t - n * stock::dot ( n, t );
+
+		if ( stock::length ( flat ) < MODEL_FLAT_NORMAL ) {
+
+			flat = stock::abs ( n.x ) < 0.9f ? stock::cross ( { 1.0f, 0.0f, 0.0f }, n ) : stock::cross ( { 0.0f, 1.0f, 0.0f }, n );
+			flat = stock::cross ( n, flat );
+
+		}
+
+		flat = stock::normalize ( flat );
+		one.tangent [ 0 ] = flat.x;
+		one.tangent [ 1 ] = flat.y;
+		one.tangent [ 2 ] = flat.z;
+		one.tangent [ 3 ] = stock::dot ( stock::cross ( n, flat ), b ) < 0.0f ? -1.0f : 1.0f;
+
+	}
+
+}
+
 void models::model_place ( model& made, int32_t first_vertex, const stock::matrix4& world ) {
 
 	stock::matrix3 turning;
+	stock::matrix3 bending = stock::upper ( world );
+	float mirrored = stock::determinant ( bending ) < 0.0f ? -1.0f : 1.0f;
 
 	if ( !stock::normal_matrix ( world, turning ) )
-		turning = stock::upper ( world );
+		turning = bending;
 
 	for ( int32_t v = first_vertex; v < made.vertices.count ( ); v++ ) {
 
 		model_vertex& one = made.vertices [ v ];
 		stock::vector3 placed = stock::transform_point ( world, { one.position [ 0 ], one.position [ 1 ], one.position [ 2 ] } );
 		stock::vector3 facing = stock::normalize ( turning * stock::vector3 { one.normal [ 0 ], one.normal [ 1 ], one.normal [ 2 ] } );
+		stock::vector3 along = stock::normalize ( bending * stock::vector3 { one.tangent [ 0 ], one.tangent [ 1 ], one.tangent [ 2 ] } );
 
 		one.position [ 0 ] = placed.x;
 		one.position [ 1 ] = placed.y;
@@ -98,6 +176,10 @@ void models::model_place ( model& made, int32_t first_vertex, const stock::matri
 		one.normal [ 0 ] = facing.x;
 		one.normal [ 1 ] = facing.y;
 		one.normal [ 2 ] = facing.z;
+		one.tangent [ 0 ] = along.x;
+		one.tangent [ 1 ] = along.y;
+		one.tangent [ 2 ] = along.z;
+		one.tangent [ 3 ] *= mirrored;
 
 	}
 
