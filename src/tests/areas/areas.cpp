@@ -34,6 +34,7 @@
 #include "tests/os_tests/os_tests.h"
 #include "tests/pad_hub_tests/pad_hub_tests.h"
 #include "tests/pads_tests/pads_tests.h"
+#include "tests/patterns_tests/patterns_tests.h"
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/png_tests/png_tests.h"
 #include "tests/printing_tests/printing_tests.h"
@@ -102,6 +103,7 @@ void tests::areas_add ( suite& into ) {
 	os_tests ( into );
 	pad_hub_tests ( into );
 	pads_tests ( into );
+	patterns_tests ( into );
 	picture_tests ( into );
 	png_tests ( into );
 	printing_tests ( into );

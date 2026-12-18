@@ -23,7 +23,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 3 | 49 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
-| Scenes, objects and patterns | 24 | 0 | 3 | 21 | 0 |
+| Scenes, objects and patterns | 24 | 0 | 7 | 17 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 3 | 28 | 1 |
 | 2D | 32 | 0 | 1 | 31 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 42 | 719 | 31 |
+| Total | 799 | 7 | 46 | 715 | 31 |
 
 ## Editor: shell and views
 
@@ -225,10 +225,10 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Layers and masks | Layers, LayerMask | Collision channels, Lighting Channels | Layers with a filter matrix for physics, drawing and lights (6.9, 6.5) | Missing | |
 | Built-in shapes | Primitive and placeholder objects | Basic shapes | Shape meshes and placeholder sprites made by code (6.5, 6.4) | Missing | |
 | Constraint components | Aim, Look At, Parent, Position, Rotation and Scale Constraints | Attachment rules, constraints in Sequencer | Constraint components solved with the hierarchy (6.2, 6.8, new) | Missing | |
-| Reusable object trees | Prefabs | Blueprint Classes, Level Instances | Patterns (6.2) | Missing | |
-| Nesting | Nested prefabs | Child Actor Component, nested Level Instances | Patterns nested in patterns (6.2) | Missing | |
-| Variants | Prefab variants | Blueprint child classes | Pattern variants (6.2) | Missing | |
-| Per-instance overrides | Prefab overrides, apply and revert | Instance-editable properties | Per-instance overrides with apply and revert (6.2) | Missing | |
+| Reusable object trees | Prefabs | Blueprint Classes, Level Instances | Patterns (6.2). A library of patterns kept as scenes, placed as trees with fresh ids and links kept inside each copy ([manual](manual/world.md#patterns)); the editor's pattern view is missing | Partial | `patterns_place_trees` |
+| Nesting | Nested prefabs | Child Actor Component, nested Level Instances | Patterns nested in patterns (6.2). Nested patterns saved and read back, with changes running outward through every level; the editor view is missing | Partial | `patterns_nest_and_vary` |
+| Variants | Prefab variants | Blueprint child classes | Pattern variants (6.2). A variant is a pattern made from another; it keeps its own values when the base changes; the editor view is missing | Partial | `patterns_nest_and_vary` |
+| Per-instance overrides | Prefab overrides, apply and revert | Instance-editable properties | Per-instance overrides with apply and revert (6.2). Overrides by field and by component, kept through pattern changes, reverted per field or whole, and applied back to the pattern and on to the other copies; the inspector's override marks are missing | Partial | `patterns_keep_overrides_through_changes`, `patterns_revert_and_apply` |
 | Creating objects at run time | Instantiate | Spawning Actors | Patterns spawned through deferred commands in a fixed order (6.2) | Missing | |
 | Reuse of object memory | ObjectPool | - | Rows stay packed in chunks and ids are reused in a fixed order; add and remove without stalls (6.2) | Missing | |
 | Scenes | Scenes | Levels | Scenes as text files with stable ids and stable ordering (6.2). Every entity in a scene keeps a 64-bit id, entities are written in id order and fields in type order, so a change touches only its own lines ([manual](manual/world.md#scenes)); the editor's scene view is missing | Partial | `scenes_keep_ids_through_saves`, `scenes_change_only_the_lines_that_changed` |

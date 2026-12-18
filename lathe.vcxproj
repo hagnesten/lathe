@@ -264,6 +264,7 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
+    <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
@@ -304,6 +305,7 @@
     <ClCompile Include="src\world\lines\lines.cpp" />
     <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\world\links\transforms\transforms.cpp" />
+    <ClCompile Include="src\world\patterns\patterns.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\replays\replays.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
@@ -578,6 +580,7 @@
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
+    <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
@@ -618,6 +621,7 @@
     <ClInclude Include="src\world\lines\lines.h" />
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h" />
     <ClInclude Include="src\world\links\transforms\transforms.h" />
+    <ClInclude Include="src\world\patterns\patterns.h" />
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />

@@ -22,6 +22,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
 | Ember, the first sample game, written directly against the engine | Playable, tested |
 | The world: entities in chunks, queries, the schedule on jobs, snapshots, replays | Working, tested |
+| Scenes with stable ids, several loaded at once; patterns with overrides, nesting and variants | Working, tested |
 | Reflection: reading game code, checking it, writing its registration | Working, tested |
 | Game code built by clang and lld into modules that load and run in the world | Working, tested |
 | Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |

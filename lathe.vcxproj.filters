@@ -952,6 +952,9 @@
     <Filter Include="src\tests\pads_tests">
       <UniqueIdentifier>{B1BC5E45-7CC7-0297-8D66-49842B541794}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\patterns_tests">
+      <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
@@ -1077,6 +1080,9 @@
     </Filter>
     <Filter Include="src\world\links\transforms">
       <UniqueIdentifier>{A7743B26-6781-6EB0-473E-86818CBD9BCB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\patterns">
+      <UniqueIdentifier>{FDBF062B-8A6E-B9B8-E83F-C32A90EAA4FA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\queries">
       <UniqueIdentifier>{EA817072-EF87-CF57-7445-4805E700E8F4}</UniqueIdentifier>
@@ -1821,6 +1827,9 @@
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp">
       <Filter>src\tests\pads_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
+      <Filter>src\tests\patterns_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
     </ClCompile>
@@ -1940,6 +1949,9 @@
     </ClCompile>
     <ClCompile Include="src\world\links\transforms\transforms.cpp">
       <Filter>src\world\links\transforms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\patterns\patterns.cpp">
+      <Filter>src\world\patterns</Filter>
     </ClCompile>
     <ClCompile Include="src\world\queries\queries.cpp">
       <Filter>src\world\queries</Filter>
@@ -2759,6 +2771,9 @@
     <ClInclude Include="src\tests\pads_tests\pads_tests.h">
       <Filter>src\tests\pads_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
+      <Filter>src\tests\patterns_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
     </ClInclude>
@@ -2878,6 +2893,9 @@
     </ClInclude>
     <ClInclude Include="src\world\links\transforms\transforms.h">
       <Filter>src\world\links\transforms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\patterns\patterns.h">
+      <Filter>src\world\patterns</Filter>
     </ClInclude>
     <ClInclude Include="src\world\queries\queries.h">
       <Filter>src\world\queries</Filter>

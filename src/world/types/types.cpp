@@ -454,6 +454,14 @@ void world::types_builtin_components ( type_registry& registry ) {
 	entry.fields.push ( field_make ( "scene", field_kind::UINT32, 8 ) );
 	types_add ( registry, stock::move ( entry ), registry.scene_entry, why );
 
+	type_record member = add ( "pattern_member", type_clock::TICK, 32, 8, registry.pattern_member );
+
+	member.fields.push ( field_make ( "pattern", field_kind::UINT64, 0 ) );
+	member.fields.push ( field_make ( "source", field_kind::UINT64, 8 ) );
+	member.fields.push ( field_make ( "instance", field_kind::UINT64, 16 ) );
+	member.fields.push ( field_make ( "overrides", field_kind::TEXT, 24 ) );
+	types_add ( registry, stock::move ( member ), registry.pattern_member, why );
+
 	type_record view = add ( "view", type_clock::FRAME, 24, 8, registry.view );
 
 	view.role = type_role::RESOURCE;
