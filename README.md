@@ -54,6 +54,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | Models from glTF, GLB and OBJ files with their materials and textures | Working, tested |
 | A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
 | Physics: rigid bodies and colliders in 3D and 2D on one deterministic solver, collision events, sleeping, joints and queries | Working, tested |
+| Navigation: meshes baked in tiles from the scene's static solids, paths over them with areas and links, agents that walk them, grid paths and flow fields | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
 
 ## Build
@@ -145,5 +146,6 @@ The start of the stage 4 platformer. Its level is painted from a tile sheet into
 - [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [docs/manual/play.md](docs/manual/play.md): what the engine draws: shapes, solids, cameras and lights.
 - [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
+- [docs/manual/navigation.md](docs/manual/navigation.md): navigation meshes, agents that walk them, areas and links.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
 - [docs/manual/samples.md](docs/manual/samples.md): the sample games.

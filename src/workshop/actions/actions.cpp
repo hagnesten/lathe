@@ -11,6 +11,7 @@
 #include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/tiles/tiles.h"
+#include "workshop/wayfinding/wayfinding.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -690,6 +691,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	editors_register ( registry );
 	pacing_register ( registry );
 	tiles_register ( registry );
+	wayfinding_register ( registry );
 
 }
 

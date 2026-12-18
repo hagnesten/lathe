@@ -1,0 +1,107 @@
+# Navigation
+
+![The scene view paused 120 ticks into the walkers sample: the selected navigation mesh tinted blue over the ground, the platform, the ramp and the block's top, with the four walkers' paths in yellow around the walls](../media/navigation.png)
+
+Lathe builds navigation meshes from a scene's static geometry with its own voxelizer (`src/navigation`), finds paths over them, and walks agents along those paths on the fixed tick. Like physics it is deterministic: the same scene gives the same mesh bytes and the same agent positions on every build and every run, so replays, rewinding and rollback see the game that was played.
+
+## Navigation meshes
+
+An entity with a `nav_mesh_3d` holds one navigation mesh for one size of agent:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `agent_radius` | 0.4 | meters kept clear of walls and drops |
+| `agent_height` | 2 | meters of room an agent needs above the ground |
+| `climb` | 0.4 | the highest step an agent walks up or down |
+| `slope` | 45 | the steepest ground, in degrees, that is walkable |
+| `cell_size` | 0.2 | the size of the voxels, in meters across; heights are measured in half of it. Smaller cells follow shapes more closely and take longer to build |
+| `tile_cells` | 64 | the mesh is built in square tiles this many cells across (8 to 1024) |
+| `from` | scene | scene builds from the whole scene; children only from the entity and the entities under it |
+| `layers` | all | a mask of the collider layers that count |
+| `built`, `baked` | | written by the engine: a hash of what the mesh was built from, and the mesh itself |
+
+What the mesh is built from:
+
+- every `collider_3d` with no rigid body or a static one, unless it is a sensor or its layer is not in `layers`;
+- every `mesh_3d` with neither a rigid body nor a collider, as the shape it shows (a plane as a flat floor), counted as layer 0;
+- never an entity with a `nav_agent_3d`, and never an entity of another scene.
+
+Dynamic and kinematic bodies are left out, so crates that are pushed around and platforms that move do not change the mesh.
+
+The build rasterizes the solids' triangles into columns of voxels, marks the tops that are walkable (gentle enough, with room above, and joined to their neighbors by steps no higher than `climb`), pulls the walkable area back from walls and drops by `agent_radius`, splits it into regions, traces their outlines, and cuts them into convex polygons of up to six sides linked to their neighbors. Each tile is built on its own with a border of extra cells, and the polygons along a tile's edge are joined to those of the next tile.
+
+The engine system `lathe_navigation` runs on each tick. It hashes the settings and everything the mesh is built from, their places, sizes and shapes included, and when the hash differs from `built` it builds again only the tiles that something changed in. Moving a wall rebuilds the tiles it left and the tiles it came to on the next tick; a scene that stands still costs only the hash. The baked mesh is kept in `baked`, a buffer in the world's store, so it is saved with the scene, snapshotted, rewound and replayed with everything else. A mesh baked in the editor is used as it is when the game starts, as long as the scene has not changed since.
+
+## Agents
+
+An entity with a `nav_agent_3d` walks a navigation mesh. Its `position` is where it stands, its feet `lift` meters below:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | 0 0 0 | where to go, in world space |
+| `going` | off | on walks to the target; off slows to a stop where it is |
+| `face` | on | turns `rotation` about y to face the way it walks |
+| `speed` | 3.5 | meters a second at most |
+| `acceleration` | 8 | meters a second per second, speeding up and slowing down; 0 walks at full speed at once |
+| `radius`, `height` | 0.4, 2 | the agent's size, for keeping agents apart |
+| `stopping` | 0.1 | how far short of the target it stops |
+| `lift` | 0 | how far above its feet the entity's position is, such as half the height of a model standing on its middle |
+| `state` | idle | idle, moving, arrived or blocked |
+| `mesh` | none | the `nav_mesh_3d` entity to walk; none walks the first one, by scene id |
+| `corner`, `velocity`, `planned`, `path` | | written by the engine: the corner it walks to next, how it moved on the last tick, the target its path was planned for, and the path's corners |
+
+Game code sets `target` and `going`; the engine does the rest. On the first tick after `target` changes, after the mesh is rebuilt, or after an idle agent is sent off, the agent plans a path: an A* search over the polygons, weighing each by the cost of its area, then pulled tight through the openings between polygons so it hugs corners instead of zigzagging through their middles. A target off the mesh is taken to the nearest point of the mesh within 4 meters across and `agent_height` up or down; with none, or with no way there, the agent is `blocked` and stays where it is. A moving agent speeds up and slows down by `acceleration`, never faster than `speed`, follows the ground's height, and is `arrived` when it stands `stopping` meters short of the end.
+
+Agents that overlap are pushed apart, the one walking giving way to the one standing, and two walking into each other both step to their right. Agents sent to the same place settle around it and count as arrived rather than pushing at each other. This is simple separation; agents do not yet look ahead to steer around each other.
+
+An agent under a parent keeps its `position` in the parent's frame. Agents are not physics bodies: give an agent no `rigid_body_3d`.
+
+```
+struct [[lathe::component]] guard {
+
+	lathe::vector3 first;
+	lathe::vector3 second;
+	bool back = false;
+
+};
+
+[[lathe::system ( tick )]]
+void patrol ( lathe::query < lathe::nav_agent_3d&, guard& > guards );
+
+void game::patrol ( lathe::query < lathe::nav_agent_3d&, guard& > guards ) {
+
+	for ( auto [ agent, who ] : guards ) {
+
+		if ( agent.going && agent.state != lathe::NAV_AGENT_ARRIVED )
+			continue;
+
+		agent.target = who.back ? who.first : who.second;
+		agent.going = true;
+		who.back = !who.back;
+
+	}
+
+}
+```
+
+## Areas and links
+
+A `nav_area_3d` marks part of the mesh: the box of `size` meters about its entity, turned and scaled with it. The mesh is split along the box's outline, and the ground inside costs `cost` times as much to cross (2 by default), so paths go around mud or water when the way around is short enough; with `blocked` on the ground inside is taken out of the mesh altogether.
+
+A `nav_link_3d` joins two places the mesh does not: its entity's position and `end`, an offset in the entity's own frame (2 meters ahead by default). Each end is fastened to the nearest point of the mesh. Agents cross a link in a straight line, as a jump or a drop, at `cost` times its length; with `both_ways` off they cross it only from the entity's end.
+
+## In the editor
+
+Entity and Navigation mesh (`navigation_create`) makes an entity named Navigation mesh with a `nav_mesh_3d` and bakes it at once, as one step. Entity and Bake navigation (`navigation_bake [id=@...]`) bakes one mesh again, or every mesh in the scene, also as one step, so a scene that was changed shows its new mesh before it is played; a game bakes a stale mesh on its first tick anyway.
+
+When a `nav_mesh_3d` is selected, the 3D scene view tints its polygons blue, outlines its edges (brighter where the mesh ends), draws its links as orange arcs, and draws in yellow the path of every agent that walks it. When an agent is selected its path is drawn on its own. Before Play, an agent with `going` on shows the path it would take.
+
+`samples/room/walkers.scene` holds walls, a block, a platform with a ramp up to it and four walkers sent across the scene. The picture above is `lathe --editor --scene samples/room/walkers.scene --play-ticks 120 --select "Navigation mesh" --view scene --shot docs/media/navigation.png --size 1920x1080 --reference`.
+
+## Grids
+
+`src/navigation/finding` also holds paths for tile games, used from engine code: `grids` finds 8-way paths on a grid of cell costs without cutting corners past blocked cells, and `flows` fills a flow field toward a goal so any number of units can each read their next step.
+
+## Cost
+
+A 100 by 100 meter scene with 50 boxes bakes in about 60 ms, and 500 agents walking it take about 0.5 ms a tick, on one core of a Ryzen 7 5800X (`navigating_builds_and_steps_within_budget` holds them under 300 ms and 4 ms).

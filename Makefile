@@ -517,6 +517,7 @@ SOURCES = \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/start/start.cpp \
+	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/writing/writing.cpp \
 	src/world/binary/binary.cpp \
 	src/world/commands/commands.cpp \
@@ -1049,6 +1050,7 @@ HEADERS = \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/start/start.h \
+	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/writing/writing.h \
 	src/world/binary/binary.h \
 	src/world/commands/commands.h \

@@ -2,6 +2,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/naming/naming.h"
+#include "workshop/wayfinding/wayfinding.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "world/lines/lines.h"
@@ -472,8 +473,12 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
-		if ( chosen.valid ( ) )
+		if ( chosen.valid ( ) ) {
+
 			views_space_collider ( *in, chosen, eye, view.over_lines );
+			wayfinding_overlay ( *in, chosen, eye, made.orbit.distance, view.lines, view.over_lines );
+
+		}
 
 		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 

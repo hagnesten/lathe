@@ -1780,6 +1780,9 @@
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\wayfinding">
+      <UniqueIdentifier>{312B65F7-4B49-510E-123D-B00599AD315E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\writing">
       <UniqueIdentifier>{C289D449-B6F6-F40C-9BC8-240ED464CB18}</UniqueIdentifier>
     </Filter>
@@ -3287,6 +3290,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
+      <Filter>src\workshop\wayfinding</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\writing\writing.cpp">
       <Filter>src\workshop\writing</Filter>
@@ -4894,6 +4900,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\wayfinding\wayfinding.h">
+      <Filter>src\workshop\wayfinding</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\writing\writing.h">
       <Filter>src\workshop\writing</Filter>
