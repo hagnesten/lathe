@@ -32,6 +32,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Shipping a game for Windows as a folder that runs on its own | Working, tested |
 | Rewinding the game in the editor on a timeline | Working, tested |
 | A 2D scene view: picking, moving by dragging, pan and zoom | Working, tested |
+| Shapes and a 2D camera in scenes, drawn by the engine in the editor and in shipped games | Working, tested |
 | 3D scene views, docking, content browser | Not started |
 
 ## Build
@@ -121,4 +122,5 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/live.md](docs/manual/live.md): changing game code while it runs.
 - [docs/manual/workshop.md](docs/manual/workshop.md): the editor: the journal behind undo, actions and their doors, the MCP server.
 - [docs/manual/gui.md](docs/manual/gui.md): the interface system the editor and games are built from.
+- [docs/manual/play.md](docs/manual/play.md): the play world, and the shapes and cameras the engine draws.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.

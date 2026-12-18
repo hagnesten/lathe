@@ -20,6 +20,7 @@ namespace workshop {
 		double x = 0.0;
 		double y = 0.0;
 		double scale = 48.0;
+		bool framed = false;
 
 	};
 

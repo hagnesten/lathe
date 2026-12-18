@@ -1,4 +1,5 @@
 #include "play/session/session.h"
+#include "play/drawing/drawing.h"
 #include "world/binary/binary.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
@@ -36,6 +37,7 @@ bool play::play_start ( play_state& state, const world::world& authored, const s
 
 	}
 
+	drawing_add ( state.plan, &state.host.output );
 	world::binary_write ( authored, bytes );
 
 	if ( !world::binary_read ( *state.in, bytes.data ( ), bytes.count ( ), why ) || !world::schedule_build ( state.plan ) ) {

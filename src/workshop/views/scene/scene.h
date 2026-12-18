@@ -10,10 +10,14 @@
 #define SCENE_MOST_SCALE 1024.0
 #define SCENE_ZOOM 1.2
 #define SCENE_GRID_LEAST 16.0
+#define SCENE_MARGIN 1.0
+#define SCENE_FRAME_MOST 96.0
 
 namespace workshop {
 
 	void views_scene ( shell& made );
+
+	void views_scene_frame ( shell& made, float width, float height );
 
 	void views_scene_move ( shell& made, float x, float y, float width, float height );
 
@@ -26,6 +30,8 @@ namespace workshop {
 	bool views_scene_local ( const world::world& in, world::entity one, double& x, double& y, double& z );
 
 	bool views_scene_place ( const world::world& in, world::entity one, double& x, double& y );
+
+	void views_scene_local_from ( const world::world& in, world::entity one, double wx, double wy, double& lx, double& ly );
 
 	void views_scene_to_screen ( const scene_camera& camera, float x, float y, float width, float height, double wx, double wy, float& sx, float& sy );
 

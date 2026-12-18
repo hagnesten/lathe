@@ -26,6 +26,8 @@ namespace program {
 
 	void editing_demo ( doing_state& state, workshop::shell& made );
 
+	void editing_set ( workshop::shell& made, uint64_t id, const char* field, const char* values );
+
 	bool editing_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference );

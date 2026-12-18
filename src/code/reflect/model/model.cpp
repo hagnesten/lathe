@@ -543,6 +543,33 @@ void code::model_builtins ( model& into ) {
 
 	}
 
+	model_type shape;
+	model_field kind;
+	model_field color;
+
+	shape.name = stock::text ( "lathe::shape_2d" );
+	shape.register_name = stock::text ( "shape_2d" );
+	shape.builtin = true;
+	kind.name = stock::text ( "kind" );
+	kind.kind = model_kind::UINT32;
+	color.name = stock::text ( "color" );
+	color.kind = model_kind::RECORD;
+	color.record = 2;
+	shape.fields.push ( stock::move ( kind ) );
+	shape.fields.push ( stock::move ( color ) );
+	into.types.push ( stock::move ( shape ) );
+
+	model_type camera;
+	model_field height;
+
+	camera.name = stock::text ( "lathe::camera_2d" );
+	camera.register_name = stock::text ( "camera_2d" );
+	camera.builtin = true;
+	height.name = stock::text ( "height" );
+	height.kind = model_kind::FLOAT32;
+	camera.fields.push ( stock::move ( height ) );
+	into.types.push ( stock::move ( camera ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

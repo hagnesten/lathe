@@ -471,6 +471,24 @@ void world::types_builtin_components ( type_registry& registry ) {
 	view.fields.push ( field_make ( "time", field_kind::FLOAT64, 16 ) );
 	types_add ( registry, stock::move ( view ), registry.view, why );
 
+	type_record shape_2d = add ( "shape_2d", type_clock::TICK, 20, 4, registry.shape_2d );
+
+	shape_2d.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
+	shape_2d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	shape_2d.defaults.fill ( 20, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		types_put_float ( shape_2d.defaults, 4 + i * 4, 1.0f );
+
+	types_add ( registry, stock::move ( shape_2d ), registry.shape_2d, why );
+
+	type_record camera_2d = add ( "camera_2d", type_clock::TICK, 4, 4, registry.camera_2d );
+
+	camera_2d.fields.push ( field_make ( "height", field_kind::FLOAT32, 0 ) );
+	camera_2d.defaults.fill ( 4, 0 );
+	types_put_float ( camera_2d.defaults, 0, 10.0f );
+	types_add ( registry, stock::move ( camera_2d ), registry.camera_2d, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

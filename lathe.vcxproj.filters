@@ -544,6 +544,9 @@
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\drawing">
+      <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\session">
       <UniqueIdentifier>{875A6F5F-CCF4-C78C-DFAF-37BF4B45071F}</UniqueIdentifier>
     </Filter>
@@ -942,6 +945,9 @@
     </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\drawing_tests">
+      <UniqueIdentifier>{A1C1EF8D-FCAC-0AB9-084B-E7D8A4BF4F9E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\driver_tests">
       <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
@@ -1647,6 +1653,9 @@
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\drawing\drawing.cpp">
+      <Filter>src\play\drawing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\session\session.cpp">
       <Filter>src\play\session</Filter>
     </ClCompile>
@@ -1946,6 +1955,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp">
+      <Filter>src\tests\drawing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
       <Filter>src\tests\driver_tests</Filter>
@@ -2678,6 +2690,9 @@
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\drawing\drawing.h">
+      <Filter>src\play\drawing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\session\session.h">
       <Filter>src\play\session</Filter>
     </ClInclude>
@@ -3013,6 +3028,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\drawing_tests\drawing_tests.h">
+      <Filter>src\tests\drawing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\driver_tests\driver_tests.h">
       <Filter>src\tests\driver_tests</Filter>

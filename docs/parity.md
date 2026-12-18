@@ -26,8 +26,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Scenes, objects and patterns | 24 | 0 | 7 | 17 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 3 | 28 | 1 |
-| 2D | 32 | 0 | 1 | 31 | 0 |
-| Cameras | 17 | 0 | 0 | 17 | 0 |
+| 2D | 32 | 0 | 3 | 29 | 0 |
+| Cameras | 17 | 0 | 2 | 15 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
 | Lighting | 28 | 0 | 0 | 28 | 0 |
 | Materials and shaders | 32 | 0 | 6 | 26 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 82 | 679 | 31 |
+| Total | 799 | 7 | 86 | 675 | 31 |
 
 ## Editor: shell and views
 
@@ -316,12 +316,12 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| 2D projects | 2D project mode | Paper 2D | A 2D game is a scene with an orthographic camera and flat content, not a separate mode (3.3) | Missing | |
+| 2D projects | 2D project mode | Paper 2D | A 2D game is a scene with an orthographic camera and flat content, not a separate mode (3.3). Scenes of shapes seen through a 2D camera, drawn the same in the editor and in shipped games, are built ([manual](manual/play.md#shapes-and-cameras)); sprites in scenes are missing | Partial | `drawing_places_shapes_in_the_view` |
 | Sprites | Sprite Renderer | Paper 2D Sprites | Batched and instanced sprites with flip, tint and custom shaders: instancing, batching, layers, order keys, pivots, rotation, flips and tints are built; custom shaders are not (6.4) | Partial | `sprites_draw_exactly_on_the_reference`, `sprites_match_vulkan` |
 | Sprite editing | Sprite Editor | Paper 2D Sprite Editor | Sprite editor: cut sheets, pivots, borders, shapes (6.18) | Missing | |
 | 9-slice | 9-slicing | Box draw mode | 9-slice and tiled sprites (6.4) | Missing | |
 | Atlases | Sprite Atlas | Sprite sheets | Atlases built at cook time (6.4) | Missing | |
-| Draw order | Sorting Layers, Sorting Group, 2D render order | Translucency sort priority | Sorting by layer, axis or depth (6.4) | Missing | |
+| Draw order | Sorting Layers, Sorting Group, 2D render order | Translucency sort priority | Sorting by layer, axis or depth (6.4). Scene shapes sort by depth, then by stable id ([manual](manual/play.md#shapes-and-cameras)); layers and sorting by axis are missing | Partial | `drawing_places_shapes_in_the_view` |
 | Sprite masks | Sprite Mask | - | Masks through the stencil (6.4, new) | Missing | |
 | Normal and mask maps on sprites | Secondary Textures | Sprite materials with normal maps | Normal and height maps on sprites (6.4) | Missing | |
 | Tight sprite meshes | Custom Outline | Sprite render geometry | Sprite outlines trimmed to meshes at cook time (6.4, new) | Missing | |
@@ -353,8 +353,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Cameras | Camera component | Camera Component, Camera Actor | Camera components; any number of views (6.5) | Missing | |
-| Projections | Perspective, orthographic, oblique | Perspective, Orthographic Camera | Perspective, orthographic and off-axis projections (6.5) | Missing | |
+| Cameras | Camera component | Camera Component, Camera Actor | Camera components; any number of views (6.5). The `camera_2d` component is built ([manual](manual/play.md#shapes-and-cameras)); 3D cameras and several views are missing | Partial | `drawing_places_shapes_in_the_view` |
+| Projections | Perspective, orthographic, oblique | Perspective, Orthographic Camera | Perspective, orthographic and off-axis projections (6.5). The 2D orthographic projection, a height in units fitted to the view, is built; perspective and off-axis are missing | Partial | `drawing_places_shapes_in_the_view` |
 | Physical camera | Physical Camera: sensor, lens shift, gate fit | Cine Camera Actor: filmback, lens | Sensor size, focal length, aperture and gate fit on the camera (6.5, new) | Missing | |
 | Camera layers | Camera stacking | - | Views drawn over each other in a set order (6.5) | Missing | |
 | Split screen | Viewport rectangles | Local multiplayer split screen | Split screen with split lines that move (6.5) | Missing | |

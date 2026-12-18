@@ -8,7 +8,7 @@
 
 ```
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--view scene|game] [--module folder --play-ticks N]
 ```
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<folder name>`.
@@ -21,7 +21,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents. A click selects |
 | Scene and Game tabs | The middle shows the scene view or the game view. Play switches to Game and Stop back to Scene; either tab can be picked at any time |
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
-| Game view | The shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
+| Game view | The engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
 | Inspector | The selected entity's name and id, and each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. Remove on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; Destroy entity runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
 | Status bar | The last action's message, the number of steps, and whether the scene is saved |
 
@@ -29,9 +29,9 @@ Ctrl+Z and Ctrl+Y undo and redo when no field is being edited.
 
 ## The scene view
 
-![The scene view: three entities on the grid, the selected child box in the accent tone beside its parent](../media/scene-view.png)
+![The scene view: three shapes on the grid, the selected circle outlined in the accent tone beside its parent](../media/scene-view.png)
 
-The scene view (`src/workshop/views/scene`) draws the scene in game units, x to the right and y up, on a grid whose lines step by fives as the view zooms, with the axes marked. Every entity of the scene is a box at its place: its `position` added to its parents', `scale` as the box's size (one unit when it has none) and `rotation_2d` as its turn. An entity without a position stands at its parent's place, or at the origin. The selected entity is drawn last, in the accent tone.
+The scene view (`src/workshop/views/scene`) draws the scene in game units, x to the right and y up, on a grid whose lines step by fives as the view zooms, with the axes marked. Every entity of the scene is a box at its place, by the same world transform the game draws with ([play.md](play.md#shapes-and-cameras)): its `position`, `scale` (one unit when it has none) and `rotation_2d` combined with its parents'. An entity with a `shape_2d` is filled in its color. An entity without a position stands at its parent's place, or at the origin. The selected entity is drawn last, in the accent tone. The first time the view is shown it frames the whole scene.
 
 | Do | Does |
 | --- | --- |

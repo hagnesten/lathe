@@ -201,6 +201,26 @@ namespace lathe {
 
 	};
 
+	enum shape_2d_kind : uint32_t {
+
+		SHAPE_2D_BOX = 0,
+		SHAPE_2D_CIRCLE = 1
+
+	};
+
+	struct shape_2d {
+
+		uint32_t kind = SHAPE_2D_BOX;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	};
+
+	struct camera_2d {
+
+		float height = 10.0f;
+
+	};
+
 	struct tick {
 
 		double step = 0.0;
@@ -797,7 +817,7 @@ namespace std {
 	template < typename... parts >
 	struct tuple_size < lathe::row < parts... > > {
 
-		static constexpr size_t value = sizeof... ( parts );
+		enum : size_t { value = sizeof... ( parts ) };
 
 	};
 

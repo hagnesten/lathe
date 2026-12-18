@@ -1,6 +1,7 @@
 #include "program/doing/doing.h"
 #include "program/commands/commands.h"
 #include "world/lines/lines.h"
+#include "play/drawing/drawing.h"
 #include "os/files/files/files.h"
 #include "os/process/console/console.h"
 #include "os/time/clock/clock.h"
@@ -19,6 +20,9 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	workshop::actions_builtin ( state.registry );
 	state.at.actor = stock::text ( actor ? actor : "" );
 
+	code::live_start ( *state.live, *state.game, state.plan );
+	play::drawing_add ( state.plan, &state.live->host.output );
+
 	if ( module ) {
 
 		code::toolset tools;
@@ -26,7 +30,6 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		code::build_result made;
 		stock::text sdk;
 
-		code::live_start ( *state.live, *state.game, state.plan );
 		code::tools_find ( code::tool_places_here ( nullptr ), tools );
 		code::build_sdk_folder ( sdk );
 		code::build_gather_folder ( stock::text ( module ), asked );
@@ -44,6 +47,9 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		}
 
 	}
+
+	if ( !state.plan.built )
+		world::schedule_build ( state.plan );
 
 	if ( !file )
 		return true;

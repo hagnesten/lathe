@@ -108,6 +108,8 @@ namespace world {
 		int32_t scene_entry = TYPES_NONE;
 		int32_t pattern_member = TYPES_NONE;
 		int32_t view = TYPES_NONE;
+		int32_t shape_2d = TYPES_NONE;
+		int32_t camera_2d = TYPES_NONE;
 
 	};
 

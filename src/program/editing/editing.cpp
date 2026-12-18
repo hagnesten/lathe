@@ -85,6 +85,15 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
+		const char* view = option_value ( arguments, "--view" );
+
+		if ( view ) {
+
+			made->was_playing = made->play.playing;
+			made->showing_game = stock::text ( view ) == "game";
+
+		}
+
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
 
 	} else {
@@ -136,34 +145,35 @@ void program::editing_demo ( doing_state& state, workshop::shell& made ) {
 	workshop::shell_act ( made, "entity_create" );
 
 	uint64_t root = made.selected;
-	stock::writer place;
 
-	place.add ( "field_set id=@" ).natural ( root ).add ( " field=position.value values=\"0 2.5 -4\"" );
-	workshop::shell_act ( made, place.get ( ) );
+	editing_set ( made, root, "position.value", "0 2.5 -4" );
+	editing_set ( made, root, "shape_2d.color", "0.95 0.55 0.2 1" );
 	workshop::shell_act ( made, "entity_create" );
 
-	stock::writer turn;
+	uint64_t turned = made.selected;
 
-	turn.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=rotation_2d.angle values=0.75" );
-	workshop::shell_act ( made, turn.get ( ) );
-
-	stock::writer aside;
-
-	aside.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=position.value values=\"-4 -1.5 0\"" );
-	workshop::shell_act ( made, aside.get ( ) );
+	editing_set ( made, turned, "rotation_2d.angle", "0.75" );
+	editing_set ( made, turned, "position.value", "-4 -1.5 0" );
+	editing_set ( made, turned, "shape_2d.color", "0.4 0.85 0.5 1" );
 	made.selected = root;
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_create parent=@" ).natural ( root ).get ( ) ).get ( ) );
 
-	stock::writer grow;
+	uint64_t child = made.selected;
 
-	grow.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=scale.value values=\"2 2 1\"" );
-	workshop::shell_act ( made, grow.get ( ) );
-
-	stock::writer beside;
-
-	beside.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=position.value values=\"4 -0.5 0\"" );
-	workshop::shell_act ( made, beside.get ( ) );
+	editing_set ( made, child, "scale.value", "2 2 1" );
+	editing_set ( made, child, "position.value", "4 -0.5 0" );
+	editing_set ( made, child, "shape_2d.kind", "1" );
+	editing_set ( made, child, "shape_2d.color", "0.3 0.6 1 1" );
 	made.status = stock::text ( "Ready" );
+
+}
+
+void program::editing_set ( workshop::shell& made, uint64_t id, const char* field, const char* values ) {
+
+	stock::writer line;
+
+	line.add ( "field_set id=@" ).natural ( id ).add ( " field=" ).add ( field ).add ( " values=\"" ).add ( values ).letter ( '"' );
+	workshop::shell_act ( made, line.get ( ) );
 
 }
 

@@ -1,5 +1,6 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/modules_tests/modules_tests.h"
+#include "workshop/views/scene/scene.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -533,6 +534,7 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	workshop::journal_set ( bench.doc, one, "position.value", "2 1 0" );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
 
 	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
 	const gui::node* tab = shell_node ( made, gui::node_kind::SELECTABLE, "Scene" );
@@ -543,38 +545,49 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	gui::node view = *found;
 	float middle_x = view.x + view.width * 0.5f;
 	float middle_y = view.y + view.height * 0.5f;
-	float ox = middle_x + 2.0f * 48.0f;
-	float oy = middle_y - 1.0f * 48.0f;
+	float ox = 0.0f;
+	float oy = 0.0f;
+	float origin_x = 0.0f;
+	float origin_y = 0.0f;
+
+	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 2.0, 1.0, ox, oy );
+	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, origin_x, origin_y );
+	report.expect ( made.camera.framed && made.camera.x > 0.99 && made.camera.x < 1.01 && made.camera.y > 0.49 && made.camera.y < 0.51 && ox < view.x + view.width && origin_x > view.x, "the view first frames the whole scene" );
+
+	float unit = static_cast < float > ( made.camera.scale );
 	int32_t steps = bench.doc.steps.count ( );
 
 	shell_pointer ( made, ox, oy, false, false, 0.0f );
 	shell_pointer ( made, ox, oy, true, false, 0.0f );
 	report.expect ( made.selected == one && made.status.starts ( "Selected Entity" ), "a click on an entity selects it" );
 
-	shell_pointer ( made, ox + 24.0f, oy, true, false, 0.0f );
-	shell_pointer ( made, ox + 48.0f, oy + 48.0f, true, false, 0.0f );
-	shell_pointer ( made, ox + 48.0f, oy + 48.0f, false, false, 0.0f );
-	report.expect ( shell_x ( bench.game, one ) == 3.0 && shell_y ( bench.game, one ) == 0.0 && bench.doc.steps.count ( ) == steps + 1 && bench.doc.steps.back ( ).title == "Move entity", "dragging moves it with the pointer, the whole drag one step" );
+	shell_pointer ( made, ox + unit * 0.5f, oy, true, false, 0.0f );
+	shell_pointer ( made, ox + unit, oy + unit, true, false, 0.0f );
+	shell_pointer ( made, ox + unit, oy + unit, false, false, 0.0f );
+	report.expect ( shell_x ( bench.game, one ) > 2.999 && shell_x ( bench.game, one ) < 3.001 && shell_y ( bench.game, one ) > -0.001 && shell_y ( bench.game, one ) < 0.001 && bench.doc.steps.count ( ) == steps + 1 && bench.doc.steps.back ( ).title == "Move entity", "dragging moves it with the pointer, the whole drag one step" );
 
 	workshop::shell_act ( made, "edit_undo" );
 	report.expect ( shell_x ( bench.game, one ) == 2.0 && shell_y ( bench.game, one ) == 1.0, "and undo puts it back" );
 
-	shell_pointer ( made, middle_x, middle_y, false, false, 0.0f );
-	shell_pointer ( made, middle_x, middle_y, true, false, 0.0f );
-	shell_pointer ( made, middle_x, middle_y, false, false, 0.0f );
+	shell_pointer ( made, origin_x, origin_y, false, false, 0.0f );
+	shell_pointer ( made, origin_x, origin_y, true, false, 0.0f );
+	shell_pointer ( made, origin_x, origin_y, false, false, 0.0f );
 	report.expect ( made.selected == two && bench.doc.steps.count ( ) == steps + 1, "an entity with no position sits at the origin and is picked there; a click is not a move" );
 
 	shell_pointer ( made, view.x + 10.0f, view.y + view.height - 10.0f, true, false, 0.0f );
 	shell_pointer ( made, view.x + 10.0f, view.y + view.height - 10.0f, false, false, 0.0f );
 	report.expect ( made.selected == 0, "a click on nothing clears the selection" );
 
-	shell_pointer ( made, middle_x, middle_y, false, false, 1.0f );
-	report.expect ( made.camera.scale > 57.59 && made.camera.scale < 57.61 && made.camera.x == 0.0, "the wheel zooms about the pointer" );
+	workshop::scene_camera before = made.camera;
 
+	shell_pointer ( made, middle_x, middle_y, false, false, 1.0f );
+	report.expect ( made.camera.scale > before.scale * 1.199 && made.camera.scale < before.scale * 1.201 && made.camera.x > before.x - 0.001 && made.camera.x < before.x + 0.001, "the wheel zooms about the pointer" );
+
+	before = made.camera;
 	shell_pointer ( made, middle_x, middle_y, false, true, 0.0f );
-	shell_pointer ( made, middle_x + 57.6f, middle_y, false, true, 0.0f );
-	shell_pointer ( made, middle_x + 57.6f, middle_y, false, false, 0.0f );
-	report.expect ( made.camera.x > -1.001 && made.camera.x < -0.999 && made.camera.y == 0.0, "dragging with the other button pans" );
+	shell_pointer ( made, middle_x + static_cast < float > ( before.scale ), middle_y, false, true, 0.0f );
+	shell_pointer ( made, middle_x + static_cast < float > ( before.scale ), middle_y, false, false, 0.0f );
+	report.expect ( made.camera.x > before.x - 1.001 && made.camera.x < before.x - 0.999 && made.camera.y == before.y, "dragging with the other button pans" );
 
 }
 
