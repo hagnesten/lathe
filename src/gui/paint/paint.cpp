@@ -174,7 +174,7 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	stock::text shown = one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f );
+	stock::text shown = one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f, one.cut_start );
 
 	style.size = one.text_size;
 	fonts::layout_text ( *ui.font, shown.get ( ), shown.size ( ), style, made );
@@ -211,7 +211,7 @@ void gui::paint_keys ( const context& ui, const node& one, tone ink, graphics::c
 
 }
 
-stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room ) {
+stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end ) {
 
 	float width = 0.0f;
 	float tall = 0.0f;
@@ -222,6 +222,33 @@ stock::text gui::paint_fit ( const context& ui, const stock::text& words, float 
 		return words;
 
 	const uint8_t* letters = reinterpret_cast < const uint8_t* > ( words.get ( ) );
+
+	if ( from_end ) {
+
+		int32_t first = 0;
+		int32_t last = words.size ( );
+
+		while ( first < last ) {
+
+			int32_t middle = ( first + last ) / 2;
+			stock::text tried = stock::text ( stock::writer ( ).add ( PAINT_DOTS ).add ( words.part ( middle, words.size ( ) - middle ) ).get ( ) );
+
+			layout_text ( ui, tried.get ( ), size, width, tall );
+
+			if ( width <= room + 0.5f )
+				last = middle;
+			else
+				first = middle + 1;
+
+		}
+
+		while ( first < words.size ( ) && ( letters [ first ] & 0xC0 ) == 0x80 )
+			first++;
+
+		return stock::text ( stock::writer ( ).add ( PAINT_DOTS ).add ( words.part ( first, words.size ( ) - first ) ).get ( ) );
+
+	}
+
 	int32_t low = 0;
 	int32_t high = words.size ( );
 

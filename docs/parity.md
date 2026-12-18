@@ -46,14 +46,14 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Gameplay frameworks | 16 | 0 | 2 | 14 | 0 |
 | Networking | 28 | 0 | 0 | 26 | 2 |
 | Cinematics | 22 | 0 | 0 | 21 | 1 |
-| Build and platforms | 30 | 0 | 3 | 22 | 5 |
+| Build and platforms | 30 | 0 | 4 | 21 | 5 |
 | Tools and profiling | 18 | 0 | 1 | 16 | 1 |
 | Testing | 11 | 0 | 2 | 9 | 0 |
 | Languages | 13 | 0 | 0 | 13 | 0 |
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 93 | 668 | 31 |
+| Total | 799 | 7 | 94 | 667 | 31 |
 
 ## Editor: shell and views
 
@@ -891,7 +891,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17). `lathe ship` for Windows from a project file with the game's name, window size, scene, module and action file, and the editor's Ship button ([manual](manual/ship.md)); the ship view and other targets are missing | Partial | `ship_bundles_run_on_their_own`, `ship_manifests_read_back`, `project_ships_from_the_editor` |
+| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17). `lathe ship` for Windows from a project file with the game's name, window size, scene, module and action file, the editor's Ship button, and the Ship view with the folder, the report and the build's problems ([manual](manual/ship.md#the-ship-view), picture `docs/media/ship-view.png`); other targets are missing | Partial | `ship_bundles_run_on_their_own`, `ship_manifests_read_back`, `project_ships_from_the_editor`, `shell_ship_view_reports` |
 | Windows | Windows player | Windows | Windows x64 and ARM64 (2, 6.17). Windows x64 games ship as a folder that runs on its own ([manual](manual/ship.md)); ARM64 is missing | Partial | `ship_bundles_run_on_their_own` |
 | Linux | Linux player | Linux | Linux x64 and ARM64 (2, 6.17) | Missing | |
 | Steam Deck | Linux player | Linux, Steam Deck | Steam Deck profile (11) | Missing | |
@@ -910,7 +910,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | One-command build | BuildPipeline, command line | BuildCookRun, BuildGraph | `lathe ship` (6.17). One command builds the game code optimized, bundles it with the player, the scene and the action file, and runs the bundle once to prove it ([manual](manual/ship.md)); cooking content is missing | Partial | `ship_bundles_run_on_their_own`, `ship_refuses_what_it_cannot_ship` |
 | Package signing | Code signing, keystore | Signing settings | Package signing written here (6.17) | Missing | |
 | Install chunks | Play Asset Delivery, on-demand resources | Chunk installs, ChunkDownloader | Packs by streaming order and install chunk (6.17) | Missing | |
-| Size reports | Build report | Size Map, cook stats | Size report with each ship (6.17) | Missing | |
+| Size reports | Build report | Size Map, cook stats | Size report with each ship (6.17). Each ship lists every file it wrote with its size and the total in the Ship view ([manual](manual/ship.md#the-ship-view)); sizes per asset and per pack wait for packs | Partial | `project_ships_from_the_editor`, `shell_ship_view_reports` |
 | Icons and splash screens | Player settings icons, Splash Screen | Platform icons, splash | Icons and splash pictures per target (6.17, new) | Missing | |
 | Player settings | Player settings | Platform settings | Target settings documents (6.17) | Missing | |
 | Device list | Build and Run, connected devices | Device manager, Turnkey | Devices in the ship view: run, attach, profile (6.17, 6.18, new) | Missing | |

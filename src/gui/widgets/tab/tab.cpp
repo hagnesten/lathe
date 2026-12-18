@@ -11,6 +11,7 @@ bool gui::tab ( context& ui, const char* key, const char* words, bool shown, boo
 	one.ink = shown ? tone::TEXT : tone::TEXT_DIM;
 	one.padding = ui.look ? ui.look->space : 8.0f;
 	one.want_height = ui.look ? ui.look->control_height : 28.0f;
+	one.shrink = 1.0f;
 
 	return nodes_press ( ui, at );
 

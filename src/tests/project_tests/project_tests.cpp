@@ -121,6 +121,32 @@ void tests::project_ships_from_the_editor ( check& report ) {
 		shell_click ( made, gui::node_kind::BUTTON, "Ship" );
 		report.expect ( made.status.starts ( "shipped Bench to " ), made.status.get ( ) );
 		shipped = stock::path_join ( stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "build/ship/Bench" ), "Bench.game" );
+		shell_frame_at ( made, nullptr, false );
+
+		int64_t counted = 0;
+
+		for ( int64_t size : made.shipped.sizes )
+			counted += size;
+
+		stock::writer seen;
+
+		seen.add ( made.shipped.folder ).letter ( ' ' ).number ( made.shipped.files.count ( ) ).letter ( ' ' ).add ( stock::path_parent ( shipped ) );
+		report.expect ( made.shipped.made && made.shipped.fine && made.shipped.folder == stock::path_parent ( shipped ) && made.shipped.files.count ( ) == 4 && made.shipped.total == counted && made.shipped.total > 0 && made.shipped.seconds > 0.0 && made.shipped.hash != 0, seen.get ( ) );
+		report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::SHIP ) ) && shell_node ( made, gui::node_kind::TEXT, "Bench.exe" ) && shell_node ( made, gui::node_kind::TEXT, "Shipped" ) && shell_node ( made, gui::node_kind::TEXT, "Total" ), "the Ship button shows the Ship view with the report" );
+
+		made.ship_folder = stock::path_join ( root, "view" );
+		shell_frame_at ( made, nullptr, false );
+
+		gui::node own;
+
+		for ( const gui::node& one : made.ui.nodes )
+			if ( one.kind == gui::node_kind::BUTTON && one.words == "Ship" )
+				own = one;
+
+		shell_frame_at ( made, &own, false );
+		shell_frame_at ( made, &own, true );
+		shell_frame_at ( made, &own, false );
+		report.expect ( made.shipped.fine && made.shipped.folder == made.ship_folder && os::file_exists ( stock::path_join ( made.ship_folder, "Bench.game" ) ), "the view's own Ship ships to the folder written in it" );
 
 		workshop::action_result to_folder = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "game_ship out=\"" ).add ( stock::path_join ( root, "out" ) ).add ( "\"" ).get ( ) ).get ( ) );
 

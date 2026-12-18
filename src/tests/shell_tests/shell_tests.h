@@ -53,6 +53,8 @@ namespace tests {
 
 	void shell_menus_run_actions ( check& report );
 
+	void shell_ship_view_reports ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

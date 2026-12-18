@@ -9,6 +9,7 @@
 #include "code/reflect/problems/problems.h"
 #include "workshop/hub/hub.h"
 #include "workshop/docking/docking.h"
+#include "workshop/shipping/shipping.h"
 
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
@@ -101,6 +102,8 @@ namespace workshop {
 		int32_t menu_before = SHELL_MENU_NONE;
 		uint64_t menu_title = 0;
 		stock::text console_wants;
+		ship_report shipped;
+		stock::text ship_folder;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;

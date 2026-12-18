@@ -29,7 +29,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
 | The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
 | The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
-| Shipping a game for Windows as a folder that runs on its own | Working, tested |
+| Shipping a game for Windows as a folder that runs on its own, from `lathe ship` or the editor's Ship view | Working, tested |
 | Rewinding the game in the editor on a timeline | Working, tested |
 | Recording a game played in the editor or over MCP, and checking the replay against changed code | Working, tested |
 | A 2D scene view: picking, moving by dragging, pan and zoom | Working, tested |

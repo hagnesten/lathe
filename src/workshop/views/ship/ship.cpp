@@ -1,0 +1,157 @@
+#include "workshop/views/ship/ship.h"
+#include "workshop/shipping/shipping.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/button/button.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_ship ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::panel ( ui, "ship", gui::tone::PANEL, made.look.space_small, made.look.space );
+	const project* game = made.at ? made.at->game : nullptr;
+
+	gui::grow ( ui, box, 1.0f );
+
+	if ( !game ) {
+
+		gui::label ( ui, "Shipping needs a project; open one from the start page or with --project", gui::tone::TEXT_DIM );
+		gui::end ( ui );
+
+		return;
+
+	}
+
+	gui::scroller ( ui, "lines", made.look.space_small );
+	views_ship_line ( made, "Game", game->name.get ( ), gui::tone::TEXT, false, 0 );
+	views_ship_line ( made, "Target", SHIPPING_TARGET, gui::tone::TEXT, false, 1 );
+	views_ship_line ( made, "Window", stock::text ( stock::writer ( ).number ( game->width ).add ( " x " ).number ( game->height ).get ( ) ).get ( ), gui::tone::TEXT, false, 2 );
+	views_ship_line ( made, "Scene", stock::path_normalize ( project_path ( *game, game->scene ) ).get ( ), gui::tone::TEXT, true, 3 );
+	views_ship_line ( made, "Code", stock::path_normalize ( project_path ( *game, game->module ) ).get ( ), gui::tone::TEXT, true, 4 );
+	views_ship_line ( made, "Actions", game->actions.empty ( ) ? "none" : stock::path_normalize ( project_path ( *game, game->actions ) ).get ( ), gui::tone::TEXT, true, 5 );
+
+	int32_t folder = gui::row ( ui, "folder", made.look.space );
+	stock::text typed;
+
+	gui::align ( ui, folder, gui::node_align::CENTER );
+	gui::size ( ui, gui::label ( ui, "Folder", gui::tone::TEXT_DIM ), SHIP_NAME_WIDTH, 0.0f );
+
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::text_field ( ui, "ship folder", made.ship_folder.get ( ), typed ) )
+		made.ship_folder = typed;
+
+	gui::field_hint ( ui, field, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game->name ).get ( ) ).get ( ) );
+	gui::grow ( ui, field, 1.0f );
+
+	bool ship = gui::button ( ui, "Ship" );
+
+	gui::end ( ui );
+	views_ship_report ( made );
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( !ship )
+		return;
+
+	stock::writer line;
+
+	line.add ( "game_ship" );
+
+	if ( !made.ship_folder.empty ( ) ) {
+
+		line.add ( " out=\"" );
+
+		for ( int32_t i = 0; i < made.ship_folder.size ( ); i++ ) {
+
+			if ( made.ship_folder [ i ] == '"' || made.ship_folder [ i ] == '\\' )
+				line.letter ( '\\' );
+
+			line.letter ( made.ship_folder [ i ] );
+
+		}
+
+		line.letter ( '"' );
+
+	}
+
+	shell_act ( made, line.get ( ) );
+
+}
+
+void workshop::views_ship_line ( shell& made, const char* name, const char* value, gui::tone ink, bool path, int32_t index ) {
+
+	gui::context& ui = made.ui;
+
+	gui::row ( ui, name, made.look.space );
+	gui::size ( ui, gui::label ( ui, name, gui::tone::TEXT_DIM, index ), SHIP_NAME_WIDTH, 0.0f );
+
+	int32_t shown = gui::label ( ui, value, ink, index );
+
+	gui::grow ( ui, shown, 1.0f );
+
+	if ( path )
+		gui::keep_end ( ui, shown );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_ship_report ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	const ship_report& last = made.shipped;
+
+	if ( !last.made ) {
+
+		gui::label ( ui, "Not shipped yet in this session", gui::tone::TEXT_DIM );
+
+		return;
+
+	}
+
+	stock::writer said;
+
+	if ( last.fine ) {
+
+		said.add ( "in " ).duration ( last.seconds ).add ( ", checked over " ).number ( BUNDLE_CHECK_TICKS ).add ( " ticks, hash " ).hex ( last.hash, 16 );
+		views_ship_line ( made, "Shipped", said.get ( ), gui::tone::TEXT, false, 10 );
+		views_ship_line ( made, "To", stock::path_normalize ( last.folder ).get ( ), gui::tone::TEXT, true, 11 );
+
+	} else {
+
+		views_ship_line ( made, "Failed", last.problem.get ( ), gui::tone::ACCENT, false, 10 );
+
+		for ( int32_t i = 0; i < last.problems.items.count ( ) && i < SHIP_PROBLEMS_SHOWN; i++ ) {
+
+			stock::writer problem;
+			const code::problem& one = last.problems.items [ i ];
+
+			problem.add ( stock::path_name ( one.file ) ).letter ( ':' ).number ( one.line ).letter ( ':' ).number ( one.column ).add ( "  " ).add ( one.message );
+			gui::label ( ui, problem.get ( ), gui::tone::TEXT_DIM, 100 + i );
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < last.files.count ( ); i++ ) {
+
+		gui::row ( ui, stock::text ( stock::writer ( ).add ( "file " ).number ( i ).get ( ) ).get ( ), made.look.space, 0.0f );
+		gui::grow ( ui, gui::label ( ui, stock::path_name ( last.files [ i ] ).get ( ), gui::tone::TEXT, 200 + i ), 1.0f );
+		gui::size ( ui, gui::label ( ui, stock::text ( stock::writer ( ).bytes ( last.sizes [ i ] ).get ( ) ).get ( ), gui::tone::TEXT_DIM, 300 + i ), SHIP_SIZE_WIDTH, 0.0f );
+		gui::end ( ui );
+
+	}
+
+	if ( last.files.empty ( ) )
+		return;
+
+	gui::row ( ui, "total", made.look.space, 0.0f );
+	gui::grow ( ui, gui::label ( ui, "Total", gui::tone::TEXT_DIM, 400 ), 1.0f );
+	gui::size ( ui, gui::label ( ui, stock::text ( stock::writer ( ).bytes ( last.total ).get ( ) ).get ( ), gui::tone::TEXT, 401 ), SHIP_SIZE_WIDTH, 0.0f );
+	gui::end ( ui );
+
+}

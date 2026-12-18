@@ -6,6 +6,7 @@
 #include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
+#include "workshop/views/ship/ship.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -31,6 +32,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.play = &made.play;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
+	at.shipped = &made.shipped;
 	dock_workspace_2d ( made.layout );
 
 }
@@ -212,6 +214,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_console ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::INSPECTOR ) )
 		views_inspector ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::SHIP ) )
+		views_ship ( made );
 
 }
 
@@ -399,8 +403,12 @@ void workshop::shell_bar ( shell& made ) {
 	if ( gui::button ( ui, "Play" ) )
 		shell_play ( made, true );
 
-	if ( made.at && made.at->game && gui::button ( ui, "Ship" ) )
+	if ( made.at && made.at->game && gui::button ( ui, "Ship" ) ) {
+
+		shell_show ( made, dock_view::SHIP );
 		shell_act ( made, "game_ship" );
+
+	}
 
 	if ( gui::button ( ui, "Create" ) ) {
 

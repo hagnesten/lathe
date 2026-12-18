@@ -102,6 +102,52 @@ stock::writer& stock::writer::hex ( uint64_t value, int32_t digits ) {
 
 }
 
+stock::writer& stock::writer::bytes ( int64_t count ) {
+
+	const char* units [ 4 ] = { " KB", " MB", " GB", " TB" };
+
+	if ( count < 1024 && count > -1024 )
+		return number ( count ).add ( " B" );
+
+	double value = static_cast < double > ( count ) / 1024.0;
+	int32_t unit = 0;
+
+	while ( ( value >= 1024.0 || value <= -1024.0 ) && unit < 3 ) {
+
+		value /= 1024.0;
+		unit++;
+
+	}
+
+	double size = value < 0.0 ? -value : value;
+
+	return fixed ( value, size < 10.0 ? 1 : 0 ).add ( units [ unit ] );
+
+}
+
+stock::writer& stock::writer::duration ( double seconds ) {
+
+	if ( seconds != seconds || seconds < 0.0 )
+		seconds = 0.0;
+
+	if ( seconds < 1.0 ) {
+
+		int64_t whole = static_cast < int64_t > ( seconds * 1000.0 + 0.5 );
+
+		if ( whole < 1000 )
+			return number ( whole ).add ( " ms" );
+
+	}
+
+	if ( seconds < 60.0 )
+		return fixed ( seconds, seconds < 10.0 ? 1 : 0 ).add ( " s" );
+
+	int64_t whole = static_cast < int64_t > ( seconds + 0.5 );
+
+	return number ( whole / 60 ).add ( " min " ).number ( whole % 60 ).add ( " s" );
+
+}
+
 stock::writer& stock::writer::fixed ( double value, int32_t decimals ) {
 
 	if ( value != value )

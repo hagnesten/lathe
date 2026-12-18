@@ -2,9 +2,37 @@
 #include "world/scenes/scenes.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
+#include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+
+void workshop::shipping_note ( ship_report& out, const ship::ship_result& made, const stock::text& folder, double seconds ) {
+
+	out = ship_report ( );
+	out.made = true;
+	out.fine = made.fine;
+	out.folder = folder;
+	out.problem = made.problem;
+	out.problems = made.report;
+	out.hash = made.hash;
+	out.seconds = seconds;
+
+	for ( const stock::text& file : made.files ) {
+
+		int64_t size = 0;
+
+		if ( out.files.find ( file ) >= 0 || os::file_size ( file, size ) != os::file_error::NONE )
+			continue;
+
+		out.files.push ( file );
+		out.sizes.push ( size );
+		out.total += size;
+
+	}
+
+}
 
 bool workshop::shipping_request ( const project& game, const document& doc, const char* folder, ship::ship_request& asked, stock::text& why ) {
 
@@ -59,8 +87,13 @@ bool workshop::shipping_game ( action_context& at, const action_values& given, a
 	}
 
 	ship::ship_result made;
+	int64_t began = os::clock_now ( );
+	bool fine = ship::ship_make ( asked, tools, made );
 
-	if ( !ship::ship_make ( asked, tools, made ) ) {
+	if ( at.shipped )
+		shipping_note ( *at.shipped, made, asked.out, static_cast < double > ( os::clock_now ( ) - began ) / 1.0e9 );
+
+	if ( !fine ) {
 
 		stock::writer said;
 

@@ -954,7 +954,7 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
 	shell_click ( made, gui::node_kind::TAB, "Console" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.dragging.view == DOCK_NONE && made.layout.parts [ scene_group ].views.count ( ) == 3, "a click on a tab without moving shows it and docks nothing" );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.dragging.view == DOCK_NONE && made.layout.parts [ scene_group ].views.count ( ) == 4, "a click on a tab without moving shows it and docks nothing" );
 
 	workshop::shell_act ( made, "view_close view=inspector" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -1087,6 +1087,62 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 }
 
+void tests::shell_ship_view_reports ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	workshop::project game;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	workshop::shell_show ( made, workshop::dock_view::SHIP );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Shipping needs a project" ) && !shell_node ( made, gui::node_kind::FIELD, nullptr ), "without a project the Ship view says what it needs" );
+
+	game.name = stock::text ( "Bench" );
+	game.file = stock::text ( "C:/games/bench/project/bench.project" );
+	game.scene = stock::text ( "bench.scene" );
+	game.module = stock::text ( "../module" );
+	at.game = &game;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Windows x64" ) && shell_node ( made, gui::node_kind::TEXT, "1280 x 720" ) && shell_node ( made, gui::node_kind::TEXT, "none" ) && shell_node ( made, gui::node_kind::TEXT, "Not shipped yet" ), "with one it shows the game, the target, the window, the parts and that nothing was shipped yet" );
+
+	const gui::node* folder = shell_node ( made, gui::node_kind::FIELD, nullptr );
+
+	report.expect ( folder && folder->hint == "build/ship/Bench", "the folder field shows where it ships when left empty" );
+
+	made.shipped.made = true;
+	made.shipped.fine = false;
+	made.shipped.problem = stock::text ( "the game code did not build" );
+	made.shipped.problems.add ( code::problem_level::ERROR, "C:/games/bench/module/rules.cpp", 7, 2, "expected ';'" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Failed" ) && shell_node ( made, gui::node_kind::TEXT, "the game code did not build" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp:7:2  expected ';'" ), "a failed ship shows why, with the build's problems" );
+
+	made.shipped = workshop::ship_report ( );
+	made.shipped.made = true;
+	made.shipped.fine = true;
+	made.shipped.folder = stock::text ( "C:/out/Bench" );
+	made.shipped.files.push ( stock::text ( "C:/out/Bench/Bench.exe" ) );
+	made.shipped.sizes.push ( 626688 );
+	made.shipped.files.push ( stock::text ( "C:/out/Bench/game.dll" ) );
+	made.shipped.sizes.push ( 49152 );
+	made.shipped.total = 626688 + 49152;
+	made.shipped.seconds = 4.25;
+	made.shipped.hash = 0x1234ull;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	const gui::node* to = shell_node ( made, gui::node_kind::TEXT, "C:/out/Bench" );
+
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "in 4.2 s, checked over 60 ticks, hash 0000000000001234" ) && to && to->cut_start && shell_node ( made, gui::node_kind::TEXT, "612 KB" ) && shell_node ( made, gui::node_kind::TEXT, "48 KB" ) && shell_node ( made, gui::node_kind::TEXT, "660 KB" ), "a good ship lists every file with its size and the total" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -1103,5 +1159,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );
 	into.add ( "shell_menus_run_actions", shell_menus_run_actions );
+	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
 
 }

@@ -176,4 +176,4 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Rewind in the editor: marks and inputs, `play_rewind`, the timeline | Done |
 | Pictures over MCP: `play_picture` | Done |
 | Replays over MCP: `play_record`, `play_record_save`, `play_replay` | Done |
-| The ship view | Not started |
+| The Ship view: the parts, the folder, the report of each ship | Done |

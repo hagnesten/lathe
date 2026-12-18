@@ -9,6 +9,8 @@ namespace gui {
 
 	void layout_arrange ( context& ui, int32_t at, float x, float y, float width, float height );
 
+	float layout_cap ( const context& ui, int32_t at, bool row, float over );
+
 	void layout_text ( const context& ui, const char* words, float size, float& width, float& height );
 
 	float layout_snap ( float value );

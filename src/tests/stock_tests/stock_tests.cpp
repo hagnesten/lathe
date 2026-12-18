@@ -508,6 +508,12 @@ void tests::writer_formats_numbers ( check& report ) {
 	report.same ( out.take ( ), "a\xC3\xA9\xF0\x9F\x98\x80...", "code points and repeats" );
 	report.same ( out.size ( ), 10, "size counts bytes" );
 	out.clear ( );
+	out.bytes ( 512 ).letter ( ',' ).bytes ( 1536 ).letter ( ',' ).bytes ( 626688 ).letter ( ',' ).bytes ( 1468006 ).letter ( ',' ).bytes ( 5ll << 40 );
+	report.same ( out.take ( ), "512 B,1.5 KB,612 KB,1.4 MB,5.0 TB", "sizes in bytes take the largest unit below them, one decimal under ten" );
+	out.clear ( );
+	out.duration ( 0.0404 ).letter ( ',' ).duration ( 0.9996 ).letter ( ',' ).duration ( 4.25 ).letter ( ',' ).duration ( 42.4 ).letter ( ',' ).duration ( 125.2 );
+	report.same ( out.take ( ), "40 ms,1.0 s,4.2 s,42 s,2 min 5 s", "durations in milliseconds under a second, then seconds, then minutes" );
+	out.clear ( );
 	report.same ( out.take ( ), "", "clear empties the writer" );
 
 }

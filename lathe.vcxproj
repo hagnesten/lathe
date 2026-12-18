@@ -357,6 +357,7 @@
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
+    <ClCompile Include="src\workshop\views\ship\ship.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
@@ -733,6 +734,7 @@
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
+    <ClInclude Include="src\workshop\views\ship\ship.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />

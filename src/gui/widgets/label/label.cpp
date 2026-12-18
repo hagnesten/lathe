@@ -10,3 +10,10 @@ int32_t gui::label ( context& ui, const char* words, tone ink, int32_t index ) {
 	return at;
 
 }
+
+void gui::keep_end ( context& ui, int32_t at ) {
+
+	if ( at >= 0 && at < ui.nodes.count ( ) )
+		ui.nodes [ at ].cut_start = true;
+
+}

@@ -95,6 +95,8 @@ namespace gui {
 		float place_x = 0.0f;
 		float place_y = 0.0f;
 		bool blocks = false;
+		float shrink = 0.0f;
+		bool cut_start = false;
 
 	};
 

@@ -646,6 +646,12 @@ void tests::gui_long_words_end_in_dots ( check& report ) {
 	gui::layout_text ( ui, cut.get ( ), look.text, cut_width, tall );
 	report.expect ( cut.ends ( PAINT_DOTS ) && words.starts ( cut.part ( 0, cut.size ( ) - 3 ).get ( ) ) && cut_width <= width * 0.5f + 0.5f, cut.get ( ) );
 	report.expect ( gui::paint_fit ( ui, stock::text ( "one\ntwo three four" ), look.text, 4.0f ).find ( PAINT_DOTS ) < 0, "lines of several rows are left alone" );
+
+	stock::text tail = gui::paint_fit ( ui, words, look.text, width * 0.5f, true );
+	float tail_width = 0.0f;
+
+	gui::layout_text ( ui, tail.get ( ), look.text, tail_width, tall );
+	report.expect ( tail.starts ( PAINT_DOTS ) && words.ends ( tail.part ( 3, tail.size ( ) - 3 ).get ( ) ) && tail_width <= width * 0.5f + 0.5f && tail.ends ( "project" ), "a path keeps its end instead, the dots in front" );
 	gui::nodes_end ( ui );
 
 }
@@ -762,6 +768,46 @@ void tests::gui_blocking_overlays_hold_the_pointer ( check& report ) {
 
 }
 
+void tests::gui_tabs_shrink_to_fit ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state pointer;
+
+	fonts::pixel_font_open ( bytes, font );
+	gui::nodes_begin ( ui, look, &font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::size ( ui, gui::row ( ui, "wide" ), 400.0f, 0.0f );
+	gui::tab ( ui, "a", "Console", true, false );
+	gui::tab ( ui, "b", "Inspector", false, false );
+	gui::end ( ui );
+	gui::size ( ui, gui::row ( ui, "narrow" ), 120.0f, 0.0f );
+	gui::tab ( ui, "a", "Console", true, false );
+	gui::tab ( ui, "b", "Inspector", false, false );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	const gui::node& wide_a = ui.nodes [ 2 ];
+	const gui::node& wide_b = ui.nodes [ 3 ];
+	const gui::node& narrow_a = ui.nodes [ 5 ];
+	const gui::node& narrow_b = ui.nodes [ 6 ];
+
+	report.expect ( wide_a.width == wide_a.measured_width && wide_b.width == wide_b.measured_width, "tabs keep their size when there is room" );
+	report.expect ( narrow_a.width + narrow_b.width <= 120.0f && narrow_b.x + narrow_b.width <= 120.0f && narrow_a.width == narrow_b.width && narrow_b.width < wide_b.width, "and when there is not, the widest give way first until they fit, staying inside their row" );
+
+	float both = wide_a.measured_width + wide_b.measured_width;
+
+	gui::nodes_begin ( ui, look, &font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::size ( ui, gui::row ( ui, "close" ), both - 10.0f, 0.0f );
+	gui::tab ( ui, "a", "Console", true, false );
+	gui::tab ( ui, "b", "Inspector", false, false );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+	report.expect ( ui.nodes [ 2 ].width == ui.nodes [ 2 ].measured_width && ui.nodes [ 3 ].width == ui.nodes [ 3 ].measured_width - 10.0f, "a little too little room is taken from the widest alone" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -776,5 +822,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
 	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );
 	into.add ( "gui_blocking_overlays_hold_the_pointer", gui_blocking_overlays_hold_the_pointer );
+	into.add ( "gui_tabs_shrink_to_fit", gui_tabs_shrink_to_fit );
 
 }

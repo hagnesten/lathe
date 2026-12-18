@@ -2,6 +2,7 @@
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
 #include "gui/widgets/menu/menu.h"
+#include "stock/containers/sorting/sorting.h"
 
 void gui::layout_measure ( context& ui, int32_t at ) {
 
@@ -91,6 +92,7 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 	float inner_height = stock::max ( 0.0f, one.height - one.padding * 2.0f );
 	float used = 0.0f;
 	float weights = 0.0f;
+	float shrinks = 0.0f;
 	int32_t children = 0;
 
 	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
@@ -102,6 +104,7 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 		used += row ? inner.measured_width : inner.measured_height;
 		weights += inner.grow;
+		shrinks += ( row ? inner.measured_width : inner.measured_height ) * inner.shrink;
 		children++;
 
 	}
@@ -111,6 +114,7 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 	float free = stock::max ( 0.0f, ( row ? inner_width : inner_height ) - used );
 	float over = stock::max ( 0.0f, used - ( row ? inner_width : inner_height ) );
+	float cap = over > 0.0f && weights <= 0.0f && shrinks > 0.0f ? layout_cap ( ui, at, row, over ) : NODES_FAR;
 	float place = row ? inner_x : inner_y;
 	float given = 0.0f;
 	float clip_x = one.clip_x;
@@ -166,6 +170,8 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 		if ( over > 0.0f && weights > 0.0f && inner.grow > 0.0f )
 			along = stock::max ( 0.0f, along - layout_snap ( over * inner.grow / weights ) );
+		else if ( inner.shrink > 0.0f )
+			along = stock::min ( along, cap );
 
 		float offset = 0.0f;
 
@@ -184,6 +190,42 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 		place += along + one.gap;
 
 	}
+
+}
+
+float gui::layout_cap ( const context& ui, int32_t at, bool row, float over ) {
+
+	stock::list < float > sizes;
+
+	for ( int32_t child = ui.nodes [ at ].first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+		const node& inner = ui.nodes [ child ];
+
+		if ( !inner.placed && inner.shrink > 0.0f )
+			sizes.push ( row ? inner.measured_width : inner.measured_height );
+
+	}
+
+	stock::sort_stable ( sizes, [ ] ( float a, float b ) {
+
+		return a > b;
+
+	} );
+
+	for ( int32_t k = 1; k <= sizes.count ( ); k++ ) {
+
+		float level = k < sizes.count ( ) ? sizes [ k ] : 0.0f;
+		float cut = 0.0f;
+
+		for ( int32_t i = 0; i < k; i++ )
+			cut += sizes [ i ] - level;
+
+		if ( cut >= over )
+			return stock::floor ( level + ( cut - over ) / static_cast < float > ( k ) );
+
+	}
+
+	return 0.0f;
 
 }
 

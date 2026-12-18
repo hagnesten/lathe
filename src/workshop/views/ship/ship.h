@@ -1,0 +1,18 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "workshop/shell/shell.h"
+
+#define SHIP_NAME_WIDTH 120.0f
+#define SHIP_SIZE_WIDTH 100.0f
+#define SHIP_PROBLEMS_SHOWN 8
+
+namespace workshop {
+
+	void views_ship ( shell& made );
+
+	void views_ship_line ( shell& made, const char* name, const char* value, gui::tone ink, bool path, int32_t index );
+
+	void views_ship_report ( shell& made );
+
+}

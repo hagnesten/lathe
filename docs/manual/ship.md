@@ -11,6 +11,14 @@ lathe ship Ember --scene ember.scene --module samples/ember/module --actions sam
 
 With a project ([workshop.md](workshop.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
 
+## The Ship view
+
+![The Ship view after shipping Glean: the game's parts, the folder, the check and every file with its size](../media/ship-view.png)
+
+The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, with long paths cut at the front so their ends show. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Its Ship button, and the bar's, run `game_ship` and show the view.
+
+After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is `lathe --editor --project samples/glean/project/glean.project --view ship --ship --shot docs/media/ship-view.png --size 1920x1080 --reference`; `--ship` ships before a shot.
+
 ## What it does
 
 1. Checks the name (a plain file name), the scene file, the module folder and the action file.
@@ -47,4 +55,4 @@ The player loads the module in place, without the copy the editor makes for live
 
 ## Tests
 
-`ship_manifests_read_back`, `ship_manifests_refuse_mistakes`, `ship_bundles_run_on_their_own` (builds a small module, ships it, plays the bundle in the test and through the bundle's own program, and checks the entity moved and the hash matches), `ship_refuses_what_it_cannot_ship`, `project_ships_from_the_editor` (the Ship button and `game_ship` with and without a project, an out folder, and the shipped scene matching the editor's).
+`ship_manifests_read_back`, `ship_manifests_refuse_mistakes`, `ship_bundles_run_on_their_own` (builds a small module, ships it, plays the bundle in the test and through the bundle's own program, and checks the entity moved and the hash matches), `ship_refuses_what_it_cannot_ship`, `project_ships_from_the_editor` (the Ship button and `game_ship` with and without a project, an out folder, the report of files and sizes, the Ship view's own button and folder, and the shipped scene matching the editor's), `shell_ship_view_reports` (the view without a project, with one, after a failed ship and after a good one).

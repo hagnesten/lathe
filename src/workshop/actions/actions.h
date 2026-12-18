@@ -21,6 +21,8 @@
 
 namespace workshop {
 
+	struct ship_report;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -65,6 +67,7 @@ namespace workshop {
 		const stock::list < code::module_entry >* modules = nullptr;
 		dock_layout* layout = nullptr;
 		stock::text workspaces;
+		ship_report* shipped = nullptr;
 
 	};
 

@@ -9,7 +9,7 @@
 ```
 lathe --editor [--light]
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector] [--menu name] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship] [--menu name] [--ship] [--module folder --play-ticks N]
 ```
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
@@ -21,7 +21,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Part | Shows and does |
 | --- | --- |
 | Bar | The game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
-| Views | Hierarchy, Scene, Game, Code, Console and Inspector, each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, and the other four are tabs in the middle. Play shows Game and Stop shows Scene again |
+| Views | Hierarchy, Scene, Game, Code, Console, Inspector and Ship ([ship.md](ship.md#the-ship-view)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, and the other five are tabs in the middle. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects |
 | Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
@@ -74,7 +74,7 @@ group 0 hierarchy
 split across second 360
 split stacked second 300
 group 0 code scene game
-group 0 console
+group 0 console ship
 group 0 inspector
 ```
 

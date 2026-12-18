@@ -1249,6 +1249,9 @@
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\ship">
+      <UniqueIdentifier>{BAA9DCA3-1176-F6B8-E516-D09D24A81039}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
     </Filter>
@@ -2303,6 +2306,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\ship\ship.cpp">
+      <Filter>src\workshop\views\ship</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
@@ -3427,6 +3433,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\ship\ship.h">
+      <Filter>src\workshop\views\ship</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>

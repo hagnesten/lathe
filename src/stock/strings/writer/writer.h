@@ -36,6 +36,10 @@ namespace stock {
 
 		writer& code ( uint32_t point );
 
+		writer& bytes ( int64_t count );
+
+		writer& duration ( double seconds );
+
 		const char* get ( ) const;
 
 		int32_t size ( ) const;

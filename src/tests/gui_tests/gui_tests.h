@@ -69,6 +69,8 @@ namespace tests {
 
 	void gui_blocking_overlays_hold_the_pointer ( check& report );
 
+	void gui_tabs_shrink_to_fit ( check& report );
+
 	void gui_tests ( suite& into );
 
 }
