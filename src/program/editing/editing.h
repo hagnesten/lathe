@@ -35,6 +35,10 @@ namespace program {
 
 	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames );
 
+	void editing_start_page ( workshop::shell& made );
+
+	bool editing_open_choice ( doing_state& state, workshop::shell& made );
+
 	bool editing_watch ( doing_state& state, code::live_watch& watch );
 
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );

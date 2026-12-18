@@ -59,6 +59,8 @@ namespace tests {
 
 	void gui_viewports_draw_inside_their_box ( check& report );
 
+	void gui_long_words_end_in_dots ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

@@ -5,6 +5,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
+#include "workshop/views/start/start.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -40,6 +41,26 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	}
 
 	gui::nodes_begin ( ui, made.look, made.font, width, height, pointer );
+
+	if ( made.hub ) {
+
+		int32_t bar = gui::row ( ui, "bar", made.look.space, made.look.space );
+
+		ui.nodes [ bar ].fill = gui::tone::PANEL;
+		gui::size ( ui, bar, 0.0f, SHELL_BAR_HEIGHT );
+		gui::align ( ui, bar, gui::node_align::CENTER );
+		gui::label ( ui, "Lathe" );
+		gui::label ( ui, "Start", gui::tone::TEXT_DIM );
+		gui::end ( ui );
+		views_start ( made );
+		shell_status ( made );
+		gui::nodes_end ( ui );
+		ui.keys = gui::keyboard_state ( );
+
+		return;
+
+	}
+
 	shell_bar ( made );
 
 	int32_t middle = gui::row ( ui, "middle", made.look.space, made.look.space );

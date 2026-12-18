@@ -16,6 +16,9 @@
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
 #include "code/live/session/session.h"
+#include "workshop/hub/hub.h"
+#include "workshop/starter/starter.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -42,7 +45,15 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
-	if ( doing_project ( state, arguments, scene, "editor", out ) ) {
+	bool start = option_given ( arguments, "--start" ) || ( !shot && !scene && !option_value ( arguments, "--project" ) && !option_value ( arguments, "--module" ) );
+
+	if ( start ) {
+
+		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
+		editing_start_page ( *made );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
+
+	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
 		if ( !state.at.doc ) {
 
@@ -90,9 +101,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( view ) {
 
-			made->was_playing = made->play.playing;
 			stock::text wanted ( view );
 
+			made->was_playing = made->play.playing;
 			made->middle = wanted == "game" ? SHELL_GAME : wanted == "code" ? SHELL_CODE : wanted == "console" ? SHELL_CONSOLE : SHELL_SCENE;
 
 		}
@@ -177,6 +188,69 @@ void program::editing_set ( workshop::shell& made, uint64_t id, const char* fiel
 
 	line.add ( "field_set id=@" ).natural ( id ).add ( " field=" ).add ( field ).add ( " values=\"" ).add ( values ).letter ( '"' );
 	workshop::shell_act ( made, line.get ( ) );
+
+}
+
+void program::editing_start_page ( workshop::shell& made ) {
+
+	stock::text sdk;
+	stock::text recent;
+
+	made.hub = true;
+	code::build_sdk_folder ( sdk );
+	workshop::hub_recent_file ( recent );
+	workshop::hub_find ( stock::path_parent ( stock::path_parent ( sdk ) ), recent, made.hub_entries );
+
+	if ( !workshop::starter_default_folder ( made.hub_folder ) )
+		made.hub_folder = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "projects" );
+
+	made.status = stock::text ( "Pick a project, or make a new one" );
+
+}
+
+bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) {
+
+	stock::list < stock::text > arguments;
+	stock::writer out;
+	stock::text chosen = made.hub_choice;
+
+	made.hub_choice = stock::text ( );
+	arguments.push ( stock::text ( "lathe" ) );
+	arguments.push ( stock::text ( "--editor" ) );
+	arguments.push ( stock::text ( "--project" ) );
+	arguments.push ( chosen );
+
+	if ( !doing_project ( state, arguments, nullptr, "editor", out ) ) {
+
+		int32_t end = 0;
+
+		while ( end < out.size ( ) && out.get ( ) [ end ] != '\n' )
+			end++;
+
+		workshop::shell_say ( made, stock::text ( out.get ( ), end ).get ( ) );
+		doing_close ( state );
+
+		return false;
+
+	}
+
+	const fonts::face* font = made.font;
+	stock::writer why;
+	stock::text actions = workshop::project_path ( state.opened, state.opened.actions );
+
+	workshop::shell_start ( made, state.at.doc, state.registry, state.at, font, made.dark );
+	made.hub = false;
+
+	if ( !actions.empty ( ) && !editing_controls ( made, actions.get ( ), why ) )
+		workshop::shell_say ( made, why.get ( ) );
+
+	made.modules.clear ( );
+	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
+	made.authoring_host = &state.live->host;
+	made.authoring_plan = &state.plan;
+	workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "opened " ).add ( state.opened.name ).get ( ) ).get ( ) );
+
+	return true;
 
 }
 
@@ -446,6 +520,21 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( quit )
 			break;
+
+		if ( made.hub && !made.hub_choice.empty ( ) && editing_open_choice ( state, made ) ) {
+
+			stock::text recent;
+
+			if ( frames <= 0 && workshop::hub_recent_file ( recent ) )
+				workshop::hub_remember ( recent, state.opened.file );
+
+			if ( frames <= 0 && !watching )
+				watching = editing_watch ( state, watch );
+
+			if ( frames <= 0 && !pads_on && made.play.controlled )
+				pads_on = os::pads_start ( pads );
+
+		}
 
 		int64_t now = os::clock_now ( );
 

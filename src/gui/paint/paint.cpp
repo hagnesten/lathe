@@ -4,6 +4,7 @@
 #include "gui/widgets/slider/slider.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 
 void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
 
@@ -126,9 +127,10 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 
 	fonts::text_layout made;
 	fonts::text_style style;
+	stock::text shown = one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f );
 
 	style.size = one.text_size;
-	fonts::layout_text ( *ui.font, words.get ( ), words.size ( ), style, made );
+	fonts::layout_text ( *ui.font, shown.get ( ), shown.size ( ), style, made );
 
 	float x = one.x + one.padding + one.inset;
 	float y = one.y + stock::round ( ( one.height - stock::ceil ( stock::max ( made.height, made.line_height ) ) ) * 0.5f );
@@ -139,5 +141,43 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
 	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, ink ) );
 	graphics::canvas_clip_pop ( paint );
+
+}
+
+stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room ) {
+
+	float width = 0.0f;
+	float tall = 0.0f;
+
+	layout_text ( ui, words.get ( ), size, width, tall );
+
+	if ( width <= room + 0.5f || words.find ( "\n" ) >= 0 )
+		return words;
+
+	const uint8_t* letters = reinterpret_cast < const uint8_t* > ( words.get ( ) );
+	int32_t low = 0;
+	int32_t high = words.size ( );
+
+	while ( low < high ) {
+
+		int32_t middle = ( low + high + 1 ) / 2;
+		stock::text tried = stock::text ( stock::writer ( ).add ( words.part ( 0, middle ) ).add ( PAINT_DOTS ).get ( ) );
+
+		layout_text ( ui, tried.get ( ), size, width, tall );
+
+		if ( width <= room + 0.5f )
+			low = middle;
+		else
+			high = middle - 1;
+
+	}
+
+	while ( low > 0 && ( letters [ low ] & 0xC0 ) == 0x80 )
+		low--;
+
+	while ( low > 0 && letters [ low - 1 ] == ' ' )
+		low--;
+
+	return stock::text ( stock::writer ( ).add ( words.part ( 0, low ) ).add ( PAINT_DOTS ).get ( ) );
 
 }

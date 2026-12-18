@@ -1180,6 +1180,9 @@
     <Filter Include="src\workshop\actions">
       <UniqueIdentifier>{0B07090E-CB30-D3B2-2AA5-349BB98F4F95}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\hub">
+      <UniqueIdentifier>{7AB6DE79-71E9-1BF7-AF4D-2424C473B8CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
     </Filter>
@@ -1197,6 +1200,9 @@
     </Filter>
     <Filter Include="src\workshop\shipping">
       <UniqueIdentifier>{20436E73-5C23-7D77-BEF4-4EB4B8E18EAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\starter">
+      <UniqueIdentifier>{4D662E34-40E2-C852-F745-439C78E91E3B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
@@ -1218,6 +1224,9 @@
     </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\start">
+      <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
@@ -2205,6 +2214,9 @@
     <ClCompile Include="src\workshop\actions\actions.cpp">
       <Filter>src\workshop\actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\hub\hub.cpp">
+      <Filter>src\workshop\hub</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
     </ClCompile>
@@ -2223,6 +2235,9 @@
     <ClCompile Include="src\workshop\shipping\shipping.cpp">
       <Filter>src\workshop\shipping</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\starter\starter.cpp">
+      <Filter>src\workshop\starter</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
     </ClCompile>
@@ -2240,6 +2255,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\start\start.cpp">
+      <Filter>src\workshop\views\start</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -3296,6 +3314,9 @@
     <ClInclude Include="src\workshop\actions\actions.h">
       <Filter>src\workshop\actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\hub\hub.h">
+      <Filter>src\workshop\hub</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>
     </ClInclude>
@@ -3314,6 +3335,9 @@
     <ClInclude Include="src\workshop\shipping\shipping.h">
       <Filter>src\workshop\shipping</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\starter\starter.h">
+      <Filter>src\workshop\starter</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>
     </ClInclude>
@@ -3331,6 +3355,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\start\start.h">
+      <Filter>src\workshop\views\start</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

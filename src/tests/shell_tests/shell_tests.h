@@ -44,6 +44,8 @@ namespace tests {
 
 	void shell_code_tab_shows_problems ( check& report );
 
+	void shell_start_page_opens_and_makes_projects ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

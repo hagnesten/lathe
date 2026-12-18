@@ -38,6 +38,13 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 		content_width = stock::max ( content_width, width );
 		content_height = stock::max ( content_height, height );
 
+		if ( one.kind == node_kind::FIELD && !one.hint.empty ( ) ) {
+
+			layout_text ( ui, one.hint.get ( ), one.text_size, width, height );
+			content_width = stock::max ( content_width, width );
+
+		}
+
 	} else if ( one.kind == node_kind::SLIDER ) {
 
 		content_height = stock::max ( content_height, ui.look ? ui.look->control_height : 28.0f );

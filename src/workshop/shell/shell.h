@@ -7,6 +7,7 @@
 #include "play/session/session.h"
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
+#include "workshop/hub/hub.h"
 
 #define SHELL_SIDE_WIDTH 280.0f
 #define SHELL_INSPECTOR_WIDTH 420.0f
@@ -71,6 +72,11 @@ namespace workshop {
 		int32_t log_seen = 0;
 		code::problems problems;
 		int32_t problem_picked = -1;
+		bool hub = false;
+		stock::list < hub_entry > hub_entries;
+		stock::text hub_choice;
+		stock::text hub_folder;
+		stock::text hub_name;
 		stock::text source_path;
 		stock::list < stock::text > source_lines;
 

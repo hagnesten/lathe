@@ -809,6 +809,63 @@ void tests::shell_code_tab_shows_problems ( check& report ) {
 
 }
 
+void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-start", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	workshop::hub_entry one;
+
+	one.name = stock::text ( "One" );
+	one.path = stock::text ( "C:/games/one/project/one.project" );
+	one.sample = true;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, nullptr, registry, at, &font, true );
+	made.hub = true;
+	made.hub_entries.push ( one );
+	made.hub_folder = root;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Open a project" ) && shell_node ( made, gui::node_kind::BUTTON, "Create" ) && !shell_node ( made, gui::node_kind::BUTTON, "Play" ), "with nothing open the editor shows its start page" );
+
+	shell_click ( made, gui::node_kind::SELECTABLE, "One   sample" );
+	report.expect ( made.hub_choice == one.path, "a click on a project picks it to open" );
+
+	made.hub_choice = stock::text ( );
+
+	gui::node name = *shell_node ( made, gui::node_kind::FIELD, nullptr );
+
+	shell_frame_at ( made, &name, false );
+	shell_frame_at ( made, &name, true );
+	shell_frame_at ( made, &name, false );
+	made.ui.keys.typed = stock::text ( "Spark" );
+	shell_frame_at ( made, &name, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &name, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Create" );
+
+	stock::text expected = stock::path_join ( root, "Spark/project/Spark.project" );
+
+	report.expect ( made.hub_name == "Spark" && made.hub_choice == expected && os::file_exists ( expected ), "naming a new project and pressing Create makes it from the starter and picks it" );
+
+	made.hub_choice = stock::text ( );
+	shell_click ( made, gui::node_kind::BUTTON, "Create" );
+	report.expect ( made.hub_choice.empty ( ) && made.status.find ( "is already there" ) >= 0, "a name already taken is refused" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -822,5 +879,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_shortcuts_and_the_console", shell_shortcuts_and_the_console );
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
 	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
+	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 
 }

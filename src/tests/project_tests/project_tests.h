@@ -11,6 +11,10 @@ namespace tests {
 
 	void project_ships_from_the_editor ( check& report );
 
+	void project_starter_ships_and_plays ( check& report );
+
+	void project_hub_finds_and_remembers ( check& report );
+
 	void project_tests ( suite& into );
 
 }

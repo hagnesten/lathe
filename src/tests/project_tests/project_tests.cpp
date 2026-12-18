@@ -6,6 +6,10 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
 #include "ship/player/player.h"
+#include "ship/bundle/bundle.h"
+#include "workshop/starter/starter.h"
+#include "workshop/hub/hub.h"
+#include "stock/memory/bytes/bytes.h"
 #include "world/scenes/scenes.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
@@ -146,10 +150,142 @@ void tests::project_ships_from_the_editor ( check& report ) {
 
 }
 
+void tests::project_starter_ships_and_plays ( check& report ) {
+
+	code::toolset tools;
+	ship::ship_request asked;
+	stock::text root;
+	stock::text path;
+	stock::text why;
+
+	if ( !driver_prepare ( "project_starter_ships_and_plays", tools, asked.sdk, root ) )
+		return;
+
+	report.expect ( !workshop::starter_make ( root, stock::text ( "a/b" ), path, why ) && why == "a project's name must be a plain file name", "a name with a folder in it is refused" );
+
+	stock::text folder = stock::path_join ( root, "made here" );
+
+	if ( !report.expect ( workshop::starter_make ( folder, stock::text ( "Kite" ), path, why ), why.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	report.expect ( !workshop::starter_make ( folder, stock::text ( "Kite" ), path, why ) && why.find ( "is already there" ) >= 0, "a project is never made over one that is there" );
+
+	workshop::project game;
+
+	report.expect ( workshop::project_open ( path, game, why ) && game.name == "Kite" && os::file_exists ( workshop::project_path ( game, game.actions ) ), why.empty ( ) ? "the starter is a project with its scene, code and action file" : why.get ( ) );
+
+	os::program_path ( asked.program );
+	asked.name = game.name;
+	asked.scene = workshop::project_path ( game, game.scene );
+	asked.module = workshop::project_path ( game, game.module );
+	asked.actions = workshop::project_path ( game, game.actions );
+	asked.out = stock::path_join ( root, "Kite" );
+	asked.build = stock::path_join ( root, "objects" );
+
+	ship::ship_result made;
+
+	if ( !report.expect ( ship::ship_make ( asked, tools, made ), made.problem.get ( ) ) ) {
+
+		stock::writer said;
+
+		code::problems_write ( made.report, said );
+		report.expect ( false, said.get ( ) );
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	{
+
+		ship::player_state played;
+
+		if ( report.expect ( ship::player_open ( played, made.game, why ), why.get ( ) ) ) {
+
+			play::play_hold_action ( played.play, "move", 60, 1.0f, 0.0f, why );
+			ship::player_ticks ( played, 61, nullptr );
+
+			world::entity hero = world::scenes_find ( *played.play.in, 3 );
+			double x = -1.0;
+
+			if ( hero.valid ( ) )
+				stock::bytes_copy ( &x, world::world_read ( *played.play.in, hero, played.play.in->types.position ), 8 );
+
+			report.expect ( x > 4.999 && x < 5.001, "the starter builds, ships, and its player moves five units a second" );
+
+		}
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::project_hub_finds_and_remembers ( check& report ) {
+
+	stock::text root;
+	stock::text path;
+	stock::text why;
+
+	if ( os::folder_temp_make ( "lathe-hub", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text samples = stock::path_join ( root, "samples/one/project" );
+	stock::text recent = stock::path_join ( root, "settings/recent.lines" );
+
+	os::folder_create ( stock::path_join ( root, "samples" ) );
+	os::folder_create ( stock::path_join ( root, "samples/one" ) );
+	os::folder_create ( samples );
+	build_write ( samples, "one.project", "lathe project 1\nname \"One\"\nscene \"one.scene\"\nmodule \"../module\"\n" );
+	workshop::starter_make ( stock::path_join ( root, "mine" ), stock::text ( "Mine" ), path, why );
+
+	stock::list < workshop::hub_entry > found;
+
+	workshop::hub_find ( root, recent, found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "One" && found [ 0 ].sample, "the start page finds the sample projects" );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].place == "samples/one", "a sample is shown by its folder under the samples" );
+
+	report.expect ( workshop::hub_remember ( recent, path ), "opening a project remembers it" );
+	workshop::hub_find ( root, recent, found );
+	report.expect ( found.count ( ) == 2 && found [ 0 ].name == "Mine" && !found [ 0 ].sample && found [ 1 ].name == "One", "and lists it first after that" );
+	report.expect ( found.count ( ) == 2 && found [ 0 ].place == stock::path_parent ( stock::path_parent ( path ) ), "shown by the folder that holds the game" );
+
+	workshop::hub_remember ( recent, stock::path_join ( samples, "one.project" ) );
+	workshop::hub_remember ( recent, path );
+
+	stock::list < stock::text > remembered;
+
+	workshop::hub_read_recent ( recent, remembered );
+	report.expect ( remembered.count ( ) == 2 && remembered [ 0 ] == path, "each project once, the newest first" );
+
+	for ( int32_t i = 0; i < 12; i++ )
+		workshop::hub_remember ( recent, stock::text ( stock::writer ( ).add ( "gone " ).number ( i ).get ( ) ) );
+
+	workshop::hub_read_recent ( recent, remembered );
+	report.expect ( remembered.count ( ) == HUB_RECENT_MOST, "it keeps the ten newest" );
+
+	workshop::hub_find ( root, recent, found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "One", "projects that are gone are left out" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::project_tests ( suite& into ) {
 
 	into.add ( "project_reads_and_resolves_paths", project_reads_and_resolves_paths );
 	into.add ( "project_refuses_mistakes", project_refuses_mistakes );
 	into.add ( "project_ships_from_the_editor", project_ships_from_the_editor );
+	into.add ( "project_starter_ships_and_plays", project_starter_ships_and_plays );
+	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
 
 }

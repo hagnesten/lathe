@@ -2,6 +2,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "workshop/shell/shell.h"
+#include "workshop/starter/starter.h"
 #include "world/scenes/scenes.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
@@ -123,8 +124,69 @@ void tests::editing_swaps_new_code_while_playing ( check& report ) {
 
 }
 
+void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+	stock::text path;
+	stock::text why;
+
+	if ( !driver_prepare ( "editing_opens_a_project_from_the_start_page", tools, sdk, root ) )
+		return;
+
+	stock::text objects = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "build/modules/StartPageTest" );
+
+	if ( !report.expect ( workshop::starter_make ( root, stock::text ( "StartPageTest" ), path, why ), why.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	{
+
+		program::doing_state state;
+		stock::list < uint8_t > bytes;
+		fonts::face font;
+		workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::TESTS );
+
+		fonts::pixel_font_open ( bytes, font );
+		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, true );
+		made->hub = true;
+		made->hub_choice = stock::text ( "nowhere/none.project" );
+		report.expect ( !program::editing_open_choice ( state, *made ) && made->hub && made->status.starts ( "cannot read the project" ), "a project that cannot be read leaves the start page up and says why" );
+
+		made->hub_choice = path;
+
+		bool opened = program::editing_open_choice ( state, *made );
+
+		report.expect ( opened && !made->hub && made->doc && made->at->game && made->at->game->name == "StartPageTest" && made->modules.count ( ) == 1 && made->play.controlled && made->status == "opened StartPageTest", made->status.get ( ) );
+
+		if ( opened ) {
+
+			workshop::shell_act ( *made, "play_start" );
+			report.expect ( made->play.playing && world::scenes_find ( *made->play.in, 3 ).valid ( ), "and its game plays at once" );
+			workshop::shell_play ( *made, false );
+
+		}
+
+		stock::destroy ( made );
+		program::doing_close ( state );
+
+	}
+
+	if ( os::file_is_folder ( objects ) )
+		os::folder_remove_tree ( objects );
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::editing_tests ( suite& into ) {
 
 	into.add ( "editing_swaps_new_code_while_playing", editing_swaps_new_code_while_playing );
+	into.add ( "editing_opens_a_project_from_the_start_page", editing_opens_a_project_from_the_start_page );
 
 }

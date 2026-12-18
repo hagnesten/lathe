@@ -7,9 +7,12 @@
 ![The editor playing Ember's module code in its game view, with a scene of three entities beside it](../media/editor.png)
 
 ```
+lathe --editor [--light]
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--view scene|game|code|console] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--view scene|game|code|console] [--module folder --play-ticks N]
 ```
+
+`lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
@@ -68,6 +71,23 @@ window 1280 720
 ```
 
 `--project` opens the project's scene, builds its module and reads its action file, so the editor starts ready to edit, play and ship the game; `--scene`, `--module` and `--actions` still replace a part. The bar then shows the game's name and a Ship button, which runs `game_ship` with the scene as it is in the editor ([ship.md](ship.md)). The name must be a plain file name, since the shipped program is named after it, and `window` is the shipped game's starting size.
+
+### The start page
+
+![The start page: the sample projects on the left, a new project's name and folder on the right](../media/start.png)
+
+Opened with nothing to edit, the editor shows the start page (`src/workshop/hub`, `src/workshop/views/start`) instead of the scene. On the left are the projects to open: the ones opened before, newest first, then every project under `samples`, each by its name and the folder that holds its game (a sample's below `samples`). A click opens it as `--project` would, builds its module, and the editor is ready to play. A project that cannot be read leaves the page up and says why in the status bar.
+
+On the right, a name and Create make a new project from the 2D starter (`src/workshop/starter`) in the folder shown, `Documents/Lathe` in the user's home, and open it. The starter is a game folder with a project, a scene of a camera, a floor and a player, an action file with a `move` stick on WASD, the arrow keys, a pad's left stick and its d-pad, and a module whose one rule moves the player by `move` at its `game::player` speed. It plays and ships as it is. A name already taken, or one that is not a plain file name, is refused.
+
+The editor window remembers each project it opens, the newest 10, in `recent.lines` in Lathe's settings folder:
+
+```
+lathe recent 1
+project "C:/Users/me/Documents/Lathe/Spark/project/Spark.project"
+```
+
+Tests and shots never write it. The picture above is `lathe --editor --start --shot docs/media/start.png --size 1920x1080 --reference`.
 
 ## Playing
 
@@ -189,4 +209,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

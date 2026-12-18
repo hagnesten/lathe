@@ -8,6 +8,7 @@
 #include "gui/widgets/slider/slider.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/paint/paint.h"
+#include "gui/layout/layout.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "gpu/device/device.h"
@@ -620,6 +621,32 @@ void tests::gui_viewports_draw_inside_their_box ( check& report ) {
 
 }
 
+void tests::gui_long_words_end_in_dots ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state pointer;
+	stock::text words ( "samples/ember/project" );
+	float width = 0.0f;
+	float tall = 0.0f;
+
+	fonts::pixel_font_open ( bytes, font );
+	gui::nodes_begin ( ui, look, &font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::layout_text ( ui, words.get ( ), look.text, width, tall );
+	report.expect ( gui::paint_fit ( ui, words, look.text, width ) == words, "words that fit are drawn whole" );
+
+	stock::text cut = gui::paint_fit ( ui, words, look.text, width * 0.5f );
+	float cut_width = 0.0f;
+
+	gui::layout_text ( ui, cut.get ( ), look.text, cut_width, tall );
+	report.expect ( cut.ends ( PAINT_DOTS ) && words.starts ( cut.part ( 0, cut.size ( ) - 3 ).get ( ) ) && cut_width <= width * 0.5f + 0.5f, cut.get ( ) );
+	report.expect ( gui::paint_fit ( ui, stock::text ( "one\ntwo three four" ), look.text, 4.0f ).find ( PAINT_DOTS ) < 0, "lines of several rows are left alone" );
+	gui::nodes_end ( ui );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -631,5 +658,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
+	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
 
 }

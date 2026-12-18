@@ -150,7 +150,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Interface system: nodes and ids, rows and columns, themes, pointer input, painting, labels and buttons | Done |
 | Interface system: focus, keyboard, text fields, sliders, scrolling | Done |
 | Interface system: grids, menus, the rest of the widgets, the audit | Not started |
-| Shell: docking, menus, finder, shortcuts, workspaces, project hub | Not started |
+| Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: shortcuts, the console's finder and the start page with the 2D starter; docking, menus and workspaces next |
 | Views: the editor window with hierarchy, inspector, action bar and status bar, `lathe --editor` | Done |
 | Views: editing values in the inspector, text fields with keyboard editing | Done |
 | Views: adding and removing components, destroying entities in the inspector | Done |
