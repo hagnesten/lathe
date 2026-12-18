@@ -31,6 +31,12 @@ namespace tests {
 
 	void gui_fields_edit_and_commit ( check& report );
 
+	bool gui_pixel_near ( const uint8_t* at, const float* want );
+
+	bool gui_hint_picture ( gpu::device on, const fonts::face* font, const char* shown, int32_t& dim, int32_t& bright );
+
+	void gui_fields_show_a_hint_while_empty ( check& report );
+
 	struct gui_viewport_seen {
 
 		gui::context* ui = nullptr;

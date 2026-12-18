@@ -18,6 +18,10 @@ namespace tests {
 
 	void shell_plays_a_copy_of_the_scene ( check& report );
 
+	void shell_click ( workshop::shell& made, gui::node_kind kind, const char* words );
+
+	void shell_inspector_adds_and_removes ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

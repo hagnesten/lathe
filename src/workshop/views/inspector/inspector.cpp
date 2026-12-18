@@ -3,6 +3,7 @@
 #include "world/lines/lines.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
+#include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -42,8 +43,19 @@ void workshop::views_inspector ( shell& made ) {
 
 		const world::type_record& record = in.types.types [ type ];
 		const uint8_t* cell = world::world_read ( in, one, type );
+
 		gui::panel ( ui, record.name.get ( ), gui::tone::RAISED, made.look.space_small, made.look.space );
+
+		int32_t header = gui::row ( ui, "header", made.look.space );
+
+		gui::align ( ui, header, gui::node_align::CENTER );
 		gui::label ( ui, record.name.get ( ) );
+		gui::space ( ui, "gap", 1.0f );
+
+		if ( !made.play.playing && type != in.types.parent && gui::button ( ui, "Remove" ) )
+			pending = stock::text ( stock::writer ( ).add ( "component_remove id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
+
+		gui::end ( ui );
 
 		for ( int32_t f = 0; cell && f < record.fields.count ( ); f++ ) {
 
@@ -94,6 +106,32 @@ void workshop::views_inspector ( shell& made ) {
 
 		}
 
+		gui::end ( ui );
+
+	}
+
+	if ( !made.play.playing ) {
+
+		int32_t tools = gui::column ( ui, "entity tools", made.look.space_small );
+		stock::text wanted;
+		int32_t place = ui.nodes.count ( );
+
+		ui.nodes [ tools ].inset = made.look.space;
+
+		bool named = gui::text_field ( ui, "add component", "", wanted );
+
+		gui::field_hint ( ui, place, "Add component" );
+
+		if ( named && !wanted.empty ( ) )
+			pending = stock::text ( stock::writer ( ).add ( "component_add id=@" ).natural ( made.selected ).add ( " type=" ).add ( wanted ).get ( ) );
+
+		gui::row ( ui, "entity actions", made.look.space );
+		gui::space ( ui, "gap", 1.0f );
+
+		if ( gui::button ( ui, "Destroy entity" ) )
+			pending = stock::text ( stock::writer ( ).add ( "entity_destroy id=@" ).natural ( made.selected ).get ( ) );
+
+		gui::end ( ui );
 		gui::end ( ui );
 
 	}

@@ -20,7 +20,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Bar | The scene's name; Play; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: Pause or Resume, Step when paused, and Stop |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents. A click selects |
 | Game view | The shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
-| Inspector | The selected entity's name and id, and each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar |
+| Inspector | The selected entity's name and id, and each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. Remove on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; Destroy entity runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
 | Status bar | The last action's message, the number of steps, and whether the scene is saved |
 
 Ctrl+Z and Ctrl+Y undo and redo when no field is being edited.
@@ -102,4 +102,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_plays_a_copy_of_the_scene`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

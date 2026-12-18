@@ -20,7 +20,7 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		tone fill = one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
 
 		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
-		paint_words ( ui, one, paint, true );
+		paint_words ( ui, one, one.words, one.ink, paint, true );
 
 	} else if ( one.kind == node_kind::VIEWPORT ) {
 
@@ -43,7 +43,10 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		if ( one.focused )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::ACCENT ) );
 
-		paint_words ( ui, one, paint, false );
+		if ( !one.focused && one.words.empty ( ) )
+			paint_words ( ui, one, one.hint, tone::TEXT_DIM, paint, false );
+		else
+			paint_words ( ui, one, one.words, one.ink, paint, false );
 
 		if ( one.focused && ui.font ) {
 
@@ -66,7 +69,7 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		if ( fill != tone::NONE )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
 
-		paint_words ( ui, one, paint, false );
+		paint_words ( ui, one, one.words, one.ink, paint, false );
 
 	} else {
 
@@ -74,7 +77,7 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, one.radius, style_color ( look, one.fill ) );
 
 		if ( one.kind == node_kind::TEXT )
-			paint_words ( ui, one, paint, false );
+			paint_words ( ui, one, one.words, one.ink, paint, false );
 
 	}
 
@@ -83,16 +86,16 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 }
 
-void gui::paint_words ( const context& ui, const node& one, graphics::canvas& paint, bool centered ) {
+void gui::paint_words ( const context& ui, const node& one, const stock::text& words, tone ink, graphics::canvas& paint, bool centered ) {
 
-	if ( !ui.font || one.words.empty ( ) )
+	if ( !ui.font || words.empty ( ) )
 		return;
 
 	fonts::text_layout made;
 	fonts::text_style style;
 
 	style.size = one.text_size;
-	fonts::layout_text ( *ui.font, one.words.get ( ), one.words.size ( ), style, made );
+	fonts::layout_text ( *ui.font, words.get ( ), words.size ( ), style, made );
 
 	float x = one.x + one.padding + one.inset;
 	float y = one.y + stock::round ( ( one.height - stock::ceil ( stock::max ( made.height, made.line_height ) ) ) * 0.5f );
@@ -101,7 +104,7 @@ void gui::paint_words ( const context& ui, const node& one, graphics::canvas& pa
 		x = one.x + stock::round ( ( one.width - stock::ceil ( made.width ) ) * 0.5f );
 
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
-	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, one.ink ) );
+	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, ink ) );
 	graphics::canvas_clip_pop ( paint );
 
 }

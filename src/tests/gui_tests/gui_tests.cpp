@@ -338,6 +338,96 @@ void tests::gui_fields_edit_and_commit ( check& report ) {
 
 }
 
+bool tests::gui_pixel_near ( const uint8_t* at, const float* want ) {
+
+	bool close = true;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		close = close && stock::abs ( static_cast < float > ( at [ c ] ) / 255.0f - want [ c ] ) < 0.03f;
+
+	return close;
+
+}
+
+bool tests::gui_hint_picture ( gpu::device on, const fonts::face* font, const char* shown, int32_t& dim, int32_t& bright ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+	gui_picture picture;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	stock::text out;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, nowhere );
+
+	int32_t holder = gui::row ( ui, "holder" );
+
+	gui::size ( ui, holder, 200.0f, 0.0f );
+
+	int32_t place = ui.nodes.count ( );
+
+	gui::text_field ( ui, "name", shown, out );
+	gui::field_hint ( ui, place, "Type a name" );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+	picture.ui = &ui;
+
+	if ( !graphics::offscreen_draw ( on, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, clear, gui_picture_fill, &picture, pixels, why ) )
+		return false;
+
+	const float* dim_color = gui::style_color ( look, gui::tone::TEXT_DIM );
+	const float* text_color = gui::style_color ( look, gui::tone::TEXT );
+
+	dim = 0;
+	bright = 0;
+
+	for ( int32_t y = 0; y < 28; y++ ) {
+
+		for ( int32_t x = 0; x < 200; x++ ) {
+
+			const uint8_t* at = pixels.data ( ) + ( static_cast < int64_t > ( y ) * GUI_TEST_WIDTH + x ) * 4;
+
+			dim += gui_pixel_near ( at, dim_color ) ? 1 : 0;
+			bright += gui_pixel_near ( at, text_color ) ? 1 : 0;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void tests::gui_fields_show_a_hint_while_empty ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	int32_t empty_dim = 0;
+	int32_t empty_bright = 0;
+	int32_t full_dim = 0;
+	int32_t full_bright = 0;
+
+	fonts::pixel_font_open ( bytes, font );
+
+	bool drawn = gui_hint_picture ( on, &font, "", empty_dim, empty_bright ) && gui_hint_picture ( on, &font, "abc", full_dim, full_bright );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, "fields draw on the reference" ) )
+		return;
+
+	report.expect ( empty_dim > 20 && empty_bright == 0, "an empty field shows its hint in the dim tone" );
+	report.expect ( full_dim == 0 && full_bright > 10, "a field with a value shows the value instead" );
+
+}
+
 void tests::gui_viewport_paint ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	gui_viewport_seen& seen = *static_cast < gui_viewport_seen* > ( given );
@@ -417,6 +507,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
+	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 
 }

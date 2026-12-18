@@ -53,6 +53,13 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 
 }
 
+void gui::field_hint ( context& ui, int32_t at, const char* words ) {
+
+	if ( at >= 0 && at < ui.nodes.count ( ) && ui.nodes [ at ].kind == node_kind::FIELD )
+		ui.nodes [ at ].hint = stock::text ( words ? words : "" );
+
+}
+
 void gui::field_edit ( context& ui ) {
 
 	stock::text& words = ui.editing;

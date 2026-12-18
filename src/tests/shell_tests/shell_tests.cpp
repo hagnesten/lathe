@@ -71,8 +71,13 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	report.expect ( top && under && under->x > top->x && under->y > top->y, "a child sits under its parent, indented" );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Nothing selected" ) != nullptr, "with nothing selected the inspector says so" );
 
-	shell_frame_at ( made, top, true );
-	shell_frame_at ( made, top, false );
+	if ( !top )
+		return;
+
+	gui::node row = *top;
+
+	shell_frame_at ( made, &row, true );
+	shell_frame_at ( made, &row, false );
 	report.expect ( made.selected == root, "clicking a row selects its entity" );
 
 	shell_frame_at ( made, nullptr, false );
@@ -104,21 +109,21 @@ void tests::shell_buttons_run_actions ( check& report ) {
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, false );
 	shell_frame_at ( made, nullptr, false );
 
-	const gui::node* create = shell_node ( made, gui::node_kind::BUTTON, "Create" );
+	gui::node create = *shell_node ( made, gui::node_kind::BUTTON, "Create" );
 
-	shell_frame_at ( made, create, false );
-	shell_frame_at ( made, create, true );
-	shell_frame_at ( made, create, false );
+	shell_frame_at ( made, &create, false );
+	shell_frame_at ( made, &create, true );
+	shell_frame_at ( made, &create, false );
 	report.expect ( bench.doc.steps.count ( ) == 1 && made.selected != 0 && made.status == "created", "Create runs entity_create, selects the new entity and says so" );
 
-	shell_frame_at ( made, create, true );
-	shell_frame_at ( made, create, false );
+	shell_frame_at ( made, &create, true );
+	shell_frame_at ( made, &create, false );
 	report.expect ( bench.doc.steps.count ( ) == 2 && workshop::journal_entity ( bench.doc, made.selected ).valid ( ), "a second Create makes a child of the selected entity" );
 
-	const gui::node* undo = shell_node ( made, gui::node_kind::BUTTON, "Undo" );
+	gui::node undo = *shell_node ( made, gui::node_kind::BUTTON, "Undo" );
 
-	shell_frame_at ( made, undo, true );
-	shell_frame_at ( made, undo, false );
+	shell_frame_at ( made, &undo, true );
+	shell_frame_at ( made, &undo, false );
 	report.expect ( bench.doc.at == 1 && made.status == "undone" && made.selected == 0, "Undo runs edit_undo, and a selection that no longer exists is dropped" );
 
 	shell_frame_at ( made, nullptr, false );
@@ -240,10 +245,10 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	made.selected = one;
 	shell_frame_at ( made, nullptr, false );
 
-	const gui::node* play = shell_node ( made, gui::node_kind::BUTTON, "Play" );
+	gui::node play = *shell_node ( made, gui::node_kind::BUTTON, "Play" );
 
-	shell_frame_at ( made, play, true );
-	shell_frame_at ( made, play, false );
+	shell_frame_at ( made, &play, true );
+	shell_frame_at ( made, &play, false );
 	report.expect ( made.play.playing && made.play.in && at.playing, made.status.get ( ) );
 
 	if ( !made.play.playing )
@@ -260,19 +265,88 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Playing, tick 3" ) && shell_node ( made, gui::node_kind::FIELD, nullptr ) == nullptr, "the views show the play world, read only" );
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create" ).fine, "editing is refused while the game plays" );
 
-	const gui::node* pause = shell_node ( made, gui::node_kind::BUTTON, "Pause" );
+	gui::node pause = *shell_node ( made, gui::node_kind::BUTTON, "Pause" );
 
-	shell_frame_at ( made, pause, true );
-	shell_frame_at ( made, pause, false );
+	shell_frame_at ( made, &pause, true );
+	shell_frame_at ( made, &pause, false );
 	report.expect ( made.play.paused && shell_node ( made, gui::node_kind::BUTTON, "Step" ), "pausing offers a single step" );
 
-	const gui::node* stop = shell_node ( made, gui::node_kind::BUTTON, "Stop" );
+	gui::node stop = *shell_node ( made, gui::node_kind::BUTTON, "Stop" );
 
-	shell_frame_at ( made, stop, true );
-	shell_frame_at ( made, stop, false );
+	shell_frame_at ( made, &stop, true );
+	shell_frame_at ( made, &stop, false );
 	report.expect ( !made.play.playing && !made.play.in && !at.playing, "stopping throws the play world away" );
 	report.expect ( journal_text ( bench ) == before.get ( ) && bench.doc.steps.count ( ) == steps, "and the scene and its steps are exactly as they were" );
 	code::module_host_stop ( authoring );
+
+}
+
+void tests::shell_click ( workshop::shell& made, gui::node_kind kind, const char* words ) {
+
+	const gui::node* found = shell_node ( made, kind, words );
+
+	if ( !found )
+		return;
+
+	gui::node target = *found;
+
+	shell_frame_at ( made, &target, false );
+	shell_frame_at ( made, &target, true );
+	shell_frame_at ( made, &target, false );
+
+}
+
+void tests::shell_inspector_adds_and_removes ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "health.amount", "2" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Remove" );
+	report.expect ( !world::world_has ( bench.game, world::scenes_find ( bench.game, one ), bench.types.base.health ) && bench.doc.steps.back ( ).title == "Remove component", "Remove takes a component away as one step" );
+
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* add = nullptr;
+
+	for ( const gui::node& node : made.ui.nodes )
+		if ( node.kind == gui::node_kind::FIELD )
+			add = &node;
+
+	if ( !report.expect ( add != nullptr && add->hint == "Add component", "the inspector offers a field to add a component" ) )
+		return;
+
+	gui::node target = *add;
+
+	shell_frame_at ( made, &target, false );
+	shell_frame_at ( made, &target, true );
+	shell_frame_at ( made, &target, false );
+	made.ui.keys.typed = stock::text ( "label" );
+	shell_frame_at ( made, &target, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &target, false );
+	report.expect ( world::world_has ( bench.game, world::scenes_find ( bench.game, one ), bench.types.label ) && bench.doc.steps.back ( ).title == "Add component", "typing a component's name and pressing Enter adds it" );
+
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Destroy entity" );
+	report.expect ( !world::scenes_find ( bench.game, one ).valid ( ) && made.selected == 0, "Destroy entity removes it and drops the selection" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	report.expect ( world::scenes_find ( bench.game, one ).valid ( ), "and undo brings it back" );
 
 }
 
@@ -282,5 +356,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_buttons_run_actions", shell_buttons_run_actions );
 	into.add ( "shell_inspector_edits_values", shell_inspector_edits_values );
 	into.add ( "shell_plays_a_copy_of_the_scene", shell_plays_a_copy_of_the_scene );
+	into.add ( "shell_inspector_adds_and_removes", shell_inspector_adds_and_removes );
 
 }

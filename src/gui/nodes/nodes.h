@@ -64,6 +64,7 @@ namespace gui {
 		float radius = 0.0f;
 		float text_size = 16.0f;
 		stock::text words;
+		stock::text hint;
 		float measured_width = 0.0f;
 		float measured_height = 0.0f;
 		float x = 0.0f;
