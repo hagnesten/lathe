@@ -40,8 +40,15 @@
     <ClCompile Include="src\fonts\outline\path\path.cpp" />
     <ClCompile Include="src\fonts\writing\builder\builder.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
+    <ClCompile Include="src\gpu\formats\formats.cpp" />
+    <ClCompile Include="src\gpu\frames\frames.cpp" />
+    <ClCompile Include="src\gpu\resources\resources.cpp" />
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
+    <ClCompile Include="src\gpu\vulkan\memory\memory.cpp" />
+    <ClCompile Include="src\gpu\vulkan\objects\objects.cpp" />
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp" />
+    <ClCompile Include="src\gpu\vulkan\submit\submit.cpp" />
+    <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
@@ -117,6 +124,7 @@
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
     <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
+    <ClCompile Include="src\stock\math\half\half.cpp" />
     <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp" />
     <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp" />
     <ClCompile Include="src\stock\math\roots\roots.cpp" />
@@ -138,6 +146,7 @@
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
+    <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
@@ -179,9 +188,19 @@
     <ClInclude Include="src\fonts\file\view\view.h" />
     <ClInclude Include="src\fonts\outline\path\path.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
+    <ClInclude Include="src\gpu\backend\backend.h" />
     <ClInclude Include="src\gpu\device\device.h" />
+    <ClInclude Include="src\gpu\formats\formats.h" />
+    <ClInclude Include="src\gpu\frames\frames.h" />
+    <ClInclude Include="src\gpu\handles\handles.h" />
+    <ClInclude Include="src\gpu\resources\resources.h" />
     <ClInclude Include="src\gpu\vulkan\calls\calls.h" />
+    <ClInclude Include="src\gpu\vulkan\memory\memory.h" />
+    <ClInclude Include="src\gpu\vulkan\objects\objects.h" />
     <ClInclude Include="src\gpu\vulkan\opening\opening.h" />
+    <ClInclude Include="src\gpu\vulkan\submit\submit.h" />
+    <ClInclude Include="src\gpu\vulkan\table\table.h" />
+    <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
@@ -272,6 +291,7 @@
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
     <ClInclude Include="src\stock\math\double_double\double_double.h" />
     <ClInclude Include="src\stock\math\exponential\exponential.h" />
+    <ClInclude Include="src\stock\math\half\half.h" />
     <ClInclude Include="src\stock\math\hyperbolic\hyperbolic.h" />
     <ClInclude Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.h" />
     <ClInclude Include="src\stock\math\roots\roots.h" />
@@ -294,6 +314,7 @@
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
+    <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />

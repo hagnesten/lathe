@@ -3,11 +3,16 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "gpu/handles/handles.h"
+#include "gpu/resources/resources.h"
+#include "gpu/backend/backend.h"
 
 #define GPU_ADAPTER_ANY ( -1 )
 #define GPU_DRAW_DATA_MOST 128
 #define GPU_BIND_SETS_MOST 4
 #define GPU_COLOR_TARGETS_MOST 8
+#define GPU_FRAMES_IN_FLIGHT 2
+#define GPU_UPLOAD_CHUNK 16777216
 
 namespace gpu {
 
@@ -120,19 +125,60 @@ namespace gpu {
 
 	};
 
-	struct device {
+	enum class grave_kind : int32_t {
 
-		uint32_t value = 0;
+		BUFFER,
+		TEXTURE,
+		VIEW,
+		SAMPLER
+
+	};
+
+	struct grave {
+
+		grave_kind kind = grave_kind::BUFFER;
+		void* object = nullptr;
+		uint64_t frame = 0;
+
+	};
+
+	struct upload_chunk {
+
+		buffer handle;
+		uint8_t* mapped = nullptr;
+		int64_t size = 0;
+		int64_t used = 0;
+
+	};
+
+	struct commands_record {
+
+		void* native = nullptr;
+		uint64_t frame = 0;
+		bool open = false;
 
 	};
 
 	struct device_record {
 
 		backend_kind backend = backend_kind::VULKAN;
+		const backend_calls* calls = nullptr;
 		void* native = nullptr;
 		adapter chosen;
 		gpu::limits limit;
 		gpu::features feature;
+		slots < buffer_record > buffers;
+		slots < texture_record > textures;
+		slots < view_record > views;
+		slots < sampler_record > samplers;
+		slots < commands_record > lists;
+		stock::list < grave > graves;
+		stock::list < upload_chunk > uploads [ GPU_FRAMES_IN_FLIGHT ];
+		uint64_t ended_values [ GPU_FRAMES_IN_FLIGHT ] = { 0, 0 };
+		uint64_t ended_frames [ GPU_FRAMES_IN_FLIGHT ] = { 0, 0 };
+		uint64_t frame = 0;
+		uint64_t last_submit = 0;
+		bool in_frame = false;
 
 	};
 
@@ -164,5 +210,15 @@ namespace gpu {
 	const char* backend_name ( backend_kind backend );
 
 	const char* adapter_kind_name ( adapter_kind kind );
+
+	const backend_calls* backend_table ( backend_kind backend );
+
+	device_record* device_only ( );
+
+	int32_t frame_slot ( uint64_t frame );
+
+	uint64_t frame_completed ( device_record& record );
+
+	void graves_settle ( device_record& record, bool everything );
 
 }

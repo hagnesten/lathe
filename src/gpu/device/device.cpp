@@ -1,5 +1,6 @@
 #include "gpu/device/device.h"
 #include "gpu/vulkan/opening/opening.h"
+#include "gpu/vulkan/table/table.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/essentials/check/check.h"
@@ -31,7 +32,9 @@ gpu::device gpu::device_open ( const device_options& options, stock::text& reaso
 
 	}
 
-	if ( options.backend != backend_kind::VULKAN ) {
+	const backend_calls* calls = backend_table ( options.backend );
+
+	if ( !calls ) {
 
 		reason = stock::text ( "the reference backend is not built yet" );
 
@@ -42,7 +45,8 @@ gpu::device gpu::device_open ( const device_options& options, stock::text& reaso
 	device_record* record = stock::construct < device_record > ( stock::allocate ( sizeof ( device_record ), stock::memory_tag::GPU ) );
 
 	record->backend = options.backend;
-	record->native = vulkan_open ( options, record->chosen, record->limit, record->feature, reason );
+	record->calls = calls;
+	record->native = calls->open ( options, record->chosen, record->limit, record->feature, reason );
 
 	if ( !record->native ) {
 
@@ -69,7 +73,15 @@ void gpu::device_close ( device which ) {
 	if ( !record )
 		return;
 
-	vulkan_close ( static_cast < vulkan_state* > ( record->native ) );
+	const backend_calls* calls = record->calls;
+
+	calls->wait_idle ( record->native );
+	graves_settle ( *record, true );
+	record->views.each ( [ & ] ( uint32_t, view_record& each ) { calls->view_drop ( record->native, each.native ); } );
+	record->textures.each ( [ & ] ( uint32_t, texture_record& each ) { calls->texture_drop ( record->native, each.native ); } );
+	record->buffers.each ( [ & ] ( uint32_t, buffer_record& each ) { calls->buffer_drop ( record->native, each.native ); } );
+	record->samplers.each ( [ & ] ( uint32_t, sampler_record& each ) { calls->sampler_drop ( record->native, each.native ); } );
+	calls->close ( record->native );
 	devices_now.open = nullptr;
 	stock::destruct ( record );
 	stock::release ( record );
@@ -131,5 +143,68 @@ const char* gpu::adapter_kind_name ( adapter_kind kind ) {
 	const char* names [ static_cast < int32_t > ( adapter_kind::COUNT ) ] = { "other", "integrated", "discrete", "virtual", "processor" };
 
 	return names [ static_cast < int32_t > ( kind ) ];
+
+}
+
+const gpu::backend_calls* gpu::backend_table ( backend_kind backend ) {
+
+	return backend == backend_kind::VULKAN ? &vulkan_table : nullptr;
+
+}
+
+gpu::device_record* gpu::device_only ( ) {
+
+	return devices_now.open;
+
+}
+
+int32_t gpu::frame_slot ( uint64_t frame ) {
+
+	return static_cast < int32_t > ( frame % GPU_FRAMES_IN_FLIGHT );
+
+}
+
+uint64_t gpu::frame_completed ( device_record& record ) {
+
+	uint64_t done = record.calls->completed ( record.native );
+	uint64_t frame = 0;
+
+	for ( int32_t i = 0; i < GPU_FRAMES_IN_FLIGHT; i++ )
+		if ( record.ended_values [ i ] <= done && record.ended_frames [ i ] > frame )
+			frame = record.ended_frames [ i ];
+
+	return frame;
+
+}
+
+void gpu::graves_settle ( device_record& record, bool everything ) {
+
+	uint64_t done = everything ? ~0ull : frame_completed ( record );
+	int32_t kept = 0;
+
+	for ( int32_t i = 0; i < record.graves.count ( ); i++ ) {
+
+		grave& each = record.graves [ i ];
+
+		if ( each.frame > done ) {
+
+			record.graves [ kept++ ] = each;
+
+			continue;
+
+		}
+
+		switch ( each.kind ) {
+
+			case grave_kind::BUFFER: record.calls->buffer_drop ( record.native, each.object ); break;
+			case grave_kind::TEXTURE: record.calls->texture_drop ( record.native, each.object ); break;
+			case grave_kind::VIEW: record.calls->view_drop ( record.native, each.object ); break;
+			case grave_kind::SAMPLER: record.calls->sampler_drop ( record.native, each.object ); break;
+
+		}
+
+	}
+
+	record.graves.cut ( kept );
 
 }

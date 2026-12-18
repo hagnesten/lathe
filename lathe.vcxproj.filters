@@ -67,8 +67,23 @@
     <Filter Include="src\gpu">
       <UniqueIdentifier>{F36F1BD3-E70F-0306-F9CC-E66391965857}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\backend">
+      <UniqueIdentifier>{D789EAED-0164-5B6E-8F58-B6F5B17002EB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\device">
       <UniqueIdentifier>{E056AF23-4B63-3356-5375-D512FC2D988E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\formats">
+      <UniqueIdentifier>{03DC9EF6-2E1C-A60B-D4C7-1195D0C9799B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\frames">
+      <UniqueIdentifier>{FF7E6112-396E-3B97-53E1-DF1A6F5451C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\handles">
+      <UniqueIdentifier>{88C54E12-F583-4AB3-3936-54C0C52326C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\resources">
+      <UniqueIdentifier>{8F336A99-6934-09B7-BAF3-3C7BDE02BE25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu\vulkan">
       <UniqueIdentifier>{94A2AFC9-C82D-E485-88E0-ECF4A4B9C779}</UniqueIdentifier>
@@ -76,8 +91,23 @@
     <Filter Include="src\gpu\vulkan\calls">
       <UniqueIdentifier>{9B70E0D8-B82B-ADA2-C735-4D7FCA19FACF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\vulkan\memory">
+      <UniqueIdentifier>{799CC6C2-5F18-0D2E-AEC1-62F70CBFEAA7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\objects">
+      <UniqueIdentifier>{84DC78A1-4DA0-C171-28DB-184F1A957A52}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\vulkan\opening">
       <UniqueIdentifier>{06EC8C64-2118-1B99-44CF-A02110A67E08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\submit">
+      <UniqueIdentifier>{EDE6D36C-167B-53A4-767E-31C11A6127E1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\table">
+      <UniqueIdentifier>{12972485-80AF-9DB6-6CF4-002129406411}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\vulkan_device">
+      <UniqueIdentifier>{68FABB3F-448B-48DD-7068-BA29400A1317}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu\vulkan_api">
       <UniqueIdentifier>{849534C2-0960-BD40-F34E-887DAFDEFAF3}</UniqueIdentifier>
@@ -424,6 +454,9 @@
     <Filter Include="src\stock\math\exponential">
       <UniqueIdentifier>{943EA811-EFA3-4148-8972-F2F00531C29C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math\half">
+      <UniqueIdentifier>{08DD7AE3-17F1-0686-11BF-F21DD814EEF8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math\hyperbolic">
       <UniqueIdentifier>{1F5B7238-6E69-EE04-0364-F75BCE2236F2}</UniqueIdentifier>
     </Filter>
@@ -504,6 +537,9 @@
     </Filter>
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\gpu_resources_tests">
+      <UniqueIdentifier>{A7ABB7DB-3196-D2D2-571D-3800A85B1BD3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\gpu_tests">
       <UniqueIdentifier>{B1D6656C-4395-0AC0-2114-53396EF32514}</UniqueIdentifier>
@@ -624,11 +660,32 @@
     <ClCompile Include="src\gpu\device\device.cpp">
       <Filter>src\gpu\device</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\formats\formats.cpp">
+      <Filter>src\gpu\formats</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\frames\frames.cpp">
+      <Filter>src\gpu\frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\resources\resources.cpp">
+      <Filter>src\gpu\resources</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp">
       <Filter>src\gpu\vulkan\calls</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\memory\memory.cpp">
+      <Filter>src\gpu\vulkan\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\objects\objects.cpp">
+      <Filter>src\gpu\vulkan\objects</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp">
       <Filter>src\gpu\vulkan\opening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\submit\submit.cpp">
+      <Filter>src\gpu\vulkan\submit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\table\table.cpp">
+      <Filter>src\gpu\vulkan\table</Filter>
     </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
@@ -855,6 +912,9 @@
     <ClCompile Include="src\stock\math\exponential\exponential.cpp">
       <Filter>src\stock\math\exponential</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\half\half.cpp">
+      <Filter>src\stock\math\half</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp">
       <Filter>src\stock\math\hyperbolic</Filter>
     </ClCompile>
@@ -917,6 +977,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp">
+      <Filter>src\tests\gpu_resources_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp">
       <Filter>src\tests\gpu_tests</Filter>
@@ -1037,14 +1100,44 @@
     <ClInclude Include="src\fonts\writing\builder\builder.h">
       <Filter>src\fonts\writing\builder</Filter>
     </ClInclude>
+    <ClInclude Include="src\gpu\backend\backend.h">
+      <Filter>src\gpu\backend</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\device\device.h">
       <Filter>src\gpu\device</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\formats\formats.h">
+      <Filter>src\gpu\formats</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\frames\frames.h">
+      <Filter>src\gpu\frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\handles\handles.h">
+      <Filter>src\gpu\handles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\resources\resources.h">
+      <Filter>src\gpu\resources</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\calls\calls.h">
       <Filter>src\gpu\vulkan\calls</Filter>
     </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\memory\memory.h">
+      <Filter>src\gpu\vulkan\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\objects\objects.h">
+      <Filter>src\gpu\vulkan\objects</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\vulkan\opening\opening.h">
       <Filter>src\gpu\vulkan\opening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\submit\submit.h">
+      <Filter>src\gpu\vulkan\submit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\table\table.h">
+      <Filter>src\gpu\vulkan\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h">
+      <Filter>src\gpu\vulkan\vulkan_device</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h">
       <Filter>src\gpu\vulkan_api</Filter>
@@ -1316,6 +1409,9 @@
     <ClInclude Include="src\stock\math\exponential\exponential.h">
       <Filter>src\stock\math\exponential</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\half\half.h">
+      <Filter>src\stock\math\half</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\hyperbolic\hyperbolic.h">
       <Filter>src\stock\math\hyperbolic</Filter>
     </ClInclude>
@@ -1381,6 +1477,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h">
+      <Filter>src\tests\gpu_resources_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h">
       <Filter>src\tests\gpu_tests</Filter>

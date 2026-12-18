@@ -41,7 +41,7 @@ gpu::draw_indexed ( list, ... );  gpu::draw_indirect ( list, buffer, offset, cou
 gpu::pass_end ( list );
 gpu::dispatch ( list, x, y, z );         inside a compute scope with a compute pipeline set
 gpu::copy_buffer ( list, ... );  gpu::copy_texture ( list, ... );  gpu::copy_to_texture ( list, ... );  gpu::copy_to_buffer ( list, ... );
-gpu::use_change ( list, resource, from, to );         states; the frame graph issues these
+gpu::use_change ( list, resource, from, to );         optional: the layer tracks every image's layout and places barriers itself; the frame graph may batch them ahead
 gpu::label_begin ( list, "shadows" );  gpu::label_end ( list );
 gpu::commands_submit ( device, list );
 gpu::frame_end ( device );               presents every surface drawn to this frame

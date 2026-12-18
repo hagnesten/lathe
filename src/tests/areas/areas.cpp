@@ -4,6 +4,7 @@
 #include "tests/files_tests/files_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "tests/gpu_resources_tests/gpu_resources_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/math_functions_tests/math_functions_tests.h"
@@ -32,6 +33,7 @@ void tests::areas_add ( suite& into ) {
 	files_tests ( into );
 	font_file_tests ( into );
 	gpu_tests ( into );
+	gpu_resources_tests ( into );
 	image_files_tests ( into );
 	jobs_tests ( into );
 	math_functions_tests ( into );
