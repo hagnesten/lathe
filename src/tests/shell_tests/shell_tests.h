@@ -16,6 +16,10 @@ namespace tests {
 
 	void shell_inspector_edits_values ( check& report );
 
+	void shell_plays_a_copy_of_the_scene ( check& report );
+
+	double shell_x ( const world::world& in, uint64_t id );
+
 	void shell_tests ( suite& into );
 
 }

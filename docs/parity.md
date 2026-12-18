@@ -19,9 +19,9 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 7 | 44 | 0 |
+| Editor: shell and views | 51 | 0 | 9 | 42 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
-| Programming model | 52 | 0 | 17 | 35 | 0 |
+| Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 7 | 17 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 71 | 690 | 31 |
+| Total | 799 | 7 | 74 | 687 | 31 |
 
 ## Editor: shell and views
 
@@ -79,8 +79,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Color picking | Color picker, HDR color picker, gradient editor | Color Picker | Color field with a picker, HDR values and gradients (6.12) | Missing | |
 | Curve editing | Curve editor | Curve Editor, curve assets | Curve fields in the inspector and the animation editor's curve view (6.18) | Missing | |
 | Math in number fields | Numeric field expressions | Math expressions in numeric fields | Number fields accept expressions (6.12, new) | Missing | |
-| Play in the editor | Play mode | Play In Editor, Simulate In Editor | Play copies the authoring world into a play world; pause, step and rewind (6.18) | Missing | |
-| Fast entry to play | Enter Play Mode options | Play In Editor settings | No reload step: play starts from a snapshot of the authoring world (6.2, 6.18) | Missing | |
+| Play in the editor | Play mode | Play In Editor, Simulate In Editor | Play copies the authoring world into a play world; pause, step and rewind (6.18). Play, pause, step and stop on a copy with the scene's modules are built ([manual](manual/workshop.md#playing)); rewind is missing | Partial | `shell_plays_a_copy_of_the_scene` |
+| Fast entry to play | Enter Play Mode options | Play In Editor settings | No reload step: play starts from a snapshot of the authoring world (6.2, 6.18). Play starts from the world's binary form with the modules already loaded; nothing reloads | Partial | `shell_plays_a_copy_of_the_scene` |
 | Keeping changes made in play | - | Keep Simulation Changes | Values changed while playing can be kept on request (6.18) | Missing | |
 | Game preview | Game view | Play In Editor viewport and window | Game view with resolution and aspect presets (6.18) | Missing | |
 | Device preview | Device Simulator | Mobile Preview, Preview Platform | Device frames in the game view: screen size, safe areas, touch and quality tier (6.18, new) | Missing | |
@@ -133,7 +133,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Native gameplay code | Native plug-ins | C++ gameplay classes | Game code is C++ against `sdk/lathe.h`, run directly over the engine's arrays (5) | Missing | |
+| Native gameplay code | Native plug-ins | C++ gameplay classes | Game code is C++ against `sdk/lathe.h`, run directly over the engine's arrays (5). Built, and Ember is written this way ([manual](manual/sdk.md)); the shipped single executable is missing | Partial | `driver_builds_loads_and_runs_a_module`, `ember_modules_replay_identically` |
 | Managed scripting | C# scripts on Mono or IL2CPP | - | No script layer by design: native C++ with live code gives the same edit-and-run loop (5) | Missing | |
 | Visual scripting | Visual Scripting: Script Graphs, State Graphs | Blueprints Visual Scripting | Wiring: graphs that generate the same C++ a developer would write (5) | Missing | |
 | Graph libraries and macros | Subgraphs | Blueprint Function Libraries, Macro Libraries, Blueprint Interfaces | Wiring subgraphs shared between modules (5) | Missing | |

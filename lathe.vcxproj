@@ -320,6 +320,7 @@
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
+    <ClCompile Include="src\workshop\play\play.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
@@ -661,6 +662,7 @@
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
+    <ClInclude Include="src\workshop\play\play.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />

@@ -17,7 +17,7 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	if ( made.doc ) {
 
-		const world::world& in = *made.doc->in;
+		const world::world& in = *shell_world ( made );
 		stock::list < world::entity > tops;
 
 		for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
@@ -53,7 +53,7 @@ void workshop::views_hierarchy ( shell& made ) {
 void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t depth ) {
 
 	gui::context& ui = made.ui;
-	const world::world& in = *made.doc->in;
+	const world::world& in = *shell_world ( made );
 	uint64_t id = world::scene_key ( in, one );
 	stock::text name ( stock::writer ( ).add ( "Entity " ).natural ( id % 100000ull ).get ( ) );
 	stock::writer key;

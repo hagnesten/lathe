@@ -8,6 +8,7 @@
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
+#include "os/time/clock/clock.h"
 #include "os/files/files/files.h"
 #include "os/process/console/console.h"
 #include "gpu/frames/frames.h"
@@ -51,6 +52,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		}
 
 		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
+
+		for ( code::live_module* one : state.live->modules )
+			made->modules.push ( one->loaded->entry );
 
 		if ( shot && !scene )
 			editing_demo ( state, *made );
@@ -202,6 +206,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gui::pointer_state pointer;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 	int64_t drawn = 0;
+	int64_t previous = os::clock_now ( );
+	int64_t waiting = 0;
 
 	while ( !quit ) {
 
@@ -261,6 +267,32 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( quit )
 			break;
 
+		int64_t now = os::clock_now ( );
+
+		if ( made.play.playing && !made.play.paused ) {
+
+			waiting += now - previous;
+
+			int32_t steps = 0;
+
+			while ( waiting >= EDITING_TICK && steps < EDITING_CATCH_UP ) {
+
+				workshop::shell_play_ticks ( made, 1 );
+				waiting -= EDITING_TICK;
+				steps++;
+
+			}
+
+			if ( waiting >= EDITING_TICK )
+				waiting = 0;
+
+		} else {
+
+			waiting = 0;
+
+		}
+
+		previous = now;
 		gpu::frame_begin ( on );
 
 		gpu::texture image = gpu::surface_acquire ( on, screen );

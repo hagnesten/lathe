@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/play/play.h"
 
 #define SHELL_SIDE_WIDTH 280.0f
 #define SHELL_BAR_HEIGHT 44.0f
@@ -22,6 +23,8 @@ namespace workshop {
 		uint64_t selected = 0;
 		stock::text status;
 		bool dark = true;
+		play_state play;
+		stock::list < code::module_entry > modules;
 
 	};
 
@@ -34,5 +37,11 @@ namespace workshop {
 	void shell_status ( shell& made );
 
 	void shell_act ( shell& made, const char* line );
+
+	const world::world* shell_world ( const shell& made );
+
+	void shell_play ( shell& made, bool on );
+
+	void shell_play_ticks ( shell& made, int32_t ticks );
 
 }

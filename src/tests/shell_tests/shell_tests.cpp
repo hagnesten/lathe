@@ -1,5 +1,7 @@
 #include "tests/shell_tests/shell_tests.h"
+#include "tests/modules_tests/modules_tests.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
 const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
@@ -193,10 +195,92 @@ void tests::shell_inspector_edits_values ( check& report ) {
 
 }
 
+double tests::shell_x ( const world::world& in, uint64_t id ) {
+
+	world::entity one = world::scenes_find ( in, id );
+	const uint8_t* cell = one.valid ( ) && world::world_has ( in, one, in.types.position ) ? world::world_read ( in, one, in.types.position ) : nullptr;
+	double x = -1.0;
+
+	if ( cell )
+		stock::bytes_copy ( &x, cell, 8 );
+
+	return x;
+
+}
+
+void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	world::schedule authoring_plan;
+	code::module_host authoring;
+	stock::text why;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	code::module_host_start ( authoring, bench.game, authoring_plan );
+	report.expect ( code::module_register ( authoring, module_entry, why ), "the module's types register in the authored world" );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "position" );
+	workshop::journal_add ( bench.doc, one, "module_mover" );
+
+	int32_t steps = bench.doc.steps.count ( );
+	stock::text before = journal_text ( bench );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.modules.push ( module_entry );
+	made.selected = one;
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* play = shell_node ( made, gui::node_kind::BUTTON, "Play" );
+
+	shell_frame_at ( made, play, true );
+	shell_frame_at ( made, play, false );
+	report.expect ( made.play.playing && made.play.in && at.playing, made.status.get ( ) );
+
+	if ( !made.play.playing )
+		return;
+
+	workshop::shell_play_ticks ( made, 3 );
+
+	double moved = shell_x ( *made.play.in, one );
+
+	report.expect ( moved > 0.19 && moved < 0.21 && made.play.ticks == 3, "the module's systems move the entity in the play world" );
+	report.expect ( shell_x ( bench.game, one ) == 0.0, "while the authored scene stays where it was" );
+
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Playing, tick 3" ) && shell_node ( made, gui::node_kind::FIELD, nullptr ) == nullptr, "the views show the play world, read only" );
+	report.expect ( !workshop::actions_command ( registry, at, "entity_create" ).fine, "editing is refused while the game plays" );
+
+	const gui::node* pause = shell_node ( made, gui::node_kind::BUTTON, "Pause" );
+
+	shell_frame_at ( made, pause, true );
+	shell_frame_at ( made, pause, false );
+	report.expect ( made.play.paused && shell_node ( made, gui::node_kind::BUTTON, "Step" ), "pausing offers a single step" );
+
+	const gui::node* stop = shell_node ( made, gui::node_kind::BUTTON, "Stop" );
+
+	shell_frame_at ( made, stop, true );
+	shell_frame_at ( made, stop, false );
+	report.expect ( !made.play.playing && !made.play.in && !at.playing, "stopping throws the play world away" );
+	report.expect ( journal_text ( bench ) == before.get ( ) && bench.doc.steps.count ( ) == steps, "and the scene and its steps are exactly as they were" );
+	code::module_host_stop ( authoring );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
 	into.add ( "shell_buttons_run_actions", shell_buttons_run_actions );
 	into.add ( "shell_inspector_edits_values", shell_inspector_edits_values );
+	into.add ( "shell_plays_a_copy_of_the_scene", shell_plays_a_copy_of_the_scene );
 
 }

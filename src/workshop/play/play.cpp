@@ -1,0 +1,102 @@
+#include "workshop/play/play.h"
+#include "world/binary/binary.h"
+#include "world/resources/resources.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+
+workshop::play_state::~play_state ( ) {
+
+	play_stop ( *this );
+
+}
+
+bool workshop::play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text why;
+
+	play_stop ( state );
+	state.in = stock::create < world::world > ( stock::memory_tag::WORLD );
+	world::world_start ( *state.in );
+	state.plan = world::schedule ( );
+	code::module_host_start ( state.host, *state.in, state.plan );
+
+	for ( code::module_entry entry : modules ) {
+
+		if ( !code::module_register ( state.host, entry, why ) ) {
+
+			state.problem = why;
+			play_stop ( state );
+
+			return false;
+
+		}
+
+	}
+
+	world::binary_write ( authored, bytes );
+
+	if ( !world::binary_read ( *state.in, bytes.data ( ), bytes.count ( ), why ) || !world::schedule_build ( state.plan ) ) {
+
+		state.problem = why.empty ( ) ? state.plan.problem : why;
+		play_stop ( state );
+
+		return false;
+
+	}
+
+	lathe::tick step;
+
+	step.step = PLAY_STEP;
+	stock::bytes_copy ( world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) ), &step, sizeof ( lathe::tick ) );
+	state.playing = true;
+	state.paused = false;
+	state.ticks = 0;
+	state.problem = stock::text ( );
+
+	return true;
+
+}
+
+bool workshop::play_tick ( play_state& state ) {
+
+	if ( !state.playing || !state.in )
+		return false;
+
+	uint8_t* step = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
+
+	if ( step ) {
+
+		int64_t number = state.ticks + 1;
+
+		stock::bytes_copy ( step + 8, &number, 8 );
+
+	}
+
+	if ( !world::schedule_tick ( state.plan, *state.in, nullptr ) ) {
+
+		state.problem = state.plan.problem;
+
+		return false;
+
+	}
+
+	state.ticks++;
+
+	return true;
+
+}
+
+void workshop::play_stop ( play_state& state ) {
+
+	code::module_host_stop ( state.host );
+	state.plan = world::schedule ( );
+
+	if ( state.in )
+		stock::destroy ( state.in );
+
+	state.in = nullptr;
+	state.playing = false;
+	state.paused = false;
+
+}

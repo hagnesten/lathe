@@ -154,4 +154,5 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Views: editing values in the inspector, text fields with keyboard editing | Done |
 | Views: scene and game views, content, console, code errors, docking | Not started |
 | MCP server: tools over standard input and output, client names, the activity feed | Done |
-| Play in the editor, play tools over MCP, ship | Not started |
+| Play in the editor: a play world copied from the scene, pause, step, stop | Done |
+| Rewind in the editor, play tools over MCP, ship | Not started |

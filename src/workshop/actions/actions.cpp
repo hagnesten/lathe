@@ -588,14 +588,14 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	field.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
 	field.push ( actions_argument ( "values", argument_kind::TEXT, "The value or values, written as in scene files", true, nullptr ) );
 
-	add ( "entity_create", "Create entity", "Creates an entity in the open scene, optionally under a parent, and returns its id.", "Entity/Create", "Ctrl+Shift+N", "new add spawn", ACTION_NEEDS_DOCUMENT, true, actions_entity_create, stock::move ( create ) );
-	add ( "entity_destroy", "Destroy entity", "Destroys an entity that has no children.", "Entity/Destroy", "Delete", "delete remove", ACTION_NEEDS_DOCUMENT, true, actions_entity_destroy, stock::move ( destroy ) );
-	add ( "entity_move", "Move entity", "Moves an entity under another, or to the top of the scene.", "Entity/Move", "", "parent reparent hierarchy", ACTION_NEEDS_DOCUMENT, true, actions_entity_move, stock::move ( move ) );
-	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT, true, actions_component_add, component );
-	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT, true, actions_component_remove, stock::move ( component ) );
-	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT, true, actions_field_set, stock::move ( field ) );
-	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT, false, actions_edit_undo, stock::list < action_argument > ( ) );
-	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT, false, actions_edit_redo, stock::list < action_argument > ( ) );
+	add ( "entity_create", "Create entity", "Creates an entity in the open scene, optionally under a parent, and returns its id.", "Entity/Create", "Ctrl+Shift+N", "new add spawn", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_create, stock::move ( create ) );
+	add ( "entity_destroy", "Destroy entity", "Destroys an entity that has no children.", "Entity/Destroy", "Delete", "delete remove", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_destroy, stock::move ( destroy ) );
+	add ( "entity_move", "Move entity", "Moves an entity under another, or to the top of the scene.", "Entity/Move", "", "parent reparent hierarchy", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_move, stock::move ( move ) );
+	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_add, component );
+	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_remove, stock::move ( component ) );
+	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_field_set, stock::move ( field ) );
+	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, false, actions_edit_undo, stock::list < action_argument > ( ) );
+	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, false, actions_edit_redo, stock::list < action_argument > ( ) );
 
 }
 

@@ -8,6 +8,9 @@
 #include "workshop/shell/shell.h"
 #include "program/doing/doing.h"
 
+#define EDITING_TICK 16666667ll
+#define EDITING_CATCH_UP 5
+
 namespace program {
 
 	struct editing_picture {

@@ -28,8 +28,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
 | The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
 | The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
-| The editor window: hierarchy, inspector, action bar, status bar | Working, tested |
-| Editing in the inspector, scene views, docking, play in the editor | Not started |
+| The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
+| Scene views, docking, content browser, rewind in the editor | Not started |
 
 ## Build
 

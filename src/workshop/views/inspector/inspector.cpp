@@ -15,7 +15,8 @@ void workshop::views_inspector ( shell& made ) {
 	gui::grow ( ui, side, 1.0f );
 	gui::label ( ui, "Inspector", gui::tone::TEXT_DIM );
 
-	world::entity one = made.doc && made.selected ? journal_entity ( *made.doc, made.selected ) : world::entity ( );
+	const world::world* shown_world = shell_world ( made );
+	world::entity one = shown_world && made.selected ? world::scenes_find ( *shown_world, made.selected ) : world::entity ( );
 
 	if ( !one.valid ( ) ) {
 
@@ -26,7 +27,7 @@ void workshop::views_inspector ( shell& made ) {
 
 	}
 
-	const world::world& in = *made.doc->in;
+	const world::world& in = *shown_world;
 	stock::writer title;
 	stock::text pending;
 
@@ -60,7 +61,12 @@ void workshop::views_inspector ( shell& made ) {
 			key.add ( record.name ).letter ( '.' ).add ( field.name );
 
 			int32_t place = ui.nodes.count ( );
-			bool committed = gui::text_field ( ui, key.get ( ), shown.get ( ), edited );
+			bool committed = false;
+
+			if ( made.play.playing )
+				gui::label ( ui, shown.get ( ) );
+			else
+				committed = gui::text_field ( ui, key.get ( ), shown.get ( ), edited );
 
 			gui::grow ( ui, place, 1.0f );
 			gui::end ( ui );

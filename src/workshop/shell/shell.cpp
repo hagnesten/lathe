@@ -49,6 +49,26 @@ void workshop::shell_bar ( shell& made ) {
 	gui::label ( ui, made.doc ? made.doc->name.get ( ) : "", gui::tone::TEXT_DIM );
 	gui::space ( ui, "gap", 1.0f );
 
+	if ( made.play.playing ) {
+
+		if ( gui::button ( ui, made.play.paused ? "Resume" : "Pause" ) )
+			made.play.paused = !made.play.paused;
+
+		if ( made.play.paused && gui::button ( ui, "Step" ) )
+			shell_play_ticks ( made, 1 );
+
+		if ( gui::button ( ui, "Stop" ) )
+			shell_play ( made, false );
+
+		gui::end ( ui );
+
+		return;
+
+	}
+
+	if ( gui::button ( ui, "Play" ) )
+		shell_play ( made, true );
+
 	if ( gui::button ( ui, "Create" ) ) {
 
 		stock::writer line;
@@ -86,7 +106,11 @@ void workshop::shell_status ( shell& made ) {
 	gui::label ( ui, made.status.get ( ), gui::tone::TEXT_DIM );
 	gui::space ( ui, "gap", 1.0f );
 
-	if ( made.doc ) {
+	if ( made.play.playing ) {
+
+		steps.add ( made.play.paused ? "Paused at tick " : "Playing, tick " ).number ( made.play.ticks );
+
+	} else if ( made.doc ) {
 
 		steps.number ( made.doc->at ).add ( made.doc->at == 1 ? " step" : " steps" );
 
@@ -111,5 +135,59 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	if ( made.selected && made.doc && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
+
+}
+
+const world::world* workshop::shell_world ( const shell& made ) {
+
+	if ( made.play.playing && made.play.in )
+		return made.play.in;
+
+	return made.doc ? made.doc->in : nullptr;
+
+}
+
+void workshop::shell_play ( shell& made, bool on ) {
+
+	if ( !on ) {
+
+		play_stop ( made.play );
+		made.at->playing = false;
+		made.status = stock::text ( "Stopped; the scene is as it was" );
+
+		return;
+
+	}
+
+	if ( !made.doc )
+		return;
+
+	if ( play_start ( made.play, *made.doc->in, made.modules ) ) {
+
+		made.at->playing = true;
+		made.status = stock::text ( "Playing a copy of the scene" );
+
+	} else {
+
+		made.status = made.play.problem;
+
+	}
+
+}
+
+void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
+
+	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
+
+		if ( !play_tick ( made.play ) ) {
+
+			made.status = made.play.problem;
+			made.play.paused = true;
+
+			return;
+
+		}
+
+	}
 
 }

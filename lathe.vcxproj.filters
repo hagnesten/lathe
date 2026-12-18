@@ -1129,6 +1129,9 @@
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\play">
+      <UniqueIdentifier>{DA175F12-0873-F0D1-269D-096082B958E7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\shell">
       <UniqueIdentifier>{5CC69F68-E42C-C556-84F4-E6C6935FA846}</UniqueIdentifier>
     </Filter>
@@ -2081,6 +2084,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\play\play.cpp">
+      <Filter>src\workshop\play</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\shell\shell.cpp">
       <Filter>src\workshop\shell</Filter>
@@ -3100,6 +3106,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\play\play.h">
+      <Filter>src\workshop\play</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\shell\shell.h">
       <Filter>src\workshop\shell</Filter>
