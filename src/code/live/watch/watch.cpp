@@ -16,6 +16,7 @@ bool code::watch_start ( live_watch& watch, const toolset& tools, const build_re
 	watch.asked = asked;
 	watch.folder = folder;
 	watch.seen = watch_signature ( folder );
+	watch.pending = watch.seen;
 	watch.stop = false;
 	watch.ready = false;
 	watch.held = false;
@@ -120,6 +121,14 @@ void code::watch_loop ( void* given ) {
 
 		if ( now == watch.seen )
 			continue;
+
+		if ( now != watch.pending ) {
+
+			watch.pending = now;
+
+			continue;
+
+		}
 
 		watch.seen = now;
 

@@ -19,6 +19,7 @@ namespace code {
 		build_request asked;
 		stock::text folder;
 		uint64_t seen = 0;
+		uint64_t pending = 0;
 		bool stop = false;
 		bool ready = false;
 		bool held = false;

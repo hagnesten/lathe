@@ -35,7 +35,7 @@ Module state that must survive a swap belongs in resources; a module's own globa
 
 ## Watching
 
-`code::watch_start ( watch, tools, request, folder )` (`src/code/live/watch`) starts a thread that looks at the module's folder five times a second: the names, sizes and change times of its files. When they change it builds the module on that thread, so the game never waits for clang. The game asks with `watch_take` at a tick boundary; a finished build hands back whether it built, the library and its messages. The game swaps, then calls `watch_done`, and only then may the next build start, so a library is never rewritten while it is being loaded.
+`code::watch_start ( watch, tools, request, folder )` (`src/code/live/watch`) starts a thread that looks at the module's folder five times a second: the names, sizes and change times of its files. When they change and then stay the same for one more look, it builds the module on that thread, so a file still being written is never built and the game never waits for clang. The game asks with `watch_take` at a tick boundary; a finished build hands back whether it built, the library and its messages. The game swaps, then calls `watch_done`, and only then may the next build start, so a library is never rewritten while it is being loaded.
 
 ## Drawing to a window
 
