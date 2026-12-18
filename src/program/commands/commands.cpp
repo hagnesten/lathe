@@ -1,10 +1,12 @@
 #include "program/commands/commands.h"
 #include "program/version/version.h"
 #include "program/measure/measure.h"
+#include "program/triangle/triangle.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "code/build/tools/tools.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "os/process/console/console.h"
 
 const char* program::option_value ( const stock::list < stock::text >& arguments, const char* name ) {
@@ -14,6 +16,20 @@ const char* program::option_value ( const stock::list < stock::text >& arguments
 			return arguments [ i + 1 ].get ( );
 
 	return nullptr;
+
+}
+
+int32_t program::option_number ( const stock::list < stock::text >& arguments, const char* name, int32_t fallback ) {
+
+	const char* given = option_value ( arguments, name );
+	uint32_t value = 0;
+
+	if ( !given )
+		return fallback;
+
+	stock::scanned read = stock::scan_natural ( given, stock::length ( given ), value );
+
+	return read.fine && read.used == stock::length ( given ) && value <= 0x7FFFFFFFu ? static_cast < int32_t > ( value ) : fallback;
 
 }
 
@@ -41,12 +57,18 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_given ( arguments, "--measure" ) )
 		return measure ( option_value ( arguments, "--measure" ) );
 
+	if ( option_given ( arguments, "--triangle" ) )
+		return triangle_run ( option_number ( arguments, "--frames", 0 ) );
+
+	if ( option_given ( arguments, "--triangle-shaders" ) )
+		return triangle_save_shaders ( option_value ( arguments, "--triangle-shaders" ) );
+
 	stock::writer out;
 
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe --version                    print the version\n" );
+		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --version                    print the version\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
 

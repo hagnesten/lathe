@@ -3,8 +3,49 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "gpu/resources/resources.h"
+#include "gpu/pipelines/pipelines.h"
+#include "gpu/drawing/drawing.h"
+#include "gpu/surfaces/surfaces.h"
 
 namespace gpu {
+
+	struct bind_native {
+
+		int32_t slot = 0;
+		bind_kind kind = bind_kind::UNIFORM_BUFFER;
+		void* buffer_object = nullptr;
+		int64_t offset = 0;
+		int64_t size = 0;
+		void* view_object = nullptr;
+		void* texture_object = nullptr;
+		void* sampler_object = nullptr;
+
+	};
+
+	struct target_native {
+
+		void* view_object = nullptr;
+		void* texture_object = nullptr;
+		const texture_desc* texture = nullptr;
+		const view_desc* view = nullptr;
+		load_choice load = load_choice::CLEAR;
+		store_choice store = store_choice::STORE;
+		clear_value clear;
+		void* resolve_view = nullptr;
+		void* resolve_texture = nullptr;
+
+	};
+
+	struct pass_native {
+
+		target_native colors [ 8 ];
+		int32_t color_count = 0;
+		target_native depth;
+		bool has_depth = false;
+		int32_t width = 0;
+		int32_t height = 0;
+
+	};
 
 	struct device_options;
 
@@ -40,6 +81,33 @@ namespace gpu {
 		void ( *fill_buffer ) ( void* native, void* list, void* target, int64_t offset, int64_t size, uint32_t value ) = nullptr;
 		void ( *copy_buffer_texture ) ( void* native, void* list, void* buffer_object, void* texture_object, const texture_desc& texture, const texture_copy& region, bool into_texture ) = nullptr;
 		void ( *clear_texture ) ( void* native, void* list, void* texture_object, const texture_desc& texture, const clear_value& value ) = nullptr;
+		void* ( *shader_make ) ( void* native, const shader_desc& desc, const char* name ) = nullptr;
+		void ( *shader_drop ) ( void* native, void* object ) = nullptr;
+		void* ( *layout_make ) ( void* native, const bind_layout_desc& desc ) = nullptr;
+		void ( *layout_drop ) ( void* native, void* object ) = nullptr;
+		void* ( *set_make ) ( void* native, void* layout_object, const bind_native* items, int32_t count ) = nullptr;
+		void ( *set_drop ) ( void* native, void* object ) = nullptr;
+		void* ( *pipeline_make ) ( void* native, const pipeline_desc& desc, void* const* shaders, void* const* layouts, const char* name ) = nullptr;
+		void ( *pipeline_drop ) ( void* native, void* object ) = nullptr;
+		void ( *pass_begin ) ( void* native, void* list, const pass_native& pass ) = nullptr;
+		void ( *pass_end ) ( void* native, void* list ) = nullptr;
+		void ( *pipeline_set ) ( void* native, void* list, void* pipeline_object ) = nullptr;
+		void ( *set_use ) ( void* native, void* list, void* pipeline_object, int32_t index, void* set_object ) = nullptr;
+		void ( *draw_data ) ( void* native, void* list, void* pipeline_object, const void* data, int32_t size ) = nullptr;
+		void ( *vertices_set ) ( void* native, void* list, int32_t stream, void* buffer_object, int64_t offset ) = nullptr;
+		void ( *indices_set ) ( void* native, void* list, void* buffer_object, int64_t offset, bool wide ) = nullptr;
+		void ( *viewport_set ) ( void* native, void* list, float x, float y, float width, float height, float near, float far ) = nullptr;
+		void ( *scissor_set ) ( void* native, void* list, int32_t x, int32_t y, int32_t width, int32_t height ) = nullptr;
+		void ( *draw ) ( void* native, void* list, int32_t vertices, int32_t instances, int32_t first_vertex, int32_t first_instance ) = nullptr;
+		void ( *draw_indexed ) ( void* native, void* list, int32_t indices, int32_t instances, int32_t first_index, int32_t vertex_offset, int32_t first_instance ) = nullptr;
+		void ( *draw_indirect ) ( void* native, void* list, void* buffer_object, int64_t offset, int32_t count, int32_t stride, bool indexed ) = nullptr;
+		void ( *dispatch ) ( void* native, void* list, int32_t x, int32_t y, int32_t z ) = nullptr;
+		void ( *label_begin ) ( void* native, void* list, const char* name ) = nullptr;
+		void ( *label_end ) ( void* native, void* list ) = nullptr;
+		void* ( *surface_make ) ( void* native, const surface_desc& desc, surface_images& images, stock::text& reason ) = nullptr;
+		void ( *surface_drop ) ( void* native, void* object ) = nullptr;
+		int32_t ( *surface_acquire ) ( void* native, void* object, surface_images& images, bool& remade ) = nullptr;
+		void ( *surfaces_present ) ( void* native, void* const* objects, const int32_t* indices, int32_t count ) = nullptr;
 
 	};
 

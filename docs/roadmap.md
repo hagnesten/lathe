@@ -73,9 +73,9 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Vulkan declarations, loading the library, opening a device, limits and features | Done |
 | Handles, backend table, formats, device memory allocator | Done |
 | Buffers, textures, views, samplers, uploads, copies, readback, deferred destruction, frames in flight | Done |
-| Shaders, bind layouts and sets, graphics pipelines, passes, draws | Not started |
-| Compute, storage buffers and images, timestamps, names and labels | Not started |
-| Surfaces: swap chains, present modes, resize, HDR; `lathe --triangle` | Not started |
+| Shaders, bind layouts and sets, graphics pipelines, passes, draws | Done |
+| Compute, storage buffers and images, timestamps, names and labels | In progress: compute pipelines, dispatch, names and labels |
+| Surfaces: swap chains, present modes, resize, HDR; `lathe --triangle` | Done |
 | Interface checks and Lathe's own Vulkan call checker | Not started |
 | Background pipelines, pipeline cache, recording on several threads | Not started |
 

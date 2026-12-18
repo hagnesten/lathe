@@ -11,6 +11,8 @@ namespace gpu {
 
 	void vulkan_texture_use ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_texture_object& texture, uint32_t layout, uint64_t stages, uint64_t access );
 
+	void vulkan_texture_settle ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_texture_object& texture );
+
 	void vulkan_memory_fence ( vulkan_device_state& state, vulkan_command_buffer list, uint64_t stages_before, uint64_t access_before, uint64_t stages_after, uint64_t access_after );
 
 	uint64_t vulkan_completed ( void* native );

@@ -10,6 +10,8 @@ namespace program {
 
 	bool option_given ( const stock::list < stock::text >& arguments, const char* name );
 
+	int32_t option_number ( const stock::list < stock::text >& arguments, const char* name, int32_t fallback );
+
 	int32_t run ( const stock::list < stock::text >& arguments );
 
 }

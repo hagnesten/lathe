@@ -1,5 +1,6 @@
 #include "gpu/frames/frames.h"
 #include "gpu/device/device.h"
+#include "gpu/surfaces/surfaces.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
@@ -41,6 +42,8 @@ void gpu::frame_end ( device on ) {
 			commands_submit ( on, commands { value } );
 
 	} );
+
+	surfaces_present ( on );
 
 	int32_t slot = frame_slot ( record->frame );
 

@@ -1,0 +1,35 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "gpu/drawing/drawing.h"
+#include "program/triangle/triangle.h"
+
+namespace tests {
+
+	struct gpu_triangle_kit {
+
+		gpu::shader vertex;
+		gpu::shader pixel;
+		gpu::pipeline drawn;
+		gpu::texture target;
+		gpu::buffer readback;
+
+	};
+
+	bool gpu_triangle_kit_make ( gpu::device on, gpu_triangle_kit& kit, int32_t size );
+
+	void gpu_triangle_kit_drop ( gpu::device on, gpu_triangle_kit& kit );
+
+	bool gpu_triangle_picture ( gpu::device on, gpu_triangle_kit& kit, const program::triangle_corners& corners, int32_t size, uint8_t* pixels );
+
+	void gpu_triangle_lands_with_clip_space_y_up ( check& report );
+
+	void gpu_vertex_colors_blend_across_the_triangle ( check& report );
+
+	void gpu_drawing_refuses_misuse ( check& report );
+
+	void gpu_surface_presents_frames_to_a_hidden_window ( check& report );
+
+	void gpu_drawing_tests ( suite& into );
+
+}

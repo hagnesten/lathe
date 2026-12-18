@@ -1,0 +1,301 @@
+#include "gpu/pipelines/pipelines.h"
+#include "gpu/device/device.h"
+
+gpu::shader gpu::shader_make ( device on, const shader_desc& desc ) {
+
+	device_record* record = device_find ( on );
+	shader made;
+
+	if ( !record || !desc.words || desc.word_count < 5 || desc.words [ 0 ] != 0x07230203u )
+		return made;
+
+	shader_record kept;
+
+	kept.desc = desc;
+	kept.name = stock::text ( desc.name ? desc.name : "" );
+	kept.entry = stock::text ( desc.entry ? desc.entry : "main" );
+	kept.desc.name = nullptr;
+	kept.desc.words = nullptr;
+	kept.desc.entry = nullptr;
+	kept.native = record->calls->shader_make ( record->native, desc, kept.name.get ( ) );
+
+	if ( !kept.native )
+		return made;
+
+	made.value = record->shaders.add ( kept );
+
+	return made;
+
+}
+
+void gpu::shader_destroy ( device on, shader which ) {
+
+	device_record* record = device_find ( on );
+	shader_record* found = record ? record->shaders.find ( which.value ) : nullptr;
+
+	if ( !found )
+		return;
+
+	record->graves.push ( grave { grave_kind::SHADER, found->native, record->frame } );
+	record->shaders.remove ( which.value );
+
+}
+
+gpu::bind_layout gpu::bind_layout_make ( device on, const bind_layout_desc& desc ) {
+
+	device_record* record = device_find ( on );
+	bind_layout made;
+
+	if ( !record || desc.count < 0 || desc.count > GPU_BIND_ENTRIES_MOST )
+		return made;
+
+	for ( int32_t i = 0; i < desc.count; i++ ) {
+
+		if ( desc.entries [ i ].count < 1 || desc.entries [ i ].stages == 0 )
+			return made;
+
+		for ( int32_t j = 0; j < i; j++ )
+			if ( desc.entries [ j ].slot == desc.entries [ i ].slot )
+				return made;
+
+	}
+
+	bind_layout_record kept;
+
+	kept.desc = desc;
+	kept.native = record->calls->layout_make ( record->native, desc );
+
+	if ( !kept.native )
+		return made;
+
+	made.value = record->layouts.add ( kept );
+
+	return made;
+
+}
+
+void gpu::bind_layout_destroy ( device on, bind_layout which ) {
+
+	device_record* record = device_find ( on );
+	bind_layout_record* found = record ? record->layouts.find ( which.value ) : nullptr;
+
+	if ( !found )
+		return;
+
+	record->graves.push ( grave { grave_kind::LAYOUT, found->native, record->frame } );
+	record->layouts.remove ( which.value );
+
+}
+
+gpu::bind_set gpu::bind_set_make ( device on, bind_layout layout, const bind_item* items, int32_t count ) {
+
+	device_record* record = device_find ( on );
+	bind_layout_record* shape = record ? record->layouts.find ( layout.value ) : nullptr;
+	bind_set made;
+
+	if ( !shape || count != shape->desc.count || ( count > 0 && !items ) )
+		return made;
+
+	stock::list < bind_native > natives;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		const bind_item& item = items [ i ];
+		const bind_entry* entry = nullptr;
+
+		for ( int32_t e = 0; e < shape->desc.count; e++ )
+			if ( shape->desc.entries [ e ].slot == item.slot )
+				entry = &shape->desc.entries [ e ];
+
+		if ( !entry )
+			return made;
+
+		bind_native native;
+
+		native.slot = item.slot;
+		native.kind = entry->kind;
+
+		if ( entry->kind == bind_kind::UNIFORM_BUFFER || entry->kind == bind_kind::STORAGE_BUFFER ) {
+
+			buffer_record* data = record->buffers.find ( item.data.value );
+			uint32_t needed = entry->kind == bind_kind::UNIFORM_BUFFER ? GPU_BUFFER_UNIFORM : GPU_BUFFER_STORAGE;
+
+			if ( !data || ( data->desc.uses & needed ) == 0 || item.offset < 0 || item.offset >= data->desc.size )
+				return made;
+
+			native.buffer_object = data->native;
+			native.offset = item.offset;
+			native.size = item.size > 0 ? item.size : data->desc.size - item.offset;
+
+			if ( native.offset + native.size > data->desc.size )
+				return made;
+
+		} else if ( entry->kind == bind_kind::SAMPLER ) {
+
+			sampler_record* filter = record->samplers.find ( item.filter.value );
+
+			if ( !filter )
+				return made;
+
+			native.sampler_object = filter->native;
+
+		} else {
+
+			view_record* picture = record->views.find ( item.picture.value );
+			texture_record* source = picture ? record->textures.find ( picture->desc.of.value ) : nullptr;
+			uint32_t needed = entry->kind == bind_kind::SAMPLED_TEXTURE ? GPU_TEXTURE_SAMPLED : GPU_TEXTURE_STORAGE;
+
+			if ( !picture || !source || ( source->desc.uses & needed ) == 0 )
+				return made;
+
+			native.view_object = picture->native;
+			native.texture_object = source->native;
+
+		}
+
+		natives.push ( native );
+
+	}
+
+	bind_set_record kept;
+
+	kept.layout = layout;
+	kept.native = record->calls->set_make ( record->native, shape->native, natives.data ( ), natives.count ( ) );
+
+	if ( !kept.native )
+		return made;
+
+	for ( int32_t i = 0; i < count; i++ )
+		kept.items.push ( items [ i ] );
+
+	made.value = record->sets.add ( kept );
+
+	return made;
+
+}
+
+void gpu::bind_set_destroy ( device on, bind_set which ) {
+
+	device_record* record = device_find ( on );
+	bind_set_record* found = record ? record->sets.find ( which.value ) : nullptr;
+
+	if ( !found )
+		return;
+
+	record->graves.push ( grave { grave_kind::SET, found->native, record->frame } );
+	record->sets.remove ( which.value );
+
+}
+
+gpu::pipeline gpu::pipeline_make ( device on, const pipeline_desc& desc ) {
+
+	device_record* record = device_find ( on );
+	pipeline made;
+
+	if ( !record || desc.layout_count < 0 || desc.layout_count > 4 || desc.draw_data_size < 0 || desc.draw_data_size > GPU_DRAW_DATA_MOST || desc.draw_data_size % 4 != 0 )
+		return made;
+
+	bool compute = desc.compute.value != 0;
+	shader_record* stages [ 3 ] = { record->shaders.find ( desc.vertex.value ), record->shaders.find ( desc.pixel.value ), record->shaders.find ( desc.compute.value ) };
+	void* shaders [ 3 ] = { stages [ 0 ] ? stages [ 0 ]->native : nullptr, stages [ 1 ] ? stages [ 1 ]->native : nullptr, stages [ 2 ] ? stages [ 2 ]->native : nullptr };
+	void* layouts [ 4 ] = { };
+
+	if ( compute ? !stages [ 2 ] || stages [ 2 ]->desc.stage != shader_stage::COMPUTE : !stages [ 0 ] || stages [ 0 ]->desc.stage != shader_stage::VERTEX || ( stages [ 1 ] && stages [ 1 ]->desc.stage != shader_stage::PIXEL ) )
+		return made;
+
+	for ( int32_t i = 0; i < desc.layout_count; i++ ) {
+
+		bind_layout_record* layout = record->layouts.find ( desc.layouts [ i ].value );
+
+		if ( !layout )
+			return made;
+
+		layouts [ i ] = layout->native;
+
+	}
+
+	if ( !compute ) {
+
+		if ( desc.color_count < 0 || desc.color_count > GPU_COLOR_TARGETS_MOST || desc.stream_count < 0 || desc.stream_count > GPU_VERTEX_STREAMS_MOST || desc.attribute_count < 0 || desc.attribute_count > GPU_VERTEX_ATTRIBUTES_MOST )
+			return made;
+
+		for ( int32_t i = 0; i < desc.attribute_count; i++ )
+			if ( desc.attributes [ i ].stream < 0 || desc.attributes [ i ].stream >= desc.stream_count )
+				return made;
+
+		if ( desc.depth != format::UNDEFINED && !format_is_depth ( desc.depth ) )
+			return made;
+
+	}
+
+	pipeline_record kept;
+
+	kept.desc = desc;
+	kept.name = stock::text ( desc.name ? desc.name : "" );
+	kept.desc.name = nullptr;
+	kept.compute = compute;
+	kept.native = record->calls->pipeline_make ( record->native, desc, shaders, layouts, kept.name.get ( ) );
+
+	if ( !kept.native )
+		return made;
+
+	made.value = record->pipelines.add ( kept );
+
+	return made;
+
+}
+
+void gpu::pipeline_destroy ( device on, pipeline which ) {
+
+	device_record* record = device_find ( on );
+	pipeline_record* found = record ? record->pipelines.find ( which.value ) : nullptr;
+
+	if ( !found )
+		return;
+
+	record->graves.push ( grave { grave_kind::PIPELINE, found->native, record->frame } );
+	record->pipelines.remove ( which.value );
+
+}
+
+gpu::blend_desc gpu::blend_alpha ( ) {
+
+	blend_desc made;
+
+	made.on = true;
+	made.color_from = blend_factor::SOURCE_ALPHA;
+	made.color_to = blend_factor::ONE_MINUS_SOURCE_ALPHA;
+	made.alpha_from = blend_factor::ONE;
+	made.alpha_to = blend_factor::ONE_MINUS_SOURCE_ALPHA;
+
+	return made;
+
+}
+
+gpu::blend_desc gpu::blend_premultiplied ( ) {
+
+	blend_desc made;
+
+	made.on = true;
+	made.color_from = blend_factor::ONE;
+	made.color_to = blend_factor::ONE_MINUS_SOURCE_ALPHA;
+	made.alpha_from = blend_factor::ONE;
+	made.alpha_to = blend_factor::ONE_MINUS_SOURCE_ALPHA;
+
+	return made;
+
+}
+
+gpu::blend_desc gpu::blend_add ( ) {
+
+	blend_desc made;
+
+	made.on = true;
+	made.color_from = blend_factor::ONE;
+	made.color_to = blend_factor::ONE;
+	made.alpha_from = blend_factor::ONE;
+	made.alpha_to = blend_factor::ONE;
+
+	return made;
+
+}

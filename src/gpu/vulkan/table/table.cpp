@@ -4,6 +4,9 @@
 #include "gpu/vulkan/memory/memory.h"
 #include "gpu/vulkan/objects/objects.h"
 #include "gpu/vulkan/submit/submit.h"
+#include "gpu/vulkan/pipelines/pipelines.h"
+#include "gpu/vulkan/drawing/drawing.h"
+#include "gpu/vulkan/surfaces/surfaces.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -32,7 +35,34 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_copy_buffer,
 	gpu::vulkan_fill_buffer,
 	gpu::vulkan_copy_buffer_texture,
-	gpu::vulkan_clear_texture
+	gpu::vulkan_clear_texture,
+	gpu::vulkan_shader_make,
+	gpu::vulkan_shader_drop,
+	gpu::vulkan_layout_make,
+	gpu::vulkan_layout_drop,
+	gpu::vulkan_set_make,
+	gpu::vulkan_set_drop,
+	gpu::vulkan_pipeline_make,
+	gpu::vulkan_pipeline_drop,
+	gpu::vulkan_pass_begin,
+	gpu::vulkan_pass_end,
+	gpu::vulkan_pipeline_set,
+	gpu::vulkan_set_use,
+	gpu::vulkan_draw_data,
+	gpu::vulkan_vertices_set,
+	gpu::vulkan_indices_set,
+	gpu::vulkan_viewport_set,
+	gpu::vulkan_scissor_set,
+	gpu::vulkan_draw,
+	gpu::vulkan_draw_indexed,
+	gpu::vulkan_draw_indirect,
+	gpu::vulkan_dispatch,
+	gpu::vulkan_label_begin,
+	gpu::vulkan_label_end,
+	gpu::vulkan_surface_make,
+	gpu::vulkan_surface_drop,
+	gpu::vulkan_surface_acquire,
+	gpu::vulkan_surfaces_present
 
 };
 
@@ -68,6 +98,7 @@ void gpu::vulkan_device_close ( void* native ) {
 		return;
 
 	state->opened->calls.device_wait ( state->opened->calls.device );
+	vulkan_pools_close ( *state );
 	vulkan_submit_close ( *state );
 	vulkan_memory_close ( *state );
 	vulkan_close ( state->opened );

@@ -77,10 +77,27 @@ void gpu::device_close ( device which ) {
 
 	calls->wait_idle ( record->native );
 	graves_settle ( *record, true );
+	record->pipelines.each ( [ & ] ( uint32_t, pipeline_record& each ) { calls->pipeline_drop ( record->native, each.native ); } );
+	record->sets.each ( [ & ] ( uint32_t, bind_set_record& each ) { calls->set_drop ( record->native, each.native ); } );
+	record->layouts.each ( [ & ] ( uint32_t, bind_layout_record& each ) { calls->layout_drop ( record->native, each.native ); } );
+	record->shaders.each ( [ & ] ( uint32_t, shader_record& each ) { calls->shader_drop ( record->native, each.native ); } );
+	record->surfaces.each ( [ & ] ( uint32_t, surface_record& each ) {
+
+		for ( int32_t i = 0; i < each.facts.count; i++ ) {
+
+			texture_record* image = record->textures.find ( each.images [ i ].value );
+
+			if ( image )
+				image->borrowed = true;
+
+		}
+
+	} );
 	record->views.each ( [ & ] ( uint32_t, view_record& each ) { calls->view_drop ( record->native, each.native ); } );
 	record->textures.each ( [ & ] ( uint32_t, texture_record& each ) { calls->texture_drop ( record->native, each.native ); } );
 	record->buffers.each ( [ & ] ( uint32_t, buffer_record& each ) { calls->buffer_drop ( record->native, each.native ); } );
 	record->samplers.each ( [ & ] ( uint32_t, sampler_record& each ) { calls->sampler_drop ( record->native, each.native ); } );
+	record->surfaces.each ( [ & ] ( uint32_t, surface_record& each ) { calls->surface_drop ( record->native, each.native ); } );
 	calls->close ( record->native );
 	devices_now.open = nullptr;
 	stock::destruct ( record );
@@ -200,6 +217,11 @@ void gpu::graves_settle ( device_record& record, bool everything ) {
 			case grave_kind::TEXTURE: record.calls->texture_drop ( record.native, each.object ); break;
 			case grave_kind::VIEW: record.calls->view_drop ( record.native, each.object ); break;
 			case grave_kind::SAMPLER: record.calls->sampler_drop ( record.native, each.object ); break;
+			case grave_kind::SHADER: record.calls->shader_drop ( record.native, each.object ); break;
+			case grave_kind::LAYOUT: record.calls->layout_drop ( record.native, each.object ); break;
+			case grave_kind::SET: record.calls->set_drop ( record.native, each.object ); break;
+			case grave_kind::PIPELINE: record.calls->pipeline_drop ( record.native, each.object ); break;
+			case grave_kind::SURFACE: record.calls->surface_drop ( record.native, each.object ); break;
 
 		}
 

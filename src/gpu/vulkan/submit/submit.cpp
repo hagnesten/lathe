@@ -87,6 +87,13 @@ void gpu::vulkan_texture_use ( vulkan_device_state& state, vulkan_command_buffer
 
 }
 
+void gpu::vulkan_texture_settle ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_texture_object& texture ) {
+
+	if ( texture.sampled )
+		vulkan_texture_use ( state, list, texture, VULKAN_LAYOUT_SHADER_READ, VULKAN_STAGE_ALL_GRAPHICS | VULKAN_STAGE_COMPUTE_SHADER, VULKAN_ACCESS_SHADER_READ );
+
+}
+
 void gpu::vulkan_memory_fence ( vulkan_device_state& state, vulkan_command_buffer list, uint64_t stages_before, uint64_t access_before, uint64_t stages_after, uint64_t access_after ) {
 
 	vulkan_memory_barrier barrier;
@@ -144,6 +151,7 @@ void gpu::vulkan_slot_reset ( void* native, int32_t slot ) {
 
 	state.opened->calls.reset_command_pool ( state.opened->calls.device, used.pool, 0 );
 	used.used = 0;
+	state.current_slot = slot;
 
 }
 
@@ -193,10 +201,17 @@ uint64_t gpu::vulkan_commands_submit ( void* native, void* list ) {
 	vulkan_semaphore_submit_info signal;
 	vulkan_submit_info submit;
 
+	vulkan_semaphore_submit_info gate;
+
 	command.commands = commands;
 	signal.semaphore = state.timeline;
 	signal.value = ++state.submitted;
 	signal.stages = VULKAN_STAGE_ALL_COMMANDS;
+	gate.semaphore = state.timeline;
+	gate.value = state.gate;
+	gate.stages = VULKAN_STAGE_ALL_COMMANDS;
+	submit.wait_count = state.gate > 0 ? 1u : 0u;
+	submit.waits = &gate;
 	submit.command_count = 1;
 	submit.commands = &command;
 	submit.signal_count = 1;
@@ -277,6 +292,7 @@ void gpu::vulkan_copy_buffer_texture ( void* native, void* list, void* buffer_ob
 
 		vulkan_texture_use ( state, commands, image, VULKAN_LAYOUT_TRANSFER_TARGET, VULKAN_STAGE_TRANSFER, VULKAN_ACCESS_TRANSFER_WRITE );
 		state.opened->calls.command_copy_buffer_to_image ( commands, buffer.handle, image.image, VULKAN_LAYOUT_TRANSFER_TARGET, 1, &copy );
+		vulkan_texture_settle ( state, commands, image );
 
 	} else {
 
@@ -308,6 +324,7 @@ void gpu::vulkan_clear_texture ( void* native, void* list, void* texture_object,
 		depth.depth = value.depth;
 		depth.stencil = value.stencil;
 		state.opened->calls.command_clear_depth ( commands, image.image, VULKAN_LAYOUT_TRANSFER_TARGET, &depth, 1, &range );
+		vulkan_texture_settle ( state, commands, image );
 
 		return;
 
@@ -328,5 +345,6 @@ void gpu::vulkan_clear_texture ( void* native, void* list, void* texture_object,
 	}
 
 	state.opened->calls.command_clear_color ( commands, image.image, VULKAN_LAYOUT_TRANSFER_TARGET, &color, 1, &range );
+	vulkan_texture_settle ( state, commands, image );
 
 }

@@ -325,6 +325,7 @@ void* gpu::vulkan_texture_make ( void* native, const texture_desc& desc, const c
 	made->aspects = vulkan_aspects ( desc.pixels );
 	made->mips = desc.mips;
 	made->layers = desc.layers;
+	made->sampled = ( desc.uses & GPU_TEXTURE_SAMPLED ) != 0;
 	vulkan_name ( state, VULKAN_OBJECT_IMAGE, image, name );
 
 	return made;

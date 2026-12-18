@@ -192,8 +192,7 @@ void gpu::texture_destroy ( device on, texture which ) {
 	dead.object = found->native;
 	dead.frame = record->frame;
 
-	if ( !found->borrowed )
-		record->graves.push ( dead );
+	record->graves.push ( dead );
 
 	record->textures.remove ( which.value );
 

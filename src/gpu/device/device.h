@@ -130,7 +130,12 @@ namespace gpu {
 		BUFFER,
 		TEXTURE,
 		VIEW,
-		SAMPLER
+		SAMPLER,
+		SHADER,
+		LAYOUT,
+		SET,
+		PIPELINE,
+		SURFACE
 
 	};
 
@@ -156,6 +161,8 @@ namespace gpu {
 		void* native = nullptr;
 		uint64_t frame = 0;
 		bool open = false;
+		bool in_pass = false;
+		pipeline bound;
 
 	};
 
@@ -172,6 +179,11 @@ namespace gpu {
 		slots < view_record > views;
 		slots < sampler_record > samplers;
 		slots < commands_record > lists;
+		slots < shader_record > shaders;
+		slots < bind_layout_record > layouts;
+		slots < bind_set_record > sets;
+		slots < pipeline_record > pipelines;
+		slots < surface_record > surfaces;
 		stock::list < grave > graves;
 		stock::list < upload_chunk > uploads [ GPU_FRAMES_IN_FLIGHT ];
 		uint64_t ended_values [ GPU_FRAMES_IN_FLIGHT ] = { 0, 0 };

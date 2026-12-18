@@ -127,6 +127,56 @@ gpu::read ( device, readback, ticket, 0, into, size, true );
 | `copy_buffer`, `fill_buffer`, `copy_to_texture`, `copy_to_buffer`, `clear_texture` | Recorded copies and clears. Regions are checked against sizes, mips, layers, block alignment and parts. |
 | `read ( device, buffer, ticket, offset, into, size, wait )` | Takes bytes out of a readback buffer once the GPU has reached the ticket; never blocks unless asked |
 
+## Shaders and pipelines
+
+| Object | Made from | Notes |
+| --- | --- | --- |
+| `shader` | `shader_desc`: stage (`VERTEX`, `PIXEL`, `COMPUTE`), SPIR-V words, entry name | Words that do not start with the SPIR-V magic number are refused |
+| `bind_layout` | Up to 16 entries: slot, kind (`UNIFORM_BUFFER`, `STORAGE_BUFFER`, `SAMPLED_TEXTURE`, `STORAGE_TEXTURE`, `SAMPLER`), stages, count | |
+| `bind_set` | A layout and one `bind_item` per entry: a buffer range, a view or a sampler | Each item is checked against its entry's kind and the resource's uses. Sets come from descriptor pools of 256 sets that the layer adds as needed. |
+| `pipeline` | `pipeline_desc`: vertex and pixel shaders (or a compute shader), up to four bind layouts, draw data size (up to 128 bytes, in whole words), vertex streams and attributes, shape, culling, wireframe, up to eight color formats with blending each, a depth format with test, write and comparison, samples | `blend_alpha`, `blend_premultiplied` and `blend_add` give the common blend settings. Viewport, scissor, blend constants and stencil reference are set while drawing. |
+
+## Passes and draws
+
+```cpp
+gpu::pass_desc pass;
+
+pass.colors [ 0 ].target = gpu::texture_view ( device, picture );
+pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;
+pass.color_count = 1;
+pass.width = 1280;
+pass.height = 720;
+gpu::pass_begin ( list, pass );
+gpu::pipeline_set ( list, sprites );
+gpu::bind_set_use ( list, 0, frame_set );
+gpu::draw_data ( list, &constants, sizeof ( constants ) );
+gpu::draw ( list, 6, count );
+gpu::pass_end ( list );
+```
+
+A pass has up to eight color targets and a depth target, each with a load choice (`LOAD`, `CLEAR`, `DISCARD`), a store choice and a clear value, and optionally a view to resolve a multisampled target into. Passes use dynamic rendering, so there are no render pass objects. `pass_begin` sets the viewport and scissor to the whole pass.
+
+The layer keeps clip-space Y pointing up on every backend: the Vulkan backend flips its viewport, so a vertex at Y = -1 lands on the bottom row of the picture (proven by `gpu_triangle_lands_with_clip_space_y_up`).
+
+| Call | Does |
+| --- | --- |
+| `pipeline_set`, `bind_set_use`, `draw_data` | Bind sets must match the pipeline's layouts; draw data must fit its size |
+| `vertices_set`, `indices_set` | Buffers with vertex or index use; 16 or 32-bit indices |
+| `viewport_set`, `scissor_set` | In pixels from the top-left, like interface space |
+| `draw`, `draw_indexed`, `draw_indirect` | Only inside a pass with a pipeline set; indirect draws are checked against the buffer's size |
+| `dispatch` | Only outside a pass with a compute pipeline set |
+| `label_begin`, `label_end` | Named ranges that show up in capture tools |
+
+## Surfaces
+
+A `surface` shows pictures in a window. `surface_make` takes the window's native handle (`os::window_native_handle`) and a present mode: `SYNC` (wait for the display), `MAILBOX` (newest picture wins, no tearing), `IMMEDIATE` (may tear) or `ADAPTIVE`; a mode the display cannot do falls back to the nearest one, and `surface_mode` says which was given. It prefers an 8-bit sRGB format, or HDR10 when asked for and offered.
+
+Each frame, `surface_acquire` gives the texture to draw into, or no texture while the window is minimized. When the window's size has changed the swap chain is remade first, so the textures always match the window. Everything acquired in a frame is presented by `frame_end`. Rendering waits on the image's acquire through the device's timeline, so nothing writes an image the display is still showing.
+
+## The triangle
+
+`lathe --triangle` opens a window and draws a turning triangle with per-corner colors, showing the frame time and present mode in the title; Escape closes it. Its two shaders are built word by word with the SPIR-V builder in `src/shade/spirv/words` until the shader compiler emits SPIR-V; `lathe --triangle-shaders <folder>` writes them out, and both pass `spirv-val --target-env vulkan1.3`. `lathe --triangle --frames 2000` runs that many frames in a window kept behind the others without taking focus and prints the timing: on the development machine (RTX 4070, Release, mailbox) 0.132 ms a frame on average and 0.303 ms at the slowest.
+
 The layer keeps the current layout and last use of every image and puts the barriers in itself, so a copy after a clear or a read after a copy is always ordered. Buffers are ordered with memory barriers around each transfer, and every list ends with a barrier that makes its writes visible to the processor. Lists must be submitted in the order they were recorded; recording on several threads comes later.
 
 ## Tests
@@ -150,3 +200,7 @@ Every test that opens a device first takes the machine-wide lock `lathe_gpu`, tu
 | `gpu_depth_formats_clear_and_read_back` | Depth and stencil parts of each usable depth format |
 | `gpu_destroyed_objects_wait_for_the_gpu` | Destroyed handles are refused at once; their memory comes back after their frame |
 | `gpu_bad_resources_and_copies_are_refused` | Bad sizes, mips, cubes, compressed targets, overlapping and out-of-range copies, unaligned fills, submitted lists |
+| `gpu_triangle_lands_with_clip_space_y_up` | A triangle with a corner at (-1, -1) covers the bottom-left half of the picture and nothing above the diagonal |
+| `gpu_vertex_colors_blend_across_the_triangle` | Corner colors blend by barycentric weight to within two steps everywhere |
+| `gpu_drawing_refuses_misuse` | Bad SPIR-V, pipelines without the right shaders, draws outside a pass or before a pipeline, passes larger than their targets or inside another pass, oversized draw data, dispatches with a graphics pipeline |
+| `gpu_surface_presents_frames_to_a_hidden_window` | 36 frames acquired, drawn and presented to a hidden window, which is resized halfway; the swap chain follows the new size |
