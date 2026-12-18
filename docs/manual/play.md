@@ -45,6 +45,24 @@ The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_
 
 The sun casts shadows while its `shadows` is on. Before each 3D view is drawn, every solid is drawn once more from the sun into a 2048 by 2048 shadow map covering 60 meters around the camera and 200 meters along the sun; the view then looks each point up in it, nine samples a point for soft edges, with the point nudged a texel and a half along its surface and the depth given 6 cm of slack so lit surfaces do not shade themselves. A sun with no intensity casts none. Point and spot lights do not cast shadows yet.
 
+### Post effects
+
+![The room sample through a camera with post_3d: a filmic curve, bloom around the brightest surfaces and a soft vignette, with the camera's Post 3D fields in the Inspector](../media/post-3d.png)
+
+Every 3D view is lit into a half-float picture first, so light brighter than white is kept, and a finishing pass turns it into the picture on screen. Without more, the finishing pass only cuts light at white, which is the look of a camera with nothing on it. Add a `post_3d` to the camera's entity to shape it:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `exposure` | 0 | stops of light added (1 doubles, -1 halves) before anything else |
+| `tone` | neutral | the curve from light to screen: `none` cuts at white; `neutral` leaves everything below about 0.76 as it is and rolls highlights smoothly toward white, keeping hues; `filmic` is the ACES film fit, with more contrast and white reached at about 7 |
+| `bloom` | 0.3 | how strongly light above the threshold glows into its surroundings; 0 turns bloom off and skips its passes |
+| `bloom_threshold` | 1 | the brightness, after exposure, where glowing starts, with a soft knee half as wide |
+| `vignette` | 0 | how much the corners darken, 0 to 1 |
+| `saturation` | 1 | 0 is gray, above 1 more colorful |
+| `contrast` | 1 | spread around middle gray |
+
+Bloom halves the picture six times, adding the light of each level together on the way back up with a tent filter, so a small bright spot spreads into a wide, soft glow; the first step takes only what is above the threshold and clamps very bright single pixels so they do not flicker. The curves are computed the same way on the graphics card and on the processor (`graphics::post_tone`). Editor handles are drawn after the finishing pass, so the gizmos keep their colors whatever the camera does. The scene view in the editor shows the scene without the camera's effects; the Game view shows them.
+
 Point and spot lights add to the sun. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 64 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The lights go to the pixel shader in a storage buffer of 64 bytes each, beside the camera's push constants. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle) and a spot light (white, 12 m, a 50 degree cone aimed down at the middle), and the scene view marks them, showing a point light's range as three rings and a spot light's cone when it is selected.
 
 ### Models from files

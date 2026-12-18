@@ -10,6 +10,7 @@
 #include "graphics/glyphs/glyphs.h"
 #include "graphics/pictures/pictures.h"
 #include "graphics/meshes/meshes.h"
+#include "graphics/post/post.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -30,13 +31,16 @@ namespace graphics {
 		mesh_light over_light;
 		stock::list < mesh_item > over_items;
 		stock::list < mesh_line > over_lines;
+		post_settings post;
 
 	};
 
 	struct scene_target {
 
 		gpu::texture color;
+		gpu::texture light;
 		gpu::texture depth;
+		post_chain chain;
 		int32_t width = 0;
 		int32_t height = 0;
 		int64_t used = 0;
@@ -77,6 +81,7 @@ namespace graphics {
 		picture_cache pictures;
 		mesh_drawer meshes;
 		bool meshes_tried = false;
+		post_drawer post;
 		stock::list < scene_target > targets;
 		stock::list < scene_request > scenes;
 		int64_t frame = 0;

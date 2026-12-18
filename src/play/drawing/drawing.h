@@ -23,6 +23,7 @@ namespace play {
 		float near = 0.1f;
 		float far = 1000.0f;
 		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
+		graphics::post_settings post;
 
 	};
 
@@ -75,6 +76,8 @@ namespace play {
 	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
 
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
+
+	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );
 
 	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );
 

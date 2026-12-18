@@ -12,6 +12,10 @@
 #define TYPES_LIGHT_SUN 0u
 #define TYPES_LIGHT_POINT 1u
 #define TYPES_LIGHT_SPOT 2u
+#define TYPES_POST_3D_SIZE 28
+#define TYPES_POST_TONE_NONE 0u
+#define TYPES_POST_TONE_NEUTRAL 1u
+#define TYPES_POST_TONE_FILMIC 2u
 
 namespace world {
 
@@ -121,6 +125,7 @@ namespace world {
 		int32_t light_3d = TYPES_NONE;
 		int32_t model_3d = TYPES_NONE;
 		int32_t animation_3d = TYPES_NONE;
+		int32_t post_3d = TYPES_NONE;
 
 	};
 

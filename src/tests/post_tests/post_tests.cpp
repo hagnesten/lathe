@@ -1,0 +1,275 @@
+#include "tests/post_tests/post_tests.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "graphics/offscreen/offscreen.h"
+#include "play/drawing/drawing.h"
+#include "world/resources/resources.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::post_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const post_case& one = *static_cast < const post_case* > ( given );
+	graphics::scene_view view;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.post = one.post;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		view.clear [ c ] = one.clear [ c ];
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		view.light.sun [ c ] = c == 2 ? -1.0f : 0.0f;
+		view.light.sun_color [ c ] = 20.0f;
+		view.light.ambient [ c ] = 0.0f;
+
+	}
+
+	if ( one.ball ) {
+
+		graphics::mesh_item ball;
+
+		ball.shape = graphics::solid::SPHERE;
+		ball.model [ 0 ] = 0.3f;
+		ball.model [ 5 ] = 0.3f;
+		ball.model [ 10 ] = 0.3f;
+		view.items.push ( ball );
+
+	}
+
+	if ( one.handle ) {
+
+		graphics::mesh_item cube;
+
+		cube.color [ 1 ] = 0.5f;
+		cube.color [ 2 ] = 0.1f;
+		view.over_items.push ( cube );
+
+	}
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( POST_TESTS_SIZE ), static_cast < float > ( POST_TESTS_SIZE ) );
+
+}
+
+bool tests::post_draw ( check& report, gpu::device on, const post_case& one, stock::list < uint8_t >& pixels ) {
+
+	stock::text why;
+	post_case copy = one;
+	bool drawn = graphics::offscreen_draw ( on, POST_TESTS_SIZE, POST_TESTS_SIZE, nullptr, post_fill, &copy, pixels, why );
+
+	return report.expect ( drawn && pixels.count ( ) == POST_TESTS_SIZE * POST_TESTS_SIZE * 4, why.empty ( ) ? "the scene is drawn through the post passes" : why.get ( ) );
+
+}
+
+int32_t tests::post_at ( const stock::list < uint8_t >& pixels, int32_t x, int32_t y, int32_t channel ) {
+
+	return pixels [ ( y * POST_TESTS_SIZE + x ) * 4 + channel ];
+
+}
+
+void tests::post_tone_curves_bend_bright_light ( check& report ) {
+
+	const float black [ 3 ] = { 0.0f, 0.0f, 0.0f };
+	const float dim [ 3 ] = { 0.3f, 0.3f, 0.3f };
+	const float bright [ 3 ] = { 4.0f, 4.0f, 4.0f };
+	const float brighter [ 3 ] = { 16.0f, 16.0f, 16.0f };
+	float out [ 3 ] = { };
+	float more [ 3 ] = { };
+
+	graphics::post_tone ( POST_TONE_NONE, bright, out );
+	report.expect ( out [ 0 ] == 1.0f, "with no curve, light past one is cut off at white" );
+
+	graphics::post_tone ( POST_TONE_FILMIC, black, out );
+	report.expect ( out [ 0 ] == 0.0f, "the filmic curve keeps black black" );
+
+	const float brightest [ 3 ] = { 6.0f, 6.0f, 6.0f };
+	float most [ 3 ] = { };
+
+	graphics::post_tone ( POST_TONE_FILMIC, bright, out );
+	graphics::post_tone ( POST_TONE_FILMIC, brightest, more );
+	graphics::post_tone ( POST_TONE_FILMIC, brighter, most );
+	report.expect ( out [ 0 ] > 0.9f && out [ 0 ] < more [ 0 ] && more [ 0 ] < 1.0f && most [ 0 ] == 1.0f, "the filmic curve rolls bright light toward white, brighter still brighter, and reaches white past about seven" );
+
+	graphics::post_tone ( POST_TONE_NEUTRAL, dim, out );
+	report.expect ( stock::abs ( out [ 0 ] - 0.26f ) < 0.001f, "the neutral curve leaves dim light alone but for its small toe offset" );
+
+	graphics::post_tone ( POST_TONE_NEUTRAL, bright, out );
+	graphics::post_tone ( POST_TONE_NEUTRAL, brighter, more );
+	report.expect ( out [ 0 ] > 0.9f && out [ 0 ] < more [ 0 ] && more [ 0 ] <= 1.0f, "the neutral curve compresses only the highlights" );
+
+}
+
+void tests::post_tones_match_on_the_graphics_card ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	const float light [ 3 ] = { 4.0f, 0.5f, 0.1f };
+	const int32_t tones [ 3 ] = { POST_TONE_NONE, POST_TONE_NEUTRAL, POST_TONE_FILMIC };
+	const char* names [ 3 ] = { "none", "neutral", "filmic" };
+
+	for ( int32_t t = 0; t < 3; t++ ) {
+
+		post_case one;
+		stock::list < uint8_t > pixels;
+		float wanted [ 3 ] = { };
+
+		one.post.tone = tones [ t ];
+
+		for ( int32_t c = 0; c < 3; c++ )
+			one.clear [ c ] = light [ c ];
+
+		if ( !post_draw ( report, on, one, pixels ) )
+			break;
+
+		graphics::post_tone ( tones [ t ], light, wanted );
+
+		bool near = true;
+		stock::writer said;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			near = near && stock::abs ( post_at ( pixels, 3, 3, c ) - static_cast < int32_t > ( wanted [ c ] * 255.0f + 0.5f ) ) <= 2;
+
+		said.add ( "the " ).add ( names [ t ] ).add ( " curve on the graphics card gives what the processor's copy of it gives: " ).number ( post_at ( pixels, 3, 3, 0 ) ).letter ( ' ' ).number ( post_at ( pixels, 3, 3, 1 ) ).letter ( ' ' ).number ( post_at ( pixels, 3, 3, 2 ) );
+		report.expect ( near, said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+
+}
+
+void tests::post_exposure_scales_light ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > darker;
+	stock::list < uint8_t > lighter;
+
+	one.clear [ 0 ] = 0.5f;
+	one.post.exposure = -1.0f;
+
+	bool fine = post_draw ( report, on, one, darker );
+
+	one.post.exposure = 1.0f;
+	fine = fine && post_draw ( report, on, one, lighter );
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	report.expect ( stock::abs ( post_at ( darker, 5, 5, 0 ) - 64 ) <= 1, "one stop down halves the light" );
+	report.expect ( post_at ( lighter, 5, 5, 0 ) == 255, "one stop up doubles it, to white here" );
+
+}
+
+void tests::post_bloom_spreads_bright_light ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > glowing;
+
+	one.ball = true;
+
+	bool fine = post_draw ( report, on, one, plain );
+
+	one.post.bloom = 1.0f;
+	fine = fine && post_draw ( report, on, one, glowing );
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	stock::writer said;
+
+	said.add ( "a very bright ball glows past its edge with bloom: " ).number ( post_at ( plain, 23, 16, 0 ) ).add ( " without, " ).number ( post_at ( glowing, 23, 16, 0 ) ).add ( " with" );
+	report.expect ( post_at ( plain, 16, 16, 0 ) == 255 && post_at ( plain, 23, 16, 0 ) == 0 && post_at ( glowing, 23, 16, 0 ) > 8, said.get ( ) );
+	report.expect ( post_at ( glowing, 0, 0, 0 ) < post_at ( glowing, 23, 16, 0 ), "and the glow fades with distance" );
+
+}
+
+void tests::post_handles_skip_the_effects ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > plain;
+	stock::list < uint8_t > graded;
+
+	one.handle = true;
+
+	bool fine = post_draw ( report, on, one, plain );
+
+	one.post.exposure = -4.0f;
+	one.post.tone = POST_TONE_FILMIC;
+	one.post.vignette = 1.0f;
+	one.post.saturation = 0.0f;
+	fine = fine && post_draw ( report, on, one, graded );
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	bool same = true;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		same = same && stock::abs ( post_at ( plain, 16, 16, c ) - post_at ( graded, 16, 16, c ) ) <= 1;
+
+	report.expect ( same && post_at ( plain, 16, 16, 0 ) > post_at ( plain, 16, 16, 2 ) + 20, "editor handles are laid over the finished picture, untouched by exposure, curves and grading" );
+
+}
+
+void tests::post_settings_come_from_the_camera ( check& report ) {
+
+	world::world game;
+	lathe::camera_3d lens;
+	lathe::post_3d look;
+	play::drawing_eye eye;
+
+	world::world_start ( game );
+
+	world::entity camera = world::world_create ( game );
+	double at [ 3 ] = { 0.0, 0.0, 5.0 };
+
+	stock::bytes_copy ( world::world_add ( game, camera, game.types.position ), at, 24 );
+	stock::bytes_copy ( world::world_add ( game, camera, game.types.camera_3d ), &lens, sizeof ( lathe::camera_3d ) );
+	report.expect ( play::drawing_find_eye ( game, eye ) && graphics::post_plain ( eye.post ), "a camera without post_3d shows the scene as it is lit" );
+
+	look.exposure = 0.5f;
+	look.tone = lathe::POST_3D_FILMIC;
+	look.vignette = 7.0f;
+	stock::bytes_copy ( world::world_add ( game, camera, game.types.post_3d ), &look, sizeof ( lathe::post_3d ) );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.exposure == 0.5f && eye.post.tone == POST_TONE_FILMIC && eye.post.bloom == 0.3f && eye.post.vignette == 1.0f, "with post_3d its exposure, curve and bloom are used, out-of-range values held in range" );
+
+}
+
+void tests::post_tests ( suite& into ) {
+
+	into.add ( "post_tone_curves_bend_bright_light", post_tone_curves_bend_bright_light );
+	into.add ( "post_tones_match_on_the_graphics_card", post_tones_match_on_the_graphics_card );
+	into.add ( "post_exposure_scales_light", post_exposure_scales_light );
+	into.add ( "post_bloom_spreads_bright_light", post_bloom_spreads_bright_light );
+	into.add ( "post_handles_skip_the_effects", post_handles_skip_the_effects );
+	into.add ( "post_settings_come_from_the_camera", post_settings_come_from_the_camera );
+
+}

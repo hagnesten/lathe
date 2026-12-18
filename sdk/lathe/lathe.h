@@ -269,6 +269,26 @@ namespace lathe {
 
 	};
 
+	enum post_3d_tone : uint32_t {
+
+		POST_3D_NONE = 0,
+		POST_3D_NEUTRAL = 1,
+		POST_3D_FILMIC = 2
+
+	};
+
+	struct post_3d {
+
+		float exposure = 0.0f;
+		uint32_t tone = POST_3D_NEUTRAL;
+		float bloom = 0.3f;
+		float bloom_threshold = 1.0f;
+		float vignette = 0.0f;
+		float saturation = 1.0f;
+		float contrast = 1.0f;
+
+	};
+
 	struct tick {
 
 		double step = 0.0;

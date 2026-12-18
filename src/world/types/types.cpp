@@ -3,6 +3,7 @@
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 
 int32_t world::field_size ( field_kind kind ) {
 
@@ -574,6 +575,27 @@ void world::types_builtin_components ( type_registry& registry ) {
 	animation_3d.defaults [ 20 ] = 1;
 	animation_3d.defaults [ 21 ] = 1;
 	types_add ( registry, stock::move ( animation_3d ), registry.animation_3d, why );
+
+	type_record post_3d = add ( "post_3d", type_clock::TICK, TYPES_POST_3D_SIZE, 4, registry.post_3d );
+	uint32_t neutral = TYPES_POST_TONE_NEUTRAL;
+
+	post_3d.fields.push ( field_make ( "exposure", field_kind::FLOAT32, 0 ) );
+	post_3d.fields.push ( field_make ( "tone", field_kind::UINT32, 4 ) );
+	post_3d.fields.back ( ).names.push ( stock::text ( "none" ) );
+	post_3d.fields.back ( ).names.push ( stock::text ( "neutral" ) );
+	post_3d.fields.back ( ).names.push ( stock::text ( "filmic" ) );
+	post_3d.fields.push ( field_make ( "bloom", field_kind::FLOAT32, 8 ) );
+	post_3d.fields.push ( field_make ( "bloom_threshold", field_kind::FLOAT32, 12 ) );
+	post_3d.fields.push ( field_make ( "vignette", field_kind::FLOAT32, 16 ) );
+	post_3d.fields.push ( field_make ( "saturation", field_kind::FLOAT32, 20 ) );
+	post_3d.fields.push ( field_make ( "contrast", field_kind::FLOAT32, 24 ) );
+	post_3d.defaults.fill ( TYPES_POST_3D_SIZE, 0 );
+	stock::bytes_copy ( post_3d.defaults.data ( ) + 4, &neutral, 4 );
+	types_put_float ( post_3d.defaults, 8, 0.3f );
+	types_put_float ( post_3d.defaults, 12, 1.0f );
+	types_put_float ( post_3d.defaults, 20, 1.0f );
+	types_put_float ( post_3d.defaults, 24, 1.0f );
+	types_add ( registry, stock::move ( post_3d ), registry.post_3d, why );
 
 }
 

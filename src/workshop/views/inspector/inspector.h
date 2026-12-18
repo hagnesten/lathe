@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
-#define INSPECTOR_NAME_WIDTH 104.0f
+#define INSPECTOR_NAME_WIDTH 136.0f
 #define INSPECTOR_HEADER 28.0f
 #define INSPECTOR_SECTION_GAP 1.0f
 #define INSPECTOR_ROW_GAP 2.0f

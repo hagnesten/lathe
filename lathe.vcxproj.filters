@@ -373,6 +373,9 @@
     <Filter Include="src\graphics\pictures">
       <UniqueIdentifier>{B3BDFCB2-67BA-55FD-DA0B-C9287B24B5BF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\post">
+      <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
     </Filter>
@@ -1294,6 +1297,9 @@
     <Filter Include="src\tests\png_tests">
       <UniqueIdentifier>{71AB0460-C4AE-38E3-1563-F57CE9533EDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\post_tests">
+      <UniqueIdentifier>{54CB2BA5-145D-EDF2-74FE-1D32767CF261}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
@@ -1853,6 +1859,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
       <Filter>src\graphics\pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\post\post.cpp">
+      <Filter>src\graphics\post</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
@@ -2589,6 +2598,9 @@
     <ClCompile Include="src\tests\png_tests\png_tests.cpp">
       <Filter>src\tests\png_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\post_tests\post_tests.cpp">
+      <Filter>src\tests\post_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
@@ -3160,6 +3172,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\pictures\pictures.h">
       <Filter>src\graphics\pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\post\post.h">
+      <Filter>src\graphics\post</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
@@ -3961,6 +3976,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\png_tests\png_tests.h">
       <Filter>src\tests\png_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\post_tests\post_tests.h">
+      <Filter>src\tests\post_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>

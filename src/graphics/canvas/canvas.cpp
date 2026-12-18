@@ -44,6 +44,9 @@ void graphics::canvas_stop ( canvas& paint ) {
 	if ( paint.meshes.pipeline.value )
 		meshes_end ( paint.meshes );
 
+	if ( paint.post.finish_pipeline.value )
+		post_end ( paint.post );
+
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
@@ -380,12 +383,14 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 
 		paint.meshes_tried = true;
 
-		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA8_UNORM, gpu::format::D32_FLOAT ) )
+		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT ) )
 			paint.problem = paint.meshes.problem;
+		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
+			paint.problem = paint.post.problem;
 
 	}
 
-	if ( !paint.meshes.pipeline.value )
+	if ( !paint.meshes.pipeline.value || !paint.post.finish_pipeline.value )
 		return false;
 
 	int32_t target = canvas_target ( paint, pixels_wide, pixels_high );
@@ -424,6 +429,7 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height )
 		return -1;
 
 	gpu::texture_desc color;
+	gpu::texture_desc light;
 	gpu::texture_desc depth;
 	scene_target made;
 
@@ -432,21 +438,26 @@ int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height )
 	color.pixels = gpu::format::RGBA8_UNORM;
 	color.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
 	color.name = "scene color";
+	light = color;
+	light.pixels = gpu::format::RGBA16_FLOAT;
+	light.name = "scene light";
 	depth.width = width;
 	depth.height = height;
 	depth.pixels = gpu::format::D32_FLOAT;
 	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
 	depth.name = "scene depth";
 	made.color = gpu::texture_make ( paint.on, color );
+	made.light = gpu::texture_make ( paint.on, light );
 	made.depth = gpu::texture_make ( paint.on, depth );
 	made.width = width;
 	made.height = height;
 	made.used = paint.frame;
 	made.taken = true;
 
-	if ( !made.color.value || !made.depth.value ) {
+	if ( !made.color.value || !made.light.value || !made.depth.value ) {
 
 		gpu::texture_destroy ( paint.on, made.color );
+		gpu::texture_destroy ( paint.on, made.light );
 		gpu::texture_destroy ( paint.on, made.depth );
 
 		return -1;
@@ -480,7 +491,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !fine )
 			break;
 
-		const scene_target& target = paint.targets [ request.target ];
+		scene_target& target = paint.targets [ request.target ];
 		gpu::pass_desc pass;
 		mesh_light light = request.view.light;
 
@@ -489,7 +500,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !fine )
 			break;
 
-		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.color );
+		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.light );
 
 		for ( int32_t c = 0; c < 4; c++ )
 			pass.colors [ 0 ].clear.real [ c ] = request.view.clear [ c ];
@@ -510,10 +521,24 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
 		gpu::pass_end ( list );
 
+		bool glowing = request.view.post.bloom > 0.0f;
+
+		if ( fine && glowing )
+			fine = post_bloom ( paint.post, list, target.light, target.width, target.height, target.chain, request.view.post );
+		else if ( !glowing && target.chain.count > 0 )
+			post_chain_drop ( paint.post, target.chain );
+
+		fine = fine && post_finish ( paint.post, list, target.light, glowing ? target.chain.levels [ 0 ] : gpu::texture ( ), target.color, target.width, target.height, request.view.post );
+
 		if ( !fine || ( request.view.over_items.empty ( ) && request.view.over_lines.empty ( ) ) )
 			continue;
 
-		pass.colors [ 0 ].load = gpu::load_choice::LOAD;
+		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.light );
+		pass.colors [ 0 ].load = gpu::load_choice::CLEAR;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			pass.colors [ 0 ].clear.real [ c ] = 0.0f;
+
 		pass.name = "scene handles";
 		fine = gpu::pass_begin ( list, pass );
 
@@ -524,6 +549,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		gpu::scissor_set ( list, 0, 0, target.width, target.height );
 		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.over_light, request.view.over_items.data ( ), request.view.over_items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.over_lines.data ( ), request.view.over_lines.count ( ) );
 		gpu::pass_end ( list );
+		fine = fine && post_over ( paint.post, list, target.light, target.color, target.width, target.height );
 
 	}
 
@@ -544,7 +570,9 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 		sprites_forget ( paint.sprites, one.color );
 		gpu::texture_destroy ( paint.on, one.color );
+		gpu::texture_destroy ( paint.on, one.light );
 		gpu::texture_destroy ( paint.on, one.depth );
+		post_chain_drop ( paint.post, one.chain );
 		paint.targets.remove ( i );
 
 	}

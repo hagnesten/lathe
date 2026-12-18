@@ -248,6 +248,11 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 			for ( int32_t i = 0; i < 4; i++ )
 				out.background [ i ] = values [ 3 + i ];
 
+			out.post = graphics::post_settings ( );
+
+			if ( in.types.post_3d >= 0 && world::world_has ( in, one, in.types.post_3d ) )
+				drawing_post_read ( world::world_read ( in, one, in.types.post_3d ), out.post );
+
 			best = key;
 			any = true;
 
@@ -256,6 +261,26 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 	}
 
 	return any;
+
+}
+
+void play::drawing_post_read ( const uint8_t* cell, graphics::post_settings& out ) {
+
+	float values [ 7 ] = { };
+	uint32_t tone = 0;
+
+	if ( !cell )
+		return;
+
+	stock::bytes_copy ( values, cell, TYPES_POST_3D_SIZE );
+	stock::bytes_copy ( &tone, cell + 4, 4 );
+	out.exposure = stock::clamp ( values [ 0 ], -16.0f, 16.0f );
+	out.tone = tone <= TYPES_POST_TONE_FILMIC ? static_cast < int32_t > ( tone ) : POST_TONE_NONE;
+	out.bloom = stock::clamp ( values [ 2 ], 0.0f, 16.0f );
+	out.bloom_threshold = stock::max ( values [ 3 ], 0.0f );
+	out.vignette = stock::clamp ( values [ 4 ], 0.0f, 1.0f );
+	out.saturation = stock::clamp ( values [ 5 ], 0.0f, 4.0f );
+	out.contrast = stock::clamp ( values [ 6 ], 0.0f, 4.0f );
 
 }
 
@@ -281,6 +306,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	for ( int32_t i = 0; i < 4; i++ )
 		out.clear [ i ] = eye.background [ i ];
 
+	out.post = eye.post;
 	drawing_light ( in, eye.place, out.light );
 	drawing_meshes_gather ( in, eye.place, out.items );
 
