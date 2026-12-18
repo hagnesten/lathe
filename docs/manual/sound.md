@@ -41,3 +41,51 @@ The stream watches the system's device list. When the preferred device changes t
 ### Tests
 
 `sound_devices_list_with_names_and_formats`, `sound_output_asks_for_frames_while_running` and `sound_open_refuses_unknown_devices`. The output test opens the preferred output, feeds it silence for a fifth of a second and checks that frames were asked for, that stopping stops the requests and that starting again resumes them. It never makes a sound, and it reports itself skipped on a machine with no output device. No test opens a microphone.
+
+## Mixer
+
+`src/sound/mixing/mixer` (namespace `sound`). One call renders frames, and that call is the only place sound is computed, so it runs the same from the device thread or a test.
+
+```cpp
+sound::mixer mix;
+sound::clip shot;
+sound::voice_settings how;
+
+mix.start ( sound::mixer_settings ( ) );
+how.pan = -0.3f;
+sound::voice_id id = mix.play ( shot, how );
+mix.mix ( frames, count );
+```
+
+| Piece | Holds |
+| --- | --- |
+| `sources/clip` | Decoded samples as one plane per channel, the rate, optional loop points. A clip counts the voices using it and must outlive them. |
+| `mixing/voice` | A playing clip: start time in output frames, position as 32.32 fixed point, gain, pan or a full channel matrix, pitch, looping, fades as linear ramps |
+| `mixing/mixer` | The voice pool, real and virtual voices, buses, the master limiter, `mix` and `mix_planes` |
+| `mixing/command_queue` | The ring every change travels through to the mixing thread |
+| `mixing/resampler` | Windowed-sinc (32 taps, Kaiser window, 256 interpolated phases, a narrower kernel when pitched up) and cubic resampling |
+| `mixing/levels` | Decibels and gain, the equal-power pan law, default channel matrices |
+| `effects/limiter` | The master limiter: a lookahead peak window with a smoothed gain, so output never passes the ceiling |
+
+| Call | Does |
+| --- | --- |
+| `start ( settings )`, `finish ( )` | Sets up channels (up to 8), rate, voice and bus counts, block size and the limiter; everything is allocated here |
+| `play ( clip, how )`, `play_matrix ( clip, how, gains )` | Starts a voice and gives its id. `how` holds volume, pan, pitch, looping, priority, bus, `start_at` (an output frame, so starts are sample-accurate), offset and fade-in. |
+| `stop`, `pause`, `resume` | Each takes a fade length in frames; a paused voice keeps its place |
+| `seek`, `set_volume`, `set_pan`, `set_matrix`, `set_pitch`, `set_looping`, `set_priority` | Changes take effect at the start of the next block |
+| `playing`, `is_real`, `position` | What a voice is doing, readable from any thread |
+| `open_bus ( parent )`, `set_bus_gain`, `set_bus_mute`, `set_bus_solo`, `set_bus_send`, `set_bus_insert` | Buses form a tree under the master (bus 0). A send adds a share of one bus to another; a send that would make a loop is refused and counted. Inserts are effect functions run on a bus's planes. |
+| `mix ( frames, count )`, `mix_planes ( planes, count )` | Renders interleaved or planar float frames |
+| `counts ( )`, `now ( )`, `latency ( )` | Playing, real and virtual voices, refused commands, the limiter's gain, the output clock, the limiter's lookahead |
+
+**Threads.** Every call except `mix` only checks its arguments and puts a command into a lock-free queue; `mix` takes the commands at the start of each block. `mix` never allocates, never waits on a lock and never touches files.
+
+**Real and virtual voices.** Up to `real_voices` voices are mixed; the rest become virtual. A virtual voice keeps moving silently, so when there is room again it comes back at exactly the place it would have been. Voices are ranked by priority, then by loudness; a voice changing between real and virtual fades over 64 frames.
+
+**Resampling.** A clip at another rate than the output, or a pitched voice, goes through the resampler. Measured round trip of a 50 Hz to 15 kHz sweep from 44.1 kHz to 48 kHz and back: 86.9 dB signal to noise. Cubic resampling is there for voices where cost matters more than quality.
+
+**Cost.** 512 looping, pitched voices with cubic resampling, stereo at 48 kHz: 5.7% of one core in a Debug build on the development machine (the budget is 20%).
+
+### Mixer tests
+
+`levels_match_known_values`, `pan_law_keeps_power_constant`, `mixer_one_sine_equals_two_at_half_gain`, `mixer_voice_is_silent_before_its_start_sample`, `mixer_pan_keeps_output_power`, `mixer_loops_without_a_seam`, `mixer_fades_move_in_bounded_steps`, `mixer_pause_holds_the_position_and_resume_continues`, `mixer_seek_moves_to_the_frame`, `mixer_virtual_voice_returns_at_the_right_position`, `mixer_limiter_holds_the_peak`, `mixer_buses_apply_gain_mute_solo_and_sends`, `mixer_refuses_send_cycles_and_bad_voices`, `mixer_pitch_moves_through_the_clip_faster`, `mixer_mix_never_allocates`, `mixer_queue_keeps_order_across_threads`, `resampler_round_trip_keeps_a_sweep_clean`, `mixer_cost_is_measured`. All render to memory; none makes a sound.

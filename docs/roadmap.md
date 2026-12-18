@@ -47,6 +47,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Data formats: JSON, CSV, INI, XML, the line format for scenes | Not started |
 | Unicode tables | Not started |
 | Sound device: device lists, output and input streams, latency, device-change notices | Done |
+| Mixer: voices, real and virtual voices, buses, sends, limiter, resampling, command queue | Done |
+| Mixer: WAV, effects, streaming voices, synthesis, `lathe tone` | Not started |
 | Gamepads, sockets | Not started |
 | Pictures: layouts, sRGB, alpha, flips, turns, crops, resize filters, mip chains | Done |
 | Image formats: BMP and TGA, read and written | Done |

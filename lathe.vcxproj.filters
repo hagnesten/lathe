@@ -301,6 +301,39 @@
     <Filter Include="src\shade\types">
       <UniqueIdentifier>{78DACC19-C7AF-5E57-875A-969B3F57F61A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound">
+      <UniqueIdentifier>{B52E55D9-4E66-7D1C-B5F1-C5E2C2AB4CAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects">
+      <UniqueIdentifier>{E2036E38-0DFE-47C6-A730-7FD06252D5FD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\effects\limiter">
+      <UniqueIdentifier>{C64F043C-CACE-C7C6-1D1E-B95EF4F0A655}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing">
+      <UniqueIdentifier>{0A65D10A-EC20-603C-9FB6-27CA3A83B017}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\command_queue">
+      <UniqueIdentifier>{AA12B559-3108-425C-392B-E67660982229}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\levels">
+      <UniqueIdentifier>{430B963D-996A-A3DA-86E7-254B7905E909}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\mixer">
+      <UniqueIdentifier>{08939244-DF69-1019-8ED7-114779033A8A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\resampler">
+      <UniqueIdentifier>{ADD3AC6A-1B1C-FF01-64D0-942195BDE80E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\voice">
+      <UniqueIdentifier>{3FE4EACB-59FB-EFF6-79E2-BFAA1DC59041}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources">
+      <UniqueIdentifier>{6578AF08-674B-D0FD-274D-7FC8E02637E2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\sources\clip">
+      <UniqueIdentifier>{261A2602-C09C-85DA-500F-23BB21175214}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
     </Filter>
@@ -472,6 +505,9 @@
     <Filter Include="src\tests\memory_tests">
       <UniqueIdentifier>{E586556E-E443-86A5-1B26-997801B8E714}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\mixer_tests">
+      <UniqueIdentifier>{18998480-5599-F0A2-AE73-8A5FCA60B0D8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\numbers_tests">
       <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
     </Filter>
@@ -498,6 +534,9 @@
     </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\sound_tools">
+      <UniqueIdentifier>{3C3C2A9E-7431-DED3-1CB2-212CCF6CAD9A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\spawn_tests">
       <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
@@ -717,6 +756,27 @@
     <ClCompile Include="src\shade\types\types.cpp">
       <Filter>src\shade\types</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\effects\limiter\limiter.cpp">
+      <Filter>src\sound\effects\limiter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp">
+      <Filter>src\sound\mixing\command_queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\levels\levels.cpp">
+      <Filter>src\sound\mixing\levels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\mixer\mixer.cpp">
+      <Filter>src\sound\mixing\mixer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\resampler\resampler.cpp">
+      <Filter>src\sound\mixing\resampler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\voice\voice.cpp">
+      <Filter>src\sound\mixing\voice</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\sources\clip\clip.cpp">
+      <Filter>src\sound\sources\clip</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
       <Filter>src\stock\codecs\adler</Filter>
     </ClCompile>
@@ -837,6 +897,9 @@
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
       <Filter>src\tests\memory_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp">
+      <Filter>src\tests\mixer_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
       <Filter>src\tests\numbers_tests</Filter>
     </ClCompile>
@@ -863,6 +926,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\sound_tools\sound_tools.cpp">
+      <Filter>src\tests\sound_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
       <Filter>src\tests\spawn_tests</Filter>
@@ -1112,6 +1178,27 @@
     <ClInclude Include="src\shade\types\types.h">
       <Filter>src\shade\types</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\effects\limiter\limiter.h">
+      <Filter>src\sound\effects\limiter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\command_queue\command_queue.h">
+      <Filter>src\sound\mixing\command_queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\levels\levels.h">
+      <Filter>src\sound\mixing\levels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\mixer\mixer.h">
+      <Filter>src\sound\mixing\mixer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\resampler\resampler.h">
+      <Filter>src\sound\mixing\resampler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\voice\voice.h">
+      <Filter>src\sound\mixing\voice</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\sources\clip\clip.h">
+      <Filter>src\sound\sources\clip</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\adler\adler.h">
       <Filter>src\stock\codecs\adler</Filter>
     </ClInclude>
@@ -1253,6 +1340,9 @@
     <ClInclude Include="src\tests\memory_tests\memory_tests.h">
       <Filter>src\tests\memory_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\mixer_tests\mixer_tests.h">
+      <Filter>src\tests\mixer_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
       <Filter>src\tests\numbers_tests</Filter>
     </ClInclude>
@@ -1279,6 +1369,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sound_tools\sound_tools.h">
+      <Filter>src\tests\sound_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
       <Filter>src\tests\spawn_tests</Filter>

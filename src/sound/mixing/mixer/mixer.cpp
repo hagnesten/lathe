@@ -1,0 +1,1476 @@
+#include "sound/mixing/mixer/mixer.h"
+#include "sound/mixing/levels/levels.h"
+#include "sound/mixing/resampler/resampler.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/math/scalar/scalar.h"
+
+bool sound::voice_id::valid ( ) const {
+
+	return slot != MIXER_NO_SLOT;
+
+}
+
+sound::mixer::~mixer ( ) {
+
+	finish ( );
+
+}
+
+bool sound::mixer::start ( const mixer_settings& wanted ) {
+
+	finish ( );
+
+	if ( wanted.channels < 1 || wanted.channels > MIXER_CHANNELS_MOST || wanted.sample_rate < 8000 || wanted.sample_rate > 768000 )
+		return false;
+
+	if ( wanted.voices < 1 || wanted.voices > 131071 || wanted.real_voices < 1 || wanted.real_voices > wanted.voices )
+		return false;
+
+	if ( wanted.buses < 1 || wanted.buses > MIXER_BUSES_MOST || wanted.block_frames < 16 || wanted.block_frames > MIXER_BLOCK_MOST || wanted.commands < 16 )
+		return false;
+
+	settings = wanted;
+	resampler_prepare ( );
+
+	int32_t block = settings.block_frames;
+	int32_t lookahead = settings.limiter_frames < 0 ? settings.sample_rate / 1000 : settings.limiter_frames;
+
+	scratch_room = block * VOICE_STEP_MOST + RESAMPLER_BEFORE + RESAMPLER_AFTER + 8;
+
+	int64_t floats = static_cast < int64_t > ( settings.buses ) * settings.channels * block + static_cast < int64_t > ( VOICE_CHANNELS_MOST ) * ( scratch_room + block ) + block;
+
+	voices = static_cast < voice* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( voice ), stock::memory_tag::SOUND ) );
+	reports = static_cast < voice_report* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( voice_report ), stock::memory_tag::SOUND ) );
+	buses = static_cast < bus* > ( stock::allocate ( static_cast < int64_t > ( settings.buses ) * sizeof ( bus ), stock::memory_tag::SOUND ) );
+	order = static_cast < int32_t* > ( stock::allocate ( static_cast < int64_t > ( settings.buses ) * sizeof ( int32_t ), stock::memory_tag::SOUND ) );
+	keys = static_cast < uint64_t* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( uint64_t ), stock::memory_tag::SOUND ) );
+	lineup = static_cast < int32_t* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( int32_t ), stock::memory_tag::SOUND ) );
+	memory = static_cast < float* > ( stock::allocate_zeroed ( floats * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
+
+	for ( int32_t i = 0; i < settings.voices; i++ ) {
+
+		stock::construct < voice > ( voices + i );
+		stock::construct < voice_report > ( reports + i );
+
+	}
+
+	float* next = memory;
+
+	for ( int32_t i = 0; i < settings.buses; i++ ) {
+
+		stock::construct < bus > ( buses + i );
+
+		for ( int32_t c = 0; c < settings.channels; c++ ) {
+
+			buses [ i ].planes [ c ] = next;
+			next += block;
+
+		}
+
+	}
+
+	for ( int32_t c = 0; c < VOICE_CHANNELS_MOST; c++ ) {
+
+		scratch [ c ] = next;
+		next += scratch_room;
+
+	}
+
+	for ( int32_t c = 0; c < VOICE_CHANNELS_MOST; c++ ) {
+
+		staged [ c ] = next;
+		next += block;
+
+	}
+
+	envelope = next;
+	buses [ MIXER_MASTER ].open = true;
+	buses [ MIXER_MASTER ].level.set ( 1.0f );
+	buses_opened.store ( 1 );
+	cursor.store ( 0 );
+	clock = 0;
+	order_stale = true;
+	solo_any = false;
+	clock_shown.store ( 0 );
+	playing_shown.store ( 0 );
+	real_shown.store ( 0 );
+	refused_shown.store ( 0 );
+	limiter_shown.store ( stock::float_bits ( 1.0f ) );
+
+	if ( !master.make ( settings.channels, lookahead, settings.sample_rate, settings.limiter_ceiling, settings.limiter_release ) || !commands.make ( settings.commands ) ) {
+
+		finish ( );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void sound::mixer::finish ( ) {
+
+	if ( voices )
+		for ( int32_t i = 0; i < settings.voices; i++ )
+			end_voice ( i );
+
+	stock::release ( voices );
+	stock::release ( reports );
+	stock::release ( buses );
+	stock::release ( order );
+	stock::release ( keys );
+	stock::release ( lineup );
+	stock::release ( memory );
+	voices = nullptr;
+	reports = nullptr;
+	buses = nullptr;
+	order = nullptr;
+	keys = nullptr;
+	lineup = nullptr;
+	memory = nullptr;
+	envelope = nullptr;
+	order_count = 0;
+
+	for ( int32_t c = 0; c < VOICE_CHANNELS_MOST; c++ ) {
+
+		scratch [ c ] = nullptr;
+		staged [ c ] = nullptr;
+
+	}
+
+	master.clear ( );
+	commands.clear ( );
+
+}
+
+bool sound::mixer::started ( ) const {
+
+	return voices != nullptr;
+
+}
+
+sound::voice_id sound::mixer::play ( const clip& source, const voice_settings& how ) {
+
+	return launch ( source, how, nullptr );
+
+}
+
+sound::voice_id sound::mixer::play_matrix ( const clip& source, const voice_settings& how, const float* gains ) {
+
+	return launch ( source, how, gains );
+
+}
+
+sound::voice_id sound::mixer::launch ( const clip& source, const voice_settings& how, const float* gains ) {
+
+	voice_id made;
+
+	if ( !started ( ) || !source.samples || source.channels < 1 || source.channels > VOICE_CHANNELS_MOST || source.frames < 1 || source.sample_rate < 1 )
+		return made;
+
+	if ( how.offset < 0 || !( how.pitch > 0.0f ) || !( how.volume >= 0.0f ) )
+		return made;
+
+	uint32_t begin = cursor.load ( );
+
+	for ( int32_t tries = 0; tries < settings.voices; tries++ ) {
+
+		uint32_t slot = ( begin + static_cast < uint32_t > ( tries ) ) % static_cast < uint32_t > ( settings.voices );
+		int32_t open = 0;
+
+		if ( !reports [ slot ].taken.swap_if ( open, 1 ) )
+			continue;
+
+		uint32_t generation = reports [ slot ].generation.load ( ) + 1;
+
+		if ( generation == 0 )
+			generation = 1;
+
+		reports [ slot ].generation.store ( generation );
+		reports [ slot ].position.store ( how.offset );
+		reports [ slot ].real.store ( 0 );
+		cursor.store ( slot + 1 );
+
+		mixer_command command;
+
+		command.order = mixer_order::PLAY;
+		command.slot = static_cast < int32_t > ( slot );
+		command.generation = generation;
+		command.thing = &source;
+		command.how = how;
+
+		if ( gains ) {
+
+			command.has_matrix = true;
+
+			for ( int32_t i = 0; i < source.channels * settings.channels; i++ )
+				command.matrix [ i ] = gains [ i ];
+
+		}
+
+		source.users.add ( 1 );
+
+		if ( !send ( command ) ) {
+
+			source.users.subtract ( 1 );
+			reports [ slot ].taken.store ( 0 );
+
+			return made;
+
+		}
+
+		made.slot = slot;
+		made.generation = generation;
+
+		return made;
+
+	}
+
+	return made;
+
+}
+
+bool sound::mixer::send ( const mixer_command& command ) {
+
+	if ( !started ( ) )
+		return false;
+
+	return commands.push ( command );
+
+}
+
+bool sound::mixer::voice_command ( voice_id which, mixer_order what, int32_t number, int32_t frames, int64_t at, float value ) {
+
+	if ( !playing ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = what;
+	command.slot = static_cast < int32_t > ( which.slot );
+	command.generation = which.generation;
+	command.number = number;
+	command.frames = frames;
+	command.at = at;
+	command.value = value;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::stop ( voice_id which, int32_t fade_frames ) {
+
+	return voice_command ( which, mixer_order::STOP, 0, fade_frames, 0, 0.0f );
+
+}
+
+bool sound::mixer::pause ( voice_id which, int32_t fade_frames ) {
+
+	return voice_command ( which, mixer_order::PAUSE, 0, fade_frames, 0, 0.0f );
+
+}
+
+bool sound::mixer::resume ( voice_id which, int32_t fade_frames ) {
+
+	return voice_command ( which, mixer_order::RESUME, 0, fade_frames, 0, 0.0f );
+
+}
+
+bool sound::mixer::seek ( voice_id which, int64_t frame ) {
+
+	return frame >= 0 && voice_command ( which, mixer_order::SEEK, 0, 0, frame, 0.0f );
+
+}
+
+bool sound::mixer::set_volume ( voice_id which, float volume, int32_t fade_frames ) {
+
+	return volume >= 0.0f && voice_command ( which, mixer_order::VOLUME, 0, fade_frames, 0, volume );
+
+}
+
+bool sound::mixer::set_pan ( voice_id which, float pan ) {
+
+	return pan >= -1.0f && pan <= 1.0f && voice_command ( which, mixer_order::PAN, 0, 0, 0, pan );
+
+}
+
+bool sound::mixer::set_matrix ( voice_id which, const float* gains ) {
+
+	if ( !gains || !playing ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::MATRIX;
+	command.slot = static_cast < int32_t > ( which.slot );
+	command.generation = which.generation;
+	command.has_matrix = true;
+
+	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
+		command.matrix [ i ] = gains [ i ];
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_pitch ( voice_id which, float pitch ) {
+
+	return pitch > 0.0f && voice_command ( which, mixer_order::PITCH, 0, 0, 0, pitch );
+
+}
+
+bool sound::mixer::set_looping ( voice_id which, bool looping ) {
+
+	return voice_command ( which, mixer_order::LOOPING, looping ? 1 : 0, 0, 0, 0.0f );
+
+}
+
+bool sound::mixer::set_priority ( voice_id which, int32_t priority ) {
+
+	return voice_command ( which, mixer_order::PRIORITY, priority, 0, 0, 0.0f );
+
+}
+
+bool sound::mixer::playing ( voice_id which ) const {
+
+	if ( !started ( ) || !which.valid ( ) || which.slot >= static_cast < uint32_t > ( settings.voices ) )
+		return false;
+
+	return reports [ which.slot ].taken.load ( ) != 0 && reports [ which.slot ].generation.load ( ) == which.generation;
+
+}
+
+bool sound::mixer::is_real ( voice_id which ) const {
+
+	return playing ( which ) && reports [ which.slot ].real.load ( ) != 0;
+
+}
+
+int64_t sound::mixer::position ( voice_id which ) const {
+
+	return playing ( which ) ? reports [ which.slot ].position.load ( ) : -1;
+
+}
+
+int32_t sound::mixer::open_bus ( int32_t parent ) {
+
+	if ( !started ( ) )
+		return -1;
+
+	for ( ;; ) {
+
+		int32_t made = buses_opened.load ( );
+
+		if ( made >= settings.buses || parent < 0 || parent >= made )
+			return -1;
+
+		if ( !buses_opened.swap_if ( made, made + 1 ) )
+			continue;
+
+		mixer_command command;
+
+		command.order = mixer_order::BUS_OPEN;
+		command.slot = made;
+		command.number = parent;
+
+		return send ( command ) ? made : -1;
+
+	}
+
+}
+
+bool sound::mixer::set_bus_gain ( int32_t which, float gain, int32_t fade_frames ) {
+
+	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) || !( gain >= 0.0f ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_GAIN;
+	command.slot = which;
+	command.frames = fade_frames;
+	command.value = gain;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_bus_mute ( int32_t which, bool mute ) {
+
+	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_MUTE;
+	command.slot = which;
+	command.number = mute ? 1 : 0;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_bus_solo ( int32_t which, bool solo ) {
+
+	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_SOLO;
+	command.slot = which;
+	command.number = solo ? 1 : 0;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_bus_send ( int32_t from, int32_t place, int32_t to, float level, int32_t fade_frames ) {
+
+	int32_t opened = started ( ) ? buses_opened.load ( ) : 0;
+
+	if ( from < 0 || from >= opened || place < 0 || place >= MIXER_SENDS_MOST || to >= opened || to == from || !( level >= 0.0f ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_SEND;
+	command.slot = from;
+	command.number = place;
+	command.at = to;
+	command.frames = fade_frames;
+	command.value = level;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, insert_run run, void* state ) {
+
+	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) || place < 0 || place >= MIXER_INSERTS_MOST )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_INSERT;
+	command.slot = which;
+	command.number = place;
+	command.run = run;
+	command.thing = state;
+
+	return send ( command );
+
+}
+
+int64_t sound::mixer::now ( ) const {
+
+	return clock_shown.load ( );
+
+}
+
+sound::mixer_counts sound::mixer::counts ( ) const {
+
+	mixer_counts made;
+
+	made.clock = clock_shown.load ( );
+	made.playing = playing_shown.load ( );
+	made.real = real_shown.load ( );
+	made.virtual_voices = made.playing - made.real;
+	made.refused = refused_shown.load ( );
+	made.limiter_gain = stock::float_from_bits ( limiter_shown.load ( ) );
+
+	return made;
+
+}
+
+int32_t sound::mixer::latency ( ) const {
+
+	return master.latency ( );
+
+}
+
+void sound::mixer::mix ( float* frames, int32_t frame_count ) {
+
+	if ( !started ( ) ) {
+
+		stock::bytes_zero ( frames, static_cast < int64_t > ( frame_count ) * settings.channels * static_cast < int64_t > ( sizeof ( float ) ) );
+
+		return;
+
+	}
+
+	int32_t channels = settings.channels;
+
+	while ( frame_count > 0 ) {
+
+		int32_t count = stock::min ( frame_count, settings.block_frames );
+
+		mix_block ( count );
+
+		for ( int32_t c = 0; c < channels; c++ ) {
+
+			const float* from = buses [ MIXER_MASTER ].planes [ c ];
+
+			for ( int32_t i = 0; i < count; i++ )
+				frames [ i * channels + c ] = from [ i ];
+
+		}
+
+		frames += static_cast < int64_t > ( count ) * channels;
+		frame_count -= count;
+
+	}
+
+}
+
+void sound::mixer::mix_planes ( float* const* planes, int32_t frame_count ) {
+
+	if ( !started ( ) )
+		return;
+
+	int32_t done = 0;
+
+	while ( done < frame_count ) {
+
+		int32_t count = stock::min ( frame_count - done, settings.block_frames );
+
+		mix_block ( count );
+
+		for ( int32_t c = 0; c < settings.channels; c++ )
+			stock::bytes_copy ( planes [ c ] + done, buses [ MIXER_MASTER ].planes [ c ], static_cast < int64_t > ( count ) * static_cast < int64_t > ( sizeof ( float ) ) );
+
+		done += count;
+
+	}
+
+}
+
+void sound::mixer::mix_block ( int32_t frames ) {
+
+	take_commands ( );
+
+	if ( order_stale )
+		sort_buses ( );
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		if ( !buses [ b ].open )
+			continue;
+
+		buses [ b ].touched = false;
+
+		for ( int32_t c = 0; c < settings.channels; c++ )
+			stock::bytes_zero ( buses [ b ].planes [ c ], static_cast < int64_t > ( frames ) * static_cast < int64_t > ( sizeof ( float ) ) );
+
+	}
+
+	pick_real ( frames );
+
+	int32_t playing_now = 0;
+	int32_t real_now = 0;
+
+	for ( int32_t slot = 0; slot < settings.voices; slot++ ) {
+
+		if ( !voices [ slot ].active )
+			continue;
+
+		run_voice ( slot, frames );
+
+		if ( voices [ slot ].active ) {
+
+			playing_now++;
+			real_now += voices [ slot ].real ? 1 : 0;
+
+		}
+
+	}
+
+	mix_buses ( frames );
+	master.lowest = 1.0f;
+	master.process ( buses [ MIXER_MASTER ].planes, frames );
+	clock += frames;
+	clock_shown.store ( clock );
+	playing_shown.store ( playing_now );
+	real_shown.store ( real_now );
+	limiter_shown.store ( stock::float_bits ( master.lowest ) );
+
+}
+
+void sound::mixer::take_commands ( ) {
+
+	mixer_command command;
+
+	for ( int64_t i = 0; i < commands.room; i++ ) {
+
+		if ( !commands.pop ( command ) )
+			return;
+
+		obey ( command );
+
+	}
+
+}
+
+void sound::mixer::obey ( const mixer_command& command ) {
+
+	if ( command.order >= mixer_order::BUS_OPEN ) {
+
+		obey_bus ( command );
+
+		return;
+
+	}
+
+	if ( command.slot < 0 || command.slot >= settings.voices )
+		return;
+
+	if ( command.order == mixer_order::PLAY ) {
+
+		begin_voice ( command );
+
+		return;
+
+	}
+
+	voice& each = voices [ command.slot ];
+
+	if ( !each.active || each.generation != command.generation )
+		return;
+
+	int32_t out = settings.channels;
+
+	switch ( command.order ) {
+
+		case mixer_order::STOP:
+
+			if ( command.frames <= 0 || each.paused ) {
+
+				end_voice ( command.slot );
+
+			} else {
+
+				each.stopping = true;
+				each.pausing = false;
+				each.fader.go ( 0.0f, command.frames );
+
+			}
+
+			break;
+
+		case mixer_order::PAUSE:
+
+			if ( each.paused || each.pausing || each.stopping )
+				break;
+
+			if ( command.frames <= 0 ) {
+
+				each.paused = true;
+				each.fader.set ( 0.0f );
+
+			} else {
+
+				each.pausing = true;
+				each.fader.go ( 0.0f, command.frames );
+
+			}
+
+			break;
+
+		case mixer_order::RESUME:
+
+			if ( each.stopping || ( !each.paused && !each.pausing ) )
+				break;
+
+			each.paused = false;
+			each.pausing = false;
+			each.fader.go ( 1.0f, command.frames );
+
+			break;
+
+		case mixer_order::SEEK:
+
+			each.cursor = static_cast < uint64_t > ( command.at ) << 32;
+			each.wrap ( );
+
+			break;
+
+		case mixer_order::VOLUME:
+
+			each.volume.go ( command.value, command.frames );
+
+			break;
+
+		case mixer_order::PAN:
+
+			each.pan = command.value;
+
+			if ( !each.custom_matrix )
+				default_matrix ( each.in_channels, out, each.pan, each.matrix_wanted );
+
+			break;
+
+		case mixer_order::MATRIX:
+
+			each.custom_matrix = true;
+
+			for ( int32_t i = 0; i < each.in_channels * out; i++ )
+				each.matrix_wanted [ i ] = command.matrix [ i ];
+
+			break;
+
+		case mixer_order::PITCH: {
+
+			uint64_t step = resampler_step ( each.source->sample_rate, settings.sample_rate, command.value );
+
+			each.pitch = command.value;
+			each.step = stock::clamp ( step, 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
+
+			break;
+
+		}
+
+		case mixer_order::LOOPING: {
+
+			bool wanted = command.number != 0;
+			int64_t start = each.loop_start ( );
+			int64_t end = each.loop_end ( );
+			int64_t at = each.whole ( );
+
+			if ( each.looping && !wanted && end > start && at >= end )
+				each.cursor = ( static_cast < uint64_t > ( start + ( at - start ) % ( end - start ) ) << 32 ) | ( each.cursor & 0xFFFFFFFFull );
+
+			each.looping = wanted;
+
+			break;
+
+		}
+
+		case mixer_order::PRIORITY:
+
+			each.priority = command.number;
+
+			break;
+
+		default:
+
+			break;
+
+	}
+
+}
+
+void sound::mixer::begin_voice ( const mixer_command& command ) {
+
+	voice& each = voices [ command.slot ];
+	const clip* source = static_cast < const clip* > ( command.thing );
+	const voice_settings& how = command.how;
+	int32_t out = settings.channels;
+
+	if ( each.active )
+		end_voice ( command.slot );
+
+	each = voice ( );
+	each.source = source;
+	each.generation = command.generation;
+	each.active = true;
+	each.looping = how.looping;
+	each.priority = how.priority;
+	each.bus = how.bus >= 0 && how.bus < settings.buses && buses [ how.bus ].open ? how.bus : MIXER_MASTER;
+	each.in_channels = source->channels;
+	each.quality = how.quality;
+	each.start_at = how.start_at < 0 ? clock : how.start_at;
+	each.cursor = static_cast < uint64_t > ( how.offset ) << 32;
+	each.pitch = how.pitch;
+	each.step = stock::clamp ( resampler_step ( source->sample_rate, settings.sample_rate, how.pitch ), 1ull, static_cast < uint64_t > ( VOICE_STEP_MOST ) << 32 );
+	each.pan = how.pan;
+	each.volume.set ( how.volume );
+	each.fader.set ( how.fade_in > 0 ? 0.0f : 1.0f );
+	each.fader.go ( 1.0f, how.fade_in );
+	each.presence.set ( 1.0f );
+	each.custom_matrix = command.has_matrix;
+
+	if ( command.has_matrix ) {
+
+		for ( int32_t i = 0; i < each.in_channels * out; i++ )
+			each.matrix_wanted [ i ] = command.matrix [ i ];
+
+	} else {
+
+		default_matrix ( each.in_channels, out, each.pan, each.matrix_wanted );
+
+	}
+
+	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
+		each.matrix_now [ i ] = each.matrix_wanted [ i ];
+
+	each.wrap ( );
+	reports [ command.slot ].position.store ( each.whole ( ) );
+
+}
+
+void sound::mixer::end_voice ( int32_t slot ) {
+
+	voice& each = voices [ slot ];
+
+	if ( !each.active )
+		return;
+
+	each.active = false;
+	each.real = false;
+	each.source->users.subtract ( 1 );
+	each.source = nullptr;
+	reports [ slot ].real.store ( 0 );
+	reports [ slot ].taken.store ( 0 );
+
+}
+
+void sound::mixer::pick_real ( int32_t frames ) {
+
+	int64_t block_end = clock + frames;
+	int32_t count = 0;
+
+	for ( int32_t slot = 0; slot < settings.voices; slot++ ) {
+
+		voice& each = voices [ slot ];
+
+		if ( !each.active )
+			continue;
+
+		if ( each.paused || ( !each.started && each.start_at >= block_end ) ) {
+
+			each.real = false;
+
+			continue;
+
+		}
+
+		lineup [ count++ ] = slot;
+
+	}
+
+	int32_t wanted = stock::min ( count, settings.real_voices );
+
+	if ( count > wanted ) {
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			int32_t slot = lineup [ i ];
+			const voice& each = voices [ slot ];
+			int64_t rank = stock::clamp ( static_cast < int64_t > ( each.priority ), -32768ll, 32767ll ) + 32768;
+			uint64_t loud = stock::float_bits ( stock::max ( each.loudness ( ), 0.0f ) ) & SCALAR_FLOAT_REST;
+
+			keys [ slot ] = ( static_cast < uint64_t > ( rank ) << 48 ) | ( loud << 17 ) | ( 0x1FFFFull - static_cast < uint64_t > ( slot ) );
+
+		}
+
+		select_top ( count, wanted );
+
+	}
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		voice& each = voices [ lineup [ i ] ];
+		bool real = i < wanted;
+
+		if ( each.fresh )
+			each.presence.set ( real ? 1.0f : 0.0f );
+		else if ( real && each.presence.target != 1.0f )
+			each.presence.go ( 1.0f, MIXER_SWAP_FRAMES );
+		else if ( !real && each.presence.target != 0.0f )
+			each.presence.go ( 0.0f, MIXER_SWAP_FRAMES );
+
+		each.real = real;
+
+	}
+
+}
+
+void sound::mixer::select_top ( int32_t count, int32_t wanted ) {
+
+	int32_t low = 0;
+	int32_t high = count - 1;
+
+	while ( low < high ) {
+
+		int32_t middle = low + ( high - low ) / 2;
+		uint64_t a = keys [ lineup [ low ] ];
+		uint64_t b = keys [ lineup [ middle ] ];
+		uint64_t d = keys [ lineup [ high ] ];
+		uint64_t pivot = a < b ? ( b < d ? b : ( a < d ? d : a ) ) : ( a < d ? a : ( b < d ? d : b ) );
+		int32_t i = low;
+		int32_t j = high;
+
+		while ( i <= j ) {
+
+			while ( keys [ lineup [ i ] ] > pivot )
+				i++;
+
+			while ( keys [ lineup [ j ] ] < pivot )
+				j--;
+
+			if ( i <= j ) {
+
+				stock::swap ( lineup [ i ], lineup [ j ] );
+				i++;
+				j--;
+
+			}
+
+		}
+
+		if ( wanted - 1 <= j )
+			high = j;
+		else if ( wanted - 1 >= i )
+			low = i;
+		else
+			return;
+
+	}
+
+}
+
+void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
+
+	voice& each = voices [ slot ];
+	int32_t offset = 0;
+
+	if ( !each.started ) {
+
+		if ( each.start_at >= clock + frames )
+			return;
+
+		offset = each.start_at > clock ? static_cast < int32_t > ( each.start_at - clock ) : 0;
+		each.started = true;
+
+	}
+
+	each.fresh = false;
+
+	if ( each.paused )
+		return;
+
+	int32_t count = frames - offset;
+
+	if ( ( each.pausing || each.stopping ) && each.fader.moving ( ) )
+		count = stock::min ( count, each.fader.left ( ) );
+
+	if ( count > 0 ) {
+
+		if ( each.presence.now > 0.0f || each.presence.moving ( ) ) {
+
+			render_voice ( each, offset, count );
+
+		} else {
+
+			each.advance ( count );
+			each.volume.skip ( count );
+			each.fader.skip ( count );
+			each.presence.skip ( count );
+
+			for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
+				each.matrix_now [ i ] = each.matrix_wanted [ i ];
+
+		}
+
+	}
+
+	if ( each.stopping && !each.fader.moving ( ) ) {
+
+		end_voice ( slot );
+
+		return;
+
+	}
+
+	if ( each.pausing && !each.fader.moving ( ) ) {
+
+		each.pausing = false;
+		each.paused = true;
+
+	}
+
+	if ( !each.looping && each.whole ( ) >= each.source->frames ) {
+
+		end_voice ( slot );
+
+		return;
+
+	}
+
+	reports [ slot ].position.store ( each.whole ( ) );
+	reports [ slot ].real.store ( each.real ? 1 : 0 );
+
+}
+
+void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) {
+
+	int32_t channels = each.in_channels;
+	int32_t out = settings.channels;
+	int64_t at = each.whole ( );
+
+	if ( each.step == RESAMPLER_UNIT && static_cast < uint32_t > ( each.cursor ) == 0 ) {
+
+		for ( int32_t c = 0; c < channels; c++ )
+			each.gather ( c, at, frames, staged [ c ] );
+
+	} else {
+
+		int32_t before = resampler_before ( each.quality );
+		int32_t after = resampler_after ( each.quality );
+		uint64_t last = each.cursor + static_cast < uint64_t > ( frames - 1 ) * each.step;
+		int32_t need = static_cast < int32_t > ( static_cast < int64_t > ( last >> 32 ) - at ) + 1 + before + after;
+		uint64_t local = ( static_cast < uint64_t > ( before ) << 32 ) | ( each.cursor & 0xFFFFFFFFull );
+
+		for ( int32_t c = 0; c < channels; c++ )
+			each.gather ( c, at - before, need, scratch [ c ] );
+
+		resample ( each.quality, scratch, staged, channels, frames, local, each.step );
+
+	}
+
+	each.advance ( frames );
+
+	float level = each.volume.now * each.fader.now * each.presence.now;
+
+	if ( each.volume.moving ( ) || each.fader.moving ( ) || each.presence.moving ( ) ) {
+
+		for ( int32_t i = 0; i < frames; i++ )
+			envelope [ i ] = 1.0f;
+
+		each.volume.apply ( envelope, frames );
+		each.fader.apply ( envelope, frames );
+		each.presence.apply ( envelope, frames );
+
+		for ( int32_t c = 0; c < channels; c++ )
+			for ( int32_t i = 0; i < frames; i++ )
+				staged [ c ] [ i ] *= envelope [ i ];
+
+		level = 1.0f;
+
+	}
+
+	bus& into = buses [ buses [ each.bus ].open ? each.bus : MIXER_MASTER ];
+	float share = 1.0f / static_cast < float > ( frames );
+
+	for ( int32_t c = 0; c < channels; c++ ) {
+
+		const float* from = staged [ c ];
+
+		for ( int32_t o = 0; o < out; o++ ) {
+
+			float begin = each.matrix_now [ c * out + o ] * level;
+			float end = each.matrix_wanted [ c * out + o ] * level;
+			float* to = into.planes [ o ] + offset;
+
+			if ( begin == 0.0f && end == 0.0f )
+				continue;
+
+			if ( begin == end ) {
+
+				for ( int32_t i = 0; i < frames; i++ )
+					to [ i ] += from [ i ] * begin;
+
+			} else {
+
+				for ( int32_t i = 0; i < frames; i++ )
+					to [ i ] += from [ i ] * ( begin + ( end - begin ) * ( static_cast < float > ( i + 1 ) * share ) );
+
+			}
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < VOICE_MATRIX_ROOM; i++ )
+		each.matrix_now [ i ] = each.matrix_wanted [ i ];
+
+	into.touched = true;
+
+}
+
+void sound::mixer::mix_buses ( int32_t frames ) {
+
+	int32_t channels = settings.channels;
+
+	for ( int32_t k = 0; k < order_count; k++ ) {
+
+		int32_t id = order [ k ];
+		bus& each = buses [ id ];
+
+		for ( int32_t i = 0; i < MIXER_INSERTS_MOST; i++ ) {
+
+			if ( !each.inserts [ i ].run )
+				continue;
+
+			each.inserts [ i ].run ( each.inserts [ i ].state, each.planes, channels, frames );
+			each.touched = true;
+
+		}
+
+		if ( !each.touched ) {
+
+			each.level.skip ( frames );
+
+			for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ )
+				each.sends [ s ].level.skip ( frames );
+
+			continue;
+
+		}
+
+		if ( each.level.moving ( ) ) {
+
+			for ( int32_t i = 0; i < frames; i++ )
+				envelope [ i ] = 1.0f;
+
+			each.level.apply ( envelope, frames );
+
+			for ( int32_t c = 0; c < channels; c++ )
+				for ( int32_t i = 0; i < frames; i++ )
+					each.planes [ c ] [ i ] *= envelope [ i ];
+
+		} else if ( each.level.now != 1.0f ) {
+
+			float gain = each.level.now;
+
+			for ( int32_t c = 0; c < channels; c++ )
+				for ( int32_t i = 0; i < frames; i++ )
+					each.planes [ c ] [ i ] *= gain;
+
+		}
+
+		if ( id == MIXER_MASTER )
+			continue;
+
+		bus& parent = buses [ each.parent ];
+
+		for ( int32_t c = 0; c < channels; c++ )
+			for ( int32_t i = 0; i < frames; i++ )
+				parent.planes [ c ] [ i ] += each.planes [ c ] [ i ];
+
+		parent.touched = true;
+
+		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ ) {
+
+			bus_send& path = each.sends [ s ];
+
+			if ( path.to < 0 )
+				continue;
+
+			bus& target = buses [ path.to ];
+
+			if ( path.level.moving ( ) ) {
+
+				for ( int32_t i = 0; i < frames; i++ )
+					envelope [ i ] = 1.0f;
+
+				path.level.apply ( envelope, frames );
+
+				for ( int32_t c = 0; c < channels; c++ )
+					for ( int32_t i = 0; i < frames; i++ )
+						target.planes [ c ] [ i ] += each.planes [ c ] [ i ] * envelope [ i ];
+
+			} else if ( path.level.now != 0.0f ) {
+
+				float gain = path.level.now;
+
+				for ( int32_t c = 0; c < channels; c++ )
+					for ( int32_t i = 0; i < frames; i++ )
+						target.planes [ c ] [ i ] += each.planes [ c ] [ i ] * gain;
+
+			}
+
+			target.touched = true;
+
+		}
+
+	}
+
+}
+
+void sound::mixer::obey_bus ( const mixer_command& command ) {
+
+	int32_t id = command.slot;
+
+	if ( id < 0 || id >= settings.buses ) {
+
+		refused_shown.add ( 1 );
+
+		return;
+
+	}
+
+	bus& each = buses [ id ];
+
+	if ( command.order == mixer_order::BUS_OPEN ) {
+
+		int32_t parent = command.number;
+
+		if ( id == MIXER_MASTER || each.open || parent < 0 || parent >= settings.buses || !buses [ parent ].open ) {
+
+			refused_shown.add ( 1 );
+
+			return;
+
+		}
+
+		each.open = true;
+		each.parent = parent;
+		each.gain = 1.0f;
+		each.level.set ( 1.0f );
+		order_stale = true;
+		mark_solo ( );
+		refresh_levels ( 0 );
+
+		return;
+
+	}
+
+	if ( !each.open ) {
+
+		refused_shown.add ( 1 );
+
+		return;
+
+	}
+
+	switch ( command.order ) {
+
+		case mixer_order::BUS_GAIN:
+
+			each.gain = command.value;
+			refresh_levels ( command.frames );
+
+			break;
+
+		case mixer_order::BUS_MUTE:
+
+			each.mute = command.number != 0;
+			refresh_levels ( MIXER_SWAP_FRAMES );
+
+			break;
+
+		case mixer_order::BUS_SOLO:
+
+			each.solo = command.number != 0;
+			mark_solo ( );
+			refresh_levels ( MIXER_SWAP_FRAMES );
+
+			break;
+
+		case mixer_order::BUS_SEND: {
+
+			int32_t to = static_cast < int32_t > ( command.at );
+
+			if ( command.number < 0 || command.number >= MIXER_SENDS_MOST || id == MIXER_MASTER ) {
+
+				refused_shown.add ( 1 );
+
+				break;
+
+			}
+
+			bus_send& path = each.sends [ command.number ];
+
+			if ( to < 0 ) {
+
+				path.to = -1;
+				path.level.set ( 0.0f );
+				order_stale = true;
+
+				break;
+
+			}
+
+			if ( to >= settings.buses || to == id || !buses [ to ].open || reaches ( to, id ) ) {
+
+				refused_shown.add ( 1 );
+
+				break;
+
+			}
+
+			if ( path.to != to ) {
+
+				path.to = to;
+				path.level.set ( command.frames > 0 ? 0.0f : command.value );
+				order_stale = true;
+
+			}
+
+			path.level.go ( command.value, command.frames );
+
+			break;
+
+		}
+
+		case mixer_order::BUS_INSERT:
+
+			if ( command.number < 0 || command.number >= MIXER_INSERTS_MOST ) {
+
+				refused_shown.add ( 1 );
+
+				break;
+
+			}
+
+			each.inserts [ command.number ].run = command.run;
+			each.inserts [ command.number ].state = const_cast < void* > ( command.thing );
+
+			break;
+
+		default:
+
+			break;
+
+	}
+
+}
+
+bool sound::mixer::reaches ( int32_t from, int32_t to ) const {
+
+	int32_t stack [ MIXER_BUSES_MOST * ( MIXER_SENDS_MOST + 1 ) + 1 ];
+	bool seen [ MIXER_BUSES_MOST ] = { };
+	int32_t used = 0;
+
+	stack [ used++ ] = from;
+
+	while ( used > 0 ) {
+
+		int32_t at = stack [ --used ];
+
+		if ( at == to )
+			return true;
+
+		if ( at < 0 || seen [ at ] )
+			continue;
+
+		seen [ at ] = true;
+
+		const bus& each = buses [ at ];
+
+		if ( each.parent >= 0 )
+			stack [ used++ ] = each.parent;
+
+		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ )
+			if ( each.sends [ s ].to >= 0 )
+				stack [ used++ ] = each.sends [ s ].to;
+
+	}
+
+	return false;
+
+}
+
+void sound::mixer::sort_buses ( ) {
+
+	int32_t waiting [ MIXER_BUSES_MOST ] = { };
+	int32_t ready [ MIXER_BUSES_MOST ];
+	int32_t ready_count = 0;
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		const bus& each = buses [ b ];
+
+		if ( !each.open )
+			continue;
+
+		if ( each.parent >= 0 )
+			waiting [ each.parent ]++;
+
+		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ )
+			if ( each.sends [ s ].to >= 0 )
+				waiting [ each.sends [ s ].to ]++;
+
+	}
+
+	for ( int32_t b = settings.buses - 1; b >= 0; b-- )
+		if ( buses [ b ].open && waiting [ b ] == 0 )
+			ready [ ready_count++ ] = b;
+
+	order_count = 0;
+
+	while ( ready_count > 0 ) {
+
+		int32_t at = ready [ --ready_count ];
+		const bus& each = buses [ at ];
+
+		order [ order_count++ ] = at;
+
+		if ( each.parent >= 0 && --waiting [ each.parent ] == 0 )
+			ready [ ready_count++ ] = each.parent;
+
+		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ )
+			if ( each.sends [ s ].to >= 0 && --waiting [ each.sends [ s ].to ] == 0 )
+				ready [ ready_count++ ] = each.sends [ s ].to;
+
+	}
+
+	order_stale = false;
+
+}
+
+void sound::mixer::mark_solo ( ) {
+
+	solo_any = false;
+
+	for ( int32_t b = 0; b < settings.buses; b++ )
+		solo_any = solo_any || ( buses [ b ].open && buses [ b ].solo );
+
+	for ( int32_t b = 0; b < settings.buses; b++ )
+		buses [ b ].heard = !solo_any;
+
+	if ( !solo_any )
+		return;
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		if ( !buses [ b ].open || !buses [ b ].solo )
+			continue;
+
+		for ( int32_t up = b; up >= 0; up = buses [ up ].parent )
+			buses [ up ].heard = true;
+
+	}
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		if ( !buses [ b ].open )
+			continue;
+
+		for ( int32_t up = b; up >= 0; up = buses [ up ].parent ) {
+
+			if ( buses [ up ].solo ) {
+
+				buses [ b ].heard = true;
+
+				break;
+
+			}
+
+		}
+
+	}
+
+}
+
+void sound::mixer::refresh_levels ( int32_t frames ) {
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		bus& each = buses [ b ];
+
+		if ( !each.open )
+			continue;
+
+		float wanted = each.mute || !each.heard ? 0.0f : each.gain;
+
+		if ( wanted != each.level.target )
+			each.level.go ( wanted, frames );
+
+	}
+
+}

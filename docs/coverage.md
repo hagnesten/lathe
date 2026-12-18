@@ -175,7 +175,7 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| Mixer, buses, sends, snapshots, streaming | Missing | | |
+| Mixer, buses, sends, snapshots, streaming | Partial | `src/sound/mixing`, `src/sound/sources/clip`, `src/sound/effects/limiter` | Mixer ([manual](manual/sound.md#mixer)): `mixer_one_sine_equals_two_at_half_gain`, `mixer_voice_is_silent_before_its_start_sample`, `mixer_loops_without_a_seam`, `mixer_fades_move_in_bounded_steps`, `mixer_virtual_voice_returns_at_the_right_position`, `mixer_limiter_holds_the_peak`, `mixer_buses_apply_gain_mute_solo_and_sends`, `mixer_refuses_send_cycles_and_bad_voices`, `mixer_mix_never_allocates`, `mixer_queue_keeps_order_across_threads`, `resampler_round_trip_keeps_a_sweep_clean`. Snapshots and streaming voices are missing. |
 | Effects | Missing | | |
 | Spatial sound with own head model, occlusion, reverb zones | Missing | | |
 | Music with beat-synced transitions | Missing | | |

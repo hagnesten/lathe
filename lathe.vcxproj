@@ -93,6 +93,13 @@
     <ClCompile Include="src\shade\store\store.cpp" />
     <ClCompile Include="src\shade\syntax\syntax.cpp" />
     <ClCompile Include="src\shade\types\types.cpp" />
+    <ClCompile Include="src\sound\effects\limiter\limiter.cpp" />
+    <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
+    <ClCompile Include="src\sound\mixing\levels\levels.cpp" />
+    <ClCompile Include="src\sound\mixing\mixer\mixer.cpp" />
+    <ClCompile Include="src\sound\mixing\resampler\resampler.cpp" />
+    <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
+    <ClCompile Include="src\sound\sources\clip\clip.cpp" />
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
@@ -133,6 +140,7 @@
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
+    <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
@@ -142,6 +150,7 @@
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
+    <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
@@ -226,6 +235,13 @@
     <ClInclude Include="src\shade\store\store.h" />
     <ClInclude Include="src\shade\syntax\syntax.h" />
     <ClInclude Include="src\shade\types\types.h" />
+    <ClInclude Include="src\sound\effects\limiter\limiter.h" />
+    <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
+    <ClInclude Include="src\sound\mixing\levels\levels.h" />
+    <ClInclude Include="src\sound\mixing\mixer\mixer.h" />
+    <ClInclude Include="src\sound\mixing\resampler\resampler.h" />
+    <ClInclude Include="src\sound\mixing\voice\voice.h" />
+    <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
@@ -273,6 +289,7 @@
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
+    <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
@@ -282,6 +299,7 @@
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
+    <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
