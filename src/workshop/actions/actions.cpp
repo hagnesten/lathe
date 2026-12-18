@@ -1,0 +1,707 @@
+#include "workshop/actions/actions.h"
+#include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/writer/writer.h"
+
+const char* workshop::action_values::get ( const char* name ) const {
+
+	for ( int32_t i = 0; i < names.count ( ); i++ )
+		if ( names [ i ] == name )
+			return values [ i ].get ( );
+
+	return nullptr;
+
+}
+
+bool workshop::actions_register ( action_registry& registry, const action_definition& made, stock::text& why ) {
+
+	if ( !actions_name_fine ( made.name.get ( ) ) || !made.run || made.title.empty ( ) ) {
+
+		why = stock::text ( "an action needs a lowercase name of letters, digits and underscores, a title and a run function" );
+
+		return false;
+
+	}
+
+	if ( actions_find ( registry, made.name.get ( ) ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( "an action named " ).add ( made.name ).add ( " is already registered" ).get ( ) );
+
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < made.arguments.count ( ); i++ ) {
+
+		if ( !actions_name_fine ( made.arguments [ i ].name.get ( ) ) || ( made.arguments [ i ].kind == argument_kind::CHOICE && made.arguments [ i ].choices.empty ( ) ) ) {
+
+			why = stock::text ( "every argument needs a fine name, and a choice needs its choices" );
+
+			return false;
+
+		}
+
+		for ( int32_t j = 0; j < i; j++ ) {
+
+			if ( made.arguments [ i ].name == made.arguments [ j ].name ) {
+
+				why = stock::text ( "two arguments share a name" );
+
+				return false;
+
+			}
+
+		}
+
+	}
+
+	registry.actions.push ( made );
+
+	return true;
+
+}
+
+const workshop::action_definition* workshop::actions_find ( const action_registry& registry, const char* name ) {
+
+	stock::text wanted ( name ? name : "" );
+
+	if ( wanted.starts ( ACTION_TOOL_PREFIX ) )
+		wanted = wanted.part ( 6, wanted.size ( ) - 6 );
+
+	for ( const action_definition& one : registry.actions )
+		if ( one.name == wanted )
+			return &one;
+
+	return nullptr;
+
+}
+
+bool workshop::actions_parse ( const char* line, stock::text& name, action_values& out, stock::text& why ) {
+
+	stock::text whole ( line ? line : "" );
+	int32_t at = 0;
+	int32_t size = whole.size ( );
+
+	out = action_values ( );
+
+	auto blank = [ & ] ( ) {
+
+		while ( at < size && ( whole [ at ] == ' ' || whole [ at ] == '\t' ) )
+			at++;
+
+	};
+
+	blank ( );
+
+	int32_t start = at;
+
+	while ( at < size && whole [ at ] != ' ' && whole [ at ] != '\t' )
+		at++;
+
+	name = whole.part ( start, at - start );
+
+	if ( name.empty ( ) ) {
+
+		why = stock::text ( "the line names no action" );
+
+		return false;
+
+	}
+
+	while ( true ) {
+
+		blank ( );
+
+		if ( at >= size )
+			return true;
+
+		start = at;
+
+		while ( at < size && whole [ at ] != '=' && whole [ at ] != ' ' )
+			at++;
+
+		if ( at >= size || whole [ at ] != '=' || at == start ) {
+
+			why = stock::text ( "arguments are written as name=value" );
+
+			return false;
+
+		}
+
+		stock::text key = whole.part ( start, at - start );
+		stock::writer value;
+
+		at++;
+
+		if ( at < size && whole [ at ] == '"' ) {
+
+			at++;
+
+			bool closed = false;
+
+			while ( at < size ) {
+
+				char letter = whole [ at++ ];
+
+				if ( letter == '\\' && at < size ) {
+
+					value.letter ( whole [ at++ ] );
+
+					continue;
+
+				}
+
+				if ( letter == '"' ) {
+
+					closed = true;
+
+					break;
+
+				}
+
+				value.letter ( letter );
+
+			}
+
+			if ( !closed ) {
+
+				why = stock::text ( "a quoted value is never closed" );
+
+				return false;
+
+			}
+
+		} else {
+
+			while ( at < size && whole [ at ] != ' ' && whole [ at ] != '\t' )
+				value.letter ( whole [ at++ ] );
+
+		}
+
+		out.names.push ( key );
+		out.values.push ( stock::text ( value.get ( ), value.size ( ) ) );
+
+	}
+
+}
+
+bool workshop::actions_check ( const action_definition& one, const action_values& given, action_values& out, stock::text& why ) {
+
+	out = action_values ( );
+
+	for ( const stock::text& name : given.names ) {
+
+		bool known = false;
+
+		for ( const action_argument& argument : one.arguments )
+			known = known || argument.name == name;
+
+		if ( !known ) {
+
+			why = stock::text ( stock::writer ( ).add ( one.name ).add ( " takes no argument named " ).add ( name ).get ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	for ( const action_argument& argument : one.arguments ) {
+
+		const char* value = given.get ( argument.name.get ( ) );
+		stock::text kept ( value ? value : argument.fallback.get ( ) );
+		stock::writer said;
+
+		if ( !value && argument.required ) {
+
+			why = stock::text ( said.add ( one.name ).add ( " needs " ).add ( argument.name ).get ( ) );
+
+			return false;
+
+		}
+
+		bool fine = true;
+
+		if ( !kept.empty ( ) ) {
+
+			switch ( argument.kind ) {
+
+				case argument_kind::NUMBER: {
+
+					double number = 0.0;
+					stock::scanned read = stock::scan_real ( kept.get ( ), kept.size ( ), number );
+
+					fine = read.fine && read.used == kept.size ( ) && number >= argument.least && number <= argument.most;
+
+					break;
+
+				}
+
+				case argument_kind::WHOLE: {
+
+					int64_t number = 0;
+					stock::scanned read = stock::scan_number ( kept.get ( ), kept.size ( ), number );
+
+					fine = read.fine && read.used == kept.size ( ) && static_cast < double > ( number ) >= argument.least && static_cast < double > ( number ) <= argument.most;
+
+					break;
+
+				}
+
+				case argument_kind::TRUTH:
+
+					fine = kept == "true" || kept == "false";
+
+					break;
+
+				case argument_kind::ENTITY:
+
+					fine = kept == "none" || actions_id ( kept.get ( ) ) != 0;
+
+					break;
+
+				case argument_kind::CHOICE:
+
+					fine = false;
+
+					for ( const stock::text& choice : argument.choices )
+						fine = fine || choice == kept;
+
+					break;
+
+				default:
+					break;
+
+			}
+
+		}
+
+		if ( !fine ) {
+
+			why = stock::text ( said.add ( argument.name ).add ( " has a value it cannot take: " ).add ( kept ).get ( ) );
+
+			return false;
+
+		}
+
+		out.names.push ( argument.name );
+		out.values.push ( kept );
+
+	}
+
+	return true;
+
+}
+
+bool workshop::actions_needs_met ( const action_definition& one, const action_context& at, stock::text& why ) {
+
+	if ( ( one.needs & ACTION_NEEDS_DOCUMENT ) && !at.doc ) {
+
+		why = stock::text ( "this needs an open scene" );
+
+		return false;
+
+	}
+
+	if ( ( one.needs & ACTION_NEEDS_SELECTION ) && at.selection.empty ( ) ) {
+
+		why = stock::text ( "this needs a selection" );
+
+		return false;
+
+	}
+
+	if ( ( one.needs & ACTION_NEEDS_STOPPED ) && at.playing ) {
+
+		why = stock::text ( "this cannot run while the game plays" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+workshop::action_result workshop::actions_run ( const action_registry& registry, action_context& at, const char* name, const action_values& given ) {
+
+	action_result result;
+	const action_definition* one = actions_find ( registry, name );
+	action_values checked;
+	stock::text why;
+
+	if ( !one ) {
+
+		result.message = stock::text ( stock::writer ( ).add ( "there is no action named " ).add ( name ? name : "" ).get ( ) );
+
+		return result;
+
+	}
+
+	if ( !actions_needs_met ( *one, at, why ) || !actions_check ( *one, given, checked, why ) ) {
+
+		result.message = why;
+
+		return result;
+
+	}
+
+	bool journal = one->journaled && at.doc;
+
+	if ( journal )
+		journal_begin ( *at.doc, one->title.get ( ), at.actor.get ( ) );
+
+	result.fine = one->run ( at, checked, result );
+
+	if ( journal ) {
+
+		if ( result.fine )
+			journal_end ( *at.doc );
+		else
+			journal_cancel ( *at.doc );
+
+	}
+
+	if ( !result.fine && result.message.empty ( ) && at.doc )
+		result.message = at.doc->problem;
+
+	return result;
+
+}
+
+workshop::action_result workshop::actions_command ( const action_registry& registry, action_context& at, const char* line ) {
+
+	stock::text name;
+	action_values given;
+	action_result result;
+
+	if ( !actions_parse ( line, name, given, result.message ) )
+		return result;
+
+	return actions_run ( registry, at, name.get ( ), given );
+
+}
+
+void workshop::actions_schema ( const action_definition& one, stock::json_writer& out ) {
+
+	stock::writer tool;
+
+	tool.add ( ACTION_TOOL_PREFIX ).add ( one.name );
+	stock::json_begin_object ( out );
+	stock::json_key ( out, "name" );
+	stock::json_write_text ( out, tool.get ( ) );
+	stock::json_key ( out, "description" );
+	stock::json_write_text ( out, one.description.empty ( ) ? one.title.get ( ) : one.description.get ( ) );
+	stock::json_key ( out, "inputSchema" );
+	stock::json_begin_object ( out );
+	stock::json_key ( out, "type" );
+	stock::json_write_text ( out, "object" );
+	stock::json_key ( out, "properties" );
+	stock::json_begin_object ( out );
+
+	for ( const action_argument& argument : one.arguments ) {
+
+		const char* kinds [ 6 ] = { "string", "number", "integer", "boolean", "string", "string" };
+
+		stock::json_key ( out, argument.name.get ( ) );
+		stock::json_begin_object ( out );
+		stock::json_key ( out, "type" );
+		stock::json_write_text ( out, kinds [ static_cast < int32_t > ( argument.kind ) % 6 ] );
+
+		if ( !argument.tip.empty ( ) ) {
+
+			stock::json_key ( out, "description" );
+			stock::json_write_text ( out, argument.tip.get ( ) );
+
+		}
+
+		if ( argument.kind == argument_kind::CHOICE ) {
+
+			stock::json_key ( out, "enum" );
+			stock::json_begin_list ( out );
+
+			for ( const stock::text& choice : argument.choices )
+				stock::json_write_text ( out, choice.get ( ) );
+
+			stock::json_end ( out );
+
+		}
+
+		if ( argument.kind == argument_kind::ENTITY ) {
+
+			stock::json_key ( out, "pattern" );
+			stock::json_write_text ( out, "^@?[0-9]+$|^none$" );
+
+		}
+
+		stock::json_end ( out );
+
+	}
+
+	stock::json_end ( out );
+	stock::json_key ( out, "required" );
+	stock::json_begin_list ( out );
+
+	for ( const action_argument& argument : one.arguments )
+		if ( argument.required )
+			stock::json_write_text ( out, argument.name.get ( ) );
+
+	stock::json_end ( out );
+	stock::json_end ( out );
+	stock::json_end ( out );
+
+}
+
+void workshop::actions_tools ( const action_registry& registry, stock::json_writer& out ) {
+
+	stock::json_begin_list ( out );
+
+	for ( const action_definition& one : registry.actions )
+		actions_schema ( one, out );
+
+	stock::json_end ( out );
+
+}
+
+int32_t workshop::actions_search ( const action_registry& registry, const action_context& at, const char* query, bool only_ready, stock::list < const action_definition* >& out ) {
+
+	stock::writer lowered;
+	const char* letters = query ? query : "";
+
+	out.clear ( );
+
+	for ( int32_t i = 0; letters [ i ]; i++ )
+		lowered.letter ( letters [ i ] >= 'A' && letters [ i ] <= 'Z' ? static_cast < char > ( letters [ i ] + 32 ) : letters [ i ] );
+
+	stock::text wanted ( lowered.get ( ), lowered.size ( ) );
+
+	for ( const action_definition& one : registry.actions ) {
+
+		stock::text why;
+
+		if ( only_ready && !actions_needs_met ( one, at, why ) )
+			continue;
+
+		stock::writer haystack;
+
+		haystack.add ( one.name ).letter ( ' ' ).add ( one.title ).letter ( ' ' ).add ( one.keywords );
+
+		stock::writer folded;
+
+		for ( int32_t i = 0; i < haystack.size ( ); i++ ) {
+
+			char letter = haystack.get ( ) [ i ];
+
+			folded.letter ( letter >= 'A' && letter <= 'Z' ? static_cast < char > ( letter + 32 ) : letter );
+
+		}
+
+		if ( wanted.empty ( ) || stock::text ( folded.get ( ), folded.size ( ) ).find ( wanted.get ( ) ) >= 0 )
+			out.push ( &one );
+
+		if ( out.count ( ) >= ACTION_FOUND_MOST )
+			break;
+
+	}
+
+	return out.count ( );
+
+}
+
+bool workshop::actions_name_fine ( const char* name ) {
+
+	if ( !name || !name [ 0 ] || ( name [ 0 ] >= '0' && name [ 0 ] <= '9' ) )
+		return false;
+
+	for ( int32_t i = 0; name [ i ]; i++ )
+		if ( !( ( name [ i ] >= 'a' && name [ i ] <= 'z' ) || ( name [ i ] >= '0' && name [ i ] <= '9' ) || name [ i ] == '_' ) )
+			return false;
+
+	return true;
+
+}
+
+workshop::action_argument workshop::actions_argument ( const char* name, argument_kind kind, const char* tip, bool required, const char* fallback ) {
+
+	action_argument made;
+
+	made.name = stock::text ( name );
+	made.kind = kind;
+	made.tip = stock::text ( tip ? tip : "" );
+	made.required = required;
+	made.fallback = stock::text ( fallback ? fallback : "" );
+
+	return made;
+
+}
+
+uint64_t workshop::actions_id ( const char* value ) {
+
+	stock::text whole ( value ? value : "" );
+	uint64_t id = 0;
+
+	if ( whole.starts ( "@" ) )
+		whole = whole.part ( 1, whole.size ( ) - 1 );
+
+	stock::scanned read = stock::scan_natural ( whole.get ( ), whole.size ( ), id );
+
+	return read.fine && read.used == whole.size ( ) ? id : 0;
+
+}
+
+void workshop::actions_builtin ( action_registry& registry ) {
+
+	stock::text why;
+
+	auto add = [ & ] ( const char* name, const char* title, const char* description, const char* menu, const char* shortcut, const char* keywords, uint32_t needs, bool journaled, action_run run, stock::list < action_argument > arguments ) {
+
+		action_definition made;
+
+		made.name = stock::text ( name );
+		made.title = stock::text ( title );
+		made.description = stock::text ( description );
+		made.menu = stock::text ( menu );
+		made.shortcut = stock::text ( shortcut );
+		made.keywords = stock::text ( keywords );
+		made.needs = needs;
+		made.journaled = journaled;
+		made.run = run;
+		made.arguments = stock::move ( arguments );
+		actions_register ( registry, made, why );
+
+	};
+
+	stock::list < action_argument > create;
+	stock::list < action_argument > destroy;
+	stock::list < action_argument > move;
+	stock::list < action_argument > component;
+	stock::list < action_argument > field;
+
+	create.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to create it under, as @id; none for the top", false, "none" ) );
+	destroy.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+	move.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+	move.push ( actions_argument ( "parent", argument_kind::ENTITY, "The new parent, as @id; none for the top", false, "none" ) );
+	move.push ( actions_argument ( "order", argument_kind::WHOLE, "Its place among the parent's children", false, "0" ) );
+	move [ 2 ].least = 0.0;
+	component.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+	component.push ( actions_argument ( "type", argument_kind::TEXT, "The component's type name", true, nullptr ) );
+	field.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+	field.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
+	field.push ( actions_argument ( "values", argument_kind::TEXT, "The value or values, written as in scene files", true, nullptr ) );
+
+	add ( "entity_create", "Create entity", "Creates an entity in the open scene, optionally under a parent, and returns its id.", "Entity/Create", "Ctrl+Shift+N", "new add spawn", ACTION_NEEDS_DOCUMENT, true, actions_entity_create, stock::move ( create ) );
+	add ( "entity_destroy", "Destroy entity", "Destroys an entity that has no children.", "Entity/Destroy", "Delete", "delete remove", ACTION_NEEDS_DOCUMENT, true, actions_entity_destroy, stock::move ( destroy ) );
+	add ( "entity_move", "Move entity", "Moves an entity under another, or to the top of the scene.", "Entity/Move", "", "parent reparent hierarchy", ACTION_NEEDS_DOCUMENT, true, actions_entity_move, stock::move ( move ) );
+	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT, true, actions_component_add, component );
+	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT, true, actions_component_remove, stock::move ( component ) );
+	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT, true, actions_field_set, stock::move ( field ) );
+	add ( "edit_undo", "Undo", "Undoes the last step.", "Edit/Undo", "Ctrl+Z", "back revert", ACTION_NEEDS_DOCUMENT, false, actions_edit_undo, stock::list < action_argument > ( ) );
+	add ( "edit_redo", "Redo", "Redoes the last undone step.", "Edit/Redo", "Ctrl+Y", "again forward", ACTION_NEEDS_DOCUMENT, false, actions_edit_redo, stock::list < action_argument > ( ) );
+
+}
+
+bool workshop::actions_entity_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t parent = actions_id ( given.get ( "parent" ) );
+	uint64_t id = journal_create ( *at.doc );
+
+	if ( parent && !journal_move ( *at.doc, id, parent, 0 ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "created" );
+
+	return true;
+
+}
+
+bool workshop::actions_entity_destroy ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_destroy ( *at.doc, actions_id ( given.get ( "id" ) ) ) )
+		return false;
+
+	out.message = stock::text ( "destroyed" );
+
+	return true;
+
+}
+
+bool workshop::actions_entity_move ( action_context& at, const action_values& given, action_result& out ) {
+
+	int64_t order = 0;
+	const char* place = given.get ( "order" );
+
+	stock::scan_number ( place, stock::length ( place ), order );
+
+	if ( !journal_move ( *at.doc, actions_id ( given.get ( "id" ) ), actions_id ( given.get ( "parent" ) ), static_cast < int32_t > ( order ) ) )
+		return false;
+
+	out.message = stock::text ( "moved" );
+
+	return true;
+
+}
+
+bool workshop::actions_component_add ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_add ( *at.doc, actions_id ( given.get ( "id" ) ), given.get ( "type" ) ) )
+		return false;
+
+	out.message = stock::text ( "added" );
+
+	return true;
+
+}
+
+bool workshop::actions_component_remove ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_remove ( *at.doc, actions_id ( given.get ( "id" ) ), given.get ( "type" ) ) )
+		return false;
+
+	out.message = stock::text ( "removed" );
+
+	return true;
+
+}
+
+bool workshop::actions_field_set ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_set ( *at.doc, actions_id ( given.get ( "id" ) ), given.get ( "field" ), given.get ( "values" ) ) )
+		return false;
+
+	out.message = stock::text ( "set" );
+
+	return true;
+
+}
+
+bool workshop::actions_edit_undo ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_undo ( *at.doc ) ) {
+
+		out.message = stock::text ( "there is nothing to undo" );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( "undone" );
+
+	return true;
+
+}
+
+bool workshop::actions_edit_redo ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !journal_redo ( *at.doc ) ) {
+
+		out.message = stock::text ( "there is nothing to redo" );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( "redone" );
+
+	return true;
+
+}

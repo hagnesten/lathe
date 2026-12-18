@@ -1,0 +1,134 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/json/json.h"
+#include "workshop/journal/journal.h"
+
+#define ACTION_NEEDS_DOCUMENT 0x01u
+#define ACTION_NEEDS_SELECTION 0x02u
+#define ACTION_NEEDS_STOPPED 0x04u
+#define ACTION_TOOL_PREFIX "lathe_"
+#define ACTION_FOUND_MOST 32
+
+namespace workshop {
+
+	enum class argument_kind : uint8_t {
+
+		TEXT,
+		NUMBER,
+		WHOLE,
+		TRUTH,
+		ENTITY,
+		CHOICE
+
+	};
+
+	struct action_argument {
+
+		stock::text name;
+		argument_kind kind = argument_kind::TEXT;
+		stock::text tip;
+		stock::text fallback;
+		bool required = false;
+		double least = -1.0e300;
+		double most = 1.0e300;
+		stock::list < stock::text > choices;
+
+	};
+
+	struct action_values {
+
+		stock::list < stock::text > names;
+		stock::list < stock::text > values;
+
+		const char* get ( const char* name ) const;
+
+	};
+
+	struct action_context {
+
+		document* doc = nullptr;
+		stock::list < uint64_t > selection;
+		bool playing = false;
+		stock::text actor;
+
+	};
+
+	struct action_result {
+
+		bool fine = false;
+		stock::text message;
+		stock::text value;
+
+	};
+
+	typedef bool ( *action_run ) ( action_context& at, const action_values& given, action_result& out );
+
+	struct action_definition {
+
+		stock::text name;
+		stock::text title;
+		stock::text description;
+		stock::text menu;
+		stock::text shortcut;
+		stock::text keywords;
+		uint32_t needs = 0;
+		bool journaled = true;
+		stock::list < action_argument > arguments;
+		action_run run = nullptr;
+
+	};
+
+	struct action_registry {
+
+		stock::list < action_definition > actions;
+
+	};
+
+	bool actions_register ( action_registry& registry, const action_definition& made, stock::text& why );
+
+	const action_definition* actions_find ( const action_registry& registry, const char* name );
+
+	bool actions_parse ( const char* line, stock::text& name, action_values& out, stock::text& why );
+
+	bool actions_check ( const action_definition& one, const action_values& given, action_values& out, stock::text& why );
+
+	bool actions_needs_met ( const action_definition& one, const action_context& at, stock::text& why );
+
+	action_result actions_run ( const action_registry& registry, action_context& at, const char* name, const action_values& given );
+
+	action_result actions_command ( const action_registry& registry, action_context& at, const char* line );
+
+	void actions_schema ( const action_definition& one, stock::json_writer& out );
+
+	void actions_tools ( const action_registry& registry, stock::json_writer& out );
+
+	int32_t actions_search ( const action_registry& registry, const action_context& at, const char* query, bool only_ready, stock::list < const action_definition* >& out );
+
+	bool actions_name_fine ( const char* name );
+
+	void actions_builtin ( action_registry& registry );
+
+	action_argument actions_argument ( const char* name, argument_kind kind, const char* tip, bool required, const char* fallback );
+
+	uint64_t actions_id ( const char* value );
+
+	bool actions_entity_create ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_entity_destroy ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_entity_move ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_component_add ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_component_remove ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_field_set ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_edit_undo ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_edit_redo ( action_context& at, const action_values& given, action_result& out );
+
+}

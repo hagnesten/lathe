@@ -511,6 +511,9 @@
     <Filter Include="src\program\commands">
       <UniqueIdentifier>{5E449F00-5EFB-36FE-425F-39ADC4B34869}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\doing">
+      <UniqueIdentifier>{CFBB06A1-5A71-9ACA-8584-7C692DA5295B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\entry">
       <UniqueIdentifier>{D025E8CE-3B23-6651-E943-627BA1637345}</UniqueIdentifier>
     </Filter>
@@ -979,6 +982,9 @@
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\registry_tests">
+      <UniqueIdentifier>{8E17F9F3-ECAE-573C-693C-BDEE95CFD633}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\replays_tests">
       <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
     </Filter>
@@ -1062,6 +1068,9 @@
     </Filter>
     <Filter Include="src\workshop">
       <UniqueIdentifier>{0813B812-E54D-9252-389F-B1C48A02C01F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\actions">
+      <UniqueIdentifier>{0B07090E-CB30-D3B2-2AA5-349BB98F4F95}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
@@ -1491,6 +1500,9 @@
     <ClCompile Include="src\program\commands\commands.cpp">
       <Filter>src\program\commands</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\doing\doing.cpp">
+      <Filter>src\program\doing</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\entry\entry.cpp">
       <Filter>src\program\entry</Filter>
     </ClCompile>
@@ -1866,6 +1878,9 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
+      <Filter>src\tests\registry_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
     </ClCompile>
@@ -1946,6 +1961,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\actions\actions.cpp">
+      <Filter>src\workshop\actions</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
@@ -2408,6 +2426,9 @@
     <ClInclude Include="src\program\commands\commands.h">
       <Filter>src\program\commands</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\doing\doing.h">
+      <Filter>src\program\doing</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\entry\entry.h">
       <Filter>src\program\entry</Filter>
     </ClInclude>
@@ -2819,6 +2840,9 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\registry_tests\registry_tests.h">
+      <Filter>src\tests\registry_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\replays_tests\replays_tests.h">
       <Filter>src\tests\replays_tests</Filter>
     </ClInclude>
@@ -2899,6 +2923,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\actions\actions.h">
+      <Filter>src\workshop\actions</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>

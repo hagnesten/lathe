@@ -148,6 +148,7 @@
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
+    <ClCompile Include="src\program\doing\doing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\play\play.cpp" />
@@ -273,6 +274,7 @@
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
+    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
@@ -300,6 +302,7 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
+    <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
@@ -455,6 +458,7 @@
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
+    <ClInclude Include="src\program\doing\doing.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\play\play.h" />
@@ -592,6 +596,7 @@
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
+    <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
@@ -619,6 +624,7 @@
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
+    <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />

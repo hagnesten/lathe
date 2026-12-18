@@ -22,6 +22,39 @@ Each change is an operation holding the entity's id, the component's name, and t
 
 A change that cannot be made (an unknown entity, type or field, a value of the wrong kind) is refused with the reason in `doc.problem`, and leaves the document exactly as it was.
 
+## Actions
+
+Every operation is an action, defined once in `src/workshop/actions`: a name (`entity_create`), a title, a sentence on what it does, a menu place, a default shortcut, finder keywords, what it needs (an open scene, a selection, play stopped), typed arguments, and a run function. Running one checks its needs and arguments, opens one journal step titled after the action and named after who ran it, runs it, and keeps the step only if it succeeded.
+
+| Argument kind | Takes |
+| --- | --- |
+| text | Any text |
+| number, whole | A number, or a whole number, inside its least and most |
+| truth | `true` or `false` |
+| entity | `@id`, or `none` |
+| choice | One of its listed choices |
+
+Arguments have defaults and can be required; an unknown argument, a missing one, or a value the kind cannot take is refused with the reason, and nothing changes.
+
+The same definition is every door:
+
+| Door | How |
+| --- | --- |
+| Command | `actions_command ( registry, context, "field_set id=@5 field=health.amount values=4" )`. Values with spaces are quoted, with `\"` and `\\` inside |
+| Command line | `lathe do level.scene field_set id=@5 field=position.value "values=1 2 3"` opens the scene file (or starts it), runs the action and saves the file if it changed. `--module <folder>` builds and loads a module first so its components can be used |
+| MCP tool | `lathe_<name>`, with a JSON schema made from the arguments: types, descriptions, choices as enums, entity patterns, the required list. `lathe tools` prints them all |
+| Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
+| Menu and shortcut | Carried by the definition for the shell |
+
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`.
+
+```
+lathe do level.scene entity_create
+created @5849132375326253672
+lathe do level.scene field_set id=@5849132375326253672 field=position.value "values=1.5 -2 0.25"
+set
+```
+
 ## Tests
 
-`journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`.
+`journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

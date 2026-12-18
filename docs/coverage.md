@@ -301,7 +301,7 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| A tool for every action | Missing | | |
+| A tool for every action | Partial | `src/workshop/actions` | Every action has a `lathe_` tool schema made from its arguments, and `lathe tools` lists them ([manual](manual/workshop.md#actions)): `registry_describes_tools_for_mcp`. The MCP server is missing. |
 | Play tools | Missing | | |
 | Headless and watch modes | Missing | | |
 | Client names | Missing | | |
