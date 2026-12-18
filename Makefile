@@ -228,6 +228,7 @@ SOURCES = \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/play/animating/animating.cpp \
 	src/play/drawing/drawing.cpp \
+	src/play/hearing/hearing.cpp \
 	src/play/picture/picture.cpp \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
@@ -353,6 +354,7 @@ SOURCES = \
 	src/tests/gpu_tests/gpu_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
+	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
@@ -690,6 +692,7 @@ HEADERS = \
 	src/physics/geometry/shapes/shapes.h \
 	src/play/animating/animating.h \
 	src/play/drawing/drawing.h \
+	src/play/hearing/hearing.h \
 	src/play/picture/picture.h \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
@@ -827,6 +830,7 @@ HEADERS = \
 	src/tests/gpu_tests/gpu_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/gui_tests/gui_tests.h \
+	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/journal_tests/journal_tests.h \
