@@ -1,6 +1,6 @@
 # The editor
 
-`src/workshop` is Lathe's editor. It is being built in stage 3; the design is in [design/workshop.md](../design/workshop.md). This page covers the parts that exist.
+Lathe's editor (`src/workshop`): its window and views, the actions behind every button, the journal behind undo, and the MCP server ([mcp.md](mcp.md)).
 
 ## The editor window
 
@@ -16,7 +16,7 @@ lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoo
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
-The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). By default the theme follows Windows' setting for apps, read when the editor starts and again whenever Windows changes it; Window and Theme, or `theme_use theme=system|dark|light`, picks one, kept in `appearance.lines` in Lathe's settings folder for the next start (only by the editor's window, never by shots or tests). `--light` and `--dark` choose for one run, and shots are dark unless `--light` is given.
+The window is drawn by Lathe's own interface system, in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). By default the theme follows Windows' setting for apps, read when the editor starts and again whenever Windows changes it; Window and Theme, or `theme_use theme=system|dark|light`, picks one, kept in `appearance.lines` in Lathe's settings folder for the next start (only by the editor's window, never by shots or tests). `--light` and `--dark` choose for one run, and shots are dark unless `--light` is given.
 
 The editor draws its own title bar: the menu row is the window's caption, so dragging its empty space moves the window, a double click maximizes it, a right click opens the window's system menu, and dragging an edge or corner sizes it, with Windows' snapping. At its right are Minimize, Maximize (Restore when maximized) and Close, running `window_minimize`, `window_maximize` and `window_close`; Close turns red under the pointer. The window's border follows the theme, its corners are rounded on Windows 11, and its taskbar and title icon is Lathe's mark, drawn by Lathe at 16 and 32 pixels (`src/workshop/emblem`). Its text is Segoe UI and its icons Segoe Fluent Icons, the fonts Windows ships, read from the system's font folder by Lathe's own TrueType reader and drawn by its own rasterizer (`src/fonts/system`); without them the built-in pixel font is used and the icons are drawn as shapes. The game view keeps the pixel font, so games look the same in the editor as shipped.
 
@@ -34,7 +34,7 @@ The editor draws its own title bar: the menu row is the window's caption, so dra
 | Status bar | The last action's message, after a check mark, or after a warning sign when the action was refused; then, each after a thin rule with its icon, the number of steps and whether the scene is saved (the tick while playing), and the interface's zoom when it is not 100% |
 | Tips | Resting the pointer on a tool or a menu entry for 0.6 seconds shows its action's description, with its shortcut |
 
-Lists that can outgrow their room scroll: the hierarchy, the inspector, the console, the content view's folders and files, the Shortcuts view, and the menus and the finder, which stop at the bottom of the window. Nothing moves on its own; buttons, rows, tabs, fields and menu entries ease into their hover color over 0.12 seconds and into their pressed color over 0.06, and back the same way when the pointer leaves ([gui.md](gui.md)).
+Lists that can outgrow their room scroll: the hierarchy, the inspector, the console, the content view's folders and files, the Shortcuts view, and the menus and the finder, which stop at the bottom of the window. Nothing moves on its own; buttons, rows, tabs, fields and menu entries ease into their hover color over 0.12 seconds and into their pressed color over 0.06, and back the same way when the pointer leaves.
 
 ### Zoom
 
@@ -211,7 +211,7 @@ The selected entity carries handles, drawn over everything at the same size on s
 
 Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", setting `position.value`, `rotation.value` or `scale.value`, which it adds when the entity has none. A child's values are kept in its parent's space.
 
-Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder` and `cone` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, and `light` a sun (`light_3d`) turned down from above. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth ([graphics.md](graphics.md#canvas)).
+Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder` and `cone` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, and `light` a sun (`light_3d`) turned down from above. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth.
 
 The pictures above are `lathe --editor --scene samples/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference` and the same with `--select Crate --tool move --shot docs/media/handles.png`; `--select` picks an entity by name and `--tool` a handle tool, for shots.
 
@@ -347,7 +347,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | `play_replay path=run.replay` | Opens the replay's world with the game's code as it is now, apart from the game being played, runs every recorded input and checks the hash after each tick. Answers with the number of ticks, or fails naming the first tick that made a different world. A replay recorded before a change that alters the game fails at the first tick the change shows |
 | `play_stop` | Throws the play world away; the scene is as it was |
 
-A replay is the world replay format of [world.md](world.md#replays): the world in binary form, then the inputs and the hashes. Its ticks run as in the editor, with the tick number going on from where the recording began.
+A replay is the world's replay format: the world in binary form, then the inputs and the hashes. Its ticks run as in the editor, with the tick number going on from where the recording began.
 
 An agent builds a level with the editing actions, then plays it and looks. This is Glean ([samples.md](samples.md#glean)) through `lathe --mcp --project samples/glean/project/glean.project`:
 
@@ -372,23 +372,8 @@ set
 
 ## MCP
 
-```
-lathe --mcp --scene level.scene [--module samples/ember/module]
-lathe --mcp --project samples/ember/project/ember.project
-```
+`lathe --mcp` serves every action as an MCP tool to AI assistants; see [mcp.md](mcp.md).
 
-serves the Model Context Protocol on standard input and output, one JSON-RPC message per line, with no window (`src/workshop/mcp`, `src/program/serving`). It answers `initialize` (following the client's protocol version and offering tools), `ping`, `tools/list` (every action, with the schemas `lathe tools` prints) and `tools/call`. A call runs its action exactly as the command door does: arguments are checked, the change is one journal step, and a refusal comes back as a tool result with `isError` and the reason. After each change the scene file is saved.
+## Testing the window
 
-The client's name comes from its `initialize` message and is shown as the product's name: Claude Code, Claude, ChatGPT, Codex, Cursor, Visual Studio Code, or the name it gave. Its changes are journal steps made in that name, so undo and the activity feed say who did what.
-
-Every call goes into the activity feed: its number, who called, the tool, a summary of the arguments, whether it worked and what it said. In the summary, arguments whose names suggest secrets (`password`, `token`, `secret`, `key`, `credential`) read `<hidden>`, absolute paths read `<path>`, and long values are cut. The server writes each line to standard error as it happens:
-
-```
-lathe: Claude Code ran lathe_field_set id=@5170723961224133466 field=health.amount values=4.5: set
-```
-
-A message that is not JSON gets a parse error, an unknown method gets method-not-found, and a call without a tool name gets invalid-params, each as JSON-RPC errors.
-
-## Tests
-
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `playing_records_and_checks_replays`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_scene_view_picks_what_it_draws`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `shell_menus_run_actions`, `shell_inspector_checks_and_scrubs`, `shell_inspector_keeps_typed_numbers_exact`, `shell_hierarchy_searches_renames_and_drags`, `content_lists_folders_first_with_kinds`, `content_actions_list_and_show`, `content_actions_take_folders_from_the_game`, `content_view_browses_the_game_folder`, `content_finder_finds_actions_entities_and_files`, `editing_opens_another_scene`, `shell_audits_clean`, `shell_bar_tips_and_workspaces`, `keying_sets_saves_and_loads_shortcuts`, `keying_view_edits_shortcuts`, `keying_resets_shortcuts`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`lathe --editor ... --frames N --feed steps.lines` runs the editor's real window for N frames and plays a script into it: steps such as `at 12 click 1300 100`, `at 16 type "Spark"`, `at 20 key Ctrl+S`, `at 22 wheel 640 400 -1`, `at 24 press 10 10 right`, `at 30 grab "out.png"` and `at 31 probe`. They go into the editor's own event queue at that frame, never to the system, so the window opens behind the others and takes no keys from the desktop. While a feed runs, the real mouse and keyboard are ignored and the clock steps 1/60 of a second a frame. `grab` saves what the window drew; `probe` prints the pointer, the focused field, the status and every hovered, pressed or focused part with its box.

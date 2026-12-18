@@ -506,8 +506,12 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	if ( shape == glyph::CYLINDER ) {
 
-		graphics::canvas_frame ( paint, x + 4.0f * u, y + 2.0f * u, 8.0f * u, 12.0f * u, 3.0f * u, line, ink );
-		graphics::canvas_line ( paint, x + 4.5f * u, y + 5.0f * u, x + 11.5f * u, y + 5.0f * u, line, ink );
+		graphics::canvas_frame ( paint, x + 2.5f * u, y + 1.0f * u, 11.0f * u, 4.5f * u, 2.25f * u, line, ink );
+		graphics::canvas_line ( paint, x + 3.0f * u, y + 3.25f * u, x + 3.0f * u, y + 12.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 13.0f * u, y + 3.25f * u, x + 13.0f * u, y + 12.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 3.0f * u, y + 12.5f * u, x + 4.75f * u, y + 14.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 4.75f * u, y + 14.5f * u, x + 11.25f * u, y + 14.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.25f * u, y + 14.5f * u, x + 13.0f * u, y + 12.5f * u, line, ink );
 
 		return;
 
@@ -515,9 +519,9 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	if ( shape == glyph::CONE ) {
 
-		graphics::canvas_line ( paint, x + 8.0f * u, y + 2.0f * u, x + 3.0f * u, y + 13.5f * u, line, ink );
-		graphics::canvas_line ( paint, x + 8.0f * u, y + 2.0f * u, x + 13.0f * u, y + 13.5f * u, line, ink );
-		graphics::canvas_line ( paint, x + 3.0f * u, y + 13.5f * u, x + 13.0f * u, y + 13.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.0f * u, y + 0.75f * u, x + 2.0f * u, y + 12.75f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.0f * u, y + 0.75f * u, x + 14.0f * u, y + 12.75f * u, line, ink );
+		graphics::canvas_frame ( paint, x + 1.5f * u, y + 10.5f * u, 13.0f * u, 4.5f * u, 2.25f * u, line, ink );
 
 		return;
 

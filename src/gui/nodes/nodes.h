@@ -227,6 +227,8 @@ namespace gui {
 		uint64_t focus = 0;
 		stock::text editing;
 		int32_t caret = 0;
+		int32_t anchor = -1;
+		clipboard_hook clipboard;
 		bool was_down = false;
 		bool was_right = false;
 		float width = 0.0f;

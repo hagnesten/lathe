@@ -31,7 +31,7 @@ Each action belongs to a context, `game` unless named; `actions_context ( map, p
 
 ## The action file
 
-`input::maps_read ( letters, size, map, why )` and `input::maps_write ( map, writer )` (`src/input/maps`) keep maps in the [line format](formats.md#lines):
+`input::maps_read ( letters, size, map, why )` and `input::maps_write ( map, writer )` (`src/input/maps`) keep maps in Lathe's line format:
 
 ```
 lathe actions 1
@@ -57,7 +57,3 @@ Reading refuses, with the line, an unknown key, pad button or axis, a bit outsid
 ## Ember
 
 Ember as modules reads its controls from `samples/ember/live/ember.actions` ([samples.md](samples.md#ember-as-modules)).
-
-## Tests
-
-`actions_read_and_write_back`, `actions_refuse_broken_lines`, `actions_sample_sticks_axes_and_buttons`, `actions_press_hold_and_tap`, `actions_follow_chords_and_contexts`, `actions_fill_the_input_resource`, `actions_capture_for_rebinding`.

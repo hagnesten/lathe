@@ -53,7 +53,7 @@ lathe build <module> <files...> [--out folder] [--release] [--verbose] [--llvm f
 
 `code::build_module ( tools, request, result )` (`src/code/build/driver`) builds one module:
 
-1. The module's files are read by the reflection generator ([reflect.md](reflect.md)). Problems there stop the build before clang runs.
+1. The module's files are read by the reflection generator. Problems there stop the build before clang runs.
 2. The generated registration is written to `<folder>/<module>.generated.cpp`, only when its text changed, so an unchanged model never forces a compile.
 3. Each `.cpp` file and the generated file is compiled to an object, up to eight at once.
 4. The objects are linked into `<folder>/<module>.dll`, with `<module>.pdb` beside it when debug information is on.
@@ -76,7 +76,7 @@ Every build also writes two files into the build folder, only when their text ch
 | `<module>.vcxproj` | Visual Studio: a makefile project whose build runs `lathe build` with the same files and folder, lists the module's files, and gives the SDK and the module's include folders and `LATHE_MODULE=1` to the editor's code help. Its id comes from the module's name, so it stays the same from build to build. Its debugger settings start the windowed `lathe.exe` with `--editor` and the project, or the module and scene, the build was asked for, so F5 opens the editor on the game under the debugger |
 | `<folder>.sln` | A solution named after the build folder, holding the project in Debug for x64, so the game opens in Visual Studio with a double click |
 
-The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded. The editor's Open in Visual Studio opens the solution ([workshop.md](workshop.md#code-in-visual-studio)).
+The library is linked with debug information next to it, so Visual Studio's debugger can step through a module that the game has loaded. The editor's Open in Visual Studio opens the solution ([workshop.md](editor.md#code-in-visual-studio)).
 
 ### Messages
 
@@ -86,7 +86,3 @@ clang's and lld's messages come back as problems with file, line, column, level 
 C:/game/game.cpp:5:12: error: use of undeclared identifier 'undefined_thing'
 lld-link: error: undefined symbol: void __cdecl game::helper(void)
 ```
-
-## Tests
-
-`tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`, `driver_reads_dependency_files`, `driver_reads_clang_and_lld_diagnostics`, `driver_builds_loads_and_runs_a_module`, `driver_builds_only_what_changed`, `driver_reports_errors_with_places`, `driver_writes_compile_commands_and_a_project`. The tests that run clang are skipped, and say so, on a machine without it.

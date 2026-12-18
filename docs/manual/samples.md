@@ -49,8 +49,6 @@ Input is one `arena_input` a tick. The dash button acts when it goes down, so a 
 
 ### Tests
 
-`ember_arena_is_deterministic`, `ember_rules_hold`, `ember_random_input_keeps_the_arena_sane`, `ember_replay_round_trips`, `ember_replay_refuses_damaged_files`, `ember_sounds_are_made_by_code`, `ember_events_play_through_the_mixer`, `ember_pads_steer_dash_and_pick`, `ember_draws_on_the_reference`.
-
 ## Ember as modules
 
 The same game written again as game code: plain components and resources, systems in phases, drawing through the SDK, built by clang into a module and changed while it runs. It needs clang and lld ([build.md](build.md)).

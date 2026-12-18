@@ -39,6 +39,18 @@ namespace gui {
 
 	};
 
+	typedef bool ( *clipboard_read ) ( void* given, stock::text& out );
+
+	typedef bool ( *clipboard_write ) ( void* given, const stock::text& words );
+
+	struct clipboard_hook {
+
+		clipboard_read read = nullptr;
+		clipboard_write write = nullptr;
+		void* given = nullptr;
+
+	};
+
 	bool input_hits ( const pointer_state& pointer, float x, float y, float width, float height );
 
 }

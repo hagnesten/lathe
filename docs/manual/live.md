@@ -1,6 +1,6 @@
 # Live code
 
-`src/code/live` changes a game's code while it runs. The world's data never leaves the engine, so a swap keeps every entity, resource and stored text; only the functions change. The design is in [design/code.md](../design/code.md#live-code).
+`src/code/live` changes a game's code while it runs. The world's data never leaves the engine, so a swap keeps every entity, resource and stored text; only the functions change.
 
 ## A session
 
@@ -11,14 +11,14 @@ code::live_start ( live, game, plan );
 int32_t module = code::live_add ( live, tools, request, made );
 ```
 
-`live_add` builds a module ([build.md](build.md#building-a-module)), loads it ([sdk.md](sdk.md#loading-a-module)) and registers its types and systems in the world and the schedule. A session can hold several modules; they register in the order they were added. Systems the engine added to the schedule itself are kept through every swap.
+`live_add` builds a module ([build.md](build.md#building-a-module)), loads it ([sdk.md](scripting.md#loading-a-module)) and registers its types and systems in the world and the schedule. A session can hold several modules; they register in the order they were added. Systems the engine added to the schedule itself are kept through every swap.
 
 ## Swapping
 
 `live_update ( live, tools, module, made, swapped )` builds the module again. When the build fails, the running code keeps running and `made.report` holds clang's messages. When nothing changed, nothing happens. When the library changed, `live_swap` runs at the tick boundary:
 
 1. The new library is loaded under a fresh name beside the old one.
-2. The world is written to its binary form ([world.md](world.md)), which is also the snapshot to roll back to.
+2. The world is written to its binary form, which is also the snapshot to roll back to.
 3. The schedule and the world are started again, the engine's systems are added back, and every module registers again, the changed one from its new library.
 4. The world is read back. Types are matched by name; a type whose layout changed is converted field by field: a new field takes its default, a removed field is dropped, a field marked `[[lathe::was ( old_name )]]` takes the old field's value, and numbers convert between kinds. Types the new code no longer declares are dropped with their data.
 5. The schedule is built. Systems ordered in a circle, or anything else that stops registration, refuse the swap: the old code is registered again over the same snapshot and keeps running, and `live.problem` says why.
@@ -40,7 +40,3 @@ Module state that must survive a swap belongs in resources; a module's own globa
 ## Drawing to a window
 
 `code::screen_output ( screen, output )` (`src/code/live/screen`) points a host's output at a canvas: SDK shapes become canvas shapes, lines and transforms pass through, and text is laid out in the given face and placed by its alignment.
-
-## Tests
-
-`live_swaps_code_and_keeps_state`, `live_converts_changed_components`, `live_rolls_back_a_bad_first_tick`, `live_keeps_running_code_when_a_build_fails`, `live_refuses_a_swap_that_cannot_schedule`, `live_watch_builds_changes_in_the_background`, and the whole loop on a real game: `ember_modules_change_while_running` ([samples.md](samples.md#ember-as-modules)).

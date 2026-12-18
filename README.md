@@ -8,7 +8,7 @@ No runtime library, no standard headers and no third-party code: memory, contain
 
 ## State
 
-Early. The build is Windows only for now; other systems come after the engine works on Windows. What exists today is listed in [docs/coverage.md](docs/coverage.md), and the order of work is in [docs/roadmap.md](docs/roadmap.md).
+Early. The build is Windows only for now; other systems come after the engine works on Windows.
 
 | Part | State |
 | --- | --- |
@@ -101,7 +101,7 @@ The stage 3 game, made in the editor and shipped: gather every coin while the wa
 
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
 
-`lathe --editor` opens on the start page, which lists the projects opened before and the samples, and makes a new project from a 2D starter that plays and ships as it is. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Each view is a tab that can be dragged into another group or beside it, and arrangements are kept as workspaces. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
+`lathe --editor` opens on the start page, which lists the projects opened before and the samples, and makes a new project from a 2D starter that plays and ships as it is. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Each view is a tab that can be dragged into another group or beside it, and arrangements are kept as workspaces. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/editor.md](docs/manual/editor.md).
 
 ## Shipping
 
@@ -111,34 +111,13 @@ The stage 3 game, made in the editor and shipped: gather every coin while the wa
 
 ## Docs
 
-- [docs/roadmap.md](docs/roadmap.md): the stages and where the work is.
-- [docs/coverage.md](docs/coverage.md): every planned feature, its state and the test that proves it.
-- [docs/parity.md](docs/parity.md): every feature area of Unity 6 and Unreal Engine 5 with Lathe's answer and state.
-- [docs/manual/stock.md](docs/manual/stock.md): stock, the standard library.
-- [docs/manual/os.md](docs/manual/os.md): the OS layer.
-- [docs/manual/math.md](docs/manual/math.md): the math library and the engine's axis, matrix and unit conventions.
-- [docs/manual/tests.md](docs/manual/tests.md): how tests are written and run.
-- [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.
-- [docs/manual/formats.md](docs/manual/formats.md): data formats, starting with JSON.
-- [docs/manual/threads.md](docs/manual/threads.md): threads, locks, events and per-thread storage.
-- [docs/manual/jobs.md](docs/manual/jobs.md): the job pool, parallel loops and the task graph.
-- [docs/manual/files.md](docs/manual/files.md): files, folders and reads in the background.
-- [docs/manual/window.md](docs/manual/window.md): windows, keyboard, text input, mouse and cursors.
-- [docs/manual/pads.md](docs/manual/pads.md): gamepads.
+- [docs/manual/editor.md](docs/manual/editor.md): the editor, its views, actions, undo, shortcuts, and testing the window with a feed.
+- [docs/manual/scripting.md](docs/manual/scripting.md): writing game code against `sdk/lathe/lathe.h`: components, resources, systems and drawing.
+- [docs/manual/live.md](docs/manual/live.md): changing game code while the game runs.
+- [docs/manual/build.md](docs/manual/build.md): building game code, Visual Studio, and the tools it needs.
+- [docs/manual/compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
+- [docs/manual/mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
 - [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
-- [docs/manual/sound.md](docs/manual/sound.md): the sound device and the mixer.
-- [docs/manual/fonts.md](docs/manual/fonts.md): reading fonts.
-- [docs/manual/images.md](docs/manual/images.md): pictures and image formats.
-- [docs/manual/gpu.md](docs/manual/gpu.md): the GPU layer, the Vulkan backend and the reference backend.
-- [docs/manual/shade.md](docs/manual/shade.md): the shader compiler, SPIR-V and the processor reference.
-- [docs/manual/graphics.md](docs/manual/graphics.md): the renderer, starting with the frame graph.
-- [docs/manual/samples.md](docs/manual/samples.md): the sample games, Ember and Glean.
-- [docs/manual/world.md](docs/manual/world.md): the world that holds all game state.
-- [docs/manual/build.md](docs/manual/build.md): the tools and building game code into modules.
-- [docs/manual/reflect.md](docs/manual/reflect.md): reading game code, checking it and generating its registration.
-- [docs/manual/sdk.md](docs/manual/sdk.md): the header game code includes, and how modules register.
-- [docs/manual/live.md](docs/manual/live.md): changing game code while it runs.
-- [docs/manual/workshop.md](docs/manual/workshop.md): the editor: the journal behind undo, actions and their doors, the MCP server.
-- [docs/manual/gui.md](docs/manual/gui.md): the interface system the editor and games are built from.
-- [docs/manual/play.md](docs/manual/play.md): the play world, and the shapes and cameras the engine draws.
+- [docs/manual/play.md](docs/manual/play.md): what the engine draws: shapes, solids, cameras and lights.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
+- [docs/manual/samples.md](docs/manual/samples.md): the sample games.
