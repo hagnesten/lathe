@@ -1,6 +1,6 @@
 # Building game code
 
-Game code is C++ compiled by clang and linked by lld. Lathe does not ship either tool; it finds them on the machine and drives them. This page is for people writing game code: what Lathe needs, what `lathe doctor` checks, and every message it can give.
+Game code is C++ compiled by clang and linked by lld. Lathe does not ship either tool; it finds them on the machine and drives them. This page is for people writing game code: what Lathe needs, what `lathe doctor` checks and every message it can give, and how `lathe build` turns a module's files into a library.
 
 ## The tools
 
@@ -42,3 +42,37 @@ Finds the tools, runs each with `--version`, and prints what it found, every fol
 | `clang and lld were found but did not report their versions; they may be damaged.` | The files are there but did not run. Repair or reinstall the install they came from. |
 | `clang but no lld` beside a folder | That folder has a compiler but no linker, so it is skipped. Usually a partial LLVM copy on `PATH`. |
 | `lld but no clang` beside a folder | The reverse; also skipped. |
+
+## Building a module
+
+```
+lathe build <module> <files...> [--out folder] [--release] [--verbose] [--llvm folder]
+```
+
+`code::build_module ( tools, request, result )` (`src/code/build/driver`) builds one module:
+
+1. The module's files are read by the reflection generator ([reflect.md](reflect.md)). Problems there stop the build before clang runs.
+2. The generated registration is written to `<folder>/<module>.generated.cpp`, only when its text changed, so an unchanged model never forces a compile.
+3. Each `.cpp` file and the generated file is compiled to an object, up to eight at once.
+4. The objects are linked into `<folder>/<module>.dll`, with `<module>.pdb` beside it when debug information is on.
+
+The folder is `build/modules/debug` by default and `build/modules/release` with `--release`. Paths are made absolute first, so the generated file can include the module's headers from anywhere.
+
+A module is built freestanding: `-ffreestanding -nostdinc -fno-exceptions -fno-rtti -fno-threadsafe-statics -mno-stack-arg-probe`, C++20, warnings on, `-O0 -g -gcodeview` for development or `-O2` with `--release`, and the SDK folder as the only include folder besides the module's own. The library is linked with `/dll /noentry /nodefaultlib`, so it imports nothing; the few functions the compiler may call by itself (`memset`, `memcpy`, `memmove`, `memcmp`, `_fltused`) are part of the generated file. Global variables must be set by constants: no code runs when a module loads except `lathe_module`, and game state belongs in the world.
+
+### Only what changed
+
+Each object has two files beside it: clang's dependency list (`.o.d`) and a stamp holding a hash of the exact command (`.o.stamp`). An object is up to date when it exists, its stamp matches the command it would be built with now, and nothing it depends on, its source and every header it included, is newer. The library is linked again only when an object changed, it is missing, or its link command changed. Changing an option such as `--release` builds everything again. `--verbose` prints every command run.
+
+### Messages
+
+clang's and lld's messages come back as problems with file, line, column, level (error, warning or note) and text, the same as the generator's, so the editor and `lathe build` show them the same way:
+
+```
+C:/game/game.cpp:5:12: error: use of undeclared identifier 'undefined_thing'
+lld-link: error: undefined symbol: void __cdecl game::helper(void)
+```
+
+## Tests
+
+`tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`, `driver_reads_dependency_files`, `driver_reads_clang_and_lld_diagnostics`, `driver_builds_loads_and_runs_a_module`, `driver_builds_only_what_changed`, `driver_reports_errors_with_places`. The tests that run clang are skipped, and say so, on a machine without it.

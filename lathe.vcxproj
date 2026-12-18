@@ -33,8 +33,12 @@
     <ClCompile Include="samples\ember\pilot\pilot.cpp" />
     <ClCompile Include="samples\ember\replay\replay.cpp" />
     <ClCompile Include="samples\ember\sounds\sounds.cpp" />
+    <ClCompile Include="src\code\build\depends\depends.cpp" />
+    <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
+    <ClCompile Include="src\code\build\driver\driver.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\code\loader\host\host.cpp" />
+    <ClCompile Include="src\code\loader\load\load.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
     <ClCompile Include="src\code\reflect\declarations\declarations.cpp" />
     <ClCompile Include="src\code\reflect\emit\emit.cpp" />
@@ -132,6 +136,7 @@
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
     <ClCompile Include="src\os\window\window_input\window_input.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
+    <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
@@ -221,6 +226,7 @@
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
+    <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
@@ -304,8 +310,12 @@
     <ClInclude Include="samples\ember\replay\replay.h" />
     <ClInclude Include="samples\ember\sounds\sounds.h" />
     <ClInclude Include="sdk\lathe\lathe.h" />
+    <ClInclude Include="src\code\build\depends\depends.h" />
+    <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />
+    <ClInclude Include="src\code\build\driver\driver.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\loader\host\host.h" />
+    <ClInclude Include="src\code\loader\load\load.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
     <ClInclude Include="src\code\reflect\declarations\declarations.h" />
     <ClInclude Include="src\code\reflect\emit\emit.h" />
@@ -415,6 +425,7 @@
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
+    <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\entry\entry.h" />
@@ -516,6 +527,7 @@
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
+    <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
     <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />

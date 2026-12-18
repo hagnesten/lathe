@@ -1,0 +1,93 @@
+#include "code/loader/load/load.h"
+#include "os/files/files/files.h"
+#include "os/process/library/library.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+code::loaded_module::~loaded_module ( ) {
+
+	load_release ( *this );
+
+}
+
+bool code::load_module ( const stock::text& built, int32_t serial, loaded_module& out, stock::text& why ) {
+
+	load_release ( out );
+
+	stock::text copy = load_copy_name ( built, serial );
+
+	if ( os::file_copy ( built, copy, true ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot copy " ).add ( built ).add ( " to load it" ).get ( ) );
+
+		return false;
+
+	}
+
+	void* library = os::library_open ( load_backslashes ( copy ).get ( ) );
+
+	if ( !library ) {
+
+		os::file_remove ( copy );
+		why = stock::text ( stock::writer ( ).add ( "Windows could not load " ).add ( copy ).get ( ) );
+
+		return false;
+
+	}
+
+	module_entry entry = reinterpret_cast < module_entry > ( os::library_find ( library, LOAD_ENTRY ) );
+
+	if ( !entry ) {
+
+		os::library_close ( library );
+		os::file_remove ( copy );
+		why = stock::text ( stock::writer ( ).add ( built ).add ( " has no " LOAD_ENTRY "; build it with lathe build so its registration is generated" ).get ( ) );
+
+		return false;
+
+	}
+
+	out.built = built;
+	out.copy = copy;
+	out.library = library;
+	out.entry = entry;
+	out.serial = serial;
+
+	return true;
+
+}
+
+void code::load_release ( loaded_module& module ) {
+
+	if ( module.library )
+		os::library_close ( module.library );
+
+	if ( !module.copy.empty ( ) )
+		os::file_remove ( module.copy );
+
+	module.library = nullptr;
+	module.entry = nullptr;
+	module.copy = stock::text ( );
+
+}
+
+stock::text code::load_copy_name ( const stock::text& built, int32_t serial ) {
+
+	stock::writer name;
+
+	name.add ( stock::path_stem ( built ) ).add ( ".loaded-" ).number ( serial ).add ( ".dll" );
+
+	return stock::path_join ( stock::path_parent ( built ), stock::text ( name.get ( ), name.size ( ) ) );
+
+}
+
+stock::text code::load_backslashes ( const stock::text& path ) {
+
+	stock::writer out;
+
+	for ( int32_t i = 0; i < path.size ( ); i++ )
+		out.letter ( path [ i ] == '/' ? '\\' : path [ i ] );
+
+	return stock::text ( out.get ( ), out.size ( ) );
+
+}

@@ -1,0 +1,495 @@
+#include "code/build/driver/driver.h"
+#include "code/build/depends/depends.h"
+#include "code/build/diagnostics/diagnostics.h"
+#include "code/reflect/gather/gather.h"
+#include "code/reflect/emit/emit.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "os/process/spawn/spawn.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool code::build_module ( const toolset& tools, const build_request& given, build_result& out ) {
+
+	build_request asked = given;
+
+	out = build_result ( );
+	asked.folder = build_absolute ( given.folder );
+	asked.sdk = build_absolute ( given.sdk );
+
+	for ( stock::text& source : asked.sources )
+		source = build_absolute ( source );
+
+	if ( !tools.found ( ) ) {
+
+		out.report.add ( problem_level::ERROR, "", 0, 0, "clang and lld were not found; lathe doctor shows where they were looked for" );
+
+		return false;
+
+	}
+
+	if ( asked.name.empty ( ) || asked.folder.empty ( ) || asked.sdk.empty ( ) ) {
+
+		out.report.add ( problem_level::ERROR, "", 0, 0, "a module build needs a name, a folder and the SDK" );
+
+		return false;
+
+	}
+
+	if ( !build_make_folder ( asked.folder ) ) {
+
+		out.report.add ( problem_level::ERROR, asked.folder.get ( ), 0, 0, "cannot make the build folder" );
+
+		return false;
+
+	}
+
+	stock::text generated;
+
+	if ( !build_generate ( asked, out, generated ) )
+		return false;
+
+	for ( const stock::text& source : asked.sources ) {
+
+		if ( gather_is_header ( source ) )
+			continue;
+
+		build_unit unit;
+
+		unit.source = gather_forward_slashes ( source );
+		out.units.push ( stock::move ( unit ) );
+
+	}
+
+	build_unit last;
+
+	last.source = generated;
+	out.units.push ( stock::move ( last ) );
+
+	stock::list < int32_t > waiting;
+
+	for ( int32_t i = 0; i < out.units.count ( ); i++ ) {
+
+		build_unit& unit = out.units [ i ];
+		stock::list < stock::text > arguments;
+		stock::list < stock::text > inputs;
+		stock::list < uint8_t > bytes;
+
+		unit.object = build_object_name ( asked.folder, unit.source );
+		unit.depends = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".d" ).get ( ) );
+		unit.stamp = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".stamp" ).get ( ) );
+		build_compile_arguments ( asked, unit, arguments );
+		unit.command = build_arguments_hash ( tools.clang, arguments );
+
+		bool known = os::file_load ( unit.depends, bytes ) == os::file_error::NONE && depends_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), inputs );
+
+		if ( known && build_up_to_date ( unit.object, unit.stamp, unit.command, inputs ) ) {
+
+			out.reused++;
+
+			continue;
+
+		}
+
+		waiting.push ( i );
+
+	}
+
+	for ( int32_t first = 0; first < waiting.count ( ); first += BUILD_AT_ONCE ) {
+
+		int32_t amount = stock::min ( BUILD_AT_ONCE, waiting.count ( ) - first );
+		os::spawn_hub hub;
+		os::process children [ BUILD_AT_ONCE ];
+
+		for ( int32_t k = 0; k < amount; k++ ) {
+
+			build_unit& unit = out.units [ waiting [ first + k ] ];
+			os::spawn_settings settings;
+
+			os::file_remove ( unit.stamp );
+			settings.program = tools.clang;
+			build_compile_arguments ( asked, unit, settings.arguments );
+			build_log_command ( settings.program, settings.arguments, out.log );
+
+			if ( !children [ k ].start ( settings, &hub ) ) {
+
+				unit.failed = true;
+				out.report.add ( problem_level::ERROR, unit.source.get ( ), 0, 0, "clang could not be started" );
+
+			}
+
+		}
+
+		for ( int32_t k = 0; k < amount; k++ ) {
+
+			build_unit& unit = out.units [ waiting [ first + k ] ];
+
+			if ( unit.failed )
+				continue;
+
+			if ( !children [ k ].wait ( BUILD_WAIT ) ) {
+
+				children [ k ].kill ( );
+				unit.failed = true;
+				out.report.add ( problem_level::ERROR, unit.source.get ( ), 0, 0, "clang took too long and was stopped" );
+
+				continue;
+
+			}
+
+			stock::text said = children [ k ].error_text ( );
+			stock::text printed = children [ k ].output_text ( );
+
+			diagnostics_read ( said.get ( ), said.size ( ), out.report );
+			diagnostics_read ( printed.get ( ), printed.size ( ), out.report );
+			unit.compiled = true;
+			out.compiled++;
+
+			if ( children [ k ].exit_code ( ) != 0 ) {
+
+				unit.failed = true;
+
+				if ( out.report.errors == 0 )
+					out.report.add ( problem_level::ERROR, unit.source.get ( ), 0, 0, "clang failed without saying why" );
+
+				continue;
+
+			}
+
+			build_stamp_write ( unit.stamp, unit.command );
+
+		}
+
+	}
+
+	for ( const build_unit& unit : out.units )
+		if ( unit.failed )
+			return false;
+
+	stock::list < stock::text > arguments;
+	stock::list < stock::text > inputs;
+
+	out.library = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".dll" ).get ( ) ) );
+	out.symbols = stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( ".pdb" ).get ( ) ) );
+	build_link_arguments ( asked, out, arguments );
+
+	for ( const build_unit& unit : out.units )
+		inputs.push ( unit.object );
+
+	uint64_t command = build_arguments_hash ( tools.lld, arguments );
+	stock::text stamp ( stock::writer ( ).add ( out.library ).add ( ".stamp" ).get ( ) );
+
+	if ( build_up_to_date ( out.library, stamp, command, inputs ) ) {
+
+		out.fine = true;
+
+		return true;
+
+	}
+
+	os::spawn_hub hub;
+	os::process linker;
+	os::spawn_settings settings;
+
+	os::file_remove ( stamp );
+	settings.program = tools.lld;
+	settings.arguments = arguments;
+	build_log_command ( settings.program, settings.arguments, out.log );
+
+	if ( !linker.start ( settings, &hub ) ) {
+
+		out.report.add ( problem_level::ERROR, out.library.get ( ), 0, 0, "lld could not be started" );
+
+		return false;
+
+	}
+
+	if ( !linker.wait ( BUILD_WAIT ) ) {
+
+		linker.kill ( );
+		out.report.add ( problem_level::ERROR, out.library.get ( ), 0, 0, "lld took too long and was stopped" );
+
+		return false;
+
+	}
+
+	stock::text said = linker.error_text ( );
+	stock::text printed = linker.output_text ( );
+
+	diagnostics_read ( said.get ( ), said.size ( ), out.report );
+	diagnostics_read ( printed.get ( ), printed.size ( ), out.report );
+
+	if ( linker.exit_code ( ) != 0 ) {
+
+		if ( out.report.errors == 0 )
+			out.report.add ( problem_level::ERROR, out.library.get ( ), 0, 0, "lld failed without saying why" );
+
+		return false;
+
+	}
+
+	build_stamp_write ( stamp, command );
+	out.linked = true;
+	out.fine = true;
+
+	return true;
+
+}
+
+bool code::build_generate ( const build_request& asked, build_result& out, stock::text& generated ) {
+
+	if ( !gather_module ( asked.name.get ( ), asked.sources, out.reflected, out.report ) )
+		return false;
+
+	stock::writer text;
+
+	emit_module ( out.reflected, text );
+	generated = gather_forward_slashes ( stock::path_join ( asked.folder, stock::text ( stock::writer ( ).add ( asked.name ).add ( BUILD_GENERATED ).get ( ) ) ) );
+
+	if ( !build_write_if_changed ( generated, text.get ( ), text.size ( ) ) ) {
+
+		out.report.add ( problem_level::ERROR, generated.get ( ), 0, 0, "cannot write the generated code" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void code::build_compile_arguments ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out ) {
+
+	const char* fixed [ 15 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
+
+	out.clear ( );
+
+	for ( const char* one : fixed )
+		out.push ( stock::text ( one ) );
+
+	out.push ( stock::text ( "-I" ) );
+	out.push ( gather_forward_slashes ( asked.sdk ) );
+	out.push ( stock::text ( asked.optimize ? "-O2" : "-O0" ) );
+
+	if ( asked.debug_info ) {
+
+		out.push ( stock::text ( "-g" ) );
+		out.push ( stock::text ( "-gcodeview" ) );
+
+	}
+
+	out.push ( stock::text ( "-MD" ) );
+	out.push ( stock::text ( "-MF" ) );
+	out.push ( unit.depends );
+	out.push ( stock::text ( "-c" ) );
+	out.push ( unit.source );
+	out.push ( stock::text ( "-o" ) );
+	out.push ( unit.object );
+
+}
+
+void code::build_link_arguments ( const build_request& asked, const build_result& made, stock::list < stock::text >& out ) {
+
+	const char* fixed [ 7 ] = { "/nologo", "/dll", "/noentry", "/nodefaultlib", "/machine:x64", "/incremental:no", "/noimplib" };
+
+	out.clear ( );
+
+	for ( const char* one : fixed )
+		out.push ( stock::text ( one ) );
+
+	out.push ( stock::text ( stock::writer ( ).add ( "/out:" ).add ( made.library ).get ( ) ) );
+
+	if ( asked.debug_info ) {
+
+		out.push ( stock::text ( "/debug" ) );
+		out.push ( stock::text ( stock::writer ( ).add ( "/pdb:" ).add ( made.symbols ).get ( ) ) );
+
+	}
+
+	if ( asked.optimize ) {
+
+		out.push ( stock::text ( "/opt:ref" ) );
+		out.push ( stock::text ( "/opt:icf" ) );
+
+	}
+
+	for ( const build_unit& unit : made.units )
+		out.push ( unit.object );
+
+}
+
+uint64_t code::build_arguments_hash ( const stock::text& program, const stock::list < stock::text >& arguments ) {
+
+	uint64_t hash = stock::hash_of ( program );
+
+	for ( const stock::text& one : arguments )
+		hash = stock::hash_fold ( hash, stock::hash_of ( one ) );
+
+	return hash;
+
+}
+
+bool code::build_up_to_date ( const stock::text& target, const stock::text& stamp, uint64_t command, const stock::list < stock::text >& inputs ) {
+
+	int64_t built = 0;
+	uint64_t before = 0;
+
+	if ( os::file_modified ( target, built ) != os::file_error::NONE || !build_stamp_read ( stamp, before ) || before != command )
+		return false;
+
+	for ( const stock::text& input : inputs ) {
+
+		int64_t changed = 0;
+
+		if ( os::file_modified ( input, changed ) != os::file_error::NONE || changed > built )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool code::build_stamp_read ( const stock::text& stamp, uint64_t& command ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( stamp, bytes ) != os::file_error::NONE || bytes.count ( ) != 16 )
+		return false;
+
+	command = 0;
+
+	for ( uint8_t letter : bytes ) {
+
+		uint64_t digit = 0;
+
+		if ( letter >= '0' && letter <= '9' )
+			digit = letter - '0';
+		else if ( letter >= 'a' && letter <= 'f' )
+			digit = letter - 'a' + 10;
+		else
+			return false;
+
+		command = command << 4 | digit;
+
+	}
+
+	return true;
+
+}
+
+bool code::build_stamp_write ( const stock::text& stamp, uint64_t command ) {
+
+	const char* digits = "0123456789abcdef";
+	char letters [ 16 ];
+
+	for ( int32_t i = 0; i < 16; i++ )
+		letters [ i ] = digits [ ( command >> ( 60 - i * 4 ) ) & 15 ];
+
+	return os::file_replace ( stamp, letters, 16 ) == os::file_error::NONE;
+
+}
+
+bool code::build_write_if_changed ( const stock::text& path, const char* letters, int32_t size ) {
+
+	stock::list < uint8_t > before;
+
+	if ( os::file_load ( path, before ) == os::file_error::NONE && before.count ( ) == size && stock::bytes_equal ( before.data ( ), letters, size ) )
+		return true;
+
+	return os::file_replace ( path, letters, size ) == os::file_error::NONE;
+
+}
+
+stock::text code::build_object_name ( const stock::text& folder, const stock::text& source ) {
+
+	stock::writer name;
+
+	name.add ( stock::path_stem ( source ) ).letter ( '-' ).hex ( stock::hash_of ( gather_forward_slashes ( source ) ) & 0xFFFFFFFFull, 8 ).add ( ".o" );
+
+	return stock::path_join ( folder, stock::text ( name.get ( ), name.size ( ) ) );
+
+}
+
+stock::text code::build_absolute ( const stock::text& path ) {
+
+	stock::text here;
+
+	if ( path.empty ( ) || stock::path_is_absolute ( path ) || os::folder_current ( here ) != os::file_error::NONE )
+		return gather_forward_slashes ( stock::path_normalize ( path ) );
+
+	return gather_forward_slashes ( stock::path_normalize ( stock::path_join ( here, path ) ) );
+
+}
+
+bool code::build_make_folder ( const stock::text& folder ) {
+
+	stock::list < stock::text > missing;
+	stock::text walk = folder;
+
+	while ( !walk.empty ( ) && !os::file_is_folder ( walk ) ) {
+
+		missing.push ( walk );
+
+		stock::text parent = stock::path_parent ( walk );
+
+		if ( parent == walk )
+			break;
+
+		walk = parent;
+
+	}
+
+	for ( int32_t i = missing.count ( ) - 1; i >= 0; i-- ) {
+
+		os::file_error made = os::folder_create ( missing [ i ] );
+
+		if ( made != os::file_error::NONE && !os::file_is_folder ( missing [ i ] ) )
+			return false;
+
+	}
+
+	return os::file_is_folder ( folder );
+
+}
+
+bool code::build_sdk_folder ( stock::text& out ) {
+
+	stock::text walk;
+
+	if ( os::program_path ( walk ) != os::file_error::NONE )
+		return false;
+
+	for ( int32_t up = 0; up < 8 && !walk.empty ( ); up++ ) {
+
+		walk = stock::path_parent ( walk );
+
+		stock::text sdk = stock::path_join ( walk, stock::text ( "sdk/lathe" ) );
+
+		if ( os::file_exists ( stock::path_join ( sdk, stock::text ( "lathe.h" ) ) ) ) {
+
+			out = sdk;
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+void code::build_log_command ( const stock::text& program, const stock::list < stock::text >& arguments, stock::text& log ) {
+
+	stock::list < char > line;
+	stock::writer joined;
+
+	os::spawn_command_line ( program, arguments, line );
+	joined.add ( log ).add ( line.data ( ), line.count ( ) ).letter ( '\n' );
+	log = stock::text ( joined.get ( ), joined.size ( ) );
+
+}

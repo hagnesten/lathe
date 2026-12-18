@@ -70,6 +70,17 @@ void code::emit_module ( const model& of, stock::writer& out ) {
 		emit_system ( of, s, out );
 
 	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
+	emit_runtime ( out );
+
+}
+
+void code::emit_runtime ( stock::writer& out ) {
+
+	out.add ( "\nextern \"C\" {\n\n\tint _fltused = 0;\n\n" );
+	out.add ( "\t__attribute__ ( ( no_builtin ) ) void* memset ( void* to, int value, size_t size ) {\n\n\t\tunsigned char* out = static_cast < unsigned char* > ( to );\n\n\t\twhile ( size-- > 0 )\n\t\t\t*out++ = static_cast < unsigned char > ( value );\n\n\t\treturn to;\n\n\t}\n\n" );
+	out.add ( "\t__attribute__ ( ( no_builtin ) ) void* memcpy ( void* to, const void* from, size_t size ) {\n\n\t\tunsigned char* out = static_cast < unsigned char* > ( to );\n\t\tconst unsigned char* in = static_cast < const unsigned char* > ( from );\n\n\t\twhile ( size-- > 0 )\n\t\t\t*out++ = *in++;\n\n\t\treturn to;\n\n\t}\n\n" );
+	out.add ( "\t__attribute__ ( ( no_builtin ) ) void* memmove ( void* to, const void* from, size_t size ) {\n\n\t\tunsigned char* out = static_cast < unsigned char* > ( to );\n\t\tconst unsigned char* in = static_cast < const unsigned char* > ( from );\n\n\t\tif ( out <= in || out >= in + size ) {\n\n\t\t\twhile ( size-- > 0 )\n\t\t\t\t*out++ = *in++;\n\n\t\t\treturn to;\n\n\t\t}\n\n\t\tout += size;\n\t\tin += size;\n\n\t\twhile ( size-- > 0 )\n\t\t\t*--out = *--in;\n\n\t\treturn to;\n\n\t}\n\n" );
+	out.add ( "\t__attribute__ ( ( no_builtin ) ) int memcmp ( const void* a, const void* b, size_t size ) {\n\n\t\tconst unsigned char* one = static_cast < const unsigned char* > ( a );\n\t\tconst unsigned char* two = static_cast < const unsigned char* > ( b );\n\n\t\tfor ( size_t i = 0; i < size; i++ )\n\t\t\tif ( one [ i ] != two [ i ] )\n\t\t\t\treturn one [ i ] < two [ i ] ? -1 : 1;\n\n\t\treturn 0;\n\n\t}\n\n}\n" );
 
 }
 

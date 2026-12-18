@@ -29,12 +29,16 @@ Rows are walked chunk by chunk; inside a chunk each part is a plain array, so th
 
 ## Registering a module
 
-A module exports one function, `int32_t lathe_module ( lathe::registry* into )`. It registers its types with `into->calls->type_add` (name, size, alignment, role, clock, fields with offsets taken by `__builtin_offsetof`, and the struct's own default values), finds the engine's types with `type_find`, and adds each system with `system_add`: its name, phase, the function that builds its parameters and calls it, what it reads and writes, its order constraints and its queries. `lathe::id_of < type > ( )` gives a registered type's id; a module defines it for each type it uses. The reflection generator will write all of this from the attributes in game code; until it does, it can be written by hand, as the tests do.
+A module exports one function, `int32_t lathe_module ( lathe::registry* into )`. It registers its types with `into->calls->type_add` (name, size, alignment, role, clock, fields with offsets taken by `__builtin_offsetof`, and the struct's own default values), finds the engine's types with `type_find`, and adds each system with `system_add`: its name, phase, the function that builds its parameters and calls it, what it reads and writes, its order constraints and its queries. `lathe::id_of < type > ( )` gives a registered type's id; a module defines it for each type it uses. The reflection generator writes all of this from the attributes in game code ([reflect.md](reflect.md#generated-code)), and `lathe build` compiles it with the module ([build.md](build.md#building-a-module)).
 
 ## The engine side
 
 `code::module_host` (`src/code/loader/host`) fills the `engine` table for a world and a schedule. `module_register ( host, entry, why )` calls a module's registration function. Types become world type records; a type registered again with the same layout keeps its id, and with another layout is refused. Each system becomes a schedule system whose run builds a `lathe::context` over the world's system context, so its queries walk the world's chunks, its commands go into its own command list in schedule order, and its resources and events are the world's.
 
+## Loading a module
+
+`code::load_module ( built, serial, loaded, why )` (`src/code/loader/load`) copies a built library to `<name>.loaded-<serial>.dll` beside it and loads the copy, so the build can write the library again while the game runs, and finds `lathe_module`. `load_release` unloads the copy and removes it. A module's systems must leave the schedule before its library is let go.
+
 ## Tests
 
-`modules_register_types_and_systems`, `modules_run_systems_through_the_sdk`.
+`modules_register_types_and_systems`, `modules_run_systems_through_the_sdk`, `driver_builds_loads_and_runs_a_module`.

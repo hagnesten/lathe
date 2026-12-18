@@ -40,6 +40,15 @@
     <Filter Include="src\code\build">
       <UniqueIdentifier>{A6E08B46-369D-5FA5-3322-04EF1E301304}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\depends">
+      <UniqueIdentifier>{D84050A1-8D0A-6685-2DC4-F3A3FEDC85A8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\build\diagnostics">
+      <UniqueIdentifier>{688B60E8-B7D2-803F-01AC-ED077DA18502}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\build\driver">
+      <UniqueIdentifier>{F2013355-7C5B-E9E2-F9A9-557E4B10DD62}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
     </Filter>
@@ -48,6 +57,9 @@
     </Filter>
     <Filter Include="src\code\loader\host">
       <UniqueIdentifier>{56C184AC-3E49-571E-CB96-EBE04B52BBBB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\loader\load">
+      <UniqueIdentifier>{57FF0D15-4DB4-6DC6-D263-0455BD5247B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\reflect">
       <UniqueIdentifier>{68372A49-23CB-3581-29B8-9B5656B5755F}</UniqueIdentifier>
@@ -457,6 +469,9 @@
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\building">
+      <UniqueIdentifier>{FDD79C6C-7BBD-884E-A445-A697D01213CC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\capture">
       <UniqueIdentifier>{43FFE053-BB36-27CC-4F2F-6294DB2F9C6F}</UniqueIdentifier>
     </Filter>
@@ -817,6 +832,9 @@
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\driver_tests">
+      <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ember_tests">
       <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
     </Filter>
@@ -1065,11 +1083,23 @@
     <ClCompile Include="samples\ember\sounds\sounds.cpp">
       <Filter>samples\ember\sounds</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\build\depends\depends.cpp">
+      <Filter>src\code\build\depends</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp">
+      <Filter>src\code\build\diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\build\driver\driver.cpp">
+      <Filter>src\code\build\driver</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
     </ClCompile>
     <ClCompile Include="src\code\loader\host\host.cpp">
       <Filter>src\code\loader\host</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\loader\load\load.cpp">
+      <Filter>src\code\loader\load</Filter>
     </ClCompile>
     <ClCompile Include="src\code\reflect\constants\constants.cpp">
       <Filter>src\code\reflect\constants</Filter>
@@ -1362,6 +1392,9 @@
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\building\building.cpp">
+      <Filter>src\program\building</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\capture\capture.cpp">
       <Filter>src\program\capture</Filter>
     </ClCompile>
@@ -1629,6 +1662,9 @@
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
+      <Filter>src\tests\driver_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
       <Filter>src\tests\ember_tests</Filter>
     </ClCompile>
@@ -1874,11 +1910,23 @@
     <ClInclude Include="sdk\lathe\lathe.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\build\depends\depends.h">
+      <Filter>src\code\build\depends</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\diagnostics\diagnostics.h">
+      <Filter>src\code\build\diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\driver\driver.h">
+      <Filter>src\code\build\driver</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
     </ClInclude>
     <ClInclude Include="src\code\loader\host\host.h">
       <Filter>src\code\loader\host</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\loader\load\load.h">
+      <Filter>src\code\loader\load</Filter>
     </ClInclude>
     <ClInclude Include="src\code\reflect\constants\constants.h">
       <Filter>src\code\reflect\constants</Filter>
@@ -2207,6 +2255,9 @@
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\building\building.h">
+      <Filter>src\program\building</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\capture\capture.h">
       <Filter>src\program\capture</Filter>
     </ClInclude>
@@ -2509,6 +2560,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\driver_tests\driver_tests.h">
+      <Filter>src\tests\driver_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ember_tests\ember_tests.h">
       <Filter>src\tests\ember_tests</Filter>

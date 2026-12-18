@@ -127,8 +127,10 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | World: snapshots, hashing, diffs, the ring; links and transforms; binary and line forms | Done |
 | World: replays with a hash every tick | Done |
 | Build driver: tool finding and `lathe doctor` | Done |
-| Build driver: compile and link a module, incremental builds, diagnostics, project files, `lathe build` | Not started |
-| Module loader: load, check, start, stop, swap | Not started |
+| Build driver: compile and link a module, incremental builds, diagnostics, `lathe build` | Done |
+| Build driver: compile commands and IDE project files | Not started |
+| Module loader: load, register, run | Done |
+| Module loader: stop, swap while running, roll back | Not started |
 | Reflection: tokens, preprocessor lines, constant expressions | Done |
 | Reflection: declaration reader | Done |
 | Reflection: model and checks, generated registration and glue, `lathe reflect` | Done |

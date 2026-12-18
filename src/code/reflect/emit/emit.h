@@ -11,6 +11,8 @@ namespace code {
 
 	void emit_order ( const model& of, stock::list < int32_t >& out );
 
+	void emit_runtime ( stock::writer& out );
+
 	void emit_type ( const model& of, int32_t index, stock::writer& out );
 
 	void emit_system ( const model& of, int32_t index, stock::writer& out );
