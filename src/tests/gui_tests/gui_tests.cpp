@@ -5,6 +5,7 @@
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/viewport/viewport.h"
+#include "gui/widgets/slider/slider.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -428,6 +429,57 @@ void tests::gui_fields_show_a_hint_while_empty ( check& report ) {
 
 }
 
+double tests::gui_slider_frame ( gui::context& ui, const gui::theme& look, float x, bool down, double value ) {
+
+	gui::pointer_state pointer;
+	double picked = value;
+
+	pointer.x = x;
+	pointer.y = 14.0f;
+	pointer.down = down;
+	pointer.inside = true;
+	gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::row ( ui, "holder" );
+
+	int32_t place = ui.nodes.count ( );
+	bool changed = gui::slider ( ui, "amount", value, 0.0, 100.0, picked );
+
+	gui::size ( ui, place, 200.0f, 0.0f );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return changed ? picked : value;
+
+}
+
+void tests::gui_sliders_follow_the_pointer ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	double value = 50.0;
+
+	value = gui_slider_frame ( ui, look, 300.0f, false, value );
+	report.expect ( value == 50.0 && ui.nodes [ 2 ].kind == gui::node_kind::SLIDER && ui.nodes [ 2 ].width == 200.0f && ui.nodes [ 2 ].height == look.control_height && ui.nodes [ 2 ].amount == 0.5f, "a slider shows its value as an amount along its width, a control's height tall" );
+
+	value = gui_slider_frame ( ui, look, 4.0f, true, value );
+	report.expect ( value == 0.0 && ui.nodes [ 2 ].pressed, "pressing at its start picks the least value" );
+
+	value = gui_slider_frame ( ui, look, 100.0f, true, value );
+	report.expect ( value == 50.0, "dragging to the middle picks the middle" );
+
+	value = gui_slider_frame ( ui, look, 500.0f, true, value );
+	report.expect ( value == 100.0 && ui.nodes [ 2 ].amount == 1.0f, "dragging past its end stops at the most" );
+
+	value = gui_slider_frame ( ui, look, 500.0f, false, value );
+	value = gui_slider_frame ( ui, look, 100.0f, false, value );
+	report.expect ( value == 100.0 && !ui.nodes [ 2 ].pressed, "letting go keeps the value, and moving over it changes nothing" );
+
+	value = gui_slider_frame ( ui, look, 300.0f, true, value );
+	value = gui_slider_frame ( ui, look, 100.0f, true, value );
+	report.expect ( value == 100.0, "a press that starts elsewhere does not grab it" );
+
+}
+
 void tests::gui_viewport_paint ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	gui_viewport_seen& seen = *static_cast < gui_viewport_seen* > ( given );
@@ -508,6 +560,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
+	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 
 }

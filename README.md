@@ -30,7 +30,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
 | The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
 | Shipping a game for Windows as a folder that runs on its own | Working, tested |
-| Scene views, docking, content browser, rewind in the editor | Not started |
+| Rewinding the game in the editor on a timeline | Working, tested |
+| Scene views, docking, content browser | Not started |
 
 ## Build
 

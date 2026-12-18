@@ -413,6 +413,79 @@ void tests::shell_plays_with_the_keyboard ( check& report ) {
 
 }
 
+void tests::shell_frame_point ( workshop::shell& made, float x, float y, bool down ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.inside = true;
+	pointer.down = down;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+
+}
+
+void tests::shell_rewinds_on_the_timeline ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	world::schedule authoring_plan;
+	code::module_host authoring;
+	stock::text why;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	code::module_host_start ( authoring, bench.game, authoring_plan );
+	code::module_register ( authoring, module_entry, why );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "position" );
+	workshop::journal_add ( bench.doc, one, "module_mover" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.modules.push ( module_entry );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::SLIDER, nullptr ) == nullptr, "there is no timeline before playing" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Play" );
+	workshop::shell_play_ticks ( made, 60 );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::SLIDER, nullptr );
+
+	if ( !report.expect ( found && found->amount == 1.0f && found->width == SHELL_TIMELINE_WIDTH, "while playing, the bar has a timeline at its end" ) ) {
+
+		code::module_host_stop ( authoring );
+
+		return;
+
+	}
+
+	gui::node line = *found;
+	float middle = line.y + line.height * 0.5f;
+
+	shell_frame_point ( made, line.x + 1.0f, middle, false );
+	shell_frame_point ( made, line.x + 1.0f, middle, true );
+	report.expect ( made.play.ticks == 0 && made.play.paused && shell_x ( *made.play.in, one ) == 0.0, "pressing its start takes the game back to tick 0 and pauses" );
+
+	line = *shell_node ( made, gui::node_kind::SLIDER, nullptr );
+	shell_frame_point ( made, line.x + line.width * 0.5f, middle, true );
+	report.expect ( made.play.ticks == 30 && made.status == "at tick 30", made.status.get ( ) );
+
+	shell_frame_point ( made, line.x + line.width + 40.0f, middle, true );
+	shell_frame_point ( made, line.x + line.width + 40.0f, middle, false );
+	report.expect ( made.play.ticks == 60 && made.play.past.last == 60, "dragging past its end comes back to the newest tick, with nothing lost" );
+	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
+	code::module_host_stop ( authoring );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -421,5 +494,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_plays_a_copy_of_the_scene", shell_plays_a_copy_of_the_scene );
 	into.add ( "shell_inspector_adds_and_removes", shell_inspector_adds_and_removes );
 	into.add ( "shell_plays_with_the_keyboard", shell_plays_with_the_keyboard );
+	into.add ( "shell_rewinds_on_the_timeline", shell_rewinds_on_the_timeline );
 
 }

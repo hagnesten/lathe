@@ -20,6 +20,8 @@ namespace workshop {
 
 	bool playing_hold ( action_context& at, const action_values& given, action_result& out );
 
+	bool playing_rewind ( action_context& at, const action_values& given, action_result& out );
+
 	bool playing_read ( action_context& at, const action_values& given, action_result& out );
 
 	bool playing_status ( action_context& at, const action_values& given, action_result& out );

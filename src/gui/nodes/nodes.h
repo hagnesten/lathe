@@ -21,7 +21,8 @@ namespace gui {
 		BUTTON,
 		SELECTABLE,
 		FIELD,
-		VIEWPORT
+		VIEWPORT,
+		SLIDER
 
 	};
 
@@ -76,6 +77,7 @@ namespace gui {
 		bool selected = false;
 		bool focused = false;
 		int32_t caret = 0;
+		float amount = 0.0f;
 		viewport_draw draw = nullptr;
 		void* given = nullptr;
 

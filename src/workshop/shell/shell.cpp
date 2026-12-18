@@ -5,6 +5,8 @@
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
+#include "gui/widgets/slider/slider.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 
@@ -57,6 +59,26 @@ void workshop::shell_bar ( shell& made ) {
 	gui::grow ( ui, title, 1.0f );
 
 	if ( made.play.playing ) {
+
+		const play::play_past& past = made.play.past;
+
+		if ( made.play.remembering && past.last > past.first ) {
+
+			int32_t place = ui.nodes.count ( );
+			double picked = 0.0;
+
+			if ( gui::slider ( ui, "timeline", static_cast < double > ( made.play.ticks ), static_cast < double > ( past.first ), static_cast < double > ( past.last ), picked ) ) {
+
+				int64_t tick = stock::round_to_int64 ( picked );
+
+				if ( tick != made.play.ticks )
+					shell_act ( made, stock::text ( stock::writer ( ).add ( "play_rewind tick=" ).number ( tick ).get ( ) ).get ( ) );
+
+			}
+
+			gui::size ( ui, place, SHELL_TIMELINE_WIDTH, 0.0f );
+
+		}
 
 		if ( gui::button ( ui, made.play.paused ? "Resume" : "Pause" ) )
 			shell_act ( made, made.play.paused ? "play_pause paused=false" : "play_pause" );
@@ -113,8 +135,14 @@ void workshop::shell_status ( shell& made ) {
 	ui.nodes [ bar ].inset = made.look.space_small;
 	gui::size ( ui, bar, 0.0f, SHELL_STATUS_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	gui::label ( ui, made.status.get ( ), gui::tone::TEXT_DIM );
-	gui::space ( ui, "gap", 1.0f );
+	stock::text said = made.status;
+
+	if ( !said.empty ( ) && said [ 0 ] >= 'a' && said [ 0 ] <= 'z' )
+		said = stock::text ( stock::writer ( ).letter ( static_cast < char > ( said [ 0 ] - 32 ) ).add ( said.get ( ) + 1 ).get ( ) );
+
+	int32_t message = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, message, 1.0f );
 
 	if ( made.play.playing ) {
 

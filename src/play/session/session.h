@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
+#include "world/snapshots/snapshots.h"
 #include "code/loader/host/host.h"
 #include "code/live/screen/screen.h"
 #include "graphics/canvas/canvas.h"
@@ -12,6 +13,8 @@
 #include "input/devices/devices.h"
 
 #define PLAY_STEP ( 1.0 / 60.0 )
+#define PLAY_MARK_EVERY 30
+#define PLAY_MARKS_MOST 1200
 
 namespace play {
 
@@ -22,6 +25,15 @@ namespace play {
 		float x = 1.0f;
 		float y = 0.0f;
 		bool started = false;
+
+	};
+
+	struct play_past {
+
+		stock::list < world::snapshot > marks;
+		stock::list < lathe::input > inputs;
+		int64_t first = 0;
+		int64_t last = 0;
 
 	};
 
@@ -38,6 +50,8 @@ namespace play {
 		input::action_player player;
 		bool controlled = false;
 		stock::list < play_hold > holds;
+		play_past past;
+		bool remembering = true;
 
 		play_state ( ) = default;
 
@@ -58,6 +72,14 @@ namespace play {
 	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why );
 
 	void play_apply_holds ( play_state& state );
+
+	bool play_run_tick ( play_state& state, const lathe::input* given );
+
+	void play_remember ( play_state& state, const lathe::input& used );
+
+	void play_forget_after ( play_state& state, int64_t tick );
+
+	bool play_rewind ( play_state& state, int64_t tick, stock::text& why );
 
 	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time );
 

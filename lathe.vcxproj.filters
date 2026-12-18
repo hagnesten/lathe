@@ -313,6 +313,9 @@
     <Filter Include="src\gui\widgets\selectable">
       <UniqueIdentifier>{FC8EBC6E-BA24-BBE1-8F56-50EA3C454151}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\slider">
+      <UniqueIdentifier>{7DBA3F45-E8AA-2E69-7914-A760FA4B1349}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\widgets\viewport">
       <UniqueIdentifier>{1F4D7FB4-D662-FCCC-0943-7C986C462E44}</UniqueIdentifier>
     </Filter>
@@ -1479,6 +1482,9 @@
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp">
       <Filter>src\gui\widgets\selectable</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\widgets\slider\slider.cpp">
+      <Filter>src\gui\widgets\slider</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
       <Filter>src\gui\widgets\viewport</Filter>
     </ClCompile>
@@ -2482,6 +2488,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\selectable\selectable.h">
       <Filter>src\gui\widgets\selectable</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\slider\slider.h">
+      <Filter>src\gui\widgets\slider</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\viewport\viewport.h">
       <Filter>src\gui\widgets\viewport</Filter>

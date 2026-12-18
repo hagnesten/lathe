@@ -17,7 +17,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 
 | Part | Shows and does |
 | --- | --- |
-| Bar | The game's name with a project (Lathe without one) and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: Pause or Resume, Step when paused, and Stop |
+| Bar | The game's name with a project (Lathe without one) and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents. A click selects |
 | Game view | The shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
 | Inspector | The selected entity's name and id, and each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. Remove on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; Destroy entity runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
@@ -50,6 +50,10 @@ window 1280 720
 Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at 60 ticks a second. The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
 
 With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go.
+
+### Rewind
+
+While the game plays, its play world keeps a snapshot every 30 ticks and the input of every tick. The timeline in the bar spans every tick that can be reached; dragging it pauses the game and takes it to that tick by restoring the snapshot at or before it and running the recorded ticks up to it, so the world there is the same, hash for hash, as when it was first played. The hierarchy, inspector and game view show it. The timeline can go forward again as far as the game has played; Resume or Step from an earlier tick plays on with fresh input and replaces what came after it. Up to 36,000 ticks (ten minutes) are kept; when that fills, the older half is dropped. A shipped game keeps no history.
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
@@ -108,8 +112,9 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 | `play_start [paused=true]` | Copies the scene into a play world with the game's code. The editor's window runs it at 60 ticks a second unless paused; without a window, ticks run only when stepped |
 | `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
 | `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
+| `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |
 | `play_read id=@id` | Returns the entity from the play world, every saved component written as in scene files |
-| `play_status` | Stopped, or the tick, paused or not, the entity count and the world hash |
+| `play_status` | Stopped, or the tick, paused or not, the entity count, the ticks rewind can reach and the world hash |
 | `play_pause [paused=false]` | Pauses, or lets it go on |
 | `play_stop` | Throws the play world away; the scene is as it was |
 
@@ -151,4 +156,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `shell_rewinds_on_the_timeline`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

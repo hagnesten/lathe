@@ -55,6 +55,14 @@ bool play::play_start ( play_state& state, const world::world& authored, const s
 	state.paused = false;
 	state.ticks = 0;
 	state.problem = stock::text ( );
+	state.past = play_past ( );
+
+	if ( state.remembering ) {
+
+		state.past.marks.push ( world::snapshot ( ) );
+		world::snapshot_take ( *state.in, state.past.marks.back ( ) );
+
+	}
 
 	if ( state.controlled )
 		input::actions_start ( state.controls, state.player );
@@ -83,7 +91,39 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 	if ( !state.playing || !state.in )
 		return false;
 
+	if ( state.ticks < state.past.last )
+		play_forget_after ( state, state.ticks );
+
+	lathe::input given;
+	const uint8_t* place = world::resource_read ( *state.in, world::types_find ( state.in->types, "input" ) );
+
+	if ( state.controlled ) {
+
+		input::device_frame idle;
+
+		input::actions_sample ( state.controls, state.player, now ? *now : idle );
+		play_apply_holds ( state );
+		input::actions_fill ( state.controls, state.player, given );
+
+	} else if ( place ) {
+
+		stock::bytes_copy ( &given, place, sizeof ( lathe::input ) );
+
+	}
+
+	if ( !play_run_tick ( state, &given ) )
+		return false;
+
+	play_remember ( state, given );
+
+	return true;
+
+}
+
+bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
+
 	uint8_t* step = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
+	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
 
 	if ( step ) {
 
@@ -93,20 +133,8 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	}
 
-	if ( state.controlled ) {
-
-		input::device_frame idle;
-		lathe::input given;
-		uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
-
-		input::actions_sample ( state.controls, state.player, now ? *now : idle );
-		play_apply_holds ( state );
-		input::actions_fill ( state.controls, state.player, given );
-
-		if ( place )
-			stock::bytes_copy ( place, &given, sizeof ( lathe::input ) );
-
-	}
+	if ( given && place )
+		stock::bytes_copy ( place, given, sizeof ( lathe::input ) );
 
 	if ( !world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, nullptr ) || !world::schedule_tick ( state.plan, *state.in, nullptr ) ) {
 
@@ -117,6 +145,106 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 	}
 
 	state.ticks++;
+
+	return true;
+
+}
+
+void play::play_remember ( play_state& state, const lathe::input& used ) {
+
+	play_past& past = state.past;
+
+	if ( !state.remembering )
+		return;
+
+	past.inputs.push ( used );
+	past.last = state.ticks;
+
+	if ( ( state.ticks - past.first ) % PLAY_MARK_EVERY != 0 )
+		return;
+
+	past.marks.push ( world::snapshot ( ) );
+	world::snapshot_take ( *state.in, past.marks.back ( ) );
+
+	if ( past.marks.count ( ) <= PLAY_MARKS_MOST )
+		return;
+
+	int32_t dropped = past.marks.count ( ) / 2;
+	stock::list < world::snapshot > marks;
+	stock::list < lathe::input > inputs;
+
+	for ( int32_t i = dropped; i < past.marks.count ( ); i++ )
+		marks.push ( stock::move ( past.marks [ i ] ) );
+
+	for ( int32_t i = dropped * PLAY_MARK_EVERY; i < past.inputs.count ( ); i++ )
+		inputs.push ( past.inputs [ i ] );
+
+	past.marks = stock::move ( marks );
+	past.inputs = stock::move ( inputs );
+	past.first += static_cast < int64_t > ( dropped ) * PLAY_MARK_EVERY;
+
+}
+
+void play::play_forget_after ( play_state& state, int64_t tick ) {
+
+	play_past& past = state.past;
+	int64_t inputs = tick - past.first;
+	int64_t marks = inputs / PLAY_MARK_EVERY + 1;
+
+	while ( past.inputs.count ( ) > inputs )
+		past.inputs.pop ( );
+
+	while ( past.marks.count ( ) > marks )
+		past.marks.pop ( );
+
+	past.last = tick;
+
+}
+
+bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
+
+	play_past& past = state.past;
+
+	if ( !state.playing || !state.in || past.marks.empty ( ) ) {
+
+		why = stock::text ( "nothing is playing" );
+
+		return false;
+
+	}
+
+	if ( tick < past.first || tick > past.last ) {
+
+		why = stock::text ( stock::writer ( ).add ( "tick " ).number ( tick ).add ( " is out of reach; the game can go from tick " ).number ( past.first ).add ( " to " ).number ( past.last ).get ( ) );
+
+		return false;
+
+	}
+
+	int64_t mark = ( tick - past.first ) / PLAY_MARK_EVERY;
+
+	if ( !world::snapshot_restore ( *state.in, past.marks [ static_cast < int32_t > ( mark ) ] ) ) {
+
+		why = stock::text ( "the world could not be restored" );
+
+		return false;
+
+	}
+
+	state.ticks = past.first + mark * PLAY_MARK_EVERY;
+	state.holds.clear ( );
+
+	while ( state.ticks < tick ) {
+
+		if ( !play_run_tick ( state, &past.inputs [ static_cast < int32_t > ( state.ticks - past.first ) ] ) ) {
+
+			why = state.problem;
+
+			return false;
+
+		}
+
+	}
 
 	return true;
 
@@ -223,5 +351,6 @@ void play::play_stop ( play_state& state ) {
 	state.playing = false;
 	state.paused = false;
 	state.holds.clear ( );
+	state.past = play_past ( );
 
 }

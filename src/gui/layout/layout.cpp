@@ -38,6 +38,10 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 		content_width = stock::max ( content_width, width );
 		content_height = stock::max ( content_height, height );
 
+	} else if ( one.kind == node_kind::SLIDER ) {
+
+		content_height = stock::max ( content_height, ui.look ? ui.look->control_height : 28.0f );
+
 	}
 
 	one.measured_width = one.want_width > 0.0f ? one.want_width : layout_snap ( content_width + ( one.padding + one.inset ) * 2.0f );

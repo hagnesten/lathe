@@ -37,6 +37,10 @@ namespace tests {
 
 	void gui_fields_show_a_hint_while_empty ( check& report );
 
+	double gui_slider_frame ( gui::context& ui, const gui::theme& look, float x, bool down, double value );
+
+	void gui_sliders_follow_the_pointer ( check& report );
+
 	struct gui_viewport_seen {
 
 		gui::context* ui = nullptr;

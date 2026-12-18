@@ -11,6 +11,7 @@
 #define SHELL_INSPECTOR_WIDTH 420.0f
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
+#define SHELL_TIMELINE_WIDTH 320.0f
 
 namespace workshop {
 

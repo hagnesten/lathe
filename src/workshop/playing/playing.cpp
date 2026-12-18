@@ -32,6 +32,11 @@ void workshop::playing_register ( action_registry& registry ) {
 	hold [ 3 ].most = 1.0;
 	read.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
 
+	stock::list < action_argument > rewind;
+
+	rewind.push ( actions_argument ( "tick", argument_kind::WHOLE, "The tick to go to, back or forward within what has been played", true, nullptr ) );
+	rewind [ 0 ].least = 0.0;
+
 	action_definition made;
 
 	made.journaled = false;
@@ -82,6 +87,15 @@ void workshop::playing_register ( action_registry& registry ) {
 	made.keywords = stock::text ( "input press key button send" );
 	made.arguments = hold;
 	made.run = playing_hold;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_rewind" );
+	made.title = stock::text ( "Rewind" );
+	made.description = stock::text ( "Takes the game back to an earlier tick, or forward again to a later one it has played, and pauses there. Playing on from an earlier tick replaces what came after it." );
+	made.menu = stock::text ( "Play/Rewind" );
+	made.keywords = stock::text ( "back undo time travel scrub timeline" );
+	made.arguments = rewind;
+	made.run = playing_rewind;
 	actions_register ( registry, made, why );
 
 	made.name = stock::text ( "play_read" );
@@ -189,6 +203,28 @@ bool workshop::playing_hold ( action_context& at, const action_values& given, ac
 
 }
 
+bool workshop::playing_rewind ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text why;
+	int64_t tick = playing_whole ( given.get ( "tick" ) );
+	int64_t from = at.play->ticks;
+
+	if ( !play::play_rewind ( *at.play, tick, why ) ) {
+
+		out.message = why;
+
+		return false;
+
+	}
+
+	at.play->paused = true;
+	out.message = stock::text ( stock::writer ( ).add ( tick < from ? "back at tick " : "at tick " ).number ( tick ).get ( ) );
+	out.value = playing_hash ( *at.play->in );
+
+	return true;
+
+}
+
 bool workshop::playing_read ( action_context& at, const action_values& given, action_result& out ) {
 
 	uint64_t id = actions_id ( given.get ( "id" ) );
@@ -222,7 +258,14 @@ bool workshop::playing_status ( action_context& at, const action_values& given, 
 
 	}
 
-	out.message = stock::text ( stock::writer ( ).add ( at.play->paused ? "paused at tick " : "playing, tick " ).number ( at.play->ticks ).add ( ", " ).number ( world::world_count ( *at.play->in ) ).add ( " entities" ).get ( ) );
+	stock::writer said;
+
+	said.add ( at.play->paused ? "paused at tick " : "playing, tick " ).number ( at.play->ticks ).add ( ", " ).number ( world::world_count ( *at.play->in ) ).add ( " entities" );
+
+	if ( at.play->remembering )
+		said.add ( ", rewinds to ticks " ).number ( at.play->past.first ).add ( " to " ).number ( at.play->past.last );
+
+	out.message = stock::text ( said.get ( ), said.size ( ) );
 	out.value = playing_hash ( *at.play->in );
 
 	return true;

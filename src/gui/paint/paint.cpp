@@ -1,6 +1,7 @@
 #include "gui/paint/paint.h"
 #include "fonts/text/layout/layout.h"
 #include "gui/layout/layout.h"
+#include "gui/widgets/slider/slider.h"
 #include "stock/math/scalar/scalar.h"
 
 void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
@@ -64,6 +65,16 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 			graphics::canvas_rectangle ( paint, x, one.y + look.space_small, 1.0f, one.height - look.space_small * 2.0f, style_color ( look, tone::TEXT ) );
 
 		}
+
+	} else if ( one.kind == node_kind::SLIDER ) {
+
+		float middle = one.y + stock::round ( ( one.height - SLIDER_TRACK ) * 0.5f );
+		float thumb = one.x + stock::round ( one.amount * ( one.width - SLIDER_THUMB ) );
+		float inset = look.space_small;
+
+		graphics::canvas_rounded ( paint, one.x, middle, one.width, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::CONTROL ) );
+		graphics::canvas_rounded ( paint, one.x, middle, thumb - one.x + SLIDER_THUMB * 0.5f, SLIDER_TRACK, SLIDER_TRACK * 0.5f, style_color ( look, tone::ACCENT ) );
+		graphics::canvas_rounded ( paint, thumb, one.y + inset, SLIDER_THUMB, one.height - inset * 2.0f, look.radius, style_color ( look, one.pressed ? tone::ACCENT : one.hovered ? tone::TEXT : tone::TEXT_DIM ) );
 
 	} else if ( one.kind == node_kind::SELECTABLE ) {
 

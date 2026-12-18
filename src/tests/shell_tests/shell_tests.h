@@ -26,6 +26,10 @@ namespace tests {
 
 	void shell_plays_with_the_keyboard ( check& report );
 
+	void shell_frame_point ( workshop::shell& made, float x, float y, bool down );
+
+	void shell_rewinds_on_the_timeline ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

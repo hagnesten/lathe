@@ -14,6 +14,10 @@ namespace tests {
 
 	void playing_answers_over_mcp ( check& report );
 
+	double playing_x ( const play::play_state& state, uint64_t id );
+
+	void playing_rewinds_and_plays_on ( check& report );
+
 	void playing_tests ( suite& into );
 
 }

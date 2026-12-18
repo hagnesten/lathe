@@ -169,10 +169,83 @@ void tests::playing_answers_over_mcp ( check& report ) {
 
 }
 
+double tests::playing_x ( const play::play_state& state, uint64_t id ) {
+
+	if ( !state.in )
+		return -1.0;
+
+	world::entity one = world::scenes_find ( *state.in, id );
+	const uint8_t* cell = one.valid ( ) && world::world_has ( *state.in, one, state.in->types.position ) ? world::world_read ( *state.in, one, state.in->types.position ) : nullptr;
+	double x = -1.0;
+
+	if ( cell )
+		stock::bytes_copy ( &x, cell, 8 );
+
+	return x;
+
+}
+
+void tests::playing_rewinds_and_plays_on ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	world::schedule authoring_plan;
+	code::module_host authoring;
+	play::play_state play;
+	stock::list < code::module_entry > modules;
+	stock::text why;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.play = &play;
+	at.modules = &modules;
+	code::module_host_start ( authoring, bench.game, authoring_plan );
+	code::module_register ( authoring, module_entry, why );
+	modules.push ( module_entry );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "position" );
+	workshop::journal_add ( bench.doc, one, "module_mover" );
+	workshop::actions_command ( registry, at, "play_start paused=true" );
+
+	workshop::action_result ninety = workshop::actions_command ( registry, at, "play_step ticks=90" );
+
+	report.expect ( workshop::actions_command ( registry, at, "play_status" ).message.find ( "rewinds to ticks 0 to 90" ) >= 0 && play.past.marks.count ( ) == 4, "the play world keeps a mark every 30 ticks and every tick's input" );
+
+	workshop::action_result back = workshop::actions_command ( registry, at, "play_rewind tick=45" );
+	double x = playing_x ( play, one );
+
+	report.expect ( back.fine && back.message == "back at tick 45" && play.ticks == 45 && play.paused && x > 2.999 && x < 3.001, back.message.get ( ) );
+
+	workshop::action_result forward = workshop::actions_command ( registry, at, "play_rewind tick=90" );
+
+	report.expect ( forward.fine && forward.message == "at tick 90" && forward.value == ninety.value, "it goes forward again to the same world, hash for hash" );
+	report.expect ( workshop::actions_command ( registry, at, "play_rewind tick=91" ).message == "tick 91 is out of reach; the game can go from tick 0 to 90", "a tick not yet played is out of reach" );
+
+	workshop::actions_command ( registry, at, "play_rewind tick=31" );
+
+	workshop::action_result again = workshop::actions_command ( registry, at, "play_step ticks=59" );
+
+	report.expect ( again.value == ninety.value && play.past.last == 90, "playing on from tick 31 makes the same world, since nothing else was held" );
+
+	workshop::actions_command ( registry, at, "play_rewind tick=0" );
+	report.expect ( playing_x ( play, one ) == 0.0 && world::world_count ( *play.in ) == 1, "tick 0 is the scene as it started" );
+
+	workshop::actions_command ( registry, at, "play_step ticks=10" );
+	report.expect ( play.past.last == 10 && workshop::actions_command ( registry, at, "play_rewind tick=50" ).message == "tick 50 is out of reach; the game can go from tick 0 to 10", "playing on from an earlier tick replaces what came after it" );
+	workshop::actions_command ( registry, at, "play_stop" );
+	code::module_host_stop ( authoring );
+
+}
+
 void tests::playing_tests ( suite& into ) {
 
 	into.add ( "playing_runs_through_actions", playing_runs_through_actions );
 	into.add ( "playing_holds_actions_like_a_player", playing_holds_actions_like_a_player );
 	into.add ( "playing_answers_over_mcp", playing_answers_over_mcp );
+	into.add ( "playing_rewinds_and_plays_on", playing_rewinds_and_plays_on );
 
 }
