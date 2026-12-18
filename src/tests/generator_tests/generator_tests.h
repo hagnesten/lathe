@@ -15,6 +15,8 @@ namespace tests {
 
 	void generator_model_reads_a_module ( check& report );
 
+	void generator_reads_rays_as_physics_reads ( check& report );
+
 	void generator_model_reports_mistakes ( check& report );
 
 	void generator_suggests_close_names ( check& report );

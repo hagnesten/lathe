@@ -30,6 +30,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	code::live_start ( *state.live, *state.game, state.plan );
 	play::drawing_add ( state.plan, &state.live->host.output );
 	play::bodies_add ( state.plan, &state.game->types );
+	state.live->host.output.ray = play::bodies_ray;
 
 	if ( module ) {
 

@@ -261,9 +261,48 @@ void tests::generator_orders_records_first ( check& report ) {
 
 }
 
+void tests::generator_reads_rays_as_physics_reads ( check& report ) {
+
+	code::model made;
+	code::problems problems;
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void look_down ( lathe::query < lathe::position&, const mover& > things, lathe::rays sight ) { }\n"
+		"}\n";
+
+	if ( !report.expect ( generator_build ( generator_header ( ), code, made, problems ) && problems.errors == 0 && made.systems.count ( ) == 1, "a system may take lathe::rays" ) )
+		return;
+
+	const code::model_system& one = made.systems [ 0 ];
+	int32_t tiles = code::model_find_type ( made, stock::text ( "lathe::tile_map_2d" ), stock::text ( ) );
+	int32_t colliders = code::model_find_type ( made, stock::text ( "lathe::collider_2d" ), stock::text ( ) );
+	bool reads_tiles = false;
+	bool reads_colliders = false;
+	bool writes = false;
+
+	for ( const code::model_term& term : one.parameters [ 1 ].terms ) {
+
+		reads_tiles = reads_tiles || term.type == tiles;
+		reads_colliders = reads_colliders || term.type == colliders;
+		writes = writes || term.write;
+
+	}
+
+	report.expect ( one.parameters.count ( ) == 2 && one.parameters [ 1 ].kind == code::parameter_kind::RAYS && reads_tiles && reads_colliders && !writes, "and so reads, never writes, everything a ray can hit: bodies, colliders, tile maps and transforms" );
+
+	stock::writer glue;
+
+	code::emit_glue ( made, 0, glue );
+	report.expect ( stock::text ( glue.get ( ) ).find ( "part_1.at = &at;" ) >= 0, "the glue hands the rays the system's context" );
+
+}
+
 void tests::generator_tests ( suite& into ) {
 
 	into.add ( "generator_model_reads_a_module", generator_model_reads_a_module );
+	into.add ( "generator_reads_rays_as_physics_reads", generator_reads_rays_as_physics_reads );
 	into.add ( "generator_model_reports_mistakes", generator_model_reports_mistakes );
 	into.add ( "generator_suggests_close_names", generator_suggests_close_names );
 	into.add ( "generator_emits_registration_and_glue", generator_emits_registration_and_glue );

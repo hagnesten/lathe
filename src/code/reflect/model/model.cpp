@@ -422,6 +422,21 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when == model_phase::DRAW )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot play sounds; play them from the frame phase", nullptr );
 
+				} else if ( kind.name == "lathe::rays" ) {
+
+					const char* touched [ 14 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings" };
+
+					given.kind = parameter_kind::RAYS;
+
+					for ( const char* name : touched ) {
+
+						int32_t type = model_find_type ( out, stock::text ( name ), one.space );
+
+						if ( type != MODEL_NONE )
+							given.terms.push ( model_term { type, false } );
+
+					}
+
 				} else if ( ( kind.name == "lathe::events" || kind.name == "lathe::emit" ) && kind.arguments.count ( ) == 1 ) {
 
 					given.kind = kind.name == "lathe::events" ? parameter_kind::EVENTS : parameter_kind::EMIT;

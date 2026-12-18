@@ -7,6 +7,7 @@
 #include "world/schedule/schedule.h"
 #include "world/links/transforms/transforms.h"
 #include "physics/dynamics/space/space.h"
+#include "sdk/lathe/lathe.h"
 
 #define BODIES_SYSTEM "lathe_physics"
 #define BODIES_STEP ( 1.0 / 60.0 )
@@ -37,6 +38,10 @@ namespace play {
 	void bodies_define ( const world::world& in, world::entity one, int32_t body_type, bool flat, physics::body_definition& out );
 
 	void bodies_step ( world::world& in, float step, bool flat );
+
+	bool bodies_build ( world::world& in, bool flat, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting );
+
+	bool bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
 
 	void bodies_tiles ( world::world& in, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting );
 

@@ -46,6 +46,8 @@ namespace tests {
 
 	void bodies_planar_bodies_fall_in_their_plane ( check& report );
 
+	void bodies_rays_find_the_nearest_collider ( check& report );
+
 	void bodies_children_move_in_their_parents_frame ( check& report );
 
 	void bodies_outlines_follow_the_collider ( check& report );

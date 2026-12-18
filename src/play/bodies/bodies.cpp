@@ -7,6 +7,7 @@
 #include "world/store/store.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "physics/geometry/hulls/hulls.h"
+#include "physics/dynamics/queries/queries.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -285,16 +286,46 @@ void play::bodies_define ( const world::world& in, world::entity one, int32_t bo
 
 void play::bodies_step ( world::world& in, float step, bool flat ) {
 
-	int32_t body_type = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
-	int32_t collider_type = flat ? in.types.collider_2d : in.types.collider_3d;
 	int32_t slot = flat ? BODIES_CONTACTS_2D : BODIES_CONTACTS_3D;
 	stock::list < world::entity > owners;
 	stock::list < uint8_t > resting;
 	physics::space space;
+
+	if ( !bodies_build ( in, flat, space, owners, resting ) )
+		return;
+
+	bodies_load ( in, slot, space );
+
+	if ( !owners.empty ( ) )
+		physics::space_step ( space, step );
+
+	for ( int32_t i = 0; i < owners.count ( ); i++ ) {
+
+		const physics::body& moved = space.bodies [ i ];
+
+		if ( moved.kind == physics::body_kind::STATIC || ( resting [ i ] && moved.sleeping ) )
+			continue;
+
+		bodies_write_back ( in, owners [ i ], moved, flat );
+
+	}
+
+	bodies_save ( in, slot, space );
+	bodies_post ( in, space, owners, flat );
+
+}
+
+bool play::bodies_build ( world::world& in, bool flat, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting ) {
+
+	int32_t body_type = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
+	int32_t collider_type = flat ? in.types.collider_2d : in.types.collider_3d;
 	physics::space_settings settings;
 
+	owners.clear ( );
+	resting.clear ( );
+
 	if ( body_type < 0 && collider_type < 0 )
-		return;
+		return false;
 
 	bodies_gather ( in, body_type, collider_type, owners );
 	bodies_settings ( in, flat, settings );
@@ -328,24 +359,46 @@ void play::bodies_step ( world::world& in, float step, bool flat ) {
 	if ( flat )
 		bodies_tiles ( in, space, owners, resting );
 
-	bodies_load ( in, slot, space );
+	return true;
 
-	if ( !owners.empty ( ) )
-		physics::space_step ( space, step );
+}
 
-	for ( int32_t i = 0; i < owners.count ( ); i++ ) {
+bool play::bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) {
 
-		const physics::body& moved = space.bodies [ i ];
+	stock::list < world::entity > owners;
+	stock::list < uint8_t > resting;
+	physics::space space;
+	stock::vector3 start = { from [ 0 ], from [ 1 ], flat ? 0.0f : from [ 2 ] };
+	stock::vector3 toward = { direction [ 0 ], direction [ 1 ], flat ? 0.0f : direction [ 2 ] };
+	float length = stock::length ( toward );
 
-		if ( moved.kind == physics::body_kind::STATIC || ( resting [ i ] && moved.sleeping ) )
-			continue;
+	out = lathe::hit ( );
 
-		bodies_write_back ( in, owners [ i ], moved, flat );
+	if ( !( length > 0.0f ) || !( distance > 0.0f ) || !bodies_build ( in, flat, space, owners, resting ) )
+		return false;
 
-	}
+	physics::query_filter filter;
+	physics::query_hit found;
 
-	bodies_save ( in, slot, space );
-	bodies_post ( in, space, owners, flat );
+	filter.layers = layers;
+
+	for ( int32_t i = 0; ignore.valid ( ) && i < owners.count ( ) && filter.skip == SPACE_NONE; i++ )
+		if ( owners [ i ] == ignore && i < space.bodies.count ( ) && !( space.bodies [ i ].key & BODIES_TILE_KEY ) )
+			filter.skip = i;
+
+	stock::vector3 reach = toward * ( distance / length );
+
+	if ( !physics::queries_ray ( space, start, start + reach, filter, found ) || !found.hit || found.body < 0 || found.body >= owners.count ( ) )
+		return false;
+
+	world::entity what = owners [ found.body ];
+
+	stock::bytes_copy ( &out.what, &what, 8 );
+	out.point = { found.point.x, found.point.y, flat ? 0.0f : found.point.z };
+	out.normal = { found.normal.x, found.normal.y, flat ? 0.0f : found.normal.z };
+	out.distance = found.fraction * distance;
+
+	return true;
 
 }
 

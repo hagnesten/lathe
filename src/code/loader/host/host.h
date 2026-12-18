@@ -56,6 +56,7 @@ namespace code {
 		void ( *picture ) ( void* given, const module_picture& one ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
+		bool ( *ray ) ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) = nullptr;
 
 	};
 
@@ -140,6 +141,8 @@ namespace code {
 	float module_cosine ( float value );
 
 	float module_arc_tangent ( float y, float x );
+
+	bool module_ray_cast ( lathe::context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, lathe::hit* out );
 
 	world::entity module_entity ( lathe::entity which );
 

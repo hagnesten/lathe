@@ -62,7 +62,8 @@ namespace code {
 		RESOURCE_READ,
 		RESOURCE_WRITE,
 		DRAW,
-		SOUNDS
+		SOUNDS,
+		RAYS
 
 	};
 

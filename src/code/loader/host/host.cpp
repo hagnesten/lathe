@@ -41,6 +41,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.sine = module_sine;
 	host.calls.cosine = module_cosine;
 	host.calls.arc_tangent = module_arc_tangent;
+	host.calls.ray_cast = module_ray_cast;
 
 }
 
@@ -420,6 +421,24 @@ void code::module_draw_pop ( lathe::context* at ) {
 
 	if ( out && out->pop )
 		out->pop ( out->given );
+
+}
+
+bool code::module_ray_cast ( lathe::context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, lathe::hit* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+	world::entity skip;
+
+	if ( !out || !from || !direction || !bridge || !bridge->system || !bridge->system->in || !output || !output->ray )
+		return false;
+
+	*out = lathe::hit ( );
+
+	if ( ignore )
+		stock::bytes_copy ( &skip, ignore, 8 );
+
+	return output->ray ( *bridge->system->in, flat, from, direction, distance, layers, skip, *out );
 
 }
 

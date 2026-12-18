@@ -4,6 +4,7 @@
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/tiling/tiling.h"
 #include "workshop/actions/actions.h"
 #include "workshop/views/space/space.h"
 #include "world/resources/resources.h"
@@ -409,6 +410,54 @@ void tests::bodies_planar_bodies_fall_in_their_plane ( check& report ) {
 
 }
 
+void tests::bodies_rays_find_the_nearest_collider ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	const float wide [ 2 ] = { 20.0f, 1.0f };
+
+	bodies_bench_start ( bench );
+
+	world::entity floor = bodies_flat ( game, 0.0, -0.5, lathe::COLLIDER_2D_BOX, false );
+	world::entity ground = world::world_create ( game );
+	world::entity cube = bodies_solid ( game, 0.0, 0.0, 0.0, TYPES_COLLIDER_BOX, false );
+	lathe::tile_map_2d map;
+	const double ground_at [ 3 ] = { -10.0, -6.0, 0.0 };
+
+	stock::bytes_copy ( world::world_add ( game, floor, game.types.scale_2d ), wide, 8 );
+	map.width = 20;
+	map.height = 1;
+	map.solid = true;
+	stock::bytes_copy ( world::world_add ( game, ground, game.types.position ), ground_at, 24 );
+	stock::bytes_copy ( world::world_add ( game, ground, game.types.tile_map_2d ), &map, sizeof ( lathe::tile_map_2d ) );
+
+	for ( int32_t x = 0; x < 20; x++ )
+		play::tiling_set ( game, ground, x, 0, 1 );
+
+	const float from [ 3 ] = { 0.0f, 5.0f, 0.0f };
+	const float down [ 3 ] = { 0.0f, -2.0f, 0.0f };
+	lathe::hit found;
+	world::entity what;
+
+	bool hit = play::bodies_ray ( game, true, from, down, 20.0f, 0xFFFFFFFFu, world::entity ( ), found );
+
+	stock::bytes_copy ( &what, &found.what, 8 );
+	report.expect ( hit && what == floor && stock::abs ( found.point.y ) < 0.001f && stock::abs ( found.normal.y - 1.0f ) < 0.001f && stock::abs ( found.distance - 5.0f ) < 0.001f, "a 2D ray down from above meets the floor's top, five units on, facing up; the direction need not be one long" );
+
+	hit = play::bodies_ray ( game, true, from, down, 20.0f, 0xFFFFFFFFu, floor, found );
+	stock::bytes_copy ( &what, &found.what, 8 );
+	report.expect ( hit && what == ground && stock::abs ( found.point.y + 5.0f ) < 0.001f, "ignoring the floor, it meets the solid tile map under it, named by the map's entity" );
+	report.expect ( !play::bodies_ray ( game, true, from, down, 20.0f, 0xFFFFFFFEu, world::entity ( ), found ) && !play::bodies_ray ( game, true, from, down, 4.0f, 0xFFFFFFFFu, world::entity ( ), found ), "a mask without their layer, or a ray too short, meets nothing" );
+
+	const float side [ 3 ] = { 5.0f, 0.0f, 0.0f };
+	const float left [ 3 ] = { -1.0f, 0.0f, 0.0f };
+
+	hit = play::bodies_ray ( game, false, side, left, 10.0f, 0xFFFFFFFFu, world::entity ( ), found );
+	stock::bytes_copy ( &what, &found.what, 8 );
+	report.expect ( hit && what == cube && stock::abs ( found.point.x - 0.5f ) < 0.001f && stock::abs ( found.normal.x - 1.0f ) < 0.001f && stock::abs ( found.distance - 4.5f ) < 0.001f, "a 3D ray meets the cube's near face, in the 3D world apart from the 2D one" );
+
+}
+
 void tests::bodies_children_move_in_their_parents_frame ( check& report ) {
 
 	bodies_bench bench;
@@ -605,6 +654,7 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_rewind_replays_the_same_bits", bodies_rewind_replays_the_same_bits );
 	into.add ( "bodies_scene_ends_in_fixed_bits", bodies_scene_ends_in_fixed_bits );
 	into.add ( "bodies_planar_bodies_fall_in_their_plane", bodies_planar_bodies_fall_in_their_plane );
+	into.add ( "bodies_rays_find_the_nearest_collider", bodies_rays_find_the_nearest_collider );
 	into.add ( "bodies_children_move_in_their_parents_frame", bodies_children_move_in_their_parents_frame );
 	into.add ( "bodies_outlines_follow_the_collider", bodies_outlines_follow_the_collider );
 	into.add ( "bodies_editor_fits_a_collider_to_the_solid", bodies_editor_fits_a_collider_to_the_solid );

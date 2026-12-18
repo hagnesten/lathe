@@ -609,6 +609,15 @@ namespace lathe {
 
 	};
 
+	struct hit {
+
+		entity what;
+		vector3 point;
+		vector3 normal;
+		float distance = 0.0f;
+
+	};
+
 	struct chunk_view {
 
 		int32_t count = 0;
@@ -709,6 +718,7 @@ namespace lathe {
 		float ( *sine ) ( float value ) = nullptr;
 		float ( *cosine ) ( float value ) = nullptr;
 		float ( *arc_tangent ) ( float y, float x ) = nullptr;
+		bool ( *ray_cast ) ( context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
 
 	};
 
@@ -1125,6 +1135,30 @@ namespace lathe {
 		void play ( const char* cue, float volume = 1.0f, float pitch = 1.0f ) const {
 
 			at->calls->sound_play ( at, cue, volume, pitch );
+
+		}
+
+	};
+
+	struct rays {
+
+		context* at = nullptr;
+
+		bool cast_2d ( vector2 from, vector2 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			const float start [ 3 ] = { from.x, from.y, 0.0f };
+			const float toward [ 3 ] = { direction.x, direction.y, 0.0f };
+
+			return at->calls->ray_cast && at->calls->ray_cast ( at, true, start, toward, distance, layers, &ignore, &out );
+
+		}
+
+		bool cast_3d ( vector3 from, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			const float start [ 3 ] = { from.x, from.y, from.z };
+			const float toward [ 3 ] = { direction.x, direction.y, direction.z };
+
+			return at->calls->ray_cast && at->calls->ray_cast ( at, false, start, toward, distance, layers, &ignore, &out );
 
 		}
 

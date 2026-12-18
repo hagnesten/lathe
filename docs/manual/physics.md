@@ -65,6 +65,31 @@ void game::crunch ( lathe::events < lathe::collision_3d > hits, lathe::sounds ou
 }
 ```
 
+## Rays in game code
+
+A system that takes `lathe::rays` can cast rays into the 2D or the 3D world, from any phase:
+
+```
+[[lathe::system ( tick )]]
+void jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d&, const hero& > heroes, lathe::rays sight, const lathe::input& keys );
+
+void game::jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d&, const hero& > heroes, lathe::rays sight, const lathe::input& keys ) {
+
+	for ( auto [ at, body, who ] : heroes ) {
+
+		lathe::hit below;
+		lathe::vector2 feet = { float ( at.value.x ), float ( at.value.y ) - who.half_height };
+
+		if ( ( keys.pressed & 1u ) && sight.cast_2d ( feet, { 0.0f, -1.0f }, 0.1f, below ) )
+			body.velocity.y = 8.0f;
+
+	}
+
+}
+```
+
+`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal` and the `distance` along the ray. Sensors are passed over. A ray sees the world as it is when it is cast, built from the components each time, so it gives the same answer in a replay or after a rewind; a system taking `lathe::rays` reads transforms, bodies, colliders and tile maps, which the schedule orders it by.
+
 ## Settings and layers
 
 The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, -9.81), `substeps` (4, at most 16) and `layers`, 32 masks: two colliders touch only when bit `b` of `layers [ a ]` and bit `a` of `layers [ b ]` are both set, for `a` and `b` their layers. All bits are set at first, so everything touches everything.
@@ -81,4 +106,4 @@ Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity
 
 ## Not yet
 
-Joints (fixed, hinge with limits and a motor, slider with limits, ball, distance and spring) and the queries (ray, shape cast, overlap and closest point with layer masks) exist in `src/physics` but are not yet components or SDK calls. Convex hulls from model points, triangle meshes, height fields, compound bodies, time of impact for very fast bodies and running the solver across cores come later.
+Joints (fixed, hinge with limits and a motor, slider with limits, ball, distance and spring) and the other queries (shape cast, overlap and closest point) exist in `src/physics` but are not yet components or SDK calls. Convex hulls from model points, triangle meshes, height fields, compound bodies, time of impact for very fast bodies and running the solver across cores come later.
