@@ -21,6 +21,15 @@ void workshop::views_inspector ( shell& made ) {
 
 	gui::grow ( ui, side, 1.0f );
 
+	if ( made.scrubbing && !ui.pointer.down && !ui.was_down ) {
+
+		if ( made.doc )
+			workshop::journal_end ( *made.doc );
+
+		made.scrubbing = false;
+
+	}
+
 	const world::world* shown_world = shell_world ( made );
 	world::entity one = shown_world && made.selected ? world::scenes_find ( *shown_world, made.selected ) : world::entity ( );
 

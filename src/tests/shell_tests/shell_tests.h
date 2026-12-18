@@ -65,6 +65,8 @@ namespace tests {
 
 	void shell_inspector_keeps_typed_numbers_exact ( check& report );
 
+	void shell_inspector_ends_a_drag_whose_field_goes_away ( check& report );
+
 	int32_t shell_rows_shown ( const workshop::shell& made );
 
 	void shell_hierarchy_searches_renames_and_drags ( check& report );

@@ -1380,6 +1380,54 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
 }
 
+void tests::shell_inspector_ends_a_drag_whose_field_goes_away ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "spot.where", "1.5 2.5 3.5" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* found = shell_field ( made, "1.5" );
+
+	if ( !report.expect ( found != nullptr, "the inspector shows the vector's parts" ) )
+		return;
+
+	gui::node x = *found;
+	float from_x = x.x + x.width * 0.5f;
+	float from_y = x.y + x.height * 0.5f;
+	int32_t steps = bench.doc.steps.count ( );
+
+	shell_frame_point ( made, from_x, from_y, false );
+	shell_frame_point ( made, from_x, from_y, true );
+	shell_frame_point ( made, from_x + 20.0f, from_y, true );
+	report.expect ( made.scrubbing && bench.doc.open, "dragging a number holds one step open" );
+
+	workshop::shell_act ( made, "entity_create" );
+	shell_frame_point ( made, from_x + 30.0f, from_y, true );
+	shell_frame_point ( made, from_x + 30.0f, from_y, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !made.scrubbing && !bench.doc.open && bench.doc.steps.count ( ) == steps + 1, "a shortcut that takes the field away mid-drag, here one that makes and selects an entity, still closes the step when the button comes up" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	report.expect ( made.status == "undone" && journal_text ( bench ).find ( "spot.where 1.5 2.5 3.5" ) >= 0 && !workshop::journal_entity ( bench.doc, made.selected ).valid ( ), "so undo works again and takes back the drag and what joined it" );
+
+}
+
 void tests::shell_inspector_keeps_typed_numbers_exact ( check& report ) {
 
 	journal_bench bench;
@@ -1759,6 +1807,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
 	into.add ( "shell_inspector_checks_and_scrubs", shell_inspector_checks_and_scrubs );
 	into.add ( "shell_inspector_keeps_typed_numbers_exact", shell_inspector_keeps_typed_numbers_exact );
+	into.add ( "shell_inspector_ends_a_drag_whose_field_goes_away", shell_inspector_ends_a_drag_whose_field_goes_away );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 	into.add ( "shell_audits_clean", shell_audits_clean );
 	into.add ( "shell_bar_tips_and_workspaces", shell_bar_tips_and_workspaces );
