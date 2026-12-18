@@ -9,6 +9,7 @@
 #include "workshop/making/making.h"
 #include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/tiles/tiles.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -686,6 +687,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	making_register ( registry );
 	editors_register ( registry );
 	pacing_register ( registry );
+	tiles_register ( registry );
 
 }
 

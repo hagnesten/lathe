@@ -1507,6 +1507,9 @@
     <Filter Include="src\workshop\browsing">
       <UniqueIdentifier>{5868E3E8-3F27-9F51-3C6E-C24BE88A3629}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\brushes">
+      <UniqueIdentifier>{56103CE1-27FC-A6D9-B11F-DB4A3E73D237}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\coloring">
       <UniqueIdentifier>{5017FA22-2632-4E86-D971-204D9B6FB3F9}</UniqueIdentifier>
     </Filter>
@@ -1570,6 +1573,9 @@
     <Filter Include="src\workshop\suggesting">
       <UniqueIdentifier>{26C2693B-B957-503B-A837-E5588B6CC76A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\tiles">
+      <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
     </Filter>
@@ -1590,6 +1596,9 @@
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\palette">
+      <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
@@ -2934,6 +2943,9 @@
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp">
       <Filter>src\workshop\suggesting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\tiles\tiles.cpp">
+      <Filter>src\workshop\tiles</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
     </ClCompile>
@@ -2951,6 +2963,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\palette\palette.cpp">
+      <Filter>src\workshop\views\palette</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
@@ -4322,6 +4337,9 @@
     <ClInclude Include="src\workshop\browsing\browsing.h">
       <Filter>src\workshop\browsing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\brushes\brushes.h">
+      <Filter>src\workshop\brushes</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\coloring\coloring.h">
       <Filter>src\workshop\coloring</Filter>
     </ClInclude>
@@ -4385,6 +4403,9 @@
     <ClInclude Include="src\workshop\suggesting\suggesting.h">
       <Filter>src\workshop\suggesting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\tiles\tiles.h">
+      <Filter>src\workshop\tiles</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>
     </ClInclude>
@@ -4402,6 +4423,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\palette\palette.h">
+      <Filter>src\workshop\views\palette</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>

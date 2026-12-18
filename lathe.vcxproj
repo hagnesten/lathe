@@ -448,12 +448,14 @@
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
+    <ClCompile Include="src\workshop\tiles\tiles.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\ship\ship.cpp" />
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
@@ -912,6 +914,7 @@
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
+    <ClInclude Include="src\workshop\brushes\brushes.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
@@ -933,12 +936,14 @@
     <ClInclude Include="src\workshop\shipping\shipping.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
+    <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
+    <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\ship\ship.h" />
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />

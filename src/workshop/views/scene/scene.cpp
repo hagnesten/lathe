@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/tiling/tiling.h"
+#include "workshop/views/palette/palette.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
 #include "gui/widgets/viewport/viewport.h"
@@ -174,6 +175,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	}
 
+	if ( made.drag.id == 0 && views_palette_input ( made, x, y, width, height ) )
+		return;
+
 	bool started = ui.pointer.down && !ui.was_down;
 
 	int32_t handle = started && over && made.drag.id == 0 ? views_scene_grab ( made, *in, x, y, width, height, px, py ) : -1;
@@ -305,6 +309,8 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
+	views_palette_draw ( made, *in, paint, x, y, width, height );
+
 }
 
 void workshop::views_scene_collider ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
@@ -330,7 +336,7 @@ void workshop::views_scene_collider ( const shell& made, const world::world& in,
 
 }
 
-play::drawing_frame workshop::views_scene_frame ( const shell& made, float x, float y, float width, float height ) {
+play::drawing_frame workshop::views_scene_view_frame ( const shell& made, float x, float y, float width, float height ) {
 
 	play::drawing_frame frame;
 
@@ -348,7 +354,7 @@ play::drawing_frame workshop::views_scene_frame ( const shell& made, float x, fl
 
 void workshop::views_scene_pictures ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	play::drawing_frame frame = views_scene_frame ( made, x, y, width, height );
+	play::drawing_frame frame = views_scene_view_frame ( made, x, y, width, height );
 
 	if ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) {
 
@@ -666,10 +672,27 @@ uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in,
 	views_scene_order ( made, in, items );
 
 	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- )
-		if ( views_scene_hit ( made, items [ i ], x, y, width, height, px, py ) )
+		if ( views_scene_hit ( made, items [ i ], x, y, width, height, px, py ) || views_scene_map_hit ( made, in, items [ i ], x, y, width, height, px, py ) )
 			return items [ i ].key;
 
 	return 0;
+
+}
+
+bool workshop::views_scene_map_hit ( const shell& made, const world::world& in, const play::drawing_item& item, float x, float y, float width, float height, float px, float py ) {
+
+	play::tiling_map map;
+	double wx = 0.0;
+	double wy = 0.0;
+	int32_t cx = 0;
+	int32_t cy = 0;
+
+	if ( !play::tiling_read ( in, item.one, map ) )
+		return false;
+
+	views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+
+	return play::tiling_cell_of ( map, item.placed, wx, wy, cx, cy );
 
 }
 

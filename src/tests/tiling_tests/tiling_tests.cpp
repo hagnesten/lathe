@@ -3,6 +3,12 @@
 #include "play/tiling/tiling.h"
 #include "play/drawing/drawing.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/palette/palette.h"
+#include "workshop/views/scene/scene.h"
+#include "workshop/actions/actions.h"
+#include "workshop/shell/shell.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "fonts/builtin/pixel/pixel.h"
 #include "world/resources/resources.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -237,6 +243,193 @@ void tests::tiling_finds_the_cell_under_a_point ( check& report ) {
 
 }
 
+uint64_t tests::tiling_doc_map ( journal_bench& bench ) {
+
+	uint64_t id = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, id, "position.value", "0 0 0" );
+	workshop::journal_set ( bench.doc, id, "tile_map_2d.picture", "\"art/tiles.png\"" );
+	workshop::journal_set ( bench.doc, id, "tile_map_2d.columns", "4" );
+	workshop::journal_set ( bench.doc, id, "tile_map_2d.rows", "2" );
+	workshop::journal_set ( bench.doc, id, "tile_map_2d.width", "8" );
+	workshop::journal_set ( bench.doc, id, "tile_map_2d.height", "4" );
+
+	return id;
+
+}
+
+void tests::tiling_actions_paint_and_fill_as_one_step_each ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	play::tiling_map map;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	uint64_t id = tiling_doc_map ( bench );
+	uint64_t bare = workshop::journal_create ( bench.doc );
+	world::entity one = world::scenes_find ( bench.game, id );
+	stock::text named = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	int32_t steps = bench.doc.at;
+
+	workshop::action_result painted = workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_paint id=" ).add ( named ).add ( " x=1 y=0 tile=3 width=4 height=2" ).get ( ) );
+
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( painted.fine && play::tiling_at ( map, 1, 0 ) == 3 && play::tiling_at ( map, 4, 1 ) == 3 && play::tiling_at ( map, 0, 0 ) == 0 && play::tiling_at ( map, 5, 0 ) == 0 && bench.doc.at == steps + 1, painted.message.empty ( ) ? "tiles_paint lays a rectangle of one tile as one step" : painted.message.get ( ) );
+
+	workshop::action_result filled = workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_fill id=" ).add ( named ).add ( " x=7 y=3 tile=5" ).get ( ) );
+
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( filled.fine && filled.message == "filled 24 cells" && play::tiling_at ( map, 0, 0 ) == 5 && play::tiling_at ( map, 2, 1 ) == 3 && bench.doc.at == steps + 2, filled.message.empty ( ) ? "tiles_fill floods the joined empty cells around the painted ones" : filled.message.get ( ) );
+
+	workshop::action_result island = workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_fill id=" ).add ( named ).add ( " x=2 y=1 tile=7" ).get ( ) );
+
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( island.fine && island.message == "filled 8 cells" && play::tiling_at ( map, 4, 0 ) == 7 && play::tiling_at ( map, 5, 0 ) == 5, "a fill stays inside the cells holding the tile it started on" );
+
+	workshop::actions_command ( registry, at, "edit_undo" );
+	workshop::actions_command ( registry, at, "edit_undo" );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 0, 0 ) == 0 && play::tiling_at ( map, 2, 1 ) == 3, "undo takes a fill back whole" );
+
+	workshop::actions_command ( registry, at, "edit_undo" );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 2, 1 ) == 0, "and the paint before it" );
+
+	workshop::actions_command ( registry, at, "edit_redo" );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 2, 1 ) == 3, "redo lays it again" );
+
+	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_paint id=" ).add ( named ).add ( " x=6 y=0 tile=1 width=4" ).get ( ) ).fine && !workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_fill id=" ).add ( named ).add ( " x=8 y=0 tile=1" ).get ( ) ).fine, "cells past the map's edge are refused" );
+	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "tiles_paint x=0 y=0 tile=1 id=@" ).natural ( bare ).get ( ) ).fine, "and an entity with no tile map" );
+
+}
+
+void tests::tiling_brush_tools_switch_by_action ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::tile_brush brush;
+	workshop::dock_layout layout;
+	workshop::handle_choice handles;
+
+	workshop::actions_builtin ( registry );
+	report.expect ( !workshop::actions_command ( registry, at, "tiles_brush" ).fine, "the tile tools need the editor's window" );
+
+	at.brush = &brush;
+	at.layout = &layout;
+	at.handles = &handles;
+	report.expect ( workshop::actions_command ( registry, at, "tiles_brush" ).fine && brush.tool == BRUSHES_PAINT, "tiles_brush takes up the brush" );
+	report.expect ( workshop::actions_command ( registry, at, "tiles_brush" ).fine && brush.tool == BRUSHES_NONE, "and again puts it down" );
+	report.expect ( workshop::actions_command ( registry, at, "tiles_pick tile=4" ).fine && brush.tile == 4 && brush.tool == BRUSHES_PAINT, "picking a tile takes up the brush with it" );
+	report.expect ( workshop::actions_command ( registry, at, "tiles_bucket" ).fine && brush.tool == BRUSHES_FILL && workshop::actions_command ( registry, at, "tiles_pick tile=2" ).fine && brush.tool == BRUSHES_FILL && brush.tile == 2, "the fill keeps its place when a tile is picked" );
+	report.expect ( workshop::actions_command ( registry, at, "tiles_eraser" ).fine && brush.tool == BRUSHES_ERASE, "tiles_eraser takes up the eraser" );
+	report.expect ( !workshop::actions_command ( registry, at, "tiles_pick tile=0" ).fine && brush.tile == 2, "tile 0 is no tile to pick" );
+	report.expect ( workshop::actions_command ( registry, at, "tool_move" ).fine && brush.tool == BRUSHES_NONE, "the move tool puts the tile tools down" );
+
+	const workshop::action_definition* brushing = workshop::actions_find ( registry, "tiles_brush" );
+	const workshop::action_definition* erasing = workshop::actions_find ( registry, "tiles_eraser" );
+	const workshop::action_definition* filling = workshop::actions_find ( registry, "tiles_bucket" );
+
+	report.expect ( brushing && erasing && filling && brushing->shortcut == "B" && erasing->shortcut == "D" && filling->shortcut == "G", "with B, D and G as their keys" );
+
+}
+
+void tests::tiling_brush_strokes_paint_the_scene_view ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	play::tiling_map map;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t id = tiling_doc_map ( bench );
+	world::entity one = world::scenes_find ( bench.game, id );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found != nullptr, "the scene view is shown" ) )
+		return;
+
+	gui::node view = *found;
+
+	made.selected = id;
+	made.camera.x = 4.0;
+	made.camera.y = 2.0;
+	made.camera.scale = 40.0;
+	made.camera.framed = true;
+	shell_frame_at ( made, nullptr, false );
+
+	float sx [ 3 ] = { };
+	float sy [ 3 ] = { };
+	const double points [ 3 ] [ 2 ] = { { 1.5, 1.5 }, { 3.5, 1.5 }, { 5.5, 1.5 } };
+
+	for ( int32_t i = 0; i < 3; i++ )
+		workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, points [ i ] [ 0 ], points [ i ] [ 1 ], sx [ i ], sy [ i ] );
+
+	int32_t steps = bench.doc.at;
+
+	workshop::shell_act ( made, "tiles_pick tile=3" );
+	shell_pointer ( made, sx [ 0 ], sy [ 0 ], false, false, 0.0f );
+	shell_pointer ( made, sx [ 0 ], sy [ 0 ], true, false, 0.0f );
+	shell_pointer ( made, sx [ 2 ], sy [ 2 ], true, false, 0.0f );
+	shell_pointer ( made, sx [ 2 ], sy [ 2 ], false, false, 0.0f );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( made.selected == id && play::tiling_at ( map, 1, 1 ) == 3 && play::tiling_at ( map, 3, 1 ) == 3 && play::tiling_at ( map, 5, 1 ) == 3 && play::tiling_at ( map, 6, 1 ) == 0 && play::tiling_at ( map, 1, 0 ) == 0, "a drag with the brush paints every cell along it, skipping none when the pointer jumps" );
+	report.expect ( bench.doc.at == steps + 1, "and is one step" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 3, 1 ) == 0, "which undo takes back whole" );
+
+	workshop::shell_act ( made, "edit_redo" );
+	workshop::shell_act ( made, "tiles_eraser" );
+	shell_pointer ( made, sx [ 1 ], sy [ 1 ], true, false, 0.0f );
+	shell_pointer ( made, sx [ 1 ], sy [ 1 ], false, false, 0.0f );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 3, 1 ) == 0 && play::tiling_at ( map, 2, 1 ) == 3, "a click with the eraser empties one cell" );
+
+	workshop::shell_act ( made, "tiles_bucket" );
+	workshop::shell_act ( made, "tiles_pick tile=2" );
+	shell_pointer ( made, sx [ 0 ], sy [ 0 ] - 80.0f, true, false, 0.0f );
+	shell_pointer ( made, sx [ 0 ], sy [ 0 ] - 80.0f, false, false, 0.0f );
+	play::tiling_read ( bench.game, one, map );
+	report.expect ( play::tiling_at ( map, 0, 0 ) == 2 && play::tiling_at ( map, 7, 3 ) == 2 && play::tiling_at ( map, 3, 1 ) == 2 && play::tiling_at ( map, 2, 1 ) == 3, "a click with the fill floods the empty cells, the erased one too" );
+
+	play::tiling_read ( bench.game, one, map );
+
+	workshop::palette_layout layout = workshop::views_palette_layout ( made, map, view.x, view.y, view.width, view.height );
+	float px = 0.0f;
+	float py = 0.0f;
+
+	workshop::views_palette_swatch ( layout, 5, px, py );
+	shell_pointer ( made, px + 4.0f, py + 4.0f, true, false, 0.0f );
+	shell_pointer ( made, px + 4.0f, py + 4.0f, false, false, 0.0f );
+	play::tiling_read ( bench.game, one, map );
+	stock::writer said;
+
+	said.add ( "the palette in the corner shows the sheet's eight tiles, and a click on one picks it, painting nothing under it: shown " ).number ( layout.shown ? 1 : 0 ).add ( ", " ).number ( layout.count ).add ( " tiles, tile " ).number ( made.brush.tile ).add ( ", view " ).number ( static_cast < int64_t > ( view.width ) ).letter ( 'x' ).number ( static_cast < int64_t > ( view.height ) ).add ( ", swatch at " ).number ( static_cast < int64_t > ( px ) ).letter ( ' ' ).number ( static_cast < int64_t > ( py ) );
+	report.expect ( layout.shown && layout.count == 8 && made.brush.tile == 6 && play::tiling_at ( map, 0, 0 ) == 2, said.get ( ) );
+
+	workshop::shell_act ( made, "tool_move" );
+	report.expect ( made.brush.tool == BRUSHES_NONE, "the move tool puts the brush down again" );
+
+}
+
 void tests::tiling_tests ( suite& into ) {
 
 	into.add ( "tiling_types_match_the_sdk", tiling_types_match_the_sdk );
@@ -245,5 +438,8 @@ void tests::tiling_tests ( suite& into ) {
 	into.add ( "tiling_draws_painted_cells_from_the_sheet", tiling_draws_painted_cells_from_the_sheet );
 	into.add ( "tiling_draws_only_cells_in_view", tiling_draws_only_cells_in_view );
 	into.add ( "tiling_finds_the_cell_under_a_point", tiling_finds_the_cell_under_a_point );
+	into.add ( "tiling_actions_paint_and_fill_as_one_step_each", tiling_actions_paint_and_fill_as_one_step_each );
+	into.add ( "tiling_brush_tools_switch_by_action", tiling_brush_tools_switch_by_action );
+	into.add ( "tiling_brush_strokes_paint_the_scene_view", tiling_brush_strokes_paint_the_scene_view );
 
 }

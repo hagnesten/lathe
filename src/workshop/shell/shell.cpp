@@ -48,6 +48,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
+	at.brush = &made.brush;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.code_file = &made.code_wanted;

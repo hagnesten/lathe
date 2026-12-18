@@ -245,6 +245,9 @@ int32_t workshop::arranging_theme_find ( const char* name ) {
 
 bool workshop::arranging_tool_move ( action_context& at, const action_values& given, action_result& out ) {
 
+	if ( at.brush )
+		at.brush->tool = BRUSHES_NONE;
+
 	return arranging_tool ( at, handle_tool::MOVE, out );
 
 }

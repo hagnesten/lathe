@@ -181,7 +181,19 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 | Wheel | Zooms by a fifth per notch about the point under the pointer, from 4 to 1,024 pixels a unit |
 | Drag with the right or middle button | Pans |
 
-While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`.
+While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`. Sprites and tile maps are drawn with their pictures, and a click anywhere on a map's tiles picks it.
+
+### Painting tiles
+
+When the selected entity has a `tile_map_2d` ([play.md](play.md#tile-maps)), the bar at the view's top left gains three tools, and a palette of the map's sheet, up to eight tiles across, sits in the bottom left corner. A click on a tile in the palette picks it and takes up the brush. Each tool is an action, so its key, the finder and MCP clients reach it the same way:
+
+| Tool | Key | Does |
+| --- | --- | --- |
+| Brush, `tiles_brush` | B | A drag lays the picked tile in every cell the pointer passes, joining the cells between two frames so a fast drag leaves no gaps |
+| Eraser, `tiles_eraser` | D | A drag empties the cells it passes |
+| Fill, `tiles_bucket` | G | A click lays the picked tile over every cell joined side by side to the one clicked that holds the same tile, empty cells included |
+
+The cell under the pointer is outlined while a tool is held. Each drag or fill is one undoable step, "Paint tiles", "Erase tiles" or "Fill tiles", that records the map before and after. Choosing a tool again puts it down; so does the move tool (W). While a tool is held over a tile map, clicks paint instead of picking or moving entities. `tiles_pick tile=N` picks a tile by number. The same edits without the view are `tiles_paint id=@... x= y= tile= [width= height=]`, which lays one tile over a rectangle (tile 0 erases), and `tiles_fill id=@... x= y= tile=`. `--act "<action and its arguments>"` runs an action before a shot, as in `--act "tiles_pick tile=3"`.
 
 ### In 3D
 

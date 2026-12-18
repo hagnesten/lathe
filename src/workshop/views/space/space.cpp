@@ -1,5 +1,6 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/palette/palette.h"
 #include "workshop/naming/naming.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
@@ -1022,6 +1023,10 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 		for ( int32_t i = 0; i < 3; i++ )
 			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.handles.tool == static_cast < handle_tool > ( i ) ) )
 				shell_act ( made, actions [ i ] );
+
+	} else {
+
+		views_palette_tools ( made );
 
 	}
 

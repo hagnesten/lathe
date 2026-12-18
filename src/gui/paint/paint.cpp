@@ -574,6 +574,45 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	}
 
+	if ( shape == glyph::BRUSH ) {
+
+		graphics::canvas_line ( paint, x + 11.5f * u, y + 1.5f * u, x + 3.0f * u, y + 10.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 14.5f * u, y + 4.5f * u, x + 6.0f * u, y + 13.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.5f * u, y + 1.5f * u, x + 14.5f * u, y + 4.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 9.5f * u, y + 3.5f * u, x + 12.5f * u, y + 6.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 3.0f * u, y + 10.0f * u, x + 1.5f * u, y + 14.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 6.0f * u, y + 13.0f * u, x + 1.5f * u, y + 14.5f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::ERASER ) {
+
+		graphics::canvas_line ( paint, x + 9.5f * u, y + 2.0f * u, x + 14.5f * u, y + 7.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 14.5f * u, y + 7.0f * u, x + 7.5f * u, y + 14.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 7.5f * u, y + 14.0f * u, x + 2.5f * u, y + 9.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 2.5f * u, y + 9.0f * u, x + 9.5f * u, y + 2.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 5.5f * u, y + 6.0f * u, x + 10.5f * u, y + 11.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 7.5f * u, y + 14.5f * u, x + 14.5f * u, y + 14.5f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::BUCKET ) {
+
+		graphics::canvas_line ( paint, x + 2.0f * u, y + 7.5f * u, x + 7.5f * u, y + 2.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 7.5f * u, y + 2.0f * u, x + 13.0f * u, y + 7.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 13.0f * u, y + 7.5f * u, x + 7.5f * u, y + 13.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 7.5f * u, y + 13.0f * u, x + 2.0f * u, y + 7.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 2.0f * u, y + 7.5f * u, x + 13.0f * u, y + 7.5f * u, line, ink );
+		graphics::canvas_circle ( paint, x + 14.0f * u, y + 12.0f * u, 1.4f * u, ink );
+
+		return;
+
+	}
+
 	if ( shape == glyph::SOURCE && graphics::canvas_picture_made ( paint, stock::text ( LOGOS_CPP_KEY ), logos_cpp_pixels, x, y, size, size ) )
 		return;
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "tests/journal_tests/journal_tests.h"
 #include "world/world/world.h"
 
 namespace tests {
@@ -18,6 +19,14 @@ namespace tests {
 	void tiling_draws_only_cells_in_view ( check& report );
 
 	void tiling_finds_the_cell_under_a_point ( check& report );
+
+	uint64_t tiling_doc_map ( journal_bench& bench );
+
+	void tiling_actions_paint_and_fill_as_one_step_each ( check& report );
+
+	void tiling_brush_tools_switch_by_action ( check& report );
+
+	void tiling_brush_strokes_paint_the_scene_view ( check& report );
 
 	void tiling_tests ( suite& into );
 

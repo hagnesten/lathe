@@ -457,12 +457,14 @@ SOURCES = \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
+	src/workshop/tiles/tiles.cpp \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/inspector/inspector.cpp \
+	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
@@ -917,6 +919,7 @@ HEADERS = \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/browsing/browsing.h \
+	src/workshop/brushes/brushes.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/docking/docking.h \
 	src/workshop/editors/editors.h \
@@ -938,12 +941,14 @@ HEADERS = \
 	src/workshop/shipping/shipping.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
+	src/workshop/tiles/tiles.h \
 	src/workshop/views/code/code.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/inspector/inspector.h \
+	src/workshop/views/palette/palette.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \

@@ -9,6 +9,7 @@
 #include "play/session/session.h"
 #include "workshop/docking/docking.h"
 #include "workshop/handling/handling.h"
+#include "workshop/brushes/brushes.h"
 #include "world/links/transforms/transforms.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
@@ -75,6 +76,7 @@ namespace workshop {
 		dock_layout* layout = nullptr;
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
+		tile_brush* brush = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
 		stock::text* code_file = nullptr;

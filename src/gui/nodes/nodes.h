@@ -100,7 +100,10 @@ namespace gui {
 		HEADER,
 		SHADER,
 		TEXT_FILE,
-		RULER
+		RULER,
+		BRUSH,
+		ERASER,
+		BUCKET
 
 	};
 

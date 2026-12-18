@@ -184,6 +184,7 @@ namespace workshop {
 		scene_orbit orbit;
 		space_drag lifting;
 		handle_choice handles;
+		tile_brush brush;
 		handle_drag handling;
 		handle_part handle_hot = handle_part::NONE;
 		bool was_orbiting = false;

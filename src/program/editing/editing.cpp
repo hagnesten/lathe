@@ -189,6 +189,11 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( tool )
 			workshop::shell_act ( *made, stock::writer ( ).add ( "tool_" ).add ( tool ).get ( ) );
 
+		const char* act = shot ? option_value ( arguments, "--act" ) : nullptr;
+
+		if ( act )
+			workshop::shell_act ( *made, act );
+
 		const char* content = option_value ( arguments, "--content" );
 
 		if ( content && state.at.game ) {
