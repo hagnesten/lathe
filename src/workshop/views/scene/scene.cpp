@@ -350,25 +350,51 @@ void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, fl
 	views_scene_to_world ( made.camera, x, y, width, height, x, y, left, top );
 	views_scene_to_world ( made.camera, x, y, width, height, x + width, y + height, right, bottom );
 
-	for ( double line = stock::floor ( left / step ); line * step <= right; line += 1.0 ) {
+	stock::list < double > across;
+	stock::list < double > down;
+
+	views_scene_grid_lines ( left, right, step, static_cast < int32_t > ( width / SCENE_GRID_LEAST ) + 2, across );
+	views_scene_grid_lines ( bottom, top, step, static_cast < int32_t > ( height / SCENE_GRID_LEAST ) + 2, down );
+
+	for ( double line : across ) {
 
 		float sx = 0.0f;
 		float sy = 0.0f;
-		int64_t count = static_cast < int64_t > ( line );
 
 		views_scene_to_screen ( made.camera, x, y, width, height, line * step, 0.0, sx, sy );
-		graphics::canvas_rectangle ( paint, stock::round ( sx ), y, 1.0f, height, count == 0 ? faint : count % 5 == 0 ? major : minor );
+		graphics::canvas_rectangle ( paint, stock::round ( sx ), y, 1.0f, height, line == 0.0 ? faint : stock::floor ( line / 5.0 ) * 5.0 == line ? major : minor );
 
 	}
 
-	for ( double line = stock::floor ( bottom / step ); line * step <= top; line += 1.0 ) {
+	for ( double line : down ) {
 
 		float sx = 0.0f;
 		float sy = 0.0f;
-		int64_t count = static_cast < int64_t > ( line );
 
 		views_scene_to_screen ( made.camera, x, y, width, height, 0.0, line * step, sx, sy );
-		graphics::canvas_rectangle ( paint, x, stock::round ( sy ), width, 1.0f, count == 0 ? faint : count % 5 == 0 ? major : minor );
+		graphics::canvas_rectangle ( paint, x, stock::round ( sy ), width, 1.0f, line == 0.0 ? faint : stock::floor ( line / 5.0 ) * 5.0 == line ? major : minor );
+
+	}
+
+}
+
+void workshop::views_scene_grid_lines ( double from, double to, double step, int32_t most, stock::list < double >& out ) {
+
+	out.clear ( );
+
+	if ( !( step > 0.0 ) || !( from <= to ) || from - from != 0.0 || to - to != 0.0 )
+		return;
+
+	double first = stock::floor ( from / step );
+
+	for ( int32_t i = 0; i < most; i++ ) {
+
+		double line = first + static_cast < double > ( i );
+
+		if ( line * step > to || ( !out.empty ( ) && line == out.back ( ) ) )
+			return;
+
+		out.push ( line );
 
 	}
 

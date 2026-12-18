@@ -770,6 +770,29 @@ void tests::shell_scene_view_picks_what_it_draws ( check& report ) {
 
 }
 
+void tests::shell_scene_view_grid_ends_far_out ( check& report ) {
+
+	stock::list < double > lines;
+	double far = 1.0e20;
+	double nothing = 0.0;
+
+	workshop::views_scene_grid_lines ( -2.5, 2.5, 1.0, 100, lines );
+	report.expect ( lines.count ( ) == 6 && lines [ 0 ] == -3.0 && lines [ 5 ] == 2.0, "the grid has a line at each step across the view, from the one at or before its edge" );
+
+	workshop::views_scene_grid_lines ( -1000.0, 1000.0, 1.0, 40, lines );
+	report.same ( lines.count ( ), 40, "and no more lines than the view has room for" );
+
+	workshop::views_scene_grid_lines ( far, far + 50.0, 1.0, 100, lines );
+	report.expect ( lines.count ( ) >= 1 && lines.count ( ) <= 100, "far from the origin, where a step no longer changes the number, it ends instead of hanging the editor" );
+
+	workshop::views_scene_grid_lines ( nothing / nothing, 1.0, 1.0, 100, lines );
+	report.expect ( lines.empty ( ), "a view that is not a number draws no grid" );
+
+	workshop::views_scene_grid_lines ( 1.0 / nothing, 1.0 / nothing, 1.0, 100, lines );
+	report.expect ( lines.empty ( ), "nor does one at infinity" );
+
+}
+
 void tests::shell_pointer_held ( workshop::shell& made, float x, float y, bool down, bool control ) {
 
 	gui::pointer_state pointer;
@@ -1801,6 +1824,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_shortcuts_and_the_console", shell_shortcuts_and_the_console );
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
 	into.add ( "shell_scene_view_picks_what_it_draws", shell_scene_view_picks_what_it_draws );
+	into.add ( "shell_scene_view_grid_ends_far_out", shell_scene_view_grid_ends_far_out );
 	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );

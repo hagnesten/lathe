@@ -36,6 +36,8 @@ namespace workshop {
 
 	void views_scene_grid ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height );
 
+	void views_scene_grid_lines ( double from, double to, double step, int32_t most, stock::list < double >& out );
+
 	void views_scene_order ( const shell& made, const world::world& in, stock::list < play::drawing_item >& out );
 
 	void views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over );
