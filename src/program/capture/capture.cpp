@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
+#include "graphics/offscreen/offscreen.h"
 #include "image/png/png.h"
 #include "fonts/text/layout/layout.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -203,79 +204,42 @@ void program::capture_showcase ( graphics::canvas& paint, gpu::texture page, con
 
 }
 
+bool program::capture_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	capture_scene* scene = static_cast < capture_scene* > ( given );
+
+	capture_showcase ( paint, scene->page, scene->font, scene->width, scene->height );
+
+	return gpu::upload_to_texture ( list, scene->page, 0, 0, scene->page_pixels.data ( ), CAPTURE_PAGE * 4 );
+
+}
+
 bool program::capture_frame ( gpu::device on, int32_t width, int32_t height, const fonts::face* font, stock::list < uint8_t >& pixels, stock::text& why ) {
 
-	graphics::canvas paint;
+	capture_scene scene;
+	gpu::texture_desc page_desc;
+	const float clear [ 4 ] = { 0.071f, 0.078f, 0.09f, 1.0f };
 
-	if ( !graphics::canvas_start ( paint, on, gpu::format::RGBA8_UNORM ) ) {
+	page_desc.width = CAPTURE_PAGE;
+	page_desc.height = CAPTURE_PAGE;
+	page_desc.name = "capture page";
+	capture_page_pixels ( scene.page_pixels );
+	scene.page = gpu::texture_make ( on, page_desc );
+	scene.font = font;
+	scene.width = width;
+	scene.height = height;
 
-		why = paint.problem;
+	if ( !scene.page.value ) {
+
+		why = stock::text ( "the sprite page could not be made" );
 
 		return false;
 
 	}
 
-	gpu::texture_desc target_desc;
-	gpu::texture_desc page_desc;
-	gpu::buffer_desc back_desc;
-	stock::list < uint8_t > page_pixels;
+	bool fine = graphics::offscreen_draw ( on, width, height, clear, capture_fill, &scene, pixels, why );
 
-	target_desc.width = width;
-	target_desc.height = height;
-	target_desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_SOURCE;
-	target_desc.name = "capture";
-	page_desc.width = CAPTURE_PAGE;
-	page_desc.height = CAPTURE_PAGE;
-	back_desc.size = static_cast < int64_t > ( width ) * height * 4;
-	back_desc.uses = GPU_BUFFER_COPY_TARGET;
-	back_desc.memory = gpu::memory_kind::READBACK;
-	capture_page_pixels ( page_pixels );
-
-	gpu::texture target = gpu::texture_make ( on, target_desc );
-	gpu::texture page = gpu::texture_make ( on, page_desc );
-	gpu::buffer back = gpu::buffer_make ( on, back_desc );
-	bool fine = target.value && page.value && back.value;
-
-	if ( fine ) {
-
-		graphics::canvas_begin ( paint, width, height );
-		capture_showcase ( paint, page, font, width, height );
-		gpu::frame_begin ( on );
-
-		gpu::commands list = gpu::commands_begin ( on );
-		gpu::pass_desc pass;
-		gpu::texture_copy region;
-
-		fine = gpu::upload_to_texture ( list, page, 0, 0, page_pixels.data ( ), CAPTURE_PAGE * 4 ) && graphics::canvas_upload ( paint, list );
-		pass.colors [ 0 ].target = gpu::texture_view ( on, target );
-		pass.colors [ 0 ].clear.real [ 0 ] = 0.071f;
-		pass.colors [ 0 ].clear.real [ 1 ] = 0.078f;
-		pass.colors [ 0 ].clear.real [ 2 ] = 0.09f;
-		pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;
-		pass.color_count = 1;
-		pass.width = width;
-		pass.height = height;
-		fine = fine && gpu::pass_begin ( list, pass ) && graphics::canvas_draw ( paint, list );
-		gpu::pass_end ( list );
-		region.width = width;
-		region.height = height;
-		fine = fine && gpu::copy_to_buffer ( list, target, back, region );
-
-		uint64_t ticket = gpu::commands_submit ( on, list );
-
-		gpu::frame_end ( on );
-		pixels.resize ( width * height * 4 );
-		fine = fine && gpu::read ( on, back, ticket, 0, pixels.data ( ), back_desc.size, true );
-
-	}
-
-	if ( !fine && why.empty ( ) )
-		why = stock::text ( "the frame could not be drawn" );
-
-	graphics::canvas_stop ( paint );
-	gpu::texture_destroy ( on, target );
-	gpu::texture_destroy ( on, page );
-	gpu::buffer_destroy ( on, back );
+	gpu::texture_destroy ( on, scene.page );
 
 	return fine;
 

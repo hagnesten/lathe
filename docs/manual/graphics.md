@@ -185,6 +185,10 @@ graphics::canvas_draw ( paint, list );
 
 Coordinates are interface space: origin top-left, Y down, pixels. `canvas_begin` starts a frame at a size and empties everything; `canvas_upload` sends new glyphs to their pages and is recorded outside the pass; `canvas_draw` draws inside it. Each call becomes a request in its drawer, and the canvas keeps a list of items: runs of one kind of request under one clip. Drawing walks the items in order, setting the scissor and drawing that span of the drawer's instances, so a sprite drawn between two shapes stays between them while consecutive shapes still go out as one draw. Transforms move, scale and turn shapes and sprites (uniform scale), and move text, which stays on whole pixels. Clips are boxes made into scissor rectangles (a turned clip uses its bounding box); clips of other shapes come with the stencil.
 
+## Drawing without a window
+
+`graphics::offscreen_draw ( on, width, height, clear, fill, given, pixels, why )` (`src/graphics/offscreen`) draws one canvas frame into an `RGBA8` texture and reads it back as top-down pixels. `fill ( paint, list, given )` adds what to draw, and may record uploads on `list` before the pass begins. It works on Vulkan and on the reference backend, and is what `lathe --capture`, the sample games' shots and the drawing tests use.
+
 ## Capturing a frame
 
 ```bash
