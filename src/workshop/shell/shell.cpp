@@ -158,7 +158,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	made.building.clear ( );
 
 	if ( made.layout.root != DOCK_NONE )
-		gui::grow ( ui, shell_dock ( made, made.layout.root ), 1.0f );
+		gui::grow ( ui, shell_dock ( made, made.layout.root, 0 ), 1.0f );
 
 	gui::end ( ui );
 	shell_status ( made );
@@ -175,7 +175,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 }
 
-int32_t workshop::shell_dock ( shell& made, int32_t part ) {
+int32_t workshop::shell_dock ( shell& made, int32_t part, int32_t depth ) {
 
 	gui::context& ui = made.ui;
 	dock_part here = made.layout.parts [ part ];
@@ -190,15 +190,17 @@ int32_t workshop::shell_dock ( shell& made, int32_t part ) {
 	int32_t box = here.across ? gui::row ( ui, key.get ( ) ) : gui::column ( ui, key.get ( ) );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
 	float room = before ? ( here.across ? before->width : before->height ) - made.look.space_small - DOCK_LEAST : DOCK_MOST;
-	float kept = stock::max ( 0.0f, stock::min ( here.size, room ) );
-	int32_t first = shell_dock ( made, here.first );
+	float total = room + DOCK_LEAST;
+	float wanted = depth <= 1 && total - here.size < DOCK_LEAST * SHELL_MIDDLE_LEAST ? stock::max ( DOCK_LEAST, total - DOCK_LEAST * SHELL_MIDDLE_LEAST ) : here.size;
+	float kept = stock::max ( 0.0f, stock::min ( wanted, room ) );
+	int32_t first = shell_dock ( made, here.first, depth + 1 );
 	int32_t grip = ui.nodes.count ( );
 	bool dragged = gui::grip ( ui, "grip", here.across );
 
 	if ( ( ui.nodes [ grip ].hovered && made.dragging.view == DOCK_NONE ) || dragged )
 		made.cursor = here.across ? SHELL_CURSOR_ACROSS : SHELL_CURSOR_DOWN;
 
-	int32_t second = shell_dock ( made, here.second );
+	int32_t second = shell_dock ( made, here.second, depth + 1 );
 	int32_t fixed = here.keep_second ? second : first;
 
 	gui::grow ( ui, here.keep_second ? first : second, 1.0f );

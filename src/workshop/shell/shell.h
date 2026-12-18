@@ -35,6 +35,7 @@
 #define SHELL_WORKSPACES_READ 120
 #define SHELL_CAPTION_BUTTON 46.0f
 #define SHELL_CAPTION_GLYPH 10.0f
+#define SHELL_MIDDLE_LEAST 1.5f
 
 namespace workshop {
 
@@ -255,7 +256,7 @@ namespace workshop {
 
 	void shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer );
 
-	int32_t shell_dock ( shell& made, int32_t part );
+	int32_t shell_dock ( shell& made, int32_t part, int32_t depth );
 
 	int32_t shell_group ( shell& made, int32_t group );
 

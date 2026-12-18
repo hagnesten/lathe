@@ -29,7 +29,7 @@ void workshop::views_code ( shell& made ) {
 	gui::grow ( ui, said, 1.0f );
 	gui::keep_start ( ui, said );
 
-	if ( made.at && !made.at->studio.empty ( ) && shell_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
+	if ( made.at && !made.at->studio.empty ( ) && shell_icon_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
 		opening = stock::text ( "code_open" );
 
 	gui::end ( ui );
