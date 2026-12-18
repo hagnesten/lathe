@@ -322,6 +322,181 @@ bool gpu::format_encode ( format which, const clear_value& value, uint8_t* out )
 
 }
 
+float gpu::format_srgb_decode ( float stored ) {
+
+	if ( stored <= 0.04045f )
+		return stored / 12.92f;
+
+	return static_cast < float > ( stock::pow ( ( static_cast < double > ( stored ) + 0.055 ) / 1.055, 2.4 ) );
+
+}
+
+bool gpu::format_decode ( format which, const uint8_t* in, clear_value& out ) {
+
+	const format_facts& facts = format_about ( which );
+
+	out = clear_value ( );
+	out.real [ 3 ] = 1.0f;
+	out.natural [ 3 ] = 1;
+	out.whole [ 3 ] = 1;
+
+	if ( facts.packing == format_packing::BLOCKS || which == format::UNDEFINED )
+		return false;
+
+	if ( facts.depth ) {
+
+		if ( which == format::D16_UNORM ) {
+
+			uint16_t word = 0;
+
+			stock::bytes_copy ( &word, in, 2 );
+			out.depth = static_cast < float > ( word ) / 65535.0f;
+
+		} else if ( which == format::D24_UNORM_S8_UINT ) {
+
+			uint32_t word = 0;
+
+			stock::bytes_copy ( &word, in, 4 );
+			out.depth = static_cast < float > ( word & 0xFFFFFFu ) / 16777215.0f;
+			out.stencil = word >> 24;
+
+		} else {
+
+			stock::bytes_copy ( &out.depth, in, 4 );
+
+			if ( which == format::D32_FLOAT_S8_UINT )
+				out.stencil = in [ 4 ];
+
+		}
+
+		out.real [ 0 ] = out.depth;
+
+		return true;
+
+	}
+
+	uint32_t packed = 0;
+
+	if ( facts.packing != format_packing::CHANNELS )
+		stock::bytes_copy ( &packed, in, 4 );
+
+	if ( facts.packing == format_packing::RGB10A2 ) {
+
+		for ( int32_t c = 0; c < 4; c++ ) {
+
+			int32_t bits = c < 3 ? 10 : 2;
+			uint32_t part = ( packed >> ( c * 10 ) ) & ( ( 1u << bits ) - 1u );
+
+			out.natural [ c ] = part;
+			out.whole [ c ] = static_cast < int32_t > ( part );
+			out.real [ c ] = static_cast < float > ( part ) / static_cast < float > ( ( 1u << bits ) - 1u );
+
+		}
+
+		return true;
+
+	}
+
+	if ( facts.packing == format_packing::RG11B10 ) {
+
+		out.real [ 0 ] = stock::small_float_to_float ( packed & 0x7FFu, 6 );
+		out.real [ 1 ] = stock::small_float_to_float ( ( packed >> 11 ) & 0x7FFu, 6 );
+		out.real [ 2 ] = stock::small_float_to_float ( packed >> 22, 5 );
+
+		return true;
+
+	}
+
+	if ( facts.packing == format_packing::RGB9E5 ) {
+
+		double scale = stock::scale_exponent ( 1.0, static_cast < int32_t > ( packed >> 27 ) - 15 - 9 );
+
+		for ( int32_t c = 0; c < 3; c++ )
+			out.real [ c ] = static_cast < float > ( static_cast < double > ( ( packed >> ( c * 9 ) ) & 0x1FFu ) * scale );
+
+		return true;
+
+	}
+
+	int32_t bytes = facts.channel_bits / 8;
+	int32_t bits = facts.channel_bits;
+
+	for ( int32_t c = 0; c < facts.channels; c++ ) {
+
+		int32_t target = facts.swizzled && c < 3 ? 2 - c : c;
+		uint32_t word = 0;
+
+		stock::bytes_copy ( &word, in + c * bytes, bytes );
+
+		switch ( facts.number ) {
+
+			case format_number::UNORM:
+			case format_number::SRGB: {
+
+				float value = static_cast < float > ( static_cast < double > ( word ) / static_cast < double > ( bits >= 32 ? 0xFFFFFFFFu : ( 1u << bits ) - 1u ) );
+
+				out.real [ target ] = facts.number == format_number::SRGB && target < 3 ? format_srgb_decode ( value ) : value;
+
+				break;
+
+			}
+
+			case format_number::SNORM: {
+
+				int32_t shift = 32 - bits;
+				int32_t signed_word = static_cast < int32_t > ( word << shift ) >> shift;
+				float value = static_cast < float > ( signed_word ) / static_cast < float > ( ( 1 << ( bits - 1 ) ) - 1 );
+
+				out.real [ target ] = value < -1.0f ? -1.0f : value;
+
+				break;
+
+			}
+
+			case format_number::UINT:
+
+				out.natural [ target ] = word;
+				out.whole [ target ] = static_cast < int32_t > ( word );
+
+				break;
+
+			case format_number::SINT: {
+
+				int32_t shift = 32 - bits;
+
+				out.whole [ target ] = bits >= 32 ? static_cast < int32_t > ( word ) : static_cast < int32_t > ( word << shift ) >> shift;
+				out.natural [ target ] = static_cast < uint32_t > ( out.whole [ target ] );
+
+				break;
+
+			}
+
+			case format_number::FLOAT:
+
+				out.real [ target ] = bytes == 2 ? stock::half_to_float ( static_cast < uint16_t > ( word ) ) : stock::float_from_bits ( word );
+
+				break;
+
+			default:
+
+				return false;
+
+		}
+
+	}
+
+	for ( int32_t c = facts.channels; c < 3; c++ ) {
+
+		out.real [ c ] = 0.0f;
+		out.natural [ c ] = 0;
+		out.whole [ c ] = 0;
+
+	}
+
+	return true;
+
+}
+
 bool gpu::format_encode_depth ( format which, float depth, uint8_t* out ) {
 
 	switch ( which ) {
