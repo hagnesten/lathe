@@ -4,6 +4,7 @@
 #include "graphics/canvas/canvas.h"
 
 #define MESHES_TEST_SIZE 64
+#define MESHES_GROUND_HEIGHT 4.0f
 
 namespace tests {
 
@@ -11,9 +12,17 @@ namespace tests {
 
 	void meshes_draw_lit_solids_with_depth ( check& report );
 
+	void meshes_lamps_light_what_they_reach ( check& report );
+
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
+	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
 	void meshes_test_view ( graphics::scene_view& view );
+
+	int32_t meshes_ground_x ( float meters );
+
+	bool meshes_ground_draw ( gpu::device on, const graphics::mesh_light& light, stock::list < uint8_t >& pixels, stock::text& why );
 
 	void meshes_tests ( suite& into );
 

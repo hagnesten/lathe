@@ -831,7 +831,7 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 	};
 	const action_mark choices [ ] = {
 		{ "cube", gui::glyph::BOX }, { "sphere", gui::glyph::SPHERE }, { "plane", gui::glyph::PLANE }, { "cylinder", gui::glyph::CYLINDER }, { "cone", gui::glyph::CONE },
-		{ "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "system", gui::glyph::SETTINGS }, { "dark", gui::glyph::MOON }, { "light", gui::glyph::LIGHT }
+		{ "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "point_light", gui::glyph::LIGHT }, { "spot_light", gui::glyph::LIGHT }, { "system", gui::glyph::SETTINGS }, { "dark", gui::glyph::MOON }, { "light", gui::glyph::LIGHT }
 	};
 
 	if ( name == "view_show" || name == "view_close" || name == "view_move" ) {
@@ -909,10 +909,13 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 				words.add ( one.title ).add ( ": " );
 
-				if ( !value.empty ( ) && value [ 0 ] >= 'a' && value [ 0 ] <= 'z' )
-					words.letter ( static_cast < char > ( value [ 0 ] - 32 ) ).add ( value.get ( ) + 1 );
-				else
-					words.add ( value );
+				for ( int32_t c = 0; c < value.size ( ); c++ ) {
+
+					char letter = value [ c ] == '_' ? ' ' : value [ c ];
+
+					words.letter ( c == 0 && letter >= 'a' && letter <= 'z' ? static_cast < char > ( letter - 32 ) : letter );
+
+				}
 
 				entry.words = stock::text ( words.get ( ) );
 				entry.line = stock::text ( stock::writer ( ).add ( line.get ( ) ).letter ( ' ' ).add ( choice->name ).letter ( '=' ).add ( value ).get ( ) );

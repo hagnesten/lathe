@@ -3,6 +3,8 @@
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+#include "gpu/device/device.h"
 
 constinit const char* const graphics::mesh_shader_source =
 	"struct mesh_point {\n"
@@ -25,6 +27,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 ambient;\n"
 	"\tfloat4 eye;\n"
 	"}\n"
+	"\n"
+	"[pass] buffer < float4 > mesh_lamps;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
 	"\tfloat4 position : position;\n"
@@ -55,6 +59,27 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat shine = lit > 0 ? pow ( max ( dot ( n, half_way ), 0.0 ), 48.0 ) * 0.18 : 0.0;\n"
 	"\tfloat sky = 0.5 + 0.5 * n.y;\n"
 	"\tfloat3 color = from.color.rgb * ( mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky ) + mesh_camera.sun_color.rgb * lit ) + mesh_camera.sun_color.rgb * shine;\n"
+	"\tuint count = uint ( mesh_camera.eye.w );\n"
+	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
+	"\t\tfloat4 place = mesh_lamps [ k * 4u ];\n"
+	"\t\tfloat4 tint = mesh_lamps [ k * 4u + 1u ];\n"
+	"\t\tfloat4 aim = mesh_lamps [ k * 4u + 2u ];\n"
+	"\t\tfloat4 edge = mesh_lamps [ k * 4u + 3u ];\n"
+	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
+	"\t\tfloat gap = length ( to_lamp );\n"
+	"\t\tif ( gap >= place.w )\n"
+	"\t\t\tcontinue;\n"
+	"\t\tfloat3 l = to_lamp / max ( gap, 0.0001 );\n"
+	"\t\tfloat reach = gap / place.w;\n"
+	"\t\tfloat window = clamp ( 1.0 - reach * reach * reach * reach, 0.0, 1.0 );\n"
+	"\t\tfloat fade = window * window / ( 1.0 + 8.0 * reach * reach );\n"
+	"\t\tif ( tint.w > 0.5 )\n"
+	"\t\t\tfade = fade * smoothstep ( aim.w, edge.x, dot ( -l, aim.xyz ) );\n"
+	"\t\tfloat facing = max ( dot ( n, l ), 0.0 );\n"
+	"\t\tfloat3 lamp_half = normalize ( l + seen );\n"
+	"\t\tfloat lamp_shine = facing > 0 ? pow ( max ( dot ( n, lamp_half ), 0.0 ), 48.0 ) * 0.18 : 0.0;\n"
+	"\t\tcolor += ( from.color.rgb * facing + lamp_shine ) * tint.rgb * fade;\n"
+	"\t}\n"
 	"\treturn float4 ( color, from.color.a );\n"
 	"}";
 
@@ -167,11 +192,71 @@ bool graphics::meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, cons
 
 }
 
+gpu::bind_set graphics::meshes_lamp_set ( mesh_drawer& drawer, int64_t offset ) {
+
+	uint32_t buffer = drawer.lamp_memory.buffer.value;
+
+	for ( const mesh_lamp_set& one : drawer.lamp_sets )
+		if ( one.buffer == buffer && one.offset == offset )
+			return one.set;
+
+	bool stale = false;
+
+	for ( const mesh_lamp_set& one : drawer.lamp_sets )
+		stale = stale || one.buffer != buffer;
+
+	if ( stale || drawer.lamp_sets.count ( ) >= MESH_LAMP_SETS_MOST ) {
+
+		for ( const mesh_lamp_set& one : drawer.lamp_sets )
+			gpu::bind_set_destroy ( drawer.on, one.set );
+
+		drawer.lamp_sets.clear ( );
+
+	}
+
+	gpu::bind_item item;
+	mesh_lamp_set made;
+
+	item.slot = drawer.lamp_binding;
+	item.data = drawer.lamp_memory.buffer;
+	item.offset = offset;
+	item.size = static_cast < int64_t > ( MESH_LAMPS_MOST ) * MESH_LAMP_BYTES;
+	made.buffer = buffer;
+	made.offset = offset;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 1 ], &item, 1 );
+
+	if ( made.set.value )
+		drawer.lamp_sets.push ( made );
+
+	return made.set;
+
+}
+
+void graphics::meshes_lamp_write ( const mesh_lamp& lamp, float* out ) {
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		out [ i ] = lamp.position [ i ];
+		out [ 4 + i ] = lamp.color [ i ];
+		out [ 8 + i ] = lamp.toward [ i ];
+
+	}
+
+	out [ 3 ] = lamp.range > 0.0f ? lamp.range : 0.0001f;
+	out [ 7 ] = lamp.spot ? 1.0f : 0.0f;
+	out [ 11 ] = lamp.outer;
+	out [ 12 ] = lamp.inner > lamp.outer ? lamp.inner : lamp.outer + 0.0001f;
+
+}
+
 bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth ) {
 
 	drawer = mesh_drawer ( );
 	drawer.on = on;
 	drawer.instances.name = "mesh instances";
+	drawer.lamp_memory.name = "mesh lamps";
+	drawer.lamp_memory.uses = GPU_BUFFER_STORAGE;
+	drawer.lamp_memory.alignment = stock::max < int64_t > ( gpu::device_limits ( on ).storage_offset_alignment, 16 );
 
 	shade::result vertex_code;
 	shade::result pixel_code;
@@ -193,10 +278,12 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
+	drawer.lamp_binding = shaders_binding ( pixel_code.reflect, "mesh_lamps" );
 	desc.vertex = drawer.vertex;
 	desc.pixel = drawer.pixel;
-	desc.layout_count = 1;
+	desc.layout_count = 2;
 	desc.layouts [ 0 ] = drawer.layouts [ 0 ];
+	desc.layouts [ 1 ] = drawer.layouts [ 1 ];
 	desc.draw_data_size = MESH_DRAW_DATA;
 	desc.streams [ 0 ].stride = SOLIDS_POINT_BYTES;
 	desc.streams [ 1 ].stride = MESH_INSTANCE_BYTES;
@@ -271,9 +358,13 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	}
 
+	for ( const mesh_lamp_set& one : drawer.lamp_sets )
+		gpu::bind_set_destroy ( drawer.on, one.set );
+
 	gpu::buffer_destroy ( drawer.on, drawer.points );
 	gpu::buffer_destroy ( drawer.on, drawer.indices );
 	instances_drop ( drawer.on, drawer.instances );
+	instances_drop ( drawer.on, drawer.lamp_memory );
 	drawer = mesh_drawer ( );
 
 }
@@ -326,6 +417,23 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	}
 
 	float constants [ MESH_DRAW_DATA / 4 ] = { };
+	int32_t lamps = stock::clamp ( light.lamp_count, 0, MESH_LAMPS_MOST );
+	int64_t lamp_offset = 0;
+	uint8_t* lamp_into = instances_take ( drawer.on, drawer.lamp_memory, static_cast < int64_t > ( MESH_LAMPS_MOST ) * MESH_LAMP_BYTES, lamp_offset );
+
+	if ( !lamp_into )
+		return false;
+
+	for ( int32_t i = 0; i < lamps; i++ ) {
+
+		float written [ MESH_LAMP_BYTES / 4 ] = { };
+
+		meshes_lamp_write ( light.lamps [ i ], written );
+		stock::bytes_copy ( lamp_into + static_cast < int64_t > ( i ) * MESH_LAMP_BYTES, written, MESH_LAMP_BYTES );
+
+	}
+
+	gpu::bind_set lamp_set = meshes_lamp_set ( drawer, lamp_offset );
 
 	for ( int32_t i = 0; i < 16; i++ )
 		constants [ i ] = view_projection [ i ];
@@ -339,7 +447,9 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
-	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	constants [ 31 ] = static_cast < float > ( lamps );
+
+	bool fine = lamp_set.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
 

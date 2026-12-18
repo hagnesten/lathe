@@ -14,6 +14,8 @@ namespace graphics {
 		int64_t used = 0;
 		uint64_t frame = ~0ull;
 		const char* name = "instances";
+		uint32_t uses = GPU_BUFFER_VERTEX;
+		int64_t alignment = 1;
 
 	};
 

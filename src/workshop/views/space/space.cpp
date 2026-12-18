@@ -198,6 +198,65 @@ void workshop::views_space_grid ( const double* eye, bool dark, stock::list < gr
 
 }
 
+void workshop::views_space_rings ( const stock::vector3d& center, float radius, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	for ( int32_t ring = 0; ring < 3; ring++ ) {
+
+		for ( int32_t s = 0; s < SPACE_RING_STEPS; s++ ) {
+
+			float a = static_cast < float > ( s ) / static_cast < float > ( SPACE_RING_STEPS ) * 2.0f * stock::pi_float;
+			float b = static_cast < float > ( s + 1 ) / static_cast < float > ( SPACE_RING_STEPS ) * 2.0f * stock::pi_float;
+			float ca = stock::cos ( a ) * radius;
+			float sa = stock::sin ( a ) * radius;
+			float cb = stock::cos ( b ) * radius;
+			float sb = stock::sin ( b ) * radius;
+			double from [ 3 ] = { center.x, center.y, center.z };
+			double to [ 3 ] = { center.x, center.y, center.z };
+			int32_t first = ring == 2 ? 1 : 0;
+			int32_t second = ring == 0 ? 1 : 2;
+
+			from [ first ] += ca;
+			from [ second ] += sa;
+			to [ first ] += cb;
+			to [ second ] += sb;
+			views_space_line ( out, eye, from, to, color );
+
+		}
+
+	}
+
+}
+
+void workshop::views_space_cone ( const world::placed_transform& placed, float range, float cone, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+
+	float half = cone * 0.5f * stock::pi_float / 180.0f;
+	float depth = range * stock::cos ( half );
+	float wide = range * stock::sin ( half );
+	double tip [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
+	double rim [ SPACE_RING_STEPS ] [ 3 ] = { };
+
+	for ( int32_t s = 0; s < SPACE_RING_STEPS; s++ ) {
+
+		float a = static_cast < float > ( s ) / static_cast < float > ( SPACE_RING_STEPS ) * 2.0f * stock::pi_float;
+		stock::vector3 local = stock::rotate ( placed.rotation, { stock::cos ( a ) * wide, stock::sin ( a ) * wide, -depth } );
+
+		rim [ s ] [ 0 ] = tip [ 0 ] + local.x;
+		rim [ s ] [ 1 ] = tip [ 1 ] + local.y;
+		rim [ s ] [ 2 ] = tip [ 2 ] + local.z;
+
+	}
+
+	for ( int32_t s = 0; s < SPACE_RING_STEPS; s++ ) {
+
+		views_space_line ( out, eye, rim [ s ], rim [ ( s + 1 ) % SPACE_RING_STEPS ], color );
+
+		if ( s % ( SPACE_RING_STEPS / 4 ) == 0 )
+			views_space_line ( out, eye, tip, rim [ s ], color );
+
+	}
+
+}
+
 void workshop::views_space_box ( const world::placed_transform& placed, float size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
 
 	double corners [ 8 ] [ 3 ] = { };
@@ -220,7 +279,7 @@ void workshop::views_space_box ( const world::placed_transform& placed, float si
 
 }
 
-void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
+void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, world::entity chosen, const double* eye, const float* color, stock::list < graphics::mesh_line >& out ) {
 
 	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
 
@@ -255,11 +314,34 @@ void workshop::views_space_gizmos ( const world::world& in, uint32_t scene, cons
 
 		if ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) {
 
-			stock::vector3 way = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -SPACE_SUN_ARROW } );
-			double end [ 3 ] = { at [ 0 ] + way.x, at [ 1 ] + way.y, at [ 2 ] + way.z };
+			const uint8_t* cell = world::world_read ( in, one, in.types.light_3d );
+			uint32_t kind = TYPES_LIGHT_SUN;
+			float range = 10.0f;
+			float cone = 45.0f;
 
-			views_space_line ( out, eye, at, end, color );
+			stock::bytes_copy ( &kind, cell, 4 );
+			stock::bytes_copy ( &range, cell + 24, 4 );
+			stock::bytes_copy ( &cone, cell + 28, 4 );
 			views_space_box ( placed, SPACE_GIZMO, eye, color, out );
+
+			bool picked = chosen.valid ( ) && chosen == one;
+
+			if ( kind == TYPES_LIGHT_POINT ) {
+
+				views_space_rings ( placed.position, picked ? stock::max ( range, 0.0f ) : SPACE_LAMP_MARK, eye, color, out );
+
+			} else if ( kind == TYPES_LIGHT_SPOT ) {
+
+				views_space_cone ( placed, picked ? stock::max ( range, 0.0f ) : SPACE_SUN_ARROW, stock::clamp ( cone, 1.0f, 179.0f ), eye, color, out );
+
+			} else {
+
+				stock::vector3 way = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -SPACE_SUN_ARROW } );
+				double end [ 3 ] = { at [ 0 ] + way.x, at [ 1 ] + way.y, at [ 2 ] + way.z };
+
+				views_space_line ( out, eye, at, end, color );
+
+			}
 
 		}
 
@@ -357,9 +439,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 		bool solid = false;
 
-		play::drawing_light ( open, view.light );
+		play::drawing_light ( open, origin, view.light );
 		play::drawing_meshes_gather ( open, origin, view.items );
-		views_space_gizmos ( *in, made.doc->scene, eye, gizmo, view.lines );
+		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
 		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 

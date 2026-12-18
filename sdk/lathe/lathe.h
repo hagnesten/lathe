@@ -249,7 +249,9 @@ namespace lathe {
 
 	enum light_3d_kind : uint32_t {
 
-		LIGHT_3D_SUN = 0
+		LIGHT_3D_SUN = 0,
+		LIGHT_3D_POINT = 1,
+		LIGHT_3D_SPOT = 2
 
 	};
 
@@ -258,6 +260,10 @@ namespace lathe {
 		uint32_t kind = LIGHT_3D_SUN;
 		vector4 color = { 1.0f, 0.97f, 0.92f, 1.0f };
 		float intensity = 1.0f;
+		float range = 10.0f;
+		float cone = 45.0f;
+		float inner = 30.0f;
+		bool shadows = true;
 
 	};
 

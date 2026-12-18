@@ -9,7 +9,9 @@
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/number/number.h"
 #include "gui/widgets/icon/icon.h"
+#include "gui/widgets/floating/floating.h"
 #include "gui/paint/paint.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -177,6 +179,24 @@ void workshop::views_inspector ( shell& made ) {
 
 				views_inspector_numbers ( made, key.get ( ), field.name == "color", parts, whole, pending );
 
+			} else if ( style == INSPECTOR_NAMED ) {
+
+				stock::list < stock::text > titles;
+				int64_t value = -1;
+				int32_t picked = -1;
+
+				stock::scan_number ( shown.get ( ), shown.size ( ), value );
+
+				for ( const stock::text& one : field.names )
+					titles.push ( naming_label ( one.get ( ) ) );
+
+				stock::text current = value >= 0 && value < titles.count ( ) ? titles [ static_cast < int32_t > ( value ) ] : shown;
+
+				if ( gui::choice ( ui, key.get ( ), current.get ( ), titles, picked ) && picked >= 0 && picked != value )
+					pending = views_field_line ( made.selected, key.get ( ), stock::text ( stock::writer ( ).number ( picked ).get ( ) ) );
+
+				gui::grow ( ui, place, 1.0f );
+
 			} else {
 
 				committed = gui::text_field ( ui, key.get ( ), shown.get ( ), edited );
@@ -228,6 +248,9 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 
 	if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 )
 		return INSPECTOR_CHECK;
+
+	if ( !field.names.empty ( ) && field.count == 1 )
+		return INSPECTOR_NAMED;
 
 	world::field_kind kind = field.kind;
 	int32_t count = field.count;

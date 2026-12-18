@@ -13,12 +13,16 @@ uint8_t* graphics::instances_take ( gpu::device on, instance_memory& memory, int
 
 	}
 
+	int64_t step = stock::max < int64_t > ( memory.alignment, 1 );
+
+	memory.used = ( memory.used + step - 1 ) / step * step;
+
 	if ( memory.used + bytes > memory.capacity ) {
 
 		gpu::buffer_desc desc;
 
-		desc.size = stock::max < int64_t > ( stock::max < int64_t > ( memory.capacity * 2, bytes ), INSTANCES_FIRST_BYTES );
-		desc.uses = GPU_BUFFER_VERTEX;
+		desc.size = stock::max < int64_t > ( stock::max < int64_t > ( memory.capacity * 2, memory.used + bytes ), INSTANCES_FIRST_BYTES );
+		desc.uses = memory.uses;
 		desc.memory = gpu::memory_kind::UPLOAD;
 		desc.name = memory.name;
 		gpu::buffer_destroy ( on, memory.buffer );

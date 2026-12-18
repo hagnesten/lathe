@@ -170,6 +170,30 @@ void tests::space_makes_3d_objects ( check& report ) {
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create_3d kind=teapot" ).fine, "an unknown kind is refused" );
 	report.expect ( workshop::views_space_wanted ( bench.game, bench.doc.scene ), "a scene with them opens the scene view in 3D" );
 
+	workshop::action_result bulb = workshop::actions_command ( registry, at, "entity_create_3d kind=point_light" );
+	workshop::action_result torch = workshop::actions_command ( registry, at, "entity_create_3d kind=spot_light" );
+	world::entity point = bulb.fine ? world::scenes_find ( bench.game, workshop::actions_id ( bulb.value.get ( ) ) ) : world::entity ( );
+	world::entity spot = torch.fine ? world::scenes_find ( bench.game, workshop::actions_id ( torch.value.get ( ) ) ) : world::entity ( );
+	uint32_t point_kind = 0;
+	uint32_t spot_kind = 0;
+	float cone = 0.0f;
+
+	if ( point.valid ( ) && spot.valid ( ) ) {
+
+		stock::bytes_copy ( &point_kind, world::world_read ( bench.game, point, bench.game.types.light_3d ), 4 );
+		stock::bytes_copy ( &spot_kind, world::world_read ( bench.game, spot, bench.game.types.light_3d ), 4 );
+		stock::bytes_copy ( &cone, world::world_read ( bench.game, spot, bench.game.types.light_3d ) + 28, 4 );
+
+	}
+
+	report.expect ( point_kind == TYPES_LIGHT_POINT && spot_kind == TYPES_LIGHT_SPOT && cone == 50.0f, "a point light and a spot light are made with their kind, and the spot with its cone" );
+
+	graphics::mesh_light lit;
+	stock::vector3d origin = { 0.0, 0.0, 0.0 };
+
+	play::drawing_light ( bench.game, origin, lit );
+	report.expect ( lit.lamp_count == 2 && lit.lamps [ 0 ].range > 0.0f && ( lit.lamps [ 0 ].spot != lit.lamps [ 1 ].spot ), "the drawer gathers both, the sun staying the sun" );
+
 }
 
 void tests::space_opens_code_in_visual_studio ( check& report ) {
@@ -393,7 +417,57 @@ void tests::space_view_flies_and_frames ( check& report ) {
 
 }
 
+void tests::space_inspector_names_light_kinds ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t lamp = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, lamp, "light_3d.kind", "1" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = lamp;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* kind = shell_node ( made, gui::node_kind::CHOICE, "Point" );
+
+	if ( !report.expect ( kind != nullptr, "the inspector shows a light's kind by name, as a choice" ) )
+		return;
+
+	gui::node target = *kind;
+
+	shell_frame_at ( made, &target, false );
+	shell_frame_at ( made, &target, true );
+	shell_frame_at ( made, &target, false );
+	report.expect ( made.ui.popup_id != 0 && made.ui.popup_options.count ( ) == 3 && made.ui.popup_options [ 2 ] == "Spot", "it offers sun, point and spot" );
+
+	made.ui.popup_done = made.ui.popup_id;
+	made.ui.popup_pick = 2;
+	shell_frame_at ( made, nullptr, false );
+
+	uint32_t value = 0;
+	world::entity one = world::scenes_find ( bench.game, lamp );
+
+	if ( one.valid ( ) )
+		stock::bytes_copy ( &value, world::world_read ( bench.game, one, bench.game.types.light_3d ), 4 );
+
+	report.expect ( value == TYPES_LIGHT_SPOT && made.log.back ( ).starts ( "field_set" ), "picking Spot sets the kind to 2 through field_set" );
+
+}
+
 void tests::space_tests ( suite& into ) {
+
+	into.add ( "space_inspector_names_light_kinds", space_inspector_names_light_kinds );
 
 	into.add ( "space_boxes_are_hit_by_rays", space_boxes_are_hit_by_rays );
 	into.add ( "space_handles_move_turn_and_size", space_handles_move_turn_and_size );

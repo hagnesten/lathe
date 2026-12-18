@@ -496,7 +496,13 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	type_record mesh_3d = add ( "mesh_3d", type_clock::TICK, 20, 4, registry.mesh_3d );
 
+	const char* shapes [ 5 ] = { "cube", "sphere", "plane", "cylinder", "cone" };
+
 	mesh_3d.fields.push ( field_make ( "shape", field_kind::UINT32, 0 ) );
+
+	for ( const char* shape : shapes )
+		mesh_3d.fields.back ( ).names.push ( stock::text ( shape ) );
+
 	mesh_3d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
 	mesh_3d.defaults.fill ( 20, 0 );
 
@@ -522,18 +528,29 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	types_add ( registry, stock::move ( camera_3d ), registry.camera_3d, why );
 
-	type_record light_3d = add ( "light_3d", type_clock::TICK, 24, 4, registry.light_3d );
+	type_record light_3d = add ( "light_3d", type_clock::TICK, TYPES_LIGHT_3D_SIZE, 4, registry.light_3d );
 	const float sunlight [ 4 ] = { 1.0f, 0.97f, 0.92f, 1.0f };
 
 	light_3d.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
+	light_3d.fields.back ( ).names.push ( stock::text ( "sun" ) );
+	light_3d.fields.back ( ).names.push ( stock::text ( "point" ) );
+	light_3d.fields.back ( ).names.push ( stock::text ( "spot" ) );
 	light_3d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
 	light_3d.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 20 ) );
-	light_3d.defaults.fill ( 24, 0 );
+	light_3d.fields.push ( field_make ( "range", field_kind::FLOAT32, 24 ) );
+	light_3d.fields.push ( field_make ( "cone", field_kind::FLOAT32, 28 ) );
+	light_3d.fields.push ( field_make ( "inner", field_kind::FLOAT32, 32 ) );
+	light_3d.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 36 ) );
+	light_3d.defaults.fill ( TYPES_LIGHT_3D_SIZE, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		types_put_float ( light_3d.defaults, 4 + i * 4, sunlight [ i ] );
 
 	types_put_float ( light_3d.defaults, 20, 1.0f );
+	types_put_float ( light_3d.defaults, 24, 10.0f );
+	types_put_float ( light_3d.defaults, 28, 45.0f );
+	types_put_float ( light_3d.defaults, 32, 30.0f );
+	light_3d.defaults [ 36 ] = 1;
 	types_add ( registry, stock::move ( light_3d ), registry.light_3d, why );
 
 }

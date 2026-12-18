@@ -8,6 +8,10 @@
 #define TYPES_NONE -1
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
+#define TYPES_LIGHT_3D_SIZE 40
+#define TYPES_LIGHT_SUN 0u
+#define TYPES_LIGHT_POINT 1u
+#define TYPES_LIGHT_SPOT 2u
 
 namespace world {
 
@@ -58,6 +62,7 @@ namespace world {
 		int32_t count = 1;
 		int32_t record = TYPES_NONE;
 		stock::text was;
+		stock::list < stock::text > names;
 
 	};
 

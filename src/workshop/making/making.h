@@ -4,7 +4,8 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 
-#define MAKING_KINDS 7
+#define MAKING_KINDS 9
+#define MAKING_SUN 6
 
 namespace workshop {
 

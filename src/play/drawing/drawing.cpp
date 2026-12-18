@@ -10,6 +10,7 @@
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/transforms/transforms.h"
 #include "stock/math/quaternions/quaternions.h"
+#include "stock/math/trigonometry/trigonometry.h"
 
 void play::drawing_add ( world::schedule& plan, code::module_output* output ) {
 
@@ -276,7 +277,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	for ( int32_t i = 0; i < 4; i++ )
 		out.clear [ i ] = eye.background [ i ];
 
-	drawing_light ( in, out.light );
+	drawing_light ( in, eye.place, out.light );
 	drawing_meshes_gather ( in, eye.place, out.items );
 
 }
@@ -323,7 +324,9 @@ void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& orig
 
 }
 
-void play::drawing_light ( world::world& in, graphics::mesh_light& out ) {
+void play::drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out ) {
+
+	out.lamp_count = 0;
 
 	if ( in.types.light_3d < 0 )
 		return;
@@ -333,6 +336,7 @@ void play::drawing_light ( world::world& in, graphics::mesh_light& out ) {
 	world::query_chunk chunk;
 	uint64_t best = 0;
 	bool any = false;
+	stock::list < drawing_lamp_found > lamps;
 
 	world::query_add ( all, in.types.light_3d, world::query_access::READ );
 
@@ -342,18 +346,52 @@ void play::drawing_light ( world::world& in, graphics::mesh_light& out ) {
 
 			world::entity one = chunk.ids [ r ];
 			uint64_t key = world::scene_key ( in, one );
+			const uint8_t* cell = world::world_read ( in, one, in.types.light_3d );
+			uint32_t kind = TYPES_LIGHT_SUN;
+			float color [ 4 ] = { };
+			float intensity = 1.0f;
+
+			stock::bytes_copy ( &kind, cell, 4 );
+			stock::bytes_copy ( color, cell + 4, 16 );
+			stock::bytes_copy ( &intensity, cell + 20, 4 );
+
+			world::placed_transform placed = drawing_place ( in, one );
+			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
+
+			if ( kind == TYPES_LIGHT_POINT || kind == TYPES_LIGHT_SPOT ) {
+
+				drawing_lamp_found found;
+				float range = 10.0f;
+				float cone = 45.0f;
+				float inner = 30.0f;
+
+				stock::bytes_copy ( &range, cell + 24, 4 );
+				stock::bytes_copy ( &cone, cell + 28, 4 );
+				stock::bytes_copy ( &inner, cell + 32, 4 );
+				found.key = key;
+				found.lamp.position [ 0 ] = static_cast < float > ( placed.position.x - origin.x );
+				found.lamp.position [ 1 ] = static_cast < float > ( placed.position.y - origin.y );
+				found.lamp.position [ 2 ] = static_cast < float > ( placed.position.z - origin.z );
+				found.lamp.range = stock::max ( range, 0.0f );
+				found.lamp.spot = kind == TYPES_LIGHT_SPOT;
+				found.lamp.toward [ 0 ] = toward.x;
+				found.lamp.toward [ 1 ] = toward.y;
+				found.lamp.toward [ 2 ] = toward.z;
+				found.lamp.outer = stock::cos ( stock::clamp ( cone, 1.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+				found.lamp.inner = stock::cos ( stock::clamp ( stock::min ( inner, cone ), 0.0f, 179.0f ) * 0.5f * stock::pi_float / 180.0f );
+
+				for ( int32_t i = 0; i < 3; i++ )
+					found.lamp.color [ i ] = color [ i ] * intensity;
+
+				lamps.push ( found );
+
+				continue;
+
+			}
 
 			if ( any && key >= best )
 				continue;
 
-			world::placed_transform placed = drawing_place ( in, one );
-			const uint8_t* cell = world::world_read ( in, one, in.types.light_3d );
-			float color [ 4 ] = { };
-			float intensity = 1.0f;
-			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
-
-			stock::bytes_copy ( color, cell + 4, 16 );
-			stock::bytes_copy ( &intensity, cell + 20, 4 );
 			out.sun [ 0 ] = toward.x;
 			out.sun [ 1 ] = toward.y;
 			out.sun [ 2 ] = toward.z;
@@ -367,5 +405,45 @@ void play::drawing_light ( world::world& in, graphics::mesh_light& out ) {
 		}
 
 	}
+
+	drawing_lamps_choose ( lamps, out );
+
+}
+
+void play::drawing_lamps_choose ( stock::list < drawing_lamp_found >& lamps, graphics::mesh_light& out ) {
+
+	for ( drawing_lamp_found& one : lamps ) {
+
+		float x = one.lamp.position [ 0 ];
+		float y = one.lamp.position [ 1 ];
+		float z = one.lamp.position [ 2 ];
+		float reach = stock::sqrt ( x * x + y * y + z * z ) - one.lamp.range;
+
+		one.weight = reach;
+
+	}
+
+	for ( int32_t i = 1; i < lamps.count ( ); i++ ) {
+
+		for ( int32_t j = i; j > 0; j-- ) {
+
+			bool earlier = lamps [ j ].weight < lamps [ j - 1 ].weight || ( lamps [ j ].weight == lamps [ j - 1 ].weight && lamps [ j ].key < lamps [ j - 1 ].key );
+
+			if ( !earlier )
+				break;
+
+			drawing_lamp_found moved = lamps [ j ];
+
+			lamps [ j ] = lamps [ j - 1 ];
+			lamps [ j - 1 ] = moved;
+
+		}
+
+	}
+
+	out.lamp_count = stock::min ( lamps.count ( ), MESH_LAMPS_MOST );
+
+	for ( int32_t i = 0; i < out.lamp_count; i++ )
+		out.lamps [ i ] = lamps [ i ].lamp;
 
 }

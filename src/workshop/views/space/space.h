@@ -28,6 +28,8 @@
 #define SPACE_FLY_FAST 4.0f
 #define SPACE_FOCUS_REACH 2.5f
 #define SPACE_TOOL_SIDE 28.0f
+#define SPACE_RING_STEPS 48
+#define SPACE_LAMP_MARK 0.35f
 
 namespace workshop {
 
@@ -59,7 +61,11 @@ namespace workshop {
 
 	void views_space_box ( const world::placed_transform& placed, float size, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
-	void views_space_gizmos ( const world::world& in, uint32_t scene, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+	void views_space_rings ( const stock::vector3d& center, float radius, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	void views_space_cone ( const world::placed_transform& placed, float range, float cone, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
+
+	void views_space_gizmos ( const world::world& in, uint32_t scene, world::entity chosen, const double* eye, const float* color, stock::list < graphics::mesh_line >& out );
 
 	void views_space_line ( stock::list < graphics::mesh_line >& out, const double* eye, const double* from, const double* to, const float* color );
 

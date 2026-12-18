@@ -189,7 +189,7 @@ void tests::drawing_types_match_the_sdk ( check& report ) {
 	lathe::light_3d light_look;
 
 	report.expect ( mesh && lens && light && mesh->size == static_cast < int32_t > ( sizeof ( lathe::mesh_3d ) ) && lens->size == static_cast < int32_t > ( sizeof ( lathe::camera_3d ) ) && light->size == static_cast < int32_t > ( sizeof ( lathe::light_3d ) ), "mesh_3d, camera_3d and light_3d have the SDK's layout" );
-	report.expect ( mesh && lens && light && stock::bytes_equal ( mesh->defaults.data ( ), &mesh_look, mesh->size ) && stock::bytes_equal ( lens->defaults.data ( ), &lens_look, lens->size ) && stock::bytes_equal ( light->defaults.data ( ), &light_look, light->size ), "and the SDK's defaults: a white cube, a 60 degree lens and a warm white sun" );
+	report.expect ( mesh && lens && light && stock::bytes_equal ( mesh->defaults.data ( ), &mesh_look, mesh->size ) && stock::bytes_equal ( lens->defaults.data ( ), &lens_look, lens->size ) && stock::bytes_equal ( light->defaults.data ( ), &light_look, static_cast < int32_t > ( __builtin_offsetof ( lathe::light_3d, shadows ) ) + 1 ), "and the SDK's defaults: a white cube, a 60 degree lens and a warm white sun with a 10 meter reach, a 45 degree cone and shadows" );
 
 	world::entity one = world::world_create ( game );
 

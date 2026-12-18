@@ -96,16 +96,19 @@ void tests::feeding_menus_and_files_carry_icons ( check& report ) {
 	bool created = false;
 	bool cube = false;
 	bool camera = false;
+	bool point = false;
 
 	for ( const workshop::menu_entry& one : entries ) {
 
 		created = created || ( one.words == "Create entity" && one.shape == gui::glyph::ADD );
 		cube = cube || ( one.words.find ( "Cube" ) >= 0 && one.shape == gui::glyph::BOX );
 		camera = camera || ( one.words.find ( "Camera" ) >= 0 && one.shape == gui::glyph::CAMERA );
+		point = point || ( one.words.find ( "Point light" ) >= 0 && one.shape == gui::glyph::LIGHT );
 
 	}
 
 	report.expect ( created && cube && camera, "menu entries carry an icon for their action or choice" );
+	report.expect ( point, "a choice's underscores read as spaces, so Point light is offered with the light icon" );
 	report.expect ( workshop::shell_action_glyph ( stock::text ( "view_show" ), stock::text ( "console" ) ) == gui::glyph::CONSOLE && workshop::shell_action_glyph ( stock::text ( "field_set" ), stock::text ( ) ) == gui::glyph::BLANK, "a view's entry shows the view's icon and an action without one keeps the room blank" );
 
 	gui::glyph shape = gui::glyph::FILE;

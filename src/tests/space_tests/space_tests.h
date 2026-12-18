@@ -17,6 +17,8 @@ namespace tests {
 
 	void space_view_flies_and_frames ( check& report );
 
+	void space_inspector_names_light_kinds ( check& report );
+
 	void space_tests ( suite& into );
 
 }

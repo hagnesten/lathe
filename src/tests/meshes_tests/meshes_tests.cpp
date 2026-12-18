@@ -5,6 +5,7 @@
 #include "graphics/solids/solids.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -134,9 +135,106 @@ void tests::meshes_draw_lit_solids_with_depth ( check& report ) {
 
 }
 
+bool tests::meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	graphics::scene_view view;
+	graphics::mesh_item ground;
+	stock::matrix4 look = stock::look_at ( { 0.0f, MESHES_GROUND_HEIGHT, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+	stock::matrix4 wide = stock::scaling ( { 20.0f, 1.0f, 20.0f } );
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	stock::bytes_copy ( ground.model, &wide, 64 );
+	ground.shape = graphics::solid::PLANE;
+	view.eye [ 1 ] = MESHES_GROUND_HEIGHT;
+	view.light = *static_cast < const graphics::mesh_light* > ( given );
+	view.items.push ( ground );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+int32_t tests::meshes_ground_x ( float meters ) {
+
+	float half = MESHES_GROUND_HEIGHT * stock::tan ( stock::pi_float / 6.0f );
+
+	return MESHES_TEST_SIZE / 2 + static_cast < int32_t > ( meters / half * static_cast < float > ( MESHES_TEST_SIZE / 2 ) );
+
+}
+
+bool tests::meshes_ground_draw ( gpu::device on, const graphics::mesh_light& light, stock::list < uint8_t >& pixels, stock::text& why ) {
+
+	graphics::mesh_light kept = light;
+
+	return graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_ground_fill, &kept, pixels, why ) && pixels.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4;
+
+}
+
+void tests::meshes_lamps_light_what_they_reach ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	graphics::mesh_light dark;
+	stock::list < uint8_t > unlit;
+	stock::list < uint8_t > pointed;
+	stock::list < uint8_t > spotted;
+	stock::text why;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		dark.sun_color [ i ] = 0.0f;
+		dark.ambient [ i ] = 0.0f;
+
+	}
+
+	graphics::mesh_light point = dark;
+	graphics::mesh_light spot = dark;
+
+	point.lamp_count = 1;
+	point.lamps [ 0 ].position [ 1 ] = 0.5f;
+	point.lamps [ 0 ].range = 1.5f;
+	spot.lamp_count = 1;
+	spot.lamps [ 0 ].position [ 1 ] = 2.0f;
+	spot.lamps [ 0 ].range = 10.0f;
+	spot.lamps [ 0 ].spot = true;
+	spot.lamps [ 0 ].toward [ 1 ] = -1.0f;
+	spot.lamps [ 0 ].toward [ 2 ] = 0.0f;
+	spot.lamps [ 0 ].outer = stock::cos ( 20.0f * stock::pi_float / 180.0f );
+	spot.lamps [ 0 ].inner = stock::cos ( 12.0f * stock::pi_float / 180.0f );
+
+	bool drawn = meshes_ground_draw ( on, dark, unlit, why ) && meshes_ground_draw ( on, point, pointed, why ) && meshes_ground_draw ( on, spot, spotted, why );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, why.empty ( ) ? "the ground is drawn under no lamp, a point lamp and a spot lamp" : why.get ( ) ) )
+		return;
+
+	int32_t middle = ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	int32_t two_meters = ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + meshes_ground_x ( 2.0f ) ) * 4;
+	int32_t one_and_half = ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + meshes_ground_x ( 1.5f ) ) * 4;
+	stock::writer said;
+
+	said.add ( "with no light the ground is dark: " ).number ( unlit [ middle ] );
+	report.expect ( unlit [ middle ] < 8, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "a point lamp half a meter up lights the ground under it: " ).number ( pointed [ middle ] );
+	report.expect ( pointed [ middle ] > 120, said.get ( ) );
+	report.expect ( pointed [ two_meters ] < 8, "and nothing past its range of a meter and a half" );
+	said = stock::writer ( );
+	said.add ( "a spot lamp two meters up pointing down lights inside its 40 degree cone: " ).number ( spotted [ middle ] );
+	report.expect ( spotted [ middle ] > 60, said.get ( ) );
+	report.expect ( spotted [ one_and_half ] < 8, "and nothing outside it, a meter and a half off to the side" );
+
+}
+
 void tests::meshes_tests ( suite& into ) {
 
 	into.add ( "meshes_solids_are_closed_and_unit_sized", meshes_solids_are_closed_and_unit_sized );
 	into.add ( "meshes_draw_lit_solids_with_depth", meshes_draw_lit_solids_with_depth );
+	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
 
 }

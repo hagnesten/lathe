@@ -12,6 +12,9 @@
 #define MESH_INSTANCE_BYTES 80
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
+#define MESH_LAMPS_MOST 64
+#define MESH_LAMP_BYTES 64
+#define MESH_LAMP_SETS_MOST 16
 
 namespace graphics {
 
@@ -35,11 +38,33 @@ namespace graphics {
 
 	};
 
+	struct mesh_lamp {
+
+		float position [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float range = 10.0f;
+		float color [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		bool spot = false;
+		float toward [ 3 ] = { 0.0f, 0.0f, -1.0f };
+		float outer = 0.7071068f;
+		float inner = 0.8660254f;
+
+	};
+
 	struct mesh_light {
 
 		float sun [ 3 ] = { -0.35f, -1.0f, -0.55f };
 		float sun_color [ 3 ] = { 1.0f, 0.97f, 0.92f };
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
+		mesh_lamp lamps [ MESH_LAMPS_MOST ];
+		int32_t lamp_count = 0;
+
+	};
+
+	struct mesh_lamp_set {
+
+		uint32_t buffer = 0;
+		int64_t offset = 0;
+		gpu::bind_set set;
 
 	};
 
@@ -59,6 +84,9 @@ namespace graphics {
 		bool filled = false;
 		solid_set solids;
 		instance_memory instances;
+		instance_memory lamp_memory;
+		stock::list < mesh_lamp_set > lamp_sets;
+		int32_t lamp_binding = 0;
 		int32_t draws = 0;
 		stock::text problem;
 
@@ -75,5 +103,9 @@ namespace graphics {
 	bool meshes_lines_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
 
 	bool meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const mesh_line* lines, int32_t count );
+
+	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
+
+	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 
 }

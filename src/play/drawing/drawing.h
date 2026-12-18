@@ -42,6 +42,14 @@ namespace play {
 
 	};
 
+	struct drawing_lamp_found {
+
+		graphics::mesh_lamp lamp;
+		uint64_t key = 0;
+		float weight = 0.0f;
+
+	};
+
 	void drawing_add ( world::schedule& plan, code::module_output* output );
 
 	void drawing_shapes ( world::system_context& context );
@@ -62,7 +70,9 @@ namespace play {
 
 	void drawing_meshes_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
 
-	void drawing_light ( world::world& in, graphics::mesh_light& out );
+	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );
+
+	void drawing_lamps_choose ( stock::list < drawing_lamp_found >& lamps, graphics::mesh_light& out );
 
 	void drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* view_projection );
 
