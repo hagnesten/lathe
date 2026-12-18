@@ -15,6 +15,25 @@
 
 namespace workshop {
 
+	struct scene_camera {
+
+		double x = 0.0;
+		double y = 0.0;
+		double scale = 48.0;
+
+	};
+
+	struct scene_drag {
+
+		uint64_t id = 0;
+		double grab_x = 0.0;
+		double grab_y = 0.0;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		bool moved = false;
+
+	};
+
 	struct shell {
 
 		document* doc = nullptr;
@@ -33,12 +52,21 @@ namespace workshop {
 		code::live_screen screen;
 		bool captured = false;
 		input::device_frame held;
+		scene_camera camera;
+		scene_drag drag;
+		bool showing_game = false;
+		bool was_playing = false;
+		bool was_panning = false;
+		float pan_x = 0.0f;
+		float pan_y = 0.0f;
 
 	};
 
 	void shell_start ( shell& made, document* doc, const action_registry& registry, action_context& at, const fonts::face* font, bool dark );
 
 	void shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer );
+
+	void shell_views ( shell& made );
 
 	void shell_bar ( shell& made );
 

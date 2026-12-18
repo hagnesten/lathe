@@ -31,7 +31,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
 | Shipping a game for Windows as a folder that runs on its own | Working, tested |
 | Rewinding the game in the editor on a timeline | Working, tested |
-| Scene views, docking, content browser | Not started |
+| A 2D scene view: picking, moving by dragging, pan and zoom | Working, tested |
+| 3D scene views, docking, content browser | Not started |
 
 ## Build
 
@@ -81,7 +82,7 @@ The first sample game, written directly against the engine: gather sparks to kee
 
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
 
-`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, read its entities and stop it. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
+`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, read its entities and stop it. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
 
 ## Shipping
 

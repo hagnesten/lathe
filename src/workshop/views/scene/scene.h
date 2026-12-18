@@ -1,0 +1,38 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "graphics/canvas/canvas.h"
+#include "workshop/shell/shell.h"
+
+#define SCENE_PICK 12.0f
+#define SCENE_MARK 8.0f
+#define SCENE_LEAST_SCALE 4.0
+#define SCENE_MOST_SCALE 1024.0
+#define SCENE_ZOOM 1.2
+#define SCENE_GRID_LEAST 16.0
+
+namespace workshop {
+
+	void views_scene ( shell& made );
+
+	void views_scene_move ( shell& made, float x, float y, float width, float height );
+
+	void views_scene_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_scene_grid ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height );
+
+	bool views_scene_local ( const world::world& in, world::entity one, double& x, double& y, double& z );
+
+	bool views_scene_place ( const world::world& in, world::entity one, double& x, double& y );
+
+	void views_scene_to_screen ( const scene_camera& camera, float x, float y, float width, float height, double wx, double wy, float& sx, float& sy );
+
+	void views_scene_to_world ( const scene_camera& camera, float x, float y, float width, float height, float sx, float sy, double& wx, double& wy );
+
+	uint64_t views_scene_pick ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py );
+
+	void views_scene_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float y, const float* color );
+
+}

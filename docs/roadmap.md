@@ -154,7 +154,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Views: editing values in the inspector, text fields with keyboard editing | Done |
 | Views: adding and removing components, destroying entities in the inspector | Done |
 | Views: a game view running the world's draw systems, viewports in the interface | Done |
-| Views: scene views with gizmos, content, console, code errors, docking | Not started |
+| Views: the 2D scene view with a grid, picking, moving by dragging, pan and zoom; Scene and Game tabs | Done |
+| Views: 3D scene views, rotate and scale gizmos, snapping, content, console, code errors, docking | Not started |
 | MCP server: tools over standard input and output, client names, the activity feed | Done |
 | Play in the editor: a play world copied from the scene, pause, step, stop | Done |
 | Play in the editor: the game view takes keys and gamepads through the game's action file | Done |

@@ -146,6 +146,11 @@ void program::editing_demo ( doing_state& state, workshop::shell& made ) {
 
 	turn.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=rotation_2d.angle values=0.75" );
 	workshop::shell_act ( made, turn.get ( ) );
+
+	stock::writer aside;
+
+	aside.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=position.value values=\"-4 -1.5 0\"" );
+	workshop::shell_act ( made, aside.get ( ) );
 	made.selected = root;
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_create parent=@" ).natural ( root ).get ( ) ).get ( ) );
 
@@ -153,6 +158,11 @@ void program::editing_demo ( doing_state& state, workshop::shell& made ) {
 
 	grow.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=scale.value values=\"2 2 1\"" );
 	workshop::shell_act ( made, grow.get ( ) );
+
+	stock::writer beside;
+
+	beside.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=position.value values=\"4 -0.5 0\"" );
+	workshop::shell_act ( made, beside.get ( ) );
 	made.status = stock::text ( "Ready" );
 
 }
@@ -275,6 +285,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 				if ( got.button == os::mouse_button::LEFT && got.kind != os::event_kind::MOUSE_MOVED )
 					pointer.down = got.kind == os::event_kind::MOUSE_DOWN;
+				else if ( ( got.button == os::mouse_button::RIGHT || got.button == os::mouse_button::MIDDLE ) && got.kind != os::event_kind::MOUSE_MOVED )
+					pointer.panning = got.kind == os::event_kind::MOUSE_DOWN;
+
+			} else if ( got.kind == os::event_kind::MOUSE_WHEEL ) {
+
+				pointer.wheel += got.delta_y;
 
 			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
 
@@ -363,6 +379,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
 
 			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
+			pointer.wheel = 0.0f;
 			graphics::canvas_begin ( paint, width, height );
 			gui::paint_all ( made.ui, paint );
 			graphics::canvas_upload ( paint, list );

@@ -1192,6 +1192,9 @@
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\scene">
+      <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
     </Filter>
@@ -2186,6 +2189,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\scene\scene.cpp">
+      <Filter>src\workshop\views\scene</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -3250,6 +3256,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\scene\scene.h">
+      <Filter>src\workshop\views\scene</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

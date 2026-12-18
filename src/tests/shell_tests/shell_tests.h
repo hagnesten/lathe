@@ -30,6 +30,12 @@ namespace tests {
 
 	void shell_rewinds_on_the_timeline ( check& report );
 
+	void shell_pointer ( workshop::shell& made, float x, float y, bool down, bool panning, float wheel );
+
+	double shell_y ( const world::world& in, uint64_t id );
+
+	void shell_scene_view_selects_and_moves ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

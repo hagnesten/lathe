@@ -53,7 +53,7 @@ A theme is a table of tones (background, panel, raised, border, text, dim text, 
 
 ## Input
 
-The interface reads a `pointer_state` (position, whether the button is down, whether the pointer is inside) given each frame, and a `keyboard_state` in `ui.keys` (the text typed since the last frame and the editing keys pressed); it never reads the system itself, so tests drive it by passing values. A node is hovered when the pointer is inside where it was last frame. A button presses when the pointer goes down over it and clicks once, when the pointer comes up over it after that; a press that started elsewhere, or a release away from it, does not click.
+The interface reads a `pointer_state` (position, whether the main button is down, whether the pointer is inside, whether the right or middle button is held for panning, and the wheel's notches since the last frame) given each frame, and a `keyboard_state` in `ui.keys` (the text typed since the last frame and the editing keys pressed); it never reads the system itself, so tests drive it by passing values. A node is hovered when the pointer is inside where it was last frame. A button presses when the pointer goes down over it and clicks once, when the pointer comes up over it after that; a press that started elsewhere, or a release away from it, does not click.
 
 ## Painting
 

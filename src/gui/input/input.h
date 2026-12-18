@@ -25,6 +25,8 @@ namespace gui {
 		float y = -1.0f;
 		bool down = false;
 		bool inside = false;
+		bool panning = false;
+		float wheel = 0.0f;
 
 	};
 

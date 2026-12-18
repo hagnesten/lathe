@@ -1,0 +1,393 @@
+#include "workshop/views/scene/scene.h"
+#include "gui/widgets/viewport/viewport.h"
+#include "world/lines/lines.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
+#include "stock/math/exponential/exponential.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_scene ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t at = gui::viewport ( ui, "scene", views_scene_draw, &made );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
+
+	if ( before )
+		views_scene_move ( made, before->x, before->y, before->width, before->height );
+
+}
+
+void workshop::views_scene_move ( shell& made, float x, float y, float width, float height ) {
+
+	gui::context& ui = made.ui;
+	const world::world* in = shell_world ( made );
+
+	if ( !in || !made.doc )
+		return;
+
+	bool over = gui::input_hits ( ui.pointer, x, y, width, height );
+	float px = ui.pointer.x;
+	float py = ui.pointer.y;
+
+	if ( over && ui.pointer.wheel != 0.0f ) {
+
+		double wx = 0.0;
+		double wy = 0.0;
+
+		views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+		made.camera.scale = stock::clamp ( made.camera.scale * stock::pow ( SCENE_ZOOM, static_cast < double > ( ui.pointer.wheel ) ), SCENE_LEAST_SCALE, SCENE_MOST_SCALE );
+		made.camera.x = wx - ( px - ( x + width * 0.5f ) ) / made.camera.scale;
+		made.camera.y = wy + ( py - ( y + height * 0.5f ) ) / made.camera.scale;
+
+	}
+
+	if ( ui.pointer.panning && ( over || made.was_panning ) ) {
+
+		if ( made.was_panning ) {
+
+			made.camera.x -= ( px - made.pan_x ) / made.camera.scale;
+			made.camera.y += ( py - made.pan_y ) / made.camera.scale;
+
+		}
+
+		made.was_panning = true;
+		made.pan_x = px;
+		made.pan_y = py;
+
+	} else {
+
+		made.was_panning = false;
+
+	}
+
+	bool started = ui.pointer.down && !ui.was_down;
+
+	if ( started && over && made.drag.id == 0 ) {
+
+		uint64_t picked = views_scene_pick ( made, *in, x, y, width, height, px, py );
+		world::entity one = picked ? world::scenes_find ( *in, picked ) : world::entity ( );
+
+		made.selected = picked;
+
+		if ( one.valid ( ) ) {
+
+			made.status = stock::text ( stock::writer ( ).add ( "Selected Entity " ).natural ( picked % 100000ull ).get ( ) );
+
+			double wx = 0.0;
+			double wy = 0.0;
+			double ex = 0.0;
+			double ey = 0.0;
+
+			if ( !made.play.playing && views_scene_place ( *in, one, ex, ey ) ) {
+
+				views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+				made.drag.id = picked;
+				made.drag.grab_x = ex - wx;
+				made.drag.grab_y = ey - wy;
+				made.drag.from_x = px;
+				made.drag.from_y = py;
+				made.drag.moved = false;
+
+			}
+
+		}
+
+	}
+
+	if ( made.drag.id && ui.pointer.down && !made.play.playing ) {
+
+		world::entity one = world::scenes_find ( *in, made.drag.id );
+		double lx = 0.0;
+		double ly = 0.0;
+		double lz = 0.0;
+		double ex = 0.0;
+		double ey = 0.0;
+		bool far = stock::abs ( px - made.drag.from_x ) + stock::abs ( py - made.drag.from_y ) >= 2.0f;
+
+		if ( ( made.drag.moved || far ) && one.valid ( ) && views_scene_local ( *in, one, lx, ly, lz ) && views_scene_place ( *in, one, ex, ey ) ) {
+
+			double wx = 0.0;
+			double wy = 0.0;
+
+			views_scene_to_world ( made.camera, x, y, width, height, px, py, wx, wy );
+
+			double nx = stock::round ( ( wx + made.drag.grab_x - ( ex - lx ) ) * 1000.0 ) / 1000.0;
+			double ny = stock::round ( ( wy + made.drag.grab_y - ( ey - ly ) ) * 1000.0 ) / 1000.0;
+
+			if ( !made.drag.moved ) {
+
+				journal_begin ( *made.doc, "Move entity", made.at ? made.at->actor.get ( ) : "" );
+				made.drag.moved = true;
+
+			}
+
+			stock::writer value;
+
+			value.fixed ( nx, 3 ).letter ( ' ' ).fixed ( ny, 3 ).letter ( ' ' ).fixed ( lz, 3 );
+			journal_set ( *made.doc, made.drag.id, "position.value", value.get ( ) );
+
+		}
+
+	}
+
+	if ( made.drag.id && !ui.pointer.down ) {
+
+		if ( made.drag.moved && journal_end ( *made.doc ) )
+			made.status = stock::text ( stock::writer ( ).add ( "Moved Entity " ).natural ( made.drag.id % 100000ull ).get ( ) );
+
+		made.drag = scene_drag ( );
+
+	}
+
+}
+
+void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	shell& made = *static_cast < shell* > ( given );
+	const world::world* in = shell_world ( made );
+
+	views_scene_grid ( made, paint, x, y, width, height );
+
+	if ( !in || !made.doc )
+		return;
+
+	world::entity chosen;
+
+	for ( int32_t index = 0; index < in->entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
+
+		if ( !one.valid ( ) || world::scene_of ( *in, one ) != made.doc->scene )
+			continue;
+
+		if ( made.selected && world::scene_key ( *in, one ) == made.selected )
+			chosen = one;
+		else
+			views_scene_entity ( made, *in, one, paint, x, y, width, height );
+
+	}
+
+	if ( chosen.valid ( ) )
+		views_scene_entity ( made, *in, chosen, paint, x, y, width, height );
+
+}
+
+void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	double scale = made.camera.scale;
+	double step = 1.0;
+
+	while ( step * scale < SCENE_GRID_LEAST )
+		step *= 5.0;
+
+	while ( step * scale > SCENE_GRID_LEAST * 8.0 )
+		step /= 5.0;
+
+	double left = 0.0;
+	double top = 0.0;
+	double right = 0.0;
+	double bottom = 0.0;
+	const float* minor = gui::style_color ( made.look, gui::tone::RAISED );
+	const float* major = gui::style_color ( made.look, gui::tone::BORDER );
+	const float* axis = gui::style_color ( made.look, gui::tone::ACCENT );
+	float faint [ 4 ] = { axis [ 0 ], axis [ 1 ], axis [ 2 ], 0.55f };
+
+	views_scene_to_world ( made.camera, x, y, width, height, x, y, left, top );
+	views_scene_to_world ( made.camera, x, y, width, height, x + width, y + height, right, bottom );
+
+	for ( double line = stock::floor ( left / step ); line * step <= right; line += 1.0 ) {
+
+		float sx = 0.0f;
+		float sy = 0.0f;
+		int64_t count = static_cast < int64_t > ( line );
+
+		views_scene_to_screen ( made.camera, x, y, width, height, line * step, 0.0, sx, sy );
+		graphics::canvas_rectangle ( paint, stock::round ( sx ), y, 1.0f, height, count == 0 ? faint : count % 5 == 0 ? major : minor );
+
+	}
+
+	for ( double line = stock::floor ( bottom / step ); line * step <= top; line += 1.0 ) {
+
+		float sx = 0.0f;
+		float sy = 0.0f;
+		int64_t count = static_cast < int64_t > ( line );
+
+		views_scene_to_screen ( made.camera, x, y, width, height, 0.0, line * step, sx, sy );
+		graphics::canvas_rectangle ( paint, x, stock::round ( sy ), width, 1.0f, count == 0 ? faint : count % 5 == 0 ? major : minor );
+
+	}
+
+}
+
+void workshop::views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	double ex = 0.0;
+	double ey = 0.0;
+	float sx = 0.0f;
+	float sy = 0.0f;
+	float size [ 3 ] = { 1.0f, 1.0f, 1.0f };
+	float angle = 0.0f;
+	bool chosen = made.selected && world::scene_key ( in, one ) == made.selected;
+
+	if ( !views_scene_place ( in, one, ex, ey ) )
+		return;
+
+	if ( world::world_has ( in, one, in.types.scale ) )
+		stock::bytes_copy ( size, world::world_read ( in, one, in.types.scale ), 12 );
+
+	if ( world::world_has ( in, one, in.types.rotation_2d ) )
+		stock::bytes_copy ( &angle, world::world_read ( in, one, in.types.rotation_2d ), 4 );
+
+	views_scene_to_screen ( made.camera, x, y, width, height, ex, ey, sx, sy );
+
+	const float* color = gui::style_color ( made.look, chosen ? gui::tone::ACCENT : gui::tone::TEXT_DIM );
+	float across = static_cast < float > ( made.camera.scale ) * size [ 0 ] * 0.5f;
+	float up = static_cast < float > ( made.camera.scale ) * size [ 1 ] * 0.5f;
+	float turn_cos = stock::cos ( angle );
+	float turn_sin = stock::sin ( angle );
+	const float corners [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+	float points [ 4 ] [ 2 ];
+
+	for ( int32_t c = 0; c < 4; c++ ) {
+
+		float cx = corners [ c ] [ 0 ] * across;
+		float cy = corners [ c ] [ 1 ] * up;
+
+		points [ c ] [ 0 ] = sx + cx * turn_cos - cy * turn_sin;
+		points [ c ] [ 1 ] = sy - ( cx * turn_sin + cy * turn_cos );
+
+	}
+
+	for ( int32_t c = 0; c < 4; c++ )
+		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % 4 ] [ 0 ], points [ ( c + 1 ) % 4 ] [ 1 ], chosen ? 2.0f : 1.0f, color );
+
+	graphics::canvas_rectangle ( paint, stock::round ( sx - SCENE_MARK * 0.5f ), stock::round ( sy - SCENE_MARK * 0.5f ), SCENE_MARK, SCENE_MARK, color );
+
+	stock::writer name;
+
+	name.add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull );
+	float reach = 0.0f;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		reach = stock::max ( reach, points [ c ] [ 0 ] - sx );
+
+	views_scene_words ( made, paint, name.get ( ), stock::round ( sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, chosen ? gui::tone::TEXT : gui::tone::TEXT_DIM ) );
+
+}
+
+bool workshop::views_scene_local ( const world::world& in, world::entity one, double& x, double& y, double& z ) {
+
+	if ( !one.valid ( ) )
+		return false;
+
+	double value [ 3 ] = { 0.0, 0.0, 0.0 };
+
+	if ( world::world_has ( in, one, in.types.position ) )
+		stock::bytes_copy ( value, world::world_read ( in, one, in.types.position ), 24 );
+
+	x = value [ 0 ];
+	y = value [ 1 ];
+	z = value [ 2 ];
+
+	return true;
+
+}
+
+bool workshop::views_scene_place ( const world::world& in, world::entity one, double& x, double& y ) {
+
+	double z = 0.0;
+
+	if ( !views_scene_local ( in, one, x, y, z ) )
+		return false;
+
+	world::entity above = world::hierarchy_parent ( in, one );
+
+	for ( int32_t depth = 0; above.valid ( ) && depth < 64; depth++ ) {
+
+		double px = 0.0;
+		double py = 0.0;
+
+		if ( views_scene_local ( in, above, px, py, z ) ) {
+
+			x += px;
+			y += py;
+
+		}
+
+		above = world::hierarchy_parent ( in, above );
+
+	}
+
+	return true;
+
+}
+
+void workshop::views_scene_to_screen ( const scene_camera& camera, float x, float y, float width, float height, double wx, double wy, float& sx, float& sy ) {
+
+	sx = static_cast < float > ( x + width * 0.5 + ( wx - camera.x ) * camera.scale );
+	sy = static_cast < float > ( y + height * 0.5 - ( wy - camera.y ) * camera.scale );
+
+}
+
+void workshop::views_scene_to_world ( const scene_camera& camera, float x, float y, float width, float height, float sx, float sy, double& wx, double& wy ) {
+
+	wx = camera.x + ( static_cast < double > ( sx ) - ( x + width * 0.5 ) ) / camera.scale;
+	wy = camera.y - ( static_cast < double > ( sy ) - ( y + height * 0.5 ) ) / camera.scale;
+
+}
+
+uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py ) {
+
+	uint64_t best = 0;
+	float nearest = 0.0f;
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+		double ex = 0.0;
+		double ey = 0.0;
+
+		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_scene_place ( in, one, ex, ey ) )
+			continue;
+
+		float sx = 0.0f;
+		float sy = 0.0f;
+		float size [ 3 ] = { 1.0f, 1.0f, 1.0f };
+
+		if ( world::world_has ( in, one, in.types.scale ) )
+			stock::bytes_copy ( size, world::world_read ( in, one, in.types.scale ), 12 );
+
+		views_scene_to_screen ( made.camera, x, y, width, height, ex, ey, sx, sy );
+
+		float reach = stock::max ( SCENE_PICK, static_cast < float > ( made.camera.scale ) * stock::min ( stock::abs ( size [ 0 ] ), stock::abs ( size [ 1 ] ) ) * 0.5f );
+		float distance = stock::sqrt ( ( px - sx ) * ( px - sx ) + ( py - sy ) * ( py - sy ) );
+
+		if ( distance <= reach && ( !best || distance < nearest ) ) {
+
+			best = world::scene_key ( in, one );
+			nearest = distance;
+
+		}
+
+	}
+
+	return best;
+
+}
+
+void workshop::views_scene_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float y, const float* color ) {
+
+	if ( !made.font )
+		return;
+
+	fonts::text_layout laid;
+	fonts::text_style style;
+
+	style.size = made.look.text;
+	fonts::layout_text ( *made.font, words, stock::length ( words ), style, laid );
+	graphics::canvas_text ( paint, *made.font, made.ui.face, style.size, laid, x, y, color );
+
+}

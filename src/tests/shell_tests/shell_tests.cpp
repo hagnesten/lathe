@@ -56,7 +56,7 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	int32_t rows = 0;
 
 	for ( const gui::node& one : made.ui.nodes )
-		rows += one.kind == gui::node_kind::SELECTABLE ? 1 : 0;
+		rows += one.kind == gui::node_kind::SELECTABLE && one.words.starts ( "Entity" ) ? 1 : 0;
 
 	stock::writer root_name;
 	stock::writer child_name;
@@ -486,6 +486,98 @@ void tests::shell_rewinds_on_the_timeline ( check& report ) {
 
 }
 
+void tests::shell_pointer ( workshop::shell& made, float x, float y, bool down, bool panning, float wheel ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.inside = true;
+	pointer.down = down;
+	pointer.panning = panning;
+	pointer.wheel = wheel;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+
+}
+
+double tests::shell_y ( const world::world& in, uint64_t id ) {
+
+	world::entity one = world::scenes_find ( in, id );
+	const uint8_t* cell = one.valid ( ) && world::world_has ( in, one, in.types.position ) ? world::world_read ( in, one, in.types.position ) : nullptr;
+	double y = -1.0;
+
+	if ( cell )
+		stock::bytes_copy ( &y, cell + 8, 8 );
+
+	return y;
+
+}
+
+void tests::shell_scene_view_selects_and_moves ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+	uint64_t two = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "position.value", "2 1 0" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+	const gui::node* tab = shell_node ( made, gui::node_kind::SELECTABLE, "Scene" );
+
+	if ( !report.expect ( found && tab && tab->selected && !made.showing_game, "the middle shows the scene view, with Scene and Game tabs" ) )
+		return;
+
+	gui::node view = *found;
+	float middle_x = view.x + view.width * 0.5f;
+	float middle_y = view.y + view.height * 0.5f;
+	float ox = middle_x + 2.0f * 48.0f;
+	float oy = middle_y - 1.0f * 48.0f;
+	int32_t steps = bench.doc.steps.count ( );
+
+	shell_pointer ( made, ox, oy, false, false, 0.0f );
+	shell_pointer ( made, ox, oy, true, false, 0.0f );
+	report.expect ( made.selected == one && made.status.starts ( "Selected Entity" ), "a click on an entity selects it" );
+
+	shell_pointer ( made, ox + 24.0f, oy, true, false, 0.0f );
+	shell_pointer ( made, ox + 48.0f, oy + 48.0f, true, false, 0.0f );
+	shell_pointer ( made, ox + 48.0f, oy + 48.0f, false, false, 0.0f );
+	report.expect ( shell_x ( bench.game, one ) == 3.0 && shell_y ( bench.game, one ) == 0.0 && bench.doc.steps.count ( ) == steps + 1 && bench.doc.steps.back ( ).title == "Move entity", "dragging moves it with the pointer, the whole drag one step" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	report.expect ( shell_x ( bench.game, one ) == 2.0 && shell_y ( bench.game, one ) == 1.0, "and undo puts it back" );
+
+	shell_pointer ( made, middle_x, middle_y, false, false, 0.0f );
+	shell_pointer ( made, middle_x, middle_y, true, false, 0.0f );
+	shell_pointer ( made, middle_x, middle_y, false, false, 0.0f );
+	report.expect ( made.selected == two && bench.doc.steps.count ( ) == steps + 1, "an entity with no position sits at the origin and is picked there; a click is not a move" );
+
+	shell_pointer ( made, view.x + 10.0f, view.y + view.height - 10.0f, true, false, 0.0f );
+	shell_pointer ( made, view.x + 10.0f, view.y + view.height - 10.0f, false, false, 0.0f );
+	report.expect ( made.selected == 0, "a click on nothing clears the selection" );
+
+	shell_pointer ( made, middle_x, middle_y, false, false, 1.0f );
+	report.expect ( made.camera.scale > 57.59 && made.camera.scale < 57.61 && made.camera.x == 0.0, "the wheel zooms about the pointer" );
+
+	shell_pointer ( made, middle_x, middle_y, false, true, 0.0f );
+	shell_pointer ( made, middle_x + 57.6f, middle_y, false, true, 0.0f );
+	shell_pointer ( made, middle_x + 57.6f, middle_y, false, false, 0.0f );
+	report.expect ( made.camera.x > -1.001 && made.camera.x < -0.999 && made.camera.y == 0.0, "dragging with the other button pans" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -495,5 +587,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_inspector_adds_and_removes", shell_inspector_adds_and_removes );
 	into.add ( "shell_plays_with_the_keyboard", shell_plays_with_the_keyboard );
 	into.add ( "shell_rewinds_on_the_timeline", shell_rewinds_on_the_timeline );
+	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
 
 }

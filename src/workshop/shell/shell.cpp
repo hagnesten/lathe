@@ -2,6 +2,8 @@
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/game/game.h"
+#include "workshop/views/scene/scene.h"
+#include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -28,6 +30,13 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	gui::context& ui = made.ui;
 
+	if ( made.play.playing != made.was_playing ) {
+
+		made.showing_game = made.play.playing;
+		made.was_playing = made.play.playing;
+
+	}
+
 	gui::nodes_begin ( ui, made.look, made.font, width, height, pointer );
 	shell_bar ( made );
 
@@ -35,12 +44,37 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	gui::grow ( ui, middle, 1.0f );
 	views_hierarchy ( made );
-	views_game ( made );
+	shell_views ( made );
 	views_inspector ( made );
 	gui::end ( ui );
 	shell_status ( made );
 	gui::nodes_end ( ui );
 	ui.keys = gui::keyboard_state ( );
+
+}
+
+void workshop::shell_views ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t holder = gui::column ( ui, "views", made.look.space_small );
+
+	gui::grow ( ui, holder, 1.0f );
+	gui::row ( ui, "tabs", made.look.space_small );
+
+	if ( gui::selectable ( ui, "Scene", !made.showing_game ) )
+		made.showing_game = false;
+
+	if ( gui::selectable ( ui, "Game", made.showing_game ) )
+		made.showing_game = true;
+
+	gui::end ( ui );
+
+	if ( made.showing_game )
+		views_game ( made );
+	else
+		views_scene ( made );
+
+	gui::end ( ui );
 
 }
 
