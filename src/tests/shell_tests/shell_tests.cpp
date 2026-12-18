@@ -9,6 +9,7 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "gui/audit/audit.h"
 
 const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
 
@@ -1106,7 +1107,7 @@ void tests::shell_ship_view_reports ( check& report ) {
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	workshop::shell_show ( made, workshop::dock_view::SHIP );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Shipping needs a project" ) && !shell_hinted ( made, "build/ship/" ), "without a project the Ship view says what it needs" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No project is open" ) && !shell_hinted ( made, "build/ship/" ), "without a project the Ship view says what it needs" );
 
 	game.name = stock::text ( "Bench" );
 	game.file = stock::text ( "C:/games/bench/project/bench.project" );
@@ -1141,7 +1142,7 @@ void tests::shell_ship_view_reports ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	const gui::node* to = shell_node ( made, gui::node_kind::TEXT, "C:/out/Bench" );
 
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "in 4.2 s, checked over 60 ticks, hash 0000000000001234" ) && to && to->cut_start && shell_node ( made, gui::node_kind::TEXT, "612 KB" ) && shell_node ( made, gui::node_kind::TEXT, "48 KB" ) && shell_node ( made, gui::node_kind::TEXT, "660 KB" ), "a good ship lists every file with its size and the total" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "in 4.2 s" ) && shell_node ( made, gui::node_kind::TEXT, "60 ticks played" ) && shell_node ( made, gui::node_kind::TEXT, "0000000000001234" ) && to && to->cut_start && shell_node ( made, gui::node_kind::TEXT, "612 KB" ) && shell_node ( made, gui::node_kind::TEXT, "48 KB" ) && shell_node ( made, gui::node_kind::TEXT, "660 KB" ), "a good ship lists every file with its size and the total" );
 
 }
 
@@ -1398,6 +1399,80 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
 }
 
+int32_t tests::shell_audit_notes ( workshop::shell& made, float width, float height, stock::writer& said ) {
+
+	gui::pointer_state away;
+	stock::list < gui::audit_note > notes;
+
+	workshop::shell_frame ( made, width, height, away );
+	workshop::shell_frame ( made, width, height, away );
+	gui::audit_run ( made.ui, notes );
+
+	for ( const gui::audit_note& note : notes ) {
+
+		gui::audit_write ( made.ui, note, said );
+		said.letter ( ';' ).letter ( ' ' );
+
+	}
+
+	return notes.count ( );
+
+}
+
+void tests::shell_audits_clean ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "spot.where", "1.5 2.5 3.5" );
+	workshop::journal_add ( bench.doc, one, "shape_2d" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+
+	for ( int32_t i = 0; i < 12; i++ )
+		workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( one ) .add ( " field=health.amount values=\"" ).number ( i ).add ( "\"" ).get ( ) ).get ( ) );
+
+	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 1080.0f }, { 1100.0f, 700.0f } };
+
+	for ( int32_t s = 0; s < 2; s++ ) {
+
+		stock::writer said;
+		int32_t notes = 0;
+
+		workshop::dock_workspace_2d ( made.layout );
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		workshop::shell_show ( made, workshop::dock_view::CONSOLE );
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		workshop::shell_show ( made, workshop::dock_view::SHIP );
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		workshop::dock_workspace_code ( made.layout );
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		made.menu = 5;
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		made.menu = SHELL_MENU_NONE;
+		made.finding = true;
+		made.finder_start = stock::text ( "e" );
+		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
+		made.finding = false;
+		made.finder_shown = false;
+		made.ui.focus = 0;
+		report.expect ( notes == 0, notes == 0 ? ( s == 0 ? "at 1920 by 1080 the editor has no cut text, overlaps, spills or parts off screen" : "nor at 1100 by 700" ) : said.get ( ) );
+
+	}
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -1417,5 +1492,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
 	into.add ( "shell_inspector_checks_and_scrubs", shell_inspector_checks_and_scrubs );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
+	into.add ( "shell_audits_clean", shell_audits_clean );
 
 }

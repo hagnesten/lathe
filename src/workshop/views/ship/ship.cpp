@@ -18,7 +18,7 @@ void workshop::views_ship ( shell& made ) {
 
 	if ( !game ) {
 
-		gui::label ( ui, "Shipping needs a project; open one from the start page or with --project", gui::tone::TEXT_DIM );
+		gui::label ( ui, "No project is open", gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;
@@ -103,9 +103,16 @@ void workshop::views_ship_report ( shell& made ) {
 
 	if ( last.fine ) {
 
-		said.add ( "in " ).duration ( last.seconds ).add ( ", checked over " ).number ( BUNDLE_CHECK_TICKS ).add ( " ticks, hash " ).hex ( last.hash, 16 );
+		stock::writer check;
+		stock::writer hash;
+
+		said.add ( "in " ).duration ( last.seconds );
+		check.number ( BUNDLE_CHECK_TICKS ).add ( " ticks played" );
+		hash.hex ( last.hash, 16 );
 		views_ship_line ( made, "Shipped", said.get ( ), gui::tone::TEXT, false, 10 );
-		views_ship_line ( made, "To", stock::path_normalize ( last.folder ).get ( ), gui::tone::TEXT, true, 11 );
+		views_ship_line ( made, "Checked", check.get ( ), gui::tone::TEXT, false, 11 );
+		views_ship_line ( made, "Hash", hash.get ( ), gui::tone::TEXT, false, 12 );
+		views_ship_line ( made, "To", stock::path_normalize ( last.folder ).get ( ), gui::tone::TEXT, true, 13 );
 
 	} else {
 

@@ -400,6 +400,7 @@ void workshop::shell_bar ( shell& made ) {
 	int32_t title = gui::label ( ui, made.doc ? stock::path_name ( made.doc->name ).get ( ) : "", gui::tone::TEXT_DIM );
 
 	gui::grow ( ui, title, 1.0f );
+	ui.nodes [ title ].cut_middle = true;
 
 	if ( made.play.playing ) {
 

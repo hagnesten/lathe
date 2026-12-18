@@ -60,6 +60,10 @@ When children need more room than there is, the growing ones give it back by wei
 
 Measuring goes from the leaves up and arranging from the root down. Text is measured with the font it will be drawn in. Free room is shared by weight with the remainder given to the last grower, so nothing is lost, and every position and size is rounded to whole pixels.
 
+## The audit
+
+`audit_run ( ui, notes )` (`src/gui/audit`) walks a laid-out tree and names what looks wrong: text wider than its box, so it is cut (unless the node was made to cut at the front or the middle, or shrinks as tabs do); two boxes of one parent that overlap; a box that spills out of its parent, unless the parent scrolls or wraps; and a box partly off the screen. `audit_write` writes a note as one line with the words nearest the node, its box and, for cut text, how much text there is for how much room. `lathe --editor --shot ... --audit` prints the notes for the frame it draws, and `shell_audits_clean` keeps the editor's own layouts free of them at 1920 by 1080 and 1100 by 700.
+
 ## Themes
 
 A theme is a table of tones (background, panel, raised, border, text, dim text, accent, accent text, control at rest, hovered and pressed, and a see-through accent for marks over other things) and sizes (a 4 px corner radius, 4, 8 and 16 px spacing, 16 px text, 28 px controls). `style_dark` and `style_light` are built in.
@@ -74,4 +78,4 @@ The interface reads a `pointer_state` (position, whether the main button is down
 
 ## Tests
 
-`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_scrollers_scroll_and_clip`, `gui_viewports_draw_inside_their_box`, `gui_long_words_end_in_dots`, `gui_tabs_grips_and_overlays`, `gui_blocking_overlays_hold_the_pointer`, `gui_tabs_shrink_to_fit`, `gui_grids_wrap_tiles`, `gui_pictures_show_in_tiles`.
+`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_scrollers_scroll_and_clip`, `gui_viewports_draw_inside_their_box`, `gui_long_words_end_in_dots`, `gui_tabs_grips_and_overlays`, `gui_blocking_overlays_hold_the_pointer`, `gui_tabs_shrink_to_fit`, `gui_grids_wrap_tiles`, `gui_pictures_show_in_tiles`, `gui_audit_finds_trouble`.

@@ -36,7 +36,7 @@ void workshop::views_inspector ( shell& made ) {
 	stock::text pending;
 
 	title.letter ( '@' ).natural ( made.selected );
-	gui::label ( ui, views_entity_name ( in, one ).get ( ) );
+	gui::label ( ui, naming_title ( in, one ).get ( ) );
 	gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM );
 	gui::scroller ( ui, "fields", made.look.space_small );
 

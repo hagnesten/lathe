@@ -65,6 +65,10 @@ namespace tests {
 
 	void shell_hierarchy_searches_renames_and_drags ( check& report );
 
+	int32_t shell_audit_notes ( workshop::shell& made, float width, float height, stock::writer& said );
+
+	void shell_audits_clean ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

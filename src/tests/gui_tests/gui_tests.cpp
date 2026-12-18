@@ -12,6 +12,7 @@
 #include "gui/widgets/menu/menu.h"
 #include "gui/widgets/tile/tile.h"
 #include "image/png/png.h"
+#include "gui/audit/audit.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -1002,6 +1003,60 @@ void tests::gui_pictures_show_in_tiles ( check& report ) {
 
 }
 
+void tests::gui_audit_finds_trouble ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state pointer;
+	stock::list < gui::audit_note > notes;
+
+	fonts::pixel_font_open ( bytes, font );
+	gui::nodes_begin ( ui, look, &font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::size ( ui, gui::row ( ui, "fine" ), 300.0f, 0.0f );
+	gui::label ( ui, "fits" );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+	gui::audit_run ( ui, notes );
+	report.expect ( notes.empty ( ), "a layout with room for everything has nothing to report" );
+
+	gui::nodes_begin ( ui, look, &font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::size ( ui, gui::row ( ui, "narrow" ), 60.0f, 0.0f );
+	gui::grow ( ui, gui::label ( ui, "far too long for this" ), 1.0f );
+	gui::end ( ui );
+	gui::size ( ui, gui::row ( ui, "full" ), 100.0f, 30.0f );
+	gui::size ( ui, gui::column ( ui, "a" ), 80.0f, 20.0f );
+	gui::end ( ui );
+	gui::size ( ui, gui::column ( ui, "b" ), 80.0f, 20.0f );
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::size ( ui, gui::row ( ui, "crowded", -20.0f ), 200.0f, 30.0f );
+	gui::size ( ui, gui::column ( ui, "c" ), 60.0f, 20.0f );
+	gui::end ( ui );
+	gui::size ( ui, gui::column ( ui, "d" ), 60.0f, 20.0f );
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::overlay ( ui, "beyond", GUI_TEST_WIDTH - 40.0f, 10.0f, 100.0f, 20.0f, gui::tone::RAISED );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+	gui::audit_run ( ui, notes );
+
+	int32_t kinds [ 4 ] = { };
+
+	for ( const gui::audit_note& note : notes )
+		kinds [ note.kind ]++;
+
+	stock::writer said;
+
+	if ( !notes.empty ( ) )
+		gui::audit_write ( ui, notes [ 0 ], said );
+
+	report.expect ( kinds [ AUDIT_CUT ] == 1 && notes [ 0 ].words == "far too long for this" && said.get ( ) [ 0 ] == 'c', said.get ( ) );
+	report.expect ( kinds [ AUDIT_SPILL ] == 1 && kinds [ AUDIT_OVERLAP ] == 1 && kinds [ AUDIT_OUTSIDE ] == 1, "and it names a box that spills out of its row, two that overlap and one off the screen" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -1019,5 +1074,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_tabs_shrink_to_fit", gui_tabs_shrink_to_fit );
 	into.add ( "gui_grids_wrap_tiles", gui_grids_wrap_tiles );
 	into.add ( "gui_pictures_show_in_tiles", gui_pictures_show_in_tiles );
+	into.add ( "gui_audit_finds_trouble", gui_audit_finds_trouble );
 
 }

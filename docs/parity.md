@@ -40,7 +40,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Physics | 30 | 0 | 0 | 30 | 0 |
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
-| Interface | 28 | 0 | 4 | 24 | 0 |
+| Interface | 28 | 0 | 5 | 23 | 0 |
 | Input | 20 | 0 | 7 | 13 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 2 | 14 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 95 | 666 | 31 |
+| Total | 799 | 7 | 96 | 665 | 31 |
 
 ## Editor: shell and views
 
@@ -750,7 +750,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Safe areas | Screen.safeArea | Safe Zone | Safe areas in layout (6.12, new) | Missing | |
 | Tooltips and context menus | Tooltips, ContextualMenuManipulator | Tooltips, menu anchors | Tooltips and context menus as interface modules (6.12) | Missing | |
 | Drag and drop | Drag and drop events | Drag Drop Operation | Drag and drop inside the interface (6.12) | Missing | |
-| Interface debugger | UI Toolkit Debugger | Widget Reflector | Interface debugger: tree, layout boxes, styles (6.12, new) | Missing | |
+| Interface debugger | UI Toolkit Debugger | Widget Reflector | Interface debugger: tree, layout boxes, styles (6.12, new). The audit walks the laid-out tree and names text cut short, boxes that overlap or spill out of their parents and parts off the screen ([manual](manual/gui.md#the-audit)); every editor layout passes it at two sizes. A view of the tree, its boxes and styles is missing | Partial | `gui_audit_finds_trouble`, `shell_audits_clean` |
 | Interface performance | UI Toolkit profiler markers | Invalidation, Slate Insights | Retained tree with invalidation; interface cost in the profiler (6.12, 6.20) | Missing | |
 | Interface sounds | - | Common UI sounds | Interface sounds from styles (6.12, new) | Missing | |
 | Heads-up display | Canvas | HUD class | Interface modules drawn over views (6.12) | Missing | |

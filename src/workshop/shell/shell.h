@@ -155,6 +155,7 @@ namespace workshop {
 		stock::text finder_root;
 		stock::text finder_start;
 		stock::text scene_seen;
+		bool audit = false;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;

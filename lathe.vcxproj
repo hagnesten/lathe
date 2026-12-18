@@ -94,6 +94,7 @@
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
+    <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\input\input.cpp" />
     <ClCompile Include="src\gui\layout\layout.cpp" />
     <ClCompile Include="src\gui\nodes\nodes.cpp" />
@@ -464,6 +465,7 @@
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
+    <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\layout\layout.h" />
     <ClInclude Include="src\gui\nodes\nodes.h" />

@@ -242,24 +242,3 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 		views_hierarchy_row ( made, child, depth + 1, true );
 
 }
-
-stock::text workshop::views_entity_name ( const world::world& in, world::entity one ) {
-
-	stock::writer name;
-	int32_t shown = 0;
-
-	name.add ( naming_title ( in, one ) );
-
-	for ( int32_t type = 0; type < in.types.types.count ( ) && shown < 2; type++ ) {
-
-		if ( !world::scene_saved ( in, type ) || type == in.types.parent || type == in.types.name || !world::world_has ( in, one, type ) )
-			continue;
-
-		name.add ( shown == 0 ? "  " : ", " ).add ( in.types.types [ type ].name );
-		shown++;
-
-	}
-
-	return stock::text ( name.get ( ), name.size ( ) );
-
-}

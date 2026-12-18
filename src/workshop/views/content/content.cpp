@@ -17,7 +17,7 @@ void workshop::views_content ( shell& made ) {
 
 	if ( !made.at || !made.at->game ) {
 
-		gui::label ( ui, "The Content view shows a project's folder; open one from the start page or with --project", gui::tone::TEXT_DIM );
+		gui::label ( ui, "No project is open", gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;

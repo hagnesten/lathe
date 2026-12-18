@@ -77,6 +77,8 @@ namespace tests {
 
 	void gui_pictures_show_in_tiles ( check& report );
 
+	void gui_audit_finds_trouble ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

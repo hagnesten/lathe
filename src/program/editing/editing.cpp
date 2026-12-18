@@ -20,6 +20,7 @@
 #include "workshop/starter/starter.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
+#include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
@@ -41,6 +42,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	state.at.opener = doing_opener;
 	state.at.opener_given = &state;
+	made->audit = shot && option_given ( arguments, "--audit" );
 
 	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
 
@@ -447,6 +449,26 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), away );
 	workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), away );
+
+	if ( made.audit ) {
+
+		stock::list < gui::audit_note > notes;
+		stock::writer said;
+
+		gui::audit_run ( made.ui, notes );
+		said.add ( "audit: " ).number ( notes.count ( ) ).add ( notes.count ( ) == 1 ? " note\n" : " notes\n" );
+
+		for ( const gui::audit_note& note : notes ) {
+
+			said.add ( "  " );
+			gui::audit_write ( made.ui, note, said );
+			said.letter ( '\n' );
+
+		}
+
+		os::console_write ( said.get ( ), said.size ( ) );
+
+	}
 
 	gpu::device on = gpu::device_open ( options, why );
 	bool drawn = false;

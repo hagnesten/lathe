@@ -25,8 +25,13 @@ void workshop::views_console ( shell& made ) {
 	if ( made.log.empty ( ) )
 		gui::label ( ui, "Nothing has happened yet", gui::tone::TEXT_DIM );
 
-	for ( int32_t i = 0; i < made.log.count ( ); i++ )
-		gui::label ( ui, made.log [ i ].get ( ), i + 1 == made.log.count ( ) ? gui::tone::TEXT : gui::tone::TEXT_DIM, i );
+	for ( int32_t i = 0; i < made.log.count ( ); i++ ) {
+
+		int32_t line = gui::label ( ui, made.log [ i ].get ( ), i + 1 == made.log.count ( ) ? gui::tone::TEXT : gui::tone::TEXT_DIM, i );
+
+		ui.nodes [ line ].cut_middle = true;
+
+	}
 
 	gui::end ( ui );
 
