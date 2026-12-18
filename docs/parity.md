@@ -41,7 +41,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
 | Interface | 28 | 0 | 2 | 26 | 0 |
-| Input | 20 | 0 | 1 | 19 | 0 |
+| Input | 20 | 0 | 3 | 17 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 1 | 15 | 0 |
 | Networking | 28 | 0 | 0 | 26 | 2 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 32 | 732 | 31 |
+| Total | 799 | 4 | 34 | 730 | 31 |
 
 ## Editor: shell and views
 
@@ -765,13 +765,13 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Rebinding | Interactive rebinding | Player Mappable Input | Run-time rebinding with a ready-made screen (6.11) | Missing | |
 | Legacy polling | Input Manager | Raw key state | Raw device state for game code (6.11) | Missing | |
 | Keyboard and mouse | Keyboard, Mouse | Keyboard, mouse | Keyboard and mouse (6.1) | Missing | |
-| Gamepads | Gamepad support | Gamepad support | Gamepads through XInput and HID with own report readers (6.1) | Missing | |
+| Gamepads | Gamepad support | Gamepad support | Gamepads through XInput and HID with own report readers (6.1). XInput pads are read from the system with hot-plug, seats, presses and battery; the DualShock 4, DualSense, Switch Pro and generic HID report readers are built; reading HID devices from the system is next | Partial | `pads_xinput_reads_every_control`, `pads_hub_follows_plugs_presses_and_rumble`, `pads_dualsense_reads_every_control_on_both_links`, `pads_generic_reads_every_button_hat_and_axis` |
 | Joysticks and flight sticks | HID support | Raw Input plugin | HID joysticks and throttles (6.1) | Missing | |
 | Racing wheels | HID support | Raw Input, force feedback plugins | Wheels with force feedback (6.1) | Missing | |
 | Touch and gestures | Touchscreen, Enhanced Touch | Touch input, gestures | Touch with gestures (6.1, 6.11, new for gestures) | Missing | |
 | Pen | Pen | Stylus Input plugin | Pen with pressure and tilt (6.1) | Missing | |
 | Motion sensors | Accelerometer, Gyroscope | Motion input | Gyro on gamepads and phones (6.1) | Missing | |
-| Rumble and haptics | Gamepad rumble | Force Feedback, Haptic Feedback Effects | Rumble, adaptive triggers and force feedback as curves (6.11) | Missing | |
+| Rumble and haptics | Gamepad rumble | Force Feedback, Haptic Feedback Effects | Rumble, adaptive triggers and force feedback as curves (6.11). Timed two-motor rumble on XInput pads is built; curves, adaptive triggers and force feedback are next | Partial | `pads_hub_follows_plugs_presses_and_rumble` |
 | Controller lights and touchpads | DualSense support | Game controller plugins | Lights and touchpads from own report readers (6.1) | Missing | |
 | On-screen controls | On-Screen Stick and Button | Virtual Joysticks | On-screen sticks and buttons (6.11, new) | Missing | |
 | Local players | PlayerInputManager | Local players | Devices assigned to local players (6.11, new) | Missing | |

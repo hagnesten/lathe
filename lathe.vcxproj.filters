@@ -286,6 +286,9 @@
     <Filter Include="src\os\devices\pads\generic">
       <UniqueIdentifier>{CC2A8427-FBE7-983C-02EA-B9D79682BB59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\devices\pads\pad_hub">
+      <UniqueIdentifier>{1B04B74A-2AA7-49E7-2285-A300B54B0554}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\devices\pads\pad_layout">
       <UniqueIdentifier>{C0EE16E3-E469-D210-1261-BE1E89408FA4}</UniqueIdentifier>
     </Filter>
@@ -297,6 +300,9 @@
     </Filter>
     <Filter Include="src\os\devices\pads\switch_pro">
       <UniqueIdentifier>{065A605C-4EA9-EE62-92A5-34E2D291F51A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\pads\xinput">
+      <UniqueIdentifier>{3A6B306D-CC7E-8C34-5C77-0F8D89221B8E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\devices\sound_device">
       <UniqueIdentifier>{95D263FA-2BD6-BF46-7CFE-A780A3FD2625}</UniqueIdentifier>
@@ -772,6 +778,9 @@
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\pad_hub_tests">
+      <UniqueIdentifier>{B5076763-8752-F0E2-49CF-C3155B7B4067}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\pads_tests">
       <UniqueIdentifier>{B1BC5E45-7CC7-0297-8D66-49842B541794}</UniqueIdentifier>
     </Filter>
@@ -1041,6 +1050,9 @@
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp">
       <Filter>src\os\devices\pads\generic</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp">
+      <Filter>src\os\devices\pads\pad_hub</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\pads\pad_layout\pad_layout.cpp">
       <Filter>src\os\devices\pads\pad_layout</Filter>
     </ClCompile>
@@ -1052,6 +1064,9 @@
     </ClCompile>
     <ClCompile Include="src\os\devices\pads\switch_pro\switch_pro.cpp">
       <Filter>src\os\devices\pads\switch_pro</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\pads\xinput\xinput.cpp">
+      <Filter>src\os\devices\pads\xinput</Filter>
     </ClCompile>
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
       <Filter>src\os\devices\sound_device</Filter>
@@ -1407,6 +1422,9 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp">
+      <Filter>src\tests\pad_hub_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp">
       <Filter>src\tests\pads_tests</Filter>
     </ClCompile>
@@ -1697,6 +1715,9 @@
     <ClInclude Include="src\os\devices\pads\generic\generic.h">
       <Filter>src\os\devices\pads\generic</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h">
+      <Filter>src\os\devices\pads\pad_hub</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\pads\pad_layout\pad_layout.h">
       <Filter>src\os\devices\pads\pad_layout</Filter>
     </ClInclude>
@@ -1708,6 +1729,9 @@
     </ClInclude>
     <ClInclude Include="src\os\devices\pads\switch_pro\switch_pro.h">
       <Filter>src\os\devices\pads\switch_pro</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\pads\xinput\xinput.h">
+      <Filter>src\os\devices\pads\xinput</Filter>
     </ClInclude>
     <ClInclude Include="src\os\devices\sound_device\sound_device.h">
       <Filter>src\os\devices\sound_device</Filter>
@@ -2104,6 +2128,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h">
+      <Filter>src\tests\pad_hub_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\pads_tests\pads_tests.h">
       <Filter>src\tests\pads_tests</Filter>

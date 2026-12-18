@@ -50,7 +50,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Mixer: voices, real and virtual voices, buses, sends, limiter, resampling, command queue | Done |
 | Mixer: WAV, effects, streaming voices, synthesis, `lathe tone` | Not started |
 | Gamepads: the pad model, DualShock 4, DualSense, Switch Pro and generic HID report readers | Done |
-| Gamepads: XInput and HID devices, hot-plug, rumble and lights; sockets | Not started |
+| Gamepads: XInput and HID devices, hot-plug, rumble and lights; sockets | In progress: XInput pads with hot-plug, seats, presses, battery and timed rumble |
 | Pictures: layouts, sRGB, alpha, flips, turns, crops, resize filters, mip chains | Done |
 | Image formats: BMP, TGA and PNG, read and written | Done |
 | Image formats: JPEG, GIF, HDR, DDS, KTX2, EXR, PSD, WebP | Not started |
@@ -103,7 +103,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | --- | --- |
 | Ember: rules with a fixed tick, autopilot, screens, shapes and text, sounds made by code, keyboard | Done |
 | Ember: replays with a final state hash that matches in debug and release, fuzzing with random input | Done |
-| Ember: gamepads | Not started |
+| Ember: gamepads with a round dead zone, menu buttons and rumble | Done |
 
 ## Stage 1: text
 

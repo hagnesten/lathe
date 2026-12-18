@@ -92,10 +92,12 @@
     <ClCompile Include="src\jobs\queue\queue.cpp" />
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp" />
+    <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_layout\pad_layout.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_state\pad_state.cpp" />
     <ClCompile Include="src\os\devices\pads\sony\sony.cpp" />
     <ClCompile Include="src\os\devices\pads\switch_pro\switch_pro.cpp" />
+    <ClCompile Include="src\os\devices\pads\xinput\xinput.cpp" />
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp" />
     <ClCompile Include="src\os\files\files\files.cpp" />
     <ClCompile Include="src\os\files\folders\folders.cpp" />
@@ -214,6 +216,7 @@
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
+    <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
@@ -312,10 +315,12 @@
     <ClInclude Include="src\jobs\queue\queue.h" />
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
     <ClInclude Include="src\os\devices\pads\generic\generic.h" />
+    <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h" />
     <ClInclude Include="src\os\devices\pads\pad_layout\pad_layout.h" />
     <ClInclude Include="src\os\devices\pads\pad_state\pad_state.h" />
     <ClInclude Include="src\os\devices\pads\sony\sony.h" />
     <ClInclude Include="src\os\devices\pads\switch_pro\switch_pro.h" />
+    <ClInclude Include="src\os\devices\pads\xinput\xinput.h" />
     <ClInclude Include="src\os\devices\sound_device\sound_device.h" />
     <ClInclude Include="src\os\files\files\files.h" />
     <ClInclude Include="src\os\files\folders\folders.h" />
@@ -448,6 +453,7 @@
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
+    <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
