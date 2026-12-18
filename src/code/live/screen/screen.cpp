@@ -11,6 +11,16 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.push = screen_push;
 	out.pop = screen_pop;
 	out.scene = screen_scene;
+	out.picture = screen_picture;
+
+}
+
+void code::screen_picture ( void* given, const module_picture& one ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint && one.path && one.path [ 0 ] )
+		graphics::canvas_game_picture ( *screen.paint, stock::text ( one.path ), one.center, one.size, one.angle, one.window, one.color, one.flip_x, one.flip_y, one.crisp );
 
 }
 

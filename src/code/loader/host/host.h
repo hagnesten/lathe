@@ -30,6 +30,20 @@ namespace code {
 
 	};
 
+	struct module_picture {
+
+		const char* path = nullptr;
+		float center [ 2 ] = { 0.0f, 0.0f };
+		float size [ 2 ] = { 1.0f, 1.0f };
+		float angle = 0.0f;
+		float window [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		bool flip_x = false;
+		bool flip_y = false;
+		bool crisp = true;
+
+	};
+
 	struct module_output {
 
 		void* given = nullptr;
@@ -39,6 +53,7 @@ namespace code {
 		void ( *push ) ( void* given, const float* affine ) = nullptr;
 		void ( *pop ) ( void* given ) = nullptr;
 		void ( *scene ) ( void* given, const graphics::scene_view& view, float width, float height ) = nullptr;
+		void ( *picture ) ( void* given, const module_picture& one ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
 

@@ -648,6 +648,28 @@ void code::model_builtins ( model& into ) {
 
 	into.types.push ( stock::move ( sparks ) );
 
+	model_type flat;
+	const char* flat_fields [ 10 ] = { "picture", "color", "size", "pivot", "frame", "columns", "rows", "flip_x", "flip_y", "smooth" };
+	const model_kind flat_kinds [ 10 ] = { model_kind::TEXT, model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::BOOLEAN };
+	const int32_t flat_records [ 10 ] = { -1, 2, 0, 0, -1, -1, -1, -1, -1, -1 };
+
+	flat.name = stock::text ( "lathe::sprite_2d" );
+	flat.register_name = stock::text ( "sprite_2d" );
+	flat.builtin = true;
+
+	for ( int32_t f = 0; f < 10; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( flat_fields [ f ] );
+		field.kind = flat_kinds [ f ];
+		field.record = flat_records [ f ];
+		flat.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( flat ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

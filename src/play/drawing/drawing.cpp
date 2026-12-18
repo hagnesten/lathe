@@ -50,7 +50,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 	const code::module_output* output = static_cast < const code::module_output* > ( context.record->given );
 	const uint8_t* seen = world::resource_read ( in, in.types.view );
 
-	if ( !output || !output->shape || !seen || in.types.shape_2d < 0 )
+	if ( !output || !seen || ( !output->shape && !output->picture ) )
 		return;
 
 	lathe::view facts;
@@ -61,22 +61,32 @@ void play::drawing_shapes ( world::system_context& context ) {
 		return;
 
 	stock::list < drawing_item > items;
-	world::query all;
-	world::query_walk walk;
-	world::query_chunk chunk;
+	const int32_t kinds [ 2 ] = { output->shape ? in.types.shape_2d : -1, output->picture ? in.types.sprite_2d : -1 };
 
-	world::query_add ( all, in.types.shape_2d, world::query_access::READ );
+	for ( int32_t k = 0; k < 2; k++ ) {
 
-	while ( world::query_next ( in, all, walk, chunk ) ) {
+		if ( kinds [ k ] < 0 )
+			continue;
 
-		for ( int32_t r = 0; r < chunk.count; r++ ) {
+		world::query all;
+		world::query_walk walk;
+		world::query_chunk chunk;
 
-			drawing_item item;
+		world::query_add ( all, kinds [ k ], world::query_access::READ );
 
-			item.one = chunk.ids [ r ];
-			item.placed = drawing_place ( in, item.one );
-			item.key = world::scene_key ( in, item.one );
-			items.push ( item );
+		while ( world::query_next ( in, all, walk, chunk ) ) {
+
+			for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+				drawing_item item;
+
+				item.one = chunk.ids [ r ];
+				item.placed = drawing_place ( in, item.one );
+				item.key = world::scene_key ( in, item.one );
+				item.sprite = k == 1;
+				items.push ( item );
+
+			}
 
 		}
 
@@ -87,14 +97,83 @@ void play::drawing_shapes ( world::system_context& context ) {
 		if ( a.placed.position.z != b.placed.position.z )
 			return a.placed.position.z < b.placed.position.z;
 
-		return a.key < b.key;
+		if ( a.key != b.key )
+			return a.key < b.key;
+
+		return !a.sprite && b.sprite;
 
 	} );
 
 	drawing_camera camera = drawing_find_camera ( in );
 
-	for ( const drawing_item& item : items )
-		output->shape ( output->given, drawing_shape ( in, item, camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) ) );
+	for ( const drawing_item& item : items ) {
+
+		if ( !item.sprite ) {
+
+			output->shape ( output->given, drawing_shape ( in, item, camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) ) );
+
+			continue;
+
+		}
+
+		code::module_picture one;
+
+		if ( drawing_picture ( in, item, camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ), one ) )
+			output->picture ( output->given, one );
+
+	}
+
+}
+
+bool play::drawing_picture ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height, code::module_picture& out ) {
+
+	const uint8_t* cell = world::world_read ( in, item.one, in.types.sprite_2d );
+	float scale = height / camera.height;
+	world::store_handle handle;
+	float size [ 2 ] = { 1.0f, 1.0f };
+	float pivot [ 2 ] = { 0.5f, 0.5f };
+	uint32_t frame = 0;
+	uint32_t columns = 1;
+	uint32_t rows = 1;
+
+	if ( !cell )
+		return false;
+
+	stock::bytes_copy ( &handle, cell, 8 );
+	stock::bytes_copy ( out.color, cell + 8, 16 );
+	stock::bytes_copy ( size, cell + 24, 8 );
+	stock::bytes_copy ( pivot, cell + 32, 8 );
+	stock::bytes_copy ( &frame, cell + 40, 4 );
+	stock::bytes_copy ( &columns, cell + 44, 4 );
+	stock::bytes_copy ( &rows, cell + 48, 4 );
+	out.flip_x = cell [ 52 ] != 0;
+	out.flip_y = cell [ 53 ] != 0;
+	out.crisp = cell [ 54 ] == 0;
+	out.path = world::store_text ( in.data, handle );
+
+	if ( !out.path || !out.path [ 0 ] )
+		return false;
+
+	columns = stock::clamp < uint32_t > ( columns, 1u, TYPES_SPRITE_SHEET_MOST );
+	rows = stock::clamp < uint32_t > ( rows, 1u, TYPES_SPRITE_SHEET_MOST );
+	frame %= columns * rows;
+	out.window [ 0 ] = static_cast < float > ( frame % columns ) / static_cast < float > ( columns );
+	out.window [ 1 ] = static_cast < float > ( frame / columns ) / static_cast < float > ( rows );
+	out.window [ 2 ] = 1.0f / static_cast < float > ( columns );
+	out.window [ 3 ] = 1.0f / static_cast < float > ( rows );
+	out.size [ 0 ] = stock::abs ( item.placed.scale.x * size [ 0 ] ) * scale;
+	out.size [ 1 ] = stock::abs ( item.placed.scale.y * size [ 1 ] ) * scale;
+	out.angle = -drawing_turn ( item.placed.rotation );
+
+	float shift_x = ( 0.5f - pivot [ 0 ] ) * out.size [ 0 ];
+	float shift_y = ( pivot [ 1 ] - 0.5f ) * out.size [ 1 ];
+	float c = stock::cos ( out.angle );
+	float s = stock::sin ( out.angle );
+
+	out.center [ 0 ] = width * 0.5f + static_cast < float > ( item.placed.position.x - camera.x ) * scale + shift_x * c - shift_y * s;
+	out.center [ 1 ] = height * 0.5f - static_cast < float > ( item.placed.position.y - camera.y ) * scale + shift_x * s + shift_y * c;
+
+	return true;
 
 }
 

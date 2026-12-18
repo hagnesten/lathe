@@ -17,9 +17,9 @@ bool graphics::canvas_start ( canvas& paint, gpu::device on, gpu::format target 
 
 	}
 
-	if ( !sprites_begin ( paint.sprites, on, target, true, true ) ) {
+	if ( !sprites_begin ( paint.sprites, on, target, true, true ) || !sprites_begin ( paint.crisp, on, target, true, false ) ) {
 
-		paint.problem = paint.sprites.problem;
+		paint.problem = paint.sprites.problem.empty ( ) ? paint.crisp.problem : paint.sprites.problem;
 
 		return false;
 
@@ -50,6 +50,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
+	sprites_end ( paint.crisp );
 	glyphs_end ( paint.text );
 	paint = canvas ( );
 
@@ -61,6 +62,7 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 
 	shapes_clear ( paint.shapes );
 	sprites_clear ( paint.sprites );
+	sprites_clear ( paint.crisp );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scenes.clear ( );
@@ -228,6 +230,56 @@ void graphics::canvas_sprite ( canvas& paint, gpu::texture page, const float* so
 
 	sprites_add ( paint.sprites, one );
 	canvas_note ( paint, canvas_kind::SPRITE, first, 1 );
+
+}
+
+void graphics::canvas_sprite_placed ( canvas& paint, const sprite& one, bool crisp ) {
+
+	sprite placed = one;
+	float scale = canvas_scale ( paint );
+	sprite_drawer& drawer = crisp ? paint.crisp : paint.sprites;
+
+	canvas_place ( paint, one.position [ 0 ], one.position [ 1 ], placed.position [ 0 ], placed.position [ 1 ] );
+	placed.size [ 0 ] = one.size [ 0 ] * scale;
+	placed.size [ 1 ] = one.size [ 1 ] * scale;
+	placed.angle = one.angle + canvas_turn ( paint );
+
+	int32_t first = drawer.requests.count ( );
+
+	sprites_add ( drawer, placed );
+	canvas_note ( paint, crisp ? canvas_kind::CRISP : canvas_kind::SPRITE, first, 1 );
+
+}
+
+bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp ) {
+
+	int32_t at = pictures_full ( paint.pictures, paint.on, path, paint.content_root );
+
+	if ( at < 0 || size [ 0 ] <= 0.0f || size [ 1 ] <= 0.0f )
+		return false;
+
+	const picture_slot& slot = paint.pictures.slots [ at ];
+	sprite one;
+
+	one.page = slot.texture;
+	one.source [ 0 ] = window [ 0 ] * static_cast < float > ( slot.width );
+	one.source [ 1 ] = window [ 1 ] * static_cast < float > ( slot.height );
+	one.source [ 2 ] = window [ 2 ] * static_cast < float > ( slot.width );
+	one.source [ 3 ] = window [ 3 ] * static_cast < float > ( slot.height );
+	one.position [ 0 ] = center [ 0 ];
+	one.position [ 1 ] = center [ 1 ];
+	one.size [ 0 ] = size [ 0 ];
+	one.size [ 1 ] = size [ 1 ];
+	one.angle = angle;
+	one.flip_x = flip_x;
+	one.flip_y = flip_y;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		one.tint [ c ] = tint [ c ];
+
+	canvas_sprite_placed ( paint, one, crisp );
+
+	return true;
 
 }
 
@@ -594,7 +646,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 
-	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && glyphs_prepare ( paint.text );
+	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text );
 
 	for ( const canvas_item& item : paint.items ) {
 
@@ -611,6 +663,7 @@ bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 			case canvas_kind::SHAPE: fine = shapes_draw_span ( paint.shapes, list, paint.camera, 1.0f, 1.0f, item.first, item.count ); break;
 			case canvas_kind::SPRITE: fine = sprites_draw_span ( paint.sprites, list, paint.camera, item.first, item.count ); break;
 			case canvas_kind::TEXT: fine = glyphs_draw_span ( paint.text, list, paint.camera, item.first, item.count ); break;
+			case canvas_kind::CRISP: fine = sprites_draw_span ( paint.crisp, list, paint.camera, item.first, item.count ); break;
 
 		}
 

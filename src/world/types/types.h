@@ -39,6 +39,8 @@
 #define TYPES_PARTICLES_ALPHA 0u
 #define TYPES_PARTICLES_ADD 1u
 #define TYPES_PARTICLES_MOST 4096
+#define TYPES_SPRITE_2D_SIZE 56
+#define TYPES_SPRITE_SHEET_MOST 256u
 #define TYPES_SPRITE_FLAT 0u
 #define TYPES_SPRITE_CAMERA 1u
 #define TYPES_SPRITE_UPRIGHT 2u
@@ -164,6 +166,7 @@ namespace world {
 		int32_t physics_settings = TYPES_NONE;
 		int32_t physics_state = TYPES_NONE;
 		int32_t particles_3d = TYPES_NONE;
+		int32_t sprite_2d = TYPES_NONE;
 
 	};
 

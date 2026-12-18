@@ -53,6 +53,7 @@ namespace play {
 		world::entity one;
 		world::placed_transform placed;
 		uint64_t key = 0;
+		bool sprite = false;
 
 	};
 
@@ -99,6 +100,8 @@ namespace play {
 	void drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out );
 
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
+
+	bool drawing_picture ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height, code::module_picture& out );
 
 	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );
 

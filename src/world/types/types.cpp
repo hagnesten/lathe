@@ -708,6 +708,32 @@ void world::types_builtin_components ( type_registry& registry ) {
 	particles_3d.defaults [ 76 ] = 1;
 	types_add ( registry, stock::move ( particles_3d ), registry.particles_3d, why );
 
+	type_record sprite_2d = add ( "sprite_2d", type_clock::TICK, TYPES_SPRITE_2D_SIZE, 8, registry.sprite_2d );
+	uint32_t single = 1;
+
+	sprite_2d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	sprite_2d.fields.push ( field_make ( "color", field_kind::RECORD, 8, 1, registry.vector4 ) );
+	sprite_2d.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
+	sprite_2d.fields.push ( field_make ( "pivot", field_kind::RECORD, 32, 1, registry.vector2 ) );
+	sprite_2d.fields.push ( field_make ( "frame", field_kind::UINT32, 40 ) );
+	sprite_2d.fields.push ( field_make ( "columns", field_kind::UINT32, 44 ) );
+	sprite_2d.fields.push ( field_make ( "rows", field_kind::UINT32, 48 ) );
+	sprite_2d.fields.push ( field_make ( "flip_x", field_kind::BOOLEAN, 52 ) );
+	sprite_2d.fields.push ( field_make ( "flip_y", field_kind::BOOLEAN, 53 ) );
+	sprite_2d.fields.push ( field_make ( "smooth", field_kind::BOOLEAN, 54 ) );
+	sprite_2d.defaults.fill ( TYPES_SPRITE_2D_SIZE, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		types_put_float ( sprite_2d.defaults, 8 + i * 4, 1.0f );
+
+	types_put_float ( sprite_2d.defaults, 24, 1.0f );
+	types_put_float ( sprite_2d.defaults, 28, 1.0f );
+	types_put_float ( sprite_2d.defaults, 32, 0.5f );
+	types_put_float ( sprite_2d.defaults, 36, 0.5f );
+	stock::bytes_copy ( sprite_2d.defaults.data ( ) + 44, &single, 4 );
+	stock::bytes_copy ( sprite_2d.defaults.data ( ) + 48, &single, 4 );
+	types_add ( registry, stock::move ( sprite_2d ), registry.sprite_2d, why );
+
 }
 
 void world::types_builtin_physics ( type_registry& registry ) {

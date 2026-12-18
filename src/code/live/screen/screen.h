@@ -33,4 +33,6 @@ namespace code {
 
 	void screen_scene ( void* given, const graphics::scene_view& view, float width, float height );
 
+	void screen_picture ( void* given, const module_picture& one );
+
 }

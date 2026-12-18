@@ -14,6 +14,9 @@ namespace tests {
 		float view_projection [ 16 ] = { };
 		float first_model [ 16 ] = { };
 		float clear [ 4 ] = { };
+		stock::list < code::module_picture > pictures;
+		stock::list < stock::text > picture_paths;
+		stock::list < int32_t > order;
 
 	};
 
@@ -30,6 +33,14 @@ namespace tests {
 	void drawing_places_shapes_in_the_view ( check& report );
 
 	void drawing_types_match_the_sdk ( check& report );
+
+	void drawing_picture_record ( void* given, const code::module_picture& one );
+
+	void drawing_places_sprites_with_shapes ( check& report );
+
+	bool drawing_crisp_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void drawing_sprites_stay_crisp_or_smooth ( check& report );
 
 	void drawing_tests ( suite& into );
 

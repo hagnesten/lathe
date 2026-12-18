@@ -8,6 +8,7 @@
 
 #define PICTURES_SIDE 128
 #define PICTURES_MOST 256
+#define PICTURES_FULL_SIDE 8192
 #define PICTURES_FILE_MOST 67108864ll
 
 namespace graphics {
@@ -35,6 +36,8 @@ namespace graphics {
 	typedef bool ( *picture_maker ) ( int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba );
 
 	int32_t pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path );
+
+	int32_t pictures_full ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root );
 
 	int32_t pictures_made ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t side, picture_maker maker );
 

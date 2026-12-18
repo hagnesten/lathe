@@ -369,6 +369,21 @@ namespace lathe {
 
 	};
 
+	struct sprite_2d {
+
+		text picture;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector2 size = { 1.0f, 1.0f };
+		vector2 pivot = { 0.5f, 0.5f };
+		uint32_t frame = 0;
+		uint32_t columns = 1;
+		uint32_t rows = 1;
+		bool flip_x = false;
+		bool flip_y = false;
+		bool smooth = false;
+
+	};
+
 	enum particles_3d_blend : uint32_t {
 
 		PARTICLES_3D_ALPHA = 0,

@@ -8,6 +8,14 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/math/matrices/matrices.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+#include "world/store/store.h"
+#include "image/png/png.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "graphics/offscreen/offscreen.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
 
 void tests::drawing_record ( void* given, const lathe::shape& one ) {
 
@@ -97,6 +105,129 @@ void tests::drawing_places_shapes_in_the_view ( check& report ) {
 	world::world_start ( authored );
 	world::world_create ( authored );
 	report.expect ( play::play_start ( play, authored, none ) && world::schedule_find ( play.plan, DRAWING_SYSTEM ) >= 0 && play.plan.built, "every play world, the editor's and a shipped game's, draws its shapes" );
+
+}
+
+void tests::drawing_picture_record ( void* given, const code::module_picture& one ) {
+
+	drawing_seen& seen = *static_cast < drawing_seen* > ( given );
+
+	seen.pictures.push ( one );
+	seen.picture_paths.push ( stock::text ( one.path ) );
+	seen.order.push ( 1 );
+
+}
+
+void tests::drawing_places_sprites_with_shapes ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_output output;
+	drawing_seen seen;
+	lathe::view facts;
+	lathe::shape_2d floor;
+	lathe::sprite_2d hero;
+	world::store_handle path;
+
+	world::world_start ( game );
+	output.given = &seen;
+	output.shape = drawing_record;
+	output.picture = drawing_picture_record;
+	play::drawing_add ( plan, &output );
+	world::schedule_build ( plan );
+	facts.width = 200;
+	facts.height = 100;
+	stock::bytes_copy ( world::resource_add ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+
+	world::entity back = drawing_entity ( game, 0.0, 0.0, 0.0 );
+	world::entity front = drawing_entity ( game, 2.0, 0.0, -1.0 );
+
+	stock::bytes_copy ( world::world_add ( game, back, game.types.shape_2d ), &floor, sizeof ( lathe::shape_2d ) );
+	hero.size = { 2.0f, 1.0f };
+	hero.pivot = { 0.5f, 0.0f };
+	hero.frame = 5;
+	hero.columns = 4;
+	hero.rows = 2;
+	hero.flip_x = true;
+
+	uint8_t* cell = world::world_add ( game, front, game.types.sprite_2d );
+
+	stock::bytes_copy ( cell, &hero, sizeof ( lathe::sprite_2d ) );
+	world::store_text_set ( game.data, path, "art/hero.png" );
+	stock::bytes_copy ( cell, &path, 8 );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+
+	if ( !report.expect ( seen.pictures.count ( ) == 1 && seen.shapes.count ( ) == 1, "a sprite_2d is drawn as a picture beside the shapes" ) )
+		return;
+
+	const code::module_picture& one = seen.pictures [ 0 ];
+
+	report.expect ( seen.picture_paths [ 0 ] == "art/hero.png" && one.crisp && one.flip_x, "with its picture, crisp unless smooth is on, and flipped as asked" );
+	report.expect ( drawing_near ( one.window [ 0 ], 0.25f ) && drawing_near ( one.window [ 1 ], 0.5f ) && drawing_near ( one.window [ 2 ], 0.25f ) && drawing_near ( one.window [ 3 ], 0.5f ), "frame 5 of a sheet four across and two down is the second cell of the second row" );
+	report.expect ( drawing_near ( one.size [ 0 ], 20.0f ) && drawing_near ( one.size [ 1 ], 10.0f ) && drawing_near ( one.center [ 0 ], 120.0f ) && drawing_near ( one.center [ 1 ], 45.0f ), "two units wide and one high at ten pixels a unit, standing on its bottom middle" );
+
+}
+
+bool tests::drawing_crisp_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const stock::text& root = *static_cast < const stock::text* > ( given );
+	const float center [ 2 ] = { 16.0f, 8.0f };
+	const float size [ 2 ] = { 32.0f, 16.0f };
+	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const float lower [ 2 ] = { 16.0f, 24.0f };
+
+	paint.content_root = root;
+
+	return graphics::canvas_game_picture ( paint, stock::text ( "two.png" ), center, size, 0.0f, whole, white, false, false, true ) && graphics::canvas_game_picture ( paint, stock::text ( "two.png" ), lower, size, 0.0f, whole, white, false, false, false );
+
+}
+
+void tests::drawing_sprites_stay_crisp_or_smooth ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-crisp", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	image::picture two;
+	stock::list < uint8_t > png;
+
+	two.create ( 2, 1, image::layout::RGBA8 );
+	two.pixels [ 0 ] = 255;
+	two.pixels [ 3 ] = 255;
+	two.pixels [ 6 ] = 255;
+	two.pixels [ 7 ] = 255;
+	image::png_write ( two, png );
+	os::file_replace ( stock::path_join ( root, "two.png" ), png.data ( ), png.count ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	bool drawn = graphics::offscreen_draw ( on, 32, 32, nullptr, drawing_crisp_fill, &root, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == 32 * 32 * 4, why.empty ( ) ? "two copies of a two-pixel picture are drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* crisp_left = pixels.data ( ) + ( 8 * 32 + 14 ) * 4;
+	const uint8_t* crisp_right = pixels.data ( ) + ( 8 * 32 + 17 ) * 4;
+	const uint8_t* smooth_left = pixels.data ( ) + ( 24 * 32 + 14 ) * 4;
+	stock::writer said;
+
+	said.add ( "a crisp sprite keeps each texel square, red then blue, while a smooth one blends them near the seam: " ).number ( crisp_left [ 0 ] ).letter ( '/' ).number ( crisp_left [ 2 ] ).add ( ", " ).number ( crisp_right [ 2 ] ).add ( ", " ).number ( smooth_left [ 2 ] );
+	report.expect ( crisp_left [ 0 ] == 255 && crisp_left [ 2 ] == 0 && crisp_right [ 2 ] == 255 && smooth_left [ 2 ] > 30, said.get ( ) );
 
 }
 
@@ -207,6 +338,8 @@ void tests::drawing_types_match_the_sdk ( check& report ) {
 void tests::drawing_tests ( suite& into ) {
 
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
+	into.add ( "drawing_places_sprites_with_shapes", drawing_places_sprites_with_shapes );
+	into.add ( "drawing_sprites_stay_crisp_or_smooth", drawing_sprites_stay_crisp_or_smooth );
 	into.add ( "drawing_places_meshes_for_a_camera", drawing_places_meshes_for_a_camera );
 	into.add ( "drawing_types_match_the_sdk", drawing_types_match_the_sdk );
 

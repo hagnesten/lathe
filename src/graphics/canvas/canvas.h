@@ -59,7 +59,8 @@ namespace graphics {
 
 		SHAPE,
 		SPRITE,
-		TEXT
+		TEXT,
+		CRISP
 
 	};
 
@@ -77,6 +78,7 @@ namespace graphics {
 		gpu::device on;
 		shape_drawer shapes;
 		sprite_drawer sprites;
+		sprite_drawer crisp;
 		glyph_drawer text;
 		picture_cache pictures;
 		mesh_drawer meshes;
@@ -127,6 +129,10 @@ namespace graphics {
 	void canvas_sprite ( canvas& paint, gpu::texture page, const float* source, float x, float y, float width, float height, const float* tint );
 
 	bool canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height );
+
+	void canvas_sprite_placed ( canvas& paint, const sprite& one, bool crisp );
+
+	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp );
 
 	bool canvas_picture_made ( canvas& paint, const stock::text& key, picture_maker maker, float x, float y, float width, float height );
 

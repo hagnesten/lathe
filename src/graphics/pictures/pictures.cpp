@@ -10,6 +10,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/strings/paths/paths.h"
 
 int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const stock::text& path ) {
 
@@ -40,7 +41,40 @@ int32_t graphics::pictures_find ( picture_cache& cache, gpu::device on, const st
 
 }
 
-int32_t graphics::pictures_made ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t side, picture_maker maker ) {
+int32_t graphics::pictures_full ( picture_cache& cache, gpu::device on, const stock::text& path, const stock::text& root ) {
+
+	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || root.empty ( );
+	stock::text whole = rooted ? path : stock::path_join ( root, path );
+	stock::text key = stock::text ( stock::writer ( ).add ( "full:" ).add ( whole ).get ( ) );
+
+	cache.clock++;
+
+	for ( int32_t at = 0; at < cache.slots.count ( ); at++ ) {
+
+		if ( cache.slots [ at ].path == key ) {
+
+			cache.slots [ at ].used = cache.clock;
+
+			return cache.slots [ at ].failed ? -1 : at;
+
+		}
+
+	}
+
+	if ( path.empty ( ) || cache.slots.count ( ) >= PICTURES_MOST )
+		return -1;
+
+	picture_slot made;
+
+	made.path = key;
+	made.used = cache.clock;
+	made.failed = !pictures_load ( whole, PICTURES_FULL_SIDE, made.width, made.height, made.pixels );
+
+	return pictures_slot ( cache, on, made );
+
+}
+
+int32_t graphics::pictures_made (picture_cache& cache, gpu::device on, const stock::text& key, int32_t side, picture_maker maker ) {
 
 	stock::text named = stock::text ( stock::writer ( ).add ( key ).letter ( '@' ).number ( side ).get ( ) );
 
