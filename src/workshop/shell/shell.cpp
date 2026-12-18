@@ -17,6 +17,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	made.dark = dark;
 	made.look = dark ? gui::style_dark ( ) : gui::style_light ( );
 	made.status = stock::text ( doc ? "Ready" : "No scene is open" );
+	at.play = &made.play;
+	at.modules = &made.modules;
 
 }
 
@@ -57,10 +59,10 @@ void workshop::shell_bar ( shell& made ) {
 	if ( made.play.playing ) {
 
 		if ( gui::button ( ui, made.play.paused ? "Resume" : "Pause" ) )
-			made.play.paused = !made.play.paused;
+			shell_act ( made, made.play.paused ? "play_pause paused=false" : "play_pause" );
 
 		if ( made.play.paused && gui::button ( ui, "Step" ) )
-			shell_play_ticks ( made, 1 );
+			shell_act ( made, "play_step" );
 
 		if ( gui::button ( ui, "Stop" ) )
 			shell_play ( made, false );
@@ -138,8 +140,10 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	made.status = done.message;
 
-	if ( done.fine && !done.value.empty ( ) )
-		made.selected = actions_id ( done.value.get ( ) );
+	uint64_t picked = done.fine && done.value.starts ( "@" ) ? actions_id ( done.value.get ( ) ) : 0;
+
+	if ( picked )
+		made.selected = picked;
 
 	if ( made.selected && made.doc && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
@@ -160,27 +164,13 @@ void workshop::shell_play ( shell& made, bool on ) {
 	if ( !on ) {
 
 		shell_capture ( made, false );
-		play::play_stop ( made.play );
-		made.at->playing = false;
-		made.status = stock::text ( "Stopped; the scene is as it was" );
+		shell_act ( made, "play_stop" );
 
 		return;
 
 	}
 
-	if ( !made.doc )
-		return;
-
-	if ( play::play_start ( made.play, *made.doc->in, made.modules ) ) {
-
-		made.at->playing = true;
-		made.status = stock::text ( "Playing a copy of the scene" );
-
-	} else {
-
-		made.status = made.play.problem;
-
-	}
+	shell_act ( made, "play_start" );
 
 }
 

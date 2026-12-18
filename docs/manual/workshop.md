@@ -75,7 +75,7 @@ A change that cannot be made (an unknown entity, type or field, a value of the w
 
 ## Actions
 
-Every operation is an action, defined once in `src/workshop/actions`: a name (`entity_create`), a title, a sentence on what it does, a menu place, a default shortcut, finder keywords, what it needs (an open scene, a selection, play stopped, an open project), typed arguments, and a run function. Running one checks its needs and arguments, opens one journal step titled after the action and named after who ran it, runs it, and keeps the step only if it succeeded.
+Every operation is an action, defined once in `src/workshop/actions`: a name (`entity_create`), a title, a sentence on what it does, a menu place, a default shortcut, finder keywords, what it needs (an open scene, a selection, play stopped, an open project, a place to play, the game playing), typed arguments, and a run function. Running one checks its needs and arguments, opens one journal step titled after the action and named after who ran it, runs it, and keeps the step only if it succeeded.
 
 | Argument kind | Takes |
 | --- | --- |
@@ -97,7 +97,31 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, `game_ship`. `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, and `game_ship`. `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+
+## Play tools
+
+The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/workshop/playing`), so an MCP client can do everything the buttons do and more. None of them is a step of the scene. They need a place to play, which the editor and `lathe --mcp` have and `lathe do` does not.
+
+| Action | Does |
+| --- | --- |
+| `play_start [paused=true]` | Copies the scene into a play world with the game's code. The editor's window runs it at 60 ticks a second unless paused; without a window, ticks run only when stepped |
+| `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
+| `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
+| `play_read id=@id` | Returns the entity from the play world, every saved component written as in scene files |
+| `play_status` | Stopped, or the tick, paused or not, the entity count and the world hash |
+| `play_pause [paused=false]` | Pauses, or lets it go on |
+| `play_stop` | Throws the play world away; the scene is as it was |
+
+An agent builds a level with the editing actions, then plays it:
+
+```
+lathe: Claude Code ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0
+lathe: Claude Code ran lathe_play_hold action=move ticks=60 x=1: holding move for 60 ticks
+lathe: Claude Code ran lathe_play_step ticks=120: tick 120
+lathe: Claude Code ran lathe_play_status: paused at tick 120, 6 entities
+lathe: Claude Code ran lathe_play_stop: stopped; the scene is as it was
+```
 
 ```
 lathe do level.scene entity_create
@@ -110,6 +134,7 @@ set
 
 ```
 lathe --mcp --scene level.scene [--module samples/ember/module]
+lathe --mcp --project samples/ember/project/ember.project
 ```
 
 serves the Model Context Protocol on standard input and output, one JSON-RPC message per line, with no window (`src/workshop/mcp`, `src/program/serving`). It answers `initialize` (following the client's protocol version and offering tools), `ping`, `tools/list` (every action, with the schemas `lathe tools` prints) and `tools/call`. A call runs its action exactly as the command door does: arguments are checked, the change is one journal step, and a refusal comes back as a tool result with `isError` and the reason. After each change the scene file is saved.
@@ -126,4 +151,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

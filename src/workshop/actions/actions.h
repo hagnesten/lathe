@@ -6,11 +6,14 @@
 #include "stock/formats/json/json.h"
 #include "workshop/journal/journal.h"
 #include "workshop/project/project.h"
+#include "play/session/session.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
 #define ACTION_NEEDS_STOPPED 0x04u
 #define ACTION_NEEDS_PROJECT 0x08u
+#define ACTION_NEEDS_PLAYING 0x10u
+#define ACTION_NEEDS_PLAY_WORLD 0x20u
 #define ACTION_TOOL_PREFIX "lathe_"
 #define ACTION_FOUND_MOST 32
 
@@ -56,6 +59,8 @@ namespace workshop {
 		bool playing = false;
 		stock::text actor;
 		const project* game = nullptr;
+		play::play_state* play = nullptr;
+		const stock::list < code::module_entry >* modules = nullptr;
 
 	};
 

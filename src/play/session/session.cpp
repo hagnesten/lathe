@@ -4,6 +4,7 @@
 #include "input/maps/maps.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
 
 play::play_state::~play_state ( ) {
 
@@ -99,6 +100,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
 
 		input::actions_sample ( state.controls, state.player, now ? *now : idle );
+		play_apply_holds ( state );
 		input::actions_fill ( state.controls, state.player, given );
 
 		if ( place )
@@ -117,6 +119,69 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 	state.ticks++;
 
 	return true;
+
+}
+
+bool play::play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why ) {
+
+	if ( !state.controlled ) {
+
+		why = stock::text ( "the game has no action file, so it has no actions to hold" );
+
+		return false;
+
+	}
+
+	int32_t found = input::actions_find ( state.controls, name );
+
+	if ( found == ACTIONS_NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "the action file has no action named " ).add ( name ).get ( ) );
+
+		return false;
+
+	}
+
+	play_hold made;
+
+	made.action = found;
+	made.until = state.ticks + ( ticks > 0 ? ticks : 1 );
+	made.x = x;
+	made.y = y;
+	state.holds.push ( made );
+
+	return true;
+
+}
+
+void play::play_apply_holds ( play_state& state ) {
+
+	for ( int32_t h = 0; h < state.holds.count ( ); h++ ) {
+
+		play_hold& one = state.holds [ h ];
+
+		if ( state.ticks >= one.until || one.action < 0 || one.action >= state.player.values.count ( ) )
+			continue;
+
+		input::action_value& value = state.player.values [ one.action ];
+
+		value.pressed = value.pressed || !one.started;
+		value.held = true;
+		value.released = false;
+		value.raw = true;
+		value.x = one.x;
+		value.y = one.y;
+		one.started = true;
+
+	}
+
+	stock::list < play_hold > kept;
+
+	for ( const play_hold& one : state.holds )
+		if ( state.ticks + 1 < one.until )
+			kept.push ( one );
+
+	state.holds = stock::move ( kept );
 
 }
 
@@ -157,5 +222,6 @@ void play::play_stop ( play_state& state ) {
 	state.in = nullptr;
 	state.playing = false;
 	state.paused = false;
+	state.holds.clear ( );
 
 }

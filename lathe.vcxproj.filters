@@ -1042,6 +1042,9 @@
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\playing_tests">
+      <UniqueIdentifier>{C8EC059A-CB71-E237-654B-5695F6FCC0F2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\png_tests">
       <UniqueIdentifier>{71AB0460-C4AE-38E3-1563-F57CE9533EDD}</UniqueIdentifier>
     </Filter>
@@ -1161,6 +1164,9 @@
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\playing">
+      <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
@@ -2034,6 +2040,9 @@
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\playing_tests\playing_tests.cpp">
+      <Filter>src\tests\playing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\png_tests\png_tests.cpp">
       <Filter>src\tests\png_tests</Filter>
     </ClCompile>
@@ -2150,6 +2159,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\playing\playing.cpp">
+      <Filter>src\workshop\playing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
@@ -3089,6 +3101,9 @@
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\playing_tests\playing_tests.h">
+      <Filter>src\tests\playing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\png_tests\png_tests.h">
       <Filter>src\tests\png_tests</Filter>
     </ClInclude>
@@ -3205,6 +3220,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\playing\playing.h">
+      <Filter>src\workshop\playing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>

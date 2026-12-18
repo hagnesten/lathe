@@ -15,6 +15,16 @@
 
 namespace play {
 
+	struct play_hold {
+
+		int32_t action = 0;
+		int64_t until = 0;
+		float x = 1.0f;
+		float y = 0.0f;
+		bool started = false;
+
+	};
+
 	struct play_state {
 
 		world::world* in = nullptr;
@@ -27,6 +37,7 @@ namespace play {
 		input::action_map controls;
 		input::action_player player;
 		bool controlled = false;
+		stock::list < play_hold > holds;
 
 		play_state ( ) = default;
 
@@ -43,6 +54,10 @@ namespace play {
 	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
 
 	bool play_tick ( play_state& state, const input::device_frame* now );
+
+	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why );
+
+	void play_apply_holds ( play_state& state );
 
 	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time );
 

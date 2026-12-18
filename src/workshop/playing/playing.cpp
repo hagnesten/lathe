@@ -1,0 +1,258 @@
+#include "workshop/playing/playing.h"
+#include "world/lines/lines.h"
+#include "world/snapshots/snapshots.h"
+#include "stock/formats/lines/lines.h"
+#include "stock/numbers/parsing/parsing.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::playing_register ( action_registry& registry ) {
+
+	stock::text why;
+	stock::list < action_argument > none;
+	stock::list < action_argument > start;
+	stock::list < action_argument > pause;
+	stock::list < action_argument > step;
+	stock::list < action_argument > hold;
+	stock::list < action_argument > read;
+
+	start.push ( actions_argument ( "paused", argument_kind::TRUTH, "true to start paused at tick 0", false, "false" ) );
+	pause.push ( actions_argument ( "paused", argument_kind::TRUTH, "true to pause, false to go on", false, "true" ) );
+	step.push ( actions_argument ( "ticks", argument_kind::WHOLE, "How many ticks to run, at 60 a second", false, "1" ) );
+	step [ 0 ].least = 1.0;
+	step [ 0 ].most = PLAYING_STEPS_MOST;
+	hold.push ( actions_argument ( "action", argument_kind::TEXT, "The action's name in the game's action file", true, nullptr ) );
+	hold.push ( actions_argument ( "ticks", argument_kind::WHOLE, "How many of the coming ticks to hold it for", false, "1" ) );
+	hold.push ( actions_argument ( "x", argument_kind::NUMBER, "Across, -1 to 1, for a stick or an axis", false, "1" ) );
+	hold.push ( actions_argument ( "y", argument_kind::NUMBER, "Up, -1 to 1, for a stick", false, "0" ) );
+	hold [ 1 ].least = 1.0;
+	hold [ 1 ].most = PLAYING_STEPS_MOST;
+	hold [ 2 ].least = -1.0;
+	hold [ 2 ].most = 1.0;
+	hold [ 3 ].least = -1.0;
+	hold [ 3 ].most = 1.0;
+	read.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+
+	action_definition made;
+
+	made.journaled = false;
+	made.name = stock::text ( "play_start" );
+	made.title = stock::text ( "Play" );
+	made.description = stock::text ( "Copies the scene into a play world with the game's code and starts it. The editor's window runs it at 60 ticks a second unless it is paused; without a window, ticks run only when stepped." );
+	made.menu = stock::text ( "Play/Play" );
+	made.shortcut = stock::text ( "Ctrl+P" );
+	made.keywords = stock::text ( "run start test game" );
+	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PLAY_WORLD;
+	made.arguments = start;
+	made.run = playing_start;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_stop" );
+	made.title = stock::text ( "Stop" );
+	made.description = stock::text ( "Throws the play world away; the scene is as it was before Play." );
+	made.menu = stock::text ( "Play/Stop" );
+	made.shortcut = stock::text ( "" );
+	made.keywords = stock::text ( "end quit halt" );
+	made.needs = ACTION_NEEDS_PLAYING;
+	made.arguments = none;
+	made.run = playing_stop;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_pause" );
+	made.title = stock::text ( "Pause" );
+	made.description = stock::text ( "Pauses the game, or lets it go on with paused=false." );
+	made.menu = stock::text ( "Play/Pause" );
+	made.keywords = stock::text ( "resume hold freeze" );
+	made.arguments = pause;
+	made.run = playing_pause;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_step" );
+	made.title = stock::text ( "Step" );
+	made.description = stock::text ( "Runs the game for some ticks, with any held actions, and returns the world's hash." );
+	made.menu = stock::text ( "Play/Step" );
+	made.keywords = stock::text ( "tick advance frame" );
+	made.arguments = step;
+	made.run = playing_step;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_hold" );
+	made.title = stock::text ( "Hold action" );
+	made.description = stock::text ( "Holds one of the game's actions for the coming ticks, as if a player pressed it; x and y aim a stick." );
+	made.menu = stock::text ( "Play/Hold action" );
+	made.keywords = stock::text ( "input press key button send" );
+	made.arguments = hold;
+	made.run = playing_hold;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_read" );
+	made.title = stock::text ( "Read entity" );
+	made.description = stock::text ( "Returns an entity of the play world with every saved component, written as in scene files." );
+	made.menu = stock::text ( "Play/Read entity" );
+	made.keywords = stock::text ( "inspect state value world" );
+	made.arguments = read;
+	made.run = playing_read;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_status" );
+	made.title = stock::text ( "Play status" );
+	made.description = stock::text ( "Says whether the game plays, its tick, whether it is paused, how many entities it has, and its world hash." );
+	made.menu = stock::text ( "Play/Status" );
+	made.keywords = stock::text ( "tick state hash running" );
+	made.needs = ACTION_NEEDS_PLAY_WORLD;
+	made.arguments = none;
+	made.run = playing_status;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::playing_start ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !play::play_start ( *at.play, *at.doc->in, *at.modules ) ) {
+
+		out.message = at.play->problem;
+
+		return false;
+
+	}
+
+	const char* paused = given.get ( "paused" );
+
+	at.play->paused = paused && stock::text ( paused ) == "true";
+	at.playing = true;
+	out.message = stock::text ( at.play->paused ? "playing a copy of the scene, paused at tick 0" : "playing a copy of the scene" );
+
+	return true;
+
+}
+
+bool workshop::playing_stop ( action_context& at, const action_values& given, action_result& out ) {
+
+	play::play_stop ( *at.play );
+	at.playing = false;
+	out.message = stock::text ( "stopped; the scene is as it was" );
+
+	return true;
+
+}
+
+bool workshop::playing_pause ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* wanted = given.get ( "paused" );
+
+	at.play->paused = !wanted || !( stock::text ( wanted ) == "false" );
+	out.message = stock::text ( stock::writer ( ).add ( at.play->paused ? "paused at tick " : "going on from tick " ).number ( at.play->ticks ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_step ( action_context& at, const action_values& given, action_result& out ) {
+
+	int64_t ticks = playing_whole ( given.get ( "ticks" ) );
+
+	for ( int64_t i = 0; i < ticks; i++ ) {
+
+		if ( !play::play_tick ( *at.play, nullptr ) ) {
+
+			at.play->paused = true;
+			out.message = stock::text ( stock::writer ( ).add ( "the game stopped at tick " ).number ( at.play->ticks ).add ( ": " ).add ( at.play->problem ).get ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "tick " ).number ( at.play->ticks ).get ( ) );
+	out.value = playing_hash ( *at.play->in );
+
+	return true;
+
+}
+
+bool workshop::playing_hold ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text why;
+	int64_t ticks = playing_whole ( given.get ( "ticks" ) );
+
+	if ( !play::play_hold_action ( *at.play, given.get ( "action" ), static_cast < int32_t > ( ticks ), playing_real ( given.get ( "x" ) ), playing_real ( given.get ( "y" ) ), why ) ) {
+
+		out.message = why;
+
+		return false;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "holding " ).add ( given.get ( "action" ) ).add ( " for " ).number ( ticks ).add ( ticks == 1 ? " tick" : " ticks" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_read ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = world::scenes_find ( *at.play->in, id );
+
+	if ( !one.valid ( ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "the play world has no entity @" ).natural ( id ).get ( ) );
+
+		return false;
+
+	}
+
+	stock::lines_writer written;
+
+	world::scene_write_entity ( *at.play->in, one, written );
+	out.message = stock::text ( stock::writer ( ).add ( "read at tick " ).number ( at.play->ticks ).get ( ) );
+	out.value = stock::text ( written.out.get ( ), written.out.size ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_status ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.play->playing || !at.play->in ) {
+
+		out.message = stock::text ( "stopped" );
+
+		return true;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( at.play->paused ? "paused at tick " : "playing, tick " ).number ( at.play->ticks ).add ( ", " ).number ( world::world_count ( *at.play->in ) ).add ( " entities" ).get ( ) );
+	out.value = playing_hash ( *at.play->in );
+
+	return true;
+
+}
+
+int64_t workshop::playing_whole ( const char* given ) {
+
+	int64_t number = 1;
+
+	if ( given )
+		stock::scan_number ( given, stock::length ( given ), number );
+
+	return number;
+
+}
+
+float workshop::playing_real ( const char* given ) {
+
+	double number = 0.0;
+
+	if ( given )
+		stock::scan_real ( given, stock::length ( given ), number );
+
+	return static_cast < float > ( number );
+
+}
+
+stock::text workshop::playing_hash ( const world::world& in ) {
+
+	return stock::text ( stock::writer ( ).hex ( world::snapshot_hash ( in ), 16 ).get ( ) );
+
+}

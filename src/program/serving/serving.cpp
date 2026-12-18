@@ -3,6 +3,7 @@
 #include "program/doing/doing.h"
 #include "workshop/mcp/mcp.h"
 #include "os/process/console/console.h"
+#include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
 
@@ -17,6 +18,32 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 		doing_close ( state );
 
 		return 1;
+
+	}
+
+	play::play_state* play = stock::create < play::play_state > ( stock::memory_tag::EDITOR );
+	stock::list < code::module_entry > modules;
+
+	for ( code::live_module* one : state.live->modules )
+		modules.push ( one->loaded->entry );
+
+	state.at.play = play;
+	state.at.modules = &modules;
+
+	if ( state.at.game && !state.opened.actions.empty ( ) ) {
+
+		stock::list < uint8_t > bytes;
+		stock::text why;
+		stock::text path = workshop::project_path ( state.opened, state.opened.actions );
+
+		if ( os::file_load ( path, bytes ) != os::file_error::NONE || !play::play_controls ( *play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) ) {
+
+			stock::writer note;
+
+			note.add ( "lathe: the action file " ).add ( path ).add ( " was not read" ).add ( why.empty ( ) ? "" : ": " ).add ( why ).letter ( '\n' );
+			os::console_error ( note.get ( ), note.size ( ) );
+
+		}
 
 	}
 
@@ -65,7 +92,12 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 					stock::writer note;
 					stock::text why;
 
-					note.add ( "lathe: " ).add ( line.actor ).add ( " ran " ).add ( line.tool ).letter ( ' ' ).add ( line.summary ).add ( line.fine ? ": " : ": refused, " ).add ( line.result ).letter ( '\n' );
+					note.add ( "lathe: " ).add ( line.actor ).add ( " ran " ).add ( line.tool );
+
+					if ( !line.summary.empty ( ) )
+						note.letter ( ' ' ).add ( line.summary );
+
+					note.add ( line.fine ? ": " : ": refused, " ).add ( line.result ).letter ( '\n' );
 
 					if ( !doing_save ( state, why ) )
 						note.add ( "lathe: " ).add ( why ).letter ( '\n' );
@@ -95,6 +127,8 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	stock::release ( chunk );
+	stock::destroy ( play );
+	state.at.play = nullptr;
 	doing_close ( state );
 
 	return 0;
