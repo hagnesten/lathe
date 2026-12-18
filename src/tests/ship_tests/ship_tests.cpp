@@ -1,5 +1,6 @@
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "os/process/subsystem/subsystem.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
 #include "ship/manifest/manifest.h"
@@ -120,6 +121,7 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 		complete = complete && os::file_exists ( file );
 
 	report.expect ( complete && os::file_exists ( stock::path_join ( asked.out, "Mover.exe" ) ) && os::file_exists ( stock::path_join ( asked.out, "game.dll" ) ), "the bundle holds the player, the module, the scene, the action file and the game" );
+	report.expect ( os::subsystem_of ( stock::path_join ( asked.out, "Mover.exe" ) ) == SUBSYSTEM_WINDOWED, "the game is a windowed program, so no console opens beside it" );
 
 	{
 

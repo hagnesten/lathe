@@ -18,6 +18,9 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "os/process/console/console.h"
+#include "os/process/subsystem/subsystem.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 
 const char* program::option_value ( const stock::list < stock::text >& arguments, const char* name ) {
 
@@ -62,6 +65,19 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !beside.empty ( ) )
 		return running_run ( beside, arguments );
+
+	if ( arguments.count ( ) <= 1 ) {
+
+		stock::list < stock::text > opening = arguments;
+
+		opening.push ( stock::text ( "--editor" ) );
+
+		return editing_run ( opening );
+
+	}
+
+	if ( option_value ( arguments, "--console-copy" ) )
+		return console_copy ( stock::text ( option_value ( arguments, "--console-copy" ) ) );
 
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "ship" )
 		return shipping_run ( arguments );
@@ -116,9 +132,37 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe reflect <module> <files...>  check game code and write its registration [--out file.cpp]\n  lathe build <module> <files...>    build game code into a module [--out folder] [--release]\n  lathe do <scene> <action> [a=b]    run an editor action on a scene file [--module folder]\n  lathe tools                        list every action as an MCP tool\n  lathe --mcp [--scene file]         serve every action over MCP on standard input and output\n  lathe --editor [--project file]    open the editor [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH]\n  lathe ship --project <file>        ship a game as a folder that runs on its own [--out folder]\n  lathe ship <name> --scene <file>   the same without a project --module folder [--actions file] [--window WxH]\n  lathe --run <file.game>            run a shipped game [--check ticks]\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --play ember                 play Ember, the first sample game [--pilot] [--record file] [--replay file]\n  lathe --version                    print the version\n" );
+		out.add ( "\nusage:\n  lathe                              open the editor\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe reflect <module> <files...>  check game code and write its registration [--out file.cpp]\n  lathe build <module> <files...>    build game code into a module [--out folder] [--release]\n  lathe do <scene> <action> [a=b]    run an editor action on a scene file [--module folder]\n  lathe tools                        list every action as an MCP tool\n  lathe --mcp [--scene file]         serve every action over MCP on standard input and output\n  lathe --editor [--project file]    open the editor [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH]\n  lathe ship --project <file>        ship a game as a folder that runs on its own [--out folder]\n  lathe ship <name> --scene <file>   the same without a project --module folder [--actions file] [--window WxH]\n  lathe --run <file.game>            run a shipped game [--check ticks]\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --play ember                 play Ember, the first sample game [--pilot] [--record file] [--replay file]\n  lathe --version                    print the version\n\nlathe.exe is the windowed program and lathe.com the same program for terminals.\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
+
+	return 0;
+
+}
+
+int32_t program::console_copy ( const stock::text& to ) {
+
+	stock::text self;
+	stock::text why;
+	stock::writer said;
+
+	if ( os::program_path ( self ) != os::file_error::NONE || os::file_copy ( self, to, true ) != os::file_error::NONE ) {
+
+		said.add ( "cannot copy the program to " ).add ( to ).letter ( '\n' );
+		os::console_error ( said.get ( ), said.size ( ) );
+
+		return 1;
+
+	}
+
+	if ( !os::subsystem_set ( to, false, why ) ) {
+
+		said.add ( why ).letter ( '\n' );
+		os::console_error ( said.get ( ), said.size ( ) );
+
+		return 1;
+
+	}
 
 	return 0;
 

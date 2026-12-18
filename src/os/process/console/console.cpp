@@ -3,6 +3,19 @@
 
 void os::console_begin ( ) {
 
+	if ( !GetStdHandle ( WIN32_STD_OUTPUT ) && AttachConsole ( WIN32_PARENT_CONSOLE ) ) {
+
+		void* shown = CreateFileW ( L"CONOUT$", WIN32_GENERIC_READ | WIN32_GENERIC_WRITE, WIN32_SHARE_READ | WIN32_SHARE_WRITE, nullptr, WIN32_OPEN_EXISTING, 0, nullptr );
+
+		if ( shown && shown != reinterpret_cast < void* > ( -1ll ) ) {
+
+			SetStdHandle ( WIN32_STD_OUTPUT, shown );
+			SetStdHandle ( WIN32_STD_ERROR, shown );
+
+		}
+
+	}
+
 	SetConsoleOutputCP ( WIN32_CODE_PAGE_UTF8 );
 
 }

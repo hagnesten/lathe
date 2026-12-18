@@ -3,6 +3,7 @@
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/process/subsystem/subsystem.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -65,6 +66,11 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 
 	if ( !ship_copy ( made.library, asked.out, game.module, result ) || !ship_copy ( asked.program, asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ), result ) )
 		return false;
+
+	stock::text marked;
+
+	if ( !os::subsystem_set ( stock::path_join ( asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ) ), true, marked ) )
+		return ship_fail ( result, "cannot make the game a windowed program: ", marked );
 
 	if ( asked.scene_text.empty ( ) ) {
 

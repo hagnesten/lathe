@@ -156,6 +156,7 @@
     <ClCompile Include="src\os\process\library\library.cpp" />
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp" />
     <ClCompile Include="src\os\process\spawn\spawn.cpp" />
+    <ClCompile Include="src\os\process\subsystem\subsystem.cpp" />
     <ClCompile Include="src\os\start\runtime\runtime.cpp" />
     <ClCompile Include="src\os\threading\address_wait\address_wait.cpp" />
     <ClCompile Include="src\os\threading\events\events.cpp" />
@@ -536,6 +537,7 @@
     <ClInclude Include="src\os\process\library\library.h" />
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h" />
     <ClInclude Include="src\os\process\spawn\spawn.h" />
+    <ClInclude Include="src\os\process\subsystem\subsystem.h" />
     <ClInclude Include="src\os\start\runtime\runtime.h" />
     <ClInclude Include="src\os\threading\address_wait\address_wait.h" />
     <ClInclude Include="src\os\threading\events\events.h" />

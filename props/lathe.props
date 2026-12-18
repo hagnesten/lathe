@@ -48,11 +48,15 @@
       <RandomizedBaseAddress>true</RandomizedBaseAddress>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <GenerateDebugInformation Condition="'$(lathe_symbols)'=='true'">true</GenerateDebugInformation>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <EntryPointSymbol>start</EntryPointSymbol>
       <StackReserveSize>8388608</StackReserveSize>
       <StackCommitSize>65536</StackCommitSize>
     </Link>
+    <PostBuildEvent>
+      <Command>"$(TargetPath)" --console-copy "$(OutDir)lathe.com"</Command>
+      <Message>Making lathe.com, the console copy of lathe.exe</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
 
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">

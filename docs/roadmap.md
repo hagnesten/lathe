@@ -10,6 +10,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | 3 | Editor shell, viewport, hierarchy, inspector, content, undo, play in editor, actions, MCP, project hub, ship | A 2D game made in the editor and shipped | In progress |
 | 4 | All of 2D: tiles, sprite and bone animation, 2D physics, 2D light and global light, pixel pipeline, makers, 2D importers, grain | A platformer with its level editor inside, and a falling-sand roguelite | Not started |
 | 5 | 3D core: import, materials, lights, shadows, animation, 3D physics, navigation, AI, spatial sound, post; the 2D and 3D mix | A pixel action RPG lit by 3D lights | Not started |
+| 5b | Lathe's own C++ compiler and linker, replacing clang and lld for game code and then for the engine | Every sample built without clang or lld, ticks identical | Not started |
 | 6 | Big renderer: virtual geometry, virtual shadows, global light, ray tracing, upscaler, path tracer and baker, effects graph, water, sky, terrain, stylized | An open-world vista inside budget | Not started |
 | 7 | Worlds: streaming, large worlds, placement, voxels, sculpt volumes, living terrain, cloth, fluids, vehicles, crowds, portals, nested scenes, motion matching, sequencer | An adventure, a racer, a destruction sandbox and a portal puzzle | Not started |
 | 8 | Online: transport, replication, prediction, rollback, lockstep, servers, voice, join codes; live collaboration and the MCP activity feed | A fighting game, a strategy skirmish and an arena shooter | Not started |

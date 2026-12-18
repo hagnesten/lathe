@@ -99,7 +99,7 @@ bool workshop::starter_make ( const stock::text& folder, const stock::text& name
 		"\tfor ( auto [ at, who ] : players ) {\n"
 		"\n"
 		"\t\tat.value.x += static_cast < double > ( given.move.x * who.speed ) * now.step;\n"
-		"\t\tat.value.y += static_cast < double > ( given.move.y * who.speed ) * now.step;\n"
+		"\t\tat.value.y -= static_cast < double > ( given.move.y * who.speed ) * now.step;\n"
 		"\n"
 		"\t}\n"
 		"\n"

@@ -508,6 +508,9 @@
     <Filter Include="src\os\process\spawn">
       <UniqueIdentifier>{88EE8B05-A9D6-71D3-EF12-F1C4A795E37B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\subsystem">
+      <UniqueIdentifier>{E419CF2E-5CFB-5308-8BB0-EAB573329818}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\start">
       <UniqueIdentifier>{225434FA-EBBF-11F9-B4C6-961938A2D46D}</UniqueIdentifier>
     </Filter>
@@ -1764,6 +1767,9 @@
     <ClCompile Include="src\os\process\spawn\spawn.cpp">
       <Filter>src\os\process\spawn</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\process\subsystem\subsystem.cpp">
+      <Filter>src\os\process\subsystem</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\start\runtime\runtime.cpp">
       <Filter>src\os\start\runtime</Filter>
     </ClCompile>
@@ -2899,6 +2905,9 @@
     </ClInclude>
     <ClInclude Include="src\os\process\spawn\spawn.h">
       <Filter>src\os\process\spawn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\process\subsystem\subsystem.h">
+      <Filter>src\os\process\subsystem</Filter>
     </ClInclude>
     <ClInclude Include="src\os\start\runtime\runtime.h">
       <Filter>src\os\start\runtime</Filter>

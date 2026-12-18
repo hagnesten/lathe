@@ -14,4 +14,6 @@ namespace program {
 
 	int32_t run ( const stock::list < stock::text >& arguments );
 
+	int32_t console_copy ( const stock::text& to );
+
 }

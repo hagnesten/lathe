@@ -8,7 +8,7 @@ void glean::rules_move ( lathe::query < lathe::position&, const lathe::scale&, c
 		return;
 
 	float move_x = lathe::clamp ( given.move.x, -1.0f, 1.0f );
-	float move_y = lathe::clamp ( given.move.y, -1.0f, 1.0f );
+	float move_y = -lathe::clamp ( given.move.y, -1.0f, 1.0f );
 	float length = lathe::sqrt ( move_x * move_x + move_y * move_y );
 
 	if ( length > 1.0f ) {

@@ -17,7 +17,7 @@ An action map (`input::action_map`) holds named contexts and actions. Each actio
 | `pad south` | A pad button, by the pad layer's names |
 | `axis right_trigger` | A pad axis |
 | `pair "Left" "Right"` | Two keys as an axis from -1 to 1 |
-| `keys "A" "D" "W" "S"` | Four keys (left, right, up, down) as a stick, kept to length one |
+| `keys "A" "D" "W" "S"` | Four keys (left, right, up, down) as a stick, kept to length one. Like every stick it counts down the screen as positive y, so up gives -1; a game whose world counts up, as Lathe's 2D scenes do, moves by minus the stick's y |
 | `stick left_x left_y` | Two pad axes as a stick |
 | `buttons dpad_left dpad_right dpad_up dpad_down` | Four pad buttons as a stick |
 

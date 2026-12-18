@@ -103,7 +103,7 @@ void tests::glean_ships_and_gathers ( check& report ) {
 		if ( hero.valid ( ) )
 			stock::bytes_copy ( start, world::world_read ( *played.play.in, hero, played.play.in->types.position ), 24 );
 
-		play::play_hold_action ( played.play, "move", 120, 0.0f, 1.0f, why );
+		play::play_hold_action ( played.play, "move", 120, 0.0f, -1.0f, why );
 		ship::player_ticks ( played, 121, nullptr );
 		glean_tally ( *played.play.in, taken, left );
 		report.expect ( taken == 2 && left == 6, "holding up gathers the two coins above the player" );

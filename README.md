@@ -52,7 +52,7 @@ msbuild lathe.vcxproj /p:Configuration=Debug /p:Platform=x64
 msbuild lathe.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
-The result is `build\debug\windows\lathe.exe` or `build\release\windows\lathe.exe`. Release builds have no debug information.
+The result is `build\debug\windows\lathe.exe` or `build\release\windows\lathe.exe`, a windowed program that opens the editor with no console beside it, and `lathe.com` next to it, the same program for terminals; typing `lathe` in a terminal runs `lathe.com`. Release builds have no debug information.
 
 ## Run
 
