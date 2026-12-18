@@ -182,10 +182,12 @@
     <ClCompile Include="src\stock\formats\lines\lines.cpp" />
     <ClCompile Include="src\stock\formats\xml\xml.cpp" />
     <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
+    <ClCompile Include="src\stock\math\fixed\fixed.cpp" />
     <ClCompile Include="src\stock\math\half\half.cpp" />
     <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp" />
     <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp" />
     <ClCompile Include="src\stock\math\matrices\matrices.cpp" />
+    <ClCompile Include="src\stock\math\positions\positions.cpp" />
     <ClCompile Include="src\stock\math\quaternions\quaternions.cpp" />
     <ClCompile Include="src\stock\math\roots\roots.cpp" />
     <ClCompile Include="src\stock\math\scalar\scalar.cpp" />
@@ -440,10 +442,12 @@
     <ClInclude Include="src\stock\formats\xml\xml.h" />
     <ClInclude Include="src\stock\math\double_double\double_double.h" />
     <ClInclude Include="src\stock\math\exponential\exponential.h" />
+    <ClInclude Include="src\stock\math\fixed\fixed.h" />
     <ClInclude Include="src\stock\math\half\half.h" />
     <ClInclude Include="src\stock\math\hyperbolic\hyperbolic.h" />
     <ClInclude Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.h" />
     <ClInclude Include="src\stock\math\matrices\matrices.h" />
+    <ClInclude Include="src\stock\math\positions\positions.h" />
     <ClInclude Include="src\stock\math\quaternions\quaternions.h" />
     <ClInclude Include="src\stock\math\roots\roots.h" />
     <ClInclude Include="src\stock\math\scalar\scalar.h" />

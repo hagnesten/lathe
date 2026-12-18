@@ -673,6 +673,9 @@
     <Filter Include="src\stock\math\exponential">
       <UniqueIdentifier>{943EA811-EFA3-4148-8972-F2F00531C29C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math\fixed">
+      <UniqueIdentifier>{4EA30002-FFAA-B7BB-044A-B84D90921C5B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math\half">
       <UniqueIdentifier>{08DD7AE3-17F1-0686-11BF-F21DD814EEF8}</UniqueIdentifier>
     </Filter>
@@ -684,6 +687,9 @@
     </Filter>
     <Filter Include="src\stock\math\matrices">
       <UniqueIdentifier>{9C8E3D27-94A7-0295-AFBD-3B979A71A8E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\positions">
+      <UniqueIdentifier>{F01105BF-2AF0-0192-63F6-7217154D4095}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\math\quaternions">
       <UniqueIdentifier>{45F59CB5-1379-E859-6B2B-8A3E470DA775}</UniqueIdentifier>
@@ -1392,6 +1398,9 @@
     <ClCompile Include="src\stock\math\exponential\exponential.cpp">
       <Filter>src\stock\math\exponential</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\fixed\fixed.cpp">
+      <Filter>src\stock\math\fixed</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\half\half.cpp">
       <Filter>src\stock\math\half</Filter>
     </ClCompile>
@@ -1403,6 +1412,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\math\matrices\matrices.cpp">
       <Filter>src\stock\math\matrices</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\positions\positions.cpp">
+      <Filter>src\stock\math\positions</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\math\quaternions\quaternions.cpp">
       <Filter>src\stock\math\quaternions</Filter>
@@ -2162,6 +2174,9 @@
     <ClInclude Include="src\stock\math\exponential\exponential.h">
       <Filter>src\stock\math\exponential</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\fixed\fixed.h">
+      <Filter>src\stock\math\fixed</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\half\half.h">
       <Filter>src\stock\math\half</Filter>
     </ClInclude>
@@ -2173,6 +2188,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\math\matrices\matrices.h">
       <Filter>src\stock\math\matrices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\positions\positions.h">
+      <Filter>src\stock\math\positions</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\math\quaternions\quaternions.h">
       <Filter>src\stock\math\quaternions</Filter>

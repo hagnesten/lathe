@@ -156,6 +156,16 @@ A `transform` scales, then turns, then moves. `transform_matrix`, `transform_poi
 
 `space_vectors_measure_and_combine`, `space_matrices_follow_the_conventions`, `space_matrices_invert`, `space_quaternions_rotate_like_matrices`, `space_euler_angles_turn_yaw_pitch_roll`, `space_transforms_match_their_matrices`, `space_math_keeps_its_bits`.
 
+## 64-bit positions
+
+`stock/math/positions` has `vector2d` and `vector3d`: positions in doubles, for worlds larger than floats can hold. At 100,000 km from the origin a double still resolves a hundredth of a micrometer, where a float cannot tell a millimeter apart. The world keeps tick-side positions in these; everything near a camera or an origin works in floats through `relative ( point, origin )`, which subtracts in doubles before narrowing. `offset ( point, by )` moves a position by a float vector, `precise` and `rough` widen and narrow, and `dot`, `length`, `distance`, `normalize`, `lerp`, `cross` and `near` work as for floats.
+
+## Fixed point
+
+`stock::fixed` (`stock/math/fixed`) is a Q32.32 number in an `int64_t`: 32 whole bits with sign and 32 fraction bits, so steps of 2^-32 from about -2^31 to 2^31. `fixed_of` makes one from a whole number or a double (rounded to nearest, ties to even), `fixed_real` and `fixed_whole` read it back. `+` and `-` are exact; `*` and `/` round to the nearest step (the product through a 128-bit multiply, the quotient through a 128-by-64-bit long division written here, since there is no runtime division helper); `fixed_sqrt` rounds to nearest too. Everything saturates at the ends instead of wrapping, and dividing by zero gives the end with the dividend's sign. `fixed_floor`, `fixed_ceil`, `fixed_round` (halves up), `fixed_abs` and `fixed_lerp` complete it. Tests compare 20,000 random sums, products, quotients and roots with exact results.
+
+Tests: `space_positions_stay_precise_far_away`, `fixed_point_rounds_like_exact_arithmetic`.
+
 ## Elementary functions
 
 `sin`, `cos`, `sin_cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `log`, `log2`, `log10`, `pow`, `cbrt`, `hypot`, `sinh`, `cosh` and `tanh`, each for `float` and `double`. They are written here from exact IEEE operations, like everything else in this page, so a result has the same bits in Debug and Release and on every machine.

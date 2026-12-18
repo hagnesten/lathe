@@ -359,6 +359,61 @@ void tests::space_math_keeps_its_bits ( check& report ) {
 
 }
 
+void tests::space_positions_stay_precise_far_away ( check& report ) {
+
+	stock::vector3d far = { 1.0e8, -2.5e7, 3.0e6 };
+	stock::vector3d step = stock::offset ( far, { 0.001f, 0.0f, -0.002f } );
+	stock::vector3 seen = stock::relative ( step, far );
+
+	report.expect ( stock::abs ( seen.x - 0.001f ) < 1e-6f && stock::abs ( seen.z + 0.002f ) < 1e-6f, "a millimeter step a hundred thousand kilometers out survives" );
+
+	stock::vector3 lost = stock::rough ( step ) - stock::rough ( far );
+
+	report.expect ( lost.x == 0.0f, "where plain floats lose it" );
+	report.expect ( stock::precise ( stock::vector3 { 1.5f, 2.0f, -3.25f } ) == stock::vector3d { 1.5, 2.0, -3.25 } && stock::rough ( stock::vector3d { 1.5, 2.0, -3.25 } ) == stock::vector3 { 1.5f, 2.0f, -3.25f }, "widening and narrowing are exact for floats" );
+	report.expect ( stock::distance ( stock::vector3d { 0.0, 3.0, 0.0 }, stock::vector3d { 4.0, 0.0, 0.0 } ) == 5.0 && stock::near ( stock::normalize ( stock::vector3d { 0.0, 0.0, 2.0 } ), { 0.0, 0.0, 1.0 }, 0.0 ), "lengths and directions" );
+	report.expect ( stock::cross ( stock::vector3d { 1.0, 0.0, 0.0 }, stock::vector3d { 0.0, 1.0, 0.0 } ) == stock::vector3d { 0.0, 0.0, 1.0 } && stock::lerp ( far, step, 0.0 ) == far, "cross products and blends" );
+	report.expect ( stock::relative ( stock::vector2d { 5.0e9, 1.0 }, stock::vector2d { 5.0e9, 0.5 } ) == stock::vector2 { 0.0f, 0.5f }, "and in 2D" );
+
+}
+
+void tests::fixed_point_rounds_like_exact_arithmetic ( check& report ) {
+
+	report.expect ( stock::fixed_of ( 3 ).raw == 3ll << 32 && stock::fixed_of ( -2 ).raw == -2ll * FIXED_ONE && stock::fixed_real ( stock::fixed_of ( 1.25 ) ) == 1.25, "whole numbers and halves are exact" );
+	report.expect ( stock::fixed_of ( 1.5 ) * stock::fixed_of ( -2.25 ) == stock::fixed_of ( -3.375 ) && stock::fixed_of ( 7 ) / stock::fixed_of ( 2 ) == stock::fixed_of ( 3.5 ), "products and quotients of exact values are exact" );
+	report.expect ( stock::fixed_real ( stock::fixed_of ( 1 ) / stock::fixed_of ( 3 ) ) == 1431655765.0 / 4294967296.0 && stock::fixed_real ( stock::fixed_of ( 2 ) / stock::fixed_of ( 3 ) ) == 2863311531.0 / 4294967296.0, "quotients round to the nearest step" );
+	report.expect ( stock::fixed_of ( -1 ) / stock::fixed_of ( 3 ) == -( stock::fixed_of ( 1 ) / stock::fixed_of ( 3 ) ), "and are symmetric around zero" );
+	report.expect ( stock::fixed_sqrt ( stock::fixed_of ( 4 ) ) == stock::fixed_of ( 2 ) && stock::fixed_sqrt ( stock::fixed_of ( 2.25 ) ) == stock::fixed_of ( 1.5 ) && stock::fixed_sqrt ( stock::fixed_of ( -1 ) ).raw == 0, "square roots" );
+	report.expect ( stock::fixed_floor ( stock::fixed_of ( -1.25 ) ) == stock::fixed_of ( -2 ) && stock::fixed_ceil ( stock::fixed_of ( -1.25 ) ) == stock::fixed_of ( -1 ) && stock::fixed_round ( stock::fixed_of ( 2.5 ) ) == stock::fixed_of ( 3 ) && stock::fixed_whole ( stock::fixed_of ( -0.5 ) ) == -1, "floor, ceiling, rounding and the whole part" );
+	report.expect ( stock::fixed_of ( 2000000000 ) * stock::fixed_of ( 2000000000 ) == stock::fixed_raw ( FIXED_MOST ) && stock::fixed_of ( -1 ) / stock::fixed_of ( 0 ) == stock::fixed_raw ( FIXED_LEAST ) && stock::fixed_of ( 1.0e30 ) == stock::fixed_raw ( FIXED_MOST ), "overflow saturates instead of wrapping" );
+
+	stock::random_state random = stock::random_seeded ( 41 );
+	bool close = true;
+	double step = 1.0 / 4294967296.0;
+
+	for ( int32_t i = 0; i < 20000 && close; i++ ) {
+
+		stock::fixed a = stock::fixed_raw ( static_cast < int64_t > ( ( static_cast < uint64_t > ( stock::random_next ( random ) ) << 32 ) | stock::random_next ( random ) ) >> 22 );
+		stock::fixed b = stock::fixed_raw ( static_cast < int64_t > ( ( static_cast < uint64_t > ( stock::random_next ( random ) ) << 32 ) | stock::random_next ( random ) ) >> 22 );
+		double x = stock::fixed_real ( a );
+		double y = stock::fixed_real ( b );
+		double product = stock::fixed_real ( a * b );
+		double sum = stock::fixed_real ( a + b );
+
+		close = stock::abs ( sum - ( x + y ) ) <= step && stock::abs ( product - x * y ) <= step * 0.5 + stock::abs ( x * y ) * 1e-15;
+
+		if ( close && b.raw != 0 && stock::abs ( x / y ) < 1.0e9 )
+			close = stock::abs ( stock::fixed_real ( a / b ) - x / y ) <= step * 0.5 + stock::abs ( x / y ) * 1e-15;
+
+		if ( close && a.raw > 0 )
+			close = stock::abs ( stock::fixed_real ( stock::fixed_sqrt ( a ) ) - stock::sqrt ( x ) ) <= step * 0.5 + stock::sqrt ( x ) * 1e-15;
+
+	}
+
+	report.expect ( close, "random sums, products, quotients and roots land within half a step of the exact result" );
+
+}
+
 void tests::math_space_tests ( suite& into ) {
 
 	into.add ( "space_vectors_measure_and_combine", space_vectors_measure_and_combine );
@@ -368,5 +423,7 @@ void tests::math_space_tests ( suite& into ) {
 	into.add ( "space_euler_angles_turn_yaw_pitch_roll", space_euler_angles_turn_yaw_pitch_roll );
 	into.add ( "space_transforms_match_their_matrices", space_transforms_match_their_matrices );
 	into.add ( "space_math_keeps_its_bits", space_math_keeps_its_bits );
+	into.add ( "space_positions_stay_precise_far_away", space_positions_stay_precise_far_away );
+	into.add ( "fixed_point_rounds_like_exact_arithmetic", fixed_point_rounds_like_exact_arithmetic );
 
 }
