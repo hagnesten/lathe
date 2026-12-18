@@ -448,6 +448,12 @@ void world::types_builtin_components ( type_registry& registry ) {
 	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
 	types_add ( registry, stock::move ( input ), registry.input, why );
 
+	type_record entry = add ( "scene_entry", type_clock::TICK, 16, 8, registry.scene_entry );
+
+	entry.fields.push ( field_make ( "id", field_kind::UINT64, 0 ) );
+	entry.fields.push ( field_make ( "scene", field_kind::UINT32, 8 ) );
+	types_add ( registry, stock::move ( entry ), registry.scene_entry, why );
+
 	type_record view = add ( "view", type_clock::FRAME, 24, 8, registry.view );
 
 	view.role = type_role::RESOURCE;

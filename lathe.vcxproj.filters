@@ -979,6 +979,9 @@
     <Filter Include="src\tests\scene_tests">
       <UniqueIdentifier>{01A71A7D-6FBA-3F45-B731-326DB9AD3115}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\scenes_tests">
+      <UniqueIdentifier>{8428BA04-F258-6CD8-3FCC-E04CD18424BE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\schedule_tests">
       <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
     </Filter>
@@ -1083,6 +1086,9 @@
     </Filter>
     <Filter Include="src\world\resources">
       <UniqueIdentifier>{1B7E37F3-4708-B726-5AA2-9B71F2FC5D2E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\scenes">
+      <UniqueIdentifier>{1D046FBA-2FD3-7E2B-B86B-FEC506741ECA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\schedule">
       <UniqueIdentifier>{457D7C1A-4B51-6517-0ACB-BB9D10C60848}</UniqueIdentifier>
@@ -1842,6 +1848,9 @@
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp">
       <Filter>src\tests\scene_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp">
+      <Filter>src\tests\scenes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <Filter>src\tests\schedule_tests</Filter>
     </ClCompile>
@@ -1940,6 +1949,9 @@
     </ClCompile>
     <ClCompile Include="src\world\resources\resources.cpp">
       <Filter>src\world\resources</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\scenes\scenes.cpp">
+      <Filter>src\world\scenes</Filter>
     </ClCompile>
     <ClCompile Include="src\world\schedule\schedule.cpp">
       <Filter>src\world\schedule</Filter>
@@ -2774,6 +2786,9 @@
     <ClInclude Include="src\tests\scene_tests\scene_tests.h">
       <Filter>src\tests\scene_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\scenes_tests\scenes_tests.h">
+      <Filter>src\tests\scenes_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
       <Filter>src\tests\schedule_tests</Filter>
     </ClInclude>
@@ -2872,6 +2887,9 @@
     </ClInclude>
     <ClInclude Include="src\world\resources\resources.h">
       <Filter>src\world\resources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\scenes\scenes.h">
+      <Filter>src\world\scenes</Filter>
     </ClInclude>
     <ClInclude Include="src\world\schedule\schedule.h">
       <Filter>src\world\schedule</Filter>

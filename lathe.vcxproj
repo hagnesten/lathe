@@ -273,6 +273,7 @@
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
+    <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
@@ -306,6 +307,7 @@
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\replays\replays.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
+    <ClCompile Include="src\world\scenes\scenes.cpp" />
     <ClCompile Include="src\world\schedule\schedule.cpp" />
     <ClCompile Include="src\world\snapshots\snapshots.cpp" />
     <ClCompile Include="src\world\store\store.cpp" />
@@ -585,6 +587,7 @@
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
+    <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />
@@ -618,6 +621,7 @@
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />
+    <ClInclude Include="src\world\scenes\scenes.h" />
     <ClInclude Include="src\world\schedule\schedule.h" />
     <ClInclude Include="src\world\snapshots\snapshots.h" />
     <ClInclude Include="src\world\store\store.h" />

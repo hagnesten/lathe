@@ -9,6 +9,7 @@
 #include "world/world/world.h"
 
 #define SCENE_VERSION 1
+#define SCENE_NONE 0u
 
 namespace world {
 
@@ -25,7 +26,9 @@ namespace world {
 
 		const stock::lines_document* document = nullptr;
 		world* into = nullptr;
+		uint32_t scene = SCENE_NONE;
 		stock::table < uint64_t, entity > ids;
+		stock::table < uint64_t, entity > loaded;
 		stock::list < scene_link > links;
 		int32_t line = 0;
 		int32_t token = 0;
@@ -33,9 +36,28 @@ namespace world {
 
 	};
 
+	struct scene_place {
+
+		uint64_t key = 0;
+		entity one;
+
+	};
+
 	bool scene_saved ( const world& in, int32_t type );
 
 	void scene_write ( const world& in, stock::lines_writer& out );
+
+	void scene_write_scene ( const world& in, uint32_t scene, stock::lines_writer& out );
+
+	void scene_write_where ( const world& in, bool every, uint32_t scene, stock::lines_writer& out );
+
+	uint64_t scene_key ( const world& in, entity one );
+
+	uint32_t scene_of ( const world& in, entity one );
+
+	void scene_index ( const world& in, stock::table < uint64_t, entity >& out );
+
+	bool scene_read_scene ( world& into, const char* letters, int32_t size, uint32_t scene, stock::text& why );
 
 	void scene_write_values ( const world& in, const type_record& record, const uint8_t* cell, stock::lines_writer& out );
 

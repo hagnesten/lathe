@@ -8,13 +8,65 @@ bool world::scene_saved ( const world& in, int32_t type ) {
 
 	const type_record* record = types_at ( in.types, type );
 
-	return record && ( record->role == type_role::COMPONENT || record->role == type_role::TAG ) && record->clock == type_clock::TICK && type != in.types.children;
+	return record && ( record->role == type_role::COMPONENT || record->role == type_role::TAG ) && record->clock == type_clock::TICK && type != in.types.children && type != in.types.scene_entry;
 
 }
 
 void world::scene_write ( const world& in, stock::lines_writer& out ) {
 
+	scene_write_where ( in, true, SCENE_NONE, out );
+
+}
+
+void world::scene_write_scene ( const world& in, uint32_t scene, stock::lines_writer& out ) {
+
+	scene_write_where ( in, false, scene, out );
+
+}
+
+uint64_t world::scene_key ( const world& in, entity one ) {
+
+	const uint8_t* entry = world_has ( in, one, in.types.scene_entry ) ? world_read ( in, one, in.types.scene_entry ) : nullptr;
+	uint64_t key = one.index;
+
+	if ( entry )
+		stock::bytes_copy ( &key, entry, 8 );
+
+	return key;
+
+}
+
+uint32_t world::scene_of ( const world& in, entity one ) {
+
+	const uint8_t* entry = world_has ( in, one, in.types.scene_entry ) ? world_read ( in, one, in.types.scene_entry ) : nullptr;
+	uint32_t scene = SCENE_NONE;
+
+	if ( entry )
+		stock::bytes_copy ( &scene, entry + 8, 4 );
+
+	return scene;
+
+}
+
+void world::scene_index ( const world& in, stock::table < uint64_t, entity >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world_has ( in, one, in.types.scene_entry ) )
+			out.set ( scene_key ( in, one ), one );
+
+	}
+
+}
+
+void world::scene_write_where ( const world& in, bool every, uint32_t scene, stock::lines_writer& out ) {
+
 	stock::list < int32_t > saved;
+	stock::list < scene_place > placed;
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
 		if ( scene_saved ( in, type ) )
@@ -35,10 +87,23 @@ void world::scene_write ( const world& in, stock::lines_writer& out ) {
 
 		entity one = entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( !one.valid ( ) )
-			continue;
+		if ( one.valid ( ) && ( every || scene_of ( in, one ) == scene ) )
+			placed.push ( scene_place { scene_key ( in, one ), one } );
 
-		stock::lines_reference ( out, one.index );
+	}
+
+	stock::sort_stable ( placed, [ ] ( const scene_place& a, const scene_place& b ) {
+
+		return a.key < b.key;
+
+	} );
+
+	for ( const scene_place& place : placed ) {
+
+		entity one = place.one;
+		uint64_t key = place.key;
+
+		stock::lines_reference ( out, key );
 		stock::lines_word ( out, "entity" );
 		stock::lines_end ( out );
 
@@ -52,7 +117,7 @@ void world::scene_write ( const world& in, stock::lines_writer& out ) {
 
 			if ( !cell || record.fields.empty ( ) ) {
 
-				stock::lines_reference ( out, one.index );
+				stock::lines_reference ( out, key );
 				stock::lines_word ( out, record.name.get ( ) );
 				stock::lines_end ( out );
 
@@ -65,7 +130,7 @@ void world::scene_write ( const world& in, stock::lines_writer& out ) {
 				stock::writer path;
 
 				path.add ( record.name ).letter ( '.' ).add ( field.name );
-				stock::lines_reference ( out, one.index );
+				stock::lines_reference ( out, key );
 				stock::lines_word ( out, path.get ( ) );
 				scene_write_field ( in, field, cell + field.offset, out );
 				stock::lines_end ( out );
@@ -167,7 +232,7 @@ void world::scene_write_field ( const world& in, const field_record& field, cons
 				stock::bytes_copy ( &link, one, 8 );
 
 				if ( entities_alive ( in.entities, link ) )
-					stock::lines_reference ( out, link.index );
+					stock::lines_reference ( out, scene_key ( in, link ) );
 				else
 					stock::lines_word ( out, "none" );
 
@@ -215,6 +280,12 @@ void world::scene_write_field ( const world& in, const field_record& field, cons
 
 bool world::scene_read ( world& into, const char* letters, int32_t size, stock::text& why ) {
 
+	return scene_read_scene ( into, letters, size, SCENE_NONE, why );
+
+}
+
+bool world::scene_read_scene ( world& into, const char* letters, int32_t size, uint32_t scene, stock::text& why ) {
+
 	stock::lines_document document;
 
 	if ( !stock::lines_read ( letters, size, document ) ) {
@@ -232,6 +303,10 @@ bool world::scene_read ( world& into, const char* letters, int32_t size, stock::
 
 	reader.document = &document;
 	reader.into = &into;
+	reader.scene = scene;
+
+	if ( scene != SCENE_NONE )
+		scene_index ( into, reader.loaded );
 
 	if ( stock::lines_count ( document ) == 0 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "scene" ) || !stock::lines_token_at ( document, 0, 2 ) || stock::lines_token_at ( document, 0, 2 )->integer != SCENE_VERSION ) {
 
@@ -253,9 +328,12 @@ bool world::scene_read ( world& into, const char* letters, int32_t size, stock::
 
 		const entity* target = reader.ids.find ( link.target );
 
+		if ( !target && scene != SCENE_NONE )
+			target = reader.loaded.find ( link.target );
+
 		if ( !target ) {
 
-			why = stock::text ( "a link names an entity that is not in the scene" );
+			why = stock::text ( scene != SCENE_NONE ? "a link names an entity that is not in the scene or any loaded scene" : "a link names an entity that is not in the scene" );
 
 			return false;
 
@@ -300,7 +378,7 @@ bool world::scene_read_lines ( scene_reader& reader ) {
 		int32_t tokens = stock::lines_tokens ( document, reader.line );
 
 		if ( !holder.valid ( ) )
-			return scene_fail ( reader, "an entity could not be made" );
+			return scene_fail ( reader, reader.scene != SCENE_NONE ? "an entity could not be made: its id is 0 or already loaded" : "an entity could not be made" );
 
 		if ( stock::equal ( words, "entity" ) ) {
 
@@ -373,9 +451,25 @@ world::entity world::scene_entity ( scene_reader& reader, uint64_t id ) {
 	if ( known )
 		return *known;
 
+	if ( reader.scene != SCENE_NONE && ( id == 0 || reader.loaded.find ( id ) ) )
+		return entity ( );
+
 	entity made = world_create ( *reader.into );
 
 	reader.ids.set ( id, made );
+
+	if ( reader.scene != SCENE_NONE ) {
+
+		uint8_t* entry = world_add ( *reader.into, made, reader.into->types.scene_entry );
+
+		if ( entry ) {
+
+			stock::bytes_copy ( entry, &id, 8 );
+			stock::bytes_copy ( entry + 8, &reader.scene, 4 );
+
+		}
+
+	}
 
 	return made;
 

@@ -23,7 +23,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 3 | 49 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
-| Scenes, objects and patterns | 24 | 0 | 1 | 23 | 0 |
+| Scenes, objects and patterns | 24 | 0 | 3 | 21 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 3 | 28 | 1 |
 | 2D | 32 | 0 | 1 | 31 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 40 | 721 | 31 |
+| Total | 799 | 7 | 42 | 719 | 31 |
 
 ## Editor: shell and views
 
@@ -231,8 +231,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Per-instance overrides | Prefab overrides, apply and revert | Instance-editable properties | Per-instance overrides with apply and revert (6.2) | Missing | |
 | Creating objects at run time | Instantiate | Spawning Actors | Patterns spawned through deferred commands in a fixed order (6.2) | Missing | |
 | Reuse of object memory | ObjectPool | - | Rows stay packed in chunks and ids are reused in a fixed order; add and remove without stalls (6.2) | Missing | |
-| Scenes | Scenes | Levels | Scenes as text files with stable ids and stable ordering (6.2) | Missing | |
-| Several scenes at once | Multi-scene editing, additive loading | Sublevels, Managing Multiple Levels | Several scenes loaded at once (6.2) | Missing | |
+| Scenes | Scenes | Levels | Scenes as text files with stable ids and stable ordering (6.2). Every entity in a scene keeps a 64-bit id, entities are written in id order and fields in type order, so a change touches only its own lines ([manual](manual/world.md#scenes)); the editor's scene view is missing | Partial | `scenes_keep_ids_through_saves`, `scenes_change_only_the_lines_that_changed` |
+| Several scenes at once | Multi-scene editing, additive loading | Sublevels, Managing Multiple Levels | Several scenes loaded at once (6.2). Scenes load into one world side by side, link to each other by stable id, save only their own entities and unload alone; editing several in the editor is missing | Partial | `scenes_load_several_at_once` |
 | Text scene files | Text-based scene files (UnityYAML) | - | The lines format: one fact per line, shortest exact numbers (6.2). The format's reader and writer are built, and worlds are written and read in it; scene files and stable editor ids come with the editor | Partial | `lines_read_words_numbers_text_and_references`, `lines_write_and_read_back`, `scene_lines_round_trip_a_world`, `scene_lines_change_one_line_per_fact` |
 | One file per object | - | One File Per Actor | A scene can be stored as one file per entity tree so two people rarely touch the same file (6.2, new) | Missing | |
 | Per-scene settings | Lighting and scene settings | World Settings | Per-scene resources (5, 6.2) | Missing | |
