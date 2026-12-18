@@ -84,7 +84,7 @@ mix.mix ( frames, count );
 
 **Resampling.** A clip at another rate than the output, or a pitched voice, goes through the resampler. Measured round trip of a 50 Hz to 15 kHz sweep from 44.1 kHz to 48 kHz and back: 86.9 dB signal to noise. Cubic resampling is there for voices where cost matters more than quality.
 
-**Cost.** 512 looping, pitched voices with cubic resampling, stereo at 48 kHz: 5.7% of one core in a Debug build on the development machine (the budget is 20%).
+**Cost.** 512 looping, pitched voices with cubic resampling, stereo at 48 kHz: 5.6% of one core in a Release build on the development machine (the budget is 20%). `mixer_cost_is_measured` prints the figure on every run.
 
 ### Mixer tests
 
