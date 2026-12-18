@@ -1,6 +1,7 @@
 #include "tests/stock_tests/stock_tests.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/arguments/arguments.h"
@@ -303,6 +304,59 @@ void tests::list_inserts_and_removes ( check& report ) {
 
 }
 
+void tests::list_sorts_stably ( check& report ) {
+
+	stock::list < uint32_t > items;
+	uint32_t state = 12345u;
+
+	for ( int32_t i = 0; i < 1000; i++ ) {
+
+		state = state * 1664525u + 1013904223u;
+		items.push ( ( ( state >> 16 ) % 37u ) << 16 | static_cast < uint32_t > ( i ) );
+
+	}
+
+	stock::sort_stable ( items, [ ] ( uint32_t a, uint32_t b ) { return ( a >> 16 ) < ( b >> 16 ); } );
+
+	bool ordered = true;
+
+	for ( int32_t i = 1; i < items.count ( ); i++ )
+		ordered = ordered && ( ( items [ i - 1 ] >> 16 ) < ( items [ i ] >> 16 ) || ( ( items [ i - 1 ] >> 16 ) == ( items [ i ] >> 16 ) && ( items [ i - 1 ] & 0xFFFFu ) < ( items [ i ] & 0xFFFFu ) ) );
+
+	report.expect ( ordered, "1000 items with 37 keys come out ordered by key, and equal keys keep their first order" );
+	report.same ( items.count ( ), 1000, "nothing is lost" );
+
+	stock::list < uint32_t > small;
+
+	small.push ( 3 );
+	small.push ( 1 );
+	stock::sort_stable ( small, [ ] ( uint32_t a, uint32_t b ) { return a < b; } );
+	report.expect ( small [ 0 ] == 1 && small [ 1 ] == 3, "two items swap" );
+
+	stock::list < uint64_t > keys;
+	stock::list < int32_t > values;
+
+	for ( int32_t i = 0; i < 5000; i++ ) {
+
+		state = state * 1664525u + 1013904223u;
+		keys.push ( static_cast < uint64_t > ( state % 97u ) << ( ( i % 4 ) * 16 ) );
+		values.push ( i );
+
+	}
+
+	stock::list < uint64_t > before = keys;
+
+	stock::sort_by_keys ( keys, values );
+
+	bool keyed = stock::keys_in_order ( keys );
+
+	for ( int32_t i = 0; i < keys.count ( ); i++ )
+		keyed = keyed && before [ values [ i ] ] == keys [ i ] && ( i == 0 || keys [ i ] != keys [ i - 1 ] || values [ i ] > values [ i - 1 ] );
+
+	report.expect ( keyed, "the radix sort orders 64-bit keys in every 16-bit digit, carries the values along and keeps equal keys in order" );
+
+}
+
 void tests::list_runs_constructors_and_destructors ( check& report ) {
 
 	int32_t alive = 0;
@@ -489,6 +543,7 @@ void tests::stock_tests ( suite& into ) {
 	into.add ( "list_grows_and_keeps_order", list_grows_and_keeps_order );
 	into.add ( "list_inserts_and_removes", list_inserts_and_removes );
 	into.add ( "list_runs_constructors_and_destructors", list_runs_constructors_and_destructors );
+	into.add ( "list_sorts_stably", list_sorts_stably );
 	into.add ( "text_compares_and_searches", text_compares_and_searches );
 	into.add ( "utf8_reads_and_writes_every_length", utf8_reads_and_writes_every_length );
 	into.add ( "utf8_rejects_bad_bytes", utf8_rejects_bad_bytes );

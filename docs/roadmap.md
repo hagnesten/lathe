@@ -86,7 +86,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | --- | --- |
 | Frame graph: declared passes, culling, order, texture pool, load and store choices | Done |
 | Frame graph: buffers, recording on several jobs, frame-debugger picture | Not started |
-| Sprites: instanced quads, sorting, batching, atlas pages | Not started |
+| Sprites: instanced quads, sorting, batching | Done |
+| Sprites: atlas pages, 9-slice and tiled sprites, custom materials | Not started |
 | Shapes: signed-distance rectangles, circles, lines, paths | Not started |
 | Glyphs: atlas upload, coverage and distance-field text | Not started |
 | Canvas: immediate drawing over the drawers | Not started |

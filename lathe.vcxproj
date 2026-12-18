@@ -61,6 +61,8 @@
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
+    <ClCompile Include="src\graphics\shaders\shaders.cpp" />
+    <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
@@ -149,6 +151,7 @@
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp" />
     <ClCompile Include="src\stock\codecs\match\match.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
+    <ClCompile Include="src\stock\containers\sorting\sorting.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
     <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
     <ClCompile Include="src\stock\math\half\half.cpp" />
@@ -202,6 +205,7 @@
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
+    <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
@@ -248,6 +252,8 @@
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
+    <ClInclude Include="src\graphics\shaders\shaders.h" />
+    <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
@@ -346,6 +352,7 @@
     <ClInclude Include="src\stock\codecs\match\match.h" />
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
     <ClInclude Include="src\stock\containers\list\list.h" />
+    <ClInclude Include="src\stock\containers\sorting\sorting.h" />
     <ClInclude Include="src\stock\essentials\basics\basics.h" />
     <ClInclude Include="src\stock\essentials\bits\bits.h" />
     <ClInclude Include="src\stock\essentials\check\check.h" />
@@ -405,6 +412,7 @@
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
+    <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />

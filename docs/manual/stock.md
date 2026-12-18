@@ -56,6 +56,16 @@ Every block carries a tag (`memory_tag::LIST`, `TEXT`, `TESTS` and so on) so use
 
 Types that can be copied byte for byte are moved with one copy when the list grows; other types are moved one by one.
 
+## Sorting
+
+`stock/containers/sorting` sorts lists. Both sorts are stable: items that compare equal keep their order, so a sort gives the same result every time.
+
+| Function | Does |
+| --- | --- |
+| `sort_stable ( items, before )` | Sorts by a rule `before ( a, b )` that says whether `a` goes first: insertion sort on runs of 16, then merging. For any type and rule. |
+| `sort_by_keys ( keys, values )` | Sorts 64-bit keys, carrying an `int32_t` value along with each: a radix sort in four 16-bit digits that skips digits where every key agrees, and does nothing when the keys are already in order. For large lists, such as a million sprites a frame. |
+| `keys_in_order ( keys )` | Whether the keys already go up |
+
 ## Text
 
 `stock::text` owns a UTF-8 string. `get ( )` always gives a zero-terminated string, also when the text is empty. `size ( )` counts bytes. It has `==`, `!=`, `<` (by bytes, then length), `starts`, `ends`, `find`, `find_last` and `part ( from, amount )`, which clamps to the text.

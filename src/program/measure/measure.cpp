@@ -6,6 +6,9 @@
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "os/process/control/control.h"
+#include "graphics/sprites/sprites.h"
+#include "gpu/frames/frames.h"
+#include "gpu/drawing/drawing.h"
 
 int32_t program::measure ( const char* what ) {
 
@@ -26,6 +29,13 @@ int32_t program::measure ( const char* what ) {
 			out.add ( "\n" );
 
 		measure_memory ( out );
+		known = true;
+
+	}
+
+	if ( asked == "sprites" ) {
+
+		measure_sprites ( out );
 		known = true;
 
 	}
@@ -170,6 +180,130 @@ void program::measure_memory_run ( void* given ) {
 
 	for ( void* block : ring )
 		stock::release ( block );
+
+}
+
+void program::measure_sprites ( stock::writer& out ) {
+
+	gpu::device_options options;
+	stock::text reason;
+
+	options.overlays_off = true;
+
+	gpu::device on = gpu::device_open ( options, reason );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		out.add ( "no GPU device: " ).add ( reason ).letter ( '\n' );
+
+		return;
+
+	}
+
+	graphics::sprite_drawer drawer;
+	gpu::texture_desc target_desc;
+	gpu::texture_desc page_desc;
+
+	target_desc.width = MEASURE_SPRITES_WIDTH;
+	target_desc.height = MEASURE_SPRITES_HEIGHT;
+	target_desc.uses = GPU_TEXTURE_COLOR_TARGET;
+	page_desc.width = 64;
+	page_desc.height = 64;
+
+	gpu::texture target = gpu::texture_make ( on, target_desc );
+	gpu::texture page = gpu::texture_make ( on, page_desc );
+	float camera [ 16 ] = { };
+
+	graphics::sprites_camera_pixels ( MEASURE_SPRITES_WIDTH, MEASURE_SPRITES_HEIGHT, true, camera );
+
+	if ( !graphics::sprites_begin ( drawer, on, gpu::format::RGBA8_UNORM, true, true ) || !target.value || !page.value ) {
+
+		out.add ( "the sprite drawer could not start: " ).add ( drawer.problem ).letter ( '\n' );
+		graphics::sprites_end ( drawer );
+		gpu::device_close ( on );
+
+		return;
+
+	}
+
+	const int32_t counts [ 2 ] = { 100000, 1000000 };
+	uint64_t random = 0x9E3779B97F4A7C15ull;
+	jobs::pool workers;
+
+	workers.start ( os::processor_count ( ) );
+	out.add ( "sprites at " ).number ( MEASURE_SPRITES_WIDTH ).letter ( 'x' ).number ( MEASURE_SPRITES_HEIGHT ).add ( " on " ).add ( gpu::device_adapter ( on ).name ).add ( ", average of " ).number ( MEASURE_SPRITES_FRAMES ).add ( " frames with frames in flight\n" );
+
+	for ( int32_t run = 0; run < 4; run++ ) {
+
+		int32_t count = counts [ run % 2 ];
+
+		drawer.workers = run < 2 ? nullptr : &workers;
+
+		graphics::sprites_clear ( drawer );
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			graphics::sprite one;
+
+			one.page = page;
+			one.position [ 0 ] = static_cast < float > ( jobs::pool_random ( random ) % MEASURE_SPRITES_WIDTH );
+			one.position [ 1 ] = static_cast < float > ( jobs::pool_random ( random ) % MEASURE_SPRITES_HEIGHT );
+			one.size [ 0 ] = static_cast < float > ( 4 + jobs::pool_random ( random ) % 20 );
+			one.size [ 1 ] = one.size [ 0 ];
+			one.angle = i % 4 == 0 ? static_cast < float > ( jobs::pool_random ( random ) % 628 ) / 100.0f : 0.0f;
+			graphics::sprites_add ( drawer, one );
+
+		}
+
+		int64_t recording = 0;
+		int64_t began = 0;
+		uint64_t ticket = 0;
+
+		for ( int32_t frame = 0; frame < MEASURE_SPRITES_FRAMES + 2; frame++ ) {
+
+			if ( frame == 2 )
+				began = os::clock_now ( );
+
+			gpu::frame_begin ( on );
+
+			gpu::commands list = gpu::commands_begin ( on );
+			gpu::pass_desc pass;
+
+			pass.colors [ 0 ].target = gpu::texture_view ( on, target );
+			pass.color_count = 1;
+			pass.width = MEASURE_SPRITES_WIDTH;
+			pass.height = MEASURE_SPRITES_HEIGHT;
+			gpu::pass_begin ( list, pass );
+
+			int64_t drawing = os::clock_now ( );
+
+			graphics::sprites_draw ( drawer, list, camera );
+
+			int64_t drawn = os::clock_now ( );
+
+			gpu::pass_end ( list );
+			ticket = gpu::commands_submit ( on, list );
+			gpu::frame_end ( on );
+
+			if ( frame >= 2 )
+				recording += drawn - drawing;
+
+		}
+
+		gpu::wait_for ( on, ticket );
+
+		double cpu = static_cast < double > ( recording ) / MEASURE_SPRITES_FRAMES / 1000000.0;
+		double frame = static_cast < double > ( os::clock_now ( ) - began ) / MEASURE_SPRITES_FRAMES / 1000000.0;
+
+		out.add ( count < 1000000 ? "    " : "  " ).number ( count ).add ( " sprites, " ).add ( drawer.workers ? "all workers  " : "one thread   " ).fixed ( cpu, 2 ).add ( " ms to sort, fill and record  " ).fixed ( frame, 2 ).add ( " ms a frame  " ).fixed ( 1000.0 / frame, 0 ).add ( " fps\n" );
+
+	}
+
+	workers.stop ( );
+	graphics::sprites_end ( drawer );
+	gpu::texture_destroy ( on, target );
+	gpu::texture_destroy ( on, page );
+	gpu::device_close ( on );
 
 }
 

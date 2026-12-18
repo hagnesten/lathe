@@ -26,7 +26,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 0 | 31 | 1 |
-| 2D | 32 | 0 | 0 | 32 | 0 |
+| 2D | 32 | 0 | 1 | 31 | 0 |
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
 | Lighting | 28 | 0 | 0 | 28 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 23 | 741 | 31 |
+| Total | 799 | 4 | 24 | 740 | 31 |
 
 ## Editor: shell and views
 
@@ -317,7 +317,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
 | 2D projects | 2D project mode | Paper 2D | A 2D game is a scene with an orthographic camera and flat content, not a separate mode (3.3) | Missing | |
-| Sprites | Sprite Renderer | Paper 2D Sprites | Batched and instanced sprites with flip, tint and custom shaders (6.4) | Missing | |
+| Sprites | Sprite Renderer | Paper 2D Sprites | Batched and instanced sprites with flip, tint and custom shaders: instancing, batching, layers, order keys, pivots, rotation, flips and tints are built; custom shaders are not (6.4) | Partial | `sprites_draw_exactly_on_the_reference`, `sprites_match_vulkan` |
 | Sprite editing | Sprite Editor | Paper 2D Sprite Editor | Sprite editor: cut sheets, pivots, borders, shapes (6.18) | Missing | |
 | 9-slice | 9-slicing | Box draw mode | 9-slice and tiled sprites (6.4) | Missing | |
 | Atlases | Sprite Atlas | Sprite sheets | Atlases built at cook time (6.4) | Missing | |

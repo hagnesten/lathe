@@ -1,6 +1,6 @@
 # Graphics
 
-`src/graphics` is the renderer. This page covers what exists: the frame graph. Sprites, shapes, glyphs and the canvas come next; [the design](../design/graphics.md) has the whole plan.
+`src/graphics` is the renderer. This page covers what exists: the frame graph and sprites. Shapes, glyphs and the canvas come next; [the design](../design/graphics.md) has the whole plan.
 
 ## Frame graph
 
@@ -54,9 +54,54 @@ The rules:
 
 Recording passes that do not depend on each other on several jobs, buffers in the graph and the frame-debugger picture are not built yet.
 
+## Sprites
+
+`src/graphics/sprites` draws textured quads in bulk. A `sprite_drawer` holds the built-in sprite shader (`.shade` source compiled when the drawer starts), its pipeline for one target format, a sampler, one bind set per texture page and the instance memory.
+
+```cpp
+graphics::sprite_drawer drawer;
+graphics::sprite hero;
+float camera [ 16 ];
+
+graphics::sprites_begin ( drawer, device, gpu::format::RGBA8_SRGB, true, false );
+hero.page = atlas;
+hero.source [ 0 ] = 32;
+hero.source [ 1 ] = 0;
+hero.source [ 2 ] = 16;
+hero.source [ 3 ] = 16;
+hero.position [ 0 ] = 100;
+hero.position [ 1 ] = 80;
+hero.size [ 0 ] = 32;
+hero.size [ 1 ] = 32;
+graphics::sprites_add ( drawer, hero );
+graphics::sprites_camera_pixels ( 1920, 1080, true, camera );
+graphics::sprites_draw ( drawer, list, camera );
+```
+
+| Field | Meaning |
+| --- | --- |
+| `page` | The texture the sprite comes from |
+| `source` | x, y, width and height in texels of the page, from its top-left; width 0 means the whole page |
+| `position`, `size` | Where the pivot lands and how big the sprite is, in the camera's units |
+| `pivot` | The point of the sprite at `position`, from 0 to 1 across it; (0.5, 0.5) is the center, (0, 0) the corner the source's first texel lands in |
+| `angle` | Rotation in radians around the pivot, counterclockwise with Y up |
+| `tint` | Multiplies the texel; stored as 8 bits a channel |
+| `flip_x`, `flip_y` | Mirror the source |
+| `layer`, `order` | Drawing order (see below) |
+
+`sprites_begin ( drawer, device, format, y_down, smooth )`: `y_down` says the camera's Y grows downward (interface space), so a sprite's first texel row is at its top; with Y up it is at the bottom, and sprites stand upright either way. `smooth` picks linear filtering, otherwise nearest. Sprites blend with straight alpha. `sprites_camera_pixels ( width, height, y_down, camera )` makes the matrix for pixel coordinates.
+
+Order: sprites are drawn by `layer`, lowest first. Within a layer, with `sorting` left at `SUBMISSION`, they keep the order they were added in; with `ORDER` they go by `order`, lowest first, and sprites with equal order are grouped by page. The sort is stable and its keys come only from the sprites' own fields, never from addresses, so the same requests always draw the same way. `sprites_clear` empties the requests for the next frame.
+
+Batching: consecutive sprites on one page are one instanced draw. Each sprite is a 32-byte instance (center, size, angle, two corners of the source as 16-bit fractions, tint as bytes), written straight into a mapped buffer for the frame, and expanded into a strip quad from the vertex index in the vertex shader. The buffer grows as needed and is never overwritten while the GPU may still read it. With `drawer.workers` set to a job pool, the instances are filled on all workers.
+
+`lathe --measure sprites` times sorting, filling and recording, and the frame rate with frames in flight, at 1920x1080. On the development machine (RTX 4070, release build): 100,000 sprites at 1008 frames a second on one thread and 2486 with all workers; 1,000,000 at 94 and 192. The budget is 240 and 60.
+
+Atlas packing, 9-slice and tiled sprites and custom sprite materials are not built yet.
+
 ## Tests
 
-All run on the reference backend, so they need no GPU.
+All run on the reference backend, so they need no GPU, except the ones that compare with Vulkan.
 
 | Test | Shows |
 | --- | --- |
@@ -65,3 +110,7 @@ All run on the reference backend, so they need no GPU.
 | `graph_picks_load_and_store_choices` | Load and store choices for new, reused, unread and imported targets, and the text dump |
 | `graph_refuses_bad_orders` | Reads before writes, missing textures, wrong uses and recording before compiling are refused with messages |
 | `graph_draws_through_a_transient_texture` | A triangle drawn into a short-lived texture and copied out covers the right half of the picture |
+| `sprites_sort_by_layer_and_batch_by_page` | Layers first, then submission order or order keys; batches break only where the page changes |
+| `sprite_instances_pack_into_32_bytes` | Instance size, pivots, source rows for Y up and Y down, flips and tints |
+| `sprites_draw_exactly_on_the_reference` | Texel blocks, a mirrored sprite, a quarter turn, layers over submission order, tinting, blending and five draws for six sprites on two pages |
+| `sprites_match_vulkan` | The same sprite scene on Vulkan and the reference within one step |

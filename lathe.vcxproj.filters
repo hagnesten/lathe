@@ -154,6 +154,12 @@
     <Filter Include="src\graphics\graph">
       <UniqueIdentifier>{DC5F9D49-85B8-53BD-5205-4DAC6FCB6182}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\shaders">
+      <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\sprites">
+      <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image">
       <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
     </Filter>
@@ -523,6 +529,9 @@
     <Filter Include="src\stock\containers\list">
       <UniqueIdentifier>{B9090BE4-D12C-6674-C366-0B3167948DAB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\containers\sorting">
+      <UniqueIdentifier>{E41CB566-3A53-429D-C3B3-3ABD9B932605}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\essentials">
       <UniqueIdentifier>{61F747CC-7E2E-F6B6-B829-158AE12490F6}</UniqueIdentifier>
     </Filter>
@@ -721,6 +730,9 @@
     <Filter Include="src\tests\spawn_tests">
       <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sprites_tests">
+      <UniqueIdentifier>{2471F326-A05D-ADE1-14A9-1C912C75986E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stock_tests">
       <UniqueIdentifier>{461DAFD1-C85D-1C2F-DC69-FAD39A5042E9}</UniqueIdentifier>
     </Filter>
@@ -839,6 +851,12 @@
     </ClCompile>
     <ClCompile Include="src\graphics\graph\graph.cpp">
       <Filter>src\graphics\graph</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\shaders\shaders.cpp">
+      <Filter>src\graphics\shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\sprites\sprites.cpp">
+      <Filter>src\graphics\sprites</Filter>
     </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
@@ -1104,6 +1122,9 @@
     <ClCompile Include="src\stock\codecs\sha\sha.cpp">
       <Filter>src\stock\codecs\sha</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\containers\sorting\sorting.cpp">
+      <Filter>src\stock\containers\sorting</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\essentials\check\check.cpp">
       <Filter>src\stock\essentials\check</Filter>
     </ClCompile>
@@ -1263,6 +1284,9 @@
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
       <Filter>src\tests\spawn_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp">
+      <Filter>src\tests\sprites_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
       <Filter>src\tests\stock_tests</Filter>
     </ClCompile>
@@ -1396,6 +1420,12 @@
     </ClInclude>
     <ClInclude Include="src\graphics\graph\graph.h">
       <Filter>src\graphics\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\shaders\shaders.h">
+      <Filter>src\graphics\shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\sprites\sprites.h">
+      <Filter>src\graphics\sprites</Filter>
     </ClInclude>
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
@@ -1691,6 +1721,9 @@
     <ClInclude Include="src\stock\containers\list\list.h">
       <Filter>src\stock\containers\list</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\containers\sorting\sorting.h">
+      <Filter>src\stock\containers\sorting</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\essentials\basics\basics.h">
       <Filter>src\stock\essentials\basics</Filter>
     </ClInclude>
@@ -1867,6 +1900,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
       <Filter>src\tests\spawn_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sprites_tests\sprites_tests.h">
+      <Filter>src\tests\sprites_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stock_tests\stock_tests.h">
       <Filter>src\tests\stock_tests</Filter>

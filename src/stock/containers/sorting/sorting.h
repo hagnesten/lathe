@@ -1,0 +1,79 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+
+namespace stock {
+
+	bool keys_in_order ( const list < uint64_t >& keys );
+
+	void sort_by_keys ( list < uint64_t >& keys, list < int32_t >& values );
+
+	template < typename type, typename before_rule >
+	void sort_stable ( list < type >& items, const before_rule& before ) {
+
+		int32_t count = items.count ( );
+
+		if ( count < 2 )
+			return;
+
+		list < type > spare;
+
+		spare.resize ( count );
+
+		type* from = items.data ( );
+		type* into = spare.data ( );
+
+		for ( int32_t start = 0; start < count; start += 16 ) {
+
+			int32_t end = start + 16 < count ? start + 16 : count;
+
+			for ( int32_t i = start + 1; i < end; i++ ) {
+
+				type moving = from [ i ];
+				int32_t k = i;
+
+				for ( ; k > start && before ( moving, from [ k - 1 ] ); k-- )
+					from [ k ] = from [ k - 1 ];
+
+				from [ k ] = moving;
+
+			}
+
+		}
+
+		for ( int32_t width = 16; width < count; width *= 2 ) {
+
+			for ( int32_t left = 0; left < count; left += width * 2 ) {
+
+				int32_t middle = left + width < count ? left + width : count;
+				int32_t right = left + width * 2 < count ? left + width * 2 : count;
+				int32_t a = left;
+				int32_t b = middle;
+				int32_t out = left;
+
+				while ( a < middle && b < right )
+					into [ out++ ] = before ( from [ b ], from [ a ] ) ? from [ b++ ] : from [ a++ ];
+
+				while ( a < middle )
+					into [ out++ ] = from [ a++ ];
+
+				while ( b < right )
+					into [ out++ ] = from [ b++ ];
+
+			}
+
+			type* swapped = from;
+
+			from = into;
+			into = swapped;
+
+		}
+
+		if ( from != items.data ( ) )
+			for ( int32_t i = 0; i < count; i++ )
+				items [ i ] = from [ i ];
+
+	}
+
+}

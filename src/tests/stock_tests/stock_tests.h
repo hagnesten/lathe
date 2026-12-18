@@ -39,6 +39,8 @@ namespace tests {
 
 	void list_runs_constructors_and_destructors ( check& report );
 
+	void list_sorts_stably ( check& report );
+
 	void text_compares_and_searches ( check& report );
 
 	void utf8_reads_and_writes_every_length ( check& report );
