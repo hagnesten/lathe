@@ -3,6 +3,7 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "workshop/shell/shell.h"
 #include "workshop/starter/starter.h"
+#include "workshop/keying/keying.h"
 #include "world/scenes/scenes.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
@@ -184,6 +185,63 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 
 }
 
+void tests::editing_start_page_keeps_workspace_and_shortcuts ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+	stock::text path;
+	stock::text why;
+
+	if ( !driver_prepare ( "editing_start_page_keeps_workspace_and_shortcuts", tools, sdk, root ) )
+		return;
+
+	stock::text objects = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "build/modules/KeptPageTest" );
+
+	build_write ( root, "shortcuts.lines", "lathe shortcuts 1\nshortcut edit_undo \"Ctrl+Shift+U\"\n" );
+
+	if ( !report.expect ( workshop::starter_make ( root, stock::text ( "KeptPageTest" ), path, why ), why.get ( ) ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	{
+
+		program::doing_state state;
+		stock::list < uint8_t > bytes;
+		stock::writer out;
+		fonts::face font;
+		workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::TESTS );
+
+		fonts::pixel_font_open ( bytes, font );
+		state.at.shortcuts = stock::path_join ( root, "shortcuts.lines" );
+		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, true );
+		program::editing_start_page ( *made );
+		report.expect ( program::editing_arrange ( state, *made, "Code", false, out ) && made->layout.name == "Code", "the start page is arranged in the Code workspace" );
+		workshop::keying_load ( state.registry, state.at.shortcuts );
+		made->hub_choice = path;
+
+		bool opened = program::editing_open_choice ( state, *made );
+		const workshop::action_definition* undo = workshop::actions_find ( state.registry, "edit_undo" );
+
+		report.expect ( opened, made->status.get ( ) );
+		report.expect ( opened && made->layout.name == "Code", "a project opened from the start page keeps the workspace the window started with" );
+		report.expect ( opened && undo && undo->shortcut == "Ctrl+Shift+U", "and the shortcuts kept in the settings apply to it" );
+		stock::destroy ( made );
+		program::doing_close ( state );
+
+	}
+
+	if ( os::file_is_folder ( objects ) )
+		os::folder_remove_tree ( objects );
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::editing_opens_another_scene ( check& report ) {
 
 	stock::text root;
@@ -270,6 +328,7 @@ void tests::editing_tests ( suite& into ) {
 
 	into.add ( "editing_swaps_new_code_while_playing", editing_swaps_new_code_while_playing );
 	into.add ( "editing_opens_a_project_from_the_start_page", editing_opens_a_project_from_the_start_page );
+	into.add ( "editing_start_page_keeps_workspace_and_shortcuts", editing_start_page_keeps_workspace_and_shortcuts );
 	into.add ( "editing_opens_another_scene", editing_opens_another_scene );
 
 }
