@@ -161,7 +161,12 @@ namespace workshop {
 		bool scene_mode_set = false;
 		scene_orbit orbit;
 		space_drag lifting;
+		handle_choice handles;
+		handle_drag handling;
+		handle_part handle_hot = handle_part::NONE;
 		bool was_orbiting = false;
+		bool flying = false;
+		double flew_at = 0.0;
 		float orbit_x = 0.0f;
 		float orbit_y = 0.0f;
 		dock_layout layout;

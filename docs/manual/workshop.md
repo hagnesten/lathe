@@ -186,15 +186,30 @@ The 2D and 3D buttons at the top left of the scene view switch it between the fl
 
 | Do | Does |
 | --- | --- |
-| Drag with the right button | Turns the view about the point it looks at |
+| Drag with the right button | Looks around from where the eye stands |
+| Hold the right button and press W, A, S, D, Q, E | Flies forward, left, back, right, down and up, at a speed that grows with the distance to the point the view looks at; Shift flies four times as fast. While the right button is held, letters run no shortcuts |
+| Alt and drag with the left button | Turns the view about the point it looks at |
 | Drag with the middle button | Moves the view and the point it looks at, across the screen |
 | Wheel | Moves the eye nearer or farther, by 15% a notch |
+| F, or Edit and Frame selected | Looks at the selected entity from a distance that fits its size, or frames the whole scene when nothing is selected (`view_frame`); in the 2D view it centers the selection |
 | Click | Selects the nearest solid, camera or light under the pointer, by its box; a click on nothing clears the selection |
 | Drag an entity | Moves it along the ground at its own height, keeping where it was grabbed; one "Move entity" step. Ctrl snaps to half units |
 
+![The move handles on the room sample's crate: red, green and blue arrows, the plane squares between them and the middle box](../media/handles.png)
+
+The selected entity carries handles, drawn over everything at the same size on screen whatever its distance, the part under the pointer in yellow. The buttons beside 2D and 3D, W, E and R, or Edit and Move tool, Turn tool and Size tool (`tool_move`, `tool_turn`, `tool_size`) pick them:
+
+| Tool | Parts |
+| --- | --- |
+| Move | An arrow for each world axis (X red, Y green, Z blue) moves the entity along it, a square between two arrows, on the side facing the eye, moves it across those two, and the middle box moves it across the view. Ctrl snaps the moved coordinates to half units |
+| Turn | A ring about each world axis, drawn on the half facing the eye inside a gray rim, turns the entity about that axis as the pointer goes around its middle. Ctrl snaps to 15 degrees |
+| Size | A knob on each of the entity's own axes sizes it along that axis as the pointer moves along the knob's line, and the middle box sizes it evenly, growing as the pointer moves up and right. Ctrl snaps to quarter units |
+
+Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", setting `position.value`, `rotation.value` or `scale.value`, which it adds when the entity has none. A child's values are kept in its parent's space.
+
 Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder` and `cone` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, and `light` a sun (`light_3d`) turned down from above. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth ([graphics.md](graphics.md#canvas)).
 
-The picture above is `lathe --editor --scene samples/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference`.
+The pictures above are `lathe --editor --scene samples/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference` and the same with `--select Crate --tool move --shot docs/media/handles.png`; `--select` picks an entity by name and `--tool` a handle tool, for shots.
 
 ## Projects
 
@@ -307,7 +322,7 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), `entity_create_3d` ([above](#in-3d)), `code_open` ([above](#code-in-visual-studio)), the shortcut actions ([above](#shortcuts)), the zoom actions, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `entity_rename`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions and `scene_open` ([above](#the-content-view)), `finder_open` ([above](#the-finder)), `entity_create_3d`, `tool_move`, `tool_turn`, `tool_size` and `view_frame` ([above](#in-3d)), `code_open` ([above](#code-in-visual-studio)), the shortcut actions ([above](#shortcuts)), the zoom actions, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
 
 ## Play tools
 

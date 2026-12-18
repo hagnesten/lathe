@@ -22,6 +22,12 @@
 #define SPACE_SUN_ARROW 1.5f
 #define SPACE_DRAG_START 3.0f
 #define SPACE_HIT_FAR 1.0e30f
+#define SPACE_FLY_STEP_MOST 0.1
+#define SPACE_FLY_SLOWEST 2.0f
+#define SPACE_FLY_FASTEST 200.0f
+#define SPACE_FLY_FAST 4.0f
+#define SPACE_FOCUS_REACH 2.5f
+#define SPACE_TOOL_SIDE 28.0f
 
 namespace workshop {
 
@@ -58,5 +64,19 @@ namespace workshop {
 	void views_space_line ( stock::list < graphics::mesh_line >& out, const double* eye, const double* from, const double* to, const float* color );
 
 	void views_space_move ( shell& made, const world::world& in, float x, float y, float width, float height );
+
+	handle_view views_space_view ( const scene_orbit& orbit, float x, float y, float width, float height );
+
+	void views_space_look ( scene_orbit& orbit, float dx, float dy );
+
+	void views_space_fly ( shell& made, const gui::pointer_state& pointer );
+
+	void views_space_focus ( shell& made, const world::world& in );
+
+	bool views_space_grab ( shell& made, const world::world& in, const handle_view& view, float px, float py );
+
+	void views_space_steer ( shell& made, const handle_view& view, float px, float py, bool snap );
+
+	bool views_space_tool_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool picked );
 
 }

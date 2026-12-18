@@ -10,4 +10,6 @@ namespace workshop {
 
 	stock::text naming_label ( const char* name );
 
+	uint64_t naming_find ( const world::world& in, uint32_t scene, const char* name );
+
 }

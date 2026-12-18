@@ -27,6 +27,9 @@ namespace graphics {
 		mesh_light light;
 		stock::list < mesh_item > items;
 		stock::list < mesh_line > lines;
+		mesh_light over_light;
+		stock::list < mesh_item > over_items;
+		stock::list < mesh_line > over_lines;
 
 	};
 

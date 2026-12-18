@@ -78,7 +78,10 @@ namespace gui {
 		ZOOM,
 		LOGO,
 		LIGHT,
-		SPHERE
+		SPHERE,
+		MOVE,
+		TURN,
+		SIZE
 
 	};
 

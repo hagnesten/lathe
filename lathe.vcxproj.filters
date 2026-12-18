@@ -1270,6 +1270,9 @@
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\handling">
+      <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\hub">
       <UniqueIdentifier>{7AB6DE79-71E9-1BF7-AF4D-2424C473B8CF}</UniqueIdentifier>
     </Filter>
@@ -2417,6 +2420,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\handling\handling.cpp">
+      <Filter>src\workshop\handling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\hub\hub.cpp">
       <Filter>src\workshop\hub</Filter>
@@ -3634,6 +3640,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\handling\handling.h">
+      <Filter>src\workshop\handling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\hub\hub.h">
       <Filter>src\workshop\hub</Filter>

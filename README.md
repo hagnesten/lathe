@@ -42,7 +42,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Shortcuts recorded by pressing keys, kept for the next start | Working, tested |
 | Interface zoom from 50 to 200 percent with Ctrl and the wheel or Ctrl and = and - | Working, tested |
 | 3D scenes in games: cube, sphere, plane, cylinder and cone, a 3D camera and a sun | Working, tested |
-| A 3D scene view: orbit, pan and dolly, a ground grid, picking and moving, supersampled edges | Working, tested |
+| A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
 
 ## Build

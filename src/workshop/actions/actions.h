@@ -8,6 +8,7 @@
 #include "workshop/project/project.h"
 #include "play/session/session.h"
 #include "workshop/docking/docking.h"
+#include "workshop/handling/handling.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
@@ -71,6 +72,7 @@ namespace workshop {
 		const stock::list < code::module_entry >* modules = nullptr;
 		dock_layout* layout = nullptr;
 		float* zoom = nullptr;
+		handle_choice* handles = nullptr;
 		stock::text studio;
 		bool ( *launch ) ( const stock::text& program, const stock::text& arguments, stock::text& why ) = nullptr;
 		stock::text workspaces;

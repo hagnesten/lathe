@@ -364,6 +364,7 @@
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\finding\finding.cpp" />
+    <ClCompile Include="src\workshop\handling\handling.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
@@ -771,6 +772,7 @@
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\finding\finding.h" />
+    <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />

@@ -476,6 +476,21 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
 		gpu::pass_end ( list );
 
+		if ( !fine || ( request.view.over_items.empty ( ) && request.view.over_lines.empty ( ) ) )
+			continue;
+
+		pass.colors [ 0 ].load = gpu::load_choice::LOAD;
+		pass.name = "scene handles";
+		fine = gpu::pass_begin ( list, pass );
+
+		if ( !fine )
+			break;
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
+		gpu::scissor_set ( list, 0, 0, target.width, target.height );
+		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.over_light, request.view.over_items.data ( ), request.view.over_items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.over_lines.data ( ), request.view.over_lines.count ( ) );
+		gpu::pass_end ( list );
+
 	}
 
 	return fine;

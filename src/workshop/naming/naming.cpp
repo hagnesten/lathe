@@ -4,6 +4,21 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
+uint64_t workshop::naming_find ( const world::world& in, uint32_t scene, const char* name ) {
+
+	for ( int32_t index = 0; name && index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world::scene_of ( in, one ) == scene && naming_title ( in, one ) == name )
+			return world::scene_key ( in, one );
+
+	}
+
+	return 0;
+
+}
+
 stock::text workshop::naming_title ( const world::world& in, world::entity one ) {
 
 	const uint8_t* cell = in.types.name >= 0 ? world::world_read ( in, one, in.types.name ) : nullptr;

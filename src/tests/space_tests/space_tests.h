@@ -13,6 +13,10 @@ namespace tests {
 
 	void space_opens_code_in_visual_studio ( check& report );
 
+	void space_handles_move_turn_and_size ( check& report );
+
+	void space_view_flies_and_frames ( check& report );
+
 	void space_tests ( suite& into );
 
 }

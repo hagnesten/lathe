@@ -3,8 +3,11 @@
 #include "workshop/naming/naming.h"
 #include "play/drawing/drawing.h"
 #include "world/lines/lines.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/selectable/selectable.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/widgets/floating/floating.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/exponential/exponential.h"
@@ -358,8 +361,29 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_meshes_gather ( open, origin, view.items );
 		views_space_gizmos ( *in, made.doc->scene, eye, gizmo, view.lines );
 
-		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) )
-			views_space_box ( play::drawing_place ( *in, chosen ), solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
+		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
+
+			world::placed_transform placed = play::drawing_place ( *in, chosen );
+
+			views_space_box ( placed, solid ? 0.0f : SPACE_GIZMO * 2.0f, eye, accent, view.lines );
+
+			if ( !made.play.playing ) {
+
+				const float sun [ 3 ] = { -0.3f, -1.0f, -0.45f };
+
+				for ( int32_t i = 0; i < 3; i++ ) {
+
+					view.over_light.sun [ i ] = sun [ i ];
+					view.over_light.sun_color [ i ] = 0.22f;
+					view.over_light.ambient [ i ] = 1.0f;
+
+				}
+
+				handling_draw ( views_space_view ( made.orbit, x, y, width, height ), made.handles.tool, placed, made.handling.id ? made.handling.part : made.handle_hot, view.over_items, view.over_lines );
+
+			}
+
+		}
 
 	}
 
@@ -379,24 +403,36 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 	if ( !made.orbit.framed )
 		views_space_frame ( made );
 
+	if ( made.handles.frame ) {
+
+		made.handles.frame = false;
+		views_space_focus ( made, *in );
+
+	}
+
 	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
+	bool orbiting = ui.pointer.down && ui.pointer.alt && ( over || made.was_orbiting ) && made.handling.id == 0 && made.lifting.id == 0;
 	float px = ui.pointer.x;
 	float py = ui.pointer.y;
 
 	if ( over && ui.pointer.wheel != 0.0f )
 		made.orbit.distance = stock::clamp ( made.orbit.distance * static_cast < float > ( stock::pow ( static_cast < double > ( SPACE_ZOOM ), static_cast < double > ( ui.pointer.wheel ) ) ), SPACE_NEAREST, SPACE_FARTHEST );
 
-	if ( ui.pointer.panning && ( over || made.was_orbiting ) ) {
+	if ( ( ui.pointer.panning && ( over || made.was_orbiting ) ) || orbiting ) {
 
 		if ( made.was_orbiting ) {
 
 			float dx = px - made.orbit_x;
 			float dy = py - made.orbit_y;
 
-			if ( ui.pointer.right ) {
+			if ( orbiting ) {
 
 				made.orbit.yaw -= dx * SPACE_TURN;
 				made.orbit.pitch = stock::clamp ( made.orbit.pitch + dy * SPACE_TURN, -SPACE_PITCH_MOST, SPACE_PITCH_MOST );
+
+			} else if ( ui.pointer.right ) {
+
+				views_space_look ( made.orbit, dx, dy );
 
 			} else {
 
@@ -427,7 +463,295 @@ void workshop::views_space ( shell& made, float x, float y, float width, float h
 
 	}
 
+	made.flying = made.was_orbiting && ui.pointer.panning && ui.pointer.right;
+
+	if ( made.flying )
+		views_space_fly ( made, ui.pointer );
+
+	made.flew_at = ui.pointer.time;
+	made.handle_hot = handle_part::NONE;
+
+	world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
+	bool solid = false;
+
+	if ( over && !made.was_orbiting && made.handling.id == 0 && !made.play.playing && chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) )
+		made.handle_hot = handling_hit ( views_space_view ( made.orbit, x, y, width, height ), made.handles.tool, play::drawing_place ( *in, chosen ), px, py );
+
 	views_space_move ( made, *in, x, y, width, height );
+
+}
+
+workshop::handle_view workshop::views_space_view ( const scene_orbit& orbit, float x, float y, float width, float height ) {
+
+	handle_view made;
+
+	views_space_eye ( orbit, made.eye );
+	views_space_matrix ( orbit, height > 0.0f ? width / height : 1.0f, made.view_projection );
+	made.forward = stock::normalize ( stock::vector3 { static_cast < float > ( orbit.pivot [ 0 ] - made.eye [ 0 ] ), static_cast < float > ( orbit.pivot [ 1 ] - made.eye [ 1 ] ), static_cast < float > ( orbit.pivot [ 2 ] - made.eye [ 2 ] ) } );
+	made.right = stock::normalize ( stock::cross ( made.forward, { 0.0f, 1.0f, 0.0f } ) );
+	made.above = stock::cross ( made.right, made.forward );
+	made.spread = stock::tan ( SPACE_FIELD_Y * stock::pi_float / 360.0f );
+	made.x = x;
+	made.y = y;
+	made.width = width;
+	made.height = height;
+
+	return made;
+
+}
+
+void workshop::views_space_look ( scene_orbit& orbit, float dx, float dy ) {
+
+	double eye [ 3 ] = { };
+
+	views_space_eye ( orbit, eye );
+	orbit.yaw -= dx * SPACE_TURN;
+	orbit.pitch = stock::clamp ( orbit.pitch + dy * SPACE_TURN, -SPACE_PITCH_MOST, SPACE_PITCH_MOST );
+
+	double flat = stock::cos ( orbit.pitch );
+
+	orbit.pivot [ 0 ] = eye [ 0 ] - orbit.distance * stock::sin ( orbit.yaw ) * flat;
+	orbit.pivot [ 1 ] = eye [ 1 ] - orbit.distance * stock::sin ( orbit.pitch );
+	orbit.pivot [ 2 ] = eye [ 2 ] - orbit.distance * stock::cos ( orbit.yaw ) * flat;
+
+}
+
+void workshop::views_space_fly ( shell& made, const gui::pointer_state& pointer ) {
+
+	double passed = made.flew_at > 0.0 ? pointer.time - made.flew_at : 0.0;
+	float step = static_cast < float > ( stock::clamp ( passed, 0.0, SPACE_FLY_STEP_MOST ) );
+	float speed = stock::clamp ( made.orbit.distance, SPACE_FLY_SLOWEST, SPACE_FLY_FASTEST ) * ( pointer.shift ? SPACE_FLY_FAST : 1.0f );
+	double eye [ 3 ] = { };
+
+	views_space_eye ( made.orbit, eye );
+
+	stock::vector3 forward = stock::normalize ( stock::vector3 { static_cast < float > ( made.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.orbit.pivot [ 2 ] - eye [ 2 ] ) } );
+	stock::vector3 right = stock::normalize ( stock::cross ( forward, { 0.0f, 1.0f, 0.0f } ) );
+	stock::vector3 up = { 0.0f, 1.0f, 0.0f };
+	stock::vector3 way;
+	auto held = [ & ] ( char letter ) {
+
+		return ( ( pointer.letters >> ( letter - 'A' ) ) & 1u ) != 0;
+
+	};
+
+	if ( held ( 'W' ) )
+		way = way + forward;
+
+	if ( held ( 'S' ) )
+		way = way - forward;
+
+	if ( held ( 'D' ) )
+		way = way + right;
+
+	if ( held ( 'A' ) )
+		way = way - right;
+
+	if ( held ( 'E' ) )
+		way = way + up;
+
+	if ( held ( 'Q' ) )
+		way = way - up;
+
+	if ( stock::length ( way ) <= 0.0f || step <= 0.0f )
+		return;
+
+	way = stock::normalize ( way ) * ( speed * step );
+	made.orbit.pivot [ 0 ] += static_cast < double > ( way.x );
+	made.orbit.pivot [ 1 ] += static_cast < double > ( way.y );
+	made.orbit.pivot [ 2 ] += static_cast < double > ( way.z );
+
+}
+
+void workshop::views_space_focus ( shell& made, const world::world& in ) {
+
+	world::entity chosen = made.selected ? world::scenes_find ( in, made.selected ) : world::entity ( );
+
+	if ( !chosen.valid ( ) ) {
+
+		views_space_frame ( made );
+
+		return;
+
+	}
+
+	world::placed_transform placed = play::drawing_place ( in, chosen );
+	float reach = stock::max ( stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ), stock::abs ( placed.scale.z ) );
+
+	made.orbit.pivot [ 0 ] = placed.position.x;
+	made.orbit.pivot [ 1 ] = placed.position.y;
+	made.orbit.pivot [ 2 ] = placed.position.z;
+	made.orbit.distance = stock::clamp ( reach * SPACE_FOCUS_REACH, SPACE_NEAREST * 4.0f, SPACE_FARTHEST );
+	made.orbit.framed = true;
+
+}
+
+bool workshop::views_space_grab ( shell& made, const world::world& in, const handle_view& view, float px, float py ) {
+
+	world::entity one = made.selected ? world::scenes_find ( in, made.selected ) : world::entity ( );
+
+	if ( !one.valid ( ) )
+		return false;
+
+	world::placed_transform placed = play::drawing_place ( in, one );
+	world::entity above = world::hierarchy_parent ( in, one );
+	handle_drag drag;
+
+	drag.id = made.selected;
+	drag.part = made.handle_hot;
+	drag.tool = made.handles.tool;
+	drag.center [ 0 ] = placed.position.x;
+	drag.center [ 1 ] = placed.position.y;
+	drag.center [ 2 ] = placed.position.z;
+	drag.local = world::transforms_local ( in, one );
+	drag.turned = placed.rotation;
+	drag.from_x = px;
+	drag.from_y = py;
+	drag.last_angle = handling_angle ( view, drag.center, px, py );
+
+	if ( above.valid ( ) ) {
+
+		world::placed_transform parent = play::drawing_place ( in, above );
+
+		drag.parent_turn = parent.rotation;
+		drag.parent_scale = parent.scale;
+
+	}
+
+	if ( drag.tool == handle_tool::MOVE && !handling_point ( view, drag.part, drag.center, px, py, drag.grabbed ) )
+		return false;
+
+	made.handling = drag;
+
+	return true;
+
+}
+
+void workshop::views_space_steer ( shell& made, const handle_view& view, float px, float py, bool snap ) {
+
+	handle_drag& drag = made.handling;
+	bool far = stock::abs ( px - drag.from_x ) + stock::abs ( py - drag.from_y ) >= SPACE_DRAG_START;
+	int32_t index = handling_index ( drag.part );
+	stock::writer value;
+	const char* field = "position.value";
+	const char* title = "Move entity";
+
+	if ( !far && !drag.moved )
+		return;
+
+	if ( drag.tool == handle_tool::MOVE ) {
+
+		double now [ 3 ] = { };
+
+		if ( !handling_point ( view, drag.part, drag.center, px, py, now ) )
+			return;
+
+		stock::vector3 shift = { static_cast < float > ( now [ 0 ] - drag.grabbed [ 0 ] ), static_cast < float > ( now [ 1 ] - drag.grabbed [ 1 ] ), static_cast < float > ( now [ 2 ] - drag.grabbed [ 2 ] ) };
+		stock::vector3 inner = stock::rotate ( stock::conjugate ( drag.parent_turn ), shift );
+		const float sizes [ 3 ] = { drag.parent_scale.x, drag.parent_scale.y, drag.parent_scale.z };
+		const float moves [ 3 ] = { inner.x, inner.y, inner.z };
+		const double starts [ 3 ] = { drag.local.position.x, drag.local.position.y, drag.local.position.z };
+		double placed [ 3 ] = { };
+
+		for ( int32_t a = 0; a < 3; a++ ) {
+
+			bool along = drag.part == handle_part::ALL || ( index >= 0 && ( drag.part == handle_part::X || drag.part == handle_part::Y || drag.part == handle_part::Z ? a == index : a != index ) );
+
+			placed [ a ] = starts [ a ] + static_cast < double > ( sizes [ a ] != 0.0f ? moves [ a ] / sizes [ a ] : moves [ a ] );
+			placed [ a ] = snap && along ? views_scene_snap ( placed [ a ], HANDLING_MOVE_SNAP ) : stock::round ( placed [ a ] * 1000.0 ) / 1000.0;
+			value.fixed ( placed [ a ], 3 );
+
+			if ( a < 2 )
+				value.letter ( ' ' );
+
+		}
+
+	} else if ( drag.tool == handle_tool::TURN ) {
+
+		float angle = handling_angle ( view, drag.center, px, py );
+		float step = angle - drag.last_angle;
+
+		if ( step > stock::pi_float )
+			step -= stock::pi_float * 2.0f;
+		else if ( step < -stock::pi_float )
+			step += stock::pi_float * 2.0f;
+
+		drag.swept += step;
+		drag.last_angle = angle;
+
+		stock::vector3 axis = handling_axis ( index, stock::quaternion ( ) );
+		float total = -drag.swept * handling_side ( view, drag.center, axis );
+
+		if ( snap )
+			total = static_cast < float > ( views_scene_snap ( static_cast < double > ( total ), static_cast < double > ( HANDLING_TURN_SNAP * stock::radians_per_degree_float ) ) );
+
+		stock::quaternion turned = stock::normalize ( stock::axis_angle ( axis, total ) * drag.turned );
+		stock::quaternion inner = stock::normalize ( stock::conjugate ( drag.parent_turn ) * turned );
+
+		value.fixed ( inner.x, 5 ).letter ( ' ' ).fixed ( inner.y, 5 ).letter ( ' ' ).fixed ( inner.z, 5 ).letter ( ' ' ).fixed ( inner.w, 5 );
+		field = "rotation.value";
+		title = "Turn entity";
+
+	} else {
+
+		float factor = 1.0f + ( ( px - drag.from_x ) - ( py - drag.from_y ) ) / HANDLING_ARM;
+
+		if ( drag.part != handle_part::ALL ) {
+
+			double tip [ 3 ] = { };
+			float cx = 0.0f;
+			float cy = 0.0f;
+			float tx = 0.0f;
+			float ty = 0.0f;
+
+			handling_offset ( drag.center, handling_axis ( index, drag.turned ), handling_arm ( view, drag.center ), tip );
+
+			if ( !handling_screen ( view, drag.center, cx, cy ) || !handling_screen ( view, tip, tx, ty ) )
+				return;
+
+			float span = stock::sqrt ( ( tx - cx ) * ( tx - cx ) + ( ty - cy ) * ( ty - cy ) );
+
+			if ( span < 1.0f )
+				return;
+
+			factor = 1.0f + ( ( px - drag.from_x ) * ( tx - cx ) + ( py - drag.from_y ) * ( ty - cy ) ) / ( span * span );
+
+		}
+
+		float sizes [ 3 ] = { drag.local.scale.x, drag.local.scale.y, drag.local.scale.z };
+
+		for ( int32_t a = 0; a < 3; a++ ) {
+
+			if ( drag.part == handle_part::ALL || a == index ) {
+
+				float sign = sizes [ a ] < 0.0f ? -1.0f : 1.0f;
+				float size = stock::abs ( sizes [ a ] ) * factor;
+
+				size = snap ? static_cast < float > ( views_scene_snap ( static_cast < double > ( size ), static_cast < double > ( HANDLING_SIZE_SNAP ) ) ) : size;
+				sizes [ a ] = sign * stock::max ( size, snap ? HANDLING_SIZE_SNAP : HANDLING_SIZE_LEAST );
+
+			}
+
+			value.fixed ( sizes [ a ], 3 );
+
+			if ( a < 2 )
+				value.letter ( ' ' );
+
+		}
+
+		field = "scale.value";
+		title = "Size entity";
+
+	}
+
+	if ( !drag.moved ) {
+
+		journal_begin ( *made.doc, title, made.at ? made.at->actor.get ( ) : "" );
+		drag.moved = true;
+
+	}
+
+	journal_set ( *made.doc, drag.id, field, value.get ( ) );
 
 }
 
@@ -443,7 +767,27 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 
 	views_space_ray ( made.orbit, x, y, width, height, px, py, from, toward );
 
-	if ( started && over && made.lifting.id == 0 ) {
+	handle_view seen = views_space_view ( made.orbit, x, y, width, height );
+
+	if ( started && over && !ui.pointer.alt && made.lifting.id == 0 && made.handling.id == 0 && made.handle_hot != handle_part::NONE && !made.play.playing && views_space_grab ( made, in, seen, px, py ) )
+		started = false;
+
+	if ( made.handling.id && ui.pointer.down && !made.play.playing )
+		views_space_steer ( made, seen, px, py, ui.pointer.control );
+
+	if ( made.handling.id && !ui.pointer.down ) {
+
+		world::entity changed = world::scenes_find ( in, made.handling.id );
+		const char* words [ 3 ] = { "moved ", "turned ", "sized " };
+
+		if ( made.handling.moved && journal_end ( *made.doc ) && changed.valid ( ) )
+			shell_say ( made, stock::text ( stock::writer ( ).add ( words [ static_cast < int32_t > ( made.handling.tool ) ] ).add ( naming_title ( in, changed ) ).get ( ) ).get ( ) );
+
+		made.handling = handle_drag ( );
+
+	}
+
+	if ( started && over && !ui.pointer.alt && made.lifting.id == 0 && made.handling.id == 0 ) {
 
 		float hit = 0.0f;
 		uint64_t picked = views_space_pick ( made, in, from, toward, hit );
@@ -545,7 +889,47 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 	if ( views_space_mode_button ( made, "3D", made.scene_3d ) )
 		made.scene_3d = true;
 
+	if ( made.scene_3d ) {
+
+		int32_t room = gui::row ( ui, "tools rule", 0.0f );
+		const char* actions [ 3 ] = { "tool_move", "tool_turn", "tool_size" };
+		const char* titles [ 3 ] = { "Move", "Turn", "Size" };
+		const gui::glyph shapes [ 3 ] = { gui::glyph::MOVE, gui::glyph::TURN, gui::glyph::SIZE };
+
+		ui.nodes [ room ].padding = 3.0f;
+
+		int32_t rule = gui::column ( ui, "line" );
+
+		ui.nodes [ rule ].fill = gui::tone::BORDER;
+		ui.nodes [ rule ].want_width = 1.0f;
+		ui.nodes [ rule ].want_height = made.look.control_height - 14.0f;
+		gui::end ( ui );
+		gui::end ( ui );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			if ( views_space_tool_button ( made, titles [ i ], actions [ i ], shapes [ i ], made.handles.tool == static_cast < handle_tool > ( i ) ) )
+				shell_act ( made, actions [ i ] );
+
+	}
+
 	gui::end ( ui );
+
+}
+
+bool workshop::views_space_tool_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool picked ) {
+
+	gui::context& ui = made.ui;
+	int32_t at = ui.nodes.count ( );
+	bool clicked = gui::selectable ( ui, words, picked );
+
+	gui::with_icon ( ui, at, shape );
+	gui::icon_only ( ui, at );
+	gui::tip ( ui, at, shell_tip ( made, action ).get ( ) );
+	ui.nodes [ at ].flat = true;
+	ui.nodes [ at ].want_width = SPACE_TOOL_SIDE;
+	ui.nodes [ at ].want_height = made.look.control_height - 2.0f;
+
+	return clicked;
 
 }
 

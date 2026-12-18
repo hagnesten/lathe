@@ -46,6 +46,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.modules = &made.modules;
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;
+	at.handles = &made.handles;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
@@ -1239,7 +1240,7 @@ void workshop::shell_say ( shell& made, const char* words ) {
 
 bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
-	if ( !made.registry || !chord || !chord [ 0 ] )
+	if ( !made.registry || !chord || !chord [ 0 ] || made.flying )
 		return false;
 
 	for ( const action_definition& one : made.registry->actions ) {

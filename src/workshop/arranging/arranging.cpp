@@ -99,6 +99,96 @@ void workshop::arranging_register ( action_registry& registry ) {
 	made.run = arranging_zoom_reset;
 	actions_register ( registry, made, why );
 
+	made.name = stock::text ( "tool_move" );
+	made.title = stock::text ( "Move tool" );
+	made.description = stock::text ( "Shows the move handles on the selected entity in the 3D scene view: an arrow moves it along its axis, a square across two axes, the middle across the view." );
+	made.menu = stock::text ( "Edit/Move tool" );
+	made.keywords = stock::text ( "translate position handle gizmo arrows" );
+	made.shortcut = stock::text ( "W" );
+	made.run = arranging_tool_move;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "tool_turn" );
+	made.title = stock::text ( "Turn tool" );
+	made.description = stock::text ( "Shows the turn handles on the selected entity in the 3D scene view: dragging an axis's ring turns it about that axis." );
+	made.menu = stock::text ( "Edit/Turn tool" );
+	made.keywords = stock::text ( "rotate rotation handle gizmo rings" );
+	made.shortcut = stock::text ( "E" );
+	made.run = arranging_tool_turn;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "tool_size" );
+	made.title = stock::text ( "Size tool" );
+	made.description = stock::text ( "Shows the size handles on the selected entity in the 3D scene view: a knob sizes it along its own axis, the middle sizes it evenly." );
+	made.menu = stock::text ( "Edit/Size tool" );
+	made.keywords = stock::text ( "scale handle gizmo stretch grow" );
+	made.shortcut = stock::text ( "R" );
+	made.run = arranging_tool_size;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "view_frame" );
+	made.title = stock::text ( "Frame selected" );
+	made.description = stock::text ( "Moves the scene view to look at the selected entity, or at the whole scene when nothing is selected." );
+	made.menu = stock::text ( "Edit/Frame selected" );
+	made.keywords = stock::text ( "focus look center zoom fit view" );
+	made.shortcut = stock::text ( "F" );
+	made.run = arranging_frame;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::arranging_tool_move ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_tool ( at, handle_tool::MOVE, out );
+
+}
+
+bool workshop::arranging_tool_turn ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_tool ( at, handle_tool::TURN, out );
+
+}
+
+bool workshop::arranging_tool_size ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_tool ( at, handle_tool::SIZE, out );
+
+}
+
+bool workshop::arranging_tool ( action_context& at, handle_tool tool, action_result& out ) {
+
+	const char* names [ 3 ] = { "using the move tool", "using the turn tool", "using the size tool" };
+
+	if ( !at.handles ) {
+
+		out.message = stock::text ( "there is no scene view here" );
+
+		return false;
+
+	}
+
+	at.handles->tool = tool;
+	out.message = stock::text ( names [ static_cast < int32_t > ( tool ) ] );
+
+	return true;
+
+}
+
+bool workshop::arranging_frame ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.handles ) {
+
+		out.message = stock::text ( "there is no scene view here" );
+
+		return false;
+
+	}
+
+	at.handles->frame = true;
+	out.message = stock::text ( "framed the scene view" );
+
+	return true;
+
 }
 
 bool workshop::arranging_zoom_in ( action_context& at, const action_values& given, action_result& out ) {

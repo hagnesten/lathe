@@ -46,6 +46,26 @@ void workshop::views_scene ( shell& made ) {
 
 	before = &area;
 
+	if ( made.handles.frame ) {
+
+		double fx = 0.0;
+		double fy = 0.0;
+
+		made.handles.frame = false;
+
+		if ( shown && made.selected && views_scene_place ( *shown, world::scenes_find ( *shown, made.selected ), fx, fy ) ) {
+
+			made.camera.x = fx;
+			made.camera.y = fy;
+
+		} else {
+
+			made.camera.framed = false;
+
+		}
+
+	}
+
 	if ( !made.camera.framed )
 		views_scene_frame ( made, before->width, before->height );
 

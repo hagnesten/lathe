@@ -34,6 +34,16 @@ namespace workshop {
 
 	bool arranging_zoom_step ( action_context& at, int32_t way, action_result& out );
 
+	bool arranging_tool_move ( action_context& at, const action_values& given, action_result& out );
+
+	bool arranging_tool_turn ( action_context& at, const action_values& given, action_result& out );
+
+	bool arranging_tool_size ( action_context& at, const action_values& given, action_result& out );
+
+	bool arranging_tool ( action_context& at, handle_tool tool, action_result& out );
+
+	bool arranging_frame ( action_context& at, const action_values& given, action_result& out );
+
 	bool arranging_file ( const action_context& at, const char* name, stock::text& path, stock::text& why );
 
 	bool arranging_load ( const stock::text& path, dock_layout& out, stock::text& why );

@@ -165,7 +165,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Code in Visual Studio: a solution with each build, F5 under the debugger, `code_open` from the menu, the Code tab and the Content view | Done |
 | Views: docked tab views with workspaces | Done |
 | Views: the Content view with the game's folder as tiles, `content_list`, `content_show` | Done |
-| Views: 3D scene views | Partial: a 3D scene view with orbit, pan and dolly, a ground grid, camera and light outlines, picking and moving along the ground, supersampled edges, and the 3D object menu; move, turn and size handles in 3D and fly navigation are next |
+| Views: 3D scene views | Partial: a 3D scene view with orbit, pan and dolly, a ground grid, camera and light outlines, picking and moving along the ground, supersampled edges, the 3D object menu, move, turn and size handles on W, E and R, fly navigation, Alt-drag orbit and Frame selected; camera bookmarks and local or world handle space are next |
 | Play: shapes and a 2D camera drawn by the engine, so scenes made in the editor show in the game | Done |
 | Entity names: the built-in `name` component, shown in the hierarchy, the inspector and the scene view | Done |
 | The game view keeps the game's window shape | Done |

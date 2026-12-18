@@ -23,6 +23,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/keying/keying.h"
+#include "workshop/naming/naming.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
 #include "stock/strings/paths/paths.h"
@@ -162,6 +163,17 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 			made->finder_start = stock::text ( find );
 
 		}
+
+		const char* chosen = shot ? option_value ( arguments, "--select" ) : nullptr;
+		const world::world* opened = workshop::shell_world ( *made );
+
+		if ( chosen && opened && made->doc )
+			made->selected = workshop::naming_find ( *opened, made->doc->scene, chosen );
+
+		const char* tool = shot ? option_value ( arguments, "--tool" ) : nullptr;
+
+		if ( tool )
+			workshop::shell_act ( *made, stock::writer ( ).add ( "tool_" ).add ( tool ).get ( ) );
 
 		const char* content = option_value ( arguments, "--content" );
 
@@ -755,7 +767,14 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
 
 			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
+			pointer.alt = os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT );
+			pointer.shift = os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT );
+			pointer.letters = 0;
 			pointer.time = static_cast < double > ( now ) / 1.0e9;
+
+			for ( int32_t letter = 0; letter < 26 && made.ui.focus == 0 && !made.captured; letter++ )
+				if ( os::key_down ( shown, static_cast < os::key > ( static_cast < int32_t > ( os::key::A ) + letter ) ) )
+					pointer.letters |= 1u << letter;
 
 			gui::pointer_state seen = pointer;
 
