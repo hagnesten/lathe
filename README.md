@@ -40,6 +40,7 @@ lathe --version
 
 - [docs/roadmap.md](docs/roadmap.md): the stages and where the work is.
 - [docs/coverage.md](docs/coverage.md): every planned feature, its state and the test that proves it.
+- [docs/parity.md](docs/parity.md): every feature area of Unity 6 and Unreal Engine 5 with Lathe's answer and state.
 - [docs/manual/stock.md](docs/manual/stock.md): stock, the standard library.
 - [docs/manual/os.md](docs/manual/os.md): the OS layer.
 - [docs/manual/math.md](docs/manual/math.md): the math library and the engine's axis, matrix and unit conventions.
