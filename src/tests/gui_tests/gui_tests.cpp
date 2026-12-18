@@ -351,6 +351,156 @@ void tests::gui_fields_edit_and_commit ( check& report ) {
 
 }
 
+bool tests::gui_clip_read ( void* given, stock::text& out ) {
+
+	gui_clip_bench& bench = *static_cast < gui_clip_bench* > ( given );
+
+	bench.reads++;
+	out = bench.held;
+
+	return true;
+
+}
+
+bool tests::gui_clip_write ( void* given, const stock::text& words ) {
+
+	gui_clip_bench& bench = *static_cast < gui_clip_bench* > ( given );
+
+	bench.writes++;
+	bench.held = words;
+
+	return true;
+
+}
+
+bool tests::gui_field_keys ( gui::context& ui, const gui::theme& look, const fonts::face* font, const gui::keyboard_state& keys, bool shift, bool control, stock::text& out ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = 40.0f;
+	pointer.y = 14.0f;
+	pointer.inside = true;
+	pointer.shift = shift;
+	pointer.control = control;
+	ui.keys = keys;
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::row ( ui, "holder" );
+
+	gui::size ( ui, holder, 200.0f, 0.0f );
+
+	bool committed = gui::text_field ( ui, "name", "hello world", out );
+
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return committed;
+
+}
+
+void tests::gui_fields_select_copy_cut_and_paste ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::keyboard_state none;
+	gui_clip_bench clip;
+	stock::text out;
+
+	fonts::pixel_font_open ( bytes, font );
+	gui_field_frame ( ui, look, &font, true, false, none, "hello world", out );
+	gui_field_frame ( ui, look, &font, true, true, none, "hello world", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "hello world", out );
+
+	auto chord = [ & ] ( const char* words ) {
+
+		gui::keyboard_state keys;
+
+		keys.chord = stock::text ( words );
+		gui_field_keys ( ui, look, &font, keys, false, true, out );
+
+	};
+
+	auto press = [ & ] ( gui::keyboard_state keys, bool shift, bool control ) {
+
+		return gui_field_keys ( ui, look, &font, keys, shift, control, out );
+
+	};
+
+	gui::keyboard_state typed;
+	gui::keyboard_state left;
+	gui::keyboard_state back;
+	gui::keyboard_state enter;
+
+	typed.typed = stock::text ( "x" );
+	left.left = true;
+	back.backspace = true;
+	enter.enter = true;
+
+	chord ( "Ctrl+V" );
+	report.expect ( ui.editing == "hello world" && clip.reads == 0, "without a clipboard, Ctrl+V does nothing" );
+
+	ui.clipboard.read = gui_clip_read;
+	ui.clipboard.write = gui_clip_write;
+	ui.clipboard.given = &clip;
+	chord ( "Ctrl+A" );
+	report.expect ( ui.anchor == 0 && ui.caret == 11 && gui::field_selected ( ui ) == "hello world", "Ctrl+A selects all the text" );
+
+	chord ( "Ctrl+C" );
+	report.expect ( clip.held == "hello world" && ui.editing == "hello world", "Ctrl+C copies the selection and leaves the text" );
+
+	press ( typed, false, false );
+	report.expect ( ui.editing == "x" && ui.caret == 1 && ui.anchor < 0, "typing over a selection replaces it" );
+
+	chord ( "Ctrl+V" );
+	report.expect ( ui.editing == "xhello world" && ui.caret == 12, "Ctrl+V pastes at the caret" );
+
+	press ( back, false, true );
+	report.expect ( ui.editing == "xhello " && ui.caret == 7, "Ctrl+Backspace takes the word before the caret" );
+
+	press ( left, true, false );
+	press ( left, true, false );
+	press ( left, true, false );
+	report.expect ( gui::field_selected ( ui ) == "lo " && ui.caret == 4, "Shift with the arrows selects, a letter at a time" );
+
+	chord ( "Ctrl+X" );
+	report.expect ( clip.held == "lo " && ui.editing == "xhel" && ui.caret == 4 && ui.anchor < 0, "Ctrl+X copies the selection and takes it out" );
+
+	clip.held = stock::text ( "one\r\ntwo\tthree\n" );
+	chord ( "Ctrl+V" );
+	report.expect ( ui.editing == "xhelone two three", "pasting several lines keeps them on the field's one line" );
+
+	press ( left, true, true );
+	report.expect ( gui::field_selected ( ui ) == "three", "Ctrl+Shift+Left selects a word" );
+
+	press ( left, false, false );
+	report.expect ( ui.caret == 12 && ui.anchor < 0, "a plain arrow with a selection goes to its start and drops it" );
+
+	chord ( "Ctrl+A" );
+	press ( back, false, false );
+	report.expect ( ui.editing.empty ( ) && ui.caret == 0, "Backspace takes a whole selection" );
+
+	press ( typed, false, false );
+	report.expect ( press ( enter, false, false ), "enter commits" );
+
+	ui.anchor = 0;
+	gui_field_frame ( ui, look, &font, true, true, none, "hello world", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "hello world", out );
+	report.expect ( ui.focus != 0 && ui.anchor < 0 && ui.caret == 11, "and one focused again starts with none" );
+
+	uint64_t field = ui.focus;
+
+	press ( enter, false, false );
+	ui.focus = field;
+	ui.editing = stock::text ( "abc" );
+	ui.caret = 3;
+	ui.anchor = 1;
+	press ( typed, false, false );
+	report.expect ( ui.editing == "abcx", "a field handed the focus by code, as the finder and console do, starts with no selection left from before" );
+
+}
+
 bool tests::gui_pixel_near ( const uint8_t* at, const float* want ) {
 
 	bool close = true;
@@ -1186,6 +1336,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
+	into.add ( "gui_fields_select_copy_cut_and_paste", gui_fields_select_copy_cut_and_paste );
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );

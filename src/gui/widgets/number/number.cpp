@@ -18,6 +18,8 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 
 		bool committed = false;
 
+		field_fresh ( ui, one.id );
+
 		if ( started && !one.hovered ) {
 
 			committed = true;
@@ -82,6 +84,7 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 				ui.focus = one.id;
 				ui.editing = stock::text ( shown ? shown : "" );
 				ui.caret = ui.editing.size ( );
+				ui.anchor = -1;
 
 			}
 

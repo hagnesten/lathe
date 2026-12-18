@@ -29,6 +29,7 @@
 #include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
+#include "os/window/clipboard/clipboard.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -789,6 +790,14 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	workshop::emblem_pixels ( EDITING_ICON_SMALL, small_icon );
 	os::window_set_icon ( shown, big_icon.data ( ), EDITING_ICON_BIG, small_icon.data ( ), EDITING_ICON_SMALL );
 	made.own_frame = true;
+
+	if ( frames <= 0 ) {
+
+		made.ui.clipboard.read = editing_clipboard_read;
+		made.ui.clipboard.write = editing_clipboard_write;
+		made.ui.clipboard.given = shown;
+
+	}
 	gpu::surface_desc surface_wanted;
 
 	surface_wanted.module = native.module;
@@ -1125,5 +1134,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::device_close ( on );
 
 	return 0;
+
+}
+
+bool program::editing_clipboard_read ( void* given, stock::text& out ) {
+
+	return os::clipboard_read ( static_cast < os::window* > ( given ), out );
+
+}
+
+bool program::editing_clipboard_write ( void* given, const stock::text& words ) {
+
+	return os::clipboard_write ( static_cast < os::window* > ( given ), words );
 
 }

@@ -31,6 +31,22 @@ namespace tests {
 
 	void gui_fields_edit_and_commit ( check& report );
 
+	struct gui_clip_bench {
+
+		stock::text held;
+		int32_t reads = 0;
+		int32_t writes = 0;
+
+	};
+
+	bool gui_clip_read ( void* given, stock::text& out );
+
+	bool gui_clip_write ( void* given, const stock::text& words );
+
+	bool gui_field_keys ( gui::context& ui, const gui::theme& look, const fonts::face* font, const gui::keyboard_state& keys, bool shift, bool control, stock::text& out );
+
+	void gui_fields_select_copy_cut_and_paste ( check& report );
+
 	bool gui_pixel_near ( const uint8_t* at, const float* want );
 
 	bool gui_hint_picture ( gpu::device on, const fonts::face* font, const char* shown, int32_t& dim, int32_t& bright );

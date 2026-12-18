@@ -21,6 +21,8 @@ namespace tests {
 
 	void typed_characters_carry_their_letters ( check& report );
 
+	void clipboard_text_turns_line_ends_both_ways ( check& report );
+
 	void mouse_messages_become_mouse_events ( check& report );
 
 	void losing_focus_releases_held_keys ( check& report );

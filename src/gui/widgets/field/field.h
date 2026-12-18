@@ -12,8 +12,22 @@ namespace gui {
 
 	void field_edit ( context& ui );
 
+	void field_fresh ( context& ui, uint64_t id );
+
+	bool field_has_selection ( const context& ui );
+
+	stock::text field_selected ( const context& ui );
+
+	void field_cut ( context& ui );
+
+	stock::text field_one_line ( const stock::text& words );
+
 	int32_t field_step_back ( const stock::text& words, int32_t at );
 
 	int32_t field_step_on ( const stock::text& words, int32_t at );
+
+	int32_t field_word_back ( const stock::text& words, int32_t at );
+
+	int32_t field_word_on ( const stock::text& words, int32_t at );
 
 }

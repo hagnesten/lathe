@@ -619,6 +619,9 @@
     <Filter Include="src\os\window\appearance">
       <UniqueIdentifier>{712A0350-6EC5-CEB5-CF9A-C0D49A5CEDDB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\clipboard">
+      <UniqueIdentifier>{9F611826-E9ED-AA12-5E01-39BEB5DEF907}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\cursors">
       <UniqueIdentifier>{E27A9C98-FDA1-A5F0-888F-323ED90587E3}</UniqueIdentifier>
     </Filter>
@@ -1965,6 +1968,9 @@
     <ClCompile Include="src\os\window\appearance\appearance.cpp">
       <Filter>src\os\window\appearance</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\clipboard\clipboard.cpp">
+      <Filter>src\os\window\clipboard</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
       <Filter>src\os\window\cursors</Filter>
     </ClCompile>
@@ -3202,6 +3208,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\appearance\appearance.h">
       <Filter>src\os\window\appearance</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\clipboard\clipboard.h">
+      <Filter>src\os\window\clipboard</Filter>
     </ClInclude>
     <ClInclude Include="src\os\window\cursors\cursors.h">
       <Filter>src\os\window\cursors</Filter>

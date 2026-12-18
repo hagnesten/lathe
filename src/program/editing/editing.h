@@ -85,4 +85,8 @@ namespace program {
 
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );
 
+	bool editing_clipboard_read ( void* given, stock::text& out );
+
+	bool editing_clipboard_write ( void* given, const stock::text& words );
+
 }

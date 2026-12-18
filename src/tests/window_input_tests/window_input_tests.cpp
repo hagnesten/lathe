@@ -2,6 +2,7 @@
 #include "tests/window_tests/window_tests.h"
 #include "os/window/window_feed/window_feed.h"
 #include "os/window/keys/keys.h"
+#include "os/window/clipboard/clipboard.h"
 
 int32_t tests::window_input_collect ( const os::window* from, stock::list < os::event >& out ) {
 
@@ -191,6 +192,18 @@ void tests::typed_characters_carry_their_letters ( check& report ) {
 
 }
 
+void tests::clipboard_text_turns_line_ends_both_ways ( check& report ) {
+
+	stock::list < wchar_t > wide;
+	const wchar_t windows [ ] = { L'a', L'\r', L'\n', L'b', L'\r', L'c', 0xE9, L'\n' };
+
+	os::clipboard_to_wide ( stock::text ( "a\nb\r\nc" ), wide );
+	report.expect ( wide.count ( ) == 8 && wide [ 1 ] == L'\r' && wide [ 2 ] == L'\n' && wide [ 4 ] == L'\r' && wide [ 5 ] == L'\n' && wide [ 6 ] == L'c' && wide [ 7 ] == 0,"text goes to the clipboard with Windows line ends, each once, and an end mark" );
+	report.expect ( os::clipboard_from_wide ( windows, 8 ) == "a\nb\nc\xC3\xA9\n", "and comes back with plain ones, a lone carriage return too, as UTF-8" );
+	report.expect ( os::clipboard_from_wide ( nullptr, 0 ).empty ( ), "an empty clipboard reads as no text" );
+
+}
+
 void tests::mouse_messages_become_mouse_events ( check& report ) {
 
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
@@ -341,6 +354,7 @@ void tests::window_input_tests ( suite& into ) {
 	into.add ( "held_modifiers_ride_on_later_events", held_modifiers_ride_on_later_events );
 	into.add ( "text_messages_join_surrogates_and_drop_controls", text_messages_join_surrogates_and_drop_controls );
 	into.add ( "typed_characters_carry_their_letters", typed_characters_carry_their_letters );
+	into.add ( "clipboard_text_turns_line_ends_both_ways", clipboard_text_turns_line_ends_both_ways );
 	into.add ( "mouse_messages_become_mouse_events", mouse_messages_become_mouse_events );
 	into.add ( "losing_focus_releases_held_keys", losing_focus_releases_held_keys );
 	into.add ( "cursors_are_made_from_pixels_and_chosen_per_window", cursors_are_made_from_pixels_and_chosen_per_window );

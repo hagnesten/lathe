@@ -184,6 +184,7 @@
     <ClCompile Include="src\os\threading\threads\threads.cpp" />
     <ClCompile Include="src\os\time\clock\clock.cpp" />
     <ClCompile Include="src\os\window\appearance\appearance.cpp" />
+    <ClCompile Include="src\os\window\clipboard\clipboard.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
@@ -598,6 +599,7 @@
     <ClInclude Include="src\os\threading\threads\threads.h" />
     <ClInclude Include="src\os\time\clock\clock.h" />
     <ClInclude Include="src\os\window\appearance\appearance.h" />
+    <ClInclude Include="src\os\window\clipboard\clipboard.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
