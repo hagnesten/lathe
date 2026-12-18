@@ -16,4 +16,6 @@ namespace gui {
 
 	stock::text paint_fit ( const context& ui, const stock::text& words, float size, float room );
 
+	void paint_keys ( const context& ui, const node& one, tone ink, graphics::canvas& paint );
+
 }

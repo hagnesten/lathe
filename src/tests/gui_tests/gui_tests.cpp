@@ -9,6 +9,7 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/grip/grip.h"
+#include "gui/widgets/menu/menu.h"
 #include "gui/paint/paint.h"
 #include "gui/layout/layout.h"
 #include "graphics/offscreen/offscreen.h"
@@ -713,6 +714,54 @@ void tests::gui_tabs_grips_and_overlays ( check& report ) {
 
 }
 
+bool tests::gui_block_frame ( gui::context& ui, const gui::theme& look, float x, float y, bool down, bool blocking, bool& item ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.down = down;
+	pointer.inside = true;
+	gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	bool pressed = gui::button ( ui, "Under" );
+	int32_t mark = gui::overlay ( ui, "mark", 0.0f, 0.0f, 120.0f, 60.0f, gui::tone::RAISED );
+
+	if ( blocking )
+		gui::blocking ( ui, mark );
+
+	item = gui::menu_item ( ui, "item", "Item", "Ctrl+I", true );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return pressed;
+
+}
+
+void tests::gui_blocking_overlays_hold_the_pointer ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	bool item = false;
+	bool clicked = false;
+
+	for ( int32_t i = 0; i < 2; i++ )
+		gui_block_frame ( ui, look, 10.0f, 10.0f, false, false, item );
+
+	report.expect ( ui.nodes [ 1 ].hovered && ui.nodes [ 3 ].hovered, "without blocking, both the button and the item under the pointer are hovered" );
+
+	for ( int32_t i = 0; i < 2; i++ )
+		gui_block_frame ( ui, look, 10.0f, 10.0f, false, true, item );
+
+	report.expect ( !ui.nodes [ 1 ].hovered && ui.nodes [ 3 ].hovered && ui.nodes [ 2 ].blocks && ui.blocks.count ( ) == 1, "a blocking overlay keeps the pointer from what lies under it, not from its own children" );
+
+	clicked = gui_block_frame ( ui, look, 10.0f, 10.0f, true, true, item ) || clicked;
+	clicked = gui_block_frame ( ui, look, 10.0f, 10.0f, false, true, item ) || clicked;
+	report.expect ( !clicked && item, "so a click there picks the item and never the button" );
+	report.expect ( ui.nodes [ 3 ].kind == gui::node_kind::MENU_ITEM && ui.nodes [ 3 ].hint == "Ctrl+I", "a menu item keeps its shortcut to draw at its right" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -726,5 +775,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
 	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );
+	into.add ( "gui_blocking_overlays_hold_the_pointer", gui_blocking_overlays_hold_the_pointer );
 
 }

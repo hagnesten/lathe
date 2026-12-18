@@ -13,6 +13,8 @@ namespace gui {
 
 	int32_t overlay ( context& ui, const char* key, float x, float y, float width, float height, tone fill );
 
+	void blocking ( context& ui, int32_t at );
+
 	void end ( context& ui );
 
 	void size ( context& ui, int32_t at, float width, float height );

@@ -313,6 +313,9 @@
     <Filter Include="src\gui\widgets\label">
       <UniqueIdentifier>{24AF6B68-3F72-4568-A2F3-C0DE7A144634}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\menu">
+      <UniqueIdentifier>{E63C5300-0DCD-257F-D37F-57B75562C282}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\widgets\scroller">
       <UniqueIdentifier>{EE650DDD-8702-74D6-0574-1A4DB74D882D}</UniqueIdentifier>
     </Filter>
@@ -1536,6 +1539,9 @@
     <ClCompile Include="src\gui\widgets\label\label.cpp">
       <Filter>src\gui\widgets\label</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\widgets\menu\menu.cpp">
+      <Filter>src\gui\widgets\menu</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp">
       <Filter>src\gui\widgets\scroller</Filter>
     </ClCompile>
@@ -2596,6 +2602,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\label\label.h">
       <Filter>src\gui\widgets\label</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\menu\menu.h">
+      <Filter>src\gui\widgets\menu</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\scroller\scroller.h">
       <Filter>src\gui\widgets\scroller</Filter>

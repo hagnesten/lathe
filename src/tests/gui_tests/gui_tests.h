@@ -65,6 +65,10 @@ namespace tests {
 
 	void gui_tabs_grips_and_overlays ( check& report );
 
+	bool gui_block_frame ( gui::context& ui, const gui::theme& look, float x, float y, bool down, bool blocking, bool& item );
+
+	void gui_blocking_overlays_hold_the_pointer ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

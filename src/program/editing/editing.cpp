@@ -119,6 +119,14 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
+		const char* menu = shot ? option_value ( arguments, "--menu" ) : nullptr;
+		stock::list < stock::text > menus;
+
+		workshop::shell_menu_names ( *made, menus );
+
+		if ( menu )
+			made->menu = menus.find ( stock::text ( menu ) );
+
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
 
 	} else {

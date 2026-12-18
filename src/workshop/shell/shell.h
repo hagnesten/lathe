@@ -19,6 +19,7 @@
 #define SHELL_CURSOR_ARROW 0
 #define SHELL_CURSOR_ACROSS 1
 #define SHELL_CURSOR_DOWN 2
+#define SHELL_MENU_NONE -1
 
 namespace workshop {
 
@@ -36,6 +37,16 @@ namespace workshop {
 		int32_t group = DOCK_NONE;
 		int32_t node = 0;
 		dock_box box;
+
+	};
+
+	struct menu_entry {
+
+		stock::text words;
+		stock::text keys;
+		stock::text line;
+		bool ready = false;
+		bool asks = false;
 
 	};
 
@@ -86,6 +97,10 @@ namespace workshop {
 		stock::list < dock_place > building;
 		int32_t marked = DOCK_NONE;
 		int32_t cursor = SHELL_CURSOR_ARROW;
+		int32_t menu = SHELL_MENU_NONE;
+		int32_t menu_before = SHELL_MENU_NONE;
+		uint64_t menu_title = 0;
+		stock::text console_wants;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;
@@ -127,6 +142,16 @@ namespace workshop {
 	void shell_show ( shell& made, dock_view view );
 
 	void shell_bar ( shell& made );
+
+	void shell_menu_names ( const shell& made, stock::list < stock::text >& out );
+
+	void shell_menu_entries ( const shell& made, const stock::text& top, stock::list < menu_entry >& out );
+
+	void shell_menu_titles ( shell& made );
+
+	void shell_menu_drop ( shell& made );
+
+	void shell_menu_pick ( shell& made, const menu_entry& entry );
 
 	void shell_status ( shell& made );
 

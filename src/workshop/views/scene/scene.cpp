@@ -93,7 +93,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 	if ( !in || !made.doc )
 		return;
 
-	bool over = gui::input_hits ( ui.pointer, x, y, width, height );
+	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
 	float px = ui.pointer.x;
 	float py = ui.pointer.y;
 

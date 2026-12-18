@@ -1,6 +1,7 @@
 #include "gui/layout/layout.h"
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
+#include "gui/widgets/menu/menu.h"
 
 void gui::layout_measure ( context& ui, int32_t at ) {
 
@@ -48,6 +49,17 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 			content_width = stock::max ( content_width, width );
 
 		}
+
+	} else if ( one.kind == node_kind::MENU_ITEM ) {
+
+		float width = 0.0f;
+		float height = 0.0f;
+		float keys = 0.0f;
+
+		layout_text ( ui, one.words.get ( ), one.text_size, width, height );
+		layout_text ( ui, one.hint.get ( ), one.text_size, keys, height );
+		content_width = stock::max ( content_width, width + ( keys > 0.0f ? MENU_KEYS_GAP + keys : 0.0f ) );
+		content_height = stock::max ( content_height, height );
 
 	} else if ( one.kind == node_kind::SLIDER ) {
 

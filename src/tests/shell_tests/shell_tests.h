@@ -49,6 +49,10 @@ namespace tests {
 
 	void shell_docks_views_by_dragging_tabs ( check& report );
 
+	const gui::node* shell_menu_item ( const workshop::shell& made, const char* words );
+
+	void shell_menus_run_actions ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

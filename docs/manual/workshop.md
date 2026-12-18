@@ -9,7 +9,7 @@
 ```
 lathe --editor [--light]
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector] [--menu name] [--module folder --play-ticks N]
 ```
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
@@ -20,7 +20,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 
 | Part | Shows and does |
 | --- | --- |
-| Bar | The game's name with a project (Lathe without one) and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
+| Bar | The game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
 | Views | Hierarchy, Scene, Game, Code, Console and Inspector, each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, and the other four are tabs in the middle. Play shows Game and Stop shows Scene again |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects |
 | Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
@@ -33,6 +33,14 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 ![The Console tab: every action as the command that ran it, the command line below](../media/console.png)
 
 When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs the action whose shortcut it is: Ctrl+Z and Ctrl+Y undo and redo, Delete destroys the selected entity, Ctrl+Shift+N creates one, Ctrl+P plays. An action that takes an entity gets the selected one.
+
+## Menus
+
+![The Window menu open over the scene view, every entry an action](../media/menus.png)
+
+The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order Edit, Entity, Component, Play, Game, Window, then any others. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
+
+Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project samples/glean/project/glean.project --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
 
 ## Views and workspaces
 
@@ -249,4 +257,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `shell_menus_run_actions`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

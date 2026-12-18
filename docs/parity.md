@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 19 | 32 | 0 |
+| Editor: shell and views | 51 | 0 | 20 | 31 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 92 | 669 | 31 |
+| Total | 799 | 7 | 93 | 668 | 31 |
 
 ## Editor: shell and views
 
@@ -70,7 +70,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Search everything | Unity Search, search providers | Global Asset Picker, Semantic Search | Finder over actions, assets, entities and settings (6.18). Finding actions by name, title and keyword, and only those that can run here, is built, and the console's command line lists them as you type, completes them with Tab and runs them ([manual](manual/workshop.md#the-editor-window)); assets, entities and settings are missing | Partial | `registry_finds_actions`, `shell_shortcuts_and_the_console` |
 | Reference picking | Object picker, Advanced Object Selector | Asset picker | Asset and entity fields open the finder filtered by kind (6.18) | Missing | |
 | Log view | Console window | Output Log, Message Log | Console view (6.18). The Console tab lists every action as the command that ran with its answer, and the code swaps and build problems ([manual](manual/workshop.md#the-editor-window)); log categories, levels and the game's own log are missing | Partial | `shell_shortcuts_and_the_console` |
-| Tool bar and status bar | Toolbar, Status bar, Background Tasks window | Level Editor Toolbar, status bar | Menu bar, tool bar and a status bar that shows background work (6.18) | Missing | |
+| Tool bar and status bar | Toolbar, Status bar, Background Tasks window | Level Editor Toolbar, status bar | Menu bar, tool bar and a status bar that shows background work (6.18). A menu bar made from every action's menu place, with shortcuts, dim entries for what cannot run, and entries that finish in the console; a bar of buttons for Play, Ship, Create, Undo and Redo; a status bar with the last message and the steps ([manual](manual/workshop.md#menus), picture `docs/media/menus.png`). Background work in the status bar is missing | Partial | `shell_menus_run_actions`, `shell_buttons_run_actions` |
 | Shortcut editing | Shortcuts Manager | Keyboard Shortcuts editor | Shortcuts are data on each action and editable (3.4, 6.18). Each action carries its default shortcut, and the editor runs the action whose shortcut is pressed, on the selected entity when it takes one; editing them and the view are missing | Partial | `registry_finds_actions`, `shell_shortcuts_and_the_console` |
 | Undo history | Undo History window | Undo History panel | Undo and redo from the journal, with a list of transactions (3.1, 6.18). The journal with steps, grouping, undo, redo and the saved point is built ([manual](manual/workshop.md#the-journal)); the history view is missing | Partial | `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point` |
 | Editor preferences | Preferences window | Editor Preferences | Settings view; user settings kept apart from project settings (6.18) | Missing | |
@@ -118,7 +118,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Custom editor windows | EditorWindow with UI Toolkit or IMGUI | Slate editor windows, Editor Utility Widgets | Views are interface modules; game modules register their own (3.5, 6.18) | Missing | |
 | Custom inspectors | Custom Editors, Property Drawers | Details Panel Customizations | Field attributes shape the inspector; a type may register a custom drawer (5, 6.18) | Missing | |
 | Custom scene tools | EditorTool, custom overlays | Scriptable Tools, custom editor modes | Scene-view tools registered by modules (3.5, 6.18) | Missing | |
-| Menu and action extension | MenuItem, shortcut attributes | Tool Menus, Scripted Actions | Modules add actions to the registry; menus, shortcuts and tools follow from the definition (3.4). The registry with menus, shortcuts, finder and tools from one definition is built; adding actions from modules is missing | Partial | `registry_runs_commands_as_steps`, `registry_describes_tools_for_mcp` |
+| Menu and action extension | MenuItem, shortcut attributes | Tool Menus, Scripted Actions | Modules add actions to the registry; menus, shortcuts and tools follow from the definition (3.4). The registry with menus, shortcuts, finder and tools from one definition is built, and the editor's menu bar is drawn from it; adding actions from modules is missing | Partial | `registry_runs_commands_as_steps`, `registry_describes_tools_for_mcp`, `shell_menus_run_actions` |
 | Editor scripting | Editor scripts in C# | Editor Utility Blueprints | Any action as one line in a script file (3.4). Every action runs from one command line; running a file of them is missing | Partial | `registry_runs_commands_as_steps` |
 | Python editor scripting | Python Scripting | Python Editor Script Plugin | Every action is a command and an MCP tool, so any language can drive the editor; no Python runtime is linked (3.4, 6.19) | Missing | |
 | Remote control of the editor | - | Remote Control API over HTTP and WebSocket, presets, web application | The MCP server, on standard input and output or a socket; remote attach (6.19, 6.18) | Missing | |

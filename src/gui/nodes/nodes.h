@@ -25,7 +25,8 @@ namespace gui {
 		VIEWPORT,
 		SLIDER,
 		TAB,
-		GRIP
+		GRIP,
+		MENU_ITEM
 
 	};
 
@@ -93,6 +94,17 @@ namespace gui {
 		bool placed = false;
 		float place_x = 0.0f;
 		float place_y = 0.0f;
+		bool blocks = false;
+
+	};
+
+	struct block {
+
+		uint64_t id = 0;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
 
 	};
 
@@ -115,6 +127,7 @@ namespace gui {
 		uint64_t active = 0;
 		int32_t frame = 0;
 		bool wheel_used = false;
+		stock::list < block > blocks;
 
 	};
 
@@ -139,5 +152,9 @@ namespace gui {
 	bool nodes_press ( context& ui, int32_t at );
 
 	bool nodes_hit ( const pointer_state& pointer, const node& one );
+
+	bool nodes_blocked ( const context& ui, int32_t parent );
+
+	bool nodes_over_block ( const context& ui );
 
 }

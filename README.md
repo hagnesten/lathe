@@ -35,7 +35,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Shapes and a 2D camera in scenes, drawn by the engine in the editor and in shipped games | Working, tested |
 | The start page: recent and sample projects, new projects from a 2D starter | Working, tested |
 | Docked tab views in the editor, dragged to rearrange, with saved workspaces | Working, tested |
-| 3D scene views, menus, content browser | Not started |
+| The editor's menu bar, made from the actions | Working, tested |
+| 3D scene views, content browser | Not started |
 
 ## Build
 

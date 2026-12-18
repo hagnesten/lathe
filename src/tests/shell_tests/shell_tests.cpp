@@ -61,7 +61,7 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	int32_t rows = 0;
 
 	for ( const gui::node& one : made.ui.nodes )
-		rows += one.kind == gui::node_kind::SELECTABLE && one.words.starts ( "Entity" ) ? 1 : 0;
+		rows += one.kind == gui::node_kind::SELECTABLE && one.words.starts ( "Entity " ) ? 1 : 0;
 
 	stock::writer root_name;
 	stock::writer child_name;
@@ -966,6 +966,127 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
 }
 
+const gui::node* tests::shell_menu_item ( const workshop::shell& made, const char* words ) {
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::MENU_ITEM && one.words == words )
+			return &one;
+
+	return nullptr;
+
+}
+
+void tests::shell_menus_run_actions ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	stock::list < stock::text > names;
+
+	workshop::shell_menu_names ( made, names );
+	report.expect ( names.count ( ) == 6 && names [ 0 ] == "Edit" && names [ 1 ] == "Entity" && names [ 3 ] == "Play" && names [ 5 ] == "Window", "the menus come from the actions' menu places, in a set order" );
+
+	stock::list < workshop::menu_entry > entries;
+
+	workshop::shell_menu_entries ( made, stock::text ( "Window" ), entries );
+
+	int32_t shows = 0;
+
+	for ( const workshop::menu_entry& entry : entries )
+		shows += entry.line.starts ( "view_show view=" ) ? 1 : 0;
+
+	report.expect ( shows == DOCK_VIEWS && entries [ 0 ].words == "Show view: Hierarchy" && entries [ 0 ].ready, "an action whose one open argument is a choice is an entry for each choice" );
+
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Edit" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* undo = shell_menu_item ( made, "Undo" );
+
+	if ( !report.expect ( made.menu == 0 && undo && undo->hint == "Ctrl+Z" && undo->selected, "pressing a menu's title opens it, each entry with its shortcut" ) )
+		return;
+
+	gui::node over = *undo;
+
+	shell_frame_point ( made, 0.0f, 0.0f, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.menu == SHELL_MENU_NONE && !shell_menu_item ( made, "Undo" ), "a press anywhere else closes it" );
+
+	shell_click ( made, gui::node_kind::SELECTABLE, "Entity" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* destroy = shell_menu_item ( made, "Destroy entity" );
+
+	report.expect ( destroy && !destroy->selected, "an entry that needs a selection is dim without one" );
+
+	gui::node edit = *shell_node ( made, gui::node_kind::SELECTABLE, "Edit" );
+
+	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
+	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
+	report.expect ( made.menu == 0 && shell_menu_item ( made, "Undo" ), "with a menu open, moving over another title opens that one" );
+
+	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, true );
+	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
+	report.expect ( made.menu == SHELL_MENU_NONE, "and pressing the open menu's title closes it" );
+
+	made.selected = one;
+	shell_click ( made, gui::node_kind::SELECTABLE, "Entity" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* found = shell_menu_item ( made, "Destroy entity" );
+
+	if ( !report.expect ( found && found->selected && found->hint == "Delete", "with a selection it can run" ) )
+		return;
+
+	gui::node target = *found;
+	gui::node row = *shell_node ( made, gui::node_kind::SELECTABLE, "Entity " );
+
+	report.expect ( target.y < row.y + row.height && target.y + target.height > row.y && target.x < row.x + row.width, "the menu lies over the hierarchy's row" );
+	shell_frame_point ( made, target.x + 6.0f, row.y + 4.0f, false );
+	shell_frame_point ( made, target.x + 6.0f, row.y + 4.0f, false );
+	report.expect ( !shell_node ( made, gui::node_kind::SELECTABLE, "Entity " )->hovered, "and the row under it does not see the pointer" );
+
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Destroy entity" );
+	report.expect ( !world::scenes_find ( bench.game, one ).valid ( ) && made.menu == SHELL_MENU_NONE && made.log.back ( ).starts ( "entity_destroy id=@" ) && made.selected == 0, "picking an entry runs its action on the selection and closes the menu" );
+
+	shell_click ( made, gui::node_kind::SELECTABLE, "Play" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Hold action..." );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !made.play.playing && made.ui.focus == 0 && made.menu == 3, "a dim entry does nothing" );
+
+	shell_frame_point ( made, 0.0f, 0.0f, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Window" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Move view..." );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.ui.focus != 0 && made.ui.editing == "view_move ", "an entry that needs more is written into the console's command line to finish" );
+
+	made.ui.keys.escape = true;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Edit" );
+	made.ui.keys.escape = true;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.menu == SHELL_MENU_NONE, "Escape closes a menu" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -981,5 +1102,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );
+	into.add ( "shell_menus_run_actions", shell_menus_run_actions );
 
 }

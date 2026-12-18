@@ -108,6 +108,16 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 
+	} else if ( one.kind == node_kind::MENU_ITEM ) {
+
+		bool lit = one.selected && ( one.hovered || one.pressed );
+
+		if ( lit )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT ) );
+
+		paint_words ( ui, one, one.words, lit ? tone::ACCENT_TEXT : one.ink, paint, false );
+		paint_keys ( ui, one, lit ? tone::ACCENT_TEXT : tone::TEXT_DIM, paint );
+
 	} else if ( one.kind == node_kind::GRIP ) {
 
 		if ( one.hovered || one.pressed ) {
@@ -125,6 +135,9 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 		if ( one.fill != tone::NONE )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, one.radius, style_color ( look, one.fill ) );
+
+		if ( one.blocks )
+			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, one.radius, 1.0f, style_color ( look, tone::BORDER ) );
 
 		if ( one.kind == node_kind::TEXT )
 			paint_words ( ui, one, one.words, one.ink, paint, false );
@@ -171,6 +184,26 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 
 	if ( centered )
 		x = one.x + stock::round ( ( one.width - stock::ceil ( made.width ) ) * 0.5f );
+
+	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
+	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, ink ) );
+	graphics::canvas_clip_pop ( paint );
+
+}
+
+void gui::paint_keys ( const context& ui, const node& one, tone ink, graphics::canvas& paint ) {
+
+	if ( !ui.font || one.hint.empty ( ) )
+		return;
+
+	fonts::text_layout made;
+	fonts::text_style style;
+
+	style.size = one.text_size;
+	fonts::layout_text ( *ui.font, one.hint.get ( ), one.hint.size ( ), style, made );
+
+	float x = one.x + one.width - one.padding - one.inset - stock::ceil ( made.width );
+	float y = one.y + stock::round ( ( one.height - stock::ceil ( stock::max ( made.height, made.line_height ) ) ) * 0.5f );
 
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
 	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, ink ) );

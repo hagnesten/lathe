@@ -54,6 +54,12 @@ int32_t gui::overlay ( context& ui, const char* key, float x, float y, float wid
 
 }
 
+void gui::blocking ( context& ui, int32_t at ) {
+
+	ui.nodes [ at ].blocks = true;
+
+}
+
 void gui::end ( context& ui ) {
 
 	nodes_pop ( ui );

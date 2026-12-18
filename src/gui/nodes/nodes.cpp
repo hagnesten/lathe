@@ -15,6 +15,23 @@ void gui::nodes_begin ( context& ui, const theme& look, const fonts::face* font,
 	ui.pointer = pointer;
 	ui.frame++;
 	ui.wheel_used = false;
+	ui.blocks.clear ( );
+
+	for ( const node& one : ui.previous ) {
+
+		if ( !one.blocks )
+			continue;
+
+		block made;
+
+		made.id = one.id;
+		made.x = one.x;
+		made.y = one.y;
+		made.width = one.width;
+		made.height = one.height;
+		ui.blocks.push ( made );
+
+	}
 
 	int32_t root = nodes_add ( ui, node_kind::BOX, "root", 0 );
 
@@ -54,7 +71,7 @@ int32_t gui::nodes_add ( context& ui, node_kind kind, const char* key, int32_t i
 
 	if ( before ) {
 
-		made.hovered = nodes_hit ( ui.pointer, *before );
+		made.hovered = nodes_hit ( ui.pointer, *before ) && !nodes_blocked ( ui, parent );
 		made.pressed = before->pressed;
 
 	}
@@ -144,6 +161,37 @@ bool gui::nodes_press ( context& ui, int32_t at ) {
 	one.pressed = ui.active == one.id && ui.pointer.down;
 
 	return clicked;
+
+}
+
+bool gui::nodes_blocked ( const context& ui, int32_t parent ) {
+
+	for ( const block& one : ui.blocks ) {
+
+		if ( !input_hits ( ui.pointer, one.x, one.y, one.width, one.height ) )
+			continue;
+
+		bool inside = false;
+
+		for ( int32_t at = parent; at != NODES_NONE && !inside; at = ui.nodes [ at ].parent )
+			inside = ui.nodes [ at ].id == one.id;
+
+		if ( !inside )
+			return true;
+
+	}
+
+	return false;
+
+}
+
+bool gui::nodes_over_block ( const context& ui ) {
+
+	for ( const block& one : ui.blocks )
+		if ( input_hits ( ui.pointer, one.x, one.y, one.width, one.height ) )
+			return true;
+
+	return false;
 
 }
 
