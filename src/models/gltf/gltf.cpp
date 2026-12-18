@@ -60,6 +60,8 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 	if ( !gltf_buffers ( file, binary, binary_size, why ) )
 		return false;
 
+	gltf_nodes ( file, out );
+
 	stock::matrix4 identity;
 	int32_t scenes = stock::json_member ( file.json, 0, "scenes" );
 	int32_t nodes = stock::json_member ( file.json, 0, "nodes" );
@@ -104,12 +106,12 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 	} else {
 
 		for ( int32_t i = 0; meshes >= 0 && stock::json_item ( file.json, meshes, i ) >= 0; i++ )
-			if ( !gltf_mesh ( file, i, identity, out, why ) )
+			if ( !gltf_mesh ( file, i, -1, identity, out, why ) )
 				return false;
 
 	}
 
-	if ( !model_valid ( out, why ) )
+	if ( !model_valid ( out, why ) || !gltf_animations ( file, out, why ) )
 		return false;
 
 	model_bounds ( out );
@@ -549,7 +551,16 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 	int32_t mesh = gltf_child ( json, found, "mesh", -1 );
 	int32_t children = stock::json_member ( json, found, "children" );
 
-	if ( mesh >= 0 && !gltf_mesh ( file, mesh, world, out, why ) )
+	if ( node < out.nodes.count ( ) ) {
+
+		out.nodes [ node ].rest_world = world;
+
+		if ( !stock::invert ( world, out.nodes [ node ].rest_inverse ) )
+			out.nodes [ node ].rest_inverse = stock::matrix4 ( );
+
+	}
+
+	if ( mesh >= 0 && !gltf_mesh ( file, mesh, node, world, out, why ) )
 		return false;
 
 	for ( int32_t i = 0; children >= 0 && stock::json_item ( json, children, i ) >= 0; i++ )
@@ -560,7 +571,7 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 
 }
 
-bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, const stock::matrix4& world, model& out, stock::text& why ) {
+bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, const stock::matrix4& world, model& out, stock::text& why ) {
 
 	const stock::json_document& json = file.json;
 	int32_t found = stock::json_item ( json, stock::json_member ( json, 0, "meshes" ), mesh );
@@ -574,9 +585,14 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, const stock::matri
 
 	}
 
+	int32_t first_part = out.parts.count ( );
+
 	for ( int32_t i = 0; stock::json_item ( json, primitives, i ) >= 0; i++ )
 		if ( !gltf_primitive ( file, stock::json_item ( json, primitives, i ), world, out, why ) )
 			return false;
+
+	for ( int32_t p = first_part; p < out.parts.count ( ); p++ )
+		out.parts [ p ].node = node;
 
 	return true;
 
@@ -786,6 +802,122 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 
 	if ( finish_source >= 0 )
 		part.finish = gltf_image ( file, finish_source, made );
+
+}
+
+void models::gltf_nodes ( const gltf_file& file, model& out ) {
+
+	const stock::json_document& json = file.json;
+	int32_t nodes = stock::json_member ( json, 0, "nodes" );
+
+	for ( int32_t i = 0; stock::json_item ( json, nodes, i ) >= 0; i++ ) {
+
+		int32_t found = stock::json_item ( json, nodes, i );
+		const char* name = stock::json_text_of ( json, stock::json_member ( json, found, "name" ) );
+		model_node made;
+
+		made.name = stock::text ( name ? name : "" );
+		made.fixed = stock::json_member ( json, found, "matrix" ) >= 0;
+		made.matrix = gltf_node_matrix ( file, found );
+
+		if ( !stock::transform_from_matrix ( made.matrix, made.rest ) )
+			made.rest = stock::transform ( );
+
+		out.nodes.push ( made );
+
+	}
+
+	for ( int32_t i = 0; i < out.nodes.count ( ); i++ ) {
+
+		int32_t children = stock::json_member ( json, stock::json_item ( json, nodes, i ), "children" );
+
+		for ( int32_t c = 0; stock::json_item ( json, children, c ) >= 0; c++ ) {
+
+			int64_t child = stock::json_integer_of ( json, stock::json_item ( json, children, c ), -1 );
+
+			if ( child >= 0 && child < out.nodes.count ( ) && child != i )
+				out.nodes [ static_cast < int32_t > ( child ) ].parent = i;
+
+		}
+
+	}
+
+}
+
+bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& why ) {
+
+	const stock::json_document& json = file.json;
+	int32_t animations = stock::json_member ( json, 0, "animations" );
+
+	for ( int32_t a = 0; stock::json_item ( json, animations, a ) >= 0; a++ ) {
+
+		int32_t found = stock::json_item ( json, animations, a );
+		int32_t samplers = stock::json_member ( json, found, "samplers" );
+		int32_t channels = stock::json_member ( json, found, "channels" );
+		const char* name = stock::json_text_of ( json, stock::json_member ( json, found, "name" ) );
+		model_clip clip;
+
+		clip.name = name ? stock::text ( name ) : stock::text ( stock::writer ( ).add ( "clip " ).number ( a ).get ( ) );
+
+		for ( int32_t c = 0; stock::json_item ( json, channels, c ) >= 0; c++ ) {
+
+			int32_t channel = stock::json_item ( json, channels, c );
+			int32_t target = stock::json_member ( json, channel, "target" );
+			const char* path = stock::json_text_of ( json, stock::json_member ( json, target, "path" ) );
+			int32_t sampler = stock::json_item ( json, samplers, gltf_child ( json, channel, "sampler", -1 ) );
+			const char* blend = stock::json_text_of ( json, stock::json_member ( json, sampler, "interpolation" ) );
+			model_channel made;
+			gltf_view times;
+			gltf_view values;
+
+			if ( !path || stock::text ( path ) == "weights" )
+				continue;
+
+			made.node = gltf_child ( json, target, "node", -1 );
+			made.path = stock::text ( path ) == "rotation" ? MODEL_TURN : stock::text ( path ) == "scale" ? MODEL_SIZE : MODEL_MOVE;
+			made.blend = !blend ? MODEL_LINEAR : stock::text ( blend ) == "STEP" ? MODEL_STEP : stock::text ( blend ) == "CUBICSPLINE" ? MODEL_CUBIC : MODEL_LINEAR;
+
+			int32_t parts = made.path == MODEL_TURN ? 4 : 3;
+
+			if ( made.node < 0 || made.node >= out.nodes.count ( ) || sampler < 0 || !gltf_accessor ( file, gltf_child ( json, sampler, "input", -1 ), times, why ) || !gltf_accessor ( file, gltf_child ( json, sampler, "output", -1 ), values, why ) ) {
+
+				if ( why.empty ( ) )
+					why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " has a channel without a node or sampler" ).get ( ) );
+
+				return false;
+
+			}
+
+			int32_t wanted = times.count * ( made.blend == MODEL_CUBIC ? 3 : 1 );
+
+			if ( times.components != 1 || values.components != parts || values.count != wanted || times.count == 0 ) {
+
+				why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " has keys and values that do not match" ).get ( ) );
+
+				return false;
+
+			}
+
+			for ( int32_t k = 0; k < times.count; k++ ) {
+
+				made.times.push ( gltf_value ( times, k, 0 ) );
+				clip.length = stock::max ( clip.length, made.times.back ( ) );
+
+			}
+
+			for ( int32_t v = 0; v < values.count; v++ )
+				for ( int32_t p = 0; p < parts; p++ )
+					made.values.push ( gltf_value ( values, v, p ) );
+
+			clip.channels.push ( stock::move ( made ) );
+
+		}
+
+		out.clips.push ( stock::move ( clip ) );
+
+	}
+
+	return true;
 
 }
 

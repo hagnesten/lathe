@@ -185,6 +185,163 @@ void models::model_place ( model& made, int32_t first_vertex, const stock::matri
 
 }
 
+int32_t models::model_clip_find ( const model& made, const stock::text& name ) {
+
+	if ( name.empty ( ) )
+		return made.clips.empty ( ) ? -1 : 0;
+
+	for ( int32_t i = 0; i < made.clips.count ( ); i++ )
+		if ( made.clips [ i ].name == name )
+			return i;
+
+	return -1;
+
+}
+
+void models::model_sample ( const model_channel& channel, float time, float* out ) {
+
+	int32_t parts = channel.path == MODEL_TURN ? 4 : 3;
+	int32_t keys = channel.times.count ( );
+	int32_t stride = channel.blend == MODEL_CUBIC ? parts * 3 : parts;
+	int32_t middle = channel.blend == MODEL_CUBIC ? parts : 0;
+
+	if ( keys == 0 || channel.values.count ( ) < keys * stride )
+		return;
+
+	if ( keys == 1 || time <= channel.times [ 0 ] ) {
+
+		for ( int32_t c = 0; c < parts; c++ )
+			out [ c ] = channel.values [ middle + c ];
+
+		return;
+
+	}
+
+	if ( time >= channel.times [ keys - 1 ] ) {
+
+		for ( int32_t c = 0; c < parts; c++ )
+			out [ c ] = channel.values [ ( keys - 1 ) * stride + middle + c ];
+
+		return;
+
+	}
+
+	int32_t low = 0;
+	int32_t high = keys - 1;
+
+	while ( high - low > 1 ) {
+
+		int32_t half = ( low + high ) / 2;
+
+		if ( channel.times [ half ] <= time )
+			low = half;
+		else
+			high = half;
+
+	}
+
+	float gap = channel.times [ high ] - channel.times [ low ];
+	float s = gap > 0.0f ? ( time - channel.times [ low ] ) / gap : 0.0f;
+	const float* from = channel.values.data ( ) + low * stride + middle;
+	const float* to = channel.values.data ( ) + high * stride + middle;
+
+	if ( channel.blend == MODEL_STEP ) {
+
+		for ( int32_t c = 0; c < parts; c++ )
+			out [ c ] = from [ c ];
+
+		return;
+
+	}
+
+	if ( channel.blend == MODEL_CUBIC ) {
+
+		const float* leaving = channel.values.data ( ) + low * stride + parts * 2;
+		const float* arriving = channel.values.data ( ) + high * stride;
+		float s2 = s * s;
+		float s3 = s2 * s;
+
+		for ( int32_t c = 0; c < parts; c++ )
+			out [ c ] = ( 2.0f * s3 - 3.0f * s2 + 1.0f ) * from [ c ] + ( s3 - 2.0f * s2 + s ) * gap * leaving [ c ] + ( -2.0f * s3 + 3.0f * s2 ) * to [ c ] + ( s3 - s2 ) * gap * arriving [ c ];
+
+	} else if ( parts == 4 ) {
+
+		stock::quaternion a = { from [ 0 ], from [ 1 ], from [ 2 ], from [ 3 ] };
+		stock::quaternion b = { to [ 0 ], to [ 1 ], to [ 2 ], to [ 3 ] };
+		stock::quaternion turned = stock::slerp ( a, b, s );
+
+		out [ 0 ] = turned.x;
+		out [ 1 ] = turned.y;
+		out [ 2 ] = turned.z;
+		out [ 3 ] = turned.w;
+
+		return;
+
+	} else {
+
+		for ( int32_t c = 0; c < parts; c++ )
+			out [ c ] = from [ c ] + ( to [ c ] - from [ c ] ) * s;
+
+	}
+
+	if ( parts == 4 ) {
+
+		float length = stock::sqrt ( out [ 0 ] * out [ 0 ] + out [ 1 ] * out [ 1 ] + out [ 2 ] * out [ 2 ] + out [ 3 ] * out [ 3 ] );
+
+		for ( int32_t c = 0; c < 4 && length > 0.0f; c++ )
+			out [ c ] /= length;
+
+	}
+
+}
+
+void models::model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas ) {
+
+	stock::list < stock::transform > locals;
+
+	deltas.clear ( );
+
+	for ( const model_node& one : nodes )
+		locals.push ( one.rest );
+
+	for ( int32_t c = 0; clip && c < clip->channels.count ( ); c++ ) {
+
+		const model_channel& channel = clip->channels [ c ];
+		float value [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+		if ( channel.node < 0 || channel.node >= locals.count ( ) )
+			continue;
+
+		model_sample ( channel, time, value );
+
+		stock::transform& local = locals [ channel.node ];
+
+		if ( channel.path == MODEL_MOVE )
+			local.position = { value [ 0 ], value [ 1 ], value [ 2 ] };
+		else if ( channel.path == MODEL_TURN )
+			local.rotation = { value [ 0 ], value [ 1 ], value [ 2 ], value [ 3 ] };
+		else
+			local.scale = { value [ 0 ], value [ 1 ], value [ 2 ] };
+
+	}
+
+	for ( int32_t i = 0; i < nodes.count ( ); i++ )
+		deltas.push ( model_world ( nodes, locals, i, 0 ) * nodes [ i ].rest_inverse );
+
+}
+
+stock::matrix4 models::model_world ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, int32_t node, int32_t depth ) {
+
+	stock::matrix4 local = stock::transform_matrix ( locals [ node ] );
+	int32_t parent = nodes [ node ].parent;
+
+	if ( parent < 0 || parent >= nodes.count ( ) || depth >= MODEL_DEPTH_MOST )
+		return local;
+
+	return model_world ( nodes, locals, parent, depth + 1 ) * local;
+
+}
+
 bool models::model_valid ( const model& made, stock::text& why ) {
 
 	if ( made.vertices.empty ( ) || made.indices.empty ( ) || made.indices.count ( ) % 3 != 0 ) {

@@ -4,11 +4,49 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "stock/math/matrices/matrices.h"
+#include "stock/math/transforms/transforms.h"
 
 #define MODEL_VERTICES_MOST 16777216
 #define MODEL_FLAT_NORMAL 0.000001f
+#define MODEL_MOVE 0
+#define MODEL_TURN 1
+#define MODEL_SIZE 2
+#define MODEL_STEP 0
+#define MODEL_LINEAR 1
+#define MODEL_CUBIC 2
+#define MODEL_DEPTH_MOST 64
 
 namespace models {
+
+	struct model_node {
+
+		int32_t parent = -1;
+		stock::text name;
+		stock::transform rest;
+		bool fixed = false;
+		stock::matrix4 matrix;
+		stock::matrix4 rest_world;
+		stock::matrix4 rest_inverse;
+
+	};
+
+	struct model_channel {
+
+		int32_t node = -1;
+		int32_t path = MODEL_MOVE;
+		int32_t blend = MODEL_LINEAR;
+		stock::list < float > times;
+		stock::list < float > values;
+
+	};
+
+	struct model_clip {
+
+		stock::text name;
+		float length = 0.0f;
+		stock::list < model_channel > channels;
+
+	};
 
 	struct model_vertex {
 
@@ -31,6 +69,7 @@ namespace models {
 		int32_t bumps = -1;
 		int32_t finish = -1;
 		float bump_scale = 1.0f;
+		int32_t node = -1;
 
 	};
 
@@ -48,6 +87,8 @@ namespace models {
 		stock::list < uint32_t > indices;
 		stock::list < model_part > parts;
 		stock::list < model_image > images;
+		stock::list < model_node > nodes;
+		stock::list < model_clip > clips;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 
@@ -62,5 +103,13 @@ namespace models {
 	void model_place ( model& made, int32_t first_vertex, const stock::matrix4& world );
 
 	bool model_valid ( const model& made, stock::text& why );
+
+	int32_t model_clip_find ( const model& made, const stock::text& name );
+
+	void model_sample ( const model_channel& channel, float time, float* out );
+
+	void model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas );
+
+	stock::matrix4 model_world ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, int32_t node, int32_t depth );
 
 }

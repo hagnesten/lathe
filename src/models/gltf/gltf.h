@@ -69,7 +69,11 @@ namespace models {
 
 	bool gltf_node ( const gltf_file& file, int32_t node, const stock::matrix4& parent, int32_t depth, model& out, stock::text& why );
 
-	bool gltf_mesh ( const gltf_file& file, int32_t mesh, const stock::matrix4& world, model& out, stock::text& why );
+	bool gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, const stock::matrix4& world, model& out, stock::text& why );
+
+	void gltf_nodes ( const gltf_file& file, model& out );
+
+	bool gltf_animations ( const gltf_file& file, model& out, stock::text& why );
 
 	bool gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, model& out, stock::text& why );
 

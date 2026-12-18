@@ -386,6 +386,66 @@ void tests::models_draw_bumps ( check& report ) {
 
 }
 
+void tests::models_read_and_pose_clips ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > file;
+	const float times [ 2 ] = { 0.0f, 1.0f };
+	const float moves [ 6 ] = { 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f };
+	const float turns [ 8 ] = { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.7071068f, 0.0f, 0.7071068f };
+
+	models_triangle_bytes ( bytes );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( times ), 8 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( moves ), 24 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( turns ), 32 );
+
+	stock::text json = stock::text ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": 108 } ], "
+		"\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 36 }, { \"buffer\": 0, \"byteOffset\": 36, \"byteLength\": 6 }, { \"buffer\": 0, \"byteOffset\": 44, \"byteLength\": 8 }, { \"buffer\": 0, \"byteOffset\": 52, \"byteLength\": 24 }, { \"buffer\": 0, \"byteOffset\": 76, \"byteLength\": 32 } ], "
+		"\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 3, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5123, \"count\": 3, \"type\": \"SCALAR\" }, { \"bufferView\": 2, \"componentType\": 5126, \"count\": 2, \"type\": \"SCALAR\" }, { \"bufferView\": 3, \"componentType\": 5126, \"count\": 2, \"type\": \"VEC3\" }, { \"bufferView\": 4, \"componentType\": 5126, \"count\": 2, \"type\": \"VEC4\" } ], "
+		"\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0 }, \"indices\": 1 } ] } ], "
+		"\"nodes\": [ { \"name\": \"Door\", \"mesh\": 0, \"translation\": [ 1, 0, 0 ] } ], \"scenes\": [ { \"nodes\": [ 0 ] } ], "
+		"\"animations\": [ { \"name\": \"Slide\", \"samplers\": [ { \"input\": 2, \"output\": 3 } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 0, \"path\": \"translation\" } } ] }, "
+		"{ \"name\": \"Swing\", \"samplers\": [ { \"input\": 2, \"output\": 4, \"interpolation\": \"STEP\" } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 0, \"path\": \"rotation\" } } ] } ] }" );
+
+	models_glb ( json, bytes, file );
+
+	models::model read;
+	stock::text why;
+
+	if ( !report.expect ( models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, why ), why.empty ( ) ? "a GLB with animations is read" : why.get ( ) ) )
+		return;
+
+	report.expect ( read.nodes.count ( ) == 1 && read.nodes [ 0 ].name == "Door" && read.parts [ 0 ].node == 0 && read.clips.count ( ) == 2 && read.clips [ 0 ].name == "Slide" && read.clips [ 0 ].length == 1.0f, "its nodes, the part's node and its clips are kept by name" );
+	report.expect ( models::model_clip_find ( read, stock::text ( "Swing" ) ) == 1 && models::model_clip_find ( read, stock::text ( ) ) == 0 && models::model_clip_find ( read, stock::text ( "Dance" ) ) == -1, "clips are found by name, the first when none is named" );
+
+	stock::list < stock::matrix4 > deltas;
+
+	models::model_pose ( read.nodes, nullptr, 0.0f, deltas );
+
+	stock::vector3 rest = stock::transform_point ( deltas [ 0 ], { 1.0f, 0.0f, 0.0f } );
+
+	report.expect ( deltas.count ( ) == 1 && stock::abs ( rest.x - 1.0f ) < 0.001f, "without a clip every node keeps its rest place" );
+
+	models::model_pose ( read.nodes, &read.clips [ 0 ], 0.5f, deltas );
+
+	stock::vector3 half = stock::transform_point ( deltas [ 0 ], { 1.0f, 0.0f, 0.0f } );
+
+	report.expect ( stock::abs ( half.x - 1.0f ) < 0.001f, "halfway through the slide from 0 to 2 the node is back at its rest place of 1, so nothing moves" );
+
+	models::model_pose ( read.nodes, &read.clips [ 0 ], 5.0f, deltas );
+
+	stock::vector3 after = stock::transform_point ( deltas [ 0 ], { 1.0f, 0.0f, 0.0f } );
+
+	report.expect ( stock::abs ( after.x - 2.0f ) < 0.001f, "past its end a clip holds its last key, one further than the rest" );
+
+	models::model_pose ( read.nodes, &read.clips [ 1 ], 0.99f, deltas );
+
+	stock::vector3 stepped = stock::transform_point ( deltas [ 0 ], { 2.0f, 0.0f, 0.0f } );
+
+	report.expect ( stock::abs ( stepped.x - 2.0f ) < 0.001f && stock::abs ( stepped.z ) < 0.001f, "a stepped clip holds each key until the next" );
+
+}
+
 void tests::models_place_and_ship_from_files ( check& report ) {
 
 	stock::text root;
@@ -448,6 +508,7 @@ void tests::models_tests ( suite& into ) {
 	into.add ( "models_draw_from_files", models_draw_from_files );
 	into.add ( "models_draw_textures", models_draw_textures );
 	into.add ( "models_draw_bumps", models_draw_bumps );
+	into.add ( "models_read_and_pose_clips", models_read_and_pose_clips );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );
