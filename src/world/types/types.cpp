@@ -590,12 +590,14 @@ void world::types_builtin_components ( type_registry& registry ) {
 	post_3d.fields.push ( field_make ( "vignette", field_kind::FLOAT32, 16 ) );
 	post_3d.fields.push ( field_make ( "saturation", field_kind::FLOAT32, 20 ) );
 	post_3d.fields.push ( field_make ( "contrast", field_kind::FLOAT32, 24 ) );
+	post_3d.fields.push ( field_make ( "smoothing", field_kind::FLOAT32, 28 ) );
 	post_3d.defaults.fill ( TYPES_POST_3D_SIZE, 0 );
 	stock::bytes_copy ( post_3d.defaults.data ( ) + 4, &neutral, 4 );
 	types_put_float ( post_3d.defaults, 8, 0.3f );
 	types_put_float ( post_3d.defaults, 12, 1.0f );
 	types_put_float ( post_3d.defaults, 20, 1.0f );
 	types_put_float ( post_3d.defaults, 24, 1.0f );
+	types_put_float ( post_3d.defaults, 28, 1.0f );
 	types_add ( registry, stock::move ( post_3d ), registry.post_3d, why );
 
 	type_record sky_3d = add ( "sky_3d", type_clock::TICK, TYPES_SKY_3D_SIZE, 8, registry.sky_3d );

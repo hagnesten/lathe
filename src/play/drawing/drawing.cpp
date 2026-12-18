@@ -330,6 +330,7 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 				out.background [ i ] = values [ 3 + i ];
 
 			out.post = graphics::post_settings ( );
+			out.post.smoothing = 1.0f;
 
 			if ( in.types.post_3d >= 0 && world::world_has ( in, one, in.types.post_3d ) )
 				drawing_post_read ( world::world_read ( in, one, in.types.post_3d ), out.post );
@@ -347,7 +348,7 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 
 void play::drawing_post_read ( const uint8_t* cell, graphics::post_settings& out ) {
 
-	float values [ 7 ] = { };
+	float values [ 8 ] = { };
 	uint32_t tone = 0;
 
 	if ( !cell )
@@ -362,6 +363,7 @@ void play::drawing_post_read ( const uint8_t* cell, graphics::post_settings& out
 	out.vignette = stock::clamp ( values [ 4 ], 0.0f, 1.0f );
 	out.saturation = stock::clamp ( values [ 5 ], 0.0f, 4.0f );
 	out.contrast = stock::clamp ( values [ 6 ], 0.0f, 4.0f );
+	out.smoothing = stock::clamp ( values [ 7 ], 0.0f, 1.0f );
 
 }
 

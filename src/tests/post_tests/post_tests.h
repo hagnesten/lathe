@@ -14,6 +14,7 @@ namespace tests {
 		float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		bool ball = false;
 		bool handle = false;
+		bool tilted = false;
 
 	};
 
@@ -34,6 +35,8 @@ namespace tests {
 	void post_handles_skip_the_effects ( check& report );
 
 	void post_settings_come_from_the_camera ( check& report );
+
+	void post_smoothing_softens_only_edges ( check& report );
 
 	void post_tests ( suite& into );
 

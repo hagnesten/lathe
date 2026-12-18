@@ -138,8 +138,11 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 | `vignette` | 0 | how much the corners darken, 0 to 1 |
 | `saturation` | 1 | 0 is gray, above 1 more colorful |
 | `contrast` | 1 | spread around middle gray |
+| `smoothing` | 1 | how much stair-stepped edges are smoothed, 0 to 1; a camera without `post_3d` smooths fully |
 
 Bloom halves the picture six times, adding the light of each level together on the way back up with a tent filter, so a small bright spot spreads into a wide, soft glow; the first step takes only what is above the threshold and clamps very bright single pixels so they do not flicker. The curves are computed the same way on the graphics card and on the processor (`graphics::post_tone`). Editor handles are drawn after the finishing pass, so the gizmos keep their colors whatever the camera does. The scene view in the editor shows the scene without the camera's effects; the Game view shows them.
+
+Smoothing is the finishing pass's own edge filter, read from the lit picture before the curve. Where the brightness of a pixel and its four neighbors differs by more than a small share, it works out whether the edge runs across or along, walks along it up to about twenty pixels each way to find where the step ends, and samples between the pixel and its neighbor by how far the pixel sits from the nearer end, so a long, nearly flat edge turns into an even ramp instead of stairs. Flat areas are left exactly as they were. It costs one pass that already runs, works the same on every graphics card, and also smooths the scene view.
 
 Point and spot lights add to the sun. Each fades smoothly with distance, as 1 / (1 + 8 d²) for d the share of its range, times a window that reaches exactly zero at the range, so a light never pops at its edge; a spot light also fades from `inner` to `cone`. Up to 64 lights shine at once: the ones whose ranges come nearest the camera, the stable id breaking ties. The lights go to the pixel shader in a storage buffer of 64 bytes each, beside the camera's push constants. The Entity menu's 3D object makes a point light (warm, 8 m, over the middle) and a spot light (white, 12 m, a 50 degree cone aimed down at the middle), and the scene view marks them, showing a point light's range as three rings and a spot light's cone when it is selected.
 

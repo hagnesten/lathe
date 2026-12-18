@@ -5,6 +5,7 @@
 #include "world/resources/resources.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -40,6 +41,21 @@ bool tests::post_fill ( graphics::canvas& paint, gpu::commands list, void* given
 		ball.model [ 5 ] = 0.3f;
 		ball.model [ 10 ] = 0.3f;
 		view.items.push ( ball );
+
+	}
+
+	if ( one.tilted ) {
+
+		graphics::mesh_item box;
+		float turn = 0.14f;
+
+		box.shape = graphics::solid::CARD;
+		box.model [ 0 ] = 1.2f * stock::cos ( turn );
+		box.model [ 1 ] = 1.2f * stock::sin ( turn );
+		box.model [ 4 ] = -1.2f * stock::sin ( turn );
+		box.model [ 5 ] = 1.2f * stock::cos ( turn );
+		box.model [ 10 ] = 1.2f;
+		view.items.push ( box );
 
 	}
 
@@ -253,13 +269,74 @@ void tests::post_settings_come_from_the_camera ( check& report ) {
 
 	stock::bytes_copy ( world::world_add ( game, camera, game.types.position ), at, 24 );
 	stock::bytes_copy ( world::world_add ( game, camera, game.types.camera_3d ), &lens, sizeof ( lathe::camera_3d ) );
-	report.expect ( play::drawing_find_eye ( game, eye ) && graphics::post_plain ( eye.post ), "a camera without post_3d shows the scene as it is lit" );
+	report.expect ( play::drawing_find_eye ( game, eye ) && graphics::post_plain ( eye.post ) && eye.post.smoothing == 1.0f, "a camera without post_3d shows the scene as it is lit, with smoothed edges" );
 
 	look.exposure = 0.5f;
 	look.tone = lathe::POST_3D_FILMIC;
 	look.vignette = 7.0f;
+	look.smoothing = 0.25f;
 	stock::bytes_copy ( world::world_add ( game, camera, game.types.post_3d ), &look, sizeof ( lathe::post_3d ) );
-	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.exposure == 0.5f && eye.post.tone == POST_TONE_FILMIC && eye.post.bloom == 0.3f && eye.post.vignette == 1.0f, "with post_3d its exposure, curve and bloom are used, out-of-range values held in range" );
+	report.expect ( play::drawing_find_eye ( game, eye ) && eye.post.exposure == 0.5f && eye.post.tone == POST_TONE_FILMIC && eye.post.bloom == 0.3f && eye.post.vignette == 1.0f && eye.post.smoothing == 0.25f, "with post_3d its exposure, curve, bloom and smoothing are used, out-of-range values held in range" );
+
+}
+
+void tests::post_smoothing_softens_only_edges ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	post_case one;
+	stock::list < uint8_t > sharp;
+	stock::list < uint8_t > smooth;
+
+	one.tilted = true;
+
+	bool fine = post_draw ( report, on, one, sharp );
+
+	one.post.smoothing = 1.0f;
+	fine = fine && post_draw ( report, on, one, smooth );
+	gpu::device_close ( on );
+
+	if ( !fine )
+		return;
+
+	int32_t between_sharp = 0;
+	int32_t between_smooth = 0;
+	int32_t strays = 0;
+	int32_t hard_sharp = 0;
+	int32_t hard_smooth = 0;
+
+	for ( int32_t y = 1; y < POST_TESTS_SIZE - 1; y++ ) {
+
+		for ( int32_t x = 1; x < POST_TESTS_SIZE - 1; x++ ) {
+
+			int32_t was = post_at ( sharp, x, y, 0 );
+			int32_t now = post_at ( smooth, x, y, 0 );
+			bool beside_edge = false;
+
+			for ( int32_t dy = -1; dy <= 1; dy++ )
+				for ( int32_t dx = -1; dx <= 1; dx++ )
+					beside_edge = beside_edge || stock::abs ( post_at ( sharp, x + dx, y + dy, 0 ) - was ) > 64;
+
+			between_sharp += was > 24 && was < 231 ? 1 : 0;
+			between_smooth += now > 24 && now < 231 ? 1 : 0;
+			strays += now != was && !beside_edge ? 1 : 0;
+			hard_sharp += stock::abs ( post_at ( sharp, x + 1, y, 0 ) - was ) > 200 ? 1 : 0;
+			hard_sharp += stock::abs ( post_at ( sharp, x, y + 1, 0 ) - was ) > 200 ? 1 : 0;
+			hard_smooth += stock::abs ( post_at ( smooth, x + 1, y, 0 ) - now ) > 200 ? 1 : 0;
+			hard_smooth += stock::abs ( post_at ( smooth, x, y + 1, 0 ) - now ) > 200 ? 1 : 0;
+
+		}
+
+	}
+
+	stock::writer said;
+
+	said.add ( "smoothing blends the stair steps of a tilted edge: " ).number ( between_sharp ).add ( " in-between pixels and " ).number ( hard_sharp ).add ( " hard steps without, " ).number ( between_smooth ).add ( " and " ).number ( hard_smooth ).add ( " with" );
+	report.expect ( between_smooth >= between_sharp + 8 && hard_smooth * 2 <= hard_sharp, said.get ( ) );
+	report.expect ( strays == 0 && post_at ( smooth, 16, 16, 0 ) == 255 && post_at ( smooth, 1, 1, 0 ) == 0, "and leaves flat areas away from edges exactly as they were" );
 
 }
 
@@ -271,5 +348,6 @@ void tests::post_tests ( suite& into ) {
 	into.add ( "post_bloom_spreads_bright_light", post_bloom_spreads_bright_light );
 	into.add ( "post_handles_skip_the_effects", post_handles_skip_the_effects );
 	into.add ( "post_settings_come_from_the_camera", post_settings_come_from_the_camera );
+	into.add ( "post_smoothing_softens_only_edges", post_smoothing_softens_only_edges );
 
 }

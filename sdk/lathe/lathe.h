@@ -286,6 +286,7 @@ namespace lathe {
 		float vignette = 0.0f;
 		float saturation = 1.0f;
 		float contrast = 1.0f;
+		float smoothing = 1.0f;
 
 	};
 

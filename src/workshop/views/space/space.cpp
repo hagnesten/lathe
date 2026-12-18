@@ -451,6 +451,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 	views_space_eye ( made.orbit, eye );
 	views_space_matrix ( made.orbit, width / height, view.view_projection );
+	view.post.smoothing = 1.0f;
 
 	for ( int32_t i = 0; i < 4; i++ )
 		view.clear [ i ] = made.dark ? dark_sky [ i ] : light_sky [ i ];
