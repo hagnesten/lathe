@@ -583,6 +583,9 @@
     <Filter Include="src\stock\codecs\deflate">
       <UniqueIdentifier>{A77C7904-713C-C78D-F9E4-A76FF808619A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\hashing">
+      <UniqueIdentifier>{7DF000D2-3293-CA50-6AFA-F2CE0672D1B7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs\hex">
       <UniqueIdentifier>{12C68120-3897-E513-A851-D72013747EB2}</UniqueIdentifier>
     </Filter>
@@ -607,8 +610,17 @@
     <Filter Include="src\stock\containers\lookup">
       <UniqueIdentifier>{C28E4BAA-A201-A3B6-C663-E6CCD769C38C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\containers\pool">
+      <UniqueIdentifier>{7D3661F0-8DDE-F40D-70B2-D28C6C4D2741}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\containers\ring">
+      <UniqueIdentifier>{65783485-C4E6-9DE9-3189-FFA829EA3656}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\containers\sorting">
       <UniqueIdentifier>{E41CB566-3A53-429D-C3B3-3ABD9B932605}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\containers\table">
+      <UniqueIdentifier>{29DDB2F1-2E14-CF38-FD0B-1B12CA79923C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\essentials">
       <UniqueIdentifier>{61F747CC-7E2E-F6B6-B829-158AE12490F6}</UniqueIdentifier>
@@ -676,6 +688,9 @@
     <Filter Include="src\stock\memory\allocator">
       <UniqueIdentifier>{800B8B05-2FBA-4E72-93A9-52CF22E9A19F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\memory\arena">
+      <UniqueIdentifier>{744BE77E-4BF7-6D20-995D-3DCF8FE8FC2F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\memory\bytes">
       <UniqueIdentifier>{5AE87C63-45C3-8049-BAF3-291679508F0C}</UniqueIdentifier>
     </Filter>
@@ -735,6 +750,9 @@
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\containers_tests">
+      <UniqueIdentifier>{89C965EC-1935-931A-F5FD-1725A221A05E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ember_tests">
       <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
@@ -1287,6 +1305,9 @@
     <ClCompile Include="src\stock\codecs\deflate\deflate.cpp">
       <Filter>src\stock\codecs\deflate</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\hashing\hashing.cpp">
+      <Filter>src\stock\codecs\hashing</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\hex\hex.cpp">
       <Filter>src\stock\codecs\hex</Filter>
     </ClCompile>
@@ -1350,6 +1371,9 @@
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
       <Filter>src\stock\memory\allocator</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\memory\arena\arena.cpp">
+      <Filter>src\stock\memory\arena</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp">
       <Filter>src\stock\memory\bytes</Filter>
     </ClCompile>
@@ -1394,6 +1418,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\containers_tests\containers_tests.cpp">
+      <Filter>src\tests\containers_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
       <Filter>src\tests\ember_tests</Filter>
@@ -1988,6 +2015,9 @@
     <ClInclude Include="src\stock\codecs\deflate\deflate.h">
       <Filter>src\stock\codecs\deflate</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\codecs\hashing\hashing.h">
+      <Filter>src\stock\codecs\hashing</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\hex\hex.h">
       <Filter>src\stock\codecs\hex</Filter>
     </ClInclude>
@@ -2009,8 +2039,17 @@
     <ClInclude Include="src\stock\containers\lookup\lookup.h">
       <Filter>src\stock\containers\lookup</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\containers\pool\pool.h">
+      <Filter>src\stock\containers\pool</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\containers\ring\ring.h">
+      <Filter>src\stock\containers\ring</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\containers\sorting\sorting.h">
       <Filter>src\stock\containers\sorting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\containers\table\table.h">
+      <Filter>src\stock\containers\table</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\essentials\basics\basics.h">
       <Filter>src\stock\essentials\basics</Filter>
@@ -2069,6 +2108,9 @@
     <ClInclude Include="src\stock\memory\allocator\allocator.h">
       <Filter>src\stock\memory\allocator</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\memory\arena\arena.h">
+      <Filter>src\stock\memory\arena</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\memory\bytes\bytes.h">
       <Filter>src\stock\memory\bytes</Filter>
     </ClInclude>
@@ -2116,6 +2158,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\containers_tests\containers_tests.h">
+      <Filter>src\tests\containers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ember_tests\ember_tests.h">
       <Filter>src\tests\ember_tests</Filter>

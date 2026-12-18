@@ -166,6 +166,7 @@
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
     <ClCompile Include="src\stock\codecs\deflate\deflate.cpp" />
+    <ClCompile Include="src\stock\codecs\hashing\hashing.cpp" />
     <ClCompile Include="src\stock\codecs\hex\hex.cpp" />
     <ClCompile Include="src\stock\codecs\huffman\huffman.cpp" />
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp" />
@@ -187,6 +188,7 @@
     <ClCompile Include="src\stock\math\trigonometry\trigonometry.cpp" />
     <ClCompile Include="src\stock\math\vectors\vectors.cpp" />
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp" />
+    <ClCompile Include="src\stock\memory\arena\arena.cpp" />
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp" />
     <ClCompile Include="src\stock\numbers\big\big.cpp" />
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp" />
@@ -202,6 +204,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
+    <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
@@ -401,6 +404,7 @@
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
     <ClInclude Include="src\stock\codecs\deflate\deflate.h" />
+    <ClInclude Include="src\stock\codecs\hashing\hashing.h" />
     <ClInclude Include="src\stock\codecs\hex\hex.h" />
     <ClInclude Include="src\stock\codecs\huffman\huffman.h" />
     <ClInclude Include="src\stock\codecs\inflate\inflate.h" />
@@ -408,7 +412,10 @@
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
     <ClInclude Include="src\stock\containers\list\list.h" />
     <ClInclude Include="src\stock\containers\lookup\lookup.h" />
+    <ClInclude Include="src\stock\containers\pool\pool.h" />
+    <ClInclude Include="src\stock\containers\ring\ring.h" />
     <ClInclude Include="src\stock\containers\sorting\sorting.h" />
+    <ClInclude Include="src\stock\containers\table\table.h" />
     <ClInclude Include="src\stock\essentials\basics\basics.h" />
     <ClInclude Include="src\stock\essentials\bits\bits.h" />
     <ClInclude Include="src\stock\essentials\check\check.h" />
@@ -428,6 +435,7 @@
     <ClInclude Include="src\stock\math\trigonometry\trigonometry.h" />
     <ClInclude Include="src\stock\math\vectors\vectors.h" />
     <ClInclude Include="src\stock\memory\allocator\allocator.h" />
+    <ClInclude Include="src\stock\memory\arena\arena.h" />
     <ClInclude Include="src\stock\memory\bytes\bytes.h" />
     <ClInclude Include="src\stock\numbers\big\big.h" />
     <ClInclude Include="src\stock\numbers\parsing\parsing.h" />
@@ -444,6 +452,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
+    <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />

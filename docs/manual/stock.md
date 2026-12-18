@@ -67,6 +67,32 @@ Types that can be copied byte for byte are moved with one copy when the list gro
 | `sort_by_keys ( keys, values )` | Sorts 64-bit keys, carrying an `int32_t` value along with each: a radix sort in four 16-bit digits that skips digits where every key agrees, and does nothing when the keys are already in order. For large lists, such as a million sprites a frame. |
 | `keys_in_order ( keys )` | Whether the keys already go up |
 
+## Tables and groups
+
+`stock::table < key, value >` (`stock/containers/table`) maps keys to values. Entries sit in `keys` and `values` lists side by side, in the order they were added, so walking a table is walking two lists and gives the same order every run; removing an entry moves the last one into its place. Finding goes through a separate slot list with linear probing, kept at most half full, and removing shifts the probe chain back instead of leaving markers, so a table that churns stays fast.
+
+| Member | Does |
+| --- | --- |
+| `set ( key, value )` | Adds or replaces |
+| `find ( key )` | A pointer to the value, or null |
+| `has ( key )`, `index_of ( key )` | Whether it is there, and where in `keys` and `values` |
+| `at_or_add ( key )` | The value, added as its default if missing |
+| `remove ( key )`, `clear ( )`, `count ( )`, `empty ( )` | |
+
+Keys need `==` and a `hash_of` overload: whole numbers, `text` and `const char*` have one (see [codecs](codecs.md#hashing)). `stock::group < type >` is the same without values: `add` (false when already there), `has`, `remove`, `members` in order.
+
+## Rings
+
+`stock::ring < type >` (`stock/containers/ring`) is a queue open at both ends that grows by doubling: `push` and `push_front` add, `take` and `take_back` remove and return, `front`, `back` and `[ ]` read from the front. It moves but does not copy.
+
+## Pools
+
+`stock::pool < type >` (`stock/containers/pool`) keeps items in slots and hands out a `pool_handle` (slot and generation) for each. `get ( handle )` gives the item or null; `remove` frees the slot and moves its generation on, so old handles find nothing even after the slot is reused. `handle_at ( slot )` walks the live items.
+
+## Arenas
+
+`stock::arena` (`stock/memory/arena`) hands out memory by moving a pointer along blocks of 64 KB (`block_bytes`), starting a new block when one is full and giving a piece larger than a block its own. `arena_take ( arena, size, align )` gives aligned bytes, `arena_make < type > ( arena, ... )` builds a trivially destructible object and `arena_array < type > ( arena, count )` an array of plain data. `arena_save` returns a mark and `arena_rewind` gives back everything taken after it; `arena_reset` keeps one empty block and `arena_release` (also run by the destructor) gives everything back. Nothing is freed piece by piece and no destructor runs, so arenas are for scratch work: a frame, a load, a parse.
+
 ## Lookup
 
 `stock::lookup` (`stock/containers/lookup`) maps 64-bit keys to non-negative `int32_t` values, usually indexes into a list that holds the real items. It is an open-addressing table that doubles when half full. `lookup_set` adds or replaces, `lookup_find` gives the value or -1, `lookup_clear` empties it. Keys are mixed with a 64-bit finalizer, so keys that differ only in a few bits still spread.

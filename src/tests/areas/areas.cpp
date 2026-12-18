@@ -3,6 +3,7 @@
 #include "tests/canvas_tests/canvas_tests.h"
 #include "tests/capture_tests/capture_tests.h"
 #include "tests/codec_tests/codec_tests.h"
+#include "tests/containers_tests/containers_tests.h"
 #include "tests/ember_tests/ember_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
@@ -49,6 +50,7 @@ void tests::areas_add ( suite& into ) {
 	canvas_tests ( into );
 	capture_tests ( into );
 	codec_tests ( into );
+	containers_tests ( into );
 	ember_tests ( into );
 	files_tests ( into );
 	font_file_tests ( into );

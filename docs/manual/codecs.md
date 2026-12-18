@@ -18,6 +18,18 @@ All three continue a sum: pass the result of the first piece as `before` for the
 
 The CRC tables are computed by the compiler from the polynomial (`crc_rows_make`) and read eight bytes per step.
 
+## Hashing
+
+`stock/codecs/hashing` has the fast 64-bit hash used by tables and for quick content checks. It is not for security.
+
+| Function | Does |
+| --- | --- |
+| `hash_bytes ( bytes, size, seed = 0 )` | Takes 16 bytes a step, folding each pair of 8-byte words into the state with a 64 by 64 to 128-bit multiply whose two halves are xored; the tail and the length are folded in last |
+| `hash_of ( value )` | Whole numbers through a 64-bit finalizer (two multiply and shift rounds); `text` and `const char*` through `hash_bytes` |
+| `hash_fold ( a, b )` | The multiply-and-fold step on its own |
+
+Bytes are read one at a time into little-endian words, so a hash is the same on every machine and build. Flipping any one input bit changes about half of the 64 output bits (the test measures 32 on average over every bit of a 64-byte input), every length of the same bytes hashes differently, and the hash of `Lathe` is checked against a stored value.
+
 ## SHA
 
 `stock/codecs/sha/sha.h` has SHA-1, SHA-256 and SHA-512 from FIPS 180-4. SHA-256 is the content hash of assets and packs. SHA-1 and SHA-512 are there for network and signing code; do not use SHA-1 where collisions matter.

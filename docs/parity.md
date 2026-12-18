@@ -22,7 +22,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 2 | 50 | 0 |
-| Core runtime | 22 | 4 | 12 | 6 | 0 |
+| Core runtime | 22 | 6 | 10 | 6 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 2 | 29 | 1 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 34 | 730 | 31 |
+| Total | 799 | 6 | 32 | 730 | 31 |
 
 ## Editor: shell and views
 
@@ -190,13 +190,13 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Memory allocators | Native memory allocators | Memory allocators | Page source and a general allocator are built; arenas and pools are not (6.1) | Partial | `memory_slots_cover_every_size`, `memory_blocks_keep_their_bytes` |
+| Memory allocators | Native memory allocators | Memory allocators | Page source, a general allocator with per-thread caches, arenas with marks, and pools with generation-checked handles (6.1) | Done | `memory_slots_cover_every_size`, `memory_blocks_keep_their_bytes`, `threads_churning_blocks_never_share_one`, `arena_hands_out_aligned_memory_and_rewinds`, `pool_handles_go_stale_when_removed` |
 | Memory tracking by tag | Memory Profiler counters | Low-Level Memory Tracker | Tags with counts are built; budgets per tag are not (6.1) | Partial | `memory_counts_follow_use` |
 | Leak detection | Native leak detection | Memory leak tracking | Every self-test is checked for memory it left behind; the leak report at exit is not built (6.1) | Partial | The runner, on every run |
-| Containers | Collections | TArray, TMap, TSet | Lists are built; maps, sets, rings and sparse sets are not (6.1) | Partial | `list_grows_and_keeps_order`, `list_inserts_and_removes`, `list_runs_constructors_and_destructors` |
+| Containers | Collections | TArray, TMap, TSet | Lists, sorting, tables (maps in insertion order), groups (sets), rings and pools are built; sparse sets come with the world (6.1) | Partial | `list_grows_and_keeps_order`, `list_runs_constructors_and_destructors`, `table_matches_a_plain_array`, `group_keeps_each_member_once`, `ring_wraps_grows_and_keeps_order` |
 | Strings and encodings | string, FixedString | FString, FName, FText, Character Encoding | UTF-8 text, UTF-16 conversion, a formatting writer, correctly rounded number parsing and path helpers are built; string ids and shortest number writing are not (6.1) | Partial | `text_compares_and_searches`, `utf8_rejects_bad_bytes`, `wide_text_round_trips`, `writer_formats_numbers`, `scan_reads_known_hard_doubles`, `scan_breaks_exact_ties_to_even`, `paths_normalize_dots_and_slashes`, `paths_relative_to_a_base` |
 | Math library | Mathematics | Core math types | Scalar functions, own sin, cos, exp, log and pow within one ulp, vectors, matrices with reversed-depth projections, quaternions and transforms are built, all with the same bits in every build; 64-bit positions, fixed point and SIMD are not (6.1) | Partial | `scalar_fmod_is_exact`, `function_outputs_match_their_golden_hashes`, `space_matrices_follow_the_conventions`, `space_quaternions_rotate_like_matrices`, `space_math_keeps_its_bits` |
-| Checksums and hashes | Hash128 | CRC, SHA-1, fast hashes | CRC-32, CRC-32C, Adler-32, SHA-1, SHA-256 and SHA-512 are built; a fast content hash is not (6.1) | Partial | `crc32_matches_the_published_check_values`, `crc32c_matches_the_rfc_3720_vectors`, `sha1_matches_the_fips_vectors`, `sha256_matches_the_fips_vectors`, `sha512_matches_the_fips_vectors` |
+| Checksums and hashes | Hash128 | CRC, SHA-1, fast hashes | CRC-32, CRC-32C, Adler-32, SHA-1, SHA-256, SHA-512 and a fast 64-bit content hash (6.1) | Done | `crc32_matches_the_published_check_values`, `crc32c_matches_the_rfc_3720_vectors`, `sha1_matches_the_fips_vectors`, `sha256_matches_the_fips_vectors`, `sha512_matches_the_fips_vectors`, `hash_bytes_spreads_and_repeats` |
 | Base64 and hex text | .NET Convert | FBase64, hex helpers | Base64 in standard, URL and bare forms; hex (6.1) | Done | `base64_matches_the_rfc_4648_vectors`, `base64_url_and_bare_forms`, `base64_rejects_malformed_text`, `hex_round_trips_and_rejects_bad_digits` |
 | Compression | LZ4 and LZMA | Oodle Data, zlib | DEFLATE with zlib and gzip framing is built, reading and writing; Lathe's own fast codec for loading and strong codec for packs are not (6.1) | Partial | `inflate_reads_hand_checked_streams`, `inflate_rejects_malformed_streams`, `deflate_writes_the_known_small_streams`, `deflate_round_trips_varied_data`, `inflate_survives_random_bytes` |
 | Child processes | System.Diagnostics.Process | Platform process creation | Child processes with exact argument quoting, captured output, fed input, time limits and kill on close; used by the build driver and version control (6.1, 5) | Done | `spawn_quotes_hostile_arguments_back_exactly`, `spawn_captures_a_megabyte_on_both_streams`, `spawn_waits_with_a_time_limit_and_kills`, `spawn_kills_children_when_their_parent_exits` |

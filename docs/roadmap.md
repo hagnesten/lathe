@@ -29,7 +29,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Console, clock, process, arguments | Done |
 | Child processes: arguments, pipes, time limits, kill on close | Done |
 | Self-test runner with a leak check per test | Done |
-| Arenas, pools, maps, sets, rings, sorting, hashing, random | In progress: stable and radix sorting, the 64-bit key lookup, seeded PCG32 random streams |
+| Arenas, pools, maps, sets, rings, sorting, hashing, random | Done |
 | Number parsing and shortest round-trip number writing | Done |
 | Math: scalar functions (rounding, exact remainders, blending, safe conversions) | Done |
 | Math: own sin, cos, exp, log, pow and the other elementary functions | Done |
