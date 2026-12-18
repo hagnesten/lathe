@@ -15,6 +15,7 @@
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/math_functions_tests/math_functions_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
+#include "tests/math_space_tests/math_space_tests.h"
 #include "tests/memory_tests/memory_tests.h"
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
@@ -60,6 +61,7 @@ void tests::areas_add ( suite& into ) {
 	jobs_tests ( into );
 	math_functions_tests ( into );
 	math_scalar_tests ( into );
+	math_space_tests ( into );
 	memory_tests ( into );
 	mixer_tests ( into );
 	numbers_tests ( into );

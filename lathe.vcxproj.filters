@@ -646,6 +646,12 @@
     <Filter Include="src\stock\math\inverse_trigonometry">
       <UniqueIdentifier>{C9C50FAA-666C-D59D-900F-A7D71CD01801}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math\matrices">
+      <UniqueIdentifier>{9C8E3D27-94A7-0295-AFBD-3B979A71A8E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\quaternions">
+      <UniqueIdentifier>{45F59CB5-1379-E859-6B2B-8A3E470DA775}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math\roots">
       <UniqueIdentifier>{06324F3B-5CD3-904D-FF85-D00E7AC31836}</UniqueIdentifier>
     </Filter>
@@ -655,8 +661,14 @@
     <Filter Include="src\stock\math\tables">
       <UniqueIdentifier>{CB7BA02C-0047-4A89-22F4-EE8272077B4F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math\transforms">
+      <UniqueIdentifier>{86D19120-086A-5214-05D7-F7C740A352EE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math\trigonometry">
       <UniqueIdentifier>{F9726D45-01CB-CA0C-64CA-ABF18BAE657F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\vectors">
+      <UniqueIdentifier>{46113920-C8E3-B38A-A6FB-3B6E590F3B31}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\memory">
       <UniqueIdentifier>{CC8AAA7F-90D5-82D8-B901-B814DF916255}</UniqueIdentifier>
@@ -762,6 +774,9 @@
     </Filter>
     <Filter Include="src\tests\math_scalar_tests">
       <UniqueIdentifier>{0BCBECA9-58E8-2FFC-B854-59104C6A896C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_space_tests">
+      <UniqueIdentifier>{0FD2C40E-E420-CC28-B0F1-A8CC6CEE9653}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\math_tools">
       <UniqueIdentifier>{ABE08AC7-FC2B-DBA2-5899-F6A18C790611}</UniqueIdentifier>
@@ -1308,6 +1323,12 @@
     <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp">
       <Filter>src\stock\math\inverse_trigonometry</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\matrices\matrices.cpp">
+      <Filter>src\stock\math\matrices</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\quaternions\quaternions.cpp">
+      <Filter>src\stock\math\quaternions</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\roots\roots.cpp">
       <Filter>src\stock\math\roots</Filter>
     </ClCompile>
@@ -1317,8 +1338,14 @@
     <ClCompile Include="src\stock\math\tables\tables.cpp">
       <Filter>src\stock\math\tables</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\transforms\transforms.cpp">
+      <Filter>src\stock\math\transforms</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\trigonometry\trigonometry.cpp">
       <Filter>src\stock\math\trigonometry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\vectors\vectors.cpp">
+      <Filter>src\stock\math\vectors</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
       <Filter>src\stock\memory\allocator</Filter>
@@ -1406,6 +1433,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp">
       <Filter>src\tests\math_scalar_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_space_tests\math_space_tests.cpp">
+      <Filter>src\tests\math_space_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\math_tools\math_tools.cpp">
       <Filter>src\tests\math_tools</Filter>
@@ -2012,6 +2042,12 @@
     <ClInclude Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.h">
       <Filter>src\stock\math\inverse_trigonometry</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\matrices\matrices.h">
+      <Filter>src\stock\math\matrices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\quaternions\quaternions.h">
+      <Filter>src\stock\math\quaternions</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\roots\roots.h">
       <Filter>src\stock\math\roots</Filter>
     </ClInclude>
@@ -2021,8 +2057,14 @@
     <ClInclude Include="src\stock\math\tables\tables.h">
       <Filter>src\stock\math\tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\transforms\transforms.h">
+      <Filter>src\stock\math\transforms</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\trigonometry\trigonometry.h">
       <Filter>src\stock\math\trigonometry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\vectors\vectors.h">
+      <Filter>src\stock\math\vectors</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\memory\allocator\allocator.h">
       <Filter>src\stock\memory\allocator</Filter>
@@ -2113,6 +2155,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h">
       <Filter>src\tests\math_scalar_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_space_tests\math_space_tests.h">
+      <Filter>src\tests\math_space_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_tools\math_tools.h">
       <Filter>src\tests\math_tools</Filter>

@@ -111,6 +111,51 @@ All are exact. A zero result keeps the sign of the input (`ceil ( -0.5 )` is -0)
 
 A plain cast from a float to a whole number is undefined when the value does not fit. These never are.
 
+## Vectors, matrices, quaternions and transforms
+
+These follow the conventions above: right-handed, +Y up, -Z forward, column vectors, column-major storage. They are built from the same exact operations and the engine's own `sin`, `cos`, `atan2` and `acos`, so they keep their bits too; a test hashes the results of 2,000 products, inverses, slerps, look rotations and angle readings and compares with a stored value in Debug and Release.
+
+| Type | Header | Holds |
+| --- | --- | --- |
+| `vector2`, `vector3`, `vector4` | `stock/math/vectors` | `x`, `y`, `z`, `w` floats, zero by default |
+| `matrix3`, `matrix4` | `stock/math/matrices` | `columns`, identity by default |
+| `quaternion` | `stock/math/quaternions` | `x`, `y`, `z`, `w`, the identity rotation by default |
+| `transform` | `stock/math/transforms` | `position`, `rotation`, `scale` |
+
+### Vectors
+
+`+`, `-`, `*` and `/` work per component and with a scalar; `widen` and `narrow` add or drop the last component. `dot`, `cross` (a scalar for `vector2`), `length`, `length_squared`, `distance`, `normalize` (a zero vector stays zero), `lerp`, `min`, `max`, `abs`, `perpendicular` and `turn` (2D, counter-clockwise for positive angles), `reflect`, `project`, `any_perpendicular` (a unit vector at a right angle, for building bases), `angle_between` (through `atan2`, accurate near 0 and pi) and `near` (each component within a tolerance).
+
+### Matrices
+
+`m * v` and `a * b`; `matrix_at ( m, row, column )` and `matrix_row`; `transpose`, `determinant`, `invert` (in doubles, false for a flat matrix), `invert_affine` for matrices whose last row is 0 0 0 1, `upper` and `widen` between the 3x3 and 4x4 forms, and `normal_matrix` (the inverse transpose of the upper 3x3, for normals under stretching).
+
+| Function | Makes |
+| --- | --- |
+| `translation`, `scaling` | Moves and scales |
+| `rotation_x`, `rotation_y`, `rotation_z` | Turns by the right-hand rule: about +Z, +X goes to +Y |
+| `look_at ( eye, target, up )` | A view: the eye at the origin, the target down -Z, +X right and +Y up; looking straight along `up` still gives a valid turn |
+| `perspective ( field_y, aspect, near, far )` | Reversed depth: 1 at the near plane, 0 at the far plane; clip-space +Y up |
+| `perspective_infinite ( field_y, aspect, near )` | Reversed depth with no far plane: 1 at the near plane, toward 0 far away |
+| `perspective_standard` | Depth 0 at the near plane and 1 at the far plane |
+| `orthographic ( left, right, bottom, top, near, far )`, `orthographic_standard` | Boxes, reversed or standard depth |
+
+`transform_point` (w = 1), `transform_vector` (w = 0) and `project_point` (divided by w) apply a matrix to a `vector3`.
+
+### Quaternions
+
+`a * b` turns by `b` first, then `a`. `axis_angle` and `to_axis_angle`, `rotate ( q, v )`, `conjugate`, `inverse`, `normalize`, `dot`, `length`, `slerp` (the short way, at an even pace) and `nlerp`, `rotation_between ( from, to )` (a half turn about some perpendicular axis for opposite vectors), `look_rotation ( forward, up )` (turns -Z to face `forward` with +Y toward `up`), `rotation_matrix` and `rotation`, `from_matrix` (Shepperd's method, all four branches), `angle_between` and `near` (which treats `q` and `-q` as the same rotation).
+
+`from_euler ( yaw, pitch, roll )` turns by roll about Z first, then pitch about X, then yaw about Y: the same as `rotation_y ( yaw ) * rotation_x ( pitch ) * rotation_z ( roll )`. `to_euler` reads the angles back; looking straight up or down, where yaw and roll turn about the same axis, it keeps the yaw and gives a roll of 0.
+
+### Transforms
+
+A `transform` scales, then turns, then moves. `transform_matrix`, `transform_point`, `transform_vector` (scale and turn), `transform_direction` (turn only), `transform_combine ( parent, child )`, `transform_inverse`, `transform_from_matrix` (splits a matrix back into the three parts; a mirrored matrix keeps its flip as a negative x scale) and `transform_lerp` (positions and scales along straight lines, rotations by slerp). Combining and inverting are exact for uniform scales; a non-uniform scale under a rotation cannot be held by three parts, so combine such transforms as matrices.
+
+### Tests
+
+`space_vectors_measure_and_combine`, `space_matrices_follow_the_conventions`, `space_matrices_invert`, `space_quaternions_rotate_like_matrices`, `space_euler_angles_turn_yaw_pitch_roll`, `space_transforms_match_their_matrices`, `space_math_keeps_its_bits`.
+
 ## Elementary functions
 
 `sin`, `cos`, `sin_cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `log`, `log2`, `log10`, `pow`, `cbrt`, `hypot`, `sinh`, `cosh` and `tanh`, each for `float` and `double`. They are written here from exact IEEE operations, like everything else in this page, so a result has the same bits in Debug and Release and on every machine.
