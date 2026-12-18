@@ -39,7 +39,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Jobs | Not started |
 | Window, keyboard, mouse, and the 240 fps clear | In progress: windows, events, monitors, DPI, full screen |
 | Checksums (CRC-32, CRC-32C, Adler-32), SHA-1, SHA-256, SHA-512, base64, hex | Done |
-| Compression: DEFLATE with zlib and gzip framing, own fast and strong codecs | Not started |
+| Compression: DEFLATE decode and encode with zlib and gzip framing | Done |
+| Compression: own fast and strong codecs | Not started |
 | Data formats: JSON, CSV, INI, XML, the line format for scenes | Not started |
 | Unicode tables | Not started |
 | Sound device: device lists, output and input streams, latency, device-change notices | Done |

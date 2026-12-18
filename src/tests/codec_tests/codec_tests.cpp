@@ -3,6 +3,9 @@
 #include "stock/codecs/base64/base64.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/codecs/crc/crc.h"
+#include "stock/codecs/deflate/deflate.h"
+#include "stock/codecs/huffman/huffman.h"
+#include "stock/codecs/inflate/inflate.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/codecs/hex/hex.h"
 #include "stock/memory/allocator/allocator.h"
@@ -391,6 +394,430 @@ void tests::hex_round_trips_and_rejects_bad_digits ( check& report ) {
 
 }
 
+void tests::codec_sample ( int32_t kind, int32_t size, uint32_t seed, stock::list < uint8_t >& out ) {
+
+	const char* words [ 16 ] = { "the ", "engine ", "loads ", "a ", "scene ", "with ", "entities ", "and ", "their ", "components ", "while ", "shaders ", "compile ", "in ", "parallel ", "frames.\n" };
+
+	out.clear ( );
+	out.reserve ( size );
+
+	while ( out.count ( ) < size ) {
+
+		seed = seed * 1664525u + 1013904223u;
+
+		uint32_t pick = seed >> 16;
+		int32_t mode = kind == 3 ? ( ( out.count ( ) >> 12 ) & 1 ) * 2 : kind;
+
+		if ( mode == 0 ) {
+
+			for ( const char* letter = words [ pick & 15 ]; *letter != 0 && out.count ( ) < size; letter++ )
+				out.push ( static_cast < uint8_t > ( *letter ) );
+
+		} else if ( mode == 1 ) {
+
+			int32_t run = 1 + static_cast < int32_t > ( pick % 300 );
+
+			for ( int32_t i = 0; i < run && out.count ( ) < size; i++ )
+				out.push ( static_cast < uint8_t > ( seed >> 24 ) );
+
+		} else if ( mode == 2 ) {
+
+			out.push ( static_cast < uint8_t > ( seed >> 24 ) );
+
+		} else {
+
+			out.push ( static_cast < uint8_t > ( 'a' + ( ( seed >> 24 ) & 3 ) ) );
+
+		}
+
+	}
+
+}
+
+bool tests::codec_bytes_are ( const stock::list < uint8_t >& got, const uint8_t* wanted, int32_t size ) {
+
+	return got.count ( ) == size && stock::bytes_equal ( got.data ( ), wanted, size );
+
+}
+
+void tests::huffman_lengths_are_complete_and_limited ( check& report ) {
+
+	const uint8_t sample_lengths [ 8 ] = { 3, 3, 3, 3, 3, 2, 4, 4 };
+	const uint16_t sample_codes [ 8 ] = { 2, 3, 4, 5, 6, 0, 14, 15 };
+	const int32_t skewed [ 4 ] = { 1, 1, 2, 4 };
+	uint8_t lengths [ HUFFMAN_SYMBOLS_MOST ];
+	uint16_t codes [ 8 ];
+	int32_t counts [ HUFFMAN_SYMBOLS_MOST ];
+	uint32_t seed = 2024;
+	bool complete = true;
+	bool limited = true;
+	bool zeros_kept = true;
+
+	stock::huffman_codes ( sample_lengths, 8, codes );
+	report.expect ( stock::bytes_equal ( codes, sample_codes, sizeof ( codes ) ), "the canonical codes of the RFC 1951 example" );
+	stock::huffman_lengths ( skewed, 4, 15, lengths );
+	report.expect ( lengths [ 0 ] == 3 && lengths [ 1 ] == 3 && lengths [ 2 ] == 2 && lengths [ 3 ] == 1, "a skewed alphabet gets the textbook lengths" );
+	counts [ 0 ] = 0;
+	counts [ 1 ] = 9;
+	counts [ 2 ] = 0;
+	stock::huffman_lengths ( counts, 3, 15, lengths );
+	report.expect ( lengths [ 0 ] == 0 && lengths [ 1 ] == 1 && lengths [ 2 ] == 0, "one used symbol gets one bit" );
+	counts [ 1 ] = 0;
+	stock::huffman_lengths ( counts, 3, 15, lengths );
+	report.expect ( lengths [ 0 ] == 0 && lengths [ 1 ] == 0 && lengths [ 2 ] == 0, "no used symbols get no lengths" );
+
+	for ( int32_t round = 0; round < 400; round++ ) {
+
+		int32_t limit = round % 3 == 0 ? 7 : round % 3 == 1 ? 9 : 15;
+		int32_t symbols = 2 + round % ( limit == 7 ? 127 : 287 );
+		int32_t older = 1;
+		int32_t newer = 1;
+
+		for ( int32_t i = 0; i < symbols; i++ ) {
+
+			seed = seed * 1664525u + 1013904223u;
+
+			if ( round % 4 == 0 ) {
+
+				counts [ i ] = i < 40 ? newer : static_cast < int32_t > ( seed >> 28 );
+
+				int32_t next = older + newer;
+
+				older = newer;
+				newer = next;
+
+			} else {
+
+				counts [ i ] = ( seed >> 29 ) == 0 ? 0 : static_cast < int32_t > ( seed >> ( 8 + round % 20 ) );
+
+			}
+
+		}
+
+		counts [ 0 ] = stock::max ( counts [ 0 ], 1 );
+		counts [ symbols - 1 ] = stock::max ( counts [ symbols - 1 ], 1 );
+		stock::huffman_lengths ( counts, symbols, limit, lengths );
+		complete = complete && stock::huffman_shape_of ( lengths, symbols ) == stock::huffman_shape::COMPLETE;
+
+		for ( int32_t i = 0; i < symbols; i++ ) {
+
+			limited = limited && lengths [ i ] <= limit;
+			zeros_kept = zeros_kept && ( counts [ i ] == 0 ) == ( lengths [ i ] == 0 );
+
+		}
+
+	}
+
+	report.expect ( complete, "every code of two or more symbols fills the code space exactly" );
+	report.expect ( limited, "no length passes the limit, even for Fibonacci weights" );
+	report.expect ( zeros_kept, "exactly the unused symbols get no code" );
+
+}
+
+void tests::inflate_reads_hand_checked_streams ( check& report ) {
+
+	const uint8_t empty_raw [ 2 ] = { 0x03, 0x00 };
+	const uint8_t stored_hello [ 10 ] = { 0x01, 0x05, 0x00, 0xFA, 0xFF, 'h', 'e', 'l', 'l', 'o' };
+	const uint8_t stored_split [ 15 ] = { 0x00, 0x02, 0x00, 0xFD, 0xFF, 'h', 'e', 0x01, 0x03, 0x00, 0xFC, 0xFF, 'l', 'l', 'o' };
+	const uint8_t fixed_a [ 3 ] = { 0x4B, 0x04, 0x00 };
+	const uint8_t fixed_run [ 4 ] = { 0x4B, 0x84, 0x03, 0x00 };
+	const uint8_t fixed_then_stored [ 8 ] = { 0x4A, 0x04, 0x04, 0x01, 0x00, 0xFE, 0xFF, 'b' };
+	const uint8_t zlib_hello [ 13 ] = { 0x78, 0x9C, 0xCB, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00, 0x06, 0x2C, 0x02, 0x15 };
+	const uint8_t zlib_empty [ 8 ] = { 0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 };
+	const uint8_t gzip_empty [ 20 ] = { 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	stock::list < uint8_t > out;
+
+	out.push ( 7 );
+	report.expect ( stock::inflate ( empty_raw, 2, out ) == stock::inflate_error::NONE && out.count ( ) == 0, "an empty fixed block is no bytes" );
+	report.expect ( stock::inflate ( stored_hello, 10, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, stored_hello + 5, 5 ), "a stored block" );
+	report.expect ( stock::inflate ( stored_split, 15, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "hello" ), 5 ), "two stored blocks" );
+	report.expect ( stock::inflate ( fixed_a, 3, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "a" ), 1 ), "one literal in a fixed block" );
+	report.expect ( stock::inflate ( fixed_run, 4, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "aaaaaaaaaa" ), 10 ), "a literal then a copy at distance one" );
+	report.expect ( stock::inflate ( fixed_then_stored, 8, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "ab" ), 2 ), "a stored block starts on the next whole byte" );
+	report.expect ( stock::inflate_zlib ( zlib_hello, 13, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "hello" ), 5 ), "a zlib stream with its Adler-32" );
+	report.expect ( stock::inflate_zlib ( zlib_empty, 8, out ) == stock::inflate_error::NONE && out.count ( ) == 0, "an empty zlib stream" );
+	report.expect ( stock::inflate_gzip ( gzip_empty, 20, out ) == stock::inflate_error::NONE && out.count ( ) == 0, "an empty gzip member" );
+
+}
+
+void tests::inflate_reads_gzip_header_fields_and_members ( check& report ) {
+
+	const uint8_t front [ 18 ] = { 0x1F, 0x8B, 0x08, 0x1E, 0x01, 0x02, 0x03, 0x04, 0x00, 0x03, 0x04, 0x00, 'x', 'y', 'z', 'w', 'n', 0x00 };
+	const uint8_t plain [ 10 ] = { 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF };
+	const uint8_t body_hello [ 10 ] = { 0x01, 0x05, 0x00, 0xFA, 0xFF, 'h', 'e', 'l', 'l', 'o' };
+	const uint8_t body_world [ 10 ] = { 0x01, 0x05, 0x00, 0xFA, 0xFF, 'w', 'o', 'r', 'l', 'd' };
+	stock::list < uint8_t > file;
+	stock::list < uint8_t > out;
+	uint8_t number [ 4 ];
+
+	file.add ( front, 18 );
+	file.add ( reinterpret_cast < const uint8_t* > ( "c" ), 2 );
+	stock::write_le16 ( number, static_cast < uint16_t > ( stock::crc32 ( file.data ( ), file.count ( ) ) ) );
+	file.add ( number, 2 );
+	file.add ( body_hello, 10 );
+	stock::write_le32 ( number, stock::crc32 ( "hello", 5 ) );
+	file.add ( number, 4 );
+	stock::write_le32 ( number, 5 );
+	file.add ( number, 4 );
+
+	int32_t first = file.count ( );
+
+	file.add ( plain, 10 );
+	file.add ( body_world, 10 );
+	stock::write_le32 ( number, stock::crc32 ( "world", 5 ) );
+	file.add ( number, 4 );
+	stock::write_le32 ( number, 5 );
+	file.add ( number, 4 );
+
+	report.expect ( stock::inflate_gzip ( file.data ( ), first, out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "hello" ), 5 ), "extra field, name, comment and header CRC are read past" );
+	report.expect ( stock::inflate_gzip ( file.data ( ), file.count ( ), out ) == stock::inflate_error::NONE && codec_bytes_are ( out, reinterpret_cast < const uint8_t* > ( "helloworld" ), 10 ), "two members make one output" );
+	file [ 20 ] ^= 1;
+	report.same ( static_cast < int64_t > ( stock::inflate_gzip ( file.data ( ), file.count ( ), out ) ), static_cast < int64_t > ( stock::inflate_error::CHECKSUM ), "a wrong header CRC is refused" );
+	file [ 20 ] ^= 1;
+	file [ first - 4 ] = 6;
+	report.same ( static_cast < int64_t > ( stock::inflate_gzip ( file.data ( ), file.count ( ), out ) ), static_cast < int64_t > ( stock::inflate_error::LENGTH ), "a wrong length is refused" );
+	report.same ( out.count ( ), 0, "a refused stream leaves no output" );
+	file [ first - 4 ] = 5;
+	file [ first - 6 ] ^= 0x40;
+	report.same ( static_cast < int64_t > ( stock::inflate_gzip ( file.data ( ), file.count ( ), out ) ), static_cast < int64_t > ( stock::inflate_error::CHECKSUM ), "a wrong data CRC is refused" );
+	file [ first - 6 ] ^= 0x40;
+	file [ 3 ] = 0x20;
+	report.same ( static_cast < int64_t > ( stock::inflate_gzip ( file.data ( ), file.count ( ), out ) ), static_cast < int64_t > ( stock::inflate_error::HEADER ), "reserved flags are refused" );
+	file [ 3 ] = 0x1E;
+	file [ first + 1 ] = 0x8C;
+	report.same ( static_cast < int64_t > ( stock::inflate_gzip ( file.data ( ), file.count ( ), out ) ), static_cast < int64_t > ( stock::inflate_error::HEADER ), "a second member with a bad magic number is refused" );
+	report.same ( static_cast < int64_t > ( stock::inflate_gzip ( file.data ( ), 0, out ) ), static_cast < int64_t > ( stock::inflate_error::TRUNCATED ), "an empty file is not a gzip file" );
+
+}
+
+void tests::inflate_rejects_malformed_streams ( check& report ) {
+
+	const uint8_t block_kind [ 1 ] = { 0x07 };
+	const uint8_t stored_bad_length [ 10 ] = { 0x01, 0x05, 0x00, 0xFA, 0xFE, 'h', 'e', 'l', 'l', 'o' };
+	const uint8_t stored_short [ 6 ] = { 0x01, 0x05, 0x00, 0xFA, 0xFF, 'h' };
+	const uint8_t too_far [ 3 ] = { 0x03, 0x02, 0x00 };
+	const uint8_t bad_symbol [ 2 ] = { 0x1B, 0x03 };
+	const uint8_t trailing [ 3 ] = { 0x03, 0x00, 0x00 };
+	const uint8_t oversubscribed [ 4 ] = { 0x05, 0x00, 0x92, 0x04 };
+	const uint8_t not_final [ 2 ] = { 0x02, 0x00 };
+	const uint8_t zlib_bad_check [ 8 ] = { 0x78, 0x9D, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 };
+	const uint8_t zlib_dictionary [ 8 ] = { 0x78, 0xBB, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 };
+	const uint8_t zlib_method [ 8 ] = { 0x79, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 };
+	const uint8_t zlib_bad_sum [ 8 ] = { 0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x02 };
+	const uint8_t zlib_short [ 7 ] = { 0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00 };
+	stock::list < uint8_t > out;
+	stock::list < uint8_t > zeros;
+	stock::list < uint8_t > packed;
+
+	auto error_of = [ ] ( stock::inflate_error error ) {
+
+		return static_cast < int64_t > ( error );
+
+	};
+
+	report.same ( error_of ( stock::inflate ( block_kind, 0, out ) ), error_of ( stock::inflate_error::TRUNCATED ), "no bytes at all" );
+	report.same ( error_of ( stock::inflate ( block_kind, 1, out ) ), error_of ( stock::inflate_error::BLOCK_KIND ), "block kind 3" );
+	report.same ( error_of ( stock::inflate ( stored_bad_length, 10, out ) ), error_of ( stock::inflate_error::STORED_LENGTH ), "a stored length that does not match its complement" );
+	report.same ( error_of ( stock::inflate ( stored_short, 6, out ) ), error_of ( stock::inflate_error::TRUNCATED ), "a stored block cut short" );
+	report.same ( error_of ( stock::inflate ( too_far, 3, out ) ), error_of ( stock::inflate_error::DISTANCE ), "a copy from before the start" );
+	report.same ( error_of ( stock::inflate ( bad_symbol, 2, out ) ), error_of ( stock::inflate_error::SYMBOL ), "length symbol 286 in a fixed block" );
+	report.same ( error_of ( stock::inflate ( trailing, 3, out ) ), error_of ( stock::inflate_error::TRAILING ), "bytes after the last block" );
+	report.same ( error_of ( stock::inflate ( oversubscribed, 4, out ) ), error_of ( stock::inflate_error::CODE_LENGTHS ), "an over-subscribed code length code" );
+	report.same ( error_of ( stock::inflate ( not_final, 2, out ) ), error_of ( stock::inflate_error::TRUNCATED ), "a stream that ends without a last block" );
+	report.same ( error_of ( stock::inflate_zlib ( zlib_bad_check, 8, out ) ), error_of ( stock::inflate_error::HEADER ), "a zlib header that fails its check" );
+	report.same ( error_of ( stock::inflate_zlib ( zlib_dictionary, 8, out ) ), error_of ( stock::inflate_error::DICTIONARY ), "a preset dictionary" );
+	report.same ( error_of ( stock::inflate_zlib ( zlib_method, 8, out ) ), error_of ( stock::inflate_error::HEADER ), "a method other than deflate" );
+	report.same ( error_of ( stock::inflate_zlib ( zlib_bad_sum, 8, out ) ), error_of ( stock::inflate_error::CHECKSUM ), "a wrong Adler-32" );
+	report.same ( error_of ( stock::inflate_zlib ( zlib_short, 7, out ) ), error_of ( stock::inflate_error::TRUNCATED ), "a missing Adler-32" );
+	zeros.fill ( 100000, 0 );
+	stock::deflate ( zeros.data ( ), zeros.count ( ), packed );
+	report.same ( error_of ( stock::inflate ( packed.data ( ), packed.count ( ), out, 1000 ) ), error_of ( stock::inflate_error::TOO_LARGE ), "output past the limit is refused" );
+	report.same ( error_of ( stock::inflate ( packed.data ( ), packed.count ( ), out, 100000 ) ), error_of ( stock::inflate_error::NONE ), "output right at the limit is fine" );
+	report.same ( error_of ( stock::inflate ( packed.data ( ), packed.count ( ), out, 99999 ) ), error_of ( stock::inflate_error::TOO_LARGE ), "one byte past the limit is not" );
+	report.same ( out.count ( ), 0, "a refused stream leaves no output" );
+	report.same ( stock::text ( stock::inflate_error_name ( stock::inflate_error::DISTANCE ) ), "distance", "errors have names" );
+
+}
+
+void tests::deflate_writes_the_known_small_streams ( check& report ) {
+
+	const uint8_t empty_raw [ 2 ] = { 0x03, 0x00 };
+	const uint8_t empty_stored [ 5 ] = { 0x01, 0x00, 0x00, 0xFF, 0xFF };
+	const uint8_t fixed_a [ 3 ] = { 0x4B, 0x04, 0x00 };
+	const uint8_t zlib_empty [ 8 ] = { 0x78, 0xDA, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01 };
+	const uint8_t zlib_hello [ 13 ] = { 0x78, 0x5E, 0xCB, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00, 0x06, 0x2C, 0x02, 0x15 };
+	const uint8_t gzip_empty [ 20 ] = { 0x1F, 0x8B, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	stock::list < uint8_t > out;
+
+	report.expect ( stock::deflate ( "", 0, out ) && codec_bytes_are ( out, empty_raw, 2 ), "nothing is an empty fixed block" );
+	report.expect ( stock::deflate ( "", 0, out, stock::deflate_level::STORE ) && codec_bytes_are ( out, empty_stored, 5 ), "nothing stored is an empty stored block" );
+	report.expect ( stock::deflate ( "a", 1, out ) && codec_bytes_are ( out, fixed_a, 3 ), "one letter is one fixed literal" );
+	report.expect ( stock::deflate_zlib ( "", 0, out ) && codec_bytes_are ( out, zlib_empty, 8 ), "an empty zlib stream at the thorough level" );
+	report.expect ( stock::deflate_zlib ( "hello", 5, out, stock::deflate_level::FAST ) && codec_bytes_are ( out, zlib_hello, 13 ), "hello at the fast level is the well known stream" );
+	report.expect ( stock::deflate_gzip ( "", 0, out ) && codec_bytes_are ( out, gzip_empty, 20 ), "an empty gzip member" );
+	report.expect ( !stock::deflate ( "", -1, out ) && out.count ( ) == 0, "a negative size is refused" );
+
+}
+
+void tests::deflate_round_trips_varied_data ( check& report ) {
+
+	const int32_t sizes [ 18 ] = { 0, 1, 2, 3, 4, 257, 258, 259, 24575, 24576, 24577, 32767, 32768, 32769, 65535, 65536, 65537, 140000 };
+	const stock::deflate_level levels [ 3 ] = { stock::deflate_level::STORE, stock::deflate_level::FAST, stock::deflate_level::THOROUGH };
+	stock::list < uint8_t > data;
+	stock::list < uint8_t > packed;
+	stock::list < uint8_t > back;
+	bool raw = true;
+	bool zlib = true;
+	bool gzip = true;
+	bool smaller = true;
+
+	for ( int32_t kind = 0; kind < 5; kind++ ) {
+
+		for ( int32_t size_at = 0; size_at < 18; size_at++ ) {
+
+			codec_sample ( kind, sizes [ size_at ], static_cast < uint32_t > ( kind * 100 + size_at ), data );
+
+			for ( int32_t level = 0; level < 3; level++ ) {
+
+				raw = raw && stock::deflate ( data.data ( ), data.count ( ), packed, levels [ level ] ) && stock::inflate ( packed.data ( ), packed.count ( ), back ) == stock::inflate_error::NONE && codec_bytes_are ( back, data.data ( ), data.count ( ) );
+
+				if ( level > 0 && ( kind == 0 || kind == 1 || kind == 4 ) && data.count ( ) > 1000 )
+					smaller = smaller && packed.count ( ) < data.count ( ) / 2;
+
+				if ( kind == 2 )
+					smaller = smaller && packed.count ( ) <= data.count ( ) + data.count ( ) / 4000 + 6;
+
+				if ( ( size_at + level ) % 3 != 0 )
+					continue;
+
+				zlib = zlib && stock::deflate_zlib ( data.data ( ), data.count ( ), packed, levels [ level ] ) && stock::inflate_zlib ( packed.data ( ), packed.count ( ), back ) == stock::inflate_error::NONE && codec_bytes_are ( back, data.data ( ), data.count ( ) );
+				gzip = gzip && stock::deflate_gzip ( data.data ( ), data.count ( ), packed, levels [ level ] ) && stock::inflate_gzip ( packed.data ( ), packed.count ( ), back ) == stock::inflate_error::NONE && codec_bytes_are ( back, data.data ( ), data.count ( ) );
+
+			}
+
+		}
+
+	}
+
+	report.expect ( raw, "raw streams of text, runs, random, mixed and four letter data at every level and edge size come back" );
+	report.expect ( zlib, "zlib streams come back" );
+	report.expect ( gzip, "gzip streams come back" );
+	report.expect ( smaller, "text and runs shrink by more than half and random bytes grow by no more than the stored headers" );
+
+}
+
+void tests::deflate_thorough_beats_fast_on_text ( check& report ) {
+
+	stock::list < uint8_t > data;
+	stock::list < uint8_t > fast;
+	stock::list < uint8_t > thorough;
+
+	codec_sample ( 0, 200000, 77, data );
+	stock::deflate ( data.data ( ), data.count ( ), fast, stock::deflate_level::FAST );
+	stock::deflate ( data.data ( ), data.count ( ), thorough, stock::deflate_level::THOROUGH );
+	report.expect ( thorough.count ( ) < fast.count ( ), "lazy matching and longer chains give a smaller stream" );
+	report.expect ( fast.count ( ) < data.count ( ) / 3, "even the fast level takes text below a third" );
+
+}
+
+void tests::inflate_survives_flipped_and_cut_streams ( check& report ) {
+
+	stock::list < uint8_t > data;
+	stock::list < uint8_t > packed;
+	stock::list < uint8_t > broken;
+	stock::list < uint8_t > back;
+	bool zlib_flips = true;
+	bool zlib_cuts = true;
+	bool gzip_flips = true;
+	bool gzip_cuts = true;
+	bool raw_cuts = true;
+
+	for ( int32_t kind = 0; kind < 4; kind++ ) {
+
+		for ( int32_t level = 1; level < 3; level++ ) {
+
+			stock::deflate_level chosen = level == 1 ? stock::deflate_level::FAST : stock::deflate_level::THOROUGH;
+
+			codec_sample ( kind, kind == 2 ? 1500 : 6000, static_cast < uint32_t > ( 31 * kind + level ), data );
+			stock::deflate_zlib ( data.data ( ), data.count ( ), packed, chosen );
+
+			for ( int32_t at = 0; at < packed.count ( ); at++ ) {
+
+				broken = packed;
+				broken [ at ] ^= 0xFF;
+				zlib_flips = zlib_flips && stock::inflate_zlib ( broken.data ( ), broken.count ( ), back ) != stock::inflate_error::NONE && back.count ( ) == 0;
+				zlib_cuts = zlib_cuts && stock::inflate_zlib ( packed.data ( ), at, back ) != stock::inflate_error::NONE;
+
+			}
+
+			stock::deflate ( data.data ( ), data.count ( ), packed, chosen );
+
+			for ( int32_t at = 0; at < packed.count ( ); at++ )
+				raw_cuts = raw_cuts && stock::inflate ( packed.data ( ), at, back ) != stock::inflate_error::NONE;
+
+			stock::deflate_gzip ( data.data ( ), data.count ( ), packed, chosen );
+
+			for ( int32_t at = 0; at < packed.count ( ); at++ ) {
+
+				broken = packed;
+				broken [ at ] ^= 0xFF;
+
+				bool refused = stock::inflate_gzip ( broken.data ( ), broken.count ( ), back ) != stock::inflate_error::NONE;
+
+				gzip_flips = gzip_flips && ( refused || ( at >= 4 && at < 10 && codec_bytes_are ( back, data.data ( ), data.count ( ) ) ) );
+				gzip_cuts = gzip_cuts && stock::inflate_gzip ( packed.data ( ), at, back ) != stock::inflate_error::NONE;
+
+			}
+
+		}
+
+	}
+
+	report.expect ( zlib_flips, "every flipped byte of a zlib stream is refused" );
+	report.expect ( zlib_cuts, "every cut zlib stream is refused" );
+	report.expect ( raw_cuts, "every cut raw stream is refused" );
+	report.expect ( gzip_flips, "every flipped gzip byte outside the time, extra flags and system is refused" );
+	report.expect ( gzip_cuts, "every cut gzip stream is refused" );
+
+}
+
+void tests::inflate_survives_random_bytes ( check& report ) {
+
+	uint8_t bytes [ 400 ];
+	stock::list < uint8_t > out;
+	uint32_t seed = 99991;
+	int32_t finished = 0;
+	int32_t refused = 0;
+
+	for ( int32_t round = 0; round < 6000; round++ ) {
+
+		seed = seed * 1664525u + 1013904223u;
+
+		int32_t size = static_cast < int32_t > ( seed >> 23 ) % 400;
+
+		for ( int32_t i = 0; i < size; i++ ) {
+
+			seed = seed * 1664525u + 1013904223u;
+			bytes [ i ] = static_cast < uint8_t > ( seed >> 24 );
+
+		}
+
+		if ( size > 0 && round % 3 == 0 )
+			bytes [ 0 ] = static_cast < uint8_t > ( ( bytes [ 0 ] & 0xF8 ) | 4 | ( round & 1 ) );
+
+		if ( size > 0 && round % 3 == 1 )
+			bytes [ 0 ] = static_cast < uint8_t > ( ( bytes [ 0 ] & 0xF8 ) | 2 | ( round & 1 ) );
+
+		refused += stock::inflate ( bytes, size, out, 1 << 20 ) != stock::inflate_error::NONE ? 1 : 0;
+		finished++;
+
+	}
+
+	report.same ( finished, 6000, "six thousand random streams all return" );
+	report.expect ( refused > 5000, "nearly all of them are refused" );
+
+}
+
 void tests::codec_tests ( suite& into ) {
 
 	into.add ( "endian_reads_and_writes_both_orders", endian_reads_and_writes_both_orders );
@@ -409,5 +836,14 @@ void tests::codec_tests ( suite& into ) {
 	into.add ( "base64_rejects_malformed_text", base64_rejects_malformed_text );
 	into.add ( "base64_round_trips_every_short_length", base64_round_trips_every_short_length );
 	into.add ( "hex_round_trips_and_rejects_bad_digits", hex_round_trips_and_rejects_bad_digits );
+	into.add ( "huffman_lengths_are_complete_and_limited", huffman_lengths_are_complete_and_limited );
+	into.add ( "inflate_reads_hand_checked_streams", inflate_reads_hand_checked_streams );
+	into.add ( "inflate_reads_gzip_header_fields_and_members", inflate_reads_gzip_header_fields_and_members );
+	into.add ( "inflate_rejects_malformed_streams", inflate_rejects_malformed_streams );
+	into.add ( "deflate_writes_the_known_small_streams", deflate_writes_the_known_small_streams );
+	into.add ( "deflate_round_trips_varied_data", deflate_round_trips_varied_data );
+	into.add ( "deflate_thorough_beats_fast_on_text", deflate_thorough_beats_fast_on_text );
+	into.add ( "inflate_survives_flipped_and_cut_streams", inflate_survives_flipped_and_cut_streams );
+	into.add ( "inflate_survives_random_bytes", inflate_survives_random_bytes );
 
 }

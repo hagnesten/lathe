@@ -36,6 +36,28 @@ namespace tests {
 
 	void hex_round_trips_and_rejects_bad_digits ( check& report );
 
+	void codec_sample ( int32_t kind, int32_t size, uint32_t seed, stock::list < uint8_t >& out );
+
+	bool codec_bytes_are ( const stock::list < uint8_t >& got, const uint8_t* wanted, int32_t size );
+
+	void huffman_lengths_are_complete_and_limited ( check& report );
+
+	void inflate_reads_hand_checked_streams ( check& report );
+
+	void inflate_reads_gzip_header_fields_and_members ( check& report );
+
+	void inflate_rejects_malformed_streams ( check& report );
+
+	void deflate_writes_the_known_small_streams ( check& report );
+
+	void deflate_round_trips_varied_data ( check& report );
+
+	void deflate_thorough_beats_fast_on_text ( check& report );
+
+	void inflate_survives_flipped_and_cut_streams ( check& report );
+
+	void inflate_survives_random_bytes ( check& report );
+
 	void codec_tests ( suite& into );
 
 }

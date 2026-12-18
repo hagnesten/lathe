@@ -62,7 +62,11 @@
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
+    <ClCompile Include="src\stock\codecs\deflate\deflate.cpp" />
     <ClCompile Include="src\stock\codecs\hex\hex.cpp" />
+    <ClCompile Include="src\stock\codecs\huffman\huffman.cpp" />
+    <ClCompile Include="src\stock\codecs\inflate\inflate.cpp" />
+    <ClCompile Include="src\stock\codecs\match\match.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
     <ClCompile Include="src\stock\math\scalar\scalar.cpp" />
@@ -135,7 +139,11 @@
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
+    <ClInclude Include="src\stock\codecs\deflate\deflate.h" />
     <ClInclude Include="src\stock\codecs\hex\hex.h" />
+    <ClInclude Include="src\stock\codecs\huffman\huffman.h" />
+    <ClInclude Include="src\stock\codecs\inflate\inflate.h" />
+    <ClInclude Include="src\stock\codecs\match\match.h" />
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
     <ClInclude Include="src\stock\containers\list\list.h" />
     <ClInclude Include="src\stock\essentials\basics\basics.h" />

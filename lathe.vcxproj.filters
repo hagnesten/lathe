@@ -178,8 +178,20 @@
     <Filter Include="src\stock\codecs\crc">
       <UniqueIdentifier>{B96EB581-DD20-E4C4-403E-A0DE38B78C9B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\deflate">
+      <UniqueIdentifier>{A77C7904-713C-C78D-F9E4-A76FF808619A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs\hex">
       <UniqueIdentifier>{12C68120-3897-E513-A851-D72013747EB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\huffman">
+      <UniqueIdentifier>{341750DC-C2CD-7482-9EBD-E16D50FEC4E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\inflate">
+      <UniqueIdentifier>{05A6AFEF-D466-1EE3-A586-196CEDC0C578}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\match">
+      <UniqueIdentifier>{DE4683EC-E6E6-C518-54A2-7C166C44DFAA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\sha">
       <UniqueIdentifier>{0904619B-A7D6-49B0-6BE7-7F8C0C55ED0D}</UniqueIdentifier>
@@ -411,8 +423,20 @@
     <ClCompile Include="src\stock\codecs\crc\crc.cpp">
       <Filter>src\stock\codecs\crc</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\deflate\deflate.cpp">
+      <Filter>src\stock\codecs\deflate</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\hex\hex.cpp">
       <Filter>src\stock\codecs\hex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\huffman\huffman.cpp">
+      <Filter>src\stock\codecs\huffman</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\inflate\inflate.cpp">
+      <Filter>src\stock\codecs\inflate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\match\match.cpp">
+      <Filter>src\stock\codecs\match</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\sha\sha.cpp">
       <Filter>src\stock\codecs\sha</Filter>
@@ -626,8 +650,20 @@
     <ClInclude Include="src\stock\codecs\crc\crc.h">
       <Filter>src\stock\codecs\crc</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\codecs\deflate\deflate.h">
+      <Filter>src\stock\codecs\deflate</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\hex\hex.h">
       <Filter>src\stock\codecs\hex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\huffman\huffman.h">
+      <Filter>src\stock\codecs\huffman</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\inflate\inflate.h">
+      <Filter>src\stock\codecs\inflate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\match\match.h">
+      <Filter>src\stock\codecs\match</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\sha\sha.h">
       <Filter>src\stock\codecs\sha</Filter>
