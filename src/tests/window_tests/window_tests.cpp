@@ -1,0 +1,361 @@
+#include "tests/window_tests/window_tests.h"
+#include "os/window/window_feed/window_feed.h"
+#include "os/window/monitors/monitors.h"
+#include "stock/containers/list/list.h"
+
+os::window_options tests::window_quiet ( int32_t width, int32_t height ) {
+
+	os::window_options options;
+	os::monitor primary = os::monitor_primary ( );
+
+	options.title = "Lathe test";
+	options.x = primary.work_x + 40;
+	options.y = primary.work_y + 60;
+	options.width = width;
+	options.height = height;
+	options.visible = false;
+	options.activate = false;
+	options.focusable = false;
+	options.behind = true;
+
+	return options;
+
+}
+
+int32_t tests::window_drain ( os::event_kind kind, const os::window* from ) {
+
+	os::event got;
+	int32_t found = 0;
+
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) )
+		if ( got.kind == kind && ( !from || got.from == from ) )
+			found++;
+
+	return found;
+
+}
+
+void tests::window_opens_hidden_with_its_size_title_and_handle ( check& report ) {
+
+	os::window_options options = window_quiet ( 320, 200 );
+	const char* title = "Lathe \xC3\xA9 \xE6\xBC\xA2 \xF0\x9F\x98\x80";
+
+	options.title = title;
+
+	os::window* opened = os::window_open ( options );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::window_native native = os::window_native_handle ( opened );
+
+	report.same ( opened->width, 320, "the client area is as wide as asked" );
+	report.same ( opened->height, 200, "and as tall" );
+	report.same ( opened->x, options.x, "the client area starts where asked" );
+	report.same ( opened->y, options.y, "on both axes" );
+	report.expect ( !opened->visible && !opened->focused, "a hidden window is not visible and has no focus" );
+	report.expect ( native.handle != nullptr && native.module != nullptr, "the native handle and module are there for the GPU layer" );
+	report.expect ( opened->scale >= 0.5f && opened->dpi >= 48, "the window has a scale" );
+	report.same ( os::window_title ( opened ), title, "a UTF-8 title with a surrogate pair comes back the same" );
+	os::window_set_title ( opened, "renamed" );
+	report.same ( os::window_title ( opened ), "renamed", "the title can be changed" );
+	report.same ( os::window_count ( ), 1, "one window is open" );
+	report.same ( window_drain ( os::event_kind::RESIZED, nullptr ), 0, "opening a window does not report a resize" );
+	os::window_close ( opened );
+	report.same ( os::window_count ( ), 0, "no window is open after closing it" );
+	os::window_close ( nullptr );
+	os::window_pump ( );
+
+}
+
+void tests::window_moves_and_resizes_with_events ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 300, 200 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	int32_t x = opened->x + 17;
+	int32_t y = opened->y + 23;
+	os::event got;
+	int32_t resized = 0;
+	int32_t moved = 0;
+
+	os::window_resize ( opened, 410, 270 );
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) ) {
+
+		if ( got.kind == os::event_kind::RESIZED && got.from == opened ) {
+
+			resized++;
+			report.expect ( got.width == 410 && got.height == 270, "the resize event carries the new client size" );
+
+		}
+
+	}
+
+	report.same ( resized, 1, "one resize event" );
+	report.expect ( opened->width == 410 && opened->height == 270, "the window knows its new size" );
+	os::window_move ( opened, x, y );
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) ) {
+
+		if ( got.kind == os::event_kind::MOVED && got.from == opened ) {
+
+			moved++;
+			report.expect ( got.x == x && got.y == y, "the move event carries the new client position" );
+
+		}
+
+	}
+
+	report.same ( moved, 1, "one move event" );
+	report.expect ( opened->x == x && opened->y == y, "the window knows its new position" );
+	os::window_resize ( opened, 410, 270 );
+	report.same ( window_drain ( os::event_kind::RESIZED, opened ), 0, "resizing to the same size reports nothing" );
+	os::window_close ( opened );
+
+}
+
+void tests::windows_get_their_own_events ( check& report ) {
+
+	os::window* first = os::window_open ( window_quiet ( 200, 120 ) );
+	os::window* second = os::window_open ( window_quiet ( 220, 140 ) );
+	os::window* third = os::window_open ( window_quiet ( 240, 160 ) );
+
+	if ( !report.expect ( first && second && third, "three windows open at once" ) ) {
+
+		os::window_close ( first );
+		os::window_close ( second );
+		os::window_close ( third );
+
+		return;
+
+	}
+
+	os::event got;
+	int32_t closes = 0;
+	bool right = true;
+
+	report.same ( os::window_count ( ), 3, "three windows are open" );
+	os::window_feed_close ( second );
+	os::window_feed_close ( third );
+	os::window_feed_close ( third );
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) ) {
+
+		if ( got.kind != os::event_kind::CLOSE_REQUESTED )
+			continue;
+
+		closes++;
+		right = right && ( got.from == second || got.from == third );
+
+	}
+
+	report.same ( closes, 3, "every close request arrives" );
+	report.expect ( right, "each one names the window it was meant for" );
+	report.same ( os::window_count ( ), 3, "a close request does not close the window by itself" );
+	os::window_close ( second );
+	report.same ( os::window_count ( ), 2, "closing one leaves the others" );
+	os::window_resize ( third, 260, 170 );
+	report.same ( window_drain ( os::event_kind::RESIZED, third ), 1, "the others still get their events" );
+	os::window_close ( first );
+	os::window_close ( third );
+
+}
+
+void tests::window_shown_without_activation_never_takes_focus ( check& report ) {
+
+	os::window_options options = window_quiet ( 160, 90 );
+	os::monitor primary = os::monitor_primary ( );
+
+	options.x = primary.work_x + primary.work_width - 160;
+	options.y = primary.work_y + primary.work_height - 90;
+	options.decorated = false;
+	options.visible = true;
+
+	os::window* opened = os::window_open ( options );
+
+	if ( !report.expect ( opened != nullptr, "a window opens shown without activation" ) )
+		return;
+
+	report.expect ( opened->visible, "it is visible" );
+	report.expect ( !opened->focused, "it has no focus" );
+	report.same ( window_drain ( os::event_kind::FOCUS_GAINED, opened ), 0, "and it never gains focus" );
+	os::window_minimize ( opened );
+	report.same ( window_drain ( os::event_kind::MINIMIZED, opened ), 1, "minimizing reports it once" );
+	report.expect ( opened->minimized, "the window knows it is minimized" );
+	os::window_restore ( opened );
+	report.same ( window_drain ( os::event_kind::RESTORED, opened ), 1, "restoring reports it once" );
+	report.expect ( !opened->minimized && opened->width == 160 && opened->height == 90, "the restored window has its size back" );
+	os::window_hide ( opened );
+	report.expect ( !opened->visible, "a hidden window says so" );
+	report.same ( window_drain ( os::event_kind::FOCUS_GAINED, opened ), 0, "focus never came" );
+	report.expect ( !opened->focused, "and the window still has none" );
+	os::window_close ( opened );
+
+}
+
+void tests::window_translates_maximize_restore_and_dpi_changes ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 300, 200 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	uint32_t dpi = opened->dpi;
+	os::event got;
+	int32_t changes = 0;
+
+	os::window_feed_size ( opened, os::window_size_kind::MAXIMIZED, 300, 200 );
+	report.same ( window_drain ( os::event_kind::MAXIMIZED, opened ), 1, "a maximize is reported" );
+	report.expect ( opened->maximized, "the window knows it is maximized" );
+	os::window_feed_size ( opened, os::window_size_kind::RESTORED, 300, 200 );
+	report.same ( window_drain ( os::event_kind::RESTORED, opened ), 1, "leaving maximized is a restore" );
+	os::window_feed_size ( opened, os::window_size_kind::MINIMIZED, 0, 0 );
+	os::window_feed_size ( opened, os::window_size_kind::MINIMIZED, 0, 0 );
+	report.same ( window_drain ( os::event_kind::MINIMIZED, opened ), 1, "minimizing twice is reported once" );
+	report.expect ( opened->width == 300 && opened->height == 200, "a minimized window keeps its last size" );
+	os::window_feed_size ( opened, os::window_size_kind::RESTORED, 300, 200 );
+	report.same ( window_drain ( os::event_kind::RESTORED, opened ), 1, "coming back from minimized is a restore" );
+	os::window_feed_dpi ( opened, dpi * 2 );
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) ) {
+
+		if ( got.kind != os::event_kind::DPI_CHANGED || got.from != opened )
+			continue;
+
+		changes++;
+		report.same ( got.code, dpi * 2, "the event carries the new dots per inch" );
+		report.close ( got.scale, static_cast < double > ( dpi * 2 ) / 96.0, 0.0001, "and the new scale" );
+
+	}
+
+	report.same ( changes, 1, "one scale change" );
+	report.close ( opened->scale, static_cast < double > ( dpi * 2 ) / 96.0, 0.0001, "the window keeps the new scale" );
+	os::window_feed_dpi ( opened, dpi );
+	report.same ( window_drain ( os::event_kind::DPI_CHANGED, opened ), 1, "and changes back" );
+	report.same ( opened->dpi, dpi, "to the monitor's own" );
+	os::window_close ( opened );
+
+}
+
+void tests::monitors_list_the_primary_first_with_work_areas ( check& report ) {
+
+	stock::list < os::monitor > found;
+	bool sane = true;
+
+	os::monitors_list ( found );
+
+	if ( !report.expect ( !found.empty ( ), "there is at least one monitor" ) )
+		return;
+
+	report.expect ( found [ 0 ].primary, "the primary monitor comes first" );
+
+	for ( const os::monitor& each : found ) {
+
+		sane = sane && each.width > 0 && each.height > 0 && each.id != 0;
+		sane = sane && each.work_x >= each.x && each.work_y >= each.y && each.work_x + each.work_width <= each.x + each.width && each.work_y + each.work_height <= each.y + each.height;
+		sane = sane && each.scale >= 0.5f && each.scale <= 8.0f && each.refresh >= 0.0f && each.refresh < 1000.0f;
+
+	}
+
+	report.expect ( sane, "every monitor has a size, a work area inside it, a scale and a refresh rate" );
+
+	os::monitor again;
+
+	report.expect ( os::monitor_find ( found [ 0 ].id, again ) && again.width == found [ 0 ].width && again.primary, "a monitor is found again by its id" );
+	report.expect ( !os::monitor_find ( 0, again ), "no monitor has the id zero" );
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 100 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	report.same ( static_cast < int64_t > ( os::window_monitor ( opened ).id ), static_cast < int64_t > ( found [ 0 ].id ), "a window on the primary monitor says so" );
+	report.same ( static_cast < int64_t > ( opened->monitor_id ), static_cast < int64_t > ( found [ 0 ].id ), "and keeps its monitor's id" );
+	os::window_close ( opened );
+
+}
+
+void tests::window_goes_fullscreen_on_a_monitor_and_back ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 320, 180 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::monitor primary = os::monitor_primary ( );
+	int32_t x = opened->x;
+	int32_t y = opened->y;
+
+	report.expect ( os::window_fullscreen ( opened, primary.id ), "the window goes borderless full screen" );
+	report.expect ( opened->fullscreen, "and says so" );
+	report.expect ( opened->x == primary.x && opened->y == primary.y, "it starts at the monitor's corner" );
+	report.expect ( opened->width == primary.width && opened->height == primary.height, "and covers the whole monitor" );
+	report.same ( window_drain ( os::event_kind::RESIZED, opened ), 1, "the size change is reported" );
+	report.expect ( os::window_fullscreen ( opened, 0 ), "asking again on its own monitor is fine" );
+	os::window_leave_fullscreen ( opened );
+	report.expect ( !opened->fullscreen, "it leaves full screen" );
+	report.expect ( opened->width == 320 && opened->height == 180, "with its old size" );
+	report.expect ( opened->x == x && opened->y == y, "and its old place" );
+	report.expect ( !os::window_fullscreen ( opened, 1 ), "a monitor that does not exist is refused" );
+	report.expect ( !opened->visible && !opened->focused, "nothing showed the window or focused it" );
+	os::window_close ( opened );
+
+}
+
+void tests::window_closed_with_events_waiting_drops_them ( check& report ) {
+
+	os::window* kept = os::window_open ( window_quiet ( 200, 100 ) );
+	os::window* closing = os::window_open ( window_quiet ( 200, 100 ) );
+
+	if ( !report.expect ( kept && closing, "two windows open" ) ) {
+
+		os::window_close ( kept );
+		os::window_close ( closing );
+
+		return;
+
+	}
+
+	os::window_resize ( closing, 230, 110 );
+	os::window_resize ( kept, 230, 110 );
+	os::window_close ( closing );
+
+	os::event got;
+	int32_t left = 0;
+	bool stale = false;
+
+	while ( os::event_next ( got ) ) {
+
+		left++;
+		stale = stale || got.from == closing;
+
+	}
+
+	report.expect ( !stale, "no event names a closed window" );
+	report.same ( left, 1, "the other window's event is still there" );
+	os::window_close ( kept );
+	report.same ( os::events_waiting ( ), 0, "nothing waits once every window is closed" );
+
+}
+
+void tests::window_tests ( suite& into ) {
+
+	into.add ( "window_opens_hidden_with_its_size_title_and_handle", window_opens_hidden_with_its_size_title_and_handle );
+	into.add ( "window_moves_and_resizes_with_events", window_moves_and_resizes_with_events );
+	into.add ( "windows_get_their_own_events", windows_get_their_own_events );
+	into.add ( "window_shown_without_activation_never_takes_focus", window_shown_without_activation_never_takes_focus );
+	into.add ( "window_translates_maximize_restore_and_dpi_changes", window_translates_maximize_restore_and_dpi_changes );
+	into.add ( "monitors_list_the_primary_first_with_work_areas", monitors_list_the_primary_first_with_work_areas );
+	into.add ( "window_goes_fullscreen_on_a_monitor_and_back", window_goes_fullscreen_on_a_monitor_and_back );
+	into.add ( "window_closed_with_events_waiting_drops_them", window_closed_with_events_waiting_drops_them );
+
+}

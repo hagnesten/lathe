@@ -103,6 +103,24 @@
     <Filter Include="src\os\time\clock">
       <UniqueIdentifier>{78E83E3E-53FC-20CD-2197-F366ABEDD811}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window">
+      <UniqueIdentifier>{02DB6FE3-3812-27FE-4B4C-00F18DC74532}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\window\keys">
+      <UniqueIdentifier>{E9954AAE-5987-0A4D-B265-461A5670D89F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\window\monitors">
+      <UniqueIdentifier>{4DE4D38E-0329-C407-D516-AA4E344A6FDB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\window\window">
+      <UniqueIdentifier>{35489392-8405-AC47-5C35-CD87F4736115}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\window\window_events">
+      <UniqueIdentifier>{43365718-5563-B779-39FB-373C37325EC6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\window\window_feed">
+      <UniqueIdentifier>{46F71EAF-5C3B-ADC8-836C-94F48A6BA73F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
     </Filter>
@@ -117,6 +135,9 @@
     </Filter>
     <Filter Include="src\os\windows\threads">
       <UniqueIdentifier>{6D5E9234-FD1A-DA09-802E-514C1BE3520B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\window">
+      <UniqueIdentifier>{ACFCCBE3-C9ED-A7FE-D827-16B7D7973053}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
@@ -271,6 +292,9 @@
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\window_tests">
+      <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\image\arrange\arrange.cpp">
@@ -341,6 +365,18 @@
     </ClCompile>
     <ClCompile Include="src\os\time\clock\clock.cpp">
       <Filter>src\os\time\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\monitors\monitors.cpp">
+      <Filter>src\os\window\monitors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\window\window.cpp">
+      <Filter>src\os\window\window</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\window_events\window_events.cpp">
+      <Filter>src\os\window\window_events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\window_feed\window_feed.cpp">
+      <Filter>src\os\window\window_feed</Filter>
     </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
@@ -441,6 +477,9 @@
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\window_tests\window_tests.cpp">
+      <Filter>src\tests\window_tests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\image\arrange\arrange.h">
@@ -515,6 +554,21 @@
     <ClInclude Include="src\os\time\clock\clock.h">
       <Filter>src\os\time\clock</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\keys\keys.h">
+      <Filter>src\os\window\keys</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\monitors\monitors.h">
+      <Filter>src\os\window\monitors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\window\window.h">
+      <Filter>src\os\window\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\window_events\window_events.h">
+      <Filter>src\os\window\window_events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\window_feed\window_feed.h">
+      <Filter>src\os\window\window_feed</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\windows\files\files.h">
       <Filter>src\os\windows\files</Filter>
     </ClInclude>
@@ -526,6 +580,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\threads\threads.h">
       <Filter>src\os\windows\threads</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\window\window.h">
+      <Filter>src\os\windows\window</Filter>
     </ClInclude>
     <ClInclude Include="src\program\commands\commands.h">
       <Filter>src\program\commands</Filter>
@@ -643,6 +700,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\window_tests\window_tests.h">
+      <Filter>src\tests\window_tests</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
