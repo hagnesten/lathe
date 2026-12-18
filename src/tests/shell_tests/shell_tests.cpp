@@ -698,6 +698,77 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 
 }
 
+void tests::shell_scene_view_picks_what_it_draws ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t floor = workshop::journal_create ( bench.doc );
+	uint64_t wall = workshop::journal_create ( bench.doc );
+	uint64_t coin = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, floor, "position.value", "0 0 -1" );
+	workshop::journal_set ( bench.doc, floor, "scale.value", "20 12 1" );
+	workshop::journal_set ( bench.doc, floor, "shape_2d.kind", "0" );
+	workshop::journal_set ( bench.doc, wall, "position.value", "0 5 0" );
+	workshop::journal_set ( bench.doc, wall, "scale.value", "20 0.5 1" );
+	workshop::journal_set ( bench.doc, wall, "shape_2d.kind", "0" );
+	workshop::journal_set ( bench.doc, coin, "position.value", "3 0 0" );
+	workshop::journal_set ( bench.doc, coin, "scale.value", "0.5 0.5 1" );
+	workshop::journal_set ( bench.doc, coin, "shape_2d.kind", "1" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found != nullptr, "the scene view is shown" ) )
+		return;
+
+	gui::node view = *found;
+	int32_t steps = bench.doc.steps.count ( );
+
+	auto click = [ & ] ( double wx, double wy ) {
+
+		float sx = 0.0f;
+		float sy = 0.0f;
+
+		workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, wx, wy, sx, sy );
+		shell_pointer ( made, sx, sy, false, false, 0.0f );
+		shell_pointer ( made, sx, sy, true, false, 0.0f );
+		shell_pointer ( made, sx, sy, false, false, 0.0f );
+
+	};
+
+	click ( 8.0, 5.0 );
+	report.expect ( made.selected == wall, "a click near the end of a long wall picks the wall, not only near its middle" );
+
+	click ( 3.0, 0.0 );
+	report.expect ( made.selected == coin, "where shapes overlap, the one drawn on top is picked" );
+
+	click ( -7.0, -3.0 );
+	report.expect ( made.selected == floor, "a click anywhere on a large shape picks it" );
+
+	stock::list < play::drawing_item > order;
+
+	made.selected = floor;
+	workshop::views_scene_order ( made, bench.game, order );
+	report.expect ( order.count ( ) == 3 && order [ 0 ].key == floor && order [ 2 ].key != floor, "the selected floor is still drawn first, so it does not cover what stands on it" );
+
+	click ( 3.0, 0.0 );
+	report.expect ( made.selected == coin && bench.doc.steps.count ( ) == steps, "and a click on the coin over it still picks the coin, moving nothing" );
+
+}
+
 void tests::shell_pointer_held ( workshop::shell& made, float x, float y, bool down, bool control ) {
 
 	gui::pointer_state pointer;
@@ -1680,6 +1751,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
 	into.add ( "shell_shortcuts_and_the_console", shell_shortcuts_and_the_console );
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
+	into.add ( "shell_scene_view_picks_what_it_draws", shell_scene_view_picks_what_it_draws );
 	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );

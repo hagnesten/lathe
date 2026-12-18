@@ -282,34 +282,49 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	if ( !in || !made.doc )
 		return;
 
-	world::entity chosen;
 	stock::list < play::drawing_item > items;
+	world::entity chosen;
 
-	for ( int32_t index = 0; index < in->entities.slots.count ( ); index++ ) {
+	views_scene_order ( made, *in, items );
 
-		world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
+	for ( const play::drawing_item& item : items ) {
 
-		if ( !one.valid ( ) || world::scene_of ( *in, one ) != made.doc->scene )
+		views_scene_entity ( made, *in, item.one, paint, x, y, width, height, false );
+
+		if ( made.selected && item.key == made.selected )
+			chosen = item.one;
+
+	}
+
+	if ( chosen.valid ( ) )
+		views_scene_entity ( made, *in, chosen, paint, x, y, width, height, true );
+
+}
+
+void workshop::views_scene_order ( const shell& made, const world::world& in, stock::list < play::drawing_item >& out ) {
+
+	out.clear ( );
+
+	if ( !made.doc )
+		return;
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene )
 			continue;
-
-		if ( made.selected && world::scene_key ( *in, one ) == made.selected ) {
-
-			chosen = one;
-
-			continue;
-
-		}
 
 		play::drawing_item item;
 
 		item.one = one;
-		item.placed = play::drawing_place ( *in, one );
-		item.key = world::scene_key ( *in, one );
-		items.push ( item );
+		item.placed = play::drawing_place ( in, one );
+		item.key = world::scene_key ( in, one );
+		out.push ( item );
 
 	}
 
-	stock::sort_stable ( items, [ ] ( const play::drawing_item& a, const play::drawing_item& b ) {
+	stock::sort_stable ( out, [ ] ( const play::drawing_item& a, const play::drawing_item& b ) {
 
 		if ( a.placed.position.z != b.placed.position.z )
 			return a.placed.position.z < b.placed.position.z;
@@ -317,12 +332,6 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 		return a.key < b.key;
 
 	} );
-
-	for ( const play::drawing_item& item : items )
-		views_scene_entity ( made, *in, item.one, paint, x, y, width, height );
-
-	if ( chosen.valid ( ) )
-		views_scene_entity ( made, *in, chosen, paint, x, y, width, height );
 
 }
 
@@ -365,11 +374,11 @@ void workshop::views_scene_grid ( const shell& made, graphics::canvas& paint, fl
 
 }
 
-void workshop::views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
+void workshop::views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over ) {
 
 	float sx = 0.0f;
 	float sy = 0.0f;
-	bool chosen = made.selected && world::scene_key ( in, one ) == made.selected;
+	bool chosen = over && made.selected && world::scene_key ( in, one ) == made.selected;
 	world::placed_transform placed = play::drawing_place ( in, one );
 	float angle = play::drawing_turn ( placed.rotation );
 
@@ -380,7 +389,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	float up = static_cast < float > ( made.camera.scale ) * stock::abs ( placed.scale.y ) * 0.5f;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 
-	if ( look ) {
+	if ( look && !over ) {
 
 		graphics::shape filled;
 		uint32_t kind = 0;
@@ -517,35 +526,34 @@ void workshop::views_scene_to_world ( const scene_camera& camera, float x, float
 
 uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py ) {
 
-	uint64_t best = 0;
-	float nearest = 0.0f;
+	stock::list < play::drawing_item > items;
 
-	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+	views_scene_order ( made, in, items );
 
-		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- )
+		if ( views_scene_hit ( made, items [ i ], x, y, width, height, px, py ) )
+			return items [ i ].key;
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene )
-			continue;
+	return 0;
 
-		world::placed_transform placed = play::drawing_place ( in, one );
-		float sx = 0.0f;
-		float sy = 0.0f;
+}
 
-		views_scene_to_screen ( made.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
+bool workshop::views_scene_hit ( const shell& made, const play::drawing_item& item, float x, float y, float width, float height, float px, float py ) {
 
-		float reach = stock::max ( SCENE_PICK, static_cast < float > ( made.camera.scale ) * stock::min ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ) * 0.5f );
-		float distance = stock::sqrt ( ( px - sx ) * ( px - sx ) + ( py - sy ) * ( py - sy ) );
+	float sx = 0.0f;
+	float sy = 0.0f;
+	float angle = play::drawing_turn ( item.placed.rotation );
 
-		if ( distance <= reach && ( !best || distance < nearest ) ) {
+	views_scene_to_screen ( made.camera, x, y, width, height, item.placed.position.x, item.placed.position.y, sx, sy );
 
-			best = world::scene_key ( in, one );
-			nearest = distance;
+	float dx = px - sx;
+	float dy = sy - py;
+	float along = dx * stock::cos ( angle ) + dy * stock::sin ( angle );
+	float across = dy * stock::cos ( angle ) - dx * stock::sin ( angle );
+	float half_x = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.camera.scale ) * stock::abs ( item.placed.scale.x ) * 0.5f );
+	float half_y = stock::max ( SCENE_PICK * 0.5f, static_cast < float > ( made.camera.scale ) * stock::abs ( item.placed.scale.y ) * 0.5f );
 
-		}
-
-	}
-
-	return best;
+	return stock::abs ( along ) <= half_x && stock::abs ( across ) <= half_y;
 
 }
 

@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "graphics/canvas/canvas.h"
+#include "play/drawing/drawing.h"
 #include "workshop/shell/shell.h"
 
 #define SCENE_PICK 12.0f
@@ -35,7 +36,11 @@ namespace workshop {
 
 	void views_scene_grid ( const shell& made, graphics::canvas& paint, float x, float y, float width, float height );
 
-	void views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height );
+	void views_scene_order ( const shell& made, const world::world& in, stock::list < play::drawing_item >& out );
+
+	void views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over );
+
+	bool views_scene_hit ( const shell& made, const play::drawing_item& item, float x, float y, float width, float height, float px, float py );
 
 	bool views_scene_local ( const world::world& in, world::entity one, double& x, double& y, double& z );
 
