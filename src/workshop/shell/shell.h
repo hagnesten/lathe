@@ -33,6 +33,7 @@ namespace workshop {
 		float from_x = 0.0f;
 		float from_y = 0.0f;
 		bool moved = false;
+		int32_t mode = 0;
 
 	};
 

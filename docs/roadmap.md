@@ -156,7 +156,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Views: adding and removing components, destroying entities in the inspector | Done |
 | Views: a game view running the world's draw systems, viewports in the interface | Done |
 | Views: the 2D scene view with a grid, picking, moving by dragging, pan and zoom; Scene and Game tabs | Done |
-| Views: 3D scene views, rotate and scale gizmos, snapping, content, console, code errors, docking | Not started |
+| Views: turn and size handles and snapping in the 2D scene view | Done |
+| Views: 3D scene views, content, code errors, docking | Not started |
 | Play: shapes and a 2D camera drawn by the engine, so scenes made in the editor show in the game | Done |
 | Entity names: the built-in `name` component, shown in the hierarchy, the inspector and the scene view | Done |
 | The game view keeps the game's window shape | Done |

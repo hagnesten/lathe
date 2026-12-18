@@ -30,7 +30,7 @@ When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs th
 
 ## The scene view
 
-![The scene view: three shapes on the grid, the selected circle outlined in the accent tone beside its parent](../media/scene-view.png)
+![The scene view: three shapes on the grid, the selected circle outlined in the accent tone with its corner and turn handles](../media/scene-view.png)
 
 The scene view (`src/workshop/views/scene`) draws the scene in game units, x to the right and y up, on a grid whose lines step by fives as the view zooms, with the axes marked. Every entity of the scene is a box at its place, by the same world transform the game draws with ([play.md](play.md#shapes-and-cameras)): its `position`, `scale` (one unit when it has none) and `rotation_2d` combined with its parents'. An entity with a `shape_2d` is filled in its color. Entities are drawn from the deepest to the nearest, as in the game. An entity without a position stands at its parent's place, or at the origin. The selected entity is drawn last, in the accent tone, with its name beside it. The first time the view is shown it frames the whole scene.
 
@@ -38,6 +38,9 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 | --- | --- |
 | Click an entity | Selects it, as in the hierarchy; a click on nothing clears the selection |
 | Drag an entity | Moves it with the pointer, keeping where it was grabbed; the whole drag is one undoable step, "Move entity", that sets `position.value` (adding the component if it has none). A click that does not move is not a step |
+| Drag the turn handle | The selected entity has a round handle above it: dragging it turns the entity to face the pointer, one "Turn entity" step setting `rotation_2d.angle` |
+| Drag a corner handle | Sizes the selected entity about its middle so the corner follows the pointer, one "Size entity" step setting `scale.value` |
+| Hold Ctrl while dragging | Snaps: a move to the grid's step, a turn to 15 degrees, a size to quarter units |
 | Wheel | Zooms by a fifth per notch about the point under the pointer, from 4 to 1,024 pixels a unit |
 | Drag with the right or middle button | Pans |
 
@@ -183,4 +186,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_shortcuts_and_the_console`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

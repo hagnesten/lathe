@@ -627,6 +627,116 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 
 }
 
+void tests::shell_pointer_held ( workshop::shell& made, float x, float y, bool down, bool control ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.inside = true;
+	pointer.down = down;
+	pointer.control = control;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+
+}
+
+void tests::shell_scene_view_turns_and_sizes ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "position.value", "0 0 0" );
+	workshop::journal_set ( bench.doc, one, "scale.value", "2 2 1" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	if ( !report.expect ( found != nullptr, "the scene view is there" ) )
+		return;
+
+	gui::node view = *found;
+	world::entity it = world::scenes_find ( bench.game, one );
+	float corners [ 8 ];
+	float turn_x = 0.0f;
+	float turn_y = 0.0f;
+	float cx = 0.0f;
+	float cy = 0.0f;
+	float unit = static_cast < float > ( made.camera.scale );
+	int32_t steps = bench.doc.steps.count ( );
+
+	workshop::views_scene_to_screen ( made.camera, view.x, view.y, view.width, view.height, 0.0, 0.0, cx, cy );
+	workshop::views_scene_handles ( made, bench.game, it, view.x, view.y, view.width, view.height, corners, turn_x, turn_y );
+	report.expect ( turn_x == cx && turn_y < cy - unit && corners [ 4 ] > cx && corners [ 5 ] < cy, "the selected entity has a turn handle above it and handles on its corners" );
+
+	shell_pointer_held ( made, turn_x, turn_y, false, false );
+	shell_pointer_held ( made, turn_x, turn_y, true, false );
+	shell_pointer_held ( made, cx + 100.0f, cy, true, false );
+	shell_pointer_held ( made, cx + 100.0f, cy, false, false );
+
+	float angle = 0.0f;
+
+	it = world::scenes_find ( bench.game, one );
+	stock::bytes_copy ( &angle, world::world_read ( bench.game, it, bench.game.types.rotation_2d ), 4 );
+	report.expect ( angle < -1.5707f && angle > -1.5709f && bench.doc.steps.count ( ) == steps + 1 && bench.doc.steps.back ( ).title == "Turn entity", "dragging the turn handle to the right turns it a quarter clockwise, as one step" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	shell_pointer_held ( made, turn_x, turn_y, false, true );
+	shell_pointer_held ( made, turn_x, turn_y, true, true );
+	shell_pointer_held ( made, cx + 76.0f, cy - 64.0f, true, true );
+	shell_pointer_held ( made, cx + 76.0f, cy - 64.0f, false, true );
+	it = world::scenes_find ( bench.game, one );
+	stock::bytes_copy ( &angle, world::world_read ( bench.game, it, bench.game.types.rotation_2d ), 4 );
+	report.expect ( angle < -0.7853f && angle > -0.7855f, "with Ctrl held the turn snaps to 15 degrees" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	shell_frame_at ( made, nullptr, false );
+	it = world::scenes_find ( bench.game, one );
+	workshop::views_scene_handles ( made, bench.game, it, view.x, view.y, view.width, view.height, corners, turn_x, turn_y );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], false, false );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], true, false );
+	shell_pointer_held ( made, cx + 2.0f * unit, cy - 1.5f * unit, true, false );
+	shell_pointer_held ( made, cx + 2.0f * unit, cy - 1.5f * unit, false, false );
+
+	float size [ 3 ] = { };
+
+	it = world::scenes_find ( bench.game, one );
+	stock::bytes_copy ( size, world::world_read ( bench.game, it, bench.game.types.scale ), 12 );
+	report.expect ( size [ 0 ] > 3.99f && size [ 0 ] < 4.01f && size [ 1 ] > 2.99f && size [ 1 ] < 3.01f && size [ 2 ] == 1.0f && bench.doc.steps.back ( ).title == "Size entity", "dragging a corner sizes it about its middle" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	shell_frame_at ( made, nullptr, false );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], false, true );
+	shell_pointer_held ( made, corners [ 4 ], corners [ 5 ], true, true );
+	shell_pointer_held ( made, cx + 2.1f * unit, cy - 1.4f * unit, true, true );
+	shell_pointer_held ( made, cx + 2.1f * unit, cy - 1.4f * unit, false, true );
+	it = world::scenes_find ( bench.game, one );
+	stock::bytes_copy ( size, world::world_read ( bench.game, it, bench.game.types.scale ), 12 );
+	report.expect ( size [ 0 ] == 4.25f && size [ 1 ] == 2.75f, "and with Ctrl held to quarter units" );
+
+	double step = workshop::views_scene_step ( made.camera.scale );
+
+	shell_pointer_held ( made, cx, cy, false, true );
+	shell_pointer_held ( made, cx, cy, true, true );
+	shell_pointer_held ( made, cx + static_cast < float > ( step * 0.6 ) * unit, cy - static_cast < float > ( step * 0.3 ) * unit, true, true );
+	shell_pointer_held ( made, cx + static_cast < float > ( step * 0.6 ) * unit, cy - static_cast < float > ( step * 0.3 ) * unit, false, true );
+	report.expect ( shell_x ( bench.game, one ) == step && shell_y ( bench.game, one ) == 0.0, "moving with Ctrl held snaps to the grid's step" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -638,5 +748,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_rewinds_on_the_timeline", shell_rewinds_on_the_timeline );
 	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
 	into.add ( "shell_shortcuts_and_the_console", shell_shortcuts_and_the_console );
+	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
 
 }

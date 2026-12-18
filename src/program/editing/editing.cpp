@@ -486,6 +486,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			gpu::pass_desc pass;
 			const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
 
+			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
 			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
 			pointer.wheel = 0.0f;
 			graphics::canvas_begin ( paint, width, height );

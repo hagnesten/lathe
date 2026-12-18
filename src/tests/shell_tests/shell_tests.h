@@ -38,6 +38,10 @@ namespace tests {
 
 	void shell_shortcuts_and_the_console ( check& report );
 
+	void shell_pointer_held ( workshop::shell& made, float x, float y, bool down, bool control );
+
+	void shell_scene_view_turns_and_sizes ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

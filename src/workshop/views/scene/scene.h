@@ -12,6 +12,16 @@
 #define SCENE_GRID_LEAST 16.0
 #define SCENE_MARGIN 1.0
 #define SCENE_FRAME_MOST 96.0
+#define SCENE_MOVE 0
+#define SCENE_TURN 1
+#define SCENE_SIZE 2
+#define SCENE_HANDLE 6.0f
+#define SCENE_HANDLE_REACH 28.0f
+#define SCENE_TURN_SNAP 15.0
+#define SCENE_SIZE_SNAP 0.25
+#define SCENE_SIZE_LEAST 0.05
+#define SCENE_HALF_TURN 3.14159265358979323846
+#define SCENE_QUARTER ( SCENE_HALF_TURN * 0.5 )
 
 namespace workshop {
 
@@ -40,5 +50,15 @@ namespace workshop {
 	uint64_t views_scene_pick ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py );
 
 	void views_scene_words ( const shell& made, graphics::canvas& paint, const char* words, float x, float y, const float* color );
+
+	double views_scene_step ( double scale );
+
+	void views_scene_handles ( const shell& made, const world::world& in, world::entity one, float x, float y, float width, float height, float* corners, float& turn_x, float& turn_y );
+
+	int32_t views_scene_grab ( const shell& made, const world::world& in, float x, float y, float width, float height, float px, float py );
+
+	void views_scene_drag ( shell& made, const world::world& in, world::entity one, double wx, double wy, bool snap );
+
+	double views_scene_snap ( double value, double step );
 
 }

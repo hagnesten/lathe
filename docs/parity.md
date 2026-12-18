@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 15 | 36 | 0 |
+| Editor: shell and views | 51 | 0 | 16 | 35 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 87 | 674 | 31 |
+| Total | 799 | 7 | 88 | 673 | 31 |
 
 ## Editor: shell and views
 
@@ -94,8 +94,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor language | Editor language packs | Editor language setting | Editor text comes from the same string tables games use (6.12, new) | Missing | |
 | Scene view | Scene view | Level Editor viewports | 2D and 3D scene views (6.18). The 2D scene view beside the game view: entities as boxes from position, scale and turn, picked with a click ([manual](manual/workshop.md#the-scene-view)); the 3D view is missing | Partial | `shell_scene_view_selects_and_moves` |
 | View navigation and bookmarks | Scene view navigation, Scene Camera | Viewport controls, camera bookmarks, World Bookmarks | Fly, orbit and pan controls; camera bookmarks (6.18). 2D pan and zoom about the pointer are built; fly, orbit and bookmarks are missing | Partial | `shell_scene_view_selects_and_moves` |
-| Transform gizmos | Move, Rotate, Scale, Rect and Transform tools | Transform gizmos | Gizmos for move, rotate, scale and box edit (6.18). Moving by dragging an entity in the 2D view, one undoable step per drag, is built; rotate, scale and box handles are missing | Partial | `shell_scene_view_selects_and_moves` |
-| Snapping | Grid snapping, increment snap, vertex snap | Actor Snapping: grid, vertex, surface | Snapping to grid, increments, vertices and surfaces (6.18) | Missing | |
+| Transform gizmos | Move, Rotate, Scale, Rect and Transform tools | Transform gizmos | Gizmos for move, rotate, scale and box edit (6.18). Moving by dragging an entity, turning with a handle and sizing from its corners in the 2D view, one undoable step per drag, are built; 3D gizmos and box edits of one side are missing | Partial | `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes` |
+| Snapping | Grid snapping, increment snap, vertex snap | Actor Snapping: grid, vertex, surface | Snapping to grid, increments, vertices and surfaces (6.18). With Ctrl held, moves snap to the grid's step, turns to 15 degrees and sizes to quarter units in the 2D view; vertex and surface snapping are missing | Partial | `shell_scene_view_turns_and_sizes` |
 | Grids and measuring | Scene view grid | Viewport grid, measure tool | Grids and measuring in game units (6.18). A 2D grid in game units that steps by fives as the view zooms, with the axes marked, is built; measuring is missing | Partial | `shell_scene_view_selects_and_moves` |
 | Picking and visibility | Scene picking controls, Scene visibility | Selecting Actors, hide and show | Selection with pick filters and per-view visibility (6.18) | Missing | |
 | View tool strips | Overlays | Viewport Toolbar | Tool strips in the scene view, built as interface modules (6.18) | Missing | |
