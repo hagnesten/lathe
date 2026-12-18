@@ -4,6 +4,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/docking_tests/docking_tests.h"
 #include "workshop/shell/shell.h"
+#include "world/links/transforms/transforms.h"
 
 namespace tests {
 
@@ -70,6 +71,10 @@ namespace tests {
 	void shell_inspector_adds_components_by_their_shown_names ( check& report );
 
 	void shell_inspector_takes_text_without_quotes ( check& report );
+
+	bool shell_same_place ( const world::placed_transform& a, const world::placed_transform& b );
+
+	void shell_moving_under_a_parent_keeps_the_place ( check& report );
 
 	void shell_inspector_ends_a_drag_whose_field_goes_away ( check& report );
 

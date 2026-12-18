@@ -11,6 +11,10 @@
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "play/drawing/drawing.h"
+#include "world/links/hierarchy/hierarchy.h"
 
 const char* workshop::action_values::get ( const char* name ) const {
 
@@ -646,6 +650,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	move.push ( actions_argument ( "parent", argument_kind::ENTITY, "The new parent, as @id; none for the top", false, "none" ) );
 	move.push ( actions_argument ( "order", argument_kind::WHOLE, "Its place among the parent's children", false, "0" ) );
 	move [ 2 ].least = 0.0;
+	move.push ( actions_argument ( "keep", argument_kind::TRUTH, "true keeps it where it stands in the world, changing its own position, turn and size to suit the new parent; false keeps its own values, so it moves with the parent", false, "true" ) );
 	component.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
 	component.push ( actions_argument ( "type", argument_kind::TEXT, "The component's type name", true, nullptr ) );
 	field.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
@@ -712,15 +717,92 @@ bool workshop::actions_entity_move ( action_context& at, const action_values& gi
 
 	int64_t order = 0;
 	const char* place = given.get ( "order" );
+	const char* keep = given.get ( "keep" );
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	world::placed_transform stood = one.valid ( ) ? play::drawing_place ( *at.doc->in, one ) : world::placed_transform ( );
 
 	stock::scan_number ( place, stock::length ( place ), order );
 
-	if ( !journal_move ( *at.doc, actions_id ( given.get ( "id" ) ), actions_id ( given.get ( "parent" ) ), static_cast < int32_t > ( order ) ) )
+	if ( !journal_move ( *at.doc, id, actions_id ( given.get ( "parent" ) ), static_cast < int32_t > ( order ) ) )
+		return false;
+
+	if ( !( keep && stock::equal ( keep, "false" ) ) && !actions_keep_place ( *at.doc, id, stood ) )
 		return false;
 
 	out.message = stock::text ( "moved" );
 
 	return true;
+
+}
+
+bool workshop::actions_keep_place ( document& doc, uint64_t id, const world::placed_transform& wanted ) {
+
+	world::world& in = *doc.in;
+	world::entity one = journal_entity ( doc, id );
+	world::entity above = one.valid ( ) ? world::hierarchy_parent ( in, one ) : world::entity ( );
+	world::placed_transform parent = above.valid ( ) ? play::drawing_place ( in, above ) : world::placed_transform ( );
+	stock::quaternion back = stock::conjugate ( stock::normalize ( parent.rotation ) );
+	stock::vector3 spread = stock::rotate ( back, stock::relative ( wanted.position, parent.position ) );
+	stock::quaternion turn = stock::normalize ( back * stock::normalize ( wanted.rotation ) );
+	float position [ 3 ] = { actions_ratio ( spread.x, parent.scale.x ), actions_ratio ( spread.y, parent.scale.y ), actions_ratio ( spread.z, parent.scale.z ) };
+	float size [ 3 ] = { actions_ratio ( wanted.scale.x, parent.scale.x ), actions_ratio ( wanted.scale.y, parent.scale.y ), actions_ratio ( wanted.scale.z, parent.scale.z ) };
+	bool flat = stock::abs ( turn.x ) < ACTIONS_LEVEL && stock::abs ( turn.y ) < ACTIONS_LEVEL;
+	bool turned = !flat || stock::abs ( turn.z ) >= ACTIONS_LEVEL;
+	bool sized = size [ 0 ] != 1.0f || size [ 1 ] != 1.0f || size [ 2 ] != 1.0f;
+	stock::writer where;
+	stock::writer how;
+	stock::writer big;
+	const char* where_field = nullptr;
+	const char* how_field = nullptr;
+	const char* big_field = nullptr;
+
+	if ( !one.valid ( ) )
+		return true;
+
+	if ( world::world_has ( in, one, in.types.position_2d ) ) {
+
+		where_field = "position_2d.value";
+		where.real ( static_cast < double > ( position [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( position [ 1 ] ) );
+
+	} else if ( world::world_has ( in, one, in.types.position ) || position [ 0 ] != 0.0f || position [ 1 ] != 0.0f || position [ 2 ] != 0.0f ) {
+
+		where_field = "position.value";
+		where.real ( static_cast < double > ( position [ 0 ] ) ).letter ( ' ' ).real ( static_cast < double > ( position [ 1 ] ) ).letter ( ' ' ).real ( static_cast < double > ( position [ 2 ] ) );
+
+	}
+
+	if ( world::world_has ( in, one, in.types.rotation_2d ) || ( flat && turned && !world::world_has ( in, one, in.types.rotation ) ) ) {
+
+		how_field = "rotation_2d.angle";
+		how.real ( play::drawing_turn ( turn ) );
+
+	} else if ( world::world_has ( in, one, in.types.rotation ) || turned ) {
+
+		how_field = "rotation.value";
+		how.real ( turn.x ).letter ( ' ' ).real ( turn.y ).letter ( ' ' ).real ( turn.z ).letter ( ' ' ).real ( turn.w );
+
+	}
+
+	if ( world::world_has ( in, one, in.types.scale_2d ) ) {
+
+		big_field = "scale_2d.value";
+		big.real ( size [ 0 ] ).letter ( ' ' ).real ( size [ 1 ] );
+
+	} else if ( world::world_has ( in, one, in.types.scale ) || sized ) {
+
+		big_field = "scale.value";
+		big.real ( size [ 0 ] ).letter ( ' ' ).real ( size [ 1 ] ).letter ( ' ' ).real ( size [ 2 ] );
+
+	}
+
+	return ( !where_field || journal_set ( doc, id, where_field, where.get ( ) ) ) && ( !how_field || journal_set ( doc, id, how_field, how.get ( ) ) ) && ( !big_field || journal_set ( doc, id, big_field, big.get ( ) ) );
+
+}
+
+float workshop::actions_ratio ( float part, float whole ) {
+
+	return whole != 0.0f ? part / whole : part;
 
 }
 

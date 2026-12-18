@@ -8,6 +8,8 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "play/drawing/drawing.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "gui/audit/audit.h"
 #include "gui/widgets/tree/tree.h"
@@ -1565,6 +1567,65 @@ void tests::shell_inspector_takes_text_without_quotes ( check& report ) {
 
 }
 
+bool tests::shell_same_place ( const world::placed_transform& a, const world::placed_transform& b ) {
+
+	return stock::abs ( a.position.x - b.position.x ) < 1.0e-4 && stock::abs ( a.position.y - b.position.y ) < 1.0e-4 && stock::abs ( a.position.z - b.position.z ) < 1.0e-4 && stock::abs ( a.scale.x - b.scale.x ) < 1.0e-5f && stock::abs ( a.scale.y - b.scale.y ) < 1.0e-5f && stock::abs ( a.scale.z - b.scale.z ) < 1.0e-5f && stock::abs ( stock::dot ( stock::normalize ( a.rotation ), stock::normalize ( b.rotation ) ) ) > 0.99999f;
+
+}
+
+void tests::shell_moving_under_a_parent_keeps_the_place ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	uint64_t parent = workshop::journal_create ( bench.doc );
+	uint64_t child = workshop::journal_create ( bench.doc );
+	uint64_t flat = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, parent, "position.value", "10 0 0" );
+	workshop::journal_set ( bench.doc, parent, "scale.value", "2 4 1" );
+	workshop::journal_set ( bench.doc, parent, "rotation_2d.angle", "1.5707964" );
+	workshop::journal_set ( bench.doc, child, "position.value", "-7.5 3 0" );
+	workshop::journal_set ( bench.doc, child, "scale.value", "0.5 0.5 1" );
+	workshop::journal_set ( bench.doc, child, "shape_2d.kind", "1" );
+	workshop::journal_set ( bench.doc, flat, "position.value", "1 2 0" );
+
+	auto place = [ & ] ( uint64_t id ) {
+
+		return play::drawing_place ( bench.game, world::scenes_find ( bench.game, id ) );
+
+	};
+
+	auto under = [ & ] ( uint64_t id, uint64_t holder, const char* extra ) {
+
+		return workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( id ).add ( " parent=@" ).natural ( holder ).add ( extra ).get ( ) ).get ( ) ).fine;
+
+	};
+
+	world::placed_transform before = place ( child );
+	stock::text text_before = journal_text ( bench );
+	int32_t steps = bench.doc.steps.count ( );
+
+	report.expect ( under ( child, parent, "" ) && shell_same_place ( place ( child ), before ), "moving an entity under a turned and sized parent keeps it where it stood, as big and as turned" );
+	report.expect ( bench.doc.steps.count ( ) == steps + 1, "as one step" );
+
+	workshop::actions_command ( registry, at, "edit_undo" );
+	report.expect ( journal_text ( bench ) == text_before.get ( ), "which undo takes back whole" );
+
+	under ( child, parent, "" );
+	report.expect ( workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( child ).get ( ) ).get ( ) ).fine && shell_same_place ( place ( child ), before ), "and moving it back to the top keeps it there too" );
+
+	world::placed_transform flat_before = place ( flat );
+
+	report.expect ( under ( flat, parent, " keep=false" ) && journal_text ( bench ).find ( stock::text ( stock::writer ( ).letter ( '@' ).natural ( flat ).add ( " position.value 1.0 2.0 0.0" ).get ( ) ).get ( ) ) >= 0 && !shell_same_place ( place ( flat ), flat_before ), "keep=false keeps its own values instead, so it follows the parent" );
+
+}
+
 void tests::shell_inspector_keeps_typed_numbers_exact ( check& report ) {
 
 	journal_bench bench;
@@ -1947,6 +2008,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_inspector_keeps_typed_numbers_exact", shell_inspector_keeps_typed_numbers_exact );
 	into.add ( "shell_inspector_adds_components_by_their_shown_names", shell_inspector_adds_components_by_their_shown_names );
 	into.add ( "shell_inspector_takes_text_without_quotes", shell_inspector_takes_text_without_quotes );
+	into.add ( "shell_moving_under_a_parent_keeps_the_place", shell_moving_under_a_parent_keeps_the_place );
 	into.add ( "shell_inspector_ends_a_drag_whose_field_goes_away", shell_inspector_ends_a_drag_whose_field_goes_away );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 	into.add ( "shell_audits_clean", shell_audits_clean );

@@ -9,6 +9,7 @@
 #include "play/session/session.h"
 #include "workshop/docking/docking.h"
 #include "workshop/handling/handling.h"
+#include "world/links/transforms/transforms.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
@@ -19,6 +20,7 @@
 #define ACTION_NEEDS_WINDOW 0x40u
 #define ACTION_TOOL_PREFIX "lathe_"
 #define ACTION_FOUND_MOST 32
+#define ACTIONS_LEVEL 1.0e-6f
 
 namespace workshop {
 
@@ -155,6 +157,10 @@ namespace workshop {
 	bool actions_entity_destroy ( action_context& at, const action_values& given, action_result& out );
 
 	bool actions_entity_move ( action_context& at, const action_values& given, action_result& out );
+
+	bool actions_keep_place ( document& doc, uint64_t id, const world::placed_transform& wanted );
+
+	float actions_ratio ( float part, float whole );
 
 	bool actions_component_add ( action_context& at, const action_values& given, action_result& out );
 
