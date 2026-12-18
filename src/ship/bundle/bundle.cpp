@@ -1,6 +1,7 @@
 #include "ship/bundle/bundle.h"
 #include "ship/player/player.h"
 #include "code/build/driver/driver.h"
+#include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
@@ -193,6 +194,24 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 		if ( !ship_copy ( from, asked.out, relative, result ) )
 			return false;
+
+		stock::list < stock::text > beside;
+
+		models::loading_side_files ( from, beside );
+
+		for ( const stock::text& one : beside ) {
+
+			stock::text near = stock::path_join ( stock::path_parent ( relative ), one );
+
+			if ( one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || !os::file_exists ( stock::path_join ( asked.content, near ) ) )
+				continue;
+
+			stock::text place = stock::path_parent ( stock::path_join ( asked.out, near ) );
+
+			if ( ( !os::file_is_folder ( place ) && !code::build_make_folder ( place ) ) || !ship_copy ( stock::path_join ( asked.content, near ), asked.out, near, result ) )
+				return ship_fail ( result, "cannot ship the file the model needs: ", near );
+
+		}
 
 		if ( relative.ends ( ".gltf" ) ) {
 

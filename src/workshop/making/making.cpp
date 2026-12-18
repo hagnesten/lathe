@@ -2,7 +2,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/listing/listing.h"
-#include "models/gltf/gltf.h"
+#include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
@@ -38,7 +38,7 @@ void workshop::making_register ( action_registry& registry ) {
 	actions_register ( registry, made, why );
 
 	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A .gltf or .glb file in the game's folder, relative to it", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A .gltf, .glb or .obj file in the game's folder, relative to it", true, nullptr ) );
 	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
 	made.name = stock::text ( "entity_create_model" );
 	made.title = stock::text ( "Create from model" );
@@ -344,7 +344,7 @@ bool workshop::making_model ( action_context& at, const action_values& given, ac
 
 	}
 
-	if ( !models::gltf_load ( stock::path_join ( root, relative ), shape, why ) ) {
+	if ( !models::model_load ( stock::path_join ( root, relative ), shape, why ) ) {
 
 		out.message = stock::text ( stock::writer ( ).add ( "the model cannot be read: " ).add ( why ).get ( ) );
 

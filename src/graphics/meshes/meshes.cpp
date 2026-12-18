@@ -9,7 +9,7 @@
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
-#include "models/gltf/gltf.h"
+#include "models/loading/loading.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
@@ -930,7 +930,7 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 	bool rooted = made.path.find ( ":" ) >= 0 || made.path.starts ( "/" ) || drawer.content_root.empty ( );
 	stock::text full = rooted ? made.path : stock::path_join ( drawer.content_root, made.path );
 
-	made.failed = !models::gltf_load ( full, made.data, made.problem );
+	made.failed = !models::model_load ( full, made.data, made.problem );
 
 	if ( !made.failed ) {
 

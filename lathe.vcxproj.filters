@@ -598,8 +598,14 @@
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\loading">
+      <UniqueIdentifier>{823A34B4-5084-BC80-07B6-C567D2F5567A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\model">
       <UniqueIdentifier>{27225538-D1CE-A45E-8B3B-AF0D90E7A256}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\obj">
+      <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\navigation">
       <UniqueIdentifier>{7A5D654F-D7F6-ABB3-D14B-CE81A6762D49}</UniqueIdentifier>
@@ -1495,6 +1501,9 @@
     <Filter Include="src\tests\numbers_tests">
       <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\obj_tests">
+      <UniqueIdentifier>{19A07B1C-871C-0A9F-A706-7580F9E76DD1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
@@ -2301,8 +2310,14 @@
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\loading\loading.cpp">
+      <Filter>src\models\loading</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\model\model.cpp">
       <Filter>src\models\model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\obj\obj.cpp">
+      <Filter>src\models\obj</Filter>
     </ClCompile>
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
       <Filter>src\navigation\building\heights</Filter>
@@ -2996,6 +3011,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
       <Filter>src\tests\numbers_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\obj_tests\obj_tests.cpp">
+      <Filter>src\tests\obj_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
@@ -3818,8 +3836,14 @@
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\loading\loading.h">
+      <Filter>src\models\loading</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\model\model.h">
       <Filter>src\models\model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\obj\obj.h">
+      <Filter>src\models\obj</Filter>
     </ClInclude>
     <ClInclude Include="src\navigation\building\heights\heights.h">
       <Filter>src\navigation\building\heights</Filter>
@@ -4585,6 +4609,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
       <Filter>src\tests\numbers_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\obj_tests\obj_tests.h">
+      <Filter>src\tests\obj_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>

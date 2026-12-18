@@ -190,7 +190,9 @@ SOURCES = \
 	src/jobs/pool/pool.cpp \
 	src/jobs/queue/queue.cpp \
 	src/models/gltf/gltf.cpp \
+	src/models/loading/loading.cpp \
 	src/models/model/model.cpp \
+	src/models/obj/obj.cpp \
 	src/navigation/building/heights/heights.cpp \
 	src/navigation/building/openings/openings.cpp \
 	src/navigation/building/outlines/outlines.cpp \
@@ -425,6 +427,7 @@ SOURCES = \
 	src/tests/modules_tests/modules_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
+	src/tests/obj_tests/obj_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
@@ -700,7 +703,9 @@ HEADERS = \
 	src/jobs/pool/pool.h \
 	src/jobs/queue/queue.h \
 	src/models/gltf/gltf.h \
+	src/models/loading/loading.h \
 	src/models/model/model.h \
+	src/models/obj/obj.h \
 	src/navigation/building/heights/heights.h \
 	src/navigation/building/openings/openings.h \
 	src/navigation/building/outlines/outlines.h \
@@ -951,6 +956,7 @@ HEADERS = \
 	src/tests/modules_tests/modules_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
+	src/tests/obj_tests/obj_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \

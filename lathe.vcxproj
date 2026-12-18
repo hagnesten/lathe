@@ -184,7 +184,9 @@
     <ClCompile Include="src\jobs\pool\pool.cpp" />
     <ClCompile Include="src\jobs\queue\queue.cpp" />
     <ClCompile Include="src\models\gltf\gltf.cpp" />
+    <ClCompile Include="src\models\loading\loading.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
+    <ClCompile Include="src\models\obj\obj.cpp" />
     <ClCompile Include="src\navigation\building\heights\heights.cpp" />
     <ClCompile Include="src\navigation\building\openings\openings.cpp" />
     <ClCompile Include="src\navigation\building\outlines\outlines.cpp" />
@@ -416,6 +418,7 @@
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
+    <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
@@ -691,7 +694,9 @@
     <ClInclude Include="src\jobs\pool\pool.h" />
     <ClInclude Include="src\jobs\queue\queue.h" />
     <ClInclude Include="src\models\gltf\gltf.h" />
+    <ClInclude Include="src\models\loading\loading.h" />
     <ClInclude Include="src\models\model\model.h" />
+    <ClInclude Include="src\models\obj\obj.h" />
     <ClInclude Include="src\navigation\building\heights\heights.h" />
     <ClInclude Include="src\navigation\building\openings\openings.h" />
     <ClInclude Include="src\navigation\building\outlines\outlines.h" />
@@ -947,6 +952,7 @@
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
+    <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />
