@@ -1,0 +1,110 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace base {
+
+	inline void cpu_rest ( ) {
+
+#if defined ( __x86_64__ )
+		__builtin_ia32_pause ( );
+#else
+		__asm__ volatile ( "yield" );
+#endif
+
+	}
+
+	template < typename type >
+	struct atomic {
+
+		type held = type ( );
+
+		type load ( ) const {
+
+			return __atomic_load_n ( &held, __ATOMIC_SEQ_CST );
+
+		}
+
+		void store ( type value ) {
+
+			__atomic_store_n ( &held, value, __ATOMIC_SEQ_CST );
+
+		}
+
+		type exchange ( type value ) {
+
+			return __atomic_exchange_n ( &held, value, __ATOMIC_SEQ_CST );
+
+		}
+
+		bool swap_if ( type& expected, type wanted ) {
+
+			return __atomic_compare_exchange_n ( &held, &expected, wanted, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST );
+
+		}
+
+		type add ( type amount ) {
+
+			return __atomic_add_fetch ( &held, amount, __ATOMIC_SEQ_CST );
+
+		}
+
+		type subtract ( type amount ) {
+
+			return __atomic_sub_fetch ( &held, amount, __ATOMIC_SEQ_CST );
+
+		}
+
+	};
+
+	struct spin {
+
+		atomic < int32_t > taken;
+
+		void lock ( ) {
+
+			for ( ;; ) {
+
+				int32_t open = 0;
+
+				if ( taken.swap_if ( open, 1 ) )
+					return;
+
+				while ( taken.load ( ) != 0 )
+					cpu_rest ( );
+
+			}
+
+		}
+
+		void unlock ( ) {
+
+			taken.store ( 0 );
+
+		}
+
+	};
+
+	struct spin_hold {
+
+		spin& held;
+
+		explicit spin_hold ( spin& which ) : held ( which ) {
+
+			held.lock ( );
+
+		}
+
+		~spin_hold ( ) {
+
+			held.unlock ( );
+
+		}
+
+		spin_hold ( const spin_hold& ) = delete;
+
+		spin_hold& operator = ( const spin_hold& ) = delete;
+
+	};
+
+}

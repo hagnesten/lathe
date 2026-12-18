@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{5E0C6B1A-7D43-4F2E-B9A8-2C71D3E4F605}</ProjectGuid>
+    <RootNamespace>lathe</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="props\lathe.props" />
+  <ItemGroup>
+    <ClCompile Include="src\base\bytes\bytes.cpp" />
+    <ClCompile Include="src\base\check\check.cpp" />
+    <ClCompile Include="src\base\memory\memory.cpp" />
+    <ClCompile Include="src\base\text\text.cpp" />
+    <ClCompile Include="src\base\utf\utf.cpp" />
+    <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\host\arguments\arguments.cpp" />
+    <ClCompile Include="src\host\clock\clock.cpp" />
+    <ClCompile Include="src\host\console\console.cpp" />
+    <ClCompile Include="src\host\pages\pages.cpp" />
+    <ClCompile Include="src\host\process\process.cpp" />
+    <ClCompile Include="src\host\runtime\runtime.cpp" />
+    <ClCompile Include="src\program\commands\commands.cpp" />
+    <ClCompile Include="src\program\entry\entry.cpp" />
+    <ClCompile Include="src\proof\areas\areas.cpp" />
+    <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
+    <ClCompile Include="src\proof\runner\runner.cpp" />
+    <ClCompile Include="src\proof\suite\suite.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\base\atomic\atomic.h" />
+    <ClInclude Include="src\base\bytes\bytes.h" />
+    <ClInclude Include="src\base\check\check.h" />
+    <ClInclude Include="src\base\list\list.h" />
+    <ClInclude Include="src\base\memory\memory.h" />
+    <ClInclude Include="src\base\text\text.h" />
+    <ClInclude Include="src\base\types\types.h" />
+    <ClInclude Include="src\base\utf\utf.h" />
+    <ClInclude Include="src\base\utility\utility.h" />
+    <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\host\arguments\arguments.h" />
+    <ClInclude Include="src\host\clock\clock.h" />
+    <ClInclude Include="src\host\console\console.h" />
+    <ClInclude Include="src\host\pages\pages.h" />
+    <ClInclude Include="src\host\process\process.h" />
+    <ClInclude Include="src\host\runtime\runtime.h" />
+    <ClInclude Include="src\host\win32\win32.h" />
+    <ClInclude Include="src\program\commands\commands.h" />
+    <ClInclude Include="src\program\entry\entry.h" />
+    <ClInclude Include="src\program\version\version.h" />
+    <ClInclude Include="src\proof\areas\areas.h" />
+    <ClInclude Include="src\proof\base_proof\base_proof.h" />
+    <ClInclude Include="src\proof\runner\runner.h" />
+    <ClInclude Include="src\proof\suite\suite.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="src">
+      <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base">
+      <UniqueIdentifier>{C607EC87-4F5A-2625-5498-8A0DAC68A489}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\atomic">
+      <UniqueIdentifier>{EC4672AA-38C8-4ED7-DCF4-5995777D2B6E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\bytes">
+      <UniqueIdentifier>{4C5E7E21-4E60-EB7B-4358-3C63D40CD623}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\check">
+      <UniqueIdentifier>{F83CF497-CBE6-5912-5932-5336BAF8C48C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\list">
+      <UniqueIdentifier>{ED602672-3AE6-5934-1FFF-65CACE7EE4CA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\memory">
+      <UniqueIdentifier>{4D4E819A-AE46-9BE4-A86B-A46D1B107326}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\text">
+      <UniqueIdentifier>{9DD33E0D-0D0B-BCD0-E4D9-CD2C61ED0DF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\types">
+      <UniqueIdentifier>{4BEF8A59-1882-52EE-53ED-C1BC55DCCEC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\utf">
+      <UniqueIdentifier>{0392C3B6-08D4-5FD5-B2B1-2E6F9B77F063}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\utility">
+      <UniqueIdentifier>{D27C9288-8889-66A6-F641-E5EF9B4DEBC5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\writer">
+      <UniqueIdentifier>{5E9033BE-5628-EFAC-8413-8BC479FCD68D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host">
+      <UniqueIdentifier>{E429A470-C521-F9AE-F870-DF83CE303F9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\arguments">
+      <UniqueIdentifier>{9EA55094-BD33-0059-9AC3-F4E76281DA3E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\clock">
+      <UniqueIdentifier>{38FBCFBA-DFAB-6C4A-E945-62624BC2DF62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\console">
+      <UniqueIdentifier>{998FB4A4-288E-99DD-4485-6249724E9FA0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\pages">
+      <UniqueIdentifier>{63CA9713-E50B-7C9B-0CD0-8259B4D5F4A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\process">
+      <UniqueIdentifier>{10E913DB-755E-2CD4-2D1A-242ADE5AE70E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\runtime">
+      <UniqueIdentifier>{C15BFDE6-037B-0B5C-E1B4-998A601B1EAF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\win32">
+      <UniqueIdentifier>{DEFB0236-948C-4245-CC43-4F76F1C46AF5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program">
+      <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\commands">
+      <UniqueIdentifier>{5E449F00-5EFB-36FE-425F-39ADC4B34869}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\entry">
+      <UniqueIdentifier>{D025E8CE-3B23-6651-E943-627BA1637345}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\version">
+      <UniqueIdentifier>{0C6CCE09-3B24-90BF-B4B3-B173EDD85F23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof">
+      <UniqueIdentifier>{C7A740B2-2174-7FEB-D965-31504F4B578A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\areas">
+      <UniqueIdentifier>{9192D031-0AFD-A324-26F7-C5C76F6BA98F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\base_proof">
+      <UniqueIdentifier>{BF16445F-2A21-7D67-281C-D595949B8625}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\runner">
+      <UniqueIdentifier>{C4E3B5BC-9446-B0F2-0014-9C1180F874EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\suite">
+      <UniqueIdentifier>{DCC0C4C6-497F-3D8C-6BD2-219E1245A155}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\base\bytes\bytes.cpp">
+      <Filter>src\base\bytes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\check\check.cpp">
+      <Filter>src\base\check</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\memory\memory.cpp">
+      <Filter>src\base\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\text\text.cpp">
+      <Filter>src\base\text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\utf\utf.cpp">
+      <Filter>src\base\utf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\writer\writer.cpp">
+      <Filter>src\base\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\arguments\arguments.cpp">
+      <Filter>src\host\arguments</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\clock\clock.cpp">
+      <Filter>src\host\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\console\console.cpp">
+      <Filter>src\host\console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\pages\pages.cpp">
+      <Filter>src\host\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\process\process.cpp">
+      <Filter>src\host\process</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\runtime\runtime.cpp">
+      <Filter>src\host\runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\commands\commands.cpp">
+      <Filter>src\program\commands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\entry\entry.cpp">
+      <Filter>src\program\entry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\areas\areas.cpp">
+      <Filter>src\proof\areas</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\base_proof\base_proof.cpp">
+      <Filter>src\proof\base_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\runner\runner.cpp">
+      <Filter>src\proof\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\suite\suite.cpp">
+      <Filter>src\proof\suite</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\base\atomic\atomic.h">
+      <Filter>src\base\atomic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\bytes\bytes.h">
+      <Filter>src\base\bytes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\check\check.h">
+      <Filter>src\base\check</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\list\list.h">
+      <Filter>src\base\list</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\memory\memory.h">
+      <Filter>src\base\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\text\text.h">
+      <Filter>src\base\text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\types\types.h">
+      <Filter>src\base\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\utf\utf.h">
+      <Filter>src\base\utf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\utility\utility.h">
+      <Filter>src\base\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\writer\writer.h">
+      <Filter>src\base\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\arguments\arguments.h">
+      <Filter>src\host\arguments</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\clock\clock.h">
+      <Filter>src\host\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\console\console.h">
+      <Filter>src\host\console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\pages\pages.h">
+      <Filter>src\host\pages</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\process\process.h">
+      <Filter>src\host\process</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\runtime\runtime.h">
+      <Filter>src\host\runtime</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\win32\win32.h">
+      <Filter>src\host\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\commands\commands.h">
+      <Filter>src\program\commands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\entry\entry.h">
+      <Filter>src\program\entry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\version\version.h">
+      <Filter>src\program\version</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\areas\areas.h">
+      <Filter>src\proof\areas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\base_proof\base_proof.h">
+      <Filter>src\proof\base_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\runner\runner.h">
+      <Filter>src\proof\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\suite\suite.h">
+      <Filter>src\proof\suite</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
