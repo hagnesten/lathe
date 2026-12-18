@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/essentials/basics/basics.h"
 #include "stock/threading/atomic/atomic.h"
 
 #define MEMORY_SLOT_COUNT 40
@@ -156,5 +157,23 @@ namespace stock {
 	int64_t memory_bytes ( );
 
 	const char* memory_tag_name ( memory_tag tag );
+
+	template < typename type >
+	type* create ( memory_tag tag = memory_tag::GENERAL ) {
+
+		return construct < type > ( allocate ( sizeof ( type ), tag ) );
+
+	}
+
+	template < typename type >
+	void destroy ( type* at ) {
+
+		if ( !at )
+			return;
+
+		destruct ( at );
+		release ( at );
+
+	}
 
 }

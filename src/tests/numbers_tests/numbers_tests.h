@@ -53,6 +53,10 @@ namespace tests {
 
 	void scan_handles_very_long_digit_strings ( check& report );
 
+	void random_follows_the_pcg_reference ( check& report );
+
+	void random_draws_are_fair_and_in_range ( check& report );
+
 	void numbers_tests ( suite& into );
 
 }

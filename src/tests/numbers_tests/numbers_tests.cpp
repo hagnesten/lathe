@@ -2,6 +2,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/numbers/tens/tens.h"
+#include "stock/numbers/random/random.h"
 
 uint64_t tests::numbers_next ( uint64_t& state ) {
 
@@ -661,6 +662,104 @@ void tests::scan_handles_very_long_digit_strings ( check& report ) {
 
 }
 
+void tests::random_follows_the_pcg_reference ( check& report ) {
+
+	stock::random_state from = stock::random_seeded ( 42, 54 );
+	const uint32_t known [ 6 ] = { 0xA15C02B7u, 0x7B47F409u, 0xBA1D3330u, 0x83D2F293u, 0xBFA4784Bu, 0xCBED606Eu };
+	bool same = true;
+
+	for ( int32_t i = 0; i < 6; i++ )
+		same = same && stock::random_next ( from ) == known [ i ];
+
+	report.expect ( same, "seed 42 on stream 54 gives the published PCG32 numbers" );
+
+	stock::random_state a = stock::random_seeded ( 7 );
+	stock::random_state b = stock::random_seeded ( 7 );
+	stock::random_state c = stock::random_seeded ( 7, 1 );
+	int32_t matching = 0;
+	int32_t crossing = 0;
+
+	for ( int32_t i = 0; i < 1000; i++ ) {
+
+		uint32_t first = stock::random_next ( a );
+
+		matching += first == stock::random_next ( b ) ? 1 : 0;
+		crossing += first == stock::random_next ( c ) ? 1 : 0;
+
+	}
+
+	report.same ( matching, 1000, "the same seed repeats" );
+	report.expect ( crossing < 3, "another stream gives other numbers" );
+
+}
+
+void tests::random_draws_are_fair_and_in_range ( check& report ) {
+
+	stock::random_state from = stock::random_seeded ( 2026 );
+	const uint32_t bounds [ 6 ] = { 0, 1, 2, 7, 1000, 0x80000001u };
+	bool inside = true;
+
+	for ( uint32_t bound : bounds )
+		for ( int32_t i = 0; i < 2000; i++ )
+			inside = inside && stock::random_below ( from, bound ) < ( bound > 1 ? bound : 1 );
+
+	report.expect ( inside, "draws stay below their bound, and bounds of 0 and 1 give 0" );
+
+	int32_t buckets [ 6 ] = { };
+
+	for ( int32_t i = 0; i < 60000; i++ )
+		buckets [ stock::random_below ( from, 6 ) ]++;
+
+	bool even = true;
+
+	for ( int32_t count : buckets )
+		even = even && count > 9500 && count < 10500;
+
+	report.expect ( even, "six faces come up evenly" );
+
+	bool seen [ 7 ] = { };
+	bool within = true;
+
+	for ( int32_t i = 0; i < 1000; i++ ) {
+
+		int32_t got = stock::random_range ( from, -3, 3 );
+
+		within = within && got >= -3 && got <= 3;
+
+		if ( got >= -3 && got <= 3 )
+			seen [ got + 3 ] = true;
+
+	}
+
+	bool every = true;
+
+	for ( bool one : seen )
+		every = every && one;
+
+	report.expect ( within && every, "a range includes both ends and everything between" );
+	report.same ( stock::random_range ( from, 5, 5 ), 5, "a range of one value gives that value" );
+
+	double total = 0.0;
+	bool below_one = true;
+
+	for ( int32_t i = 0; i < 100000; i++ ) {
+
+		float unit = stock::random_unit ( from );
+
+		below_one = below_one && unit >= 0.0f && unit < 1.0f;
+		total += unit;
+
+	}
+
+	report.expect ( below_one, "unit draws stay in [0, 1)" );
+	report.expect ( stock::abs ( total / 100000.0 - 0.5 ) < 0.01, "unit draws average one half" );
+
+	float between = stock::random_between ( from, -2.0f, 6.0f );
+
+	report.expect ( between >= -2.0f && between < 6.0f, "draws between two values stay between them" );
+
+}
+
 void tests::numbers_tests ( suite& into ) {
 
 	into.add ( "big_numbers_multiply_shift_and_divide", big_numbers_multiply_shift_and_divide );
@@ -673,5 +772,7 @@ void tests::numbers_tests ( suite& into ) {
 	into.add ( "scan_rounds_random_decimals_to_the_nearest", scan_rounds_random_decimals_to_the_nearest );
 	into.add ( "scan_breaks_exact_ties_to_even", scan_breaks_exact_ties_to_even );
 	into.add ( "scan_handles_very_long_digit_strings", scan_handles_very_long_digit_strings );
+	into.add ( "random_follows_the_pcg_reference", random_follows_the_pcg_reference );
+	into.add ( "random_draws_are_fair_and_in_range", random_draws_are_fair_and_in_range );
 
 }

@@ -31,6 +31,7 @@
 | `block_room ( block )` | How many bytes the block can really hold. |
 | `memory_used ( tag )` | Bytes and blocks in use for a tag, and the most bytes it ever held. |
 | `memory_blocks ( )`, `memory_bytes ( )` | Totals over every tag. |
+| `create < type > ( tag )`, `destroy ( object )` | One object built in a new block, and torn down and given back. There is no global `new` or `delete`. |
 
 Blocks up to 32 KB come from 40 size classes, each wasting at most a quarter of the block. Larger blocks are taken from and returned to the system directly. Every call is safe from any thread.
 
@@ -69,6 +70,21 @@ Types that can be copied byte for byte are moved with one copy when the list gro
 ## Lookup
 
 `stock::lookup` (`stock/containers/lookup`) maps 64-bit keys to non-negative `int32_t` values, usually indexes into a list that holds the real items. It is an open-addressing table that doubles when half full. `lookup_set` adds or replaces, `lookup_find` gives the value or -1, `lookup_clear` empties it. Keys are mixed with a 64-bit finalizer, so keys that differ only in a few bits still spread.
+
+## Random numbers
+
+`stock::random_state` (`stock/numbers/random`) is a PCG32 stream: 64 bits of state, an odd increment that picks one of 2^63 streams, and 32-bit results through a xorshift and a turn chosen by the state. `random_seeded ( seed, stream )` starts one; the same seed and stream always give the same numbers, on every build, so simulations that draw from it can be replayed.
+
+| Function | Gives |
+| --- | --- |
+| `random_next` | The next 32 bits |
+| `random_below ( bound )` | A whole number in `[0, bound)` with no bias (Lemire's multiply, redrawing the few values that would favor some results) |
+| `random_range ( least, most )` | A whole number in `[least, most]`, both ends included |
+| `random_unit` | A float in `[0, 1)` from the top 24 bits |
+| `random_between ( least, most )` | A float in `[least, most)` |
+| `random_chance ( odds )` | True with the given odds |
+
+Tests: `random_follows_the_pcg_reference` (the published first numbers for seed 42 on stream 54), `random_draws_are_fair_and_in_range`.
 
 ## Text
 
