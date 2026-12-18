@@ -110,6 +110,7 @@ namespace workshop {
 		stock::text content_picked;
 		stock::list < listing_entry > content_entries;
 		int32_t content_read_at = -1000000;
+		bool scrubbing = false;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;

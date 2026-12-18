@@ -101,11 +101,13 @@
     <ClCompile Include="src\gui\style\style.cpp" />
     <ClCompile Include="src\gui\widgets\boxes\boxes.cpp" />
     <ClCompile Include="src\gui\widgets\button\button.cpp" />
+    <ClCompile Include="src\gui\widgets\check\check.cpp" />
     <ClCompile Include="src\gui\widgets\field\field.cpp" />
     <ClCompile Include="src\gui\widgets\grip\grip.cpp" />
     <ClCompile Include="src\gui\widgets\icon\icon.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
     <ClCompile Include="src\gui\widgets\menu\menu.cpp" />
+    <ClCompile Include="src\gui\widgets\number\number.cpp" />
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp" />
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp" />
     <ClCompile Include="src\gui\widgets\slider\slider.cpp" />
@@ -466,11 +468,13 @@
     <ClInclude Include="src\gui\style\style.h" />
     <ClInclude Include="src\gui\widgets\boxes\boxes.h" />
     <ClInclude Include="src\gui\widgets\button\button.h" />
+    <ClInclude Include="src\gui\widgets\check\check.h" />
     <ClInclude Include="src\gui\widgets\field\field.h" />
     <ClInclude Include="src\gui\widgets\grip\grip.h" />
     <ClInclude Include="src\gui\widgets\icon\icon.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />
     <ClInclude Include="src\gui\widgets\menu\menu.h" />
+    <ClInclude Include="src\gui\widgets\number\number.h" />
     <ClInclude Include="src\gui\widgets\scroller\scroller.h" />
     <ClInclude Include="src\gui\widgets\selectable\selectable.h" />
     <ClInclude Include="src\gui\widgets\slider\slider.h" />

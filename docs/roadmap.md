@@ -149,7 +149,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Actions: the registry and its doors (menu, shortcut, finder, MCP tool, command, undo step), `lathe do`, `lathe tools` | Done |
 | Interface system: nodes and ids, rows and columns, themes, pointer input, painting, labels and buttons | Done |
 | Interface system: focus, keyboard, text fields, sliders, scrolling | Done |
-| Interface system: grids, menus, the rest of the widgets, the audit | Partial: menus, tabs, grips, overlays that hold the pointer, wrapping grids, icons, tiles, double clicks, text cut to fit; the rest of the widgets and the audit next |
+| Interface system: grids, menus, the rest of the widgets, the audit | Partial: menus, tabs, grips, overlays that hold the pointer, wrapping grids, icons, tiles, pictures, check boxes, draggable numbers, swatches, double clicks, text cut to fit; choices, tooltips, context menus and the audit next |
+| Views: the inspector's controls by field type, numbers dragged as one step | Done |
 | Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: docked tab views with saved workspaces, the menu bar, shortcuts, the console's finder and the start page with the 2D starter; a finder for assets and entities and editable shortcuts next |
 | Views: the editor window with hierarchy, inspector, action bar and status bar, `lathe --editor` | Done |
 | Views: editing values in the inspector, text fields with keyboard editing | Done |

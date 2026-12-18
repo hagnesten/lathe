@@ -29,7 +29,9 @@ namespace gui {
 		MENU_ITEM,
 		ICON,
 		TILE,
-		PICTURE
+		PICTURE,
+		CHECK,
+		SWATCH
 
 	};
 
@@ -120,6 +122,7 @@ namespace gui {
 		float cell_height = 0.0f;
 		float last_width = 0.0f;
 		glyph shape = glyph::FILE;
+		float color [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	};
 
@@ -153,6 +156,9 @@ namespace gui {
 		int32_t frame = 0;
 		bool wheel_used = false;
 		stock::list < block > blocks;
+		float drag_from_x = 0.0f;
+		double drag_value = 0.0;
+		bool dragging = false;
 
 	};
 

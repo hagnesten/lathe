@@ -55,6 +55,10 @@ namespace tests {
 
 	void shell_ship_view_reports ( check& report );
 
+	const gui::node* shell_field ( const workshop::shell& made, const char* words );
+
+	void shell_inspector_checks_and_scrubs ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

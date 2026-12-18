@@ -126,6 +126,27 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		if ( fill != tone::NONE )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
 
+	} else if ( one.kind == node_kind::CHECK ) {
+
+		tone fill = one.selected ? tone::ACCENT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
+		float u = one.width / 18.0f;
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
+		if ( one.selected ) {
+
+			const float* mark = style_color ( look, tone::ACCENT_TEXT );
+
+			graphics::canvas_line ( paint, one.x + 4.0f * u, one.y + 9.5f * u, one.x + 7.5f * u, one.y + 13.0f * u, 2.0f, mark );
+			graphics::canvas_line ( paint, one.x + 7.5f * u, one.y + 13.0f * u, one.x + 14.0f * u, one.y + 5.5f * u, 2.0f, mark );
+
+		}
+
+	} else if ( one.kind == node_kind::SWATCH ) {
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, one.color );
+		graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::BORDER ) );
+
 	} else if ( one.kind == node_kind::ICON ) {
 
 		paint_glyph ( one, style_color ( look, one.ink ), paint );

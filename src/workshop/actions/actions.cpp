@@ -381,7 +381,7 @@ workshop::action_result workshop::actions_run ( const action_registry& registry,
 
 	}
 
-	bool journal = one->journaled && at.doc;
+	bool journal = one->journaled && at.doc && !at.doc->open;
 
 	if ( journal )
 		journal_begin ( *at.doc, one->title.get ( ), at.actor.get ( ) );
