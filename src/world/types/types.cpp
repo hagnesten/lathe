@@ -597,6 +597,32 @@ void world::types_builtin_components ( type_registry& registry ) {
 	types_put_float ( post_3d.defaults, 24, 1.0f );
 	types_add ( registry, stock::move ( post_3d ), registry.post_3d, why );
 
+	type_record sky_3d = add ( "sky_3d", type_clock::TICK, TYPES_SKY_3D_SIZE, 4, registry.sky_3d );
+	const float top [ 4 ] = { 0.22f, 0.4f, 0.75f, 1.0f };
+	const float horizon [ 4 ] = { 0.65f, 0.74f, 0.85f, 1.0f };
+	const float ground [ 4 ] = { 0.25f, 0.23f, 0.21f, 1.0f };
+
+	sky_3d.fields.push ( field_make ( "top", field_kind::RECORD, 0, 1, registry.vector4 ) );
+	sky_3d.fields.push ( field_make ( "horizon", field_kind::RECORD, 16, 1, registry.vector4 ) );
+	sky_3d.fields.push ( field_make ( "ground", field_kind::RECORD, 32, 1, registry.vector4 ) );
+	sky_3d.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 48 ) );
+	sky_3d.fields.push ( field_make ( "sun_size", field_kind::FLOAT32, 52 ) );
+	sky_3d.fields.push ( field_make ( "light", field_kind::FLOAT32, 56 ) );
+	sky_3d.defaults.fill ( TYPES_SKY_3D_SIZE, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		types_put_float ( sky_3d.defaults, i * 4, top [ i ] );
+		types_put_float ( sky_3d.defaults, 16 + i * 4, horizon [ i ] );
+		types_put_float ( sky_3d.defaults, 32 + i * 4, ground [ i ] );
+
+	}
+
+	types_put_float ( sky_3d.defaults, 48, 1.0f );
+	types_put_float ( sky_3d.defaults, 52, 1.0f );
+	types_put_float ( sky_3d.defaults, 56, 0.5f );
+	types_add ( registry, stock::move ( sky_3d ), registry.sky_3d, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

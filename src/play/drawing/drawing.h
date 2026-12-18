@@ -79,6 +79,8 @@ namespace play {
 
 	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );
 
+	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );
+
 	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );
 
 	void drawing_lamps_choose ( stock::list < drawing_lamp_found >& lamps, graphics::mesh_light& out );

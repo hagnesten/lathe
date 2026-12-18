@@ -53,6 +53,14 @@ namespace tests {
 
 	void meshes_lamps_cast_shadows ( check& report );
 
+	bool meshes_sky_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void meshes_sky_fills_the_background ( check& report );
+
+	void meshes_sky_lights_surfaces ( check& report );
+
+	void meshes_sky_comes_from_the_world ( check& report );
+
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );

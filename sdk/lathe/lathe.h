@@ -289,6 +289,17 @@ namespace lathe {
 
 	};
 
+	struct sky_3d {
+
+		vector4 top = { 0.22f, 0.4f, 0.75f, 1.0f };
+		vector4 horizon = { 0.65f, 0.74f, 0.85f, 1.0f };
+		vector4 ground = { 0.25f, 0.23f, 0.21f, 1.0f };
+		float intensity = 1.0f;
+		float sun_size = 1.0f;
+		float light = 0.5f;
+
+	};
+
 	struct tick {
 
 		double step = 0.0;

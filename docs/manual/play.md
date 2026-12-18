@@ -47,6 +47,21 @@ The sun casts shadows while its `shadows` is on. Before each 3D view is drawn, e
 
 Point and spot lights cast shadows too while their `shadows` is on. They share a second 2048 by 2048 map cut into sixteen 512 by 512 tiles: a spot light takes one tile, looking down its cone with a little room to spare, and a point light takes six, one for each side of a cube around it. The lights the drawer ranked nearest get tiles first, and a light that no longer fits goes without shadows that frame. Each tile keeps the distance from its light to the nearest surface, so the view compares distances rather than depths, nine samples a point, with the point nudged along its surface by a little more the farther it is from the light.
 
+### Sky
+
+Add a `sky_3d` to any entity to put a sky behind the scene in place of the camera's background color; with several, the one with the smallest stable id is used.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `top` | deep blue | the color straight up |
+| `horizon` | pale blue | the color at the horizon |
+| `ground` | brown gray | the color straight down |
+| `intensity` | 1 | how bright all three are |
+| `sun_size` | 1 | the sun's disc across, in degrees, drawn in the sun light's color thirty times brighter than white so it blooms; 0 hides it |
+| `light` | 0.5 | how much of the sky lights surfaces |
+
+The sky is drawn first in each 3D view, from each pixel's direction: from the horizon up toward `top` and down toward `ground` by the square root of how far it points up or down, so the horizon band stays narrow. The same sky then lights everything: surfaces take its color from the directions they face, from `top` for a floor to `horizon` for a wall, times `light`, and reflections show it sharply on smooth surfaces and as its average on rough ones, so polished metal mirrors the sky. Without a `sky_3d` a soft gray sky lights the scene as before. Both the scene view and the Game view show the sky.
+
 ### Post effects
 
 ![The room sample through a camera with post_3d: a filmic curve, bloom around the brightest surfaces and a soft vignette, with the camera's Post 3D fields in the Inspector](../media/post-3d.png)

@@ -1,6 +1,7 @@
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "graphics/offscreen/offscreen.h"
+#include "play/drawing/drawing.h"
 #include "gpu/frames/frames.h"
 #include "graphics/solids/solids.h"
 #include "stock/math/matrices/matrices.h"
@@ -204,6 +205,130 @@ void tests::meshes_cascades_reach_far ( check& report ) {
 
 	report.expect ( chosen, "a point 6, 25, 80 and 240 meters from the camera first lands in the first, second, third and fourth cascade" );
 	report.expect ( graphics::meshes_cascade_reach ( 0 ) == MESH_SHADOW_REACH && graphics::meshes_cascade_reach ( 3 ) == 270.0f, "the cascades reach 10, 30, 90 and 270 meters, each three times the last" );
+
+}
+
+bool tests::meshes_sky_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	graphics::scene_view view;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.light = *static_cast < const graphics::mesh_light* > ( given );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_sky_fills_the_background ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	graphics::mesh_light sky;
+	stock::list < uint8_t > pixels;
+	stock::list < uint8_t > sunny;
+	stock::text why;
+
+	sky.sky = true;
+	sky.sky_top [ 2 ] = 1.0f;
+	sky.sky_horizon [ 1 ] = 1.0f;
+	sky.sky_ground [ 0 ] = 1.0f;
+	sky.sun [ 0 ] = 0.0f;
+	sky.sun [ 1 ] = 1.0f;
+	sky.sun [ 2 ] = 0.0f;
+
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_sky_fill, &sky, pixels, why );
+
+	sky.sun [ 1 ] = 0.0f;
+	sky.sun [ 2 ] = 1.0f;
+	sky.sun_size = 8.0f;
+	drawn = drawn && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_sky_fill, &sky, sunny, why );
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4 && sunny.count ( ) == pixels.count ( ), why.empty ( ) ? "an empty scene under a sky is drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* top = pixels.data ( ) + ( 1 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	const uint8_t* middle = pixels.data ( ) + ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	const uint8_t* bottom = pixels.data ( ) + ( ( MESHES_TEST_SIZE - 2 ) * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	stock::writer said;
+
+	said.add ( "the sky fills the view: blue toward the top, green at the horizon, red toward the ground: " ).number ( top [ 2 ] ).letter ( ' ' ).number ( middle [ 1 ] ).letter ( ' ' ).number ( bottom [ 0 ] );
+	report.expect ( top [ 2 ] > top [ 1 ] && top [ 2 ] > top [ 0 ] + 100 && middle [ 1 ] > 200 && middle [ 0 ] < 30 && middle [ 2 ] < 30 && bottom [ 0 ] > bottom [ 1 ] && bottom [ 2 ] < 30, said.get ( ) );
+
+	const uint8_t* sun = sunny.data ( ) + ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+
+	report.expect ( sun [ 0 ] == 255 && sun [ 1 ] == 255 && sun [ 2 ] == 255, "looking into the sun shows its disc, far brighter than white" );
+
+}
+
+void tests::meshes_sky_lights_surfaces ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	graphics::mesh_light sky;
+	stock::list < uint8_t > blue;
+	stock::list < uint8_t > dark;
+	stock::text why;
+
+	sky.sky = true;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		sky.sun_color [ i ] = 0.0f;
+		sky.sky_horizon [ i ] = 0.3f;
+		sky.sky_ground [ i ] = 0.3f;
+
+	}
+
+	sky.sky_top [ 2 ] = 1.0f;
+	sky.sky_light = 1.0f;
+
+	bool drawn = meshes_ground_draw ( on, sky, blue, why );
+
+	sky.sky_light = 0.0f;
+	drawn = drawn && meshes_ground_draw ( on, sky, dark, why );
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, why.empty ( ) ? "a white ground under a blue sky is drawn" : why.get ( ) ) )
+		return;
+
+	int32_t middle = ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 ) * 4;
+	stock::writer said;
+
+	said.add ( "ground facing a blue sky takes its light, bluer than it is red: " ).number ( blue [ middle ] ).letter ( ' ' ).number ( blue [ middle + 2 ] );
+	report.expect ( blue [ middle + 2 ] > blue [ middle ] + 60, said.get ( ) );
+	report.expect ( dark [ middle + 2 ] < 30, "and with the sky's light share at nothing it stays dark, the sky only seen in reflections" );
+
+}
+
+void tests::meshes_sky_comes_from_the_world ( check& report ) {
+
+	world::world game;
+	lathe::sky_3d chosen;
+	graphics::mesh_light light;
+	stock::vector3d origin = { 0.0, 0.0, 0.0 };
+
+	world::world_start ( game );
+	play::drawing_light ( game, origin, light );
+	report.expect ( !light.sky, "a scene without sky_3d keeps the plain sky light" );
+
+	world::entity one = world::world_create ( game );
+
+	chosen.intensity = 2.0f;
+	chosen.light = 0.25f;
+	stock::bytes_copy ( world::world_add ( game, one, game.types.sky_3d ), &chosen, sizeof ( lathe::sky_3d ) );
+	play::drawing_light ( game, origin, light );
+	report.expect ( light.sky && stock::abs ( light.sky_top [ 2 ] - 1.5f ) < 0.001f && light.sky_light == 0.25f && light.sun_size == 1.0f, "a sky_3d gives its colors times its intensity, its light share and its sun's size" );
 
 }
 
@@ -647,6 +772,9 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_far_shadows_stay", meshes_far_shadows_stay );
 	into.add ( "meshes_lamps_share_the_shadow_tiles", meshes_lamps_share_the_shadow_tiles );
 	into.add ( "meshes_lamps_cast_shadows", meshes_lamps_cast_shadows );
+	into.add ( "meshes_sky_fills_the_background", meshes_sky_fills_the_background );
+	into.add ( "meshes_sky_lights_surfaces", meshes_sky_lights_surfaces );
+	into.add ( "meshes_sky_comes_from_the_world", meshes_sky_comes_from_the_world );
 	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

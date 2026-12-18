@@ -570,18 +570,19 @@ void code::model_builtins ( model& into ) {
 	camera.fields.push ( stock::move ( height ) );
 	into.types.push ( stock::move ( camera ) );
 
-	const char* solids [ 6 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d", "animation_3d", "post_3d" };
-	const char* members [ 6 ] [ 7 ] = { { "shape", "color", "metal", "rough", "", "", "" }, { "field_y", "near", "far", "background", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows" }, { "path", "", "", "", "", "", "" }, { "clip", "time", "speed", "start", "loop", "playing", "" }, { "exposure", "tone", "bloom", "bloom_threshold", "vignette", "saturation", "contrast" } };
-	const model_kind kinds [ 6 ] [ 7 ] = {
+	const char* solids [ 7 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d", "animation_3d", "post_3d", "sky_3d" };
+	const char* members [ 7 ] [ 7 ] = { { "shape", "color", "metal", "rough", "", "", "" }, { "field_y", "near", "far", "background", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows" }, { "path", "", "", "", "", "", "" }, { "clip", "time", "speed", "start", "loop", "playing", "" }, { "exposure", "tone", "bloom", "bloom_threshold", "vignette", "saturation", "contrast" }, { "top", "horizon", "ground", "intensity", "sun_size", "light", "" } };
+	const model_kind kinds [ 7 ] [ 7 ] = {
 		{ model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN },
 		{ model_kind::TEXT, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::TEXT, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::FLOAT32 },
-		{ model_kind::FLOAT32, model_kind::UINT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 }
+		{ model_kind::FLOAT32, model_kind::UINT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
+		{ model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 }
 	};
 
-	for ( int32_t s = 0; s < 6; s++ ) {
+	for ( int32_t s = 0; s < 7; s++ ) {
 
 		model_type made;
 

@@ -441,6 +441,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 	out.origin [ 0 ] = origin.x;
 	out.origin [ 1 ] = origin.y;
 	out.origin [ 2 ] = origin.z;
+	drawing_sky_read ( in, out );
 
 	if ( in.types.light_3d < 0 )
 		return;
@@ -523,6 +524,55 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 	}
 
 	drawing_lamps_choose ( lamps, out );
+
+}
+
+void play::drawing_sky_read ( world::world& in, graphics::mesh_light& out ) {
+
+	out.sky = false;
+
+	if ( in.types.sky_3d < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+	uint64_t best = 0;
+
+	world::query_add ( all, in.types.sky_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			uint64_t key = world::scene_key ( in, one );
+			const uint8_t* cell = world::world_read ( in, one, in.types.sky_3d );
+			float values [ TYPES_SKY_3D_SIZE / 4 ] = { };
+
+			if ( !cell || ( out.sky && key >= best ) )
+				continue;
+
+			stock::bytes_copy ( values, cell, TYPES_SKY_3D_SIZE );
+
+			float bright = stock::clamp ( values [ 12 ], 0.0f, 64.0f );
+
+			for ( int32_t i = 0; i < 3; i++ ) {
+
+				out.sky_top [ i ] = stock::max ( values [ i ], 0.0f ) * bright;
+				out.sky_horizon [ i ] = stock::max ( values [ 4 + i ], 0.0f ) * bright;
+				out.sky_ground [ i ] = stock::max ( values [ 8 + i ], 0.0f ) * bright;
+
+			}
+
+			out.sun_size = stock::clamp ( values [ 13 ], 0.0f, 20.0f );
+			out.sky_light = stock::clamp ( values [ 14 ], 0.0f, 4.0f );
+			out.sky = true;
+			best = key;
+
+		}
+
+	}
 
 }
 

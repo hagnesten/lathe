@@ -7,6 +7,7 @@
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "stock/strings/paths/paths.h"
 #include "models/gltf/gltf.h"
 #include "image/png/png.h"
@@ -145,11 +146,22 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat sky = 0.5 + 0.5 * n.y;\n"
 	"\tfloat3 f0 = lerp ( float3 ( 0.04 ), base.rgb, metal );\n"
 	"\tfloat3 bounce = reflect ( -seen, n );\n"
+	"\tfloat4 sky_top = mesh_lamps [ 21u ];\n"
+	"\tfloat4 sky_mid = mesh_lamps [ 22u ];\n"
+	"\tfloat4 sky_low = mesh_lamps [ 23u ];\n"
 	"\tfloat3 sky_seen = mesh_camera.ambient.rgb * lerp ( 0.35, 1.4, smoothstep ( -0.3, 0.7, bounce.y ) );\n"
+	"\tfloat3 lit_sky = mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky );\n"
+	"\tif ( sky_mid.w > 0.5 ) {\n"
+	"\t\tfloat3 middle = ( sky_top.rgb + sky_mid.rgb * 2.0 + sky_low.rgb ) * 0.25;\n"
+	"\t\tfloat3 above = n.y >= 0 ? lerp ( sky_mid.rgb, sky_top.rgb, n.y ) : lerp ( sky_mid.rgb, sky_low.rgb, -n.y );\n"
+	"\t\tfloat3 straight = bounce.y >= 0 ? lerp ( sky_mid.rgb, sky_top.rgb, sqrt ( bounce.y ) ) : lerp ( sky_mid.rgb, sky_low.rgb, sqrt ( -bounce.y ) );\n"
+	"\t\tlit_sky = lerp ( middle, above, 0.6 ) * sky_top.w;\n"
+	"\t\tsky_seen = lerp ( straight, middle, rough );\n"
+	"\t}\n"
 	"\tfloat grazing = pow ( 1.0 - max ( dot ( n, seen ), 0.0 ), 5.0 );\n"
 	"\tfloat3 sheen = f0 + ( max ( float3 ( 1.0 - rough ), f0 ) - f0 ) * grazing;\n"
 	"\tfloat hidden = lerp ( 1.0, sample ( mesh_shade, mesh_picture_filter, from.uv ).r, from.glow.w );\n"
-	"\tfloat3 color = ( mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky ) * base.rgb * ( 1.0 - metal ) + sheen * sky_seen * ( 1.0 - rough * 0.7 ) ) * hidden;\n"
+	"\tfloat3 color = ( lit_sky * base.rgb * ( 1.0 - metal ) + sheen * sky_seen * ( 1.0 - rough * 0.7 ) ) * hidden;\n"
 	"\tcolor += mesh_shade ( n, seen, toward, base.rgb, metal, rough ) * mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tuint count = uint ( mesh_camera.eye.w );\n"
 	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
@@ -220,6 +232,40 @@ constinit const char* const graphics::mesh_line_source =
 	"\n"
 	"pixel float4 line_pixel ( line_to_pixel from ) {\n"
 	"\treturn from.color;\n"
+	"}";
+
+constinit const char* const graphics::mesh_sky_source =
+	"[draw] uniform sky_camera {\n"
+	"\tfloat4 across;\n"
+	"\tfloat4 upward;\n"
+	"\tfloat4 ahead;\n"
+	"\tfloat4 sun;\n"
+	"\tfloat4 sun_color;\n"
+	"\tfloat4 top;\n"
+	"\tfloat4 horizon;\n"
+	"\tfloat4 ground;\n"
+	"}\n"
+	"\n"
+	"struct sky_to_pixel {\n"
+	"\tfloat4 position : position;\n"
+	"\tfloat2 at;\n"
+	"}\n"
+	"\n"
+	"vertex sky_to_pixel sky_vertex ( uint corner : vertex_index ) {\n"
+	"\tsky_to_pixel out;\n"
+	"\tfloat2 at = float2 ( float ( ( corner << 1u ) & 2u ), float ( corner & 2u ) ) * 2.0 - 1.0;\n"
+	"\tout.position = float4 ( at.x, at.y, 0, 1 );\n"
+	"\tout.at = at;\n"
+	"\treturn out;\n"
+	"}\n"
+	"\n"
+	"pixel float4 sky_pixel ( sky_to_pixel from ) {\n"
+	"\tfloat3 look = normalize ( sky_camera.across.xyz * from.at.x + sky_camera.upward.xyz * from.at.y + sky_camera.ahead.xyz );\n"
+	"\tfloat3 c = look.y >= 0 ? lerp ( sky_camera.horizon.rgb, sky_camera.top.rgb, sqrt ( look.y ) ) : lerp ( sky_camera.horizon.rgb, sky_camera.ground.rgb, sqrt ( -look.y ) );\n"
+	"\tfloat facing = dot ( look, sky_camera.sun.xyz );\n"
+	"\tfloat edge = sky_camera.sun.w;\n"
+	"\tc += sky_camera.sun_color.rgb * ( smoothstep ( edge - ( 1.0 - edge ) * 0.15, edge, facing ) * sky_camera.sun_color.w + pow ( max ( facing, 0.0 ), 800.0 ) * 0.5 );\n"
+	"\treturn float4 ( c, 1 );\n"
 	"}";
 
 constinit const char* const graphics::mesh_shadow_source =
@@ -402,6 +448,21 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 		out [ i ] = 0.0f;
 
 	out [ MESH_LIGHT_SETUP * 4 + 3 ] = light.lamp_shadows_ready && light.lamp_tiles > 0 ? 1.0f : 0.0f;
+
+	if ( light.sky ) {
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+
+			out [ MESH_LIGHT_SKY * 4 + i ] = light.sky_top [ i ];
+			out [ ( MESH_LIGHT_SKY + 1 ) * 4 + i ] = light.sky_horizon [ i ];
+			out [ ( MESH_LIGHT_SKY + 2 ) * 4 + i ] = light.sky_ground [ i ];
+
+		}
+
+		out [ MESH_LIGHT_SKY * 4 + 3 ] = light.sky_light;
+		out [ ( MESH_LIGHT_SKY + 1 ) * 4 + 3 ] = 1.0f;
+
+	}
 
 	if ( !light.sun_shadows || !light.shadow_ready || shadow_size <= 0 )
 		return;
@@ -1313,7 +1374,99 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 	}
 
-	return meshes_shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth );
+	return meshes_shadows_begin ( drawer, on ) && meshes_lines_begin ( drawer, on, color, depth ) && meshes_sky_begin ( drawer, on, color, depth );
+
+}
+
+bool graphics::meshes_sky_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth ) {
+
+	shade::result vertex_code;
+	shade::result pixel_code;
+
+	if ( !shaders_compile ( mesh_sky_source, "sky_vertex", vertex_code, drawer.problem ) || !shaders_compile ( mesh_sky_source, "sky_pixel", pixel_code, drawer.problem ) )
+		return false;
+
+	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };
+	gpu::pipeline_desc desc;
+
+	drawer.sky_vertex = shaders_make ( on, vertex_code );
+	drawer.sky_pixel = shaders_make ( on, pixel_code );
+
+	if ( !shaders_layouts ( on, stages, 2, drawer.sky_layouts ) || !drawer.sky_vertex.value || !drawer.sky_pixel.value ) {
+
+		drawer.problem = stock::text ( "the sky shaders or layouts could not be made" );
+
+		return false;
+
+	}
+
+	desc.vertex = drawer.sky_vertex;
+	desc.pixel = drawer.sky_pixel;
+	desc.layout_count = 1;
+	desc.layouts [ 0 ] = drawer.sky_layouts [ 0 ];
+	desc.draw_data_size = MESH_SKY_DRAW_DATA;
+	desc.shape = gpu::topology::TRIANGLES;
+	desc.culling = gpu::cull::NONE;
+	desc.colors [ 0 ] = color;
+	desc.color_count = 1;
+	desc.depth = depth;
+	desc.depth_test = false;
+	desc.depth_write = false;
+	desc.name = "sky";
+	drawer.sky_pipeline = gpu::pipeline_make ( on, desc );
+
+	if ( !drawer.sky_pipeline.value ) {
+
+		drawer.problem = stock::text ( "the sky pipeline could not be made" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void graphics::meshes_sky_data ( const mesh_light& light, const float* view_projection, const float* eye, float* out ) {
+
+	stock::matrix4 both;
+	stock::matrix4 back;
+
+	for ( int32_t i = 0; i < MESH_SKY_DRAW_DATA / 4; i++ )
+		out [ i ] = 0.0f;
+
+	stock::bytes_copy ( &both, view_projection, 64 );
+
+	if ( !stock::invert ( both, back ) )
+		return;
+
+	const stock::vector4 columns [ 3 ] = { back.columns [ 0 ], back.columns [ 1 ], back.columns [ 2 ] + back.columns [ 3 ] };
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		out [ c * 4 ] = columns [ c ].x - eye [ 0 ] * columns [ c ].w;
+		out [ c * 4 + 1 ] = columns [ c ].y - eye [ 1 ] * columns [ c ].w;
+		out [ c * 4 + 2 ] = columns [ c ].z - eye [ 2 ] * columns [ c ].w;
+
+	}
+
+	stock::vector3 toward = stock::normalize ( stock::vector3 { -light.sun [ 0 ], -light.sun [ 1 ], -light.sun [ 2 ] } );
+
+	out [ 12 ] = toward.x;
+	out [ 13 ] = toward.y;
+	out [ 14 ] = toward.z;
+	out [ 15 ] = stock::cos ( stock::clamp ( light.sun_size, 0.0f, 20.0f ) * 0.5f * stock::pi_float / 180.0f );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		out [ 16 + i ] = light.sun_color [ i ];
+		out [ 20 + i ] = light.sky_top [ i ];
+		out [ 24 + i ] = light.sky_horizon [ i ];
+		out [ 28 + i ] = light.sky_ground [ i ];
+
+	}
+
+	out [ 19 ] = light.sun_size > 0.0f ? MESH_SUN_DISC_BRIGHT : 0.0f;
 
 }
 
@@ -1322,6 +1475,9 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.lines );
 	gpu::pipeline_destroy ( drawer.on, drawer.shadow_pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.sky_pipeline );
+	gpu::shader_destroy ( drawer.on, drawer.sky_vertex );
+	gpu::shader_destroy ( drawer.on, drawer.sky_pixel );
 	gpu::shader_destroy ( drawer.on, drawer.vertex );
 	gpu::shader_destroy ( drawer.on, drawer.pixel );
 	gpu::shader_destroy ( drawer.on, drawer.line_vertex );
@@ -1334,6 +1490,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 		gpu::bind_layout_destroy ( drawer.on, drawer.layouts [ i ] );
 		gpu::bind_layout_destroy ( drawer.on, drawer.line_layouts [ i ] );
 		gpu::bind_layout_destroy ( drawer.on, drawer.shadow_layouts [ i ] );
+		gpu::bind_layout_destroy ( drawer.on, drawer.sky_layouts [ i ] );
 
 	}
 
@@ -1398,6 +1555,17 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 }
 
 bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const mesh_item* items, int32_t count ) {
+
+	if ( light.sky && drawer.sky_pipeline.value ) {
+
+		float sky [ MESH_SKY_DRAW_DATA / 4 ] = { };
+
+		meshes_sky_data ( light, view_projection, eye, sky );
+
+		if ( !gpu::pipeline_set ( list, drawer.sky_pipeline ) || !gpu::draw_data ( list, sky, MESH_SKY_DRAW_DATA ) || !gpu::draw ( list, 3 ) )
+			return false;
+
+	}
 
 	if ( count <= 0 )
 		return true;

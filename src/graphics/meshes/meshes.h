@@ -41,6 +41,9 @@
 #define MESH_LAMP_SPOT_SPARE 1.1f
 #define MESH_LAMP_FAR_CLEAR 4.0f
 #define MESH_LIGHT_BYTES ( MESH_LIGHT_HEAD_BYTES + MESH_LAMPS_MOST * MESH_LAMP_BYTES + MESH_LAMP_TILES * 64 )
+#define MESH_LIGHT_SKY 21
+#define MESH_SKY_DRAW_DATA 128
+#define MESH_SUN_DISC_BRIGHT 30.0f
 #define MESH_FILES_MOST 256
 #define MESH_PICTURE_SIDE 8192
 #define MESH_POINT_FLOATS 12
@@ -52,6 +55,8 @@ namespace graphics {
 	extern const char* const mesh_line_source;
 
 	extern const char* const mesh_shadow_source;
+
+	extern const char* const mesh_sky_source;
 
 	struct mesh_line {
 
@@ -136,6 +141,12 @@ namespace graphics {
 		float lamp_matrices [ MESH_LAMP_TILES ] [ 16 ] = { };
 		int32_t lamp_tiles = 0;
 		bool lamp_shadows_ready = false;
+		bool sky = false;
+		float sky_top [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float sky_horizon [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float sky_ground [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float sky_light = 0.5f;
+		float sun_size = 1.0f;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
 
@@ -177,6 +188,10 @@ namespace graphics {
 		gpu::texture lamp_shadow_color;
 		gpu::texture lamp_shadow_depth;
 		int32_t lamp_shadow_binding = 0;
+		gpu::shader sky_vertex;
+		gpu::shader sky_pixel;
+		gpu::bind_layout sky_layouts [ 4 ];
+		gpu::pipeline sky_pipeline;
 		int32_t shadow_size = MESH_SHADOW_SIZE;
 		gpu::buffer points;
 		gpu::buffer indices;
@@ -209,6 +224,10 @@ namespace graphics {
 	bool meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
 
 	void meshes_end ( mesh_drawer& drawer );
+
+	bool meshes_sky_begin ( mesh_drawer& drawer, gpu::device on, gpu::format color, gpu::format depth );
+
+	void meshes_sky_data ( const mesh_light& light, const float* view_projection, const float* eye, float* out );
 
 	bool meshes_fill ( mesh_drawer& drawer, gpu::commands list );
 

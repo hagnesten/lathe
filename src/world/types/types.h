@@ -16,6 +16,7 @@
 #define TYPES_POST_TONE_NONE 0u
 #define TYPES_POST_TONE_NEUTRAL 1u
 #define TYPES_POST_TONE_FILMIC 2u
+#define TYPES_SKY_3D_SIZE 60
 
 namespace world {
 
@@ -126,6 +127,7 @@ namespace world {
 		int32_t model_3d = TYPES_NONE;
 		int32_t animation_3d = TYPES_NONE;
 		int32_t post_3d = TYPES_NONE;
+		int32_t sky_3d = TYPES_NONE;
 
 	};
 
