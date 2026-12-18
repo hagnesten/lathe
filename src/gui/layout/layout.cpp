@@ -14,6 +14,10 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 		layout_measure ( ui, child );
 
 		const node& inner = ui.nodes [ child ];
+
+		if ( inner.placed )
+			continue;
+
 		float along = one.axis == node_axis::ROW ? inner.measured_width : inner.measured_height;
 		float across = one.axis == node_axis::ROW ? inner.measured_height : inner.measured_width;
 
@@ -29,7 +33,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 	float content_width = one.axis == node_axis::ROW ? main : cross;
 	float content_height = one.axis == node_axis::ROW ? cross : main;
 
-	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::FIELD ) {
+	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::FIELD || one.kind == node_kind::TAB ) {
 
 		float width = 0.0f;
 		float height = 0.0f;
@@ -81,6 +85,9 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 		const node& inner = ui.nodes [ child ];
 
+		if ( inner.placed )
+			continue;
+
 		used += row ? inner.measured_width : inner.measured_height;
 		weights += inner.grow;
 		children++;
@@ -120,6 +127,15 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 		inner.clip_y = clip_y;
 		inner.clip_right = clip_right;
 		inner.clip_bottom = clip_bottom;
+
+		if ( inner.placed ) {
+
+			layout_arrange ( ui, child, inner.place_x, inner.place_y, inner.measured_width, inner.measured_height );
+
+			continue;
+
+		}
+
 		float along = row ? inner.measured_width : inner.measured_height;
 		float across = row ? inner.measured_height : inner.measured_width;
 		float room = row ? inner_height : inner_width;

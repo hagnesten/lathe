@@ -1,6 +1,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shipping/shipping.h"
 #include "workshop/playing/playing.h"
+#include "workshop/arranging/arranging.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
@@ -328,6 +329,14 @@ bool workshop::actions_needs_met ( const action_definition& one, const action_co
 
 	}
 
+	if ( ( one.needs & ACTION_NEEDS_WINDOW ) && !at.layout ) {
+
+		why = stock::text ( "this arranges the editor's window, so it needs lathe --editor" );
+
+		return false;
+
+	}
+
 	if ( ( one.needs & ( ACTION_NEEDS_PLAY_WORLD | ACTION_NEEDS_PLAYING ) ) && ( !at.play || !at.modules ) ) {
 
 		why = stock::text ( "this needs a place to play; the editor and lathe --mcp have one" );
@@ -628,6 +637,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	ship.push ( actions_argument ( "out", argument_kind::TEXT, "The folder to ship into; build/ship/<name> beside Lathe when left out", false, "" ) );
 	playing_register ( registry );
 	add ( "game_ship", "Ship game", "Builds the open project's game code optimized and writes a folder that runs the game on its own, with the scene as it is now.", "Game/Ship", "", "build export package release bundle", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT, false, shipping_game, stock::move ( ship ) );
+	arranging_register ( registry );
 
 }
 

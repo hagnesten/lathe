@@ -7,6 +7,8 @@
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/slider/slider.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/tab/tab.h"
+#include "gui/widgets/grip/grip.h"
 #include "gui/paint/paint.h"
 #include "gui/layout/layout.h"
 #include "graphics/offscreen/offscreen.h"
@@ -647,6 +649,70 @@ void tests::gui_long_words_end_in_dots ( check& report ) {
 
 }
 
+void tests::gui_tab_frame ( gui::context& ui, const gui::theme& look, float x, float y, bool down, bool& clicked, bool& held ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.down = down;
+	pointer.inside = true;
+	gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::row ( ui, "holder" );
+
+	gui::grow ( ui, holder, 1.0f );
+	gui::size ( ui, gui::column ( ui, "left" ), 100.0f, 0.0f );
+	gui::end ( ui );
+	held = gui::grip ( ui, "grip", true );
+	gui::grow ( ui, gui::column ( ui, "right" ), 1.0f );
+	clicked = gui::tab ( ui, "scene", "Scene", true, true );
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::overlay ( ui, "mark", 30.0f, 40.0f, 50.0f, 20.0f, gui::tone::ACCENT_SOFT );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+}
+
+void tests::gui_tabs_grips_and_overlays ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	bool clicked = false;
+	bool held = false;
+
+	gui_tab_frame ( ui, look, 0.0f, 0.0f, false, clicked, held );
+
+	const gui::node& grip = ui.nodes [ 3 ];
+	const gui::node& tab = ui.nodes [ 5 ];
+	const gui::node& mark = ui.nodes [ 6 ];
+
+	report.expect ( grip.kind == gui::node_kind::GRIP && grip.x == 100.0f && grip.width == look.space && grip.height == GUI_TEST_HEIGHT, "a grip is a gap the theme's spacing wide, as tall as its row" );
+	report.expect ( tab.kind == gui::node_kind::TAB && tab.selected && tab.focused && tab.x == 100.0f + look.space && tab.height == look.control_height, "a shown tab in the marked group is selected and marked" );
+	report.expect ( mark.placed && mark.x == 30.0f && mark.y == 40.0f && mark.width == 50.0f && mark.height == 20.0f && ui.nodes [ 1 ].height == GUI_TEST_HEIGHT, "an overlay sits where it was put and takes no room from the others" );
+
+	float grip_x = grip.x + 2.0f;
+	float tab_x = tab.x + 4.0f;
+	float tab_y = tab.y + 4.0f;
+
+	gui_tab_frame ( ui, look, grip_x, 50.0f, false, clicked, held );
+	gui_tab_frame ( ui, look, grip_x, 50.0f, true, clicked, held );
+	report.expect ( held, "pressing a grip holds it" );
+
+	gui_tab_frame ( ui, look, 250.0f, 50.0f, true, clicked, held );
+	report.expect ( held && ui.nodes [ 3 ].pressed, "and it stays held while the pointer moves away" );
+
+	gui_tab_frame ( ui, look, 250.0f, 50.0f, false, clicked, held );
+	report.expect ( !held, "until the button comes up" );
+
+	gui_tab_frame ( ui, look, tab_x, tab_y, false, clicked, held );
+	gui_tab_frame ( ui, look, tab_x, tab_y, true, clicked, held );
+	gui_tab_frame ( ui, look, tab_x, tab_y, false, clicked, held );
+	report.expect ( clicked, "a tab clicks like a button" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -659,5 +725,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
+	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );
 
 }

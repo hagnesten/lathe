@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/docking_tests/docking_tests.h"
 #include "workshop/shell/shell.h"
 
 namespace tests {
@@ -45,6 +46,8 @@ namespace tests {
 	void shell_code_tab_shows_problems ( check& report );
 
 	void shell_start_page_opens_and_makes_projects ( check& report );
+
+	void shell_docks_views_by_dragging_tabs ( check& report );
 
 	double shell_x ( const world::world& in, uint64_t id );
 

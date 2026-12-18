@@ -1,0 +1,299 @@
+#include "workshop/arranging/arranging.h"
+#include "ship/manifest/manifest.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/formats/lines/lines.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::arranging_register ( action_registry& registry ) {
+
+	stock::text why;
+	stock::list < action_argument > one;
+	stock::list < action_argument > move;
+	stock::list < action_argument > named;
+	action_argument side = actions_argument ( "side", argument_kind::CHOICE, "Where it goes: middle joins the group's tabs, the others split the group that way", false, "middle" );
+
+	for ( int32_t at = 0; at < 5; at++ )
+		side.choices.push ( stock::text ( dock_side_key ( static_cast < dock_side > ( at ) ) ) );
+
+	one.push ( arranging_view_argument ( "view", "The view" ) );
+	move.push ( arranging_view_argument ( "view", "The view to move" ) );
+	move.push ( arranging_view_argument ( "to", "A view in the group to dock it into" ) );
+	move.push ( side );
+	named.push ( actions_argument ( "name", argument_kind::TEXT, "The workspace's name: 2D and Code are built in", true, nullptr ) );
+
+	action_definition made;
+
+	made.journaled = false;
+	made.needs = ACTION_NEEDS_WINDOW;
+	made.name = stock::text ( "view_show" );
+	made.title = stock::text ( "Show view" );
+	made.description = stock::text ( "Shows a view, picking its tab, or opens it as a tab beside the scene view when it is closed." );
+	made.menu = stock::text ( "Window/Show view" );
+	made.keywords = stock::text ( "open tab window panel pick" );
+	made.arguments = one;
+	made.run = arranging_show;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "view_close" );
+	made.title = stock::text ( "Close view" );
+	made.description = stock::text ( "Closes a view; a group left empty goes away. The last open view stays open." );
+	made.menu = stock::text ( "Window/Close view" );
+	made.keywords = stock::text ( "hide remove tab panel" );
+	made.run = arranging_close;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "view_move" );
+	made.title = stock::text ( "Move view" );
+	made.description = stock::text ( "Docks a view into the group that holds another: as one of its tabs, or beside it on the left, right, top or bottom, splitting the group." );
+	made.menu = stock::text ( "Window/Move view" );
+	made.keywords = stock::text ( "dock split tab drag arrange layout" );
+	made.arguments = move;
+	made.run = arranging_move;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "workspace_use" );
+	made.title = stock::text ( "Use workspace" );
+	made.description = stock::text ( "Arranges the views as a workspace: a built-in one, 2D or Code, or one saved with workspace_save." );
+	made.menu = stock::text ( "Window/Use workspace" );
+	made.keywords = stock::text ( "layout arrange switch preset" );
+	made.arguments = named;
+	made.run = arranging_use;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "workspace_save" );
+	made.title = stock::text ( "Save workspace" );
+	made.description = stock::text ( "Saves how the views are arranged now as a workspace of that name, for workspace_use." );
+	made.menu = stock::text ( "Window/Save workspace" );
+	made.keywords = stock::text ( "layout keep store preset" );
+	made.run = arranging_save;
+	actions_register ( registry, made, why );
+
+}
+
+workshop::action_argument workshop::arranging_view_argument ( const char* name, const char* tip ) {
+
+	action_argument made = actions_argument ( name, argument_kind::CHOICE, tip, true, nullptr );
+
+	for ( int32_t view = 0; view < DOCK_VIEWS; view++ )
+		made.choices.push ( stock::text ( dock_view_key ( view ) ) );
+
+	return made;
+
+}
+
+bool workshop::arranging_show ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t view = dock_view_find ( given.get ( "view" ) );
+
+	dock_show ( *at.layout, view );
+	out.message = stock::text ( stock::writer ( ).add ( "showing " ).add ( dock_view_title ( view ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::arranging_close ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t view = dock_view_find ( given.get ( "view" ) );
+
+	if ( !dock_close ( *at.layout, view, out.message ) )
+		return false;
+
+	out.message = stock::text ( stock::writer ( ).add ( "closed " ).add ( dock_view_title ( view ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::arranging_move ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t view = dock_view_find ( given.get ( "view" ) );
+	int32_t to = dock_view_find ( given.get ( "to" ) );
+	int32_t group = DOCK_NONE;
+	int32_t index = 0;
+	dock_side side = dock_side::MIDDLE;
+
+	dock_side_find ( given.get ( "side" ), side );
+
+	if ( !dock_where ( *at.layout, to, group, index ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( dock_view_title ( to ) ).add ( " is closed; show it first" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( !dock_move ( *at.layout, view, group, side, out.message ) )
+		return false;
+
+	stock::writer said;
+
+	said.add ( "moved " ).add ( dock_view_title ( view ) );
+
+	if ( side == dock_side::MIDDLE )
+		said.add ( " in with " ).add ( dock_view_title ( to ) );
+	else
+		said.add ( " to the " ).add ( dock_side_key ( side ) ).add ( " of " ).add ( dock_view_title ( to ) );
+
+	out.message = stock::text ( said.get ( ) );
+
+	return true;
+
+}
+
+bool workshop::arranging_use ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* name = given.get ( "name" );
+	dock_layout made;
+	stock::text path;
+
+	if ( !dock_workspace_builtin ( name, made ) ) {
+
+		if ( !arranging_file ( at, name, path, out.message ) || !arranging_load ( path, made, out.message ) )
+			return false;
+
+	}
+
+	*at.layout = made;
+	out.message = stock::text ( stock::writer ( ).add ( "using the " ).add ( made.name ).add ( " workspace" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::arranging_save ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* name = given.get ( "name" );
+	dock_layout made;
+	stock::text path;
+
+	if ( dock_workspace_builtin ( name, made ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( name ).add ( " is built in; save under another name" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( !arranging_file ( at, name, path, out.message ) )
+		return false;
+
+	dock_layout kept = *at.layout;
+
+	kept.name = stock::text ( name );
+
+	if ( !arranging_keep ( path, kept, out.message ) )
+		return false;
+
+	at.layout->name = kept.name;
+	out.message = stock::text ( stock::writer ( ).add ( "saved the " ).add ( name ).add ( " workspace" ).get ( ) );
+	out.value = path;
+
+	return true;
+
+}
+
+bool workshop::arranging_file ( const action_context& at, const char* name, stock::text& path, stock::text& why ) {
+
+	if ( !name || !ship::manifest_file_name ( stock::text ( name ) ) ) {
+
+		why = stock::text ( "a workspace's name must be a plain file name" );
+
+		return false;
+
+	}
+
+	if ( at.workspaces.empty ( ) ) {
+
+		why = stock::text ( "there is no folder to keep workspaces in" );
+
+		return false;
+
+	}
+
+	path = stock::path_join ( at.workspaces, stock::text ( stock::writer ( ).add ( name ).add ( ARRANGING_EXTENSION ).get ( ) ) );
+
+	return true;
+
+}
+
+bool workshop::arranging_load ( const stock::text& path, dock_layout& out, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "there is no workspace " ).add ( stock::path_stem ( path ) ).get ( ) );
+
+		return false;
+
+	}
+
+	stock::text problem;
+
+	if ( !dock_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, problem ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( path ).add ( ": " ).add ( problem ).get ( ) );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool workshop::arranging_keep ( const stock::text& path, const dock_layout& layout, stock::text& why ) {
+
+	stock::lines_writer lines;
+	stock::text folder = stock::path_parent ( path );
+
+	dock_write ( layout, lines );
+
+	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot make " ).add ( folder ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( os::file_replace ( path, lines.out.get ( ), lines.out.size ( ) ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool workshop::arranging_folder ( stock::text& out ) {
+
+	stock::text settings;
+
+	if ( os::folder_settings ( "Lathe", settings ) != os::file_error::NONE )
+		return false;
+
+	out = stock::path_join ( settings, ARRANGING_FOLDER );
+
+	return true;
+
+}
+
+bool workshop::arranging_last_file ( stock::text& out ) {
+
+	stock::text folder;
+
+	if ( !arranging_folder ( folder ) )
+		return false;
+
+	out = stock::path_join ( folder, ARRANGING_LAST );
+
+	return true;
+
+}

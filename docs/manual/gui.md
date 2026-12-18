@@ -42,15 +42,18 @@ A node's id comes from its parent's id, a key (a label or any text) and an index
 | `viewport ( ui, key, draw, given )` | A growing box whose contents are drawn by `draw ( given, canvas, x, y, width, height )` at paint time, clipped to the box; the editor's game view is one. A viewport whose node is marked focused gets a frame in the accent tone, as the game view does while it holds the keys |
 | `scroller ( ui, key, gap, padding )` | A column that grows into the room it is given and scrolls when its children are taller: they keep their whole sizes, are moved up by the scroll, and are clipped to it, for drawing and for the pointer, so a child out of sight cannot be hovered or clicked. A wheel notch over it scrolls 48 pixels, the first scroller under the pointer taking the wheel; the scroll stops at both ends and a thin bar shows where it is. `end ( ui )` closes it |
 | `slider ( ui, key, value, least, most, out )` | A track with a thumb, a control's height tall and 160 px wide unless sized. A press on it takes the pointer: while held, the thumb follows it, clamped to the ends, and the call returns true with the new value in `out` whenever it changes. A press that starts elsewhere does not grab it. The editor's timeline is one |
+| `tab ( ui, key, words, shown, marked )` | A tab, a control's height tall: the shown one is filled in the panel tone, so it joins the panel below it, and carries a line of the accent along its top when `marked`; the others are dim until hovered. Clicks like a button. The editor's view groups are headed by tabs |
+| `grip ( ui, key, across )` | A gap the theme's spacing wide (across) or tall, which shows a line when hovered and the accent while held. A press on it holds it until the button comes up, wherever the pointer goes, and the call returns true while it is held; the editor sizes its view groups with them |
+| `overlay ( ui, key, x, y, width, height, tone )` | A box placed at a point on the screen, outside the flow: it takes no room from its neighbors and is drawn over whatever came before it. A size of 0 keeps the size of its content. `end ( ui )` closes it |
 | `text_field ( ui, key, shown, out )` | A field showing a value. A click focuses it with the value and the caret at the end; typing, Backspace, Delete, Left, Right, Home and End edit at the caret, a whole UTF-8 character at a time. Enter, or a click elsewhere, commits: it returns true with the text in `out`. Escape lets go without committing. Only one field holds focus. `field_hint ( ui, node, words )` gives it a hint drawn in the dim tone while it is empty and not focused |
 
-When children need more room than there is, the growing ones give it back by weight, and text is clipped to its own box, so nothing spills over a neighbor. A node's `inset` adds padding on the left and right only, for bars whose height is fixed.
+When children need more room than there is, the growing ones give it back by weight, and text is clipped to its own box, so nothing spills over a neighbor. A line of text wider than its box is cut at the last letter that fits and ends in three dots (`paint_fit`), unless it is a field being edited. An empty field is as wide as its hint. A node's `inset` adds padding on the left and right only, for bars whose height is fixed.
 
 Measuring goes from the leaves up and arranging from the root down. Text is measured with the font it will be drawn in. Free room is shared by weight with the remainder given to the last grower, so nothing is lost, and every position and size is rounded to whole pixels.
 
 ## Themes
 
-A theme is a table of tones (background, panel, raised, border, text, dim text, accent, accent text, and control at rest, hovered and pressed) and sizes (a 4 px corner radius, 4, 8 and 16 px spacing, 16 px text, 28 px controls). `style_dark` and `style_light` are built in.
+A theme is a table of tones (background, panel, raised, border, text, dim text, accent, accent text, control at rest, hovered and pressed, and a see-through accent for marks over other things) and sizes (a 4 px corner radius, 4, 8 and 16 px spacing, 16 px text, 28 px controls). `style_dark` and `style_light` are built in.
 
 ## Input
 
@@ -62,4 +65,4 @@ The interface reads a `pointer_state` (position, whether the main button is down
 
 ## Tests
 
-`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_scrollers_scroll_and_clip`, `gui_viewports_draw_inside_their_box`.
+`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_fields_show_a_hint_while_empty`, `gui_sliders_follow_the_pointer`, `gui_scrollers_scroll_and_clip`, `gui_viewports_draw_inside_their_box`, `gui_long_words_end_in_dots`, `gui_tabs_grips_and_overlays`.

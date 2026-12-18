@@ -34,7 +34,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | A 2D scene view: picking, moving by dragging, pan and zoom | Working, tested |
 | Shapes and a 2D camera in scenes, drawn by the engine in the editor and in shipped games | Working, tested |
 | The start page: recent and sample projects, new projects from a 2D starter | Working, tested |
-| 3D scene views, docking, content browser | Not started |
+| Docked tab views in the editor, dragged to rearrange, with saved workspaces | Working, tested |
+| 3D scene views, menus, content browser | Not started |
 
 ## Build
 
@@ -91,7 +92,7 @@ The stage 3 game, made in the editor and shipped: gather every coin while the wa
 
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
 
-`lathe --editor` opens on the start page, which lists the projects opened before and the samples, and makes a new project from a 2D starter that plays and ships as it is. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
+`lathe --editor` opens on the start page, which lists the projects opened before and the samples, and makes a new project from a 2D starter that plays and ships as it is. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Each view is a tab that can be dragged into another group or beside it, and arrangements are kept as workspaces. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
 
 ## Shipping
 

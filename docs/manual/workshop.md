@@ -9,7 +9,7 @@
 ```
 lathe --editor [--light]
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--view scene|game|code|console] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector] [--module folder --play-ticks N]
 ```
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
@@ -21,8 +21,8 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Part | Shows and does |
 | --- | --- |
 | Bar | The game's name with a project (Lathe without one) and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
+| Views | Hierarchy, Scene, Game, Code, Console and Inspector, each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, and the other four are tabs in the middle. Play shows Game and Stop shows Scene again |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects |
-| Scene, Game, Code and Console tabs | The middle shows the scene view, the game view, the build's problems or the console. Play switches to Game and Stop back to Scene; any tab can be picked at any time |
 | Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
@@ -33,6 +33,46 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 ![The Console tab: every action as the command that ran it, the command line below](../media/console.png)
 
 When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs the action whose shortcut it is: Ctrl+Z and Ctrl+Y undo and redo, Delete destroys the selected entity, Ctrl+Shift+N creates one, Ctrl+P plays. An action that takes an entity gets the selected one.
+
+## Views and workspaces
+
+![The Code workspace: the scene with the Code and Game tabs above the console, the hierarchy and inspector at the sides](../media/docking.png)
+
+The views (`src/workshop/docking`) are arranged as a tree: each split holds two parts side by side or stacked, and each leaf is a group of tabs showing one view at a time. One side of a split keeps its size in pixels and the other takes the rest; neither is made smaller than 120 pixels.
+
+| Do | Does |
+| --- | --- |
+| Click a tab | Shows its view. The shown tab of the group last clicked carries the accent along its top |
+| Drag a tab | Takes its view out of its group; while it is dragged the view's name follows the pointer and the place it would go is marked in a see-through accent. Over another group's tabs or middle it joins them as a tab; near one of its four edges it splits that group, the view taking that side at 320 pixels. A group left empty goes away with its split. Letting go runs `view_move`, so the console shows it |
+| Drag the gap between two groups | Sizes them, with the pointer shown as a resize arrow over the gap |
+
+Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the workspaces can be run from the console or an agent. They need the editor's window, and none is an undo step.
+
+| Action | Does |
+| --- | --- |
+| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view |
+| `view_close view=inspector` | Closes a view. The last open view stays open |
+| `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
+| `workspace_use name=Code` | Arranges the views as a workspace: 2D and Code are built in, others are saved ones |
+| `workspace_save name=Mine` | Saves the arrangement as `Mine.workspace` in the `workspaces` folder of Lathe's settings |
+
+A workspace file names the arrangement and writes the tree from the top, a split before its two sides:
+
+```
+lathe workspace 1
+name "Code"
+split across first 240
+group 0 hierarchy
+split across second 360
+split stacked second 300
+group 0 code scene game
+group 0 console
+group 0 inspector
+```
+
+`split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
+
+The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project samples/glean/project/glean.project --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
 
 ## The scene view
 
@@ -149,7 +189,7 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, and `game_ship`. `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
 
 ## Play tools
 
@@ -209,4 +249,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

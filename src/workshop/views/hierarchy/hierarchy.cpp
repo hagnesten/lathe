@@ -15,8 +15,7 @@ void workshop::views_hierarchy ( shell& made ) {
 	gui::context& ui = made.ui;
 	int32_t side = gui::panel ( ui, "hierarchy", gui::tone::PANEL, made.look.space_small, made.look.space );
 
-	gui::size ( ui, side, SHELL_SIDE_WIDTH, 0.0f );
-	gui::label ( ui, "Hierarchy", gui::tone::TEXT_DIM );
+	gui::grow ( ui, side, 1.0f );
 	gui::scroller ( ui, "rows", made.look.space_small );
 
 	if ( made.doc ) {

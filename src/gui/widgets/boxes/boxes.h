@@ -11,6 +11,8 @@ namespace gui {
 
 	int32_t panel ( context& ui, const char* key, tone fill, float gap = 0.0f, float padding = 0.0f );
 
+	int32_t overlay ( context& ui, const char* key, float x, float y, float width, float height, tone fill );
+
 	void end ( context& ui );
 
 	void size ( context& ui, int32_t at, float width, float height );

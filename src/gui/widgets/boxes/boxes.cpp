@@ -37,6 +37,23 @@ int32_t gui::panel ( context& ui, const char* key, tone fill, float gap, float p
 
 }
 
+int32_t gui::overlay ( context& ui, const char* key, float x, float y, float width, float height, tone fill ) {
+
+	int32_t at = column ( ui, key );
+	node& one = ui.nodes [ at ];
+
+	one.placed = true;
+	one.place_x = x;
+	one.place_y = y;
+	one.want_width = width;
+	one.want_height = height;
+	one.fill = fill;
+	one.radius = ui.look ? ui.look->radius : 0.0f;
+
+	return at;
+
+}
+
 void gui::end ( context& ui ) {
 
 	nodes_pop ( ui );

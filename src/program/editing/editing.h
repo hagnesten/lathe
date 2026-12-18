@@ -25,6 +25,8 @@ namespace program {
 
 	bool editing_controls ( workshop::shell& made, const char* path, stock::writer& out );
 
+	bool editing_arrange ( doing_state& state, workshop::shell& made, const char* workspace, bool window, stock::writer& out );
+
 	void editing_demo ( doing_state& state, workshop::shell& made );
 
 	void editing_set ( workshop::shell& made, uint64_t id, const char* field, const char* values );

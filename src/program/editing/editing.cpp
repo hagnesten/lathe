@@ -18,6 +18,8 @@
 #include "code/live/session/session.h"
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
+#include "workshop/arranging/arranging.h"
+#include "os/window/cursors/cursors.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -51,6 +53,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
 		editing_start_page ( *made );
+		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
@@ -99,12 +102,20 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		const char* view = option_value ( arguments, "--view" );
 
+		if ( !editing_arrange ( state, *made, option_value ( arguments, "--workspace" ), !shot && option_number ( arguments, "--frames", 0 ) <= 0, out ) ) {
+
+			os::console_write ( out.get ( ), out.size ( ) );
+			stock::destroy ( made );
+			doing_close ( state );
+
+			return 2;
+
+		}
+
 		if ( view ) {
 
-			stock::text wanted ( view );
-
 			made->was_playing = made->play.playing;
-			made->middle = wanted == "game" ? SHELL_GAME : wanted == "code" ? SHELL_CODE : wanted == "console" ? SHELL_CONSOLE : SHELL_SCENE;
+			workshop::dock_show ( made->layout, workshop::dock_view_find ( view ) );
 
 		}
 
@@ -120,6 +131,47 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	doing_close ( state );
 
 	return result;
+
+}
+
+bool program::editing_arrange ( doing_state& state, workshop::shell& made, const char* workspace, bool window, stock::writer& out ) {
+
+	stock::text last;
+	stock::text why;
+	workshop::dock_layout kept;
+
+	if ( window && workshop::arranging_folder ( state.at.workspaces ) && !workspace && workshop::arranging_last_file ( last ) && os::file_exists ( last ) && workshop::arranging_load ( last, kept, why ) )
+		made.layout = kept;
+
+	if ( !workspace )
+		return true;
+
+	if ( workshop::dock_workspace_builtin ( workspace, kept ) ) {
+
+		made.layout = kept;
+
+		return true;
+
+	}
+
+	stock::text path;
+
+	if ( window && workshop::arranging_file ( state.at, workspace, path, why ) && workshop::arranging_load ( path, kept, why ) ) {
+
+		made.layout = kept;
+
+		return true;
+
+	}
+
+	out.add ( "no workspace " ).add ( workspace ).add ( ": the built-in ones are 2D and Code" );
+
+	if ( window )
+		out.add ( ", and saved ones are in " ).add ( state.at.workspaces );
+
+	out.letter ( '\n' );
+
+	return false;
 
 }
 
@@ -437,6 +489,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	int64_t drawn = 0;
 	int64_t previous = os::clock_now ( );
 	int64_t waiting = 0;
+	int32_t cursor = SHELL_CURSOR_ARROW;
 
 	while ( !quit ) {
 
@@ -586,6 +639,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
 			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
 			pointer.wheel = 0.0f;
+
+			if ( made.cursor != cursor ) {
+
+				cursor = made.cursor;
+				os::window_set_cursor ( shown, cursor == SHELL_CURSOR_ACROSS ? os::cursor_shape::RESIZE_HORIZONTAL : cursor == SHELL_CURSOR_DOWN ? os::cursor_shape::RESIZE_VERTICAL : os::cursor_shape::ARROW );
+
+			}
 			graphics::canvas_begin ( paint, width, height );
 			gui::paint_all ( made.ui, paint );
 			graphics::canvas_upload ( paint, list );
@@ -619,6 +679,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( frames > 0 && drawn >= frames )
 			quit = true;
+
+	}
+
+	stock::text last;
+
+	if ( frames <= 0 && !made.hub && workshop::arranging_last_file ( last ) && !workshop::arranging_keep ( last, made.layout, why ) ) {
+
+		stock::writer said;
+
+		said.add ( why ).letter ( '\n' );
+		os::console_write ( said.get ( ), said.size ( ) );
 
 	}
 

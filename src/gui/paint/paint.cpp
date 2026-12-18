@@ -3,6 +3,8 @@
 #include "gui/layout/layout.h"
 #include "gui/widgets/slider/slider.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/tab/tab.h"
+#include "gui/widgets/grip/grip.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -86,6 +88,38 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
 
 		paint_words ( ui, one, one.words, one.ink, paint, false );
+
+	} else if ( one.kind == node_kind::TAB ) {
+
+		tone fill = one.selected ? tone::PANEL : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
+		float half = stock::round ( one.height * 0.5f );
+
+		if ( fill != tone::NONE ) {
+
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
+			if ( one.selected )
+				graphics::canvas_rectangle ( paint, one.x, one.y + half, one.width, one.height - half, style_color ( look, fill ) );
+
+		}
+
+		if ( one.focused )
+			graphics::canvas_rectangle ( paint, one.x + look.radius, one.y, one.width - look.radius * 2.0f, TAB_MARK, style_color ( look, tone::ACCENT ) );
+
+		paint_words ( ui, one, one.words, one.ink, paint, false );
+
+	} else if ( one.kind == node_kind::GRIP ) {
+
+		if ( one.hovered || one.pressed ) {
+
+			const float* color = style_color ( look, one.pressed ? tone::ACCENT : tone::BORDER );
+
+			if ( one.axis == node_axis::ROW )
+				graphics::canvas_rectangle ( paint, one.x + stock::round ( ( one.width - GRIP_LINE ) * 0.5f ), one.y, GRIP_LINE, one.height, color );
+			else
+				graphics::canvas_rectangle ( paint, one.x, one.y + stock::round ( ( one.height - GRIP_LINE ) * 0.5f ), one.width, GRIP_LINE, color );
+
+		}
 
 	} else {
 

@@ -61,6 +61,10 @@ namespace tests {
 
 	void gui_long_words_end_in_dots ( check& report );
 
+	void gui_tab_frame ( gui::context& ui, const gui::theme& look, float x, float y, bool down, bool& clicked, bool& held );
+
+	void gui_tabs_grips_and_overlays ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

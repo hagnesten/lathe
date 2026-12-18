@@ -1,5 +1,6 @@
 #include "tests/areas/areas.h"
 #include "tests/actions_tests/actions_tests.h"
+#include "tests/arranging_tests/arranging_tests.h"
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
@@ -7,6 +8,7 @@
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/containers_tests/containers_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
+#include "tests/docking_tests/docking_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "tests/editing_tests/editing_tests.h"
@@ -80,6 +82,7 @@
 void tests::areas_add ( suite& into ) {
 
 	actions_tests ( into );
+	arranging_tests ( into );
 	binary_tests ( into );
 	build_tests ( into );
 	canvas_tests ( into );
@@ -87,6 +90,7 @@ void tests::areas_add ( suite& into ) {
 	codec_tests ( into );
 	containers_tests ( into );
 	declarations_tests ( into );
+	docking_tests ( into );
 	drawing_tests ( into );
 	driver_tests ( into );
 	editing_tests ( into );

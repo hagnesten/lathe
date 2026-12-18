@@ -11,6 +11,8 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/slider/slider.h"
+#include "gui/widgets/tab/tab.h"
+#include "gui/widgets/grip/grip.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
@@ -26,6 +28,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	made.status = stock::text ( doc ? "Ready" : "No scene is open" );
 	at.play = &made.play;
 	at.modules = &made.modules;
+	at.layout = &made.layout;
+	dock_workspace_2d ( made.layout );
 
 }
 
@@ -35,7 +39,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	if ( made.play.playing != made.was_playing ) {
 
-		made.middle = made.play.playing ? SHELL_GAME : SHELL_SCENE;
+		shell_show ( made, made.play.playing ? dock_view::GAME : dock_view::SCENE );
 		made.was_playing = made.play.playing;
 
 	}
@@ -55,63 +59,278 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		views_start ( made );
 		shell_status ( made );
 		gui::nodes_end ( ui );
+		made.places.clear ( );
 		ui.keys = gui::keyboard_state ( );
 
 		return;
 
 	}
 
+	made.cursor = SHELL_CURSOR_ARROW;
+	shell_drag ( made );
 	shell_bar ( made );
 
-	int32_t middle = gui::row ( ui, "middle", made.look.space, made.look.space );
+	int32_t middle = gui::row ( ui, "middle", 0.0f, made.look.space );
 
 	gui::grow ( ui, middle, 1.0f );
-	views_hierarchy ( made );
-	shell_views ( made );
-	views_inspector ( made );
+	made.building.clear ( );
+
+	if ( made.layout.root != DOCK_NONE )
+		gui::grow ( ui, shell_dock ( made, made.layout.root ), 1.0f );
+
 	gui::end ( ui );
 	shell_status ( made );
+	shell_drop_marks ( made );
 	gui::nodes_end ( ui );
+	shell_places ( made );
 	ui.keys = gui::keyboard_state ( );
 
 }
 
-void workshop::shell_views ( shell& made ) {
+int32_t workshop::shell_dock ( shell& made, int32_t part ) {
 
 	gui::context& ui = made.ui;
-	int32_t holder = gui::column ( ui, "views", made.look.space_small );
+	dock_part here = made.layout.parts [ part ];
 
-	gui::grow ( ui, holder, 1.0f );
-	gui::row ( ui, "tabs", made.look.space_small );
+	if ( !here.split )
+		return shell_group ( made, part );
 
-	const char* tabs [ 4 ] = { "Scene", "Game", "Code", "Console" };
+	stock::writer key;
 
-	for ( int32_t tab = 0; tab < 4; tab++ ) {
+	key.add ( "part " ).number ( part );
 
-		stock::writer name;
+	int32_t box = here.across ? gui::row ( ui, key.get ( ) ) : gui::column ( ui, key.get ( ) );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	float room = before ? ( here.across ? before->width : before->height ) - made.look.space - DOCK_LEAST : DOCK_MOST;
+	float kept = stock::max ( 0.0f, stock::min ( here.size, room ) );
+	int32_t first = shell_dock ( made, here.first );
+	int32_t grip = ui.nodes.count ( );
+	bool dragged = gui::grip ( ui, "grip", here.across );
 
-		name.add ( tabs [ tab ] );
+	if ( ( ui.nodes [ grip ].hovered && made.dragging.view == DOCK_NONE ) || dragged )
+		made.cursor = here.across ? SHELL_CURSOR_ACROSS : SHELL_CURSOR_DOWN;
 
-		if ( tab == SHELL_CODE && made.problems.errors > 0 )
-			name.add ( " (" ).number ( made.problems.errors ).letter ( ')' );
+	int32_t second = shell_dock ( made, here.second );
+	int32_t fixed = here.keep_second ? second : first;
 
-		if ( gui::selectable ( ui, name.get ( ), made.middle == tab ) )
-			made.middle = tab;
+	gui::grow ( ui, here.keep_second ? first : second, 1.0f );
+	gui::size ( ui, fixed, here.across ? kept : 0.0f, here.across ? 0.0f : kept );
+
+	if ( dragged && before ) {
+
+		float pointer = here.across ? ui.pointer.x : ui.pointer.y;
+		float start = here.across ? before->x : before->y;
+		float length = here.across ? before->width : before->height;
+		float half = made.look.space * 0.5f;
+
+		dock_resize ( made.layout, part, here.keep_second ? start + length - pointer - half : pointer - start - half );
 
 	}
 
 	gui::end ( ui );
 
-	if ( made.middle == SHELL_CONSOLE )
-		views_console ( made );
-	else if ( made.middle == SHELL_CODE )
-		views_code ( made );
-	else if ( made.middle == SHELL_GAME )
-		views_game ( made );
-	else
-		views_scene ( made );
+	return box;
+
+}
+
+int32_t workshop::shell_group ( shell& made, int32_t group ) {
+
+	gui::context& ui = made.ui;
+	stock::writer key;
+
+	key.add ( "part " ).number ( group );
+
+	int32_t box = gui::column ( ui, key.get ( ) );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	bool started = ui.pointer.down && !ui.was_down;
+	stock::list < int32_t > views = made.layout.parts [ group ].views;
+	int32_t shown = dock_shown ( made.layout, group );
+	dock_place place;
+
+	place.group = group;
+	place.node = box;
+	made.building.push ( place );
+
+	if ( started && before && gui::nodes_hit ( ui.pointer, *before ) )
+		made.marked = group;
+
+	gui::row ( ui, "tabs", made.look.space_small );
+
+	for ( int32_t view : views ) {
+
+		stock::writer title;
+		int32_t at = ui.nodes.count ( );
+
+		title.add ( dock_view_title ( view ) );
+
+		if ( view == static_cast < int32_t > ( dock_view::CODE ) && made.problems.errors > 0 )
+			title.add ( " (" ).number ( made.problems.errors ).letter ( ')' );
+
+		if ( gui::tab ( ui, dock_view_key ( view ), title.get ( ), view == shown, group == made.marked ) )
+			dock_show ( made.layout, view );
+
+		if ( started && ui.nodes [ at ].hovered ) {
+
+			made.dragging = dock_drag ( );
+			made.dragging.view = view;
+			made.dragging.from_x = ui.pointer.x;
+			made.dragging.from_y = ui.pointer.y;
+
+		}
+
+	}
 
 	gui::end ( ui );
+	shell_view ( made, shown );
+	gui::end ( ui );
+
+	return box;
+
+}
+
+void workshop::shell_view ( shell& made, int32_t view ) {
+
+	if ( view == static_cast < int32_t > ( dock_view::HIERARCHY ) )
+		views_hierarchy ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::SCENE ) )
+		views_scene ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::GAME ) )
+		views_game ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::CODE ) )
+		views_code ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::CONSOLE ) )
+		views_console ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::INSPECTOR ) )
+		views_inspector ( made );
+
+}
+
+void workshop::shell_drag ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	dock_drag& drag = made.dragging;
+
+	if ( drag.view == DOCK_NONE )
+		return;
+
+	if ( ui.pointer.down ) {
+
+		float across = ui.pointer.x - drag.from_x;
+		float down = ui.pointer.y - drag.from_y;
+
+		if ( across * across + down * down >= SHELL_DRAG_START * SHELL_DRAG_START )
+			drag.moving = true;
+
+		return;
+
+	}
+
+	dock_place place;
+
+	if ( drag.moving && shell_place_at ( made, ui.pointer.x, ui.pointer.y, place ) ) {
+
+		dock_side side = dock_side_at ( place.box, made.look.control_height, ui.pointer.x, ui.pointer.y );
+
+		if ( shell_drop_fine ( made, place.group, side ) ) {
+
+			stock::writer line;
+
+			line.add ( "view_move view=" ).add ( dock_view_key ( drag.view ) ).add ( " to=" ).add ( dock_view_key ( dock_shown ( made.layout, place.group ) ) ).add ( " side=" ).add ( dock_side_key ( side ) );
+			shell_act ( made, line.get ( ) );
+
+		}
+
+	}
+
+	made.dragging = dock_drag ( );
+
+}
+
+bool workshop::shell_drop_fine ( const shell& made, int32_t group, dock_side side ) {
+
+	int32_t from = DOCK_NONE;
+	int32_t index = 0;
+
+	if ( !dock_where ( made.layout, made.dragging.view, from, index ) || from != group )
+		return true;
+
+	return side != dock_side::MIDDLE && made.layout.parts [ from ].views.count ( ) > 1;
+
+}
+
+void workshop::shell_drop_marks ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	dock_place place;
+
+	if ( !made.dragging.moving )
+		return;
+
+	if ( shell_place_at ( made, ui.pointer.x, ui.pointer.y, place ) ) {
+
+		dock_side side = dock_side_at ( place.box, made.look.control_height, ui.pointer.x, ui.pointer.y );
+
+		if ( shell_drop_fine ( made, place.group, side ) ) {
+
+			dock_box shown = dock_drop_box ( place.box, side );
+
+			gui::overlay ( ui, "drop", shown.x, shown.y, shown.width, shown.height, gui::tone::ACCENT_SOFT );
+			gui::end ( ui );
+
+		}
+
+	}
+
+	int32_t ghost = gui::overlay ( ui, "ghost", ui.pointer.x + SHELL_GHOST_OFFSET, ui.pointer.y + SHELL_GHOST_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
+
+	ui.nodes [ ghost ].padding = made.look.space_small;
+	ui.nodes [ ghost ].inset = made.look.space_small;
+	gui::label ( ui, dock_view_title ( made.dragging.view ) );
+	gui::end ( ui );
+
+}
+
+bool workshop::shell_place_at ( const shell& made, float x, float y, dock_place& out ) {
+
+	for ( const dock_place& one : made.places ) {
+
+		if ( dock_box_hit ( one.box, x, y ) ) {
+
+			out = one;
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+void workshop::shell_places ( shell& made ) {
+
+	made.places.clear ( );
+
+	for ( dock_place place : made.building ) {
+
+		const gui::node& one = made.ui.nodes [ place.node ];
+
+		place.box.x = one.x;
+		place.box.y = one.y;
+		place.box.width = one.width;
+		place.box.height = one.height;
+		made.places.push ( place );
+
+	}
+
+	made.building.clear ( );
+
+}
+
+void workshop::shell_show ( shell& made, dock_view view ) {
+
+	dock_show ( made.layout, static_cast < int32_t > ( view ) );
 
 }
 

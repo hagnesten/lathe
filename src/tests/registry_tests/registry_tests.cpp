@@ -124,7 +124,7 @@ void tests::registry_describes_tools_for_mcp ( check& report ) {
 
 	}
 
-	report.expect ( parsed && count == registry.actions.count ( ) && count == 18, "every action is a tool in one JSON list" );
+	report.expect ( parsed && count == registry.actions.count ( ) && count == 23, "every action is a tool in one JSON list" );
 
 	if ( !report.expect ( field_set >= 0, "field_set is the tool lathe_field_set" ) )
 		return;
@@ -156,8 +156,8 @@ void tests::registry_finds_actions ( check& report ) {
 
 	report.expect ( workshop::actions_search ( registry, at, "Undo", true, found ) == 1 && found [ 0 ]->name == "edit_undo", "the finder matches titles whatever the case" );
 	report.expect ( workshop::actions_search ( registry, at, "delete", true, found ) >= 1 && found [ 0 ]->name == "entity_destroy", "and keywords" );
-	report.expect ( workshop::actions_search ( registry, at, "", true, found ) == 8, "with nothing typed it lists everything that can run here; shipping needs a project and playing a place to play" );
-	report.expect ( workshop::actions_search ( registry, nowhere, "", true, found ) == 0 && workshop::actions_search ( registry, nowhere, "", false, found ) == 18, "with no scene open, nothing that needs one is offered" );
+	report.expect ( workshop::actions_search ( registry, at, "", true, found ) == 8, "with nothing typed it lists everything that can run here; shipping needs a project, playing a place to play and arranging views a window" );
+	report.expect ( workshop::actions_search ( registry, nowhere, "", true, found ) == 0 && workshop::actions_search ( registry, nowhere, "", false, found ) == 23, "with no scene open, nothing that needs one is offered" );
 	report.expect ( workshop::actions_find ( registry, "entity_create" ) && workshop::actions_find ( registry, "entity_create" )->menu == "Entity/Create" && workshop::actions_find ( registry, "edit_undo" )->shortcut == "Ctrl+Z", "each action carries its menu place and shortcut" );
 
 }

@@ -23,7 +23,9 @@ namespace gui {
 		SELECTABLE,
 		FIELD,
 		VIEWPORT,
-		SLIDER
+		SLIDER,
+		TAB,
+		GRIP
 
 	};
 
@@ -88,6 +90,9 @@ namespace gui {
 		float clip_y = -NODES_FAR;
 		float clip_right = NODES_FAR;
 		float clip_bottom = NODES_FAR;
+		bool placed = false;
+		float place_x = 0.0f;
+		float place_y = 0.0f;
 
 	};
 

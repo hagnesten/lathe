@@ -7,6 +7,7 @@
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/math/scalar/scalar.h"
 
 const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
 
@@ -540,9 +541,9 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 
 	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
-	const gui::node* tab = shell_node ( made, gui::node_kind::SELECTABLE, "Scene" );
+	const gui::node* tab = shell_node ( made, gui::node_kind::TAB, "Scene" );
 
-	if ( !report.expect ( found && tab && tab->selected && made.middle == SHELL_SCENE, "the middle shows the scene view, with Scene and Game tabs" ) )
+	if ( !report.expect ( found && tab && tab->selected && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::SCENE ) ), "the middle shows the scene view, with Scene and Game tabs" ) )
 		return;
 
 	gui::node view = *found;
@@ -619,9 +620,9 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 	report.expect ( made.log [ 0 ].starts ( "entity_destroy id=@" ) && made.log [ 0 ].find ( ": " ) > 0 && made.log [ 1 ].starts ( "edit_undo: " ) && made.log [ 2 ].starts ( "entity_create: " ), "every action goes into the log as the command that ran, with its message" );
 
 	shell_frame_at ( made, nullptr, false );
-	shell_click ( made, gui::node_kind::SELECTABLE, "Console" );
+	shell_click ( made, gui::node_kind::TAB, "Console" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.middle == SHELL_CONSOLE && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
 
 	gui::node command = *shell_node ( made, gui::node_kind::FIELD, nullptr );
 
@@ -645,7 +646,7 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Play" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.play.playing && made.middle == SHELL_GAME, "Play shows the game" );
+	report.expect ( made.play.playing && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::GAME ) ), "Play shows the game" );
 	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
 
 }
@@ -786,7 +787,7 @@ void tests::shell_code_tab_shows_problems ( check& report ) {
 	at.doc = &bench.doc;
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
-	made.middle = SHELL_CODE;
+	workshop::shell_show ( made, workshop::dock_view::CODE );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No build problems" ) != nullptr, "with nothing wrong the Code tab says so" );
 
@@ -795,7 +796,7 @@ void tests::shell_code_tab_shows_problems ( check& report ) {
 	made.problem_picked = 0;
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "Code (1)" ) != nullptr, "the tab counts the errors" );
+	report.expect ( shell_node ( made, gui::node_kind::TAB, "Code (1)" ) != nullptr, "the tab counts the errors" );
 	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp:6:3  error: something is wrong" ) != nullptr && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp:11:1  warning: something is odd" ) != nullptr, "every problem is listed with its file, line and column" );
 
 	const gui::node* marked = shell_node ( made, gui::node_kind::SELECTABLE, "6  line 6" );
@@ -866,6 +867,105 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 
 }
 
+void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const gui::node* found = shell_node ( made, gui::node_kind::TAB, "Game" );
+	int32_t scene_group = docking_group_of ( made.layout, workshop::dock_view::SCENE );
+	workshop::dock_place scene_place;
+
+	for ( const workshop::dock_place& one : made.places )
+		if ( one.group == scene_group )
+			scene_place = one;
+
+	if ( !report.expect ( found && made.places.count ( ) == 3 && scene_place.box.width > 200.0f, "each group of views has a place on the screen" ) )
+		return;
+
+	gui::node game = *found;
+	workshop::dock_box box = scene_place.box;
+	float tab_x = game.x + game.width * 0.5f;
+	float tab_y = game.y + game.height * 0.5f;
+	float edge_x = box.x + box.width - 12.0f;
+	float edge_y = box.y + box.height * 0.5f;
+
+	shell_frame_point ( made, tab_x, tab_y, true );
+	shell_frame_point ( made, tab_x + 3.0f, tab_y, true );
+	report.expect ( made.dragging.view == static_cast < int32_t > ( workshop::dock_view::GAME ) && !made.dragging.moving, "pressing a tab takes hold of its view, not moving it yet" );
+
+	shell_frame_point ( made, edge_x, edge_y, true );
+	shell_frame_point ( made, edge_x, edge_y, true );
+
+	const gui::node* drop = nullptr;
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.placed && one.fill == gui::tone::ACCENT_SOFT )
+			drop = &one;
+
+	report.expect ( made.dragging.moving && drop && drop->x == box.x + box.width - stock::round ( box.width * 0.5f ) && drop->width == stock::round ( box.width * 0.5f ) && shell_node ( made, gui::node_kind::TEXT, "Game" ), "dragging it near a group's right edge marks the right half, with the view's name at the pointer" );
+
+	shell_frame_point ( made, edge_x, edge_y, false );
+	shell_frame_point ( made, edge_x, edge_y, false );
+
+	int32_t game_group = docking_group_of ( made.layout, workshop::dock_view::GAME );
+	int32_t split = game_group == DOCK_NONE ? DOCK_NONE : made.layout.parts [ game_group ].parent;
+
+	report.expect ( game_group != scene_group && split != DOCK_NONE && made.layout.parts [ split ].first == scene_group && made.layout.parts [ split ].across && made.places.count ( ) == 4, "letting go docks it on that side, in a group of its own" );
+	report.expect ( made.log.back ( ).starts ( "view_move view=game to=scene side=right: moved Game to the right of Scene" ) && made.dragging.view == DOCK_NONE, "through view_move, which the console shows" );
+
+	workshop::dock_place game_place;
+
+	for ( const workshop::dock_place& one : made.places )
+		if ( one.group == game_group )
+			game_place = one;
+
+	report.expect ( game_place.box.width == DOCK_NEW_SIZE && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ), "the new group starts at its set width, beside the scene view" );
+
+	float grip_x = game_place.box.x - made.look.space * 0.5f;
+	float grip_y = game_place.box.y + game_place.box.height * 0.5f;
+
+	shell_frame_point ( made, grip_x, grip_y, false );
+	shell_frame_point ( made, grip_x, grip_y, true );
+	shell_frame_point ( made, grip_x - 100.0f, grip_y, true );
+	shell_frame_point ( made, grip_x - 100.0f, grip_y, false );
+	report.expect ( made.layout.parts [ split ].size == DOCK_NEW_SIZE + 100.0f, "dragging the grip between them sizes the group by as much" );
+
+	shell_frame_point ( made, grip_x - 100.0f, grip_y, false );
+	game_place = workshop::dock_place ( );
+
+	for ( const workshop::dock_place& one : made.places )
+		if ( one.group == game_group )
+			game_place = one;
+
+	report.expect ( game_place.box.width == DOCK_NEW_SIZE + 100.0f, "and the view takes the new width" );
+
+	shell_click ( made, gui::node_kind::TAB, "Console" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.dragging.view == DOCK_NONE && made.layout.parts [ scene_group ].views.count ( ) == 3, "a click on a tab without moving shows it and docks nothing" );
+
+	workshop::shell_act ( made, "view_close view=inspector" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !shell_node ( made, gui::node_kind::TAB, "Inspector" ) && made.places.count ( ) == 3, "closing a view takes its group off the screen" );
+
+	workshop::shell_act ( made, "workspace_use name=2D" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TAB, "Inspector" ) && made.places.count ( ) == 3 && docking_group_of ( made.layout, workshop::dock_view::GAME ) == docking_group_of ( made.layout, workshop::dock_view::SCENE ), "and the 2D workspace puts every view back" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -880,5 +980,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
 	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
+	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );
 
 }

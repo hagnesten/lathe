@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 18 | 33 | 0 |
+| Editor: shell and views | 51 | 0 | 19 | 32 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,13 +53,13 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 91 | 670 | 31 |
+| Total | 799 | 7 | 92 | 669 | 31 |
 
 ## Editor: shell and views
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Docked window layout | Editor layouts, dockable windows | Dockable tabs, saved layouts | Docked tab views with saved workspaces (6.18) | Missing | |
+| Docked window layout | Editor layouts, dockable windows | Dockable tabs, saved layouts | Docked tab views with saved workspaces (6.18). Every view is a tab in a tree of split groups: tabs drag to join a group or split it on any side, gaps drag to size, views close and show, and the arrangement is saved as a named workspace, with 2D and Code built in and the last one kept between runs, all through actions ([manual](manual/workshop.md#views-and-workspaces), picture `docs/media/docking.png`). The Animate, Profile, 3D and Interface workspaces wait for their views | Partial | `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_writes_and_reads_workspaces`, `shell_docks_views_by_dragging_tabs`, `arranging_saves_and_uses_workspaces` |
 | Project launcher | Unity Hub | Project Browser, Epic Games Launcher | Project hub with recent projects and templates (6.18). The editor's start page lists the projects opened before, newest first, and the samples, opens one with a click, and makes new ones ([manual](manual/workshop.md#the-start-page), picture `docs/media/start.png`); opening as an action, removing from the list and finding projects on disk are next | Partial | `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `project_hub_finds_and_remembers` |
 | Project templates | Project templates, Feature sets | Templates, custom templates | Templates in the project hub; any project can be saved as one (6.18). One built-in 2D starter that plays and ships as made ([manual](manual/workshop.md#the-start-page)); more templates and saving a project as one are next | Partial | `project_starter_ships_and_plays`, `shell_start_page_opens_and_makes_projects` |
 | Scene tree | Hierarchy window | Outliner | Hierarchy view (6.18). The scene's entities as a tree, selected by clicking ([manual](manual/workshop.md#the-editor-window)); dragging, renaming, search and context menus are missing | Partial | `shell_lists_and_inspects_the_scene` |

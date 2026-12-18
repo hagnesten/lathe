@@ -14,8 +14,7 @@ void workshop::views_inspector ( shell& made ) {
 	gui::context& ui = made.ui;
 	int32_t side = gui::panel ( ui, "inspector", gui::tone::PANEL, made.look.space_small, made.look.space );
 
-	gui::size ( ui, side, SHELL_INSPECTOR_WIDTH, 0.0f );
-	gui::label ( ui, "Inspector", gui::tone::TEXT_DIM );
+	gui::grow ( ui, side, 1.0f );
 
 	const world::world* shown_world = shell_world ( made );
 	world::entity one = shown_world && made.selected ? world::scenes_find ( *shown_world, made.selected ) : world::entity ( );

@@ -8,19 +8,36 @@
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
 #include "workshop/hub/hub.h"
+#include "workshop/docking/docking.h"
 
-#define SHELL_SIDE_WIDTH 280.0f
-#define SHELL_INSPECTOR_WIDTH 420.0f
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
 #define SHELL_TIMELINE_WIDTH 320.0f
 #define SHELL_LOG_MOST 500
-#define SHELL_SCENE 0
-#define SHELL_GAME 1
-#define SHELL_CODE 2
-#define SHELL_CONSOLE 3
+#define SHELL_DRAG_START 6.0f
+#define SHELL_GHOST_OFFSET 14.0f
+#define SHELL_CURSOR_ARROW 0
+#define SHELL_CURSOR_ACROSS 1
+#define SHELL_CURSOR_DOWN 2
 
 namespace workshop {
+
+	struct dock_drag {
+
+		int32_t view = DOCK_NONE;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		bool moving = false;
+
+	};
+
+	struct dock_place {
+
+		int32_t group = DOCK_NONE;
+		int32_t node = 0;
+		dock_box box;
+
+	};
 
 	struct scene_camera {
 
@@ -63,7 +80,12 @@ namespace workshop {
 		input::device_frame held;
 		scene_camera camera;
 		scene_drag drag;
-		int32_t middle = SHELL_SCENE;
+		dock_layout layout;
+		dock_drag dragging;
+		stock::list < dock_place > places;
+		stock::list < dock_place > building;
+		int32_t marked = DOCK_NONE;
+		int32_t cursor = SHELL_CURSOR_ARROW;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;
@@ -86,7 +108,23 @@ namespace workshop {
 
 	void shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer );
 
-	void shell_views ( shell& made );
+	int32_t shell_dock ( shell& made, int32_t part );
+
+	int32_t shell_group ( shell& made, int32_t group );
+
+	bool shell_drop_fine ( const shell& made, int32_t group, dock_side side );
+
+	void shell_view ( shell& made, int32_t view );
+
+	void shell_drag ( shell& made );
+
+	void shell_drop_marks ( shell& made );
+
+	bool shell_place_at ( const shell& made, float x, float y, dock_place& out );
+
+	void shell_places ( shell& made );
+
+	void shell_show ( shell& made, dock_view view );
 
 	void shell_bar ( shell& made );
 
