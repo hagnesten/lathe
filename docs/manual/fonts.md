@@ -40,6 +40,26 @@ if ( fonts::face_open ( fonts::view { bytes, size }, 0, font ) ) {
 
 `fonts::outline` holds steps (`MOVE`, `LINE`, `QUAD`, `CUBIC`) and their points in font units, Y up. TrueType glyphs give quadratic curves with implied on-curve points restored; CFF glyphs give cubic curves. `outline_extent` gives the exact bounds including curve extremes, `outline_area` the signed area, `outline_transform` applies a 2x3 placement, and `outline_flatten` turns curves into line points within a tolerance.
 
+## Rasterizing
+
+`src/fonts/raster/coverage` turns an outline into an 8-bit coverage bitmap. Each line of the flattened outline adds the exact signed area it encloses in every pixel it crosses to a buffer of cells, row by row; a running sum along each row then gives each pixel's covered fraction. Coverage is exact for polygons (a square on whole pixels is 255 inside and 0 outside, an edge through pixel centers gives 128), curves are flattened to within 0.05 pixels, and overlapping contours wound the same way count once while contours wound the other way cut holes.
+
+| Call | Does |
+| --- | --- |
+| `raster_glyph ( font, glyph, pixels_per_em, shift_x, work, out )` | Rasterizes one glyph at a size, moved right by `shift_x` pixels (0 to 1) for sub-pixel placement |
+| `raster_outline ( shape, scale, shift_x, work, out )` | The same for any outline in font units |
+| `raster_flat ( shape, width, height, work, out )` | The core: a flattened outline already in bitmap pixels, Y down |
+
+A `coverage` is the bitmap (`width`, `height`, `values` top row first) and where it goes: `left` and `top` are the pixel offset of its top-left corner from the pen on the baseline, Y down, so `top` is negative for glyphs above the baseline. The bitmap is the glyph's pixel box with one empty pixel all round. `raster_work` holds the scratch buffers so repeated calls allocate nothing new.
+
+## The glyph atlas
+
+`src/fonts/raster/atlas` keeps rasterized glyphs on square pages (1024 pixels by default) for the GPU. `atlas_glyph ( atlas, face_id, font, glyph, pixels_per_em, shift, entry )` returns where a glyph is, rasterizing and packing it the first time: the key is the face id, glyph, size in 1/64 pixel and the sub-pixel shift in quarters (`atlas_shift_of` picks it from a position's fraction), held in a `stock::lookup`. Glyphs are packed on shelves of similar height with a pixel of padding; a full page opens a new one, up to `pages_most`. Each page keeps the rectangle that changed since `atlas_clean`, so only that part is uploaded. Glyphs with no outline, such as a space, take no room.
+
+## Layout
+
+`src/fonts/text/layout` places text. `layout_text ( font, letters, amount, style, out )` reads UTF-8 and gives each character's glyph with its pen position: advances and `kern` pairs scaled to `style.size` pixels per em, the first baseline one ascender down, a new line for `\n` one line height (ascender, descender and line gap, times `line_spacing`) down, and, when `style.wrap` is set, whole words moved to the next line when they would run past it. `out` also gives the widest line, the line count and the height. Shaping with `GSUB` and `GPOS`, bidirectional text, alignment and carets come later.
+
 ## Safety
 
 Every offset and count is checked against the table it is in, and a bad table makes `face_open` or the glyph call fail rather than read outside the bytes. The tests feed truncated fonts at every length and fonts with random bytes changed.
@@ -51,3 +71,5 @@ Every offset and count is checked against the table it is in, and a bad table ma
 ## Tests
 
 `built_font_opens_with_its_metrics`, `built_font_gives_outlines_with_exact_areas`, `composite_glyphs_place_their_parts`, `kern_table_gives_pair_values`, `names_decode_to_utf8`, `cff_font_gives_the_same_outlines_as_glyf`, `cff_charstrings_handle_every_curve_operator`, `cmap_formats_six_thirteen_and_fourteen_map_codes`, `collections_open_each_face`, `truncated_fonts_never_read_outside`, `corrupted_fonts_never_crash`.
+
+Rasterizing, the atlas and layout: `raster_covers_whole_pixels_exactly`, `raster_splits_pixels_by_area`, `raster_fills_by_winding`, `raster_places_a_glyph_bitmap`, `atlas_packs_each_glyph_once`, `layout_places_glyphs_with_kerning_and_lines`.

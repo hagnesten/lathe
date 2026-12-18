@@ -90,7 +90,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Sprites: atlas pages, 9-slice and tiled sprites, custom materials | Not started |
 | Shapes: signed-distance boxes, ellipses, lines, outlines, gradients | Done |
 | Shapes: filled and stroked paths, texture fills | Not started |
-| Glyphs: atlas upload, coverage and distance-field text | Not started |
+| Glyphs: atlas upload and coverage text | Done |
+| Glyphs: distance-field text for scaled and 3D text | Not started |
 | Canvas: immediate drawing over the drawers | Not started |
 | `lathe --capture` | Not started |
 
@@ -99,10 +100,12 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Piece | State |
 | --- | --- |
 | Font reader: TrueType, CFF, collections, `cmap`, names, `kern` | Done |
-| Rasterizer: exact coverage, sub-pixel positions, distance fields | Not started |
-| Glyph atlas with changed rectangles | Not started |
+| Rasterizer: exact coverage, sub-pixel positions | Done |
+| Rasterizer: distance fields | Not started |
+| Glyph atlas with changed rectangles | Done |
 | Shaping step one: `GSUB`, `GPOS`, marks, fallback | Not started |
-| Layout: lines, alignment, carets, selection | Not started |
+| Layout: advances, kerning, new lines, word wrapping | Done |
+| Layout: alignment, carets, selection | Not started |
 | `lathe text` developer command | Not started |
 
 ## Stage 2

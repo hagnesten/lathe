@@ -19,6 +19,7 @@
 #include "tests/pads_tests/pads_tests.h"
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/printing_tests/printing_tests.h"
+#include "tests/raster_tests/raster_tests.h"
 #include "tests/reading_tests/reading_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/shade_checker_tests/shade_checker_tests.h"
@@ -31,6 +32,7 @@
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/sprites_tests/sprites_tests.h"
 #include "tests/stock_tests/stock_tests.h"
+#include "tests/text_tests/text_tests.h"
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
@@ -57,6 +59,7 @@ void tests::areas_add ( suite& into ) {
 	pads_tests ( into );
 	picture_tests ( into );
 	printing_tests ( into );
+	raster_tests ( into );
 	reading_tests ( into );
 	reflect_tokens_tests ( into );
 	shade_checker_tests ( into );
@@ -69,6 +72,7 @@ void tests::areas_add ( suite& into ) {
 	spawn_tests ( into );
 	sprites_tests ( into );
 	stock_tests ( into );
+	text_tests ( into );
 	threads_tests ( into );
 	window_tests ( into );
 	window_input_tests ( into );

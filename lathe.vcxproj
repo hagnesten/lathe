@@ -38,6 +38,9 @@
     <ClCompile Include="src\fonts\file\glyf\glyf.cpp" />
     <ClCompile Include="src\fonts\file\kern\kern.cpp" />
     <ClCompile Include="src\fonts\outline\path\path.cpp" />
+    <ClCompile Include="src\fonts\raster\atlas\atlas.cpp" />
+    <ClCompile Include="src\fonts\raster\coverage\coverage.cpp" />
+    <ClCompile Include="src\fonts\text\layout\layout.cpp" />
     <ClCompile Include="src\fonts\writing\builder\builder.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
     <ClCompile Include="src\gpu\drawing\drawing.cpp" />
@@ -60,6 +63,7 @@
     <ClCompile Include="src\gpu\vulkan\submit\submit.cpp" />
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
+    <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
@@ -153,6 +157,7 @@
     <ClCompile Include="src\stock\codecs\inflate\inflate.cpp" />
     <ClCompile Include="src\stock\codecs\match\match.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
+    <ClCompile Include="src\stock\containers\lookup\lookup.cpp" />
     <ClCompile Include="src\stock\containers\sorting\sorting.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
     <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
@@ -196,6 +201,7 @@
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
+    <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
@@ -211,6 +217,7 @@
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
+    <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
@@ -228,6 +235,9 @@
     <ClInclude Include="src\fonts\file\kern\kern.h" />
     <ClInclude Include="src\fonts\file\view\view.h" />
     <ClInclude Include="src\fonts\outline\path\path.h" />
+    <ClInclude Include="src\fonts\raster\atlas\atlas.h" />
+    <ClInclude Include="src\fonts\raster\coverage\coverage.h" />
+    <ClInclude Include="src\fonts\text\layout\layout.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
     <ClInclude Include="src\gpu\device\device.h" />
@@ -254,6 +264,7 @@
     <ClInclude Include="src\gpu\vulkan\table\table.h" />
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
+    <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
@@ -357,6 +368,7 @@
     <ClInclude Include="src\stock\codecs\match\match.h" />
     <ClInclude Include="src\stock\codecs\sha\sha.h" />
     <ClInclude Include="src\stock\containers\list\list.h" />
+    <ClInclude Include="src\stock\containers\lookup\lookup.h" />
     <ClInclude Include="src\stock\containers\sorting\sorting.h" />
     <ClInclude Include="src\stock\essentials\basics\basics.h" />
     <ClInclude Include="src\stock\essentials\bits\bits.h" />
@@ -406,6 +418,7 @@
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
+    <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
@@ -421,6 +434,7 @@
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
+    <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />

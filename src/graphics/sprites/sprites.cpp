@@ -47,18 +47,23 @@ constinit const char* const graphics::sprite_shader_source =
 	"\n"
 	"pixel float4 sprite_pixel ( sprite_to_pixel from ) {\n"
 	"\treturn sample ( sprite_page, sprite_filter, from.uv ) * from.tint;\n"
+	"}\n"
+	"\n"
+	"pixel float4 sprite_coverage_pixel ( sprite_to_pixel from ) {\n"
+	"\treturn float4 ( from.tint.rgb, from.tint.a * sample ( sprite_page, sprite_filter, from.uv ).r );\n"
 	"}";
 
-bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth ) {
+bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage ) {
 
 	drawer = sprite_drawer ( );
 	drawer.on = on;
 	drawer.y_down = y_down;
+	drawer.instances.name = coverage ? "glyph instances" : "sprite instances";
 
 	shade::result vertex_code;
 	shade::result pixel_code;
 
-	if ( !shaders_compile ( sprite_shader_source, "sprite_vertex", vertex_code, drawer.problem ) || !shaders_compile ( sprite_shader_source, "sprite_pixel", pixel_code, drawer.problem ) )
+	if ( !shaders_compile ( sprite_shader_source, "sprite_vertex", vertex_code, drawer.problem ) || !shaders_compile ( sprite_shader_source, coverage ? "sprite_coverage_pixel" : "sprite_pixel", pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };

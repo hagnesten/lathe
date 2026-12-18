@@ -1,6 +1,6 @@
 # Graphics
 
-`src/graphics` is the renderer. This page covers what exists: the frame graph, sprites and shapes. Glyphs and the canvas come next; [the design](../design/graphics.md) has the whole plan.
+`src/graphics` is the renderer. This page covers what exists: the frame graph, sprites, shapes and text. The canvas comes next; [the design](../design/graphics.md) has the whole plan.
 
 ## Frame graph
 
@@ -129,6 +129,28 @@ graphics::shapes_draw ( drawer, list, camera, 1.0f, 1.0f );
 
 Ellipses use the usual first-order distance (the distance to the unit circle divided by its gradient), which is exact for circles and close to the edge for ellipses, where it matters. Filled and stroked paths and texture fills come later.
 
+## Text
+
+`src/graphics/glyphs` draws laid-out text from `src/fonts`. A `glyph_drawer` owns a glyph atlas, one `R8_UNORM` texture per atlas page, and a sprite drawer in coverage mode, whose pixel shader uses the page's coverage as the alpha of the text color.
+
+```cpp
+graphics::glyph_drawer text;
+fonts::text_layout layout;
+fonts::text_style style;
+
+graphics::glyphs_begin ( text, device, gpu::format::RGBA8_SRGB );
+style.size = 16.0f;
+fonts::layout_text ( font, "Score 120", 9, style, layout );
+graphics::glyphs_add ( text, font, 1, style.size, layout, 20.0f, 20.0f, white, 0 );
+graphics::glyphs_upload ( text, list );
+gpu::pass_begin ( list, pass );
+graphics::glyphs_draw ( text, list, camera );
+```
+
+`glyphs_add ( drawer, font, face_id, size, layout, x, y, color, layer )` places the layout with its top-left at (x, y) in interface space (Y down). Each glyph's baseline is rounded to a whole pixel and its pen position to a quarter pixel; the quarter picks one of four sub-pixel renderings in the atlas, so text keeps its spacing without blurring its stems. Glyphs are rasterized the first time they are used; `glyphs_upload` copies each page's changed rectangle to its texture and must be recorded outside a render pass, before `glyphs_draw`. `face_id` tells faces apart in the atlas. `glyphs_clear` empties the requests for the next frame; the atlas stays.
+
+Distance-field pages for scaled and 3D text, shaping and the built-in font come later.
+
 ## Tests
 
 All run on the reference backend, so they need no GPU, except the ones that compare with Vulkan.
@@ -147,3 +169,5 @@ All run on the reference backend, so they need no GPU, except the ones that comp
 | `shape_helpers_place_lines_and_circles` | Line caps, circles and instance packing |
 | `shapes_resolve_edges_on_the_reference` | Sharp edges on whole pixels, half coverage on a pixel center, circles, rounded corners, outlines, round caps, a gradient and a turned box |
 | `shapes_match_vulkan` | The same shape scene on Vulkan and the reference within two steps |
+| `glyphs_draw_text_on_the_reference` | Glyph bars on exact pixels, kerning, half-covered edges from a half-pixel pen, a descender below the baseline |
+| `glyphs_match_vulkan` | The same text on Vulkan and the reference within one step |

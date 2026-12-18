@@ -25,7 +25,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Core runtime | 22 | 4 | 12 | 6 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
-| Import and export formats | 32 | 0 | 0 | 31 | 1 |
+| Import and export formats | 32 | 0 | 1 | 30 | 1 |
 | 2D | 32 | 0 | 1 | 31 | 0 |
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
@@ -40,7 +40,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Physics | 30 | 0 | 0 | 30 | 0 |
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
-| Interface | 28 | 0 | 1 | 27 | 0 |
+| Interface | 28 | 0 | 2 | 26 | 0 |
 | Input | 20 | 0 | 0 | 20 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 0 | 16 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 25 | 739 | 31 |
+| Total | 799 | 4 | 27 | 737 | 31 |
 
 ## Editor: shell and views
 
@@ -302,7 +302,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Sound files | WAV, AIFF, MP3, Ogg Vorbis | WAV, AIFF, FLAC, Ogg Vorbis, Opus | WAV, FLAC, Vorbis, Opus, MP3 and ADPCM; AIFF added (6.10, new for AIFF) | Missing | |
 | Tracker music | Tracker Modules: MOD, IT, S3M, XM | - | MOD, XM and IT; S3M added (6.10, new for S3M) | Missing | |
 | MIDI files | - | MIDI file import in Harmonix | MIDI with SF2 instruments (6.10) | Missing | |
-| Fonts | TTF, OTF | TTF, OTF | Own TrueType and OpenType reader (6.4, 6.17) | Missing | |
+| Fonts | TTF, OTF | TTF, OTF | Own TrueType and OpenType reader: TrueType, CFF and collections are read and rasterized with exact coverage; the import step and the OpenType layout tables are not (6.4, 6.17) | Partial | `built_font_opens_with_its_metrics`, `cff_font_gives_the_same_outlines_as_glyf`, `raster_places_a_glyph_bitmap` |
 | Terrain height images | RAW heightmap import and export | Heightmap import and export | 16-bit PNG and RAW height images in and out of terrain (6.5, new) | Missing | |
 | Point clouds | - | LiDAR Point Cloud Plugin | PLY, LAS and XYZ point clouds, drawn with the splat path (6.5, 6.17, new for LAS and XYZ) | Missing | |
 | Gaussian splats | - | - | Gaussian splat import and drawing (6.5) | Missing | |
@@ -735,7 +735,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Visual designer | UI Builder | UMG Designer | Interface designer with live data (6.12) | Missing | |
 | Data binding | Runtime data binding | UMG Viewmodel (MVVM) | Fields bound to components and resources (6.12) | Missing | |
 | Interface animation | USS transitions, Animator on UI | UMG Animations | Transitions and animations that land on whole pixels (6.12) | Missing | |
-| Text | TextCore, TextMeshPro | Text Block, Rich Text Block | Text with rich spans (6.12) | Missing | |
+| Text | TextCore, TextMeshPro | Text Block, Rich Text Block | Text with rich spans: plain text laid out with kerning and word wrap and drawn from a glyph atlas with sub-pixel placement is built; rich spans and shaping are not (6.12) | Partial | `layout_places_glyphs_with_kerning_and_lines`, `glyphs_draw_text_on_the_reference`, `glyphs_match_vulkan` |
 | Distance-field fonts | TextMeshPro SDF font assets | Distance field fonts | Distance-field and direct outline drawing (6.4) | Missing | |
 | Color emoji | Color emoji in TextCore | Emoji fonts | Color glyphs (6.4) | Missing | |
 | Text fields and IME | TextField, InputField | Editable Text, IME | Text fields with IME support (6.12, 6.1) | Missing | |
