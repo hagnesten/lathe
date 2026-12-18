@@ -58,7 +58,7 @@ lathe build <module> <files...> [--out folder] [--release] [--verbose] [--llvm f
 
 The folder is `build/modules/debug` by default and `build/modules/release` with `--release`. Paths are made absolute first, so the generated file can include the module's headers from anywhere.
 
-A module is built freestanding: `-ffreestanding -nostdinc -fno-exceptions -fno-rtti -fno-threadsafe-statics -mno-stack-arg-probe`, C++20, warnings on, `-O0 -g -gcodeview` for development or `-O2` with `--release`, and the SDK folder as the only include folder besides the module's own. The library is linked with `/dll /noentry /nodefaultlib`, so it imports nothing; the few functions the compiler may call by itself (`memset`, `memcpy`, `memmove`, `memcmp`, `_fltused`) are part of the generated file. Global variables must be set by constants: no code runs when a module loads except `lathe_module`, and game state belongs in the world.
+A module is built freestanding: `-ffreestanding -nostdinc -fno-exceptions -fno-rtti -fno-threadsafe-statics -mno-stack-arg-probe`, no fused multiply-add contraction (`-ffp-contract=off`, so a module's math gives the same bits on every build), C++20, warnings on, `-O0 -g -gcodeview` for development or `-O2` with `--release`, and the SDK folder as the only include folder besides the module's own. The library is linked with `/dll /noentry /nodefaultlib`, so it imports nothing; the few functions the compiler may call by itself (`memset`, `memcpy`, `memmove`, `memcmp`, `_fltused`) are part of the generated file. Global variables must be set by constants: no code runs when a module loads except `lathe_module`, and game state belongs in the world.
 
 ### Only what changed
 

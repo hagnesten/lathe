@@ -263,7 +263,7 @@ bool code::build_generate ( const build_request& asked, build_result& out, stock
 
 void code::build_compile_arguments ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out ) {
 
-	const char* fixed [ 15 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
+	const char* fixed [ 16 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-ffp-contract=off", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
 
 	out.clear ( );
 
