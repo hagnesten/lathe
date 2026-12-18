@@ -6,6 +6,8 @@
 
 `input::devices_sample ( window, pads, frame )` (`src/input/devices`) copies every key, mouse button and connected pad into a `device_frame` for one tick. Actions read only from frames, so a test builds frames by hand and no input is ever sent to the system.
 
+Pads come from XInput on Windows. On Linux every pad the kernel shows as an event device (`/dev/input/event*`) is read: Xbox, PlayStation, Switch and generic pads, wheels and flight sticks. A pad plugged in or pulled out while the game runs is seen at once, since Lathe watches `/dev/input`. Buttons are named by where they sit, so `south` is A on an Xbox pad and cross on a PlayStation pad, and `west` is X and square. Pads that offer force feedback rumble. The player needs read access to the pad's event device, which desktop Linux gives the signed-in user for game controllers; write access as well for rumble.
+
 ## Actions
 
 An action map (`input::action_map`) holds named contexts and actions. Each action is a button, an axis or a stick, with any number of bindings:

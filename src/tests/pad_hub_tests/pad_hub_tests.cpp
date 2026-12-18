@@ -205,11 +205,11 @@ void tests::pads_hub_opens_the_system_reader ( check& report ) {
 	os::pad_hub hub;
 	bool opened = os::pads_start ( hub );
 
-	report.expect ( !opened || hub.get_state != nullptr, "an opened reader can ask for state" );
+	report.expect ( !opened || hub.get_state != nullptr || hub.devices != nullptr, "an opened reader can ask for state" );
 	os::pads_poll ( hub, PAD_HUB_TEST_SECOND );
-	report.expect ( os::pads_connected ( hub ) >= 0 && os::pads_connected ( hub ) <= XINPUT_SLOTS, "and finds no more pads than there are slots" );
+	report.expect ( os::pads_connected ( hub ) >= 0 && os::pads_connected ( hub ) <= PAD_HUB_SEATS, "and finds no more pads than there are seats" );
 	os::pads_stop ( hub );
-	report.expect ( hub.library == nullptr, "stopping lets the library go" );
+	report.expect ( hub.library == nullptr && hub.devices == nullptr, "stopping lets the library and the devices go" );
 
 }
 

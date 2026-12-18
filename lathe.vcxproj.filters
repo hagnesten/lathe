@@ -670,6 +670,9 @@
     <Filter Include="src\os\devices\pads">
       <UniqueIdentifier>{5518366C-8B46-AEC5-1839-220DA97F56F1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\devices\pads\evdev">
+      <UniqueIdentifier>{A14BA901-4891-9913-7F58-50CA4DD99FDC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\devices\pads\generic">
       <UniqueIdentifier>{CC2A8427-FBE7-983C-02EA-B9D79682BB59}</UniqueIdentifier>
     </Filter>
@@ -1392,6 +1395,9 @@
     </Filter>
     <Filter Include="src\tests\ember_tests">
       <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\evdev_tests">
+      <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
@@ -2367,6 +2373,9 @@
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\devices\pads\evdev\evdev.cpp">
+      <Filter>src\os\devices\pads\evdev</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp">
       <Filter>src\os\devices\pads\generic</Filter>
     </ClCompile>
@@ -2912,6 +2921,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
       <Filter>src\tests\ember_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
+      <Filter>src\tests\evdev_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
@@ -3902,6 +3914,9 @@
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\devices\pads\evdev\evdev.h">
+      <Filter>src\os\devices\pads\evdev</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\pads\generic\generic.h">
       <Filter>src\os\devices\pads\generic</Filter>
     </ClInclude>
@@ -4519,6 +4534,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ember_tests\ember_tests.h">
       <Filter>src\tests\ember_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
+      <Filter>src\tests\evdev_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>

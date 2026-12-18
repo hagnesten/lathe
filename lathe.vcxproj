@@ -200,6 +200,7 @@
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp" />
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp" />
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp" />
+    <ClCompile Include="src\os\devices\pads\evdev\evdev.cpp" />
     <ClCompile Include="src\os\devices\pads\generic\generic.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_hub\pad_hub.cpp" />
     <ClCompile Include="src\os\devices\pads\pad_layout\pad_layout.cpp" />
@@ -382,6 +383,7 @@
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp" />
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
+    <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
@@ -713,6 +715,7 @@
     <ClInclude Include="src\navigation\meshes\mesh\mesh.h" />
     <ClInclude Include="src\navigation\meshes\queries\queries.h" />
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h" />
+    <ClInclude Include="src\os\devices\pads\evdev\evdev.h" />
     <ClInclude Include="src\os\devices\pads\generic\generic.h" />
     <ClInclude Include="src\os\devices\pads\pad_hub\pad_hub.h" />
     <ClInclude Include="src\os\devices\pads\pad_layout\pad_layout.h" />
@@ -919,6 +922,7 @@
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h" />
     <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
+    <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />

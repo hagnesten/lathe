@@ -3,7 +3,7 @@
 
 bool os::switch_is_pad ( uint16_t vendor, uint16_t product ) {
 
-	return vendor == SWITCH_VENDOR && ( product == SWITCH_PRO || product == SWITCH_JOYCON_LEFT || product == SWITCH_JOYCON_RIGHT );
+	return vendor == SWITCH_VENDOR && ( product == SWITCH_PRO_CONTROLLER || product == SWITCH_JOYCON_LEFT || product == SWITCH_JOYCON_RIGHT );
 
 }
 

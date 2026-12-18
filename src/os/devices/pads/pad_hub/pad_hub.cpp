@@ -1,10 +1,13 @@
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "os/process/library/library.h"
+#include "os/linux/pads/pads.h"
+#include "stock/memory/allocator/allocator.h"
 
 bool os::pads_start ( pad_hub& hub ) {
 
 	pads_stop ( hub );
 
+	bool devices = pads_devices_start ( hub );
 	const char* names [ 3 ] = { "xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll" };
 
 	for ( const char* name : names ) {
@@ -17,7 +20,7 @@ bool os::pads_start ( pad_hub& hub ) {
 	}
 
 	if ( !hub.library )
-		return false;
+		return devices;
 
 	hub.get_state = reinterpret_cast < xinput_get_state > ( library_find ( hub.library, "XInputGetState" ) );
 	hub.set_state = reinterpret_cast < xinput_set_state > ( library_find ( hub.library, "XInputSetState" ) );
@@ -26,9 +29,13 @@ bool os::pads_start ( pad_hub& hub ) {
 
 	if ( !hub.get_state ) {
 
-		pads_stop ( hub );
+		library_close ( hub.library );
+		hub.library = nullptr;
+		hub.set_state = nullptr;
+		hub.get_abilities = nullptr;
+		hub.get_battery = nullptr;
 
-		return false;
+		return devices;
 
 	}
 
@@ -40,7 +47,7 @@ void os::pads_stop ( pad_hub& hub ) {
 
 	for ( pad_seat& seat : hub.seats ) {
 
-		if ( seat.connected && seat.rumbling && hub.set_state ) {
+		if ( seat.connected && seat.rumbling && hub.set_state && seat.source < PAD_HUB_DEVICE_SOURCE ) {
 
 			xinput_motors still;
 
@@ -49,6 +56,8 @@ void os::pads_stop ( pad_hub& hub ) {
 		}
 
 	}
+
+	pads_devices_stop ( hub );
 
 	if ( hub.library )
 		library_close ( hub.library );
@@ -61,6 +70,8 @@ void os::pads_poll ( pad_hub& hub, int64_t now ) {
 
 	for ( pad_seat& seat : hub.seats )
 		seat.before = seat.now;
+
+	pads_devices_poll ( hub, now );
 
 	if ( !hub.get_state )
 		return;
@@ -76,7 +87,7 @@ void os::pads_poll ( pad_hub& hub, int64_t now ) {
 
 			xinput_battery battery;
 
-			if ( seat.connected && ( seat.info.features & PAD_FEATURE_BATTERY ) != 0 && hub.get_battery ( static_cast < uint32_t > ( seat.source ), XINPUT_GAMEPAD_BATTERY, &battery ) == 0 )
+			if ( seat.connected && seat.source < PAD_HUB_DEVICE_SOURCE && ( seat.info.features & PAD_FEATURE_BATTERY ) != 0 && hub.get_battery ( static_cast < uint32_t > ( seat.source ), XINPUT_GAMEPAD_BATTERY, &battery ) == 0 )
 				xinput_read_battery ( battery, seat.now );
 
 		}
@@ -189,12 +200,27 @@ int32_t os::pads_connected ( const pad_hub& hub ) {
 
 bool os::pads_rumble ( pad_hub& hub, int32_t seat, float low, float high, int64_t lasting, int64_t now ) {
 
-	if ( seat < 0 || seat >= PAD_HUB_SEATS || !hub.set_state )
+	if ( seat < 0 || seat >= PAD_HUB_SEATS )
 		return false;
 
 	pad_seat& one = hub.seats [ seat ];
 
 	if ( !one.connected || ( one.info.features & PAD_FEATURE_RUMBLE ) == 0 )
+		return false;
+
+	if ( one.source >= PAD_HUB_DEVICE_SOURCE ) {
+
+		if ( !pads_devices_rumble ( hub, one, low, high, lasting ) )
+			return false;
+
+		one.rumbling = low > 0.0f || high > 0.0f;
+		one.rumble_until = now + lasting;
+
+		return true;
+
+	}
+
+	if ( !hub.set_state )
 		return false;
 
 	xinput_motors motors = xinput_motors_for ( low, high );
@@ -222,3 +248,102 @@ bool os::pad_went_down ( const pad_seat& seat, pad_button which ) {
 	return seat.connected && pad_held ( seat.now, which ) && !pad_held ( seat.before, which );
 
 }
+
+#if defined ( _WIN32 )
+
+bool os::pads_devices_start ( pad_hub& hub ) {
+
+	return false;
+
+}
+
+void os::pads_devices_stop ( pad_hub& hub ) {
+
+}
+
+void os::pads_devices_poll ( pad_hub& hub, int64_t now ) {
+
+}
+
+bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting ) {
+
+	return false;
+
+}
+
+#elif defined ( __linux__ )
+
+bool os::pads_devices_start ( pad_hub& hub ) {
+
+	hub.devices = stock::create < pad_devices > ( stock::memory_tag::INPUT );
+
+	if ( !hub.devices )
+		return false;
+
+	linux_pad_watch ( *hub.devices, stock::text ( LINUX_INPUT_FOLDER ) );
+
+	return true;
+
+}
+
+void os::pads_devices_stop ( pad_hub& hub ) {
+
+	if ( !hub.devices )
+		return;
+
+	while ( !hub.devices->open.empty ( ) )
+		linux_pad_close ( hub, hub.devices->open.count ( ) - 1 );
+
+	linux_pad_unwatch ( *hub.devices );
+	stock::destroy ( hub.devices );
+	hub.devices = nullptr;
+
+}
+
+void os::pads_devices_poll ( pad_hub& hub, int64_t now ) {
+
+	if ( !hub.devices )
+		return;
+
+	pad_devices& devices = *hub.devices;
+
+	if ( devices.notify >= 0 )
+		linux_pad_notices ( devices );
+	else if ( !devices.searched_once || now - devices.searched >= PAD_HUB_SEARCH_EVERY )
+		devices.changed = true;
+
+	if ( devices.changed )
+		linux_pad_search ( hub, now );
+
+	for ( int32_t i = hub.devices->open.count ( ) - 1; i >= 0; i-- )
+		linux_pad_read ( hub, i );
+
+	for ( pad_device* device : hub.devices->open ) {
+
+		pad_seat* seat = pads_seat_for ( hub, device->source );
+
+		if ( seat && seat->rumbling && now >= seat->rumble_until ) {
+
+			linux_pad_rumble ( *device, 0.0f, 0.0f, 0 );
+			seat->rumbling = false;
+
+		}
+
+	}
+
+}
+
+bool os::pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting ) {
+
+	if ( !hub.devices )
+		return false;
+
+	for ( pad_device* device : hub.devices->open )
+		if ( device->source == seat.source )
+			return linux_pad_rumble ( *device, low, high, lasting );
+
+	return false;
+
+}
+
+#endif

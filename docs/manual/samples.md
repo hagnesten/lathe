@@ -20,7 +20,7 @@ You are an ember in a dark arena. Heat drains all the time; sparks give it back.
 | Esc | B | From the end of a run, back to the title |
 | F11 | | Full screen |
 
-Any XInput pad works, plugged in before or during play. The stick has a round dead zone of 0.22 and is scaled to full speed past it; the pad rumbles briefly when a drifter hits, softly on a new level, and longer when the ember goes out.
+Any XInput pad works on Windows, and any pad the kernel shows in `/dev/input` on Linux ([input.md](input.md#devices)), plugged in before or during play. The stick has a round dead zone of 0.22 and is scaled to full speed past it; the pad rumbles briefly when a drifter hits, softly on a new level, and longer when the ember goes out.
 
 ```
 lathe --play ember

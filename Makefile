@@ -206,6 +206,7 @@ SOURCES = \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
+	src/os/devices/pads/evdev/evdev.cpp \
 	src/os/devices/pads/generic/generic.cpp \
 	src/os/devices/pads/pad_hub/pad_hub.cpp \
 	src/os/devices/pads/pad_layout/pad_layout.cpp \
@@ -222,6 +223,7 @@ SOURCES = \
 	src/os/linux/elf/elf.cpp \
 	src/os/linux/files/files.cpp \
 	src/os/linux/kernel/kernel.cpp \
+	src/os/linux/pads/pads.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
@@ -391,6 +393,7 @@ SOURCES = \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/ember_live_tests/ember_live_tests.cpp \
 	src/tests/ember_tests/ember_tests.cpp \
+	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
@@ -722,6 +725,7 @@ HEADERS = \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
+	src/os/devices/pads/evdev/evdev.h \
 	src/os/devices/pads/generic/generic.h \
 	src/os/devices/pads/pad_hub/pad_hub.h \
 	src/os/devices/pads/pad_layout/pad_layout.h \
@@ -738,6 +742,7 @@ HEADERS = \
 	src/os/linux/elf/elf.h \
 	src/os/linux/files/files.h \
 	src/os/linux/kernel/kernel.h \
+	src/os/linux/pads/pads.h \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \
 	src/os/linux/window/window.h \
@@ -923,6 +928,7 @@ HEADERS = \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/ember_live_tests/ember_live_tests.h \
 	src/tests/ember_tests/ember_tests.h \
+	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/feeding_tests/feeding_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \

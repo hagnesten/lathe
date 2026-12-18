@@ -7,8 +7,11 @@
 #define PAD_HUB_SEATS 8
 #define PAD_HUB_SEARCH_EVERY 1000000000ll
 #define PAD_HUB_BATTERY_EVERY 5000000000ll
+#define PAD_HUB_DEVICE_SOURCE 1000
 
 namespace os {
+
+	struct pad_devices;
 
 	typedef uint32_t ( __stdcall *xinput_get_state ) ( uint32_t slot, xinput_report* out );
 
@@ -38,6 +41,7 @@ namespace os {
 		xinput_set_state set_state = nullptr;
 		xinput_get_abilities get_abilities = nullptr;
 		xinput_get_battery get_battery = nullptr;
+		pad_devices* devices = nullptr;
 		pad_seat seats [ PAD_HUB_SEATS ];
 		int64_t searched [ XINPUT_SLOTS ] = { };
 		bool searched_once [ XINPUT_SLOTS ] = { };
@@ -54,6 +58,14 @@ namespace os {
 	void pads_poll ( pad_hub& hub, int64_t now );
 
 	void pads_poll_xinput ( pad_hub& hub, int32_t slot, int64_t now );
+
+	bool pads_devices_start ( pad_hub& hub );
+
+	void pads_devices_stop ( pad_hub& hub );
+
+	void pads_devices_poll ( pad_hub& hub, int64_t now );
+
+	bool pads_devices_rumble ( pad_hub& hub, pad_seat& seat, float low, float high, int64_t lasting );
 
 	pad_seat* pads_seat_for ( pad_hub& hub, int32_t source );
 
