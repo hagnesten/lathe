@@ -7,6 +7,8 @@
 #include "stock/strings/utf/utf.h"
 #include "stock/essentials/basics/basics.h"
 
+#if defined ( _WIN32 )
+
 constinit os::sound_host_state os::sound_host_now;
 
 constinit const os::win32_notification_calls os::sound_watch_calls = { os::sound_watch_query, os::sound_watch_keep, os::sound_watch_drop, os::sound_watch_state_changed, os::sound_watch_added, os::sound_watch_removed, os::sound_watch_preferred_changed, os::sound_watch_property_changed };
@@ -772,3 +774,59 @@ uint32_t os::sound_notices ( sound_stream* stream ) {
 	return stream ? stream->notices.exchange ( 0 ) : 0;
 
 }
+
+#elif defined ( __linux__ )
+
+bool os::sound_devices ( sound_flow flow, stock::list < sound_device_facts >& found ) {
+
+	found.clear ( );
+
+	return true;
+
+}
+
+os::sound_stream* os::sound_open_output ( const char* device, int32_t period_frames, sound_fill fill, void* given ) {
+
+	return nullptr;
+
+}
+
+os::sound_stream* os::sound_open_input ( const char* device, int32_t period_frames, sound_take take, void* given ) {
+
+	return nullptr;
+
+}
+
+bool os::sound_start ( sound_stream* stream ) {
+
+	return false;
+
+}
+
+void os::sound_stop ( sound_stream* stream ) {
+
+}
+
+void os::sound_close ( sound_stream* stream ) {
+
+}
+
+os::sound_stream_facts os::sound_facts ( const sound_stream* stream ) {
+
+	return sound_stream_facts ( );
+
+}
+
+int64_t os::sound_latency ( const sound_stream* stream ) {
+
+	return 0;
+
+}
+
+uint32_t os::sound_notices ( sound_stream* stream ) {
+
+	return 0;
+
+}
+
+#endif

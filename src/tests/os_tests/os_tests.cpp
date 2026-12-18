@@ -4,9 +4,18 @@
 #include "os/process/library/library.h"
 #include "os/process/machine_lock/machine_lock.h"
 #include "os/process/control/control.h"
+#include "os/process/machine/machine.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::library_opens_and_finds_symbols ( check& report ) {
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "shared libraries on Linux wait for Lathe's own ELF loader" );
+
+		return;
+
+	}
 
 	void* library = os::library_open ( "kernel32.dll" );
 
@@ -69,11 +78,24 @@ void tests::clock_moves_forward ( check& report ) {
 
 }
 
+void tests::machine_facts_describe_this_computer ( check& report ) {
+
+	os::machine_facts facts = os::machine_read ( );
+
+	report.expect ( facts.system == os::system_now ( ), "the facts name the running system" );
+	report.expect ( stock::length ( os::system_name ( facts.system ) ) > 0, "the system has a name" );
+	report.same ( facts.cores, os::processor_count ( ), "the cores are the processors this program may use" );
+	report.expect ( facts.page_size >= 4096 && ( facts.page_size & ( facts.page_size - 1 ) ) == 0, "a page is a power of two of at least 4 KB" );
+	report.expect ( facts.memory >= 268435456ll, "there is at least 256 MB of memory" );
+
+}
+
 void tests::os_tests ( suite& into ) {
 
 	into.add ( "library_opens_and_finds_symbols", library_opens_and_finds_symbols );
 	into.add ( "machine_lock_takes_and_gives_back", machine_lock_takes_and_gives_back );
 	into.add ( "environment_sets_reads_and_clears", environment_sets_reads_and_clears );
 	into.add ( "clock_moves_forward", clock_moves_forward );
+	into.add ( "machine_facts_describe_this_computer", machine_facts_describe_this_computer );
 
 }

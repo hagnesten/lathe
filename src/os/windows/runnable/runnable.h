@@ -2,6 +2,8 @@
 
 #include "stock/essentials/integers/integers.h"
 
+#if defined ( _WIN32 )
+
 #define WIN32_PAGE_EXECUTE_READ 0x20u
 
 extern "C" {
@@ -11,3 +13,5 @@ extern "C" {
 	__declspec ( dllimport ) int32_t __stdcall FlushInstructionCache ( void* process, const void* at, size_t size );
 
 }
+
+#endif

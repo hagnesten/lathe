@@ -1,5 +1,8 @@
 #include "os/time/clock/clock.h"
 #include "os/windows/kernel/kernel.h"
+#include "os/linux/kernel/kernel.h"
+
+#if defined ( _WIN32 )
 
 int64_t os::clock_now ( ) {
 
@@ -65,3 +68,70 @@ void os::clock_rest_until ( int64_t deadline ) {
 		SwitchToThread ( );
 
 }
+
+#elif defined ( __linux__ )
+
+int64_t os::linux_clock_read ( int32_t clock ) {
+
+	linux_time now;
+
+	if ( !linux_process_now.clock_read || linux_process_now.clock_read ( clock, &now ) != 0 )
+		linux_call ( LINUX_CALL_CLOCK_GETTIME, clock, &now );
+
+	return linux_nanoseconds ( now );
+
+}
+
+int64_t os::clock_now ( ) {
+
+	return linux_clock_read ( LINUX_CLOCK_MONOTONIC );
+
+}
+
+int64_t os::calendar_now ( ) {
+
+	return linux_clock_read ( LINUX_CLOCK_REALTIME );
+
+}
+
+void os::clock_rest ( int64_t nanoseconds ) {
+
+	if ( nanoseconds <= 0 ) {
+
+		linux_call ( LINUX_CALL_SCHED_YIELD );
+
+		return;
+
+	}
+
+	linux_time span = linux_span ( nanoseconds );
+	int64_t result = linux_call ( LINUX_CALL_NANOSLEEP, &span, &span );
+
+	while ( result == -LINUX_EINTR )
+		result = linux_call ( LINUX_CALL_NANOSLEEP, &span, &span );
+
+}
+
+void os::clock_rest_until ( int64_t deadline ) {
+
+	int64_t left = deadline - clock_now ( );
+
+	if ( left <= 0 )
+		return;
+
+	if ( left > CLOCK_SPIN ) {
+
+		linux_time until = linux_span ( deadline - CLOCK_SPIN );
+		int64_t result = linux_call ( LINUX_CALL_CLOCK_NANOSLEEP, LINUX_CLOCK_MONOTONIC, LINUX_TIMER_ABSTIME, &until, nullptr );
+
+		while ( result == -LINUX_EINTR )
+			result = linux_call ( LINUX_CALL_CLOCK_NANOSLEEP, LINUX_CLOCK_MONOTONIC, LINUX_TIMER_ABSTIME, &until, nullptr );
+
+	}
+
+	while ( clock_now ( ) < deadline )
+		linux_call ( LINUX_CALL_SCHED_YIELD );
+
+}
+
+#endif

@@ -1,11 +1,140 @@
 #include "os/files/watching/watching.h"
 #include "os/windows/kernel/kernel.h"
 #include "os/windows/files/files.h"
+#include "os/linux/files/files.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
+
+os::folder_watch::~folder_watch ( ) {
+
+	stop ( );
+
+}
+
+bool os::folder_watch::watching ( ) const {
+
+	return state != nullptr;
+
+}
+
+int32_t os::folder_watch::find ( const stock::text& path ) const {
+
+	for ( int32_t i = 0; i < pending.count ( ); i++ )
+		if ( pending [ i ].event.change != watch_change::OVERFLOW && pending [ i ].event.path == path )
+			return i;
+
+	return -1;
+
+}
+
+void os::folder_watch::note ( watch_change change, const stock::text& path, int64_t now ) {
+
+	int32_t at = change == watch_change::OVERFLOW ? -1 : find ( path );
+
+	if ( at < 0 ) {
+
+		watch_pending made;
+
+		made.event.change = change;
+		made.event.path = path;
+		made.last = now;
+		pending.push ( stock::move ( made ) );
+
+		return;
+
+	}
+
+	watch_event& held = pending [ at ].event;
+
+	pending [ at ].last = now;
+
+	if ( held.change == watch_change::CREATED ) {
+
+		if ( change == watch_change::REMOVED )
+			pending.remove ( at );
+
+	} else if ( held.change == watch_change::RENAMED ) {
+
+		if ( change == watch_change::REMOVED ) {
+
+			held.change = watch_change::REMOVED;
+			held.path = stock::move ( held.old_path );
+			held.old_path = stock::text ( );
+
+		}
+
+	} else if ( held.change == watch_change::REMOVED ) {
+
+		held.change = change == watch_change::REMOVED ? watch_change::REMOVED : watch_change::CHANGED;
+
+	} else {
+
+		held.change = change == watch_change::REMOVED ? watch_change::REMOVED : watch_change::CHANGED;
+
+	}
+
+}
+
+void os::folder_watch::note_rename ( const stock::text& from, const stock::text& to, int64_t now ) {
+
+	int32_t at = find ( from );
+	stock::text origin = from;
+
+	if ( at >= 0 ) {
+
+		watch_change was = pending [ at ].event.change;
+
+		if ( was == watch_change::RENAMED )
+			origin = pending [ at ].event.old_path;
+
+		pending.remove ( at );
+
+		if ( was == watch_change::CREATED ) {
+
+			note ( watch_change::CREATED, to, now );
+
+			return;
+
+		}
+
+	}
+
+	if ( origin == to ) {
+
+		note ( watch_change::CHANGED, to, now );
+
+		return;
+
+	}
+
+	int32_t replaced = find ( to );
+
+	if ( replaced >= 0 )
+		pending.remove ( replaced );
+
+	watch_pending made;
+
+	made.event.change = watch_change::RENAMED;
+	made.event.path = to;
+	made.event.old_path = stock::move ( origin );
+	made.last = now;
+	pending.push ( stock::move ( made ) );
+
+}
+
+const char* os::watch_change_name ( watch_change change ) {
+
+	const char* names [ ] = { "created", "changed", "removed", "renamed", "overflow" };
+	int32_t which = static_cast < int32_t > ( change );
+
+	return which >= 0 && which < 5 ? names [ which ] : "unknown";
+
+}
+
+#if defined ( _WIN32 )
 
 os::file_error os::watch_arm ( watch_state& state ) {
 
@@ -21,12 +150,6 @@ os::file_error os::watch_arm ( watch_state& state ) {
 	state.reading = true;
 
 	return file_error::NONE;
-
-}
-
-os::folder_watch::~folder_watch ( ) {
-
-	stop ( );
 
 }
 
@@ -212,122 +335,118 @@ void os::folder_watch::stop ( ) {
 
 }
 
-bool os::folder_watch::watching ( ) const {
+#elif defined ( __linux__ )
 
-	return state != nullptr;
+os::file_error os::folder_watch::start ( const stock::text& path ) {
+
+	stop ( );
+
+	file_error bad = linux_path ( path );
+	file_facts facts;
+
+	if ( bad == file_error::NONE )
+		bad = linux_look ( LINUX_AT_HERE, path.get ( ), facts );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	if ( !facts.folder )
+		return file_error::NOT_FOLDER;
+
+	int64_t notify = linux_call ( LINUX_CALL_INOTIFY_INIT1, LINUX_IN_NONBLOCK | LINUX_IN_CLOEXEC );
+
+	if ( linux_failed ( notify ) )
+		return linux_file_error ( notify );
+
+	state = stock::construct < watch_state > ( stock::allocate ( sizeof ( watch_state ), stock::memory_tag::FILES ) );
+	state->notify = static_cast < int32_t > ( notify );
+	state->buffer = static_cast < uint8_t* > ( stock::allocate ( WATCHING_BUFFER, stock::memory_tag::FILES ) );
+	root = path;
+
+	bad = linux_watch_add ( *state, root, stock::text ( ), false, *this, clock_now ( ) );
+
+	if ( bad != file_error::NONE )
+		stop ( );
+
+	return bad;
 
 }
 
-int32_t os::folder_watch::find ( const stock::text& path ) const {
+os::file_error os::folder_watch::poll ( stock::list < watch_event >& out ) {
 
-	for ( int32_t i = 0; i < pending.count ( ); i++ )
-		if ( pending [ i ].event.change != watch_change::OVERFLOW && pending [ i ].event.path == path )
-			return i;
+	if ( !state )
+		return file_error::CLOSED;
 
-	return -1;
+	int64_t now = clock_now ( );
+	file_error failed = file_error::NONE;
 
-}
+	for ( ;; ) {
 
-void os::folder_watch::note ( watch_change change, const stock::text& path, int64_t now ) {
+		int64_t got = linux_call ( LINUX_CALL_READ, state->notify, state->buffer, WATCHING_BUFFER );
 
-	int32_t at = change == watch_change::OVERFLOW ? -1 : find ( path );
+		if ( got == -LINUX_EINTR )
+			continue;
 
-	if ( at < 0 ) {
+		if ( got == -LINUX_EAGAIN || got == 0 )
+			break;
 
-		watch_pending made;
+		if ( linux_failed ( got ) ) {
 
-		made.event.change = change;
-		made.event.path = path;
-		made.last = now;
-		pending.push ( stock::move ( made ) );
+			failed = linux_file_error ( got );
 
-		return;
-
-	}
-
-	watch_event& held = pending [ at ].event;
-
-	pending [ at ].last = now;
-
-	if ( held.change == watch_change::CREATED ) {
-
-		if ( change == watch_change::REMOVED )
-			pending.remove ( at );
-
-	} else if ( held.change == watch_change::RENAMED ) {
-
-		if ( change == watch_change::REMOVED ) {
-
-			held.change = watch_change::REMOVED;
-			held.path = stock::move ( held.old_path );
-			held.old_path = stock::text ( );
+			break;
 
 		}
 
-	} else if ( held.change == watch_change::REMOVED ) {
+		for ( int64_t at = 0; at + static_cast < int64_t > ( sizeof ( linux_notify ) ) <= got; ) {
 
-		held.change = change == watch_change::REMOVED ? watch_change::REMOVED : watch_change::CHANGED;
+			const linux_notify* record = reinterpret_cast < const linux_notify* > ( state->buffer + at );
 
-	} else {
-
-		held.change = change == watch_change::REMOVED ? watch_change::REMOVED : watch_change::CHANGED;
-
-	}
-
-}
-
-void os::folder_watch::note_rename ( const stock::text& from, const stock::text& to, int64_t now ) {
-
-	int32_t at = find ( from );
-	stock::text origin = from;
-
-	if ( at >= 0 ) {
-
-		watch_change was = pending [ at ].event.change;
-
-		if ( was == watch_change::RENAMED )
-			origin = pending [ at ].event.old_path;
-
-		pending.remove ( at );
-
-		if ( was == watch_change::CREATED ) {
-
-			note ( watch_change::CREATED, to, now );
-
-			return;
+			linux_watch_event ( *this, *record, reinterpret_cast < const char* > ( record + 1 ), now );
+			at += static_cast < int64_t > ( sizeof ( linux_notify ) ) + record->length;
 
 		}
 
 	}
 
-	if ( origin == to ) {
+	linux_watch_flush ( *this, now );
 
-		note ( watch_change::CHANGED, to, now );
+	for ( int32_t i = 0; i < pending.count ( ); ) {
 
-		return;
+		if ( now - pending [ i ].last >= settle ) {
+
+			out.push ( stock::move ( pending [ i ].event ) );
+			pending.remove ( i );
+
+		} else {
+
+			i++;
+
+		}
 
 	}
 
-	int32_t replaced = find ( to );
-
-	if ( replaced >= 0 )
-		pending.remove ( replaced );
-
-	watch_pending made;
-
-	made.event.change = watch_change::RENAMED;
-	made.event.path = to;
-	made.event.old_path = stock::move ( origin );
-	made.last = now;
-	pending.push ( stock::move ( made ) );
+	return failed;
 
 }
 
-const char* os::watch_change_name ( watch_change change ) {
+void os::folder_watch::stop ( ) {
 
-	const char* names [ ] = { "created", "changed", "removed", "renamed", "overflow" };
-	int32_t which = static_cast < int32_t > ( change );
+	if ( state ) {
 
-	return which >= 0 && which < 5 ? names [ which ] : "unknown";
+		if ( state->notify >= 0 )
+			linux_call ( LINUX_CALL_CLOSE, state->notify );
+
+		stock::release ( state->buffer );
+		stock::destruct ( state );
+		stock::release ( state );
+
+	}
+
+	state = nullptr;
+	root = stock::text ( );
+	pending.clear ( );
 
 }
+
+#endif

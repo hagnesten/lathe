@@ -74,6 +74,8 @@ const char* os::key_name ( key of ) {
 
 }
 
+#if defined ( _WIN32 )
+
 stock::text os::key_label ( key of ) {
 
 	uint32_t code = key_code ( of );
@@ -95,3 +97,13 @@ stock::text os::key_label ( key of ) {
 	return stock::text ( bytes, stock::utf8_write ( letter, bytes ) );
 
 }
+
+#elif defined ( __linux__ )
+
+stock::text os::key_label ( key of ) {
+
+	return stock::text ( key_name ( of ) );
+
+}
+
+#endif

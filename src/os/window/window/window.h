@@ -132,6 +132,8 @@ namespace os {
 
 	window_native window_native_handle ( const window* of );
 
+	bool window_system_available ( );
+
 	bool window_system_begin ( );
 
 	void window_system_end ( );

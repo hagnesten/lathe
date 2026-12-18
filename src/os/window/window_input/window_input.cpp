@@ -28,6 +28,154 @@ bool os::mouse_down ( const window* on, mouse_button which ) {
 
 }
 
+void os::window_capture_mouse ( window* on, bool capture ) {
+
+	if ( !on )
+		return;
+
+	on->input.capture_wanted = capture;
+	window_register_raw ( on, capture );
+	window_apply_capture ( on );
+
+}
+
+void os::window_note_key ( window* on, key which, bool down, uint32_t code ) {
+
+	bool* held = on->input.keys + static_cast < int32_t > ( which );
+	bool was = *held;
+
+	if ( !down && !was ) {
+
+		if ( which != key::PRINT_SCREEN )
+			return;
+
+		window_note_key ( on, which, true, code );
+
+	}
+
+	*held = down;
+
+	event made = event_make ( on, down ? event_kind::KEY_DOWN : event_kind::KEY_UP );
+
+	made.pressed = which;
+	made.repeat = down && was;
+	made.code = code;
+	made.modifiers = window_modifiers_now ( on );
+	event_push ( made );
+
+}
+
+void os::window_note_unit ( window* on, uint32_t unit ) {
+
+	uint32_t pending = on->input.high_surrogate;
+
+	if ( unit >= 0xD800u && unit <= 0xDBFFu ) {
+
+		if ( pending )
+			window_note_code_point ( on, UTF_REPLACEMENT );
+
+		on->input.high_surrogate = unit;
+
+		return;
+
+	}
+
+	on->input.high_surrogate = 0;
+
+	if ( unit >= 0xDC00u && unit <= 0xDFFFu ) {
+
+		window_note_code_point ( on, pending ? 0x10000u + ( ( pending - 0xD800u ) << 10 ) + ( unit - 0xDC00u ) : UTF_REPLACEMENT );
+
+		return;
+
+	}
+
+	if ( pending )
+		window_note_code_point ( on, UTF_REPLACEMENT );
+
+	window_note_code_point ( on, unit );
+
+}
+
+void os::window_note_code_point ( window* on, uint32_t code ) {
+
+	if ( code < 0x20u || code == 0x7Fu || ( code >= 0x80u && code <= 0x9Fu ) || code > 0x10FFFFu || ( code >= 0xD800u && code <= 0xDFFFu ) )
+		return;
+
+	event made = event_make ( on, event_kind::TEXT );
+	char letters [ 4 ] = { };
+	int32_t size = stock::utf8_write ( code, letters );
+
+	made.code = code;
+	made.modifiers = window_modifiers_now ( on );
+	event_keep ( made, letters, size );
+	event_push ( made );
+
+}
+
+void os::window_note_mouse_left ( window* on ) {
+
+	if ( !on->input.mouse_inside )
+		return;
+
+	on->input.mouse_inside = false;
+
+	event made = event_make ( on, event_kind::MOUSE_LEFT );
+
+	made.x = on->input.mouse_x;
+	made.y = on->input.mouse_y;
+	event_push ( made );
+
+}
+
+void os::window_note_wheel ( window* on, float steps_x, float steps_y, int32_t x, int32_t y ) {
+
+	on->input.wheel_x += steps_x;
+	on->input.wheel_y += steps_y;
+
+	event made = event_make ( on, event_kind::MOUSE_WHEEL );
+
+	made.delta_x = steps_x;
+	made.delta_y = steps_y;
+	made.x = x;
+	made.y = y;
+	made.modifiers = window_modifiers_now ( on );
+	event_push ( made );
+
+}
+
+void os::window_note_motion ( window* on, int32_t delta_x, int32_t delta_y ) {
+
+	if ( delta_x == 0 && delta_y == 0 )
+		return;
+
+	on->input.motion_x += delta_x;
+	on->input.motion_y += delta_y;
+
+	event made = event_make ( on, event_kind::MOUSE_MOTION );
+
+	made.delta_x = static_cast < float > ( delta_x );
+	made.delta_y = static_cast < float > ( delta_y );
+	event_push ( made );
+
+}
+
+void os::window_release_input ( window* on ) {
+
+	for ( int32_t i = 1; i < static_cast < int32_t > ( key::COUNT ); i++ )
+		if ( on->input.keys [ i ] )
+			window_note_key ( on, static_cast < key > ( i ), false, key_code ( static_cast < key > ( i ) ) );
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( mouse_button::COUNT ); i++ )
+		if ( on->input.buttons & ( 1u << i ) )
+			window_note_button ( on, static_cast < mouse_button > ( i ), false, on->input.mouse_x, on->input.mouse_y );
+
+	on->input.high_surrogate = 0;
+
+}
+
+#if defined ( _WIN32 )
+
 uint32_t os::window_modifiers_now ( const window* on ) {
 
 	const bool* keys = on->input.keys;
@@ -52,17 +200,6 @@ uint32_t os::window_modifiers_now ( const window* on ) {
 		made |= WINDOW_MODIFIER_NUM_LOCK;
 
 	return made;
-
-}
-
-void os::window_capture_mouse ( window* on, bool capture ) {
-
-	if ( !on )
-		return;
-
-	on->input.capture_wanted = capture;
-	window_register_raw ( on, capture );
-	window_apply_capture ( on );
 
 }
 
@@ -319,80 +456,6 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 
 }
 
-void os::window_note_key ( window* on, key which, bool down, uint32_t code ) {
-
-	bool* held = on->input.keys + static_cast < int32_t > ( which );
-	bool was = *held;
-
-	if ( !down && !was ) {
-
-		if ( which != key::PRINT_SCREEN )
-			return;
-
-		window_note_key ( on, which, true, code );
-
-	}
-
-	*held = down;
-
-	event made = event_make ( on, down ? event_kind::KEY_DOWN : event_kind::KEY_UP );
-
-	made.pressed = which;
-	made.repeat = down && was;
-	made.code = code;
-	made.modifiers = window_modifiers_now ( on );
-	event_push ( made );
-
-}
-
-void os::window_note_unit ( window* on, uint32_t unit ) {
-
-	uint32_t pending = on->input.high_surrogate;
-
-	if ( unit >= 0xD800u && unit <= 0xDBFFu ) {
-
-		if ( pending )
-			window_note_code_point ( on, UTF_REPLACEMENT );
-
-		on->input.high_surrogate = unit;
-
-		return;
-
-	}
-
-	on->input.high_surrogate = 0;
-
-	if ( unit >= 0xDC00u && unit <= 0xDFFFu ) {
-
-		window_note_code_point ( on, pending ? 0x10000u + ( ( pending - 0xD800u ) << 10 ) + ( unit - 0xDC00u ) : UTF_REPLACEMENT );
-
-		return;
-
-	}
-
-	if ( pending )
-		window_note_code_point ( on, UTF_REPLACEMENT );
-
-	window_note_code_point ( on, unit );
-
-}
-
-void os::window_note_code_point ( window* on, uint32_t code ) {
-
-	if ( code < 0x20u || code == 0x7Fu || ( code >= 0x80u && code <= 0x9Fu ) || code > 0x10FFFFu || ( code >= 0xD800u && code <= 0xDFFFu ) )
-		return;
-
-	event made = event_make ( on, event_kind::TEXT );
-	char letters [ 4 ] = { };
-	int32_t size = stock::utf8_write ( code, letters );
-
-	made.code = code;
-	made.modifiers = window_modifiers_now ( on );
-	event_keep ( made, letters, size );
-	event_push ( made );
-
-}
-
 stock::text os::window_composition_text ( void* context, uint32_t which ) {
 
 	int32_t bytes = ImmGetCompositionStringW ( context, which, nullptr, 0 );
@@ -503,21 +566,6 @@ void os::window_note_mouse_move ( window* on, int32_t x, int32_t y ) {
 
 }
 
-void os::window_note_mouse_left ( window* on ) {
-
-	if ( !on->input.mouse_inside )
-		return;
-
-	on->input.mouse_inside = false;
-
-	event made = event_make ( on, event_kind::MOUSE_LEFT );
-
-	made.x = on->input.mouse_x;
-	made.y = on->input.mouse_y;
-	event_push ( made );
-
-}
-
 void os::window_note_button ( window* on, mouse_button which, bool down, int32_t x, int32_t y ) {
 
 	uint32_t bit = 1u << static_cast < uint32_t > ( which );
@@ -541,38 +589,6 @@ void os::window_note_button ( window* on, mouse_button which, bool down, int32_t
 	made.x = x;
 	made.y = y;
 	made.modifiers = window_modifiers_now ( on );
-	event_push ( made );
-
-}
-
-void os::window_note_wheel ( window* on, float steps_x, float steps_y, int32_t x, int32_t y ) {
-
-	on->input.wheel_x += steps_x;
-	on->input.wheel_y += steps_y;
-
-	event made = event_make ( on, event_kind::MOUSE_WHEEL );
-
-	made.delta_x = steps_x;
-	made.delta_y = steps_y;
-	made.x = x;
-	made.y = y;
-	made.modifiers = window_modifiers_now ( on );
-	event_push ( made );
-
-}
-
-void os::window_note_motion ( window* on, int32_t delta_x, int32_t delta_y ) {
-
-	if ( delta_x == 0 && delta_y == 0 )
-		return;
-
-	on->input.motion_x += delta_x;
-	on->input.motion_y += delta_y;
-
-	event made = event_make ( on, event_kind::MOUSE_MOTION );
-
-	made.delta_x = static_cast < float > ( delta_x );
-	made.delta_y = static_cast < float > ( delta_y );
 	event_push ( made );
 
 }
@@ -645,20 +661,6 @@ void os::window_note_files ( window* on, void* drop ) {
 
 }
 
-void os::window_release_input ( window* on ) {
-
-	for ( int32_t i = 1; i < static_cast < int32_t > ( key::COUNT ); i++ )
-		if ( on->input.keys [ i ] )
-			window_note_key ( on, static_cast < key > ( i ), false, key_code ( static_cast < key > ( i ) ) );
-
-	for ( int32_t i = 0; i < static_cast < int32_t > ( mouse_button::COUNT ); i++ )
-		if ( on->input.buttons & ( 1u << i ) )
-			window_note_button ( on, static_cast < mouse_button > ( i ), false, on->input.mouse_x, on->input.mouse_y );
-
-	on->input.high_surrogate = 0;
-
-}
-
 void os::window_apply_capture ( window* on ) {
 
 	bool should = on->input.capture_wanted && on->focused && !on->minimized;
@@ -722,3 +724,146 @@ void os::window_input_frame ( window* on ) {
 		window_note_key ( on, key::SHIFT_RIGHT, false, key_code ( key::SHIFT_RIGHT ) );
 
 }
+
+#elif defined ( __linux__ )
+
+uint32_t os::window_modifiers_now ( const window* on ) {
+
+	const bool* keys = on->input.keys;
+	uint32_t made = 0;
+
+	if ( keys [ static_cast < int32_t > ( key::SHIFT_LEFT ) ] || keys [ static_cast < int32_t > ( key::SHIFT_RIGHT ) ] )
+		made |= WINDOW_MODIFIER_SHIFT;
+
+	if ( keys [ static_cast < int32_t > ( key::CONTROL_LEFT ) ] || keys [ static_cast < int32_t > ( key::CONTROL_RIGHT ) ] )
+		made |= WINDOW_MODIFIER_CONTROL;
+
+	if ( keys [ static_cast < int32_t > ( key::ALT_LEFT ) ] || keys [ static_cast < int32_t > ( key::ALT_RIGHT ) ] )
+		made |= WINDOW_MODIFIER_ALT;
+
+	if ( keys [ static_cast < int32_t > ( key::META_LEFT ) ] || keys [ static_cast < int32_t > ( key::META_RIGHT ) ] )
+		made |= WINDOW_MODIFIER_META;
+
+	return made;
+
+}
+
+void os::window_text_input ( window* on, bool enabled ) {
+
+	if ( on )
+		on->input.text_enabled = enabled;
+
+}
+
+void os::window_text_area ( window* on, int32_t x, int32_t y, int32_t width, int32_t height ) {
+
+}
+
+bool os::window_alt_graph_follows ( window* on, uint32_t message ) {
+
+	return false;
+
+}
+
+bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, intptr_t lparam, intptr_t& result ) {
+
+	result = 0;
+
+	return false;
+
+}
+
+stock::text os::window_composition_text ( void* context, uint32_t which ) {
+
+	return stock::text ( );
+
+}
+
+void os::window_note_composition ( window* on, intptr_t flags ) {
+
+}
+
+void os::window_note_mouse_move ( window* on, int32_t x, int32_t y ) {
+
+	bool moved = x != on->input.mouse_x || y != on->input.mouse_y;
+
+	on->input.mouse_x = x;
+	on->input.mouse_y = y;
+
+	if ( !on->input.mouse_inside ) {
+
+		on->input.mouse_inside = true;
+
+		event entered = event_make ( on, event_kind::MOUSE_ENTERED );
+
+		entered.x = x;
+		entered.y = y;
+		event_push ( entered );
+
+	}
+
+	if ( !moved )
+		return;
+
+	event made = event_make ( on, event_kind::MOUSE_MOVED );
+
+	made.x = x;
+	made.y = y;
+	made.modifiers = window_modifiers_now ( on );
+	event_push ( made );
+
+}
+
+void os::window_note_button ( window* on, mouse_button which, bool down, int32_t x, int32_t y ) {
+
+	uint32_t bit = 1u << static_cast < uint32_t > ( which );
+	uint32_t before = on->input.buttons;
+
+	if ( !down && !( before & bit ) )
+		return;
+
+	on->input.buttons = down ? before | bit : before & ~bit;
+	on->input.mouse_x = x;
+	on->input.mouse_y = y;
+
+	event made = event_make ( on, down ? event_kind::MOUSE_DOWN : event_kind::MOUSE_UP );
+
+	made.button = which;
+	made.x = x;
+	made.y = y;
+	made.modifiers = window_modifiers_now ( on );
+	event_push ( made );
+
+}
+
+void os::window_note_raw ( window* on, intptr_t raw ) {
+
+}
+
+void os::window_note_files ( window* on, void* drop ) {
+
+}
+
+void os::window_apply_capture ( window* on ) {
+
+	on->input.capture_applied = on->input.capture_wanted && on->focused && !on->minimized;
+
+}
+
+void os::window_register_raw ( window* on, bool wanted ) {
+
+	on->input.raw_registered = wanted;
+	on->input.raw_absolute = false;
+
+}
+
+void os::window_input_frame ( window* on ) {
+
+	on->input.wheel_x = 0.0f;
+	on->input.wheel_y = 0.0f;
+	on->input.motion_x = 0;
+	on->input.motion_y = 0;
+
+}
+
+#endif

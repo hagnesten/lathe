@@ -1,10 +1,59 @@
 #include "os/window/clipboard/clipboard.h"
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
+#include "os/linux/window/window.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/memory/bytes/bytes.h"
+
+stock::text os::clipboard_from_wide ( const wchar_t* letters, int32_t amount ) {
+
+	if ( !letters || amount <= 0 )
+		return stock::text ( );
+
+	stock::text whole = stock::narrow ( letters, amount );
+	stock::writer kept;
+
+	for ( int32_t i = 0; i < whole.size ( ); i++ ) {
+
+		char letter = whole [ i ];
+
+		if ( letter == 0 || ( letter == '\r' && i + 1 < whole.size ( ) && whole [ i + 1 ] == '\n' ) )
+			continue;
+
+		kept.letter ( letter == '\r' ? '\n' : letter );
+
+	}
+
+	return stock::text ( kept.get ( ), kept.size ( ) );
+
+}
+
+void os::clipboard_to_wide ( const stock::text& words, stock::list < wchar_t >& out ) {
+
+	stock::list < wchar_t > wide;
+
+	stock::widen ( words.get ( ), words.size ( ), wide );
+	out.clear ( );
+
+	for ( int32_t i = 0; i < wide.count ( ); i++ ) {
+
+		if ( wide [ i ] == 0 )
+			break;
+
+		if ( wide [ i ] == L'\n' && ( i == 0 || wide [ i - 1 ] != L'\r' ) )
+			out.push ( L'\r' );
+
+		out.push ( wide [ i ] );
+
+	}
+
+	out.push ( 0 );
+
+}
+
+#if defined ( _WIN32 )
 
 bool os::clipboard_open ( const window* owner ) {
 
@@ -92,48 +141,63 @@ bool os::clipboard_write ( const window* owner, const stock::text& words ) {
 
 }
 
-stock::text os::clipboard_from_wide ( const wchar_t* letters, int32_t amount ) {
+#elif defined ( __linux__ )
 
-	if ( !letters || amount <= 0 )
-		return stock::text ( );
+constinit os::linux_clipboard os::linux_clipboard_now;
 
-	stock::text whole = stock::narrow ( letters, amount );
-	stock::writer kept;
+bool os::clipboard_open ( const window* owner ) {
 
-	for ( int32_t i = 0; i < whole.size ( ); i++ ) {
-
-		char letter = whole [ i ];
-
-		if ( letter == 0 || ( letter == '\r' && i + 1 < whole.size ( ) && whole [ i + 1 ] == '\n' ) )
-			continue;
-
-		kept.letter ( letter == '\r' ? '\n' : letter );
-
-	}
-
-	return stock::text ( kept.get ( ), kept.size ( ) );
+	return true;
 
 }
 
-void os::clipboard_to_wide ( const stock::text& words, stock::list < wchar_t >& out ) {
+bool os::clipboard_read ( const window* owner, stock::text& out ) {
 
-	stock::list < wchar_t > wide;
+	stock::spin_hold hold ( linux_clipboard_now.lock );
 
-	stock::widen ( words.get ( ), words.size ( ), wide );
-	out.clear ( );
+	out = stock::text ( );
 
-	for ( int32_t i = 0; i < wide.count ( ); i++ ) {
+	if ( !linux_clipboard_now.held )
+		return false;
 
-		if ( wide [ i ] == 0 )
-			break;
+	out = stock::text ( linux_clipboard_now.block, static_cast < int32_t > ( linux_clipboard_now.size ) );
 
-		if ( wide [ i ] == L'\n' && ( i == 0 || wide [ i - 1 ] != L'\r' ) )
-			out.push ( L'\r' );
+	return true;
 
-		out.push ( wide [ i ] );
+}
+
+bool os::clipboard_write ( const window* owner, const stock::text& words ) {
+
+	stock::spin_hold hold ( linux_clipboard_now.lock );
+	linux_clipboard& now = linux_clipboard_now;
+	int64_t size = 0;
+
+	while ( size < words.size ( ) && words [ static_cast < int32_t > ( size ) ] != 0 )
+		size++;
+
+	if ( size + 1 > now.room ) {
+
+		int64_t room = ( size + 1 + 4095 ) & ~4095ll;
+		char* block = static_cast < char* > ( linux_map ( nullptr, room, LINUX_PROT_READ | LINUX_PROT_WRITE, LINUX_MAP_PRIVATE | LINUX_MAP_ANONYMOUS, -1, 0 ) );
+
+		if ( !block )
+			return false;
+
+		if ( now.block )
+			linux_call ( LINUX_CALL_MUNMAP, now.block, now.room );
+
+		now.block = block;
+		now.room = room;
 
 	}
 
-	out.push ( 0 );
+	stock::bytes_copy ( now.block, words.get ( ), size );
+	now.block [ size ] = 0;
+	now.size = size;
+	now.held = true;
+
+	return true;
 
 }
+
+#endif

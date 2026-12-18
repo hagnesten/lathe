@@ -2,6 +2,7 @@
 #include "os/process/console/console.h"
 #include "os/process/control/control.h"
 #include "os/process/environment/environment.h"
+#include "os/process/machine/machine.h"
 #include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
 #include "stock/codecs/hex/hex.h"
@@ -305,7 +306,7 @@ void tests::spawn_passes_the_folder_and_environment ( check& report ) {
 		asked.arguments.push ( "LATHE_SPAWN_ADDED" );
 		asked.arguments.push ( kept.take ( ) );
 		asked.environment_mode = kinds [ i ];
-		asked.environment.push ( "lathe_spawn_added=caf\xC3\xA9" );
+		asked.environment.push ( os::system_now ( ) == os::system_kind::WINDOWS ? "lathe_spawn_added=caf\xC3\xA9" : "LATHE_SPAWN_ADDED=caf\xC3\xA9" );
 
 		if ( i == 3 )
 			asked.environment.push ( kept.take ( ) );

@@ -1,6 +1,9 @@
 #include "os/process/library/library.h"
 #include "os/windows/kernel/kernel.h"
+#include "os/linux/kernel/kernel.h"
 #include "stock/strings/utf/utf.h"
+
+#if defined ( _WIN32 )
 
 void* os::library_open ( const char* name ) {
 
@@ -24,3 +27,23 @@ void os::library_close ( void* library ) {
 		FreeLibrary ( library );
 
 }
+
+#elif defined ( __linux__ )
+
+void* os::library_open ( const char* name ) {
+
+	return nullptr;
+
+}
+
+void* os::library_find ( void* library, const char* symbol ) {
+
+	return nullptr;
+
+}
+
+void os::library_close ( void* library ) {
+
+}
+
+#endif

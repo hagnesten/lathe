@@ -1,6 +1,8 @@
 #include "os/window/window_feed/window_feed.h"
 #include "os/windows/window/window.h"
 
+#if defined ( _WIN32 )
+
 void os::window_feed_close ( window* to ) {
 
 	if ( to )
@@ -106,3 +108,70 @@ void os::window_feed_wheel ( window* to, float steps, int32_t x, int32_t y ) {
 	SendMessageW ( to->handle, WIN32_WM_MOUSEWHEEL, static_cast < uintptr_t > ( ( static_cast < uint32_t > ( amount ) & 0xFFFFu ) << 16 ), static_cast < intptr_t > ( ( static_cast < uint32_t > ( at.y ) & 0xFFFFu ) << 16 | ( static_cast < uint32_t > ( at.x ) & 0xFFFFu ) ) );
 
 }
+
+#elif defined ( __linux__ )
+
+void os::window_feed_close ( window* to ) {
+
+	if ( to )
+		event_push ( event_make ( to, event_kind::CLOSE_REQUESTED ) );
+
+}
+
+void os::window_feed_size ( window* to, window_size_kind kind, int32_t width, int32_t height ) {
+
+	if ( to )
+		window_note_size ( to, static_cast < uint32_t > ( kind ), width, height );
+
+}
+
+void os::window_feed_dpi ( window* to, uint32_t dpi ) {
+
+	if ( to )
+		window_note_dpi ( to, dpi );
+
+}
+
+void os::window_feed_focus ( window* to, bool focused ) {
+
+	if ( to )
+		window_note_focus ( to, focused );
+
+}
+
+void os::window_feed_key ( window* to, key which, bool down ) {
+
+	if ( to && which > key::NONE && which < key::COUNT )
+		window_note_key ( to, which, down, key_code ( which ) );
+
+}
+
+void os::window_feed_text ( window* to, uint32_t unit ) {
+
+	if ( to )
+		window_note_unit ( to, unit );
+
+}
+
+void os::window_feed_mouse_move ( window* to, int32_t x, int32_t y ) {
+
+	if ( to )
+		window_note_mouse_move ( to, x, y );
+
+}
+
+void os::window_feed_button ( window* to, mouse_button which, bool down, int32_t x, int32_t y ) {
+
+	if ( to )
+		window_note_button ( to, which, down, x, y );
+
+}
+
+void os::window_feed_wheel ( window* to, float steps, int32_t x, int32_t y ) {
+
+	if ( to )
+		window_note_wheel ( to, 0.0f, steps, x, y );
+
+}
+
+#endif

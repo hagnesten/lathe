@@ -11,6 +11,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/spawn/spawn.h"
+#include "os/process/machine/machine.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -222,6 +223,14 @@ void tests::ship_stamps_an_icon_into_a_program ( check& report ) {
 	stock::list < ship::stamp_image > images;
 	stock::text why;
 	const int32_t sizes [ 3 ] = { 16, 32, 256 };
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "icons are stamped into Windows programs, and this program is not one" );
+
+		return;
+
+	}
 
 	if ( !report.expect ( os::program_path ( self ) == os::file_error::NONE && os::file_load ( self, program ) == os::file_error::NONE, "the running program can be read" ) )
 		return;

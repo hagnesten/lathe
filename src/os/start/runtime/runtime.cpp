@@ -1,4 +1,9 @@
 #include "os/start/runtime/runtime.h"
+#include "os/linux/kernel/kernel.h"
+#include "os/linux/elf/elf.h"
+#include "os/linux/threads/threads.h"
+
+#if defined ( _WIN32 )
 
 int _fltused = 0;
 
@@ -25,3 +30,109 @@ __attribute__ ( ( naked ) ) void __chkstk ( ) {
 	);
 
 }
+
+#elif defined ( __linux__ )
+
+constinit os::linux_process os::linux_process_now;
+
+__attribute__ ( ( naked ) ) void _start ( ) {
+
+	__asm__ (
+		"xor %ebp, %ebp\n"
+		"mov %rsp, %rdi\n"
+		"and $-16, %rsp\n"
+		"call linux_start\n"
+		"ud2\n"
+	);
+
+}
+
+void linux_start ( uint64_t* stack ) {
+
+	os::linux_process& now = os::linux_process_now;
+
+	now.argument_count = static_cast < int64_t > ( stack [ 0 ] );
+	now.arguments = reinterpret_cast < char** > ( stack + 1 );
+	now.environment = now.arguments + now.argument_count + 1;
+
+	char** after = now.environment;
+	uintptr_t highest = reinterpret_cast < uintptr_t > ( stack );
+
+	while ( *after )
+		after++;
+
+	now.auxiliary = reinterpret_cast < uint64_t* > ( after + 1 );
+
+	for ( char** each = now.arguments; each < after; each++ ) {
+
+		if ( !*each )
+			continue;
+
+		const char* end = *each;
+
+		while ( *end )
+			end++;
+
+		if ( reinterpret_cast < uintptr_t > ( end ) > highest )
+			highest = reinterpret_cast < uintptr_t > ( end );
+
+	}
+
+	uint64_t page = os::linux_auxiliary ( LINUX_AT_PAGESZ );
+	os::linux_limit stack_limit;
+
+	now.page_size = page >= 4096 ? static_cast < int64_t > ( page ) : 4096;
+	now.program_headers = reinterpret_cast < const uint8_t* > ( os::linux_auxiliary ( LINUX_AT_PHDR ) );
+	now.program_header_count = static_cast < int64_t > ( os::linux_auxiliary ( LINUX_AT_PHNUM ) );
+	now.program_header_size = static_cast < int64_t > ( os::linux_auxiliary ( LINUX_AT_PHENT ) );
+	now.vdso = reinterpret_cast < const uint8_t* > ( os::linux_auxiliary ( LINUX_AT_SYSINFO_EHDR ) );
+	now.stack_top = reinterpret_cast < uint8_t* > ( ( highest + static_cast < uintptr_t > ( now.page_size ) ) & ~static_cast < uintptr_t > ( now.page_size - 1 ) );
+	now.stack_size = LINUX_THREAD_STACK;
+
+	if ( !os::linux_failed ( os::linux_call ( LINUX_CALL_GETRLIMIT, LINUX_RLIMIT_STACK, &stack_limit ) ) && stack_limit.now >= 65536 && stack_limit.now < 0x100000000ull )
+		now.stack_size = static_cast < int64_t > ( stack_limit.now );
+
+	os::linux_tls_find ( );
+
+	if ( !os::linux_tls_begin ( ) )
+		os::linux_call ( LINUX_CALL_EXIT_GROUP, 127 );
+
+	os::linux_signals_begin ( );
+	os::linux_vdso_begin ( );
+	start ( );
+	os::linux_call ( LINUX_CALL_EXIT_GROUP, 0 );
+
+}
+
+uint64_t os::linux_auxiliary ( uint64_t kind ) {
+
+	for ( const uint64_t* each = linux_process_now.auxiliary; each && each [ 0 ] != LINUX_AT_NULL; each += 2 )
+		if ( each [ 0 ] == kind )
+			return each [ 1 ];
+
+	return 0;
+
+}
+
+void os::linux_signals_begin ( ) {
+
+	linux_signal_action ignore;
+
+	ignore.handler = LINUX_SIG_IGNORE;
+	linux_call ( LINUX_CALL_SIGNAL_ACTION, LINUX_SIGPIPE, &ignore, nullptr, 8 );
+
+}
+
+void os::linux_vdso_begin ( ) {
+
+	elf_symbols table;
+
+	if ( !elf_loaded_symbols ( linux_process_now.vdso, table ) )
+		return;
+
+	linux_process_now.clock_read = reinterpret_cast < int32_t ( * ) ( int32_t, linux_time* ) > ( elf_symbol_address ( table, "__vdso_clock_gettime" ) );
+	linux_process_now.core_read = reinterpret_cast < int32_t ( * ) ( uint32_t*, uint32_t*, void* ) > ( elf_symbol_address ( table, "__vdso_getcpu" ) );
+
+}
+
+#endif

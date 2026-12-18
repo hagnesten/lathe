@@ -8,4 +8,6 @@ extern "C" {
 
 	void __chkstk ( );
 
+	void start ( );
+
 }

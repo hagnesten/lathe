@@ -189,6 +189,7 @@
     <ClCompile Include="src\os\process\environment\environment.cpp" />
     <ClCompile Include="src\os\process\launch\launch.cpp" />
     <ClCompile Include="src\os\process\library\library.cpp" />
+    <ClCompile Include="src\os\process\machine\machine.cpp" />
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp" />
     <ClCompile Include="src\os\process\spawn\spawn.cpp" />
     <ClCompile Include="src\os\process\subsystem\subsystem.cpp" />
@@ -645,6 +646,7 @@
     <ClInclude Include="src\os\process\environment\environment.h" />
     <ClInclude Include="src\os\process\launch\launch.h" />
     <ClInclude Include="src\os\process\library\library.h" />
+    <ClInclude Include="src\os\process\machine\machine.h" />
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h" />
     <ClInclude Include="src\os\process\spawn\spawn.h" />
     <ClInclude Include="src\os\process\subsystem\subsystem.h" />
@@ -668,6 +670,7 @@
     <ClInclude Include="src\os\windows\files\files.h" />
     <ClInclude Include="src\os\windows\frame\frame.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
+    <ClInclude Include="src\os\windows\machine\machine.h" />
     <ClInclude Include="src\os\windows\runnable\runnable.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\spawn\spawn.h" />

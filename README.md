@@ -8,12 +8,14 @@ No runtime library, no standard headers and no third-party code: memory, contain
 
 ## State
 
-Early. The build is Windows only for now; other systems come after the engine works on Windows.
+Early. Windows has the whole engine and the editor; Linux builds and passes the self-tests without a window, sound or a GPU device so far.
 
 | Part | State |
 | --- | --- |
 | Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, math, compression) | Working, tested |
 | OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
+| OS layer for Linux by raw system calls (start, console, clock, memory, threads, locks, files, folders, mapping, watching, reads, spawning processes) | Working, tested |
+| Windows, sound devices, gamepads, shared libraries and Vulkan on Linux | Not yet |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |
@@ -56,6 +58,15 @@ msbuild lathe.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
 The result is `build\debug\windows\lathe.exe` or `build\release\windows\lathe.exe`, a windowed program that opens the editor with no console beside it, and `lathe.com` next to it, the same program for terminals; typing `lathe` in a terminal runs `lathe.com`. Release builds have no debug information.
+
+On Linux for x86-64, with clang, ld.lld and make:
+
+```
+make CONFIG=debug -j16
+make CONFIG=release -j16
+```
+
+The result is `build/debug/linux/lathe` or `build/release/linux/lathe`, one static program that talks to the kernel directly and needs no C library. `make headers CONFIG=debug` also checks that every header compiles on its own, and `SYMBOLS=1` keeps debug information.
 
 ## Run
 

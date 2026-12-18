@@ -1,6 +1,7 @@
 #include "tests/compile_back_tests/compile_back_tests.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
+#include "os/process/machine/machine.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -165,6 +166,14 @@ void tests::encode_refuses_impossible_operands ( check& report ) {
 }
 
 bool tests::back_build ( const char* letters, back_program& out, check& report ) {
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "the compiler makes code for the Windows x64 calling rules, which this system does not use" );
+
+		return false;
+
+	}
 
 	code::problems problems;
 	code::unit_settings settings;

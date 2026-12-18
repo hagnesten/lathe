@@ -12,6 +12,8 @@ namespace tests {
 
 	void clock_moves_forward ( check& report );
 
+	void machine_facts_describe_this_computer ( check& report );
+
 	void os_tests ( suite& into );
 
 }

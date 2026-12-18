@@ -1,5 +1,6 @@
 #include "tests/files_tests/files_tests.h"
 #include "os/process/subsystem/subsystem.h"
+#include "os/process/machine/machine.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/files/mapping/mapping.h"
@@ -582,9 +583,13 @@ void tests::known_places_are_found ( check& report ) {
 	report.expect ( os::folder_temp ( temp ) == os::file_error::NONE, "the temp folder is found" );
 	report.expect ( os::file_is_folder ( temp ), "the temp folder exists" );
 	report.expect ( temp.find ( "\\" ) < 0 && !temp.ends ( "/" ), "the temp folder uses forward slashes and no trailing slash" );
+	bool windows = os::system_now ( ) == os::system_kind::WINDOWS;
+
 	report.expect ( os::program_path ( program ) == os::file_error::NONE, "the program path is found" );
-	report.expect ( ( program.ends ( ".exe" ) || program.ends ( ".com" ) ) && os::file_exists ( program ), "the program path names the running program" );
-	report.expect ( os::subsystem_of ( program ) == ( program.ends ( ".com" ) ? SUBSYSTEM_CONSOLE : SUBSYSTEM_WINDOWED ), "lathe.exe is a windowed program and lathe.com its console copy" );
+	report.expect ( ( windows ? program.ends ( ".exe" ) || program.ends ( ".com" ) : stock::path_name ( program ) == "lathe" ) && os::file_exists ( program ), "the program path names the running program" );
+
+	if ( windows )
+		report.expect ( os::subsystem_of ( program ) == ( program.ends ( ".com" ) ? SUBSYSTEM_CONSOLE : SUBSYSTEM_WINDOWED ), "lathe.exe is a windowed program and lathe.com its console copy" );
 	report.expect ( os::folder_program ( program_folder ) == os::file_error::NONE, "the program folder is found" );
 	report.same ( program_folder, stock::path_parent ( program ).get ( ), "the program folder holds the program" );
 	report.expect ( os::folder_current ( current ) == os::file_error::NONE && os::file_is_folder ( current ), "the current folder is found" );

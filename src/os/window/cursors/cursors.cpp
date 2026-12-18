@@ -6,6 +6,8 @@
 #include "stock/essentials/basics/basics.h"
 #include "stock/containers/list/list.h"
 
+#if defined ( _WIN32 )
+
 os::cursor* os::cursor_make ( const uint32_t* pixels, int32_t width, int32_t height, int32_t hot_x, int32_t hot_y ) {
 
 	if ( !pixels || width <= 0 || height <= 0 || width > 256 || height > 256 )
@@ -189,3 +191,76 @@ void os::window_apply_cursor ( window* on ) {
 		SetCursor ( cursor_system ( on->input.shape ) );
 
 }
+
+#elif defined ( __linux__ )
+
+os::cursor* os::cursor_make ( const uint32_t* pixels, int32_t width, int32_t height, int32_t hot_x, int32_t hot_y ) {
+
+	if ( !pixels || width <= 0 || height <= 0 || width > 256 || height > 256 )
+		return nullptr;
+
+	cursor* made = stock::construct < cursor > ( stock::allocate ( sizeof ( cursor ), stock::memory_tag::WINDOW ) );
+
+	made->width = width;
+	made->height = height;
+	made->hot_x = hot_x;
+	made->hot_y = hot_y;
+
+	return made;
+
+}
+
+void os::cursor_free ( cursor* freed ) {
+
+	if ( freed )
+		stock::release ( freed );
+
+}
+
+bool os::cursor_read ( const cursor* read, int32_t& width, int32_t& height, int32_t& hot_x, int32_t& hot_y ) {
+
+	if ( !read )
+		return false;
+
+	width = read->width;
+	height = read->height;
+	hot_x = read->hot_x;
+	hot_y = read->hot_y;
+
+	return true;
+
+}
+
+void* os::cursor_system ( cursor_shape shape ) {
+
+	return nullptr;
+
+}
+
+void os::window_set_cursor ( window* on, cursor_shape shape ) {
+
+	if ( !on || shape < cursor_shape::ARROW || shape >= cursor_shape::COUNT )
+		return;
+
+	if ( shape == cursor_shape::CUSTOM && !on->input.custom )
+		shape = cursor_shape::ARROW;
+
+	on->input.shape = shape;
+
+}
+
+void os::window_set_custom_cursor ( window* on, cursor* chosen ) {
+
+	if ( !on )
+		return;
+
+	on->input.custom = chosen;
+	window_set_cursor ( on, chosen ? cursor_shape::CUSTOM : cursor_shape::ARROW );
+
+}
+
+void os::window_apply_cursor ( window* on ) {
+
+}
+
+#endif

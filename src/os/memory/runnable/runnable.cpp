@@ -3,6 +3,7 @@
 #include "os/windows/kernel/kernel.h"
 #include "os/windows/files/files.h"
 #include "os/windows/runnable/runnable.h"
+#include "os/linux/kernel/kernel.h"
 
 void* os::runnable_take ( int64_t size ) {
 
@@ -12,6 +13,14 @@ void* os::runnable_take ( int64_t size ) {
 	return pages_take ( size );
 
 }
+
+void os::runnable_give ( void* at, int64_t size ) {
+
+	pages_give ( at, size );
+
+}
+
+#if defined ( _WIN32 )
 
 bool os::runnable_seal ( void* at, int64_t size ) {
 
@@ -26,8 +35,12 @@ bool os::runnable_seal ( void* at, int64_t size ) {
 
 }
 
-void os::runnable_give ( void* at, int64_t size ) {
+#elif defined ( __linux__ )
 
-	pages_give ( at, size );
+bool os::runnable_seal ( void* at, int64_t size ) {
+
+	return at && !linux_failed ( linux_call ( LINUX_CALL_MPROTECT, at, size, LINUX_PROT_READ | LINUX_PROT_EXEC ) );
 
 }
+
+#endif

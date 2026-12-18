@@ -8,6 +8,14 @@
 
 constinit os::window_state os::windows_now;
 
+#if defined ( _WIN32 )
+
+bool os::window_system_available ( ) {
+
+	return true;
+
+}
+
 bool os::window_system_begin ( ) {
 
 	if ( windows_now.system )
@@ -1095,3 +1103,192 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 	return DefWindowProcW ( handle, message, wparam, lparam );
 
 }
+
+#elif defined ( __linux__ )
+
+bool os::window_system_available ( ) {
+
+	return false;
+
+}
+
+bool os::window_system_begin ( ) {
+
+	return false;
+
+}
+
+void os::window_system_end ( ) {
+
+}
+
+void* os::window_current_fiber ( ) {
+
+	return nullptr;
+
+}
+
+void os::window_pump ( ) {
+
+}
+
+void os::window_yield ( ) {
+
+}
+
+os::window* os::window_open ( const window_options& options ) {
+
+	return nullptr;
+
+}
+
+void os::window_close ( window* closing ) {
+
+}
+
+int32_t os::window_count ( ) {
+
+	return 0;
+
+}
+
+void os::window_place ( window* shown, bool activate, bool behind ) {
+
+}
+
+void os::window_show ( window* shown, bool activate ) {
+
+}
+
+void os::window_hide ( window* hidden ) {
+
+}
+
+void os::window_outer_size ( const window* of, int32_t width, int32_t height, uint32_t style, int32_t& outer_width, int32_t& outer_height, int32_t& left, int32_t& top ) {
+
+	outer_width = width;
+	outer_height = height;
+	left = 0;
+	top = 0;
+
+}
+
+void os::window_move ( window* moved, int32_t x, int32_t y ) {
+
+}
+
+void os::window_resize ( window* resized, int32_t width, int32_t height ) {
+
+}
+
+void os::window_minimize ( window* minimized ) {
+
+}
+
+void os::window_maximize ( window* maximized ) {
+
+}
+
+void os::window_restore ( window* restored ) {
+
+}
+
+void os::window_set_title ( window* titled, const char* title ) {
+
+}
+
+stock::text os::window_title ( const window* titled ) {
+
+	return stock::text ( );
+
+}
+
+bool os::window_fullscreen ( window* filled, uint64_t monitor_id ) {
+
+	return false;
+
+}
+
+void os::window_leave_fullscreen ( window* filled ) {
+
+}
+
+os::monitor os::window_monitor ( const window* on ) {
+
+	return monitor ( );
+
+}
+
+os::window_native os::window_native_handle ( const window* of ) {
+
+	return window_native ( );
+
+}
+
+void os::window_read_client ( window* read ) {
+
+}
+
+void os::window_paint ( window* painted ) {
+
+}
+
+void os::window_note_size ( window* sized, uint32_t kind, int32_t width, int32_t height ) {
+
+}
+
+void os::window_note_move ( window* moved, int32_t x, int32_t y ) {
+
+}
+
+void os::window_note_dpi ( window* changed, uint32_t dpi ) {
+
+}
+
+void os::window_note_focus ( window* changed, bool focused ) {
+
+}
+
+os::window* os::window_from_handle ( void* handle ) {
+
+	return nullptr;
+
+}
+
+void os::window_caption ( window* on, int32_t height, const int32_t* holes, int32_t count ) {
+
+}
+
+void os::window_frame_look ( window* on, bool dark, const float* border ) {
+
+}
+
+void* os::window_icon_make ( const uint32_t* pixels, int32_t size ) {
+
+	return nullptr;
+
+}
+
+bool os::window_set_icon ( window* on, const uint32_t* big, int32_t big_size, const uint32_t* small, int32_t small_size ) {
+
+	return false;
+
+}
+
+int32_t os::window_frame_thickness ( const window* of ) {
+
+	return 0;
+
+}
+
+intptr_t os::window_hit ( window* on, int32_t screen_x, int32_t screen_y ) {
+
+	return 0;
+
+}
+
+void os::window_system_menu ( window* on, int32_t screen_x, int32_t screen_y ) {
+
+}
+
+#endif

@@ -631,6 +631,9 @@
     <Filter Include="src\os\process\library">
       <UniqueIdentifier>{654CE843-0606-4D1B-AC8A-CAEA530FEBFC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\machine">
+      <UniqueIdentifier>{97033464-01EE-9735-053D-EC46F92E6D82}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process\machine_lock">
       <UniqueIdentifier>{0EC99FE2-AA62-A193-7945-6A7C8B74EE38}</UniqueIdentifier>
     </Filter>
@@ -714,6 +717,9 @@
     </Filter>
     <Filter Include="src\os\windows\kernel">
       <UniqueIdentifier>{24F70EAC-34E0-3199-9E8F-DB3D40A406CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\machine">
+      <UniqueIdentifier>{C9CFF681-44EF-A752-700B-F57459273C4B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\runnable">
       <UniqueIdentifier>{786BB281-EFD1-5796-6640-F580B1D622AF}</UniqueIdentifier>
@@ -2130,6 +2136,9 @@
     <ClCompile Include="src\os\process\library\library.cpp">
       <Filter>src\os\process\library</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\process\machine\machine.cpp">
+      <Filter>src\os\process\machine</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp">
       <Filter>src\os\process\machine_lock</Filter>
     </ClCompile>
@@ -3494,6 +3503,9 @@
     <ClInclude Include="src\os\process\library\library.h">
       <Filter>src\os\process\library</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\process\machine\machine.h">
+      <Filter>src\os\process\machine</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h">
       <Filter>src\os\process\machine_lock</Filter>
     </ClInclude>
@@ -3562,6 +3574,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\kernel\kernel.h">
       <Filter>src\os\windows\kernel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\machine\machine.h">
+      <Filter>src\os\windows\machine</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\runnable\runnable.h">
       <Filter>src\os\windows\runnable</Filter>

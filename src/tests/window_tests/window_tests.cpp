@@ -3,6 +3,17 @@
 #include "os/window/monitors/monitors.h"
 #include "stock/containers/list/list.h"
 
+bool tests::window_able ( check& report ) {
+
+	if ( os::window_system_available ( ) )
+		return true;
+
+	report.skip ( "there is no window system here to open windows on" );
+
+	return false;
+
+}
+
 os::window_options tests::window_quiet ( int32_t width, int32_t height ) {
 
 	os::window_options options;
@@ -39,6 +50,9 @@ int32_t tests::window_drain ( os::event_kind kind, const os::window* from ) {
 
 void tests::window_opens_hidden_with_its_size_title_and_handle ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window_options options = window_quiet ( 320, 200 );
 	const char* title = "Lathe \xC3\xA9 \xE6\xBC\xA2 \xF0\x9F\x98\x80";
 
@@ -71,6 +85,9 @@ void tests::window_opens_hidden_with_its_size_title_and_handle ( check& report )
 }
 
 void tests::window_moves_and_resizes_with_events ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	os::window* opened = os::window_open ( window_quiet ( 300, 200 ) );
 
@@ -123,6 +140,9 @@ void tests::window_moves_and_resizes_with_events ( check& report ) {
 
 void tests::windows_get_their_own_events ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window* first = os::window_open ( window_quiet ( 200, 120 ) );
 	os::window* second = os::window_open ( window_quiet ( 220, 140 ) );
 	os::window* third = os::window_open ( window_quiet ( 240, 160 ) );
@@ -171,6 +191,9 @@ void tests::windows_get_their_own_events ( check& report ) {
 
 void tests::window_shown_without_activation_never_takes_focus ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window_options options = window_quiet ( 160, 90 );
 	os::monitor primary = os::monitor_primary ( );
 
@@ -202,6 +225,9 @@ void tests::window_shown_without_activation_never_takes_focus ( check& report ) 
 }
 
 void tests::window_translates_maximize_restore_and_dpi_changes ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	os::window* opened = os::window_open ( window_quiet ( 300, 200 ) );
 
@@ -248,6 +274,9 @@ void tests::window_translates_maximize_restore_and_dpi_changes ( check& report )
 
 void tests::monitors_list_the_primary_first_with_work_areas ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	stock::list < os::monitor > found;
 	bool sane = true;
 
@@ -286,6 +315,9 @@ void tests::monitors_list_the_primary_first_with_work_areas ( check& report ) {
 
 void tests::window_goes_fullscreen_on_a_monitor_and_back ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window* opened = os::window_open ( window_quiet ( 320, 180 ) );
 
 	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
@@ -312,6 +344,9 @@ void tests::window_goes_fullscreen_on_a_monitor_and_back ( check& report ) {
 }
 
 void tests::window_closed_with_events_waiting_drops_them ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	os::window* kept = os::window_open ( window_quiet ( 200, 100 ) );
 	os::window* closing = os::window_open ( window_quiet ( 200, 100 ) );

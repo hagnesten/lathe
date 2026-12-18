@@ -1,5 +1,6 @@
 #include "os/process/arguments/arguments.h"
 #include "os/process/control/control.h"
+#include "os/linux/kernel/kernel.h"
 #include "stock/strings/utf/utf.h"
 
 void os::arguments_split ( const wchar_t* line, stock::list < stock::text >& out ) {
@@ -94,8 +95,23 @@ void os::arguments_split ( const wchar_t* line, stock::list < stock::text >& out
 
 }
 
+#if defined ( _WIN32 )
+
 void os::arguments_read ( stock::list < stock::text >& out ) {
 
 	arguments_split ( process_command_line ( ), out );
 
 }
+
+#elif defined ( __linux__ )
+
+void os::arguments_read ( stock::list < stock::text >& out ) {
+
+	out.clear ( );
+
+	for ( int64_t i = 0; i < linux_process_now.argument_count; i++ )
+		out.push ( stock::text ( linux_process_now.arguments [ i ] ) );
+
+}
+
+#endif

@@ -74,6 +74,9 @@ void tests::keys_map_scan_codes_both_ways ( check& report ) {
 
 void tests::key_messages_become_key_events_with_repeats ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
 	stock::list < os::event > got;
 
@@ -109,6 +112,9 @@ void tests::key_messages_become_key_events_with_repeats ( check& report ) {
 
 void tests::held_modifiers_ride_on_later_events ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
 	stock::list < os::event > got;
 
@@ -135,6 +141,9 @@ void tests::held_modifiers_ride_on_later_events ( check& report ) {
 }
 
 void tests::text_messages_join_surrogates_and_drop_controls ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
 	stock::list < os::event > got;
@@ -165,6 +174,9 @@ void tests::text_messages_join_surrogates_and_drop_controls ( check& report ) {
 }
 
 void tests::typed_characters_carry_their_letters ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
 	stock::list < os::event > got;
@@ -205,6 +217,9 @@ void tests::clipboard_text_turns_line_ends_both_ways ( check& report ) {
 }
 
 void tests::mouse_messages_become_mouse_events ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
 	stock::list < os::event > got;
@@ -276,6 +291,9 @@ void tests::mouse_messages_become_mouse_events ( check& report ) {
 
 void tests::losing_focus_releases_held_keys ( check& report ) {
 
+	if ( !window_able ( report ) )
+		return;
+
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
 	stock::list < os::event > got;
 
@@ -296,6 +314,9 @@ void tests::losing_focus_releases_held_keys ( check& report ) {
 }
 
 void tests::cursors_are_made_from_pixels_and_chosen_per_window ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
 
 	stock::list < uint32_t > pixels;
 

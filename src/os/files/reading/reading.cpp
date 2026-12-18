@@ -1,6 +1,7 @@
 #include "os/files/reading/reading.h"
 #include "os/windows/kernel/kernel.h"
 #include "os/windows/files/files.h"
+#include "os/linux/files/files.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
@@ -11,145 +12,9 @@ os::file_reader::~file_reader ( ) {
 
 }
 
-os::file_error os::file_reader::start ( int32_t in_flight ) {
-
-	stop ( );
-
-	void* port = CreateIoCompletionPort ( WIN32_HANDLE_NONE, nullptr, 0, 1 );
-
-	if ( !port )
-		return win32_error ( GetLastError ( ) );
-
-	state = stock::construct < reading_state > ( stock::allocate ( sizeof ( reading_state ), stock::memory_tag::FILES ) );
-	state->port = port;
-	state->slots.resize ( stock::clamp ( in_flight, 1, READING_IN_FLIGHT_MOST ) );
-
-	return file_error::NONE;
-
-}
-
-void os::file_reader::stop ( ) {
-
-	if ( !state )
-		return;
-
-	for ( read_job& job : state->jobs ) {
-
-		if ( job.phase == read_phase::WAITING ) {
-
-			job.phase = read_phase::FINISHED;
-			job.result.error = file_error::CANCELED;
-
-		}
-
-		job.canceling = true;
-
-	}
-
-	for ( reading_slot& slot : state->slots )
-		if ( slot.job >= 0 )
-			CancelIoEx ( state->files [ state->jobs [ slot.job ].file ], &slot.overlapped );
-
-	while ( state->busy > 0 )
-		pump ( READING_FOREVER );
-
-	for ( void* file : state->files )
-		if ( file )
-			CloseHandle ( file );
-
-	CloseHandle ( state->port );
-	stock::destruct ( state );
-	stock::release ( state );
-	state = nullptr;
-
-}
-
 bool os::file_reader::running ( ) const {
 
 	return state != nullptr;
-
-}
-
-os::file_error os::file_reader::open ( const stock::text& path, int32_t& file, bool uncached ) {
-
-	stock::list < wchar_t > wide;
-
-	file = -1;
-
-	if ( !state )
-		return file_error::CLOSED;
-
-	file_error bad = win32_path ( path, wide );
-
-	if ( bad != file_error::NONE )
-		return bad;
-
-	uint32_t flags = WIN32_FLAG_OVERLAPPED | ( uncached ? WIN32_FLAG_NO_BUFFERING : 0u );
-	void* opened = CreateFileW ( wide.data ( ), WIN32_GENERIC_READ, WIN32_SHARE_READ | WIN32_SHARE_WRITE | WIN32_SHARE_DELETE, nullptr, WIN32_OPEN_EXISTING, flags, nullptr );
-
-	if ( opened == WIN32_HANDLE_NONE )
-		return win32_failure ( wide.data ( ), GetLastError ( ) );
-
-	int32_t at = state->files.find ( nullptr );
-
-	if ( at < 0 ) {
-
-		at = state->files.count ( );
-		state->files.push ( nullptr );
-		state->uncached.push ( false );
-
-	}
-
-	if ( !CreateIoCompletionPort ( opened, state->port, static_cast < uintptr_t > ( at ), 0 ) ) {
-
-		bad = win32_error ( GetLastError ( ) );
-		CloseHandle ( opened );
-
-		return bad;
-
-	}
-
-	state->files [ at ] = opened;
-	state->uncached [ at ] = uncached;
-	file = at;
-
-	return file_error::NONE;
-
-}
-
-os::file_error os::file_reader::close ( int32_t file ) {
-
-	if ( !state )
-		return file_error::CLOSED;
-
-	if ( file < 0 || file >= state->files.count ( ) || !state->files [ file ] )
-		return file_error::BAD_REQUEST;
-
-	for ( const read_job& job : state->jobs )
-		if ( job.file == file && ( job.phase == read_phase::WAITING || job.phase == read_phase::RUNNING ) )
-			return file_error::BUSY;
-
-	CloseHandle ( state->files [ file ] );
-	state->files [ file ] = nullptr;
-
-	return file_error::NONE;
-
-}
-
-os::file_error os::file_reader::file_size ( int32_t file, int64_t& out ) const {
-
-	out = 0;
-
-	if ( !state )
-		return file_error::CLOSED;
-
-	if ( file < 0 || file >= state->files.count ( ) || !state->files [ file ] )
-		return file_error::BAD_REQUEST;
-
-	if ( !GetFileSizeEx ( state->files [ file ], &out ) )
-		return win32_error ( GetLastError ( ) );
-
-	return file_error::NONE;
 
 }
 
@@ -279,6 +144,221 @@ bool os::file_reader::wait ( uint64_t ticket, read_result& out, int64_t limit ) 
 
 }
 
+int32_t os::file_reader::unfinished ( ) const {
+
+	int32_t count = 0;
+
+	if ( state )
+		for ( const read_job& job : state->jobs )
+			if ( job.phase == read_phase::WAITING || job.phase == read_phase::RUNNING )
+				count++;
+
+	return count;
+
+}
+
+void os::file_reader::issue ( ) {
+
+	while ( state->busy < state->slots.count ( ) ) {
+
+		int32_t best = -1;
+
+		for ( int32_t i = 0; i < state->jobs.count ( ); i++ ) {
+
+			const read_job& job = state->jobs [ i ];
+
+			if ( job.phase != read_phase::WAITING )
+				continue;
+
+			if ( best < 0 || job.priority > state->jobs [ best ].priority || ( job.priority == state->jobs [ best ].priority && job.queued < state->jobs [ best ].queued ) )
+				best = i;
+
+		}
+
+		if ( best < 0 )
+			return;
+
+		send ( best );
+
+	}
+
+}
+
+void os::file_reader::finish ( int32_t job, file_error error ) {
+
+	read_job& work = state->jobs [ job ];
+
+	work.phase = read_phase::FINISHED;
+	work.result.error = error;
+	work.result.got = work.done;
+	work.result.order = ++state->finished;
+
+}
+
+void os::file_reader::settle ( int32_t slot, file_error error, int64_t got ) {
+
+	reading_slot& place = state->slots [ slot ];
+	int32_t job = place.job;
+	read_job& work = state->jobs [ job ];
+	uint32_t asked = place.asked;
+
+	place.job = -1;
+	work.slot = -1;
+	work.done += got;
+	state->busy--;
+
+	if ( work.phase == read_phase::FINISHED )
+		return;
+
+	if ( work.canceling )
+		finish ( job, file_error::CANCELED );
+	else if ( error != file_error::NONE )
+		finish ( job, error );
+	else if ( got < asked || work.done >= work.size )
+		finish ( job, file_error::NONE );
+	else
+		send ( job );
+
+}
+
+#if defined ( _WIN32 )
+
+os::file_error os::file_reader::start ( int32_t in_flight ) {
+
+	stop ( );
+
+	void* port = CreateIoCompletionPort ( WIN32_HANDLE_NONE, nullptr, 0, 1 );
+
+	if ( !port )
+		return win32_error ( GetLastError ( ) );
+
+	state = stock::construct < reading_state > ( stock::allocate ( sizeof ( reading_state ), stock::memory_tag::FILES ) );
+	state->port = port;
+	state->slots.resize ( stock::clamp ( in_flight, 1, READING_IN_FLIGHT_MOST ) );
+
+	return file_error::NONE;
+
+}
+
+void os::file_reader::stop ( ) {
+
+	if ( !state )
+		return;
+
+	for ( read_job& job : state->jobs ) {
+
+		if ( job.phase == read_phase::WAITING ) {
+
+			job.phase = read_phase::FINISHED;
+			job.result.error = file_error::CANCELED;
+
+		}
+
+		job.canceling = true;
+
+	}
+
+	for ( reading_slot& slot : state->slots )
+		if ( slot.job >= 0 )
+			CancelIoEx ( state->files [ state->jobs [ slot.job ].file ], &slot.overlapped );
+
+	while ( state->busy > 0 )
+		pump ( READING_FOREVER );
+
+	for ( void* file : state->files )
+		if ( file )
+			CloseHandle ( file );
+
+	CloseHandle ( state->port );
+	stock::destruct ( state );
+	stock::release ( state );
+	state = nullptr;
+
+}
+
+os::file_error os::file_reader::open ( const stock::text& path, int32_t& file, bool uncached ) {
+
+	stock::list < wchar_t > wide;
+
+	file = -1;
+
+	if ( !state )
+		return file_error::CLOSED;
+
+	file_error bad = win32_path ( path, wide );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	uint32_t flags = WIN32_FLAG_OVERLAPPED | ( uncached ? WIN32_FLAG_NO_BUFFERING : 0u );
+	void* opened = CreateFileW ( wide.data ( ), WIN32_GENERIC_READ, WIN32_SHARE_READ | WIN32_SHARE_WRITE | WIN32_SHARE_DELETE, nullptr, WIN32_OPEN_EXISTING, flags, nullptr );
+
+	if ( opened == WIN32_HANDLE_NONE )
+		return win32_failure ( wide.data ( ), GetLastError ( ) );
+
+	int32_t at = state->files.find ( nullptr );
+
+	if ( at < 0 ) {
+
+		at = state->files.count ( );
+		state->files.push ( nullptr );
+		state->uncached.push ( false );
+
+	}
+
+	if ( !CreateIoCompletionPort ( opened, state->port, static_cast < uintptr_t > ( at ), 0 ) ) {
+
+		bad = win32_error ( GetLastError ( ) );
+		CloseHandle ( opened );
+
+		return bad;
+
+	}
+
+	state->files [ at ] = opened;
+	state->uncached [ at ] = uncached;
+	file = at;
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_reader::close ( int32_t file ) {
+
+	if ( !state )
+		return file_error::CLOSED;
+
+	if ( file < 0 || file >= state->files.count ( ) || !state->files [ file ] )
+		return file_error::BAD_REQUEST;
+
+	for ( const read_job& job : state->jobs )
+		if ( job.file == file && ( job.phase == read_phase::WAITING || job.phase == read_phase::RUNNING ) )
+			return file_error::BUSY;
+
+	CloseHandle ( state->files [ file ] );
+	state->files [ file ] = nullptr;
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_reader::file_size ( int32_t file, int64_t& out ) const {
+
+	out = 0;
+
+	if ( !state )
+		return file_error::CLOSED;
+
+	if ( file < 0 || file >= state->files.count ( ) || !state->files [ file ] )
+		return file_error::BAD_REQUEST;
+
+	if ( !GetFileSizeEx ( state->files [ file ], &out ) )
+		return win32_error ( GetLastError ( ) );
+
+	return file_error::NONE;
+
+}
+
 bool os::file_reader::cancel ( uint64_t ticket ) {
 
 	read_job* job = find ( ticket );
@@ -342,46 +422,6 @@ int32_t os::file_reader::pump ( int64_t limit ) {
 
 }
 
-int32_t os::file_reader::unfinished ( ) const {
-
-	int32_t count = 0;
-
-	if ( state )
-		for ( const read_job& job : state->jobs )
-			if ( job.phase == read_phase::WAITING || job.phase == read_phase::RUNNING )
-				count++;
-
-	return count;
-
-}
-
-void os::file_reader::issue ( ) {
-
-	while ( state->busy < state->slots.count ( ) ) {
-
-		int32_t best = -1;
-
-		for ( int32_t i = 0; i < state->jobs.count ( ); i++ ) {
-
-			const read_job& job = state->jobs [ i ];
-
-			if ( job.phase != read_phase::WAITING )
-				continue;
-
-			if ( best < 0 || job.priority > state->jobs [ best ].priority || ( job.priority == state->jobs [ best ].priority && job.queued < state->jobs [ best ].queued ) )
-				best = i;
-
-		}
-
-		if ( best < 0 )
-			return;
-
-		send ( best );
-
-	}
-
-}
-
 bool os::file_reader::send ( int32_t job ) {
 
 	int32_t free = 0;
@@ -420,39 +460,245 @@ bool os::file_reader::send ( int32_t job ) {
 
 }
 
-void os::file_reader::finish ( int32_t job, file_error error ) {
+#elif defined ( __linux__ )
 
-	read_job& work = state->jobs [ job ];
+os::file_error os::file_reader::start ( int32_t in_flight ) {
 
-	work.phase = read_phase::FINISHED;
-	work.result.error = error;
-	work.result.got = work.done;
-	work.result.order = ++state->finished;
+	stop ( );
+
+	state = stock::construct < reading_state > ( stock::allocate ( sizeof ( reading_state ), stock::memory_tag::FILES ) );
+	state->slots.resize ( stock::clamp ( in_flight, 1, READING_IN_FLIGHT_MOST ) );
+
+	return file_error::NONE;
 
 }
 
-void os::file_reader::settle ( int32_t slot, file_error error, int64_t got ) {
+void os::file_reader::stop ( ) {
 
-	reading_slot& place = state->slots [ slot ];
-	int32_t job = place.job;
-	read_job& work = state->jobs [ job ];
-	uint32_t asked = place.asked;
-
-	place.job = -1;
-	work.slot = -1;
-	work.done += got;
-	state->busy--;
-
-	if ( work.phase == read_phase::FINISHED )
+	if ( !state )
 		return;
 
-	if ( work.canceling )
-		finish ( job, file_error::CANCELED );
-	else if ( error != file_error::NONE )
-		finish ( job, error );
-	else if ( got < asked || work.done >= work.size )
-		finish ( job, file_error::NONE );
-	else
-		send ( job );
+	for ( read_job& job : state->jobs ) {
+
+		if ( job.phase == read_phase::WAITING ) {
+
+			job.phase = read_phase::FINISHED;
+			job.result.error = file_error::CANCELED;
+
+		}
+
+		job.canceling = true;
+
+	}
+
+	while ( state->busy > 0 )
+		pump ( READING_FOREVER );
+
+	for ( void* file : state->files )
+		if ( file )
+			linux_call ( LINUX_CALL_CLOSE, linux_file_of ( file ) );
+
+	stock::destruct ( state );
+	stock::release ( state );
+	state = nullptr;
 
 }
+
+os::file_error os::file_reader::open ( const stock::text& path, int32_t& file, bool uncached ) {
+
+	file = -1;
+
+	if ( !state )
+		return file_error::CLOSED;
+
+	file_error bad = linux_path ( path );
+
+	if ( bad != file_error::NONE )
+		return bad;
+
+	int32_t flags = LINUX_O_RDONLY | LINUX_O_CLOEXEC | LINUX_O_NOCTTY;
+	int64_t opened = linux_call ( LINUX_CALL_OPENAT, LINUX_AT_HERE, path.get ( ), flags | ( uncached ? LINUX_O_DIRECT : 0 ), 0 );
+
+	if ( opened == -LINUX_EINVAL && uncached )
+		opened = linux_call ( LINUX_CALL_OPENAT, LINUX_AT_HERE, path.get ( ), flags, 0 );
+
+	if ( linux_failed ( opened ) )
+		return linux_file_error ( opened );
+
+	linux_file_facts facts = { };
+
+	if ( linux_failed ( linux_call ( LINUX_CALL_FSTAT, opened, &facts ) ) || ( facts.mode & LINUX_S_IFMT ) == LINUX_S_IFDIR ) {
+
+		linux_call ( LINUX_CALL_CLOSE, opened );
+
+		return file_error::NOT_FILE;
+
+	}
+
+	if ( linux_share_take ( static_cast < int32_t > ( opened ), LINUX_SHARE_READ, LINUX_SHARE_ALL ) != file_error::NONE ) {
+
+		linux_call ( LINUX_CALL_CLOSE, opened );
+
+		return file_error::BUSY;
+
+	}
+
+	int32_t at = state->files.find ( nullptr );
+
+	if ( at < 0 ) {
+
+		at = state->files.count ( );
+		state->files.push ( nullptr );
+		state->uncached.push ( false );
+
+	}
+
+	state->files [ at ] = linux_handle ( static_cast < int32_t > ( opened ) );
+	state->uncached [ at ] = uncached;
+	file = at;
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_reader::close ( int32_t file ) {
+
+	if ( !state )
+		return file_error::CLOSED;
+
+	if ( file < 0 || file >= state->files.count ( ) || !state->files [ file ] )
+		return file_error::BAD_REQUEST;
+
+	for ( const read_job& job : state->jobs )
+		if ( job.file == file && ( job.phase == read_phase::WAITING || job.phase == read_phase::RUNNING ) )
+			return file_error::BUSY;
+
+	linux_call ( LINUX_CALL_CLOSE, linux_file_of ( state->files [ file ] ) );
+	state->files [ file ] = nullptr;
+
+	return file_error::NONE;
+
+}
+
+os::file_error os::file_reader::file_size ( int32_t file, int64_t& out ) const {
+
+	linux_file_facts facts = { };
+
+	out = 0;
+
+	if ( !state )
+		return file_error::CLOSED;
+
+	if ( file < 0 || file >= state->files.count ( ) || !state->files [ file ] )
+		return file_error::BAD_REQUEST;
+
+	int64_t result = linux_call ( LINUX_CALL_FSTAT, linux_file_of ( state->files [ file ] ), &facts );
+
+	if ( linux_failed ( result ) )
+		return linux_file_error ( result );
+
+	out = facts.size;
+
+	return file_error::NONE;
+
+}
+
+bool os::file_reader::cancel ( uint64_t ticket ) {
+
+	read_job* job = find ( ticket );
+
+	if ( !job || job->phase == read_phase::FINISHED )
+		return false;
+
+	if ( job->phase == read_phase::WAITING ) {
+
+		finish ( static_cast < int32_t > ( ticket & 0xFFFFFFFFu ), file_error::CANCELED );
+
+		return true;
+
+	}
+
+	job->canceling = true;
+
+	return true;
+
+}
+
+int32_t os::file_reader::pump ( int64_t limit ) {
+
+	if ( !state || state->busy == 0 )
+		return 0;
+
+	int32_t done = 0;
+
+	for ( int32_t at = 0; at < state->slots.count ( ); at++ ) {
+
+		reading_slot& slot = state->slots [ at ];
+
+		if ( slot.job < 0 )
+			continue;
+
+		read_job& work = state->jobs [ slot.job ];
+		file_error error = file_error::NONE;
+		int64_t got = 0;
+
+		if ( !work.canceling ) {
+
+			int32_t file = linux_file_of ( state->files [ work.file ] );
+
+			while ( got < slot.asked ) {
+
+				int64_t read = linux_call ( LINUX_CALL_PREAD, file, work.into + work.done + got, slot.asked - got, work.offset + work.done + got );
+
+				if ( read == -LINUX_EINTR )
+					continue;
+
+				if ( linux_failed ( read ) ) {
+
+					error = linux_file_error ( read );
+
+					break;
+
+				}
+
+				if ( read == 0 )
+					break;
+
+				got += read;
+
+			}
+
+		}
+
+		settle ( at, error, got );
+		done++;
+
+	}
+
+	issue ( );
+
+	return done;
+
+}
+
+bool os::file_reader::send ( int32_t job ) {
+
+	int32_t free = 0;
+
+	while ( free < state->slots.count ( ) && state->slots [ free ].job >= 0 )
+		free++;
+
+	read_job& work = state->jobs [ job ];
+	reading_slot& slot = state->slots [ free ];
+
+	slot.job = job;
+	slot.asked = static_cast < uint32_t > ( stock::min < int64_t > ( work.size - work.done, READING_PIECE ) );
+	work.slot = free;
+	work.phase = read_phase::RUNNING;
+	state->busy++;
+
+	return true;
+
+}
+
+#endif

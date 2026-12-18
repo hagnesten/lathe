@@ -4,6 +4,8 @@
 
 constinit os::monitor_state os::monitors_now;
 
+#if defined ( _WIN32 )
+
 void os::monitors_begin ( ) {
 
 	if ( monitors_now.aware )
@@ -157,3 +159,47 @@ int32_t __stdcall os::monitors_visit ( void* handle, void* context, void* area, 
 	return 1;
 
 }
+
+#elif defined ( __linux__ )
+
+void os::monitors_begin ( ) {
+
+	monitors_now.aware = true;
+
+}
+
+void os::monitors_list ( stock::list < monitor >& out ) {
+
+	out.clear ( );
+
+}
+
+bool os::monitor_find ( uint64_t id, monitor& out ) {
+
+	out = monitor ( );
+
+	return false;
+
+}
+
+os::monitor os::monitor_primary ( ) {
+
+	return monitor ( );
+
+}
+
+bool os::monitor_read ( void* handle, monitor& out ) {
+
+	out = monitor ( );
+
+	return false;
+
+}
+
+float os::monitor_refresh ( const wchar_t* device ) {
+
+	return 0.0f;
+
+}
+
+#endif

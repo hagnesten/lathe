@@ -1,0 +1,31 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+
+namespace os {
+
+	enum class system_kind : int32_t {
+
+		WINDOWS,
+		LINUX
+
+	};
+
+	struct machine_facts {
+
+		system_kind system = system_kind::WINDOWS;
+		int32_t cores = 1;
+		int64_t page_size = 4096;
+		int64_t memory = 0;
+
+	};
+
+	system_kind system_now ( );
+
+	const char* system_name ( system_kind kind );
+
+	machine_facts machine_read ( );
+
+	int64_t machine_memory ( );
+
+}

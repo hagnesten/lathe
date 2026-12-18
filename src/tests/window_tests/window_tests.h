@@ -5,6 +5,8 @@
 
 namespace tests {
 
+	bool window_able ( check& report );
+
 	os::window_options window_quiet ( int32_t width, int32_t height );
 
 	int32_t window_drain ( os::event_kind kind, const os::window* from );

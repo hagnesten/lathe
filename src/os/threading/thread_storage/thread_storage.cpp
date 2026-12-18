@@ -1,5 +1,10 @@
 #include "os/threading/thread_storage/thread_storage.h"
 #include "os/windows/threads/threads.h"
+#include "os/linux/threads/threads.h"
+#include "os/linux/elf/elf.h"
+#include "stock/memory/bytes/bytes.h"
+
+#if defined ( _WIN32 )
 
 #pragma comment ( linker, "/include:_tls_used" )
 #pragma section ( ".tls", read, write )
@@ -15,6 +20,89 @@ __declspec ( allocate ( ".tls$ZZZ" ) ) char _tls_end = 0;
 constinit const os::thread_storage_call os::thread_storage_callbacks [ 2 ] = { os::thread_storage_callback, nullptr };
 
 __declspec ( allocate ( ".rdata$T" ) ) constinit const os::win32_tls_directory _tls_used = { &_tls_start, &_tls_end, &_tls_index, os::thread_storage_callbacks, 0, 0 };
+
+void os::thread_storage_callback ( void* module, uint32_t reason, void* reserved ) {
+
+	if ( reason == WIN32_TLS_THREAD_DETACH )
+		thread_storage_ended ( );
+
+}
+
+#elif defined ( __linux__ )
+
+constinit os::linux_tls_facts os::linux_tls_now;
+
+void os::linux_tls_find ( ) {
+
+	const linux_process& now = linux_process_now;
+	uintptr_t bias = 0;
+
+	for ( int64_t i = 0; i < now.program_header_count; i++ ) {
+
+		const elf_program* each = reinterpret_cast < const elf_program* > ( now.program_headers + i * now.program_header_size );
+
+		if ( each->type == ELF_PT_PHDR )
+			bias = reinterpret_cast < uintptr_t > ( now.program_headers ) - each->address;
+
+	}
+
+	for ( int64_t i = 0; i < now.program_header_count; i++ ) {
+
+		const elf_program* each = reinterpret_cast < const elf_program* > ( now.program_headers + i * now.program_header_size );
+
+		if ( each->type != ELF_PT_TLS )
+			continue;
+
+		linux_tls_now.image = reinterpret_cast < const uint8_t* > ( bias + each->address );
+		linux_tls_now.image_size = each->file_size;
+		linux_tls_now.size = each->memory_size;
+		linux_tls_now.align = each->align > 1 ? each->align : 1;
+
+	}
+
+}
+
+int64_t os::linux_tls_room ( ) {
+
+	uint64_t align = linux_tls_now.align;
+	uint64_t block = ( linux_tls_now.size + align - 1 ) & ~( align - 1 );
+	uint64_t pointer_align = align > 16 ? align : 16;
+
+	return static_cast < int64_t > ( block + pointer_align + LINUX_THREAD_BLOCK );
+
+}
+
+uint8_t* os::linux_tls_place ( uint8_t* room ) {
+
+	uint64_t align = linux_tls_now.align;
+	uint64_t block = ( linux_tls_now.size + align - 1 ) & ~( align - 1 );
+	uint64_t pointer_align = align > 16 ? align : 16;
+	uintptr_t pointer = ( reinterpret_cast < uintptr_t > ( room ) + block + pointer_align - 1 ) & ~static_cast < uintptr_t > ( pointer_align - 1 );
+	uint8_t* first = reinterpret_cast < uint8_t* > ( pointer - block );
+
+	stock::bytes_zero ( first, static_cast < int64_t > ( block ) + LINUX_THREAD_BLOCK );
+
+	if ( linux_tls_now.image_size > 0 )
+		stock::bytes_copy ( first, linux_tls_now.image, static_cast < int64_t > ( linux_tls_now.image_size ) );
+
+	*reinterpret_cast < uintptr_t* > ( pointer ) = pointer;
+
+	return reinterpret_cast < uint8_t* > ( pointer );
+
+}
+
+bool os::linux_tls_begin ( ) {
+
+	uint8_t* room = static_cast < uint8_t* > ( linux_map ( nullptr, linux_tls_room ( ), LINUX_PROT_READ | LINUX_PROT_WRITE, LINUX_MAP_PRIVATE | LINUX_MAP_ANONYMOUS, -1, 0 ) );
+
+	if ( !room )
+		return false;
+
+	return !linux_failed ( linux_call ( LINUX_CALL_ARCH_PRCTL, LINUX_ARCH_SET_FS, linux_tls_place ( room ) ) );
+
+}
+
+#endif
 
 constinit thread_local os::thread_block os::thread_block_here;
 
@@ -76,12 +164,5 @@ void os::thread_storage_ended ( ) {
 
 	for ( int32_t i = count - 1; i >= 0; i-- )
 		hooks [ i ] ( block );
-
-}
-
-void os::thread_storage_callback ( void* module, uint32_t reason, void* reserved ) {
-
-	if ( reason == WIN32_TLS_THREAD_DETACH )
-		thread_storage_ended ( );
 
 }
