@@ -36,6 +36,9 @@
     <ClCompile Include="src\host\arguments\arguments.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\console\console.cpp" />
+    <ClCompile Include="src\host\environment\environment.cpp" />
+    <ClCompile Include="src\host\library\library.cpp" />
+    <ClCompile Include="src\host\machine_lock\machine_lock.cpp" />
     <ClCompile Include="src\host\pages\pages.cpp" />
     <ClCompile Include="src\host\process\process.cpp" />
     <ClCompile Include="src\host\runtime\runtime.cpp" />
@@ -43,6 +46,7 @@
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\proof\areas\areas.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
+    <ClCompile Include="src\proof\host_proof\host_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\suite\suite.cpp" />
   </ItemGroup>
@@ -60,6 +64,9 @@
     <ClInclude Include="src\host\arguments\arguments.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\console\console.h" />
+    <ClInclude Include="src\host\environment\environment.h" />
+    <ClInclude Include="src\host\library\library.h" />
+    <ClInclude Include="src\host\machine_lock\machine_lock.h" />
     <ClInclude Include="src\host\pages\pages.h" />
     <ClInclude Include="src\host\process\process.h" />
     <ClInclude Include="src\host\runtime\runtime.h" />
@@ -69,6 +76,7 @@
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\proof\areas\areas.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
+    <ClInclude Include="src\proof\host_proof\host_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\suite\suite.h" />
   </ItemGroup>

@@ -21,7 +21,8 @@ States: Done, Partial, Missing, Later.
 | Devices: keyboard, mouse, pen, touch, gamepads, wheels | Missing | | |
 | Sound device | Missing | | |
 | Sockets | Missing | | |
-| Startup, console, clock, process, arguments | Done | `src/program/entry`, `src/host/runtime`, `src/host/console`, `src/host/clock`, `src/host/process`, `src/host/arguments` | `arguments_split_like_windows`; the runner itself uses the console and clock |
+| Startup, console, clock, process, arguments | Done | `src/program/entry`, `src/host/runtime`, `src/host/console`, `src/host/clock`, `src/host/process`, `src/host/arguments` | `arguments_split_like_windows`, `clock_moves_forward`; the runner itself uses the console and clock |
+| System libraries, machine-wide locks, environment variables | Done | `src/host/library`, `src/host/machine_lock`, `src/host/environment` | `library_opens_and_finds_symbols`, `machine_lock_takes_and_gives_back`, `environment_sets_reads_and_clears` |
 | Self-test runner with a leak check per test | Done | `src/proof/suite`, `src/proof/runner`, `src/proof/areas` | Every run |
 
 ## World

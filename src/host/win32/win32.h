@@ -15,6 +15,8 @@
 #define WIN32_PAGE_READWRITE 0x04u
 #define WIN32_CODE_PAGE_UTF8 65001u
 #define WIN32_INFINITE 0xFFFFFFFFu
+#define WIN32_WAIT_TAKEN 0u
+#define WIN32_WAIT_ABANDONED 0x80u
 #define WIN32_GENERIC_READ 0x80000000u
 #define WIN32_GENERIC_WRITE 0x40000000u
 #define WIN32_SHARE_READ 0x1u
@@ -184,6 +186,20 @@ extern "C" {
 	__declspec ( dllimport ) void __stdcall WakeConditionVariable ( host::win32_signal* signal );
 
 	__declspec ( dllimport ) void __stdcall WakeAllConditionVariable ( host::win32_signal* signal );
+
+	__declspec ( dllimport ) void* __stdcall LoadLibraryW ( const wchar_t* name );
+
+	__declspec ( dllimport ) void* __stdcall GetProcAddress ( void* library, const char* symbol );
+
+	__declspec ( dllimport ) int32_t __stdcall FreeLibrary ( void* library );
+
+	__declspec ( dllimport ) void* __stdcall CreateMutexW ( void* security, int32_t owned, const wchar_t* name );
+
+	__declspec ( dllimport ) int32_t __stdcall ReleaseMutex ( void* mutex );
+
+	__declspec ( dllimport ) uint32_t __stdcall GetEnvironmentVariableW ( const wchar_t* name, wchar_t* value, uint32_t room );
+
+	__declspec ( dllimport ) int32_t __stdcall SetEnvironmentVariableW ( const wchar_t* name, const wchar_t* value );
 
 }
 

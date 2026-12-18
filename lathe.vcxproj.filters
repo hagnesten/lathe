@@ -49,6 +49,15 @@
     <Filter Include="src\host\console">
       <UniqueIdentifier>{998FB4A4-288E-99DD-4485-6249724E9FA0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\environment">
+      <UniqueIdentifier>{1B390FC9-9F90-208E-BA22-A953B07EFFCA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\library">
+      <UniqueIdentifier>{D280E2D3-079F-9E03-FE30-9C1D72DE491E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\machine_lock">
+      <UniqueIdentifier>{C73D8938-626D-258B-0111-5F3ED3A62254}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\pages">
       <UniqueIdentifier>{63CA9713-E50B-7C9B-0CD0-8259B4D5F4A9}</UniqueIdentifier>
     </Filter>
@@ -81,6 +90,9 @@
     </Filter>
     <Filter Include="src\proof\base_proof">
       <UniqueIdentifier>{BF16445F-2A21-7D67-281C-D595949B8625}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\host_proof">
+      <UniqueIdentifier>{A31C4367-E9FB-4DB1-4417-28D078D1D958}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{C4E3B5BC-9446-B0F2-0014-9C1180F874EE}</UniqueIdentifier>
@@ -117,6 +129,15 @@
     <ClCompile Include="src\host\console\console.cpp">
       <Filter>src\host\console</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\environment\environment.cpp">
+      <Filter>src\host\environment</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\library\library.cpp">
+      <Filter>src\host\library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\machine_lock\machine_lock.cpp">
+      <Filter>src\host\machine_lock</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\pages\pages.cpp">
       <Filter>src\host\pages</Filter>
     </ClCompile>
@@ -137,6 +158,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\base_proof\base_proof.cpp">
       <Filter>src\proof\base_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\host_proof\host_proof.cpp">
+      <Filter>src\proof\host_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
@@ -185,6 +209,15 @@
     <ClInclude Include="src\host\console\console.h">
       <Filter>src\host\console</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\environment\environment.h">
+      <Filter>src\host\environment</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\library\library.h">
+      <Filter>src\host\library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\machine_lock\machine_lock.h">
+      <Filter>src\host\machine_lock</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\pages\pages.h">
       <Filter>src\host\pages</Filter>
     </ClInclude>
@@ -211,6 +244,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\base_proof\base_proof.h">
       <Filter>src\proof\base_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\host_proof\host_proof.h">
+      <Filter>src\proof\host_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>
