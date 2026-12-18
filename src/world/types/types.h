@@ -1,0 +1,127 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/containers/table/table.h"
+#include "stock/strings/text/text.h"
+
+#define TYPES_NONE -1
+#define TYPES_ALIGN_MOST 64
+#define TYPES_SIZE_MOST 8192
+
+namespace world {
+
+	enum class field_kind : uint8_t {
+
+		BOOLEAN,
+		INT8,
+		INT16,
+		INT32,
+		INT64,
+		UINT8,
+		UINT16,
+		UINT32,
+		UINT64,
+		FLOAT32,
+		FLOAT64,
+		ENTITY,
+		TEXT,
+		BUFFER,
+		ASSET,
+		ENUM,
+		RECORD
+
+	};
+
+	enum class type_role : uint8_t {
+
+		COMPONENT,
+		TAG,
+		RESOURCE,
+		EVENT,
+		VALUE
+
+	};
+
+	enum class type_clock : uint8_t {
+
+		TICK,
+		FRAME
+
+	};
+
+	struct field_record {
+
+		stock::text name;
+		field_kind kind = field_kind::INT32;
+		int32_t offset = 0;
+		int32_t count = 1;
+		int32_t record = TYPES_NONE;
+		stock::text was;
+
+	};
+
+	struct type_range {
+
+		int32_t from = 0;
+		int32_t size = 0;
+
+	};
+
+	struct type_record {
+
+		stock::text name;
+		int32_t size = 0;
+		int32_t align = 1;
+		type_role role = type_role::COMPONENT;
+		type_clock clock = type_clock::TICK;
+		bool interpolated = false;
+		stock::list < field_record > fields;
+		stock::list < type_range > ranges;
+		stock::list < uint8_t > defaults;
+		uint64_t layout_hash = 0;
+
+	};
+
+	struct type_registry {
+
+		stock::list < type_record > types;
+		stock::table < stock::text, int32_t > names;
+		int32_t vector2 = TYPES_NONE;
+		int32_t vector3 = TYPES_NONE;
+		int32_t vector4 = TYPES_NONE;
+		int32_t quaternion = TYPES_NONE;
+		int32_t vector2d = TYPES_NONE;
+		int32_t vector3d = TYPES_NONE;
+
+	};
+
+	int32_t field_size ( field_kind kind );
+
+	int32_t field_align ( const type_registry& registry, const field_record& field );
+
+	int32_t field_bytes ( const type_registry& registry, const field_record& field );
+
+	const char* field_kind_name ( field_kind kind );
+
+	const char* type_role_name ( type_role role );
+
+	bool types_add ( type_registry& registry, type_record record, int32_t& id, stock::text& why );
+
+	bool types_check ( const type_registry& registry, const type_record& record, stock::text& why );
+
+	void types_ranges ( const type_registry& registry, type_record& record );
+
+	void types_add_range ( stock::list < type_range >& ranges, int32_t from, int32_t size );
+
+	uint64_t types_layout_hash ( const type_registry& registry, const type_record& record );
+
+	int32_t types_find ( const type_registry& registry, const char* name );
+
+	const type_record* types_at ( const type_registry& registry, int32_t id );
+
+	void types_builtin ( type_registry& registry );
+
+	field_record field_make ( const char* name, field_kind kind, int32_t offset, int32_t count = 1, int32_t record = TYPES_NONE );
+
+}

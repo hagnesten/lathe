@@ -1,0 +1,308 @@
+#include "world/world/world.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/memory/bytes/bytes.h"
+
+world::world::~world ( ) {
+
+	world_release ( *this );
+
+}
+
+void world::world_start ( world& into ) {
+
+	world_release ( into );
+	into.types = type_registry ( );
+	into.entities = entity_table ( );
+	into.tick = 1;
+	types_builtin ( into.types );
+	world_table_for ( into, nullptr, 0 );
+
+}
+
+void world::world_release ( world& of ) {
+
+	for ( table& one : of.tables )
+		table_release ( one );
+
+	of.tables.clear ( );
+	of.signatures.clear ( );
+
+}
+
+int32_t world::world_table_for ( world& into, const int32_t* types, int32_t count ) {
+
+	uint64_t signature = table_signature ( types, count );
+	const int32_t* found = into.signatures.find ( signature );
+
+	auto same = [ & ] ( const table& known ) {
+
+		bool equal = known.types.count ( ) == count;
+
+		for ( int32_t i = 0; i < count && equal; i++ )
+			equal = known.types [ i ] == types [ i ];
+
+		return equal;
+
+	};
+
+	if ( found ) {
+
+		if ( same ( into.tables [ *found ] ) )
+			return *found;
+
+		for ( int32_t i = 0; i < into.tables.count ( ); i++ )
+			if ( same ( into.tables [ i ] ) )
+				return i;
+
+	}
+
+	table made;
+
+	if ( !table_make ( into.types, types, count, made ) )
+		return -1;
+
+	into.tables.push ( stock::move ( made ) );
+
+	int32_t index = into.tables.count ( ) - 1;
+
+	if ( !found )
+		into.signatures.set ( signature, index );
+
+	return index;
+
+}
+
+world::entity world::world_create ( world& into ) {
+
+	return world_create_with ( into, nullptr, 0 );
+
+}
+
+world::entity world::world_create_with ( world& into, const int32_t* types, int32_t count ) {
+
+	if ( count < 0 || count > WORLD_TYPES_MOST )
+		return entity ( );
+
+	int32_t sorted [ WORLD_TYPES_MOST ] = { };
+
+	for ( int32_t i = 0; i < count; i++ )
+		sorted [ i ] = types [ i ];
+
+	for ( int32_t i = 1; i < count; i++ )
+		for ( int32_t j = i; j > 0 && sorted [ j - 1 ] > sorted [ j ]; j-- )
+			stock::swap ( sorted [ j - 1 ], sorted [ j ] );
+
+	int32_t unique = 0;
+
+	for ( int32_t i = 0; i < count; i++ )
+		if ( unique == 0 || sorted [ unique - 1 ] != sorted [ i ] )
+			sorted [ unique++ ] = sorted [ i ];
+
+	int32_t index = world_table_for ( into, sorted, unique );
+
+	if ( index < 0 )
+		return entity ( );
+
+	entity made = entities_create ( into.entities );
+	entity_slot* slot = entities_slot ( into.entities, made );
+	int32_t chunk = 0;
+	int32_t row = 0;
+
+	if ( !table_push ( into.types, into.tables [ index ], made, into.tick, chunk, row ) ) {
+
+		entities_destroy ( into.entities, made );
+
+		return entity ( );
+
+	}
+
+	slot->table = index;
+	slot->chunk = chunk;
+	slot->row = row;
+
+	return made;
+
+}
+
+bool world::world_destroy ( world& from, entity which ) {
+
+	entity_slot* slot = entities_slot ( from.entities, which );
+
+	if ( !slot )
+		return false;
+
+	entity moved = table_remove ( from.tables [ slot->table ], slot->chunk, slot->row );
+
+	if ( moved.valid ( ) ) {
+
+		entity_slot* other = entities_slot ( from.entities, moved );
+
+		other->row = slot->row;
+
+	}
+
+	return entities_destroy ( from.entities, which );
+
+}
+
+bool world::world_move ( world& in, entity which, int32_t table_index ) {
+
+	entity_slot* slot = entities_slot ( in.entities, which );
+
+	if ( !slot || table_index < 0 || table_index >= in.tables.count ( ) )
+		return false;
+
+	if ( slot->table == table_index )
+		return true;
+
+	table& before = in.tables [ slot->table ];
+	table& after = in.tables [ table_index ];
+	int32_t chunk = 0;
+	int32_t row = 0;
+
+	if ( !table_push ( in.types, after, which, in.tick, chunk, row ) )
+		return false;
+
+	for ( int32_t c = 0; c < after.columns.count ( ); c++ ) {
+
+		int32_t old = table_column_of ( before, after.columns [ c ].type );
+
+		if ( old != TABLE_NO_COLUMN && after.columns [ c ].size > 0 )
+			stock::bytes_copy ( table_cell ( after, chunk, row, c ), table_cell ( before, slot->chunk, slot->row, old ), after.columns [ c ].size );
+
+	}
+
+	entity moved = table_remove ( before, slot->chunk, slot->row );
+
+	if ( moved.valid ( ) )
+		entities_slot ( in.entities, moved )->row = slot->row;
+
+	slot->table = table_index;
+	slot->chunk = chunk;
+	slot->row = row;
+
+	return true;
+
+}
+
+uint8_t* world::world_add ( world& in, entity which, int32_t type ) {
+
+	entity_slot* slot = entities_slot ( in.entities, which );
+
+	if ( !slot || !types_at ( in.types, type ) )
+		return nullptr;
+
+	table& now = in.tables [ slot->table ];
+
+	if ( table_column_of ( now, type ) == TABLE_NO_COLUMN ) {
+
+		int32_t count = now.types.count ( );
+
+		if ( count >= WORLD_TYPES_MOST )
+			return nullptr;
+
+		int32_t wanted [ WORLD_TYPES_MOST ] = { };
+		int32_t used = 0;
+		bool placed = false;
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			if ( !placed && type < now.types [ i ] ) {
+
+				wanted [ used++ ] = type;
+				placed = true;
+
+			}
+
+			wanted [ used++ ] = now.types [ i ];
+
+		}
+
+		if ( !placed )
+			wanted [ used++ ] = type;
+
+		int32_t target = world_table_for ( in, wanted, used );
+
+		if ( target < 0 || !world_move ( in, which, target ) )
+			return nullptr;
+
+	}
+
+	return world_write ( in, which, type );
+
+}
+
+bool world::world_remove ( world& in, entity which, int32_t type ) {
+
+	entity_slot* slot = entities_slot ( in.entities, which );
+
+	if ( !slot )
+		return false;
+
+	table& now = in.tables [ slot->table ];
+
+	if ( table_column_of ( now, type ) == TABLE_NO_COLUMN )
+		return false;
+
+	int32_t wanted [ WORLD_TYPES_MOST ] = { };
+	int32_t used = 0;
+
+	for ( int32_t one : now.types )
+		if ( one != type )
+			wanted [ used++ ] = one;
+
+	int32_t target = world_table_for ( in, wanted, used );
+
+	return target >= 0 && world_move ( in, which, target );
+
+}
+
+bool world::world_has ( const world& in, entity which, int32_t type ) {
+
+	const entity_slot* slot = entities_slot ( in.entities, which );
+
+	return slot && table_column_of ( in.tables [ slot->table ], type ) != TABLE_NO_COLUMN;
+
+}
+
+const uint8_t* world::world_read ( const world& in, entity which, int32_t type ) {
+
+	const entity_slot* slot = entities_slot ( in.entities, which );
+
+	if ( !slot )
+		return nullptr;
+
+	const table& at = in.tables [ slot->table ];
+	int32_t column = table_column_of ( at, type );
+
+	if ( column == TABLE_NO_COLUMN || at.columns [ column ].size == 0 )
+		return nullptr;
+
+	return table_cell ( at, slot->chunk, slot->row, column );
+
+}
+
+uint8_t* world::world_write ( world& in, entity which, int32_t type ) {
+
+	entity_slot* slot = entities_slot ( in.entities, which );
+
+	if ( !slot )
+		return nullptr;
+
+	table& at = in.tables [ slot->table ];
+	int32_t column = table_column_of ( at, type );
+
+	if ( column == TABLE_NO_COLUMN || at.columns [ column ].size == 0 )
+		return nullptr;
+
+	at.chunks [ slot->chunk ].written [ column ] = in.tick;
+
+	return table_cell ( at, slot->chunk, slot->row, column );
+
+}
+
+int32_t world::world_count ( const world& in ) {
+
+	return in.entities.alive;
+
+}

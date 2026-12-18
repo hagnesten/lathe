@@ -928,8 +928,26 @@
     <Filter Include="src\tests\window_tests">
       <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\world_tests">
+      <UniqueIdentifier>{566243E3-5D76-06F3-0061-25F50E2F8CFF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\xml_tests">
       <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world">
+      <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\entities">
+      <UniqueIdentifier>{19749CF7-DF83-0E5D-FFA7-7804622BDCBD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\tables">
+      <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\types">
+      <UniqueIdentifier>{A5E3F5BD-5E6F-8774-18D5-1C20506B6F90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\world">
+      <UniqueIdentifier>{4D581182-45FE-F22F-A307-BAEECFC2E572}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -1635,8 +1653,23 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp">
       <Filter>src\tests\window_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\world_tests\world_tests.cpp">
+      <Filter>src\tests\world_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\entities\entities.cpp">
+      <Filter>src\world\entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\tables\tables.cpp">
+      <Filter>src\world\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\types\types.cpp">
+      <Filter>src\world\types</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\world\world.cpp">
+      <Filter>src\world\world</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2414,8 +2447,23 @@
     <ClInclude Include="src\tests\window_tests\window_tests.h">
       <Filter>src\tests\window_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\world_tests\world_tests.h">
+      <Filter>src\tests\world_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\entities\entities.h">
+      <Filter>src\world\entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\tables\tables.h">
+      <Filter>src\world\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\types\types.h">
+      <Filter>src\world\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\world\world.h">
+      <Filter>src\world\world</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -21,7 +21,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | --- | --- | --- | --- | --- | --- |
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
-| Programming model | 52 | 0 | 2 | 50 | 0 |
+| Programming model | 52 | 0 | 3 | 49 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 1 | 23 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 35 | 726 | 31 |
+| Total | 799 | 7 | 36 | 725 | 31 |
 
 ## Editor: shell and views
 
@@ -140,7 +140,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Graph debugging | Live graph values in Play mode | Blueprint Debugger | Wiring graphs show live values; breakpoints map to the generated C++ (5) | Missing | |
 | Components on objects | MonoBehaviour, components | Actor Components | Components are plain structs; behaviors give the per-object style (3.1, 5) | Missing | |
 | Data-only assets | ScriptableObject | Data Assets, Primary Data Assets | Reflected structs saved as assets and read as resources (5, 6.17) | Missing | |
-| Entity component system | Entities | MassEntity | The world itself: entities in chunks, systems over arrays (3.1, 6.2) | Missing | |
+| Entity component system | Entities | MassEntity | The world itself: entities in chunks, systems over arrays (3.1, 6.2). Type records, entity ids, tables of 16 KB chunks and component changes are built; queries, systems and the schedule are next | Partial | `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_entities_reuse_ids_last_freed_first` |
 | Queries over entities | EntityQuery | Mass entity queries | Queries compiled from system signatures with change filters (6.2) | Missing | |
 | Job system | C# Job System | Tasks System | Work-stealing jobs, parallel loops, fixed merge order (6.1) | Missing | |
 | Automatic threading of game code | Entities system scheduling | Mass processors | Systems are scheduled across cores from what their signatures read and write (5) | Missing | |

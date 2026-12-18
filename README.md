@@ -78,5 +78,6 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/shade.md](docs/manual/shade.md): the shader compiler, SPIR-V and the processor reference.
 - [docs/manual/graphics.md](docs/manual/graphics.md): the renderer, starting with the frame graph.
 - [docs/manual/samples.md](docs/manual/samples.md): the sample games, starting with Ember.
+- [docs/manual/world.md](docs/manual/world.md): the world that holds all game state.
 - [docs/manual/build.md](docs/manual/build.md): building game code.
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code's declarations.

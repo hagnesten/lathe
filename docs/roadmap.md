@@ -6,7 +6,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | --- | --- | --- | --- |
 | 0 | Stock (the standard library), the OS layer, jobs, self-test runner, ledgers, project files | A window cleared at 240 fps | In progress |
 | 1 | Vulkan layer, shader language with SPIR-V and a processor reference, frame graph, sprites, shapes, text, sound mixer | A small 2D game written directly against the engine | In progress |
-| 2 | World, reflection generator, build driver, live code, scenes, patterns, input actions, snapshots, replays | The same game as modules, changed while it runs | Not started |
+| 2 | World, reflection generator, build driver, live code, scenes, patterns, input actions, snapshots, replays | The same game as modules, changed while it runs | In progress |
 | 3 | Editor shell, viewport, hierarchy, inspector, content, undo, play in editor, actions, MCP, project hub, ship | A 2D game made in the editor and shipped | Not started |
 | 4 | All of 2D: tiles, sprite and bone animation, 2D physics, 2D light and global light, pixel pipeline, makers, 2D importers, grain | A platformer with its level editor inside, and a falling-sand roguelite | Not started |
 | 5 | 3D core: import, materials, lights, shadows, animation, 3D physics, navigation, AI, spatial sound, post; the 2D and 3D mix | A pixel action RPG lit by 3D lights | Not started |
@@ -122,6 +122,9 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 
 | Piece | State |
 | --- | --- |
+| World: type records, entity ids, tables of 16 KB chunks, adding and removing components | Done |
+| World: queries, deferred commands, resources, events, the schedule on jobs | Not started |
+| World: snapshots, hashing, diffs, the ring; links and transforms; binary and line forms | Not started |
 | Build driver: tool finding and `lathe doctor` | Done |
 | Build driver: compile and link a module, incremental builds, diagnostics, project files, `lathe build` | Not started |
 | Module loader: load, check, start, stop, swap | Not started |

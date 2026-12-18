@@ -1,0 +1,355 @@
+#include "world/types/types.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/strings/writer/writer.h"
+#include "stock/math/scalar/scalar.h"
+
+int32_t world::field_size ( field_kind kind ) {
+
+	switch ( kind ) {
+
+		case field_kind::BOOLEAN:
+		case field_kind::INT8:
+		case field_kind::UINT8:
+			return 1;
+
+		case field_kind::INT16:
+		case field_kind::UINT16:
+			return 2;
+
+		case field_kind::INT32:
+		case field_kind::UINT32:
+		case field_kind::FLOAT32:
+		case field_kind::ENUM:
+			return 4;
+
+		case field_kind::INT64:
+		case field_kind::UINT64:
+		case field_kind::FLOAT64:
+		case field_kind::ENTITY:
+		case field_kind::TEXT:
+		case field_kind::BUFFER:
+		case field_kind::ASSET:
+			return 8;
+
+		case field_kind::RECORD:
+			return 0;
+
+	}
+
+	return 0;
+
+}
+
+int32_t world::field_align ( const type_registry& registry, const field_record& field ) {
+
+	if ( field.kind != field_kind::RECORD )
+		return field_size ( field.kind );
+
+	const type_record* nested = types_at ( registry, field.record );
+
+	return nested ? nested->align : 1;
+
+}
+
+int32_t world::field_bytes ( const type_registry& registry, const field_record& field ) {
+
+	if ( field.kind != field_kind::RECORD )
+		return field_size ( field.kind ) * field.count;
+
+	const type_record* nested = types_at ( registry, field.record );
+
+	return nested ? nested->size * field.count : 0;
+
+}
+
+const char* world::field_kind_name ( field_kind kind ) {
+
+	const char* names [ 17 ] = { "boolean", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64", "float32", "float64", "entity", "text", "buffer", "asset", "enum", "record" };
+	int32_t at = static_cast < int32_t > ( kind );
+
+	return at >= 0 && at < 17 ? names [ at ] : "unknown";
+
+}
+
+const char* world::type_role_name ( type_role role ) {
+
+	const char* names [ 5 ] = { "component", "tag", "resource", "event", "value" };
+	int32_t at = static_cast < int32_t > ( role );
+
+	return at >= 0 && at < 5 ? names [ at ] : "unknown";
+
+}
+
+bool world::types_add ( type_registry& registry, type_record record, int32_t& id, stock::text& why ) {
+
+	id = TYPES_NONE;
+
+	if ( !types_check ( registry, record, why ) )
+		return false;
+
+	types_ranges ( registry, record );
+	record.layout_hash = types_layout_hash ( registry, record );
+
+	if ( record.defaults.empty ( ) && record.size > 0 ) {
+
+		record.defaults.fill ( record.size, 0 );
+
+		for ( const field_record& field : record.fields ) {
+
+			const type_record* nested = field.kind == field_kind::RECORD ? types_at ( registry, field.record ) : nullptr;
+
+			for ( int32_t i = 0; nested && i < field.count; i++ )
+				for ( int32_t b = 0; b < nested->size; b++ )
+					record.defaults [ field.offset + i * nested->size + b ] = nested->defaults [ b ];
+
+		}
+
+	}
+
+	stock::text name = record.name;
+
+	registry.types.push ( stock::move ( record ) );
+	id = registry.types.count ( ) - 1;
+	registry.names.set ( name, id );
+
+	return true;
+
+}
+
+bool world::types_check ( const type_registry& registry, const type_record& record, stock::text& why ) {
+
+	stock::writer problem;
+
+	auto fail = [ & ] ( const char* what ) {
+
+		problem.add ( record.name.empty ( ) ? "a type" : record.name.get ( ) ).add ( ": " ).add ( what );
+		why = stock::text ( problem.get ( ) );
+
+		return false;
+
+	};
+
+	if ( record.name.empty ( ) )
+		return fail ( "has no name" );
+
+	if ( registry.names.has ( record.name ) )
+		return fail ( "is already registered" );
+
+	if ( record.align < 1 || record.align > TYPES_ALIGN_MOST || ( record.align & ( record.align - 1 ) ) != 0 )
+		return fail ( "has an alignment that is not a power of two up to 64" );
+
+	if ( record.role == type_role::TAG ) {
+
+		if ( record.size != 0 || !record.fields.empty ( ) )
+			return fail ( "is a tag and must hold no data" );
+
+		return true;
+
+	}
+
+	if ( record.size <= 0 || record.size > TYPES_SIZE_MOST )
+		return fail ( "has a size outside 1 to 8192 bytes" );
+
+	if ( record.size % record.align != 0 )
+		return fail ( "has a size that is not a multiple of its alignment" );
+
+	if ( !record.defaults.empty ( ) && record.defaults.count ( ) != record.size )
+		return fail ( "has defaults of another size than the type" );
+
+	for ( int32_t i = 0; i < record.fields.count ( ); i++ ) {
+
+		const field_record& field = record.fields [ i ];
+
+		if ( field.name.empty ( ) )
+			return fail ( "has a field with no name" );
+
+		for ( int32_t j = 0; j < i; j++ )
+			if ( record.fields [ j ].name == field.name )
+				return fail ( "has two fields with one name" );
+
+		if ( field.count < 1 )
+			return fail ( "has a field with no elements" );
+
+		if ( field.kind == field_kind::RECORD ) {
+
+			const type_record* nested = types_at ( registry, field.record );
+
+			if ( !nested || nested->size <= 0 )
+				return fail ( "has a field of a type that is not registered or holds no data" );
+
+		}
+
+		int32_t align = field_align ( registry, field );
+		int32_t bytes = field_bytes ( registry, field );
+
+		if ( align > record.align )
+			return fail ( "has a field aligned more strictly than the type" );
+
+		if ( field.offset < 0 || field.offset % align != 0 || field.offset + bytes > record.size )
+			return fail ( "has a field outside the type or out of alignment" );
+
+		for ( int32_t j = 0; j < i; j++ ) {
+
+			const field_record& other = record.fields [ j ];
+			int32_t other_bytes = field_bytes ( registry, other );
+
+			if ( field.offset < other.offset + other_bytes && other.offset < field.offset + bytes )
+				return fail ( "has fields that overlap" );
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void world::types_ranges ( const type_registry& registry, type_record& record ) {
+
+	stock::list < type_range > found;
+
+	for ( const field_record& field : record.fields ) {
+
+		if ( field.kind != field_kind::RECORD ) {
+
+			types_add_range ( found, field.offset, field_bytes ( registry, field ) );
+
+			continue;
+
+		}
+
+		const type_record* nested = types_at ( registry, field.record );
+
+		for ( int32_t i = 0; nested && i < field.count; i++ )
+			for ( const type_range& inner : nested->ranges )
+				types_add_range ( found, field.offset + i * nested->size + inner.from, inner.size );
+
+	}
+
+	stock::sort_stable ( found, [ ] ( const type_range& a, const type_range& b ) {
+
+		return a.from < b.from;
+
+	} );
+
+	record.ranges.clear ( );
+
+	for ( const type_range& one : found ) {
+
+		if ( !record.ranges.empty ( ) && record.ranges.back ( ).from + record.ranges.back ( ).size >= one.from ) {
+
+			type_range& last = record.ranges.back ( );
+
+			last.size = stock::max ( last.from + last.size, one.from + one.size ) - last.from;
+
+			continue;
+
+		}
+
+		record.ranges.push ( one );
+
+	}
+
+}
+
+void world::types_add_range ( stock::list < type_range >& ranges, int32_t from, int32_t size ) {
+
+	if ( size > 0 )
+		ranges.push ( type_range { from, size } );
+
+}
+
+uint64_t world::types_layout_hash ( const type_registry& registry, const type_record& record ) {
+
+	stock::writer facts;
+
+	facts.number ( record.size ).letter ( ':' ).number ( record.align ).letter ( '|' );
+
+	for ( const field_record& field : record.fields ) {
+
+		const type_record* nested = field.kind == field_kind::RECORD ? types_at ( registry, field.record ) : nullptr;
+
+		facts.add ( field.name ).letter ( ':' ).add ( field_kind_name ( field.kind ) ).letter ( ':' ).number ( field.offset ).letter ( ':' ).number ( field.count );
+
+		if ( nested )
+			facts.letter ( ':' ).hex ( nested->layout_hash, 16 );
+
+		facts.letter ( ';' );
+
+	}
+
+	return stock::hash_bytes ( facts.get ( ), facts.size ( ) );
+
+}
+
+int32_t world::types_find ( const type_registry& registry, const char* name ) {
+
+	if ( !name )
+		return TYPES_NONE;
+
+	const int32_t* found = registry.names.find ( stock::text ( name ) );
+
+	return found ? *found : TYPES_NONE;
+
+}
+
+const world::type_record* world::types_at ( const type_registry& registry, int32_t id ) {
+
+	return id >= 0 && id < registry.types.count ( ) ? &registry.types [ id ] : nullptr;
+
+}
+
+void world::types_builtin ( type_registry& registry ) {
+
+	const char* names [ 6 ] = { "vector2", "vector3", "vector4", "quaternion", "vector2d", "vector3d" };
+	const int32_t counts [ 6 ] = { 2, 3, 4, 4, 2, 3 };
+	const char* parts [ 4 ] = { "x", "y", "z", "w" };
+	int32_t* slots [ 6 ] = { &registry.vector2, &registry.vector3, &registry.vector4, &registry.quaternion, &registry.vector2d, &registry.vector3d };
+
+	for ( int32_t t = 0; t < 6; t++ ) {
+
+		bool wide = t >= 4;
+		int32_t step = wide ? 8 : 4;
+		type_record record;
+		stock::text why;
+
+		record.name = stock::text ( names [ t ] );
+		record.role = type_role::VALUE;
+		record.size = counts [ t ] * step;
+		record.align = step;
+
+		for ( int32_t i = 0; i < counts [ t ]; i++ )
+			record.fields.push ( field_make ( parts [ i ], wide ? field_kind::FLOAT64 : field_kind::FLOAT32, i * step ) );
+
+		if ( t == 3 ) {
+
+			const float one = 1.0f;
+			const uint8_t* bytes = reinterpret_cast < const uint8_t* > ( &one );
+
+			record.defaults.fill ( record.size, 0 );
+
+			for ( int32_t i = 0; i < 4; i++ )
+				record.defaults [ 12 + i ] = bytes [ i ];
+
+		}
+
+		types_add ( registry, stock::move ( record ), *slots [ t ], why );
+
+	}
+
+}
+
+world::field_record world::field_make ( const char* name, field_kind kind, int32_t offset, int32_t count, int32_t record ) {
+
+	field_record made;
+
+	made.name = stock::text ( name );
+	made.kind = kind;
+	made.offset = offset;
+	made.count = count;
+	made.record = record;
+
+	return made;
+
+}
