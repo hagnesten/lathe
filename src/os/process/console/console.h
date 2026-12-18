@@ -10,4 +10,6 @@ namespace os {
 
 	void console_error ( const char* text, int64_t size );
 
+	int64_t console_read ( char* into, int64_t room );
+
 }

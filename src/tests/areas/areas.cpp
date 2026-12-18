@@ -6,6 +6,7 @@
 #include "tests/os_tests/os_tests.h"
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/sound_tests/sound_tests.h"
+#include "tests/spawn_tests/spawn_tests.h"
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/window_tests/window_tests.h"
@@ -19,6 +20,7 @@ void tests::areas_add ( suite& into ) {
 	os_tests ( into );
 	picture_tests ( into );
 	sound_tests ( into );
+	spawn_tests ( into );
 	stock_tests ( into );
 	threads_tests ( into );
 	window_tests ( into );

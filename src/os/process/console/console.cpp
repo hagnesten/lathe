@@ -26,6 +26,21 @@ void os::console_write ( const char* text, int64_t size ) {
 
 }
 
+int64_t os::console_read ( char* into, int64_t room ) {
+
+	void* in = GetStdHandle ( WIN32_STD_INPUT );
+	uint32_t got = 0;
+
+	if ( !in || room <= 0 )
+		return 0;
+
+	if ( !ReadFile ( in, into, room > 0x40000000 ? 0x40000000u : static_cast < uint32_t > ( room ), &got, nullptr ) )
+		return 0;
+
+	return got;
+
+}
+
 void os::console_error ( const char* text, int64_t size ) {
 
 	void* out = GetStdHandle ( WIN32_STD_ERROR );

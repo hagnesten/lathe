@@ -1,6 +1,7 @@
 #include "program/commands/commands.h"
 #include "program/version/version.h"
 #include "tests/runner/runner.h"
+#include "tests/spawn_tests/spawn_tests.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
 
@@ -25,6 +26,9 @@ bool program::option_given ( const stock::list < stock::text >& arguments, const
 }
 
 int32_t program::run ( const stock::list < stock::text >& arguments ) {
+
+	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--spawn-test" )
+		return tests::spawn_helper ( arguments );
 
 	if ( option_given ( arguments, "--self-test" ) )
 		return tests::run_all ( option_value ( arguments, "--only" ) );

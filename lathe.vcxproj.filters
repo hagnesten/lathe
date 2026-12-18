@@ -73,6 +73,9 @@
     <Filter Include="src\os\process\machine_lock">
       <UniqueIdentifier>{0EC99FE2-AA62-A193-7945-6A7C8B74EE38}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\process\spawn">
+      <UniqueIdentifier>{88EE8B05-A9D6-71D3-EF12-F1C4A795E37B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\start">
       <UniqueIdentifier>{225434FA-EBBF-11F9-B4C6-961938A2D46D}</UniqueIdentifier>
     </Filter>
@@ -132,6 +135,9 @@
     </Filter>
     <Filter Include="src\os\windows\sound">
       <UniqueIdentifier>{A110EBE7-697B-16B0-C6C3-67C56CDCDC3A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\spawn">
+      <UniqueIdentifier>{0F426044-B18A-B718-30E0-199AC5D10243}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\threads">
       <UniqueIdentifier>{6D5E9234-FD1A-DA09-802E-514C1BE3520B}</UniqueIdentifier>
@@ -283,6 +289,9 @@
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\spawn_tests">
+      <UniqueIdentifier>{DA570A91-94ED-5933-CA44-43DD6AEFD5F9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\stock_tests">
       <UniqueIdentifier>{461DAFD1-C85D-1C2F-DC69-FAD39A5042E9}</UniqueIdentifier>
     </Filter>
@@ -344,6 +353,9 @@
     </ClCompile>
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp">
       <Filter>src\os\process\machine_lock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\process\spawn\spawn.cpp">
+      <Filter>src\os\process\spawn</Filter>
     </ClCompile>
     <ClCompile Include="src\os\start\runtime\runtime.cpp">
       <Filter>src\os\start\runtime</Filter>
@@ -468,6 +480,9 @@
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp">
+      <Filter>src\tests\spawn_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
       <Filter>src\tests\stock_tests</Filter>
     </ClCompile>
@@ -533,6 +548,9 @@
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h">
       <Filter>src\os\process\machine_lock</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\process\spawn\spawn.h">
+      <Filter>src\os\process\spawn</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\start\runtime\runtime.h">
       <Filter>src\os\start\runtime</Filter>
     </ClInclude>
@@ -577,6 +595,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\sound\sound.h">
       <Filter>src\os\windows\sound</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\spawn\spawn.h">
+      <Filter>src\os\windows\spawn</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\threads\threads.h">
       <Filter>src\os\windows\threads</Filter>
@@ -691,6 +712,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\spawn_tests\spawn_tests.h">
+      <Filter>src\tests\spawn_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\stock_tests\stock_tests.h">
       <Filter>src\tests\stock_tests</Filter>

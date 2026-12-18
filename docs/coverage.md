@@ -24,6 +24,7 @@ States: Done, Partial, Missing, Later.
 | Sockets | Missing | | |
 | Startup, console, clock, process, arguments | Done | `src/program/entry`, `src/os/start/runtime`, `src/os/process/console`, `src/os/time/clock`, `src/os/process/control`, `src/os/process/arguments` | `arguments_split_like_windows`, `clock_moves_forward`; the runner itself uses the console and clock |
 | System libraries, machine-wide locks, environment variables | Done | `src/os/process/library`, `src/os/process/machine_lock`, `src/os/process/environment` | `library_opens_and_finds_symbols`, `machine_lock_takes_and_gives_back`, `environment_sets_reads_and_clears` |
+| Child processes: quoted arguments, folder, environment, captured output and error, fed input, time limits, kill, no child outliving Lathe | Done | `src/os/process/spawn`, `src/os/windows/spawn` | `spawn_quotes_hostile_arguments_back_exactly`, `spawn_captures_a_megabyte_on_both_streams`, `spawn_feeds_input_larger_than_the_pipe`, `spawn_reports_the_exit_code`, `spawn_waits_with_a_time_limit_and_kills`, `spawn_passes_the_folder_and_environment`, `spawn_kills_children_when_their_parent_exits`, `spawn_runs_many_at_once_on_one_hub`, `spawn_fails_cleanly_for_a_missing_program`. Docs: `docs/manual/os.md`. |
 | Self-test runner with a leak check per test | Done | `src/tests/suite`, `src/tests/runner`, `src/tests/areas` | Every run |
 
 ## World
