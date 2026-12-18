@@ -1000,6 +1000,28 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 	if ( finish_source >= 0 )
 		part.finish = gltf_image ( file, finish_source, made );
 
+	int32_t glowing = stock::json_member ( json, found, "emissiveFactor" );
+	int32_t extensions = stock::json_member ( json, found, "extensions" );
+	int32_t brighter = stock::json_member ( json, extensions, "KHR_materials_emissive_strength" );
+	float boost = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, brighter, "emissiveStrength" ), 1.0 ) );
+
+	for ( int32_t i = 0; glowing >= 0 && i < 3; i++ )
+		part.glow [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, glowing, i ), 0.0 ) ) * boost;
+
+	int32_t glow_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, stock::json_member ( json, found, "emissiveTexture" ), "index", -1 ) ), "source", -1 );
+	int32_t shaded = stock::json_member ( json, found, "occlusionTexture" );
+	int32_t shade_source = gltf_child ( json, stock::json_item ( json, textures, gltf_child ( json, shaded, "index", -1 ) ), "source", -1 );
+
+	if ( glow_source >= 0 )
+		part.glow_image = gltf_image ( file, glow_source, made );
+
+	if ( shade_source >= 0 ) {
+
+		part.shade_image = gltf_image ( file, shade_source, made );
+		part.shade_strength = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, shaded, "strength" ), 1.0 ) );
+
+	}
+
 }
 
 void models::gltf_nodes ( const gltf_file& file, model& out ) {

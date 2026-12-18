@@ -17,6 +17,19 @@ namespace tests {
 
 	};
 
+	struct models_surface {
+
+		stock::text root;
+		stock::text file;
+
+	};
+
+	void models_quad_glb ( const char* material, const stock::list < uint8_t >* png, stock::list < uint8_t >& file );
+
+	bool models_surface_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void models_draw_glow_and_shade ( check& report );
+
 	void models_draw_from_files ( check& report );
 
 	void models_draw_textures ( check& report );

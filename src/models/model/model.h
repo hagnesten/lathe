@@ -73,6 +73,10 @@ namespace models {
 		float bump_scale = 1.0f;
 		int32_t node = -1;
 		int32_t skin = -1;
+		float glow [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		int32_t glow_image = -1;
+		int32_t shade_image = -1;
+		float shade_strength = 1.0f;
 
 	};
 

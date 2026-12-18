@@ -10,7 +10,8 @@
 #include "graphics/solids/solids.h"
 #include "models/model/model.h"
 
-#define MESH_INSTANCE_BYTES 96
+#define MESH_INSTANCE_BYTES 112
+#define MESH_MATERIAL_PICTURES 5
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
@@ -67,6 +68,7 @@ namespace graphics {
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		float metal = 0.0f;
 		float rough = 0.5f;
+		float glow [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		bool casts = true;
 		stock::text file;
 		bool animated = false;
@@ -149,9 +151,7 @@ namespace graphics {
 
 	struct mesh_material_set {
 
-		uint32_t texture = 0;
-		uint32_t bumps = 0;
-		uint32_t finish = 0;
+		uint32_t pictures [ MESH_MATERIAL_PICTURES ] = { };
 		gpu::bind_set set;
 
 	};
@@ -196,9 +196,7 @@ namespace graphics {
 		gpu::sampler picture_filter;
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
-		int32_t picture_binding = 0;
-		int32_t bumps_binding = 0;
-		int32_t finish_binding = 0;
+		int32_t material_bindings [ MESH_MATERIAL_PICTURES ] = { };
 		int32_t picture_filter_binding = 0;
 		int32_t lamp_binding = 0;
 		int32_t shadow_binding = 0;
@@ -250,7 +248,7 @@ namespace graphics {
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
 
-	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, gpu::texture picture, gpu::texture bumps, gpu::texture finish );
+	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures );
 
 	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
 

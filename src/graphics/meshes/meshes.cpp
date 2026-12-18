@@ -32,6 +32,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 place;\n"
 	"\tfloat4 color;\n"
 	"\tfloat4 surface;\n"
+	"\tfloat4 glow;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform mesh_camera {\n"
@@ -49,6 +50,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"[material] texture2d mesh_picture;\n"
 	"[material] texture2d mesh_bumps;\n"
 	"[material] texture2d mesh_finish;\n"
+	"[material] texture2d mesh_glow;\n"
+	"[material] texture2d mesh_shade;\n"
 	"[material] sampler mesh_picture_filter;\n"
 	"\n"
 	"struct mesh_to_pixel {\n"
@@ -59,6 +62,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat2 uv;\n"
 	"\tfloat3 finish;\n"
 	"\tfloat4 tangent;\n"
+	"\tfloat4 glow;\n"
 	"}\n"
 	"\n"
 	"float3 mesh_shade ( float3 n, float3 v, float3 l, float3 base, float metal, float rough ) {\n"
@@ -93,6 +97,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.finish = from.surface.xyz;\n"
 	"\tfloat4 along = from.across * point.tangent.x + from.up * point.tangent.y + from.forward * point.tangent.z;\n"
 	"\tout.tangent = float4 ( along.xyz, point.tangent.w );\n"
+	"\tout.glow = from.glow;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -143,7 +148,8 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 sky_seen = mesh_camera.ambient.rgb * lerp ( 0.35, 1.4, smoothstep ( -0.3, 0.7, bounce.y ) );\n"
 	"\tfloat grazing = pow ( 1.0 - max ( dot ( n, seen ), 0.0 ), 5.0 );\n"
 	"\tfloat3 sheen = f0 + ( max ( float3 ( 1.0 - rough ), f0 ) - f0 ) * grazing;\n"
-	"\tfloat3 color = mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky ) * base.rgb * ( 1.0 - metal ) + sheen * sky_seen * ( 1.0 - rough * 0.7 );\n"
+	"\tfloat hidden = lerp ( 1.0, sample ( mesh_shade, mesh_picture_filter, from.uv ).r, from.glow.w );\n"
+	"\tfloat3 color = ( mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky ) * base.rgb * ( 1.0 - metal ) + sheen * sky_seen * ( 1.0 - rough * 0.7 ) ) * hidden;\n"
 	"\tcolor += mesh_shade ( n, seen, toward, base.rgb, metal, rough ) * mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tuint count = uint ( mesh_camera.eye.w );\n"
 	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
@@ -186,6 +192,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t}\n"
 	"\t\tcolor += mesh_shade ( n, seen, l, base.rgb, metal, rough ) * tint.rgb * fade;\n"
 	"\t}\n"
+	"\tcolor += from.glow.rgb * sample ( mesh_glow, mesh_picture_filter, from.uv ).rgb;\n"
 	"\treturn float4 ( color, base.a );\n"
 	"}";
 
@@ -438,10 +445,12 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 				continue;
 
 			float surface [ 4 ] = { items [ i ].metal, items [ i ].rough, 0.0f, 0.0f };
+			float glow [ 4 ] = { items [ i ].glow [ 0 ], items [ i ].glow [ 1 ], items [ i ].glow [ 2 ], 0.0f };
 
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, items [ i ].color, 16 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 80, surface, 16 );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 96, glow, 16 );
 			written++;
 
 		}
@@ -786,10 +795,14 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			if ( !casters_only ) {
 
-				gpu::texture picture = meshes_file_picture ( file, part.image, drawer.white );
-				gpu::texture bumps = meshes_file_picture ( file, part.bumps, drawer.flat );
-				gpu::texture finish = meshes_file_picture ( file, part.finish, drawer.white );
-				gpu::bind_set look = meshes_material_set ( drawer, picture, bumps, finish );
+				const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = {
+					meshes_file_picture ( file, part.image, drawer.white ),
+					meshes_file_picture ( file, part.bumps, drawer.flat ),
+					meshes_file_picture ( file, part.finish, drawer.white ),
+					meshes_file_picture ( file, part.glow_image, drawer.white ),
+					meshes_file_picture ( file, part.shade_image, drawer.white )
+				};
+				gpu::bind_set look = meshes_material_set ( drawer, pictures );
 
 				fine = look.value && gpu::bind_set_use ( list, 2, look );
 
@@ -799,10 +812,12 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 			}
 
 			float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, 0.0f };
+			float glow [ 4 ] = { part.glow [ 0 ], part.glow [ 1 ], part.glow [ 2 ], part.shade_image >= 0 ? part.shade_strength : 0.0f };
 
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, placed, 64 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, color, 16 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 80, surface, 16 );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 96, glow, 16 );
 			fine = gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -1026,27 +1041,34 @@ void graphics::meshes_file_pose ( const mesh_model_slot& file, const mesh_item& 
 
 }
 
-gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, gpu::texture picture, gpu::texture bumps, gpu::texture finish ) {
+gpu::bind_set graphics::meshes_material_set ( mesh_drawer& drawer, const gpu::texture* pictures ) {
 
-	for ( const mesh_material_set& one : drawer.materials )
-		if ( one.texture == picture.value && one.bumps == bumps.value && one.finish == finish.value )
+	for ( const mesh_material_set& one : drawer.materials ) {
+
+		bool same = true;
+
+		for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ )
+			same = same && one.pictures [ p ] == pictures [ p ].value;
+
+		if ( same )
 			return one.set;
 
-	gpu::bind_item items [ 4 ];
+	}
+
+	gpu::bind_item items [ MESH_MATERIAL_PICTURES + 1 ];
 	mesh_material_set made;
 
-	items [ 0 ].slot = drawer.picture_binding;
-	items [ 0 ].picture = gpu::texture_view ( drawer.on, picture );
-	items [ 1 ].slot = drawer.bumps_binding;
-	items [ 1 ].picture = gpu::texture_view ( drawer.on, bumps );
-	items [ 2 ].slot = drawer.finish_binding;
-	items [ 2 ].picture = gpu::texture_view ( drawer.on, finish );
-	items [ 3 ].slot = drawer.picture_filter_binding;
-	items [ 3 ].filter = drawer.picture_filter;
-	made.texture = picture.value;
-	made.bumps = bumps.value;
-	made.finish = finish.value;
-	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, 4 );
+	for ( int32_t p = 0; p < MESH_MATERIAL_PICTURES; p++ ) {
+
+		items [ p ].slot = drawer.material_bindings [ p ];
+		items [ p ].picture = gpu::texture_view ( drawer.on, pictures [ p ] );
+		made.pictures [ p ] = pictures [ p ].value;
+
+	}
+
+	items [ MESH_MATERIAL_PICTURES ].slot = drawer.picture_filter_binding;
+	items [ MESH_MATERIAL_PICTURES ].filter = drawer.picture_filter;
+	made.set = gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], items, MESH_MATERIAL_PICTURES + 1 );
 
 	if ( made.set.value )
 		drawer.materials.push ( made );
@@ -1199,9 +1221,11 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow" );
 	drawer.shadow_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_shadow_filter" );
 	drawer.lamp_shadow_binding = shaders_binding ( pixel_code.reflect, "mesh_lamp_shadow" );
-	drawer.picture_binding = shaders_binding ( pixel_code.reflect, "mesh_picture" );
-	drawer.bumps_binding = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
-	drawer.finish_binding = shaders_binding ( pixel_code.reflect, "mesh_finish" );
+	drawer.material_bindings [ 0 ] = shaders_binding ( pixel_code.reflect, "mesh_picture" );
+	drawer.material_bindings [ 1 ] = shaders_binding ( pixel_code.reflect, "mesh_bumps" );
+	drawer.material_bindings [ 2 ] = shaders_binding ( pixel_code.reflect, "mesh_finish" );
+	drawer.material_bindings [ 3 ] = shaders_binding ( pixel_code.reflect, "mesh_glow" );
+	drawer.material_bindings [ 4 ] = shaders_binding ( pixel_code.reflect, "mesh_shade" );
 	drawer.picture_filter_binding = shaders_binding ( pixel_code.reflect, "mesh_picture_filter" );
 	desc.vertex = drawer.vertex;
 	desc.pixel = drawer.pixel;
@@ -1219,10 +1243,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 	desc.attributes [ 3 ] = gpu::vertex_attribute { 3, 0, gpu::vertex_format::FLOAT4, 32 };
 
-	for ( int32_t i = 0; i < 6; i++ )
+	for ( int32_t i = 0; i < 7; i++ )
 		desc.attributes [ 4 + i ] = gpu::vertex_attribute { 4 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 10;
+	desc.attribute_count = 11;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;
@@ -1423,7 +1447,8 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	constants [ 31 ] = static_cast < float > ( lamps );
 
-	gpu::bind_set plain = meshes_material_set ( drawer, drawer.white, drawer.flat, drawer.white );
+	const gpu::texture blank [ MESH_MATERIAL_PICTURES ] = { drawer.white, drawer.flat, drawer.white, drawer.white, drawer.white };
+	gpu::bind_set plain = meshes_material_set ( drawer, blank );
 	bool fine = lamp_set.value && plain.value && gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamp_set ) && gpu::bind_set_use ( list, 2, plain ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
 	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {

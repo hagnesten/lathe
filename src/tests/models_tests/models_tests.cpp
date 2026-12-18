@@ -538,6 +538,127 @@ void tests::models_play_clips ( check& report ) {
 
 }
 
+void tests::models_quad_glb ( const char* material, const stock::list < uint8_t >* png, stock::list < uint8_t >& file ) {
+
+	const float positions [ 12 ] = { -1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 0.0f, -1.0f, 1.0f, 0.0f };
+	const float uvs [ 8 ] = { 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f };
+	const uint16_t indices [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+	stock::list < uint8_t > bytes;
+	stock::writer json;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( positions ), 48 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( uvs ), 32 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( indices ), 12 );
+
+	int32_t picture_at = bytes.count ( );
+
+	if ( png )
+		bytes.add ( png->data ( ), png->count ( ) );
+
+	json.add ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": " ).number ( bytes.count ( ) ).add ( " } ], " );
+	json.add ( "\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 48 }, { \"buffer\": 0, \"byteOffset\": 48, \"byteLength\": 32 }, { \"buffer\": 0, \"byteOffset\": 80, \"byteLength\": 12 }" );
+
+	if ( png )
+		json.add ( ", { \"buffer\": 0, \"byteOffset\": " ).number ( picture_at ).add ( ", \"byteLength\": " ).number ( png->count ( ) ).add ( " } ], \"images\": [ { \"bufferView\": 3, \"mimeType\": \"image/png\" } ], \"textures\": [ { \"source\": 0 } ], " );
+	else
+		json.add ( " ], " );
+
+	json.add ( "\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC2\" }, { \"bufferView\": 2, \"componentType\": 5123, \"count\": 6, \"type\": \"SCALAR\" } ], " );
+	json.add ( "\"materials\": [ " ).add ( material ).add ( " ], " );
+	json.add ( "\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0, \"TEXCOORD_0\": 1 }, \"indices\": 2, \"material\": 0 } ] } ] }" );
+	models_glb ( stock::text ( json.get ( ), json.size ( ) ), bytes, file );
+
+}
+
+bool tests::models_surface_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const models_surface& one = *static_cast < const models_surface* > ( given );
+	graphics::scene_view view;
+	graphics::mesh_item quad;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	paint.content_root = one.root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		view.light.sun_color [ c ] = 0.0f;
+
+	quad.file = one.file;
+	view.items.push ( quad );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MODELS_DRAW_SIZE ), static_cast < float > ( MODELS_DRAW_SIZE ) );
+
+}
+
+void tests::models_draw_glow_and_shade ( check& report ) {
+
+	models_surface one;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-glow", one.root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	image::picture black;
+	stock::list < uint8_t > png;
+	stock::list < uint8_t > file;
+
+	black.create ( 1, 1, image::layout::RGBA8 );
+	black.pixels [ 3 ] = 255;
+	image::png_write ( black, png );
+	models_quad_glb ( "{ \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0, 0, 0, 1 ], \"metallicFactor\": 0 }, \"emissiveFactor\": [ 0, 1, 0 ], \"extensions\": { \"KHR_materials_emissive_strength\": { \"emissiveStrength\": 2 } } }", nullptr, file );
+	os::file_replace ( stock::path_join ( one.root, "glow.glb" ), file.data ( ), file.count ( ) );
+	models_quad_glb ( "{ \"pbrMetallicRoughness\": { \"metallicFactor\": 0 }, \"occlusionTexture\": { \"index\": 0, \"strength\": 1 } }", &png, file );
+	os::file_replace ( stock::path_join ( one.root, "shade.glb" ), file.data ( ), file.count ( ) );
+	models_quad_glb ( "{ \"pbrMetallicRoughness\": { \"metallicFactor\": 0 } }", nullptr, file );
+	os::file_replace ( stock::path_join ( one.root, "open.glb" ), file.data ( ), file.count ( ) );
+
+	models::model read;
+	stock::text why;
+
+	report.expect ( models::gltf_load ( stock::path_join ( one.root, "glow.glb" ), read, why ) && read.parts [ 0 ].glow [ 1 ] == 2.0f && read.parts [ 0 ].glow [ 0 ] == 0.0f, "an emissive factor is read and scaled by KHR_materials_emissive_strength" );
+	report.expect ( models::gltf_load ( stock::path_join ( one.root, "shade.glb" ), read, why ) && read.parts [ 0 ].shade_image == 0 && read.parts [ 0 ].shade_strength == 1.0f, "an occlusion texture is read with its strength" );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( one.root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > glowing;
+	stock::list < uint8_t > shaded;
+	stock::list < uint8_t > open;
+
+	one.file = stock::text ( "glow.glb" );
+
+	bool drawn = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_surface_fill, &one, glowing, why );
+
+	one.file = stock::text ( "shade.glb" );
+	drawn = drawn && graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_surface_fill, &one, shaded, why );
+	one.file = stock::text ( "open.glb" );
+	drawn = drawn && graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_surface_fill, &one, open, why );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+	if ( !report.expect ( drawn && glowing.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4 && shaded.count ( ) == glowing.count ( ) && open.count ( ) == glowing.count ( ), why.empty ( ) ? "the glowing, shaded and open quads are drawn" : why.get ( ) ) )
+		return;
+
+	int32_t middle = ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 ) * 4;
+	stock::writer said;
+
+	said.add ( "a black quad with a green emissive factor glows green with no light on it: " ).number ( glowing [ middle ] ).letter ( ' ' ).number ( glowing [ middle + 1 ] ).letter ( ' ' ).number ( glowing [ middle + 2 ] );
+	report.expect ( glowing [ middle + 1 ] == 255 && glowing [ middle ] < 10 && glowing [ middle + 2 ] < 10, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "a fully occluded quad loses the sky's light that an open one gets: " ).number ( shaded [ middle ] ).add ( " against " ).number ( open [ middle ] );
+	report.expect ( open [ middle ] > 30 && shaded [ middle ] < 4, said.get ( ) );
+
+}
+
 void tests::models_skin_glb ( bool broken, stock::list < uint8_t >& file ) {
 
 	const float positions [ 18 ] = { -0.25f, -1.0f, 0.0f, 0.25f, -1.0f, 0.0f, -0.25f, 0.0f, 0.0f, 0.25f, 0.0f, 0.0f, -0.25f, 1.0f, 0.0f, 0.25f, 1.0f, 0.0f };
@@ -902,6 +1023,7 @@ void tests::models_tests ( suite& into ) {
 	into.add ( "models_draw_posed", models_draw_posed );
 	into.add ( "models_read_and_bend_skins", models_read_and_bend_skins );
 	into.add ( "models_draw_skins", models_draw_skins );
+	into.add ( "models_draw_glow_and_shade", models_draw_glow_and_shade );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );
