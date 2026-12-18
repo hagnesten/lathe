@@ -32,6 +32,13 @@
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
+    <ClCompile Include="src\fonts\file\cff\cff.cpp" />
+    <ClCompile Include="src\fonts\file\cmap\cmap.cpp" />
+    <ClCompile Include="src\fonts\file\face\face.cpp" />
+    <ClCompile Include="src\fonts\file\glyf\glyf.cpp" />
+    <ClCompile Include="src\fonts\file\kern\kern.cpp" />
+    <ClCompile Include="src\fonts\outline\path\path.cpp" />
+    <ClCompile Include="src\fonts\writing\builder\builder.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp" />
@@ -107,6 +114,7 @@
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
+    <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
@@ -132,6 +140,14 @@
     <ClInclude Include="src\code\reflect\problems\problems.h" />
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
+    <ClInclude Include="src\fonts\file\cff\cff.h" />
+    <ClInclude Include="src\fonts\file\cmap\cmap.h" />
+    <ClInclude Include="src\fonts\file\face\face.h" />
+    <ClInclude Include="src\fonts\file\glyf\glyf.h" />
+    <ClInclude Include="src\fonts\file\kern\kern.h" />
+    <ClInclude Include="src\fonts\file\view\view.h" />
+    <ClInclude Include="src\fonts\outline\path\path.h" />
+    <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\gpu\device\device.h" />
     <ClInclude Include="src\gpu\vulkan\calls\calls.h" />
     <ClInclude Include="src\gpu\vulkan\opening\opening.h" />
@@ -223,6 +239,7 @@
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
+    <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />

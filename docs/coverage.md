@@ -86,7 +86,7 @@ States: Done, Partial, Missing, Later.
 | Bones in 2D with a rig editor | Missing | | |
 | Tiles: square, isometric, hexagonal, auto-tiling | Missing | | |
 | Vector art and vector animation | Missing | | |
-| Text: font reader, shaping, bidirectional lines, color glyphs, built-in font | Missing | | |
+| Text: font reader, shaping, bidirectional lines, color glyphs, built-in font | Partial | `src/fonts` | Font reader for TrueType, CFF and collections ([manual](manual/fonts.md)): `built_font_opens_with_its_metrics`, `composite_glyphs_place_their_parts`, `cff_charstrings_handle_every_curve_operator`, `cmap_formats_six_thirteen_and_fourteen_map_codes`, `collections_open_each_face`, `truncated_fonts_never_read_outside`, `corrupted_fonts_never_crash`. Rasterizing, the atlas, shaping, layout, bidirectional lines, color glyphs and the built-in font are missing. |
 | 2D light with normal and height maps, soft shadows | Missing | | |
 | 2D global light | Missing | | |
 | Pixel art pipeline | Missing | | |

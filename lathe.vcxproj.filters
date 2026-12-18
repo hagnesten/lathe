@@ -28,6 +28,42 @@
     <Filter Include="src\code\reflect\tokens">
       <UniqueIdentifier>{67148411-7E2D-91E9-56A3-E1C1E940789F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts">
+      <UniqueIdentifier>{A589902F-281E-E445-9BA6-4F7960CF26D7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file">
+      <UniqueIdentifier>{8A5A983A-C355-67EE-F389-F33B052CE025}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file\cff">
+      <UniqueIdentifier>{7AFBF672-D71A-1837-1DB5-308C8A0F8984}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file\cmap">
+      <UniqueIdentifier>{671B90B1-4924-CE20-5169-79FBF7EF28BC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file\face">
+      <UniqueIdentifier>{B016CDC2-C991-D586-4B6E-FAD2B04596F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file\glyf">
+      <UniqueIdentifier>{E979BBB9-09C1-8019-A3A9-68973A35D235}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file\kern">
+      <UniqueIdentifier>{750CB0C6-0B72-9631-F30B-EADFDB2AA2E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\file\view">
+      <UniqueIdentifier>{33E6C218-05EA-0B12-D729-301221FB9239}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\outline">
+      <UniqueIdentifier>{B7952E1B-E9C4-BF84-1E48-B0AA653AB9FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\outline\path">
+      <UniqueIdentifier>{9C9EF549-D51B-2DF6-038F-1A0E39DA49C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\writing">
+      <UniqueIdentifier>{6B7915C7-A262-44D2-49D3-68BD3C89ADA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fonts\writing\builder">
+      <UniqueIdentifier>{5912A505-66BA-EE0F-F238-54570B7B6CA6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu">
       <UniqueIdentifier>{F36F1BD3-E70F-0306-F9CC-E66391965857}</UniqueIdentifier>
     </Filter>
@@ -379,6 +415,9 @@
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\font_file_tests">
+      <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\gpu_tests">
       <UniqueIdentifier>{B1D6656C-4395-0AC0-2114-53396EF32514}</UniqueIdentifier>
     </Filter>
@@ -449,6 +488,27 @@
     </ClCompile>
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\file\cff\cff.cpp">
+      <Filter>src\fonts\file\cff</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\file\cmap\cmap.cpp">
+      <Filter>src\fonts\file\cmap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\file\face\face.cpp">
+      <Filter>src\fonts\file\face</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\file\glyf\glyf.cpp">
+      <Filter>src\fonts\file\glyf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\file\kern\kern.cpp">
+      <Filter>src\fonts\file\kern</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\outline\path\path.cpp">
+      <Filter>src\fonts\outline\path</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fonts\writing\builder\builder.cpp">
+      <Filter>src\fonts\writing\builder</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\device\device.cpp">
       <Filter>src\gpu\device</Filter>
@@ -675,6 +735,9 @@
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
+      <Filter>src\tests\font_file_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp">
       <Filter>src\tests\gpu_tests</Filter>
     </ClCompile>
@@ -745,6 +808,30 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\tokens\tokens.h">
       <Filter>src\code\reflect\tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\file\cff\cff.h">
+      <Filter>src\fonts\file\cff</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\file\cmap\cmap.h">
+      <Filter>src\fonts\file\cmap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\file\face\face.h">
+      <Filter>src\fonts\file\face</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\file\glyf\glyf.h">
+      <Filter>src\fonts\file\glyf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\file\kern\kern.h">
+      <Filter>src\fonts\file\kern</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\file\view\view.h">
+      <Filter>src\fonts\file\view</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\outline\path\path.h">
+      <Filter>src\fonts\outline\path</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fonts\writing\builder\builder.h">
+      <Filter>src\fonts\writing\builder</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\device\device.h">
       <Filter>src\gpu\device</Filter>
@@ -1018,6 +1105,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
+      <Filter>src\tests\font_file_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h">
       <Filter>src\tests\gpu_tests</Filter>
