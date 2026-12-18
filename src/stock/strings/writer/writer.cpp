@@ -1,5 +1,6 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/utf/utf.h"
+#include "stock/numbers/printing/printing.h"
 
 stock::writer& stock::writer::add ( const char* from ) {
 
@@ -151,6 +152,22 @@ stock::writer& stock::writer::fixed ( double value, int32_t decimals ) {
 	}
 
 	return *this;
+
+}
+
+stock::writer& stock::writer::real ( double value ) {
+
+	char made [ PRINT_REAL_ROOM ];
+
+	return add ( made, print_real ( value, made ) );
+
+}
+
+stock::writer& stock::writer::real ( float value ) {
+
+	char made [ PRINT_REAL_ROOM ];
+
+	return add ( made, print_real ( value, made ) );
 
 }
 

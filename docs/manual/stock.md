@@ -80,6 +80,7 @@ Free helpers for plain strings: `length`, `equal`, `starts`, `lower`, `upper`.
 | `padded ( value, width, fill )` | A whole number padded on the left. |
 | `hex ( value, digits )` | Lowercase hex; `digits` 0 means as many as needed. |
 | `fixed ( value, decimals )` | A real number with a fixed count of decimals, rounding half to even. |
+| `real ( value )` | The shortest text that reads back to the same `double` or `float` (see Writing numbers). |
 
 `get ( )` is always zero-terminated; `take ( )` gives a `text` copy.
 
@@ -117,3 +118,26 @@ Every input reads to the nearest `double` or `float`, ties to even, including su
 3. When it does not, the whole digit string (up to 800 significant digits, then one sticky digit) is compared exactly with the halfway point using `stock::big` (`stock/numbers/big`), a fixed-size big integer with multiply, shift and compare.
 
 The rounding test compares every result with an exact big-number check of its neighbors.
+
+## Writing numbers
+
+`stock/numbers/printing/printing.h`. `print_real ( value, into )` writes the shortest decimal text that reads back to exactly the same `double` or `float` and returns its length; `into` needs `PRINT_REAL_ROOM` (32) bytes and is zero-terminated. `writer::real ( double )` and `writer::real ( float )` do the same into a writer. `shortest ( value )` gives the digits and power of ten without the text: the value is `digits * 10^exponent`, with no trailing zeros in `digits`.
+
+When more than one decimal with the fewest digits reads back to the value, the one nearest the value is written; an exact tie goes to the even last digit.
+
+The text form is fixed, because scene files store numbers this way:
+
+| Value | Written as |
+| --- | --- |
+| Decimal exponent from -6 to 20 | Plain digits: `0.1`, `123.456`, `0.000025`, `100000000000000000000.0` |
+| A whole number in that range | Always with `.0`, so it reads as a real: `1.0`, `-2.0`, `16777216.0` |
+| Any other exponent | One digit, then the rest after a point if there are any, then `e` and the exponent with no `+` and no leading zeros: `1e21`, `1.5e300`, `5e-324`, `-1.25e-7` |
+| Zero | `0.0` and `-0.0` |
+| Infinity | `inf` and `-inf` |
+| Not a number | `nan`, whatever its sign and payload |
+
+Every form reads back through `scan_real`. The longest text is 25 bytes.
+
+The method: for the value `m * 2^e` the edges of the interval that rounds to it are scaled by a power of ten chosen from `e` so that the interval spans at least 75 units, using the 128-bit table and a 192-bit product. When the table entry is exact (powers 0 to 55) the products are exact. Otherwise a fraction within a few units of a whole number is settled exactly with `stock::big`. Digits are then dropped from all three bounds while a shorter number still fits between them; the last dropped digit rounds the middle.
+
+The tests round-trip a million pseudo-random bit patterns per type and check one in sixteen of them for being both shortest and nearest with exact arithmetic, plus every power of two, every power of ten and the hard cases (the smallest subnormal, the largest finite value, 2^53 and its neighbors, the edges of the subnormals).

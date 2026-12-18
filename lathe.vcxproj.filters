@@ -286,6 +286,9 @@
     <Filter Include="src\stock\numbers\parsing">
       <UniqueIdentifier>{971E5D67-E3C1-BBA1-1248-4AF0829F27A2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\numbers\printing">
+      <UniqueIdentifier>{44144EDA-DE4C-595C-0CBF-6385FF64378B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\numbers\tens">
       <UniqueIdentifier>{FEE9B580-3814-9AB6-09AF-41BF1DB56B25}</UniqueIdentifier>
     </Filter>
@@ -339,6 +342,9 @@
     </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\printing_tests">
+      <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
@@ -546,6 +552,9 @@
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp">
       <Filter>src\stock\numbers\parsing</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\numbers\printing\printing.cpp">
+      <Filter>src\stock\numbers\printing</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
       <Filter>src\stock\numbers\tens</Filter>
     </ClCompile>
@@ -587,6 +596,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
+      <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
@@ -833,6 +845,9 @@
     <ClInclude Include="src\stock\numbers\parsing\parsing.h">
       <Filter>src\stock\numbers\parsing</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\numbers\printing\printing.h">
+      <Filter>src\stock\numbers\printing</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\numbers\tens\tens.h">
       <Filter>src\stock\numbers\tens</Filter>
     </ClInclude>
@@ -877,6 +892,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\printing_tests\printing_tests.h">
+      <Filter>src\tests\printing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>

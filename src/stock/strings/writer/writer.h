@@ -30,6 +30,10 @@ namespace stock {
 
 		writer& fixed ( double value, int32_t decimals );
 
+		writer& real ( double value );
+
+		writer& real ( float value );
+
 		writer& code ( uint32_t point );
 
 		const char* get ( ) const;

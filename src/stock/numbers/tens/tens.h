@@ -3,8 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 
 #define TENS_LEAST -342
-#define TENS_MOST 324
-#define TENS_COUNT 667
+#define TENS_MOST 326
+#define TENS_COUNT 669
 #define TENS_EXACT_MOST 55
 #define TENS_LIMBS 32
 #define TENS_START_BIT 960
