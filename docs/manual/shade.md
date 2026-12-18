@@ -110,7 +110,7 @@ Uniform blocks and draw constants follow the std140 rules and buffers the std430
 | Parser | `shade/parser`, `shade/syntax` | Tokens to a syntax tree of `node`s held in one `store` per compile. Recovers at the next `;` or `}` after an error, so one run reports every error it can find (up to 64). Nesting deeper than 160 levels is an error, never a stack overflow. |
 | Checker | `shade/checker`, `shade/expressions`, `shade/calls` | Names and scopes, types, overloads, the conversion rules, swizzles, constructors, built-in functions, stage rules, constant folding and options. Rewrites the tree in place into the checked tree: every node has its final type, names become variables, calls become `INVOKE`, `INTRINSIC` or `CONSTRUCT`, implicit conversions become explicit `CONVERT` nodes, and every constant expression becomes a `VALUE`. |
 | Layout | `shade/layout` | Sets and bindings, draw constants, std140 and std430 offsets, input and output locations, the reflection |
-| SPIR-V | `shade/spirv` | Not yet; `shade/spirv/words` is the word builder it will use |
+| SPIR-V | `shade/spirv/words`, `shade/spirv/emit`, `shade/spirv/code` | The checked tree to a SPIR-V 1.5 module: types, constants and resources in `emit`, statements and expressions in `code`, the word builder in `words`. See [SPIR-V](#spir-v). |
 
 `syntax_write` prints a tree as nested lists, `(binary + (name a) (number 1))`, which is what the parser tests compare against.
 
@@ -125,7 +125,7 @@ These are the language's rules as the checker applies them; [the design](../desi
 | Assignments, returns and user calls are exact | Only literals adapt there; anything else needs a constructor such as `int ( x )` or `v.xy` |
 | Comparisons | Work per component: comparing two `float3` gives a `bool3`, which `any` and `all` reduce |
 | Overloads | A user function is chosen by exact parameter types, with literal adaptation as the only allowed difference; two equally good choices are an error |
-| Folding | Constant expressions, constants and options are folded to values. An `if` on a known value keeps only the taken side when code is made, and `? :` on a known value keeps only its taken side. Array sizes and compute group sizes must fold. |
+| Folding | Constant expressions, constants and options are folded to values. An `if` on a known value keeps only the taken side when code is made, and `? :` on a known value keeps only its taken side. A known left side settles `&&` and `||`: `false && x` is `false` and `true && x` is `x`, so `if ( OPTION && ... )` disappears when the option is off. Array sizes and compute group sizes must fold. |
 | Options | `bool` or `int`, with a default in the source; a value in the request's `options` replaces it |
 | Stages | `discard`, `ddx`, `ddy`, `fwidth`, `sample`, `sample_bias` and `sample_compare` make a function pixel-only, and that follows every call; a vertex or compute entry point that reaches one is an error. Recursion is an error. |
 | Entry points | Parameters are inputs; a struct parameter's members each become an input. Built-ins are checked against the table in the design: `vertex_index` is a vertex input, `position` a vertex output and a pixel input, and so on. A vertex entry point gives a `: position` member or returns a `float4`. |
@@ -134,6 +134,36 @@ These are the language's rules as the checker applies them; [the design](../desi
 ## Layout
 
 Resources are laid out in the order they are declared, imports first. The frequency tag picks the set (`[frame]` 0, `[pass]` 1, `[material]` 2, the default, `[draw]` 3) and the order within the set picks the binding. The first `[draw] uniform` of 128 bytes or less becomes the draw constants and takes no binding. Stage inputs and outputs get locations in member order, skipping built-ins; a pixel `float4` result is color target 0; members marked `target0` to `target7` take that target. When the request carries the previous stage's outputs, inputs take the location of the output with the same name.
+
+## SPIR-V
+
+A module holds one entry point, named `main`, for Vulkan 1.3 with the `Shader` capability, plus `ImageQuery` when a shader asks a texture its size or mip count and `StorageImageExtendedFormats` for image formats outside the basic set. Every statically used global is listed on the entry point, as SPIR-V 1.4 and later require.
+
+| Shade | SPIR-V |
+| --- | --- |
+| The entry point | A `main` wrapper that loads the inputs, calls the entry function and stores its result in the outputs. A vertex `position` goes through the `gl_PerVertex`-style block; integer values passed between stages are `Flat`. |
+| `uniform` | A `Uniform` block with std140 offsets, decorated with its set and binding |
+| The draw constants | A `PushConstant` block, std140 |
+| `buffer < T >`, `rw_buffer < T >` | A `StorageBuffer` block holding a runtime array with the std430 stride; `buffer` is `NonWritable` |
+| Textures, images, samplers | `UniformConstant` handles; `sample` pairs a texture and a sampler into a sampled image at the call |
+| `const` arrays and structs | A `Private` variable with a constant initializer |
+| Local variables, `out` and `inout` | `Function` variables at the top of the function; `out` and `inout` arguments go through a temporary and are copied back after the call |
+| `if`, `for`, `while`, `do` | Structured selection and loop merges; an `if` on a known value keeps only the taken side |
+| `&&`, `||`, `? :` | Branches and a `Phi`, so the unused side never runs |
+| `discard` | `OpKill` |
+| Built-in functions | `GLSL.std.450` instructions where one exists, core instructions otherwise |
+
+Integer `%` truncates toward zero, like C: the sign of the result follows the dividend. It is made from `/`, `*` and `-` instead of `OpSRem`, because drivers do not all agree on `OpSRem` with negative operands. `round` rounds half-way cases to even. `mod` is floored and `fmod` truncates, both on floats.
+
+The same source, entry point and options always give the same words.
+
+### Checking a shader from the command line
+
+```bash
+lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
+```
+
+prints every error as `file:line:column: message`, or the stage, the word count, the inputs, outputs and resources with their locations, sets and bindings, and writes the words to `--out` when it is given. Imports are read from the folder of the importing file. The exit code is 0 when the shader compiles.
 
 ## Errors you will meet
 
@@ -162,6 +192,7 @@ Resources are laid out in the order they are declared, imports first. The freque
 | `a vertex entry point must give a member marked : position` | The clip position is missing |
 | `bool has no layout in a uniform; use uint` | `bool` cannot go in a uniform or a buffer |
 | `vertex_index is not a pixel input here` | A built-in used in a stage where it does not exist |
+| `a constant takes a value known while compiling` | A `const` array or struct whose initializer reads a variable or calls a function |
 
 ## Names
 

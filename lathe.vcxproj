@@ -104,6 +104,7 @@
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
+    <ClCompile Include="src\program\shading\shading.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
     <ClCompile Include="src\shade\calls\calls.cpp" />
     <ClCompile Include="src\shade\checker\checker.cpp" />
@@ -114,6 +115,8 @@
     <ClCompile Include="src\shade\parser\parser.cpp" />
     <ClCompile Include="src\shade\problems\problems.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
+    <ClCompile Include="src\shade\spirv\code\code.cpp" />
+    <ClCompile Include="src\shade\spirv\emit\emit.cpp" />
     <ClCompile Include="src\shade\spirv\words\words.cpp" />
     <ClCompile Include="src\shade\store\store.cpp" />
     <ClCompile Include="src\shade\syntax\syntax.cpp" />
@@ -178,7 +181,9 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
+    <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
+    <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
@@ -278,6 +283,7 @@
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
+    <ClInclude Include="src\program\shading\shading.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\shade\calls\calls.h" />
@@ -289,6 +295,8 @@
     <ClInclude Include="src\shade\parser\parser.h" />
     <ClInclude Include="src\shade\problems\problems.h" />
     <ClInclude Include="src\shade\program\program.h" />
+    <ClInclude Include="src\shade\spirv\code\code.h" />
+    <ClInclude Include="src\shade\spirv\emit\emit.h" />
     <ClInclude Include="src\shade\spirv\words\words.h" />
     <ClInclude Include="src\shade\store\store.h" />
     <ClInclude Include="src\shade\syntax\syntax.h" />
@@ -360,7 +368,9 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
+    <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
+    <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />

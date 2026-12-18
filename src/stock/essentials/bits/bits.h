@@ -42,6 +42,12 @@ namespace stock {
 
 	}
 
+	constexpr uint32_t reverse_bits_32 ( uint32_t value ) {
+
+		return __builtin_bitreverse32 ( value );
+
+	}
+
 	constexpr uint32_t rotate_left_32 ( uint32_t value, int32_t by ) {
 
 		return ( value << ( by & 31 ) ) | ( value >> ( ( 32 - by ) & 31 ) );

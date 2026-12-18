@@ -20,7 +20,9 @@
 #include "tests/reading_tests/reading_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/shade_checker_tests/shade_checker_tests.h"
+#include "tests/shade_gpu_tests/shade_gpu_tests.h"
 #include "tests/shade_parser_tests/shade_parser_tests.h"
+#include "tests/shade_spirv_tests/shade_spirv_tests.h"
 #include "tests/sound_tests/sound_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "tests/stock_tests/stock_tests.h"
@@ -51,7 +53,9 @@ void tests::areas_add ( suite& into ) {
 	reading_tests ( into );
 	reflect_tokens_tests ( into );
 	shade_checker_tests ( into );
+	shade_gpu_tests ( into );
 	shade_parser_tests ( into );
+	shade_spirv_tests ( into );
 	sound_tests ( into );
 	spawn_tests ( into );
 	stock_tests ( into );

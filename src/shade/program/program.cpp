@@ -2,6 +2,7 @@
 #include "shade/parser/parser.h"
 #include "shade/checker/checker.h"
 #include "shade/layout/layout.h"
+#include "shade/spirv/emit/emit.h"
 #include "stock/strings/text/text.h"
 
 shade::node* shade::compile_imports ( const request& from, store& memory, stock::list < source >& files, problems& report, node* tree, int32_t depth ) {
@@ -114,13 +115,16 @@ bool shade::compile ( const request& from, result& into ) {
 
 	}
 
-	if ( into.errors.empty ( ) && entry ) {
-
+	if ( into.errors.empty ( ) && entry )
 		layout_program ( state, entry, from, into.reflect, report );
 
-	}
+	if ( into.errors.empty ( ) && entry && from.to == target::SPIRV )
+		emit_spirv ( state, entry, into.reflect, into.words, report );
 
 	problems_sort ( report );
+
+	if ( !into.errors.empty ( ) )
+		into.words.clear ( );
 
 	return into.errors.empty ( );
 

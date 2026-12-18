@@ -30,7 +30,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
 | Lighting | 28 | 0 | 0 | 28 | 0 |
-| Materials and shaders | 32 | 0 | 2 | 30 | 0 |
+| Materials and shaders | 32 | 0 | 4 | 28 | 0 |
 | Post-processing | 13 | 0 | 0 | 13 | 0 |
 | Sky, water and volumes | 13 | 0 | 0 | 13 | 0 |
 | Terrain and foliage | 15 | 0 | 0 | 15 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 19 | 745 | 31 |
+| Total | 799 | 4 | 21 | 743 | 31 |
 
 ## Editor: shell and views
 
@@ -468,12 +468,12 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Graph functions | Sub Graphs | Material Functions | Subgraphs in the material graph (6.5) | Missing | |
 | Material instances | Material variants, MaterialPropertyBlock | Material Instances, dynamic material instances | Instances that override graph parameters, also from game code at run time (6.5) | Missing | |
 | Global material parameters | Global shader properties | Material Parameter Collections | Global material parameters set from game code (6.5, new) | Missing | |
-| Hand-written shaders | ShaderLab and HLSL | Custom nodes, USF shader files | Lathe's own shader language, `.shade` (6.3) | Missing | |
-| Shader compiler | Shader compilation with DXC | Shader compiler, ShaderCompileWorker | Own compiler: the lexer and parser with several errors per run are built; the checker, IR, optimizer and the SPIR-V, DXIL and Metal text targets are not (6.3) | Partial | `shade_lexer_reads_every_mark_and_keyword`, `shade_lexer_reads_numbers_exactly`, `shade_parser_follows_operator_precedence`, `shade_parser_reads_every_declaration` |
+| Hand-written shaders | ShaderLab and HLSL | Custom nodes, USF shader files | Lathe's own shader language, `.shade`: written by hand, compiled to SPIR-V and drawn with on the GPU; shader assets and live reload are not built (6.3) | Partial | `shade_sprites_draw_with_compiled_shaders`, `shade_checker_accepts_well_formed_shaders` |
+| Shader compiler | Shader compilation with DXC | Shader compiler, ShaderCompileWorker | Own compiler: the lexer, parser, checker, layout and the SPIR-V target are built, with several errors per run, and the SPIR-V runs on the GPU; the IR, optimizer and the DXIL and Metal text targets are not (6.3) | Partial | `shade_lexer_reads_every_mark_and_keyword`, `shade_parser_follows_operator_precedence`, `shade_checker_reports_each_rule_with_its_message`, `shade_spirv_modules_are_well_formed`, `shade_compute_matches_the_cpu` |
 | Shader variants | Shader keywords, variant stripping | Static switches, permutations | Variants by specialization (6.3) | Missing | |
 | Shader cache | Shader cache | Derived Data Cache for shaders | Cooked shaders cached by content hash (6.3, 6.17) | Missing | |
 | Background shader compile | Asynchronous shader compilation | Asynchronous shader compiling | Background compile with a fallback (6.3) | Missing | |
-| Compute shaders | Compute shaders | Global shaders, compute passes | Compute in the shader language (6.3) | Missing | |
+| Compute shaders | Compute shaders | Global shaders, compute passes | Compute in the shader language: entry points with a group size, thread ids, uniforms and buffers compile and run on the GPU, checked against the CPU; storage images compile but no test runs them yet (6.3) | Partial | `shade_compute_matches_the_cpu` |
 | Shader debugging | RenderDoc and PIX integration | RenderDoc plugin, shader debugging | The processor reference runs any shader step by step; pixel history in the frame debugger (6.3, 6.20) | Missing | |
 | Shaders checked without a driver | - | - | Every shader compared against the processor reference in the self-tests (6.3) | Missing | |
 | Textures | Texture import settings | Texture assets, texture groups | Texture kinds with cook settings (6.17) | Missing | |

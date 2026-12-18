@@ -343,6 +343,9 @@
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\shading">
+      <UniqueIdentifier>{09B90F2A-8B90-639D-2F19-C9FE4F7BDD6D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\triangle">
       <UniqueIdentifier>{C9DBE514-EBA6-6133-2BC8-F57274D536D0}</UniqueIdentifier>
     </Filter>
@@ -381,6 +384,12 @@
     </Filter>
     <Filter Include="src\shade\spirv">
       <UniqueIdentifier>{89235023-A4A2-BB25-BDD7-F5EDB23F313D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\spirv\code">
+      <UniqueIdentifier>{797032ED-B6E2-34A1-48D8-733DFAA62CA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\spirv\emit">
+      <UniqueIdentifier>{173FF5D7-D482-F3FC-9467-51255C9A3D70}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade\spirv\words">
       <UniqueIdentifier>{E3042823-AAB3-EF6E-5555-3173203474B4}</UniqueIdentifier>
@@ -637,8 +646,14 @@
     <Filter Include="src\tests\shade_checker_tests">
       <UniqueIdentifier>{8A25CE20-FF39-B0B9-3BEB-1A3FD6FB0511}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shade_gpu_tests">
+      <UniqueIdentifier>{AE49BCE9-244E-6C61-05CA-CAECAF6B1739}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shade_parser_tests">
       <UniqueIdentifier>{4F8EFD70-5AC0-327D-7FF9-D8138A7E0C21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\shade_spirv_tests">
+      <UniqueIdentifier>{44A3B3F2-45DB-13B7-EE9B-5947B0804042}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
@@ -897,6 +912,9 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\shading\shading.cpp">
+      <Filter>src\program\shading</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\triangle\triangle.cpp">
       <Filter>src\program\triangle</Filter>
     </ClCompile>
@@ -926,6 +944,12 @@
     </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <Filter>src\shade\program</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\spirv\code\code.cpp">
+      <Filter>src\shade\spirv\code</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\spirv\emit\emit.cpp">
+      <Filter>src\shade\spirv\emit</Filter>
     </ClCompile>
     <ClCompile Include="src\shade\spirv\words\words.cpp">
       <Filter>src\shade\spirv\words</Filter>
@@ -1119,8 +1143,14 @@
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp">
+      <Filter>src\tests\shade_gpu_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp">
       <Filter>src\tests\shade_parser_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp">
+      <Filter>src\tests\shade_spirv_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
@@ -1415,6 +1445,9 @@
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\shading\shading.h">
+      <Filter>src\program\shading</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\triangle\triangle.h">
       <Filter>src\program\triangle</Filter>
     </ClInclude>
@@ -1447,6 +1480,12 @@
     </ClInclude>
     <ClInclude Include="src\shade\program\program.h">
       <Filter>src\shade\program</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\spirv\code\code.h">
+      <Filter>src\shade\spirv\code</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\spirv\emit\emit.h">
+      <Filter>src\shade\spirv\emit</Filter>
     </ClInclude>
     <ClInclude Include="src\shade\spirv\words\words.h">
       <Filter>src\shade\spirv\words</Filter>
@@ -1661,8 +1700,14 @@
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h">
+      <Filter>src\tests\shade_gpu_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h">
       <Filter>src\tests\shade_parser_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h">
+      <Filter>src\tests\shade_spirv_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>
