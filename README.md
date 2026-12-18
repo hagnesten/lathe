@@ -10,8 +10,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 
 | Part | State |
 | --- | --- |
-| Base (memory, lists, text, UTF-8, writer) | Working, tested |
-| Host layer for Windows (console, clock, pages, process, arguments) | Working, tested |
+| Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, scalar math) | Working, tested |
+| OS layer for Windows (console, clock, pages, process, threads, sound device) | Working, tested |
 | Self-test runner | Working |
 | Everything else | Not started |
 
@@ -40,7 +40,8 @@ lathe --version
 
 - [docs/roadmap.md](docs/roadmap.md): the stages and where the work is.
 - [docs/coverage.md](docs/coverage.md): every planned feature, its state and the test that proves it.
-- [docs/manual/stock.md](docs/manual/stock.md): the base library.
+- [docs/manual/stock.md](docs/manual/stock.md): stock, the standard library.
+- [docs/manual/os.md](docs/manual/os.md): the OS layer.
 - [docs/manual/math.md](docs/manual/math.md): the math library and the engine's axis, matrix and unit conventions.
 - [docs/manual/tests.md](docs/manual/tests.md): how tests are written and run.
 - [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.

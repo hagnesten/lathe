@@ -17,7 +17,7 @@ Sound has two layers. `src/os/devices/sound_device` talks to the sound hardware 
 | `sound_latency ( stream )` | The measured latency in nanoseconds, or the reported one before anything was measured. |
 | `sound_notices ( stream )` | Takes the notices that arrived since the last call: `SOUND_NOTICE_PREFERRED_CHANGED` and `SOUND_NOTICE_REMOVED`. |
 
-A stream always uses the device's own channel count and sample rate, and frames are interleaved 32-bit floats. There is no conversion in the host layer; the mixer renders at the device's rate.
+A stream always uses the device's own channel count and sample rate, and frames are interleaved 32-bit floats. There is no conversion in the OS layer; the mixer renders at the device's rate.
 
 ### The device thread
 

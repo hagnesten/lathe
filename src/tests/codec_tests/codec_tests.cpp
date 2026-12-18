@@ -128,7 +128,7 @@ void tests::adler32_matches_hand_worked_sums ( check& report ) {
 void tests::adler32_survives_long_runs_of_high_bytes ( check& report ) {
 
 	int32_t size = 1000003;
-	uint8_t* bytes = static_cast < uint8_t* > ( stock::allocate ( size, stock::memory_tag::PROOF ) );
+	uint8_t* bytes = static_cast < uint8_t* > ( stock::allocate ( size, stock::memory_tag::TESTS ) );
 	uint32_t low = 1;
 	uint32_t high = 0;
 	uint32_t seed = 7;

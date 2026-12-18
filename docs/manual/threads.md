@@ -101,7 +101,7 @@ For a lock held for a handful of instructions, `stock::spin` in `stock/threading
 | `worker`, `fiber` | Kept for the job system. |
 | `ending` | True once the thread has begun to end. |
 
-`thread_block_now ( )` returns the calling thread's block. The fields are plain pointers so that `host` does not need to know the types above it; the system that owns a field casts it.
+`thread_block_now ( )` returns the calling thread's block. The fields are plain pointers so that `os` does not need to know the types above it; the system that owns a field casts it.
 
 ### The mechanism
 

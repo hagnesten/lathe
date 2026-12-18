@@ -4,7 +4,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 
 | Stage | Builds | Ends with | State |
 | --- | --- | --- | --- |
-| 0 | Base, host layer, jobs, self-test runner, ledgers, project files | A window cleared at 240 fps | In progress |
+| 0 | Stock (the standard library), the OS layer, jobs, self-test runner, ledgers, project files | A window cleared at 240 fps | In progress |
 | 1 | Vulkan layer, shader language with SPIR-V and a processor reference, frame graph, sprites, shapes, text, sound mixer | A small 2D game written directly against the engine | Not started |
 | 2 | World, reflection generator, build driver, live code, scenes, patterns, input actions, snapshots, replays | The same game as modules, changed while it runs | Not started |
 | 3 | Editor shell, viewport, hierarchy, inspector, content, undo, play in editor, actions, MCP, project hub, ship | A 2D game made in the editor and shipped | Not started |

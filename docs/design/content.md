@@ -1,6 +1,6 @@
 # Assets
 
-`src/assets` turns the files a developer makes into what the engine loads. Source files stay in their own formats in the project; everything derived from them is cached and can be rebuilt at any time.
+`src/content` turns the files a developer makes into what the engine loads. Source files stay in their own formats in the project; everything derived from them is cached and can be rebuilt at any time.
 
 ## In a project
 
@@ -14,14 +14,14 @@ An asset is referred to by its id (128 bits, random, stored in the sidecar), nev
 
 ## The database
 
-`src/assets/database` knows every asset: id, kind, source path, settings hash, what it depends on and what depends on it. It is built by scanning sidecars and kept current by the file watcher. It answers: where is this id, what uses this asset, what does this asset use, what is unused, what is missing.
+`src/content/database` knows every asset: id, kind, source path, settings hash, what it depends on and what depends on it. It is built by scanning sidecars and kept current by the file watcher. It answers: where is this id, what uses this asset, what does this asset use, what is unused, what is missing.
 
 ## Importing and cooking
 
 | Step | Does | Output |
 | --- | --- | --- |
-| Import | Reads a source format into Lathe's own in-memory form: a picture, a mesh with skeleton and clips, a sound, a font, a tile map. One importer per format, in `src/assets/importers/<format>`. | Intermediate data |
-| Cook | Turns intermediate data into the form a target loads: compressed textures with mips, clustered meshes, encoded sound, compiled shaders. One cooker per kind, in `src/assets/cookers/<kind>`. | A cooked blob |
+| Import | Reads a source format into Lathe's own in-memory form: a picture, a mesh with skeleton and clips, a sound, a font, a tile map. One importer per format, in `src/content/importers/<format>`. | Intermediate data |
+| Cook | Turns intermediate data into the form a target loads: compressed textures with mips, clustered meshes, encoded sound, compiled shaders. One cooker per kind, in `src/content/cookers/<kind>`. | A cooked blob |
 
 A cooked blob's cache key is the hash of: the source bytes, the import settings, the cooker's version, the target, and the keys of everything it depends on. If the key is in the cache the work is skipped. Cooking the same inputs twice gives the same bytes, so patches stay small and a shared cache can be trusted. Imports and cooks run on the job system; the editor shows progress and stays usable.
 
@@ -43,9 +43,9 @@ Texture, sprite sheet, mesh, skeleton, animation clip, material, shader, sound, 
 
 | Folder | Holds |
 | --- | --- |
-| `src/assets/database` | Ids, sidecars, the dependency graph, scanning and watching |
-| `src/assets/importers/<format>` | One per source format |
-| `src/assets/cookers/<kind>` | One per kind |
-| `src/assets/cache` | Keys, the local cache, a shared cache folder |
-| `src/assets/loader` | Handles, async loads, hot reload |
-| `src/assets/packs` | Writing, mounting, patching, signing |
+| `src/content/database` | Ids, sidecars, the dependency graph, scanning and watching |
+| `src/content/importers/<format>` | One per source format |
+| `src/content/cookers/<kind>` | One per kind |
+| `src/content/cache` | Keys, the local cache, a shared cache folder |
+| `src/content/loader` | Handles, async loads, hot reload |
+| `src/content/packs` | Writing, mounting, patching, signing |

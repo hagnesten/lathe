@@ -1,11 +1,11 @@
 # The interface system
 
-`src/ui` is one interface system for games and for the editor. The editor is its first and hardest user, so every part is proven by daily use before games get it.
+`src/gui` is one interface system for games and for the editor. The editor is its first and hardest user, so every part is proven by daily use before games get it.
 
 ## Shape
 
 - A retained tree of nodes holds everything that lasts longer than a frame: layout results, scroll positions, focus, hover, running transitions, text-editing state.
-- Code talks to it in an immediate style. Each frame the code says what should exist (`ui::button ( "Play" )`), nodes are matched to last frame's by id, and the call returns what happened (`pressed`, `hovered`, `changed`). Tool code stays short and can never show stale data.
+- Code talks to it in an immediate style. Each frame the code says what should exist (`gui::button ( "Play" )`), nodes are matched to last frame's by id, and the call returns what happened (`pressed`, `hovered`, `changed`). Tool code stays short and can never show stale data.
 - Games can also load interface documents: a tree of nodes with styles and bindings, written by the designer and stored in the lines format. Documents build the same nodes and go through the same layout, style, input and paint.
 
 ## Frame
@@ -16,7 +16,7 @@
 | Build | Immediate calls and documents produce this frame's nodes; ids match them to last frame's |
 | Style | Each node's look is resolved from the theme, its class, its state, and any running transition |
 | Layout | Measure from the leaves up, arrange from the root down. Only subtrees marked dirty are redone. |
-| Paint | Nodes emit canvas commands in tree order (see [render.md](render.md)) |
+| Paint | Nodes emit canvas commands in tree order (see [graphics.md](graphics.md)) |
 
 ## Ids
 
@@ -63,11 +63,11 @@ Every text node knows whether its text was cut, wrapped when it should not have 
 
 | Folder | Holds |
 | --- | --- |
-| `src/ui/nodes` | The tree, ids, per-frame matching |
-| `src/ui/layout` | The layout models |
-| `src/ui/style` | Themes, tokens, states, transitions |
-| `src/ui/input` | Pointer, focus, keyboard, gamepad, text editing |
-| `src/ui/paint` | Canvas output |
-| `src/ui/widgets/<name>` | One folder per widget |
-| `src/ui/documents` | Interface documents and bindings |
-| `src/ui/audit` | The checks above |
+| `src/gui/nodes` | The tree, ids, per-frame matching |
+| `src/gui/layout` | The layout models |
+| `src/gui/style` | Themes, tokens, states, transitions |
+| `src/gui/input` | Pointer, focus, keyboard, gamepad, text editing |
+| `src/gui/paint` | Canvas output |
+| `src/gui/widgets/<name>` | One folder per widget |
+| `src/gui/documents` | Interface documents and bindings |
+| `src/gui/audit` | The checks above |

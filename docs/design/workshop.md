@@ -1,10 +1,10 @@
 # The editor
 
-`src/editor` is a Lathe application: it is drawn by the renderer, built from the interface system, and its views are ordinary interface modules that a game may ship.
+`src/workshop` is a Lathe application: it is drawn by the renderer, built from the interface system, and its views are ordinary interface modules that a game may ship.
 
 ## One action, many doors
 
-Every operation the editor can do is an action, defined once in `src/editor/actions`:
+Every operation the editor can do is an action, defined once in `src/workshop/actions`:
 
 | Part | Example |
 | --- | --- |
@@ -52,7 +52,7 @@ All project data lives in documents: scenes, patterns, asset settings, project s
 
 ## Views
 
-A view is a function that draws itself with the interface system, plus its saved state. Views register by name in `src/editor/views/<name>`. The first set: scene view (2D and 3D), game view, hierarchy, inspector, content browser, console, finder, code errors, settings, build and ship, activity.
+A view is a function that draws itself with the interface system, plus its saved state. Views register by name in `src/workshop/views/<name>`. The first set: scene view (2D and 3D), game view, hierarchy, inspector, content browser, console, finder, code errors, settings, build and ship, activity.
 
 The inspector is built from reflection: a component's fields and their attributes (range, unit, tip) give its controls, with no hand-written editor per type. A type may register a custom drawer.
 
@@ -68,10 +68,10 @@ Editing happens in an authoring world. Play copies it into a play world and runs
 
 | Folder | Holds |
 | --- | --- |
-| `src/editor/actions` | The registry and the doors |
-| `src/editor/journal` | Documents, operations, transactions, undo |
-| `src/editor/shell` | Window, docking, menus, finder, shortcuts, workspaces, hub |
-| `src/editor/views/<name>` | One folder per view |
-| `src/editor/play` | Play worlds and their controls |
-| `src/editor/mcp` | The server, tool schemas, client names, the activity feed |
-| `src/editor/collab` | Live sessions |
+| `src/workshop/actions` | The registry and the doors |
+| `src/workshop/journal` | Documents, operations, transactions, undo |
+| `src/workshop/shell` | Window, docking, menus, finder, shortcuts, workspaces, hub |
+| `src/workshop/views/<name>` | One folder per view |
+| `src/workshop/play` | Play worlds and their controls |
+| `src/workshop/mcp` | The server, tool schemas, client names, the activity feed |
+| `src/workshop/collab` | Live sessions |

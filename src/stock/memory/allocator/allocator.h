@@ -22,7 +22,7 @@ namespace stock {
 		POOL,
 		FILES,
 		JOBS,
-		PROOF,
+		TESTS,
 		DATA,
 		MATH,
 		WINDOW,

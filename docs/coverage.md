@@ -4,7 +4,7 @@ Every planned feature, its state, where it lives and the self-test that proves i
 
 States: Done, Partial, Missing, Later.
 
-## Base and host
+## Stock and the OS layer
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |

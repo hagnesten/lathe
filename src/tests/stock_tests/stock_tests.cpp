@@ -160,7 +160,7 @@ void tests::memory_blocks_keep_their_bytes ( check& report ) {
 		seed = seed * 1664525u + 1013904223u;
 
 		int32_t size = i % 50 == 49 ? 70000 + static_cast < int32_t > ( seed % 200000 ) : static_cast < int32_t > ( seed % 3000 );
-		uint8_t* block = static_cast < uint8_t* > ( stock::allocate ( size, stock::memory_tag::PROOF ) );
+		uint8_t* block = static_cast < uint8_t* > ( stock::allocate ( size, stock::memory_tag::TESTS ) );
 
 		if ( !block || ( reinterpret_cast < uintptr_t > ( block ) & 15 ) != 0 || stock::block_room ( block ) < size ) {
 
@@ -185,7 +185,7 @@ void tests::memory_blocks_keep_their_bytes ( check& report ) {
 
 	report.expect ( intact, "blocks do not overlap" );
 
-	uint8_t* grown = static_cast < uint8_t* > ( stock::allocate ( 100, stock::memory_tag::PROOF ) );
+	uint8_t* grown = static_cast < uint8_t* > ( stock::allocate ( 100, stock::memory_tag::TESTS ) );
 
 	for ( int32_t i = 0; i < 100; i++ )
 		grown [ i ] = static_cast < uint8_t > ( i );
@@ -203,11 +203,11 @@ void tests::memory_blocks_keep_their_bytes ( check& report ) {
 	for ( uint8_t* each : blocks )
 		stock::release ( each );
 
-	void* first = stock::allocate ( 200, stock::memory_tag::PROOF );
+	void* first = stock::allocate ( 200, stock::memory_tag::TESTS );
 
 	stock::release ( first );
 
-	void* second = stock::allocate ( 200, stock::memory_tag::PROOF );
+	void* second = stock::allocate ( 200, stock::memory_tag::TESTS );
 
 	report.expect ( first == second, "a freed block is used again" );
 	stock::release ( second );
@@ -216,20 +216,20 @@ void tests::memory_blocks_keep_their_bytes ( check& report ) {
 
 void tests::memory_counts_follow_use ( check& report ) {
 
-	stock::memory_use before = stock::memory_used ( stock::memory_tag::PROOF );
-	void* one = stock::allocate ( 1000, stock::memory_tag::PROOF );
-	void* two = stock::allocate ( 500000, stock::memory_tag::PROOF );
-	stock::memory_use during = stock::memory_used ( stock::memory_tag::PROOF );
+	stock::memory_use before = stock::memory_used ( stock::memory_tag::TESTS );
+	void* one = stock::allocate ( 1000, stock::memory_tag::TESTS );
+	void* two = stock::allocate ( 500000, stock::memory_tag::TESTS );
+	stock::memory_use during = stock::memory_used ( stock::memory_tag::TESTS );
 
 	report.same ( during.bytes - before.bytes, 501000, "bytes counted while held" );
 	report.same ( during.blocks - before.blocks, 2, "blocks counted while held" );
 	report.expect ( during.most_bytes >= during.bytes, "the high mark is at least the current use" );
 	one = stock::reallocate ( one, 400 );
-	report.same ( stock::memory_used ( stock::memory_tag::PROOF ).bytes - before.bytes, 500400, "shrinking is counted" );
+	report.same ( stock::memory_used ( stock::memory_tag::TESTS ).bytes - before.bytes, 500400, "shrinking is counted" );
 	stock::release ( one );
 	stock::release ( two );
 
-	stock::memory_use after = stock::memory_used ( stock::memory_tag::PROOF );
+	stock::memory_use after = stock::memory_used ( stock::memory_tag::TESTS );
 
 	report.same ( after.bytes, before.bytes, "bytes return to where they began" );
 	report.same ( after.blocks, before.blocks, "blocks return to where they began" );

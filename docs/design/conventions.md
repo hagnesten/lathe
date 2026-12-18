@@ -39,6 +39,6 @@ These hold everywhere in the engine. Nothing may choose differently.
 
 | Item | Choice |
 | --- | --- |
-| Text | UTF-8 everywhere above the host layer |
-| Paths | Forward slashes above the host layer. Engine paths name a mount: `game:/textures/rock.png`. |
+| Text | UTF-8 everywhere above the OS layer |
+| Paths | Forward slashes above the OS layer. Engine paths name a mount: `game:/textures/rock.png`. |
 | Sizes | `int32_t` for counts of things, `int64_t` for bytes and file offsets |

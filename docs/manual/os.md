@@ -1,6 +1,6 @@
-# Host
+# The OS layer
 
-`src/os` is the only place that talks to the operating system. Nothing outside it names a system type, constant or function, so supporting another system means writing another host layer and nothing else. Today the host layer is written for Windows.
+`src/os` is the only place that talks to the operating system. Nothing outside it names a system type, constant or function, so supporting another system means writing another OS layer and nothing else. Today the OS layer is written for Windows.
 
 System functions are declared by hand in `src/os/windows/kernel` and the `win32_*` folders beside it. No system header is included.
 

@@ -1,4 +1,4 @@
-# Base
+# Stock
 
 `src/stock` is Lathe's own standard library. Nothing in the engine includes a standard or system header; everything is built on these pieces.
 
@@ -34,7 +34,7 @@
 
 Blocks up to 32 KB come from 40 size classes, each wasting at most a quarter of the block. A freed block goes back to its class and is the next one handed out. Larger blocks are taken from and returned to the system directly. Every call is safe from any thread.
 
-Every block carries a tag (`memory_tag::LIST`, `TEXT`, `PROOF` and so on) so use can be read per system.
+Every block carries a tag (`memory_tag::LIST`, `TEXT`, `TESTS` and so on) so use can be read per system.
 
 ## Lists
 

@@ -1,4 +1,4 @@
-# Proof
+# Tests
 
 Lathe tests itself. The tests are part of the program and run with:
 
@@ -11,7 +11,7 @@ Each test prints `ok` or `FAIL` and its name; a failing test also prints one lin
 
 ## Writing a test
 
-Tests live in `src/proof/<area>_proof/`. A test is a function that takes a `tests::check&` and reports through it:
+Tests live in `src/tests/<area>_tests/`. A test is a function that takes a `tests::check&` and reports through it:
 
 ```cpp
 void tests::list_grows_and_keeps_order ( check& report ) {

@@ -1,16 +1,16 @@
 # The renderer
 
-`src/render` draws everything: 2D and 3D share one scene, one set of lights and one path through the frame. This page covers the frame graph and the 2D pieces of stage 1; the 3D pieces are added to it in stages 5 and 6.
+`src/graphics` draws everything: 2D and 3D share one scene, one set of lights and one path through the frame. This page covers the frame graph and the 2D pieces of stage 1; the 3D pieces are added to it in stages 5 and 6.
 
 ## Layers
 
 | Layer | Folder | Does |
 | --- | --- | --- |
 | GPU | `src/gpu` | Devices, resources, commands. See [gpu.md](gpu.md). |
-| Frame graph | `src/render/graph` | Orders the passes of a frame, owns short-lived textures, issues state changes |
-| Drawers | `src/render/sprites`, `shapes`, `glyphs` | Turn draw requests into instance buffers and draws |
-| Canvas | `src/render/canvas` | An immediate drawing interface over the drawers, used by the interface system, debug drawing and simple games |
-| Scene renderer | `src/render/scene` | Reads the world in the `draw` phase and feeds the drawers. Arrives with the world in stage 2. |
+| Frame graph | `src/graphics/graph` | Orders the passes of a frame, owns short-lived textures, issues state changes |
+| Drawers | `src/graphics/sprites`, `shapes`, `glyphs` | Turn draw requests into instance buffers and draws |
+| Canvas | `src/graphics/canvas` | An immediate drawing interface over the drawers, used by the interface system, debug drawing and simple games |
+| Scene renderer | `src/graphics/scene` | Reads the world in the `draw` phase and feeds the drawers. Arrives with the world in stage 2. |
 
 ## Frame graph
 
@@ -56,7 +56,7 @@ Text layout comes from `src/fonts` as positioned glyphs. The glyph drawer keeps 
 ## Canvas
 
 ```
-render::canvas paint = render::canvas_begin ( frame, target, size );
+graphics::canvas paint = graphics::canvas_begin ( frame, target, size );
 paint.rectangle ( box, color );
 paint.rounded ( box, 4, color );
 paint.line ( from, to, 1, color );
@@ -64,7 +64,7 @@ paint.sprite ( texture, source, box, tint );
 paint.text ( layout, position, color );
 paint.clip_push ( box );  paint.clip_pop ( );
 paint.transform_push ( matrix );  paint.transform_pop ( );
-render::canvas_end ( paint );
+graphics::canvas_end ( paint );
 ```
 
 Coordinates are interface space (origin top-left, Y down, pixels) unless a transform is pushed. Everything drawn through one canvas keeps its order. Clipping is a scissor for boxes and a stencil for other shapes.
