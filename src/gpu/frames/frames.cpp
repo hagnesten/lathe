@@ -268,6 +268,7 @@ bool gpu::upload_to_texture ( commands list, texture target, int32_t mip, int32_
 	region.width = width;
 	region.height = height;
 	region.depth = depth;
+	region.part = format_is_depth ( desc.pixels ) ? texture_part::DEPTH : texture_part::COLOR;
 
 	return copy_to_texture ( list, slice.from, target, region );
 
