@@ -32,6 +32,10 @@
     <ClCompile Include="src\image\picture\picture.cpp" />
     <ClCompile Include="src\image\resize\resize.cpp" />
     <ClCompile Include="src\image\transfer\transfer.cpp" />
+    <ClCompile Include="src\jobs\graph\graph.cpp" />
+    <ClCompile Include="src\jobs\loops\loops.cpp" />
+    <ClCompile Include="src\jobs\pool\pool.cpp" />
+    <ClCompile Include="src\jobs\queue\queue.cpp" />
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp" />
     <ClCompile Include="src\os\files\files\files.cpp" />
     <ClCompile Include="src\os\files\folders\folders.cpp" />
@@ -58,6 +62,7 @@
     <ClCompile Include="src\os\windows\files\files.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
+    <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
@@ -82,6 +87,7 @@
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
+    <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -102,6 +108,10 @@
     <ClInclude Include="src\image\picture\picture.h" />
     <ClInclude Include="src\image\resize\resize.h" />
     <ClInclude Include="src\image\transfer\transfer.h" />
+    <ClInclude Include="src\jobs\graph\graph.h" />
+    <ClInclude Include="src\jobs\loops\loops.h" />
+    <ClInclude Include="src\jobs\pool\pool.h" />
+    <ClInclude Include="src\jobs\queue\queue.h" />
     <ClInclude Include="src\os\devices\sound_device\sound_device.h" />
     <ClInclude Include="src\os\files\files\files.h" />
     <ClInclude Include="src\os\files\folders\folders.h" />
@@ -134,6 +144,7 @@
     <ClInclude Include="src\os\windows\window\window.h" />
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\entry\entry.h" />
+    <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\shade\program\program.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
@@ -165,6 +176,7 @@
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
+    <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />

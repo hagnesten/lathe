@@ -25,6 +25,21 @@
     <Filter Include="src\image\transfer">
       <UniqueIdentifier>{D320C7D8-1474-EC62-63D5-617D5DA3458B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\jobs">
+      <UniqueIdentifier>{D43C7197-2BA5-7086-94C0-4ECA7EA775B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\jobs\graph">
+      <UniqueIdentifier>{34E828C7-CCAA-782F-14FF-7A3C1C99C9F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\jobs\loops">
+      <UniqueIdentifier>{9FFDAB62-0F66-2DE2-2F9B-61157FC56C50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\jobs\pool">
+      <UniqueIdentifier>{C60E9A1D-4C10-A94F-9B05-927D5E47FB14}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\jobs\queue">
+      <UniqueIdentifier>{A0F2B5F2-0713-6D75-58C6-158F4889FB37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
@@ -154,6 +169,9 @@
     <Filter Include="src\program\entry">
       <UniqueIdentifier>{D025E8CE-3B23-6651-E943-627BA1637345}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\measure">
+      <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\version">
       <UniqueIdentifier>{0C6CCE09-3B24-90BF-B4B3-B173EDD85F23}</UniqueIdentifier>
     </Filter>
@@ -280,6 +298,9 @@
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\jobs_tests">
+      <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_scalar_tests">
       <UniqueIdentifier>{0BCBECA9-58E8-2FFC-B854-59104C6A896C}</UniqueIdentifier>
     </Filter>
@@ -332,6 +353,18 @@
     </ClCompile>
     <ClCompile Include="src\image\transfer\transfer.cpp">
       <Filter>src\image\transfer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\jobs\graph\graph.cpp">
+      <Filter>src\jobs\graph</Filter>
+    </ClCompile>
+    <ClCompile Include="src\jobs\loops\loops.cpp">
+      <Filter>src\jobs\loops</Filter>
+    </ClCompile>
+    <ClCompile Include="src\jobs\pool\pool.cpp">
+      <Filter>src\jobs\pool</Filter>
+    </ClCompile>
+    <ClCompile Include="src\jobs\queue\queue.cpp">
+      <Filter>src\jobs\queue</Filter>
     </ClCompile>
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
       <Filter>src\os\devices\sound_device</Filter>
@@ -411,6 +444,9 @@
     <ClCompile Include="src\program\entry\entry.cpp">
       <Filter>src\program\entry</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\measure\measure.cpp">
+      <Filter>src\program\measure</Filter>
+    </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <Filter>src\shade\program</Filter>
     </ClCompile>
@@ -483,6 +519,9 @@
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
+      <Filter>src\tests\jobs_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp">
       <Filter>src\tests\math_scalar_tests</Filter>
     </ClCompile>
@@ -538,6 +577,18 @@
     </ClInclude>
     <ClInclude Include="src\image\transfer\transfer.h">
       <Filter>src\image\transfer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\jobs\graph\graph.h">
+      <Filter>src\jobs\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="src\jobs\loops\loops.h">
+      <Filter>src\jobs\loops</Filter>
+    </ClInclude>
+    <ClInclude Include="src\jobs\pool\pool.h">
+      <Filter>src\jobs\pool</Filter>
+    </ClInclude>
+    <ClInclude Include="src\jobs\queue\queue.h">
+      <Filter>src\jobs\queue</Filter>
     </ClInclude>
     <ClInclude Include="src\os\devices\sound_device\sound_device.h">
       <Filter>src\os\devices\sound_device</Filter>
@@ -635,6 +686,9 @@
     <ClInclude Include="src\program\entry\entry.h">
       <Filter>src\program\entry</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\measure\measure.h">
+      <Filter>src\program\measure</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\version\version.h">
       <Filter>src\program\version</Filter>
     </ClInclude>
@@ -727,6 +781,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
+      <Filter>src\tests\jobs_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h">
       <Filter>src\tests\math_scalar_tests</Filter>

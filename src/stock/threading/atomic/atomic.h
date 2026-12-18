@@ -55,6 +55,30 @@ namespace stock {
 
 		}
 
+		type bits_set ( type bits ) {
+
+			return __atomic_fetch_or ( &held, bits, __ATOMIC_SEQ_CST );
+
+		}
+
+		type bits_clear ( type bits ) {
+
+			return __atomic_fetch_and ( &held, static_cast < type > ( ~bits ), __ATOMIC_SEQ_CST );
+
+		}
+
+		type load_relaxed ( ) const {
+
+			return __atomic_load_n ( &held, __ATOMIC_RELAXED );
+
+		}
+
+		void store_relaxed ( type value ) {
+
+			__atomic_store_n ( &held, value, __ATOMIC_RELAXED );
+
+		}
+
 	};
 
 	struct spin {

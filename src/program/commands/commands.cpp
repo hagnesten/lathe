@@ -1,5 +1,6 @@
 #include "program/commands/commands.h"
 #include "program/version/version.h"
+#include "program/measure/measure.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "stock/strings/writer/writer.h"
@@ -33,12 +34,15 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_given ( arguments, "--self-test" ) )
 		return tests::run_all ( option_value ( arguments, "--only" ) );
 
+	if ( option_given ( arguments, "--measure" ) )
+		return measure ( option_value ( arguments, "--measure" ) );
+
 	stock::writer out;
 
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --version                    print the version\n" );
+		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe --version                    print the version\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
 
