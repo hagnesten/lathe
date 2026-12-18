@@ -157,6 +157,11 @@ bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const
 	if ( type == TYPES_NONE || dot < 0 )
 		return journal_fail ( doc, "a field is named as type.field, of a type kept in scenes" );
 
+	stock::text given ( values ? values : "" );
+
+	if ( whole.find ( "\n" ) >= 0 || whole.find ( "\r" ) >= 0 || given.find ( "\n" ) >= 0 || given.find ( "\r" ) >= 0 )
+		return journal_fail ( doc, "a field's name and values are one line; they cannot hold a line break" );
+
 	stock::text before = journal_capture ( *doc.in, one, type );
 	stock::writer line;
 	stock::text why;

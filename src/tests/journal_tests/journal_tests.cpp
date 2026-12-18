@@ -174,6 +174,15 @@ void tests::journal_refuses_bad_changes ( check& report ) {
 	report.expect ( !workshop::journal_set ( bench.doc, one, "parent.entity", child.get ( ) ) && bench.doc.problem.find ( "loop" ) >= 0, "setting a parent to one's own child is refused too, by field" );
 	report.expect ( !workshop::journal_set ( bench.doc, two, "parent.entity", child.get ( ) ) && bench.doc.problem.find ( "loop" ) >= 0, "and so is an entity made its own parent" );
 	report.expect ( journal_text ( bench ) == before.get ( ) && !world::hierarchy_parent ( bench.game, world::scenes_find ( bench.game, one ) ).valid ( ) && world::hierarchy_children ( bench.game, world::scenes_find ( bench.game, one ), children ) == 1, "leaving the hierarchy as it was" );
+
+	stock::writer smuggled;
+	stock::writer named;
+
+	smuggled.add ( "1\n" ).add ( child.get ( ) ).add ( " health.amount 5" );
+	named.add ( "health.amount\n" ).add ( child.get ( ) ).add ( " health.amount 5\n" ).add ( child.get ( ) ).add ( " spot.where" );
+
+	report.expect ( !workshop::journal_set ( bench.doc, one, "health.amount", smuggled.get ( ) ) && !workshop::journal_set ( bench.doc, one, named.get ( ), "1 2 3" ) && !workshop::journal_set ( bench.doc, one, "health.amount", "1\r2" ), "a value or a field name holding a line break is refused, so it cannot slip a second change past the step" );
+	report.expect ( journal_text ( bench ) == before.get ( ), "and nothing of it is applied" );
 	report.expect ( !workshop::journal_add ( bench.doc, one, "children" ) && !workshop::journal_remove ( bench.doc, two, "health" ), "built-in bookkeeping and missing components are refused" );
 	report.same ( bench.doc.steps.count ( ), steps + 1, "only the good move was recorded" );
 
