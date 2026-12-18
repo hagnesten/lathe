@@ -3,8 +3,36 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
+#include "world/world/world.h"
+#include "world/schedule/schedule.h"
+#include "world/scenes/scenes.h"
+#include "code/live/session/session.h"
+#include "workshop/actions/actions.h"
 
 namespace program {
+
+	struct doing_state {
+
+		world::world* game = nullptr;
+		world::schedule plan;
+		code::live_session* live = nullptr;
+		world::scene_set set;
+		workshop::document doc;
+		workshop::action_registry registry;
+		workshop::action_context at;
+		stock::text file;
+		uint32_t scene = 0;
+
+	};
+
+	bool doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out );
+
+	bool doing_save ( doing_state& state, stock::text& why );
+
+	void doing_close ( doing_state& state );
+
+	stock::text doing_line ( const stock::list < stock::text >& arguments, int32_t first );
 
 	int32_t doing_run ( const stock::list < stock::text >& arguments );
 

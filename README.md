@@ -26,8 +26,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Reflection: reading game code, checking it, writing its registration | Working, tested |
 | Game code built by clang and lld into modules that load and run in the world | Working, tested |
 | Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
-| The editor: the journal behind undo and redo, the action registry, `lathe do` and `lathe tools` | Working, tested |
-| The editor: interface, views, play, MCP server | Not started |
+| The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
+| The editor: interface, views, play in the editor | Not started |
 
 ## Build
 
@@ -55,11 +55,12 @@ lathe reflect game game.h game.cpp --out game.generated.cpp
 lathe build game game.h game.cpp
 lathe do level.scene entity_create
 lathe tools
+lathe --mcp --scene level.scene
 lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, and `tools` lists every action as an MCP tool. `doctor` checks the tools that build game code.
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, `tools` lists every action as an MCP tool, and `--mcp` serves them to an MCP client such as Claude Code. `doctor` checks the tools that build game code.
 
 ## Ember
 

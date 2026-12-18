@@ -52,8 +52,8 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Languages | 13 | 0 | 0 | 13 | 0 |
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
-| Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 65 | 696 | 31 |
+| Services and collaboration | 14 | 0 | 1 | 3 | 10 |
+| Total | 799 | 7 | 66 | 695 | 31 |
 
 ## Editor: shell and views
 
@@ -1010,7 +1010,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
 | Live editing together | - | Multi-User Editing | Live sessions with presence, join codes and per-person undo (6.19) | Missing | |
-| AI help in the editor | Unity AI Assistant | - | Every action is an MCP tool; any outside AI client can build and play (6.19) | Missing | |
+| AI help in the editor | Unity AI Assistant | - | Every action is an MCP tool; any outside AI client can build and play (6.19). `lathe --mcp` serves every action as a tool to any MCP client, makes its changes as journal steps in the client's name and logs each call ([manual](manual/workshop.md#mcp)); play tools are missing | Partial | `mcp_calls_actions_and_keeps_a_feed` |
 | AI activity view | - | - | Activity feed of each tool call with client names (6.19) | Missing | |
 | Generated assets service | Unity AI Generators | - | Later: a paid outside service | Later | |
 | Analytics | Analytics | Analytics providers | Later: a paid outside service | Later | |

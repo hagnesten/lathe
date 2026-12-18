@@ -28,6 +28,7 @@
 #include "tests/math_functions_tests/math_functions_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
+#include "tests/mcp_tests/mcp_tests.h"
 #include "tests/memory_tests/memory_tests.h"
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/modules_tests/modules_tests.h"
@@ -99,6 +100,7 @@ void tests::areas_add ( suite& into ) {
 	math_functions_tests ( into );
 	math_scalar_tests ( into );
 	math_space_tests ( into );
+	mcp_tests ( into );
 	memory_tests ( into );
 	mixer_tests ( into );
 	modules_tests ( into );

@@ -55,6 +55,24 @@ lathe do level.scene field_set id=@5849132375326253672 field=position.value "val
 set
 ```
 
+## MCP
+
+```
+lathe --mcp --scene level.scene [--module samples/ember/module]
+```
+
+serves the Model Context Protocol on standard input and output, one JSON-RPC message per line, with no window (`src/workshop/mcp`, `src/program/serving`). It answers `initialize` (following the client's protocol version and offering tools), `ping`, `tools/list` (every action, with the schemas `lathe tools` prints) and `tools/call`. A call runs its action exactly as the command door does: arguments are checked, the change is one journal step, and a refusal comes back as a tool result with `isError` and the reason. After each change the scene file is saved.
+
+The client's name comes from its `initialize` message and is shown as the product's name: Claude Code, Claude, ChatGPT, Codex, Cursor, Visual Studio Code, or the name it gave. Its changes are journal steps made in that name, so undo and the activity feed say who did what.
+
+Every call goes into the activity feed: its number, who called, the tool, a summary of the arguments, whether it worked and what it said. In the summary, arguments whose names suggest secrets (`password`, `token`, `secret`, `key`, `credential`) read `<hidden>`, absolute paths read `<path>`, and long values are cut. The server writes each line to standard error as it happens:
+
+```
+lathe: Claude Code ran lathe_field_set id=@5170723961224133466 field=health.amount values=4.5: set
+```
+
+A message that is not JSON gets a parse error, an unknown method gets method-not-found, and a call without a tool name gets invalid-params, each as JSON-RPC errors.
+
 ## Tests
 
-`journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

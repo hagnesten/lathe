@@ -8,6 +8,7 @@
 #include "program/reflecting/reflecting.h"
 #include "program/building/building.h"
 #include "program/doing/doing.h"
+#include "program/serving/serving.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "code/build/tools/tools.h"
@@ -72,6 +73,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "tools" )
 		return doing_tools ( );
 
+	if ( option_given ( arguments, "--mcp" ) )
+		return serving_run ( arguments );
+
 	if ( option_given ( arguments, "--self-test" ) )
 		return tests::run_all ( option_value ( arguments, "--only" ) );
 
@@ -95,7 +99,7 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe reflect <module> <files...>  check game code and write its registration [--out file.cpp]\n  lathe build <module> <files...>    build game code into a module [--out folder] [--release]\n  lathe do <scene> <action> [a=b]    run an editor action on a scene file [--module folder]\n  lathe tools                        list every action as an MCP tool\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --play ember                 play Ember, the first sample game [--pilot] [--record file] [--replay file]\n  lathe --version                    print the version\n" );
+		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe reflect <module> <files...>  check game code and write its registration [--out file.cpp]\n  lathe build <module> <files...>    build game code into a module [--out folder] [--release]\n  lathe do <scene> <action> [a=b]    run an editor action on a scene file [--module folder]\n  lathe tools                        list every action as an MCP tool\n  lathe --mcp [--scene file]         serve every action over MCP on standard input and output\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --play ember                 play Ember, the first sample game [--pilot] [--record file] [--replay file]\n  lathe --version                    print the version\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
 

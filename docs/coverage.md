@@ -301,11 +301,11 @@ States: Done, Partial, Missing, Later.
 
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
-| A tool for every action | Partial | `src/workshop/actions` | Every action has a `lathe_` tool schema made from its arguments, and `lathe tools` lists them ([manual](manual/workshop.md#actions)): `registry_describes_tools_for_mcp`. The MCP server is missing. |
+| A tool for every action | Partial | `src/workshop/actions` | Every action has a `lathe_` tool schema made from its arguments, and `lathe tools` lists them ([manual](manual/workshop.md#actions)): `registry_describes_tools_for_mcp`. `lathe --mcp` serves them over standard input and output ([manual](manual/workshop.md#mcp)): `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`. Tools for assets, play and pictures, and the editor's view of them, are missing. |
 | Play tools | Missing | | |
-| Headless and watch modes | Missing | | |
-| Client names | Missing | | |
-| Activity feed | Missing | | |
+| Headless and watch modes | Partial | `src/program/serving` | `lathe --mcp --scene file` runs with no window and saves after each change ([manual](manual/workshop.md#mcp)): `mcp_calls_actions_and_keeps_a_feed`. Watch mode with a window is missing. |
+| Client names | Partial | `src/workshop/mcp` | The client's name from `initialize` as a product name, used as the actor of its changes: `mcp_answers_initialize_and_lists_tools`. Showing it in the editor is missing. |
+| Activity feed | Partial | `src/workshop/mcp` | Every call with who, which tool, a summary with secrets and paths masked, and the result: `mcp_calls_actions_and_keeps_a_feed`. The feed view is missing. |
 | Live sessions | Missing | | |
 
 ## Tools

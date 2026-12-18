@@ -153,6 +153,7 @@
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\play\play.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
+    <ClCompile Include="src\program\serving\serving.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
     <ClCompile Include="src\shade\calls\calls.cpp" />
@@ -260,6 +261,7 @@
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_space_tests\math_space_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
+    <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp" />
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
@@ -304,6 +306,7 @@
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
+    <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
@@ -463,6 +466,7 @@
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\play\play.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
+    <ClInclude Include="src\program\serving\serving.h" />
     <ClInclude Include="src\program\shading\shading.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
@@ -582,6 +586,7 @@
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_space_tests\math_space_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
+    <ClInclude Include="src\tests\mcp_tests\mcp_tests.h" />
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
@@ -626,6 +631,7 @@
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
+    <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />

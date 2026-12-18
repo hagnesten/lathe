@@ -526,6 +526,9 @@
     <Filter Include="src\program\reflecting">
       <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\serving">
+      <UniqueIdentifier>{918F6DDE-BCE9-AB10-82BA-2CA25C9D20AA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\shading">
       <UniqueIdentifier>{09B90F2A-8B90-639D-2F19-C9FE4F7BDD6D}</UniqueIdentifier>
     </Filter>
@@ -940,6 +943,9 @@
     <Filter Include="src\tests\math_tools">
       <UniqueIdentifier>{ABE08AC7-FC2B-DBA2-5899-F6A18C790611}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\mcp_tests">
+      <UniqueIdentifier>{914F2380-1FCD-26B2-281D-E8DA1355A4F7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\memory_tests">
       <UniqueIdentifier>{E586556E-E443-86A5-1B26-997801B8E714}</UniqueIdentifier>
     </Filter>
@@ -1074,6 +1080,9 @@
     </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\mcp">
+      <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
@@ -1515,6 +1524,9 @@
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <Filter>src\program\reflecting</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\serving\serving.cpp">
+      <Filter>src\program\serving</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\shading\shading.cpp">
       <Filter>src\program\shading</Filter>
     </ClCompile>
@@ -1836,6 +1848,9 @@
     <ClCompile Include="src\tests\math_tools\math_tools.cpp">
       <Filter>src\tests\math_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp">
+      <Filter>src\tests\mcp_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
       <Filter>src\tests\memory_tests</Filter>
     </ClCompile>
@@ -1967,6 +1982,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\mcp\mcp.cpp">
+      <Filter>src\workshop\mcp</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -2441,6 +2459,9 @@
     <ClInclude Include="src\program\reflecting\reflecting.h">
       <Filter>src\program\reflecting</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\serving\serving.h">
+      <Filter>src\program\serving</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\shading\shading.h">
       <Filter>src\program\shading</Filter>
     </ClInclude>
@@ -2798,6 +2819,9 @@
     <ClInclude Include="src\tests\math_tools\math_tools.h">
       <Filter>src\tests\math_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\mcp_tests\mcp_tests.h">
+      <Filter>src\tests\mcp_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\memory_tests\memory_tests.h">
       <Filter>src\tests\memory_tests</Filter>
     </ClInclude>
@@ -2929,6 +2953,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\mcp\mcp.h">
+      <Filter>src\workshop\mcp</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

@@ -150,4 +150,5 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Interface system: nodes, layout, style, input, paint, widgets | Not started |
 | Shell: docking, menus, finder, shortcuts, workspaces, project hub | Not started |
 | Views: scene, game, hierarchy, inspector, content, console, code errors | Not started |
-| Play in the editor, MCP server, ship | Not started |
+| MCP server: tools over standard input and output, client names, the activity feed | Done |
+| Play in the editor, play tools over MCP, ship | Not started |

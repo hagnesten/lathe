@@ -1,22 +1,119 @@
 #include "program/doing/doing.h"
 #include "program/commands/commands.h"
-#include "workshop/actions/actions.h"
-#include "code/live/session/session.h"
 #include "world/lines/lines.h"
 #include "os/files/files/files.h"
 #include "os/process/console/console.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
-#include "stock/strings/writer/writer.h"
 
-int32_t program::doing_run ( const stock::list < stock::text >& arguments ) {
+bool program::doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out ) {
 
-	stock::writer out;
-	const char* file = arguments.count ( ) > 2 ? arguments [ 2 ].get ( ) : nullptr;
-	const char* module = option_value ( arguments, "--module" );
+	stock::list < uint8_t > bytes;
+	stock::text why;
+
+	state.game = stock::create < world::world > ( stock::memory_tag::WORLD );
+	state.live = stock::create < code::live_session > ( stock::memory_tag::CODE );
+	world::world_start ( *state.game );
+	world::scenes_start ( state.set, static_cast < uint64_t > ( os::clock_now ( ) ) );
+	workshop::actions_builtin ( state.registry );
+	state.at.actor = stock::text ( actor ? actor : "" );
+
+	if ( module ) {
+
+		code::toolset tools;
+		code::build_request asked;
+		code::build_result made;
+		stock::text sdk;
+
+		code::live_start ( *state.live, *state.game, state.plan );
+		code::tools_find ( code::tool_places_here ( nullptr ), tools );
+		code::build_sdk_folder ( sdk );
+		code::build_gather_folder ( stock::text ( module ), asked );
+		asked.name = stock::text ( "module" );
+		asked.sdk = sdk;
+		asked.folder = stock::text ( stock::writer ( ).add ( module ).add ( "/../build/do" ).get ( ) );
+
+		if ( code::live_add ( *state.live, tools, asked, made ) == LIVE_NONE ) {
+
+			out.add ( "the module did not build or load: " ).add ( state.live->problem ).letter ( '\n' );
+			code::problems_write ( made.report, out );
+
+			return false;
+
+		}
+
+	}
+
+	if ( !file )
+		return true;
+
+	state.file = stock::text ( file );
+
+	bool exists = os::file_load ( state.file, bytes ) == os::file_error::NONE;
+
+	state.scene = exists ? world::scenes_load ( *state.game, state.set, file, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) : world::scenes_open ( state.set, file );
+
+	if ( state.scene == SCENE_NONE ) {
+
+		out.add ( "cannot read the scene " ).add ( file ).add ( ": " ).add ( why ).letter ( '\n' );
+
+		return false;
+
+	}
+
+	workshop::journal_open ( state.doc, file, *state.game, state.set, state.scene );
+	state.at.doc = &state.doc;
+
+	return true;
+
+}
+
+bool program::doing_save ( doing_state& state, stock::text& why ) {
+
+	if ( !state.at.doc || state.file.empty ( ) || !workshop::journal_dirty ( state.doc ) )
+		return true;
+
+	stock::lines_writer saved;
+
+	world::scenes_save ( *state.game, state.scene, saved );
+
+	if ( os::file_replace ( state.file, saved.out.get ( ), saved.out.size ( ) ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( state.file ).get ( ) );
+
+		return false;
+
+	}
+
+	workshop::journal_saved ( state.doc );
+
+	return true;
+
+}
+
+void program::doing_close ( doing_state& state ) {
+
+	if ( state.live ) {
+
+		code::live_stop ( *state.live );
+		stock::destroy ( state.live );
+
+	}
+
+	if ( state.game )
+		stock::destroy ( state.game );
+
+	state.live = nullptr;
+	state.game = nullptr;
+	state.at.doc = nullptr;
+
+}
+
+stock::text program::doing_line ( const stock::list < stock::text >& arguments, int32_t first ) {
+
 	stock::writer line;
 
-	for ( int32_t i = 3; i < arguments.count ( ); i++ ) {
+	for ( int32_t i = first; i < arguments.count ( ); i++ ) {
 
 		if ( arguments [ i ] == "--module" ) {
 
@@ -55,7 +152,17 @@ int32_t program::doing_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
-	if ( !file || line.size ( ) == 0 ) {
+	return stock::text ( line.get ( ), line.size ( ) );
+
+}
+
+int32_t program::doing_run ( const stock::list < stock::text >& arguments ) {
+
+	stock::writer out;
+	const char* file = arguments.count ( ) > 2 ? arguments [ 2 ].get ( ) : nullptr;
+	stock::text line = doing_line ( arguments, 3 );
+
+	if ( !file || line.empty ( ) ) {
 
 		out.add ( "usage: lathe do <scene file> <action> [name=value ...] [--module <folder>]\n       lathe tools\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
@@ -64,87 +171,25 @@ int32_t program::doing_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
-	world::world* game = stock::create < world::world > ( stock::memory_tag::WORLD );
-	world::schedule plan;
-	code::live_session* live = stock::create < code::live_session > ( stock::memory_tag::CODE );
-	world::scene_set set;
-	workshop::document doc;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	stock::list < uint8_t > bytes;
-	stock::text why;
+	doing_state state;
 	int32_t result = 1;
 
-	world::world_start ( *game );
-	world::scenes_start ( set, static_cast < uint64_t > ( os::clock_now ( ) ) );
+	if ( doing_open ( state, file, option_value ( arguments, "--module" ), "command line", out ) ) {
 
-	if ( module ) {
+		workshop::action_result done = workshop::actions_command ( state.registry, state.at, line.get ( ) );
+		stock::text why;
 
-		code::toolset tools;
-		code::build_request asked;
-		code::build_result made;
-		stock::text sdk;
+		if ( done.fine && !doing_save ( state, why ) ) {
 
-		code::live_start ( *live, *game, plan );
-		code::tools_find ( code::tool_places_here ( nullptr ), tools );
-		code::build_sdk_folder ( sdk );
-		code::build_gather_folder ( stock::text ( module ), asked );
-		asked.name = stock::text ( "module" );
-		asked.sdk = sdk;
-		asked.folder = stock::text ( stock::writer ( ).add ( module ).add ( "/../build/do" ).get ( ) );
-
-		if ( code::live_add ( *live, tools, asked, made ) == LIVE_NONE ) {
-
-			out.add ( "the module did not build or load: " ).add ( live->problem ).letter ( '\n' );
-			code::problems_write ( made.report, out );
-			module = nullptr;
-			file = nullptr;
-
-		}
-
-	}
-
-	uint32_t scene = 0;
-
-	if ( file ) {
-
-		bool exists = os::file_load ( stock::text ( file ), bytes ) == os::file_error::NONE;
-
-		scene = exists ? world::scenes_load ( *game, set, file, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) : world::scenes_open ( set, file );
-
-		if ( scene == SCENE_NONE )
-			out.add ( "cannot read the scene " ).add ( file ).add ( ": " ).add ( why ).letter ( '\n' );
-
-	}
-
-	if ( scene != SCENE_NONE && file ) {
-
-		workshop::journal_open ( doc, file, *game, set, scene );
-		workshop::actions_builtin ( registry );
-		at.doc = &doc;
-		at.actor = stock::text ( "command line" );
-
-		workshop::action_result done = workshop::actions_command ( registry, at, line.get ( ) );
-
-		if ( done.fine && workshop::journal_dirty ( doc ) ) {
-
-			stock::lines_writer saved;
-
-			world::scenes_save ( *game, scene, saved );
-
-			if ( os::file_replace ( stock::text ( file ), saved.out.get ( ), saved.out.size ( ) ) != os::file_error::NONE ) {
-
-				done.fine = false;
-				done.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
-
-			}
+			done.fine = false;
+			done.message = why;
 
 		}
 
 		out.add ( done.fine ? "" : "refused: " ).add ( done.message );
 
 		if ( !done.value.empty ( ) )
-			out.add ( " " ).add ( done.value );
+			out.letter ( ' ' ).add ( done.value );
 
 		out.letter ( '\n' );
 		result = done.fine ? 0 : 1;
@@ -152,9 +197,7 @@ int32_t program::doing_run ( const stock::list < stock::text >& arguments ) {
 	}
 
 	os::console_write ( out.get ( ), out.size ( ) );
-	code::live_stop ( *live );
-	stock::destroy ( live );
-	stock::destroy ( game );
+	doing_close ( state );
 
 	return result;
 
