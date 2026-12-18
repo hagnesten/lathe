@@ -5,6 +5,7 @@
 #include "os/process/console/console.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/strings/paths/paths.h"
 
 bool program::doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out ) {
 
@@ -31,7 +32,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 		code::build_gather_folder ( stock::text ( module ), asked );
 		asked.name = stock::text ( "module" );
 		asked.sdk = sdk;
-		asked.folder = stock::text ( stock::writer ( ).add ( module ).add ( "/../build/do" ).get ( ) );
+		asked.folder = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), stock::text ( stock::writer ( ).add ( "build/modules/" ).add ( stock::path_name ( stock::text ( module ) ) ).get ( ) ) );
 
 		if ( code::live_add ( *state.live, tools, asked, made ) == LIVE_NONE ) {
 

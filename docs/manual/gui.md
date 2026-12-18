@@ -39,6 +39,7 @@ A node's id comes from its parent's id, a key (a label or any text) and an index
 | `grow ( ui, node, weight )`, `space ( ui, key, weight )` | Takes a share of the free room, by weight |
 | `align ( ui, node, how )` | Start, center, end, or stretch across (the default; a fixed size is kept) |
 | `selectable ( ui, words, selected )` | A row that highlights when hovered and shows the accent when selected; returns true when clicked |
+| `viewport ( ui, key, draw, given )` | A growing box whose contents are drawn by `draw ( given, canvas, x, y, width, height )` at paint time, clipped to the box; the editor's game view is one |
 | `text_field ( ui, key, shown, out )` | A field showing a value. A click focuses it with the value and the caret at the end; typing, Backspace, Delete, Left, Right, Home and End edit at the caret, a whole UTF-8 character at a time. Enter, or a click elsewhere, commits: it returns true with the text in `out`. Escape lets go without committing. Only one field holds focus |
 
 When children need more room than there is, the growing ones give it back by weight, and text is clipped to its own box, so nothing spills over a neighbor. A node's `inset` adds padding on the left and right only, for bars whose height is fixed.
@@ -59,4 +60,4 @@ The interface reads a `pointer_state` (position, whether the button is down, whe
 
 ## Tests
 
-`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`.
+`gui_lays_out_rows_and_columns`, `gui_buttons_click_once`, `gui_ids_follow_keys`, `gui_paints_on_the_reference`, `gui_fields_edit_and_commit`, `gui_viewports_draw_inside_their_box`.

@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "fonts/file/face/face.h"
+#include "graphics/canvas/canvas.h"
 #include "gui/style/style.h"
 #include "gui/input/input.h"
 
@@ -19,9 +20,12 @@ namespace gui {
 		TEXT,
 		BUTTON,
 		SELECTABLE,
-		FIELD
+		FIELD,
+		VIEWPORT
 
 	};
+
+	typedef void ( *viewport_draw ) ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
 	enum class node_axis : uint8_t {
 
@@ -71,6 +75,8 @@ namespace gui {
 		bool selected = false;
 		bool focused = false;
 		int32_t caret = 0;
+		viewport_draw draw = nullptr;
+		void* given = nullptr;
 
 	};
 

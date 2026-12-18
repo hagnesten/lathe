@@ -56,8 +56,21 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		for ( code::live_module* one : state.live->modules )
 			made->modules.push ( one->loaded->entry );
 
+		made->authoring_host = &state.live->host;
+		made->authoring_plan = &state.plan;
+
 		if ( shot && !scene )
 			editing_demo ( state, *made );
+
+		int32_t ahead = option_number ( arguments, "--play-ticks", 0 );
+
+		if ( shot && ahead > 0 ) {
+
+			workshop::shell_play ( *made, true );
+			workshop::shell_play_ticks ( *made, ahead );
+			made->play.paused = true;
+
+		}
 
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
 

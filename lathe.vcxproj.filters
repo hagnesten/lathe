@@ -313,6 +313,9 @@
     <Filter Include="src\gui\widgets\selectable">
       <UniqueIdentifier>{FC8EBC6E-BA24-BBE1-8F56-50EA3C454151}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\viewport">
+      <UniqueIdentifier>{1F4D7FB4-D662-FCCC-0943-7C986C462E44}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image">
       <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
     </Filter>
@@ -1138,6 +1141,9 @@
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\game">
+      <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\hierarchy">
       <UniqueIdentifier>{12CE156A-6FD6-7578-92C9-5A8266D1EA7A}</UniqueIdentifier>
     </Filter>
@@ -1433,6 +1439,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp">
       <Filter>src\gui\widgets\selectable</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
+      <Filter>src\gui\widgets\viewport</Filter>
     </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
@@ -2091,6 +2100,9 @@
     <ClCompile Include="src\workshop\shell\shell.cpp">
       <Filter>src\workshop\shell</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\game\game.cpp">
+      <Filter>src\workshop\views\game</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp">
       <Filter>src\workshop\views\hierarchy</Filter>
     </ClCompile>
@@ -2398,6 +2410,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\selectable\selectable.h">
       <Filter>src\gui\widgets\selectable</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\viewport\viewport.h">
+      <Filter>src\gui\widgets\viewport</Filter>
     </ClInclude>
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
@@ -3112,6 +3127,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\shell\shell.h">
       <Filter>src\workshop\shell</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\game\game.h">
+      <Filter>src\workshop\views\game</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h">
       <Filter>src\workshop\views\hierarchy</Filter>

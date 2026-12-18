@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 9 | 42 | 0 |
+| Editor: shell and views | 51 | 0 | 10 | 41 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 74 | 687 | 31 |
+| Total | 799 | 7 | 75 | 686 | 31 |
 
 ## Editor: shell and views
 
@@ -82,7 +82,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Play in the editor | Play mode | Play In Editor, Simulate In Editor | Play copies the authoring world into a play world; pause, step and rewind (6.18). Play, pause, step and stop on a copy with the scene's modules are built ([manual](manual/workshop.md#playing)); rewind is missing | Partial | `shell_plays_a_copy_of_the_scene` |
 | Fast entry to play | Enter Play Mode options | Play In Editor settings | No reload step: play starts from a snapshot of the authoring world (6.2, 6.18). Play starts from the world's binary form with the modules already loaded; nothing reloads | Partial | `shell_plays_a_copy_of_the_scene` |
 | Keeping changes made in play | - | Keep Simulation Changes | Values changed while playing can be kept on request (6.18) | Missing | |
-| Game preview | Game view | Play In Editor viewport and window | Game view with resolution and aspect presets (6.18) | Missing | |
+| Game preview | Game view | Play In Editor viewport and window | Game view with resolution and aspect presets (6.18). A game view running the game's own draw systems inside the editor ([manual](manual/workshop.md#the-editor-window)); resolution and aspect presets are missing | Partial | `gui_viewports_draw_inside_their_box`, `shell_plays_a_copy_of_the_scene` |
 | Device preview | Device Simulator | Mobile Preview, Preview Platform | Device frames in the game view: screen size, safe areas, touch and quality tier (6.18, new) | Missing | |
 | Preview on a real device | Unity Remote | Unreal Remote (Remote Session) | Remote attach to a game on another machine: inspect, tweak, profile, reload (6.18) | Missing | |
 | Several players in the editor | Multiplayer Play Mode | Play In Editor multiplayer options | Several play worlds as a server and clients with a simulated network (6.18) | Missing | |

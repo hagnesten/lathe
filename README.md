@@ -75,9 +75,9 @@ The first sample game, written directly against the engine: gather sparks to kee
 
 ## Editor
 
-![The editor: hierarchy, inspector, action bar and status bar](docs/media/editor.png)
+![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
 
-`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
+`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system. With `--module samples/ember/module` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
 
 ## Docs
 

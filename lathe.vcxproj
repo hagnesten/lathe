@@ -103,6 +103,7 @@
     <ClCompile Include="src\gui\widgets\field\field.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp" />
+    <ClCompile Include="src\gui\widgets\viewport\viewport.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
@@ -322,6 +323,7 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\play\play.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
+    <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
@@ -426,6 +428,7 @@
     <ClInclude Include="src\gui\widgets\field\field.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />
     <ClInclude Include="src\gui\widgets\selectable\selectable.h" />
+    <ClInclude Include="src\gui\widgets\viewport\viewport.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
@@ -664,6 +667,7 @@
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\play\play.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
+    <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\world\binary\binary.h" />

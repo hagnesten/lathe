@@ -5,8 +5,10 @@
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
 #include "workshop/play/play.h"
+#include "code/live/screen/screen.h"
 
 #define SHELL_SIDE_WIDTH 280.0f
+#define SHELL_INSPECTOR_WIDTH 420.0f
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
 
@@ -25,6 +27,9 @@ namespace workshop {
 		bool dark = true;
 		play_state play;
 		stock::list < code::module_entry > modules;
+		code::module_host* authoring_host = nullptr;
+		world::schedule* authoring_plan = nullptr;
+		code::live_screen screen;
 
 	};
 

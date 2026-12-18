@@ -31,6 +31,20 @@ namespace tests {
 
 	void gui_fields_edit_and_commit ( check& report );
 
+	struct gui_viewport_seen {
+
+		gui::context* ui = nullptr;
+		float x = -1.0f;
+		float width = -1.0f;
+
+	};
+
+	void gui_viewport_paint ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+	bool gui_viewport_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void gui_viewports_draw_inside_their_box ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

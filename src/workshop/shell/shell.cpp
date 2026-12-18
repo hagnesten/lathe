@@ -1,6 +1,7 @@
 #include "workshop/shell/shell.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/inspector/inspector.h"
+#include "workshop/views/game/game.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -29,6 +30,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	gui::grow ( ui, middle, 1.0f );
 	views_hierarchy ( made );
+	views_game ( made );
 	views_inspector ( made );
 	gui::end ( ui );
 	shell_status ( made );

@@ -22,6 +22,18 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
 		paint_words ( ui, one, paint, true );
 
+	} else if ( one.kind == node_kind::VIEWPORT ) {
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::BACKGROUND ) );
+
+		if ( one.draw && one.width > 0.0f && one.height > 0.0f ) {
+
+			graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
+			one.draw ( one.given, paint, one.x, one.y, one.width, one.height );
+			graphics::canvas_clip_pop ( paint );
+
+		}
+
 	} else if ( one.kind == node_kind::FIELD ) {
 
 		tone fill = one.focused ? tone::BACKGROUND : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;

@@ -12,7 +12,7 @@ void workshop::views_inspector ( shell& made ) {
 	gui::context& ui = made.ui;
 	int32_t side = gui::panel ( ui, "inspector", gui::tone::PANEL, made.look.space_small, made.look.space );
 
-	gui::grow ( ui, side, 1.0f );
+	gui::size ( ui, side, SHELL_INSPECTOR_WIDTH, 0.0f );
 	gui::label ( ui, "Inspector", gui::tone::TEXT_DIM );
 
 	const world::world* shown_world = shell_world ( made );
@@ -31,8 +31,9 @@ void workshop::views_inspector ( shell& made ) {
 	stock::writer title;
 	stock::text pending;
 
-	title.add ( views_entity_name ( in, one ) ).add ( "   @" ).natural ( made.selected );
-	gui::label ( ui, title.get ( ) );
+	title.letter ( '@' ).natural ( made.selected );
+	gui::label ( ui, views_entity_name ( in, one ).get ( ) );
+	gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
 

@@ -4,6 +4,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/viewport/viewport.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -337,6 +338,78 @@ void tests::gui_fields_edit_and_commit ( check& report ) {
 
 }
 
+void tests::gui_viewport_paint ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	gui_viewport_seen& seen = *static_cast < gui_viewport_seen* > ( given );
+	const float red [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+
+	seen.x = x;
+	seen.width = width;
+	graphics::canvas_rectangle ( paint, -1000.0f, -1000.0f, 3000.0f, 3000.0f, red );
+
+}
+
+bool tests::gui_viewport_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	gui_viewport_seen& seen = *static_cast < gui_viewport_seen* > ( given );
+
+	gui::paint_all ( *seen.ui, paint );
+
+	return true;
+
+}
+
+void tests::gui_viewports_draw_inside_their_box ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+	gui_viewport_seen seen;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	seen.ui = &ui;
+	gui::nodes_begin ( ui, look, nullptr, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, nowhere );
+
+	int32_t line = gui::row ( ui, "line" );
+
+	gui::grow ( ui, line, 1.0f );
+
+	int32_t side = gui::column ( ui, "side" );
+
+	gui::size ( ui, side, 100.0f, 0.0f );
+	gui::end ( ui );
+	gui::viewport ( ui, "view", gui_viewport_paint, &seen );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	bool drawn = graphics::offscreen_draw ( on, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, clear, gui_viewport_fill, &seen, pixels, why );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, drawn ? "a viewport draws on the reference" : why.get ( ) ) )
+		return;
+
+	auto red = [ & ] ( int32_t x, int32_t y ) {
+
+		const uint8_t* at = pixels.data ( ) + ( static_cast < int64_t > ( y ) * GUI_TEST_WIDTH + x ) * 4;
+
+		return at [ 0 ] > 240 && at [ 1 ] < 16 && at [ 2 ] < 16;
+
+	};
+
+	report.expect ( seen.x == 100.0f && seen.width == 220.0f, "the draw is handed the viewport's place and size" );
+	report.expect ( red ( 200, 80 ) && red ( 105, 10 ), "what it draws fills the viewport" );
+	report.expect ( !red ( 50, 80 ) && !red ( 95, 10 ), "and nothing of it spills outside" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -344,5 +417,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
+	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 
 }

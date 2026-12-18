@@ -4,12 +4,14 @@
 
 ## The editor window
 
-![The editor with a scene of three entities, one selected](../media/editor.png)
+![The editor playing Ember's module code in its game view, with a scene of three entities beside it](../media/editor.png)
 
 ```
 lathe --editor --scene level.scene [--light] [--module folder]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--module folder --play-ticks N]
 ```
+
+`--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<folder name>`.
 
 The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`):
 
@@ -17,6 +19,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | --- | --- |
 | Bar | The scene's name; Play; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: Pause or Resume, Step when paused, and Stop |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents. A click selects |
+| Game view | The shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
 | Inspector | The selected entity's name and id, and each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar |
 | Status bar | The last action's message, the number of steps, and whether the scene is saved |
 
