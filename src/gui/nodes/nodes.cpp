@@ -12,6 +12,7 @@ void gui::nodes_begin ( context& ui, const theme& look, const fonts::face* font,
 	ui.width = width;
 	ui.height = height;
 	ui.was_down = ui.pointer.down;
+	ui.was_right = ui.pointer.right;
 	ui.pointer = pointer;
 	ui.frame++;
 	ui.wheel_used = false;

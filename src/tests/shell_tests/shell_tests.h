@@ -57,7 +57,13 @@ namespace tests {
 
 	const gui::node* shell_field ( const workshop::shell& made, const char* words );
 
+	const gui::node* shell_hinted ( const workshop::shell& made, const char* hint );
+
 	void shell_inspector_checks_and_scrubs ( check& report );
+
+	int32_t shell_rows_shown ( const workshop::shell& made );
+
+	void shell_hierarchy_searches_renames_and_drags ( check& report );
 
 	double shell_x ( const world::world& in, uint64_t id );
 

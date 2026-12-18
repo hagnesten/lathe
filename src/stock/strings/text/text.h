@@ -14,6 +14,8 @@ namespace stock {
 
 	char upper ( char letter );
 
+	bool contains_folded ( const char* letters, const char* part );
+
 	struct text {
 
 		char* letters = nullptr;

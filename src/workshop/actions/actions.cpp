@@ -4,6 +4,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "stock/numbers/parsing/parsing.h"
+#include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
 
 const char* workshop::action_values::get ( const char* name ) const {
@@ -624,9 +625,15 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	field.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
 	field.push ( actions_argument ( "values", argument_kind::TEXT, "The value or values, written as in scene files", true, nullptr ) );
 
+	stock::list < action_argument > rename;
+
+	rename.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id", true, nullptr ) );
+	rename.push ( actions_argument ( "name", argument_kind::TEXT, "Its new name", true, nullptr ) );
+
 	add ( "entity_create", "Create entity", "Creates an entity in the open scene, optionally under a parent, and returns its id.", "Entity/Create", "Ctrl+Shift+N", "new add spawn", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_create, stock::move ( create ) );
 	add ( "entity_destroy", "Destroy entity", "Destroys an entity that has no children.", "Entity/Destroy", "Delete", "delete remove", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_destroy, stock::move ( destroy ) );
 	add ( "entity_move", "Move entity", "Moves an entity under another, or to the top of the scene.", "Entity/Move", "", "parent reparent hierarchy", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_move, stock::move ( move ) );
+	add ( "entity_rename", "Rename entity", "Names an entity, adding its name component if it has none.", "Entity/Rename", "", "name title label call", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_entity_rename, stock::move ( rename ) );
 	add ( "component_add", "Add component", "Adds a component with its default values.", "Component/Add", "", "attach", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_add, component );
 	add ( "component_remove", "Remove component", "Removes a component from an entity.", "Component/Remove", "", "detach delete", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_component_remove, stock::move ( component ) );
 	add ( "field_set", "Set field", "Sets one field of a component, adding the component if needed.", "Component/Set field", "", "value property change", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED, true, actions_field_set, stock::move ( field ) );
@@ -702,6 +709,30 @@ bool workshop::actions_component_remove ( action_context& at, const action_value
 		return false;
 
 	out.message = stock::text ( "removed" );
+
+	return true;
+
+}
+
+bool workshop::actions_entity_rename ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* name = given.get ( "name" );
+	stock::lines_writer quoted;
+
+	if ( !name || !name [ 0 ] ) {
+
+		out.message = stock::text ( "a name cannot be empty" );
+
+		return false;
+
+	}
+
+	stock::lines_text ( quoted, name );
+
+	if ( !journal_set ( *at.doc, actions_id ( given.get ( "id" ) ), "name.value", quoted.out.get ( ) ) )
+		return false;
+
+	out.message = stock::text ( stock::writer ( ).add ( "named " ).add ( name ).get ( ) );
 
 	return true;
 

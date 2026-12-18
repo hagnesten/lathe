@@ -49,6 +49,30 @@ char stock::upper ( char letter ) {
 
 }
 
+bool stock::contains_folded ( const char* letters, const char* part ) {
+
+	if ( !part || !part [ 0 ] )
+		return true;
+
+	if ( !letters )
+		return false;
+
+	for ( int32_t from = 0; letters [ from ]; from++ ) {
+
+		int32_t at = 0;
+
+		while ( part [ at ] && letters [ from + at ] && lower ( letters [ from + at ] ) == lower ( part [ at ] ) )
+			at++;
+
+		if ( !part [ at ] )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 stock::text::text ( const char* from ) {
 
 	set ( from, length ( from ) );

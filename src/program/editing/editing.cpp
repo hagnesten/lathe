@@ -550,6 +550,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				else if ( ( got.button == os::mouse_button::RIGHT || got.button == os::mouse_button::MIDDLE ) && got.kind != os::event_kind::MOUSE_MOVED )
 					pointer.panning = got.kind == os::event_kind::MOUSE_DOWN;
 
+				if ( got.button == os::mouse_button::RIGHT && got.kind != os::event_kind::MOUSE_MOVED )
+					pointer.right = got.kind == os::event_kind::MOUSE_DOWN;
+
 			} else if ( got.kind == os::event_kind::MOUSE_WHEEL ) {
 
 				pointer.wheel += got.delta_y;

@@ -8,6 +8,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
+#include "world/links/hierarchy/hierarchy.h"
 
 const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
 
@@ -267,7 +268,7 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	report.expect ( shell_x ( bench.game, one ) == 0.0, "while the authored scene stays where it was" );
 
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Playing, tick 3" ) && shell_node ( made, gui::node_kind::FIELD, nullptr ) == nullptr, "the views show the play world, read only" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Playing, tick 3" ) && !shell_hinted ( made, "Add component" ) && !shell_node ( made, gui::node_kind::CHECK, nullptr ), "the views show the play world, read only" );
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create" ).fine, "editing is refused while the game plays" );
 
 	gui::node pause = *shell_node ( made, gui::node_kind::BUTTON, "Pause" );
@@ -624,7 +625,7 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && !shell_node ( made, gui::node_kind::TILE, nullptr ), "the Console tab lists the log in place of the content below the scene" );
 
-	gui::node command = *shell_node ( made, gui::node_kind::FIELD, nullptr );
+	gui::node command = *shell_hinted ( made, "Run an action; Tab completes" );
 
 	shell_frame_at ( made, &command, false );
 	shell_frame_at ( made, &command, true );
@@ -1053,12 +1054,13 @@ void tests::shell_menus_run_actions ( check& report ) {
 		return;
 
 	gui::node target = *found;
-	gui::node row = *shell_node ( made, gui::node_kind::SELECTABLE, "Entity " );
+	gui::node row = *shell_hinted ( made, "Search" );
+	float over_y = stock::max ( target.y, row.y ) + 2.0f;
 
-	report.expect ( target.y < row.y + row.height && target.y + target.height > row.y && target.x < row.x + row.width, "the menu lies over the hierarchy's row" );
-	shell_frame_point ( made, target.x + 6.0f, row.y + 4.0f, false );
-	shell_frame_point ( made, target.x + 6.0f, row.y + 4.0f, false );
-	report.expect ( !shell_node ( made, gui::node_kind::SELECTABLE, "Entity " )->hovered, "and the row under it does not see the pointer" );
+	report.expect ( target.y < row.y + row.height && target.y + target.height > row.y && target.x < row.x + row.width, "the menu lies over the hierarchy's search field" );
+	shell_frame_point ( made, target.x + 6.0f, over_y, false );
+	shell_frame_point ( made, target.x + 6.0f, over_y, false );
+	report.expect ( !shell_hinted ( made, "Search" )->hovered && shell_menu_item ( made, "Destroy entity" )->hovered, "and the field under it does not see the pointer" );
 
 	shell_click ( made, gui::node_kind::MENU_ITEM, "Destroy entity" );
 	report.expect ( !world::scenes_find ( bench.game, one ).valid ( ) && made.menu == SHELL_MENU_NONE && made.log.back ( ).starts ( "entity_destroy id=@" ) && made.selected == 0, "picking an entry runs its action on the selection and closes the menu" );
@@ -1104,7 +1106,7 @@ void tests::shell_ship_view_reports ( check& report ) {
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	workshop::shell_show ( made, workshop::dock_view::SHIP );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Shipping needs a project" ) && !shell_node ( made, gui::node_kind::FIELD, nullptr ), "without a project the Ship view says what it needs" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Shipping needs a project" ) && !shell_hinted ( made, "build/ship/" ), "without a project the Ship view says what it needs" );
 
 	game.name = stock::text ( "Bench" );
 	game.file = stock::text ( "C:/games/bench/project/bench.project" );
@@ -1114,7 +1116,7 @@ void tests::shell_ship_view_reports ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Windows x64" ) && shell_node ( made, gui::node_kind::TEXT, "1280 x 720" ) && shell_node ( made, gui::node_kind::TEXT, "none" ) && shell_node ( made, gui::node_kind::TEXT, "Not shipped yet" ), "with one it shows the game, the target, the window, the parts and that nothing was shipped yet" );
 
-	const gui::node* folder = shell_node ( made, gui::node_kind::FIELD, nullptr );
+	const gui::node* folder = shell_hinted ( made, "build/ship/" );
 
 	report.expect ( folder && folder->hint == "build/ship/Bench", "the folder field shows where it ships when left empty" );
 
@@ -1140,6 +1142,16 @@ void tests::shell_ship_view_reports ( check& report ) {
 	const gui::node* to = shell_node ( made, gui::node_kind::TEXT, "C:/out/Bench" );
 
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "in 4.2 s, checked over 60 ticks, hash 0000000000001234" ) && to && to->cut_start && shell_node ( made, gui::node_kind::TEXT, "612 KB" ) && shell_node ( made, gui::node_kind::TEXT, "48 KB" ) && shell_node ( made, gui::node_kind::TEXT, "660 KB" ), "a good ship lists every file with its size and the total" );
+
+}
+
+const gui::node* tests::shell_hinted ( const workshop::shell& made, const char* hint ) {
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::FIELD && one.hint.starts ( hint ) )
+			return &one;
+
+	return nullptr;
 
 }
 
@@ -1191,7 +1203,7 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 	for ( const gui::node& node : made.ui.nodes )
 		numbers += node.kind == gui::node_kind::FIELD ? 1 : 0;
 
-	report.expect ( shell_node ( made, gui::node_kind::SWATCH, nullptr ) != nullptr && numbers == 12, stock::text ( stock::writer ( ).add ( "a color shows a swatch beside its red, green, blue and alpha, each a number: fields " ).number ( numbers ).get ( ) ).get ( ) );
+	report.expect ( shell_node ( made, gui::node_kind::SWATCH, nullptr ) != nullptr && numbers == 13, stock::text ( stock::writer ( ).add ( "a color shows a swatch beside its red, green, blue and alpha, each a number: fields " ).number ( numbers ).get ( ) ).get ( ) );
 
 	int32_t steps = bench.doc.steps.count ( );
 
@@ -1243,6 +1255,149 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
 }
 
+int32_t tests::shell_rows_shown ( const workshop::shell& made ) {
+
+	int32_t rows = 0;
+
+	for ( const gui::node& one : made.ui.nodes )
+		rows += one.kind == gui::node_kind::SELECTABLE && one.parent != NODES_NONE && made.ui.nodes [ one.parent ].kind == gui::node_kind::BOX && ( one.words.starts ( "Coin" ) || one.words.starts ( "Wall" ) || one.words.starts ( "Tower" ) || one.words.starts ( "Entity " ) ) ? 1 : 0;
+
+	return rows;
+
+}
+
+void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t coin = workshop::journal_create ( bench.doc );
+	uint64_t wall = workshop::journal_create ( bench.doc );
+
+	workshop::journal_create ( bench.doc );
+	report.expect ( workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( coin ).add ( " name=\"Coin 1\"" ).get ( ) ).get ( ) ).fine && workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( wall ).add ( " name=Wall" ).get ( ) ).get ( ) ).fine, "entity_rename names an entity" );
+	report.expect ( journal_text ( bench ).find ( "name.value \"Coin 1\"" ) >= 0 && !workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( wall ).add ( " name=\"\"" ).get ( ) ).get ( ) ).fine, "as its name component, and an empty name is refused" );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_rows_shown ( made ) == 3 && shell_hinted ( made, "Search" ), "the hierarchy lists the entities below a search field" );
+
+	made.hierarchy_search = stock::text ( "COIN" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_rows_shown ( made ) == 1 && shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" ), "searching keeps the entities whose names hold the words, whatever their case" );
+
+	made.hierarchy_search = stock::text ( "tree" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_rows_shown ( made ) == 0 && shell_node ( made, gui::node_kind::TEXT, "Nothing matches" ), "and says so when none do" );
+
+	made.hierarchy_search = stock::text ( );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node row = *shell_node ( made, gui::node_kind::SELECTABLE, "Wall" );
+	gui::pointer_state twice;
+
+	twice.x = row.x + 10.0f;
+	twice.y = row.y + 6.0f;
+	twice.inside = true;
+	twice.down = true;
+	twice.twice = true;
+	shell_frame_point ( made, twice.x, twice.y, false );
+	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	report.expect ( made.renaming == wall && made.ui.focus != 0 && made.ui.editing == "Wall", "a double click on a row edits its name in place" );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_point ( made, twice.x, twice.y, false );
+
+	}
+
+	int32_t steps = bench.doc.steps.count ( );
+
+	made.ui.keys.typed = stock::text ( "Tower" );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	made.ui.keys.enter = true;
+	shell_frame_point ( made, twice.x, twice.y, false );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	report.expect ( made.renaming == 0 && journal_text ( bench ).find ( "name.value \"Tower\"" ) >= 0 && bench.doc.steps.count ( ) == steps + 1 && made.log.back ( ).starts ( "entity_rename id=@" ) && shell_node ( made, gui::node_kind::SELECTABLE, "Tower" ), "Enter renames it through entity_rename, one step" );
+
+	gui::node from = *shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" );
+	gui::node onto = *shell_node ( made, gui::node_kind::SELECTABLE, "Tower" );
+
+	shell_frame_point ( made, from.x + 10.0f, from.y + 6.0f, false );
+	shell_frame_point ( made, from.x + 10.0f, from.y + 6.0f, true );
+	shell_frame_point ( made, onto.x + 10.0f, onto.y + 6.0f, true );
+	shell_frame_point ( made, onto.x + 12.0f, onto.y + 6.0f, true );
+
+	bool marked = false;
+
+	for ( const gui::node& one : made.ui.nodes )
+		marked = marked || ( one.placed && one.fill == gui::tone::ACCENT_SOFT );
+
+	shell_frame_point ( made, onto.x + 12.0f, onto.y + 6.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	world::entity moved = world::scenes_find ( bench.game, coin );
+
+	report.expect ( marked && made.log.back ( ).starts ( "entity_move id=@" ) && world::scene_key ( bench.game, world::hierarchy_parent ( bench.game, moved ) ) == wall, "dragging a row onto another moves it under that one, through entity_move" );
+
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node child = *shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" );
+	workshop::dock_box panel = made.rows_box;
+	float empty_y = panel.y + panel.height - 20.0f;
+
+	shell_frame_point ( made, child.x + 10.0f, child.y + 6.0f, false );
+	shell_frame_point ( made, child.x + 10.0f, child.y + 6.0f, true );
+	shell_frame_point ( made, child.x + 10.0f, empty_y, true );
+	shell_frame_point ( made, child.x + 10.0f, empty_y, false );
+	report.expect ( !world::hierarchy_parent ( bench.game, world::scenes_find ( bench.game, coin ) ).valid ( ), "and dropping it below the rows takes it back to the top" );
+
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node tower = *shell_node ( made, gui::node_kind::SELECTABLE, "Tower" );
+	gui::pointer_state right;
+
+	right.x = tower.x + 10.0f;
+	right.y = tower.y + 6.0f;
+	right.inside = true;
+	right.right = true;
+	shell_frame_point ( made, right.x, right.y, false );
+	workshop::shell_frame ( made, 1280.0f, 720.0f, right );
+	right.right = false;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, right );
+	report.expect ( made.context.open && made.context.id == wall && made.selected == wall && shell_menu_item ( made, "Create child" ) && !shell_menu_item ( made, "Move to top" )->selected, "a right click on a row opens its menu, with Move to top dim for a top entity" );
+
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Create child" );
+
+	int32_t children = 0;
+	world::entity parent = world::scenes_find ( bench.game, wall );
+
+	for ( int32_t i = 0; i < bench.game.entities.slots.count ( ); i++ ) {
+
+		world::entity one = world::entities_at ( bench.game.entities, static_cast < uint32_t > ( i ) );
+
+		children += one.valid ( ) && world::hierarchy_parent ( bench.game, one ) == parent ? 1 : 0;
+
+	}
+
+	report.expect ( !made.context.open && children == 1 && made.log.back ( ).starts ( "entity_create parent=@" ), "and Create child makes an entity under it" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -1261,5 +1416,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_menus_run_actions", shell_menus_run_actions );
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
 	into.add ( "shell_inspector_checks_and_scrubs", shell_inspector_checks_and_scrubs );
+	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 
 }

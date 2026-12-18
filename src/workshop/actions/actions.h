@@ -143,6 +143,8 @@ namespace workshop {
 
 	bool actions_field_set ( action_context& at, const action_values& given, action_result& out );
 
+	bool actions_entity_rename ( action_context& at, const action_values& given, action_result& out );
+
 	bool actions_edit_undo ( action_context& at, const action_values& given, action_result& out );
 
 	bool actions_edit_redo ( action_context& at, const action_values& given, action_result& out );

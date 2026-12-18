@@ -8,6 +8,8 @@
 #include "workshop/views/start/start.h"
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/content/content.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/scenes/scenes.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -80,6 +82,12 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.menu != SHELL_MENU_NONE && ( ui.keys.escape || ( started && !gui::nodes_over_block ( ui ) ) ) )
 		made.menu = SHELL_MENU_NONE;
 
+	if ( made.context.open && ( ui.keys.escape || ( ( started || ( ui.pointer.right && !ui.was_right ) ) && !gui::nodes_over_block ( ui ) ) ) )
+		made.context.open = false;
+
+	made.rows_building.clear ( );
+	made.rows_panel = -1;
+
 	shell_drag ( made );
 	shell_bar ( made );
 
@@ -94,9 +102,12 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	gui::end ( ui );
 	shell_status ( made );
 	shell_menu_drop ( made );
+	shell_context_menu ( made );
 	shell_drop_marks ( made );
+	shell_row_marks ( made );
 	gui::nodes_end ( ui );
 	shell_places ( made );
+	shell_rows ( made );
 	ui.keys = gui::keyboard_state ( );
 
 }
@@ -615,6 +626,127 @@ void workshop::shell_menu_drop ( shell& made ) {
 
 	made.menu = SHELL_MENU_NONE;
 	shell_menu_pick ( made, entries [ picked ] );
+
+}
+
+void workshop::shell_context_menu ( shell& made ) {
+
+	gui::context& ui = made.ui;
+
+	if ( !made.context.open )
+		return;
+
+	const world::world* in = shell_world ( made );
+	world::entity one = in ? world::scenes_find ( *in, made.context.id ) : world::entity ( );
+
+	if ( !one.valid ( ) || made.play.playing ) {
+
+		made.context.open = false;
+
+		return;
+
+	}
+
+	const char* words [ 4 ] = { "Create child", "Rename", "Move to top", "Destroy" };
+	bool ready [ 4 ] = { true, true, world::hierarchy_parent ( *in, one ).valid ( ), true };
+	int32_t picked = -1;
+	int32_t drop = gui::overlay ( ui, "context", made.context.x, made.context.y, 0.0f, 0.0f, gui::tone::RAISED );
+
+	ui.nodes [ drop ].padding = made.look.space_small;
+	gui::blocking ( ui, drop );
+	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
+	gui::end ( ui );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		if ( gui::menu_item ( ui, words [ i ], words [ i ], i == 3 ? "Delete" : "", ready [ i ], i ) )
+			picked = i;
+
+	gui::end ( ui );
+
+	if ( picked < 0 )
+		return;
+
+	uint64_t id = made.context.id;
+	stock::writer line;
+
+	made.context.open = false;
+
+	if ( picked == 1 ) {
+
+		made.renaming = id;
+		made.rename_focus = true;
+
+		return;
+
+	}
+
+	if ( picked == 0 )
+		line.add ( "entity_create parent=@" ).natural ( id );
+	else if ( picked == 2 )
+		line.add ( "entity_move id=@" ).natural ( id );
+	else
+		line.add ( "entity_destroy id=@" ).natural ( id );
+
+	shell_act ( made, line.get ( ) );
+
+}
+
+void workshop::shell_row_marks ( shell& made ) {
+
+	gui::context& ui = made.ui;
+
+	if ( !made.row_dragging.moving )
+		return;
+
+	const world::world* in = shell_world ( made );
+	world::entity one = in ? world::scenes_find ( *in, made.row_dragging.id ) : world::entity ( );
+
+	for ( const row_place& place : made.rows ) {
+
+		if ( place.id == made.row_dragging.id || !dock_box_hit ( place.box, ui.pointer.x, ui.pointer.y ) )
+			continue;
+
+		gui::overlay ( ui, "row drop", place.box.x, place.box.y, place.box.width, place.box.height, gui::tone::ACCENT_SOFT );
+		gui::end ( ui );
+
+	}
+
+	int32_t ghost = gui::overlay ( ui, "row ghost", ui.pointer.x + SHELL_GHOST_OFFSET, ui.pointer.y + SHELL_GHOST_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
+
+	ui.nodes [ ghost ].padding = made.look.space_small;
+	ui.nodes [ ghost ].inset = made.look.space_small;
+	gui::label ( ui, one.valid ( ) ? views_entity_title ( *in, one ).get ( ) : "" );
+	gui::end ( ui );
+
+}
+
+void workshop::shell_rows ( shell& made ) {
+
+	made.rows.clear ( );
+
+	for ( row_place place : made.rows_building ) {
+
+		const gui::node& one = made.ui.nodes [ place.node ];
+
+		place.box.x = one.x;
+		place.box.y = one.y;
+		place.box.width = one.width;
+		place.box.height = one.height;
+		made.rows.push ( place );
+
+	}
+
+	made.rows_building.clear ( );
+
+	if ( made.rows_panel < 0 )
+		return;
+
+	const gui::node& panel = made.ui.nodes [ made.rows_panel ];
+
+	made.rows_box.x = panel.x;
+	made.rows_box.y = panel.y;
+	made.rows_box.width = panel.width;
+	made.rows_box.height = panel.height;
 
 }
 

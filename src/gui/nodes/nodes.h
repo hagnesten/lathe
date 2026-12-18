@@ -147,6 +147,7 @@ namespace gui {
 		stock::text editing;
 		int32_t caret = 0;
 		bool was_down = false;
+		bool was_right = false;
 		float width = 0.0f;
 		float height = 0.0f;
 		stock::list < node > nodes;

@@ -42,6 +42,32 @@ namespace workshop {
 
 	};
 
+	struct row_drag {
+
+		uint64_t id = 0;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		bool moving = false;
+
+	};
+
+	struct row_place {
+
+		uint64_t id = 0;
+		int32_t node = 0;
+		dock_box box;
+
+	};
+
+	struct context_menu {
+
+		bool open = false;
+		float x = 0.0f;
+		float y = 0.0f;
+		uint64_t id = 0;
+
+	};
+
 	struct menu_entry {
 
 		stock::text words;
@@ -111,6 +137,15 @@ namespace workshop {
 		stock::list < listing_entry > content_entries;
 		int32_t content_read_at = -1000000;
 		bool scrubbing = false;
+		stock::text hierarchy_search;
+		uint64_t renaming = 0;
+		bool rename_focus = false;
+		row_drag row_dragging;
+		stock::list < row_place > rows;
+		stock::list < row_place > rows_building;
+		int32_t rows_panel = -1;
+		dock_box rows_box;
+		context_menu context;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;
@@ -162,6 +197,12 @@ namespace workshop {
 	void shell_menu_drop ( shell& made );
 
 	void shell_menu_pick ( shell& made, const menu_entry& entry );
+
+	void shell_context_menu ( shell& made );
+
+	void shell_row_marks ( shell& made );
+
+	void shell_rows ( shell& made );
 
 	void shell_status ( shell& made );
 
