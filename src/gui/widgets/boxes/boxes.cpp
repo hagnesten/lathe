@@ -37,6 +37,23 @@ int32_t gui::panel ( context& ui, const char* key, tone fill, float gap, float p
 
 }
 
+int32_t gui::grid ( context& ui, const char* key, float cell_width, float cell_height, float gap ) {
+
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+	node& one = ui.nodes [ at ];
+	const node* before = nodes_before ( ui, one.id );
+
+	one.wraps = true;
+	one.cell_width = cell_width;
+	one.cell_height = cell_height;
+	one.gap = gap;
+	one.last_width = before ? before->width : 0.0f;
+	nodes_push ( ui, at );
+
+	return at;
+
+}
+
 int32_t gui::overlay ( context& ui, const char* key, float x, float y, float width, float height, tone fill ) {
 
 	int32_t at = column ( ui, key );

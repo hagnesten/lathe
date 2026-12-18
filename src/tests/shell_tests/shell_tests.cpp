@@ -622,7 +622,7 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::TAB, "Console" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && !shell_node ( made, gui::node_kind::TILE, nullptr ), "the Console tab lists the log in place of the content below the scene" );
 
 	gui::node command = *shell_node ( made, gui::node_kind::FIELD, nullptr );
 
@@ -892,7 +892,7 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 		if ( one.group == scene_group )
 			scene_place = one;
 
-	if ( !report.expect ( found && made.places.count ( ) == 3 && scene_place.box.width > 200.0f, "each group of views has a place on the screen" ) )
+	if ( !report.expect ( found && made.places.count ( ) == 4 && scene_place.box.width > 200.0f, "each group of views has a place on the screen" ) )
 		return;
 
 	gui::node game = *found;
@@ -923,7 +923,7 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 	int32_t game_group = docking_group_of ( made.layout, workshop::dock_view::GAME );
 	int32_t split = game_group == DOCK_NONE ? DOCK_NONE : made.layout.parts [ game_group ].parent;
 
-	report.expect ( game_group != scene_group && split != DOCK_NONE && made.layout.parts [ split ].first == scene_group && made.layout.parts [ split ].across && made.places.count ( ) == 4, "letting go docks it on that side, in a group of its own" );
+	report.expect ( game_group != scene_group && split != DOCK_NONE && made.layout.parts [ split ].first == scene_group && made.layout.parts [ split ].across && made.places.count ( ) == 5, "letting go docks it on that side, in a group of its own" );
 	report.expect ( made.log.back ( ).starts ( "view_move view=game to=scene side=right: moved Game to the right of Scene" ) && made.dragging.view == DOCK_NONE, "through view_move, which the console shows" );
 
 	workshop::dock_place game_place;
@@ -954,15 +954,15 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
 	shell_click ( made, gui::node_kind::TAB, "Console" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.dragging.view == DOCK_NONE && made.layout.parts [ scene_group ].views.count ( ) == 4, "a click on a tab without moving shows it and docks nothing" );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.dragging.view == DOCK_NONE && made.layout.parts [ scene_group ].views.count ( ) == 3, "a click on a tab without moving shows it and docks nothing" );
 
 	workshop::shell_act ( made, "view_close view=inspector" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !shell_node ( made, gui::node_kind::TAB, "Inspector" ) && made.places.count ( ) == 3, "closing a view takes its group off the screen" );
+	report.expect ( !shell_node ( made, gui::node_kind::TAB, "Inspector" ) && made.places.count ( ) == 4, "closing a view takes its group off the screen" );
 
 	workshop::shell_act ( made, "workspace_use name=2D" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TAB, "Inspector" ) && made.places.count ( ) == 3 && docking_group_of ( made.layout, workshop::dock_view::GAME ) == docking_group_of ( made.layout, workshop::dock_view::SCENE ), "and the 2D workspace puts every view back" );
+	report.expect ( shell_node ( made, gui::node_kind::TAB, "Inspector" ) && made.places.count ( ) == 4 && docking_group_of ( made.layout, workshop::dock_view::GAME ) == docking_group_of ( made.layout, workshop::dock_view::SCENE ), "and the 2D workspace puts every view back" );
 
 }
 

@@ -149,7 +149,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Actions: the registry and its doors (menu, shortcut, finder, MCP tool, command, undo step), `lathe do`, `lathe tools` | Done |
 | Interface system: nodes and ids, rows and columns, themes, pointer input, painting, labels and buttons | Done |
 | Interface system: focus, keyboard, text fields, sliders, scrolling | Done |
-| Interface system: grids, menus, the rest of the widgets, the audit | Partial: menus, tabs, grips, overlays that hold the pointer, text cut to fit; grids, the rest of the widgets and the audit next |
+| Interface system: grids, menus, the rest of the widgets, the audit | Partial: menus, tabs, grips, overlays that hold the pointer, wrapping grids, icons, tiles, double clicks, text cut to fit; the rest of the widgets and the audit next |
 | Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: docked tab views with saved workspaces, the menu bar, shortcuts, the console's finder and the start page with the 2D starter; a finder for assets and entities and editable shortcuts next |
 | Views: the editor window with hierarchy, inspector, action bar and status bar, `lathe --editor` | Done |
 | Views: editing values in the inspector, text fields with keyboard editing | Done |
@@ -159,7 +159,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Views: turn and size handles and snapping in the 2D scene view | Done |
 | Views: the Code tab with build problems and the source around them | Done |
 | Views: docked tab views with workspaces | Done |
-| Views: 3D scene views, content | Not started |
+| Views: the Content view with the game's folder as tiles, `content_list`, `content_show` | Done |
+| Views: 3D scene views | Not started |
 | Play: shapes and a 2D camera drawn by the engine, so scenes made in the editor show in the game | Done |
 | Entity names: the built-in `name` component, shown in the hierarchy, the inspector and the scene view | Done |
 | The game view keeps the game's window shape | Done |

@@ -26,7 +26,23 @@ namespace gui {
 		SLIDER,
 		TAB,
 		GRIP,
-		MENU_ITEM
+		MENU_ITEM,
+		ICON,
+		TILE
+
+	};
+
+	enum class glyph : uint8_t {
+
+		FOLDER,
+		FILE,
+		SCENE,
+		CODE,
+		PICTURE,
+		SOUND,
+		GAME,
+		LIST,
+		REPLAY
 
 	};
 
@@ -97,6 +113,12 @@ namespace gui {
 		bool blocks = false;
 		float shrink = 0.0f;
 		bool cut_start = false;
+		bool cut_middle = false;
+		bool wraps = false;
+		float cell_width = 0.0f;
+		float cell_height = 0.0f;
+		float last_width = 0.0f;
+		glyph shape = glyph::FILE;
 
 	};
 

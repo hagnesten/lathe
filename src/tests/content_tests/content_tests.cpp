@@ -1,0 +1,178 @@
+#include "tests/content_tests/content_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/project/project.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool tests::content_bench ( stock::text& root, stock::text& project_file ) {
+
+	if ( os::folder_temp_make ( "lathe-content", root ) != os::file_error::NONE )
+		return false;
+
+	stock::text game = stock::path_join ( root, "Bench" );
+	const char* folders [ 5 ] = { "", "project", "module", "art", "sounds" };
+
+	for ( const char* folder : folders )
+		os::folder_create ( folder [ 0 ] ? stock::path_join ( game, folder ) : game );
+
+	build_write ( stock::path_join ( game, "project" ), "bench.project", "lathe project 1\nname \"Bench\"\nscene \"bench.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( game, "project" ), "bench.scene", "lathe scene 1\n" );
+	build_write ( stock::path_join ( game, "module" ), "rules.cpp", "int rules;\n" );
+	build_write ( stock::path_join ( game, "module" ), "rules.h", "#pragma once\n" );
+	build_write ( stock::path_join ( game, "art" ), "hero.png", "not really a picture" );
+	build_write ( game, ".hidden", "kept out" );
+	project_file = stock::path_join ( stock::path_join ( game, "project" ), "bench.project" );
+
+	return true;
+
+}
+
+void tests::content_lists_folders_first_with_kinds ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+
+	if ( !report.expect ( content_bench ( root, project_file ), "a game folder is made to list" ) )
+		return;
+
+	stock::text game = stock::path_join ( root, "Bench" );
+	stock::list < workshop::listing_entry > found;
+
+	report.expect ( workshop::listing_read ( game, found, why ) && found.count ( ) == 4 && found [ 0 ].name == "art" && found [ 3 ].name == "sounds" && found [ 0 ].kind == workshop::listing_kind::FOLDER, "folders come first, by name, and names starting with a dot are left out" );
+	report.expect ( workshop::listing_read ( stock::path_join ( game, "project" ), found, why ) && found.count ( ) == 2 && found [ 0 ].kind == workshop::listing_kind::PROJECT && found [ 1 ].kind == workshop::listing_kind::SCENE && found [ 1 ].size == 14, "files carry their kind and size" );
+	report.expect ( workshop::listing_kind_of ( stock::text ( "rules.h" ), false ) == workshop::listing_kind::CODE && workshop::listing_kind_of ( stock::text ( "hero.png" ), false ) == workshop::listing_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "run.replay" ), false ) == workshop::listing_kind::REPLAY && workshop::listing_kind_of ( stock::text ( "notes.txt" ), false ) == workshop::listing_kind::OTHER, "a file's kind comes from its ending" );
+	report.expect ( stock::text ( workshop::listing_kind_name ( workshop::listing_kind::OTHER ) ) == "file" && stock::text ( workshop::listing_kind_name ( workshop::listing_kind::SCENE ) ) == "scene", "and each kind has a name" );
+	report.expect ( workshop::listing_inside ( game, stock::path_join ( game, "art" ) ) && workshop::listing_inside ( game, game ) && !workshop::listing_inside ( game, root ) && !workshop::listing_inside ( game, stock::text ( stock::writer ( ).add ( game ).add ( "Two" ).get ( ) ) ), "a folder is inside the game only below it, not beside it" );
+	report.expect ( !workshop::listing_read ( stock::path_join ( game, "gone" ), found, why ) && !why.empty ( ), "a folder that is not there is refused" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::content_actions_list_and_show ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+	workshop::action_registry registry;
+	workshop::action_context at;
+
+	workshop::actions_builtin ( registry );
+	report.expect ( !workshop::actions_command ( registry, at, "content_list" ).fine, "listing content needs a project" );
+
+	at.game = &opened;
+
+	workshop::action_result top = workshop::actions_command ( registry, at, "content_list" );
+
+	report.expect ( top.fine && top.message.starts ( "4 folders and 0 files in " ) && top.value.starts ( "folder\t0\tart\n" ), top.message.get ( ) );
+
+	stock::text module = stock::path_join ( game, "module" );
+	workshop::action_result files = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "content_list folder=\"" ).add ( module ).letter ( '"' ).get ( ) ).get ( ) );
+
+	report.expect ( files.fine && files.message.starts ( "0 folders and 2 files in " ) && files.value == "code\t11\trules.cpp\ncode\t13\trules.h\n", files.value.get ( ) );
+
+	workshop::action_result outside = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "content_list folder=\"" ).add ( root ).letter ( '"' ).get ( ) ).get ( ) );
+	workshop::action_result missing = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "content_list folder=\"" ).add ( stock::path_join ( game, "gone" ) ).letter ( '"' ).get ( ) ).get ( ) );
+
+	report.expect ( !outside.fine && outside.message.find ( "not inside the game's folder" ) >= 0 && !missing.fine && missing.message.find ( "is not a folder" ) >= 0, "a folder outside the game, or one that is not there, is refused" );
+	report.expect ( !workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "content_show folder=\"" ).add ( module ).letter ( '"' ).get ( ) ).get ( ) ).fine, "showing content needs the editor's window" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::content_view_browses_the_game_folder ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &opened;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node module;
+	int32_t tiles = 0;
+
+	for ( const gui::node& one : made.ui.nodes ) {
+
+		if ( one.kind != gui::node_kind::TEXT || one.parent == NODES_NONE || made.ui.nodes [ one.parent ].kind != gui::node_kind::TILE )
+			continue;
+
+		tiles++;
+
+		if ( one.words == "module" )
+			module = made.ui.nodes [ one.parent ];
+
+	}
+
+	if ( !report.expect ( tiles == 4 && module.kind == gui::node_kind::TILE && made.content_folder == game && shell_node ( made, gui::node_kind::TEXT, "4 items" ), "the Content view opens on the game's folder, a tile for each entry" ) )
+		return;
+
+	float x = module.x + module.width * 0.5f;
+	float y = module.y + module.height * 0.5f;
+
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, true );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	report.expect ( made.content_picked == stock::path_join ( game, "module" ) && shell_node ( made, gui::node_kind::TEXT, "folder" ) && made.content_folder == game, "a click picks an entry and shows what it is" );
+
+	gui::pointer_state twice;
+
+	twice.x = x;
+	twice.y = y;
+	twice.inside = true;
+	twice.down = true;
+	twice.twice = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
+	shell_frame_point ( made, x, y, false );
+	shell_frame_point ( made, x, y, false );
+	report.expect ( made.content_folder == stock::path_join ( game, "module" ) && made.log.back ( ).starts ( "content_show folder=" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ), "a double click on a folder opens it, through content_show" );
+	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "Bench" ) && shell_node ( made, gui::node_kind::TEXT, "module" ), "the path above it leads back up" );
+
+	shell_click ( made, gui::node_kind::SELECTABLE, "Bench" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.content_folder == game, "and a click on a folder in the path goes there" );
+
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "content_show folder=\"" ).add ( stock::path_join ( game, "art" ) ).letter ( '"' ).get ( ) ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( made.content_folder == stock::path_join ( game, "art" ) && workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) ) && shell_node ( made, gui::node_kind::TEXT, "hero.png" ), "content_show opens a folder in the view from the console or an agent" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::content_tests ( suite& into ) {
+
+	into.add ( "content_lists_folders_first_with_kinds", content_lists_folders_first_with_kinds );
+	into.add ( "content_actions_list_and_show", content_actions_list_and_show );
+	into.add ( "content_view_browses_the_game_folder", content_view_browses_the_game_folder );
+
+}

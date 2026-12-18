@@ -7,6 +7,7 @@
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
 #include "workshop/views/ship/ship.h"
+#include "workshop/views/content/content.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -33,6 +34,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.modules = &made.modules;
 	at.layout = &made.layout;
 	at.shipped = &made.shipped;
+	at.content = &made.content_folder;
 	dock_workspace_2d ( made.layout );
 
 }
@@ -216,6 +218,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_inspector ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::SHIP ) )
 		views_ship ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::CONTENT ) )
+		views_content ( made );
 
 }
 

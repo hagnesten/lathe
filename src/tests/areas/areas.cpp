@@ -7,6 +7,7 @@
 #include "tests/capture_tests/capture_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/containers_tests/containers_tests.h"
+#include "tests/content_tests/content_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
 #include "tests/docking_tests/docking_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
@@ -89,6 +90,7 @@ void tests::areas_add ( suite& into ) {
 	capture_tests ( into );
 	codec_tests ( into );
 	containers_tests ( into );
+	content_tests ( into );
 	declarations_tests ( into );
 	docking_tests ( into );
 	drawing_tests ( into );

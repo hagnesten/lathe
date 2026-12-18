@@ -37,7 +37,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The start page: recent and sample projects, new projects from a 2D starter | Working, tested |
 | Docked tab views in the editor, dragged to rearrange, with saved workspaces | Working, tested |
 | The editor's menu bar, made from the actions | Working, tested |
-| 3D scene views, content browser | Not started |
+| The Content view: the game's folder as tiles in the editor | Working, tested |
+| 3D scene views | Not started |
 
 ## Build
 

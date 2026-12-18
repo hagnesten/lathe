@@ -10,6 +10,7 @@
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/grip/grip.h"
 #include "gui/widgets/menu/menu.h"
+#include "gui/widgets/tile/tile.h"
 #include "gui/paint/paint.h"
 #include "gui/layout/layout.h"
 #include "graphics/offscreen/offscreen.h"
@@ -652,6 +653,18 @@ void tests::gui_long_words_end_in_dots ( check& report ) {
 
 	gui::layout_text ( ui, tail.get ( ), look.text, tail_width, tall );
 	report.expect ( tail.starts ( PAINT_DOTS ) && words.ends ( tail.part ( 3, tail.size ( ) - 3 ).get ( ) ) && tail_width <= width * 0.5f + 0.5f && tail.ends ( "project" ), "a path keeps its end instead, the dots in front" );
+
+	stock::text name ( "glean.project" );
+	float name_width = 0.0f;
+
+	gui::layout_text ( ui, name.get ( ), look.text, name_width, tall );
+
+	stock::text both = gui::paint_fit ( ui, name, look.text, name_width - 20.0f, false, true );
+	float both_width = 0.0f;
+	int32_t dots = both.find ( PAINT_DOTS );
+
+	gui::layout_text ( ui, both.get ( ), look.text, both_width, tall );
+	report.expect ( dots > 0 && dots < both.size ( ) - 3 && name.starts ( both.part ( 0, dots ).get ( ) ) && name.ends ( both.part ( dots + 3, both.size ( ) - dots - 3 ).get ( ) ) && both_width <= name_width - 19.5f, both.get ( ) );
 	gui::nodes_end ( ui );
 
 }
@@ -808,6 +821,86 @@ void tests::gui_tabs_shrink_to_fit ( check& report ) {
 
 }
 
+int32_t tests::gui_grid_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, float y, bool down, bool twice ) {
+
+	gui::pointer_state pointer;
+	const char* names [ 5 ] = { "art", "module", "project", "glean.actions", "sounds" };
+	int32_t result = 0;
+
+	pointer.x = x;
+	pointer.y = y;
+	pointer.down = down;
+	pointer.inside = true;
+	pointer.twice = twice;
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+	gui::size ( ui, gui::column ( ui, "holder" ), 300.0f, 0.0f );
+	gui::grid ( ui, "grid", 128.0f, 108.0f, 4.0f );
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		int32_t done = gui::tile ( ui, names [ i ], names [ i ], i == 3 ? gui::glyph::LIST : gui::glyph::FOLDER, i == 1, i );
+
+		if ( done != TILE_NONE )
+			result = done * 10 + i;
+
+	}
+
+	gui::end ( ui );
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return result;
+
+}
+
+void tests::gui_grids_wrap_tiles ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+
+	fonts::pixel_font_open ( bytes, font );
+	gui_grid_frame ( ui, look, &font, -10.0f, -10.0f, false, false );
+	gui_grid_frame ( ui, look, &font, -10.0f, -10.0f, false, false );
+
+	stock::list < gui::node > tiles;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::TILE )
+			tiles.push ( one );
+
+	const gui::node& grid = ui.nodes [ 2 ];
+
+	if ( !report.expect ( tiles.count ( ) == 5 && grid.wraps, "a grid holds a tile for each entry" ) )
+		return;
+
+	report.expect ( tiles [ 0 ].x == tiles [ 2 ].x && tiles [ 1 ].x == tiles [ 0 ].x + 132.0f && tiles [ 2 ].y == tiles [ 0 ].y + 112.0f && tiles [ 4 ].y == tiles [ 0 ].y + 224.0f, "two columns fit in 300 pixels, so five tiles take three rows" );
+	report.expect ( grid.height == 108.0f * 3.0f + 8.0f && tiles [ 0 ].width == 128.0f && tiles [ 0 ].height == 108.0f, "the grid is as tall as its rows and each tile fills its cell" );
+	report.expect ( tiles [ 1 ].selected && !tiles [ 0 ].selected, "a selected tile is marked" );
+
+	const gui::node* name = nullptr;
+
+	for ( const gui::node& one : ui.nodes )
+		if ( one.kind == gui::node_kind::TEXT && one.words.starts ( "glean." ) )
+			name = &one;
+
+	report.expect ( name && name->words == "glean.\nactions", name ? name->words.get ( ) : "the long name is shown" );
+
+	float x = tiles [ 2 ].x + 20.0f;
+	float y = tiles [ 2 ].y + 20.0f;
+
+	gui_grid_frame ( ui, look, &font, x, y, false, false );
+	report.expect ( gui_grid_frame ( ui, look, &font, x, y, true, false ) == 0 && gui_grid_frame ( ui, look, &font, x, y, false, false ) == TILE_PICKED * 10 + 2, "a click on a tile picks it" );
+	report.expect ( gui_grid_frame ( ui, look, &font, x, y, true, true ) == TILE_OPENED * 10 + 2, "and a double click opens it on the second press" );
+	gui_grid_frame ( ui, look, &font, x, y, false, false );
+
+	gui::node icon = ui.nodes [ tiles.count ( ) > 0 ? 4 : 0 ];
+
+	report.expect ( icon.kind == gui::node_kind::ICON && icon.width == TILE_ICON && icon.shape == gui::glyph::FOLDER, "each tile shows its icon above its name" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -823,5 +916,6 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );
 	into.add ( "gui_blocking_overlays_hold_the_pointer", gui_blocking_overlays_hold_the_pointer );
 	into.add ( "gui_tabs_shrink_to_fit", gui_tabs_shrink_to_fit );
+	into.add ( "gui_grids_wrap_tiles", gui_grids_wrap_tiles );
 
 }

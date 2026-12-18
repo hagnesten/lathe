@@ -9,7 +9,7 @@
 ```
 lathe --editor [--light]
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship] [--menu name] [--ship] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship|content] [--menu name] [--ship] [--content folder] [--module folder --play-ticks N]
 ```
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
@@ -21,7 +21,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Part | Shows and does |
 | --- | --- |
 | Bar | The game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
-| Views | Hierarchy, Scene, Game, Code, Console, Inspector and Ship ([ship.md](ship.md#the-ship-view)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, and the other five are tabs in the middle. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
+| Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)) and Content ([below](#the-content-view)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects |
 | Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
@@ -33,6 +33,27 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 ![The Console tab: every action as the command that ran it, the command line below](../media/console.png)
 
 When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs the action whose shortcut it is: Ctrl+Z and Ctrl+Y undo and redo, Delete destroys the selected entity, Ctrl+Shift+N creates one, Ctrl+P plays. An action that takes an entity gets the selected one.
+
+## The content view
+
+![The Content view below the scene, showing Glean's project folder with its action file, project and scene](../media/content.png)
+
+The Content view (`src/workshop/views/content`) shows the open project's game folder, the one that holds its `project` folder. Each entry is a tile with an icon for its kind and its name, broken onto a second line at a dot or dash when it is long; folders come first, each group by name, and names starting with a dot are left out. The kinds come from the ending (`src/workshop/listing`): folder, project, scene, code (`.cpp`, `.h`, `.shade`), picture, sound, actions, replay, workspace, game and pattern files, and plain files.
+
+| Do | Does |
+| --- | --- |
+| Click a tile | Picks it; the line at the bottom shows its name, kind, size and path |
+| Double click a folder | Opens it, through `content_show`, so the console shows it |
+| Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
+
+The view reads its folder again every 60 frames, so files made outside the editor appear. It never leaves the game's folder. The actions:
+
+| Action | Does |
+| --- | --- |
+| `content_list [folder=path]` | Lists a folder inside the game's folder, the game's folder when left out: one line for each entry with its kind, its size in bytes and its name, separated by tabs. Needs an open project |
+| `content_show folder=path` | Shows a folder inside the game's folder in the Content view. Needs the editor's window |
+
+The picture above is `lathe --editor --project samples/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view.
 
 ## Menus
 
@@ -74,7 +95,7 @@ group 0 hierarchy
 split across second 360
 split stacked second 300
 group 0 code scene game
-group 0 console ship
+group 0 console ship content
 group 0 inspector
 ```
 
@@ -197,7 +218,7 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, the play tools below, `game_ship`, the content actions ([above](#the-content-view)), and the view and workspace actions ([above](#views-and-workspaces)). `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
 
 ## Play tools
 
@@ -262,4 +283,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `playing_records_and_checks_replays`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `shell_menus_run_actions`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `playing_takes_pictures`, `playing_records_and_checks_replays`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_scene_view_turns_and_sizes`, `shell_shortcuts_and_the_console`, `shell_code_tab_shows_problems`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `project_starter_ships_and_plays`, `project_hub_finds_and_remembers`, `shell_start_page_opens_and_makes_projects`, `editing_opens_a_project_from_the_start_page`, `docking_moves_views_between_groups`, `docking_splits_and_collapses`, `docking_closes_and_shows_views`, `docking_writes_and_reads_workspaces`, `docking_refuses_broken_workspaces`, `docking_finds_where_a_tab_drops`, `arranging_moves_shows_and_closes_views`, `arranging_saves_and_uses_workspaces`, `shell_docks_views_by_dragging_tabs`, `shell_menus_run_actions`, `content_lists_folders_first_with_kinds`, `content_actions_list_and_show`, `content_view_browses_the_game_folder`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

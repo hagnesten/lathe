@@ -102,12 +102,14 @@
     <ClCompile Include="src\gui\widgets\button\button.cpp" />
     <ClCompile Include="src\gui\widgets\field\field.cpp" />
     <ClCompile Include="src\gui\widgets\grip\grip.cpp" />
+    <ClCompile Include="src\gui\widgets\icon\icon.cpp" />
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
     <ClCompile Include="src\gui\widgets\menu\menu.cpp" />
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp" />
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp" />
     <ClCompile Include="src\gui\widgets\slider\slider.cpp" />
     <ClCompile Include="src\gui\widgets\tab\tab.cpp" />
+    <ClCompile Include="src\gui\widgets\tile\tile.cpp" />
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
@@ -264,6 +266,7 @@
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
+    <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
@@ -342,9 +345,11 @@
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
+    <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
+    <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
@@ -353,6 +358,7 @@
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
+    <ClCompile Include="src\workshop\views\content\content.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
@@ -460,12 +466,14 @@
     <ClInclude Include="src\gui\widgets\button\button.h" />
     <ClInclude Include="src\gui\widgets\field\field.h" />
     <ClInclude Include="src\gui\widgets\grip\grip.h" />
+    <ClInclude Include="src\gui\widgets\icon\icon.h" />
     <ClInclude Include="src\gui\widgets\label\label.h" />
     <ClInclude Include="src\gui\widgets\menu\menu.h" />
     <ClInclude Include="src\gui\widgets\scroller\scroller.h" />
     <ClInclude Include="src\gui\widgets\selectable\selectable.h" />
     <ClInclude Include="src\gui\widgets\slider\slider.h" />
     <ClInclude Include="src\gui\widgets\tab\tab.h" />
+    <ClInclude Include="src\gui\widgets\tile\tile.h" />
     <ClInclude Include="src\gui\widgets\viewport\viewport.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
@@ -641,6 +649,7 @@
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
+    <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
@@ -719,9 +728,11 @@
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
+    <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
+    <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
@@ -730,6 +741,7 @@
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
+    <ClInclude Include="src\workshop\views\content\content.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />

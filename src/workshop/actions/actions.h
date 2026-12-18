@@ -68,6 +68,7 @@ namespace workshop {
 		dock_layout* layout = nullptr;
 		stock::text workspaces;
 		ship_report* shipped = nullptr;
+		stock::text* content = nullptr;
 
 	};
 

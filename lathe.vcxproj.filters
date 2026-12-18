@@ -310,6 +310,9 @@
     <Filter Include="src\gui\widgets\grip">
       <UniqueIdentifier>{23A174AB-6320-D85F-0ABA-C04213F81625}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\icon">
+      <UniqueIdentifier>{8D189116-14FC-4D22-1F1E-9B174BAA09B8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\widgets\label">
       <UniqueIdentifier>{24AF6B68-3F72-4568-A2F3-C0DE7A144634}</UniqueIdentifier>
     </Filter>
@@ -327,6 +330,9 @@
     </Filter>
     <Filter Include="src\gui\widgets\tab">
       <UniqueIdentifier>{D3021D72-15CC-BEA0-41B8-4C1C58EC7F9D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets\tile">
+      <UniqueIdentifier>{271ED0C6-2199-E9B7-7095-015591D10F25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\widgets\viewport">
       <UniqueIdentifier>{1F4D7FB4-D662-FCCC-0943-7C986C462E44}</UniqueIdentifier>
@@ -964,6 +970,9 @@
     <Filter Include="src\tests\containers_tests">
       <UniqueIdentifier>{89C965EC-1935-931A-F5FD-1725A221A05E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\content_tests">
+      <UniqueIdentifier>{D12E377F-5467-4EF1-9B1A-B887715A079A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
     </Filter>
@@ -1201,6 +1210,9 @@
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\browsing">
+      <UniqueIdentifier>{5868E3E8-3F27-9F51-3C6E-C24BE88A3629}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
@@ -1209,6 +1221,9 @@
     </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\listing">
+      <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
@@ -1236,6 +1251,9 @@
     </Filter>
     <Filter Include="src\workshop\views\console">
       <UniqueIdentifier>{B742E8E0-67BD-1EEA-D194-F069B82131B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\content">
+      <UniqueIdentifier>{DFB287A3-9C52-0F1E-F8C3-7A9545226019}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\game">
       <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
@@ -1542,6 +1560,9 @@
     <ClCompile Include="src\gui\widgets\grip\grip.cpp">
       <Filter>src\gui\widgets\grip</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\widgets\icon\icon.cpp">
+      <Filter>src\gui\widgets\icon</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\widgets\label\label.cpp">
       <Filter>src\gui\widgets\label</Filter>
     </ClCompile>
@@ -1559,6 +1580,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tab\tab.cpp">
       <Filter>src\gui\widgets\tab</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\tile\tile.cpp">
+      <Filter>src\gui\widgets\tile</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
       <Filter>src\gui\widgets\viewport</Filter>
@@ -2028,6 +2052,9 @@
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp">
       <Filter>src\tests\containers_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\content_tests\content_tests.cpp">
+      <Filter>src\tests\content_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
     </ClCompile>
@@ -2262,6 +2289,9 @@
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\browsing\browsing.cpp">
+      <Filter>src\workshop\browsing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
@@ -2270,6 +2300,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\listing\listing.cpp">
+      <Filter>src\workshop\listing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
@@ -2294,6 +2327,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\console\console.cpp">
       <Filter>src\workshop\views\console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\content\content.cpp">
+      <Filter>src\workshop\views\content</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
@@ -2612,6 +2648,9 @@
     <ClInclude Include="src\gui\widgets\grip\grip.h">
       <Filter>src\gui\widgets\grip</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\widgets\icon\icon.h">
+      <Filter>src\gui\widgets\icon</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\widgets\label\label.h">
       <Filter>src\gui\widgets\label</Filter>
     </ClInclude>
@@ -2629,6 +2668,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\tab\tab.h">
       <Filter>src\gui\widgets\tab</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\tile\tile.h">
+      <Filter>src\gui\widgets\tile</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\viewport\viewport.h">
       <Filter>src\gui\widgets\viewport</Filter>
@@ -3155,6 +3197,9 @@
     <ClInclude Include="src\tests\containers_tests\containers_tests.h">
       <Filter>src\tests\containers_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\content_tests\content_tests.h">
+      <Filter>src\tests\content_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
     </ClInclude>
@@ -3389,6 +3434,9 @@
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\browsing\browsing.h">
+      <Filter>src\workshop\browsing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
@@ -3397,6 +3445,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\listing\listing.h">
+      <Filter>src\workshop\listing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
@@ -3421,6 +3472,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\console\console.h">
       <Filter>src\workshop\views\console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\content\content.h">
+      <Filter>src\workshop\views\content</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>

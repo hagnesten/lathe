@@ -12,6 +12,8 @@
 
 #define EDITING_TICK 16666667ll
 #define EDITING_CATCH_UP 5
+#define EDITING_TWICE 450000000ll
+#define EDITING_TWICE_REACH 4.0f
 
 namespace program {
 

@@ -3,7 +3,7 @@
 
 const char* workshop::dock_view_title ( int32_t view ) {
 
-	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship" };
+	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content" };
 
 	return view >= 0 && view < DOCK_VIEWS ? titles [ view ] : "";
 
@@ -11,7 +11,7 @@ const char* workshop::dock_view_title ( int32_t view ) {
 
 const char* workshop::dock_view_key ( int32_t view ) {
 
-	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship" };
+	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content" };
 
 	return view >= 0 && view < DOCK_VIEWS ? keys [ view ] : "";
 
@@ -115,16 +115,19 @@ int32_t workshop::dock_split ( dock_layout& layout, bool across, bool keep_secon
 void workshop::dock_workspace_2d ( dock_layout& layout ) {
 
 	int32_t side [ 1 ] = { static_cast < int32_t > ( dock_view::HIERARCHY ) };
-	int32_t middle [ 5 ] = { static_cast < int32_t > ( dock_view::SCENE ), static_cast < int32_t > ( dock_view::GAME ), static_cast < int32_t > ( dock_view::CODE ), static_cast < int32_t > ( dock_view::CONSOLE ), static_cast < int32_t > ( dock_view::SHIP ) };
+	int32_t middle [ 4 ] = { static_cast < int32_t > ( dock_view::SCENE ), static_cast < int32_t > ( dock_view::GAME ), static_cast < int32_t > ( dock_view::CODE ), static_cast < int32_t > ( dock_view::SHIP ) };
+	int32_t below [ 2 ] = { static_cast < int32_t > ( dock_view::CONTENT ), static_cast < int32_t > ( dock_view::CONSOLE ) };
 	int32_t inspector [ 1 ] = { static_cast < int32_t > ( dock_view::INSPECTOR ) };
 
 	layout = dock_layout ( );
 	layout.name = stock::text ( "2D" );
 
 	int32_t left = dock_group ( layout, side, 1, 0 );
-	int32_t views = dock_group ( layout, middle, 5, 0 );
+	int32_t views = dock_group ( layout, middle, 4, 0 );
+	int32_t bottom = dock_group ( layout, below, 2, 0 );
 	int32_t right = dock_group ( layout, inspector, 1, 0 );
-	int32_t rest = dock_split ( layout, true, true, 420.0f, views, right );
+	int32_t stacked = dock_split ( layout, false, true, 260.0f, views, bottom );
+	int32_t rest = dock_split ( layout, true, true, 420.0f, stacked, right );
 
 	layout.root = dock_split ( layout, true, false, 280.0f, left, rest );
 
@@ -134,7 +137,7 @@ void workshop::dock_workspace_code ( dock_layout& layout ) {
 
 	int32_t side [ 1 ] = { static_cast < int32_t > ( dock_view::HIERARCHY ) };
 	int32_t middle [ 3 ] = { static_cast < int32_t > ( dock_view::CODE ), static_cast < int32_t > ( dock_view::SCENE ), static_cast < int32_t > ( dock_view::GAME ) };
-	int32_t below [ 2 ] = { static_cast < int32_t > ( dock_view::CONSOLE ), static_cast < int32_t > ( dock_view::SHIP ) };
+	int32_t below [ 3 ] = { static_cast < int32_t > ( dock_view::CONSOLE ), static_cast < int32_t > ( dock_view::SHIP ), static_cast < int32_t > ( dock_view::CONTENT ) };
 	int32_t inspector [ 1 ] = { static_cast < int32_t > ( dock_view::INSPECTOR ) };
 
 	layout = dock_layout ( );
@@ -142,7 +145,7 @@ void workshop::dock_workspace_code ( dock_layout& layout ) {
 
 	int32_t left = dock_group ( layout, side, 1, 0 );
 	int32_t views = dock_group ( layout, middle, 3, 0 );
-	int32_t console = dock_group ( layout, below, 2, 0 );
+	int32_t console = dock_group ( layout, below, 3, 0 );
 	int32_t right = dock_group ( layout, inspector, 1, 0 );
 	int32_t stacked = dock_split ( layout, false, true, 300.0f, views, console );
 	int32_t rest = dock_split ( layout, true, true, 360.0f, stacked, right );

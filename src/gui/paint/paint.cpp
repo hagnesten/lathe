@@ -5,6 +5,7 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/grip/grip.h"
+#include "gui/widgets/icon/icon.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -118,6 +119,17 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		paint_words ( ui, one, one.words, lit ? tone::ACCENT_TEXT : one.ink, paint, false );
 		paint_keys ( ui, one, lit ? tone::ACCENT_TEXT : tone::TEXT_DIM, paint );
 
+	} else if ( one.kind == node_kind::TILE ) {
+
+		tone fill = one.selected ? tone::ACCENT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
+
+		if ( fill != tone::NONE )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
+	} else if ( one.kind == node_kind::ICON ) {
+
+		paint_glyph ( one, style_color ( look, one.ink ), paint );
+
 	} else if ( one.kind == node_kind::GRIP ) {
 
 		if ( one.hovered || one.pressed ) {
@@ -174,7 +186,7 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	stock::text shown = one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f, one.cut_start );
+	stock::text shown = one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f, one.cut_start, one.cut_middle );
 
 	style.size = one.text_size;
 	fonts::layout_text ( *ui.font, shown.get ( ), shown.size ( ), style, made );
@@ -188,6 +200,141 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
 	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, ink ) );
 	graphics::canvas_clip_pop ( paint );
+
+}
+
+void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& paint ) {
+
+	float size = stock::min ( one.width, one.height );
+	float u = size / 16.0f;
+	float x = one.x + stock::round ( ( one.width - size ) * 0.5f );
+	float y = one.y + stock::round ( ( one.height - size ) * 0.5f );
+	float line = ICON_LINE;
+
+	if ( one.shape == glyph::FOLDER ) {
+
+		graphics::canvas_rounded ( paint, x + u, y + 3.0f * u, 6.0f * u, 3.0f * u, u, ink );
+		graphics::canvas_rounded ( paint, x + u, y + 4.5f * u, 14.0f * u, 9.5f * u, u, ink );
+
+		return;
+
+	}
+
+	if ( one.shape == glyph::PICTURE ) {
+
+		graphics::canvas_frame ( paint, x + u, y + 3.0f * u, 14.0f * u, 10.0f * u, u * 0.5f, line, ink );
+		graphics::canvas_circle ( paint, x + 5.0f * u, y + 6.5f * u, 1.2f * u, ink );
+		graphics::canvas_line ( paint, x + 2.0f * u, y + 12.0f * u, x + 6.5f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 6.5f * u, y + 8.0f * u, x + 9.5f * u, y + 11.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 9.5f * u, y + 11.0f * u, x + 11.5f * u, y + 9.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.5f * u, y + 9.0f * u, x + 14.0f * u, y + 12.0f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( one.shape == glyph::SOUND ) {
+
+		graphics::canvas_rectangle ( paint, x + 2.5f * u, y + 6.0f * u, 3.0f * u, 4.0f * u, ink );
+		graphics::canvas_line ( paint, x + 5.5f * u, y + 6.0f * u, x + 8.5f * u, y + 3.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.5f * u, y + 3.0f * u, x + 8.5f * u, y + 13.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.5f * u, y + 13.0f * u, x + 5.5f * u, y + 10.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.0f * u, y + 5.5f * u, x + 12.0f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 12.0f * u, y + 8.0f * u, x + 11.0f * u, y + 10.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 13.0f * u, y + 4.0f * u, x + 14.5f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 14.5f * u, y + 8.0f * u, x + 13.0f * u, y + 12.0f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( one.shape == glyph::GAME ) {
+
+		graphics::canvas_frame ( paint, x + u, y + 4.5f * u, 14.0f * u, 7.0f * u, 3.0f * u, line, ink );
+		graphics::canvas_rectangle ( paint, x + 3.5f * u, y + 7.5f * u, 3.0f * u, line, ink );
+		graphics::canvas_rectangle ( paint, x + 5.0f * u - line * 0.5f, y + 6.0f * u, line, 3.0f * u, ink );
+		graphics::canvas_circle ( paint, x + 10.5f * u, y + 7.0f * u, 0.9f * u, ink );
+		graphics::canvas_circle ( paint, x + 12.0f * u, y + 9.0f * u, 0.9f * u, ink );
+
+		return;
+
+	}
+
+	if ( one.shape == glyph::REPLAY ) {
+
+		graphics::canvas_frame ( paint, x + 2.0f * u, y + 2.0f * u, 12.0f * u, 12.0f * u, 6.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 6.5f * u, y + 5.0f * u, x + 11.0f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.0f * u, y + 8.0f * u, x + 6.5f * u, y + 11.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 6.5f * u, y + 11.0f * u, x + 6.5f * u, y + 5.0f * u, line, ink );
+
+		return;
+
+	}
+
+	graphics::canvas_frame ( paint, x + 3.0f * u, y + u, 10.0f * u, 14.0f * u, u * 0.5f, line, ink );
+
+	if ( one.shape == glyph::SCENE ) {
+
+		graphics::canvas_circle ( paint, x + 6.5f * u, y + 6.5f * u, 1.5f * u, ink );
+		graphics::canvas_rectangle ( paint, x + 7.5f * u, y + 9.0f * u, 3.0f * u, 3.0f * u, ink );
+
+	} else if ( one.shape == glyph::CODE ) {
+
+		graphics::canvas_line ( paint, x + 7.0f * u, y + 6.0f * u, x + 5.5f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 5.5f * u, y + 8.0f * u, x + 7.0f * u, y + 10.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 9.0f * u, y + 6.0f * u, x + 10.5f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 10.5f * u, y + 8.0f * u, x + 9.0f * u, y + 10.0f * u, line, ink );
+
+	} else if ( one.shape == glyph::LIST ) {
+
+		for ( int32_t i = 0; i < 3; i++ )
+			graphics::canvas_rectangle ( paint, x + 5.0f * u, y + ( 5.5f + 2.5f * static_cast < float > ( i ) ) * u, 6.0f * u, line, ink );
+
+	}
+
+}
+
+stock::text gui::paint_fit_middle ( const context& ui, const stock::text& words, float size, float room ) {
+
+	const uint8_t* letters = reinterpret_cast < const uint8_t* > ( words.get ( ) );
+	float width = 0.0f;
+	float tall = 0.0f;
+	int32_t low = 0;
+	int32_t high = words.size ( );
+	stock::text best = stock::text ( PAINT_DOTS );
+
+	while ( low <= high ) {
+
+		int32_t kept = ( low + high ) / 2;
+		int32_t head = ( kept + 1 ) / 2;
+		int32_t tail = kept - head;
+
+		while ( head > 0 && head < words.size ( ) && ( letters [ head ] & 0xC0 ) == 0x80 )
+			head--;
+
+		int32_t from = words.size ( ) - tail;
+
+		while ( from < words.size ( ) && ( letters [ from ] & 0xC0 ) == 0x80 )
+			from++;
+
+		stock::text tried = stock::text ( stock::writer ( ).add ( words.part ( 0, head ) ).add ( PAINT_DOTS ).add ( words.part ( from, words.size ( ) - from ) ).get ( ) );
+
+		layout_text ( ui, tried.get ( ), size, width, tall );
+
+		if ( width <= room + 0.5f ) {
+
+			best = tried;
+			low = kept + 1;
+
+		} else {
+
+			high = kept - 1;
+
+		}
+
+	}
+
+	return best;
 
 }
 
@@ -211,7 +358,7 @@ void gui::paint_keys ( const context& ui, const node& one, tone ink, graphics::c
 
 }
 
-stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end ) {
+stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end, bool both_ends ) {
 
 	float width = 0.0f;
 	float tall = 0.0f;
@@ -220,6 +367,9 @@ stock::text gui::paint_fit ( const context& ui, const stock::text& words, float 
 
 	if ( width <= room + 0.5f || words.find ( "\n" ) >= 0 )
 		return words;
+
+	if ( both_ends )
+		return paint_fit_middle ( ui, words, size, room );
 
 	const uint8_t* letters = reinterpret_cast < const uint8_t* > ( words.get ( ) );
 

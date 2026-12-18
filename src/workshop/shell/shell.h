@@ -10,6 +10,7 @@
 #include "workshop/hub/hub.h"
 #include "workshop/docking/docking.h"
 #include "workshop/shipping/shipping.h"
+#include "workshop/listing/listing.h"
 
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
@@ -104,6 +105,11 @@ namespace workshop {
 		stock::text console_wants;
 		ship_report shipped;
 		stock::text ship_folder;
+		stock::text content_folder;
+		stock::text content_listed;
+		stock::text content_picked;
+		stock::list < listing_entry > content_entries;
+		int32_t content_read_at = -1000000;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;

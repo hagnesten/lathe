@@ -71,6 +71,10 @@ namespace tests {
 
 	void gui_tabs_shrink_to_fit ( check& report );
 
+	int32_t gui_grid_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, float x, float y, bool down, bool twice );
+
+	void gui_grids_wrap_tiles ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

@@ -19,8 +19,10 @@
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/browsing/browsing.h"
 #include "os/window/cursors/cursors.h"
 #include "stock/strings/paths/paths.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -129,6 +131,15 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( shot && option_given ( arguments, "--ship" ) )
 			workshop::shell_act ( *made, "game_ship" );
+
+		const char* content = option_value ( arguments, "--content" );
+
+		if ( content && state.at.game ) {
+
+			made->content_folder = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( content ) );
+			workshop::dock_show ( made->layout, static_cast < int32_t > ( workshop::dock_view::CONTENT ) );
+
+		}
 
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
 
@@ -501,6 +512,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	int64_t previous = os::clock_now ( );
 	int64_t waiting = 0;
 	int32_t cursor = SHELL_CURSOR_ARROW;
+	int64_t pressed_at = 0;
+	float pressed_x = 0.0f;
+	float pressed_y = 0.0f;
 
 	while ( !quit ) {
 
@@ -519,6 +533,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				pointer.x = static_cast < float > ( got.x );
 				pointer.y = static_cast < float > ( got.y );
 				pointer.inside = true;
+
+				if ( got.button == os::mouse_button::LEFT && got.kind == os::event_kind::MOUSE_DOWN ) {
+
+					int64_t at = os::clock_now ( );
+
+					pointer.twice = at - pressed_at < EDITING_TWICE && stock::abs ( pointer.x - pressed_x ) <= EDITING_TWICE_REACH && stock::abs ( pointer.y - pressed_y ) <= EDITING_TWICE_REACH;
+					pressed_at = pointer.twice ? 0 : at;
+					pressed_x = pointer.x;
+					pressed_y = pointer.y;
+
+				}
 
 				if ( got.button == os::mouse_button::LEFT && got.kind != os::event_kind::MOUSE_MOVED )
 					pointer.down = got.kind == os::event_kind::MOUSE_DOWN;
@@ -650,6 +675,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
 			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
 			pointer.wheel = 0.0f;
+			pointer.twice = false;
 
 			if ( made.cursor != cursor ) {
 

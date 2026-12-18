@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 20 | 31 | 0 |
+| Editor: shell and views | 51 | 0 | 21 | 30 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 94 | 667 | 31 |
+| Total | 799 | 7 | 95 | 666 | 31 |
 
 ## Editor: shell and views
 
@@ -65,7 +65,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Scene tree | Hierarchy window | Outliner | Hierarchy view (6.18). The scene's entities as a tree, selected by clicking ([manual](manual/workshop.md#the-editor-window)); dragging, renaming, search and context menus are missing | Partial | `shell_lists_and_inspects_the_scene` |
 | Property editing | Inspector window | Details panel | Inspector built from reflection (6.18). Every component and field of the selected entity from its type record, each value edited in a field as one undoable step, components added by name and removed ([manual](manual/workshop.md#the-editor-window)); controls chosen from field attributes are missing | Partial | `shell_lists_and_inspects_the_scene`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes` |
 | Editing many objects as a table | Multi-object editing in the Inspector | Property Matrix | The inspector edits a whole selection; a table mode with one row per object (6.18, new) | Missing | |
-| Asset browser | Project window | Content Browser, Content Drawer | Content browser with live thumbnails (6.18) | Missing | |
+| Asset browser | Project window | Content Browser, Content Drawer | Content browser with live thumbnails (6.18). The Content view shows the game's folder as tiles with an icon for each kind, opens folders with a double click, leads back up by its path and lists and shows folders through actions ([manual](manual/workshop.md#the-content-view), picture `docs/media/content.png`); thumbnails, dragging content into the scene and the asset database come next | Partial | `content_view_browses_the_game_folder`, `content_actions_list_and_show`, `content_lists_folders_first_with_kinds` |
 | Asset filters and saved searches | Labels, saved search queries | Filters, Collections, Advanced Search Syntax | Content browser filters, labels, collections and a query syntax (6.18, new) | Missing | |
 | Search everything | Unity Search, search providers | Global Asset Picker, Semantic Search | Finder over actions, assets, entities and settings (6.18). Finding actions by name, title and keyword, and only those that can run here, is built, and the console's command line lists them as you type, completes them with Tab and runs them ([manual](manual/workshop.md#the-editor-window)); assets, entities and settings are missing | Partial | `registry_finds_actions`, `shell_shortcuts_and_the_console` |
 | Reference picking | Object picker, Advanced Object Selector | Asset picker | Asset and entity fields open the finder filtered by kind (6.18) | Missing | |

@@ -11,6 +11,8 @@ namespace gui {
 
 	float layout_cap ( const context& ui, int32_t at, bool row, float over );
 
+	int32_t layout_columns ( const node& one, float width );
+
 	void layout_text ( const context& ui, const char* words, float size, float& width, float& height );
 
 	float layout_snap ( float value );

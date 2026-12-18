@@ -21,14 +21,15 @@ void tests::docking_moves_views_between_groups ( check& report ) {
 	workshop::dock_workspace_2d ( layout );
 
 	int32_t middle = docking_group_of ( layout, workshop::dock_view::SCENE );
+	int32_t bottom = docking_group_of ( layout, workshop::dock_view::CONSOLE );
 	int32_t side = docking_group_of ( layout, workshop::dock_view::HIERARCHY );
 
-	report.expect ( middle != DOCK_NONE && middle == docking_group_of ( layout, workshop::dock_view::CONSOLE ) && workshop::dock_open_count ( layout ) == DOCK_VIEWS, "the 2D workspace has every view, the middle five as tabs of one group" );
-	report.expect ( workshop::dock_shown ( layout, middle ) == static_cast < int32_t > ( workshop::dock_view::SCENE ), "showing the scene first" );
+	report.expect ( middle != DOCK_NONE && middle == docking_group_of ( layout, workshop::dock_view::SHIP ) && layout.parts [ middle ].views.count ( ) == 4 && bottom == docking_group_of ( layout, workshop::dock_view::CONTENT ) && layout.parts [ middle ].parent == layout.parts [ bottom ].parent && workshop::dock_open_count ( layout ) == DOCK_VIEWS, "the 2D workspace has every view: four tabs in the middle over Content and Console" );
+	report.expect ( workshop::dock_shown ( layout, middle ) == static_cast < int32_t > ( workshop::dock_view::SCENE ) && workshop::dock_shown ( layout, bottom ) == static_cast < int32_t > ( workshop::dock_view::CONTENT ), "showing the scene and the content first" );
 
 	report.expect ( workshop::dock_move ( layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ), side, workshop::dock_side::MIDDLE, why ), why.get ( ) );
 	report.expect ( docking_group_of ( layout, workshop::dock_view::CONSOLE ) == side && workshop::dock_shown ( layout, side ) == static_cast < int32_t > ( workshop::dock_view::CONSOLE ), "a view dropped in the middle of a group becomes its last tab and is shown" );
-	report.expect ( layout.parts [ middle ].views.count ( ) == 4 && workshop::dock_shown ( layout, middle ) == static_cast < int32_t > ( workshop::dock_view::SCENE ), "and leaves its old group" );
+	report.expect ( layout.parts [ bottom ].views.count ( ) == 1 && workshop::dock_shown ( layout, bottom ) == static_cast < int32_t > ( workshop::dock_view::CONTENT ), "and leaves its old group" );
 
 	workshop::dock_show ( layout, static_cast < int32_t > ( workshop::dock_view::HIERARCHY ) );
 	report.expect ( workshop::dock_is_shown ( layout, static_cast < int32_t > ( workshop::dock_view::HIERARCHY ) ) && !workshop::dock_is_shown ( layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ), "showing a view picks its tab" );
@@ -66,7 +67,10 @@ void tests::docking_splits_and_collapses ( check& report ) {
 	report.expect ( !layout.parts [ layout.parts [ top ].parent ].across && layout.parts [ layout.parts [ top ].parent ].first == top && !layout.parts [ layout.parts [ top ].parent ].keep_second, "and the top side stacks the view above" );
 
 	report.expect ( workshop::dock_move ( layout, inspector, middle, workshop::dock_side::MIDDLE, why ) && workshop::dock_move ( layout, game, middle, workshop::dock_side::MIDDLE, why ), why.get ( ) );
-	report.expect ( layout.parts [ layout.root ].split && layout.parts [ layout.root ].first == docking_group_of ( layout, workshop::dock_view::HIERARCHY ) && layout.parts [ layout.root ].second == middle && layout.parts [ middle ].parent == layout.root, "moving them back folds the splits away again" );
+
+	int32_t stack = layout.parts [ middle ].parent;
+
+	report.expect ( layout.parts [ layout.root ].split && layout.parts [ layout.root ].first == docking_group_of ( layout, workshop::dock_view::HIERARCHY ) && layout.parts [ layout.root ].second == stack && layout.parts [ stack ].first == middle && layout.parts [ stack ].second == docking_group_of ( layout, workshop::dock_view::CONTENT ), "moving them back folds the splits away again" );
 
 	stock::list < int32_t > used;
 
@@ -74,7 +78,7 @@ void tests::docking_splits_and_collapses ( check& report ) {
 		if ( layout.parts [ at ].used )
 			used.push ( at );
 
-	report.expect ( used.count ( ) == 3, "leaving one split and two groups" );
+	report.expect ( used.count ( ) == 5, "leaving two splits and three groups" );
 
 	int32_t hierarchy = static_cast < int32_t > ( workshop::dock_view::HIERARCHY );
 	int32_t side = docking_group_of ( layout, workshop::dock_view::HIERARCHY );
@@ -100,7 +104,7 @@ void tests::docking_closes_and_shows_views ( check& report ) {
 
 	workshop::dock_workspace_2d ( layout );
 	report.expect ( workshop::dock_close ( layout, inspector, why ) && docking_group_of ( layout, workshop::dock_view::INSPECTOR ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 1, "closing a view takes it out of the layout" );
-	report.expect ( layout.parts [ layout.root ].second == docking_group_of ( layout, workshop::dock_view::SCENE ), "and its empty group with it" );
+	report.expect ( layout.parts [ layout.parts [ layout.root ].second ].first == docking_group_of ( layout, workshop::dock_view::SCENE ), "and its empty group with it" );
 	report.expect ( workshop::dock_close ( layout, inspector, why ), "closing a closed view does nothing" );
 
 	workshop::dock_show ( layout, inspector );
@@ -129,7 +133,7 @@ void tests::docking_writes_and_reads_workspaces ( check& report ) {
 
 	stock::text written ( out.out.get ( ), out.out.size ( ) );
 
-	report.expect ( written == "lathe workspace 1\nname \"Code\"\nsplit across first 240\ngroup 0 hierarchy\nsplit across second 360\nsplit stacked second 300\ngroup 0 code scene game\ngroup 0 console ship\ngroup 0 inspector\n", written.get ( ) );
+	report.expect ( written == "lathe workspace 1\nname \"Code\"\nsplit across first 240\ngroup 0 hierarchy\nsplit across second 360\nsplit stacked second 300\ngroup 0 code scene game\ngroup 0 console ship content\ngroup 0 inspector\n", written.get ( ) );
 	report.expect ( workshop::dock_read ( written.get ( ), written.size ( ), back, why ), why.get ( ) );
 	report.expect ( workshop::dock_same ( layout, back ), "a workspace reads back the same" );
 

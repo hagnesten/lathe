@@ -35,6 +35,16 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 	float content_width = one.axis == node_axis::ROW ? main : cross;
 	float content_height = one.axis == node_axis::ROW ? cross : main;
 
+	if ( one.wraps ) {
+
+		int32_t columns = layout_columns ( one, one.last_width > 0.0f ? one.last_width : ui.width );
+		int32_t rows = ( children + columns - 1 ) / columns;
+
+		content_width = one.cell_width;
+		content_height = rows > 0 ? static_cast < float > ( rows ) * one.cell_height + static_cast < float > ( rows - 1 ) * one.gap : 0.0f;
+
+	}
+
 	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::FIELD || one.kind == node_kind::TAB ) {
 
 		float width = 0.0f;
@@ -135,6 +145,40 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 	}
 
+	if ( one.wraps ) {
+
+		int32_t columns = layout_columns ( one, one.width );
+		int32_t index = 0;
+
+		for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
+
+			node& inner = ui.nodes [ child ];
+
+			inner.clip_x = clip_x;
+			inner.clip_y = clip_y;
+			inner.clip_right = clip_right;
+			inner.clip_bottom = clip_bottom;
+
+			if ( inner.placed ) {
+
+				layout_arrange ( ui, child, inner.place_x, inner.place_y, inner.measured_width, inner.measured_height );
+
+				continue;
+
+			}
+
+			float cell_x = inner_x + static_cast < float > ( index % columns ) * ( one.cell_width + one.gap );
+			float cell_y = place + static_cast < float > ( index / columns ) * ( one.cell_height + one.gap );
+
+			layout_arrange ( ui, child, cell_x, cell_y, one.cell_width, one.cell_height );
+			index++;
+
+		}
+
+		return;
+
+	}
+
 	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
 
 		node& inner = ui.nodes [ child ];
@@ -175,6 +219,9 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 		float offset = 0.0f;
 
+		if ( one.align != node_align::STRETCH && across > room )
+			across = room;
+
 		if ( one.align == node_align::STRETCH && ( row ? inner.want_height : inner.want_width ) <= 0.0f )
 			across = room;
 		else if ( one.align == node_align::CENTER )
@@ -190,6 +237,18 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 		place += along + one.gap;
 
 	}
+
+}
+
+int32_t gui::layout_columns ( const node& one, float width ) {
+
+	float inner = width - ( one.padding + one.inset ) * 2.0f;
+	float step = one.cell_width + one.gap;
+
+	if ( step <= 0.0f )
+		return 1;
+
+	return stock::max ( 1, static_cast < int32_t > ( ( inner + one.gap ) / step ) );
 
 }
 
