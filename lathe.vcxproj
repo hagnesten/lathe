@@ -27,6 +27,11 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
+    <ClCompile Include="src\image\arrange\arrange.cpp" />
+    <ClCompile Include="src\image\convert\convert.cpp" />
+    <ClCompile Include="src\image\picture\picture.cpp" />
+    <ClCompile Include="src\image\resize\resize.cpp" />
+    <ClCompile Include="src\image\transfer\transfer.cpp" />
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp" />
     <ClCompile Include="src\os\memory\pages\pages.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
@@ -66,6 +71,7 @@
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
+    <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
@@ -73,6 +79,12 @@
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\image\arrange\arrange.h" />
+    <ClInclude Include="src\image\convert\convert.h" />
+    <ClInclude Include="src\image\curves\curves.h" />
+    <ClInclude Include="src\image\picture\picture.h" />
+    <ClInclude Include="src\image\resize\resize.h" />
+    <ClInclude Include="src\image\transfer\transfer.h" />
     <ClInclude Include="src\os\devices\sound_device\sound_device.h" />
     <ClInclude Include="src\os\memory\pages\pages.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
@@ -122,6 +134,7 @@
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
+    <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />

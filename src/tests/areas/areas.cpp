@@ -3,6 +3,7 @@
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/os_tests/os_tests.h"
+#include "tests/picture_tests/picture_tests.h"
 #include "tests/sound_tests/sound_tests.h"
 #include "tests/stock_tests/stock_tests.h"
 #include "tests/threads_tests/threads_tests.h"
@@ -13,6 +14,7 @@ void tests::areas_add ( suite& into ) {
 	math_scalar_tests ( into );
 	numbers_tests ( into );
 	os_tests ( into );
+	picture_tests ( into );
 	sound_tests ( into );
 	stock_tests ( into );
 	threads_tests ( into );

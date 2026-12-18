@@ -4,6 +4,27 @@
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image">
+      <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\arrange">
+      <UniqueIdentifier>{6EB6ABFE-A9F7-B0B1-61AF-AA647795EF29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\convert">
+      <UniqueIdentifier>{3BF615CF-E2EC-6126-5E36-D25D4EA7B051}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\curves">
+      <UniqueIdentifier>{66708FD9-4121-7AD6-E74E-635A7595BA29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\picture">
+      <UniqueIdentifier>{F5ED1B1A-130D-D145-2E15-82933300D90D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\resize">
+      <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\transfer">
+      <UniqueIdentifier>{D320C7D8-1474-EC62-63D5-617D5DA3458B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
@@ -211,6 +232,9 @@
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\picture_tests">
+      <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
@@ -228,6 +252,21 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\image\arrange\arrange.cpp">
+      <Filter>src\image\arrange</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\convert\convert.cpp">
+      <Filter>src\image\convert</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\picture\picture.cpp">
+      <Filter>src\image\picture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\resize\resize.cpp">
+      <Filter>src\image\resize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\transfer\transfer.cpp">
+      <Filter>src\image\transfer</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
       <Filter>src\os\devices\sound_device</Filter>
     </ClCompile>
@@ -345,6 +384,9 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
+      <Filter>src\tests\picture_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
@@ -362,6 +404,24 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\image\arrange\arrange.h">
+      <Filter>src\image\arrange</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\convert\convert.h">
+      <Filter>src\image\convert</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\curves\curves.h">
+      <Filter>src\image\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\picture\picture.h">
+      <Filter>src\image\picture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\resize\resize.h">
+      <Filter>src\image\resize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\transfer\transfer.h">
+      <Filter>src\image\transfer</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\sound_device\sound_device.h">
       <Filter>src\os\devices\sound_device</Filter>
     </ClInclude>
@@ -508,6 +568,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\picture_tests\picture_tests.h">
+      <Filter>src\tests\picture_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>

@@ -259,7 +259,7 @@ States: Done, Partial, Missing, Later.
 | --- | --- | --- | --- |
 | Asset database | Missing | | |
 | Importers: models | Missing | | |
-| Importers: images | Missing | | |
+| Importers: images | Partial | `src/image/picture`, `src/image/convert`, `src/image/transfer`, `src/image/curves`, `src/image/arrange`, `src/image/resize` | Pictures ([manual](manual/images.md)): `curve_functions_match_known_values`, `srgb_transfer_is_the_exact_curve`, `picture_layouts_describe_their_pixels`, `picture_copies_moves_and_compares`, `picture_converts_between_layouts`, `picture_gray_comes_from_linear_light`, `picture_changes_between_srgb_and_linear`, `alpha_premultiplies_in_linear_light`, `pictures_flip_and_rotate`, `pictures_crop_paste_and_pad`, `resize_box_averages_in_linear_light`, `resize_filters_weigh_like_their_kernels`, `resize_keeps_flat_and_same_size_pictures`, `mip_chain_halves_down_to_one_pixel`. The file formats are missing. |
 | Importers: 2D tools | Missing | | |
 | Importers: fonts and data | Missing | | |
 | Kiln link | Missing | | |
