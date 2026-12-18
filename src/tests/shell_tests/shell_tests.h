@@ -67,6 +67,10 @@ namespace tests {
 
 	void shell_inspector_keeps_typed_numbers_exact ( check& report );
 
+	void shell_inspector_adds_components_by_their_shown_names ( check& report );
+
+	void shell_inspector_takes_text_without_quotes ( check& report );
+
 	void shell_inspector_ends_a_drag_whose_field_goes_away ( check& report );
 
 	int32_t shell_rows_shown ( const workshop::shell& made );

@@ -514,6 +514,7 @@ void tests::writer_formats_numbers ( check& report ) {
 	out.duration ( 0.0404 ).letter ( ',' ).duration ( 0.9996 ).letter ( ',' ).duration ( 4.25 ).letter ( ',' ).duration ( 42.4 ).letter ( ',' ).duration ( 125.2 );
 	report.same ( out.take ( ), "40 ms,1.0 s,4.2 s,42 s,2 min 5 s", "durations in milliseconds under a second, then seconds, then minutes" );
 	report.expect ( stock::contains_folded ( "Wall bottom", "BOTT" ) && stock::contains_folded ( "Coin 5", "" ) && !stock::contains_folded ( "Coin 5", "coins" ) && !stock::contains_folded ( nullptr, "a" ), "a part is found in letters whatever its case" );
+	report.expect ( stock::equal_folded ( "Shape 2D", "shape 2d" ) && stock::equal_folded ( "", "" ) && !stock::equal_folded ( "Shape", "Shape 2D" ) && !stock::equal_folded ( "Shape 2D", "Shape" ) && !stock::equal_folded ( nullptr, "a" ) && stock::equal_folded ( nullptr, nullptr ), "letters are equal whatever their case, and only when the lengths match" );
 	out.clear ( );
 	report.same ( out.take ( ), "", "clear empties the writer" );
 

@@ -187,7 +187,7 @@ void workshop::views_inspector ( shell& made ) {
 			gui::end ( ui );
 
 			if ( committed && !( edited == shown ) )
-				pending = views_field_line ( made.selected, key.get ( ), edited );
+				pending = views_field_line ( made.selected, key.get ( ), views_field_typed ( field, edited ) );
 
 		}
 
@@ -207,7 +207,7 @@ void workshop::views_inspector ( shell& made ) {
 		gui::field_hint ( ui, place, "Add component" );
 
 		if ( adding && !wanted.empty ( ) )
-			pending = stock::text ( stock::writer ( ).add ( "component_add id=@" ).natural ( made.selected ).add ( " type=" ).add ( wanted ).get ( ) );
+			pending = stock::text ( stock::writer ( ).add ( "component_add id=@" ).natural ( made.selected ).add ( " type=" ).add ( actions_quoted ( views_inspector_type ( in, wanted ) ) ).get ( ) );
 
 		gui::end ( ui );
 
@@ -369,6 +369,40 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 		}
 
 	}
+
+}
+
+stock::text workshop::views_field_typed ( const world::field_record& field, const stock::text& typed ) {
+
+	if ( field.kind != world::field_kind::TEXT || field.count != 1 || typed.starts ( "\"" ) )
+		return typed;
+
+	stock::lines_writer quoted;
+
+	stock::lines_text ( quoted, typed.get ( ), typed.size ( ) );
+
+	stock::text made ( quoted.out.get ( ), quoted.out.size ( ) );
+
+	return made.starts ( " " ) ? made.part ( 1, made.size ( ) - 1 ) : made;
+
+}
+
+stock::text workshop::views_inspector_type ( const world::world& in, const stock::text& wanted ) {
+
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
+		if ( world::scene_saved ( in, type ) && in.types.types [ type ].name == wanted )
+			return wanted;
+
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
+
+		const stock::text& name = in.types.types [ type ].name;
+
+		if ( world::scene_saved ( in, type ) && ( stock::equal_folded ( name.get ( ), wanted.get ( ) ) || stock::equal_folded ( naming_label ( name.get ( ) ).get ( ), wanted.get ( ) ) ) )
+			return name;
+
+	}
+
+	return wanted;
 
 }
 

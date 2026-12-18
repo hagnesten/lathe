@@ -73,6 +73,20 @@ bool stock::contains_folded ( const char* letters, const char* part ) {
 
 }
 
+bool stock::equal_folded ( const char* a, const char* b ) {
+
+	if ( !a || !b )
+		return a == b;
+
+	int32_t at = 0;
+
+	while ( a [ at ] && lower ( a [ at ] ) == lower ( b [ at ] ) )
+		at++;
+
+	return lower ( a [ at ] ) == lower ( b [ at ] );
+
+}
+
 stock::text::text ( const char* from ) {
 
 	set ( from, length ( from ) );

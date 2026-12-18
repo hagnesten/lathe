@@ -16,6 +16,8 @@ namespace stock {
 
 	bool contains_folded ( const char* letters, const char* part );
 
+	bool equal_folded ( const char* a, const char* b );
+
 	struct text {
 
 		char* letters = nullptr;

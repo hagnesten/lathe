@@ -1452,6 +1452,119 @@ void tests::shell_inspector_ends_a_drag_whose_field_goes_away ( check& report ) 
 
 }
 
+void tests::shell_inspector_adds_components_by_their_shown_names ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+
+	auto add = [ & ] ( const char* words ) {
+
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+		const gui::node* found = shell_hinted ( made, "Add component" );
+
+		if ( !found )
+			return;
+
+		gui::node field = *found;
+
+		shell_frame_at ( made, &field, false );
+		shell_frame_at ( made, &field, true );
+		shell_frame_at ( made, &field, false );
+		made.ui.keys.typed = stock::text ( words );
+		shell_frame_at ( made, &field, false );
+		made.ui.keys.enter = true;
+		shell_frame_at ( made, &field, false );
+
+	};
+
+	add ( "Shape 2D" );
+	report.expect ( world::world_has ( bench.game, world::scenes_find ( bench.game, one ), bench.game.types.shape_2d ), "a component can be added by the name its header shows, Shape 2D for shape_2d" );
+
+	add ( "health" );
+	report.expect ( world::world_has ( bench.game, world::scenes_find ( bench.game, one ), bench.types.base.health ), "and still by its own name" );
+
+	add ( "LABEL" );
+	report.expect ( world::world_has ( bench.game, world::scenes_find ( bench.game, one ), bench.types.label ), "whatever its case" );
+
+	int32_t steps = bench.doc.steps.count ( );
+
+	add ( "Nothing Like It" );
+	report.expect ( bench.doc.steps.count ( ) == steps && made.status_wrong, "a name no component has is refused and said so" );
+
+}
+
+void tests::shell_inspector_takes_text_without_quotes ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "name.value", "\"Player\"" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+
+	auto retype = [ & ] ( const char* shown, int32_t erase, const char* words ) {
+
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+		const gui::node* found = shell_field ( made, shown );
+
+		if ( !found )
+			return false;
+
+		gui::node field = *found;
+
+		shell_frame_at ( made, &field, false );
+		shell_frame_at ( made, &field, true );
+		shell_frame_at ( made, &field, false );
+
+		for ( int32_t i = 0; i < erase; i++ ) {
+
+			made.ui.keys.backspace = true;
+			shell_frame_at ( made, &field, false );
+
+		}
+
+		made.ui.keys.typed = stock::text ( words );
+		shell_frame_at ( made, &field, false );
+		made.ui.keys.enter = true;
+		shell_frame_at ( made, &field, false );
+
+		return true;
+
+	};
+
+	report.expect ( retype ( "\"Player\"", 8, "Hero" ) && journal_text ( bench ).find ( "name.value \"Hero\"" ) >= 0, "a text field takes a name typed without quotes" );
+	report.expect ( retype ( "\"Hero\"", 6, "\"Two words\"" ) && journal_text ( bench ).find ( "name.value \"Two words\"" ) >= 0, "and still one typed with them" );
+	report.expect ( retype ( "\"Two words\"", 11, "say \"hi\"" ) && journal_text ( bench ).find ( "name.value \"say \\\"hi\\\"\"" ) >= 0, journal_text ( bench ).get ( ) );
+
+}
+
 void tests::shell_inspector_keeps_typed_numbers_exact ( check& report ) {
 
 	journal_bench bench;
@@ -1832,6 +1945,8 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
 	into.add ( "shell_inspector_checks_and_scrubs", shell_inspector_checks_and_scrubs );
 	into.add ( "shell_inspector_keeps_typed_numbers_exact", shell_inspector_keeps_typed_numbers_exact );
+	into.add ( "shell_inspector_adds_components_by_their_shown_names", shell_inspector_adds_components_by_their_shown_names );
+	into.add ( "shell_inspector_takes_text_without_quotes", shell_inspector_takes_text_without_quotes );
 	into.add ( "shell_inspector_ends_a_drag_whose_field_goes_away", shell_inspector_ends_a_drag_whose_field_goes_away );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
 	into.add ( "shell_audits_clean", shell_audits_clean );

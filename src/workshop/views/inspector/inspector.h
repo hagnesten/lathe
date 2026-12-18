@@ -22,6 +22,10 @@ namespace workshop {
 
 	void views_inspector_numbers ( shell& made, const char* key, bool color, const stock::list < stock::text >& parts, bool whole, stock::text& pending );
 
+	stock::text views_inspector_type ( const world::world& in, const stock::text& wanted );
+
+	stock::text views_field_typed ( const world::field_record& field, const stock::text& typed );
+
 	stock::text views_field_line ( uint64_t id, const char* key, const stock::text& values );
 
 	stock::text views_field_text ( const world::world& in, const world::field_record& field, const uint8_t* at );
