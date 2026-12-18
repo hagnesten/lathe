@@ -548,7 +548,7 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
-			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || !items [ i ].picture.empty ( ) )
+			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || !items [ i ].picture.empty ( ) || items [ i ].blend != MESH_BLEND_OPAQUE )
 				continue;
 
 			float surface [ 4 ] = { items [ i ].metal, items [ i ].rough, 0.0f, 0.0f };
@@ -744,7 +744,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 	int32_t wanted = 0;
 
 	for ( int32_t i = 0; i < count; i++ )
-		if ( !items [ i ].picture.empty ( ) && ( !casters_only || items [ i ].casts ) && meshes_picture_found ( drawer, items [ i ].picture ).value )
+		if ( !items [ i ].picture.empty ( ) && items [ i ].blend == MESH_BLEND_OPAQUE && ( !casters_only || items [ i ].casts ) && meshes_picture_found ( drawer, items [ i ].picture ).value )
 			wanted++;
 
 	if ( wanted == 0 )
@@ -760,7 +760,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		const mesh_item& one = items [ i ];
 
-		if ( one.picture.empty ( ) || ( casters_only && !one.casts ) )
+		if ( one.picture.empty ( ) || one.blend != MESH_BLEND_OPAQUE || ( casters_only && !one.casts ) )
 			continue;
 
 		gpu::texture picture = meshes_picture_found ( drawer, one.picture );
@@ -1540,8 +1540,17 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.depth_compare = gpu::compare::GREATER_EQUAL;
 	desc.name = "meshes";
 	drawer.pipeline = gpu::pipeline_make ( on, desc );
+	desc.depth_write = false;
+	desc.name = "glass";
+	drawer.glass = gpu::pipeline_make ( on, desc );
+	desc.blends [ 0 ].color_from = gpu::blend_factor::SOURCE_ALPHA;
+	desc.blends [ 0 ].color_to = gpu::blend_factor::ONE;
+	desc.blends [ 0 ].alpha_from = gpu::blend_factor::ZERO;
+	desc.blends [ 0 ].alpha_to = gpu::blend_factor::ONE;
+	desc.name = "shine";
+	drawer.shine = gpu::pipeline_make ( on, desc );
 
-	if ( !drawer.pipeline.value ) {
+	if ( !drawer.pipeline.value || !drawer.glass.value || !drawer.shine.value ) {
 
 		drawer.problem = stock::text ( "the mesh pipeline could not be made" );
 
@@ -1565,9 +1574,13 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.white = gpu::texture_make ( on, blank );
 	blank.name = "mesh flat";
 	drawer.flat = gpu::texture_make ( on, blank );
+	blank.width = MESH_DOT_SIDE;
+	blank.height = MESH_DOT_SIDE;
+	blank.name = "mesh dot";
+	drawer.dot = gpu::texture_make ( on, blank );
 	drawer.picture_filter = gpu::sampler_make ( on, smooth );
 
-	if ( !drawer.white.value || !drawer.flat.value || !drawer.picture_filter.value ) {
+	if ( !drawer.white.value || !drawer.flat.value || !drawer.dot.value || !drawer.picture_filter.value ) {
 
 		drawer.problem = stock::text ( "the mesh white picture or filter could not be made" );
 
@@ -1903,6 +1916,8 @@ bool graphics::meshes_sky_load ( mesh_drawer& drawer, gpu::commands list, const 
 void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	gpu::pipeline_destroy ( drawer.on, drawer.pipeline );
+	gpu::pipeline_destroy ( drawer.on, drawer.glass );
+	gpu::pipeline_destroy ( drawer.on, drawer.shine );
 	gpu::pipeline_destroy ( drawer.on, drawer.lines );
 	gpu::pipeline_destroy ( drawer.on, drawer.shadow_pipeline );
 	gpu::pipeline_destroy ( drawer.on, drawer.sky_pipeline );
@@ -1957,6 +1972,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 
 	gpu::texture_destroy ( drawer.on, drawer.white );
 	gpu::texture_destroy ( drawer.on, drawer.flat );
+	gpu::texture_destroy ( drawer.on, drawer.dot );
 	gpu::sampler_destroy ( drawer.on, drawer.picture_filter );
 
 	gpu::buffer_destroy ( drawer.on, drawer.points );
@@ -1974,8 +1990,27 @@ bool graphics::meshes_fill ( mesh_drawer& drawer, gpu::commands list ) {
 
 		const uint8_t white [ 4 ] = { 255, 255, 255, 255 };
 		const uint8_t flat [ 4 ] = { 128, 128, 255, 255 };
+		uint8_t dot [ MESH_DOT_SIDE * MESH_DOT_SIDE * 4 ] = { };
 
-		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 );
+		for ( int32_t y = 0; y < MESH_DOT_SIDE; y++ ) {
+
+			for ( int32_t x = 0; x < MESH_DOT_SIDE; x++ ) {
+
+				float dx = ( static_cast < float > ( x ) + 0.5f ) / static_cast < float > ( MESH_DOT_SIDE ) * 2.0f - 1.0f;
+				float dy = ( static_cast < float > ( y ) + 0.5f ) / static_cast < float > ( MESH_DOT_SIDE ) * 2.0f - 1.0f;
+				float fade = stock::clamp ( 1.0f - stock::sqrt ( dx * dx + dy * dy ), 0.0f, 1.0f );
+				uint8_t* at = dot + ( y * MESH_DOT_SIDE + x ) * 4;
+
+				at [ 0 ] = 255;
+				at [ 1 ] = 255;
+				at [ 2 ] = 255;
+				at [ 3 ] = static_cast < uint8_t > ( fade * fade * 255.0f + 0.5f );
+
+			}
+
+		}
+
+		drawer.white_filled = gpu::upload_to_texture ( list, drawer.white, 0, 0, white, 4 ) && gpu::upload_to_texture ( list, drawer.flat, 0, 0, flat, 4 ) && gpu::upload_to_texture ( list, drawer.dot, 0, 0, dot, MESH_DOT_SIDE * 4 );
 
 		if ( !drawer.white_filled )
 			return false;
@@ -2095,6 +2130,100 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false );
+	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && meshes_draw_blended ( drawer, list, constants, lamp_set, eye, items, count );
+
+}
+
+void graphics::meshes_blended_order ( mesh_drawer& drawer, const float* eye, const mesh_item* items, int32_t count ) {
+
+	drawer.blended.clear ( );
+	drawer.blended_far.clear ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		if ( items [ i ].blend == MESH_BLEND_OPAQUE )
+			continue;
+
+		float dx = items [ i ].model [ 12 ] - eye [ 0 ];
+		float dy = items [ i ].model [ 13 ] - eye [ 1 ];
+		float dz = items [ i ].model [ 14 ] - eye [ 2 ];
+		float far = dx * dx + dy * dy + dz * dz;
+		int32_t at = drawer.blended.count ( );
+
+		drawer.blended.push ( i );
+		drawer.blended_far.push ( far );
+
+		while ( at > 0 && drawer.blended_far [ at - 1 ] < far ) {
+
+			drawer.blended [ at ] = drawer.blended [ at - 1 ];
+			drawer.blended_far [ at ] = drawer.blended_far [ at - 1 ];
+			at--;
+
+		}
+
+		drawer.blended [ at ] = i;
+		drawer.blended_far [ at ] = far;
+
+	}
+
+}
+
+bool graphics::meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, gpu::bind_set lamps, const float* eye, const mesh_item* items, int32_t count ) {
+
+	meshes_blended_order ( drawer, eye, items, count );
+
+	if ( drawer.blended.empty ( ) )
+		return true;
+
+	int64_t offset = 0;
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( drawer.blended.count ( ) ) * MESH_INSTANCE_BYTES, offset );
+
+	if ( !into )
+		return false;
+
+	for ( int32_t k = 0; k < drawer.blended.count ( ); k++ ) {
+
+		const mesh_item& one = items [ drawer.blended [ k ] ];
+		float surface [ 4 ] = { one.metal, one.rough, 1.0f, one.cutout };
+		float glow [ 4 ] = { one.glow [ 0 ], one.glow [ 1 ], one.glow [ 2 ], 0.0f };
+		uint8_t* at = into + static_cast < int64_t > ( k ) * MESH_INSTANCE_BYTES;
+
+		stock::bytes_copy ( at, one.model, 64 );
+		stock::bytes_copy ( at + 64, one.color, 16 );
+		stock::bytes_copy ( at + 80, surface, 16 );
+		stock::bytes_copy ( at + 96, glow, 16 );
+
+	}
+
+	gpu::buffer instances = drawer.instances.buffer;
+	int32_t from = 0;
+	bool fine = true;
+
+	while ( fine && from < drawer.blended.count ( ) ) {
+
+		const mesh_item& first = items [ drawer.blended [ from ] ];
+		int32_t until = from + 1;
+
+		while ( until < drawer.blended.count ( ) && items [ drawer.blended [ until ] ].blend == first.blend && items [ drawer.blended [ until ] ].shape == first.shape && items [ drawer.blended [ until ] ].round == first.round && items [ drawer.blended [ until ] ].picture == first.picture )
+			until++;
+
+		gpu::texture picture = first.picture.empty ( ) ? ( first.round ? drawer.dot : drawer.white ) : meshes_picture_found ( drawer, first.picture );
+
+		if ( picture.value ) {
+
+			const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = { picture, drawer.flat, drawer.white, drawer.white, drawer.white };
+			gpu::bind_set look = meshes_material_set ( drawer, pictures );
+			const solid_range& range = drawer.solids.ranges [ static_cast < int32_t > ( first.shape ) ];
+
+			fine = look.value && gpu::pipeline_set ( list, first.blend == MESH_BLEND_ADD ? drawer.shine : drawer.glass ) && gpu::draw_data ( list, constants, MESH_DRAW_DATA ) && gpu::bind_set_use ( list, 1, lamps ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, instances, offset ) && gpu::indices_set ( list, drawer.indices, 0, true ) && gpu::draw_indexed ( list, range.index_count, until - from, range.first_index, 0, from );
+			drawer.draws++;
+
+		}
+
+		from = until;
+
+	}
+
+	return fine;
 
 }

@@ -668,6 +668,46 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sound_3d.defaults [ 25 ] = 1;
 	types_add ( registry, stock::move ( sound_3d ), registry.sound_3d, why );
 
+	type_record particles_3d = add ( "particles_3d", type_clock::TICK, TYPES_PARTICLES_3D_SIZE, 8, registry.particles_3d );
+	uint32_t adding = TYPES_PARTICLES_ADD;
+	uint32_t most = 500;
+
+	particles_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	particles_3d.fields.push ( field_make ( "start", field_kind::RECORD, 8, 1, registry.vector4 ) );
+	particles_3d.fields.push ( field_make ( "end", field_kind::RECORD, 24, 1, registry.vector4 ) );
+	particles_3d.fields.push ( field_make ( "size_start", field_kind::FLOAT32, 40 ) );
+	particles_3d.fields.push ( field_make ( "size_end", field_kind::FLOAT32, 44 ) );
+	particles_3d.fields.push ( field_make ( "rate", field_kind::FLOAT32, 48 ) );
+	particles_3d.fields.push ( field_make ( "life", field_kind::FLOAT32, 52 ) );
+	particles_3d.fields.push ( field_make ( "speed", field_kind::FLOAT32, 56 ) );
+	particles_3d.fields.push ( field_make ( "spread", field_kind::FLOAT32, 60 ) );
+	particles_3d.fields.push ( field_make ( "gravity", field_kind::FLOAT32, 64 ) );
+	particles_3d.fields.push ( field_make ( "blend", field_kind::UINT32, 68 ) );
+	particles_3d.fields.back ( ).names.push ( stock::text ( "alpha" ) );
+	particles_3d.fields.back ( ).names.push ( stock::text ( "add" ) );
+	particles_3d.fields.push ( field_make ( "most", field_kind::UINT32, 72 ) );
+	particles_3d.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 76 ) );
+	particles_3d.defaults.fill ( TYPES_PARTICLES_3D_SIZE, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		types_put_float ( particles_3d.defaults, 8 + i * 4, 1.0f );
+		types_put_float ( particles_3d.defaults, 24 + i * 4, i < 3 ? 1.0f : 0.0f );
+
+	}
+
+	types_put_float ( particles_3d.defaults, 40, 0.3f );
+	types_put_float ( particles_3d.defaults, 44, 0.1f );
+	types_put_float ( particles_3d.defaults, 48, 20.0f );
+	types_put_float ( particles_3d.defaults, 52, 2.0f );
+	types_put_float ( particles_3d.defaults, 56, 2.0f );
+	types_put_float ( particles_3d.defaults, 60, 25.0f );
+	types_put_float ( particles_3d.defaults, 64, 1.0f );
+	stock::bytes_copy ( particles_3d.defaults.data ( ) + 68, &adding, 4 );
+	stock::bytes_copy ( particles_3d.defaults.data ( ) + 72, &most, 4 );
+	particles_3d.defaults [ 76 ] = 1;
+	types_add ( registry, stock::move ( particles_3d ), registry.particles_3d, why );
+
 }
 
 void world::types_builtin_physics ( type_registry& registry ) {

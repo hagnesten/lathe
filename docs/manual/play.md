@@ -63,6 +63,28 @@ A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lam
 
 Cards are drawn with the depth buffer like solids, so they sort with them correctly, and both sides show. glTF materials with `alphaMode` `MASK` cut away the same way, at their `alphaCutoff`. Pictures are read once per path and shared by every card that names them.
 
+### Particles
+
+A `particles_3d` makes its entity an emitter of small glowing or see-through cards that always face the camera.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `picture` | empty | each particle's picture; empty draws a soft round dot |
+| `start`, `end` | white, then clear | the color at birth and at death, blended over each particle's life; the fourth number is how opaque |
+| `size_start`, `size_end` | 0.3, 0.1 | its size in meters at birth and at death |
+| `rate` | 20 | particles born a second |
+| `life` | 2 | seconds each lives |
+| `speed` | 2 | meters a second it leaves at, each a fifth faster or slower at random |
+| `spread` | 25 | degrees around the entity's +Y they leave within; 180 sends them every way |
+| `gravity` | 1 | meters a second squared pulling them down; below zero they rise |
+| `blend` | add | `add` adds each particle's light to what is behind it, for fire, sparks and magic, lit by nothing but itself; `alpha` lays it over what is behind, lit by the scene, for smoke and dust |
+| `most` | 500 | at most this many alive, the oldest dropped first (4096 at the very most) |
+| `playing` | on | off shows none |
+
+Particles keep no state: where each one is comes only from its number, the emitter's place and the play time on the fixed tick, from a random stream seeded by the entity's stable id and the particle's number. So the same moment always shows the same particles, a rewind or a replay shows them exactly as they were, and they cost nothing to keep. They move with their emitter rather than being left behind in the world. In the editor's scene view they run on the clock so you can see them before playing.
+
+See-through things are drawn after everything solid, farthest first, without writing depth, so they show the solid scene behind them and overlap each other in the right order; cards sharing a picture and a blend go to the graphics card in one draw.
+
 ### Sound in 3D
 
 A `sound_3d` plays a WAV file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).

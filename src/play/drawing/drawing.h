@@ -27,6 +27,19 @@ namespace play {
 
 	};
 
+	struct drawing_emitter {
+
+		stock::text picture;
+		float start [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float end [ 4 ] = { 1.0f, 1.0f, 1.0f, 0.0f };
+		float numbers [ 7 ] = { 0.3f, 0.1f, 20.0f, 2.0f, 2.0f, 25.0f, 1.0f };
+		uint32_t blend = 1;
+		uint32_t most = 500;
+		uint64_t key = 0;
+		world::placed_transform placed;
+
+	};
+
 	struct drawing_camera {
 
 		double x = 0.0;
@@ -78,6 +91,12 @@ namespace play {
 	void drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, stock::list < graphics::mesh_item >& out );
 
 	void drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item );
+
+	double drawing_seconds ( world::world& in, double fallback );
+
+	void drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, stock::list < graphics::mesh_item >& out );
+
+	void drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out );
 
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
 

@@ -83,6 +83,12 @@ namespace tests {
 
 	void meshes_sprites_cut_and_shade ( check& report );
 
+	void meshes_particles_follow_their_formula ( check& report );
+
+	bool meshes_blend_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void meshes_blended_cards_sort_and_add ( check& report );
+
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );

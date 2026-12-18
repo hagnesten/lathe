@@ -16,6 +16,7 @@
 #include "stock/math/vectors/vectors.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "os/time/clock/clock.h"
 
 bool workshop::views_space_wanted ( const world::world& in, uint32_t scene ) {
 
@@ -466,6 +467,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_light ( open, origin, view.light );
 		play::drawing_meshes_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
+		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
 		if ( chosen.valid ( ) )

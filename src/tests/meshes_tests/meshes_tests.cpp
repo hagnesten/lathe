@@ -622,6 +622,119 @@ void tests::meshes_sprites_cut_and_shade ( check& report ) {
 
 }
 
+void tests::meshes_particles_follow_their_formula ( check& report ) {
+
+	play::drawing_emitter made;
+	stock::list < graphics::mesh_item > items;
+	stock::list < graphics::mesh_item > again;
+	stock::vector3d origin = { 0.0, 0.0, 0.0 };
+
+	made.numbers [ 2 ] = 10.0f;
+	made.numbers [ 3 ] = 1.0f;
+	made.numbers [ 4 ] = 2.0f;
+	made.numbers [ 5 ] = 0.0f;
+	made.numbers [ 6 ] = 0.0f;
+	made.key = 77;
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.55, items );
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.55, again );
+
+	bool upward = items.count ( ) == 6;
+
+	for ( int32_t i = 0; upward && i < items.count ( ); i++ )
+		upward = upward && stock::abs ( items [ i ].model [ 12 ] ) < 0.0001f && stock::abs ( items [ i ].model [ 14 ] ) < 0.0001f && items [ i ].model [ 13 ] > 0.0f && items [ i ].blend == MESH_BLEND_ADD;
+
+	report.expect ( upward && items [ 5 ].model [ 13 ] < items [ 0 ].model [ 13 ], "ten a second living a second, at 0.55 seconds six are alive, rising straight up, the newest lowest" );
+
+	bool same = again.count ( ) == items.count ( );
+
+	for ( int32_t i = 0; same && i < items.count ( ); i++ )
+		same = same && items [ i ].model [ 13 ] == again [ i ].model [ 13 ];
+
+	report.expect ( same, "the same moment always gives the same particles, so rewinds and replays show them as they were" );
+
+	made.most = 3;
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.55, items );
+	report.expect ( items.count ( ) == 6 + 3, "with at most three, only the three newest are kept" );
+
+	stock::list < graphics::mesh_item > falling;
+
+	made.most = 500;
+	made.numbers [ 4 ] = 0.0f;
+	made.numbers [ 6 ] = 10.0f;
+	play::drawing_emitter_spawn ( made, origin, { 0.0f, 0.0f, -1.0f }, 0.5, falling );
+	report.expect ( falling.count ( ) == 6 && stock::abs ( falling [ 0 ].model [ 13 ] + 1.25f ) < 0.001f, "gravity pulls a still particle half a second old down 1.25 meters" );
+
+}
+
+bool tests::meshes_blend_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	graphics::scene_view view;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+	const float depths [ 3 ] = { 0.0f, -1.0f, 0.5f };
+	const float shifts [ 3 ] = { -0.4f, -0.4f, 0.6f };
+	const int32_t blends [ 3 ] = { MESH_BLEND_ALPHA, MESH_BLEND_ALPHA, MESH_BLEND_ADD };
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		view.light.sun_color [ c ] = 0.0f;
+		view.light.ambient [ c ] = 0.0f;
+
+	}
+
+	for ( int32_t k = 0; k < 3; k++ ) {
+
+		graphics::mesh_item card;
+		stock::matrix4 placed = stock::translation ( { shifts [ k ], 0.0f, depths [ k ] } );
+
+		stock::bytes_copy ( card.model, &placed, 64 );
+		card.shape = graphics::solid::CARD;
+		card.blend = blends [ k ];
+		card.color [ 0 ] = 0.0f;
+		card.color [ 1 ] = 0.0f;
+		card.color [ 2 ] = 0.0f;
+		card.color [ 3 ] = 0.8f;
+		card.glow [ k == 1 ? 2 : k == 0 ? 0 : 1 ] = 1.0f;
+		view.items.push ( card );
+
+	}
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_blended_cards_sort_and_add ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_blend_fill, nullptr, pixels, why );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4, why.empty ( ) ? "see-through cards are drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* overlap = pixels.data ( ) + ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 - 10 ) * 4;
+	const uint8_t* bright = pixels.data ( ) + ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + MESHES_TEST_SIZE / 2 + 14 ) * 4;
+	stock::writer said;
+
+	said.add ( "the near red card covers the far blue one though it came first in the list, sorted far to near: " ).number ( overlap [ 0 ] ).letter ( '/' ).number ( overlap [ 2 ] );
+	report.expect ( overlap [ 0 ] > overlap [ 2 ] * 2 && overlap [ 2 ] > 10, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "and an added card brightens what is behind it by its own light: " ).number ( bright [ 1 ] );
+	report.expect ( bright [ 1 ] > 150, said.get ( ) );
+
+}
+
 void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
 
 	graphics::mesh_light light;
@@ -1069,6 +1182,8 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_sky_pictures_draw_and_light", meshes_sky_pictures_draw_and_light );
 	into.add ( "meshes_sprites_face_their_way", meshes_sprites_face_their_way );
 	into.add ( "meshes_sprites_cut_and_shade", meshes_sprites_cut_and_shade );
+	into.add ( "meshes_particles_follow_their_formula", meshes_particles_follow_their_formula );
+	into.add ( "meshes_blended_cards_sort_and_add", meshes_blended_cards_sort_and_add );
 	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

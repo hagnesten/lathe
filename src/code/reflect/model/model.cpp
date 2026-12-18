@@ -628,6 +628,26 @@ void code::model_builtins ( model& into ) {
 
 	into.types.push ( stock::move ( sprite ) );
 
+	model_type sparks;
+	const char* spark_fields [ 13 ] = { "picture", "start", "end", "size_start", "size_end", "rate", "life", "speed", "spread", "gravity", "blend", "most", "playing" };
+
+	sparks.name = stock::text ( "lathe::particles_3d" );
+	sparks.register_name = stock::text ( "particles_3d" );
+	sparks.builtin = true;
+
+	for ( int32_t f = 0; f < 13; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( spark_fields [ f ] );
+		field.kind = f == 0 ? model_kind::TEXT : f < 3 ? model_kind::RECORD : f == 10 || f == 11 ? model_kind::UINT32 : f == 12 ? model_kind::BOOLEAN : model_kind::FLOAT32;
+		field.record = f == 1 || f == 2 ? 2 : -1;
+		sparks.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( sparks ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

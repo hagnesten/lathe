@@ -369,6 +369,31 @@ namespace lathe {
 
 	};
 
+	enum particles_3d_blend : uint32_t {
+
+		PARTICLES_3D_ALPHA = 0,
+		PARTICLES_3D_ADD = 1
+
+	};
+
+	struct particles_3d {
+
+		text picture;
+		vector4 start = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector4 end = { 1.0f, 1.0f, 1.0f, 0.0f };
+		float size_start = 0.3f;
+		float size_end = 0.1f;
+		float rate = 20.0f;
+		float life = 2.0f;
+		float speed = 2.0f;
+		float spread = 25.0f;
+		float gravity = 1.0f;
+		uint32_t blend = PARTICLES_3D_ADD;
+		uint32_t most = 500;
+		bool playing = true;
+
+	};
+
 	struct sound_3d {
 
 		text clip;

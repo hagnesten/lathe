@@ -52,6 +52,10 @@
 #define MESH_SKY_DRAW_DATA 128
 #define MESH_SUN_DISC_BRIGHT 30.0f
 #define MESH_PICTURE_FILES_MOST 512
+#define MESH_BLEND_OPAQUE 0
+#define MESH_BLEND_ALPHA 1
+#define MESH_BLEND_ADD 2
+#define MESH_DOT_SIDE 32
 #define MESH_SHADOW_SETS_MOST 128
 #define MESH_FILES_MOST 256
 #define MESH_PICTURE_SIDE 8192
@@ -87,6 +91,8 @@ namespace graphics {
 		stock::text file;
 		stock::text picture;
 		float cutout = 0.0f;
+		int32_t blend = MESH_BLEND_OPAQUE;
+		bool round = false;
 		bool animated = false;
 		stock::text clip;
 		float clip_time = 0.0f;
@@ -206,6 +212,10 @@ namespace graphics {
 		gpu::shader pixel;
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline pipeline;
+		gpu::pipeline glass;
+		gpu::pipeline shine;
+		stock::list < int32_t > blended;
+		stock::list < float > blended_far;
 		gpu::shader line_vertex;
 		gpu::shader line_pixel;
 		gpu::bind_layout line_layouts [ 4 ];
@@ -256,6 +266,7 @@ namespace graphics {
 		stock::text content_root;
 		gpu::texture white;
 		gpu::texture flat;
+		gpu::texture dot;
 		gpu::sampler picture_filter;
 		bool white_filled = false;
 		stock::list < mesh_material_set > materials;
@@ -344,6 +355,10 @@ namespace graphics {
 	gpu::bind_set meshes_shadow_material ( mesh_drawer& drawer, gpu::texture picture );
 
 	bool meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
+
+	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, gpu::bind_set lamps, const float* eye, const mesh_item* items, int32_t count );
+
+	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const mesh_item* items, int32_t count );
 
 	bool meshes_posed_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, const stock::list < stock::matrix4 >& deltas, gpu::buffer& buffer, int64_t& offset );
 

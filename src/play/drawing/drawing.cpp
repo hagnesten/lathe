@@ -13,6 +13,8 @@
 #include "stock/math/transforms/transforms.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/math/trigonometry/trigonometry.h"
+#include "stock/numbers/random/random.h"
+#include "stock/containers/lookup/lookup.h"
 
 void play::drawing_add ( world::schedule& plan, code::module_output* output ) {
 
@@ -310,6 +312,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	drawing_light ( in, eye.place, out.light );
 	drawing_meshes_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
+	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
 
 }
 
@@ -419,7 +422,137 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 
 }
 
-void play::drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item ) {
+double play::drawing_seconds ( world::world& in, double fallback ) {
+
+	const uint8_t* ticked = in.types.tick >= 0 ? world::resource_read ( in, in.types.tick ) : nullptr;
+	double step = 0.0;
+	int64_t number = 0;
+
+	if ( ticked ) {
+
+		stock::bytes_copy ( &step, ticked, 8 );
+		stock::bytes_copy ( &number, ticked + 8, 8 );
+
+	}
+
+	return number > 0 && step > 0.0 ? static_cast < double > ( number ) * step : fallback;
+
+}
+
+void play::drawing_particles_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, double fallback, stock::list < graphics::mesh_item >& out ) {
+
+	if ( in.types.particles_3d < 0 )
+		return;
+
+	double now = drawing_seconds ( in, fallback );
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.particles_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			const uint8_t* cell = world::world_read ( in, one, in.types.particles_3d );
+			drawing_emitter made;
+
+			if ( !cell || cell [ 76 ] == 0 )
+				continue;
+
+			world::store_handle handle;
+
+			stock::bytes_copy ( &handle, cell, 8 );
+			stock::bytes_copy ( made.start, cell + 8, 16 );
+			stock::bytes_copy ( made.end, cell + 24, 16 );
+			stock::bytes_copy ( made.numbers, cell + 40, 28 );
+			stock::bytes_copy ( &made.blend, cell + 68, 4 );
+			stock::bytes_copy ( &made.most, cell + 72, 4 );
+
+			const char* picture = world::store_text ( in.data, handle );
+
+			made.picture = stock::text ( picture ? picture : "" );
+			made.key = world::scene_key ( in, one );
+			made.placed = drawing_place ( in, one );
+			drawing_emitter_spawn ( made, origin, forward, now, out );
+
+		}
+
+	}
+
+}
+
+void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vector3d& origin, const stock::vector3& forward, double now, stock::list < graphics::mesh_item >& out ) {
+
+	float rate = made.numbers [ 2 ];
+	float life = made.numbers [ 3 ];
+
+	if ( !( rate > 0.0f ) || !( life > 0.0f ) || now < 0.0 )
+		return;
+
+	int64_t last = static_cast < int64_t > ( stock::floor ( now * static_cast < double > ( rate ) ) );
+	int64_t first = stock::max < int64_t > ( 0, static_cast < int64_t > ( stock::ceil ( ( now - static_cast < double > ( life ) ) * static_cast < double > ( rate ) ) ) );
+	int64_t most = stock::clamp < int64_t > ( static_cast < int64_t > ( made.most ), 0, TYPES_PARTICLES_MOST );
+
+	first = stock::max ( first, last - most + 1 );
+
+	stock::vector3 up = stock::rotate ( made.placed.rotation, { 0.0f, 1.0f, 0.0f } );
+	stock::vector3 side = stock::abs ( up.y ) > 0.99f ? stock::vector3 { 1.0f, 0.0f, 0.0f } : stock::normalize ( stock::cross ( up, { 0.0f, 1.0f, 0.0f } ) );
+	stock::vector3 other = stock::cross ( up, side );
+	float cone = stock::clamp ( made.numbers [ 5 ], 0.0f, 180.0f ) * stock::pi_float / 180.0f;
+	const float pivot [ 2 ] = { 0.5f, 0.5f };
+
+	for ( int64_t i = first; i <= last; i++ ) {
+
+		float age = static_cast < float > ( now - static_cast < double > ( i ) / static_cast < double > ( rate ) );
+
+		if ( age < 0.0f || age >= life )
+			continue;
+
+		stock::random_state dice = stock::random_seeded ( stock::lookup_mix ( made.key ^ ( static_cast < uint64_t > ( i ) * 0x9E3779B97F4A7C15ull ) ) );
+		float tilt = cone * stock::sqrt ( stock::random_unit ( dice ) );
+		float around = 2.0f * stock::pi_float * stock::random_unit ( dice );
+		float pace = made.numbers [ 4 ] * stock::random_between ( dice, 0.8f, 1.2f );
+		stock::vector3 heading = up * stock::cos ( tilt ) + ( side * stock::cos ( around ) + other * stock::sin ( around ) ) * stock::sin ( tilt );
+		float share = age / life;
+		float size = made.numbers [ 0 ] + ( made.numbers [ 1 ] - made.numbers [ 0 ] ) * share;
+		world::placed_transform spot;
+		graphics::mesh_item item;
+
+		spot.position = { made.placed.position.x + static_cast < double > ( heading.x * pace * age ), made.placed.position.y + static_cast < double > ( heading.y * pace * age - 0.5f * made.numbers [ 6 ] * age * age ), made.placed.position.z + static_cast < double > ( heading.z * pace * age ) };
+
+		for ( int32_t c = 0; c < 4; c++ )
+			item.color [ c ] = made.start [ c ] + ( made.end [ c ] - made.start [ c ] ) * share;
+
+		if ( made.blend == TYPES_PARTICLES_ADD ) {
+
+			for ( int32_t c = 0; c < 3; c++ ) {
+
+				item.glow [ c ] = item.color [ c ];
+				item.color [ c ] = 0.0f;
+
+			}
+
+		}
+
+		const float sizes [ 2 ] = { size, size };
+
+		item.shape = graphics::solid::CARD;
+		item.picture = made.picture;
+		item.round = made.picture.empty ( );
+		item.blend = made.blend == TYPES_PARTICLES_ADD ? MESH_BLEND_ADD : MESH_BLEND_ALPHA;
+		item.casts = false;
+		item.rough = 0.9f;
+		drawing_sprite_place ( spot, origin, forward, TYPES_SPRITE_CAMERA, sizes, pivot, item );
+		out.push ( item );
+
+	}
+
+}
+
+void play::drawing_sprite_place (const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item ) {
 
 	stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
 	stock::vector3 upward = stock::rotate ( placed.rotation, { 0.0f, 1.0f, 0.0f } );
