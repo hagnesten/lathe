@@ -327,8 +327,10 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 				values_line.add ( ui.editing );
 			else if ( whole )
 				values_line.number ( static_cast < int64_t > ( stock::round ( changed ) ) );
-			else
+			else if ( done == NUMBER_DRAGGING || made.scrubbing )
 				values_line.real ( stock::round ( changed * 1000.0 ) / 1000.0 );
+			else
+				values_line.real ( changed );
 
 		}
 
