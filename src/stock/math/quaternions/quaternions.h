@@ -15,7 +15,27 @@ namespace stock {
 
 	};
 
-	quaternion operator * ( quaternion a, quaternion b );
+	constexpr quaternion operator * ( quaternion a, quaternion b ) {
+
+		return {
+
+			a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+			a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+			a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+			a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z
+
+		};
+
+	}
+
+	constexpr vector3 rotate ( quaternion q, vector3 v ) {
+
+		vector3 axis = { q.x, q.y, q.z };
+		vector3 twice = cross ( axis, v ) * 2.0f;
+
+		return v + twice * q.w + cross ( axis, twice );
+
+	}
 
 	float dot ( quaternion a, quaternion b );
 
@@ -26,8 +46,6 @@ namespace stock {
 	quaternion conjugate ( quaternion a );
 
 	quaternion inverse ( quaternion a );
-
-	vector3 rotate ( quaternion q, vector3 v );
 
 	quaternion axis_angle ( vector3 axis, float angle );
 

@@ -3,19 +3,6 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
-stock::quaternion stock::operator * ( quaternion a, quaternion b ) {
-
-	return {
-
-		a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
-		a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
-		a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
-		a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z
-
-	};
-
-}
-
 float stock::dot ( quaternion a, quaternion b ) {
 
 	return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
@@ -53,15 +40,6 @@ stock::quaternion stock::inverse ( quaternion a ) {
 		return quaternion ( );
 
 	return { -a.x / size, -a.y / size, -a.z / size, a.w / size };
-
-}
-
-stock::vector3 stock::rotate ( quaternion q, vector3 v ) {
-
-	vector3 axis = { q.x, q.y, q.z };
-	vector3 twice = cross ( axis, v ) * 2.0f;
-
-	return v + twice * q.w + cross ( axis, twice );
 
 }
 

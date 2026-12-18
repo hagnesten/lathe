@@ -1,0 +1,118 @@
+#include "physics/dynamics/bodies/bodies.h"
+#include "stock/math/scalar/scalar.h"
+
+void physics::bodies_mass ( body& one, const hull* solid, float given_mass ) {
+
+	one.mass = 0.0f;
+	one.inverse_mass = 0.0f;
+	one.local_center = { 0.0f, 0.0f, 0.0f };
+	one.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, 0.0f } );
+	one.reach = one.has_shape ? shapes_reach ( one.collider, solid, one.local_center ) : 0.0f;
+
+	if ( one.kind != body_kind::DYNAMIC )
+		return;
+
+	mass_facts facts;
+
+	if ( one.has_shape ) {
+
+		facts = shapes_mass ( one.collider, solid );
+
+	} else {
+
+		facts.mass = 1.0f;
+		facts.inertia = stock::diagonal ( { 0.4f, 0.4f, 0.4f } );
+
+	}
+
+	if ( given_mass > 0.0f && facts.mass > 0.0f ) {
+
+		facts.inertia = facts.inertia * ( given_mass / facts.mass );
+		facts.mass = given_mass;
+
+	}
+
+	if ( !( facts.mass > 0.0f ) ) {
+
+		facts.mass = 1.0f;
+		facts.inertia = stock::diagonal ( { 0.4f, 0.4f, 0.4f } );
+
+	}
+
+	stock::matrix3 inverse;
+
+	one.mass = facts.mass;
+	one.inverse_mass = 1.0f / facts.mass;
+	one.local_center = facts.center;
+
+	if ( stock::invert ( facts.inertia, inverse ) )
+		one.inverse_inertia = inverse;
+
+	one.reach = one.has_shape ? shapes_reach ( one.collider, solid, one.local_center ) : 0.0f;
+
+}
+
+void physics::bodies_place ( body& one, const pose& place ) {
+
+	one.place = place;
+	one.place.rotation = stock::normalize ( place.rotation );
+	one.center = pose_point ( one.place, one.local_center );
+
+}
+
+physics::pose physics::bodies_shape_pose ( const body& one ) {
+
+	return pose_multiply ( one.place, one.collider.offset );
+
+}
+
+stock::vector3 physics::bodies_linear_free ( uint32_t locks ) {
+
+	return { ( locks & BODIES_LOCK_X ) ? 0.0f : 1.0f, ( locks & BODIES_LOCK_Y ) ? 0.0f : 1.0f, ( locks & BODIES_LOCK_Z ) ? 0.0f : 1.0f };
+
+}
+
+stock::vector3 physics::bodies_angular_free ( uint32_t locks ) {
+
+	return { ( locks & BODIES_TURN_X ) ? 0.0f : 1.0f, ( locks & BODIES_TURN_Y ) ? 0.0f : 1.0f, ( locks & BODIES_TURN_Z ) ? 0.0f : 1.0f };
+
+}
+
+physics::motion physics::bodies_motion ( const body& one ) {
+
+	motion made;
+	stock::vector3 linear = bodies_linear_free ( one.locks );
+	stock::vector3 angular = bodies_angular_free ( one.locks );
+
+	made.velocity = one.kind == body_kind::DYNAMIC ? one.velocity * linear : one.velocity;
+	made.angular_velocity = one.kind == body_kind::DYNAMIC ? one.angular_velocity * angular : one.angular_velocity;
+	made.inverse_mass = linear * one.inverse_mass;
+	made.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, 0.0f } );
+
+	if ( one.kind == body_kind::DYNAMIC ) {
+
+		stock::matrix3 world = frames_rotate_inertia ( one.inverse_inertia, one.place.rotation );
+		stock::matrix3 keep = stock::diagonal ( angular );
+
+		made.inverse_inertia = keep * world * keep;
+
+	}
+
+	return made;
+
+}
+
+stock::vector3 physics::bodies_point_velocity ( const motion& one, stock::vector3 offset ) {
+
+	return one.velocity + stock::cross ( one.angular_velocity, offset );
+
+}
+
+void physics::bodies_apply ( motion& a, motion& b, stock::vector3 offset_a, stock::vector3 offset_b, stock::vector3 linear, stock::vector3 angular ) {
+
+	a.velocity = a.velocity - a.inverse_mass * linear;
+	a.angular_velocity = a.angular_velocity - a.inverse_inertia * ( stock::cross ( offset_a, linear ) + angular );
+	b.velocity = b.velocity + b.inverse_mass * linear;
+	b.angular_velocity = b.angular_velocity + b.inverse_inertia * ( stock::cross ( offset_b, linear ) + angular );
+
+}

@@ -3,66 +3,6 @@
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
-float stock::dot ( vector2 a, vector2 b ) {
-
-	return a.x * b.x + a.y * b.y;
-
-}
-
-float stock::dot ( vector3 a, vector3 b ) {
-
-	return a.x * b.x + a.y * b.y + a.z * b.z;
-
-}
-
-float stock::dot ( vector4 a, vector4 b ) {
-
-	return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
-
-}
-
-float stock::cross ( vector2 a, vector2 b ) {
-
-	return a.x * b.y - a.y * b.x;
-
-}
-
-stock::vector3 stock::cross ( vector3 a, vector3 b ) {
-
-	return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
-
-}
-
-float stock::length ( vector2 a ) {
-
-	return sqrt ( dot ( a, a ) );
-
-}
-
-float stock::length ( vector3 a ) {
-
-	return sqrt ( dot ( a, a ) );
-
-}
-
-float stock::length ( vector4 a ) {
-
-	return sqrt ( dot ( a, a ) );
-
-}
-
-float stock::length_squared ( vector2 a ) {
-
-	return dot ( a, a );
-
-}
-
-float stock::length_squared ( vector3 a ) {
-
-	return dot ( a, a );
-
-}
-
 float stock::distance ( vector2 a, vector2 b ) {
 
 	return length ( a - b );

@@ -2,18 +2,81 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 
-stock::vector3 stock::operator * ( const matrix3& m, vector3 v ) {
-
-	return m.columns [ 0 ] * v.x + m.columns [ 1 ] * v.y + m.columns [ 2 ] * v.z;
-
-}
-
 stock::matrix3 stock::operator * ( const matrix3& a, const matrix3& b ) {
 
 	matrix3 made;
 
 	for ( int32_t c = 0; c < 3; c++ )
 		made.columns [ c ] = a * b.columns [ c ];
+
+	return made;
+
+}
+
+stock::matrix3 stock::operator * ( const matrix3& m, float s ) {
+
+	matrix3 made;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		made.columns [ c ] = m.columns [ c ] * s;
+
+	return made;
+
+}
+
+stock::matrix3 stock::operator + ( const matrix3& a, const matrix3& b ) {
+
+	matrix3 made;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		made.columns [ c ] = a.columns [ c ] + b.columns [ c ];
+
+	return made;
+
+}
+
+stock::matrix3 stock::operator - ( const matrix3& a, const matrix3& b ) {
+
+	matrix3 made;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		made.columns [ c ] = a.columns [ c ] - b.columns [ c ];
+
+	return made;
+
+}
+
+stock::matrix3 stock::diagonal ( vector3 values ) {
+
+	matrix3 made;
+
+	made.columns [ 0 ] = { values.x, 0.0f, 0.0f };
+	made.columns [ 1 ] = { 0.0f, values.y, 0.0f };
+	made.columns [ 2 ] = { 0.0f, 0.0f, values.z };
+
+	return made;
+
+}
+
+stock::matrix3 stock::skew ( vector3 v ) {
+
+	matrix3 made;
+
+	made.columns [ 0 ] = { 0.0f, v.z, -v.y };
+	made.columns [ 1 ] = { -v.z, 0.0f, v.x };
+	made.columns [ 2 ] = { v.y, -v.x, 0.0f };
+
+	return made;
+
+}
+
+stock::matrix3 stock::outer ( vector3 a, vector3 b ) {
+
+	matrix3 made;
+
+	made.columns [ 0 ] = a * b.x;
+	made.columns [ 1 ] = a * b.y;
+	made.columns [ 2 ] = a * b.z;
 
 	return made;
 

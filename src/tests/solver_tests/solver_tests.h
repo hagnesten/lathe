@@ -1,0 +1,57 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "physics/dynamics/space/space.h"
+
+#define SOLVER_STEP ( 1.0f / 60.0f )
+#define SOLVER_SCENE_HASH 0x3FBC3CDB90189F1Full
+
+namespace tests {
+
+	int32_t solver_add ( physics::space& in, const physics::shape& form, physics::pose place, physics::body_kind kind );
+
+	int32_t solver_ground ( physics::space& in );
+
+	float solver_twist ( stock::quaternion turn );
+
+	void solver_run ( physics::space& in, int32_t ticks );
+
+	void solver_scene ( physics::space& in );
+
+	void solver_a_falling_ball_follows_gravity ( check& report );
+
+	void solver_a_box_stack_settles_and_sleeps ( check& report );
+
+	void solver_bounces_follow_restitution ( check& report );
+
+	void solver_friction_holds_and_slides_by_coulomb ( check& report );
+
+	void solver_ball_and_distance_joints_keep_their_length ( check& report );
+
+	void solver_hinges_stop_at_limits_and_turn_with_motors ( check& report );
+
+	void solver_sliders_and_fixed_joints_hold ( check& report );
+
+	void solver_springs_swing_at_their_frequency ( check& report );
+
+	void solver_islands_wake_when_touched ( check& report );
+
+	void solver_events_report_begin_and_end ( check& report );
+
+	void solver_layers_filter_collisions ( check& report );
+
+	void solver_planar_bodies_stay_in_their_plane ( check& report );
+
+	void solver_kinematic_platforms_carry_bodies ( check& report );
+
+	void solver_queries_respect_layers_and_sensors ( check& report );
+
+	void solver_same_scene_gives_same_bits ( check& report );
+
+	void solver_saved_contacts_resume_the_same_step ( check& report );
+
+	void solver_thousand_boxes_fall_within_budget ( check& report );
+
+	void solver_tests ( suite& into );
+
+}

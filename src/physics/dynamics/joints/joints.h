@@ -1,0 +1,127 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "stock/math/matrices/matrices.h"
+#include "physics/geometry/frames/frames.h"
+#include "physics/dynamics/bodies/bodies.h"
+
+namespace physics {
+
+	enum class joint_kind : uint8_t {
+
+		FIXED,
+		HINGE,
+		SLIDER,
+		BALL,
+		DISTANCE,
+		SPRING
+
+	};
+
+	struct joint_definition {
+
+		joint_kind kind = joint_kind::BALL;
+		int32_t a = -1;
+		int32_t b = -1;
+		stock::vector3 anchor;
+		stock::vector3 anchor_b;
+		stock::vector3 axis = { 0.0f, 1.0f, 0.0f };
+		bool limit = false;
+		float lower = 0.0f;
+		float upper = 0.0f;
+		bool motor = false;
+		float motor_speed = 0.0f;
+		float motor_most = 0.0f;
+		float length = -1.0f;
+		float hertz = 0.0f;
+		float damping = 0.0f;
+		bool collide = false;
+		uint64_t key = 0;
+
+	};
+
+	struct joint {
+
+		joint_kind kind = joint_kind::BALL;
+		bool alive = false;
+		uint64_t key = 0;
+		int32_t a = -1;
+		int32_t b = -1;
+		stock::vector3 local_anchor_a;
+		stock::vector3 local_anchor_b;
+		stock::quaternion frame_a;
+		stock::quaternion frame_b;
+		bool limit = false;
+		float lower = 0.0f;
+		float upper = 0.0f;
+		bool motor = false;
+		float motor_speed = 0.0f;
+		float motor_most = 0.0f;
+		float length = 0.0f;
+		float hertz = 0.0f;
+		float damping = 0.0f;
+		bool collide = false;
+		stock::vector3 linear_impulse;
+		stock::vector3 angular_impulse;
+		float side_impulse [ 2 ] = { };
+		float lower_impulse = 0.0f;
+		float upper_impulse = 0.0f;
+		float motor_impulse = 0.0f;
+		float axial_impulse = 0.0f;
+		float spring_impulse = 0.0f;
+		int32_t motion_a = BODIES_FIXED;
+		int32_t motion_b = BODIES_FIXED;
+		stock::vector3 anchor_a;
+		stock::vector3 anchor_b;
+		stock::vector3 delta_center;
+		stock::quaternion rotation_a;
+		stock::quaternion rotation_b;
+		softness soft;
+		softness spring_soft;
+
+	};
+
+	struct joint_frame {
+
+		stock::vector3 anchor_a;
+		stock::vector3 anchor_b;
+		stock::vector3 apart;
+		stock::quaternion frame_a;
+		stock::quaternion frame_b;
+		stock::vector3 axis;
+		stock::vector3 side [ 2 ];
+
+	};
+
+	void joints_prepare ( joint& one, const body& a, const body& b, softness soft, float step );
+
+	joint_frame joints_frame ( const joint& one, const stock::list < motion >& motions );
+
+	void joints_warm ( joint& one, stock::list < motion >& motions );
+
+	void joints_solve ( joint& one, stock::list < motion >& motions, float step, float inverse_step, bool use_bias );
+
+	float joints_twist ( stock::quaternion frame_a, stock::quaternion frame_b );
+
+	stock::matrix3 joints_safe_inverse ( const stock::matrix3& k );
+
+	void joints_solve_two ( float k00, float k01, float k11, float r0, float r1, float& out0, float& out1 );
+
+	void joints_point ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias );
+
+	void joints_weld ( joint& one, motion& a, motion& b, const joint_frame& now, bool use_bias );
+
+	void joints_hinge ( joint& one, motion& a, motion& b, const joint_frame& now, float step, float inverse_step, bool use_bias );
+
+	void joints_slider ( joint& one, motion& a, motion& b, const joint_frame& now, float step, float inverse_step, bool use_bias );
+
+	void joints_distance ( joint& one, motion& a, motion& b, const joint_frame& now, float inverse_step, bool use_bias );
+
+	float joints_limit ( float gap, float rate, float mass, float accumulated, softness soft, float inverse_step, bool use_bias, float& total );
+
+	float joints_row_mass ( const motion& a, const motion& b, stock::vector3 turn_a, stock::vector3 turn_b, stock::vector3 direction );
+
+}

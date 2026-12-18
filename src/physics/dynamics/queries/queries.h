@@ -1,0 +1,44 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/math/vectors/vectors.h"
+#include "physics/geometry/frames/frames.h"
+#include "physics/geometry/shapes/shapes.h"
+#include "physics/collision/casting/casting.h"
+#include "physics/dynamics/space/space.h"
+
+namespace physics {
+
+	struct query_filter {
+
+		uint32_t layers = 0xFFFFFFFFu;
+		bool sensors = false;
+		int32_t skip = SPACE_NONE;
+
+	};
+
+	struct query_hit {
+
+		bool hit = false;
+		int32_t body = SPACE_NONE;
+		uint64_t key = 0;
+		float fraction = 0.0f;
+		stock::vector3 point;
+		stock::vector3 normal;
+
+	};
+
+	bool queries_accepts ( const space& in, int32_t index, const query_filter& filter );
+
+	bool queries_better ( const query_hit& found, float fraction, uint64_t key );
+
+	bool queries_ray ( const space& in, stock::vector3 from, stock::vector3 to, const query_filter& filter, query_hit& out );
+
+	bool queries_cast ( const space& in, const shape& moving, const hull* moving_hull, const pose& start, stock::vector3 translation, const query_filter& filter, query_hit& out );
+
+	int32_t queries_overlap ( const space& in, const shape& probe, const hull* probe_hull, const pose& at, const query_filter& filter, stock::list < int32_t >& out );
+
+	bool queries_closest ( const space& in, stock::vector3 point, float reach, const query_filter& filter, query_hit& out );
+
+}

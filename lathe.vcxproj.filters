@@ -730,6 +730,54 @@
     <Filter Include="src\os\windows\window">
       <UniqueIdentifier>{ACFCCBE3-C9ED-A7FE-D827-16B7D7973053}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics">
+      <UniqueIdentifier>{E749EB9A-0E33-D619-CCDC-F0AF18B58739}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\collision">
+      <UniqueIdentifier>{E4436037-5152-88DD-3256-24AE4C3B8D74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\collision\casting">
+      <UniqueIdentifier>{F60AA6BA-E602-3C67-FD05-84A61720E243}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\collision\manifolds">
+      <UniqueIdentifier>{16CF3870-DBBF-D299-5A53-8C147C908137}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\collision\tree">
+      <UniqueIdentifier>{62297124-752D-403F-B567-ABF960563AF9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics">
+      <UniqueIdentifier>{7511B029-E335-5A1F-B1C8-60114EB70F56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\bodies">
+      <UniqueIdentifier>{2BC2D580-3473-D12C-E7B4-D9ECF9F57017}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\contacts">
+      <UniqueIdentifier>{8DB78DBB-0AD1-590C-3CC6-1D848EF2A31F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\joints">
+      <UniqueIdentifier>{140637F3-688D-ABD5-6970-0566C582A20C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\queries">
+      <UniqueIdentifier>{EDB807CB-ADB0-260E-FB81-4D70FCADE8F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\dynamics\space">
+      <UniqueIdentifier>{A2686825-FC35-D2D2-7B6C-A83FE4E2462A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\geometry">
+      <UniqueIdentifier>{A71E3E87-88A6-8D09-4698-4EBE0F5CD1BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\geometry\distance">
+      <UniqueIdentifier>{44A28208-8663-D759-DAF6-94111365C6B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\geometry\frames">
+      <UniqueIdentifier>{7AA32D63-6432-2372-520B-62257E5C262A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\geometry\hulls">
+      <UniqueIdentifier>{7F15209B-3202-C891-7E6A-632584FA0CC8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\geometry\shapes">
+      <UniqueIdentifier>{D2F7CE45-F383-23CD-803B-3FA7207AF516}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
@@ -1291,6 +1339,9 @@
     <Filter Include="src\tests\patterns_tests">
       <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\physics_tests">
+      <UniqueIdentifier>{E205C218-A283-8A2F-AEDE-DD52171AB1E5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
@@ -1362,6 +1413,9 @@
     </Filter>
     <Filter Include="src\tests\snapshots_tests">
       <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\solver_tests">
+      <UniqueIdentifier>{F8BC6B5C-DC9A-425D-8106-C9DD20865012}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
@@ -2136,6 +2190,42 @@
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\collision\casting\casting.cpp">
+      <Filter>src\physics\collision\casting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\collision\manifolds\manifolds.cpp">
+      <Filter>src\physics\collision\manifolds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\collision\tree\tree.cpp">
+      <Filter>src\physics\collision\tree</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\bodies\bodies.cpp">
+      <Filter>src\physics\dynamics\bodies</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\contacts\contacts.cpp">
+      <Filter>src\physics\dynamics\contacts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\joints\joints.cpp">
+      <Filter>src\physics\dynamics\joints</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\queries\queries.cpp">
+      <Filter>src\physics\dynamics\queries</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\dynamics\space\space.cpp">
+      <Filter>src\physics\dynamics\space</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\geometry\distance\distance.cpp">
+      <Filter>src\physics\geometry\distance</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\geometry\frames\frames.cpp">
+      <Filter>src\physics\geometry\frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\geometry\hulls\hulls.cpp">
+      <Filter>src\physics\geometry\hulls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\geometry\shapes\shapes.cpp">
+      <Filter>src\physics\geometry\shapes</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\animating\animating.cpp">
       <Filter>src\play\animating</Filter>
     </ClCompile>
@@ -2595,6 +2685,9 @@
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
       <Filter>src\tests\patterns_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\physics_tests\physics_tests.cpp">
+      <Filter>src\tests\physics_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
     </ClCompile>
@@ -2666,6 +2759,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
       <Filter>src\tests\snapshots_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\solver_tests\solver_tests.cpp">
+      <Filter>src\tests\solver_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
@@ -3482,6 +3578,42 @@
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\collision\casting\casting.h">
+      <Filter>src\physics\collision\casting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\collision\manifolds\manifolds.h">
+      <Filter>src\physics\collision\manifolds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\collision\tree\tree.h">
+      <Filter>src\physics\collision\tree</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\bodies\bodies.h">
+      <Filter>src\physics\dynamics\bodies</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\contacts\contacts.h">
+      <Filter>src\physics\dynamics\contacts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\joints\joints.h">
+      <Filter>src\physics\dynamics\joints</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\queries\queries.h">
+      <Filter>src\physics\dynamics\queries</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\dynamics\space\space.h">
+      <Filter>src\physics\dynamics\space</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\geometry\distance\distance.h">
+      <Filter>src\physics\geometry\distance</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\geometry\frames\frames.h">
+      <Filter>src\physics\geometry\frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\geometry\hulls\hulls.h">
+      <Filter>src\physics\geometry\hulls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\geometry\shapes\shapes.h">
+      <Filter>src\physics\geometry\shapes</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\animating\animating.h">
       <Filter>src\play\animating</Filter>
     </ClInclude>
@@ -3977,6 +4109,9 @@
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
       <Filter>src\tests\patterns_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\physics_tests\physics_tests.h">
+      <Filter>src\tests\physics_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
     </ClInclude>
@@ -4048,6 +4183,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
       <Filter>src\tests\snapshots_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\solver_tests\solver_tests.h">
+      <Filter>src\tests\solver_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>

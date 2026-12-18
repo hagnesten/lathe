@@ -196,25 +196,65 @@ namespace stock {
 
 	}
 
-	float dot ( vector2 a, vector2 b );
+	constexpr float dot ( vector2 a, vector2 b ) {
 
-	float dot ( vector3 a, vector3 b );
+		return a.x * b.x + a.y * b.y;
 
-	float dot ( vector4 a, vector4 b );
+	}
 
-	float cross ( vector2 a, vector2 b );
+	constexpr float dot ( vector3 a, vector3 b ) {
 
-	vector3 cross ( vector3 a, vector3 b );
+		return a.x * b.x + a.y * b.y + a.z * b.z;
 
-	float length ( vector2 a );
+	}
 
-	float length ( vector3 a );
+	constexpr float dot ( vector4 a, vector4 b ) {
 
-	float length ( vector4 a );
+		return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 
-	float length_squared ( vector2 a );
+	}
 
-	float length_squared ( vector3 a );
+	constexpr float cross ( vector2 a, vector2 b ) {
+
+		return a.x * b.y - a.y * b.x;
+
+	}
+
+	constexpr vector3 cross ( vector3 a, vector3 b ) {
+
+		return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
+
+	}
+
+	inline float length ( vector2 a ) {
+
+		return __builtin_sqrtf ( dot ( a, a ) );
+
+	}
+
+	inline float length ( vector3 a ) {
+
+		return __builtin_sqrtf ( dot ( a, a ) );
+
+	}
+
+	inline float length ( vector4 a ) {
+
+		return __builtin_sqrtf ( dot ( a, a ) );
+
+	}
+
+	constexpr float length_squared ( vector2 a ) {
+
+		return dot ( a, a );
+
+	}
+
+	constexpr float length_squared ( vector3 a ) {
+
+		return dot ( a, a );
+
+	}
 
 	float distance ( vector2 a, vector2 b );
 

@@ -17,9 +17,25 @@ namespace stock {
 
 	};
 
-	vector3 operator * ( const matrix3& m, vector3 v );
+	constexpr vector3 operator * ( const matrix3& m, vector3 v ) {
+
+		return m.columns [ 0 ] * v.x + m.columns [ 1 ] * v.y + m.columns [ 2 ] * v.z;
+
+	}
 
 	matrix3 operator * ( const matrix3& a, const matrix3& b );
+
+	matrix3 operator * ( const matrix3& m, float s );
+
+	matrix3 operator + ( const matrix3& a, const matrix3& b );
+
+	matrix3 operator - ( const matrix3& a, const matrix3& b );
+
+	matrix3 diagonal ( vector3 values );
+
+	matrix3 skew ( vector3 v );
+
+	matrix3 outer ( vector3 a, vector3 b );
 
 	vector4 operator * ( const matrix4& m, vector4 v );
 

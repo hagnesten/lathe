@@ -52,6 +52,7 @@
 #include "tests/pad_hub_tests/pad_hub_tests.h"
 #include "tests/pads_tests/pads_tests.h"
 #include "tests/patterns_tests/patterns_tests.h"
+#include "tests/physics_tests/physics_tests.h"
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/playing_tests/playing_tests.h"
 #include "tests/png_tests/png_tests.h"
@@ -75,6 +76,7 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/snapshots_tests/snapshots_tests.h"
+#include "tests/solver_tests/solver_tests.h"
 #include "tests/sound_tests/sound_tests.h"
 #include "tests/space_tests/space_tests.h"
 #include "tests/spawn_tests/spawn_tests.h"
@@ -146,6 +148,7 @@ void tests::areas_add ( suite& into ) {
 	pad_hub_tests ( into );
 	pads_tests ( into );
 	patterns_tests ( into );
+	physics_tests ( into );
 	picture_tests ( into );
 	playing_tests ( into );
 	png_tests ( into );
@@ -169,6 +172,7 @@ void tests::areas_add ( suite& into ) {
 	shell_tests ( into );
 	ship_tests ( into );
 	snapshots_tests ( into );
+	solver_tests ( into );
 	sound_tests ( into );
 	space_tests ( into );
 	spawn_tests ( into );
