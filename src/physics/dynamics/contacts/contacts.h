@@ -27,9 +27,12 @@ namespace physics {
 
 		stock::vector3 anchor_a;
 		stock::vector3 anchor_b;
+		stock::vector3 turn_a [ 3 ];
+		stock::vector3 turn_b [ 3 ];
+		stock::vector3 spin_a [ 3 ];
+		stock::vector3 spin_b [ 3 ];
 		float base_separation = 0.0f;
-		float normal_mass = 0.0f;
-		float tangent_mass [ 2 ] = { };
+		float masses [ 3 ] = { };
 		float normal_impulse = 0.0f;
 		float tangent_impulse [ 2 ] = { };
 		float most_impulse = 0.0f;
@@ -42,8 +45,9 @@ namespace physics {
 		int32_t contact = -1;
 		int32_t a = BODIES_FIXED;
 		int32_t b = BODIES_FIXED;
-		stock::vector3 normal;
-		stock::vector3 tangents [ 2 ];
+		stock::vector3 directions [ 3 ];
+		stock::vector3 push_a [ 3 ];
+		stock::vector3 push_b [ 3 ];
 		float friction = 0.0f;
 		float restitution = 0.0f;
 		softness soft;
@@ -52,7 +56,7 @@ namespace physics {
 
 	};
 
-	float contacts_effective ( const motion& a, const motion& b, stock::vector3 offset_a, stock::vector3 offset_b, stock::vector3 direction );
+	float contacts_rate ( const contact_constraint& one, const contact_point_state& point, int32_t row, stock::vector3 velocity_a, stock::vector3 spin_a, stock::vector3 velocity_b, stock::vector3 spin_b );
 
 	void contacts_prepare ( const contact& from, int32_t index, const body& a, const body& b, const stock::list < motion >& motions, softness soft, contact_constraint& out );
 

@@ -1,13 +1,9 @@
 #include "physics/dynamics/contacts/contacts.h"
 #include "stock/math/scalar/scalar.h"
 
-float physics::contacts_effective ( const motion& a, const motion& b, stock::vector3 offset_a, stock::vector3 offset_b, stock::vector3 direction ) {
+float physics::contacts_rate ( const contact_constraint& one, const contact_point_state& point, int32_t row, stock::vector3 velocity_a, stock::vector3 spin_a, stock::vector3 velocity_b, stock::vector3 spin_b ) {
 
-	stock::vector3 turn_a = stock::cross ( offset_a, direction );
-	stock::vector3 turn_b = stock::cross ( offset_b, direction );
-	float k = stock::dot ( direction, a.inverse_mass * direction ) + stock::dot ( direction, b.inverse_mass * direction ) + stock::dot ( turn_a, a.inverse_inertia * turn_a ) + stock::dot ( turn_b, b.inverse_inertia * turn_b );
-
-	return k > 0.0f ? 1.0f / k : 0.0f;
+	return stock::dot ( one.directions [ row ], velocity_b - velocity_a ) + stock::dot ( point.turn_b [ row ], spin_b ) - stock::dot ( point.turn_a [ row ], spin_a );
 
 }
 
@@ -19,32 +15,47 @@ void physics::contacts_prepare ( const contact& from, int32_t index, const body&
 	out.contact = index;
 	out.a = a.motion;
 	out.b = b.motion;
-	out.normal = from.found.normal;
-	frames_tangents ( out.normal, out.tangents [ 0 ], out.tangents [ 1 ] );
+	out.directions [ 0 ] = from.found.normal;
+	frames_tangents ( out.directions [ 0 ], out.directions [ 1 ], out.directions [ 2 ] );
 	out.friction = from.friction;
 	out.restitution = from.restitution;
 	out.soft = soft;
 	out.count = from.found.count;
+
+	for ( int32_t d = 0; d < 3; d++ ) {
+
+		out.push_a [ d ] = first.inverse_mass * out.directions [ d ];
+		out.push_b [ d ] = second.inverse_mass * out.directions [ d ];
+
+	}
 
 	for ( int32_t k = 0; k < out.count; k++ ) {
 
 		const manifold_point& found = from.found.points [ k ];
 		contact_point_state& point = out.points [ k ];
 
-		point = contact_point_state ( );
 		point.anchor_a = found.point - a.center;
 		point.anchor_b = found.point - b.center;
-		point.base_separation = found.separation - stock::dot ( point.anchor_b - point.anchor_a, out.normal );
+		point.base_separation = found.separation - stock::dot ( point.anchor_b - point.anchor_a, out.directions [ 0 ] );
 		point.normal_impulse = found.normal_impulse;
 		point.tangent_impulse [ 0 ] = found.tangent_impulse [ 0 ];
 		point.tangent_impulse [ 1 ] = found.tangent_impulse [ 1 ];
-		point.normal_mass = contacts_effective ( first, second, point.anchor_a, point.anchor_b, out.normal );
-		point.tangent_mass [ 0 ] = contacts_effective ( first, second, point.anchor_a, point.anchor_b, out.tangents [ 0 ] );
-		point.tangent_mass [ 1 ] = contacts_effective ( first, second, point.anchor_a, point.anchor_b, out.tangents [ 1 ] );
+		point.most_impulse = 0.0f;
 
-		stock::vector3 relative = bodies_point_velocity ( second, point.anchor_b ) - bodies_point_velocity ( first, point.anchor_a );
+		for ( int32_t d = 0; d < 3; d++ ) {
 
-		point.relative_velocity = stock::dot ( out.normal, relative );
+			point.turn_a [ d ] = stock::cross ( point.anchor_a, out.directions [ d ] );
+			point.turn_b [ d ] = stock::cross ( point.anchor_b, out.directions [ d ] );
+			point.spin_a [ d ] = first.inverse_inertia * point.turn_a [ d ];
+			point.spin_b [ d ] = second.inverse_inertia * point.turn_b [ d ];
+
+			float k_row = stock::dot ( out.directions [ d ], out.push_a [ d ] ) + stock::dot ( out.directions [ d ], out.push_b [ d ] ) + stock::dot ( point.turn_a [ d ], point.spin_a [ d ] ) + stock::dot ( point.turn_b [ d ], point.spin_b [ d ] );
+
+			point.masses [ d ] = k_row > 0.0f ? 1.0f / k_row : 0.0f;
+
+		}
+
+		point.relative_velocity = contacts_rate ( out, point, 0, first.velocity, first.angular_velocity, second.velocity, second.angular_velocity );
 
 	}
 
@@ -54,15 +65,29 @@ void physics::contacts_warm ( contact_constraint& one, stock::list < motion >& m
 
 	motion& a = motions [ one.a ];
 	motion& b = motions [ one.b ];
+	stock::vector3 va = a.velocity;
+	stock::vector3 wa = a.angular_velocity;
+	stock::vector3 vb = b.velocity;
+	stock::vector3 wb = b.angular_velocity;
 
 	for ( int32_t k = 0; k < one.count; k++ ) {
 
 		const contact_point_state& point = one.points [ k ];
-		stock::vector3 push = one.normal * point.normal_impulse + one.tangents [ 0 ] * point.tangent_impulse [ 0 ] + one.tangents [ 1 ] * point.tangent_impulse [ 1 ];
+		float n = point.normal_impulse;
+		float t1 = point.tangent_impulse [ 0 ];
+		float t2 = point.tangent_impulse [ 1 ];
 
-		bodies_apply ( a, b, point.anchor_a, point.anchor_b, push, { 0.0f, 0.0f, 0.0f } );
+		va = va - ( one.push_a [ 0 ] * n + one.push_a [ 1 ] * t1 + one.push_a [ 2 ] * t2 );
+		wa = wa - ( point.spin_a [ 0 ] * n + point.spin_a [ 1 ] * t1 + point.spin_a [ 2 ] * t2 );
+		vb = vb + ( one.push_b [ 0 ] * n + one.push_b [ 1 ] * t1 + one.push_b [ 2 ] * t2 );
+		wb = wb + ( point.spin_b [ 0 ] * n + point.spin_b [ 1 ] * t1 + point.spin_b [ 2 ] * t2 );
 
 	}
+
+	a.velocity = va;
+	a.angular_velocity = wa;
+	b.velocity = vb;
+	b.angular_velocity = wb;
 
 }
 
@@ -70,15 +95,19 @@ void physics::contacts_solve ( contact_constraint& one, stock::list < motion >& 
 
 	motion& a = motions [ one.a ];
 	motion& b = motions [ one.b ];
+	stock::vector3 va = a.velocity;
+	stock::vector3 wa = a.angular_velocity;
+	stock::vector3 vb = b.velocity;
+	stock::vector3 wb = b.angular_velocity;
 	stock::vector3 moved = b.delta_position - a.delta_position;
-	stock::vector3 zero;
+	stock::vector3 normal = one.directions [ 0 ];
 
 	for ( int32_t k = 0; k < one.count; k++ ) {
 
 		contact_point_state& point = one.points [ k ];
 		stock::vector3 now_a = stock::rotate ( a.delta_rotation, point.anchor_a );
 		stock::vector3 now_b = stock::rotate ( b.delta_rotation, point.anchor_b );
-		float separation = stock::dot ( moved + now_b - now_a, one.normal ) + point.base_separation;
+		float separation = stock::dot ( moved + now_b - now_a, normal ) + point.base_separation;
 		float bias = 0.0f;
 		float mass_scale = 1.0f;
 		float impulse_scale = 0.0f;
@@ -95,24 +124,25 @@ void physics::contacts_solve ( contact_constraint& one, stock::list < motion >& 
 
 		}
 
-		stock::vector3 relative = bodies_point_velocity ( b, point.anchor_b ) - bodies_point_velocity ( a, point.anchor_a );
-		float along = stock::dot ( relative, one.normal );
-		float impulse = -point.normal_mass * mass_scale * ( along + bias ) - impulse_scale * point.normal_impulse;
+		float along = contacts_rate ( one, point, 0, va, wa, vb, wb );
+		float impulse = -point.masses [ 0 ] * mass_scale * ( along + bias ) - impulse_scale * point.normal_impulse;
 		float total = stock::max ( point.normal_impulse + impulse, 0.0f );
 
 		impulse = total - point.normal_impulse;
 		point.normal_impulse = total;
 		point.most_impulse = stock::max ( point.most_impulse, impulse );
-		bodies_apply ( a, b, point.anchor_a, point.anchor_b, one.normal * impulse, zero );
+		va = va - one.push_a [ 0 ] * impulse;
+		wa = wa - point.spin_a [ 0 ] * impulse;
+		vb = vb + one.push_b [ 0 ] * impulse;
+		wb = wb + point.spin_b [ 0 ] * impulse;
 
 	}
 
 	for ( int32_t k = 0; k < one.count; k++ ) {
 
 		contact_point_state& point = one.points [ k ];
-		stock::vector3 relative = bodies_point_velocity ( b, point.anchor_b ) - bodies_point_velocity ( a, point.anchor_a );
-		float first = point.tangent_impulse [ 0 ] - point.tangent_mass [ 0 ] * stock::dot ( relative, one.tangents [ 0 ] );
-		float second = point.tangent_impulse [ 1 ] - point.tangent_mass [ 1 ] * stock::dot ( relative, one.tangents [ 1 ] );
+		float first = point.tangent_impulse [ 0 ] - point.masses [ 1 ] * contacts_rate ( one, point, 1, va, wa, vb, wb );
+		float second = point.tangent_impulse [ 1 ] - point.masses [ 2 ] * contacts_rate ( one, point, 2, va, wa, vb, wb );
 		float limit = one.friction * point.normal_impulse;
 		float size = stock::sqrt ( first * first + second * second );
 
@@ -130,9 +160,17 @@ void physics::contacts_solve ( contact_constraint& one, stock::list < motion >& 
 
 		point.tangent_impulse [ 0 ] = first;
 		point.tangent_impulse [ 1 ] = second;
-		bodies_apply ( a, b, point.anchor_a, point.anchor_b, one.tangents [ 0 ] * change_first + one.tangents [ 1 ] * change_second, zero );
+		va = va - ( one.push_a [ 1 ] * change_first + one.push_a [ 2 ] * change_second );
+		wa = wa - ( point.spin_a [ 1 ] * change_first + point.spin_a [ 2 ] * change_second );
+		vb = vb + ( one.push_b [ 1 ] * change_first + one.push_b [ 2 ] * change_second );
+		wb = wb + ( point.spin_b [ 1 ] * change_first + point.spin_b [ 2 ] * change_second );
 
 	}
+
+	a.velocity = va;
+	a.angular_velocity = wa;
+	b.velocity = vb;
+	b.angular_velocity = wb;
 
 }
 
@@ -143,7 +181,10 @@ void physics::contacts_bounce ( contact_constraint& one, stock::list < motion >&
 
 	motion& a = motions [ one.a ];
 	motion& b = motions [ one.b ];
-	stock::vector3 zero;
+	stock::vector3 va = a.velocity;
+	stock::vector3 wa = a.angular_velocity;
+	stock::vector3 vb = b.velocity;
+	stock::vector3 wb = b.angular_velocity;
 
 	for ( int32_t k = 0; k < one.count; k++ ) {
 
@@ -152,17 +193,24 @@ void physics::contacts_bounce ( contact_constraint& one, stock::list < motion >&
 		if ( point.relative_velocity > -threshold || point.most_impulse == 0.0f )
 			continue;
 
-		stock::vector3 relative = bodies_point_velocity ( b, point.anchor_b ) - bodies_point_velocity ( a, point.anchor_a );
-		float along = stock::dot ( relative, one.normal );
-		float impulse = -point.normal_mass * ( along + one.restitution * point.relative_velocity );
+		float along = contacts_rate ( one, point, 0, va, wa, vb, wb );
+		float impulse = -point.masses [ 0 ] * ( along + one.restitution * point.relative_velocity );
 		float total = stock::max ( point.normal_impulse + impulse, 0.0f );
 
 		impulse = total - point.normal_impulse;
 		point.normal_impulse = total;
 		point.most_impulse = stock::max ( point.most_impulse, impulse );
-		bodies_apply ( a, b, point.anchor_a, point.anchor_b, one.normal * impulse, zero );
+		va = va - one.push_a [ 0 ] * impulse;
+		wa = wa - point.spin_a [ 0 ] * impulse;
+		vb = vb + one.push_b [ 0 ] * impulse;
+		wb = wb + point.spin_b [ 0 ] * impulse;
 
 	}
+
+	a.velocity = va;
+	a.angular_velocity = wa;
+	b.velocity = vb;
+	b.angular_velocity = wb;
 
 }
 
