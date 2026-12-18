@@ -7,6 +7,7 @@
 #include "image/png/png.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
+#include "os/window/window_input/window_input.h"
 #include "os/files/files/files.h"
 #include "os/process/console/console.h"
 #include "gpu/frames/frames.h"
@@ -226,6 +227,32 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
 
 				pointer.inside = false;
+
+			} else if ( got.kind == os::event_kind::TEXT ) {
+
+				const char* letters = os::event_text ( got );
+
+				if ( letters && static_cast < uint8_t > ( letters [ 0 ] ) >= 32 && letters [ 0 ] != 127 )
+					made.ui.keys.typed = stock::text ( stock::writer ( ).add ( made.ui.keys.typed ).add ( letters ).get ( ) );
+
+			} else if ( got.kind == os::event_kind::KEY_DOWN ) {
+
+				bool control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
+				gui::keyboard_state& keys = made.ui.keys;
+
+				keys.backspace = keys.backspace || got.pressed == os::key::BACKSPACE;
+				keys.erase = keys.erase || got.pressed == os::key::DELETE;
+				keys.enter = keys.enter || got.pressed == os::key::ENTER || got.pressed == os::key::NUMPAD_ENTER;
+				keys.escape = keys.escape || got.pressed == os::key::ESCAPE;
+				keys.left = keys.left || got.pressed == os::key::LEFT;
+				keys.right = keys.right || got.pressed == os::key::RIGHT;
+				keys.home = keys.home || got.pressed == os::key::HOME;
+				keys.end = keys.end || got.pressed == os::key::END;
+
+				if ( control && made.ui.focus == 0 && got.pressed == os::key::Z )
+					workshop::shell_act ( made, "edit_undo" );
+				else if ( control && made.ui.focus == 0 && got.pressed == os::key::Y )
+					workshop::shell_act ( made, "edit_redo" );
 
 			}
 

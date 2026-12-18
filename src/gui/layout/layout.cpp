@@ -29,7 +29,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 	float content_width = one.axis == node_axis::ROW ? main : cross;
 	float content_height = one.axis == node_axis::ROW ? cross : main;
 
-	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE ) {
+	if ( one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::FIELD ) {
 
 		float width = 0.0f;
 		float height = 0.0f;

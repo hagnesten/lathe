@@ -3,6 +3,7 @@
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
+#include "gui/widgets/field/field.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -250,11 +251,98 @@ void tests::gui_paints_on_the_reference ( check& report ) {
 
 }
 
+bool tests::gui_field_frame ( gui::context& ui, const gui::theme& look, const fonts::face* font, bool over, bool down, const gui::keyboard_state& keys, const char* shown, stock::text& out ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = over ? 40.0f : 300.0f;
+	pointer.y = over ? 14.0f : 150.0f;
+	pointer.down = down;
+	pointer.inside = true;
+	ui.keys = keys;
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::row ( ui, "holder" );
+
+	gui::size ( ui, holder, 200.0f, 0.0f );
+
+	bool committed = gui::text_field ( ui, "name", shown, out );
+
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return committed;
+
+}
+
+void tests::gui_fields_edit_and_commit ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::keyboard_state none;
+	stock::text out;
+
+	fonts::pixel_font_open ( bytes, font );
+	gui_field_frame ( ui, look, &font, false, false, none, "abc", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "abc", out );
+	gui_field_frame ( ui, look, &font, true, true, none, "abc", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "abc", out );
+	report.expect ( ui.focus != 0 && ui.editing == "abc" && ui.caret == 3, "a click focuses the field with its text and the caret at the end" );
+
+	auto step = [ & ] ( gui::keyboard_state keys ) {
+
+		return gui_field_frame ( ui, look, &font, true, false, keys, "abc", out );
+
+	};
+
+	gui::keyboard_state typed;
+	gui::keyboard_state left;
+	gui::keyboard_state back;
+	gui::keyboard_state home;
+	gui::keyboard_state wide;
+	gui::keyboard_state enter;
+
+	typed.typed = stock::text ( "d" );
+	left.left = true;
+	back.backspace = true;
+	home.home = true;
+	wide.typed = stock::text ( "\xC3\xA9" );
+	enter.enter = true;
+	step ( typed );
+	step ( left );
+	step ( back );
+	report.expect ( ui.editing == "abd" && ui.caret == 2, "typing, moving and erasing edit at the caret" );
+	step ( home );
+	step ( wide );
+	report.expect ( ui.editing == "\xC3\xA9" "abd" && ui.caret == 2, "a character of two bytes goes in whole" );
+	step ( back );
+	report.expect ( ui.editing == "abd" && ui.caret == 0, "and comes out whole" );
+	report.expect ( step ( enter ) && out == "abd" && ui.focus == 0, "enter commits the text and lets go of the field" );
+
+	gui::keyboard_state escape;
+
+	escape.escape = true;
+	gui_field_frame ( ui, look, &font, true, true, none, "abc", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "abc", out );
+	step ( typed );
+	out = stock::text ( "untouched" );
+	report.expect ( !step ( escape ) && ui.focus == 0 && out == "untouched", "escape lets go without committing" );
+
+	gui_field_frame ( ui, look, &font, true, true, none, "abc", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "abc", out );
+	step ( typed );
+	report.expect ( gui_field_frame ( ui, look, &font, false, true, none, "abc", out ) && out == "abcd", "clicking elsewhere commits what was typed" );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
 	into.add ( "gui_buttons_click_once", gui_buttons_click_once );
 	into.add ( "gui_ids_follow_keys", gui_ids_follow_keys );
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
+	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
 
 }

@@ -33,6 +33,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	gui::end ( ui );
 	shell_status ( made );
 	gui::nodes_end ( ui );
+	ui.keys = gui::keyboard_state ( );
 
 }
 

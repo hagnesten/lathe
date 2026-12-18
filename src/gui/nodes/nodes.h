@@ -18,7 +18,8 @@ namespace gui {
 		BOX,
 		TEXT,
 		BUTTON,
-		SELECTABLE
+		SELECTABLE,
+		FIELD
 
 	};
 
@@ -68,6 +69,8 @@ namespace gui {
 		bool hovered = false;
 		bool pressed = false;
 		bool selected = false;
+		bool focused = false;
+		int32_t caret = 0;
 
 	};
 
@@ -77,6 +80,10 @@ namespace gui {
 		const fonts::face* font = nullptr;
 		uint32_t face = NODES_FACE;
 		pointer_state pointer;
+		keyboard_state keys;
+		uint64_t focus = 0;
+		stock::text editing;
+		int32_t caret = 0;
 		bool was_down = false;
 		float width = 0.0f;
 		float height = 0.0f;

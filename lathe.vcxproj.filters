@@ -304,6 +304,9 @@
     <Filter Include="src\gui\widgets\button">
       <UniqueIdentifier>{31103F98-1520-6415-2A9F-877E0705B6FA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\widgets\field">
+      <UniqueIdentifier>{7D58B0A3-17AF-6077-BE33-FC05AFC43348}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\widgets\label">
       <UniqueIdentifier>{24AF6B68-3F72-4568-A2F3-C0DE7A144634}</UniqueIdentifier>
     </Filter>
@@ -1419,6 +1422,9 @@
     <ClCompile Include="src\gui\widgets\button\button.cpp">
       <Filter>src\gui\widgets\button</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\widgets\field\field.cpp">
+      <Filter>src\gui\widgets\field</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\widgets\label\label.cpp">
       <Filter>src\gui\widgets\label</Filter>
     </ClCompile>
@@ -2377,6 +2383,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\button\button.h">
       <Filter>src\gui\widgets\button</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\field\field.h">
+      <Filter>src\gui\widgets\field</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\label\label.h">
       <Filter>src\gui\widgets\label</Filter>

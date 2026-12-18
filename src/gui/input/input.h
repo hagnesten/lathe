@@ -1,8 +1,23 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
 
 namespace gui {
+
+	struct keyboard_state {
+
+		stock::text typed;
+		bool backspace = false;
+		bool erase = false;
+		bool enter = false;
+		bool escape = false;
+		bool left = false;
+		bool right = false;
+		bool home = false;
+		bool end = false;
+
+	};
 
 	struct pointer_state {
 

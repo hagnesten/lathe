@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 6 | 45 | 0 |
+| Editor: shell and views | 51 | 0 | 7 | 44 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 17 | 35 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 70 | 691 | 31 |
+| Total | 799 | 7 | 71 | 690 | 31 |
 
 ## Editor: shell and views
 
@@ -63,7 +63,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Project launcher | Unity Hub | Project Browser, Epic Games Launcher | Project hub with recent projects and templates (6.18) | Missing | |
 | Project templates | Project templates, Feature sets | Templates, custom templates | Templates in the project hub; any project can be saved as one (6.18) | Missing | |
 | Scene tree | Hierarchy window | Outliner | Hierarchy view (6.18). The scene's entities as a tree, selected by clicking ([manual](manual/workshop.md#the-editor-window)); dragging, renaming, search and context menus are missing | Partial | `shell_lists_and_inspects_the_scene` |
-| Property editing | Inspector window | Details panel | Inspector built from reflection (6.18) | Missing | |
+| Property editing | Inspector window | Details panel | Inspector built from reflection (6.18). Every component and field of the selected entity from its type record, each value edited in a field as one undoable step ([manual](manual/workshop.md#the-editor-window)); controls chosen from field attributes are missing | Partial | `shell_lists_and_inspects_the_scene`, `shell_inspector_edits_values` |
 | Editing many objects as a table | Multi-object editing in the Inspector | Property Matrix | The inspector edits a whole selection; a table mode with one row per object (6.18, new) | Missing | |
 | Asset browser | Project window | Content Browser, Content Drawer | Content browser with live thumbnails (6.18) | Missing | |
 | Asset filters and saved searches | Labels, saved search queries | Filters, Collections, Advanced Search Syntax | Content browser filters, labels, collections and a query syntax (6.18, new) | Missing | |

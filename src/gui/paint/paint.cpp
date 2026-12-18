@@ -1,5 +1,6 @@
 #include "gui/paint/paint.h"
 #include "fonts/text/layout/layout.h"
+#include "gui/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
 
 void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
@@ -20,6 +21,31 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
 		paint_words ( ui, one, paint, true );
+
+	} else if ( one.kind == node_kind::FIELD ) {
+
+		tone fill = one.focused ? tone::BACKGROUND : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
+		if ( one.focused )
+			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::ACCENT ) );
+
+		paint_words ( ui, one, paint, false );
+
+		if ( one.focused && ui.font ) {
+
+			float before = 0.0f;
+			float tall = 0.0f;
+			stock::text head = one.words.part ( 0, stock::min ( one.caret, one.words.size ( ) ) );
+
+			layout_text ( ui, head.get ( ), one.text_size, before, tall );
+
+			float x = one.x + one.padding + one.inset + before;
+
+			graphics::canvas_rectangle ( paint, x, one.y + look.space_small, 1.0f, one.height - look.space_small * 2.0f, style_color ( look, tone::TEXT ) );
+
+		}
 
 	} else if ( one.kind == node_kind::SELECTABLE ) {
 

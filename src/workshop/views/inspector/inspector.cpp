@@ -3,6 +3,7 @@
 #include "world/lines/lines.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
+#include "gui/widgets/field/field.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
 
@@ -27,6 +28,7 @@ void workshop::views_inspector ( shell& made ) {
 
 	const world::world& in = *made.doc->in;
 	stock::writer title;
+	stock::text pending;
 
 	title.add ( views_entity_name ( in, one ) ).add ( "   @" ).natural ( made.selected );
 	gui::label ( ui, title.get ( ) );
@@ -50,8 +52,38 @@ void workshop::views_inspector ( shell& made ) {
 			int32_t name = gui::label ( ui, field.name.get ( ), gui::tone::TEXT_DIM );
 
 			gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
-			gui::label ( ui, views_field_text ( in, field, cell + field.offset ).get ( ) );
+
+			stock::writer key;
+			stock::text edited;
+			stock::text shown = views_field_text ( in, field, cell + field.offset );
+
+			key.add ( record.name ).letter ( '.' ).add ( field.name );
+
+			int32_t place = ui.nodes.count ( );
+			bool committed = gui::text_field ( ui, key.get ( ), shown.get ( ), edited );
+
+			gui::grow ( ui, place, 1.0f );
 			gui::end ( ui );
+
+			if ( committed && !( edited == shown ) ) {
+
+				stock::writer line;
+
+				line.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=" ).add ( key.get ( ) ).add ( " values=\"" );
+
+				for ( int32_t i = 0; i < edited.size ( ); i++ ) {
+
+					if ( edited [ i ] == '"' || edited [ i ] == '\\' )
+						line.letter ( '\\' );
+
+					line.letter ( edited [ i ] );
+
+				}
+
+				line.letter ( '"' );
+				pending = stock::text ( line.get ( ), line.size ( ) );
+
+			}
 
 		}
 
@@ -60,6 +92,9 @@ void workshop::views_inspector ( shell& made ) {
 	}
 
 	gui::end ( ui );
+
+	if ( !pending.empty ( ) )
+		shell_act ( made, pending.get ( ) );
 
 }
 

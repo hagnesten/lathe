@@ -172,6 +172,11 @@ bool workshop::journal_set ( document& doc, uint64_t id, const char* path, const
 		else if ( world::world_has ( *doc.in, one, type ) )
 			world::world_remove ( *doc.in, one, type );
 
+		int32_t colon = why.find ( ": " );
+
+		if ( why.starts ( "line " ) && colon > 0 )
+			why = why.part ( colon + 2, why.size ( ) - colon - 2 );
+
 		return journal_fail ( doc, why.get ( ) );
 
 	}

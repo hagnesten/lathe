@@ -14,6 +14,8 @@ namespace tests {
 
 	void shell_buttons_run_actions ( check& report );
 
+	void shell_inspector_edits_values ( check& report );
+
 	void shell_tests ( suite& into );
 
 }

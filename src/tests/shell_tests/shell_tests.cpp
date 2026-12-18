@@ -74,7 +74,7 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	report.expect ( made.selected == root, "clicking a row selects its entity" );
 
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "health" ) && shell_node ( made, gui::node_kind::TEXT, "3.5" ) && shell_node ( made, gui::node_kind::TEXT, "amount" ), "the inspector shows its components with their fields and values" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "health" ) && shell_node ( made, gui::node_kind::FIELD, "3.5" ) && shell_node ( made, gui::node_kind::TEXT, "amount" ), "the inspector shows its components with their fields and values" );
 
 	bool inside = true;
 
@@ -124,9 +124,79 @@ void tests::shell_buttons_run_actions ( check& report ) {
 
 }
 
+void tests::shell_inspector_edits_values ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, one, "health.amount", "3.5" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* field = nullptr;
+
+	for ( const gui::node& node : made.ui.nodes )
+		if ( node.kind == gui::node_kind::FIELD && node.words == "3.5" )
+			field = &node;
+
+	if ( !report.expect ( field != nullptr, "the inspector shows the value in a field" ) )
+		return;
+
+	gui::node target = *field;
+
+	shell_frame_at ( made, &target, false );
+	shell_frame_at ( made, &target, true );
+	shell_frame_at ( made, &target, false );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_at ( made, &target, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( "7.25" );
+	shell_frame_at ( made, &target, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &target, false );
+	report.expect ( journal_text ( bench ).find ( "health.amount 7.25" ) >= 0 && bench.doc.steps.count ( ) == 3 && bench.doc.steps.back ( ).title == "Set field", "typing a value and pressing enter sets the field as one step" );
+
+	workshop::shell_act ( made, "edit_undo" );
+	shell_frame_at ( made, nullptr, false );
+
+	bool back = false;
+
+	for ( const gui::node& node : made.ui.nodes )
+		back = back || ( node.kind == gui::node_kind::FIELD && node.words == "3.5" );
+
+	report.expect ( back, "and undo shows the old value again" );
+
+	shell_frame_at ( made, &target, true );
+	shell_frame_at ( made, &target, false );
+	made.ui.keys.typed = stock::text ( "x" );
+	shell_frame_at ( made, &target, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &target, false );
+	report.expect ( bench.doc.steps.count ( ) == 3 && bench.doc.at == 2 && made.status == "tokens need space between them" && journal_text ( bench ).find ( "health.amount 3.5" ) >= 0, "a value the field cannot take is refused, the value stays, and the reason is shown" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
 	into.add ( "shell_buttons_run_actions", shell_buttons_run_actions );
+	into.add ( "shell_inspector_edits_values", shell_inspector_edits_values );
 
 }
