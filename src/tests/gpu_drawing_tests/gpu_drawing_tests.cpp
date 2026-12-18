@@ -269,6 +269,14 @@ void tests::gpu_surface_presents_frames_to_a_hidden_window ( check& report ) {
 
 	}
 
+	if ( !window_able ( report ) ) {
+
+		gpu_end ( session );
+
+		return;
+
+	}
+
 	os::window* shown = os::window_open ( window_quiet ( 320, 200 ) );
 	os::window_native native = os::window_native_handle ( shown );
 	gpu::surface_desc desc;

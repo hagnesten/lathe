@@ -4,7 +4,19 @@
 #include "stock/strings/text/text.h"
 #include "gpu/vulkan/vulkan_device/vulkan_device.h"
 
+#define VULKAN_COPIED_IMAGES 2
+
 namespace gpu {
+
+	bool vulkan_surfaces_copied ( );
+
+	bool vulkan_copies_build ( vulkan_device_state& state, vulkan_surface_object& surface, surface_images& images, stock::text& reason );
+
+	void* vulkan_copies_make ( vulkan_device_state& state, const surface_desc& desc, surface_images& images, stock::text& reason );
+
+	void vulkan_copy_out ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_surface_object& surface, vulkan_texture_object& image );
+
+	void vulkan_copies_show ( vulkan_device_state& state, vulkan_surface_object& surface );
 
 	bool vulkan_chain_build ( vulkan_device_state& state, vulkan_surface_object& surface, surface_images& images, stock::text& reason );
 

@@ -121,6 +121,9 @@ namespace gpu {
 		uint32_t width = 0;
 		uint32_t height = 0;
 		uint32_t mode = 0;
+		bool copied = false;
+		vulkan_buffer_object* readback = nullptr;
+		uint8_t* readback_bytes = nullptr;
 
 	};
 

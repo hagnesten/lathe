@@ -8,7 +8,7 @@ No runtime library, no standard headers and no third-party code: memory, contain
 
 ## State
 
-Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests, opens windows and draws with Vulkan, without sound so far.
+Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests, opens windows and draws into them with Vulkan, without sound so far.
 
 | Part | State |
 | --- | --- |
@@ -18,7 +18,8 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | Windows on Linux through the X11 wire protocol: open, move, resize, title, full screen, keyboard, mouse, focus, close, cursors, pictures put into the window | Working, tested |
 | Vulkan on Linux: the system loader starts Lathe with libvulkan.so.1 loaded, and Lathe reads the loader's list of libraries to find it; Lathe itself still calls no C library function | Working, tested |
 | Game code on Linux: clang and ld.lld found on PATH, modules built as ELF shared objects and mapped by Lathe's own loader, live reload, and `lathe ship` making a Linux folder | Working, tested |
-| Sound devices, gamepads and presenting Vulkan frames to windows on Linux | Not yet |
+| Vulkan frames in X11 windows: each frame is copied out of the GPU and put into the window, because a Vulkan surface for X11 needs libxcb | Working, tested |
+| Sound devices and gamepads on Linux | Not yet |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |

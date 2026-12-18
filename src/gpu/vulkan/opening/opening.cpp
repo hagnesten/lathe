@@ -1,4 +1,5 @@
 #include "gpu/vulkan/opening/opening.h"
+#include "gpu/vulkan/surfaces/surfaces.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -453,8 +454,8 @@ void gpu::vulkan_features_fill ( const vulkan_candidate& from, const vulkan_inst
 	into.bindless = twelve.runtime_descriptor_array != 0 && twelve.binding_partially_bound != 0 && twelve.binding_variable_descriptor_count != 0 && twelve.shader_sampled_image_array_non_uniform_indexing != 0 && twelve.binding_sampled_image_update_after_bind != 0 && twelve.binding_storage_buffer_update_after_bind != 0;
 	into.buffer_addresses = twelve.buffer_device_address != 0;
 	into.timestamps = from.properties.limits.timestamp_compute_and_graphics != 0 && from.timestamp_bits > 0;
-	into.surfaces = instance_has.surface && instance_has.win32_surface && from.swapchain;
-	into.hdr = into.surfaces && instance_has.color_spaces && from.hdr_metadata;
+	into.surfaces = vulkan_surfaces_copied ( ) || ( instance_has.surface && instance_has.win32_surface && from.swapchain );
+	into.hdr = into.surfaces && !vulkan_surfaces_copied ( ) && instance_has.color_spaces && from.hdr_metadata;
 	into.names = instance_has.names;
 
 }

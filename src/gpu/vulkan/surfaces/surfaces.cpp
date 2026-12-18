@@ -1,9 +1,153 @@
 #include "gpu/vulkan/surfaces/surfaces.h"
 #include "gpu/vulkan/submit/submit.h"
 #include "gpu/vulkan/objects/objects.h"
+#include "os/process/machine/machine.h"
+#include "os/window/window/window.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/writer/writer.h"
+
+bool gpu::vulkan_surfaces_copied ( ) {
+
+	return os::system_now ( ) != os::system_kind::WINDOWS;
+
+}
+
+bool gpu::vulkan_copies_build ( vulkan_device_state& state, vulkan_surface_object& surface, surface_images& images, stock::text& reason ) {
+
+	os::window* shown = os::window_from_handle ( surface.desc.window );
+
+	images = surface_images ( );
+	state.opened->calls.device_wait ( state.opened->calls.device );
+	vulkan_chain_release ( state, surface, false );
+
+	if ( !shown ) {
+
+		reason = stock::text ( "the window is not open" );
+
+		return false;
+
+	}
+
+	if ( shown->minimized || shown->width <= 0 || shown->height <= 0 )
+		return true;
+
+	texture_desc wanted;
+	buffer_desc copy;
+
+	wanted.pixels = format::BGRA8_UNORM;
+	wanted.width = shown->width;
+	wanted.height = shown->height;
+	wanted.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_SOURCE | GPU_TEXTURE_COPY_TARGET;
+	copy.size = static_cast < int64_t > ( shown->width ) * shown->height * 4;
+	copy.uses = GPU_BUFFER_COPY_TARGET;
+	copy.memory = memory_kind::READBACK;
+	surface.readback = static_cast < vulkan_buffer_object* > ( vulkan_buffer_make ( &state, copy, "surface copy", surface.readback_bytes ) );
+
+	bool made = surface.readback && surface.readback_bytes;
+
+	for ( int32_t i = 0; made && i < VULKAN_COPIED_IMAGES; i++ ) {
+
+		surface.images [ i ] = static_cast < vulkan_texture_object* > ( vulkan_texture_make ( &state, wanted, "surface image" ) );
+		images.objects [ i ] = surface.images [ i ];
+		made = surface.images [ i ] != nullptr;
+
+	}
+
+	if ( !made ) {
+
+		for ( int32_t i = 0; i < VULKAN_COPIED_IMAGES; i++ )
+			vulkan_texture_drop ( &state, surface.images [ i ] );
+
+		vulkan_chain_release ( state, surface, false );
+		images = surface_images ( );
+		reason = stock::text ( "the pictures for the window could not be made" );
+
+		return false;
+
+	}
+
+	surface.count = VULKAN_COPIED_IMAGES;
+	surface.format = VULKAN_FORMAT_B8G8R8A8_UNORM;
+	surface.color_space = VULKAN_COLOR_SPACE_SRGB;
+	surface.width = static_cast < uint32_t > ( shown->width );
+	surface.height = static_cast < uint32_t > ( shown->height );
+	surface.mode = VULKAN_PRESENT_FIFO;
+	surface.turn = 0;
+	images.count = VULKAN_COPIED_IMAGES;
+	images.width = shown->width;
+	images.height = shown->height;
+	images.pixels = format::BGRA8_UNORM;
+	images.mode = present_mode::SYNC;
+	images.hdr = false;
+
+	return true;
+
+}
+
+void* gpu::vulkan_copies_make ( vulkan_device_state& state, const surface_desc& desc, surface_images& images, stock::text& reason ) {
+
+	if ( !os::window_from_handle ( desc.window ) ) {
+
+		reason = stock::text ( "the window is not one of this program's open windows" );
+
+		return nullptr;
+
+	}
+
+	if ( !vulkan_format_usable ( &state, format::BGRA8_UNORM, GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_COPY_SOURCE ) ) {
+
+		reason = stock::text ( "this device cannot draw the BGRA pictures a window shows" );
+
+		return nullptr;
+
+	}
+
+	vulkan_surface_object* made = stock::construct < vulkan_surface_object > ( stock::allocate ( sizeof ( vulkan_surface_object ), stock::memory_tag::GPU ) );
+
+	made->desc = desc;
+	made->desc.name = nullptr;
+	made->copied = true;
+
+	if ( !vulkan_copies_build ( state, *made, images, reason ) ) {
+
+		vulkan_surface_drop ( &state, made );
+
+		return nullptr;
+
+	}
+
+	return made;
+
+}
+
+void gpu::vulkan_copy_out ( vulkan_device_state& state, vulkan_command_buffer list, vulkan_surface_object& surface, vulkan_texture_object& image ) {
+
+	vulkan_buffer_image_copy copy;
+
+	copy.row_length = surface.width;
+	copy.image_height = surface.height;
+	copy.image.aspects = VULKAN_ASPECT_COLOR;
+	copy.image.layers = 1;
+	copy.image_extent.width = surface.width;
+	copy.image_extent.height = surface.height;
+	copy.image_extent.depth = 1;
+	vulkan_texture_use ( state, list, image, VULKAN_LAYOUT_TRANSFER_SOURCE, VULKAN_STAGE_TRANSFER, VULKAN_ACCESS_TRANSFER_READ );
+	state.opened->calls.command_copy_image_to_buffer ( list, image.image, VULKAN_LAYOUT_TRANSFER_SOURCE, surface.readback->handle, 1, &copy );
+
+}
+
+void gpu::vulkan_copies_show ( vulkan_device_state& state, vulkan_surface_object& surface ) {
+
+	os::window* shown = os::window_from_handle ( surface.desc.window );
+
+	if ( !shown || !surface.readback_bytes )
+		return;
+
+	vulkan_buffer_invalidate ( &state, surface.readback, 0, static_cast < int64_t > ( surface.width ) * surface.height * 4 );
+	os::window_present ( shown, reinterpret_cast < const uint32_t* > ( surface.readback_bytes ), static_cast < int32_t > ( surface.width ), static_cast < int32_t > ( surface.height ) );
+
+}
 
 bool gpu::vulkan_chain_build ( vulkan_device_state& state, vulkan_surface_object& surface, surface_images& images, stock::text& reason ) {
 
@@ -229,7 +373,12 @@ void gpu::vulkan_chain_release ( vulkan_device_state& state, vulkan_surface_obje
 	if ( surface.chain )
 		calls.destroy_swapchain ( calls.device, surface.chain, nullptr );
 
+	if ( surface.readback )
+		vulkan_buffer_drop ( &state, surface.readback );
+
 	surface.chain = nullptr;
+	surface.readback = nullptr;
+	surface.readback_bytes = nullptr;
 	surface.count = 0;
 
 }
@@ -238,6 +387,9 @@ void* gpu::vulkan_surface_make ( void* native, const surface_desc& desc, surface
 
 	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
 	vulkan_calls& calls = state.opened->calls;
+
+	if ( vulkan_surfaces_copied ( ) )
+		return vulkan_copies_make ( state, desc, images, reason );
 
 	if ( !state.opened->swapchain || !calls.create_win32_surface || !calls.create_swapchain ) {
 
@@ -301,7 +453,10 @@ void gpu::vulkan_surface_drop ( void* native, void* object ) {
 
 	state.opened->calls.device_wait ( state.opened->calls.device );
 	vulkan_chain_release ( state, *dropped, true );
-	state.opened->calls.destroy_surface ( state.opened->calls.instance, dropped->surface, nullptr );
+
+	if ( dropped->surface )
+		state.opened->calls.destroy_surface ( state.opened->calls.instance, dropped->surface, nullptr );
+
 	stock::destruct ( dropped );
 	stock::release ( dropped );
 
@@ -316,6 +471,31 @@ int32_t gpu::vulkan_surface_acquire ( void* native, void* object, surface_images
 	stock::text reason;
 
 	remade = false;
+
+	if ( surface.copied ) {
+
+		os::window* shown = os::window_from_handle ( surface.desc.window );
+
+		if ( !shown || shown->minimized || shown->width <= 0 || shown->height <= 0 )
+			return -1;
+
+		if ( surface.count == 0 || static_cast < uint32_t > ( shown->width ) != surface.width || static_cast < uint32_t > ( shown->height ) != surface.height ) {
+
+			if ( !vulkan_copies_build ( state, surface, images, reason ) || surface.count == 0 )
+				return -1;
+
+			remade = true;
+
+		}
+
+		int32_t index = surface.turn;
+
+		surface.turn = ( surface.turn + 1 ) % surface.count;
+
+		return index;
+
+	}
+
 	calls.surface_capabilities ( calls.physical, surface.surface, &abilities );
 
 	if ( abilities.extent_now.width == 0 || abilities.extent_now.height == 0 )
@@ -383,22 +563,37 @@ void gpu::vulkan_surfaces_present ( void* native, void* const* objects, const in
 	vulkan_semaphore waits [ 16 ];
 	vulkan_swapchain chains [ 16 ];
 	uint32_t images [ 16 ] = { };
+	int32_t chained = 0;
+	bool copied = false;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		vulkan_surface_object& surface = *static_cast < vulkan_surface_object* > ( objects [ i ] );
 		vulkan_texture_object& image = *surface.images [ indices [ i ] ];
 
+		if ( surface.copied ) {
+
+			vulkan_copy_out ( state, list, surface, image );
+			copied = true;
+
+			continue;
+
+		}
+
 		vulkan_texture_use ( state, list, image, VULKAN_LAYOUT_PRESENT, VULKAN_STAGE_ALL_COMMANDS, VULKAN_ACCESS_NONE );
 		image.stages = VULKAN_STAGE_NONE;
 		image.access = VULKAN_ACCESS_NONE;
-		signals [ i ].semaphore = surface.presented [ indices [ i ] ];
-		signals [ i ].stages = VULKAN_STAGE_ALL_COMMANDS;
-		waits [ i ] = surface.presented [ indices [ i ] ];
-		chains [ i ] = surface.chain;
-		images [ i ] = static_cast < uint32_t > ( indices [ i ] );
+		signals [ chained ].semaphore = surface.presented [ indices [ i ] ];
+		signals [ chained ].stages = VULKAN_STAGE_ALL_COMMANDS;
+		waits [ chained ] = surface.presented [ indices [ i ] ];
+		chains [ chained ] = surface.chain;
+		images [ chained ] = static_cast < uint32_t > ( indices [ i ] );
+		chained++;
 
 	}
+
+	if ( copied )
+		vulkan_memory_fence ( state, list, VULKAN_STAGE_TRANSFER, VULKAN_ACCESS_TRANSFER_WRITE, VULKAN_STAGE_HOST, VULKAN_ACCESS_HOST_READ );
 
 	calls.end_command_buffer ( list );
 
@@ -407,9 +602,9 @@ void gpu::vulkan_surfaces_present ( void* native, void* const* objects, const in
 	vulkan_submit_info submit;
 
 	command.commands = list;
-	signals [ count ].semaphore = state.timeline;
-	signals [ count ].value = ++state.submitted;
-	signals [ count ].stages = VULKAN_STAGE_ALL_COMMANDS;
+	signals [ chained ].semaphore = state.timeline;
+	signals [ chained ].value = ++state.submitted;
+	signals [ chained ].stages = VULKAN_STAGE_ALL_COMMANDS;
 	gate.semaphore = state.timeline;
 	gate.value = state.gate;
 	gate.stages = VULKAN_STAGE_ALL_COMMANDS;
@@ -417,20 +612,35 @@ void gpu::vulkan_surfaces_present ( void* native, void* const* objects, const in
 	submit.waits = &gate;
 	submit.command_count = 1;
 	submit.commands = &command;
-	submit.signal_count = static_cast < uint32_t > ( count + 1 );
+	submit.signal_count = static_cast < uint32_t > ( chained + 1 );
 	submit.signals = signals;
 	calls.queue_submit ( state.opened->queue, 1, &submit, nullptr );
 
-	vulkan_present_info present;
+	if ( chained > 0 ) {
 
-	present.wait_count = static_cast < uint32_t > ( count );
-	present.waits = waits;
-	present.swapchain_count = static_cast < uint32_t > ( count );
-	present.swapchains = chains;
-	present.image_indices = images;
-	calls.queue_present ( state.opened->queue, &present );
+		vulkan_present_info present;
 
-	for ( int32_t i = 0; i < count; i++ )
-		static_cast < vulkan_surface_object* > ( objects [ i ] )->images [ indices [ i ] ]->layout = VULKAN_LAYOUT_UNDEFINED;
+		present.wait_count = static_cast < uint32_t > ( chained );
+		present.waits = waits;
+		present.swapchain_count = static_cast < uint32_t > ( chained );
+		present.swapchains = chains;
+		present.image_indices = images;
+		calls.queue_present ( state.opened->queue, &present );
+
+	}
+
+	if ( copied )
+		vulkan_wait_for ( native, signals [ chained ].value, -1 );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		vulkan_surface_object& surface = *static_cast < vulkan_surface_object* > ( objects [ i ] );
+
+		if ( surface.copied )
+			vulkan_copies_show ( state, surface );
+		else
+			surface.images [ indices [ i ] ]->layout = VULKAN_LAYOUT_UNDEFINED;
+
+	}
 
 }
