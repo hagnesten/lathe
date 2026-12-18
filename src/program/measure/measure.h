@@ -5,10 +5,24 @@
 
 #define MEASURE_SUM_COUNT 33554432
 #define MEASURE_ROUNDS 5
+#define MEASURE_MEMORY_THREADS 16
+#define MEASURE_MEMORY_RING 256
+#define MEASURE_MEMORY_STEPS 2000000
 
 namespace program {
 
+	struct measure_memory_hand {
+
+		int64_t steps = 0;
+		uint64_t random = 0;
+
+	};
+
 	int32_t measure ( const char* what );
+
+	void measure_memory ( stock::writer& out );
+
+	void measure_memory_run ( void* given );
 
 	void measure_jobs ( stock::writer& out );
 

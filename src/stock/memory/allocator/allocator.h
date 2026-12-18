@@ -9,6 +9,16 @@
 #define MEMORY_CHUNK_SIZE 1048576
 #define MEMORY_LARGE_STEP 65536
 #define MEMORY_LARGE_SLOT 0xFFFFFFFFu
+#define MEMORY_CACHE_BYTES 65536
+#define MEMORY_CACHE_MOST 64
+#define MEMORY_CACHE_LEAST 4
+#define MEMORY_COUNT_FLUSH 65536
+
+namespace os {
+
+	struct thread_block;
+
+}
 
 namespace stock {
 
@@ -59,6 +69,18 @@ namespace stock {
 	struct memory_open {
 
 		memory_open* next;
+		memory_open* next_batch;
+
+	};
+
+	struct memory_cache {
+
+		memory_open* open [ MEMORY_SLOT_COUNT ] = { };
+		int32_t held [ MEMORY_SLOT_COUNT ] = { };
+		memory_cache* next_cache = nullptr;
+		memory_cache* previous_cache = nullptr;
+		atomic < int64_t > bytes [ static_cast < int32_t > ( memory_tag::COUNT ) ];
+		atomic < int64_t > blocks [ static_cast < int32_t > ( memory_tag::COUNT ) ];
 
 	};
 
@@ -69,6 +91,10 @@ namespace stock {
 		spin fresh_lock;
 		uint8_t* fresh = nullptr;
 		int64_t fresh_left = 0;
+		atomic < int32_t > hooked;
+		atomic < int32_t > caches;
+		spin cache_lock;
+		memory_cache* cache_first = nullptr;
 		atomic < int64_t > bytes [ static_cast < int32_t > ( memory_tag::COUNT ) ];
 		atomic < int64_t > blocks [ static_cast < int32_t > ( memory_tag::COUNT ) ];
 		atomic < int64_t > most [ static_cast < int32_t > ( memory_tag::COUNT ) ];
@@ -82,6 +108,36 @@ namespace stock {
 	int64_t memory_slot_size ( int32_t slot );
 
 	void memory_count ( memory_tag tag, int64_t bytes, int64_t blocks );
+
+	void memory_count_in ( memory_cache* cache, memory_tag tag, int64_t bytes, int64_t blocks );
+
+	void memory_count_shared ( int32_t tag, int64_t bytes, int64_t blocks );
+
+	int64_t memory_pending_bytes ( int32_t tag );
+
+	int64_t memory_pending_blocks ( int32_t tag );
+
+	int32_t memory_cache_limit ( int32_t slot );
+
+	memory_cache* memory_cache_here ( );
+
+	void memory_cache_end ( os::thread_block& block );
+
+	int32_t memory_cache_held ( int32_t slot );
+
+	int32_t memory_caches ( );
+
+	int64_t memory_shared_blocks ( int32_t slot );
+
+	memory_open* memory_batch_take ( int32_t slot, int32_t wanted );
+
+	void memory_batch_give ( int32_t slot, memory_open* first );
+
+	memory_open* memory_fresh_take ( int32_t slot, int32_t wanted );
+
+	memory_open* memory_block_take ( int32_t slot );
+
+	void memory_block_give ( int32_t slot, memory_open* block );
 
 	void* allocate ( int64_t size, memory_tag tag = memory_tag::GENERAL );
 

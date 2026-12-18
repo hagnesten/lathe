@@ -469,6 +469,9 @@
     <Filter Include="src\tests\math_tools">
       <UniqueIdentifier>{ABE08AC7-FC2B-DBA2-5899-F6A18C790611}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\memory_tests">
+      <UniqueIdentifier>{E586556E-E443-86A5-1B26-997801B8E714}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\numbers_tests">
       <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
     </Filter>
@@ -830,6 +833,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\math_tools\math_tools.cpp">
       <Filter>src\tests\math_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
+      <Filter>src\tests\memory_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
       <Filter>src\tests\numbers_tests</Filter>
@@ -1243,6 +1249,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\math_tools\math_tools.h">
       <Filter>src\tests\math_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\memory_tests\memory_tests.h">
+      <Filter>src\tests\memory_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
       <Filter>src\tests\numbers_tests</Filter>

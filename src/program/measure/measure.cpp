@@ -20,6 +20,16 @@ int32_t program::measure ( const char* what ) {
 
 	}
 
+	if ( asked.empty ( ) || asked == "memory" ) {
+
+		if ( known )
+			out.add ( "\n" );
+
+		measure_memory ( out );
+		known = true;
+
+	}
+
 	if ( !known )
 		out.add ( "nothing to measure by that name\n" );
 
@@ -95,6 +105,71 @@ void program::measure_sum ( stock::writer& out, const uint32_t* numbers, bool mi
 		out.add ( size < 10 ? "   " : "  " ).number ( size ).add ( size == 1 ? " worker   " : " workers  " ).fixed ( static_cast < double > ( best ) / 1000000.0, 2 ).add ( " ms  " ).fixed ( static_cast < double > ( alone ) / static_cast < double > ( best ), 2 ).add ( "x  sum " ).number ( static_cast < int64_t > ( total ) ).add ( "\n" );
 
 	}
+
+}
+
+void program::measure_memory ( stock::writer& out ) {
+
+	const int32_t counts [ 2 ] = { 1, MEASURE_MEMORY_THREADS };
+
+	out.add ( "allocate and release, sizes 1 to 512 bytes, " ).number ( MEASURE_MEMORY_RING ).add ( " blocks alive per thread, best of 3\n" );
+
+	for ( int32_t threads : counts ) {
+
+		int64_t best = -1;
+
+		for ( int32_t round = 0; round < 3; round++ ) {
+
+			os::thread crew [ MEASURE_MEMORY_THREADS ];
+			measure_memory_hand hands [ MEASURE_MEMORY_THREADS ];
+			int64_t began = os::clock_now ( );
+
+			for ( int32_t i = 0; i < threads; i++ ) {
+
+				hands [ i ].steps = MEASURE_MEMORY_STEPS;
+				hands [ i ].random = 0x9E3779B97F4A7C15ull * static_cast < uint64_t > ( i + 1 );
+				crew [ i ].start ( measure_memory_run, &hands [ i ] );
+
+			}
+
+			for ( int32_t i = 0; i < threads; i++ )
+				crew [ i ].join ( );
+
+			int64_t taken = os::clock_now ( ) - began;
+
+			if ( best < 0 || taken < best )
+				best = taken;
+
+		}
+
+		double rate = static_cast < double > ( MEASURE_MEMORY_STEPS ) * threads / ( static_cast < double > ( best ) / 1000000000.0 );
+
+		out.add ( threads < 10 ? "   " : "  " ).number ( threads ).add ( threads == 1 ? " thread   " : " threads  " ).fixed ( rate / 1000000.0, 1 ).add ( " million per second\n" );
+
+	}
+
+}
+
+void program::measure_memory_run ( void* given ) {
+
+	measure_memory_hand& hand = *static_cast < measure_memory_hand* > ( given );
+	void* ring [ MEASURE_MEMORY_RING ] = { };
+
+	for ( int64_t step = 0; step < hand.steps; step++ ) {
+
+		int32_t at = static_cast < int32_t > ( step % MEASURE_MEMORY_RING );
+		int64_t size = 1 + static_cast < int64_t > ( jobs::pool_random ( hand.random ) % 512 );
+
+		stock::release ( ring [ at ] );
+		ring [ at ] = stock::allocate ( size, stock::memory_tag::GENERAL );
+
+		if ( ring [ at ] )
+			static_cast < uint8_t* > ( ring [ at ] ) [ 0 ] = static_cast < uint8_t > ( step );
+
+	}
+
+	for ( void* block : ring )
+		stock::release ( block );
 
 }
 

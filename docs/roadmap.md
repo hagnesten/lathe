@@ -24,6 +24,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | --- | --- |
 | Project files, build settings, startup without a runtime library | Done |
 | Memory: page source, general allocator, tags and counts | Done |
+| Memory: per-thread caches and counts | Done |
 | Lists, text, UTF-8 and UTF-16, writer | Done |
 | Console, clock, process, arguments | Done |
 | Child processes: arguments, pipes, time limits, kill on close | Done |

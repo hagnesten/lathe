@@ -132,6 +132,7 @@
     <ClCompile Include="src\tests\math_references\math_references.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
+    <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
@@ -271,6 +272,7 @@
     <ClInclude Include="src\tests\math_references\math_references.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
+    <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />

@@ -32,9 +32,13 @@
 | `memory_used ( tag )` | Bytes and blocks in use for a tag, and the most bytes it ever held. |
 | `memory_blocks ( )`, `memory_bytes ( )` | Totals over every tag. |
 
-Blocks up to 32 KB come from 40 size classes, each wasting at most a quarter of the block. A freed block goes back to its class and is the next one handed out. Larger blocks are taken from and returned to the system directly. Every call is safe from any thread.
+Blocks up to 32 KB come from 40 size classes, each wasting at most a quarter of the block. Larger blocks are taken from and returned to the system directly. Every call is safe from any thread.
 
-Every block carries a tag (`memory_tag::LIST`, `TEXT`, `TESTS` and so on) so use can be read per system.
+Each thread keeps its own short list of free blocks per size class, so most allocations and releases touch no lock and no memory shared with other threads. A thread fills its list from the shared lists in batches when it runs dry and gives half back when it holds more than its limit (64 KB worth of blocks per class, between 4 and 64 blocks). A block freed on another thread than the one that made it simply joins the freeing thread's list. When a thread ends, its lists go back to the shared ones.
+
+Every block carries a tag (`memory_tag::LIST`, `TEXT`, `TESTS` and so on) so use can be read per system. Counts are kept per thread too and moved to the shared totals once a thread's change for a tag passes 64 KB; `memory_used`, `memory_blocks` and `memory_bytes` add up the shared totals and every thread's part, so they are exact whenever the other threads are not allocating at that moment. The peak (`most_bytes`) is updated when parts are moved, so it can lag by up to 64 KB per thread.
+
+`lathe --measure memory` times allocate and release of 1 to 512 bytes with 256 blocks alive per thread. On the 16-thread development machine (Release): 73 million a second on one thread, 254 million on 16.
 
 ## Lists
 
