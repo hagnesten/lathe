@@ -1,0 +1,323 @@
+#include "tests/live_tests/live_tests.h"
+#include "tests/driver_tests/driver_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "code/live/checks/checks.h"
+#include "world/resources/resources.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void tests::live_count_ticks ( world::system_context& context ) {
+
+	( *static_cast < int32_t* > ( context.record->given ) )++;
+
+}
+
+bool tests::live_begin ( const char* test, live_bench& bench, world::world& game, world::schedule& plan, code::live_session& live, check& report ) {
+
+	if ( !driver_prepare ( test, bench.tools, bench.sdk, bench.root ) )
+		return false;
+
+	world::system_record counting;
+	code::build_result made;
+
+	live_write ( bench, "game/game.h", driver_header ( ) );
+	live_write ( bench, "game/game.cpp", driver_code ( false ) );
+	bench.asked.name = stock::text ( "game" );
+	bench.asked.sources.push ( stock::path_join ( bench.root, "game/game.h" ) );
+	bench.asked.sources.push ( stock::path_join ( bench.root, "game/game.cpp" ) );
+	bench.asked.folder = stock::path_join ( bench.root, "out" );
+	bench.asked.sdk = bench.sdk;
+	bench.asked.debug_info = false;
+	world::world_start ( game );
+	counting.name = stock::text ( "count_ticks" );
+	counting.run = live_count_ticks;
+	counting.given = &bench.ticks;
+	world::schedule_add ( plan, counting );
+	code::live_start ( live, game, plan );
+
+	if ( !report.expect ( code::live_add ( live, bench.tools, bench.asked, made ) == 0, live.problem.empty ( ) ? "the module builds and loads" : live.problem.get ( ) ) ) {
+
+		code::live_stop ( live );
+		os::folder_remove_tree ( bench.root );
+
+		return false;
+
+	}
+
+	int32_t mover = world::types_find ( game.types, "game::mover" );
+	int32_t position = world::types_find ( game.types, "position" );
+	const int32_t both [ 2 ] = { position, mover };
+	lathe::tick step;
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		bench.made [ i ] = world::world_create_with ( game, both, 2 );
+		stock::bytes_copy ( world::world_write ( game, bench.made [ i ], mover ) + 4, &i, 4 );
+
+	}
+
+	step.step = 0.5;
+	stock::bytes_copy ( world::resource_add ( game, world::types_find ( game.types, "tick" ) ), &step, sizeof ( lathe::tick ) );
+
+	return true;
+
+}
+
+double tests::live_x ( const world::world& game, world::entity which ) {
+
+	const uint8_t* cell = world::world_read ( game, which, world::types_find ( game.types, "position" ) );
+	double x = -1.0;
+
+	if ( cell )
+		stock::bytes_copy ( &x, cell, 8 );
+
+	return x;
+
+}
+
+int64_t tests::live_points ( const world::world& game ) {
+
+	const void* total = world::resource_read ( game, world::types_find ( game.types, "game::score" ) );
+	int64_t points = -1;
+
+	if ( total )
+		stock::bytes_copy ( &points, total, 8 );
+
+	return points;
+
+}
+
+bool tests::live_all_x ( const world::world& game, const live_bench& bench, double wanted ) {
+
+	for ( const world::entity& one : bench.made )
+		if ( live_x ( game, one ) != wanted )
+			return false;
+
+	return true;
+
+}
+
+bool tests::live_write ( const live_bench& bench, const char* relative, const char* content ) {
+
+	return build_write ( bench.root, relative, content );
+
+}
+
+void tests::live_swaps_code_and_keeps_state ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_swaps_code_and_keeps_state", bench, game, plan, live, report ) )
+		return;
+
+	for ( int32_t t = 0; t < 2; t++ )
+		world::schedule_tick ( plan, game, nullptr );
+
+	report.expect ( live_all_x ( game, bench, 4.0 ) && live_points ( game ) == 20, "the first code runs two ticks" );
+
+	code::build_result made;
+	bool swapped = false;
+	uint64_t tick = game.tick;
+
+	live_write ( bench, "game/game.cpp", driver_code ( true ) );
+	report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && swapped && live.settling == 0, "a changed system builds and is swapped in" );
+	report.expect ( world::world_count ( game ) == 10 && game.tick == tick && live_all_x ( game, bench, 4.0 ) && live_points ( game ) == 20, "every entity, the tick and the resources are kept" );
+
+	world::schedule_tick ( plan, game, nullptr );
+
+	stock::text where;
+
+	report.expect ( live_all_x ( game, bench, 8.0 ), "the next tick runs the new code" );
+	report.expect ( code::live_finite ( game, where ) && code::live_settle ( live, true ) && live.settling == LIVE_NONE, "the first tick passes its check and the old library is let go" );
+
+	world::schedule_tick ( plan, game, nullptr );
+
+	bool lanes = true;
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		const uint8_t* cell = world::world_read ( game, bench.made [ i ], world::types_find ( game.types, "position" ) );
+		double y = -1.0;
+
+		if ( cell )
+			stock::bytes_copy ( &y, cell + 8, 8 );
+
+		lanes = lanes && y == static_cast < double > ( i );
+
+	}
+
+	report.expect ( live_all_x ( game, bench, 12.0 ) && live_points ( game ) == 40 && lanes, "it keeps running with state carried across" );
+	report.same ( bench.ticks, 4, "the engine's own systems are kept through the swap" );
+	report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && !swapped && live.swaps == 1, "with nothing changed nothing is swapped" );
+	code::live_stop ( live );
+	report.expect ( os::folder_remove_tree ( bench.root ) == os::file_error::NONE, "every library is let go and the test folder removed" );
+
+}
+
+void tests::live_converts_changed_components ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_converts_changed_components", bench, game, plan, live, report ) )
+		return;
+
+	int32_t mover = world::types_find ( game.types, "game::mover" );
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		float speed = static_cast < float > ( i + 1 );
+
+		stock::bytes_copy ( world::world_write ( game, bench.made [ i ], mover ), &speed, 4 );
+
+	}
+
+	world::schedule_tick ( plan, game, nullptr );
+	live_write ( bench, "game/game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::component]] mover { float grip = 1.5f; [[lathe::was ( speed )]] float pace = 4; int32_t lane = 0; };\nstruct [[lathe::resource]] score { int64_t points = 0; };\nstruct [[lathe::event]] bumped { int32_t by = 1; };\n}\n" );
+	live_write ( bench, "game/game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid move ( lathe::query < lathe::position&, const mover& > things, const lathe::tick& now ) {\n\tfor ( auto [ at, how ] : things )\n\t\tat.value.x += how.pace * how.grip * now.step;\n}\n}\n" );
+
+	code::build_result made;
+	bool swapped = false;
+
+	if ( !report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && swapped, live.problem.empty ( ) ? "the changed component is swapped in" : live.problem.get ( ) ) ) {
+
+		code::live_stop ( live );
+		os::folder_remove_tree ( bench.root );
+
+		return;
+
+	}
+
+	mover = world::types_find ( game.types, "game::mover" );
+
+	const world::type_record* record = world::types_at ( game.types, mover );
+	bool kept = record && record->size == 12;
+
+	for ( int32_t i = 0; i < 10 && kept; i++ ) {
+
+		const uint8_t* cell = world::world_read ( game, bench.made [ i ], mover );
+		float grip = 0.0f;
+		float pace = 0.0f;
+		int32_t lane = -1;
+
+		stock::bytes_copy ( &grip, cell, 4 );
+		stock::bytes_copy ( &pace, cell + 4, 4 );
+		stock::bytes_copy ( &lane, cell + 8, 4 );
+		kept = grip == 1.5f && pace == static_cast < float > ( i + 1 ) && lane == i;
+
+	}
+
+	report.expect ( kept, "a new field takes its default, a renamed field keeps its value through was, the rest is moved" );
+	report.expect ( world::types_find ( game.types, "game::bumped" ) >= 0 && live_points ( game ) == 10, "types the new code no longer uses stay with their data" );
+
+	world::schedule_tick ( plan, game, nullptr );
+
+	bool moved = true;
+
+	for ( int32_t i = 0; i < 10; i++ )
+		moved = moved && live_x ( game, bench.made [ i ] ) == ( i + 1 ) * 0.5 + ( i + 1 ) * 1.5 * 0.5;
+
+	report.expect ( moved && code::live_settle ( live, true ), "the new code runs on the converted data" );
+	code::live_stop ( live );
+	os::folder_remove_tree ( bench.root );
+
+}
+
+void tests::live_rolls_back_a_bad_first_tick ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_rolls_back_a_bad_first_tick", bench, game, plan, live, report ) )
+		return;
+
+	for ( int32_t t = 0; t < 2; t++ )
+		world::schedule_tick ( plan, game, nullptr );
+
+	code::build_result made;
+	bool swapped = false;
+	uint64_t tick = game.tick;
+
+	live_write ( bench, "game/game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid move ( lathe::query < lathe::position&, const mover& > things ) {\n\tfor ( auto [ at, how ] : things )\n\t\tat.value.x = at.value.x / ( how.speed - how.speed );\n}\n}\n" );
+	report.expect ( code::live_update ( live, bench.tools, 0, made, swapped ) && swapped, "code with a mistake builds and is swapped in" );
+	world::schedule_tick ( plan, game, nullptr );
+
+	stock::text where;
+	bool finite = code::live_finite ( game, where );
+
+	report.expect ( !finite && where.find ( "position" ) >= 0, "its first tick leaves a number that is not finite, and the check says where" );
+	report.expect ( code::live_settle ( live, finite ) && live.rollbacks == 1 && live.problem.find ( "old code" ) >= 0, "the swap is rolled back" );
+	report.expect ( game.tick == tick && live_all_x ( game, bench, 4.0 ) && live_points ( game ) == 20, "the world is back as it was before the swap" );
+
+	world::schedule_tick ( plan, game, nullptr );
+	report.expect ( live_all_x ( game, bench, 6.0 ) && live_points ( game ) == 30, "and the old code runs again" );
+	code::live_stop ( live );
+	os::folder_remove_tree ( bench.root );
+
+}
+
+void tests::live_keeps_running_code_when_a_build_fails ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_keeps_running_code_when_a_build_fails", bench, game, plan, live, report ) )
+		return;
+
+	code::build_result made;
+	bool swapped = false;
+
+	live_write ( bench, "game/game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick )]]\nvoid move ( lathe::query < lathe::position&, const mover& > things ) {\n\tnot_declared ( );\n}\n}\n" );
+	report.expect ( !code::live_update ( live, bench.tools, 0, made, swapped ) && !swapped && made.report.errors > 0 && made.report.has ( "not_declared" ), "a build that fails says why" );
+	world::schedule_tick ( plan, game, nullptr );
+	report.expect ( live.settling == LIVE_NONE && live_all_x ( game, bench, 2.0 ) && live_points ( game ) == 10, "and the running code keeps running" );
+	code::live_stop ( live );
+	os::folder_remove_tree ( bench.root );
+
+}
+
+void tests::live_refuses_a_swap_that_cannot_schedule ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_refuses_a_swap_that_cannot_schedule", bench, game, plan, live, report ) )
+		return;
+
+	world::schedule_tick ( plan, game, nullptr );
+
+	code::build_result made;
+	bool swapped = false;
+
+	live_write ( bench, "game/game.cpp", "#include \"game.h\"\nnamespace game {\n[[lathe::system ( tick, before ( count ) )]]\nvoid move ( lathe::query < lathe::position&, const mover& > things ) { }\n[[lathe::system ( tick, before ( move ) )]]\nvoid count ( score& total ) { }\n}\n" );
+	report.expect ( !code::live_update ( live, bench.tools, 0, made, swapped ) && !swapped && live.problem.find ( "not swapped" ) >= 0, "systems ordered in a circle are refused" );
+	world::schedule_tick ( plan, game, nullptr );
+	report.expect ( live.settling == LIVE_NONE && world::world_count ( game ) == 10 && live_all_x ( game, bench, 4.0 ) && live_points ( game ) == 20, "and the world runs on with the old code" );
+	code::live_stop ( live );
+	os::folder_remove_tree ( bench.root );
+
+}
+
+void tests::live_tests ( suite& into ) {
+
+	into.add ( "live_swaps_code_and_keeps_state", live_swaps_code_and_keeps_state );
+	into.add ( "live_converts_changed_components", live_converts_changed_components );
+	into.add ( "live_rolls_back_a_bad_first_tick", live_rolls_back_a_bad_first_tick );
+	into.add ( "live_keeps_running_code_when_a_build_fails", live_keeps_running_code_when_a_build_fails );
+	into.add ( "live_refuses_a_swap_that_cannot_schedule", live_refuses_a_swap_that_cannot_schedule );
+
+}

@@ -130,7 +130,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Build driver: compile and link a module, incremental builds, diagnostics, `lathe build` | Done |
 | Build driver: compile commands and IDE project files | Not started |
 | Module loader: load, register, run | Done |
-| Module loader: stop, swap while running, roll back | Not started |
+| Module loader: stop, swap while running, roll back | Done |
+| Live code: watching files and building in the background | Not started |
 | Reflection: tokens, preprocessor lines, constant expressions | Done |
 | Reflection: declaration reader | Done |
 | Reflection: model and checks, generated registration and glue, `lathe reflect` | Done |

@@ -23,7 +23,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The world: entities in chunks, queries, the schedule on jobs, snapshots, replays | Working, tested |
 | Reflection: reading game code, checking it, writing its registration | Working, tested |
 | Game code built by clang and lld into modules that load and run in the world | Working, tested |
-| Swapping game code while it runs, the editor | Not started |
+| Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
+| The editor | Not started |
 
 ## Build
 
@@ -87,3 +88,4 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/build.md](docs/manual/build.md): the tools and building game code into modules.
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code, checking it and generating its registration.
 - [docs/manual/sdk.md](docs/manual/sdk.md): the header game code includes, and how modules register.
+- [docs/manual/live.md](docs/manual/live.md): changing game code while it runs.

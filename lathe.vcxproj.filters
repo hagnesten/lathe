@@ -52,6 +52,15 @@
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\live">
+      <UniqueIdentifier>{C4CF31E8-5A9A-A728-9E22-F7D055A8E894}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\live\checks">
+      <UniqueIdentifier>{46EF0108-2CEA-C934-C64D-8AA8B15B818F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\live\session">
+      <UniqueIdentifier>{7B5A0A83-63D6-C5B7-8DA2-1E632B929B87}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\loader">
       <UniqueIdentifier>{4790BF33-5436-CE2F-61A1-0E96D34D6F00}</UniqueIdentifier>
     </Filter>
@@ -877,6 +886,9 @@
     <Filter Include="src\tests\links_tests">
       <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\live_tests">
+      <UniqueIdentifier>{5061EC58-FD60-6077-80FF-DC22ECF21152}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
     </Filter>
@@ -1094,6 +1106,12 @@
     </ClCompile>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\live\checks\checks.cpp">
+      <Filter>src\code\live\checks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\live\session\session.cpp">
+      <Filter>src\code\live\session</Filter>
     </ClCompile>
     <ClCompile Include="src\code\loader\host\host.cpp">
       <Filter>src\code\loader\host</Filter>
@@ -1707,6 +1725,9 @@
     <ClCompile Include="src\tests\links_tests\links_tests.cpp">
       <Filter>src\tests\links_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\live_tests\live_tests.cpp">
+      <Filter>src\tests\live_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClCompile>
@@ -1921,6 +1942,12 @@
     </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\live\checks\checks.h">
+      <Filter>src\code\live\checks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\live\session\session.h">
+      <Filter>src\code\live\session</Filter>
     </ClInclude>
     <ClInclude Include="src\code\loader\host\host.h">
       <Filter>src\code\loader\host</Filter>
@@ -2605,6 +2632,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\links_tests\links_tests.h">
       <Filter>src\tests\links_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\live_tests\live_tests.h">
+      <Filter>src\tests\live_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>

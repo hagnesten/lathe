@@ -37,6 +37,8 @@
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
     <ClCompile Include="src\code\build\driver\driver.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
+    <ClCompile Include="src\code\live\checks\checks.cpp" />
+    <ClCompile Include="src\code\live\session\session.cpp" />
     <ClCompile Include="src\code\loader\host\host.cpp" />
     <ClCompile Include="src\code\loader\load\load.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
@@ -241,6 +243,7 @@
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
+    <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\math_references.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
@@ -314,6 +317,8 @@
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />
     <ClInclude Include="src\code\build\driver\driver.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
+    <ClInclude Include="src\code\live\checks\checks.h" />
+    <ClInclude Include="src\code\live\session\session.h" />
     <ClInclude Include="src\code\loader\host\host.h" />
     <ClInclude Include="src\code\loader\load\load.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
@@ -542,6 +547,7 @@
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
+    <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\math_references.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
