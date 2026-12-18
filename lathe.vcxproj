@@ -675,6 +675,7 @@
     <ClInclude Include="src\os\windows\frame\frame.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\machine\machine.h" />
+    <ClInclude Include="src\os\windows\present\present.h" />
     <ClInclude Include="src\os\windows\runnable\runnable.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\spawn\spawn.h" />

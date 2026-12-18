@@ -1,5 +1,7 @@
 #include "os/window/monitors/monitors.h"
 #include "os/windows/window/window.h"
+#include "os/linux/window/window.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 
 constinit os::monitor_state os::monitors_now;
@@ -170,7 +172,12 @@ void os::monitors_begin ( ) {
 
 void os::monitors_list ( stock::list < monitor >& out ) {
 
+	monitor found;
+
 	out.clear ( );
+
+	if ( monitor_read ( nullptr, found ) )
+		out.push ( found );
 
 }
 
@@ -178,21 +185,52 @@ bool os::monitor_find ( uint64_t id, monitor& out ) {
 
 	out = monitor ( );
 
-	return false;
+	return id == LINUX_MONITOR_ID && monitor_read ( nullptr, out );
 
 }
 
 os::monitor os::monitor_primary ( ) {
 
-	return monitor ( );
+	monitor found;
+
+	monitor_read ( nullptr, found );
+
+	return found;
 
 }
 
 bool os::monitor_read ( void* handle, monitor& out ) {
 
+	x11_link* link = linux_windows_now.link;
+	x11_link own;
+	stock::text why;
+	int32_t dpi = static_cast < int32_t > ( linux_windows_now.dpi );
+
 	out = monitor ( );
 
-	return false;
+	if ( !link ) {
+
+		if ( !x11_available ( ) || !x11_connect ( own, why ) )
+			return false;
+
+		dpi = x11_dpi ( own );
+		link = &own;
+
+	}
+
+	out.id = LINUX_MONITOR_ID;
+	out.width = link->screen.width;
+	out.height = link->screen.height;
+	out.work_width = out.width;
+	out.work_height = out.height;
+	out.scale = static_cast < float > ( dpi ) / 96.0f;
+	out.primary = true;
+	stock::bytes_copy ( out.name, "X screen", 9 );
+
+	if ( link == &own )
+		x11_disconnect ( own );
+
+	return out.width > 0 && out.height > 0;
 
 }
 

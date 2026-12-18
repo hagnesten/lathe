@@ -1,0 +1,193 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "os/linux/kernel/kernel.h"
+
+#if defined ( __linux__ )
+
+#define X11_CREATE_WINDOW 1
+#define X11_CHANGE_ATTRIBUTES 2
+#define X11_DESTROY_WINDOW 4
+#define X11_MAP_WINDOW 8
+#define X11_UNMAP_WINDOW 10
+#define X11_CONFIGURE_WINDOW 12
+#define X11_GET_GEOMETRY 14
+#define X11_INTERN_ATOM 16
+#define X11_CHANGE_PROPERTY 18
+#define X11_DELETE_PROPERTY 19
+#define X11_GET_PROPERTY 20
+#define X11_SEND_EVENT 25
+#define X11_TRANSLATE_COORDINATES 40
+#define X11_OPEN_FONT 45
+#define X11_CLOSE_FONT 46
+#define X11_CREATE_GC 55
+#define X11_FREE_GC 60
+#define X11_PUT_IMAGE 72
+#define X11_CREATE_GLYPH_CURSOR 94
+#define X11_FREE_CURSOR 95
+#define X11_GET_INPUT_FOCUS 43
+
+#define X11_ERROR 0
+#define X11_REPLY 1
+#define X11_KEY_PRESS 2
+#define X11_KEY_RELEASE 3
+#define X11_BUTTON_PRESS 4
+#define X11_BUTTON_RELEASE 5
+#define X11_MOTION_NOTIFY 6
+#define X11_ENTER_NOTIFY 7
+#define X11_LEAVE_NOTIFY 8
+#define X11_FOCUS_IN 9
+#define X11_FOCUS_OUT 10
+#define X11_EXPOSE 12
+#define X11_MAP_NOTIFY 19
+#define X11_UNMAP_NOTIFY 18
+#define X11_CONFIGURE_NOTIFY 22
+#define X11_PROPERTY_NOTIFY 28
+#define X11_CLIENT_MESSAGE 33
+#define X11_GENERIC_EVENT 35
+
+#define X11_EVENT_KEY_PRESS 0x1u
+#define X11_EVENT_KEY_RELEASE 0x2u
+#define X11_EVENT_BUTTON_PRESS 0x4u
+#define X11_EVENT_BUTTON_RELEASE 0x8u
+#define X11_EVENT_ENTER 0x10u
+#define X11_EVENT_LEAVE 0x20u
+#define X11_EVENT_POINTER_MOTION 0x40u
+#define X11_EVENT_EXPOSURE 0x8000u
+#define X11_EVENT_STRUCTURE 0x20000u
+#define X11_EVENT_FOCUS 0x200000u
+#define X11_EVENT_PROPERTY 0x400000u
+
+#define X11_WINDOW_BACK_PIXEL 0x2u
+#define X11_WINDOW_BIT_GRAVITY 0x10u
+#define X11_WINDOW_EVENT_MASK 0x800u
+#define X11_WINDOW_CURSOR 0x4000u
+
+#define X11_CONFIGURE_X 0x1u
+#define X11_CONFIGURE_Y 0x2u
+#define X11_CONFIGURE_WIDTH 0x4u
+#define X11_CONFIGURE_HEIGHT 0x8u
+
+#define X11_ATOM_ATOM 4u
+#define X11_ATOM_CARDINAL 6u
+#define X11_ATOM_STRING 31u
+#define X11_ATOM_WM_HINTS 35u
+#define X11_ATOM_WM_NAME 39u
+#define X11_ATOM_WM_NORMAL_HINTS 40u
+#define X11_ATOM_WM_SIZE_HINTS 41u
+#define X11_ATOM_RESOURCE_MANAGER 23u
+
+#define X11_STATE_SHIFT 0x1u
+#define X11_STATE_LOCK 0x2u
+#define X11_STATE_CONTROL 0x4u
+#define X11_STATE_MOD2 0x10u
+
+#define X11_SETUP_ROOM 1048576
+#define X11_READ_ROOM 65536
+#define X11_EVENT_SIZE 32
+#define X11_CURSOR_GLYPHS 13
+
+namespace os {
+
+	struct x11_screen {
+
+		uint32_t root = 0;
+		uint32_t visual = 0;
+		uint32_t white = 0;
+		uint32_t black = 0;
+		uint8_t depth = 24;
+		uint16_t width = 0;
+		uint16_t height = 0;
+		uint16_t width_mm = 0;
+		uint16_t height_mm = 0;
+
+	};
+
+	struct x11_link {
+
+		int32_t socket = -1;
+		uint32_t id_base = 0;
+		uint32_t id_mask = 0;
+		uint32_t id_next = 0;
+		uint32_t sequence = 0;
+		int64_t request_most = 0;
+		uint8_t image_bits = 32;
+		bool broken = false;
+		x11_screen screen;
+		stock::list < uint8_t > out;
+		stock::list < uint8_t > in;
+		stock::list < uint8_t > events;
+		int32_t in_at = 0;
+		int32_t events_at = 0;
+		uint32_t protocols = 0;
+		uint32_t delete_window = 0;
+		uint32_t net_name = 0;
+		uint32_t utf8 = 0;
+		uint32_t net_state = 0;
+		uint32_t net_fullscreen = 0;
+		uint32_t net_hidden = 0;
+		uint32_t net_maximized_horizontal = 0;
+		uint32_t net_maximized_vertical = 0;
+		uint32_t net_user_time = 0;
+		uint32_t change_state = 0;
+		uint32_t gc = 0;
+		uint32_t cursor_font = 0;
+		uint32_t cursors [ X11_CURSOR_GLYPHS ] = { };
+
+	};
+
+	bool x11_display ( stock::text& path, stock::text& number );
+
+	bool x11_available ( );
+
+	bool x11_connect ( x11_link& link, stock::text& why );
+
+	void x11_disconnect ( x11_link& link );
+
+	bool x11_authority ( const stock::text& number, stock::text& name, stock::list < uint8_t >& data );
+
+	uint32_t x11_new_id ( x11_link& link );
+
+	void x11_put8 ( stock::list < uint8_t >& out, uint32_t value );
+
+	void x11_put16 ( stock::list < uint8_t >& out, uint32_t value );
+
+	void x11_put32 ( stock::list < uint8_t >& out, uint32_t value );
+
+	void x11_put_bytes ( stock::list < uint8_t >& out, const void* data, int32_t size );
+
+	uint32_t x11_begin ( x11_link& link, uint8_t opcode, uint8_t data, int32_t words );
+
+	bool x11_flush ( x11_link& link );
+
+	bool x11_read ( x11_link& link, int64_t nanoseconds );
+
+	bool x11_reply ( x11_link& link, uint32_t sequence, stock::list < uint8_t >& reply );
+
+	bool x11_next_event ( x11_link& link, uint8_t* event );
+
+	uint16_t x11_read16 ( const uint8_t* at );
+
+	uint32_t x11_read32 ( const uint8_t* at );
+
+	uint32_t x11_atom ( x11_link& link, const char* name );
+
+	void x11_change_property ( x11_link& link, uint32_t window, uint32_t property, uint32_t type, uint8_t format, const void* data, int32_t count );
+
+	bool x11_get_property ( x11_link& link, uint32_t window, uint32_t property, uint32_t type, stock::list < uint8_t >& value );
+
+	void x11_configure ( x11_link& link, uint32_t window, uint32_t mask, const int32_t* values, int32_t count );
+
+	bool x11_put_image ( x11_link& link, uint32_t window, const uint32_t* pixels, int32_t width, int32_t height );
+
+	void x11_send_state ( x11_link& link, uint32_t window, bool add, uint32_t first, uint32_t second );
+
+	uint32_t x11_cursor ( x11_link& link, int32_t which );
+
+	int32_t x11_dpi ( x11_link& link );
+
+}
+
+#endif

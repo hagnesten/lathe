@@ -186,6 +186,7 @@ SOURCES = \
 	src/os/linux/elf/elf.cpp \
 	src/os/linux/files/files.cpp \
 	src/os/linux/kernel/kernel.cpp \
+	src/os/linux/x11/x11.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
 	src/os/process/arguments/arguments.cpp \
@@ -652,6 +653,7 @@ HEADERS = \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \
 	src/os/linux/window/window.h \
+	src/os/linux/x11/x11.h \
 	src/os/memory/pages/pages.h \
 	src/os/memory/runnable/runnable.h \
 	src/os/process/arguments/arguments.h \

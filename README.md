@@ -8,14 +8,15 @@ No runtime library, no standard headers and no third-party code: memory, contain
 
 ## State
 
-Early. Windows has the whole engine and the editor; Linux builds and passes the self-tests without a window, sound or a GPU device so far.
+Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests and opens windows, without sound or a GPU device so far.
 
 | Part | State |
 | --- | --- |
 | Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, math, compression) | Working, tested |
 | OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
 | OS layer for Linux by raw system calls (start, console, clock, memory, threads, locks, files, folders, mapping, watching, reads, spawning processes) | Working, tested |
-| Windows, sound devices, gamepads, shared libraries and Vulkan on Linux | Not yet |
+| Windows on Linux through the X11 wire protocol: open, move, resize, title, full screen, keyboard, mouse, focus, close, cursors, pictures put into the window | Working, tested |
+| Sound devices, gamepads, shared libraries and Vulkan on Linux | Not yet |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |

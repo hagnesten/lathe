@@ -172,6 +172,8 @@ namespace os {
 
 	key key_from_code ( uint32_t code );
 
+	key key_from_evdev ( uint32_t code );
+
 	uint32_t key_code ( key of );
 
 	const char* key_name ( key of );

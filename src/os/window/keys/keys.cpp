@@ -54,6 +54,26 @@ os::key os::key_from_code ( uint32_t code ) {
 
 }
 
+os::key os::key_from_evdev ( uint32_t code ) {
+
+	const uint16_t pairs [ ] = {
+		69, 0x145, 89, 0x073, 92, 0x079, 93, 0x070, 94, 0x07B, 96, 0x11C, 97, 0x11D, 98, 0x135, 99, 0x137, 100, 0x138,
+		102, 0x147, 103, 0x148, 104, 0x149, 105, 0x14B, 106, 0x14D, 107, 0x14F, 108, 0x150, 109, 0x151, 110, 0x152, 111, 0x153,
+		113, 0x120, 114, 0x12E, 115, 0x130, 116, 0x15E, 117, 0x059, 119, 0x045, 121, 0x07E, 122, 0x072, 123, 0x071, 124, 0x07D,
+		125, 0x15B, 126, 0x15C, 127, 0x15D, 128, 0x168, 140, 0x121, 142, 0x15F, 143, 0x163, 155, 0x16C, 156, 0x166, 157, 0x16B,
+		158, 0x16A, 159, 0x169, 163, 0x119, 164, 0x122, 165, 0x110, 166, 0x124, 172, 0x132, 173, 0x167, 183, 0x064, 184, 0x065,
+		185, 0x066, 186, 0x067, 187, 0x068, 188, 0x069, 189, 0x06A, 190, 0x06B, 191, 0x06C, 192, 0x06D, 193, 0x06E, 194, 0x076,
+		217, 0x165, 226, 0x16D
+	};
+
+	for ( int32_t i = 0; i < static_cast < int32_t > ( sizeof ( pairs ) / sizeof ( pairs [ 0 ] ) ); i += 2 )
+		if ( pairs [ i ] == code )
+			return key_from_code ( pairs [ i + 1 ] );
+
+	return code >= 1 && code <= 88 ? key_from_code ( code ) : key::NONE;
+
+}
+
 uint32_t os::key_code ( key of ) {
 
 	if ( of <= key::NONE || of >= key::COUNT )

@@ -1,12 +1,95 @@
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
 #include "os/windows/frame/frame.h"
+#include "os/windows/present/present.h"
+#include "os/linux/window/window.h"
+#include "os/linux/x11/x11.h"
+#include "os/window/keys/keys.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/utf/utf.h"
 
 constinit os::window_state os::windows_now;
+
+void os::window_note_size ( window* sized, uint32_t kind, int32_t width, int32_t height ) {
+
+	if ( kind == WINDOW_SIZE_MINIMIZED ) {
+
+		if ( !sized->minimized && sized->ready )
+			event_push ( event_make ( sized, event_kind::MINIMIZED ) );
+
+		sized->minimized = true;
+
+		return;
+
+	}
+
+	bool was_minimized = sized->minimized;
+	bool was_maximized = sized->maximized;
+
+	sized->minimized = false;
+	sized->maximized = kind == WINDOW_SIZE_MAXIMIZED;
+
+	if ( sized->ready ) {
+
+		if ( sized->maximized && !was_maximized )
+			event_push ( event_make ( sized, event_kind::MAXIMIZED ) );
+		else if ( was_minimized || ( was_maximized && !sized->maximized ) )
+			event_push ( event_make ( sized, event_kind::RESTORED ) );
+
+	}
+
+	if ( width == sized->width && height == sized->height )
+		return;
+
+	sized->width = width;
+	sized->height = height;
+
+	if ( !sized->ready )
+		return;
+
+	event made = event_make ( sized, event_kind::RESIZED );
+
+	made.width = width;
+	made.height = height;
+	event_push ( made );
+
+}
+
+void os::window_note_dpi ( window* changed, uint32_t dpi ) {
+
+	if ( dpi == 0 || dpi == changed->dpi )
+		return;
+
+	changed->dpi = dpi;
+	changed->scale = static_cast < float > ( dpi ) / 96.0f;
+
+	if ( !changed->ready )
+		return;
+
+	event made = event_make ( changed, event_kind::DPI_CHANGED );
+
+	made.code = dpi;
+	made.scale = changed->scale;
+	event_push ( made );
+
+}
+
+void os::window_note_focus ( window* changed, bool focused ) {
+
+	if ( changed->focused == focused )
+		return;
+
+	changed->focused = focused;
+
+	if ( !focused )
+		window_release_input ( changed );
+
+	window_apply_capture ( changed );
+	event_push ( event_make ( changed, focused ? event_kind::FOCUS_GAINED : event_kind::FOCUS_LOST ) );
+
+}
 
 #if defined ( _WIN32 )
 
@@ -563,51 +646,6 @@ void os::window_paint ( window* painted ) {
 
 }
 
-void os::window_note_size ( window* sized, uint32_t kind, int32_t width, int32_t height ) {
-
-	if ( kind == WIN32_SIZE_MINIMIZED ) {
-
-		if ( !sized->minimized && sized->ready )
-			event_push ( event_make ( sized, event_kind::MINIMIZED ) );
-
-		sized->minimized = true;
-
-		return;
-
-	}
-
-	bool was_minimized = sized->minimized;
-	bool was_maximized = sized->maximized;
-
-	sized->minimized = false;
-	sized->maximized = kind == WIN32_SIZE_MAXIMIZED;
-
-	if ( sized->ready ) {
-
-		if ( sized->maximized && !was_maximized )
-			event_push ( event_make ( sized, event_kind::MAXIMIZED ) );
-		else if ( was_minimized || ( was_maximized && !sized->maximized ) )
-			event_push ( event_make ( sized, event_kind::RESTORED ) );
-
-	}
-
-	if ( width == sized->width && height == sized->height )
-		return;
-
-	sized->width = width;
-	sized->height = height;
-
-	if ( !sized->ready )
-		return;
-
-	event made = event_make ( sized, event_kind::RESIZED );
-
-	made.width = width;
-	made.height = height;
-	event_push ( made );
-
-}
-
 void os::window_note_move ( window* moved, int32_t x, int32_t y ) {
 
 	if ( moved->minimized || IsIconic ( moved->handle ) )
@@ -645,40 +683,6 @@ void os::window_note_move ( window* moved, int32_t x, int32_t y ) {
 	made.x = x;
 	made.y = y;
 	event_push ( made );
-
-}
-
-void os::window_note_dpi ( window* changed, uint32_t dpi ) {
-
-	if ( dpi == 0 || dpi == changed->dpi )
-		return;
-
-	changed->dpi = dpi;
-	changed->scale = static_cast < float > ( dpi ) / 96.0f;
-
-	if ( !changed->ready )
-		return;
-
-	event made = event_make ( changed, event_kind::DPI_CHANGED );
-
-	made.code = dpi;
-	made.scale = changed->scale;
-	event_push ( made );
-
-}
-
-void os::window_note_focus ( window* changed, bool focused ) {
-
-	if ( changed->focused == focused )
-		return;
-
-	changed->focused = focused;
-
-	if ( !focused )
-		window_release_input ( changed );
-
-	window_apply_capture ( changed );
-	event_push ( event_make ( changed, focused ? event_kind::FOCUS_GAINED : event_kind::FOCUS_LOST ) );
 
 }
 
@@ -908,6 +912,32 @@ void os::window_system_menu ( window* on, int32_t screen_x, int32_t screen_y ) {
 
 }
 
+bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height ) {
+
+	if ( !on || !on->handle || !pixels || width <= 0 || height <= 0 )
+		return false;
+
+	void* context = GetDC ( on->handle );
+	win32_bitmap_header info = { };
+
+	if ( !context )
+		return false;
+
+	info.size = WIN32_BITMAP_INFO_SIZE;
+	info.width = width;
+	info.height = -height;
+	info.planes = 1;
+	info.bits_per_pixel = 32;
+	info.compression = 0;
+
+	int32_t lines = SetDIBitsToDevice ( context, 0, 0, static_cast < uint32_t > ( width ), static_cast < uint32_t > ( height ), 0, 0, 0, static_cast < uint32_t > ( height ), pixels, &info, 0 );
+
+	ReleaseDC ( on->handle, context );
+
+	return lines > 0;
+
+}
+
 intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintptr_t wparam, intptr_t lparam ) {
 
 	if ( message == WIN32_WM_NCCREATE ) {
@@ -1106,19 +1136,68 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 
 #elif defined ( __linux__ )
 
+constinit os::linux_windows os::linux_windows_now;
+
 bool os::window_system_available ( ) {
 
-	return false;
+	return x11_available ( );
 
 }
 
 bool os::window_system_begin ( ) {
 
-	return false;
+	if ( windows_now.system )
+		return true;
+
+	if ( !x11_available ( ) )
+		return false;
+
+	x11_link* link = stock::construct < x11_link > ( stock::allocate ( sizeof ( x11_link ), stock::memory_tag::WINDOW ) );
+	stock::text why;
+
+	if ( !x11_connect ( *link, why ) ) {
+
+		stock::destruct ( link );
+		stock::release ( link );
+
+		return false;
+
+	}
+
+	window_system* system = stock::construct < window_system > ( stock::allocate ( sizeof ( window_system ), stock::memory_tag::WINDOW ) );
+
+	linux_windows_now.link = link;
+	linux_windows_now.dpi = static_cast < uint32_t > ( x11_dpi ( *link ) );
+	windows_now.system = system;
+	windows_now.module = link;
+	events_begin ( );
+
+	return true;
 
 }
 
 void os::window_system_end ( ) {
+
+	window_system* system = windows_now.system;
+
+	if ( !system )
+		return;
+
+	if ( linux_windows_now.link ) {
+
+		x11_flush ( *linux_windows_now.link );
+		x11_disconnect ( *linux_windows_now.link );
+		stock::destruct ( linux_windows_now.link );
+		stock::release ( linux_windows_now.link );
+
+	}
+
+	events_end ( );
+	stock::destruct ( system );
+	stock::release ( system );
+	linux_windows_now.link = nullptr;
+	windows_now.system = nullptr;
+	windows_now.module = nullptr;
 
 }
 
@@ -1130,6 +1209,25 @@ void* os::window_current_fiber ( ) {
 
 void os::window_pump ( ) {
 
+	window_system* system = windows_now.system;
+
+	if ( !system || !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+	uint8_t event [ X11_EVENT_SIZE ];
+
+	events_settle ( );
+
+	for ( window* each : system->open )
+		window_input_frame ( each );
+
+	x11_flush ( link );
+	x11_read ( link, 0 );
+
+	while ( x11_next_event ( link, event ) )
+		linux_window_event ( link, event );
+
 }
 
 void os::window_yield ( ) {
@@ -1138,29 +1236,139 @@ void os::window_yield ( ) {
 
 os::window* os::window_open ( const window_options& options ) {
 
-	return nullptr;
+	if ( !window_system_begin ( ) )
+		return nullptr;
+
+	window_system* system = windows_now.system;
+	x11_link& link = *linux_windows_now.link;
+	window* made = stock::construct < window > ( stock::allocate ( sizeof ( window ), stock::memory_tag::WINDOW ) );
+	int32_t width = stock::max ( options.width, 1 );
+	int32_t height = stock::max ( options.height, 1 );
+	int32_t x = options.x;
+	int32_t y = options.y;
+	uint32_t id = x11_new_id ( link );
+	uint32_t mask = X11_EVENT_KEY_PRESS | X11_EVENT_KEY_RELEASE | X11_EVENT_BUTTON_PRESS | X11_EVENT_BUTTON_RELEASE | X11_EVENT_ENTER | X11_EVENT_LEAVE | X11_EVENT_POINTER_MOTION | X11_EVENT_EXPOSURE | X11_EVENT_STRUCTURE | X11_EVENT_FOCUS | X11_EVENT_PROPERTY;
+
+	if ( x == WINDOW_CENTERED || y == WINDOW_CENTERED ) {
+
+		monitor primary = monitor_primary ( );
+
+		if ( x == WINDOW_CENTERED )
+			x = primary.work_x + ( primary.work_width - width ) / 2;
+
+		if ( y == WINDOW_CENTERED )
+			y = primary.work_y + ( primary.work_height - height ) / 2;
+
+	}
+
+	made->resizable = options.resizable;
+	made->decorated = options.decorated;
+	made->focusable = options.focusable;
+	made->own_frame = options.own_frame && options.decorated;
+	made->handle = reinterpret_cast < void* > ( static_cast < uintptr_t > ( id ) );
+	made->x = x;
+	made->y = y;
+	made->width = width;
+	made->height = height;
+	made->dpi = linux_windows_now.dpi;
+	made->scale = static_cast < float > ( made->dpi ) / 96.0f;
+	made->monitor_id = LINUX_MONITOR_ID;
+	x11_begin ( link, X11_CREATE_WINDOW, link.screen.depth, 11 );
+	x11_put32 ( link.out, id );
+	x11_put32 ( link.out, link.screen.root );
+	x11_put16 ( link.out, static_cast < uint32_t > ( x ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( y ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( width ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( height ) );
+	x11_put16 ( link.out, 0 );
+	x11_put16 ( link.out, 1 );
+	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, X11_WINDOW_BACK_PIXEL | X11_WINDOW_BIT_GRAVITY | X11_WINDOW_EVENT_MASK );
+	x11_put32 ( link.out, link.screen.black );
+	x11_put32 ( link.out, 1 );
+	x11_put32 ( link.out, mask );
+	x11_change_property ( link, id, link.protocols, X11_ATOM_ATOM, 32, &link.delete_window, 1 );
+	linux_window_hints ( link, made, x, y, width, height, options.activate && options.focusable );
+	system->open.push ( made );
+	window_set_title ( made, options.title );
+
+	if ( options.visible )
+		window_place ( made, options.activate, options.behind );
+
+	x11_flush ( link );
+	made->ready = true;
+
+	return made;
 
 }
 
 void os::window_close ( window* closing ) {
 
+	window_system* system = windows_now.system;
+
+	if ( !closing || !system )
+		return;
+
+	int32_t at = system->open.find ( closing );
+
+	if ( at < 0 )
+		return;
+
+	system->open.remove ( at );
+
+	if ( linux_windows_now.link ) {
+
+		x11_begin ( *linux_windows_now.link, X11_DESTROY_WINDOW, 0, 2 );
+		x11_put32 ( linux_windows_now.link->out, linux_window_id ( closing ) );
+		x11_flush ( *linux_windows_now.link );
+
+	}
+
+	events_forget ( closing );
+	stock::destruct ( closing );
+	stock::release ( closing );
+
+	if ( system->open.empty ( ) )
+		window_system_end ( );
+
 }
 
 int32_t os::window_count ( ) {
 
-	return 0;
+	return windows_now.system ? windows_now.system->open.count ( ) : 0;
 
 }
 
 void os::window_place ( window* shown, bool activate, bool behind ) {
 
+	if ( !shown || !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+
+	linux_window_hints ( link, shown, shown->x, shown->y, shown->width, shown->height, activate && shown->focusable );
+	x11_begin ( link, X11_MAP_WINDOW, 0, 2 );
+	x11_put32 ( link.out, linux_window_id ( shown ) );
+	x11_flush ( link );
+	shown->visible = true;
+
 }
 
 void os::window_show ( window* shown, bool activate ) {
 
+	window_place ( shown, activate, false );
+
 }
 
 void os::window_hide ( window* hidden ) {
+
+	if ( !hidden || !linux_windows_now.link )
+		return;
+
+	x11_begin ( *linux_windows_now.link, X11_UNMAP_WINDOW, 0, 2 );
+	x11_put32 ( linux_windows_now.link->out, linux_window_id ( hidden ) );
+	x11_flush ( *linux_windows_now.link );
+	hidden->visible = false;
 
 }
 
@@ -1175,53 +1383,197 @@ void os::window_outer_size ( const window* of, int32_t width, int32_t height, ui
 
 void os::window_move ( window* moved, int32_t x, int32_t y ) {
 
+	if ( !moved || !linux_windows_now.link )
+		return;
+
+	const int32_t values [ 2 ] = { x, y };
+
+	x11_configure ( *linux_windows_now.link, linux_window_id ( moved ), X11_CONFIGURE_X | X11_CONFIGURE_Y, values, 2 );
+	x11_flush ( *linux_windows_now.link );
+	window_note_move ( moved, x, y );
+
 }
 
 void os::window_resize ( window* resized, int32_t width, int32_t height ) {
+
+	if ( !resized || !linux_windows_now.link )
+		return;
+
+	const int32_t values [ 2 ] = { stock::max ( width, 1 ), stock::max ( height, 1 ) };
+
+	x11_configure ( *linux_windows_now.link, linux_window_id ( resized ), X11_CONFIGURE_WIDTH | X11_CONFIGURE_HEIGHT, values, 2 );
+	x11_flush ( *linux_windows_now.link );
+	window_note_size ( resized, resized->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, values [ 0 ], values [ 1 ] );
 
 }
 
 void os::window_minimize ( window* minimized ) {
 
+	if ( !minimized || !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+
+	x11_begin ( link, X11_SEND_EVENT, 0, 11 );
+	x11_put32 ( link.out, link.screen.root );
+	x11_put32 ( link.out, 0x180000u );
+	x11_put8 ( link.out, X11_CLIENT_MESSAGE );
+	x11_put8 ( link.out, 32 );
+	x11_put16 ( link.out, 0 );
+	x11_put32 ( link.out, linux_window_id ( minimized ) );
+	x11_put32 ( link.out, link.change_state );
+	x11_put32 ( link.out, 3 );
+	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, 0 );
+	x11_flush ( link );
+	window_note_size ( minimized, WINDOW_SIZE_MINIMIZED, minimized->width, minimized->height );
+
 }
 
 void os::window_maximize ( window* maximized ) {
+
+	if ( !maximized || !linux_windows_now.link )
+		return;
+
+	x11_send_state ( *linux_windows_now.link, linux_window_id ( maximized ), true, linux_windows_now.link->net_maximized_horizontal, linux_windows_now.link->net_maximized_vertical );
+	x11_flush ( *linux_windows_now.link );
+	window_note_size ( maximized, WINDOW_SIZE_MAXIMIZED, maximized->width, maximized->height );
 
 }
 
 void os::window_restore ( window* restored ) {
 
+	if ( !restored || !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+
+	if ( restored->maximized )
+		x11_send_state ( link, linux_window_id ( restored ), false, link.net_maximized_horizontal, link.net_maximized_vertical );
+
+	if ( restored->minimized && restored->visible ) {
+
+		x11_begin ( link, X11_MAP_WINDOW, 0, 2 );
+		x11_put32 ( link.out, linux_window_id ( restored ) );
+
+	}
+
+	x11_flush ( link );
+	window_note_size ( restored, WINDOW_SIZE_RESTORED, restored->width, restored->height );
+
 }
 
 void os::window_set_title ( window* titled, const char* title ) {
+
+	if ( !titled || !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+	int32_t size = title ? stock::length ( title ) : 0;
+
+	x11_change_property ( link, linux_window_id ( titled ), link.net_name, link.utf8, 8, title, size );
+	x11_change_property ( link, linux_window_id ( titled ), X11_ATOM_WM_NAME, link.utf8, 8, title, size );
+	x11_flush ( link );
 
 }
 
 stock::text os::window_title ( const window* titled ) {
 
-	return stock::text ( );
+	stock::list < uint8_t > value;
+
+	if ( !titled || !linux_windows_now.link )
+		return stock::text ( );
+
+	if ( !x11_get_property ( *linux_windows_now.link, linux_window_id ( titled ), linux_windows_now.link->net_name, linux_windows_now.link->utf8, value ) )
+		return stock::text ( );
+
+	return stock::text ( reinterpret_cast < const char* > ( value.data ( ) ), value.count ( ) );
 
 }
 
 bool os::window_fullscreen ( window* filled, uint64_t monitor_id ) {
 
-	return false;
+	if ( !filled || !linux_windows_now.link )
+		return false;
+
+	monitor target;
+
+	if ( monitor_id == 0 )
+		target = window_monitor ( filled );
+	else if ( !monitor_find ( monitor_id, target ) )
+		return false;
+
+	if ( target.width <= 0 || target.height <= 0 )
+		return false;
+
+	x11_link& link = *linux_windows_now.link;
+
+	if ( !filled->fullscreen ) {
+
+		filled->saved_maximized = filled->maximized;
+		filled->saved_x = filled->x;
+		filled->saved_y = filled->y;
+		filled->saved_width = filled->width;
+		filled->saved_height = filled->height;
+
+	}
+
+	filled->fullscreen = true;
+
+	if ( filled->visible )
+		x11_send_state ( link, linux_window_id ( filled ), true, link.net_fullscreen, 0 );
+	else
+		x11_change_property ( link, linux_window_id ( filled ), link.net_state, X11_ATOM_ATOM, 32, &link.net_fullscreen, 1 );
+
+	window_move ( filled, target.x, target.y );
+	window_resize ( filled, target.width, target.height );
+
+	return true;
 
 }
 
 void os::window_leave_fullscreen ( window* filled ) {
 
+	if ( !filled || !filled->fullscreen || !linux_windows_now.link )
+		return;
+
+	x11_link& link = *linux_windows_now.link;
+
+	filled->fullscreen = false;
+
+	if ( filled->visible )
+		x11_send_state ( link, linux_window_id ( filled ), false, link.net_fullscreen, 0 );
+	else
+		x11_change_property ( link, linux_window_id ( filled ), link.net_state, X11_ATOM_ATOM, 32, nullptr, 0 );
+
+	window_move ( filled, filled->saved_x, filled->saved_y );
+	window_resize ( filled, filled->saved_width, filled->saved_height );
+
+	if ( filled->saved_maximized && filled->focused )
+		window_maximize ( filled );
+
 }
 
 os::monitor os::window_monitor ( const window* on ) {
 
-	return monitor ( );
+	return on ? monitor_primary ( ) : monitor ( );
 
 }
 
 os::window_native os::window_native_handle ( const window* of ) {
 
-	return window_native ( );
+	window_native native;
+
+	if ( of ) {
+
+		native.module = windows_now.module;
+		native.handle = of->handle;
+
+	}
+
+	return native;
 
 }
 
@@ -1233,29 +1585,42 @@ void os::window_paint ( window* painted ) {
 
 }
 
-void os::window_note_size ( window* sized, uint32_t kind, int32_t width, int32_t height ) {
-
-}
-
 void os::window_note_move ( window* moved, int32_t x, int32_t y ) {
 
-}
+	if ( moved->minimized || ( x == moved->x && y == moved->y ) )
+		return;
 
-void os::window_note_dpi ( window* changed, uint32_t dpi ) {
+	moved->x = x;
+	moved->y = y;
 
-}
+	if ( !moved->ready )
+		return;
 
-void os::window_note_focus ( window* changed, bool focused ) {
+	event made = event_make ( moved, event_kind::MOVED );
+
+	made.x = x;
+	made.y = y;
+	event_push ( made );
 
 }
 
 os::window* os::window_from_handle ( void* handle ) {
+
+	if ( !windows_now.system )
+		return nullptr;
+
+	for ( window* each : windows_now.system->open )
+		if ( each->handle == handle )
+			return each;
 
 	return nullptr;
 
 }
 
 void os::window_caption ( window* on, int32_t height, const int32_t* holes, int32_t count ) {
+
+	if ( on )
+		on->caption = height;
 
 }
 
@@ -1271,7 +1636,28 @@ void* os::window_icon_make ( const uint32_t* pixels, int32_t size ) {
 
 bool os::window_set_icon ( window* on, const uint32_t* big, int32_t big_size, const uint32_t* small, int32_t small_size ) {
 
-	return false;
+	if ( !on || !big || big_size <= 0 || !linux_windows_now.link )
+		return false;
+
+	x11_link& link = *linux_windows_now.link;
+	stock::list < uint32_t > icon;
+	uint32_t name = x11_atom ( link, "_NET_WM_ICON" );
+
+	icon.push ( static_cast < uint32_t > ( big_size ) );
+	icon.push ( static_cast < uint32_t > ( big_size ) );
+	icon.add ( big, big_size * big_size );
+
+	if ( small && small_size > 0 ) {
+
+		icon.push ( static_cast < uint32_t > ( small_size ) );
+		icon.push ( static_cast < uint32_t > ( small_size ) );
+		icon.add ( small, small_size * small_size );
+
+	}
+
+	x11_change_property ( link, linux_window_id ( on ), name, X11_ATOM_CARDINAL, 32, icon.data ( ), icon.count ( ) );
+
+	return name != 0 && x11_flush ( link );
 
 }
 
@@ -1288,6 +1674,127 @@ intptr_t os::window_hit ( window* on, int32_t screen_x, int32_t screen_y ) {
 }
 
 void os::window_system_menu ( window* on, int32_t screen_x, int32_t screen_y ) {
+
+}
+
+bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height ) {
+
+	if ( !on || !linux_windows_now.link )
+		return false;
+
+	return x11_put_image ( *linux_windows_now.link, linux_window_id ( on ), pixels, width, height );
+
+}
+
+uint32_t os::linux_window_id ( const window* of ) {
+
+	return static_cast < uint32_t > ( reinterpret_cast < uintptr_t > ( of->handle ) );
+
+}
+
+void os::linux_window_hints ( x11_link& link, window* on, int32_t x, int32_t y, int32_t width, int32_t height, bool focus ) {
+
+	uint32_t sizes [ 18 ] = { };
+	uint32_t hints [ 9 ] = { };
+	uint32_t never = 0;
+
+	sizes [ 0 ] = 0x1u | 0x2u | 0x4u | 0x8u | ( on->resizable ? 0u : 0x10u | 0x20u );
+	sizes [ 1 ] = static_cast < uint32_t > ( x );
+	sizes [ 2 ] = static_cast < uint32_t > ( y );
+	sizes [ 3 ] = static_cast < uint32_t > ( width );
+	sizes [ 4 ] = static_cast < uint32_t > ( height );
+	sizes [ 5 ] = static_cast < uint32_t > ( width );
+	sizes [ 6 ] = static_cast < uint32_t > ( height );
+	sizes [ 7 ] = static_cast < uint32_t > ( width );
+	sizes [ 8 ] = static_cast < uint32_t > ( height );
+	hints [ 0 ] = 0x1u | 0x2u;
+	hints [ 1 ] = focus ? 1u : 0u;
+	hints [ 2 ] = 1u;
+	x11_change_property ( link, linux_window_id ( on ), X11_ATOM_WM_NORMAL_HINTS, X11_ATOM_WM_SIZE_HINTS, 32, sizes, 18 );
+	x11_change_property ( link, linux_window_id ( on ), X11_ATOM_WM_HINTS, X11_ATOM_WM_HINTS, 32, hints, 9 );
+
+	if ( !focus )
+		x11_change_property ( link, linux_window_id ( on ), link.net_user_time, X11_ATOM_CARDINAL, 32, &never, 1 );
+
+}
+
+void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
+
+	uint8_t code = event [ 0 ] & 0x7Fu;
+	uint32_t id = 0;
+
+	if ( code >= X11_KEY_PRESS && code <= X11_LEAVE_NOTIFY )
+		id = x11_read32 ( event + 12 );
+	else if ( code == X11_CONFIGURE_NOTIFY || code == X11_MAP_NOTIFY || code == X11_UNMAP_NOTIFY )
+		id = x11_read32 ( event + 8 );
+	else
+		id = x11_read32 ( event + 4 );
+
+	window* on = window_from_handle ( reinterpret_cast < void* > ( static_cast < uintptr_t > ( id ) ) );
+
+	if ( !on )
+		return;
+
+	int32_t x = static_cast < int16_t > ( x11_read16 ( event + 24 ) );
+	int32_t y = static_cast < int16_t > ( x11_read16 ( event + 26 ) );
+
+	if ( code == X11_KEY_PRESS || code == X11_KEY_RELEASE ) {
+
+		key which = key_from_evdev ( event [ 1 ] >= 8 ? event [ 1 ] - 8u : 0u );
+
+		if ( which != key::NONE )
+			window_note_key ( on, which, code == X11_KEY_PRESS, key_code ( which ) );
+
+	} else if ( code == X11_BUTTON_PRESS || code == X11_BUTTON_RELEASE ) {
+
+		uint8_t button = event [ 1 ];
+		bool down = code == X11_BUTTON_PRESS;
+
+		if ( button >= 4 && button <= 7 ) {
+
+			if ( down )
+				window_note_wheel ( on, button == 6 ? -1.0f : button == 7 ? 1.0f : 0.0f, button == 4 ? 1.0f : button == 5 ? -1.0f : 0.0f, x, y );
+
+		} else if ( button >= 1 && button <= 9 ) {
+
+			const mouse_button buttons [ 10 ] = { mouse_button::LEFT, mouse_button::LEFT, mouse_button::MIDDLE, mouse_button::RIGHT, mouse_button::LEFT, mouse_button::LEFT, mouse_button::LEFT, mouse_button::LEFT, mouse_button::BACK, mouse_button::FORWARD };
+
+			window_note_button ( on, buttons [ button ], down, x, y );
+
+		}
+
+	} else if ( code == X11_MOTION_NOTIFY || code == X11_ENTER_NOTIFY ) {
+
+		window_note_mouse_move ( on, x, y );
+
+	} else if ( code == X11_LEAVE_NOTIFY ) {
+
+		window_note_mouse_left ( on );
+
+	} else if ( code == X11_FOCUS_IN || code == X11_FOCUS_OUT ) {
+
+		window_note_focus ( on, code == X11_FOCUS_IN );
+
+	} else if ( code == X11_CONFIGURE_NOTIFY ) {
+
+		int32_t width = x11_read16 ( event + 20 );
+		int32_t height = x11_read16 ( event + 22 );
+
+		window_note_size ( on, on->minimized ? WINDOW_SIZE_MINIMIZED : on->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, width, height );
+
+		if ( event [ 0 ] & 0x80u )
+			window_note_move ( on, static_cast < int16_t > ( x11_read16 ( event + 16 ) ), static_cast < int16_t > ( x11_read16 ( event + 18 ) ) );
+
+	} else if ( code == X11_MAP_NOTIFY || code == X11_UNMAP_NOTIFY ) {
+
+		on->visible = code == X11_MAP_NOTIFY;
+
+	} else if ( code == X11_CLIENT_MESSAGE ) {
+
+		if ( x11_read32 ( event + 8 ) == link.protocols && x11_read32 ( event + 12 ) == link.delete_window )
+			event_push ( event_make ( on, event_kind::CLOSE_REQUESTED ) );
+
+	}
 
 }
 

@@ -11,6 +11,9 @@
 #define WINDOW_MODAL_TIMER 0x4C41u
 #define WINDOW_MODAL_TICK 1u
 #define WINDOW_FIBER_STACK 1048576u
+#define WINDOW_SIZE_RESTORED 0u
+#define WINDOW_SIZE_MINIMIZED 1u
+#define WINDOW_SIZE_MAXIMIZED 2u
 
 namespace os {
 
@@ -171,6 +174,8 @@ namespace os {
 	intptr_t window_hit ( window* on, int32_t screen_x, int32_t screen_y );
 
 	void window_system_menu ( window* on, int32_t screen_x, int32_t screen_y );
+
+	bool window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height );
 
 	void __stdcall window_pump_loop ( void* given );
 

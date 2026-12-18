@@ -1,6 +1,7 @@
 #include "os/window/cursors/cursors.h"
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
+#include "os/linux/window/window.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -212,8 +213,26 @@ os::cursor* os::cursor_make ( const uint32_t* pixels, int32_t width, int32_t hei
 
 void os::cursor_free ( cursor* freed ) {
 
-	if ( freed )
-		stock::release ( freed );
+	if ( !freed )
+		return;
+
+	if ( windows_now.system ) {
+
+		for ( window* each : windows_now.system->open ) {
+
+			if ( each->input.custom == freed ) {
+
+				each->input.custom = nullptr;
+				window_set_cursor ( each, cursor_shape::ARROW );
+
+			}
+
+		}
+
+	}
+
+	stock::destruct ( freed );
+	stock::release ( freed );
 
 }
 
@@ -233,7 +252,10 @@ bool os::cursor_read ( const cursor* read, int32_t& width, int32_t& height, int3
 
 void* os::cursor_system ( cursor_shape shape ) {
 
-	return nullptr;
+	if ( shape == cursor_shape::HIDDEN || shape == cursor_shape::CUSTOM || shape < cursor_shape::ARROW || shape >= cursor_shape::COUNT || !window_system_begin ( ) || !linux_windows_now.link )
+		return nullptr;
+
+	return reinterpret_cast < void* > ( static_cast < uintptr_t > ( x11_cursor ( *linux_windows_now.link, static_cast < int32_t > ( shape ) ) ) );
 
 }
 
@@ -246,6 +268,7 @@ void os::window_set_cursor ( window* on, cursor_shape shape ) {
 		shape = cursor_shape::ARROW;
 
 	on->input.shape = shape;
+	window_apply_cursor ( on );
 
 }
 
@@ -260,6 +283,18 @@ void os::window_set_custom_cursor ( window* on, cursor* chosen ) {
 }
 
 void os::window_apply_cursor ( window* on ) {
+
+	if ( !on || !linux_windows_now.link )
+		return;
+
+	cursor_shape shape = on->input.shape == cursor_shape::CUSTOM || on->input.shape == cursor_shape::HIDDEN ? cursor_shape::ARROW : on->input.shape;
+	uint32_t chosen = x11_cursor ( *linux_windows_now.link, static_cast < int32_t > ( shape ) );
+
+	x11_begin ( *linux_windows_now.link, X11_CHANGE_ATTRIBUTES, 0, 4 );
+	x11_put32 ( linux_windows_now.link->out, linux_window_id ( on ) );
+	x11_put32 ( linux_windows_now.link->out, X11_WINDOW_CURSOR );
+	x11_put32 ( linux_windows_now.link->out, chosen );
+	x11_flush ( *linux_windows_now.link );
 
 }
 

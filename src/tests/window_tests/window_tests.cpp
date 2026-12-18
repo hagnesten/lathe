@@ -1,6 +1,7 @@
 #include "tests/window_tests/window_tests.h"
 #include "os/window/window_feed/window_feed.h"
 #include "os/window/monitors/monitors.h"
+#include "os/process/machine/machine.h"
 #include "stock/containers/list/list.h"
 
 bool tests::window_able ( check& report ) {
@@ -193,6 +194,14 @@ void tests::window_shown_without_activation_never_takes_focus ( check& report ) 
 
 	if ( !window_able ( report ) )
 		return;
+
+	if ( os::system_now ( ) != os::system_kind::WINDOWS ) {
+
+		report.skip ( "an X window manager may give a shown window focus, so the test does not show one there" );
+
+		return;
+
+	}
 
 	os::window_options options = window_quiet ( 160, 90 );
 	os::monitor primary = os::monitor_primary ( );

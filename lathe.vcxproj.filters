@@ -721,6 +721,9 @@
     <Filter Include="src\os\windows\machine">
       <UniqueIdentifier>{C9CFF681-44EF-A752-700B-F57459273C4B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\windows\present">
+      <UniqueIdentifier>{19909BDD-760B-7591-6D6F-0CBC05F0D8F6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows\runnable">
       <UniqueIdentifier>{786BB281-EFD1-5796-6640-F580B1D622AF}</UniqueIdentifier>
     </Filter>
@@ -3601,6 +3604,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\machine\machine.h">
       <Filter>src\os\windows\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\present\present.h">
+      <Filter>src\os\windows\present</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\runnable\runnable.h">
       <Filter>src\os\windows\runnable</Filter>
