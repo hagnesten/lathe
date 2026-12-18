@@ -8,7 +8,7 @@
 
 ```
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--view scene|game] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--view scene|game|console] [--module folder --play-ticks N]
 ```
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
@@ -19,13 +19,14 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | --- | --- |
 | Bar | The game's name with a project (Lathe without one) and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects |
-| Scene and Game tabs | The middle shows the scene view or the game view. Play switches to Game and Stop back to Scene; either tab can be picked at any time |
+| Scene, Game and Console tabs | The middle shows the scene view, the game view or the console. Play switches to Game and Stop back to Scene; any tab can be picked at any time |
+| Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines |
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
 | Game view | Kept to the game's window shape (the project's `window`, or 16 by 9) and centered, with black around it: the engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
 | Inspector | The selected entity's name and id, and below them, scrolling when they do not fit, each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. Remove on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; Destroy entity runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
 | Status bar | The last action's message, the number of steps, and whether the scene is saved |
 
-Ctrl+Z and Ctrl+Y undo and redo when no field is being edited.
+When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs the action whose shortcut it is: Ctrl+Z and Ctrl+Y undo and redo, Delete destroys the selected entity, Ctrl+Shift+N creates one, Ctrl+P plays. An action that takes an entity gets the selected one.
 
 ## The scene view
 
@@ -177,4 +178,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_answers_over_mcp`, `playing_rewinds_and_plays_on`, `playing_swaps_code_and_plays_on`, `editing_swaps_new_code_while_playing`, `shell_rewinds_on_the_timeline`, `shell_scene_view_selects_and_moves`, `shell_shortcuts_and_the_console`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

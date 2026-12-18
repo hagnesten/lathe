@@ -36,6 +36,8 @@ namespace tests {
 
 	void shell_scene_view_selects_and_moves ( check& report );
 
+	void shell_shortcuts_and_the_console ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

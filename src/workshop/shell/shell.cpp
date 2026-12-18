@@ -3,6 +3,7 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/game/game.h"
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/console/console.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -33,6 +34,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.play.playing != made.was_playing ) {
 
 		made.showing_game = made.play.playing;
+		made.showing_console = false;
 		made.was_playing = made.play.playing;
 
 	}
@@ -61,15 +63,28 @@ void workshop::shell_views ( shell& made ) {
 	gui::grow ( ui, holder, 1.0f );
 	gui::row ( ui, "tabs", made.look.space_small );
 
-	if ( gui::selectable ( ui, "Scene", !made.showing_game ) )
-		made.showing_game = false;
+	if ( gui::selectable ( ui, "Scene", !made.showing_game && !made.showing_console ) ) {
 
-	if ( gui::selectable ( ui, "Game", made.showing_game ) )
+		made.showing_game = false;
+		made.showing_console = false;
+
+	}
+
+	if ( gui::selectable ( ui, "Game", made.showing_game && !made.showing_console ) ) {
+
 		made.showing_game = true;
+		made.showing_console = false;
+
+	}
+
+	if ( gui::selectable ( ui, "Console", made.showing_console ) )
+		made.showing_console = true;
 
 	gui::end ( ui );
 
-	if ( made.showing_game )
+	if ( made.showing_console )
+		views_console ( made );
+	else if ( made.showing_game )
 		views_game ( made );
 	else
 		views_scene ( made );
@@ -199,8 +214,11 @@ void workshop::shell_status ( shell& made ) {
 void workshop::shell_act ( shell& made, const char* line ) {
 
 	action_result done = actions_command ( *made.registry, *made.at, line );
+	stock::writer said;
 
-	made.status = done.message;
+	said.add ( line ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
+	shell_say ( made, done.message.get ( ) );
+	made.log.back ( ) = stock::text ( said.get ( ), said.size ( ) );
 
 	uint64_t picked = done.fine && done.value.starts ( "@" ) ? actions_id ( done.value.get ( ) ) : 0;
 
@@ -209,6 +227,55 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	if ( made.selected && made.doc && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
+
+}
+
+void workshop::shell_say ( shell& made, const char* words ) {
+
+	made.status = stock::text ( words ? words : "" );
+
+	if ( made.log.count ( ) >= SHELL_LOG_MOST ) {
+
+		stock::list < stock::text > kept;
+
+		for ( int32_t i = SHELL_LOG_MOST / 2; i < made.log.count ( ); i++ )
+			kept.push ( stock::move ( made.log [ i ] ) );
+
+		made.log_seen -= made.log.count ( ) - kept.count ( );
+		made.log_seen = made.log_seen < 0 ? 0 : made.log_seen;
+		made.log = stock::move ( kept );
+
+	}
+
+	made.log.push ( made.status );
+
+}
+
+bool workshop::shell_shortcut ( shell& made, const char* chord ) {
+
+	if ( !made.registry || !chord || !chord [ 0 ] )
+		return false;
+
+	for ( const action_definition& one : made.registry->actions ) {
+
+		if ( one.shortcut.empty ( ) || !( one.shortcut == chord ) )
+			continue;
+
+		stock::writer line;
+
+		line.add ( one.name );
+
+		for ( const action_argument& argument : one.arguments )
+			if ( argument.required && argument.kind == argument_kind::ENTITY && argument.name == "id" && made.selected )
+				line.add ( " id=@" ).natural ( made.selected );
+
+		shell_act ( made, line.get ( ) );
+
+		return true;
+
+	}
+
+	return false;
 
 }
 

@@ -92,6 +92,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 			made->was_playing = made->play.playing;
 			made->showing_game = stock::text ( view ) == "game";
+			made->showing_console = stock::text ( view ) == "console";
 
 		}
 
@@ -212,7 +213,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 			end++;
 
 		said.add ( "the change did not build, so the old code keeps running: " ).add ( all.get ( ), end );
-		made.status = stock::text ( said.get ( ), said.size ( ) );
+		workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 		code::watch_done ( watch );
 
 		return;
@@ -221,7 +222,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 	if ( !code::live_swap ( *state.live, 0, library ) ) {
 
-		made.status = state.live->problem;
+		workshop::shell_say ( made, state.live->problem.get ( ) );
 		code::watch_done ( watch );
 
 		return;
@@ -251,7 +252,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	if ( playing )
 		said.add ( made.play.playing ? ", and the game plays on with everything kept" : stock::text ( stock::writer ( ).add ( ", but the game stopped: " ).add ( why ).get ( ) ).get ( ) );
 
-	made.status = stock::text ( said.get ( ), said.size ( ) );
+	workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 	code::watch_done ( watch );
 
 }
@@ -413,10 +414,23 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				keys.home = keys.home || got.pressed == os::key::HOME;
 				keys.end = keys.end || got.pressed == os::key::END;
 
-				if ( control && made.ui.focus == 0 && got.pressed == os::key::Z )
-					workshop::shell_act ( made, "edit_undo" );
-				else if ( control && made.ui.focus == 0 && got.pressed == os::key::Y )
-					workshop::shell_act ( made, "edit_redo" );
+				if ( made.ui.focus == 0 && !got.repeat ) {
+
+					stock::writer chord;
+
+					if ( control )
+						chord.add ( "Ctrl+" );
+
+					if ( os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT ) )
+						chord.add ( "Shift+" );
+
+					if ( os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT ) )
+						chord.add ( "Alt+" );
+
+					chord.add ( os::key_name ( got.pressed ) );
+					workshop::shell_shortcut ( made, chord.get ( ) );
+
+				}
 
 			}
 
@@ -503,7 +517,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		stock::text saved;
 
 		if ( !doing_save ( state, saved ) )
-			made.status = saved;
+			workshop::shell_say ( made, saved.get ( ) );
 
 		if ( frames > 0 && drawn >= frames )
 			quit = true;

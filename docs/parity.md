@@ -19,7 +19,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Section | Rows | Done | Partial | Missing | Later |
 | --- | --- | --- | --- | --- | --- |
-| Editor: shell and views | 51 | 0 | 14 | 37 | 0 |
+| Editor: shell and views | 51 | 0 | 15 | 36 | 0 |
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 7 | 86 | 675 | 31 |
+| Total | 799 | 7 | 87 | 674 | 31 |
 
 ## Editor: shell and views
 
@@ -69,9 +69,9 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Asset filters and saved searches | Labels, saved search queries | Filters, Collections, Advanced Search Syntax | Content browser filters, labels, collections and a query syntax (6.18, new) | Missing | |
 | Search everything | Unity Search, search providers | Global Asset Picker, Semantic Search | Finder over actions, assets, entities and settings (6.18). Finding actions by name, title and keyword, and only those that can run here, is built; assets, entities, settings and the finder view are missing | Partial | `registry_finds_actions` |
 | Reference picking | Object picker, Advanced Object Selector | Asset picker | Asset and entity fields open the finder filtered by kind (6.18) | Missing | |
-| Log view | Console window | Output Log, Message Log | Console view (6.18) | Missing | |
+| Log view | Console window | Output Log, Message Log | Console view (6.18). The Console tab lists every action as the command that ran with its answer, and the code swaps and build problems ([manual](manual/workshop.md#the-editor-window)); log categories, levels and the game's own log are missing | Partial | `shell_shortcuts_and_the_console` |
 | Tool bar and status bar | Toolbar, Status bar, Background Tasks window | Level Editor Toolbar, status bar | Menu bar, tool bar and a status bar that shows background work (6.18) | Missing | |
-| Shortcut editing | Shortcuts Manager | Keyboard Shortcuts editor | Shortcuts are data on each action and editable (3.4, 6.18). Each action carries its default shortcut; editing them and the view are missing | Partial | `registry_finds_actions` |
+| Shortcut editing | Shortcuts Manager | Keyboard Shortcuts editor | Shortcuts are data on each action and editable (3.4, 6.18). Each action carries its default shortcut, and the editor runs the action whose shortcut is pressed, on the selected entity when it takes one; editing them and the view are missing | Partial | `registry_finds_actions`, `shell_shortcuts_and_the_console` |
 | Undo history | Undo History window | Undo History panel | Undo and redo from the journal, with a list of transactions (3.1, 6.18). The journal with steps, grouping, undo, redo and the saved point is built ([manual](manual/workshop.md#the-journal)); the history view is missing | Partial | `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point` |
 | Editor preferences | Preferences window | Editor Preferences | Settings view; user settings kept apart from project settings (6.18) | Missing | |
 | Project settings | Project Settings window | Project Settings | Project settings are documents edited in the settings view (6.18) | Missing | |

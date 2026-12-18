@@ -12,6 +12,7 @@
 #define SHELL_BAR_HEIGHT 44.0f
 #define SHELL_STATUS_HEIGHT 28.0f
 #define SHELL_TIMELINE_WIDTH 320.0f
+#define SHELL_LOG_MOST 500
 
 namespace workshop {
 
@@ -60,6 +61,9 @@ namespace workshop {
 		bool was_panning = false;
 		float pan_x = 0.0f;
 		float pan_y = 0.0f;
+		bool showing_console = false;
+		stock::list < stock::text > log;
+		int32_t log_seen = 0;
 
 	};
 
@@ -82,5 +86,9 @@ namespace workshop {
 	void shell_play_ticks ( shell& made, int32_t ticks );
 
 	void shell_capture ( shell& made, bool on );
+
+	bool shell_shortcut ( shell& made, const char* chord );
+
+	void shell_say ( shell& made, const char* words );
 
 }

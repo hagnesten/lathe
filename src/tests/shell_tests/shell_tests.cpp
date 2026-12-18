@@ -591,6 +591,42 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 
 }
 
+void tests::shell_shortcuts_and_the_console ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	report.expect ( workshop::shell_shortcut ( made, "Delete" ) && !world::scenes_find ( bench.game, one ).valid ( ) && made.selected == 0, "Delete destroys the selected entity, through entity_destroy" );
+	report.expect ( workshop::shell_shortcut ( made, "Ctrl+Z" ) && world::scenes_find ( bench.game, one ).valid ( ), "Ctrl+Z undoes it" );
+	report.expect ( workshop::shell_shortcut ( made, "Ctrl+Shift+N" ) && made.selected != 0 && made.selected != one, "Ctrl+Shift+N creates an entity and selects it" );
+	report.expect ( !workshop::shell_shortcut ( made, "Ctrl+Q" ) && made.log.count ( ) == 3, "a chord no action has does nothing" );
+	report.expect ( made.log [ 0 ].starts ( "entity_destroy id=@" ) && made.log [ 0 ].find ( ": " ) > 0 && made.log [ 1 ].starts ( "edit_undo: " ) && made.log [ 2 ].starts ( "entity_create: " ), "every action goes into the log as the command that ran, with its message" );
+
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Console" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.showing_console && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Play" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.play.playing && !made.showing_console && made.showing_game, "Play shows the game" );
+	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -601,5 +637,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_plays_with_the_keyboard", shell_plays_with_the_keyboard );
 	into.add ( "shell_rewinds_on_the_timeline", shell_rewinds_on_the_timeline );
 	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
+	into.add ( "shell_shortcuts_and_the_console", shell_shortcuts_and_the_console );
 
 }

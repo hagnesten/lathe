@@ -202,7 +202,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		world::entity moved = world::scenes_find ( *in, made.drag.id );
 
 		if ( made.drag.moved && journal_end ( *made.doc ) && moved.valid ( ) )
-			made.status = stock::text ( stock::writer ( ).add ( "Moved " ).add ( views_entity_title ( *in, moved ) ).get ( ) );
+			shell_say ( made, stock::text ( stock::writer ( ).add ( "moved " ).add ( views_entity_title ( *in, moved ) ).get ( ) ).get ( ) );
 
 		made.drag = scene_drag ( );
 
