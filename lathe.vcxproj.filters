@@ -352,8 +352,29 @@
     <Filter Include="src\stock\math">
       <UniqueIdentifier>{BDE2A647-B62B-210D-DDDA-7DED1D421798}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math\double_double">
+      <UniqueIdentifier>{009B8B5F-A75E-2315-76A0-93CA81BCF22A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\exponential">
+      <UniqueIdentifier>{943EA811-EFA3-4148-8972-F2F00531C29C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\hyperbolic">
+      <UniqueIdentifier>{1F5B7238-6E69-EE04-0364-F75BCE2236F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\inverse_trigonometry">
+      <UniqueIdentifier>{C9C50FAA-666C-D59D-900F-A7D71CD01801}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\roots">
+      <UniqueIdentifier>{06324F3B-5CD3-904D-FF85-D00E7AC31836}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math\scalar">
       <UniqueIdentifier>{A896AC0B-3F53-A0F6-B9BC-C7AEA648E9A3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\tables">
+      <UniqueIdentifier>{CB7BA02C-0047-4A89-22F4-EE8272077B4F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\trigonometry">
+      <UniqueIdentifier>{F9726D45-01CB-CA0C-64CA-ABF18BAE657F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\memory">
       <UniqueIdentifier>{CC8AAA7F-90D5-82D8-B901-B814DF916255}</UniqueIdentifier>
@@ -426,6 +447,12 @@
     </Filter>
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_functions_tests">
+      <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_references">
+      <UniqueIdentifier>{E64FA81D-86BA-B322-9188-A1B3D51E22AD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\math_scalar_tests">
       <UniqueIdentifier>{0BCBECA9-58E8-2FFC-B854-59104C6A896C}</UniqueIdentifier>
@@ -690,8 +717,26 @@
     <ClCompile Include="src\stock\essentials\check\check.cpp">
       <Filter>src\stock\essentials\check</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\exponential\exponential.cpp">
+      <Filter>src\stock\math\exponential</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp">
+      <Filter>src\stock\math\hyperbolic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp">
+      <Filter>src\stock\math\inverse_trigonometry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\roots\roots.cpp">
+      <Filter>src\stock\math\roots</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\scalar\scalar.cpp">
       <Filter>src\stock\math\scalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\tables\tables.cpp">
+      <Filter>src\stock\math\tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\math\trigonometry\trigonometry.cpp">
+      <Filter>src\stock\math\trigonometry</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
       <Filter>src\stock\memory\allocator</Filter>
@@ -746,6 +791,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
+      <Filter>src\tests\math_functions_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_references\math_references.cpp">
+      <Filter>src\tests\math_references</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp">
       <Filter>src\tests\math_scalar_tests</Filter>
@@ -1058,8 +1109,29 @@
     <ClInclude Include="src\stock\essentials\integers\integers.h">
       <Filter>src\stock\essentials\integers</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\double_double\double_double.h">
+      <Filter>src\stock\math\double_double</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\exponential\exponential.h">
+      <Filter>src\stock\math\exponential</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\hyperbolic\hyperbolic.h">
+      <Filter>src\stock\math\hyperbolic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.h">
+      <Filter>src\stock\math\inverse_trigonometry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\roots\roots.h">
+      <Filter>src\stock\math\roots</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\scalar\scalar.h">
       <Filter>src\stock\math\scalar</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\tables\tables.h">
+      <Filter>src\stock\math\tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\math\trigonometry\trigonometry.h">
+      <Filter>src\stock\math\trigonometry</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\memory\allocator\allocator.h">
       <Filter>src\stock\memory\allocator</Filter>
@@ -1117,6 +1189,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
+      <Filter>src\tests\math_functions_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_references\math_references.h">
+      <Filter>src\tests\math_references</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h">
       <Filter>src\tests\math_scalar_tests</Filter>

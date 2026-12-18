@@ -110,3 +110,47 @@ All are exact. A zero result keeps the sign of the input (`ceil ( -0.5 )` is -0)
 | `round_to_int32`, `floor_to_int32`, `ceil_to_int32` and the `int64` forms | Round first, then convert the same safe way. |
 
 A plain cast from a float to a whole number is undefined when the value does not fit. These never are.
+
+## Elementary functions
+
+`sin`, `cos`, `sin_cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `log`, `log2`, `log10`, `pow`, `cbrt`, `hypot`, `sinh`, `cosh` and `tanh`, each for `float` and `double`. They are written here from exact IEEE operations, like everything else in this page, so a result has the same bits in Debug and Release and on every machine.
+
+| Group | Header | How |
+| --- | --- | --- |
+| `sin`, `cos`, `sin_cos`, `tan` | `stock/math/trigonometry` | Reduced to a quarter turn. Below 2^20 the multiple of pi/2 is taken off in four exact pieces; above that, the argument's bits are multiplied by 1,280 bits of 2/pi, so `sin ( 1e300 )` is as accurate as `sin ( 1 )`. The reduced angle is carried as a double-double into polynomial kernels. |
+| `asin`, `acos`, `atan`, `atan2` | `stock/math/inverse_trigonometry` | `atan` from a 64-step table and a short series on the remainder, in double-double; `asin` and `acos` through `atan` of a ratio computed in double-double; `atan2` keeps the quadrant and every signed-zero case. |
+| `exp`, `exp2`, `log`, `log2`, `log10`, `pow` | `stock/math/exponential` | `exp` splits off multiples of ln 2 / 128 and uses a 128-entry table of 2^(k/128) in double-double; `log` splits off the exponent and uses a table around the nearest 1/128 step. `pow` is `exp ( power * log ( base ) )` with `log` kept as a double-double, so large powers keep their accuracy. |
+| `sinh`, `cosh`, `tanh` | `stock/math/hyperbolic` | From the double-double `exp` parts, with the small-argument and overflow ranges handled separately |
+| `cbrt`, `hypot` | `stock/math/roots` | `cbrt` by a polynomial guess and Newton steps with an exact last correction; `hypot` scales both sides to avoid early overflow and underflow and takes a double-double square root |
+
+The `float` forms compute the `double` result and round it once, so they are within one `float` ulp.
+
+### Accuracy
+
+Measured against values computed to 80 or more digits (Python's `decimal`, outside the engine) on 4,818 inputs: random values over each function's range, values next to multiples of pi/2, arguments up to the largest double, subnormals, and the overflow and underflow edges. The tests hold every function to at most one ulp; the worst errors seen are:
+
+| Function | Worst error, ulp | Function | Worst error, ulp |
+| --- | --- | --- | --- |
+| `sin` | 0.508 | `cbrt` | 0.497 |
+| `cos` | 0.634 | `hypot` | 0.496 |
+| `tan` | 0.580 | `sinh` | 0.498 |
+| `exp` | 0.499 | `cosh` | 0.497 |
+| `exp2` | 0.492 | `tanh` | 0.498 |
+| `log` | 0.500 | `asin` | 0.497 |
+| `log2` | 0.497 | `acos` | 0.500 |
+| `log10` | 0.499 | `atan` | 0.499 |
+| `pow` | 0.500 | `atan2` | 0.499 |
+
+An error under 0.5 ulp means the result was the correctly rounded value on every test input.
+
+### Special values
+
+Every case in C99 Annex F is followed: signed zeros pass through odd functions, `cos ( 0 )` and `exp ( 0 )` are 1, `log ( 0 )` is negative infinity and `log` of a negative value is NaN, `pow ( x, 0 )` and `pow ( 1, y )` are 1 even for NaN, `pow` of a negative base to a whole power keeps the sign, `hypot` with an infinity is infinity even beside NaN, and `atan2` gives each of the signed results for zeros and infinities. Results also come out exact where they can: `log2`, `exp2` and `pow ( 2, k )` on powers of two, `log10` and `pow ( 10, k )` on exact powers of ten, `cbrt` on cubes, `hypot` on Pythagorean triples.
+
+### Same bits
+
+A test hashes each function's output over 20,000 fixed inputs, `float` and `double`, and compares with stored values, so any change to a result fails the test.
+
+### Tests
+
+`trigonometry_is_within_one_ulp`, `exponentials_are_within_one_ulp`, `logarithms_are_within_one_ulp`, `powers_and_roots_are_within_one_ulp`, `hyperbolics_are_within_one_ulp`, `inverse_trigonometry_is_within_one_ulp`, `trigonometry_handles_special_values`, `exponentials_and_logarithms_handle_special_values`, `powers_follow_every_c99_special_case`, `roots_and_hyperbolics_handle_special_values`, `inverse_trigonometry_handles_special_values`, `atan2_follows_every_c99_special_case`, `functions_keep_their_symmetries`, `functions_agree_with_their_identities`, `exact_results_come_out_exact`, `float_functions_round_the_double_results`, `function_outputs_match_their_golden_hashes`.

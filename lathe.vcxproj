@@ -99,7 +99,13 @@
     <ClCompile Include="src\stock\codecs\match\match.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
+    <ClCompile Include="src\stock\math\exponential\exponential.cpp" />
+    <ClCompile Include="src\stock\math\hyperbolic\hyperbolic.cpp" />
+    <ClCompile Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.cpp" />
+    <ClCompile Include="src\stock\math\roots\roots.cpp" />
     <ClCompile Include="src\stock\math\scalar\scalar.cpp" />
+    <ClCompile Include="src\stock\math\tables\tables.cpp" />
+    <ClCompile Include="src\stock\math\trigonometry\trigonometry.cpp" />
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp" />
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp" />
     <ClCompile Include="src\stock\numbers\big\big.cpp" />
@@ -118,6 +124,8 @@
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
+    <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
+    <ClCompile Include="src\tests\math_references\math_references.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -223,7 +231,14 @@
     <ClInclude Include="src\stock\essentials\check\check.h" />
     <ClInclude Include="src\stock\essentials\endian\endian.h" />
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
+    <ClInclude Include="src\stock\math\double_double\double_double.h" />
+    <ClInclude Include="src\stock\math\exponential\exponential.h" />
+    <ClInclude Include="src\stock\math\hyperbolic\hyperbolic.h" />
+    <ClInclude Include="src\stock\math\inverse_trigonometry\inverse_trigonometry.h" />
+    <ClInclude Include="src\stock\math\roots\roots.h" />
     <ClInclude Include="src\stock\math\scalar\scalar.h" />
+    <ClInclude Include="src\stock\math\tables\tables.h" />
+    <ClInclude Include="src\stock\math\trigonometry\trigonometry.h" />
     <ClInclude Include="src\stock\memory\allocator\allocator.h" />
     <ClInclude Include="src\stock\memory\bytes\bytes.h" />
     <ClInclude Include="src\stock\numbers\big\big.h" />
@@ -243,6 +258,8 @@
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
+    <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
+    <ClInclude Include="src\tests\math_references\math_references.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />

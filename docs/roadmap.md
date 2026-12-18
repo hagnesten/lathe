@@ -31,7 +31,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Arenas, pools, maps, sets, rings, sorting, hashing, random | Not started |
 | Number parsing and shortest round-trip number writing | Done |
 | Math: scalar functions (rounding, exact remainders, blending, safe conversions) | Done |
-| Math: own sin, cos, exp, log, pow and the other elementary functions | Not started |
+| Math: own sin, cos, exp, log, pow and the other elementary functions | Done |
 | Math: vectors, matrices, quaternions, transforms | Not started |
 | Math: 64-bit positions, fixed point, geometry, color, curves, SIMD | Not started |
 | Files, folders, known places, path helpers, memory maps, file watching | Done |
