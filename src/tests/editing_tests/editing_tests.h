@@ -1,0 +1,14 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "program/editing/editing.h"
+
+namespace tests {
+
+	double editing_x ( const play::play_state& play, uint64_t id );
+
+	void editing_swaps_new_code_while_playing ( check& report );
+
+	void editing_tests ( suite& into );
+
+}

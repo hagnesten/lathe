@@ -955,6 +955,9 @@
     <Filter Include="src\tests\driver_tests">
       <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\editing_tests">
+      <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ember_live_tests">
       <UniqueIdentifier>{DB17CD89-B3BB-0D1F-B37C-375A4566DBD1}</UniqueIdentifier>
     </Filter>
@@ -1970,6 +1973,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
       <Filter>src\tests\driver_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
+      <Filter>src\tests\editing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp">
       <Filter>src\tests\ember_live_tests</Filter>
@@ -3049,6 +3055,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\driver_tests\driver_tests.h">
       <Filter>src\tests\driver_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\editing_tests\editing_tests.h">
+      <Filter>src\tests\editing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h">
       <Filter>src\tests\ember_live_tests</Filter>

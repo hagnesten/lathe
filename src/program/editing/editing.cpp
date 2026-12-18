@@ -15,6 +15,7 @@
 #include "gpu/surfaces/surfaces.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
+#include "code/live/session/session.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -177,6 +178,84 @@ void program::editing_set ( workshop::shell& made, uint64_t id, const char* fiel
 
 }
 
+bool program::editing_watch ( doing_state& state, code::live_watch& watch ) {
+
+	code::toolset tools;
+
+	if ( !state.live || state.live->modules.empty ( ) || state.module_folder.empty ( ) || !code::tools_find ( code::tool_places_here ( nullptr ), tools ) )
+		return false;
+
+	return code::watch_start ( watch, tools, state.live->modules [ 0 ]->request, state.module_folder );
+
+}
+
+void program::editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch ) {
+
+	bool fine = false;
+	stock::text library;
+	code::problems report;
+	int64_t took = 0;
+
+	if ( !code::watch_take ( watch, fine, library, report, took ) )
+		return;
+
+	if ( !fine ) {
+
+		stock::writer said;
+		stock::writer all;
+
+		code::problems_write ( report, all );
+
+		int32_t end = 0;
+
+		while ( end < all.size ( ) && all.get ( ) [ end ] != '\n' )
+			end++;
+
+		said.add ( "the change did not build, so the old code keeps running: " ).add ( all.get ( ), end );
+		made.status = stock::text ( said.get ( ), said.size ( ) );
+		code::watch_done ( watch );
+
+		return;
+
+	}
+
+	if ( !code::live_swap ( *state.live, 0, library ) ) {
+
+		made.status = state.live->problem;
+		code::watch_done ( watch );
+
+		return;
+
+	}
+
+	stock::text why;
+	bool playing = made.play.playing;
+
+	made.modules.clear ( );
+	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
+
+	if ( playing && !play::play_swap ( made.play, made.modules, why ) ) {
+
+		workshop::shell_capture ( made, false );
+		play::play_stop ( made.play );
+		made.at->playing = false;
+
+	}
+
+	code::live_settle ( *state.live, true );
+
+	stock::writer said;
+
+	said.add ( "built in " ).number ( took / 1000000 ).add ( " ms; the new code runs" );
+
+	if ( playing )
+		said.add ( made.play.playing ? ", and the game plays on with everything kept" : stock::text ( stock::writer ( ).add ( ", but the game stopped: " ).add ( why ).get ( ) ).get ( ) );
+
+	made.status = stock::text ( said.get ( ), said.size ( ) );
+	code::watch_done ( watch );
+
+}
+
 bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	editing_picture& picture = *static_cast < editing_picture* > ( given );
@@ -271,6 +350,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
+	code::live_watch watch;
+	bool watching = frames <= 0 && editing_watch ( state, watch );
 	int64_t drawn = 0;
 	int64_t previous = os::clock_now ( );
 	int64_t waiting = 0;
@@ -352,6 +433,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.captured )
 			input::devices_sample ( shown, pads_on ? &pads : nullptr, made.held );
 
+		if ( watching )
+			editing_swap ( state, made, watch );
+
 		if ( made.play.playing && !made.play.paused ) {
 
 			waiting += now - previous;
@@ -426,6 +510,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
+	code::watch_stop ( watch );
 	os::pads_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::canvas_stop ( paint );

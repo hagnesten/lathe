@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "workshop/shell/shell.h"
 #include "program/doing/doing.h"
+#include "code/live/watch/watch.h"
 
 #define EDITING_TICK 16666667ll
 #define EDITING_CATCH_UP 5
@@ -33,5 +34,9 @@ namespace program {
 	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference );
 
 	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames );
+
+	bool editing_watch ( doing_state& state, code::live_watch& watch );
+
+	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );
 
 }

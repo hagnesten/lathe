@@ -2,6 +2,7 @@
 #include "tests/modules_tests/modules_tests.h"
 #include "tests/mcp_tests/mcp_tests.h"
 #include "workshop/mcp/mcp.h"
+#include "play/drawing/drawing.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -241,11 +242,61 @@ void tests::playing_rewinds_and_plays_on ( check& report ) {
 
 }
 
+void tests::playing_swaps_code_and_plays_on ( check& report ) {
+
+	journal_bench bench;
+	world::schedule authoring_plan;
+	code::module_host authoring;
+	play::play_state play;
+	stock::list < code::module_entry > modules;
+	stock::text why;
+
+	journal_bench_start ( bench );
+	code::module_host_start ( authoring, bench.game, authoring_plan );
+	code::module_register ( authoring, module_entry, why );
+	modules.push ( module_entry );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "position" );
+	workshop::journal_add ( bench.doc, one, "module_mover" );
+
+	if ( !report.expect ( play::play_start ( play, bench.game, modules ), play.problem.get ( ) ) ) {
+
+		code::module_host_stop ( authoring );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < 45; i++ )
+		play::play_tick ( play, nullptr );
+
+	double before = playing_x ( play, one );
+	int32_t counted = world::world_count ( *play.in );
+	bool swapped = play::play_swap ( play, modules, why );
+
+	report.expect ( swapped && play.playing && play.ticks == 45 && playing_x ( play, one ) == before && world::world_count ( *play.in ) == counted, why.empty ( ) ? "new code takes over the play world with every entity and value kept" : why.get ( ) );
+	report.expect ( world::schedule_find ( play.plan, DRAWING_SYSTEM ) >= 0, "and the engine's own systems stay" );
+	report.expect ( play.past.first == 45 && play.past.last == 45 && play.past.marks.count ( ) == 1 && !play::play_rewind ( play, 30, why ), "rewind starts again from the swap, since older marks hold the old code's layouts" );
+
+	for ( int32_t i = 0; i < 15; i++ )
+		play::play_tick ( play, nullptr );
+
+	double after = playing_x ( play, one );
+
+	report.expect ( after > 3.999 && after < 4.001, "and the game plays on from where it was" );
+	play::play_stop ( play );
+	code::module_host_stop ( authoring );
+
+}
+
 void tests::playing_tests ( suite& into ) {
 
 	into.add ( "playing_runs_through_actions", playing_runs_through_actions );
 	into.add ( "playing_holds_actions_like_a_player", playing_holds_actions_like_a_player );
 	into.add ( "playing_answers_over_mcp", playing_answers_over_mcp );
 	into.add ( "playing_rewinds_and_plays_on", playing_rewinds_and_plays_on );
+	into.add ( "playing_swaps_code_and_plays_on", playing_swaps_code_and_plays_on );
 
 }

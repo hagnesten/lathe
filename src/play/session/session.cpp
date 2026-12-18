@@ -1,5 +1,6 @@
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
+#include "code/live/session/session.h"
 #include "world/binary/binary.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
@@ -312,6 +313,58 @@ void play::play_apply_holds ( play_state& state ) {
 			kept.push ( one );
 
 	state.holds = stock::move ( kept );
+
+}
+
+bool play::play_swap ( play_state& state, const stock::list < code::module_entry >& modules, stock::text& why ) {
+
+	if ( !state.playing || !state.in )
+		return true;
+
+	stock::list < uint8_t > bytes;
+	stock::list < world::system_record > kept;
+
+	world::binary_write ( *state.in, bytes );
+	code::live_engine_systems ( state.plan, kept );
+	code::module_host_stop ( state.host );
+	state.plan = world::schedule ( );
+	world::world_start ( *state.in );
+	code::module_host_start ( state.host, *state.in, state.plan );
+
+	for ( const world::system_record& record : kept )
+		world::schedule_add ( state.plan, record );
+
+	for ( code::module_entry entry : modules ) {
+
+		if ( !code::module_register ( state.host, entry, why ) )
+			return false;
+
+	}
+
+	if ( !world::binary_read ( *state.in, bytes.data ( ), bytes.count ( ), why ) )
+		return false;
+
+	if ( !world::schedule_build ( state.plan ) ) {
+
+		why = state.plan.problem;
+
+		return false;
+
+	}
+
+	state.holds.clear ( );
+	state.past = play_past ( );
+	state.past.first = state.ticks;
+	state.past.last = state.ticks;
+
+	if ( state.remembering ) {
+
+		state.past.marks.push ( world::snapshot ( ) );
+		world::snapshot_take ( *state.in, state.past.marks.back ( ) );
+
+	}
+
+	return true;
 
 }
 

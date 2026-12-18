@@ -9,6 +9,7 @@
 #include "tests/declarations_tests/declarations_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/driver_tests/driver_tests.h"
+#include "tests/editing_tests/editing_tests.h"
 #include "tests/ember_tests/ember_tests.h"
 #include "tests/ember_live_tests/ember_live_tests.h"
 #include "tests/files_tests/files_tests.h"
@@ -88,6 +89,7 @@ void tests::areas_add ( suite& into ) {
 	declarations_tests ( into );
 	drawing_tests ( into );
 	driver_tests ( into );
+	editing_tests ( into );
 	ember_tests ( into );
 	ember_live_tests ( into );
 	files_tests ( into );

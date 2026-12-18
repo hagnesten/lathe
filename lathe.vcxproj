@@ -261,6 +261,7 @@
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
+    <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
     <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp" />
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
@@ -622,6 +623,7 @@
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
     <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
+    <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
     <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h" />
     <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />

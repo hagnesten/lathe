@@ -18,6 +18,8 @@ namespace tests {
 
 	void playing_rewinds_and_plays_on ( check& report );
 
+	void playing_swaps_code_and_plays_on ( check& report );
+
 	void playing_tests ( suite& into );
 
 }

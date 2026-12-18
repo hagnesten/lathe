@@ -32,6 +32,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 
 		code::tools_find ( code::tool_places_here ( nullptr ), tools );
 		code::build_sdk_folder ( sdk );
+		state.module_folder = code::build_absolute ( stock::text ( module ) );
 		code::build_gather_folder ( stock::text ( module ), asked );
 		asked.name = stock::text ( "module" );
 		asked.sdk = sdk;
