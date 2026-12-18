@@ -27,7 +27,7 @@ namespace program {
 
 	};
 
-	bool doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out );
+	bool doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out, const char* build_name = nullptr );
 
 	bool doing_project ( doing_state& state, const stock::list < stock::text >& arguments, const char* scene, const char* actor, stock::writer& out );
 

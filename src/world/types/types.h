@@ -110,6 +110,7 @@ namespace world {
 		int32_t view = TYPES_NONE;
 		int32_t shape_2d = TYPES_NONE;
 		int32_t camera_2d = TYPES_NONE;
+		int32_t name = TYPES_NONE;
 
 	};
 

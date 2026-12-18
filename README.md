@@ -79,6 +79,12 @@ The first sample game, written directly against the engine: gather sparks to kee
 
 `lathe --play ember --modules` runs the same game written as game code in `samples/ember/module`: components, resources and systems built by clang into a module. Save a file while it runs and the change is built in the background and swapped in at the next tick with every entity kept; recordings replay with the world's hash the same on every tick.
 
+## Glean
+
+![Glean shipped: walls and coins drawn by the engine, the tally by its game code](docs/media/glean.png)
+
+The stage 3 game, made in the editor and shipped: gather every coin while the walls stand in the way. Its level was built with the editor's own actions over MCP, every wall, coin and the player a named shape that the engine draws; its game code in `samples/glean/module` is only the rules and the tally. `lathe ship --project samples/glean/project/glean.project` makes the folder that runs it. Details are in [docs/manual/samples.md](docs/manual/samples.md#glean).
+
 ## Editor
 
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
@@ -114,7 +120,7 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/gpu.md](docs/manual/gpu.md): the GPU layer, the Vulkan backend and the reference backend.
 - [docs/manual/shade.md](docs/manual/shade.md): the shader compiler, SPIR-V and the processor reference.
 - [docs/manual/graphics.md](docs/manual/graphics.md): the renderer, starting with the frame graph.
-- [docs/manual/samples.md](docs/manual/samples.md): the sample games, starting with Ember.
+- [docs/manual/samples.md](docs/manual/samples.md): the sample games, Ember and Glean.
 - [docs/manual/world.md](docs/manual/world.md): the world that holds all game state.
 - [docs/manual/build.md](docs/manual/build.md): the tools and building game code into modules.
 - [docs/manual/reflect.md](docs/manual/reflect.md): reading game code, checking it and generating its registration.

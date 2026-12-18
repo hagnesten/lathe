@@ -265,6 +265,7 @@
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
+    <ClCompile Include="src\tests\glean_tests\glean_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
@@ -624,6 +625,7 @@
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
+    <ClInclude Include="src\tests\glean_tests\glean_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
     <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />

@@ -6,6 +6,8 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/memory/bytes/bytes.h"
+#include "world/store/store.h"
 
 void workshop::views_hierarchy ( shell& made ) {
 
@@ -55,7 +57,7 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 	gui::context& ui = made.ui;
 	const world::world& in = *shell_world ( made );
 	uint64_t id = world::scene_key ( in, one );
-	stock::text name ( stock::writer ( ).add ( "Entity " ).natural ( id % 100000ull ).get ( ) );
+	stock::text name = views_entity_title ( in, one );
 	stock::writer key;
 
 	key.add ( "row " ).natural ( id );
@@ -100,14 +102,13 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 stock::text workshop::views_entity_name ( const world::world& in, world::entity one ) {
 
 	stock::writer name;
-	uint64_t id = world::scene_key ( in, one );
 	int32_t shown = 0;
 
-	name.add ( "Entity " ).natural ( id % 100000ull );
+	name.add ( views_entity_title ( in, one ) );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ) && shown < 2; type++ ) {
 
-		if ( !world::scene_saved ( in, type ) || type == in.types.parent || !world::world_has ( in, one, type ) )
+		if ( !world::scene_saved ( in, type ) || type == in.types.parent || type == in.types.name || !world::world_has ( in, one, type ) )
 			continue;
 
 		name.add ( shown == 0 ? "  " : ", " ).add ( in.types.types [ type ].name );
@@ -116,5 +117,26 @@ stock::text workshop::views_entity_name ( const world::world& in, world::entity 
 	}
 
 	return stock::text ( name.get ( ), name.size ( ) );
+
+}
+
+stock::text workshop::views_entity_title ( const world::world& in, world::entity one ) {
+
+	const uint8_t* cell = in.types.name >= 0 ? world::world_read ( in, one, in.types.name ) : nullptr;
+
+	if ( cell ) {
+
+		world::store_handle handle;
+
+		stock::bytes_copy ( &handle, cell, sizeof ( world::store_handle ) );
+
+		const char* written = world::store_text ( in.data, handle );
+
+		if ( written && written [ 0 ] )
+			return stock::text ( written );
+
+	}
+
+	return stock::text ( stock::writer ( ).add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull ).get ( ) );
 
 }

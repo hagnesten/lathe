@@ -1,0 +1,6 @@
+lathe project 1
+name "Glean"
+scene "glean.scene"
+module "../module"
+actions "glean.actions"
+window 1280 720

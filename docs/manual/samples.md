@@ -82,3 +82,34 @@ The module's files include each other from the module folder (`parts/parts.h`) a
 ### Tests
 
 `ember_modules_replay_identically` builds the module, lets the autopilot play 1,800 ticks while recording, replays the recording in a second world with every tick's hash the same, and plays the same seed again without the recording to the same final world. `ember_modules_change_while_running` changes a rule in a copy of the module after 300 ticks, rebuilds only that file, swaps it in with every entity, the score and the tick kept, and checks that the next spark scores by the new rule.
+## Glean
+
+![Glean shipped: the arena of walls and coins, drawn by the bundle's own program](../media/glean.png)
+
+The stage 3 game, made in the editor and shipped: gather every coin while the walls stand in the way. Its scene was built with the editor's own actions, its game code is only rules, and it ships with `lathe ship`.
+
+| Key | Gamepad | Does |
+| --- | --- | --- |
+| WASD or arrows | Left stick or d-pad | Move |
+
+```
+lathe --editor --project samples/glean/project/glean.project
+lathe ship --project samples/glean/project/glean.project
+```
+
+### Made in the editor
+
+![Glean in the editor's scene view, with every entity named in the hierarchy](../media/glean-editor.png)
+
+The level is 20 entities: a camera, a floor, seven walls, eight coins and the player. Each was made with the editor's actions through `lathe --mcp --project samples/glean/project/glean.project`, as an agent or a person at the editor would: `entity_create`, then `field_set` for its name, position, size, shape and color, and `component_add` for its part in the game (`camera_2d`, `glean::wall`, `glean::coin`, `glean::player`). The server saved `samples/glean/project/glean.scene` after each step. Every entity is a `shape_2d`, so the engine draws the whole level ([play.md](play.md#shapes-and-cameras)) and the game code draws only the tally.
+
+| Folder | Holds |
+| --- | --- |
+| `samples/glean/module/parts` | The `player` (its speed), `coin` (its worth) and `wall` components, and the `tally` resource |
+| `samples/glean/module/rules` | `rules_move` moves the player by the `move` action, one axis at a time, and stops it within a step of any wall; `rules_take` takes the coins it touches; `rules_count` counts those left and notes when all are gathered |
+| `samples/glean/module/look` | The tally in the corner, and the time taken once every coin is gathered |
+| `samples/glean/project` | The project file, the scene made in the editor and the action file |
+
+### Tests
+
+`glean_ships_and_gathers` ships the project, opens the bundle, holds the `move` action up for two seconds and checks that the two coins above the player are gathered and the top wall stops it, then holds it left against the left wall.

@@ -1,10 +1,12 @@
 #include "workshop/views/scene/scene.h"
 #include "play/drawing/drawing.h"
+#include "workshop/views/hierarchy/hierarchy.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "fonts/text/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/containers/sorting/sorting.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/memory/bytes/bytes.h"
@@ -47,14 +49,23 @@ void workshop::views_scene_frame ( shell& made, float width, float height ) {
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( *in, one );
-		double reach = 0.5 * stock::max ( stock::abs ( placed.scale.x ), stock::abs ( placed.scale.y ) ) * 1.5;
+		double half_x = 0.5 * stock::abs ( static_cast < double > ( placed.scale.x ) );
+		double half_y = 0.5 * stock::abs ( static_cast < double > ( placed.scale.y ) );
+
+		if ( play::drawing_turn ( placed.rotation ) != 0.0f ) {
+
+			half_x = stock::sqrt ( half_x * half_x + half_y * half_y );
+			half_y = half_x;
+
+		}
+
 		double x = placed.position.x;
 		double y = placed.position.y;
 
-		least_x = any ? stock::min ( least_x, x - reach ) : x - reach;
-		least_y = any ? stock::min ( least_y, y - reach ) : y - reach;
-		most_x = any ? stock::max ( most_x, x + reach ) : x + reach;
-		most_y = any ? stock::max ( most_y, y + reach ) : y + reach;
+		least_x = any ? stock::min ( least_x, x - half_x ) : x - half_x;
+		least_y = any ? stock::min ( least_y, y - half_y ) : y - half_y;
+		most_x = any ? stock::max ( most_x, x + half_x ) : x + half_x;
+		most_y = any ? stock::max ( most_y, y + half_y ) : y + half_y;
 		any = true;
 
 	}
@@ -127,7 +138,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 		if ( one.valid ( ) ) {
 
-			made.status = stock::text ( stock::writer ( ).add ( "Selected Entity " ).natural ( picked % 100000ull ).get ( ) );
+			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( views_entity_title ( *in, one ) ).get ( ) );
 
 			double wx = 0.0;
 			double wy = 0.0;
@@ -188,8 +199,10 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	if ( made.drag.id && !ui.pointer.down ) {
 
-		if ( made.drag.moved && journal_end ( *made.doc ) )
-			made.status = stock::text ( stock::writer ( ).add ( "Moved Entity " ).natural ( made.drag.id % 100000ull ).get ( ) );
+		world::entity moved = world::scenes_find ( *in, made.drag.id );
+
+		if ( made.drag.moved && journal_end ( *made.doc ) && moved.valid ( ) )
+			made.status = stock::text ( stock::writer ( ).add ( "Moved " ).add ( views_entity_title ( *in, moved ) ).get ( ) );
 
 		made.drag = scene_drag ( );
 
@@ -208,6 +221,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 		return;
 
 	world::entity chosen;
+	stock::list < play::drawing_item > items;
 
 	for ( int32_t index = 0; index < in->entities.slots.count ( ); index++ ) {
 
@@ -216,12 +230,34 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 		if ( !one.valid ( ) || world::scene_of ( *in, one ) != made.doc->scene )
 			continue;
 
-		if ( made.selected && world::scene_key ( *in, one ) == made.selected )
+		if ( made.selected && world::scene_key ( *in, one ) == made.selected ) {
+
 			chosen = one;
-		else
-			views_scene_entity ( made, *in, one, paint, x, y, width, height );
+
+			continue;
+
+		}
+
+		play::drawing_item item;
+
+		item.one = one;
+		item.placed = play::drawing_place ( *in, one );
+		item.key = world::scene_key ( *in, one );
+		items.push ( item );
 
 	}
+
+	stock::sort_stable ( items, [ ] ( const play::drawing_item& a, const play::drawing_item& b ) {
+
+		if ( a.placed.position.z != b.placed.position.z )
+			return a.placed.position.z < b.placed.position.z;
+
+		return a.key < b.key;
+
+	} );
+
+	for ( const play::drawing_item& item : items )
+		views_scene_entity ( made, *in, item.one, paint, x, y, width, height );
 
 	if ( chosen.valid ( ) )
 		views_scene_entity ( made, *in, chosen, paint, x, y, width, height );
@@ -324,17 +360,18 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	for ( int32_t c = 0; c < 4; c++ )
 		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % 4 ] [ 0 ], points [ ( c + 1 ) % 4 ] [ 1 ], chosen ? 2.0f : 1.0f, color );
 
-	graphics::canvas_rectangle ( paint, stock::round ( sx - SCENE_MARK * 0.5f ), stock::round ( sy - SCENE_MARK * 0.5f ), SCENE_MARK, SCENE_MARK, color );
+	if ( chosen || !look )
+		graphics::canvas_rectangle ( paint, stock::round ( sx - SCENE_MARK * 0.5f ), stock::round ( sy - SCENE_MARK * 0.5f ), SCENE_MARK, SCENE_MARK, color );
 
-	stock::writer name;
+	if ( !chosen )
+		return;
 
-	name.add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull );
 	float reach = 0.0f;
 
 	for ( int32_t c = 0; c < 4; c++ )
 		reach = stock::max ( reach, points [ c ] [ 0 ] - sx );
 
-	views_scene_words ( made, paint, name.get ( ), stock::round ( sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, chosen ? gui::tone::TEXT : gui::tone::TEXT_DIM ) );
+	views_scene_words ( made, paint, views_entity_title ( in, one ).get ( ), stock::round ( sx + stock::max ( reach, SCENE_MARK * 0.5f ) + made.look.space ), stock::round ( sy - made.look.text * 0.5f ), gui::style_color ( made.look, gui::tone::TEXT ) );
 
 }
 

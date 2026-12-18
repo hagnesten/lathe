@@ -489,6 +489,11 @@ void world::types_builtin_components ( type_registry& registry ) {
 	types_put_float ( camera_2d.defaults, 0, 10.0f );
 	types_add ( registry, stock::move ( camera_2d ), registry.camera_2d, why );
 
+	type_record name = add ( "name", type_clock::TICK, 8, 8, registry.name );
+
+	name.fields.push ( field_make ( "value", field_kind::TEXT, 0 ) );
+	types_add ( registry, stock::move ( name ), registry.name, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

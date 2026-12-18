@@ -15,4 +15,6 @@ namespace workshop {
 
 	stock::text views_entity_name ( const world::world& in, world::entity one );
 
+	stock::text views_entity_title ( const world::world& in, world::entity one );
+
 }

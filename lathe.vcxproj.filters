@@ -967,6 +967,9 @@
     <Filter Include="src\tests\generator_tests">
       <UniqueIdentifier>{F5F9285E-3DBF-17E1-DF92-DBED25BD93E5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\glean_tests">
+      <UniqueIdentifier>{5B284F1B-EAAB-D312-F2EC-B5CB94E000C1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\gpu_drawing_tests">
       <UniqueIdentifier>{762435B3-AC0E-8C3D-8ED0-6D5C13363DF6}</UniqueIdentifier>
     </Filter>
@@ -1976,6 +1979,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\generator_tests\generator_tests.cpp">
       <Filter>src\tests\generator_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\glean_tests\glean_tests.cpp">
+      <Filter>src\tests\glean_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp">
       <Filter>src\tests\gpu_drawing_tests</Filter>
@@ -3049,6 +3055,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\generator_tests\generator_tests.h">
       <Filter>src\tests\generator_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\glean_tests\glean_tests.h">
+      <Filter>src\tests\glean_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h">
       <Filter>src\tests\gpu_drawing_tests</Filter>

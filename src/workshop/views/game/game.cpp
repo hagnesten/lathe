@@ -1,5 +1,6 @@
 #include "workshop/views/game/game.h"
 #include "gui/widgets/viewport/viewport.h"
+#include "stock/math/scalar/scalar.h"
 
 void workshop::views_game ( shell& made ) {
 
@@ -25,7 +26,29 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	if ( !in || !plan || !host )
 		return;
 
+	const workshop::project* game = made.at ? made.at->game : nullptr;
+	float aspect = game && game->height > 0 ? static_cast < float > ( game->width ) / static_cast < float > ( game->height ) : GAME_ASPECT;
+	float fit_width = width;
+	float fit_height = width / aspect;
+
+	if ( fit_height > height ) {
+
+		fit_height = height;
+		fit_width = height * aspect;
+
+	}
+
+	fit_width = stock::round ( fit_width );
+	fit_height = stock::round ( fit_height );
+
+	float fit_x = stock::round ( x + ( width - fit_width ) * 0.5f );
+	float fit_y = stock::round ( y + ( height - fit_height ) * 0.5f );
+	const float black [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	graphics::canvas_rectangle ( paint, fit_x, fit_y, fit_width, fit_height, black );
+	graphics::canvas_clip_push ( paint, fit_x, fit_y, fit_width, fit_height );
 	made.screen.font = made.font;
-	play::play_draw ( *in, *plan, *host, made.screen, paint, x, y, width, height, static_cast < double > ( made.play.ticks ) / 60.0 );
+	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, static_cast < double > ( made.play.ticks ) / 60.0 );
+	graphics::canvas_clip_pop ( paint );
 
 }
