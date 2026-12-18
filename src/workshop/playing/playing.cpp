@@ -1,6 +1,7 @@
 #include "workshop/playing/playing.h"
 #include "world/lines/lines.h"
 #include "play/picture/picture.h"
+#include "play/recording/recording.h"
 #include "os/files/files/files.h"
 #include "world/snapshots/snapshots.h"
 #include "stock/formats/lines/lines.h"
@@ -140,6 +141,92 @@ void workshop::playing_register ( action_registry& registry ) {
 	made.arguments = none;
 	made.run = playing_status;
 	actions_register ( registry, made, why );
+
+	stock::list < action_argument > save;
+	stock::list < action_argument > replay;
+
+	save.push ( actions_argument ( "out", argument_kind::TEXT, "The replay file to write", true, nullptr ) );
+	replay.push ( actions_argument ( "path", argument_kind::TEXT, "A replay file written by play_record_save", true, nullptr ) );
+
+	made.name = stock::text ( "play_record" );
+	made.title = stock::text ( "Record" );
+	made.description = stock::text ( "Starts recording the game from this tick: the world as it is, then every tick's input and the world's hash after it. Rewinding cuts the recording back; changing the code ends it." );
+	made.menu = stock::text ( "Play/Record" );
+	made.keywords = stock::text ( "replay tape capture" );
+	made.needs = ACTION_NEEDS_PLAYING;
+	made.arguments = none;
+	made.run = playing_record;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_record_save" );
+	made.title = stock::text ( "Save recording" );
+	made.description = stock::text ( "Stops recording and writes the replay file, for play_replay." );
+	made.menu = stock::text ( "Play/Save recording" );
+	made.keywords = stock::text ( "replay tape write keep" );
+	made.arguments = save;
+	made.run = playing_record_save;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "play_replay" );
+	made.title = stock::text ( "Check replay" );
+	made.description = stock::text ( "Plays a replay with the game's code as it is now, apart from the game being played, and says whether every tick makes the same world as when it was recorded, or the first tick that does not." );
+	made.menu = stock::text ( "Play/Check replay" );
+	made.keywords = stock::text ( "determinism verify test tape" );
+	made.needs = ACTION_NEEDS_PLAY_WORLD;
+	made.arguments = replay;
+	made.run = playing_replay;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::playing_record ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !play::recording_start ( *at.play, out.message ) )
+		return false;
+
+	out.message = stock::text ( stock::writer ( ).add ( "recording from tick " ).number ( at.play->ticks ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::playing_record_save ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text path ( given.get ( "out" ) );
+	int32_t ticks = play::recording_ticks ( *at.play );
+
+	if ( !play::recording_save ( *at.play, path, out.message ) )
+		return false;
+
+	out.message = stock::text ( stock::writer ( ).add ( "saved " ).number ( ticks ).add ( ticks == 1 ? " tick to " : " ticks to " ).add ( path ).get ( ) );
+	out.value = path;
+
+	return true;
+
+}
+
+bool workshop::playing_replay ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world_replay tape;
+
+	if ( !play::recording_load ( stock::text ( given.get ( "path" ) ), tape, out.message ) )
+		return false;
+
+	world::replay_check checked = play::recording_check ( tape, *at.modules );
+
+	if ( !checked.fine ) {
+
+		out.message = checked.problem;
+		out.value = stock::text ( stock::writer ( ).number ( checked.first_bad + 1 ).get ( ) );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "all " ).number ( checked.ticks ).add ( " ticks make the same world as recorded" ).get ( ) );
+	out.value = stock::text ( stock::writer ( ).number ( checked.ticks ).get ( ) );
+
+	return true;
 
 }
 

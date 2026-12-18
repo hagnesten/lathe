@@ -1,5 +1,6 @@
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
+#include "play/recording/recording.h"
 #include "code/live/session/session.h"
 #include "world/binary/binary.h"
 #include "world/resources/resources.h"
@@ -17,6 +18,15 @@ play::play_state::~play_state ( ) {
 bool play::play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules ) {
 
 	stock::list < uint8_t > bytes;
+
+	world::binary_write ( authored, bytes );
+
+	return play_open ( state, bytes.data ( ), bytes.count ( ), modules, true );
+
+}
+
+bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, const stock::list < code::module_entry >& modules, bool fresh ) {
+
 	stock::text why;
 
 	play_stop ( state );
@@ -39,9 +49,8 @@ bool play::play_start ( play_state& state, const world::world& authored, const s
 	}
 
 	drawing_add ( state.plan, &state.host.output );
-	world::binary_write ( authored, bytes );
 
-	if ( !world::binary_read ( *state.in, bytes.data ( ), bytes.count ( ), why ) || !world::schedule_build ( state.plan ) ) {
+	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
 
 		state.problem = why.empty ( ) ? state.plan.problem : why;
 		play_stop ( state );
@@ -51,12 +60,19 @@ bool play::play_start ( play_state& state, const world::world& authored, const s
 	}
 
 	lathe::tick step;
+	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
+
+	if ( !fresh && place )
+		stock::bytes_copy ( &step, place, sizeof ( lathe::tick ) );
 
 	step.step = PLAY_STEP;
-	stock::bytes_copy ( world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) ), &step, sizeof ( lathe::tick ) );
+
+	if ( place )
+		stock::bytes_copy ( place, &step, sizeof ( lathe::tick ) );
+
 	state.playing = true;
 	state.paused = false;
-	state.ticks = 0;
+	state.ticks = fresh ? 0 : step.number;
 	state.problem = stock::text ( );
 	state.past = play_past ( );
 
@@ -118,6 +134,9 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		return false;
 
 	play_remember ( state, given );
+
+	if ( state.recording )
+		recording_note ( state, given );
 
 	return true;
 
@@ -236,6 +255,7 @@ bool play::play_rewind ( play_state& state, int64_t tick, stock::text& why ) {
 
 	state.ticks = past.first + mark * PLAY_MARK_EVERY;
 	state.holds.clear ( );
+	recording_cut ( state, tick );
 
 	while ( state.ticks < tick ) {
 
@@ -353,6 +373,7 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 	}
 
 	state.holds.clear ( );
+	state.recording = false;
 	state.past = play_past ( );
 	state.past.first = state.ticks;
 	state.past.last = state.ticks;
@@ -407,5 +428,7 @@ void play::play_stop ( play_state& state ) {
 	state.paused = false;
 	state.holds.clear ( );
 	state.past = play_past ( );
+	state.tape = world::world_replay ( );
+	state.recording = false;
 
 }

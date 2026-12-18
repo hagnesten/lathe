@@ -6,6 +6,7 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "world/snapshots/snapshots.h"
+#include "world/replays/replays.h"
 #include "code/loader/host/host.h"
 #include "code/live/screen/screen.h"
 #include "graphics/canvas/canvas.h"
@@ -52,6 +53,9 @@ namespace play {
 		stock::list < play_hold > holds;
 		play_past past;
 		bool remembering = true;
+		world::world_replay tape;
+		bool recording = false;
+		int64_t recorded_from = 0;
 
 		play_state ( ) = default;
 
@@ -64,6 +68,8 @@ namespace play {
 	};
 
 	bool play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules );
+
+	bool play_open ( play_state& state, const uint8_t* bytes, int32_t size, const stock::list < code::module_entry >& modules, bool fresh );
 
 	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
 

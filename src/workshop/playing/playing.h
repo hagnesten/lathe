@@ -28,6 +28,12 @@ namespace workshop {
 
 	bool playing_status ( action_context& at, const action_values& given, action_result& out );
 
+	bool playing_record ( action_context& at, const action_values& given, action_result& out );
+
+	bool playing_record_save ( action_context& at, const action_values& given, action_result& out );
+
+	bool playing_replay ( action_context& at, const action_values& given, action_result& out );
+
 	int64_t playing_whole ( const char* given );
 
 	float playing_real ( const char* given );

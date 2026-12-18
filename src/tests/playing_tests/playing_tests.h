@@ -22,6 +22,8 @@ namespace tests {
 
 	void playing_takes_pictures ( check& report );
 
+	void playing_records_and_checks_replays ( check& report );
+
 	void playing_tests ( suite& into );
 
 }

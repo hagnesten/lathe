@@ -163,6 +163,7 @@
     <ClCompile Include="src\os\windows\files\files.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
+    <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
     <ClCompile Include="src\program\capture\capture.cpp" />
@@ -526,6 +527,7 @@
     <ClInclude Include="src\os\windows\window\window.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\picture\picture.h" />
+    <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\program\building\building.h" />
     <ClInclude Include="src\program\capture\capture.h" />

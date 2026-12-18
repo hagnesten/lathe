@@ -3,6 +3,8 @@
 #include "tests/mcp_tests/mcp_tests.h"
 #include "workshop/mcp/mcp.h"
 #include "play/drawing/drawing.h"
+#include "play/recording/recording.h"
+#include "tests/build_tests/build_tests.h"
 #include "image/png/png.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -352,6 +354,90 @@ void tests::playing_takes_pictures ( check& report ) {
 
 }
 
+void tests::playing_records_and_checks_replays ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	world::schedule authoring_plan;
+	code::module_host authoring;
+	play::play_state play;
+	stock::list < code::module_entry > modules;
+	stock::text why;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-replays", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.play = &play;
+	at.modules = &modules;
+	code::module_host_start ( authoring, bench.game, authoring_plan );
+	code::module_register ( authoring, module_entry, why );
+	modules.push ( module_entry );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+	stock::text path = stock::path_join ( root, "run.replay" );
+	stock::text save ( stock::writer ( ).add ( "play_record_save out=\"" ).add ( path ).letter ( '"' ).get ( ) );
+	stock::text check ( stock::writer ( ).add ( "play_replay path=\"" ).add ( path ).letter ( '"' ).get ( ) );
+
+	workshop::journal_add ( bench.doc, one, "position" );
+	workshop::journal_add ( bench.doc, one, "module_mover" );
+	workshop::actions_command ( registry, at, "play_start paused=true" );
+	workshop::actions_command ( registry, at, "play_step ticks=10" );
+
+	workshop::action_result started = workshop::actions_command ( registry, at, "play_record" );
+
+	report.expect ( started.fine && started.message == "recording from tick 10" && play.recording, started.message.get ( ) );
+
+	workshop::actions_command ( registry, at, "play_step ticks=40" );
+	workshop::actions_command ( registry, at, "play_rewind tick=30" );
+	report.expect ( play::recording_ticks ( play ) == 20 && play.recording, "rewinding cuts the recording back to that tick" );
+
+	workshop::actions_command ( registry, at, "play_step ticks=30" );
+
+	workshop::action_result saved = workshop::actions_command ( registry, at, save.get ( ) );
+
+	report.expect ( saved.fine && saved.message.starts ( "saved 50 ticks to " ) && !play.recording && os::file_exists ( path ), saved.message.get ( ) );
+
+	workshop::action_result fine = workshop::actions_command ( registry, at, check.get ( ) );
+
+	report.expect ( fine.fine && fine.message == "all 50 ticks make the same world as recorded" && fine.value == "50" && play.ticks == 60, "the replay plays apart from the game, every tick the same world" );
+
+	stock::list < uint8_t > bytes;
+
+	os::file_load ( path, bytes );
+	bytes [ bytes.count ( ) - ( 50 - 20 ) * 8 ] ^= 0x5Au;
+	os::file_replace ( path, bytes );
+
+	workshop::action_result bad = workshop::actions_command ( registry, at, check.get ( ) );
+
+	report.expect ( !bad.fine && bad.message == "the game differs from the recording on its tick 21" && bad.value == "21", bad.message.get ( ) );
+
+	build_write ( root, "junk.replay", "not a replay" );
+
+	workshop::action_result junk = workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "play_replay path=\"" ).add ( stock::path_join ( root, "junk.replay" ) ).letter ( '"' ).get ( ) ).get ( ) );
+
+	report.expect ( !junk.fine && junk.message.find ( "is not a replay" ) >= 0, "a file that is not a replay is refused" );
+	report.expect ( workshop::actions_command ( registry, at, save.get ( ) ).message.starts ( "saved 50 ticks to " ) && workshop::actions_command ( registry, at, check.get ( ) ).fine, "a recording can be saved again" );
+
+	workshop::actions_command ( registry, at, "play_stop" );
+	report.expect ( !workshop::actions_command ( registry, at, "play_record" ).fine, "recording needs the game playing" );
+	workshop::actions_command ( registry, at, "play_start paused=true" );
+	report.expect ( workshop::actions_command ( registry, at, save.get ( ) ).message == "nothing has been recorded; run play_record first", "a new game has nothing recorded to save" );
+	workshop::actions_command ( registry, at, "play_stop" );
+	code::module_host_stop ( authoring );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::playing_tests ( suite& into ) {
 
 	into.add ( "playing_runs_through_actions", playing_runs_through_actions );
@@ -360,5 +446,6 @@ void tests::playing_tests ( suite& into ) {
 	into.add ( "playing_rewinds_and_plays_on", playing_rewinds_and_plays_on );
 	into.add ( "playing_swaps_code_and_plays_on", playing_swaps_code_and_plays_on );
 	into.add ( "playing_takes_pictures", playing_takes_pictures );
+	into.add ( "playing_records_and_checks_replays", playing_records_and_checks_replays );
 
 }

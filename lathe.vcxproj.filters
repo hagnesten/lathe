@@ -562,6 +562,9 @@
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\recording">
+      <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\session">
       <UniqueIdentifier>{875A6F5F-CCF4-C78C-DFAF-37BF4B45071F}</UniqueIdentifier>
     </Filter>
@@ -1719,6 +1722,9 @@
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\recording\recording.cpp">
+      <Filter>src\play\recording</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\session\session.cpp">
       <Filter>src\play\session</Filter>
     </ClCompile>
@@ -2803,6 +2809,9 @@
     </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\recording\recording.h">
+      <Filter>src\play\recording</Filter>
     </ClInclude>
     <ClInclude Include="src\play\session\session.h">
       <Filter>src\play\session</Filter>

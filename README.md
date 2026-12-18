@@ -31,6 +31,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
 | Shipping a game for Windows as a folder that runs on its own | Working, tested |
 | Rewinding the game in the editor on a timeline | Working, tested |
+| Recording a game played in the editor or over MCP, and checking the replay against changed code | Working, tested |
 | A 2D scene view: picking, moving by dragging, pan and zoom | Working, tested |
 | Shapes and a 2D camera in scenes, drawn by the engine in the editor and in shipped games | Working, tested |
 | The start page: recent and sample projects, new projects from a 2D starter | Working, tested |

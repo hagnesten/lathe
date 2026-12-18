@@ -149,7 +149,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Actions: the registry and its doors (menu, shortcut, finder, MCP tool, command, undo step), `lathe do`, `lathe tools` | Done |
 | Interface system: nodes and ids, rows and columns, themes, pointer input, painting, labels and buttons | Done |
 | Interface system: focus, keyboard, text fields, sliders, scrolling | Done |
-| Interface system: grids, menus, the rest of the widgets, the audit | Not started |
+| Interface system: grids, menus, the rest of the widgets, the audit | Partial: menus, tabs, grips, overlays that hold the pointer, text cut to fit; grids, the rest of the widgets and the audit next |
 | Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: docked tab views with saved workspaces, the menu bar, shortcuts, the console's finder and the start page with the 2D starter; a finder for assets and entities and editable shortcuts next |
 | Views: the editor window with hierarchy, inspector, action bar and status bar, `lathe --editor` | Done |
 | Views: editing values in the inspector, text fields with keyboard editing | Done |
@@ -158,7 +158,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Views: the 2D scene view with a grid, picking, moving by dragging, pan and zoom; Scene and Game tabs | Done |
 | Views: turn and size handles and snapping in the 2D scene view | Done |
 | Views: the Code tab with build problems and the source around them | Done |
-| Views: 3D scene views, content, docking | Not started |
+| Views: docked tab views with workspaces | Done |
+| Views: 3D scene views, content | Not started |
 | Play: shapes and a 2D camera drawn by the engine, so scenes made in the editor show in the game | Done |
 | Entity names: the built-in `name` component, shown in the hierarchy, the inspector and the scene view | Done |
 | The game view keeps the game's window shape | Done |
@@ -174,4 +175,5 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Play tools: start, stop, pause, step, hold actions, read entities and status, as actions and MCP tools | Done |
 | Rewind in the editor: marks and inputs, `play_rewind`, the timeline | Done |
 | Pictures over MCP: `play_picture` | Done |
-| Replays over MCP, the ship view | Not started |
+| Replays over MCP: `play_record`, `play_record_save`, `play_replay` | Done |
+| The ship view | Not started |
