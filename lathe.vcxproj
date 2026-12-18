@@ -225,6 +225,7 @@
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
+    <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\math_references.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
@@ -269,6 +270,8 @@
     <ClCompile Include="src\world\commands\commands.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
     <ClCompile Include="src\world\events\events.cpp" />
+    <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp" />
+    <ClCompile Include="src\world\links\transforms\transforms.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
     <ClCompile Include="src\world\schedule\schedule.cpp" />
@@ -501,6 +504,7 @@
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
+    <ClInclude Include="src\tests\links_tests\links_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\math_references.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
@@ -545,6 +549,8 @@
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />
     <ClInclude Include="src\world\events\events.h" />
+    <ClInclude Include="src\world\links\hierarchy\hierarchy.h" />
+    <ClInclude Include="src\world\links\transforms\transforms.h" />
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\resources\resources.h" />
     <ClInclude Include="src\world\schedule\schedule.h" />

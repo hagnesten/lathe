@@ -94,6 +94,15 @@ namespace world {
 		int32_t quaternion = TYPES_NONE;
 		int32_t vector2d = TYPES_NONE;
 		int32_t vector3d = TYPES_NONE;
+		int32_t parent = TYPES_NONE;
+		int32_t children = TYPES_NONE;
+		int32_t position = TYPES_NONE;
+		int32_t rotation = TYPES_NONE;
+		int32_t scale = TYPES_NONE;
+		int32_t position_2d = TYPES_NONE;
+		int32_t rotation_2d = TYPES_NONE;
+		int32_t scale_2d = TYPES_NONE;
+		int32_t world_transform = TYPES_NONE;
 
 	};
 
@@ -122,6 +131,10 @@ namespace world {
 	const type_record* types_at ( const type_registry& registry, int32_t id );
 
 	void types_builtin ( type_registry& registry );
+
+	void types_builtin_components ( type_registry& registry );
+
+	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 
 	field_record field_make ( const char* name, field_kind kind, int32_t offset, int32_t count = 1, int32_t record = TYPES_NONE );
 

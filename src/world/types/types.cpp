@@ -348,6 +348,99 @@ void world::types_builtin ( type_registry& registry ) {
 
 	}
 
+	types_builtin_components ( registry );
+
+}
+
+void world::types_builtin_components ( type_registry& registry ) {
+
+	stock::text why;
+
+	auto add = [ & ] ( const char* name, type_clock clock, int32_t size, int32_t align, int32_t& slot ) -> type_record {
+
+		type_record made;
+
+		made.name = stock::text ( name );
+		made.clock = clock;
+		made.size = size;
+		made.align = align;
+		slot = TYPES_NONE;
+
+		return made;
+
+	};
+
+	type_record parent = add ( "parent", type_clock::TICK, 16, 8, registry.parent );
+
+	parent.fields.push ( field_make ( "entity", field_kind::ENTITY, 0 ) );
+	parent.fields.push ( field_make ( "order", field_kind::INT32, 8 ) );
+	types_add ( registry, stock::move ( parent ), registry.parent, why );
+
+	type_record children = add ( "children", type_clock::TICK, 8, 8, registry.children );
+
+	children.fields.push ( field_make ( "list", field_kind::BUFFER, 0 ) );
+	types_add ( registry, stock::move ( children ), registry.children, why );
+
+	type_record position = add ( "position", type_clock::TICK, 24, 8, registry.position );
+
+	position.fields.push ( field_make ( "value", field_kind::RECORD, 0, 1, registry.vector3d ) );
+	types_add ( registry, stock::move ( position ), registry.position, why );
+
+	type_record rotation = add ( "rotation", type_clock::TICK, 16, 4, registry.rotation );
+
+	rotation.fields.push ( field_make ( "value", field_kind::RECORD, 0, 1, registry.quaternion ) );
+	types_add ( registry, stock::move ( rotation ), registry.rotation, why );
+
+	type_record scale = add ( "scale", type_clock::TICK, 12, 4, registry.scale );
+
+	scale.fields.push ( field_make ( "value", field_kind::RECORD, 0, 1, registry.vector3 ) );
+	scale.defaults.fill ( 12, 0 );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		types_put_float ( scale.defaults, i * 4, 1.0f );
+
+	types_add ( registry, stock::move ( scale ), registry.scale, why );
+
+	type_record position_2d = add ( "position_2d", type_clock::TICK, 16, 8, registry.position_2d );
+
+	position_2d.fields.push ( field_make ( "value", field_kind::RECORD, 0, 1, registry.vector2d ) );
+	types_add ( registry, stock::move ( position_2d ), registry.position_2d, why );
+
+	type_record rotation_2d = add ( "rotation_2d", type_clock::TICK, 4, 4, registry.rotation_2d );
+
+	rotation_2d.fields.push ( field_make ( "angle", field_kind::FLOAT32, 0 ) );
+	types_add ( registry, stock::move ( rotation_2d ), registry.rotation_2d, why );
+
+	type_record scale_2d = add ( "scale_2d", type_clock::TICK, 8, 4, registry.scale_2d );
+
+	scale_2d.fields.push ( field_make ( "value", field_kind::RECORD, 0, 1, registry.vector2 ) );
+	scale_2d.defaults.fill ( 8, 0 );
+	types_put_float ( scale_2d.defaults, 0, 1.0f );
+	types_put_float ( scale_2d.defaults, 4, 1.0f );
+	types_add ( registry, stock::move ( scale_2d ), registry.scale_2d, why );
+
+	type_record placed = add ( "world_transform", type_clock::FRAME, 56, 8, registry.world_transform );
+
+	placed.fields.push ( field_make ( "position", field_kind::RECORD, 0, 1, registry.vector3d ) );
+	placed.fields.push ( field_make ( "rotation", field_kind::RECORD, 24, 1, registry.quaternion ) );
+	placed.fields.push ( field_make ( "scale", field_kind::RECORD, 40, 1, registry.vector3 ) );
+	placed.defaults.fill ( 56, 0 );
+	types_put_float ( placed.defaults, 36, 1.0f );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		types_put_float ( placed.defaults, 40 + i * 4, 1.0f );
+
+	types_add ( registry, stock::move ( placed ), registry.world_transform, why );
+
+}
+
+void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {
+
+	const uint8_t* from = reinterpret_cast < const uint8_t* > ( &value );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		bytes [ offset + i ] = from [ i ];
+
 }
 
 world::field_record world::field_make ( const char* name, field_kind kind, int32_t offset, int32_t count, int32_t record ) {

@@ -1,0 +1,29 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/math/positions/positions.h"
+#include "stock/math/quaternions/quaternions.h"
+#include "world/world/world.h"
+
+namespace world {
+
+	struct placed_transform {
+
+		stock::vector3d position;
+		stock::quaternion rotation;
+		stock::vector3 scale = { 1.0f, 1.0f, 1.0f };
+		float spare = 0.0f;
+
+	};
+
+	bool transforms_placed ( const world& in, entity which );
+
+	placed_transform transforms_local ( const world& in, entity which );
+
+	placed_transform transforms_combine ( const placed_transform& parent, const placed_transform& local );
+
+	int32_t transforms_update ( world& in );
+
+	placed_transform transforms_read ( const world& in, entity which );
+
+}

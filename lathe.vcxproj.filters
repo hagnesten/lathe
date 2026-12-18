@@ -820,6 +820,9 @@
     <Filter Include="src\tests\lines_tests">
       <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\links_tests">
+      <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
     </Filter>
@@ -954,6 +957,15 @@
     </Filter>
     <Filter Include="src\world\events">
       <UniqueIdentifier>{FD388760-2769-9C59-57B9-0B6F611918B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\links">
+      <UniqueIdentifier>{3A52DF62-D875-6386-DDF0-F361D4CE2747}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\links\hierarchy">
+      <UniqueIdentifier>{013FC2DD-4D0E-FFBC-4CCA-BC3307DC1118}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\links\transforms">
+      <UniqueIdentifier>{A7743B26-6781-6EB0-473E-86818CBD9BCB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\queries">
       <UniqueIdentifier>{EA817072-EF87-CF57-7445-4805E700E8F4}</UniqueIdentifier>
@@ -1575,6 +1587,9 @@
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
       <Filter>src\tests\lines_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\links_tests\links_tests.cpp">
+      <Filter>src\tests\links_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClCompile>
@@ -1706,6 +1721,12 @@
     </ClCompile>
     <ClCompile Include="src\world\events\events.cpp">
       <Filter>src\world\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp">
+      <Filter>src\world\links\hierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\links\transforms\transforms.cpp">
+      <Filter>src\world\links\transforms</Filter>
     </ClCompile>
     <ClCompile Include="src\world\queries\queries.cpp">
       <Filter>src\world\queries</Filter>
@@ -2399,6 +2420,9 @@
     <ClInclude Include="src\tests\lines_tests\lines_tests.h">
       <Filter>src\tests\lines_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\links_tests\links_tests.h">
+      <Filter>src\tests\links_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClInclude>
@@ -2530,6 +2554,12 @@
     </ClInclude>
     <ClInclude Include="src\world\events\events.h">
       <Filter>src\world\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\links\hierarchy\hierarchy.h">
+      <Filter>src\world\links\hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\links\transforms\transforms.h">
+      <Filter>src\world\links\transforms</Filter>
     </ClInclude>
     <ClInclude Include="src\world\queries\queries.h">
       <Filter>src\world\queries</Filter>
