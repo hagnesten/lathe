@@ -144,6 +144,21 @@ void tests::ship_bundles_run_on_their_own ( check& report ) {
 
 	}
 
+	{
+
+		ship::player_state played;
+		stock::text why;
+		stock::writer backward;
+
+		for ( int32_t i = 0; i < made.game.size ( ); i++ )
+			backward.letter ( made.game [ i ] == '/' ? '\\' : made.game [ i ] );
+
+		bool opened = ship::player_open ( played, stock::text ( backward.get ( ), backward.size ( ) ), why );
+
+		report.expect ( opened && ship::player_ticks ( played, 1, nullptr ), why.empty ( ) ? "a game named with backslashes, as Windows writes paths, opens with its module beside it" : why.get ( ) );
+
+	}
+
 	os::spawn_settings settings;
 	os::process child;
 	stock::writer wanted;

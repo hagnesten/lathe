@@ -37,7 +37,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	}
 
-	state.folder = stock::path_parent ( path );
+	state.folder = stock::path_parent ( stock::path_normalize ( path ) );
 
 	if ( !code::load_in_place ( stock::path_join ( state.folder, state.game.module ), state.module, why ) )
 		return false;
