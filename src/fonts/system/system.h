@@ -9,6 +9,7 @@
 #define SYSTEM_ICONS_FILE "SegoeIcons.ttf"
 #define SYSTEM_ICONS_OLDER_FILE "segmdl2.ttf"
 #define SYSTEM_ICON_TEST 0xE710u
+#define SYSTEM_CODE_FILE "consola.ttf"
 
 namespace fonts {
 
@@ -17,5 +18,7 @@ namespace fonts {
 	bool system_text ( stock::list < uint8_t >& bytes, face& out );
 
 	bool system_icons ( stock::list < uint8_t >& bytes, face& out );
+
+	bool system_code ( stock::list < uint8_t >& bytes, face& out );
 
 }

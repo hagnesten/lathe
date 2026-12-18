@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
+#include "stock/containers/list/list.h"
 
 namespace gui {
 
@@ -18,6 +19,7 @@ namespace gui {
 		bool end = false;
 		bool tab = false;
 		stock::text chord;
+		stock::list < stock::text > chords;
 
 	};
 

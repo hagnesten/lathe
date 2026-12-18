@@ -1,74 +1,249 @@
 #include "workshop/views/code/code.h"
+#include "workshop/views/content/content.h"
+#include "workshop/project/project.h"
+#include "code/build/driver/driver.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
+#include "gui/widgets/button/button.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/viewport/viewport.h"
+#include "gui/widgets/field/field.h"
 #include "gui/widgets/icon/icon.h"
-#include "os/files/files/files.h"
+#include "gui/paint/paint.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_code ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t box = gui::panel ( ui, "code", gui::tone::PANEL, made.look.space_small, made.look.space );
-	stock::text opening;
-	stock::writer head;
+
+	if ( !made.code_wanted.empty ( ) ) {
+
+		views_code_open ( made, made.code_wanted, made.code_wanted_line );
+		made.code_wanted = stock::text ( );
+
+	}
+
+	int32_t box = gui::panel ( ui, "code", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 
 	gui::grow ( ui, box, 1.0f );
+	views_code_tabs ( made );
 
-	if ( made.problems.items.empty ( ) )
-		head.add ( "No build problems" );
-	else
-		head.number ( made.problems.errors ).add ( made.problems.errors == 1 ? " error, " : " errors, " ).number ( made.problems.warnings ).add ( made.problems.warnings == 1 ? " warning in the last build" : " warnings in the last build" );
+	if ( made.code_active >= 0 && made.code_active < made.code_docs.count ( ) ) {
 
-	int32_t top = gui::row ( ui, "top", made.look.space );
-	int32_t said = gui::label ( ui, head.get ( ), gui::tone::TEXT_DIM );
+		if ( made.code_finding )
+			views_code_find ( made );
 
-	gui::align ( ui, top, gui::node_align::CENTER );
-	gui::grow ( ui, said, 1.0f );
-	gui::keep_start ( ui, said );
+		int32_t at = gui::viewport ( ui, "code editor", views_code_draw, &made );
+		uint64_t id = ui.nodes [ at ].id;
+		const gui::node* before = gui::nodes_before ( ui, id );
 
-	if ( made.at && !made.at->studio.empty ( ) && shell_icon_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
-		opening = stock::text ( "code_open" );
+		made.code_editor = id;
+		gui::grow ( ui, at, 1.0f );
+
+		if ( before )
+			views_code_editor ( made, before->x, before->y, before->width, before->height, id );
+
+		if ( !made.problems.items.empty ( ) )
+			views_code_problems ( made, true );
+
+	} else {
+
+		int32_t said = gui::label ( ui, "Double-click a .cpp or .h file in Content, or a problem, to edit it here", gui::tone::TEXT_DIM );
+
+		ui.nodes [ said ].inset = made.look.space_small;
+		gui::keep_start ( ui, said );
+		views_code_problems ( made, false );
+
+	}
 
 	gui::end ( ui );
 
-	if ( made.problems.items.empty ( ) ) {
+}
 
+void workshop::views_code_tabs ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, "code tabs", 2.0f );
+	int32_t closing = -1;
+
+	gui::size ( ui, row, 0.0f, CODE_TABS );
+	gui::align ( ui, row, gui::node_align::CENTER );
+
+	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ ) {
+
+		const text_document& doc = made.code_docs [ i ];
+		stock::writer key;
+		stock::writer name;
+
+		key.add ( "code tab " ).number ( i );
+		name.add ( doc.name );
+
+		if ( writing_dirty ( doc ) )
+			name.add ( " \xE2\x80\xA2" );
+
+		int32_t tab = gui::row ( ui, key.get ( ), 0.0f );
+
+		gui::align ( ui, tab, gui::node_align::CENTER );
+
+		int32_t at = ui.nodes.count ( );
+		gui::glyph shape = gui::glyph::FILE;
+		float color [ 4 ] = { };
+		bool tinted = views_content_mark ( doc.path, listing_kind::CODE, shape, color );
+
+		if ( gui::selectable ( ui, name.get ( ), i == made.code_active, i ) ) {
+
+			made.code_active = i;
+			made.code_suggesting = false;
+
+		}
+
+		gui::with_icon ( ui, at, shape );
+		ui.nodes [ at ].tinted = tinted;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			ui.nodes [ at ].color [ c ] = color [ c ];
+
+		int32_t shut = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Close file", i ) )
+			closing = i;
+
+		gui::with_icon ( ui, shut, gui::glyph::CLOSE_WINDOW );
+		gui::icon_only ( ui, shut );
+		gui::flat ( ui, shut );
+		ui.nodes [ shut ].want_width = made.look.control_height - 4.0f;
+		ui.nodes [ shut ].want_height = made.look.control_height - 4.0f;
+		ui.nodes [ shut ].icon_size = 8.0f;
 		gui::end ( ui );
 
-		if ( !opening.empty ( ) )
-			shell_act ( made, opening.get ( ) );
+	}
+
+	if ( made.code_docs.empty ( ) ) {
+
+		int32_t said = gui::label ( ui, "No file open", gui::tone::TEXT_DIM );
+
+		ui.nodes [ said ].inset = made.look.space_small;
+
+	}
+
+	gui::space ( ui, "middle", 1.0f );
+
+	bool dirty = made.code_active >= 0 && made.code_active < made.code_docs.count ( ) && writing_dirty ( made.code_docs [ made.code_active ] );
+
+	if ( made.code_active >= 0 && shell_icon_tool ( made, "Save code", "code_save", gui::glyph::SAVE, gui::tone::NONE, dirty ) )
+		shell_act ( made, "code_save" );
+
+	if ( made.at && !made.at->studio.empty ( ) && shell_icon_tool ( made, "Open in Visual Studio", "code_open", gui::glyph::CODE, gui::tone::NONE ) )
+		shell_act ( made, "code_open" );
+
+	gui::end ( ui );
+
+	if ( closing >= 0 )
+		views_code_close ( made, closing );
+
+}
+
+void workshop::views_code_find ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	text_document& doc = made.code_docs [ made.code_active ];
+	int32_t row = gui::row ( ui, "code find", made.look.space_small );
+	stock::text typed;
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+
+	int32_t field = ui.nodes.count ( );
+
+	if ( gui::text_field ( ui, "code find words", made.code_find.get ( ), typed ) ) {
+
+		made.code_find = typed;
+		writing_find ( doc, made.code_find, true );
+		made.code_reveal = true;
+
+	}
+
+	gui::field_hint ( ui, field, "Find" );
+	gui::with_icon ( ui, field, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
+	ui.nodes [ field ].want_width = CODE_FIND_WIDTH;
+
+	if ( made.code_find_focus ) {
+
+		made.code_find_focus = false;
+		ui.focus = ui.nodes [ field ].id;
+		ui.editing = made.code_find;
+		ui.caret = made.code_find.size ( );
+
+	}
+
+	if ( gui::button ( ui, "Next" ) ) {
+
+		writing_find ( doc, ui.focus == ui.nodes [ field ].id ? ui.editing : made.code_find, true );
+		made.code_reveal = true;
+
+	}
+
+	if ( gui::button ( ui, "Done" ) )
+		made.code_finding = false;
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_code_problems ( shell& made, bool compact ) {
+
+	gui::context& ui = made.ui;
+
+	if ( made.problems.items.empty ( ) ) {
+
+		if ( !compact ) {
+
+			int32_t said = gui::label ( ui, "No build problems", gui::tone::TEXT_DIM );
+
+			ui.nodes [ said ].inset = made.look.space_small;
+
+		}
 
 		return;
 
 	}
 
-	gui::scroller ( ui, "problems", made.look.space_small );
+	int32_t list = gui::scroller ( ui, "problems", 0.0f, made.look.space_small );
+	int32_t rows = stock::min ( made.problems.items.count ( ), CODE_PROBLEM_ROWS );
+	stock::text opening;
+
+	if ( compact ) {
+
+		ui.nodes [ list ].want_height = static_cast < float > ( rows ) * made.look.control_height + made.look.space_small * 2.0f;
+		ui.nodes [ list ].grow = 0.0f;
+
+	} else {
+
+		gui::grow ( ui, list, 1.0f );
+
+	}
 
 	for ( int32_t i = 0; i < made.problems.items.count ( ); i++ ) {
 
 		const code::problem& one = made.problems.items [ i ];
 		stock::writer row;
+		int32_t at = ui.nodes.count ( );
 
 		row.add ( stock::path_name ( one.file ) ).letter ( ':' ).number ( one.line ).letter ( ':' ).number ( one.column ).add ( "  " ).add ( code::problem_level_name ( one.level ) ).add ( ": " ).add ( one.message );
 
-		int32_t at = ui.nodes.count ( );
-		bool started = ui.pointer.down && !ui.was_down;
+		if ( gui::selectable ( ui, row.get ( ), made.problem_picked == i, i ) ) {
 
-		if ( gui::selectable ( ui, row.get ( ), made.problem_picked == i, i ) )
 			made.problem_picked = i;
+			opening = stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
 
-		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered )
-			opening = stock::text ( stock::writer ( ).add ( "code_open file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
+		}
+
+		gui::with_icon ( ui, at, gui::glyph::WARNING, one.level == code::problem_level::ERROR ? gui::tone::DANGER : one.level == code::problem_level::WARNING ? gui::tone::WARNING : gui::tone::TEXT_DIM );
 
 	}
-
-	gui::end ( ui );
-
-	if ( made.problem_picked >= 0 && made.problem_picked < made.problems.items.count ( ) )
-		views_code_source ( made, made.problems.items [ made.problem_picked ] );
 
 	gui::end ( ui );
 
@@ -77,82 +252,979 @@ void workshop::views_code ( shell& made ) {
 
 }
 
-void workshop::views_code_source ( shell& made, const code::problem& one ) {
+void workshop::views_code_editor ( shell& made, float x, float y, float width, float height, uint64_t id ) {
 
 	gui::context& ui = made.ui;
+	text_document& doc = made.code_docs [ made.code_active ];
+	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
+	bool started = ui.pointer.down && !ui.was_down;
+	float advance = 0.0f;
+	float line = 0.0f;
+	float gutter = views_code_gutter ( made, doc );
+	float left = x + gutter;
 
-	if ( !( one.file == made.source_path ) )
-		views_code_read ( made, one.file );
+	views_code_metrics ( made, advance, line );
+	made.code_box [ 0 ] = x;
+	made.code_box [ 1 ] = y;
+	made.code_box [ 2 ] = width;
+	made.code_box [ 3 ] = height;
 
-	gui::label ( ui, one.file.get ( ), gui::tone::TEXT_DIM );
+	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
 
-	if ( made.source_lines.empty ( ) ) {
-
-		gui::label ( ui, "The file cannot be read", gui::tone::TEXT_DIM );
-
-		return;
-
-	}
-
-	int32_t first = one.line - CODE_AROUND < 1 ? 1 : one.line - CODE_AROUND;
-	int32_t last = one.line + CODE_AROUND > made.source_lines.count ( ) ? made.source_lines.count ( ) : one.line + CODE_AROUND;
-
-	gui::column ( ui, "source" );
-
-	for ( int32_t line = first; line <= last; line++ ) {
-
-		stock::writer shown;
-
-		shown.number ( line ).add ( "  " ).add ( made.source_lines [ line - 1 ] );
-
-		if ( line == one.line )
-			gui::selectable ( ui, shown.get ( ), true, line );
-		else
-			gui::label ( ui, shown.get ( ), gui::tone::TEXT_DIM, line );
+		doc.scroll_y -= ui.pointer.wheel * line * CODE_WHEEL_LINES;
+		ui.wheel_used = true;
 
 	}
 
-	gui::end ( ui );
+	if ( started && made.code_suggesting ) {
 
-}
+		float popup [ 4 ] = { };
 
-void workshop::views_code_read ( shell& made, const stock::text& path ) {
+		views_code_popup_box ( made, doc, popup );
 
-	stock::list < uint8_t > bytes;
+		if ( gui::input_hits ( ui.pointer, popup [ 0 ], popup [ 1 ], popup [ 2 ], popup [ 3 ] ) ) {
 
-	made.source_path = path;
-	made.source_lines.clear ( );
+			int32_t row = static_cast < int32_t > ( ( ui.pointer.y - popup [ 1 ] - made.look.space_small ) / CODE_POPUP_ROW );
 
-	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
-		return;
-
-	int32_t start = 0;
-	const char* letters = reinterpret_cast < const char* > ( bytes.data ( ) );
-
-	for ( int32_t at = 0; at <= bytes.count ( ); at++ ) {
-
-		if ( at < bytes.count ( ) && letters [ at ] != '\n' )
-			continue;
-
-		int32_t end = at;
-
-		if ( end > start && letters [ end - 1 ] == '\r' )
-			end--;
-
-		stock::writer line;
-
-		for ( int32_t i = start; i < end; i++ ) {
-
-			if ( letters [ i ] == '\t' )
-				line.add ( "    " );
-			else
-				line.letter ( letters [ i ] );
+			made.code_pick = stock::clamp ( row, 0, made.code_suggested.count ( ) - 1 );
+			views_code_accept ( made, doc );
+			started = false;
 
 		}
 
-		made.source_lines.push ( stock::text ( line.get ( ), line.size ( ) ) );
-		start = at + 1;
+	}
+
+	if ( started && over ) {
+
+		text_spot spot = views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y );
+
+		ui.focus = id;
+		made.code_suggesting = false;
+
+		if ( ui.pointer.twice ) {
+
+			text_spot from;
+			text_spot to;
+
+			writing_word ( doc, spot, from, to );
+			doc.anchor = from;
+			doc.caret = to;
+			writing_end_typing ( doc );
+
+		} else {
+
+			writing_move ( doc, spot, ui.pointer.shift );
+			made.code_selecting = true;
+
+		}
+
+		doc.want_visual = -1;
+
+	} else if ( started && ui.focus == id ) {
+
+		ui.focus = 0;
 
 	}
+
+	if ( made.code_selecting && ui.pointer.down && !started )
+		writing_move ( doc, views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y ), true );
+
+	if ( !ui.pointer.down )
+		made.code_selecting = false;
+
+	if ( ui.focus == id )
+		views_code_keys ( made, doc, height );
+
+	if ( made.code_reveal ) {
+
+		made.code_reveal = false;
+		views_code_reveal ( made, doc, width, height );
+
+	}
+
+	float most = stock::max ( 0.0f, static_cast < float > ( doc.lines.count ( ) ) * line - height + line * 3.0f );
+
+	doc.scroll_y = stock::clamp ( doc.scroll_y, 0.0f, most );
+	doc.scroll_x = stock::max ( 0.0f, doc.scroll_x );
+	made.code_hovered_problem = -1;
+
+	for ( int32_t i = 0; over && i < made.problems.items.count ( ); i++ ) {
+
+		const code::problem& one = made.problems.items [ i ];
+		int32_t row = one.line - 1;
+
+		if ( !views_code_same_file ( one.file, doc.path ) || row < 0 || row >= doc.lines.count ( ) )
+			continue;
+
+		const stock::text& here = doc.lines [ row ];
+		int32_t from = stock::clamp ( one.column - 1, 0, here.size ( ) );
+		int32_t to = from;
+
+		while ( to < here.size ( ) && writing_word_letter ( here [ to ] ) )
+			to++;
+
+		to = to == from ? stock::min ( from + 1, here.size ( ) ) : to;
+
+		float x0 = left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, from ) ) * advance - doc.scroll_x;
+		float x1 = left + CODE_MARGIN + static_cast < float > ( writing_visual ( here, to ) ) * advance - doc.scroll_x;
+		float top = y + static_cast < float > ( row ) * line - doc.scroll_y;
+
+		if ( ui.pointer.x >= x0 && ui.pointer.x <= stock::max ( x1, x0 + advance ) && ui.pointer.y >= top && ui.pointer.y < top + line )
+			made.code_hovered_problem = i;
+
+	}
+
+}
+
+void workshop::views_code_keys ( shell& made, text_document& doc, float height ) {
+
+	gui::context& ui = made.ui;
+	bool changed = false;
+
+	for ( const stock::text& chord : ui.keys.chords )
+		changed = views_code_command ( made, doc, chord, height ) || changed;
+
+	if ( !ui.keys.typed.empty ( ) && !( ui.pointer.control && !ui.pointer.alt ) ) {
+
+		views_code_typed ( made, doc, ui.keys.typed );
+		changed = true;
+
+	}
+
+	if ( changed )
+		made.code_reveal = true;
+
+}
+
+bool workshop::views_code_command ( shell& made, text_document& doc, const stock::text& chord, float height ) {
+
+	stock::text key = chord;
+	bool control = false;
+	bool shift = false;
+	float advance = 0.0f;
+	float line = 0.0f;
+
+	views_code_metrics ( made, advance, line );
+
+	for ( int32_t round = 0; round < 3; round++ ) {
+
+		if ( key.starts ( "Ctrl+" ) ) {
+
+			control = true;
+			key = key.part ( 5, key.size ( ) - 5 );
+
+		} else if ( key.starts ( "Shift+" ) ) {
+
+			shift = true;
+			key = key.part ( 6, key.size ( ) - 6 );
+
+		} else if ( key.starts ( "Alt+" ) ) {
+
+			key = key.part ( 4, key.size ( ) - 4 );
+
+		}
+
+	}
+
+	int32_t page = stock::max ( 1, static_cast < int32_t > ( height / line ) - 1 );
+
+	if ( key == "Left" || key == "Right" ) {
+
+		int32_t way = key == "Left" ? -1 : 1;
+		text_spot from;
+		text_spot to;
+
+		made.code_suggesting = false;
+		writing_range ( doc, from, to );
+
+		if ( !shift && !control && writing_selected ( doc ) )
+			writing_move ( doc, way < 0 ? from : to, false );
+		else
+			writing_move ( doc, writing_step ( doc, doc.caret, way, control ), shift );
+
+		doc.want_visual = -1;
+
+		return true;
+
+	}
+
+	if ( key == "Up" || key == "Down" ) {
+
+		int32_t way = key == "Up" ? -1 : 1;
+
+		if ( made.code_suggesting && !shift && !made.code_suggested.empty ( ) ) {
+
+			made.code_pick = ( made.code_pick + way + made.code_suggested.count ( ) ) % made.code_suggested.count ( );
+
+			return true;
+
+		}
+
+		writing_move ( doc, writing_vertical ( doc, way ), shift );
+
+		return true;
+
+	}
+
+	if ( key == "Page Up" || key == "Page Down" ) {
+
+		made.code_suggesting = false;
+		writing_move ( doc, writing_vertical ( doc, key == "Page Up" ? -page : page ), shift );
+
+		return true;
+
+	}
+
+	if ( key == "Home" || key == "End" ) {
+
+		text_spot to = doc.caret;
+		const stock::text& here = doc.lines [ doc.caret.line ];
+
+		made.code_suggesting = false;
+
+		if ( control )
+			to = key == "Home" ? text_spot ( ) : text_spot { doc.lines.count ( ) - 1, doc.lines.back ( ).size ( ) };
+		else if ( key == "End" )
+			to.column = here.size ( );
+		else
+			to.column = doc.caret.column == writing_indent_of ( here ) ? 0 : writing_indent_of ( here );
+
+		writing_move ( doc, to, shift );
+		doc.want_visual = -1;
+
+		return true;
+
+	}
+
+	if ( key == "Backspace" || key == "Delete" ) {
+
+		writing_erase ( doc, key == "Delete", control );
+
+		if ( made.code_suggesting )
+			views_code_suggest ( made, doc, false );
+
+		return true;
+
+	}
+
+	if ( key == "Enter" ) {
+
+		if ( made.code_suggesting )
+			views_code_accept ( made, doc );
+		else
+			writing_newline ( doc );
+
+		return true;
+
+	}
+
+	if ( key == "Tab" ) {
+
+		if ( made.code_suggesting )
+			views_code_accept ( made, doc );
+		else
+			writing_indent ( doc, shift );
+
+		return true;
+
+	}
+
+	if ( key == "Escape" ) {
+
+		if ( made.code_suggesting )
+			made.code_suggesting = false;
+		else if ( made.code_finding )
+			made.code_finding = false;
+		else
+			made.ui.focus = 0;
+
+		return true;
+
+	}
+
+	if ( key == "F3" ) {
+
+		writing_find ( doc, made.code_find, !shift );
+
+		return true;
+
+	}
+
+	if ( !control )
+		return false;
+
+	made.code_suggesting = key == "Space";
+
+	if ( key == "Z" && !shift )
+		writing_undo ( doc );
+	else if ( key == "Y" || key == "Z" )
+		writing_redo ( doc );
+	else if ( key == "S" )
+		views_code_save ( made, made.code_active );
+	else if ( key == "A" )
+		writing_select_all ( doc );
+	else if ( key == "C" || key == "X" )
+		views_code_copy ( made, doc, key == "X" );
+	else if ( key == "V" )
+		views_code_paste ( made, doc );
+	else if ( key == "D" )
+		writing_duplicate ( doc );
+	else if ( key == "/" )
+		writing_comment ( doc );
+	else if ( key == "Space" )
+		views_code_suggest ( made, doc, true );
+	else if ( key == "F" ) {
+
+		made.code_finding = true;
+		made.code_find_focus = true;
+
+		if ( writing_selected ( doc ) && writing_selection ( doc ).find ( "\n" ) < 0 )
+			made.code_find = writing_selection ( doc );
+
+	} else {
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void workshop::views_code_typed ( shell& made, text_document& doc, const stock::text& typed ) {
+
+	writing_insert ( doc, typed, true );
+
+	char last = typed [ typed.size ( ) - 1 ];
+	const stock::text& here = doc.lines [ doc.caret.line ];
+
+	if ( typed == "}" && doc.caret.column == writing_indent_of ( here ) + 1 && here.size ( ) > 1 && here [ 0 ] == '\t' ) {
+
+		writing_end_typing ( doc );
+		writing_apply ( doc, text_spot { doc.caret.line, 0 }, text_spot { doc.caret.line, 1 }, stock::text ( ), false );
+		doc.caret.column = stock::min ( doc.caret.column, doc.lines [ doc.caret.line ].size ( ) );
+		doc.anchor = doc.caret;
+
+	}
+
+	if ( writing_word_letter ( last ) || last == '.' || last == ':' || last == '>' )
+		views_code_suggest ( made, doc, false );
+	else
+		made.code_suggesting = false;
+
+}
+
+void workshop::views_code_suggest ( shell& made, text_document& doc, bool forced ) {
+
+	suggestion_ask ask;
+
+	views_code_index ( made );
+
+	if ( !suggesting_context ( doc, ask ) && !forced ) {
+
+		made.code_suggesting = false;
+
+		return;
+
+	}
+
+	if ( !forced && ask.prefix.empty ( ) && ask.owner.empty ( ) ) {
+
+		made.code_suggesting = false;
+
+		return;
+
+	}
+
+	suggesting_find ( made.code_index, doc, ask, made.code_suggested );
+	made.code_ask = ask;
+	made.code_pick = 0;
+	made.code_suggesting = !made.code_suggested.empty ( );
+
+}
+
+void workshop::views_code_accept ( shell& made, text_document& doc ) {
+
+	if ( !made.code_suggesting || made.code_pick < 0 || made.code_pick >= made.code_suggested.count ( ) ) {
+
+		made.code_suggesting = false;
+
+		return;
+
+	}
+
+	writing_end_typing ( doc );
+	writing_apply ( doc, made.code_ask.from, doc.caret, made.code_suggested [ made.code_pick ].name, false );
+	made.code_suggesting = false;
+	made.code_reveal = true;
+
+}
+
+void workshop::views_code_index ( shell& made ) {
+
+	if ( made.code_indexed )
+		return;
+
+	stock::text sdk;
+	stock::text header;
+	stock::text module;
+
+	if ( code::build_sdk_folder ( sdk ) )
+		header = stock::path_join ( sdk, "lathe/lathe.h" );
+
+	if ( made.at && made.at->game && !made.at->game->module.empty ( ) )
+		module = project_path ( *made.at->game, made.at->game->module );
+
+	suggesting_build ( made.code_index, header, module );
+	made.code_indexed = true;
+	made.code_colors_version = -1;
+
+}
+
+int32_t workshop::views_code_open ( shell& made, const stock::text& path, int32_t line ) {
+
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
+		if ( views_code_same_file ( made.code_docs [ i ].path, path ) )
+			found = i;
+
+	if ( found < 0 ) {
+
+		text_document doc;
+		stock::text why;
+
+		if ( !writing_load ( doc, path, why ) ) {
+
+			shell_say ( made, why.get ( ) );
+			made.status_wrong = true;
+
+			return -1;
+
+		}
+
+		made.code_docs.push ( stock::move ( doc ) );
+		found = made.code_docs.count ( ) - 1;
+
+	}
+
+	text_document& doc = made.code_docs [ found ];
+
+	made.code_active = found;
+	made.code_suggesting = false;
+
+	if ( line > 0 ) {
+
+		int32_t row = stock::clamp ( line - 1, 0, doc.lines.count ( ) - 1 );
+
+		writing_move ( doc, text_spot { row, writing_indent_of ( doc.lines [ row ] ) }, false );
+		made.code_reveal = true;
+
+	}
+
+	return found;
+
+}
+
+bool workshop::views_code_save ( shell& made, int32_t index ) {
+
+	if ( index < 0 || index >= made.code_docs.count ( ) )
+		return false;
+
+	text_document& doc = made.code_docs [ index ];
+	stock::text why;
+
+	if ( !writing_save ( doc, why ) ) {
+
+		shell_say ( made, why.get ( ) );
+		made.status_wrong = true;
+
+		return false;
+
+	}
+
+	shell_say ( made, stock::text ( stock::writer ( ).add ( "saved " ).add ( doc.name ).get ( ) ).get ( ) );
+	made.code_indexed = false;
+
+	return true;
+
+}
+
+void workshop::views_code_close ( shell& made, int32_t index ) {
+
+	if ( index < 0 || index >= made.code_docs.count ( ) )
+		return;
+
+	if ( writing_dirty ( made.code_docs [ index ] ) && made.code_closing != index ) {
+
+		made.code_closing = index;
+		shell_say ( made, stock::text ( stock::writer ( ).add ( made.code_docs [ index ].name ).add ( " has changes that are not saved: Ctrl+S saves them, closing it again drops them" ).get ( ) ).get ( ) );
+		made.status_wrong = true;
+
+		return;
+
+	}
+
+	made.code_docs.remove ( index );
+	made.code_closing = -1;
+	made.code_suggesting = false;
+	made.code_colors_doc = -1;
+
+	if ( made.code_active >= made.code_docs.count ( ) )
+		made.code_active = made.code_docs.count ( ) - 1;
+	else if ( made.code_active > index )
+		made.code_active--;
+
+}
+
+void workshop::views_code_colors ( shell& made ) {
+
+	if ( made.code_active < 0 || made.code_active >= made.code_docs.count ( ) )
+		return;
+
+	const text_document& doc = made.code_docs [ made.code_active ];
+
+	if ( made.code_colors_doc == made.code_active && made.code_colors_version == doc.version && made.code_colors.count ( ) == doc.lines.count ( ) )
+		return;
+
+	coloring_lines ( doc.lines, &made.code_index.types, made.code_colors );
+	made.code_colors_doc = made.code_active;
+	made.code_colors_version = doc.version;
+
+}
+
+bool workshop::views_code_same_file ( const stock::text& a, const stock::text& b ) {
+
+	stock::text one = stock::path_normalize ( a );
+	stock::text two = stock::path_normalize ( b );
+
+	if ( one.size ( ) != two.size ( ) )
+		return false;
+
+	for ( int32_t i = 0; i < one.size ( ); i++ )
+		if ( stock::lower ( one [ i ] ) != stock::lower ( two [ i ] ) )
+			return false;
+
+	return true;
+
+}
+
+const fonts::face* workshop::views_code_font ( const shell& made, uint32_t& face_id ) {
+
+	face_id = made.code_font ? CODE_FACE : NODES_FACE;
+
+	return made.code_font ? made.code_font : made.font;
+
+}
+
+void workshop::views_code_metrics ( const shell& made, float& advance, float& line ) {
+
+	uint32_t face_id = 0;
+	const fonts::face* font = views_code_font ( made, face_id );
+	fonts::text_layout measured;
+	fonts::text_style style;
+
+	style.size = CODE_TEXT;
+	advance = 7.0f;
+	line = CODE_LINE;
+
+	if ( !font )
+		return;
+
+	fonts::layout_text ( *font, "MMMMMMMMMM", 10, style, measured );
+
+	if ( measured.width > 0.0f )
+		advance = measured.width / 10.0f;
+
+}
+
+float workshop::views_code_gutter ( const shell& made, const text_document& doc ) {
+
+	float advance = 0.0f;
+	float line = 0.0f;
+	int32_t digits = 1;
+
+	views_code_metrics ( made, advance, line );
+
+	for ( int32_t count = doc.lines.count ( ); count >= 10; count /= 10 )
+		digits++;
+
+	return static_cast < float > ( stock::max ( digits, 3 ) ) * advance + CODE_MARGIN * 2.0f;
+
+}
+
+workshop::text_spot workshop::views_code_spot ( const shell& made, const text_document& doc, float left, float top, float px, float py ) {
+
+	float advance = 0.0f;
+	float line = 0.0f;
+
+	views_code_metrics ( made, advance, line );
+
+	int32_t row = stock::clamp ( static_cast < int32_t > ( stock::floor ( ( py - top + doc.scroll_y ) / line ) ), 0, doc.lines.count ( ) - 1 );
+	int32_t visual = stock::max ( 0, static_cast < int32_t > ( stock::round ( ( px - left - CODE_MARGIN + doc.scroll_x ) / advance ) ) );
+
+	return text_spot { row, writing_column_at ( doc.lines [ row ], visual ) };
+
+}
+
+void workshop::views_code_reveal ( shell& made, text_document& doc, float width, float height ) {
+
+	float advance = 0.0f;
+	float line = 0.0f;
+	float gutter = views_code_gutter ( made, doc );
+
+	views_code_metrics ( made, advance, line );
+
+	float top = static_cast < float > ( doc.caret.line ) * line;
+	float across = static_cast < float > ( writing_visual ( doc.lines [ doc.caret.line ], doc.caret.column ) ) * advance;
+	float room = width - gutter - CODE_MARGIN * 2.0f;
+
+	if ( top < doc.scroll_y )
+		doc.scroll_y = top;
+	else if ( top + line > doc.scroll_y + height )
+		doc.scroll_y = top + line - height;
+
+	if ( across < doc.scroll_x )
+		doc.scroll_x = stock::max ( 0.0f, across - advance * 4.0f );
+	else if ( across > doc.scroll_x + room - advance * 2.0f )
+		doc.scroll_x = across - room + advance * 4.0f;
+
+}
+
+void workshop::views_code_copy ( shell& made, text_document& doc, bool cut ) {
+
+	gui::context& ui = made.ui;
+	bool selected = writing_selected ( doc );
+	stock::text words = selected ? writing_selection ( doc ) : stock::text ( stock::writer ( ).add ( doc.lines [ doc.caret.line ] ).letter ( '\n' ).get ( ) );
+
+	if ( ui.clipboard.write )
+		ui.clipboard.write ( ui.clipboard.given, words );
+	else
+		made.code_clip = words;
+
+	if ( !cut )
+		return;
+
+	if ( selected ) {
+
+		writing_erase ( doc, false, false );
+
+		return;
+
+	}
+
+	int32_t row = doc.caret.line;
+	text_spot to = row + 1 < doc.lines.count ( ) ? text_spot { row + 1, 0 } : text_spot { row, doc.lines [ row ].size ( ) };
+
+	writing_end_typing ( doc );
+	writing_apply ( doc, text_spot { row, 0 }, to, stock::text ( ), false );
+
+}
+
+void workshop::views_code_paste ( shell& made, text_document& doc ) {
+
+	gui::context& ui = made.ui;
+	stock::text words;
+
+	if ( !( ui.clipboard.read && ui.clipboard.read ( ui.clipboard.given, words ) ) )
+		words = made.code_clip;
+
+	stock::writer plain;
+
+	for ( int32_t i = 0; i < words.size ( ); i++ )
+		if ( words [ i ] != '\r' )
+			plain.letter ( words [ i ] );
+
+	if ( plain.size ( ) > 0 ) {
+
+		writing_end_typing ( doc );
+		writing_insert ( doc, stock::text ( plain.get ( ), plain.size ( ) ), false );
+
+	}
+
+}
+
+void workshop::views_code_popup_box ( const shell& made, const text_document& doc, float* box ) {
+
+	float advance = 0.0f;
+	float line = 0.0f;
+	float gutter = views_code_gutter ( made, doc );
+
+	views_code_metrics ( made, advance, line );
+
+	const stock::text& here = doc.lines [ stock::clamp ( made.code_ask.from.line, 0, doc.lines.count ( ) - 1 ) ];
+	float across = made.code_box [ 0 ] + gutter + CODE_MARGIN + static_cast < float > ( writing_visual ( here, made.code_ask.from.column ) ) * advance - doc.scroll_x - made.look.space_small;
+	float below = made.code_box [ 1 ] + static_cast < float > ( doc.caret.line + 1 ) * line - doc.scroll_y;
+	float tall = static_cast < float > ( made.code_suggested.count ( ) ) * CODE_POPUP_ROW + made.look.space_small * 2.0f;
+	float bottom = made.code_box [ 1 ] + made.code_box [ 3 ];
+
+	box [ 0 ] = stock::clamp ( across, made.code_box [ 0 ], stock::max ( made.code_box [ 0 ], made.code_box [ 0 ] + made.code_box [ 2 ] - CODE_POPUP_WIDTH ) );
+	box [ 1 ] = below + tall > bottom && below - line - tall >= made.code_box [ 1 ] ? below - line - tall : below;
+	box [ 2 ] = CODE_POPUP_WIDTH;
+	box [ 3 ] = tall;
+
+}
+
+stock::text workshop::views_code_spaces ( const stock::text& line, int32_t from, int32_t to, int32_t visual ) {
+
+	stock::writer out;
+	int32_t column = visual;
+
+	for ( int32_t i = from; i < to && i < line.size ( ); i++ ) {
+
+		uint8_t code = static_cast < uint8_t > ( line [ i ] );
+
+		if ( line [ i ] == '\t' ) {
+
+			int32_t next = ( column / WRITING_TAB_WIDTH + 1 ) * WRITING_TAB_WIDTH;
+
+			while ( column < next ) {
+
+				out.letter ( ' ' );
+				column++;
+
+			}
+
+			continue;
+
+		}
+
+		out.letter ( line [ i ] );
+
+		if ( ( code & 0xC0u ) != 0x80u )
+			column++;
+
+	}
+
+	return stock::text ( out.get ( ), out.size ( ) );
+
+}
+
+void workshop::views_code_text ( graphics::canvas& paint, const fonts::face& font, uint32_t face_id, const char* letters, int32_t size, float x, float y, const float* color ) {
+
+	if ( size <= 0 )
+		return;
+
+	fonts::text_layout made;
+	fonts::text_style style;
+
+	style.size = CODE_TEXT;
+	fonts::layout_text ( font, letters, size, style, made );
+	graphics::canvas_text ( paint, font, face_id, CODE_TEXT, made, x, y, color );
+
+}
+
+void workshop::views_code_squiggle ( graphics::canvas& paint, float x0, float x1, float y, const float* color ) {
+
+	float step = 2.0f;
+	bool up = true;
+
+	for ( float x = x0; x < x1; x += step ) {
+
+		float next = stock::min ( x + step, x1 );
+
+		graphics::canvas_line ( paint, x, up ? y : y + 1.5f, next, up ? y + 1.5f : y, 1.0f, color );
+		up = !up;
+
+	}
+
+}
+
+void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	shell& made = *static_cast < shell* > ( given );
+
+	if ( made.code_active < 0 || made.code_active >= made.code_docs.count ( ) || width <= 0.0f || height <= 0.0f )
+		return;
+
+	text_document& doc = made.code_docs [ made.code_active ];
+	uint32_t face_id = 0;
+	const fonts::face* font = views_code_font ( made, face_id );
+
+	if ( !font )
+		return;
+
+	views_code_index ( made );
+	views_code_colors ( made );
+
+	const gui::theme& look = made.look;
+	float advance = 0.0f;
+	float line = 0.0f;
+	float gutter = views_code_gutter ( made, doc );
+	float left = x + gutter + CODE_MARGIN - doc.scroll_x;
+	bool focused = made.ui.focus != 0 && made.ui.focus == made.code_editor;
+	fonts::text_layout probe;
+	fonts::text_style style;
+
+	views_code_metrics ( made, advance, line );
+	style.size = CODE_TEXT;
+	fonts::layout_text ( *font, "M", 1, style, probe );
+
+	float lift = stock::round ( ( line - probe.line_height ) * 0.5f );
+	int32_t first = stock::max ( 0, static_cast < int32_t > ( doc.scroll_y / line ) );
+	int32_t last = stock::min ( doc.lines.count ( ) - 1, first + static_cast < int32_t > ( height / line ) + 1 );
+	text_spot from;
+	text_spot to;
+	float soft [ 4 ] = { };
+	const float* raised = gui::style_color ( look, gui::tone::RAISED );
+	const float* dim = gui::style_color ( look, gui::tone::TEXT_DIM );
+	const float* bright = gui::style_color ( look, gui::tone::TEXT );
+
+	writing_range ( doc, from, to );
+	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( look, gui::tone::BACKGROUND ) );
+	graphics::canvas_clip_push ( paint, x, y, width, height );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		soft [ i ] = raised [ i ];
+
+	soft [ 3 ] = 0.7f;
+	graphics::canvas_rectangle ( paint, x, y + static_cast < float > ( doc.caret.line ) * line - doc.scroll_y, width, line, soft );
+
+	for ( int32_t row = first; row <= last; row++ ) {
+
+		const stock::text& here = doc.lines [ row ];
+		float top = y + static_cast < float > ( row ) * line - doc.scroll_y;
+
+		if ( writing_selected ( doc ) && row >= from.line && row <= to.line ) {
+
+			int32_t start = row == from.line ? from.column : 0;
+			int32_t end = row == to.line ? to.column : here.size ( );
+			float x0 = left + static_cast < float > ( writing_visual ( here, start ) ) * advance;
+			float x1 = left + static_cast < float > ( writing_visual ( here, end ) ) * advance + ( row < to.line ? advance * 0.5f : 0.0f );
+
+			graphics::canvas_rectangle ( paint, x0, top, stock::max ( x1 - x0, 0.0f ), line, gui::style_color ( look, gui::tone::ACCENT_SOFT ) );
+
+		}
+
+		if ( row < made.code_colors.count ( ) ) {
+
+			for ( const code_run& run : made.code_colors [ row ].runs ) {
+
+				int32_t visual = writing_visual ( here, run.from );
+				stock::text shown = views_code_spaces ( here, run.from, run.to, visual );
+				float color [ 4 ] = { };
+
+				coloring_color ( run.tone, made.dark, color );
+
+				if ( run.tone != code_tone::PLAIN || shown.find ( " " ) != 0 )
+					views_code_text ( paint, *font, face_id, shown.get ( ), shown.size ( ), left + static_cast < float > ( visual ) * advance, top + lift, color );
+
+			}
+
+		}
+
+	}
+
+	for ( const code::problem& one : made.problems.items ) {
+
+		int32_t row = one.line - 1;
+
+		if ( !views_code_same_file ( one.file, doc.path ) || row < first || row > last )
+			continue;
+
+		const stock::text& here = doc.lines [ row ];
+		int32_t start = stock::clamp ( one.column - 1, 0, here.size ( ) );
+		int32_t end = start;
+
+		while ( end < here.size ( ) && writing_word_letter ( here [ end ] ) )
+			end++;
+
+		float x0 = left + static_cast < float > ( writing_visual ( here, start ) ) * advance;
+		float x1 = left + static_cast < float > ( writing_visual ( here, end ) ) * advance;
+		const float* ink = gui::style_color ( look, one.level == code::problem_level::ERROR ? gui::tone::DANGER : one.level == code::problem_level::WARNING ? gui::tone::WARNING : gui::tone::TEXT_DIM );
+
+		views_code_squiggle ( paint, x0, stock::max ( x1, x0 + advance ), y + static_cast < float > ( row + 1 ) * line - doc.scroll_y - 3.0f, ink );
+
+	}
+
+	if ( focused ) {
+
+		float caret_x = left + static_cast < float > ( writing_visual ( doc.lines [ doc.caret.line ], doc.caret.column ) ) * advance;
+
+		graphics::canvas_rectangle ( paint, caret_x, y + static_cast < float > ( doc.caret.line ) * line - doc.scroll_y + 1.0f, CODE_CARET, line - 2.0f, bright );
+
+	}
+
+	graphics::canvas_rectangle ( paint, x, y, gutter, height, gui::style_color ( look, gui::tone::BACKGROUND ) );
+	graphics::canvas_rectangle ( paint, x + gutter - 1.0f, y, 1.0f, height, gui::style_color ( look, gui::tone::BORDER ) );
+
+	for ( int32_t row = first; row <= last; row++ ) {
+
+		stock::writer number;
+		float top = y + static_cast < float > ( row ) * line - doc.scroll_y;
+
+		number.number ( row + 1 );
+
+		float x_number = x + gutter - CODE_MARGIN - static_cast < float > ( number.size ( ) ) * advance;
+
+		views_code_text ( paint, *font, face_id, number.get ( ), number.size ( ), x_number, top + lift, row == doc.caret.line ? bright : dim );
+
+	}
+
+	if ( made.code_suggesting && !made.code_suggested.empty ( ) ) {
+
+		float box [ 4 ] = { };
+
+		views_code_popup_box ( made, doc, box );
+		graphics::canvas_rounded ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], look.radius, raised );
+		graphics::canvas_frame ( paint, box [ 0 ], box [ 1 ], box [ 2 ], box [ 3 ], look.radius, 1.0f, gui::style_color ( look, gui::tone::BORDER ) );
+
+		for ( int32_t i = 0; i < made.code_suggested.count ( ); i++ ) {
+
+			const suggestion& one = made.code_suggested [ i ];
+			float top = box [ 1 ] + look.space_small + static_cast < float > ( i ) * CODE_POPUP_ROW;
+			code_tone tone = one.kind == suggestion_kind::KEYWORD ? code_tone::KEYWORD : one.kind == suggestion_kind::TYPE ? code_tone::TYPE : one.kind == suggestion_kind::FUNCTION ? code_tone::FUNCTION : one.kind == suggestion_kind::VALUE ? code_tone::NUMBER : code_tone::PLAIN;
+			gui::glyph shape = one.kind == suggestion_kind::KEYWORD ? gui::glyph::KEYS : one.kind == suggestion_kind::TYPE ? gui::glyph::BOX : one.kind == suggestion_kind::FUNCTION ? gui::glyph::CODE : one.kind == suggestion_kind::FIELD ? gui::glyph::ENTITY : one.kind == suggestion_kind::VALUE ? gui::glyph::LIST : gui::glyph::TEXT_FILE;
+			float color [ 4 ] = { };
+
+			coloring_color ( tone, made.dark, color );
+
+			if ( i == made.code_pick )
+				graphics::canvas_rounded ( paint, box [ 0 ] + 2.0f, top, box [ 2 ] - 4.0f, CODE_POPUP_ROW, look.radius, gui::style_color ( look, gui::tone::ACCENT_SOFT ) );
+
+			gui::paint_icon ( made.ui, shape, box [ 0 ] + look.space, top + ( CODE_POPUP_ROW - 14.0f ) * 0.5f, 14.0f, color, paint );
+			views_code_text ( paint, *font, face_id, one.name.get ( ), one.name.size ( ), box [ 0 ] + look.space * 2.0f + 14.0f, top + stock::round ( ( CODE_POPUP_ROW - probe.line_height ) * 0.5f ), bright );
+
+			if ( !one.detail.empty ( ) ) {
+
+				float name_end = box [ 0 ] + look.space * 3.0f + 14.0f + static_cast < float > ( one.name.size ( ) ) * advance;
+				int32_t room = static_cast < int32_t > ( ( box [ 0 ] + box [ 2 ] - look.space - name_end ) / advance );
+
+				if ( room > 4 ) {
+
+					stock::text detail = one.detail.size ( ) > room ? stock::text ( stock::writer ( ).add ( one.detail.part ( 0, room - 3 ) ).add ( "..." ).get ( ) ) : one.detail;
+					float detail_x = box [ 0 ] + box [ 2 ] - look.space - static_cast < float > ( detail.size ( ) ) * advance;
+
+					views_code_text ( paint, *font, face_id, detail.get ( ), detail.size ( ), detail_x, top + stock::round ( ( CODE_POPUP_ROW - probe.line_height ) * 0.5f ), dim );
+
+				}
+
+			}
+
+		}
+
+	}
+
+	if ( made.code_hovered_problem >= 0 && made.code_hovered_problem < made.problems.items.count ( ) && made.font ) {
+
+		const code::problem& one = made.problems.items [ made.code_hovered_problem ];
+		fonts::text_layout said;
+		fonts::text_style small;
+
+		small.size = look.text;
+		fonts::layout_text ( *made.font, one.message.get ( ), one.message.size ( ), small, said );
+
+		float tip_w = said.width + look.space * 2.0f;
+		float tip_h = said.line_height + look.space * 2.0f;
+		float tip_x = stock::clamp ( made.ui.pointer.x, x, stock::max ( x, x + width - tip_w ) );
+		float tip_y = made.ui.pointer.y + line;
+
+		graphics::canvas_rounded ( paint, tip_x, tip_y, tip_w, tip_h, look.radius, raised );
+		graphics::canvas_frame ( paint, tip_x, tip_y, tip_w, tip_h, look.radius, 1.0f, gui::style_color ( look, gui::tone::BORDER ) );
+		graphics::canvas_text ( paint, *made.font, made.ui.face, look.text, said, tip_x + look.space, tip_y + look.space, bright );
+
+	}
+
+	graphics::canvas_clip_pop ( paint );
 
 }

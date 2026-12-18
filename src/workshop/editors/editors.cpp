@@ -25,6 +25,79 @@ void workshop::editors_register ( action_registry& registry ) {
 	made.run = editors_open;
 	actions_register ( registry, made, why );
 
+	stock::list < action_argument > edit = place;
+
+	edit [ 0 ] = actions_argument ( "file", argument_kind::TEXT, "A file of the game's code to open in Lathe's code editor", true, nullptr );
+	made.needs = ACTION_NEEDS_WINDOW;
+	made.name = stock::text ( "code_edit" );
+	made.title = stock::text ( "Edit code" );
+	made.description = stock::text ( "Opens a file of the game's code in the Code view's editor, at a line when one is given." );
+	made.menu = stock::text ( "Game/Edit code" );
+	made.keywords = stock::text ( "code script edit source file open ide" );
+	made.arguments = edit;
+	made.run = editors_edit;
+	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.name = stock::text ( "code_save" );
+	made.title = stock::text ( "Save code" );
+	made.description = stock::text ( "Saves the file shown in the Code view's editor; the game's code builds again and swaps in while it runs." );
+	made.menu = stock::text ( "Game/Save code" );
+	made.keywords = stock::text ( "code save write file" );
+	made.shortcut = stock::text ( "Ctrl+S" );
+	made.run = editors_save;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::editors_edit ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* file = given.get ( "file" );
+	const char* line_text = given.get ( "line" );
+	int64_t line = 0;
+
+	if ( !at.code_file || !at.code_line ) {
+
+		out.message = stock::text ( "there is no code editor here" );
+
+		return false;
+
+	}
+
+	if ( line_text )
+		stock::scan_number ( line_text, stock::length ( line_text ), line );
+
+	if ( !file || !file [ 0 ] || !os::file_exists ( stock::text ( file ) ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "there is no file " ).add ( file ? file : "" ).get ( ) );
+
+		return false;
+
+	}
+
+	*at.code_file = stock::path_normalize ( stock::text ( file ) );
+	*at.code_line = static_cast < int32_t > ( line );
+	out.message = stock::text ( stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::editors_save ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.code_save ) {
+
+		out.message = stock::text ( "there is no code editor here" );
+
+		return false;
+
+	}
+
+	*at.code_save = true;
+	out.message = stock::text ( "saving the code" );
+
+	return true;
+
 }
 
 void workshop::editors_arguments ( const stock::text& solution, const char* file, int64_t line, stock::text& out ) {

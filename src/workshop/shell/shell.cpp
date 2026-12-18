@@ -50,6 +50,9 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.handles = &made.handles;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
+	at.code_file = &made.code_wanted;
+	at.code_line = &made.code_wanted_line;
+	at.code_save = &made.code_save_wanted;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
@@ -69,6 +72,20 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 		shell_show ( made, made.play.playing ? dock_view::GAME : dock_view::SCENE );
 		made.was_playing = made.play.playing;
+
+	}
+
+	if ( !made.code_wanted.empty ( ) )
+		shell_show ( made, dock_view::CODE );
+
+	if ( made.code_save_wanted ) {
+
+		made.code_save_wanted = false;
+
+		if ( made.code_active < 0 )
+			shell_say ( made, "no code file is open to save" );
+		else
+			views_code_save ( made, made.code_active );
 
 	}
 
@@ -803,7 +820,8 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "tool_turn", gui::glyph::TURN }, { "tool_size", gui::glyph::SIZE }, { "view_frame", gui::glyph::ZOOM }, { "play_start", gui::glyph::PLAY },
 		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
 		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
-		{ "game_ship", gui::glyph::SHIP }, { "code_open", gui::glyph::CODE }, { "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
+		{ "game_ship", gui::glyph::SHIP }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
+		{ "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
 		{ "scene_open", gui::glyph::SCENE }, { "workspace_use", gui::glyph::LIST }, { "workspace_save", gui::glyph::SAVE }, { "zoom_in", gui::glyph::ZOOM },
 		{ "zoom_out", gui::glyph::ZOOM_OUT }, { "zoom_reset", gui::glyph::SEARCH }, { "window_minimize", gui::glyph::MINIMIZE }, { "window_maximize", gui::glyph::MAXIMIZE },
 		{ "window_close", gui::glyph::CLOSE_WINDOW }

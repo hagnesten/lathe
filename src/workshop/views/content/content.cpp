@@ -147,7 +147,7 @@ void workshop::views_content ( shell& made ) {
 
 	bool code = listing_kind_of ( opened, false ) == listing_kind::CODE;
 
-	line.add ( opened.ends ( ".scene" ) ? "scene_open path=" : code ? "code_open file=" : "content_show folder=" ).add ( actions_quoted ( opened ) );
+	line.add ( opened.ends ( ".scene" ) ? "scene_open path=" : code ? "code_edit file=" : "content_show folder=" ).add ( actions_quoted ( opened ) );
 	shell_act ( made, line.get ( ) );
 
 }

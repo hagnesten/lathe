@@ -2,15 +2,76 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
+#include "graphics/canvas/canvas.h"
 
-#define CODE_AROUND 4
+#define CODE_TEXT 13.0f
+#define CODE_LINE 19.0f
+#define CODE_FACE 4u
+#define CODE_TABS 30.0f
+#define CODE_MARGIN 8.0f
+#define CODE_PROBLEM_ROWS 5
+#define CODE_POPUP_WIDTH 380.0f
+#define CODE_POPUP_ROW 22.0f
+#define CODE_WHEEL_LINES 3.0f
+#define CODE_FIND_WIDTH 260.0f
+#define CODE_CARET 1.5f
 
 namespace workshop {
 
 	void views_code ( shell& made );
 
-	void views_code_source ( shell& made, const code::problem& one );
+	void views_code_tabs ( shell& made );
 
-	void views_code_read ( shell& made, const stock::text& path );
+	void views_code_problems ( shell& made, bool compact );
+
+	void views_code_find ( shell& made );
+
+	void views_code_editor ( shell& made, float x, float y, float width, float height, uint64_t id );
+
+	void views_code_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_code_keys ( shell& made, text_document& doc, float height );
+
+	bool views_code_command ( shell& made, text_document& doc, const stock::text& chord, float height );
+
+	void views_code_typed ( shell& made, text_document& doc, const stock::text& typed );
+
+	void views_code_metrics ( const shell& made, float& advance, float& line );
+
+	const fonts::face* views_code_font ( const shell& made, uint32_t& face_id );
+
+	float views_code_gutter ( const shell& made, const text_document& doc );
+
+	text_spot views_code_spot ( const shell& made, const text_document& doc, float left, float top, float px, float py );
+
+	void views_code_reveal ( shell& made, text_document& doc, float width, float height );
+
+	void views_code_suggest ( shell& made, text_document& doc, bool forced );
+
+	void views_code_accept ( shell& made, text_document& doc );
+
+	void views_code_index ( shell& made );
+
+	int32_t views_code_open ( shell& made, const stock::text& path, int32_t line );
+
+	bool views_code_save ( shell& made, int32_t index );
+
+	void views_code_close ( shell& made, int32_t index );
+
+	void views_code_colors ( shell& made );
+
+	bool views_code_same_file ( const stock::text& a, const stock::text& b );
+
+	void views_code_text ( graphics::canvas& paint, const fonts::face& font, uint32_t face_id, const char* letters, int32_t size, float x, float y, const float* color );
+
+	void views_code_squiggle ( graphics::canvas& paint, float x0, float x1, float y, const float* color );
+
+	void views_code_copy ( shell& made, text_document& doc, bool cut );
+
+	void views_code_paste ( shell& made, text_document& doc );
+
+	void views_code_popup_box ( const shell& made, const text_document& doc, float* box );
+
+	stock::text views_code_spaces ( const stock::text& line, int32_t from, int32_t to, int32_t visual );
 
 }

@@ -13,6 +13,10 @@ namespace workshop {
 
 	bool editors_open ( action_context& at, const action_values& given, action_result& out );
 
+	bool editors_edit ( action_context& at, const action_values& given, action_result& out );
+
+	bool editors_save ( action_context& at, const action_values& given, action_result& out );
+
 	void editors_arguments ( const stock::text& solution, const char* file, int64_t line, stock::text& out );
 
 	bool editors_find_studio ( stock::text& devenv );

@@ -53,6 +53,23 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		if ( one.focused )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::ACCENT ) );
 
+		if ( one.focused && ui.font && one.anchor >= 0 && one.anchor != one.caret ) {
+
+			int32_t from = stock::clamp ( stock::min ( one.anchor, one.caret ), 0, one.words.size ( ) );
+			int32_t to = stock::clamp ( stock::max ( one.anchor, one.caret ), 0, one.words.size ( ) );
+			float start = 0.0f;
+			float end = 0.0f;
+			float tall = 0.0f;
+			float lead = one.x + one.padding + one.inset + ( one.iconic ? ICON_SIZE + ICON_GAP : 0.0f );
+
+			layout_text ( ui, one.words.part ( 0, from ).get ( ), one.text_size, start, tall );
+			layout_text ( ui, one.words.part ( 0, to ).get ( ), one.text_size, end, tall );
+			graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
+			graphics::canvas_rectangle ( paint, lead + start, one.y + look.space_small, end - start, one.height - look.space_small * 2.0f, style_color ( look, tone::ACCENT_SOFT ) );
+			graphics::canvas_clip_pop ( paint );
+
+		}
+
 		if ( !one.focused && one.words.empty ( ) )
 			paint_words ( ui, one, one.hint, tone::TEXT_DIM, paint, false );
 		else

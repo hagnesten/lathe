@@ -77,6 +77,9 @@ namespace workshop {
 		handle_choice* handles = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
+		stock::text* code_file = nullptr;
+		int32_t* code_line = nullptr;
+		bool* code_save = nullptr;
 		stock::text studio;
 		bool ( *launch ) ( const stock::text& program, const stock::text& arguments, stock::text& why ) = nullptr;
 		stock::text workspaces;

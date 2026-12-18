@@ -13,6 +13,9 @@
 #include "workshop/listing/listing.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
+#include "workshop/writing/writing.h"
+#include "workshop/coloring/coloring.h"
+#include "workshop/suggesting/suggesting.h"
 
 #define SHELL_BAR_HEIGHT 36.0f
 #define SHELL_MENU_HEIGHT 28.0f
@@ -247,8 +250,31 @@ namespace workshop {
 		stock::text hub_choice;
 		stock::text hub_folder;
 		stock::text hub_name;
-		stock::text source_path;
-		stock::list < stock::text > source_lines;
+		const fonts::face* code_font = nullptr;
+		stock::list < text_document > code_docs;
+		int32_t code_active = -1;
+		suggestion_index code_index;
+		bool code_indexed = false;
+		stock::list < suggestion > code_suggested;
+		suggestion_ask code_ask;
+		int32_t code_pick = 0;
+		bool code_suggesting = false;
+		stock::list < code_line > code_colors;
+		int32_t code_colors_doc = -1;
+		int32_t code_colors_version = -1;
+		bool code_selecting = false;
+		bool code_finding = false;
+		stock::text code_find;
+		stock::text code_clip;
+		stock::text code_wanted;
+		int32_t code_wanted_line = 0;
+		bool code_save_wanted = false;
+		int32_t code_hovered_problem = -1;
+		float code_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		bool code_reveal = false;
+		bool code_find_focus = false;
+		int32_t code_closing = -1;
+		uint64_t code_editor = 0;
 
 	};
 

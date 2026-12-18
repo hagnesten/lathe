@@ -48,7 +48,7 @@ namespace tests {
 
 	void shell_scene_view_grid_ends_far_out ( check& report );
 
-	void shell_code_tab_shows_problems ( check& report );
+	void shell_code_tab_edits_code ( check& report );
 
 	void shell_start_page_opens_and_makes_projects ( check& report );
 

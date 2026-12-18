@@ -905,7 +905,7 @@ void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 
 }
 
-void tests::shell_code_tab_shows_problems ( check& report ) {
+void tests::shell_code_tab_edits_code ( check& report ) {
 
 	journal_bench bench;
 	workshop::action_registry registry;
@@ -943,13 +943,83 @@ void tests::shell_code_tab_shows_problems ( check& report ) {
 	report.expect ( shell_node ( made, gui::node_kind::TAB, "Code (1)" ) != nullptr, "the tab counts the errors" );
 	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp:6:3  error: something is wrong" ) != nullptr && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp:11:1  warning: something is odd" ) != nullptr, "every problem is listed with its file, line and column" );
 
-	const gui::node* marked = shell_node ( made, gui::node_kind::SELECTABLE, "6  line 6" );
-
-	report.expect ( marked && marked->selected && shell_node ( made, gui::node_kind::TEXT, "2  line 2" ) && shell_node ( made, gui::node_kind::TEXT, "10  line 10" ) && !shell_node ( made, gui::node_kind::TEXT, "1  line 1" ), "the picked problem shows the lines around it, its own line marked" );
-
-	shell_click ( made, gui::node_kind::SELECTABLE, "rules.cpp:11:1" );
+	shell_click ( made, gui::node_kind::SELECTABLE, "rules.cpp:6:3" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.problem_picked == 1 && shell_node ( made, gui::node_kind::SELECTABLE, "11  line 11" ) && shell_node ( made, gui::node_kind::TEXT, "12  line 12" ), "and picking another shows its lines, up to the end of the file" );
+	shell_frame_at ( made, nullptr, false );
+
+	bool opened = made.code_docs.count ( ) == 1 && made.code_active == 0;
+
+	report.expect ( opened && made.code_docs [ 0 ].caret.line == 5 && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp" ) != nullptr && made.log.back ( ).starts ( "code_edit" ), "clicking a problem opens its file in the editor at its line, through code_edit" );
+
+	if ( !opened ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	workshop::text_document& doc = made.code_docs [ 0 ];
+	const gui::node* area = gui::nodes_find ( made.ui, made.code_editor );
+
+	report.expect ( area != nullptr && area->width > 200.0f && area->height > 100.0f, "the editor takes the room of the view" );
+
+	if ( area ) {
+
+		gui::node target = *area;
+
+		target.width = 40.0f;
+		target.height = 10.0f;
+		shell_frame_at ( made, &target, false );
+		shell_frame_at ( made, &target, true );
+		shell_frame_at ( made, &target, false );
+
+	}
+
+	report.expect ( made.ui.focus == made.code_editor && doc.caret.line == 0, "a click in the editor gives it the keyboard and moves the caret there" );
+
+	doc.caret = workshop::text_spot { 0, 6 };
+	doc.anchor = doc.caret;
+	made.ui.keys.typed = stock::text ( "x" );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( doc.lines [ 0 ] == "line 1x" && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp \xE2\x80\xA2" ) != nullptr, "typing edits the file and its tab shows it is not saved" );
+
+	made.ui.keys.chords.push ( stock::text ( "Ctrl+S" ) );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+
+	stock::list < uint8_t > saved;
+
+	os::file_load ( source, saved );
+	report.expect ( stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).starts ( "line 1x\nline 2" ) && !workshop::writing_dirty ( doc ) && made.status.starts ( "saved rules.cpp" ), "Ctrl+S saves the file" );
+
+	doc.caret = workshop::text_spot { 11, 7 };
+	doc.anchor = doc.caret;
+	made.ui.keys.chords.push ( stock::text ( "Enter" ) );
+	shell_frame_at ( made, nullptr, false );
+	made.ui.keys.typed = stock::text ( "li" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( doc.lines.count ( ) == 13 && made.code_suggesting && !made.code_suggested.empty ( ) && made.code_suggested [ 0 ].name == "line", "typing a name offers the names that start with it" );
+
+	made.ui.keys.chords.push ( stock::text ( "Tab" ) );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( doc.lines [ 12 ] == "line" && !made.code_suggesting && doc.caret.column == 4, "Tab puts in the offered name" );
+
+	made.ui.keys.chords.push ( stock::text ( "Ctrl+Z" ) );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( doc.lines [ 12 ] == "li", "and Ctrl+Z takes it back to what was typed" );
+
+	made.ui.keys.chords.push ( stock::text ( "Escape" ) );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.ui.focus == 0, "Escape gives the keyboard back to the editor's shortcuts" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
+	report.expect ( made.code_docs.count ( ) == 1 && made.status_wrong, "closing a file with changes warns first" );
+	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.code_docs.empty ( ) && made.code_active == -1, "and closing it again drops them" );
 	os::folder_remove_tree ( root );
 
 }
@@ -2047,7 +2117,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
 	into.add ( "shell_scene_view_picks_what_it_draws", shell_scene_view_picks_what_it_draws );
 	into.add ( "shell_scene_view_grid_ends_far_out", shell_scene_view_grid_ends_far_out );
-	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
+	into.add ( "shell_code_tab_edits_code", shell_code_tab_edits_code );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 	into.add ( "shell_start_page_makes_a_project_on_enter", shell_start_page_makes_a_project_on_enter );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );

@@ -42,9 +42,11 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	stock::list < uint8_t > font_bytes;
 	stock::list < uint8_t > pixel_bytes;
 	stock::list < uint8_t > icon_bytes;
+	stock::list < uint8_t > code_bytes;
 	fonts::face font;
 	fonts::face pixel;
 	fonts::face icons;
+	fonts::face code_face;
 	workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::EDITOR );
 	const char* scene = option_value ( arguments, "--scene" );
 	const char* shot = option_value ( arguments, "--shot" );
@@ -75,6 +77,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	const fonts::face* text = fonts::system_text ( font_bytes, font ) ? &font : &pixel;
 
 	made->icons = fonts::system_icons ( icon_bytes, icons ) ? &icons : nullptr;
+	made->code_font = fonts::system_code ( code_bytes, code_face ) ? &code_face : nullptr;
 	made->game_font = &pixel;
 
 	bool start = option_given ( arguments, "--start" ) || ( !shot && !scene && !option_value ( arguments, "--project" ) && !option_value ( arguments, "--module" ) );
@@ -581,7 +584,6 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 		workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
 		made.problems = report;
 		made.problem_picked = report.items.empty ( ) ? -1 : 0;
-		made.source_path = stock::text ( );
 		code::watch_done ( watch );
 
 		return;
@@ -602,7 +604,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 	made.problems = report;
 	made.problem_picked = report.items.empty ( ) ? -1 : 0;
-	made.source_path = stock::text ( );
+	made.code_indexed = false;
 	made.modules.clear ( );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
 
@@ -925,7 +927,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 				bool modifier = got.pressed >= os::key::CONTROL_LEFT && got.pressed <= os::key::META_RIGHT;
 
-				if ( !got.repeat && !modifier ) {
+				if ( !modifier ) {
 
 					stock::writer chord;
 
@@ -940,8 +942,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 					chord.add ( os::key_name ( got.pressed ) );
 					keys.chord = stock::text ( chord.get ( ) );
+					keys.chords.push ( keys.chord );
 
-					if ( made.ui.focus == 0 )
+					if ( made.ui.focus == 0 && !got.repeat )
 						workshop::shell_shortcut ( made, chord.get ( ) );
 
 				}

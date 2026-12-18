@@ -194,6 +194,7 @@ namespace gui {
 		float icon_size = 0.0f;
 		bool bar_room = false;
 		bool tinted = false;
+		int32_t anchor = -1;
 
 	};
 
