@@ -4,6 +4,8 @@ A game engine and editor written from scratch in C++. 2D and 3D share one scene,
 
 No runtime library, no standard headers and no third-party code: memory, containers, text, math, the renderer, physics, sound, networking and the tools are all written here.
 
+![Shapes, gradients and sprites drawn by Lathe's canvas, captured with lathe --capture](docs/media/canvas.png)
+
 ## State
 
 Early. The build is Windows only for now; other systems come after the engine works on Windows. What exists today is listed in [docs/coverage.md](docs/coverage.md), and the order of work is in [docs/roadmap.md](docs/roadmap.md).
@@ -13,7 +15,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, math, compression) | Working, tested |
 | OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
-| Fonts, images (BMP, TGA), sound mixer | Working, tested |
+| Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
 | Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
 | Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
@@ -37,12 +39,13 @@ lathe --self-test
 lathe --self-test --only list
 lathe --measure jobs
 lathe --triangle
+lathe --capture shot.png
 lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
 lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `doctor` checks the tools that build game code.
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `doctor` checks the tools that build game code.
 
 ## Docs
 

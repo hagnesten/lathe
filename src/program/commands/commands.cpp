@@ -3,6 +3,7 @@
 #include "program/measure/measure.h"
 #include "program/triangle/triangle.h"
 #include "program/shading/shading.h"
+#include "program/capture/capture.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "code/build/tools/tools.h"
@@ -67,12 +68,15 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_given ( arguments, "--triangle-shaders" ) )
 		return triangle_save_shaders ( option_value ( arguments, "--triangle-shaders" ) );
 
+	if ( option_given ( arguments, "--capture" ) )
+		return capture_run ( arguments );
+
 	stock::writer out;
 
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --version                    print the version\n" );
+		out.add ( "\nusage:\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --version                    print the version\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
 

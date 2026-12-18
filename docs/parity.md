@@ -25,7 +25,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Core runtime | 22 | 4 | 12 | 6 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
-| Import and export formats | 32 | 0 | 1 | 30 | 1 |
+| Import and export formats | 32 | 0 | 2 | 29 | 1 |
 | 2D | 32 | 0 | 1 | 31 | 0 |
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 27 | 737 | 31 |
+| Total | 799 | 4 | 28 | 736 | 31 |
 
 ## Editor: shell and views
 
@@ -294,7 +294,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | MaterialX | - | MaterialX | MaterialX documents read into the material graph (6.5, new) | Missing | |
 | Measured materials | - | X-Rite AxF | Read through MaterialX and texture sets; the AxF format itself is closed (6.5, new) | Missing | |
 | Tree files | SpeedTree import | SpeedTree import | Lathe's own tree maker; SpeedTree models through their FBX export (6.7, new) | Missing | |
-| Common image formats | PNG, JPEG, TGA, BMP, GIF, PSD, EXR, HDR | PNG, JPEG, TGA, BMP, PSD, EXR, HDR, DDS | PNG, JPEG, TGA, BMP, GIF, WebP, PSD, EXR, HDR, DDS and KTX2, read by own code (6.17) | Missing | |
+| Common image formats | PNG, JPEG, TGA, BMP, GIF, PSD, EXR, HDR | PNG, JPEG, TGA, BMP, PSD, EXR, HDR, DDS | PNG, JPEG, TGA, BMP, GIF, WebP, PSD, EXR, HDR, DDS and KTX2, read by own code: PNG, TGA and BMP are read and written; the others are not (6.17) | Partial | `png_round_trips_every_layout`, `png_reads_interlaced_files`, `bmp_writes_and_reads_back`, `tga_writes_and_reads_back` |
 | Further image formats | TIFF, IFF, PICT | TIFF, PCX | TIFF, IFF, PICT and PCX readers (6.17, new) | Missing | |
 | Layered image files | 2D PSD Importer | - | PSD with layers kept as separate sprites (6.17) | Missing | |
 | Pixel art tool files | 2D Aseprite Importer | - | Aseprite reader: frames, layers, tags, slices (6.17) | Missing | |

@@ -181,7 +181,17 @@ graphics::canvas_draw ( paint, list );
 | `canvas_clip_push`, `canvas_clip_pop` | Clip to a box, inside the current clip |
 | `canvas_transform_push ( paint, affine )`, `canvas_transform_pop` | Apply a 2x3 transform (a, b, c, d, e, f: x' = a x + c y + e, y' = b x + d y + f) on top of the current one |
 
+![The capture showcase: shapes, gradients and sprites drawn through the canvas](../media/canvas.png)
+
 Coordinates are interface space: origin top-left, Y down, pixels. `canvas_begin` starts a frame at a size and empties everything; `canvas_upload` sends new glyphs to their pages and is recorded outside the pass; `canvas_draw` draws inside it. Each call becomes a request in its drawer, and the canvas keeps a list of items: runs of one kind of request under one clip. Drawing walks the items in order, setting the scissor and drawing that span of the drawer's instances, so a sprite drawn between two shapes stays between them while consecutive shapes still go out as one draw. Transforms move, scale and turn shapes and sprites (uniform scale), and move text, which stays on whole pixels. Clips are boxes made into scissor rectangles (a turned clip uses its bounding box); clips of other shapes come with the stencil.
+
+## Capturing a frame
+
+```bash
+lathe --capture shot.png
+```
+
+draws a frame without a window and writes it as a PNG: by default 1920x1080 on Vulkan, with `--size 1280x720` another size and `--reference` on the processor reference. `--font file` adds text with a font from a file. The frame is a showcase of the canvas (the picture above): circles, rounded and outlined boxes, lines with each cap, linear and radial gradients, turned boxes, tinted, turned and clipped sprites. The showcase is laid out at 1920x1080 and scaled through the canvas transform to other sizes. It takes about 15 ms on the development machine's GPU; the reference draws a 480x270 frame in about 0.6 s.
 
 ## Tests
 
@@ -205,3 +215,6 @@ All run on the reference backend, so they need no GPU, except the ones that comp
 | `glyphs_match_vulkan` | The same text on Vulkan and the reference within one step |
 | `canvas_keeps_order_clips_and_transforms` | Shapes, a sprite and text keep their order; a clip cuts a box; a transform moves and halves another; six items for seven draws |
 | `canvas_matches_vulkan` | The same canvas on Vulkan and the reference within one step |
+| `capture_reads_sizes` | `--size` values, and the ones refused |
+| `capture_draws_the_showcase_on_the_reference` | The showcase's background, panels and first circle, and a PNG round trip of the frame |
+| `capture_matches_vulkan` | The whole showcase on Vulkan and the reference within three steps |

@@ -208,6 +208,9 @@
     <Filter Include="src\image\picture">
       <UniqueIdentifier>{F5ED1B1A-130D-D145-2E15-82933300D90D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\png">
+      <UniqueIdentifier>{FBA54847-1554-A8E5-FD3E-D5C32DD60729}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\resize">
       <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
     </Filter>
@@ -390,6 +393,9 @@
     </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\capture">
+      <UniqueIdentifier>{43FFE053-BB36-27CC-4F2F-6294DB2F9C6F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\commands">
       <UniqueIdentifier>{5E449F00-5EFB-36FE-425F-39ADC4B34869}</UniqueIdentifier>
@@ -667,6 +673,9 @@
     <Filter Include="src\tests\canvas_tests">
       <UniqueIdentifier>{56F4DBF1-383A-65E9-D95B-492D645215C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\capture_tests">
+      <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
     </Filter>
@@ -726,6 +735,9 @@
     </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\png_tests">
+      <UniqueIdentifier>{71AB0460-C4AE-38E3-1563-F57CE9533EDD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
@@ -933,6 +945,9 @@
     <ClCompile Include="src\image\picture\picture.cpp">
       <Filter>src\image\picture</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\png\png.cpp">
+      <Filter>src\image\png</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
       <Filter>src\image\resize</Filter>
     </ClCompile>
@@ -1058,6 +1073,9 @@
     </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\capture\capture.cpp">
+      <Filter>src\program\capture</Filter>
     </ClCompile>
     <ClCompile Include="src\program\commands\commands.cpp">
       <Filter>src\program\commands</Filter>
@@ -1257,6 +1275,9 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp">
       <Filter>src\tests\canvas_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
+      <Filter>src\tests\capture_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
     </ClCompile>
@@ -1316,6 +1337,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\png_tests\png_tests.cpp">
+      <Filter>src\tests\png_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
@@ -1544,6 +1568,9 @@
     <ClInclude Include="src\image\picture\picture.h">
       <Filter>src\image\picture</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\png\png.h">
+      <Filter>src\image\png</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\resize\resize.h">
       <Filter>src\image\resize</Filter>
     </ClInclude>
@@ -1684,6 +1711,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\capture\capture.h">
+      <Filter>src\program\capture</Filter>
     </ClInclude>
     <ClInclude Include="src\program\commands\commands.h">
       <Filter>src\program\commands</Filter>
@@ -1910,6 +1940,9 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h">
       <Filter>src\tests\canvas_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\capture_tests\capture_tests.h">
+      <Filter>src\tests\capture_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
     </ClInclude>
@@ -1969,6 +2002,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\png_tests\png_tests.h">
+      <Filter>src\tests\png_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>

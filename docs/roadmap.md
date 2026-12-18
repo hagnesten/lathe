@@ -52,8 +52,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Gamepads: the pad model, DualShock 4, DualSense, Switch Pro and generic HID report readers | Done |
 | Gamepads: XInput and HID devices, hot-plug, rumble and lights; sockets | Not started |
 | Pictures: layouts, sRGB, alpha, flips, turns, crops, resize filters, mip chains | Done |
-| Image formats: BMP and TGA, read and written | Done |
-| Image formats: PNG, JPEG, GIF, HDR, DDS, KTX2, EXR, PSD, WebP | Not started |
+| Image formats: BMP, TGA and PNG, read and written | Done |
+| Image formats: JPEG, GIF, HDR, DDS, KTX2, EXR, PSD, WebP | Not started |
 
 ## Stage 1: shader language
 
@@ -94,7 +94,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Glyphs: distance-field text for scaled and 3D text | Not started |
 | Canvas: immediate drawing over the drawers, box clips, transforms | Done |
 | Canvas: clips of any shape through the stencil | Not started |
-| `lathe --capture` | Not started |
+| `lathe --capture` | Done |
 
 ## Stage 1: text
 

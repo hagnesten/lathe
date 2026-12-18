@@ -74,6 +74,7 @@
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
+    <ClCompile Include="src\image\png\png.cpp" />
     <ClCompile Include="src\image\resize\resize.cpp" />
     <ClCompile Include="src\image\tga\tga.cpp" />
     <ClCompile Include="src\image\transfer\transfer.cpp" />
@@ -116,6 +117,7 @@
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
     <ClCompile Include="src\os\window\window_input\window_input.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
+    <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
@@ -182,6 +184,7 @@
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
+    <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
@@ -202,6 +205,7 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
+    <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
@@ -279,6 +283,7 @@
     <ClInclude Include="src\image\curves\curves.h" />
     <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\picture\picture.h" />
+    <ClInclude Include="src\image\png\png.h" />
     <ClInclude Include="src\image\resize\resize.h" />
     <ClInclude Include="src\image\tga\tga.h" />
     <ClInclude Include="src\image\transfer\transfer.h" />
@@ -326,6 +331,7 @@
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
+    <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
@@ -401,6 +407,7 @@
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
+    <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
@@ -421,6 +428,7 @@
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\pads_tests\pads_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
+    <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />

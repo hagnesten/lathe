@@ -1,6 +1,7 @@
 #include "tests/areas/areas.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
+#include "tests/capture_tests/capture_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
@@ -19,6 +20,7 @@
 #include "tests/os_tests/os_tests.h"
 #include "tests/pads_tests/pads_tests.h"
 #include "tests/picture_tests/picture_tests.h"
+#include "tests/png_tests/png_tests.h"
 #include "tests/printing_tests/printing_tests.h"
 #include "tests/raster_tests/raster_tests.h"
 #include "tests/reading_tests/reading_tests.h"
@@ -42,6 +44,7 @@ void tests::areas_add ( suite& into ) {
 
 	build_tests ( into );
 	canvas_tests ( into );
+	capture_tests ( into );
 	codec_tests ( into );
 	files_tests ( into );
 	font_file_tests ( into );
@@ -60,6 +63,7 @@ void tests::areas_add ( suite& into ) {
 	os_tests ( into );
 	pads_tests ( into );
 	picture_tests ( into );
+	png_tests ( into );
 	printing_tests ( into );
 	raster_tests ( into );
 	reading_tests ( into );
