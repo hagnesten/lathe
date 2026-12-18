@@ -227,6 +227,7 @@ SOURCES = \
 	src/physics/geometry/hulls/hulls.cpp \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/play/animating/animating.cpp \
+	src/play/bodies/bodies.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/picture/picture.cpp \
@@ -328,6 +329,7 @@ SOURCES = \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
+	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
@@ -691,6 +693,7 @@ HEADERS = \
 	src/physics/geometry/hulls/hulls.h \
 	src/physics/geometry/shapes/shapes.h \
 	src/play/animating/animating.h \
+	src/play/bodies/bodies.h \
 	src/play/drawing/drawing.h \
 	src/play/hearing/hearing.h \
 	src/play/picture/picture.h \
@@ -804,6 +807,7 @@ HEADERS = \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
 	src/tests/binary_tests/binary_tests.h \
+	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/build_tests/build_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \

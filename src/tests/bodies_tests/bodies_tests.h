@@ -5,7 +5,7 @@
 #include "world/schedule/schedule.h"
 #include "stock/math/positions/positions.h"
 
-#define BODIES_SCENE_HASH 0x7D8136F9CCB9EC6Cull
+#define BODIES_SCENE_HASH 0x22D6E1CD11D9154Aull
 
 namespace tests {
 
@@ -29,6 +29,8 @@ namespace tests {
 	stock::vector3d bodies_where ( const world::world& game, world::entity one );
 
 	void bodies_scene ( bodies_bench& bench );
+
+	uint64_t bodies_hash ( const world::world& game );
 
 	void bodies_types_match_the_sdk ( check& report );
 

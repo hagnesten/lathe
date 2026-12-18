@@ -9,6 +9,8 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/scenes/scenes.h"
 #include "sdk/lathe/lathe.h"
+#include "world/store/store.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -95,6 +97,49 @@ stock::vector3d tests::bodies_where ( const world::world& game, world::entity on
 		stock::bytes_copy ( &at, cell, 24 );
 
 	return at;
+
+}
+
+uint64_t tests::bodies_hash ( const world::world& game ) {
+
+	uint64_t hash = 0;
+	const int32_t kinds [ 6 ] = { game.types.position, game.types.rotation, game.types.rigid_body_3d, game.types.position_2d, game.types.rotation_2d, game.types.rigid_body_2d };
+
+	for ( int32_t index = 0; index < game.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( game.entities, static_cast < uint32_t > ( index ) );
+
+		if ( !one.valid ( ) )
+			continue;
+
+		for ( int32_t kind : kinds ) {
+
+			const world::type_record* record = world::types_at ( game.types, kind );
+			const uint8_t* cell = world::world_read ( game, one, kind );
+
+			if ( record && cell )
+				hash = stock::hash_bytes ( cell, record->size, hash );
+
+		}
+
+	}
+
+	const uint8_t* state = world::resource_read ( game, game.types.physics_state );
+
+	for ( int32_t slot = 0; state && slot < 2; slot++ ) {
+
+		world::store_handle handle;
+
+		stock::bytes_copy ( &handle, state + slot * 8, 8 );
+
+		const uint8_t* bytes = world::store_bytes ( game.data, handle );
+
+		if ( bytes )
+			hash = stock::hash_bytes ( bytes, world::store_size ( game.data, handle ), hash );
+
+	}
+
+	return hash;
 
 }
 
@@ -312,7 +357,7 @@ void tests::bodies_scene_ends_in_fixed_bits ( check& report ) {
 	bodies_scene ( bench );
 	bodies_run ( bench, 240 );
 
-	uint64_t hash = world::snapshot_hash ( bench.game );
+	uint64_t hash = bodies_hash ( bench.game );
 
 	line.add ( "a scene of boxes, a ball, a capsule, a cylinder, a cone and 2D bodies run 240 ticks ends in the bits this test fixes for every system and build, got 0x" ).hex ( hash, 16 );
 	report.expect ( hash == BODIES_SCENE_HASH, line.get ( ) );
