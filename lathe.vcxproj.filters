@@ -133,6 +133,9 @@
     <Filter Include="src\stock\essentials\basics">
       <UniqueIdentifier>{8DC0321C-4417-2F84-2642-66A97AEA9DCB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\essentials\bits">
+      <UniqueIdentifier>{07F795EF-ED32-BE21-6C9C-F014620B9A1E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\essentials\check">
       <UniqueIdentifier>{1AB3880A-CAFA-393D-F0CB-E18D43011B84}</UniqueIdentifier>
     </Filter>
@@ -156,6 +159,18 @@
     </Filter>
     <Filter Include="src\stock\memory\bytes">
       <UniqueIdentifier>{5AE87C63-45C3-8049-BAF3-291679508F0C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\numbers">
+      <UniqueIdentifier>{C0E56C56-F4D3-EC14-7790-B0BDBE72C0E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\numbers\big">
+      <UniqueIdentifier>{6476E21A-214C-0C09-BC8A-75C534E0C5FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\numbers\parsing">
+      <UniqueIdentifier>{971E5D67-E3C1-BBA1-1248-4AF0829F27A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\numbers\tens">
+      <UniqueIdentifier>{FEE9B580-3814-9AB6-09AF-41BF1DB56B25}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\strings">
       <UniqueIdentifier>{672BE00A-C738-1D21-F2CB-70EB3E5DF0F0}</UniqueIdentifier>
@@ -189,6 +204,9 @@
     </Filter>
     <Filter Include="src\tests\math_tools">
       <UniqueIdentifier>{ABE08AC7-FC2B-DBA2-5899-F6A18C790611}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\numbers_tests">
+      <UniqueIdentifier>{8D1CCBFE-1FED-B97D-DD05-26854C503B9C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
@@ -291,6 +309,15 @@
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp">
       <Filter>src\stock\memory\bytes</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\numbers\big\big.cpp">
+      <Filter>src\stock\numbers\big</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\numbers\parsing\parsing.cpp">
+      <Filter>src\stock\numbers\parsing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\numbers\tens\tens.cpp">
+      <Filter>src\stock\numbers\tens</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\strings\text\text.cpp">
       <Filter>src\stock\strings\text</Filter>
     </ClCompile>
@@ -311,6 +338,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\math_tools\math_tools.cpp">
       <Filter>src\tests\math_tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp">
+      <Filter>src\tests\numbers_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
@@ -419,6 +449,9 @@
     <ClInclude Include="src\stock\essentials\basics\basics.h">
       <Filter>src\stock\essentials\basics</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\essentials\bits\bits.h">
+      <Filter>src\stock\essentials\bits</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\essentials\check\check.h">
       <Filter>src\stock\essentials\check</Filter>
     </ClInclude>
@@ -436,6 +469,15 @@
     </ClInclude>
     <ClInclude Include="src\stock\memory\bytes\bytes.h">
       <Filter>src\stock\memory\bytes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\numbers\big\big.h">
+      <Filter>src\stock\numbers\big</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\numbers\parsing\parsing.h">
+      <Filter>src\stock\numbers\parsing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\numbers\tens\tens.h">
+      <Filter>src\stock\numbers\tens</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\strings\text\text.h">
       <Filter>src\stock\strings\text</Filter>
@@ -460,6 +502,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\math_tools\math_tools.h">
       <Filter>src\tests\math_tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\numbers_tests\numbers_tests.h">
+      <Filter>src\tests\numbers_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>

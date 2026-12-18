@@ -28,7 +28,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Console, clock, process, arguments | Done |
 | Self-test runner with a leak check per test | Done |
 | Arenas, pools, maps, sets, rings, sorting, hashing, random | Not started |
-| Number parsing and shortest round-trip number writing | Not started |
+| Number parsing and shortest round-trip number writing | In progress |
 | Math: scalar functions (rounding, exact remainders, blending, safe conversions) | Done |
 | Math: own sin, cos, exp, log, pow and the other elementary functions | Not started |
 | Math: vectors, matrices, quaternions, transforms | Not started |

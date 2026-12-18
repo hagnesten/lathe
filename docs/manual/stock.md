@@ -82,3 +82,38 @@ Free helpers for plain strings: `length`, `equal`, `starts`, `lower`, `upper`.
 | `fixed ( value, decimals )` | A real number with a fixed count of decimals, rounding half to even. |
 
 `get ( )` is always zero-terminated; `take ( )` gives a `text` copy.
+
+## Bits
+
+`stock/essentials/bits/bits.h`: `leading_zeros`, `trailing_zeros` (64 for zero), `bit_width`, `bit_count`, `rotate_left`, `rotate_right`, `rotate_left_32`, and `multiply_wide` and `multiply_high` for the full 128-bit product of two 64-bit numbers.
+
+## Reading numbers
+
+`stock/numbers/parsing/parsing.h`. Every function takes a pointer and a byte count, never reads past the count, and returns a `scanned`:
+
+| Field | Means |
+| --- | --- |
+| `used` | Bytes that belong to the number. Zero when the text does not start with one. |
+| `fine` | A number was read and it fits. |
+| `range` | Whole numbers: the value did not fit and was clamped to the nearest limit (never wrapped); `fine` is false. Reals: the value overflowed to infinity or underflowed to zero; `fine` stays true. |
+
+When nothing is read the output value is left alone.
+
+| Function | Reads |
+| --- | --- |
+| `scan_number ( letters, size, int64_t& )`, `( ..., int32_t& )` | Decimal with an optional leading `-`. |
+| `scan_natural ( letters, size, uint64_t& )`, `( ..., uint32_t& )` | Decimal, no sign. |
+| `scan_hex ( letters, size, value )` | Hex digits in either case for all four widths; the signed forms take a leading `-`. A `0x` prefix is the caller's to skip. |
+| `scan_real ( letters, size, double& )`, `( ..., float& )` | A real number, correctly rounded. |
+
+Whole numbers take no `+`. Leading zeros never count against the width.
+
+Real numbers follow this form: an optional `-`, digits, an optional `.` followed by at least one digit, then an optional exponent (`e` or `E`, an optional sign, at least one digit). `.5` reads; `5.` reads as `5` and leaves the dot. An exponent with no digits is not consumed. `inf`, `-inf` and `nan` are accepted; nothing else spelled out is. Any number of digits may be given.
+
+Every input reads to the nearest `double` or `float`, ties to even, including subnormals, values that round up to infinity and inputs hundreds of digits long. Three paths share the work:
+
+1. Up to 19 significant digits with a power of ten that the type holds exactly (Clinger's case) multiply or divide once in hardware.
+2. Otherwise the first 19 digits are multiplied by a 128-bit truncated power of ten from a table built at compile time (`stock/numbers/tens`), giving a 192-bit product with a known error bound. When the bound shows which side of the halfway point the value lies on, that answer is final.
+3. When it does not, the whole digit string (up to 800 significant digits, then one sticky digit) is compared exactly with the halfway point using `stock::big` (`stock/numbers/big`), a fixed-size big integer with multiply, shift and compare.
+
+The rounding test compares every result with an exact big-number check of its neighbors.
