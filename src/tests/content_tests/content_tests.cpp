@@ -91,6 +91,47 @@ void tests::content_actions_list_and_show ( check& report ) {
 
 }
 
+void tests::content_actions_take_folders_from_the_game ( check& report ) {
+
+	stock::text root;
+	stock::text project_file;
+	stock::text why;
+	workshop::project opened;
+
+	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
+		return;
+
+	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
+	workshop::action_registry registry;
+	workshop::action_context at;
+	stock::text shown;
+	workshop::dock_layout layout;
+
+	workshop::actions_builtin ( registry );
+	workshop::dock_workspace_2d ( layout );
+	at.game = &opened;
+
+	workshop::action_result files = workshop::actions_command ( registry, at, "content_list folder=module" );
+
+	report.expect ( files.fine && files.value == "code\t11\trules.cpp\ncode\t13\trules.h\n" && files.message.ends ( stock::path_join ( game, "module" ).get ( ) ), files.message.get ( ) );
+
+	workshop::action_result back = workshop::actions_command ( registry, at, "content_list folder=module/.." );
+	workshop::action_result above = workshop::actions_command ( registry, at, "content_list folder=.." );
+	workshop::action_result climbing = workshop::actions_command ( registry, at, "content_list folder=module/../.." );
+
+	report.expect ( back.fine && back.message.starts ( "4 folders and 0 files in " ), "a folder named from the game's folder may step back up inside it" );
+	report.expect ( !above.fine && above.message.find ( "not inside the game's folder" ) >= 0 && !climbing.fine, "but not out of it" );
+
+	at.content = &shown;
+	at.layout = &layout;
+
+	workshop::action_result show = workshop::actions_command ( registry, at, "content_show folder=art" );
+
+	report.expect ( show.fine && shown == stock::path_join ( game, "art" ), "content_show takes a folder named from the game's folder too" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::content_view_browses_the_game_folder ( check& report ) {
 
 	stock::text root;
@@ -255,6 +296,7 @@ void tests::content_tests ( suite& into ) {
 
 	into.add ( "content_lists_folders_first_with_kinds", content_lists_folders_first_with_kinds );
 	into.add ( "content_actions_list_and_show", content_actions_list_and_show );
+	into.add ( "content_actions_take_folders_from_the_game", content_actions_take_folders_from_the_game );
 	into.add ( "content_view_browses_the_game_folder", content_view_browses_the_game_folder );
 	into.add ( "content_finder_finds_actions_entities_and_files", content_finder_finds_actions_entities_and_files );
 

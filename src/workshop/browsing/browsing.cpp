@@ -10,8 +10,8 @@ void workshop::browsing_register ( action_registry& registry ) {
 	stock::list < action_argument > list;
 	stock::list < action_argument > show;
 
-	list.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder; the game's folder when left out", false, "" ) );
-	show.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder", true, nullptr ) );
+	list.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder, named from it (module/rules) or in full; the game's folder when left out", false, "" ) );
+	show.push ( actions_argument ( "folder", argument_kind::TEXT, "A folder inside the game's folder, named from it (module/rules) or in full", true, nullptr ) );
 
 	action_definition made;
 
@@ -84,7 +84,9 @@ bool workshop::browsing_folder ( const action_context& at, const char* given, st
 
 	stock::text root = browsing_root ( *at.game );
 
-	folder = given && given [ 0 ] ? stock::path_normalize ( stock::text ( given ) ) : root;
+	stock::text named ( given ? given : "" );
+
+	folder = named.empty ( ) ? root : stock::path_normalize ( stock::path_is_absolute ( named ) ? named : stock::path_join ( root, named ) );
 
 	if ( !listing_inside ( root, folder ) ) {
 
