@@ -14,6 +14,10 @@ namespace tests {
 
 	void meshes_lamps_light_what_they_reach ( check& report );
 
+	void meshes_sun_casts_shadows ( check& report );
+
+	bool meshes_shadow_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );

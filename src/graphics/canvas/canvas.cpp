@@ -473,6 +473,12 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		const scene_target& target = paint.targets [ request.target ];
 		gpu::pass_desc pass;
+		mesh_light light = request.view.light;
+
+		fine = meshes_shadow_pass ( paint.meshes, list, light, request.view.items.data ( ), request.view.items.count ( ) );
+
+		if ( !fine )
+			break;
 
 		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.color );
 
@@ -492,7 +498,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
 		gpu::scissor_set ( list, 0, 0, target.width, target.height );
-		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
+		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, light, request.view.items.data ( ), request.view.items.count ( ) ) && meshes_draw_lines ( paint.meshes, list, request.view.view_projection, request.view.lines.data ( ), request.view.lines.count ( ) );
 		gpu::pass_end ( list );
 
 		if ( !fine || ( request.view.over_items.empty ( ) && request.view.over_lines.empty ( ) ) )

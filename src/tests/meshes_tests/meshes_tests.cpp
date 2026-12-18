@@ -135,6 +135,79 @@ void tests::meshes_draw_lit_solids_with_depth ( check& report ) {
 
 }
 
+bool tests::meshes_shadow_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	graphics::scene_view view;
+	graphics::mesh_item ground;
+	graphics::mesh_item block;
+	stock::matrix4 look = stock::look_at ( { 0.0f, MESHES_GROUND_HEIGHT, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+	stock::matrix4 wide = stock::scaling ( { 20.0f, 1.0f, 20.0f } );
+	stock::matrix4 raised = stock::translation ( { 0.0f, 1.0f, 0.0f } );
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	stock::bytes_copy ( ground.model, &wide, 64 );
+	stock::bytes_copy ( block.model, &raised, 64 );
+	ground.shape = graphics::solid::PLANE;
+	block.color [ 1 ] = 0.2f;
+	block.color [ 2 ] = 0.2f;
+	view.eye [ 1 ] = MESHES_GROUND_HEIGHT;
+	view.light = *static_cast < const graphics::mesh_light* > ( given );
+	view.items.push ( ground );
+	view.items.push ( block );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_sun_casts_shadows ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	graphics::mesh_light shaded;
+	stock::list < uint8_t > with;
+	stock::list < uint8_t > without;
+	stock::text why;
+
+	shaded.sun [ 0 ] = 1.0f;
+	shaded.sun [ 1 ] = -1.0f;
+	shaded.sun [ 2 ] = 0.6f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		shaded.sun_color [ i ] = 1.0f;
+		shaded.ambient [ i ] = 0.15f;
+
+	}
+
+	graphics::mesh_light open = shaded;
+
+	shaded.sun_shadows = true;
+
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_fill, &shaded, with, why ) && graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_fill, &open, without, why );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn && with.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4 && without.count ( ) == with.count ( ), why.empty ( ) ? "a floating cube over the ground is drawn with and without shadows" : why.get ( ) ) )
+		return;
+
+	int32_t shadow = ( meshes_ground_x ( 0.65f ) * MESHES_TEST_SIZE + meshes_ground_x ( 1.05f ) ) * 4;
+	int32_t lit = ( meshes_ground_x ( -0.65f ) * MESHES_TEST_SIZE + meshes_ground_x ( 1.05f ) ) * 4;
+	stock::writer said;
+
+	said.add ( "the ground where the cube's shadow falls is darker than open ground: " ).number ( with [ shadow ] ).add ( " against " ).number ( with [ lit ] );
+	report.expect ( with [ shadow ] + 60 < with [ lit ], said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "and without shadows it is lit like the rest: " ).number ( without [ shadow ] ).add ( " against " ).number ( without [ lit ] );
+	report.expect ( stock::abs ( static_cast < int32_t > ( without [ shadow ] ) - static_cast < int32_t > ( without [ lit ] ) ) < 24, said.get ( ) );
+	report.expect ( stock::abs ( static_cast < int32_t > ( with [ lit ] ) - static_cast < int32_t > ( without [ lit ] ) ) < 6, "open ground looks the same either way, so the shadow does not darken what it should not" );
+
+}
+
 bool tests::meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	graphics::scene_view view;
@@ -236,5 +309,6 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_solids_are_closed_and_unit_sized", meshes_solids_are_closed_and_unit_sized );
 	into.add ( "meshes_draw_lit_solids_with_depth", meshes_draw_lit_solids_with_depth );
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
+	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
 
 }

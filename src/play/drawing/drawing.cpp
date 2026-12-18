@@ -395,6 +395,7 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 			out.sun [ 0 ] = toward.x;
 			out.sun [ 1 ] = toward.y;
 			out.sun [ 2 ] = toward.z;
+			out.sun_shadows = cell [ 36 ] != 0 && intensity > 0.0f;
 
 			for ( int32_t i = 0; i < 3; i++ )
 				out.sun_color [ i ] = color [ i ] * intensity;

@@ -14,13 +14,20 @@
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
 #define MESH_LAMP_BYTES 64
+#define MESH_LIGHT_HEAD_BYTES 128
 #define MESH_LAMP_SETS_MOST 16
+#define MESH_SHADOW_SIZE 2048
+#define MESH_SHADOW_REACH 30.0f
+#define MESH_SHADOW_DEPTH 200.0f
+#define MESH_SHADOW_BIAS 0.06f
 
 namespace graphics {
 
 	extern const char* const mesh_shader_source;
 
 	extern const char* const mesh_line_source;
+
+	extern const char* const mesh_shadow_source;
 
 	struct mesh_line {
 
@@ -35,6 +42,7 @@ namespace graphics {
 		solid shape = solid::CUBE;
 		float model [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		bool casts = true;
 
 	};
 
@@ -55,6 +63,9 @@ namespace graphics {
 		float sun [ 3 ] = { -0.35f, -1.0f, -0.55f };
 		float sun_color [ 3 ] = { 1.0f, 0.97f, 0.92f };
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
+		bool sun_shadows = false;
+		float shadow_matrix [ 16 ] = { };
+		bool shadow_ready = false;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
 
@@ -79,6 +90,14 @@ namespace graphics {
 		gpu::shader line_pixel;
 		gpu::bind_layout line_layouts [ 4 ];
 		gpu::pipeline lines;
+		gpu::shader shadow_vertex;
+		gpu::shader shadow_pixel;
+		gpu::bind_layout shadow_layouts [ 4 ];
+		gpu::pipeline shadow_pipeline;
+		gpu::texture shadow_color;
+		gpu::texture shadow_depth;
+		gpu::sampler shadow_filter;
+		int32_t shadow_size = MESH_SHADOW_SIZE;
 		gpu::buffer points;
 		gpu::buffer indices;
 		bool filled = false;
@@ -87,6 +106,8 @@ namespace graphics {
 		instance_memory lamp_memory;
 		stock::list < mesh_lamp_set > lamp_sets;
 		int32_t lamp_binding = 0;
+		int32_t shadow_binding = 0;
+		int32_t shadow_filter_binding = 0;
 		int32_t draws = 0;
 		stock::text problem;
 
@@ -104,8 +125,18 @@ namespace graphics {
 
 	bool meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const mesh_line* lines, int32_t count );
 
+	bool meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on );
+
+	void meshes_shadow_matrix ( const mesh_light& light, float* out );
+
+	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
+
+	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
+
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
 
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
+
+	void meshes_light_head ( const mesh_light& light, int32_t shadow_size, float* out );
 
 }
