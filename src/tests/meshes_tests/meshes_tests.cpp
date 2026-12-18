@@ -137,14 +137,25 @@ void tests::meshes_draw_lit_solids_with_depth ( check& report ) {
 
 bool tests::meshes_shadow_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
+	meshes_shadow_case one;
+
+	one.light = *static_cast < const graphics::mesh_light* > ( given );
+
+	return meshes_shadow_case_fill ( paint, list, &one );
+
+}
+
+bool tests::meshes_shadow_case_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const meshes_shadow_case& one = *static_cast < const meshes_shadow_case* > ( given );
 	graphics::scene_view view;
 	graphics::mesh_item ground;
 	graphics::mesh_item block;
-	stock::matrix4 look = stock::look_at ( { 0.0f, MESHES_GROUND_HEIGHT, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } );
+	stock::matrix4 look = stock::look_at ( { 0.0f, MESHES_GROUND_HEIGHT, one.shift }, { 0.0f, 0.0f, one.shift }, { 0.0f, 0.0f, -1.0f } );
 	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
 	stock::matrix4 both = lens * look;
-	stock::matrix4 wide = stock::scaling ( { 20.0f, 1.0f, 20.0f } );
-	stock::matrix4 raised = stock::translation ( { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 wide = stock::translation ( { 0.0f, 0.0f, one.shift } ) * stock::scaling ( { 20.0f, 1.0f, 20.0f } );
+	stock::matrix4 raised = stock::translation ( { 0.0f, 1.0f, one.shift } );
 
 	stock::bytes_copy ( view.view_projection, &both, 64 );
 	stock::bytes_copy ( ground.model, &wide, 64 );
@@ -153,11 +164,86 @@ bool tests::meshes_shadow_fill ( graphics::canvas& paint, gpu::commands list, vo
 	block.color [ 1 ] = 0.2f;
 	block.color [ 2 ] = 0.2f;
 	view.eye [ 1 ] = MESHES_GROUND_HEIGHT;
-	view.light = *static_cast < const graphics::mesh_light* > ( given );
+	view.eye [ 2 ] = one.shift;
+	view.light = one.light;
 	view.items.push ( ground );
 	view.items.push ( block );
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_cascades_reach_far ( check& report ) {
+
+	graphics::mesh_light light;
+	const float distances [ 4 ] = { 6.0f, 25.0f, 80.0f, 240.0f };
+	bool chosen = true;
+
+	light.sun [ 0 ] = 0.4f;
+	light.sun [ 1 ] = -1.0f;
+	light.sun [ 2 ] = 0.3f;
+
+	for ( int32_t d = 0; d < 4; d++ ) {
+
+		for ( int32_t c = 0; c < MESH_CASCADES; c++ ) {
+
+			float matrix [ 16 ] = { };
+			stock::matrix4 both;
+
+			graphics::meshes_shadow_matrix ( light, c, matrix );
+			stock::bytes_copy ( &both, matrix, 64 );
+
+			stock::vector4 seen = both * stock::vector4 { distances [ d ], 0.0f, 0.0f, 1.0f };
+			bool inside = stock::abs ( seen.x ) < 1.0f && stock::abs ( seen.y ) < 1.0f && seen.z > 0.0f && seen.z < 1.0f;
+
+			chosen = chosen && inside == ( c >= d );
+
+		}
+
+	}
+
+	report.expect ( chosen, "a point 6, 25, 80 and 240 meters from the camera first lands in the first, second, third and fourth cascade" );
+	report.expect ( graphics::meshes_cascade_reach ( 0 ) == MESH_SHADOW_REACH && graphics::meshes_cascade_reach ( 3 ) == 270.0f, "the cascades reach 10, 30, 90 and 270 meters, each three times the last" );
+
+}
+
+void tests::meshes_far_shadows_stay ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	meshes_shadow_case one;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+
+	one.shift = -70.0f;
+	one.light.sun [ 0 ] = 1.0f;
+	one.light.sun [ 1 ] = -1.0f;
+	one.light.sun [ 2 ] = 0.6f;
+	one.light.sun_shadows = true;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		one.light.sun_color [ i ] = 1.0f;
+		one.light.ambient [ i ] = 0.15f;
+
+	}
+
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_shadow_case_fill, &one, pixels, why );
+
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4, why.empty ( ) ? "a cube 70 meters from the scene's origin is drawn" : why.get ( ) ) )
+		return;
+
+	int32_t shadow = ( meshes_ground_x ( 0.65f ) * MESHES_TEST_SIZE + meshes_ground_x ( 1.05f ) ) * 4;
+	int32_t lit = ( meshes_ground_x ( -0.65f ) * MESHES_TEST_SIZE + meshes_ground_x ( 1.05f ) ) * 4;
+	stock::writer said;
+
+	said.add ( "seventy meters out, past where one shadow map reached, a cascade still gives the cube its shadow: " ).number ( pixels [ shadow ] ).add ( " against " ).number ( pixels [ lit ] );
+	report.expect ( pixels [ shadow ] + 40 < pixels [ lit ], said.get ( ) );
 
 }
 
@@ -213,11 +299,11 @@ float tests::meshes_shadow_texel ( const graphics::mesh_light& light, const doub
 	float matrix [ 16 ] = { };
 	stock::matrix4 both;
 
-	graphics::meshes_shadow_matrix ( light, MESH_SHADOW_SIZE, matrix );
+	graphics::meshes_shadow_matrix ( light, 0, matrix );
 	stock::bytes_copy ( &both, matrix, 64 );
 
 	stock::vector4 seen = both * stock::vector4 { static_cast < float > ( point [ 0 ] - light.origin [ 0 ] ), static_cast < float > ( point [ 1 ] - light.origin [ 1 ] ), static_cast < float > ( point [ 2 ] - light.origin [ 2 ] ), 1.0f };
-	float place = ( ( axis == 0 ? seen.x : seen.y ) / seen.w * 0.5f + 0.5f ) * static_cast < float > ( MESH_SHADOW_SIZE );
+	float place = ( ( axis == 0 ? seen.x : seen.y ) / seen.w * 0.5f + 0.5f ) * static_cast < float > ( MESH_CASCADE_SIZE );
 
 	return place - stock::floor ( place );
 
@@ -456,6 +542,8 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
 	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
 	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
+	into.add ( "meshes_cascades_reach_far", meshes_cascades_reach_far );
+	into.add ( "meshes_far_shadows_stay", meshes_far_shadows_stay );
 	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

@@ -15,12 +15,20 @@
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
 #define MESH_LAMP_BYTES 64
-#define MESH_LIGHT_HEAD_BYTES 128
+#define MESH_LIGHT_HEAD_BYTES 384
+#define MESH_LIGHT_SETUP 16
+#define MESH_LIGHT_CASCADE_KNOBS 17
+#define MESH_LIGHT_LAMPS_AT 24
 #define MESH_LAMP_SETS_MOST 16
 #define MESH_SHADOW_SIZE 2048
-#define MESH_SHADOW_REACH 30.0f
+#define MESH_CASCADES 4
+#define MESH_CASCADE_SIZE 1024
+#define MESH_SHADOW_REACH 10.0f
+#define MESH_CASCADE_GROWTH 3.0f
 #define MESH_SHADOW_DEPTH 200.0f
-#define MESH_SHADOW_BIAS 0.06f
+#define MESH_SHADOW_BIAS_TEXELS 2.0f
+#define MESH_SHADOW_NUDGE_TEXELS 1.5f
+#define MESH_CASCADE_MARGIN_TEXELS 3.0f
 #define MESH_FILES_MOST 256
 #define MESH_PICTURE_SIDE 8192
 #define MESH_POINT_FLOATS 12
@@ -107,7 +115,7 @@ namespace graphics {
 		float ambient [ 3 ] = { 0.22f, 0.24f, 0.28f };
 		bool sun_shadows = false;
 		double origin [ 3 ] = { 0.0, 0.0, 0.0 };
-		float shadow_matrix [ 16 ] = { };
+		float shadow_matrices [ MESH_CASCADES ] [ 16 ] = { };
 		bool shadow_ready = false;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
@@ -194,7 +202,11 @@ namespace graphics {
 
 	bool meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on );
 
-	void meshes_shadow_matrix ( const mesh_light& light, int32_t size, float* out );
+	void meshes_shadow_matrix ( const mesh_light& light, int32_t cascade, float* out );
+
+	float meshes_cascade_reach ( int32_t cascade );
+
+	float meshes_cascade_depth ( int32_t cascade );
 
 	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
 

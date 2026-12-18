@@ -16,6 +16,13 @@ namespace tests {
 
 	};
 
+	struct meshes_shadow_case {
+
+		graphics::mesh_light light;
+		float shift = 0.0f;
+
+	};
+
 	void meshes_surfaces_shine_by_metal_and_rough ( check& report );
 
 	bool meshes_finish_fill ( graphics::canvas& paint, gpu::commands list, void* given );
@@ -35,6 +42,12 @@ namespace tests {
 	float meshes_shadow_texel ( const graphics::mesh_light& light, const double* point, int32_t axis );
 
 	bool meshes_shadow_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	bool meshes_shadow_case_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void meshes_cascades_reach_far ( check& report );
+
+	void meshes_far_shadows_stay ( check& report );
 
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 

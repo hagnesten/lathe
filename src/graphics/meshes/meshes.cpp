@@ -111,20 +111,26 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t}\n"
 	"\tfloat lit = max ( dot ( n, toward ), 0.0 );\n"
 	"\tfloat unshaded = 1.0;\n"
-	"\tfloat4 setup = mesh_lamps [ 4u ];\n"
+	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
 	"\tif ( setup.x > 0.5 && lit > 0 ) {\n"
-	"\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ 0u ], mesh_lamps [ 1u ], mesh_lamps [ 2u ], mesh_lamps [ 3u ] );\n"
-	"\t\tfloat4 by_sun = caster * float4 ( from.world + n * setup.w, 1 );\n"
-	"\t\tfloat2 spot_uv = float2 ( by_sun.x * 0.5 + 0.5, 0.5 - by_sun.y * 0.5 );\n"
-	"\t\tif ( spot_uv.x > 0 && spot_uv.x < 1 && spot_uv.y > 0 && spot_uv.y < 1 && by_sun.z > 0 && by_sun.z < 1 ) {\n"
-	"\t\t\tfloat open = 0;\n"
-	"\t\t\tfor ( int dy = -1; dy <= 1; dy++ ) {\n"
-	"\t\t\t\tfor ( int dx = -1; dx <= 1; dx++ ) {\n"
-	"\t\t\t\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, spot_uv + float2 ( float ( dx ), float ( dy ) ) * setup.z, 0 ).r;\n"
-	"\t\t\t\t\topen += nearest > by_sun.z + setup.y ? 0.0 : 1.0;\n"
+	"\t\tuint cascades = uint ( setup.y );\n"
+	"\t\tfor ( uint c = 0u; c < cascades; c++ ) {\n"
+	"\t\t\tfloat4 knobs = mesh_lamps [ 17u + c ];\n"
+	"\t\t\tfloat4x4 caster = float4x4 ( mesh_lamps [ c * 4u ], mesh_lamps [ c * 4u + 1u ], mesh_lamps [ c * 4u + 2u ], mesh_lamps [ c * 4u + 3u ] );\n"
+	"\t\t\tfloat4 by_sun = caster * float4 ( from.world + n * knobs.x, 1 );\n"
+	"\t\t\tfloat2 tile_uv = float2 ( by_sun.x * 0.5 + 0.5, 0.5 - by_sun.y * 0.5 );\n"
+	"\t\t\tif ( tile_uv.x > knobs.z && tile_uv.x < 1.0 - knobs.z && tile_uv.y > knobs.z && tile_uv.y < 1.0 - knobs.z && by_sun.z > 0 && by_sun.z < 1 ) {\n"
+	"\t\t\t\tfloat2 corner = float2 ( float ( c & 1u ), float ( c >> 1u ) ) * 0.5;\n"
+	"\t\t\t\tfloat open = 0;\n"
+	"\t\t\t\tfor ( int dy = -1; dy <= 1; dy++ ) {\n"
+	"\t\t\t\t\tfor ( int dx = -1; dx <= 1; dx++ ) {\n"
+	"\t\t\t\t\t\tfloat nearest = sample_level ( mesh_shadow, mesh_shadow_filter, corner + ( tile_uv + float2 ( float ( dx ), float ( dy ) ) * knobs.w ) * 0.5, 0 ).r;\n"
+	"\t\t\t\t\t\topen += nearest > by_sun.z + knobs.y ? 0.0 : 1.0;\n"
+	"\t\t\t\t\t}\n"
 	"\t\t\t\t}\n"
+	"\t\t\t\tunshaded = open / 9.0;\n"
+	"\t\t\t\tbreak;\n"
 	"\t\t\t}\n"
-	"\t\t\tunshaded = open / 9.0;\n"
 	"\t\t}\n"
 	"\t}\n"
 	"\tfloat metal = clamp ( from.finish.x * worn.b, 0.0, 1.0 );\n"
@@ -139,10 +145,10 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tcolor += mesh_shade ( n, seen, toward, base.rgb, metal, rough ) * mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tuint count = uint ( mesh_camera.eye.w );\n"
 	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
-	"\t\tfloat4 place = mesh_lamps [ 8u + k * 4u ];\n"
-	"\t\tfloat4 tint = mesh_lamps [ 8u + k * 4u + 1u ];\n"
-	"\t\tfloat4 aim = mesh_lamps [ 8u + k * 4u + 2u ];\n"
-	"\t\tfloat4 edge = mesh_lamps [ 8u + k * 4u + 3u ];\n"
+	"\t\tfloat4 place = mesh_lamps [ 24u + k * 4u ];\n"
+	"\t\tfloat4 tint = mesh_lamps [ 24u + k * 4u + 1u ];\n"
+	"\t\tfloat4 aim = mesh_lamps [ 24u + k * 4u + 2u ];\n"
+	"\t\tfloat4 edge = mesh_lamps [ 24u + k * 4u + 3u ];\n"
 	"\t\tfloat3 to_lamp = place.xyz - from.world;\n"
 	"\t\tfloat gap = length ( to_lamp );\n"
 	"\t\tif ( gap >= place.w )\n"
@@ -308,18 +314,37 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 }
 
-void graphics::meshes_shadow_matrix ( const mesh_light& light, int32_t size, float* out ) {
+float graphics::meshes_cascade_reach ( int32_t cascade ) {
 
+	float reach = MESH_SHADOW_REACH;
+
+	for ( int32_t c = 0; c < cascade; c++ )
+		reach *= MESH_CASCADE_GROWTH;
+
+	return reach;
+
+}
+
+float graphics::meshes_cascade_depth ( int32_t cascade ) {
+
+	return stock::max ( MESH_SHADOW_DEPTH, meshes_cascade_reach ( cascade ) * 4.0f );
+
+}
+
+void graphics::meshes_shadow_matrix ( const mesh_light& light, int32_t cascade, float* out ) {
+
+	float reach = meshes_cascade_reach ( cascade );
+	float depth = meshes_cascade_depth ( cascade );
 	stock::vector3 toward = stock::normalize ( stock::vector3 { light.sun [ 0 ], light.sun [ 1 ], light.sun [ 2 ] } );
 	stock::vector3 up = stock::abs ( toward.y ) > 0.95f ? stock::vector3 { 1.0f, 0.0f, 0.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
-	stock::vector3 from = toward * ( -MESH_SHADOW_DEPTH * 0.5f );
+	stock::vector3 from = toward * ( -depth * 0.5f );
 	stock::matrix4 look = stock::look_at ( from, { 0.0f, 0.0f, 0.0f }, up );
-	double texel = static_cast < double > ( MESH_SHADOW_REACH ) * 2.0 / static_cast < double > ( size > 0 ? size : MESH_SHADOW_SIZE );
+	double texel = static_cast < double > ( reach ) * 2.0 / static_cast < double > ( MESH_CASCADE_SIZE );
 	double across = static_cast < double > ( look.columns [ 0 ].x ) * light.origin [ 0 ] + static_cast < double > ( look.columns [ 1 ].x ) * light.origin [ 1 ] + static_cast < double > ( look.columns [ 2 ].x ) * light.origin [ 2 ];
 	double upward = static_cast < double > ( look.columns [ 0 ].y ) * light.origin [ 0 ] + static_cast < double > ( look.columns [ 1 ].y ) * light.origin [ 1 ] + static_cast < double > ( look.columns [ 2 ].y ) * light.origin [ 2 ];
 	float slide_x = static_cast < float > ( across - stock::floor ( across / texel ) * texel );
 	float slide_y = static_cast < float > ( upward - stock::floor ( upward / texel ) * texel );
-	stock::matrix4 lens = stock::orthographic ( -MESH_SHADOW_REACH - slide_x, MESH_SHADOW_REACH - slide_x, -MESH_SHADOW_REACH - slide_y, MESH_SHADOW_REACH - slide_y, 0.0f, MESH_SHADOW_DEPTH );
+	stock::matrix4 lens = stock::orthographic ( -reach - slide_x, reach - slide_x, -reach - slide_y, reach - slide_y, 0.0f, depth );
 	stock::matrix4 both = lens * look;
 
 	stock::bytes_copy ( out, &both, 64 );
@@ -334,15 +359,24 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 	if ( !light.sun_shadows || !light.shadow_ready || shadow_size <= 0 )
 		return;
 
-	float texel = MESH_SHADOW_REACH * 2.0f / static_cast < float > ( shadow_size );
+	for ( int32_t c = 0; c < MESH_CASCADES; c++ ) {
 
-	for ( int32_t i = 0; i < 16; i++ )
-		out [ i ] = light.shadow_matrix [ i ];
+		float texel = meshes_cascade_reach ( c ) * 2.0f / static_cast < float > ( MESH_CASCADE_SIZE );
+		float* knobs = out + ( MESH_LIGHT_CASCADE_KNOBS + c ) * 4;
 
-	out [ 16 ] = 1.0f;
-	out [ 17 ] = MESH_SHADOW_BIAS / MESH_SHADOW_DEPTH;
-	out [ 18 ] = 1.0f / static_cast < float > ( shadow_size );
-	out [ 19 ] = texel * 1.5f;
+		for ( int32_t i = 0; i < 16; i++ )
+			out [ c * 16 + i ] = light.shadow_matrices [ c ] [ i ];
+
+		knobs [ 0 ] = texel * MESH_SHADOW_NUDGE_TEXELS;
+		knobs [ 1 ] = texel * MESH_SHADOW_BIAS_TEXELS / meshes_cascade_depth ( c );
+		knobs [ 2 ] = MESH_CASCADE_MARGIN_TEXELS / static_cast < float > ( MESH_CASCADE_SIZE );
+		knobs [ 3 ] = 1.0f / static_cast < float > ( MESH_CASCADE_SIZE );
+
+	}
+
+	out [ MESH_LIGHT_SETUP * 4 ] = 1.0f;
+	out [ MESH_LIGHT_SETUP * 4 + 1 ] = static_cast < float > ( MESH_CASCADES );
+	out [ MESH_LIGHT_SETUP * 4 + 2 ] = 1.0f / static_cast < float > ( shadow_size );
 
 }
 
@@ -392,7 +426,8 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 	int64_t offset = 0;
 	gpu::pass_desc pass;
 
-	meshes_shadow_matrix ( light, drawer.shadow_size, light.shadow_matrix );
+	for ( int32_t c = 0; c < MESH_CASCADES; c++ )
+		meshes_shadow_matrix ( light, c, light.shadow_matrices [ c ] );
 
 	if ( meshes_instances_write ( drawer, items, count, true, firsts, counts, offset ) < 0 )
 		return false;
@@ -408,22 +443,31 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 	if ( !gpu::pass_begin ( list, pass ) )
 		return false;
 
-	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( drawer.shadow_size ), static_cast < float > ( drawer.shadow_size ) );
-	gpu::scissor_set ( list, 0, 0, drawer.shadow_size, drawer.shadow_size );
+	bool fine = true;
 
-	bool fine = gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, light.shadow_matrix, 64 ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
+	for ( int32_t c = 0; fine && c < MESH_CASCADES; c++ ) {
 
-	for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+		int32_t left = ( c & 1 ) * MESH_CASCADE_SIZE;
+		int32_t top = ( c >> 1 ) * MESH_CASCADE_SIZE;
 
-		if ( counts [ shape ] == 0 )
-			continue;
+		gpu::viewport_set ( list, static_cast < float > ( left ), static_cast < float > ( top ), static_cast < float > ( MESH_CASCADE_SIZE ), static_cast < float > ( MESH_CASCADE_SIZE ) );
+		gpu::scissor_set ( list, left, top, MESH_CASCADE_SIZE, MESH_CASCADE_SIZE );
+		fine = gpu::pipeline_set ( list, drawer.shadow_pipeline ) && gpu::draw_data ( list, light.shadow_matrices [ c ], 64 ) && gpu::vertices_set ( list, 0, drawer.points, 0 ) && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset ) && gpu::indices_set ( list, drawer.indices, 0, true );
 
-		fine = gpu::draw_indexed ( list, drawer.solids.ranges [ shape ].index_count, counts [ shape ], drawer.solids.ranges [ shape ].first_index, 0, firsts [ shape ] );
-		drawer.draws++;
+		for ( int32_t shape = 0; fine && shape < SOLIDS_COUNT; shape++ ) {
+
+			if ( counts [ shape ] == 0 )
+				continue;
+
+			fine = gpu::draw_indexed ( list, drawer.solids.ranges [ shape ].index_count, counts [ shape ], drawer.solids.ranges [ shape ].first_index, 0, firsts [ shape ] );
+			drawer.draws++;
+
+		}
+
+		fine = fine && meshes_draw_files ( drawer, list, items, count, true );
 
 	}
 
-	fine = fine && meshes_draw_files ( drawer, list, items, count, true );
 	gpu::pass_end ( list );
 	light.shadow_ready = fine;
 
