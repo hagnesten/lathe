@@ -1011,6 +1011,54 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 
 }
 
+void tests::shell_start_page_makes_a_project_on_enter ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-start-enter", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, nullptr, registry, at, &font, true );
+	made.hub = true;
+	made.hub_folder = root;
+	shell_frame_at ( made, nullptr, false );
+
+	gui::node name = *shell_node ( made, gui::node_kind::FIELD, nullptr );
+
+	shell_frame_at ( made, &name, false );
+	shell_frame_at ( made, &name, true );
+	shell_frame_at ( made, &name, false );
+	made.ui.keys.typed = stock::text ( "Glow" );
+	shell_frame_at ( made, &name, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &name, false );
+
+	stock::text expected = stock::path_join ( root, "Glow/project/Glow.project" );
+
+	report.expect ( made.hub_name == "Glow" && made.hub_choice == expected && os::file_exists ( expected ), "typing a new project's name and pressing Enter makes it, as Create does" );
+
+	made.hub_choice = stock::text ( );
+	shell_frame_at ( made, &name, false );
+	shell_frame_at ( made, &name, true );
+	shell_frame_at ( made, &name, false );
+	made.ui.keys.escape = true;
+	shell_frame_at ( made, &name, false );
+	report.expect ( made.hub_choice.empty ( ) && made.ui.focus == 0, "Escape only lets go of the field" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
 	journal_bench bench;
@@ -2001,6 +2049,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_scene_view_grid_ends_far_out", shell_scene_view_grid_ends_far_out );
 	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
+	into.add ( "shell_start_page_makes_a_project_on_enter", shell_start_page_makes_a_project_on_enter );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );
 	into.add ( "shell_menus_run_actions", shell_menus_run_actions );
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );

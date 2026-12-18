@@ -52,6 +52,8 @@ namespace tests {
 
 	void shell_start_page_opens_and_makes_projects ( check& report );
 
+	void shell_start_page_makes_a_project_on_enter ( check& report );
+
 	void shell_docks_views_by_dragging_tabs ( check& report );
 
 	const gui::node* shell_menu_item ( const workshop::shell& made, const char* words );

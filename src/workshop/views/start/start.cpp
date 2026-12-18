@@ -49,21 +49,26 @@ void workshop::views_start_new ( shell& made ) {
 	int32_t side = gui::panel ( ui, "new", gui::tone::PANEL, made.look.space_small, made.look.space );
 	stock::text typed;
 	int32_t field = 0;
+	bool entered = false;
 
 	gui::size ( ui, side, START_NEW_WIDTH, 0.0f );
 	gui::label ( ui, "New project", gui::tone::TEXT_DIM );
 	gui::label ( ui, "A 2D starter with a player that moves", gui::tone::TEXT_DIM );
 	field = ui.nodes.count ( );
 
-	if ( gui::text_field ( ui, "project name", made.hub_name.get ( ), typed ) )
+	if ( gui::text_field ( ui, "project name", made.hub_name.get ( ), typed ) ) {
+
 		made.hub_name = typed;
+		entered = ui.keys.enter;
+
+	}
 
 	gui::field_hint ( ui, field, "Name" );
 	gui::keep_end ( ui, gui::label ( ui, stock::text ( stock::writer ( ).add ( "In " ).add ( made.hub_folder ).get ( ) ).get ( ), gui::tone::TEXT_DIM ) );
 	gui::row ( ui, "create row", made.look.space );
 	gui::space ( ui, "gap", 1.0f );
 
-	if ( gui::button ( ui, "Create" ) ) {
+	if ( gui::button ( ui, "Create" ) || entered ) {
 
 		stock::text made_path;
 		stock::text why;
