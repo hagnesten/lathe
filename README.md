@@ -42,3 +42,4 @@ lathe --version
 - [docs/coverage.md](docs/coverage.md): every planned feature, its state and the test that proves it.
 - [docs/manual/base.md](docs/manual/base.md): the base library.
 - [docs/manual/proof.md](docs/manual/proof.md): how tests are written and run.
+- [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.

@@ -33,5 +33,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Files, file watching, threads, locks | Not started |
 | Jobs | Not started |
 | Window, keyboard, mouse, and the 240 fps clear | Not started |
-| Data formats, compression, Unicode tables | Not started |
+| Checksums (CRC-32, CRC-32C, Adler-32), SHA-1, SHA-256, SHA-512, base64, hex | Done |
+| Compression: DEFLATE with zlib and gzip framing, own fast and strong codecs | Not started |
+| Data formats: JSON, CSV, INI, XML, the line format for scenes | Not started |
+| Unicode tables | Not started |
 | Gamepads, sound device, sockets | Not started |

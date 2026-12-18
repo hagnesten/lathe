@@ -7,8 +7,14 @@
     <Filter Include="src\base">
       <UniqueIdentifier>{C607EC87-4F5A-2625-5498-8A0DAC68A489}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\adler">
+      <UniqueIdentifier>{6DF31DCB-89C8-6AE9-00D5-5368F3BC4559}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\atomic">
       <UniqueIdentifier>{EC4672AA-38C8-4ED7-DCF4-5995777D2B6E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\base64">
+      <UniqueIdentifier>{2A30724D-0EB1-4350-89E4-E84B62269C04}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base\bytes">
       <UniqueIdentifier>{4C5E7E21-4E60-EB7B-4358-3C63D40CD623}</UniqueIdentifier>
@@ -16,11 +22,23 @@
     <Filter Include="src\base\check">
       <UniqueIdentifier>{F83CF497-CBE6-5912-5932-5336BAF8C48C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\crc">
+      <UniqueIdentifier>{653A4D0D-26C6-4CD6-C3D9-AD1901E90D75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\endian">
+      <UniqueIdentifier>{777153F4-2839-612F-FCE9-0F52D0598577}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\hex">
+      <UniqueIdentifier>{D0938269-21DA-5EE6-016A-E1BCC154344F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\list">
       <UniqueIdentifier>{ED602672-3AE6-5934-1FFF-65CACE7EE4CA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base\memory">
       <UniqueIdentifier>{4D4E819A-AE46-9BE4-A86B-A46D1B107326}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\sha">
+      <UniqueIdentifier>{E5A09E26-DF13-6A87-7781-4525E8D4E4FB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base\text">
       <UniqueIdentifier>{9DD33E0D-0D0B-BCD0-E4D9-CD2C61ED0DF9}</UniqueIdentifier>
@@ -91,6 +109,9 @@
     <Filter Include="src\proof\base_proof">
       <UniqueIdentifier>{BF16445F-2A21-7D67-281C-D595949B8625}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\codec_proof">
+      <UniqueIdentifier>{12032ED0-9EDC-80FD-EBF1-EE14D8C63374}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\host_proof">
       <UniqueIdentifier>{A31C4367-E9FB-4DB1-4417-28D078D1D958}</UniqueIdentifier>
     </Filter>
@@ -108,14 +129,29 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\base\adler\adler.cpp">
+      <Filter>src\base\adler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\base64\base64.cpp">
+      <Filter>src\base\base64</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\bytes\bytes.cpp">
       <Filter>src\base\bytes</Filter>
     </ClCompile>
     <ClCompile Include="src\base\check\check.cpp">
       <Filter>src\base\check</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\crc\crc.cpp">
+      <Filter>src\base\crc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\hex\hex.cpp">
+      <Filter>src\base\hex</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\memory\memory.cpp">
       <Filter>src\base\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\sha\sha.cpp">
+      <Filter>src\base\sha</Filter>
     </ClCompile>
     <ClCompile Include="src\base\text\text.cpp">
       <Filter>src\base\text</Filter>
@@ -165,6 +201,9 @@
     <ClCompile Include="src\proof\base_proof\base_proof.cpp">
       <Filter>src\proof\base_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\codec_proof\codec_proof.cpp">
+      <Filter>src\proof\codec_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\host_proof\host_proof.cpp">
       <Filter>src\proof\host_proof</Filter>
     </ClCompile>
@@ -179,8 +218,14 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\base\adler\adler.h">
+      <Filter>src\base\adler</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\atomic\atomic.h">
       <Filter>src\base\atomic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\base64\base64.h">
+      <Filter>src\base\base64</Filter>
     </ClInclude>
     <ClInclude Include="src\base\bytes\bytes.h">
       <Filter>src\base\bytes</Filter>
@@ -188,11 +233,23 @@
     <ClInclude Include="src\base\check\check.h">
       <Filter>src\base\check</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\crc\crc.h">
+      <Filter>src\base\crc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\endian\endian.h">
+      <Filter>src\base\endian</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\hex\hex.h">
+      <Filter>src\base\hex</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\list\list.h">
       <Filter>src\base\list</Filter>
     </ClInclude>
     <ClInclude Include="src\base\memory\memory.h">
       <Filter>src\base\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\sha\sha.h">
+      <Filter>src\base\sha</Filter>
     </ClInclude>
     <ClInclude Include="src\base\text\text.h">
       <Filter>src\base\text</Filter>
@@ -253,6 +310,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\base_proof\base_proof.h">
       <Filter>src\proof\base_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\codec_proof\codec_proof.h">
+      <Filter>src\proof\codec_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\host_proof\host_proof.h">
       <Filter>src\proof\host_proof</Filter>

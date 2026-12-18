@@ -15,7 +15,7 @@ States: Done, Partial, Missing, Later.
 | Math: vectors, matrices, quaternions, 64-bit positions, fixed point, SIMD, own sin, cos, exp, log, pow | Missing | | |
 | Jobs: work-stealing threads, parallel loops, fixed merge order, fibers | Missing | | |
 | Files: async reads, mount table, watching, memory mapping | Missing | | |
-| Data: JSON, CSV, XML, INI, scene text format, hashing, compression | Missing | | |
+| Data: JSON, CSV, XML, INI, scene text format, hashing, compression | Partial | `src/base/endian`, `src/base/crc`, `src/base/adler`, `src/base/sha`, `src/base/base64`, `src/base/hex` | Checksums, SHA and byte encodings ([manual](manual/codecs.md)): `endian_reads_and_writes_both_orders`, `crc32_matches_the_published_check_values`, `crc32c_matches_the_rfc_3720_vectors`, `crc_continues_across_pieces`, `adler32_matches_hand_worked_sums`, `adler32_survives_long_runs_of_high_bytes`, `sha_constants_come_out_as_published`, `sha1_matches_the_fips_vectors`, `sha256_matches_the_fips_vectors`, `sha512_matches_the_fips_vectors`, `sha_digest_does_not_depend_on_piece_sizes`, `base64_matches_the_rfc_4648_vectors`, `base64_url_and_bare_forms`, `base64_rejects_malformed_text`, `base64_round_trips_every_short_length`, `hex_round_trips_and_rejects_bad_digits`. Compression and the text formats are missing. |
 | Unicode: categories, case, normalization, line breaking, bidirectional text | Missing | | |
 | Window: fullscreen, borderless, monitors, DPI, HDR, cursor, clipboard, drag and drop, IME | Missing | | |
 | Devices: keyboard, mouse, pen, touch, gamepads, wheels | Missing | | |

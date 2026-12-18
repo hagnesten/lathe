@@ -27,9 +27,14 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
+    <ClCompile Include="src\base\adler\adler.cpp" />
+    <ClCompile Include="src\base\base64\base64.cpp" />
     <ClCompile Include="src\base\bytes\bytes.cpp" />
     <ClCompile Include="src\base\check\check.cpp" />
+    <ClCompile Include="src\base\crc\crc.cpp" />
+    <ClCompile Include="src\base\hex\hex.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
+    <ClCompile Include="src\base\sha\sha.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\utf\utf.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
@@ -46,17 +51,24 @@
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\proof\areas\areas.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
+    <ClCompile Include="src\proof\codec_proof\codec_proof.cpp" />
     <ClCompile Include="src\proof\host_proof\host_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\suite\suite.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\base\adler\adler.h" />
     <ClInclude Include="src\base\atomic\atomic.h" />
+    <ClInclude Include="src\base\base64\base64.h" />
     <ClInclude Include="src\base\bytes\bytes.h" />
     <ClInclude Include="src\base\check\check.h" />
+    <ClInclude Include="src\base\crc\crc.h" />
+    <ClInclude Include="src\base\endian\endian.h" />
+    <ClInclude Include="src\base\hex\hex.h" />
     <ClInclude Include="src\base\list\list.h" />
     <ClInclude Include="src\base\memory\memory.h" />
+    <ClInclude Include="src\base\sha\sha.h" />
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\utf\utf.h" />
@@ -77,6 +89,7 @@
     <ClInclude Include="src\program\version\version.h" />
     <ClInclude Include="src\proof\areas\areas.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
+    <ClInclude Include="src\proof\codec_proof\codec_proof.h" />
     <ClInclude Include="src\proof\host_proof\host_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\suite\suite.h" />
