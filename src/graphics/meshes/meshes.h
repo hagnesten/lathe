@@ -23,6 +23,7 @@
 #define MESH_SHADOW_BIAS 0.06f
 #define MESH_FILES_MOST 256
 #define MESH_PICTURE_SIDE 8192
+#define MESH_POINT_FLOATS 12
 
 namespace graphics {
 
@@ -65,11 +66,25 @@ namespace graphics {
 		stock::list < gpu::texture > pictures;
 		stock::list < models::model_node > nodes;
 		stock::list < models::model_clip > clips;
+		stock::list < models::model_bind > binds;
+		stock::list < models::model_skin > skins;
+		stock::list < models::model_vertex > rest;
 		models::model data;
 		bool failed = false;
 		bool uploaded = false;
 		stock::text problem;
 		int64_t used = 0;
+
+	};
+
+	struct mesh_posed {
+
+		int32_t slot = -1;
+		stock::text clip;
+		float clip_time = 0.0f;
+		bool loop = true;
+		gpu::buffer buffer;
+		int64_t offset = 0;
 
 	};
 
@@ -143,6 +158,10 @@ namespace graphics {
 		instance_memory lamp_memory;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
+		instance_memory posed;
+		uint64_t posed_frame = ~0ull;
+		stock::list < mesh_posed > posed_spots;
+		int32_t posed_count = 0;
 		stock::text content_root;
 		gpu::texture white;
 		gpu::texture flat;
@@ -196,6 +215,10 @@ namespace graphics {
 	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
 
 	void meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
+
+	void meshes_point_write ( const models::model_vertex& vertex, float* out );
+
+	bool meshes_posed_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, const stock::list < stock::matrix4 >& deltas, gpu::buffer& buffer, int64_t& offset );
 
 	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
 

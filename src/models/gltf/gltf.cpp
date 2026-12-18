@@ -106,12 +106,12 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 	} else {
 
 		for ( int32_t i = 0; meshes >= 0 && stock::json_item ( file.json, meshes, i ) >= 0; i++ )
-			if ( !gltf_mesh ( file, i, -1, identity, out, why ) )
+			if ( !gltf_mesh ( file, i, -1, -1, identity, out, why ) )
 				return false;
 
 	}
 
-	if ( !model_valid ( out, why ) || !gltf_animations ( file, out, why ) )
+	if ( !model_valid ( out, why ) || !gltf_animations ( file, out, why ) || !gltf_skins ( file, out, why ) )
 		return false;
 
 	model_bounds ( out );
@@ -549,6 +549,7 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 
 	stock::matrix4 world = parent * gltf_node_matrix ( file, found );
 	int32_t mesh = gltf_child ( json, found, "mesh", -1 );
+	int32_t skin = gltf_child ( json, found, "skin", -1 );
 	int32_t children = stock::json_member ( json, found, "children" );
 
 	if ( node < out.nodes.count ( ) ) {
@@ -560,7 +561,7 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 
 	}
 
-	if ( mesh >= 0 && !gltf_mesh ( file, mesh, node, world, out, why ) )
+	if ( mesh >= 0 && !gltf_mesh ( file, mesh, node, skin, world, out, why ) )
 		return false;
 
 	for ( int32_t i = 0; children >= 0 && stock::json_item ( json, children, i ) >= 0; i++ )
@@ -571,7 +572,7 @@ bool models::gltf_node ( const gltf_file& file, int32_t node, const stock::matri
 
 }
 
-bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, const stock::matrix4& world, model& out, stock::text& why ) {
+bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int32_t skin, const stock::matrix4& world, model& out, stock::text& why ) {
 
 	const stock::json_document& json = file.json;
 	int32_t found = stock::json_item ( json, stock::json_member ( json, 0, "meshes" ), mesh );
@@ -588,7 +589,7 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, cons
 	int32_t first_part = out.parts.count ( );
 
 	for ( int32_t i = 0; stock::json_item ( json, primitives, i ) >= 0; i++ )
-		if ( !gltf_primitive ( file, stock::json_item ( json, primitives, i ), world, out, why ) )
+		if ( !gltf_primitive ( file, stock::json_item ( json, primitives, i ), world, skin, out, why ) )
 			return false;
 
 	for ( int32_t p = first_part; p < out.parts.count ( ); p++ )
@@ -598,7 +599,7 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, cons
 
 }
 
-bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, model& out, stock::text& why ) {
+bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, int32_t skin, model& out, stock::text& why ) {
 
 	const stock::json_document& json = file.json;
 	int32_t attributes = stock::json_member ( json, primitive, "attributes" );
@@ -608,13 +609,42 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	gltf_view uvs;
 	gltf_view indices;
 	gltf_view tangents;
+	gltf_view joints [ 2 ];
+	gltf_view weights [ 2 ];
 	bool has_tangents = gltf_child ( json, attributes, "TANGENT", -1 ) >= 0;
 	bool has_normals = gltf_child ( json, attributes, "NORMAL", -1 ) >= 0;
 	bool has_uvs = gltf_child ( json, attributes, "TEXCOORD_0", -1 ) >= 0;
 	bool has_indices = gltf_child ( json, primitive, "indices", -1 ) >= 0;
+	int32_t sets = 0;
 
 	if ( mode != GLTF_TRIANGLES && mode != GLTF_TRIANGLE_STRIP && mode != GLTF_TRIANGLE_FAN )
 		return true;
+
+	for ( int32_t s = 0; skin >= 0 && s < 2; s++ ) {
+
+		int32_t joint_at = gltf_child ( json, attributes, s == 0 ? "JOINTS_0" : "JOINTS_1", -1 );
+		int32_t weight_at = gltf_child ( json, attributes, s == 0 ? "WEIGHTS_0" : "WEIGHTS_1", -1 );
+
+		if ( joint_at < 0 || weight_at < 0 )
+			break;
+
+		if ( !gltf_accessor ( file, joint_at, joints [ s ], why ) || !gltf_accessor ( file, weight_at, weights [ s ], why ) )
+			return false;
+
+		if ( joints [ s ].components != 4 || weights [ s ].components != 4 || ( joints [ s ].component != GLTF_UNSIGNED_BYTE && joints [ s ].component != GLTF_UNSIGNED_SHORT ) ) {
+
+			why = stock::text ( "joints must be four unsigned bytes or shorts and weights four values" );
+
+			return false;
+
+		}
+
+		sets++;
+
+	}
+
+	if ( sets == 0 )
+		skin = -1;
 
 	if ( !gltf_accessor ( file, gltf_child ( json, attributes, "POSITION", -1 ), positions, why ) )
 		return false;
@@ -644,6 +674,18 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 		why = stock::text ( "the normals, texture coordinates or indices do not match the positions" );
 
 		return false;
+
+	}
+
+	for ( int32_t s = 0; s < sets; s++ ) {
+
+		if ( joints [ s ].count != positions.count || weights [ s ].count != positions.count ) {
+
+			why = stock::text ( "the joints or weights do not match the positions" );
+
+			return false;
+
+		}
 
 	}
 
@@ -694,7 +736,7 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 
 	}
 
-	bool flipped = stock::determinant ( world ) < 0.0f;
+	bool flipped = skin < 0 && stock::determinant ( world ) < 0.0f;
 
 	for ( int32_t i = 0; i < listed; i++ ) {
 
@@ -749,16 +791,171 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	if ( !has_tangents )
 		model_tangents ( out, base, first_index );
 
-	model_place ( out, base, world );
+	if ( skin >= 0 )
+		gltf_binds ( joints, weights, sets, skin, base, out );
+	else
+		model_place ( out, base, world );
 
 	model_part part;
 
 	part.first_index = first_index;
 	part.index_count = out.indices.count ( ) - first_index;
+	part.skin = skin;
 	gltf_material ( file, gltf_child ( json, primitive, "material", -1 ), part, out );
 
 	if ( part.index_count > 0 )
 		out.parts.push ( part );
+
+	return true;
+
+}
+
+void models::gltf_binds ( const gltf_view* joints, const gltf_view* weights, int32_t sets, int32_t skin, int32_t base, model& out ) {
+
+	while ( out.binds.count ( ) < base )
+		out.binds.push ( model_bind ( ) );
+
+	for ( int32_t v = base; v < out.vertices.count ( ); v++ ) {
+
+		const model_vertex& one = out.vertices [ v ];
+		model_bind bind;
+		int32_t picked [ MODEL_INFLUENCES * 2 ] = { };
+		float held [ MODEL_INFLUENCES * 2 ] = { };
+
+		for ( int32_t s = 0; s < sets; s++ ) {
+
+			for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
+
+				picked [ s * MODEL_INFLUENCES + k ] = static_cast < int32_t > ( gltf_value ( joints [ s ], v - base, k ) );
+				held [ s * MODEL_INFLUENCES + k ] = gltf_value ( weights [ s ], v - base, k );
+
+			}
+
+		}
+
+		model_influences_keep ( picked, held, sets * MODEL_INFLUENCES );
+
+		for ( int32_t a = 0; a < 3; a++ ) {
+
+			bind.position [ a ] = one.position [ a ];
+			bind.normal [ a ] = one.normal [ a ];
+
+		}
+
+		for ( int32_t a = 0; a < 4; a++ )
+			bind.tangent [ a ] = one.tangent [ a ];
+
+		for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
+
+			bind.joints [ k ] = picked [ k ];
+			bind.weights [ k ] = held [ k ];
+
+		}
+
+		bind.skin = skin;
+		out.binds.push ( bind );
+
+	}
+
+}
+
+bool models::gltf_skins ( const gltf_file& file, model& out, stock::text& why ) {
+
+	const stock::json_document& json = file.json;
+	int32_t skins = stock::json_member ( json, 0, "skins" );
+
+	for ( int32_t s = 0; stock::json_item ( json, skins, s ) >= 0; s++ ) {
+
+		int32_t found = stock::json_item ( json, skins, s );
+		int32_t joints = stock::json_member ( json, found, "joints" );
+		int32_t binding = gltf_child ( json, found, "inverseBindMatrices", -1 );
+		const char* name = stock::json_text_of ( json, stock::json_member ( json, found, "name" ) );
+		model_skin made;
+
+		made.name = stock::text ( name ? name : "" );
+
+		for ( int32_t j = 0; stock::json_item ( json, joints, j ) >= 0; j++ ) {
+
+			int64_t node = stock::json_integer_of ( json, stock::json_item ( json, joints, j ), -1 );
+
+			if ( node < 0 || node >= out.nodes.count ( ) || made.joints.count ( ) >= MODEL_JOINTS_MOST ) {
+
+				why = stock::text ( node < 0 || node >= out.nodes.count ( ) ? "a skin names a joint node that does not exist" : "a skin has more joints than Lathe takes" );
+
+				return false;
+
+			}
+
+			made.joints.push ( static_cast < int32_t > ( node ) );
+
+		}
+
+		if ( binding >= 0 ) {
+
+			gltf_view matrices;
+
+			if ( !gltf_accessor ( file, binding, matrices, why ) )
+				return false;
+
+			if ( matrices.components != 16 || matrices.component != GLTF_FLOAT || matrices.count < made.joints.count ( ) ) {
+
+				why = stock::text ( "a skin's inverse bind matrices must be one float 4x4 matrix per joint" );
+
+				return false;
+
+			}
+
+			for ( int32_t j = 0; j < made.joints.count ( ); j++ ) {
+
+				stock::matrix4 one;
+
+				for ( int32_t c = 0; c < 4; c++ )
+					one.columns [ c ] = { gltf_value ( matrices, j, c * 4 ), gltf_value ( matrices, j, c * 4 + 1 ), gltf_value ( matrices, j, c * 4 + 2 ), gltf_value ( matrices, j, c * 4 + 3 ) };
+
+				made.inverse_binds.push ( one );
+
+			}
+
+		}
+
+		out.skins.push ( made );
+
+	}
+
+	if ( out.binds.empty ( ) )
+		return true;
+
+	while ( out.binds.count ( ) < out.vertices.count ( ) )
+		out.binds.push ( model_bind ( ) );
+
+	for ( const model_bind& bind : out.binds ) {
+
+		if ( bind.skin < 0 )
+			continue;
+
+		if ( bind.skin >= out.skins.count ( ) ) {
+
+			why = stock::text ( "a node names a skin that does not exist" );
+
+			return false;
+
+		}
+
+		for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
+
+			if ( bind.weights [ k ] > 0.0f && ( bind.joints [ k ] < 0 || bind.joints [ k ] >= out.skins [ bind.skin ].joints.count ( ) ) ) {
+
+				why = stock::text ( "a vertex names a joint past its skin's joints" );
+
+				return false;
+
+			}
+
+		}
+
+	}
+
+	model_skin_rest ( out );
 
 	return true;
 

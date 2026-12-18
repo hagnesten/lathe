@@ -33,6 +33,16 @@ namespace tests {
 
 	void models_draw_posed ( check& report );
 
+	void models_skin_glb ( bool broken, stock::list < uint8_t >& file );
+
+	bool models_near ( const float* got, float x, float y );
+
+	void models_read_and_bend_skins ( check& report );
+
+	bool models_draw_skin_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void models_draw_skins ( check& report );
+
 	void models_place_and_ship_from_files ( check& report );
 
 	bool models_draw_fill ( graphics::canvas& paint, gpu::commands list, void* given );

@@ -463,6 +463,11 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, const stock::text& path ) {
 		made.parts = made.data.parts;
 		made.nodes = made.data.nodes;
 		made.clips = made.data.clips;
+		made.binds = made.data.binds;
+		made.skins = made.data.skins;
+
+		if ( !made.binds.empty ( ) )
+			made.rest = made.data.vertices;
 		made.failed = !made.points.value || !made.indices.value;
 
 	}
@@ -494,21 +499,10 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 		stock::list < float > points;
 
-		for ( const models::model_vertex& vertex : one.data.vertices ) {
+		points.resize ( one.data.vertices.count ( ) * MESH_POINT_FLOATS );
 
-			for ( int32_t a = 0; a < 3; a++ )
-				points.push ( vertex.position [ a ] );
-
-			for ( int32_t a = 0; a < 3; a++ )
-				points.push ( vertex.normal [ a ] );
-
-			points.push ( vertex.uv [ 0 ] );
-			points.push ( vertex.uv [ 1 ] );
-
-			for ( int32_t a = 0; a < 4; a++ )
-				points.push ( vertex.tangent [ a ] );
-
-		}
+		for ( int32_t v = 0; v < one.data.vertices.count ( ); v++ )
+			meshes_point_write ( one.data.vertices [ v ], points.data ( ) + static_cast < int64_t > ( v ) * MESH_POINT_FLOATS );
 
 		for ( const models::model_image& image : one.data.images )
 			one.pictures.push ( meshes_picture ( drawer, list, image ) );
@@ -554,9 +548,19 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 		const mesh_model_slot& file = drawer.files [ slot ];
 		stock::list < stock::matrix4 > deltas;
+		gpu::buffer points = file.points;
+		int64_t points_at = 0;
 
 		meshes_file_pose ( file, items [ i ], deltas );
-		fine = gpu::vertices_set ( list, 0, file.points, 0 ) && gpu::indices_set ( list, file.indices, 0, true );
+
+		if ( !file.binds.empty ( ) && !deltas.empty ( ) && !meshes_posed_points ( drawer, slot, items [ i ], deltas, points, points_at ) ) {
+
+			points = file.points;
+			points_at = 0;
+
+		}
+
+		fine = gpu::vertices_set ( list, 0, points, points_at ) && gpu::indices_set ( list, file.indices, 0, true );
 
 		for ( int32_t p = 0; fine && p < file.parts.count ( ); p++ ) {
 
@@ -566,7 +570,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			stock::bytes_copy ( placed, items [ i ].model, 64 );
 
-			if ( part.node >= 0 && part.node < deltas.count ( ) ) {
+			if ( part.skin < 0 && part.node >= 0 && part.node < deltas.count ( ) ) {
 
 				stock::matrix4 whole;
 
@@ -696,6 +700,101 @@ bool graphics::meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, cons
 gpu::texture graphics::meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback ) {
 
 	return index >= 0 && index < file.pictures.count ( ) && file.pictures [ index ].value ? file.pictures [ index ] : fallback;
+
+}
+
+void graphics::meshes_point_write ( const models::model_vertex& vertex, float* out ) {
+
+	for ( int32_t a = 0; a < 3; a++ ) {
+
+		out [ a ] = vertex.position [ a ];
+		out [ 3 + a ] = vertex.normal [ a ];
+
+	}
+
+	out [ 6 ] = vertex.uv [ 0 ];
+	out [ 7 ] = vertex.uv [ 1 ];
+
+	for ( int32_t a = 0; a < 4; a++ )
+		out [ 8 + a ] = vertex.tangent [ a ];
+
+}
+
+bool graphics::meshes_posed_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, const stock::list < stock::matrix4 >& deltas, gpu::buffer& buffer, int64_t& offset ) {
+
+	uint64_t frame = gpu::frame_number ( drawer.on );
+
+	if ( frame != drawer.posed_frame ) {
+
+		drawer.posed_frame = frame;
+		drawer.posed_spots.clear ( );
+
+	}
+
+	for ( const mesh_posed& spot : drawer.posed_spots ) {
+
+		if ( spot.slot == slot && spot.clip == item.clip && spot.clip_time == item.clip_time && spot.loop == item.loop && spot.buffer.value == drawer.posed.buffer.value ) {
+
+			buffer = spot.buffer;
+			offset = spot.offset;
+
+			return true;
+
+		}
+
+	}
+
+	const mesh_model_slot& file = drawer.files [ slot ];
+	stock::list < stock::list < stock::matrix4 > > joints;
+
+	for ( const models::model_skin& skin : file.skins ) {
+
+		stock::list < stock::matrix4 > one;
+
+		models::model_skin_matrices ( skin, file.nodes, deltas, one );
+		joints.push ( one );
+
+	}
+
+	uint32_t before = drawer.posed.buffer.value;
+	int64_t at = 0;
+	uint8_t* into = instances_take ( drawer.on, drawer.posed, static_cast < int64_t > ( file.rest.count ( ) ) * SOLIDS_POINT_BYTES, at );
+
+	if ( !into )
+		return false;
+
+	if ( drawer.posed.buffer.value != before )
+		drawer.posed_spots.clear ( );
+
+	float point [ MESH_POINT_FLOATS ] = { };
+
+	for ( int32_t v = 0; v < file.rest.count ( ); v++ ) {
+
+		models::model_vertex posed = file.rest [ v ];
+		int32_t skin = v < file.binds.count ( ) ? file.binds [ v ].skin : -1;
+
+		if ( skin >= 0 && skin < joints.count ( ) )
+			models::model_skin_vertex ( file.binds [ v ], joints [ skin ], posed );
+
+		meshes_point_write ( posed, point );
+		stock::bytes_copy ( into + static_cast < int64_t > ( v ) * SOLIDS_POINT_BYTES, point, SOLIDS_POINT_BYTES );
+
+	}
+
+	mesh_posed made;
+
+	made.slot = slot;
+	made.clip = item.clip;
+	made.clip_time = item.clip_time;
+	made.loop = item.loop;
+	made.buffer = drawer.posed.buffer;
+	made.offset = at;
+	drawer.posed_spots.push ( made );
+	drawer.posed_count++;
+	buffer = made.buffer;
+	offset = at;
+
+	return true;
 
 }
 
@@ -867,6 +966,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.instances.name = "mesh instances";
 	drawer.lamp_memory.name = "mesh lamps";
 	drawer.lamp_memory.uses = GPU_BUFFER_STORAGE;
+	drawer.posed.name = "posed points";
 	drawer.lamp_memory.alignment = stock::max < int64_t > ( gpu::device_limits ( on ).storage_offset_alignment, 16 );
 
 	shade::result vertex_code;
@@ -1034,6 +1134,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::buffer_destroy ( drawer.on, drawer.indices );
 	instances_drop ( drawer.on, drawer.instances );
 	instances_drop ( drawer.on, drawer.lamp_memory );
+	instances_drop ( drawer.on, drawer.posed );
 	drawer = mesh_drawer ( );
 
 }

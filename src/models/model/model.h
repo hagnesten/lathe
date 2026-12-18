@@ -15,6 +15,8 @@
 #define MODEL_LINEAR 1
 #define MODEL_CUBIC 2
 #define MODEL_DEPTH_MOST 64
+#define MODEL_INFLUENCES 4
+#define MODEL_JOINTS_MOST 1024
 
 namespace models {
 
@@ -70,6 +72,26 @@ namespace models {
 		int32_t finish = -1;
 		float bump_scale = 1.0f;
 		int32_t node = -1;
+		int32_t skin = -1;
+
+	};
+
+	struct model_bind {
+
+		float position [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float normal [ 3 ] = { 0.0f, 1.0f, 0.0f };
+		float tangent [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+		int32_t joints [ MODEL_INFLUENCES ] = { 0, 0, 0, 0 };
+		float weights [ MODEL_INFLUENCES ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		int32_t skin = -1;
+
+	};
+
+	struct model_skin {
+
+		stock::text name;
+		stock::list < int32_t > joints;
+		stock::list < stock::matrix4 > inverse_binds;
 
 	};
 
@@ -89,6 +111,8 @@ namespace models {
 		stock::list < model_image > images;
 		stock::list < model_node > nodes;
 		stock::list < model_clip > clips;
+		stock::list < model_bind > binds;
+		stock::list < model_skin > skins;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 
@@ -111,5 +135,13 @@ namespace models {
 	void model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas );
 
 	stock::matrix4 model_world ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, int32_t node, int32_t depth );
+
+	void model_skin_matrices ( const model_skin& skin, const stock::list < model_node >& nodes, const stock::list < stock::matrix4 >& deltas, stock::list < stock::matrix4 >& out );
+
+	void model_skin_vertex ( const model_bind& bind, const stock::list < stock::matrix4 >& joints, model_vertex& out );
+
+	void model_skin_rest ( model& made );
+
+	void model_influences_keep ( int32_t* joints, float* weights, int32_t count );
 
 }

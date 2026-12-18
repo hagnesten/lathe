@@ -538,6 +538,207 @@ void tests::models_play_clips ( check& report ) {
 
 }
 
+void tests::models_skin_glb ( bool broken, stock::list < uint8_t >& file ) {
+
+	const float positions [ 18 ] = { -0.25f, -1.0f, 0.0f, 0.25f, -1.0f, 0.0f, -0.25f, 0.0f, 0.0f, 0.25f, 0.0f, 0.0f, -0.25f, 1.0f, 0.0f, 0.25f, 1.0f, 0.0f };
+	const uint8_t joints [ 24 ] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, static_cast < uint8_t > ( broken ? 5 : 1 ), 0, 0, 0 };
+	const float weights [ 24 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f };
+	const uint16_t indices [ 12 ] = { 0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4 };
+	const float binds [ 32 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+	const float times [ 2 ] = { 0.0f, 1.0f };
+	const float turns [ 8 ] = { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.7071068f, 0.7071068f };
+	stock::list < uint8_t > bytes;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( positions ), 72 );
+	bytes.add ( joints, 24 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( weights ), 96 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( indices ), 24 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( binds ), 128 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( times ), 8 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( turns ), 32 );
+
+	stock::text json = stock::text ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": 384 } ], "
+		"\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 72 }, { \"buffer\": 0, \"byteOffset\": 72, \"byteLength\": 24 }, { \"buffer\": 0, \"byteOffset\": 96, \"byteLength\": 96 }, { \"buffer\": 0, \"byteOffset\": 192, \"byteLength\": 24 }, "
+		"{ \"buffer\": 0, \"byteOffset\": 216, \"byteLength\": 128 }, { \"buffer\": 0, \"byteOffset\": 344, \"byteLength\": 8 }, { \"buffer\": 0, \"byteOffset\": 352, \"byteLength\": 32 } ], "
+		"\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 6, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5121, \"count\": 6, \"type\": \"VEC4\" }, { \"bufferView\": 2, \"componentType\": 5126, \"count\": 6, \"type\": \"VEC4\" }, "
+		"{ \"bufferView\": 3, \"componentType\": 5123, \"count\": 12, \"type\": \"SCALAR\" }, { \"bufferView\": 4, \"componentType\": 5126, \"count\": 2, \"type\": \"MAT4\" }, { \"bufferView\": 5, \"componentType\": 5126, \"count\": 2, \"type\": \"SCALAR\" }, { \"bufferView\": 6, \"componentType\": 5126, \"count\": 2, \"type\": \"VEC4\" } ], "
+		"\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.9, 0.1, 0.1, 1.0 ], \"metallicFactor\": 0.0, \"roughnessFactor\": 0.6 } } ], "
+		"\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0, \"JOINTS_0\": 1, \"WEIGHTS_0\": 2 }, \"indices\": 3, \"material\": 0 } ] } ], "
+		"\"nodes\": [ { \"name\": \"Strip\", \"mesh\": 0, \"skin\": 0, \"translation\": [ 100, 0, 0 ] }, { \"name\": \"Root\", \"translation\": [ 0, -1, 0 ], \"children\": [ 2 ] }, { \"name\": \"Bone\", \"translation\": [ 0, 1, 0 ] } ], "
+		"\"scenes\": [ { \"nodes\": [ 0, 1 ] } ], \"skins\": [ { \"name\": \"Rig\", \"joints\": [ 1, 2 ], \"inverseBindMatrices\": 4 } ], "
+		"\"animations\": [ { \"name\": \"Fold\", \"samplers\": [ { \"input\": 5, \"output\": 6 } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 2, \"path\": \"rotation\" } } ] } ] }" );
+
+	models_glb ( json, bytes, file );
+
+}
+
+bool tests::models_near ( const float* got, float x, float y ) {
+
+	return stock::abs ( got [ 0 ] - x ) < 0.001f && stock::abs ( got [ 1 ] - y ) < 0.001f;
+
+}
+
+void tests::models_read_and_bend_skins ( check& report ) {
+
+	stock::list < uint8_t > file;
+	models::model read;
+	stock::text why;
+
+	models_skin_glb ( false, file );
+
+	if ( !report.expect ( models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, why ), why.empty ( ) ? "a GLB with a skin is read" : why.get ( ) ) )
+		return;
+
+	report.expect ( read.skins.count ( ) == 1 && read.skins [ 0 ].name == "Rig" && read.skins [ 0 ].joints.count ( ) == 2 && read.skins [ 0 ].inverse_binds.count ( ) == 2 && read.binds.count ( ) == 6 && read.parts [ 0 ].skin == 0, "the skin keeps its joints and inverse binds, and each vertex its joints and weights" );
+	report.expect ( read.binds [ 5 ].joints [ 0 ] == 1 && read.binds [ 5 ].weights [ 0 ] == 1.0f && read.binds [ 0 ].joints [ 0 ] == 0, "the strip's top follows the bone and its foot the root" );
+	report.expect ( models_near ( read.vertices [ 5 ].position, 0.25f, 1.0f ) && models_near ( read.vertices [ 0 ].position, -0.25f, -1.0f ), "at rest a skinned mesh sits where its joints put it, the skinned node's own move of 100 set aside" );
+
+	stock::list < stock::matrix4 > deltas;
+	stock::list < stock::matrix4 > joints;
+	models::model_vertex top;
+	models::model_vertex foot;
+
+	models::model_pose ( read.nodes, &read.clips [ 0 ], 1.0f, deltas );
+	models::model_skin_matrices ( read.skins [ 0 ], read.nodes, deltas, joints );
+	models::model_skin_vertex ( read.binds [ 5 ], joints, top );
+	models::model_skin_vertex ( read.binds [ 0 ], joints, foot );
+	report.expect ( models_near ( top.position, -1.0f, 0.25f ) && models_near ( foot.position, -0.25f, -1.0f ), "folding the bone a quarter turn swings the top over to the left and leaves the foot" );
+	report.expect ( stock::abs ( top.normal [ 2 ] - 1.0f ) < 0.001f && stock::abs ( top.tangent [ 1 ] - 1.0f ) < 0.001f, "normals and tangents turn with the bone" );
+
+	models::model_bind shared = read.binds [ 5 ];
+	models::model_vertex halfway;
+
+	shared.joints [ 1 ] = 0;
+	shared.weights [ 0 ] = 0.5f;
+	shared.weights [ 1 ] = 0.5f;
+	models::model_skin_vertex ( shared, joints, halfway );
+	report.expect ( models_near ( halfway.position, -0.375f, 0.625f ), "a vertex weighted half to each joint lands halfway between where each would put it" );
+
+	int32_t picked [ 8 ] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+	float held [ 8 ] = { 0.1f, 0.5f, 0.0f, 0.0f, 0.2f, 0.05f, 0.15f, 0.0f };
+
+	models::model_influences_keep ( picked, held, 8 );
+	report.expect ( picked [ 0 ] == 1 && picked [ 1 ] == 4 && picked [ 2 ] == 6 && picked [ 3 ] == 0 && stock::abs ( held [ 0 ] + held [ 1 ] + held [ 2 ] + held [ 3 ] - 1.0f ) < 0.001f, "from eight influences the four strongest are kept and weighted to one" );
+
+	models_skin_glb ( true, file );
+	report.expect ( !models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, why ) && why.find ( "joint" ) >= 0, "a vertex naming a joint its skin does not have is refused" );
+
+}
+
+bool tests::models_draw_skin_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const models_posed& posed = *static_cast < const models_posed* > ( given );
+	graphics::scene_view view;
+	graphics::mesh_item strip;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	paint.content_root = posed.root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.light.sun [ 0 ] = 0.0f;
+	view.light.sun [ 1 ] = 0.0f;
+	view.light.sun [ 2 ] = -1.0f;
+	strip.file = stock::text ( "strip.glb" );
+	strip.animated = posed.time > 0.0f;
+	strip.clip = stock::text ( "Fold" );
+	strip.clip_time = posed.time;
+	strip.loop = false;
+	view.items.push ( strip );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MODELS_DRAW_SIZE ), static_cast < float > ( MODELS_DRAW_SIZE ) );
+
+}
+
+void tests::models_draw_skins ( check& report ) {
+
+	models_posed posed;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-skins", posed.root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::list < uint8_t > file;
+
+	models_skin_glb ( false, file );
+	os::file_replace ( stock::path_join ( posed.root, "strip.glb" ), file.data ( ), file.count ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( posed.root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > standing;
+	stock::list < uint8_t > folded;
+	stock::text why;
+
+	posed.time = 0.0f;
+
+	bool first = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_skin_fill, &posed, standing, why );
+
+	posed.time = 1.0f;
+
+	bool second = first && graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_skin_fill, &posed, folded, why );
+
+	graphics::mesh_drawer drawer;
+	models::model read;
+	stock::text unread;
+	bool cached = false;
+
+	drawer.on = on;
+
+	if ( models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, unread ) ) {
+
+		graphics::mesh_model_slot slot;
+		graphics::mesh_item item;
+		stock::list < stock::matrix4 > deltas;
+		gpu::buffer first_buffer;
+		gpu::buffer again_buffer;
+		int64_t first_at = -1;
+		int64_t again_at = -1;
+
+		slot.nodes = read.nodes;
+		slot.clips = read.clips;
+		slot.binds = read.binds;
+		slot.skins = read.skins;
+		slot.rest = read.vertices;
+		drawer.files.push ( slot );
+		item.animated = true;
+		item.clip = stock::text ( "Fold" );
+		item.clip_time = 0.5f;
+		graphics::meshes_file_pose ( drawer.files [ 0 ], item, deltas );
+		cached = graphics::meshes_posed_points ( drawer, 0, item, deltas, first_buffer, first_at ) && graphics::meshes_posed_points ( drawer, 0, item, deltas, again_buffer, again_at ) && first_at == again_at && drawer.posed_count == 1;
+		item.clip_time = 0.75f;
+		graphics::meshes_file_pose ( drawer.files [ 0 ], item, deltas );
+		cached = cached && graphics::meshes_posed_points ( drawer, 0, item, deltas, again_buffer, again_at ) && again_at != first_at && drawer.posed_count == 2;
+		graphics::instances_drop ( on, drawer.posed );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( posed.root );
+	report.expect ( cached, "entities showing the same clip at the same time share one set of posed points each frame" );
+
+	if ( !report.expect ( second && standing.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4 && folded.count ( ) == standing.count ( ), why.empty ( ) ? "the skinned strip is drawn standing and folded" : why.get ( ) ) )
+		return;
+
+	int32_t above = ( 15 * MODELS_DRAW_SIZE + 24 ) * 4;
+	int32_t left = ( 24 * MODELS_DRAW_SIZE + 15 ) * 4;
+	stock::writer said;
+
+	said.add ( "standing, the strip covers the point above its middle and not the one to its left: " ).number ( standing [ above ] ).letter ( ' ' ).number ( standing [ left ] );
+	report.expect ( standing [ above ] > 100 && standing [ left ] < 40, said.get ( ) );
+	said.clear ( );
+	said.add ( "folded, its top half has swung over to the left: " ).number ( folded [ above ] ).letter ( ' ' ).number ( folded [ left ] );
+	report.expect ( folded [ above ] < 40 && folded [ left ] > 100, said.get ( ) );
+
+}
+
 bool tests::models_draw_posed_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	const models_posed& posed = *static_cast < const models_posed* > ( given );
@@ -699,6 +900,8 @@ void tests::models_tests ( suite& into ) {
 	into.add ( "models_read_and_pose_clips", models_read_and_pose_clips );
 	into.add ( "models_play_clips", models_play_clips );
 	into.add ( "models_draw_posed", models_draw_posed );
+	into.add ( "models_read_and_bend_skins", models_read_and_bend_skins );
+	into.add ( "models_draw_skins", models_draw_skins );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );

@@ -342,6 +342,136 @@ stock::matrix4 models::model_world ( const stock::list < model_node >& nodes, co
 
 }
 
+void models::model_skin_matrices ( const model_skin& skin, const stock::list < model_node >& nodes, const stock::list < stock::matrix4 >& deltas, stock::list < stock::matrix4 >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t j = 0; j < skin.joints.count ( ); j++ ) {
+
+		int32_t node = skin.joints [ j ];
+		stock::matrix4 world;
+
+		if ( node >= 0 && node < nodes.count ( ) )
+			world = node < deltas.count ( ) ? deltas [ node ] * nodes [ node ].rest_world : nodes [ node ].rest_world;
+
+		out.push ( j < skin.inverse_binds.count ( ) ? world * skin.inverse_binds [ j ] : world );
+
+	}
+
+}
+
+void models::model_skin_vertex ( const model_bind& bind, const stock::list < stock::matrix4 >& joints, model_vertex& out ) {
+
+	stock::matrix4 blended;
+	float total = 0.0f;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		blended.columns [ c ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
+
+		float weight = bind.weights [ k ];
+		int32_t joint = bind.joints [ k ];
+
+		if ( !( weight > 0.0f ) || joint < 0 || joint >= joints.count ( ) )
+			continue;
+
+		const stock::matrix4& one = joints [ joint ];
+
+		for ( int32_t c = 0; c < 4; c++ ) {
+
+			blended.columns [ c ].x += one.columns [ c ].x * weight;
+			blended.columns [ c ].y += one.columns [ c ].y * weight;
+			blended.columns [ c ].z += one.columns [ c ].z * weight;
+			blended.columns [ c ].w += one.columns [ c ].w * weight;
+
+		}
+
+		total += weight;
+
+	}
+
+	if ( !( total > 0.0f ) )
+		blended = stock::matrix4 ( );
+
+	stock::matrix3 bending = stock::upper ( blended );
+	stock::matrix3 turning;
+
+	if ( !stock::normal_matrix ( blended, turning ) )
+		turning = bending;
+
+	stock::vector3 placed = stock::transform_point ( blended, { bind.position [ 0 ], bind.position [ 1 ], bind.position [ 2 ] } );
+	stock::vector3 facing = stock::normalize ( turning * stock::vector3 { bind.normal [ 0 ], bind.normal [ 1 ], bind.normal [ 2 ] } );
+	stock::vector3 along = stock::normalize ( bending * stock::vector3 { bind.tangent [ 0 ], bind.tangent [ 1 ], bind.tangent [ 2 ] } );
+
+	out.position [ 0 ] = placed.x;
+	out.position [ 1 ] = placed.y;
+	out.position [ 2 ] = placed.z;
+	out.normal [ 0 ] = facing.x;
+	out.normal [ 1 ] = facing.y;
+	out.normal [ 2 ] = facing.z;
+	out.tangent [ 0 ] = along.x;
+	out.tangent [ 1 ] = along.y;
+	out.tangent [ 2 ] = along.z;
+	out.tangent [ 3 ] = stock::determinant ( bending ) < 0.0f ? -bind.tangent [ 3 ] : bind.tangent [ 3 ];
+
+}
+
+void models::model_skin_rest ( model& made ) {
+
+	stock::list < stock::list < stock::matrix4 > > rest;
+	stock::list < stock::matrix4 > none;
+
+	for ( const model_skin& skin : made.skins ) {
+
+		stock::list < stock::matrix4 > joints;
+
+		model_skin_matrices ( skin, made.nodes, none, joints );
+		rest.push ( joints );
+
+	}
+
+	for ( int32_t v = 0; v < made.binds.count ( ) && v < made.vertices.count ( ); v++ ) {
+
+		int32_t skin = made.binds [ v ].skin;
+
+		if ( skin >= 0 && skin < rest.count ( ) )
+			model_skin_vertex ( made.binds [ v ], rest [ skin ], made.vertices [ v ] );
+
+	}
+
+}
+
+void models::model_influences_keep ( int32_t* joints, float* weights, int32_t count ) {
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t best = i;
+
+		for ( int32_t k = i + 1; k < count; k++ )
+			if ( weights [ k ] > weights [ best ] )
+				best = k;
+
+		int32_t joint = joints [ i ];
+		float weight = weights [ i ];
+
+		joints [ i ] = joints [ best ];
+		weights [ i ] = weights [ best ];
+		joints [ best ] = joint;
+		weights [ best ] = weight;
+
+	}
+
+	float total = 0.0f;
+
+	for ( int32_t i = 0; i < MODEL_INFLUENCES && i < count; i++ )
+		total += stock::max ( weights [ i ], 0.0f );
+
+	for ( int32_t i = 0; i < MODEL_INFLUENCES && i < count; i++ )
+		weights [ i ] = total > 0.0f ? stock::max ( weights [ i ], 0.0f ) / total : ( i == 0 ? 1.0f : 0.0f );
+
+}
+
 bool models::model_valid ( const model& made, stock::text& why ) {
 
 	if ( made.vertices.empty ( ) || made.indices.empty ( ) || made.indices.count ( ) % 3 != 0 ) {
