@@ -44,6 +44,12 @@ namespace workshop {
 
 	void views_scene_collider ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height );
 
+	play::drawing_frame views_scene_frame ( const shell& made, float x, float y, float width, float height );
+
+	void views_scene_pictures ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_scene_map_bounds ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height, const float* color );
+
 	bool views_scene_hit ( const shell& made, const play::drawing_item& item, float x, float y, float width, float height, float px, float py );
 
 	bool views_scene_local ( const world::world& in, world::entity one, double& x, double& y, double& z );

@@ -593,6 +593,22 @@ namespace lathe {
 
 	};
 
+	struct tile_map_2d {
+
+		text picture;
+		buffer < uint16_t > cells;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector2 cell = { 1.0f, 1.0f };
+		uint32_t columns = 1;
+		uint32_t rows = 1;
+		uint32_t width = 16;
+		uint32_t height = 16;
+		bool smooth = false;
+		bool solid = false;
+		uint32_t layer = 0;
+
+	};
+
 	struct chunk_view {
 
 		int32_t count = 0;

@@ -54,6 +54,19 @@ namespace play {
 		world::placed_transform placed;
 		uint64_t key = 0;
 		bool sprite = false;
+		bool tiles = false;
+
+	};
+
+	struct drawing_frame {
+
+		double x = 0.0;
+		double y = 0.0;
+		float scale = 1.0f;
+		float left = 0.0f;
+		float top = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
 
 	};
 
@@ -101,7 +114,11 @@ namespace play {
 
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
 
-	bool drawing_picture ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height, code::module_picture& out );
+	drawing_frame drawing_frame_of ( const drawing_camera& camera, float width, float height );
+
+	bool drawing_picture ( const world::world& in, const drawing_item& item, const drawing_frame& view, code::module_picture& out );
+
+	int32_t drawing_rank ( const drawing_item& item );
 
 	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );
 

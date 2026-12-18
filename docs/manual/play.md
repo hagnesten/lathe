@@ -23,12 +23,19 @@ The engine draws scene entities itself, so a scene made in the editor shows in t
 | `shape_2d` | `kind`: 0 a box, 1 a circle; `color`: red, green, blue and alpha. The default is a white box |
 | `camera_2d` | `height`: how many units of the world the view shows top to bottom, 10 by default |
 | `sprite_2d` | `picture`: a PNG, JPEG, TGA or BMP in the game's folder; `color`, multiplying it; `size`, in units times the scale (1 by 1); `pivot`, the point of the picture on the entity's place from 0, 0 at the bottom left to 1, 1 at the top right (the middle by default); `frame`, `columns` and `rows`, to show one cell of a sprite sheet, counted across the rows from the top left; `flip_x` and `flip_y`; `smooth`, off by default so pixel art keeps square texels, on to blend them when scaled |
+| `tile_map_2d` | A grid of tiles cut from one sheet: `picture` and its `columns` and `rows`; `cells`, the painted tiles; `color`; `cell`, the size of one tile in units (1 by 1); `width` and `height`, the map in tiles (16 by 16); `smooth`; `solid` and `layer`, for collisions |
 
 The engine system `lathe_draw_shapes` runs first in the draw phase, so game code draws over it. It places every entity with a `shape_2d` or a `sprite_2d` by its world transform: its position, `rotation_2d` and `scale` combined with its parents', so a child turns and grows with its parent. The size is the scale in units, one by default. Shapes and sprites are drawn together from the deepest `position` z to the nearest, and by stable id where the depth is the same, the shape first when one entity has both. Sprite pictures are read at their full size once and kept; a sheet's cells are cut from it by `frame`. To animate a sprite, add a `flipbook` beside it: `first` and `count` name the run of cells, `rate` how many a second, `loop` whether it starts over (on) or holds its last cell, `playing` whether `time` moves on. The built-in tick system `lathe_animate` adds the tick's step to `time` and sets the sprite's `frame` to `first` plus `time` times `rate`, wrapped by `count`, so animation stays in step with the simulation and replays the same.
 
 The view is centered on the `camera_2d` entity with the smallest stable id, and fits its `height` to the view's height; with no camera, the origin is the middle and ten units fill the height. Game code sees both as `lathe::shape_2d` and `lathe::camera_2d` ([sdk.md](scripting.md)).
 
-The editor's scene view fills each shape in its color under the entity's outline ([workshop.md](editor.md#the-scene-view)). The picture above is `lathe --editor --shot docs/media/shapes.png --size 1920x1080 --reference --view game`.
+The editor's scene view fills each shape in its color and draws each sprite and tile map under the entity's outline, with a thin line around a map's edge ([workshop.md](editor.md#the-scene-view)). The picture above is `lathe --editor --shot docs/media/shapes.png --size 1920x1080 --reference --view game`.
+
+### Tile maps
+
+A `tile_map_2d` lays its tiles out from the entity's place: tile 0, 0 has its bottom left corner there, columns run right and rows run up, each `cell` units across, all turned and scaled with the entity. Each tile holds a number: 0 is empty, and n shows cell n - 1 of the sheet, counted across the rows from the top left like a sprite's `frame`, so a sheet four across and two down offers tiles 1 to 8. Only the tiles in view are drawn, each as one crisp picture, so a map thousands of tiles across costs what fits on screen. A map is drawn at its own depth among the shapes and sprites, after a shape and before a sprite on the same entity.
+
+`cells` is kept in the scene as one buffer: two 16-bit numbers for the columns and rows it holds, then one 16-bit number per tile, row by row from the bottom. Making the map wider or taller keeps every painted tile where it was, and making it smaller only hides the tiles past its edge until it grows again. The inspector shows its size, not its bytes.
 
 ## Solids and 3D cameras
 

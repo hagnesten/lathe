@@ -351,6 +351,45 @@ void world::types_builtin ( type_registry& registry ) {
 
 	types_builtin_components ( registry );
 	types_builtin_physics ( registry );
+	types_builtin_tiles ( registry );
+
+}
+
+void world::types_builtin_tiles ( type_registry& registry ) {
+
+	stock::text why;
+	type_record tiles;
+	uint32_t single = 1;
+	uint32_t side = 16;
+
+	tiles.name = stock::text ( "tile_map_2d" );
+	tiles.role = type_role::COMPONENT;
+	tiles.clock = type_clock::TICK;
+	tiles.size = TYPES_TILE_MAP_2D_SIZE;
+	tiles.align = 8;
+	tiles.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	tiles.fields.push ( field_make ( "cells", field_kind::BUFFER, 8 ) );
+	tiles.fields.push ( field_make ( "color", field_kind::RECORD, 16, 1, registry.vector4 ) );
+	tiles.fields.push ( field_make ( "cell", field_kind::RECORD, 32, 1, registry.vector2 ) );
+	tiles.fields.push ( field_make ( "columns", field_kind::UINT32, 40 ) );
+	tiles.fields.push ( field_make ( "rows", field_kind::UINT32, 44 ) );
+	tiles.fields.push ( field_make ( "width", field_kind::UINT32, 48 ) );
+	tiles.fields.push ( field_make ( "height", field_kind::UINT32, 52 ) );
+	tiles.fields.push ( field_make ( "smooth", field_kind::BOOLEAN, 56 ) );
+	tiles.fields.push ( field_make ( "solid", field_kind::BOOLEAN, 57 ) );
+	tiles.fields.push ( field_make ( "layer", field_kind::UINT32, 60 ) );
+	tiles.defaults.fill ( TYPES_TILE_MAP_2D_SIZE, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		types_put_float ( tiles.defaults, 16 + i * 4, 1.0f );
+
+	types_put_float ( tiles.defaults, 32, 1.0f );
+	types_put_float ( tiles.defaults, 36, 1.0f );
+	stock::bytes_copy ( tiles.defaults.data ( ) + 40, &single, 4 );
+	stock::bytes_copy ( tiles.defaults.data ( ) + 44, &single, 4 );
+	stock::bytes_copy ( tiles.defaults.data ( ) + 48, &side, 4 );
+	stock::bytes_copy ( tiles.defaults.data ( ) + 52, &side, 4 );
+	types_add ( registry, stock::move ( tiles ), registry.tile_map_2d, why );
 
 }
 

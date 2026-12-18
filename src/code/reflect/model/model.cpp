@@ -690,6 +690,28 @@ void code::model_builtins ( model& into ) {
 
 	into.types.push ( stock::move ( pages ) );
 
+	model_type tiles;
+	const char* tile_fields [ 11 ] = { "picture", "cells", "color", "cell", "columns", "rows", "width", "height", "smooth", "solid", "layer" };
+	const model_kind tile_kinds [ 11 ] = { model_kind::TEXT, model_kind::BUFFER, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::UINT32 };
+	const int32_t tile_records [ 11 ] = { -1, -1, 2, 0, -1, -1, -1, -1, -1, -1, -1 };
+
+	tiles.name = stock::text ( "lathe::tile_map_2d" );
+	tiles.register_name = stock::text ( "tile_map_2d" );
+	tiles.builtin = true;
+
+	for ( int32_t f = 0; f < 11; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( tile_fields [ f ] );
+		field.kind = tile_kinds [ f ];
+		field.record = tile_records [ f ];
+		tiles.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( tiles ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

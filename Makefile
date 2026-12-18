@@ -238,6 +238,7 @@ SOURCES = \
 	src/play/picture/picture.cpp \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
+	src/play/tiling/tiling.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
@@ -425,6 +426,7 @@ SOURCES = \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
+	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_tests/window_tests.cpp \
@@ -705,6 +707,7 @@ HEADERS = \
 	src/play/picture/picture.h \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
+	src/play/tiling/tiling.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
@@ -904,6 +907,7 @@ HEADERS = \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/threads_tests/threads_tests.h \
+	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/wav_tests/wav_tests.h \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_tests/window_tests.h \

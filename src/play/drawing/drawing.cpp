@@ -1,5 +1,6 @@
 #include "play/drawing/drawing.h"
 #include "play/animating/animating.h"
+#include "play/tiling/tiling.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/queries/queries.h"
@@ -61,9 +62,9 @@ void play::drawing_shapes ( world::system_context& context ) {
 		return;
 
 	stock::list < drawing_item > items;
-	const int32_t kinds [ 2 ] = { output->shape ? in.types.shape_2d : -1, output->picture ? in.types.sprite_2d : -1 };
+	const int32_t kinds [ 3 ] = { output->shape ? in.types.shape_2d : -1, output->picture ? in.types.sprite_2d : -1, output->picture ? in.types.tile_map_2d : -1 };
 
-	for ( int32_t k = 0; k < 2; k++ ) {
+	for ( int32_t k = 0; k < 3; k++ ) {
 
 		if ( kinds [ k ] < 0 )
 			continue;
@@ -84,6 +85,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 				item.placed = drawing_place ( in, item.one );
 				item.key = world::scene_key ( in, item.one );
 				item.sprite = k == 1;
+				item.tiles = k == 2;
 				items.push ( item );
 
 			}
@@ -100,13 +102,27 @@ void play::drawing_shapes ( world::system_context& context ) {
 		if ( a.key != b.key )
 			return a.key < b.key;
 
-		return !a.sprite && b.sprite;
+		return drawing_rank ( a ) < drawing_rank ( b );
 
 	} );
 
 	drawing_camera camera = drawing_find_camera ( in );
+	drawing_frame frame = drawing_frame_of ( camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+	stock::list < code::module_picture > cells;
 
 	for ( const drawing_item& item : items ) {
+
+		if ( item.tiles ) {
+
+			cells.clear ( );
+			tiling_pictures ( in, item.one, item.placed, frame, cells );
+
+			for ( const code::module_picture& one : cells )
+				output->picture ( output->given, one );
+
+			continue;
+
+		}
 
 		if ( !item.sprite ) {
 
@@ -118,17 +134,37 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 		code::module_picture one;
 
-		if ( drawing_picture ( in, item, camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ), one ) )
+		if ( drawing_picture ( in, item, frame, one ) )
 			output->picture ( output->given, one );
 
 	}
 
 }
 
-bool play::drawing_picture ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height, code::module_picture& out ) {
+int32_t play::drawing_rank ( const drawing_item& item ) {
+
+	return item.tiles ? 1 : item.sprite ? 2 : 0;
+
+}
+
+play::drawing_frame play::drawing_frame_of ( const drawing_camera& camera, float width, float height ) {
+
+	drawing_frame made;
+
+	made.x = camera.x;
+	made.y = camera.y;
+	made.scale = camera.height > 0.0f ? height / camera.height : 1.0f;
+	made.width = width;
+	made.height = height;
+
+	return made;
+
+}
+
+bool play::drawing_picture ( const world::world& in, const drawing_item& item, const drawing_frame& view, code::module_picture& out ) {
 
 	const uint8_t* cell = world::world_read ( in, item.one, in.types.sprite_2d );
-	float scale = height / camera.height;
+	float scale = view.scale;
 	world::store_handle handle;
 	float size [ 2 ] = { 1.0f, 1.0f };
 	float pivot [ 2 ] = { 0.5f, 0.5f };
@@ -170,8 +206,8 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 	float c = stock::cos ( out.angle );
 	float s = stock::sin ( out.angle );
 
-	out.center [ 0 ] = width * 0.5f + static_cast < float > ( item.placed.position.x - camera.x ) * scale + shift_x * c - shift_y * s;
-	out.center [ 1 ] = height * 0.5f - static_cast < float > ( item.placed.position.y - camera.y ) * scale + shift_x * s + shift_y * c;
+	out.center [ 0 ] = view.left + view.width * 0.5f + static_cast < float > ( item.placed.position.x - view.x ) * scale + shift_x * c - shift_y * s;
+	out.center [ 1 ] = view.top + view.height * 0.5f - static_cast < float > ( item.placed.position.y - view.y ) * scale + shift_x * s + shift_y * c;
 
 	return true;
 

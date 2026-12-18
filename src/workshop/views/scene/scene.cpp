@@ -1,6 +1,7 @@
 #include "workshop/views/scene/scene.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/tiling/tiling.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
 #include "gui/widgets/viewport/viewport.h"
@@ -329,6 +330,78 @@ void workshop::views_scene_collider ( const shell& made, const world::world& in,
 
 }
 
+play::drawing_frame workshop::views_scene_frame ( const shell& made, float x, float y, float width, float height ) {
+
+	play::drawing_frame frame;
+
+	frame.x = made.camera.x;
+	frame.y = made.camera.y;
+	frame.scale = static_cast < float > ( made.camera.scale );
+	frame.left = x;
+	frame.top = y;
+	frame.width = width;
+	frame.height = height;
+
+	return frame;
+
+}
+
+void workshop::views_scene_pictures ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	play::drawing_frame frame = views_scene_frame ( made, x, y, width, height );
+
+	if ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) {
+
+		play::drawing_item item;
+		code::module_picture picture;
+
+		item.one = one;
+		item.placed = placed;
+
+		if ( play::drawing_picture ( in, item, frame, picture ) )
+			graphics::canvas_game_picture ( paint, stock::text ( picture.path ), picture.center, picture.size, picture.angle, picture.window, picture.color, picture.flip_x, picture.flip_y, picture.crisp );
+
+	}
+
+	stock::list < code::module_picture > cells;
+
+	play::tiling_pictures ( in, one, placed, frame, cells );
+
+	if ( cells.empty ( ) )
+		return;
+
+	stock::text path ( cells [ 0 ].path );
+
+	for ( const code::module_picture& cell : cells )
+		graphics::canvas_game_picture ( paint, path, cell.center, cell.size, cell.angle, cell.window, cell.color, cell.flip_x, cell.flip_y, cell.crisp );
+
+}
+
+void workshop::views_scene_map_bounds ( const shell& made, const world::world& in, world::entity one, const world::placed_transform& placed, graphics::canvas& paint, float x, float y, float width, float height, const float* color ) {
+
+	play::tiling_map map;
+
+	if ( !play::tiling_read ( in, one, map ) || map.width == 0 || map.height == 0 )
+		return;
+
+	const double corners [ 4 ] [ 2 ] = { { 0.0, 0.0 }, { 1.0, 0.0 }, { 1.0, 1.0 }, { 0.0, 1.0 } };
+	float points [ 4 ] [ 2 ] = { };
+
+	for ( int32_t c = 0; c < 4; c++ ) {
+
+		double wx = 0.0;
+		double wy = 0.0;
+
+		play::tiling_cell_center ( map, placed, corners [ c ] [ 0 ] * map.width, corners [ c ] [ 1 ] * map.height, wx, wy );
+		views_scene_to_screen ( made.camera, x, y, width, height, wx, wy, points [ c ] [ 0 ], points [ c ] [ 1 ] );
+
+	}
+
+	for ( int32_t c = 0; c < 4; c++ )
+		graphics::canvas_line ( paint, points [ c ] [ 0 ], points [ c ] [ 1 ], points [ ( c + 1 ) % 4 ] [ 0 ], points [ ( c + 1 ) % 4 ] [ 1 ], 1.0f, color );
+
+}
+
 void workshop::views_scene_order ( const shell& made, const world::world& in, stock::list < play::drawing_item >& out ) {
 
 	out.clear ( );
@@ -459,6 +532,14 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 		graphics::canvas_shape ( paint, filled );
 
 	}
+
+	if ( !over ) {
+
+		views_scene_pictures ( made, in, one, placed, paint, x, y, width, height );
+		views_scene_map_bounds ( made, in, one, placed, paint, x, y, width, height, gui::style_color ( made.look, gui::tone::TEXT_DIM ) );
+
+	}
+
 	float turn_cos = stock::cos ( angle );
 	float turn_sin = stock::sin ( angle );
 	const float corners [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };

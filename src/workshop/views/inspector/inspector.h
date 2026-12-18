@@ -31,4 +31,6 @@ namespace workshop {
 
 	stock::text views_field_text ( const world::world& in, const world::field_record& field, const uint8_t* at );
 
+	stock::text views_field_buffer ( const world::world& in, const world::field_record& field, const uint8_t* at );
+
 }

@@ -811,6 +811,9 @@
     <Filter Include="src\play\session">
       <UniqueIdentifier>{875A6F5F-CCF4-C78C-DFAF-37BF4B45071F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\tiling">
+      <UniqueIdentifier>{CA252460-8294-4A1A-386D-F901C2CF2797}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
     </Filter>
@@ -1470,6 +1473,9 @@
     </Filter>
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\tiling_tests">
+      <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\wav_tests">
       <UniqueIdentifier>{93BD5AE5-B32F-E8B0-E26E-F24CAD0311B5}</UniqueIdentifier>
@@ -2271,6 +2277,9 @@
     <ClCompile Include="src\play\session\session.cpp">
       <Filter>src\play\session</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\tiling\tiling.cpp">
+      <Filter>src\play\tiling</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\building\building.cpp">
       <Filter>src\program\building</Filter>
     </ClCompile>
@@ -2831,6 +2840,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
+      <Filter>src\tests\tiling_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp">
       <Filter>src\tests\wav_tests</Filter>
@@ -3680,6 +3692,9 @@
     <ClInclude Include="src\play\session\session.h">
       <Filter>src\play\session</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\tiling\tiling.h">
+      <Filter>src\play\tiling</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\building\building.h">
       <Filter>src\program\building</Filter>
     </ClInclude>
@@ -4276,6 +4291,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
+      <Filter>src\tests\tiling_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\wav_tests\wav_tests.h">
       <Filter>src\tests\wav_tests</Filter>

@@ -1,6 +1,8 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
+#include "world/store/store.h"
+#include "stock/memory/bytes/bytes.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -164,7 +166,11 @@ void workshop::views_inspector ( shell& made ) {
 			int32_t place = ui.nodes.count ( );
 			bool committed = false;
 
-			if ( made.play.playing ) {
+			if ( field.kind == world::field_kind::BUFFER ) {
+
+				gui::grow ( ui, gui::label ( ui, views_field_buffer ( in, field, cell + field.offset ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
+
+			} else if ( made.play.playing ) {
 
 				gui::grow ( ui, gui::label ( ui, shown.get ( ) ), 1.0f );
 
@@ -448,5 +454,24 @@ stock::text workshop::views_field_text ( const world::world& in, const world::fi
 	stock::text written ( out.out.get ( ), out.out.size ( ) );
 
 	return written.starts ( " " ) ? written.part ( 1, written.size ( ) - 1 ) : written;
+
+}
+
+stock::text workshop::views_field_buffer ( const world::world& in, const world::field_record& field, const uint8_t* at ) {
+
+	world::store_handle handle;
+	int32_t size = 0;
+
+	if ( field.kind == world::field_kind::BUFFER && field.count == 1 ) {
+
+		stock::bytes_copy ( &handle, at, 8 );
+		size = world::store_size ( in.data, handle );
+
+	}
+
+	if ( size <= 0 )
+		return stock::text ( "Empty" );
+
+	return stock::text ( stock::writer ( ).number ( size ).add ( size == 1 ? " byte" : " bytes" ).get ( ) );
 
 }
