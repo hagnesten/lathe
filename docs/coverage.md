@@ -65,7 +65,10 @@ States: Done, Partial, Missing, Later.
 | Device layer on Vulkan | Missing | | |
 | Device layer on Direct3D 12 | Missing | | |
 | Device layer on Metal | Missing | | |
-| Shader language: lexer, parser, checker, IR, optimizer | Missing | | |
+| Shader language: lexer and parser with several errors per run | Done | `src/shade/lexer`, `src/shade/parser`, `src/shade/syntax` | `shade_lexer_reads_every_mark_and_keyword`, `shade_lexer_reads_numbers_exactly`, `shade_lexer_reports_bad_characters_and_numbers`, `shade_parser_follows_operator_precedence`, `shade_parser_reads_statements`, `shade_parser_reads_every_declaration`, `shade_parser_reports_several_errors_with_places`, `shade_parser_survives_truncated_input`, `shade_parser_survives_garbage_and_deep_nesting` |
+| Shader language: checker (names, types, overloads, conversions, stage rules, folding, options, imports) | Missing | | |
+| Shader language: layout and reflection | Missing | | |
+| Shader language: IR, optimizer | Missing | | |
 | SPIR-V target | Missing | | |
 | DXIL target | Missing | | |
 | Metal text target | Missing | | |

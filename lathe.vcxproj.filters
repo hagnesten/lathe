@@ -178,8 +178,29 @@
     <Filter Include="src\shade">
       <UniqueIdentifier>{0284714A-E90E-69FE-9C6E-5FFC801C83F8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\shade\decimal">
+      <UniqueIdentifier>{9868A980-97B2-F2E7-BB9A-46FF2CBAC6BA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\lexer">
+      <UniqueIdentifier>{CA602DBB-90F1-8FAA-ADBF-7B2EF158CD62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\parser">
+      <UniqueIdentifier>{2904CD10-02A3-039E-B2C2-6DE564A48B4B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\problems">
+      <UniqueIdentifier>{8B7EF4C9-D4F9-15BD-6BEA-1364744C003D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\shade\program">
       <UniqueIdentifier>{00C39032-B6B1-F446-0631-088B71DACE0E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\store">
+      <UniqueIdentifier>{C8EAA484-AD09-92A8-0415-7BAC13CD45DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\syntax">
+      <UniqueIdentifier>{D95A36D9-0C92-EED4-839E-60697528D1A7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\types">
+      <UniqueIdentifier>{78DACC19-C7AF-5E57-875A-969B3F57F61A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
@@ -319,6 +340,9 @@
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shade_parser_tests">
+      <UniqueIdentifier>{4F8EFD70-5AC0-327D-7FF9-D8138A7E0C21}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
     </Filter>
@@ -447,8 +471,29 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
+    <ClCompile Include="src\shade\decimal\decimal.cpp">
+      <Filter>src\shade\decimal</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\lexer\lexer.cpp">
+      <Filter>src\shade\lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\parser\parser.cpp">
+      <Filter>src\shade\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\problems\problems.cpp">
+      <Filter>src\shade\problems</Filter>
+    </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <Filter>src\shade\program</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\store\store.cpp">
+      <Filter>src\shade\store</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\syntax\syntax.cpp">
+      <Filter>src\shade\syntax</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\types\types.cpp">
+      <Filter>src\shade\types</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
       <Filter>src\stock\codecs\adler</Filter>
@@ -539,6 +584,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp">
+      <Filter>src\tests\shade_parser_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
@@ -692,8 +740,29 @@
     <ClInclude Include="src\program\version\version.h">
       <Filter>src\program\version</Filter>
     </ClInclude>
+    <ClInclude Include="src\shade\decimal\decimal.h">
+      <Filter>src\shade\decimal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\lexer\lexer.h">
+      <Filter>src\shade\lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\parser\parser.h">
+      <Filter>src\shade\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\problems\problems.h">
+      <Filter>src\shade\problems</Filter>
+    </ClInclude>
     <ClInclude Include="src\shade\program\program.h">
       <Filter>src\shade\program</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\store\store.h">
+      <Filter>src\shade\store</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\syntax\syntax.h">
+      <Filter>src\shade\syntax</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\types\types.h">
+      <Filter>src\shade\types</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\adler\adler.h">
       <Filter>src\stock\codecs\adler</Filter>
@@ -802,6 +871,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h">
+      <Filter>src\tests\shade_parser_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>

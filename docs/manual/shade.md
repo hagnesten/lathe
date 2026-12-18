@@ -102,6 +102,29 @@ A `member` describes one field of a block.
 
 Uniform blocks and draw constants follow the std140 rules and buffers the std430 rules. Square matrices are stored by column. A `float3x4` is stored as its three rows, 48 bytes. `bool` has no place in a block.
 
+## Inside the compiler
+
+| Step | Where | State |
+| --- | --- | --- |
+| Lexer | `shade/lexer` | Bytes to tokens with byte offsets. Whole numbers must fit in 32 bits (in 31 without `u`); real numbers are read exactly, rounded to the nearest float with ties to even. |
+| Parser | `shade/parser`, `shade/syntax` | Tokens to a syntax tree of `node`s held in one `store` per compile. Recovers at the next `;` or `}` after an error, so one run reports every error it can find (up to 64). Nesting deeper than 160 levels is an error, never a stack overflow. |
+
+`syntax_write` prints a tree as nested lists, `(binary + (name a) (number 1))`, which is what the parser tests compare against.
+
+## Errors you will meet
+
+| Message | Cause |
+| --- | --- |
+| `expected ';' but found '}'` | A statement or member is missing its `;`. The place is the token that was found. |
+| `expected an expression but found ';'` | An operator or `=` with nothing after it. |
+| `this number is too large for an int; add u for a uint: 3000000000` | Whole numbers without `u` are `int`. |
+| `this is not a number: 12abc` | Letters run into a number. |
+| `this comment is never closed with */` | The file ended inside a `/*` comment. |
+| `this character has no meaning here: @` | A character outside the language. |
+| `only resources take a frequency tag` | `[frame]` and the other tags go on resources, never on structs, constants or functions. |
+| `a resource takes only one frequency tag` | Two tags on one declaration. |
+| `this is nested too deeply` | More than 160 levels of parentheses, blocks or initializer braces. |
+
 ## Names
 
 `stage_name`, `scalar_name`, `built_in_name`, `resource_kind_name`, `texture_shape_name` and `image_format_name` give the lowercase name of an enum value, for messages and tools.

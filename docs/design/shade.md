@@ -91,7 +91,11 @@ A vertex function that returns one `float4` returns the clip position.
 
 ## Statements and expressions
 
-`if`, `else`, `for`, `while`, `do`, `break`, `continue`, `return`, `discard`, blocks and local variables (`float x = 1;`, `const float y = 2;`).
+`if`, `else`, `for`, `while`, `do`, `break`, `continue`, `return`, `discard`, blocks and local variables (`float x = 1;`, `const float y = 2;`, `float a = 1, b [ 2 ];`). Arrays and structs may be given whole with braces: `const float weights [ 3 ] = { 0.25, 0.5, 0.25 };`.
+
+Numbers: `42`, `0x2A`, `42u` (a `uint`), `1.5`, `.5`, `1e-3`, `2.0f`. A whole number without `u` must fit in an `int`. `true` and `false` are `bool`.
+
+`out` and `inout` mark a parameter only when they come before its type (`out float d`), so they stay usable as names (`to_pixel out;`). A function may name a built-in for its single return value after the parameter list: `pixel float shadow_depth ( to_pixel from ) : depth { ... }`.
 
 Operators: `+ - * / %`, comparisons, `&& || !` (short-circuit), `& | ^ ~ << >>`, `? :` (the unused side is not run), assignment forms, `++ --`, member access, indexing and swizzles (`.xyzw`, `.rgba`). `matrix * vector`, `vector * matrix` and `matrix * matrix` are linear algebra; `*` between two vectors is per component.
 

@@ -63,7 +63,14 @@
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
+    <ClCompile Include="src\shade\decimal\decimal.cpp" />
+    <ClCompile Include="src\shade\lexer\lexer.cpp" />
+    <ClCompile Include="src\shade\parser\parser.cpp" />
+    <ClCompile Include="src\shade\problems\problems.cpp" />
     <ClCompile Include="src\shade\program\program.cpp" />
+    <ClCompile Include="src\shade\store\store.cpp" />
+    <ClCompile Include="src\shade\syntax\syntax.cpp" />
+    <ClCompile Include="src\shade\types\types.cpp" />
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
@@ -94,6 +101,7 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
+    <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
@@ -146,7 +154,14 @@
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\version\version.h" />
+    <ClInclude Include="src\shade\decimal\decimal.h" />
+    <ClInclude Include="src\shade\lexer\lexer.h" />
+    <ClInclude Include="src\shade\parser\parser.h" />
+    <ClInclude Include="src\shade\problems\problems.h" />
     <ClInclude Include="src\shade\program\program.h" />
+    <ClInclude Include="src\shade\store\store.h" />
+    <ClInclude Include="src\shade\syntax\syntax.h" />
+    <ClInclude Include="src\shade\types\types.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
@@ -183,6 +198,7 @@
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
+    <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
