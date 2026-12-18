@@ -6,6 +6,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/strings/paths/paths.h"
 
 void workshop::shell_start ( shell& made, document* doc, const action_registry& registry, action_context& at, const fonts::face* font, bool dark ) {
 
@@ -47,9 +48,11 @@ void workshop::shell_bar ( shell& made ) {
 	ui.nodes [ bar ].fill = gui::tone::PANEL;
 	gui::size ( ui, bar, 0.0f, SHELL_BAR_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	gui::label ( ui, "Lathe" );
-	gui::label ( ui, made.doc ? made.doc->name.get ( ) : "", gui::tone::TEXT_DIM );
-	gui::space ( ui, "gap", 1.0f );
+	gui::label ( ui, made.at && made.at->game ? made.at->game->name.get ( ) : "Lathe" );
+
+	int32_t title = gui::label ( ui, made.doc ? stock::path_name ( made.doc->name ).get ( ) : "", gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, title, 1.0f );
 
 	if ( made.play.playing ) {
 
@@ -70,6 +73,9 @@ void workshop::shell_bar ( shell& made ) {
 
 	if ( gui::button ( ui, "Play" ) )
 		shell_play ( made, true );
+
+	if ( made.at && made.at->game && gui::button ( ui, "Ship" ) )
+		shell_act ( made, "game_ship" );
 
 	if ( gui::button ( ui, "Create" ) ) {
 

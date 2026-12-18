@@ -11,7 +11,7 @@ int32_t program::serving_run ( const stock::list < stock::text >& arguments ) {
 	doing_state state;
 	stock::writer opened;
 
-	if ( !doing_open ( state, option_value ( arguments, "--scene" ), option_value ( arguments, "--module" ), "", opened ) ) {
+	if ( !doing_project ( state, arguments, option_value ( arguments, "--scene" ), "", opened ) ) {
 
 		os::console_error ( opened.get ( ), opened.size ( ) );
 		doing_close ( state );

@@ -75,6 +75,7 @@ While it runs, save any file in `samples/ember/module` and the change is built i
 | `samples/ember/module/pilot` | The autopilot as an input-phase system that writes the `input` resource |
 | `samples/ember/module/look` | The draw system: the arena, sparks, drifters, motes and the ember interpolated with the `view` resource's blend, the heat bar, score, level and the end of a run |
 | `samples/ember/live` | The engine side: building and loading the module, keys and pads into the `input` resource through the action file `ember.actions` ([input.md](input.md)), the canvas and the sound bank behind the module's output, the watcher, swapping and settling, recording and replaying |
+| `samples/ember/project` | Ember's project file and its empty scene: `lathe --editor --project samples/ember/project/ember.project` opens it in the editor, and `lathe ship --project samples/ember/project/ember.project` ships it ([ship.md](ship.md)). A shipped Ember is silent for now, since its sounds are made by the engine side above |
 
 The module's files include each other from the module folder (`parts/parts.h`) and see only `lathe.h`. They are not part of `lathe.exe`.
 

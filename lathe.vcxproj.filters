@@ -1048,6 +1048,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\project_tests">
+      <UniqueIdentifier>{19877A92-0CB3-808A-5F81-D9523CCEACB0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
@@ -1159,8 +1162,14 @@
     <Filter Include="src\workshop\mcp">
       <UniqueIdentifier>{00B71280-93F0-B4F1-4ECF-CCA1B8BFE14A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\project">
+      <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\shell">
       <UniqueIdentifier>{5CC69F68-E42C-C556-84F4-E6C6935FA846}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\shipping">
+      <UniqueIdentifier>{20436E73-5C23-7D77-BEF4-4EB4B8E18EAC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
@@ -2031,6 +2040,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\project_tests\project_tests.cpp">
+      <Filter>src\tests\project_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
     </ClCompile>
@@ -2139,8 +2151,14 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp">
       <Filter>src\workshop\mcp</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\project\project.cpp">
+      <Filter>src\workshop\project</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\shell\shell.cpp">
       <Filter>src\workshop\shell</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\shipping\shipping.cpp">
+      <Filter>src\workshop\shipping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
@@ -3077,6 +3095,9 @@
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\project_tests\project_tests.h">
+      <Filter>src\tests\project_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
     </ClInclude>
@@ -3185,8 +3206,14 @@
     <ClInclude Include="src\workshop\mcp\mcp.h">
       <Filter>src\workshop\mcp</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\project\project.h">
+      <Filter>src\workshop\project</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\shell\shell.h">
       <Filter>src\workshop\shell</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\shipping\shipping.h">
+      <Filter>src\workshop\shipping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>

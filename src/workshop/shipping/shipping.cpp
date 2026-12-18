@@ -1,0 +1,87 @@
+#include "workshop/shipping/shipping.h"
+#include "world/scenes/scenes.h"
+#include "code/build/driver/driver.h"
+#include "os/files/folders/folders.h"
+#include "stock/formats/lines/lines.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+bool workshop::shipping_request ( const project& game, const document& doc, const char* folder, ship::ship_request& asked, stock::text& why ) {
+
+	asked = ship::ship_request ( );
+
+	if ( !code::build_sdk_folder ( asked.sdk ) || os::program_path ( asked.program ) != os::file_error::NONE ) {
+
+		why = stock::text ( "shipping needs the SDK beside this program" );
+
+		return false;
+
+	}
+
+	stock::text root = stock::path_parent ( stock::path_parent ( asked.sdk ) );
+	stock::lines_writer scene;
+
+	world::scenes_save ( *doc.in, doc.scene, scene );
+	asked.name = game.name;
+	asked.scene = project_path ( game, game.scene );
+	asked.scene_text = stock::text ( scene.out.get ( ), scene.out.size ( ) );
+	asked.module = project_path ( game, game.module );
+	asked.actions = project_path ( game, game.actions );
+	asked.width = game.width;
+	asked.height = game.height;
+	asked.out = folder && folder [ 0 ] ? code::build_absolute ( stock::text ( folder ) ) : stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/ship/" ).add ( game.name ).get ( ) ) );
+	asked.build = stock::path_join ( root, stock::text ( stock::writer ( ).add ( "build/modules/" ).add ( game.name ).add ( "-ship" ).get ( ) ) );
+
+	return true;
+
+}
+
+bool workshop::shipping_game ( action_context& at, const action_values& given, action_result& out ) {
+
+	ship::ship_request asked;
+	stock::text why;
+	code::toolset tools;
+
+	if ( !shipping_request ( *at.game, *at.doc, given.get ( "out" ), asked, why ) ) {
+
+		out.message = why;
+
+		return false;
+
+	}
+
+	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		out.message = stock::text ( "shipping builds the game code, so it needs clang and lld; lathe doctor shows where they were looked for" );
+
+		return false;
+
+	}
+
+	ship::ship_result made;
+
+	if ( !ship::ship_make ( asked, tools, made ) ) {
+
+		stock::writer said;
+
+		said.add ( made.problem );
+
+		if ( !made.report.items.empty ( ) ) {
+
+			said.add ( ": " );
+			code::problems_write ( made.report, said );
+
+		}
+
+		out.message = stock::text ( said.get ( ), said.size ( ) );
+
+		return false;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "shipped " ).add ( asked.name ).add ( " to " ).add ( asked.out ).get ( ) );
+	out.value = made.game;
+
+	return true;
+
+}

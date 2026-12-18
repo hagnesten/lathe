@@ -5,8 +5,11 @@
 ![Ember shipped with lathe ship, drawn by the bundle's own program at tick 400](../media/shipped.png)
 
 ```
+lathe ship --project samples/ember/project/ember.project [--out folder]
 lathe ship Ember --scene ember.scene --module samples/ember/module --actions samples/ember/live/ember.actions [--out folder] [--window 1920x1080]
 ```
+
+With a project ([workshop.md](workshop.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
 
 ## What it does
 
@@ -44,4 +47,4 @@ The player loads the module in place, without the copy the editor makes for live
 
 ## Tests
 
-`ship_manifests_read_back`, `ship_manifests_refuse_mistakes`, `ship_bundles_run_on_their_own` (builds a small module, ships it, plays the bundle in the test and through the bundle's own program, and checks the entity moved and the hash matches), `ship_refuses_what_it_cannot_ship`.
+`ship_manifests_read_back`, `ship_manifests_refuse_mistakes`, `ship_bundles_run_on_their_own` (builds a small module, ships it, plays the bundle in the test and through the bundle's own program, and checks the entity moved and the hash matches), `ship_refuses_what_it_cannot_ship`, `project_ships_from_the_editor` (the Ship button and `game_ship` with and without a project, an out folder, and the shipped scene matching the editor's).

@@ -14,7 +14,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !manifest_file_name ( asked.name ) )
 		return ship_fail ( result, "a game's name must be a plain file name: ", asked.name );
 
-	if ( !os::file_exists ( asked.scene ) || os::file_is_folder ( asked.scene ) )
+	if ( asked.scene_text.empty ( ) && ( !os::file_exists ( asked.scene ) || os::file_is_folder ( asked.scene ) ) )
 		return ship_fail ( result, "there is no scene file ", asked.scene );
 
 	if ( !os::file_is_folder ( asked.module ) )
@@ -63,8 +63,24 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) )
 		return ship_fail ( result, "the scene and action files need plain names: ", asked.scene );
 
-	if ( !ship_copy ( made.library, asked.out, game.module, result ) || !ship_copy ( asked.scene, asked.out, game.scene, result ) || !ship_copy ( asked.program, asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ), result ) )
+	if ( !ship_copy ( made.library, asked.out, game.module, result ) || !ship_copy ( asked.program, asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ), result ) )
 		return false;
+
+	if ( asked.scene_text.empty ( ) ) {
+
+		if ( !ship_copy ( asked.scene, asked.out, game.scene, result ) )
+			return false;
+
+	} else {
+
+		stock::text written = stock::path_join ( asked.out, game.scene );
+
+		if ( os::file_replace ( written, asked.scene_text.get ( ), asked.scene_text.size ( ) ) != os::file_error::NONE )
+			return ship_fail ( result, "cannot write ", written );
+
+		result.files.push ( written );
+
+	}
 
 	if ( !asked.actions.empty ( ) && !ship_copy ( asked.actions, asked.out, game.actions, result ) )
 		return false;

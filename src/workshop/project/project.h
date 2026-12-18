@@ -1,0 +1,33 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
+
+#define PROJECT_VERSION 1
+#define PROJECT_EXTENSION ".project"
+
+namespace workshop {
+
+	struct project {
+
+		stock::text file;
+		stock::text folder;
+		stock::text name;
+		stock::text scene;
+		stock::text module;
+		stock::text actions;
+		int32_t width = 1280;
+		int32_t height = 720;
+
+	};
+
+	void project_write ( const project& made, stock::lines_writer& out );
+
+	bool project_read ( const char* letters, int32_t size, project& out, stock::text& why );
+
+	bool project_open ( const stock::text& path, project& out, stock::text& why );
+
+	stock::text project_path ( const project& made, const stock::text& relative );
+
+}

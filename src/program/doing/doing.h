@@ -23,10 +23,13 @@ namespace program {
 		workshop::action_context at;
 		stock::text file;
 		uint32_t scene = 0;
+		workshop::project opened;
 
 	};
 
 	bool doing_open ( doing_state& state, const char* file, const char* module, const char* actor, stock::writer& out );
+
+	bool doing_project ( doing_state& state, const stock::list < stock::text >& arguments, const char* scene, const char* actor, stock::writer& out );
 
 	bool doing_save ( doing_state& state, stock::text& why );
 

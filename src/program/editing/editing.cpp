@@ -33,7 +33,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
 
-		out.add ( "usage: lathe --editor [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference]\n" );
+		out.add ( "usage: lathe --editor [--project file] [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 		stock::destroy ( made );
 
@@ -41,7 +41,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
-	if ( doing_open ( state, scene, option_value ( arguments, "--module" ), "editor", out ) ) {
+	if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
 		if ( !state.at.doc ) {
 
@@ -54,7 +54,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
 
-		if ( !editing_controls ( *made, option_value ( arguments, "--actions" ), out ) ) {
+		stock::text actions = option_value ( arguments, "--actions" ) ? stock::text ( option_value ( arguments, "--actions" ) ) : state.at.game ? workshop::project_path ( state.opened, state.opened.actions ) : stock::text ( );
+
+		if ( !editing_controls ( *made, actions.empty ( ) ? nullptr : actions.get ( ), out ) ) {
 
 			os::console_write ( out.get ( ), out.size ( ) );
 			stock::destroy ( made );
@@ -70,7 +72,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		made->authoring_host = &state.live->host;
 		made->authoring_plan = &state.plan;
 
-		if ( shot && !scene )
+		if ( shot && !scene && !state.at.game )
 			editing_demo ( state, *made );
 
 		int32_t ahead = option_number ( arguments, "--play-ticks", 0 );

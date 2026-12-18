@@ -17,7 +17,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 
 | Part | Shows and does |
 | --- | --- |
-| Bar | The scene's name; Play; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: Pause or Resume, Step when paused, and Stop |
+| Bar | The game's name with a project (Lathe without one) and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: Pause or Resume, Step when paused, and Stop |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents. A click selects |
 | Game view | The shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
 | Inspector | The selected entity's name and id, and each of its components with every field's value in a field, written as in scene files. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. Remove on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; Destroy entity runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
@@ -25,11 +25,33 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 
 Ctrl+Z and Ctrl+Y undo and redo when no field is being edited.
 
+## Projects
+
+```
+lathe --editor --project samples/ember/project/ember.project
+lathe --mcp --project samples/ember/project/ember.project
+```
+
+A project file (`src/workshop/project`) names a game and where its parts are. Each path is taken from the project file's own folder:
+
+```
+lathe project 1
+name "Ember"
+scene "ember.scene"
+module "../module"
+actions "../live/ember.actions"
+window 1280 720
+```
+
+`--project` opens the project's scene, builds its module and reads its action file, so the editor starts ready to edit, play and ship the game; `--scene`, `--module` and `--actions` still replace a part. The bar then shows the game's name and a Ship button, which runs `game_ship` with the scene as it is in the editor ([ship.md](ship.md)). The name must be a plain file name, since the shipped program is named after it, and `window` is the shipped game's starting size.
+
 ## Playing
 
 Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at 60 ticks a second. The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
 
-With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go. A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
+With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go.
+
+A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
 ## The journal
 
@@ -53,7 +75,7 @@ A change that cannot be made (an unknown entity, type or field, a value of the w
 
 ## Actions
 
-Every operation is an action, defined once in `src/workshop/actions`: a name (`entity_create`), a title, a sentence on what it does, a menu place, a default shortcut, finder keywords, what it needs (an open scene, a selection, play stopped), typed arguments, and a run function. Running one checks its needs and arguments, opens one journal step titled after the action and named after who ran it, runs it, and keeps the step only if it succeeded.
+Every operation is an action, defined once in `src/workshop/actions`: a name (`entity_create`), a title, a sentence on what it does, a menu place, a default shortcut, finder keywords, what it needs (an open scene, a selection, play stopped, an open project), typed arguments, and a run function. Running one checks its needs and arguments, opens one journal step titled after the action and named after who ran it, runs it, and keeps the step only if it succeeded.
 
 | Argument kind | Takes |
 | --- | --- |
@@ -75,7 +97,7 @@ The same definition is every door:
 | Finder | `actions_search ( registry, context, "undo", ready, found )` matches names, titles and keywords whatever the case, and with `ready` lists only what can run here |
 | Menu and shortcut | Carried by the definition for the shell |
 
-The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`.
+The built-in actions: `entity_create`, `entity_destroy`, `entity_move`, `component_add`, `component_remove`, `field_set`, `edit_undo`, `edit_redo`, `game_ship`. `game_ship` needs an open project and is not a step: it ships the scene as it is in the editor, saved or not ([ship.md](ship.md)).
 
 ```
 lathe do level.scene entity_create
@@ -104,4 +126,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `project_reads_and_resolves_paths`, `project_refuses_mistakes`, `project_ships_from_the_editor`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

@@ -59,9 +59,9 @@ lathe build game game.h game.cpp
 lathe do level.scene entity_create
 lathe tools
 lathe --mcp --scene level.scene
-lathe --editor --scene level.scene
-lathe ship Ember --scene ember.scene --module samples/ember/module
-lathe --run Ember.game --check 60
+lathe --editor --project samples/ember/project/ember.project
+lathe ship --project samples/ember/project/ember.project
+lathe --run build/ship/Ember/Ember.game --check 60
 lathe doctor
 lathe --version
 ```
@@ -80,13 +80,13 @@ The first sample game, written directly against the engine: gather sparks to kee
 
 ![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
 
-`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
+`lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Details are in [docs/manual/workshop.md](docs/manual/workshop.md).
 
 ## Shipping
 
 ![Ember shipped with lathe ship, drawn by the bundle's own program](docs/media/shipped.png)
 
-`lathe ship Ember --scene ember.scene --module samples/ember/module --actions samples/ember/live/ember.actions` builds the game code optimized and writes a folder holding `Ember.exe`, the module, the scene, the action file and `Ember.game`. That folder runs on its own: `Ember.exe` plays the game in a window through the same play code as the editor, and `Ember.exe --check 60` runs it without a window and prints its world hash. Details are in [docs/manual/ship.md](docs/manual/ship.md).
+`lathe ship --project samples/ember/project/ember.project`, or the Ship button in the editor, builds the game code optimized and writes a folder holding `Ember.exe`, the module, the scene, the action file and `Ember.game`. That folder runs on its own: `Ember.exe` plays the game in a window through the same play code as the editor, and `Ember.exe --check 60` runs it without a window and prints its world hash. Details are in [docs/manual/ship.md](docs/manual/ship.md).
 
 ## Docs
 

@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
 #include "ship/bundle/bundle.h"
+#include "workshop/project/project.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
@@ -16,11 +17,40 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 	const char* module = option_value ( arguments, "--module" );
 	const char* actions = option_value ( arguments, "--actions" );
 	const char* folder = option_value ( arguments, "--out" );
+	const char* path = option_value ( arguments, "--project" );
+	workshop::project game;
+	stock::text from_project [ 4 ];
 	ship::ship_request asked;
 
-	if ( !name || !scene || !module || !capture_size ( option_value ( arguments, "--window" ), asked.width, asked.height ) ) {
+	if ( path ) {
 
-		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH]\n" );
+		stock::text why;
+
+		if ( !workshop::project_open ( stock::text ( path ), game, why ) ) {
+
+			out.add ( why ).letter ( '\n' );
+			os::console_write ( out.get ( ), out.size ( ) );
+
+			return 1;
+
+		}
+
+		from_project [ 0 ] = game.name;
+		from_project [ 1 ] = workshop::project_path ( game, game.scene );
+		from_project [ 2 ] = workshop::project_path ( game, game.module );
+		from_project [ 3 ] = workshop::project_path ( game, game.actions );
+		name = name ? name : from_project [ 0 ].get ( );
+		scene = scene ? scene : from_project [ 1 ].get ( );
+		module = module ? module : from_project [ 2 ].get ( );
+		actions = actions ? actions : from_project [ 3 ].empty ( ) ? nullptr : from_project [ 3 ].get ( );
+		asked.width = game.width;
+		asked.height = game.height;
+
+	}
+
+	if ( !name || !scene || !module || ( option_value ( arguments, "--window" ) && !capture_size ( option_value ( arguments, "--window" ), asked.width, asked.height ) ) ) {
+
+		out.add ( "usage: lathe ship <name> --scene file --module folder [--actions file] [--out folder] [--window WxH]\n       lathe ship --project file [--out folder]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
 		return 2;

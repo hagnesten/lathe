@@ -69,6 +69,42 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 
 }
 
+bool program::doing_project ( doing_state& state, const stock::list < stock::text >& arguments, const char* scene, const char* actor, stock::writer& out ) {
+
+	const char* path = option_value ( arguments, "--project" );
+	const char* module = option_value ( arguments, "--module" );
+	stock::text scene_path;
+	stock::text module_path;
+
+	if ( path ) {
+
+		stock::text why;
+
+		if ( !workshop::project_open ( stock::text ( path ), state.opened, why ) ) {
+
+			out.add ( why ).letter ( '\n' );
+
+			return false;
+
+		}
+
+		scene_path = scene ? stock::text ( scene ) : workshop::project_path ( state.opened, state.opened.scene );
+		module_path = module ? stock::text ( module ) : workshop::project_path ( state.opened, state.opened.module );
+		scene = scene_path.get ( );
+		module = module_path.get ( );
+
+	}
+
+	if ( !doing_open ( state, scene, module, actor, out ) )
+		return false;
+
+	if ( path )
+		state.at.game = &state.opened;
+
+	return true;
+
+}
+
 bool program::doing_save ( doing_state& state, stock::text& why ) {
 
 	if ( !state.at.doc || state.file.empty ( ) || !workshop::journal_dirty ( state.doc ) )

@@ -891,7 +891,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17). `lathe ship` for Windows with the game's name, window size, scene, module and action file ([manual](manual/ship.md)); the ship view and other targets are missing | Partial | `ship_bundles_run_on_their_own`, `ship_manifests_read_back` |
+| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17). `lathe ship` for Windows from a project file with the game's name, window size, scene, module and action file, and the editor's Ship button ([manual](manual/ship.md)); the ship view and other targets are missing | Partial | `ship_bundles_run_on_their_own`, `ship_manifests_read_back`, `project_ships_from_the_editor` |
 | Windows | Windows player | Windows | Windows x64 and ARM64 (2, 6.17). Windows x64 games ship as a folder that runs on its own ([manual](manual/ship.md)); ARM64 is missing | Partial | `ship_bundles_run_on_their_own` |
 | Linux | Linux player | Linux | Linux x64 and ARM64 (2, 6.17) | Missing | |
 | Steam Deck | Linux player | Linux, Steam Deck | Steam Deck profile (11) | Missing | |

@@ -1,0 +1,168 @@
+#include "workshop/project/project.h"
+#include "ship/manifest/manifest.h"
+#include "code/build/driver/driver.h"
+#include "os/files/files/files.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::project_write ( const project& made, stock::lines_writer& out ) {
+
+	stock::lines_word ( out, "lathe" );
+	stock::lines_word ( out, "project" );
+	stock::lines_integer ( out, PROJECT_VERSION );
+	stock::lines_end ( out );
+	stock::lines_word ( out, "name" );
+	stock::lines_text ( out, made.name.get ( ), made.name.size ( ) );
+	stock::lines_end ( out );
+	stock::lines_word ( out, "scene" );
+	stock::lines_text ( out, made.scene.get ( ), made.scene.size ( ) );
+	stock::lines_end ( out );
+	stock::lines_word ( out, "module" );
+	stock::lines_text ( out, made.module.get ( ), made.module.size ( ) );
+	stock::lines_end ( out );
+
+	if ( !made.actions.empty ( ) ) {
+
+		stock::lines_word ( out, "actions" );
+		stock::lines_text ( out, made.actions.get ( ), made.actions.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
+	stock::lines_word ( out, "window" );
+	stock::lines_integer ( out, made.width );
+	stock::lines_integer ( out, made.height );
+	stock::lines_end ( out );
+
+}
+
+bool workshop::project_read ( const char* letters, int32_t size, project& out, stock::text& why ) {
+
+	stock::lines_document document;
+
+	out = project ( );
+
+	if ( !stock::lines_read ( letters, size, document ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.line ).add ( ": " ).add ( document.problem ).get ( ) );
+
+		return false;
+
+	}
+
+	const stock::lines_token* version = stock::lines_token_at ( document, 0, 2 );
+
+	if ( stock::lines_count ( document ) < 1 || !stock::lines_word_is ( document, 0, 0, "lathe" ) || !stock::lines_word_is ( document, 0, 1, "project" ) ) {
+
+		why = stock::text ( "line 1: not a Lathe project" );
+
+		return false;
+
+	}
+
+	if ( !version || version->kind != stock::lines_kind::NUMBER || version->integer != PROJECT_VERSION ) {
+
+		why = stock::text ( "line 1: a project of another version" );
+
+		return false;
+
+	}
+
+	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {
+
+		bool fine = true;
+
+		if ( stock::lines_word_is ( document, line, 0, "name" ) ) {
+
+			fine = ship::manifest_text ( document, line, out.name ) && ship::manifest_file_name ( out.name );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "scene" ) ) {
+
+			fine = ship::manifest_text ( document, line, out.scene ) && !out.scene.empty ( );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "module" ) ) {
+
+			fine = ship::manifest_text ( document, line, out.module ) && !out.module.empty ( );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "actions" ) ) {
+
+			fine = ship::manifest_text ( document, line, out.actions );
+
+		} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
+
+			const stock::lines_token* wide = stock::lines_token_at ( document, line, 1 );
+			const stock::lines_token* tall = stock::lines_token_at ( document, line, 2 );
+
+			fine = wide && tall && wide->whole && tall->whole && wide->integer >= MANIFEST_SMALLEST && tall->integer >= MANIFEST_SMALLEST && wide->integer <= MANIFEST_LARGEST && tall->integer <= MANIFEST_LARGEST;
+
+			if ( fine ) {
+
+				out.width = static_cast < int32_t > ( wide->integer );
+				out.height = static_cast < int32_t > ( tall->integer );
+
+			}
+
+		} else {
+
+			fine = false;
+
+		}
+
+		if ( !fine ) {
+
+			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module or actions with a path, or window with a width and height" ).get ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	if ( out.name.empty ( ) || out.scene.empty ( ) || out.module.empty ( ) ) {
+
+		why = stock::text ( "a project names its game, its scene and its module" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+bool workshop::project_open ( const stock::text& path, project& out, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	stock::text problem;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot read the project " ).add ( path ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( !project_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, problem ) ) {
+
+		why = stock::text ( stock::writer ( ).add ( path ).add ( ", " ).add ( problem ).get ( ) );
+
+		return false;
+
+	}
+
+	out.file = code::build_absolute ( path );
+	out.folder = stock::path_parent ( out.file );
+
+	return true;
+
+}
+
+stock::text workshop::project_path ( const project& made, const stock::text& relative ) {
+
+	if ( relative.empty ( ) || stock::path_is_absolute ( relative ) )
+		return relative;
+
+	return stock::path_join ( made.folder, relative );
+
+}

@@ -5,10 +5,12 @@
 #include "stock/strings/text/text.h"
 #include "stock/formats/json/json.h"
 #include "workshop/journal/journal.h"
+#include "workshop/project/project.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
 #define ACTION_NEEDS_SELECTION 0x02u
 #define ACTION_NEEDS_STOPPED 0x04u
+#define ACTION_NEEDS_PROJECT 0x08u
 #define ACTION_TOOL_PREFIX "lathe_"
 #define ACTION_FOUND_MOST 32
 
@@ -53,6 +55,7 @@ namespace workshop {
 		stock::list < uint64_t > selection;
 		bool playing = false;
 		stock::text actor;
+		const project* game = nullptr;
 
 	};
 

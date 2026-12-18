@@ -41,6 +41,7 @@
 #include "tests/picture_tests/picture_tests.h"
 #include "tests/png_tests/png_tests.h"
 #include "tests/printing_tests/printing_tests.h"
+#include "tests/project_tests/project_tests.h"
 #include "tests/raster_tests/raster_tests.h"
 #include "tests/reading_tests/reading_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
@@ -116,6 +117,7 @@ void tests::areas_add ( suite& into ) {
 	picture_tests ( into );
 	png_tests ( into );
 	printing_tests ( into );
+	project_tests ( into );
 	raster_tests ( into );
 	reading_tests ( into );
 	reflect_tokens_tests ( into );
