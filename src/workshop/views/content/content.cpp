@@ -110,7 +110,11 @@ void workshop::views_content ( shell& made ) {
 		if ( !filter.empty ( ) && !stock::contains_folded ( one.name.get ( ), filter.get ( ) ) )
 			continue;
 
+		int32_t place = ui.nodes.count ( );
 		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
+
+		if ( place + 1 < ui.nodes.count ( ) && ui.nodes [ place + 1 ].kind == gui::node_kind::ICON )
+			views_content_tint ( ui, place + 1, one.path, one.kind );
 
 		shown++;
 
@@ -219,6 +223,8 @@ stock::text workshop::views_content_folders ( shell& made ) {
 		int32_t done = gui::tree_row ( ui, one.name.get ( ), one.folder ? gui::glyph::FOLDER : views_content_glyph ( one.kind ), one.depth, fold, picked, i );
 		bool twice = started && ui.pointer.twice && at < ui.nodes.count ( ) && ui.nodes [ at ].hovered;
 
+		views_content_tint ( ui, at, one.path, one.folder ? listing_kind::FOLDER : one.kind );
+
 		if ( done == TREE_PICKED && one.folder ) {
 
 			made.content_folder = one.path;
@@ -299,6 +305,91 @@ void workshop::views_content_details ( shell& made ) {
 	gui::grow ( ui, path, 1.0f );
 	gui::keep_end ( ui, path );
 	gui::end ( ui );
+
+}
+
+bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, gui::glyph& shape, float* color ) {
+
+	const float folder [ 3 ] = { 0.84f, 0.69f, 0.36f };
+	const float source [ 3 ] = { 0.36f, 0.58f, 0.96f };
+	const float header [ 3 ] = { 0.66f, 0.47f, 0.92f };
+	const float shader [ 3 ] = { 0.33f, 0.76f, 0.55f };
+	const float scene [ 3 ] = { 0.95f, 0.6f, 0.27f };
+	const float picture [ 3 ] = { 0.25f, 0.72f, 0.77f };
+	const float sound [ 3 ] = { 0.91f, 0.47f, 0.62f };
+	const float* tint = nullptr;
+
+	shape = views_content_glyph ( kind );
+
+	if ( kind == listing_kind::FOLDER ) {
+
+		tint = folder;
+
+	} else if ( kind == listing_kind::CODE && ( path.ends ( ".h" ) || path.ends ( ".hpp" ) ) ) {
+
+		shape = gui::glyph::HEADER;
+		tint = header;
+
+	} else if ( kind == listing_kind::CODE && path.ends ( ".shade" ) ) {
+
+		shape = gui::glyph::SHADER;
+		tint = shader;
+
+	} else if ( kind == listing_kind::CODE ) {
+
+		shape = gui::glyph::SOURCE;
+		tint = source;
+
+	} else if ( kind == listing_kind::SCENE || kind == listing_kind::PATTERN ) {
+
+		tint = scene;
+
+	} else if ( kind == listing_kind::PICTURE ) {
+
+		tint = picture;
+
+	} else if ( kind == listing_kind::SOUND ) {
+
+		tint = sound;
+
+	} else if ( kind == listing_kind::PROJECT || kind == listing_kind::GAME ) {
+
+		tint = source;
+
+	} else if ( kind == listing_kind::OTHER && ( path.ends ( ".md" ) || path.ends ( ".txt" ) || path.ends ( ".lines" ) || path.ends ( ".json" ) ) ) {
+
+		shape = gui::glyph::TEXT_FILE;
+
+	}
+
+	if ( !tint )
+		return false;
+
+	color [ 0 ] = tint [ 0 ];
+	color [ 1 ] = tint [ 1 ];
+	color [ 2 ] = tint [ 2 ];
+	color [ 3 ] = 1.0f;
+
+	return true;
+
+}
+
+void workshop::views_content_tint ( gui::context& ui, int32_t at, const stock::text& path, listing_kind kind ) {
+
+	gui::glyph shape = gui::glyph::FILE;
+	float color [ 4 ] = { };
+	bool tinted = views_content_mark ( path, kind, shape, color );
+
+	if ( at < 0 || at >= ui.nodes.count ( ) )
+		return;
+
+	gui::node& one = ui.nodes [ at ];
+
+	one.shape = shape;
+	one.tinted = tinted;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		one.color [ i ] = color [ i ];
 
 }
 

@@ -23,4 +23,8 @@ namespace workshop {
 
 	gui::glyph views_content_glyph ( listing_kind kind );
 
+	bool views_content_mark ( const stock::text& path, listing_kind kind, gui::glyph& shape, float* color );
+
+	void views_content_tint ( gui::context& ui, int32_t at, const stock::text& path, listing_kind kind );
+
 }

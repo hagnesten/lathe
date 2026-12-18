@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "graphics/canvas/canvas.h"
 #include "gui/nodes/nodes.h"
+#include "fonts/text/layout/layout.h"
 
 #define PAINT_DOTS "..."
 #define PAINT_MARK 2.0f
@@ -35,5 +36,7 @@ namespace gui {
 	void paint_back ( const theme& look, const node& one, tone rest, graphics::canvas& paint );
 
 	float paint_ease ( float amount );
+
+	float paint_text_top ( const context& ui, float size, float top, float height, const fonts::text_layout& made );
 
 }

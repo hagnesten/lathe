@@ -20,7 +20,10 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	state.live = stock::create < code::live_session > ( stock::memory_tag::CODE );
 	world::world_start ( *state.game );
 	world::scenes_start ( state.set, static_cast < uint64_t > ( os::clock_now ( ) ) );
-	workshop::actions_builtin ( state.registry );
+
+	if ( state.registry.actions.empty ( ) )
+		workshop::actions_builtin ( state.registry );
+
 	state.at.actor = stock::text ( actor ? actor : "" );
 
 	code::live_start ( *state.live, *state.game, state.plan );

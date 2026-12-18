@@ -89,6 +89,14 @@ namespace workshop {
 		stock::text tip;
 		bool ready = false;
 		bool asks = false;
+		gui::glyph shape = gui::glyph::BLANK;
+
+	};
+
+	struct action_mark {
+
+		const char* name = "";
+		gui::glyph shape = gui::glyph::BLANK;
 
 	};
 
@@ -156,6 +164,7 @@ namespace workshop {
 		int32_t window_wanted = 0;
 		stock::list < int32_t > caption_nodes;
 		float zoom = 1.0f;
+		float dpi = 1.0f;
 		play::play_state play;
 		stock::list < code::module_entry > modules;
 		code::module_host* authoring_host = nullptr;
@@ -268,6 +277,8 @@ namespace workshop {
 
 	void shell_theme_apply ( shell& made );
 
+	float shell_scale ( const shell& made );
+
 	bool shell_caption_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool closing );
 
 	bool shell_button ( shell& made, const char* words, const char* action );
@@ -287,6 +298,8 @@ namespace workshop {
 	void shell_menu_names ( const shell& made, stock::list < stock::text >& out );
 
 	void shell_menu_entries ( const shell& made, const stock::text& top, stock::list < menu_entry >& out );
+
+	gui::glyph shell_action_glyph ( const stock::text& name, const stock::text& choice );
 
 	void shell_menu_titles ( shell& made );
 

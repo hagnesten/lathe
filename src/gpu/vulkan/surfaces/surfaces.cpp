@@ -59,20 +59,20 @@ bool gpu::vulkan_chain_build ( vulkan_device_state& state, vulkan_surface_object
 			score = 3;
 			which = format::RGB10A2_UNORM;
 
-		} else if ( formats [ i ].format == VULKAN_FORMAT_B8G8R8A8_SRGB && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
+		} else if ( formats [ i ].format == VULKAN_FORMAT_B8G8R8A8_UNORM && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
 
 			score = 2;
+			which = format::BGRA8_UNORM;
+
+		} else if ( formats [ i ].format == VULKAN_FORMAT_B8G8R8A8_SRGB && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
+
+			score = 1;
 			which = format::BGRA8_SRGB;
 
 		} else if ( formats [ i ].format == VULKAN_FORMAT_R8G8B8A8_SRGB && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
 
-			score = 1;
-			which = format::RGBA8_SRGB;
-
-		} else if ( formats [ i ].format == VULKAN_FORMAT_B8G8R8A8_UNORM && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
-
 			score = 0;
-			which = format::BGRA8_UNORM;
+			which = format::RGBA8_SRGB;
 
 		}
 

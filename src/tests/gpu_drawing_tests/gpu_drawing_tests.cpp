@@ -280,7 +280,7 @@ void tests::gpu_surface_presents_frames_to_a_hidden_window ( check& report ) {
 
 	report.expect ( screen.value != 0, "a surface is made for the window" );
 	report.expect ( gpu::surface_width ( on, screen ) == 320 && gpu::surface_height ( on, screen ) == 200, "at the window's size" );
-	report.expect ( gpu::format_about ( gpu::surface_format ( on, screen ) ).number == gpu::format_number::SRGB, "in an sRGB format" );
+	report.expect ( gpu::surface_format ( on, screen ) == gpu::format::BGRA8_UNORM || gpu::format_about ( gpu::surface_format ( on, screen ) ).number == gpu::format_number::SRGB, "in a format that shows the canvas's colors as written, plain BGRA when the device has it" );
 
 	gpu_triangle_kit kit;
 	int32_t presented = 0;

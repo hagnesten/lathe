@@ -1,0 +1,127 @@
+#include "tests/feeding_tests/feeding_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "program/feeding/feeding.h"
+#include "program/editing/editing.h"
+#include "workshop/views/content/content.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void tests::feeding_reads_steps_and_refuses_mistakes ( check& report ) {
+
+	stock::text root;
+	stock::list < program::feed_step > steps;
+	stock::text why;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-feeding", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text good = stock::path_join ( root, "good.lines" );
+	stock::text bad = stock::path_join ( root, "bad.lines" );
+	const char* written = "lathe feed 1\nat 3 click 120 40\nat 5 type \"Spark run\"\nat 6 key Ctrl+S\nat 7 wheel 10 20 -2\nat 8 press 5 6 right\nat 9 grab \"out.png\"\nat 9 probe\n";
+	const char* broken = "lathe feed 1\nat 3 jump 1 2\n";
+
+	os::file_replace ( good, written, stock::length ( written ) );
+	os::file_replace ( bad, broken, stock::length ( broken ) );
+
+	bool read = program::feeding_read ( good, steps, why );
+
+	report.expect ( read && steps.count ( ) == 7, why.empty ( ) ? "a feed is read one step a line" : why.get ( ) );
+
+	if ( read && steps.count ( ) == 7 ) {
+
+		report.expect ( steps [ 0 ].frame == 3 && steps [ 0 ].kind == FEEDING_CLICK && steps [ 0 ].x == 120 && steps [ 0 ].y == 40, "with its frame, what it does and where" );
+		report.expect ( steps [ 1 ].kind == FEEDING_TYPE && steps [ 1 ].words == "Spark run", "quoted words keep their spaces" );
+		report.expect ( steps [ 2 ].kind == FEEDING_KEY && steps [ 2 ].pressed == os::key::S && ( steps [ 2 ].modifiers & WINDOW_MODIFIER_CONTROL ) != 0, "keys carry Ctrl, Shift and Alt" );
+		report.expect ( steps [ 3 ].kind == FEEDING_WHEEL && steps [ 3 ].amount == -2.0f && steps [ 4 ].button == os::mouse_button::RIGHT, "wheels turn and buttons can be the right one" );
+		report.expect ( steps [ 5 ].kind == FEEDING_GRAB && steps [ 6 ].kind == FEEDING_PROBE, "grabs and probes look at the window" );
+
+	}
+
+	report.expect ( !program::feeding_read ( bad, steps, why ) && why.find ( ":2:" ) >= 0, "an unknown step is refused at its line" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::feeding_keeps_a_click_inside_one_batch ( check& report ) {
+
+	gui::pointer_state pointer;
+	program::editing_buttons buttons;
+	os::event down;
+	os::event up;
+
+	down.kind = os::event_kind::MOUSE_DOWN;
+	up.kind = os::event_kind::MOUSE_UP;
+	program::editing_button ( pointer, buttons, down );
+	program::editing_button ( pointer, buttons, up );
+	report.expect ( pointer.down, "a press and its release in one batch keep the button down for one frame" );
+	program::editing_settle ( pointer, buttons );
+	report.expect ( !pointer.down, "and let it go after that frame, so the click lands" );
+
+	program::editing_button ( pointer, buttons, down );
+	program::editing_settle ( pointer, buttons );
+	program::editing_button ( pointer, buttons, up );
+	report.expect ( !pointer.down, "a release in a later batch lets go at once" );
+
+	down.button = os::mouse_button::RIGHT;
+	up.button = os::mouse_button::RIGHT;
+	program::editing_settle ( pointer, buttons );
+	program::editing_button ( pointer, buttons, down );
+	program::editing_button ( pointer, buttons, up );
+	report.expect ( pointer.panning && pointer.right, "the right button is kept the same way" );
+	program::editing_settle ( pointer, buttons );
+	report.expect ( !pointer.panning && !pointer.right, "and let go after the frame" );
+
+}
+
+void tests::feeding_menus_and_files_carry_icons ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::list < workshop::menu_entry > entries;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	workshop::shell_menu_entries ( made, stock::text ( "Entity" ), entries );
+
+	bool created = false;
+	bool cube = false;
+	bool camera = false;
+
+	for ( const workshop::menu_entry& one : entries ) {
+
+		created = created || ( one.words == "Create entity" && one.shape == gui::glyph::ADD );
+		cube = cube || ( one.words.find ( "Cube" ) >= 0 && one.shape == gui::glyph::BOX );
+		camera = camera || ( one.words.find ( "Camera" ) >= 0 && one.shape == gui::glyph::CAMERA );
+
+	}
+
+	report.expect ( created && cube && camera, "menu entries carry an icon for their action or choice" );
+	report.expect ( workshop::shell_action_glyph ( stock::text ( "view_show" ), stock::text ( "console" ) ) == gui::glyph::CONSOLE && workshop::shell_action_glyph ( stock::text ( "field_set" ), stock::text ( ) ) == gui::glyph::BLANK, "a view's entry shows the view's icon and an action without one keeps the room blank" );
+
+	gui::glyph shape = gui::glyph::FILE;
+	float source [ 4 ] = { };
+	float header [ 4 ] = { };
+
+	report.expect ( workshop::views_content_mark ( stock::text ( "rules.cpp" ), workshop::listing_kind::CODE, shape, source ) && shape == gui::glyph::SOURCE, "a source file has its own mark" );
+	report.expect ( workshop::views_content_mark ( stock::text ( "rules.h" ), workshop::listing_kind::CODE, shape, header ) && shape == gui::glyph::HEADER && header [ 0 ] != source [ 0 ], "a header has another, in another color" );
+	report.expect ( workshop::views_content_mark ( stock::text ( "look.shade" ), workshop::listing_kind::CODE, shape, header ) && shape == gui::glyph::SHADER, "and a shader another" );
+
+}
+
+void tests::feeding_tests ( suite& into ) {
+
+	into.add ( "feeding_keeps_a_click_inside_one_batch", feeding_keeps_a_click_inside_one_batch );
+	into.add ( "feeding_menus_and_files_carry_icons", feeding_menus_and_files_carry_icons );
+	into.add ( "feeding_reads_steps_and_refuses_mistakes", feeding_reads_steps_and_refuses_mistakes );
+
+}

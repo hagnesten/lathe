@@ -430,6 +430,12 @@ void workshop::shell_show ( shell& made, dock_view view ) {
 
 }
 
+float workshop::shell_scale ( const shell& made ) {
+
+	return made.zoom * ( made.dpi > 0.0f ? made.dpi : 1.0f );
+
+}
+
 void workshop::shell_theme_apply ( shell& made ) {
 
 	bool dark = made.theme_mode == ARRANGING_THEME_DARK || ( made.theme_mode == ARRANGING_THEME_SYSTEM && !made.system_light );
@@ -786,6 +792,46 @@ void workshop::shell_menu_names ( const shell& made, stock::list < stock::text >
 
 }
 
+gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::text& choice ) {
+
+	const action_mark actions [ ] = {
+		{ "entity_create", gui::glyph::ADD }, { "entity_destroy", gui::glyph::REMOVE }, { "entity_move", gui::glyph::HIERARCHY }, { "entity_rename", gui::glyph::RENAME },
+		{ "component_add", gui::glyph::ADD }, { "component_remove", gui::glyph::REMOVE }, { "edit_undo", gui::glyph::UNDO }, { "edit_redo", gui::glyph::REDO },
+		{ "finder_open", gui::glyph::SEARCH }, { "shortcut_set", gui::glyph::KEYS }, { "shortcut_reset", gui::glyph::KEYS }, { "tool_move", gui::glyph::MOVE },
+		{ "tool_turn", gui::glyph::TURN }, { "tool_size", gui::glyph::SIZE }, { "view_frame", gui::glyph::ZOOM }, { "play_start", gui::glyph::PLAY },
+		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
+		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
+		{ "game_ship", gui::glyph::SHIP }, { "code_open", gui::glyph::CODE }, { "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
+		{ "scene_open", gui::glyph::SCENE }, { "workspace_use", gui::glyph::LIST }, { "workspace_save", gui::glyph::SAVE }, { "zoom_in", gui::glyph::ZOOM },
+		{ "zoom_out", gui::glyph::ZOOM_OUT }, { "zoom_reset", gui::glyph::SEARCH }, { "window_minimize", gui::glyph::MINIMIZE }, { "window_maximize", gui::glyph::MAXIMIZE },
+		{ "window_close", gui::glyph::CLOSE_WINDOW }
+	};
+	const action_mark choices [ ] = {
+		{ "cube", gui::glyph::BOX }, { "sphere", gui::glyph::SPHERE }, { "plane", gui::glyph::PLANE }, { "cylinder", gui::glyph::CYLINDER }, { "cone", gui::glyph::CONE },
+		{ "camera", gui::glyph::CAMERA }, { "light", gui::glyph::LIGHT }, { "system", gui::glyph::SETTINGS }, { "dark", gui::glyph::MOON }, { "light", gui::glyph::LIGHT }
+	};
+
+	if ( name == "view_show" || name == "view_close" || name == "view_move" ) {
+
+		int32_t view = dock_view_find ( choice.get ( ) );
+
+		return view >= 0 ? shell_view_glyph ( view ) : gui::glyph::BLANK;
+
+	}
+
+	if ( !choice.empty ( ) )
+		for ( const action_mark& one : choices )
+			if ( choice == one.name )
+				return one.shape;
+
+	for ( const action_mark& one : actions )
+		if ( name == one.name )
+			return one.shape;
+
+	return gui::glyph::BLANK;
+
+}
+
 void workshop::shell_menu_entries ( const shell& made, const stock::text& top, stock::list < menu_entry >& out ) {
 
 	out.clear ( );
@@ -849,6 +895,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 				entry.line = stock::text ( stock::writer ( ).add ( line.get ( ) ).letter ( ' ' ).add ( choice->name ).letter ( '=' ).add ( value ).get ( ) );
 				entry.tip = one.description;
 				entry.ready = ready;
+				entry.shape = shell_action_glyph ( one.name, value );
 				out.push ( entry );
 
 			}
@@ -865,6 +912,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.asks = open > 0;
 		entry.ready = ready;
 		entry.tip = one.description;
+		entry.shape = shell_action_glyph ( one.name, stock::text ( ) );
 		out.push ( entry );
 
 	}
@@ -941,6 +989,7 @@ void workshop::shell_menu_drop ( shell& made ) {
 		if ( gui::menu_item ( ui, entries [ i ].words.get ( ), entries [ i ].words.get ( ), entries [ i ].keys.get ( ), entries [ i ].ready, i ) )
 			picked = i;
 
+		gui::with_icon ( ui, at, entries [ i ].shape );
 		gui::tip ( ui, at, entries [ i ].tip.get ( ) );
 
 	}

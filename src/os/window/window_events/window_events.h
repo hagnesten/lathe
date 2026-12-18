@@ -82,6 +82,7 @@ namespace os {
 		int32_t text_size = 0;
 		int32_t count = 0;
 		int32_t caret = 0;
+		bool fed = false;
 
 	};
 

@@ -88,7 +88,18 @@ namespace gui {
 		MINIMIZE,
 		MAXIMIZE,
 		RESTORE,
-		CLOSE_WINDOW
+		CLOSE_WINDOW,
+		BLANK,
+		RENAME,
+		PLANE,
+		CYLINDER,
+		CONE,
+		ZOOM_OUT,
+		MOON,
+		SOURCE,
+		HEADER,
+		SHADER,
+		TEXT_FILE
 
 	};
 
@@ -182,6 +193,7 @@ namespace gui {
 		bool square = false;
 		float icon_size = 0.0f;
 		bool bar_room = false;
+		bool tinted = false;
 
 	};
 

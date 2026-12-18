@@ -80,11 +80,14 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( start ) {
 
+		if ( state.registry.actions.empty ( ) )
+			workshop::actions_builtin ( state.registry );
+
 		workshop::shell_start ( *made, nullptr, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
 		editing_theme ( *made, arguments, shot != nullptr );
 		editing_start_page ( *made );
 		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
@@ -190,7 +193,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else {
 
@@ -317,6 +320,59 @@ void program::editing_set ( workshop::shell& made, uint64_t id, const char* fiel
 
 }
 
+void program::editing_button ( gui::pointer_state& pointer, editing_buttons& buttons, const os::event& got ) {
+
+	bool pressed = got.kind == os::event_kind::MOUSE_DOWN;
+	bool released = got.kind == os::event_kind::MOUSE_UP;
+	bool side = got.button == os::mouse_button::RIGHT || got.button == os::mouse_button::MIDDLE;
+
+	if ( got.button == os::mouse_button::LEFT && pressed ) {
+
+		pointer.down = true;
+		buttons.left_fresh = true;
+
+	} else if ( got.button == os::mouse_button::LEFT && released ) {
+
+		if ( buttons.left_fresh )
+			buttons.left_late = true;
+		else
+			pointer.down = false;
+
+	} else if ( side && pressed ) {
+
+		pointer.panning = true;
+		pointer.right = got.button == os::mouse_button::RIGHT || pointer.right;
+		buttons.pan_fresh = true;
+
+	} else if ( side && released && buttons.pan_fresh ) {
+
+		buttons.pan_late = true;
+		buttons.right_late = buttons.right_late || got.button == os::mouse_button::RIGHT;
+
+	} else if ( side && released ) {
+
+		pointer.panning = false;
+		pointer.right = got.button == os::mouse_button::RIGHT ? false : pointer.right;
+
+	}
+
+}
+
+void program::editing_settle ( gui::pointer_state& pointer, editing_buttons& buttons ) {
+
+	if ( buttons.left_late )
+		pointer.down = false;
+
+	if ( buttons.pan_late )
+		pointer.panning = false;
+
+	if ( buttons.right_late )
+		pointer.right = false;
+
+	buttons = editing_buttons ( );
+
+}
+
 void program::editing_theme ( workshop::shell& made, const stock::list < stock::text >& arguments, bool shot ) {
 
 	stock::text path;
@@ -391,14 +447,16 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 		const gui::node& one = made.ui.nodes [ at ];
 
-		holes.push ( static_cast < int32_t > ( stock::floor ( one.x * made.zoom ) ) );
-		holes.push ( static_cast < int32_t > ( stock::floor ( one.y * made.zoom ) ) );
-		holes.push ( static_cast < int32_t > ( stock::ceil ( one.width * made.zoom ) ) );
-		holes.push ( static_cast < int32_t > ( stock::ceil ( one.height * made.zoom ) ) );
+		float scale = workshop::shell_scale ( made );
+
+		holes.push ( static_cast < int32_t > ( stock::floor ( one.x * scale ) ) );
+		holes.push ( static_cast < int32_t > ( stock::floor ( one.y * scale ) ) );
+		holes.push ( static_cast < int32_t > ( stock::ceil ( one.width * scale ) ) );
+		holes.push ( static_cast < int32_t > ( stock::ceil ( one.height * scale ) ) );
 
 	}
 
-	os::window_caption ( shown, static_cast < int32_t > ( stock::round ( SHELL_MENU_HEIGHT * made.zoom ) ), holes.data ( ), holes.count ( ) / 4 );
+	os::window_caption ( shown, static_cast < int32_t > ( stock::round ( SHELL_MENU_HEIGHT * workshop::shell_scale ( made ) ) ), holes.data ( ), holes.count ( ) / 4 );
 
 	if ( made.window_wanted == ARRANGING_WINDOW_MINIMIZE )
 		os::window_minimize ( shown );
@@ -581,7 +639,8 @@ bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
-	const float scale [ 6 ] = { made.zoom, 0.0f, 0.0f, made.zoom, 0.0f, 0.0f };
+	float factor = workshop::shell_scale ( made );
+	const float scale [ 6 ] = { factor, 0.0f, 0.0f, factor, 0.0f, 0.0f };
 
 	graphics::canvas_transform_push ( paint, scale );
 	gui::paint_all ( made.ui, paint );
@@ -653,7 +712,46 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 }
 
-int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames ) {
+void program::editing_probe ( const workshop::shell& made, int64_t frame ) {
+
+	const gui::pointer_state& pointer = made.ui.pointer;
+	stock::writer said;
+
+	said.add ( "frame " ).number ( frame ).add ( ": pointer " ).fixed ( pointer.x, 1 ).letter ( ' ' ).fixed ( pointer.y, 1 ).add ( pointer.inside ? " inside" : " outside" ).add ( pointer.down ? " down" : "" ).add ( ", focus " ).natural ( made.ui.focus ).add ( ", status \"" ).add ( made.status ).add ( "\"" );
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.hovered || one.pressed || one.focused )
+			said.add ( "\n  " ).add ( one.hovered ? "hovered " : "" ).add ( one.pressed ? "pressed " : "" ).add ( one.focused ? "focused " : "" ).add ( "\"" ).add ( one.words ).add ( "\" glow " ).fixed ( one.glow, 2 ).add ( " at " ).fixed ( one.x, 0 ).letter ( ',' ).fixed ( one.y, 0 ).letter ( ' ' ).fixed ( one.width, 0 ).letter ( 'x' ).fixed ( one.height, 0 );
+
+	said.letter ( '\n' );
+	os::console_write ( said.get ( ), said.size ( ) );
+
+}
+
+bool program::editing_grab ( workshop::shell& made, gpu::device on, int32_t width, int32_t height, const stock::text& path ) {
+
+	editing_picture picture;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	stock::writer said;
+	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+
+	picture.made = &made;
+
+	bool fine = width > 0 && height > 0 && graphics::offscreen_draw ( on, width, height, clear, editing_fill, &picture, pixels, why ) && capture_save ( path.get ( ), width, height, pixels );
+
+	if ( fine )
+		said.add ( "grabbed " ).add ( path ).add ( ", " ).number ( width ).letter ( 'x' ).number ( height ).letter ( '\n' );
+	else
+		said.add ( "the grab failed: " ).add ( why ).letter ( '\n' );
+
+	os::console_write ( said.get ( ), said.size ( ) );
+
+	return fine;
+
+}
+
+int32_t program::editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path ) {
 
 	stock::text why;
 	gpu::device_options wanted;
@@ -713,14 +811,39 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	float zoom_wheel = 0.0f;
 	float pressed_x = 0.0f;
 	float pressed_y = 0.0f;
+	editing_buttons buttons;
+	stock::list < feed_step > feed;
+	int32_t feed_x = 0;
+	int32_t feed_y = 0;
+	int32_t last_width = 0;
+	int32_t last_height = 0;
+
+	made.dpi = shown ? shown->scale : 1.0f;
+
+	if ( feed_path && !feeding_read ( stock::text ( feed_path ), feed, why ) ) {
+
+		stock::writer said;
+
+		said.add ( why ).letter ( '\n' );
+		os::console_write ( said.get ( ), said.size ( ) );
+		quit = true;
+
+	}
 
 	while ( !quit ) {
+
+		for ( const feed_step& step : feed )
+			if ( step.frame == drawn && step.kind != FEEDING_GRAB )
+				feeding_push ( shown, step, feed_x, feed_y );
 
 		os::window_pump ( );
 
 		os::event got;
 
 		while ( os::event_next ( got ) ) {
+
+			if ( !feed.empty ( ) && !got.fed && feeding_input ( got ) )
+				continue;
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
@@ -729,6 +852,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			} else if ( got.kind == os::event_kind::APPEARANCE_CHANGED ) {
 
 				made.system_light = os::appearance_light ( );
+
+			} else if ( got.kind == os::event_kind::DPI_CHANGED || got.kind == os::event_kind::MONITOR_CHANGED ) {
+
+				made.dpi = got.scale > 0.0f ? got.scale : made.dpi;
 
 			} else if ( got.kind == os::event_kind::MOUSE_MOVED || got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP ) {
 
@@ -747,13 +874,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 				}
 
-				if ( got.button == os::mouse_button::LEFT && got.kind != os::event_kind::MOUSE_MOVED )
-					pointer.down = got.kind == os::event_kind::MOUSE_DOWN;
-				else if ( ( got.button == os::mouse_button::RIGHT || got.button == os::mouse_button::MIDDLE ) && got.kind != os::event_kind::MOUSE_MOVED )
-					pointer.panning = got.kind == os::event_kind::MOUSE_DOWN;
-
-				if ( got.button == os::mouse_button::RIGHT && got.kind != os::event_kind::MOUSE_MOVED )
-					pointer.right = got.kind == os::event_kind::MOUSE_DOWN;
+				editing_button ( pointer, buttons, got );
 
 			} else if ( got.kind == os::event_kind::MOUSE_WHEEL ) {
 
@@ -780,7 +901,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			} else if ( got.kind == os::event_kind::KEY_DOWN ) {
 
-				bool control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
+				bool control = ( got.modifiers & WINDOW_MODIFIER_CONTROL ) != 0 || os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
 				gui::keyboard_state& keys = made.ui.keys;
 
 				keys.backspace = keys.backspace || got.pressed == os::key::BACKSPACE;
@@ -802,10 +923,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 					if ( control )
 						chord.add ( "Ctrl+" );
 
-					if ( os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT ) )
+					if ( ( got.modifiers & WINDOW_MODIFIER_SHIFT ) != 0 || os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT ) )
 						chord.add ( "Shift+" );
 
-					if ( os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT ) )
+					if ( ( got.modifiers & WINDOW_MODIFIER_ALT ) != 0 || os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT ) )
 						chord.add ( "Alt+" );
 
 					chord.add ( os::key_name ( got.pressed ) );
@@ -886,6 +1007,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( image.value != 0 ) {
 
 			int32_t width = gpu::surface_width ( on, screen );
+
+			last_width = width;
+			last_height = gpu::surface_height ( on, screen );
 			int32_t height = gpu::surface_height ( on, screen );
 			gpu::commands list = gpu::commands_begin ( on );
 			gpu::pass_desc pass;
@@ -895,7 +1019,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pointer.alt = os::key_down ( shown, os::key::ALT_LEFT ) || os::key_down ( shown, os::key::ALT_RIGHT );
 			pointer.shift = os::key_down ( shown, os::key::SHIFT_LEFT ) || os::key_down ( shown, os::key::SHIFT_RIGHT );
 			pointer.letters = 0;
-			pointer.time = static_cast < double > ( now ) / 1.0e9;
+			pointer.time = feed.empty ( ) ? static_cast < double > ( now ) / 1.0e9 : 1.0 + static_cast < double > ( drawn ) / 60.0;
 
 			for ( int32_t letter = 0; letter < 26 && made.ui.focus == 0 && !made.captured; letter++ )
 				if ( os::key_down ( shown, static_cast < os::key > ( static_cast < int32_t > ( os::key::A ) + letter ) ) )
@@ -903,11 +1027,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			gui::pointer_state seen = pointer;
 
-			seen.x = pointer.x / made.zoom;
-			seen.y = pointer.y / made.zoom;
-			workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, seen );
+			seen.x = pointer.x / workshop::shell_scale ( made );
+			seen.y = pointer.y / workshop::shell_scale ( made );
+			workshop::shell_frame ( made, static_cast < float > ( width ) / workshop::shell_scale ( made ), static_cast < float > ( height ) / workshop::shell_scale ( made ), seen );
 			pointer.wheel = 0.0f;
 			pointer.twice = false;
+			editing_settle ( pointer, buttons );
 			editing_chrome ( made, shown, quit );
 
 			if ( made.dark != framed_dark ) {
@@ -954,6 +1079,17 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		}
 
 		gpu::frame_end ( on );
+
+		for ( const feed_step& step : feed ) {
+
+			if ( step.frame == drawn && step.kind == FEEDING_GRAB )
+				editing_grab ( made, on, last_width, last_height, step.words );
+
+			if ( step.frame == drawn && step.kind == FEEDING_PROBE )
+				editing_probe ( made, drawn );
+
+		}
+
 		drawn++;
 
 		stock::text saved;

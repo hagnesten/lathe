@@ -16,6 +16,7 @@
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/ember_tests/ember_tests.h"
 #include "tests/ember_live_tests/ember_live_tests.h"
+#include "tests/feeding_tests/feeding_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/generator_tests/generator_tests.h"
@@ -103,6 +104,7 @@ void tests::areas_add ( suite& into ) {
 	editing_tests ( into );
 	ember_tests ( into );
 	ember_live_tests ( into );
+	feeding_tests ( into );
 	files_tests ( into );
 	font_file_tests ( into );
 	generator_tests ( into );

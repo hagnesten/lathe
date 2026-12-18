@@ -10,6 +10,7 @@
 #include "program/doing/doing.h"
 #include "code/live/watch/watch.h"
 #include "os/window/window/window.h"
+#include "program/feeding/feeding.h"
 
 #define EDITING_TICK 16666667ll
 #define EDITING_ICON_BIG 32
@@ -30,6 +31,16 @@ namespace program {
 
 	};
 
+	struct editing_buttons {
+
+		bool left_fresh = false;
+		bool left_late = false;
+		bool pan_fresh = false;
+		bool pan_late = false;
+		bool right_late = false;
+
+	};
+
 	int32_t editing_run ( const stock::list < stock::text >& arguments );
 
 	bool editing_controls ( workshop::shell& made, const char* path, stock::writer& out );
@@ -46,11 +57,19 @@ namespace program {
 
 	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference );
 
-	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames );
+	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path );
+
+	bool editing_grab ( workshop::shell& made, gpu::device on, int32_t width, int32_t height, const stock::text& path );
+
+	void editing_probe ( const workshop::shell& made, int64_t frame );
 
 	void editing_start_page ( workshop::shell& made );
 
 	void editing_chrome ( workshop::shell& made, os::window* shown, bool& quit );
+
+	void editing_settle ( gui::pointer_state& pointer, editing_buttons& buttons );
+
+	void editing_button ( gui::pointer_state& pointer, editing_buttons& buttons, const os::event& got );
 
 	void editing_theme ( workshop::shell& made, const stock::list < stock::text >& arguments, bool shot );
 

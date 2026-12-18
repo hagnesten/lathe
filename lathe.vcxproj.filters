@@ -652,6 +652,9 @@
     <Filter Include="src\program\entry">
       <UniqueIdentifier>{D025E8CE-3B23-6651-E943-627BA1637345}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\feeding">
+      <UniqueIdentifier>{606AE37E-91CD-1FB6-9129-9004EE9A2CC2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
     </Filter>
@@ -1056,6 +1059,9 @@
     </Filter>
     <Filter Include="src\tests\ember_tests">
       <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\feeding_tests">
+      <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
@@ -1920,6 +1926,9 @@
     <ClCompile Include="src\program\entry\entry.cpp">
       <Filter>src\program\entry</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\feeding\feeding.cpp">
+      <Filter>src\program\feeding</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
@@ -2228,6 +2237,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
       <Filter>src\tests\ember_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
+      <Filter>src\tests\feeding_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
@@ -3125,6 +3137,9 @@
     <ClInclude Include="src\program\entry\entry.h">
       <Filter>src\program\entry</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\feeding\feeding.h">
+      <Filter>src\program\feeding</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
     </ClInclude>
@@ -3469,6 +3484,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\ember_tests\ember_tests.h">
       <Filter>src\tests\ember_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
+      <Filter>src\tests\feeding_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
