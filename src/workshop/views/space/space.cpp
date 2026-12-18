@@ -471,7 +471,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
 		if ( chosen.valid ( ) )
-			views_space_collider ( *in, chosen, eye, view.lines );
+			views_space_collider ( *in, chosen, eye, view.over_lines );
 
 		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 
