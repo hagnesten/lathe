@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
 #include "graphics/solids/solids.h"
+#include "models/model/model.h"
 
 #define MESH_INSTANCE_BYTES 80
 #define MESH_DRAW_DATA 128
@@ -20,6 +21,7 @@
 #define MESH_SHADOW_REACH 30.0f
 #define MESH_SHADOW_DEPTH 200.0f
 #define MESH_SHADOW_BIAS 0.06f
+#define MESH_FILES_MOST 256
 
 namespace graphics {
 
@@ -43,6 +45,21 @@ namespace graphics {
 		float model [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		bool casts = true;
+		stock::text file;
+
+	};
+
+	struct mesh_model_slot {
+
+		stock::text path;
+		gpu::buffer points;
+		gpu::buffer indices;
+		stock::list < models::model_part > parts;
+		models::model data;
+		bool failed = false;
+		bool uploaded = false;
+		stock::text problem;
+		int64_t used = 0;
 
 	};
 
@@ -106,6 +123,8 @@ namespace graphics {
 		instance_memory instances;
 		instance_memory lamp_memory;
 		stock::list < mesh_lamp_set > lamp_sets;
+		stock::list < mesh_model_slot > files;
+		stock::text content_root;
 		int32_t lamp_binding = 0;
 		int32_t shadow_binding = 0;
 		int32_t shadow_filter_binding = 0;
@@ -133,6 +152,14 @@ namespace graphics {
 	bool meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count );
 
 	int32_t meshes_instances_write ( mesh_drawer& drawer, const mesh_item* items, int32_t count, bool casters_only, int32_t* firsts, int32_t* counts, int64_t& offset );
+
+	int32_t meshes_file ( mesh_drawer& drawer, const stock::text& path );
+
+	int32_t meshes_file_find ( const mesh_drawer& drawer, const stock::text& path );
+
+	bool meshes_files_upload ( mesh_drawer& drawer, gpu::commands list );
+
+	bool meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 
 	gpu::bind_set meshes_lamp_set ( mesh_drawer& drawer, int64_t offset );
 

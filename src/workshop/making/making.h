@@ -15,4 +15,8 @@ namespace workshop {
 
 	int32_t making_kind ( const char* name );
 
+	bool making_model ( action_context& at, const action_values& given, action_result& out );
+
+	bool making_relative ( const stock::text& root, const stock::text& path, stock::text& out );
+
 }

@@ -1,5 +1,9 @@
 #include "workshop/making/making.h"
 #include "workshop/journal/journal.h"
+#include "workshop/browsing/browsing.h"
+#include "workshop/listing/listing.h"
+#include "models/gltf/gltf.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::making_register ( action_registry& registry ) {
@@ -25,6 +29,79 @@ void workshop::making_register ( action_registry& registry ) {
 	made.arguments = made_of;
 	made.run = making_object;
 	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A .gltf or .glb file in the game's folder, relative to it", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
+	made.name = stock::text ( "entity_create_model" );
+	made.title = stock::text ( "Create from model" );
+	made.description = stock::text ( "Makes an entity named after a glTF model file that draws the model where it stands, its parts in their materials' colors. It is selected and is one step." );
+	made.menu = stock::text ( );
+	made.keywords = stock::text ( "model mesh gltf glb import place add" );
+	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
+	made.run = making_model;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::making_relative ( const stock::text& root, const stock::text& path, stock::text& out ) {
+
+	stock::text base = stock::path_normalize ( root );
+	stock::text full = stock::path_normalize ( stock::path_is_absolute ( path ) ? path : stock::path_join ( root, path ) );
+
+	if ( full.size ( ) <= base.size ( ) + 1 || !listing_inside ( base, full ) )
+		return false;
+
+	out = full.part ( base.size ( ) + 1, full.size ( ) - base.size ( ) - 1 );
+
+	for ( int32_t i = 0; i < out.size ( ); i++ )
+		if ( out [ i ] == '\\' )
+			return false;
+
+	return true;
+
+}
+
+bool workshop::making_model ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* path = given.get ( "path" );
+	uint64_t parent = actions_id ( given.get ( "parent" ) );
+	stock::text root = browsing_root ( *at.game );
+	stock::text relative;
+	models::model shape;
+	stock::text why;
+
+	if ( !path || !making_relative ( root, stock::text ( path ), relative ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "the model must be a file inside the game's folder, " ).add ( root ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( !models::gltf_load ( stock::path_join ( root, relative ), shape, why ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "the model cannot be read: " ).add ( why ).get ( ) );
+
+		return false;
+
+	}
+
+	uint64_t id = journal_create ( *at.doc );
+	stock::text named = stock::text ( stock::writer ( ).letter ( '"' ).add ( stock::path_stem ( relative ) ).letter ( '"' ).get ( ) );
+	stock::text placed = stock::text ( stock::writer ( ).letter ( '"' ).add ( relative ).letter ( '"' ).get ( ) );
+	bool fine = journal_set ( *at.doc, id, "name.value", named.get ( ) ) && journal_set ( *at.doc, id, "position.value", "0 0 0" ) && journal_set ( *at.doc, id, "model_3d.path", placed.get ( ) );
+
+	if ( fine && parent )
+		fine = journal_move ( *at.doc, id, parent, 0 );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( shape.vertices.count ( ) ).add ( " points in " ).number ( shape.parts.count ( ) ).add ( shape.parts.count ( ) == 1 ? " part" : " parts" ).get ( ) );
+
+	return true;
 
 }
 

@@ -4,7 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 
-#define LISTING_KINDS 12
+#define LISTING_KINDS 13
 
 namespace workshop {
 
@@ -21,7 +21,8 @@ namespace workshop {
 		WORKSPACE,
 		GAME,
 		PATTERN,
-		OTHER
+		OTHER,
+		MODEL
 
 	};
 

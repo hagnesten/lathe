@@ -570,11 +570,16 @@ void code::model_builtins ( model& into ) {
 	camera.fields.push ( stock::move ( height ) );
 	into.types.push ( stock::move ( camera ) );
 
-	const char* solids [ 3 ] = { "mesh_3d", "camera_3d", "light_3d" };
-	const char* members [ 3 ] [ 4 ] = { { "shape", "color", "", "" }, { "field_y", "near", "far", "background" }, { "kind", "color", "intensity", "" } };
-	const model_kind kinds [ 3 ] [ 4 ] = { { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32 }, { model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::RECORD }, { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32 } };
+	const char* solids [ 4 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d" };
+	const char* members [ 4 ] [ 7 ] = { { "shape", "color", "", "", "", "", "" }, { "field_y", "near", "far", "background", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows" }, { "path", "", "", "", "", "", "" } };
+	const model_kind kinds [ 4 ] [ 7 ] = {
+		{ model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
+		{ model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
+		{ model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN },
+		{ model_kind::TEXT, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 }
+	};
 
-	for ( int32_t s = 0; s < 3; s++ ) {
+	for ( int32_t s = 0; s < 4; s++ ) {
 
 		model_type made;
 
@@ -582,7 +587,7 @@ void code::model_builtins ( model& into ) {
 		made.register_name = stock::text ( solids [ s ] );
 		made.builtin = true;
 
-		for ( int32_t f = 0; f < 4 && members [ s ] [ f ] [ 0 ]; f++ ) {
+		for ( int32_t f = 0; f < 7 && members [ s ] [ f ] [ 0 ]; f++ ) {
 
 			model_field field;
 

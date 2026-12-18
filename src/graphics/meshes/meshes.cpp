@@ -6,6 +6,8 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
 #include "stock/math/vectors/vectors.h"
+#include "stock/strings/paths/paths.h"
+#include "models/gltf/gltf.h"
 #include "gpu/device/device.h"
 
 constinit const char* const graphics::mesh_shader_source =
@@ -302,7 +304,7 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
-			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) )
+			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) )
 				continue;
 
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
@@ -362,8 +364,145 @@ bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mes
 
 	}
 
+	fine = fine && meshes_draw_files ( drawer, list, items, count, true );
 	gpu::pass_end ( list );
 	light.shadow_ready = fine;
+
+	return fine;
+
+}
+
+int32_t graphics::meshes_file ( mesh_drawer& drawer, const stock::text& path ) {
+
+	for ( int32_t i = 0; i < drawer.files.count ( ); i++ )
+		if ( drawer.files [ i ].path == path )
+			return drawer.files [ i ].failed ? -1 : i;
+
+	if ( path.empty ( ) || drawer.files.count ( ) >= MESH_FILES_MOST )
+		return -1;
+
+	mesh_model_slot made;
+	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || drawer.content_root.empty ( );
+	stock::text full = rooted ? path : stock::path_join ( drawer.content_root, path );
+
+	made.path = path;
+	made.failed = !models::gltf_load ( full, made.data, made.problem );
+
+	if ( !made.failed ) {
+
+		gpu::buffer_desc points;
+		gpu::buffer_desc indices;
+
+		points.size = static_cast < int64_t > ( made.data.vertices.count ( ) ) * SOLIDS_POINT_BYTES;
+		points.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_COPY_TARGET;
+		points.name = "model points";
+		indices.size = static_cast < int64_t > ( made.data.indices.count ( ) ) * 4;
+		indices.uses = GPU_BUFFER_INDEX | GPU_BUFFER_COPY_TARGET;
+		indices.name = "model indices";
+		made.points = gpu::buffer_make ( drawer.on, points );
+		made.indices = gpu::buffer_make ( drawer.on, indices );
+		made.parts = made.data.parts;
+		made.failed = !made.points.value || !made.indices.value;
+
+	}
+
+	drawer.files.push ( stock::move ( made ) );
+
+	return drawer.files.back ( ).failed ? -1 : drawer.files.count ( ) - 1;
+
+}
+
+int32_t graphics::meshes_file_find ( const mesh_drawer& drawer, const stock::text& path ) {
+
+	for ( int32_t i = 0; i < drawer.files.count ( ); i++ )
+		if ( drawer.files [ i ].path == path )
+			return drawer.files [ i ].failed || !drawer.files [ i ].uploaded ? -1 : i;
+
+	return -1;
+
+}
+
+bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
+
+	bool fine = true;
+
+	for ( mesh_model_slot& one : drawer.files ) {
+
+		if ( one.failed || one.uploaded )
+			continue;
+
+		stock::list < float > points;
+
+		for ( const models::model_vertex& vertex : one.data.vertices ) {
+
+			for ( int32_t a = 0; a < 3; a++ )
+				points.push ( vertex.position [ a ] );
+
+			for ( int32_t a = 0; a < 3; a++ )
+				points.push ( vertex.normal [ a ] );
+
+		}
+
+		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 );
+		one.failed = !one.uploaded;
+		one.data = models::model ( );
+		fine = fine && one.uploaded;
+
+	}
+
+	return fine;
+
+}
+
+bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only ) {
+
+	int32_t wanted = 0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t slot = items [ i ].file.empty ( ) || ( casters_only && !items [ i ].casts ) ? -1 : meshes_file_find ( drawer, items [ i ].file );
+
+		if ( slot >= 0 )
+			wanted += drawer.files [ slot ].parts.count ( );
+
+	}
+
+	if ( wanted == 0 )
+		return true;
+
+	int64_t offset = 0;
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( wanted ) * MESH_INSTANCE_BYTES, offset );
+	int32_t written = 0;
+	bool fine = into != nullptr && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset );
+
+	for ( int32_t i = 0; fine && i < count; i++ ) {
+
+		int32_t slot = items [ i ].file.empty ( ) || ( casters_only && !items [ i ].casts ) ? -1 : meshes_file_find ( drawer, items [ i ].file );
+
+		if ( slot < 0 )
+			continue;
+
+		const mesh_model_slot& file = drawer.files [ slot ];
+
+		fine = gpu::vertices_set ( list, 0, file.points, 0 ) && gpu::indices_set ( list, file.indices, 0, true );
+
+		for ( int32_t p = 0; fine && p < file.parts.count ( ); p++ ) {
+
+			const models::model_part& part = file.parts [ p ];
+			float color [ 4 ] = { };
+
+			for ( int32_t c = 0; c < 4; c++ )
+				color [ c ] = items [ i ].color [ c ] * part.color [ c ];
+
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, color, 16 );
+			fine = gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
+			written++;
+			drawer.draws++;
+
+		}
+
+	}
 
 	return fine;
 
@@ -635,6 +774,13 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.shadow_depth );
 	gpu::sampler_destroy ( drawer.on, drawer.shadow_filter );
 
+	for ( const mesh_model_slot& one : drawer.files ) {
+
+		gpu::buffer_destroy ( drawer.on, one.points );
+		gpu::buffer_destroy ( drawer.on, one.indices );
+
+	}
+
 	gpu::buffer_destroy ( drawer.on, drawer.points );
 	gpu::buffer_destroy ( drawer.on, drawer.indices );
 	instances_drop ( drawer.on, drawer.instances );
@@ -717,6 +863,6 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
-	return fine;
+	return fine && meshes_draw_files ( drawer, list, items, count, false );
 
 }

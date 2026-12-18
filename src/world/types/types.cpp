@@ -553,6 +553,11 @@ void world::types_builtin_components ( type_registry& registry ) {
 	light_3d.defaults [ 36 ] = 1;
 	types_add ( registry, stock::move ( light_3d ), registry.light_3d, why );
 
+	type_record model_3d = add ( "model_3d", type_clock::TICK, 8, 8, registry.model_3d );
+
+	model_3d.fields.push ( field_make ( "path", field_kind::TEXT, 0 ) );
+	types_add ( registry, stock::move ( model_3d ), registry.model_3d, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

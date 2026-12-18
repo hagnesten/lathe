@@ -5,6 +5,7 @@
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/formats/json/json.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -91,6 +92,20 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !asked.actions.empty ( ) && !ship_copy ( asked.actions, asked.out, game.actions, result ) )
 		return false;
 
+	stock::text scene_text = asked.scene_text;
+
+	if ( scene_text.empty ( ) ) {
+
+		stock::list < uint8_t > bytes;
+
+		if ( os::file_load ( asked.scene, bytes ) == os::file_error::NONE )
+			scene_text = stock::text ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	}
+
+	if ( !ship_files ( asked, scene_text, result ) )
+		return false;
+
 	stock::lines_writer written;
 	stock::writer manifest_name;
 
@@ -122,6 +137,90 @@ bool ship::ship_fail ( ship_result& result, const char* what, const stock::text&
 	result.problem = stock::text ( stock::writer ( ).add ( what ).add ( detail ).get ( ) );
 
 	return false;
+
+}
+
+void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out ) {
+
+	stock::lines_document read;
+
+	out.clear ( );
+
+	if ( !stock::lines_read ( scene.get ( ), scene.size ( ), read ) )
+		return;
+
+	for ( int32_t line = 0; line < stock::lines_count ( read ); line++ ) {
+
+		if ( !stock::lines_word_is ( read, line, 1, BUNDLE_MODEL_FIELD ) )
+			continue;
+
+		const stock::lines_token* value = stock::lines_token_at ( read, line, 2 );
+
+		if ( !value || value->kind != stock::lines_kind::TEXT || value->text_size <= 0 )
+			continue;
+
+		stock::text path ( stock::lines_letters ( read, value ), value->text_size );
+
+		if ( out.find ( path ) < 0 )
+			out.push ( path );
+
+	}
+
+}
+
+bool ship::ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result ) {
+
+	stock::list < stock::text > named;
+
+	ship_scene_files ( scene, named );
+
+	for ( const stock::text& relative : named ) {
+
+		if ( relative.find ( ".." ) >= 0 || relative.find ( ":" ) >= 0 || relative.starts ( "/" ) || asked.content.empty ( ) )
+			return ship_fail ( result, "a model must be a file inside the game's folder: ", relative );
+
+		stock::text from = stock::path_join ( asked.content, relative );
+		stock::text to = stock::path_join ( asked.out, relative );
+		stock::text folder = stock::path_parent ( to );
+
+		if ( !os::file_exists ( from ) )
+			return ship_fail ( result, "the scene names a model that is not there: ", from );
+
+		if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
+			return ship_fail ( result, "cannot make the folder ", folder );
+
+		if ( !ship_copy ( from, asked.out, relative, result ) )
+			return false;
+
+		if ( relative.ends ( ".gltf" ) ) {
+
+			stock::list < uint8_t > bytes;
+			stock::json_document json;
+
+			if ( os::file_load ( from, bytes ) != os::file_error::NONE || !stock::json_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), json ) )
+				return ship_fail ( result, "cannot read the model ", from );
+
+			int32_t buffers = stock::json_member ( json, 0, "buffers" );
+
+			for ( int32_t i = 0; stock::json_item ( json, buffers, i ) >= 0; i++ ) {
+
+				const char* uri = stock::json_text_of ( json, stock::json_member ( json, stock::json_item ( json, buffers, i ), "uri" ) );
+
+				if ( !uri || stock::text ( uri ).starts ( "data:" ) )
+					continue;
+
+				stock::text beside = stock::path_join ( stock::path_parent ( relative ), stock::text ( uri ) );
+
+				if ( stock::text ( uri ).find ( ".." ) >= 0 || !os::file_exists ( stock::path_join ( asked.content, beside ) ) || !ship_copy ( stock::path_join ( asked.content, beside ), asked.out, beside, result ) )
+					return ship_fail ( result, "cannot ship the model's buffer ", beside );
+
+			}
+
+		}
+
+	}
+
+	return true;
 
 }
 

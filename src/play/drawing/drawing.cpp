@@ -2,6 +2,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/queries/queries.h"
+#include "world/store/store.h"
 #include "world/lines/lines.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/math/scalar/scalar.h"
@@ -300,22 +301,74 @@ void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& orig
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			world::entity one = chunk.ids [ r ];
-			world::placed_transform placed = drawing_place ( in, one );
+
+			if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )
+				continue;
+
 			const uint8_t* cell = world::world_read ( in, one, in.types.mesh_3d );
 			graphics::mesh_item item;
-			stock::transform shaped;
 			uint32_t shape = 0;
 
 			stock::bytes_copy ( &shape, cell, 4 );
 			stock::bytes_copy ( item.color, cell + 4, 16 );
-			shaped.position = { static_cast < float > ( placed.position.x - origin.x ), static_cast < float > ( placed.position.y - origin.y ), static_cast < float > ( placed.position.z - origin.z ) };
-			shaped.rotation = placed.rotation;
-			shaped.scale = placed.scale;
-
-			stock::matrix4 model = stock::transform_matrix ( shaped );
-
-			stock::bytes_copy ( item.model, &model, 64 );
+			drawing_item_place ( in, one, origin, item );
 			item.shape = shape < SOLIDS_COUNT ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
+			out.push ( item );
+
+		}
+
+	}
+
+	drawing_files_gather ( in, origin, out );
+
+}
+
+void play::drawing_item_place ( world::world& in, world::entity one, const stock::vector3d& origin, graphics::mesh_item& item ) {
+
+	world::placed_transform placed = drawing_place ( in, one );
+	stock::transform shaped;
+
+	shaped.position = { static_cast < float > ( placed.position.x - origin.x ), static_cast < float > ( placed.position.y - origin.y ), static_cast < float > ( placed.position.z - origin.z ) };
+	shaped.rotation = placed.rotation;
+	shaped.scale = placed.scale;
+
+	stock::matrix4 model = stock::transform_matrix ( shaped );
+
+	stock::bytes_copy ( item.model, &model, 64 );
+
+}
+
+void play::drawing_files_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+
+	if ( in.types.model_3d < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.model_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			world::store_handle handle;
+			graphics::mesh_item item;
+
+			stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.model_3d ), 8 );
+
+			const char* path = world::store_text ( in.data, handle );
+
+			if ( !path || !path [ 0 ] )
+				continue;
+
+			if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
+				stock::bytes_copy ( item.color, world::world_read ( in, one, in.types.mesh_3d ) + 4, 16 );
+
+			drawing_item_place ( in, one, origin, item );
+			item.file = stock::text ( path );
 			out.push ( item );
 
 		}

@@ -314,6 +314,12 @@ namespace lathe {
 
 	};
 
+	struct model_3d {
+
+		text path;
+
+	};
+
 	template < typename type >
 	struct buffer {
 

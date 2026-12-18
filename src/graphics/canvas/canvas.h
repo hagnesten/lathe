@@ -89,6 +89,7 @@ namespace graphics {
 		int32_t height = 0;
 		float camera [ 16 ] = { };
 		stock::text problem;
+		stock::text content_root;
 
 	};
 

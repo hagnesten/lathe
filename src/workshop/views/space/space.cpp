@@ -34,7 +34,7 @@ bool workshop::views_space_wanted ( const world::world& in, uint32_t scene ) {
 
 bool workshop::views_space_counts ( const world::world& in, world::entity one, bool& solid ) {
 
-	solid = in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d );
+	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
 	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) );
 
@@ -372,10 +372,12 @@ void workshop::views_space_frame ( shell& made ) {
 			continue;
 
 		uint32_t shape = 0;
+		bool shaped = world::world_has ( *in, one, in->types.mesh_3d ) && !( in->types.model_3d >= 0 && world::world_has ( *in, one, in->types.model_3d ) );
 
-		stock::bytes_copy ( &shape, world::world_read ( *in, one, in->types.mesh_3d ), 4 );
+		if ( shaped )
+			stock::bytes_copy ( &shape, world::world_read ( *in, one, in->types.mesh_3d ), 4 );
 
-		if ( shape == lathe::MESH_3D_PLANE )
+		if ( shaped && shape == lathe::MESH_3D_PLANE )
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( *in, one );

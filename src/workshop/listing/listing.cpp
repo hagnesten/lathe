@@ -47,10 +47,10 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 	if ( folder )
 		return listing_kind::FOLDER;
 
-	const char* endings [ 16 ] = { ".project", ".scene", ".cpp", ".h", ".png", ".tga", ".wav", ".ogg", ".actions", ".replay", ".workspace", ".game", ".pattern", ".shade", ".bmp", ".jpg" };
-	listing_kind kinds [ 16 ] = { listing_kind::PROJECT, listing_kind::SCENE, listing_kind::CODE, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::SOUND, listing_kind::SOUND, listing_kind::ACTIONS, listing_kind::REPLAY, listing_kind::WORKSPACE, listing_kind::GAME, listing_kind::PATTERN, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE };
+	const char* endings [ 18 ] = { ".project", ".scene", ".cpp", ".h", ".png", ".tga", ".wav", ".ogg", ".actions", ".replay", ".workspace", ".game", ".pattern", ".shade", ".bmp", ".jpg", ".gltf", ".glb" };
+	listing_kind kinds [ 18 ] = { listing_kind::PROJECT, listing_kind::SCENE, listing_kind::CODE, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::SOUND, listing_kind::SOUND, listing_kind::ACTIONS, listing_kind::REPLAY, listing_kind::WORKSPACE, listing_kind::GAME, listing_kind::PATTERN, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::MODEL, listing_kind::MODEL };
 
-	for ( int32_t i = 0; i < 16; i++ )
+	for ( int32_t i = 0; i < 18; i++ )
 		if ( name.ends ( endings [ i ] ) )
 			return kinds [ i ];
 
@@ -60,7 +60,7 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 
 const char* workshop::listing_kind_name ( listing_kind kind ) {
 
-	const char* names [ LISTING_KINDS ] = { "folder", "project", "scene", "code", "picture", "sound", "actions", "replay", "workspace", "game", "pattern", "file" };
+	const char* names [ LISTING_KINDS ] = { "folder", "project", "scene", "code", "picture", "sound", "actions", "replay", "workspace", "game", "pattern", "file", "model" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? names [ at ] : "file";

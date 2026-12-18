@@ -1,5 +1,16 @@
 #include "tests/models_tests/models_tests.h"
 #include "models/gltf/gltf.h"
+#include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "workshop/actions/actions.h"
+#include "workshop/project/project.h"
+#include "play/drawing/drawing.h"
+#include "ship/bundle/bundle.h"
+#include "world/scenes/scenes.h"
+#include "world/store/store.h"
+#include "graphics/offscreen/offscreen.h"
+#include "gpu/frames/frames.h"
+#include "stock/math/matrices/matrices.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/codecs/base64/base64.h"
@@ -143,7 +154,142 @@ void tests::models_refuse_broken_gltf ( check& report ) {
 
 }
 
+bool tests::models_draw_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	graphics::scene_view view;
+	graphics::mesh_item quad;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	paint.content_root = *static_cast < const stock::text* > ( given );
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.light.sun [ 0 ] = 0.0f;
+	view.light.sun [ 1 ] = 0.0f;
+	view.light.sun [ 2 ] = -1.0f;
+	quad.file = stock::text ( "quad.glb" );
+	view.items.push ( quad );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MODELS_DRAW_SIZE ), static_cast < float > ( MODELS_DRAW_SIZE ) );
+
+}
+
+void tests::models_draw_from_files ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-models", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	const float positions [ 12 ] = { -1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 0.0f, -1.0f, 1.0f, 0.0f };
+	const uint16_t indices [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > file;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( positions ), 48 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( indices ), 12 );
+
+	stock::text json = stock::text ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": 60 } ], "
+		"\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 48 }, { \"buffer\": 0, \"byteOffset\": 48, \"byteLength\": 12 } ], "
+		"\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5123, \"count\": 6, \"type\": \"SCALAR\" } ], "
+		"\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.9, 0.1, 0.1, 1.0 ] } } ], "
+		"\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0 }, \"indices\": 1, \"material\": 0 } ] } ] }" );
+
+	models_glb ( json, bytes, file );
+	os::file_replace ( stock::path_join ( root, "quad.glb" ), file.data ( ), file.count ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	bool drawn = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_fill, &root, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( root );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4, why.empty ( ) ? "a scene naming a model file is drawn" : why.get ( ) ) )
+		return;
+
+	const uint8_t* middle = pixels.data ( ) + ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 ) * 4;
+	const uint8_t* corner = pixels.data ( ) + 4;
+	stock::writer said;
+
+	said.add ( "the model from the file shows in its material's red: " ).number ( middle [ 0 ] ).letter ( ' ' ).number ( middle [ 1 ] ).letter ( ' ' ).number ( middle [ 2 ] );
+	report.expect ( middle [ 0 ] > 100 && middle [ 0 ] > middle [ 1 ] * 3 && middle [ 0 ] > middle [ 2 ] * 3, said.get ( ) );
+	report.expect ( corner [ 0 ] < 40, "and only where it is" );
+
+}
+
+void tests::models_place_and_ship_from_files ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-placing", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > file;
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+
+	models_triangle_bytes ( bytes );
+	models_glb ( models_triangle_json ( nullptr, 44, "\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0 }, \"indices\": 1 } ] } ]" ), bytes, file );
+	os::folder_create ( stock::path_join ( root, stock::text ( "art" ) ) );
+	os::folder_create ( stock::path_join ( root, stock::text ( "project" ) ) );
+	os::file_replace ( stock::path_join ( root, stock::text ( "art/crate.glb" ) ), file.data ( ), file.count ( ) );
+	os::file_replace ( stock::path_join ( root, stock::text ( "art/broken.glb" ) ), "glTF", 4 );
+	game.file = stock::path_join ( root, stock::text ( "project/test.project" ) );
+	game.folder = stock::path_parent ( game.file );
+	game.name = stock::text ( "test" );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &game;
+
+	workshop::action_result made = workshop::actions_command ( registry, at, "entity_create_model path=\"art/crate.glb\"" );
+	world::entity one = made.fine ? world::scenes_find ( bench.game, workshop::actions_id ( made.value.get ( ) ) ) : world::entity ( );
+
+	if ( report.expect ( one.valid ( ) && world::world_has ( bench.game, one, bench.game.types.model_3d ), made.message.empty ( ) ? "entity_create_model makes an entity that draws a model file" : made.message.get ( ) ) ) {
+
+		world::store_handle handle;
+
+		stock::bytes_copy ( &handle, world::world_read ( bench.game, one, bench.game.types.model_3d ), 8 );
+		report.expect ( stock::text ( world::store_text ( bench.game.data, handle ) ) == "art/crate.glb" && made.message.find ( "crate" ) >= 0, "its path is kept relative to the game's folder and it is named after the file" );
+
+		stock::list < graphics::mesh_item > items;
+		stock::vector3d origin = { 0.0, 0.0, 0.0 };
+
+		play::drawing_meshes_gather ( bench.game, origin, items );
+		report.expect ( items.count ( ) == 1 && items [ 0 ].file == "art/crate.glb", "the drawer gathers it with its file" );
+
+	}
+
+	report.expect ( !workshop::actions_command ( registry, at, "entity_create_model path=\"art/broken.glb\"" ).fine, "a file that is not a model is refused" );
+	report.expect ( !workshop::actions_command ( registry, at, "entity_create_model path=\"../outside.glb\"" ).fine, "and so is a file outside the game's folder" );
+
+	stock::list < stock::text > named;
+
+	ship::ship_scene_files ( stock::text ( "lathe scene 1\n@1 entity\n@1 model_3d.path \"art/crate.glb\"\n@2 entity\n@2 model_3d.path \"art/crate.glb\"\n@2 name.value \"x\"\n" ), named );
+	report.expect ( named.count ( ) == 1 && named [ 0 ] == "art/crate.glb", "shipping lists each model a scene names once" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::models_tests ( suite& into ) {
+
+	into.add ( "models_draw_from_files", models_draw_from_files );
+	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );
 	into.add ( "models_read_gltf_with_a_data_buffer", models_read_gltf_with_a_data_buffer );

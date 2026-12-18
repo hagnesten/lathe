@@ -81,6 +81,9 @@ gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::enti
 	if ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) )
 		return gui::glyph::LIGHT;
 
+	if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )
+		return gui::glyph::ENTITY;
+
 	const uint8_t* solid = in.types.mesh_3d >= 0 ? world::world_read ( in, one, in.types.mesh_3d ) : nullptr;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 	uint32_t kind = 0;

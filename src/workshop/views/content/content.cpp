@@ -123,7 +123,7 @@ void workshop::views_content ( shell& made ) {
 		if ( done == TILE_PICKED )
 			made.content_picked = one.path;
 
-		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE ) )
+		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE || one.kind == listing_kind::MODEL ) )
 			opened = one.path;
 
 	}
@@ -147,9 +147,9 @@ void workshop::views_content ( shell& made ) {
 
 	stock::writer line;
 
-	bool code = listing_kind_of ( opened, false ) == listing_kind::CODE;
+	listing_kind kind = listing_kind_of ( opened, false );
 
-	line.add ( opened.ends ( ".scene" ) ? "scene_open path=" : code ? "code_edit file=" : "content_show folder=" ).add ( actions_quoted ( opened ) );
+	line.add ( opened.ends ( ".scene" ) ? "scene_open path=" : kind == listing_kind::CODE ? "code_edit file=" : kind == listing_kind::MODEL ? "entity_create_model path=" : "content_show folder=" ).add ( actions_quoted ( opened ) );
 	shell_act ( made, line.get ( ) );
 
 }
@@ -247,7 +247,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 		}
 
-		if ( twice && !one.folder && ( one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE ) )
+		if ( twice && !one.folder && ( one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE || one.kind == listing_kind::MODEL ) )
 			opened = one.path;
 
 		if ( done == TREE_FOLDED && one.folder ) {
@@ -320,6 +320,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 	const float scene [ 3 ] = { 0.95f, 0.6f, 0.27f };
 	const float picture [ 3 ] = { 0.25f, 0.72f, 0.77f };
 	const float sound [ 3 ] = { 0.91f, 0.47f, 0.62f };
+	const float solid [ 3 ] = { 0.93f, 0.52f, 0.33f };
 	const float* tint = nullptr;
 
 	shape = views_content_glyph ( kind );
@@ -327,6 +328,10 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 	if ( kind == listing_kind::FOLDER ) {
 
 		tint = folder;
+
+	} else if ( kind == listing_kind::MODEL ) {
+
+		tint = solid;
 
 	} else if ( kind == listing_kind::CODE && ( path.ends ( ".h" ) || path.ends ( ".hpp" ) ) ) {
 
@@ -398,7 +403,7 @@ void workshop::views_content_tint ( gui::context& ui, int32_t at, const stock::t
 
 gui::glyph workshop::views_content_glyph ( listing_kind kind ) {
 
-	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE };
+	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? shapes [ at ] : gui::glyph::FILE;

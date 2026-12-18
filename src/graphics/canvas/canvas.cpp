@@ -466,6 +466,15 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	bool fine = meshes_fill ( paint.meshes, list );
 
+	paint.meshes.content_root = paint.content_root;
+
+	for ( const scene_request& request : paint.scenes )
+		for ( const mesh_item& item : request.view.items )
+			if ( !item.file.empty ( ) )
+				meshes_file ( paint.meshes, item.file );
+
+	fine = fine && meshes_files_upload ( paint.meshes, list );
+
 	for ( const scene_request& request : paint.scenes ) {
 
 		if ( !fine )

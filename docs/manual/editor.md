@@ -64,6 +64,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a folder | Opens it, through `content_show`, so the console shows it |
 | Double click a scene | Opens it in the editor in place of the open scene, through `scene_open`: the open scene is saved first, the new one comes with an empty undo history, the selection is dropped and the scene view frames it |
 | Double click code | Opens a `.cpp` or `.h` file in the code editor through `code_edit` ([below](#the-code-editor)); a `.cpp` shows the C++ logo, a `.h` a purple page |
+| Double click a model | Makes an entity showing a `.gltf` or `.glb` file through `entity_create_model` ([play.md](play.md#models-from-files)) |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
 | Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
 | Type in Search | Keeps the entries whose names hold the words, whatever their case |

@@ -3,6 +3,7 @@
 #include "program/capture/capture.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/project/project.h"
+#include "workshop/browsing/browsing.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
@@ -45,6 +46,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		actions = actions ? actions : from_project [ 3 ].empty ( ) ? nullptr : from_project [ 3 ].get ( );
 		asked.width = game.width;
 		asked.height = game.height;
+		asked.content = workshop::browsing_root ( game );
 
 	}
 

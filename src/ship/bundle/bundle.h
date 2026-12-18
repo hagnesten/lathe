@@ -9,6 +9,7 @@
 
 #define BUNDLE_MODULE "game.dll"
 #define BUNDLE_CHECK_TICKS 60
+#define BUNDLE_MODEL_FIELD "model_3d.path"
 
 namespace ship {
 
@@ -23,6 +24,7 @@ namespace ship {
 		stock::text build;
 		stock::text sdk;
 		stock::text program;
+		stock::text content;
 		int32_t width = 1280;
 		int32_t height = 720;
 
@@ -44,5 +46,9 @@ namespace ship {
 	bool ship_fail ( ship_result& result, const char* what, const stock::text& detail );
 
 	bool ship_copy ( const stock::text& from, const stock::text& folder, const stock::text& name, ship_result& result );
+
+	void ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out );
+
+	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 
 }

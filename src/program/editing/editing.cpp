@@ -677,6 +677,9 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 	float factor = workshop::shell_scale ( made );
 	const float scale [ 6 ] = { factor, 0.0f, 0.0f, factor, 0.0f, 0.0f };
 
+	if ( made.at && made.at->game && !made.at->game->file.empty ( ) && paint.content_root.empty ( ) )
+		paint.content_root = workshop::browsing_root ( *made.at->game );
+
 	graphics::canvas_transform_push ( paint, scale );
 	gui::paint_all ( made.ui, paint );
 	graphics::canvas_transform_pop ( paint );

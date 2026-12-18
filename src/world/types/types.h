@@ -119,6 +119,7 @@ namespace world {
 		int32_t mesh_3d = TYPES_NONE;
 		int32_t camera_3d = TYPES_NONE;
 		int32_t light_3d = TYPES_NONE;
+		int32_t model_3d = TYPES_NONE;
 
 	};
 
