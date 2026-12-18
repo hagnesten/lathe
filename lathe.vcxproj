@@ -379,10 +379,12 @@
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
+    <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
+    <ClCompile Include="src\workshop\coloring\coloring.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
@@ -401,6 +403,7 @@
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
+    <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
@@ -412,6 +415,7 @@
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\space\space.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
+    <ClCompile Include="src\workshop\writing\writing.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
@@ -813,10 +817,12 @@
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
+    <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
+    <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
@@ -835,6 +841,7 @@
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shipping\shipping.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
+    <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
@@ -846,6 +853,7 @@
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\space\space.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
+    <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />

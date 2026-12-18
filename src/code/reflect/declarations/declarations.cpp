@@ -1119,7 +1119,7 @@ void code::declare_member_or_function ( declare_reader& reader, stock::list < de
 		declare_parameters ( reader, made );
 		declare_skip_declaration ( reader );
 
-		if ( !made.attributes.empty ( ) )
+		if ( !made.attributes.empty ( ) || reader.into->every_function )
 			reader.into->declarations.push ( stock::move ( made ) );
 
 		return;

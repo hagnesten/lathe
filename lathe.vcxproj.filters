@@ -1330,6 +1330,9 @@
     <Filter Include="src\tests\world_tests">
       <UniqueIdentifier>{566243E3-5D76-06F3-0061-25F50E2F8CFF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\writing_tests">
+      <UniqueIdentifier>{2CFEE67F-17CA-B149-9FD3-DA4336DB53C0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\xml_tests">
       <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
     </Filter>
@@ -1344,6 +1347,9 @@
     </Filter>
     <Filter Include="src\workshop\browsing">
       <UniqueIdentifier>{5868E3E8-3F27-9F51-3C6E-C24BE88A3629}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\coloring">
+      <UniqueIdentifier>{5017FA22-2632-4E86-D971-204D9B6FB3F9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
@@ -1399,6 +1405,9 @@
     <Filter Include="src\workshop\starter">
       <UniqueIdentifier>{4D662E34-40E2-C852-F745-439C78E91E3B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\suggesting">
+      <UniqueIdentifier>{26C2693B-B957-503B-A837-E5588B6CC76A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
     </Filter>
@@ -1434,6 +1443,9 @@
     </Filter>
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\writing">
+      <UniqueIdentifier>{C289D449-B6F6-F40C-9BC8-240ED464CB18}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world">
       <UniqueIdentifier>{89DA478C-DBE9-E9BF-1D6C-9B804DEEC543}</UniqueIdentifier>
@@ -2553,6 +2565,9 @@
     <ClCompile Include="src\tests\world_tests\world_tests.cpp">
       <Filter>src\tests\world_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\writing_tests\writing_tests.cpp">
+      <Filter>src\tests\writing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
     </ClCompile>
@@ -2564,6 +2579,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\browsing\browsing.cpp">
       <Filter>src\workshop\browsing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\coloring\coloring.cpp">
+      <Filter>src\workshop\coloring</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
@@ -2619,6 +2637,9 @@
     <ClCompile Include="src\workshop\starter\starter.cpp">
       <Filter>src\workshop\starter</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\suggesting\suggesting.cpp">
+      <Filter>src\workshop\suggesting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
     </ClCompile>
@@ -2651,6 +2672,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\writing\writing.cpp">
+      <Filter>src\workshop\writing</Filter>
     </ClCompile>
     <ClCompile Include="src\world\binary\binary.cpp">
       <Filter>src\world\binary</Filter>
@@ -3851,6 +3875,9 @@
     <ClInclude Include="src\tests\world_tests\world_tests.h">
       <Filter>src\tests\world_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\writing_tests\writing_tests.h">
+      <Filter>src\tests\writing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
     </ClInclude>
@@ -3862,6 +3889,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\browsing\browsing.h">
       <Filter>src\workshop\browsing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\coloring\coloring.h">
+      <Filter>src\workshop\coloring</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
@@ -3917,6 +3947,9 @@
     <ClInclude Include="src\workshop\starter\starter.h">
       <Filter>src\workshop\starter</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\suggesting\suggesting.h">
+      <Filter>src\workshop\suggesting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>
     </ClInclude>
@@ -3949,6 +3982,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\writing\writing.h">
+      <Filter>src\workshop\writing</Filter>
     </ClInclude>
     <ClInclude Include="src\world\binary\binary.h">
       <Filter>src\world\binary</Filter>

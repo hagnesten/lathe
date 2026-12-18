@@ -98,6 +98,7 @@ namespace code {
 
 		stock::list < declaration > declarations;
 		stock::list < type_ref > types;
+		bool every_function = false;
 
 	};
 
