@@ -413,6 +413,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				keys.right = keys.right || got.pressed == os::key::RIGHT;
 				keys.home = keys.home || got.pressed == os::key::HOME;
 				keys.end = keys.end || got.pressed == os::key::END;
+				keys.tab = keys.tab || got.pressed == os::key::TAB;
 
 				if ( made.ui.focus == 0 && !got.repeat ) {
 

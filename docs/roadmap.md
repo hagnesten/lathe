@@ -164,6 +164,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Milestone: Glean, a 2D game made in the editor and shipped (`glean_ships_and_gathers`) | Done |
 | Play in the editor: game code changed while it plays, swapped into the scene and the game | Done |
 | Shell: shortcuts from the actions; the console tab | Done |
+| Shell: finding and running actions from the console's command line | Done |
 | MCP server: tools over standard input and output, client names, the activity feed | Done |
 | Play in the editor: a play world copied from the scene, pause, step, stop | Done |
 | Play in the editor: the game view takes keys and gamepads through the game's action file | Done |

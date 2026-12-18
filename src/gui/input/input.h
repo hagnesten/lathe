@@ -16,6 +16,7 @@ namespace gui {
 		bool right = false;
 		bool home = false;
 		bool end = false;
+		bool tab = false;
 
 	};
 

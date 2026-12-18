@@ -620,6 +620,26 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( made.showing_console && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
 
+	gui::node command = *shell_node ( made, gui::node_kind::FIELD, nullptr );
+
+	shell_frame_at ( made, &command, false );
+	shell_frame_at ( made, &command, true );
+	shell_frame_at ( made, &command, false );
+	made.ui.keys.typed = stock::text ( "entity_cr" );
+	shell_frame_at ( made, &command, false );
+	shell_frame_at ( made, &command, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "entity_create   Create entity   [parent]" ) != nullptr, "typing in the console's command line lists the matching actions with their arguments" );
+
+	made.ui.keys.tab = true;
+	shell_frame_at ( made, &command, false );
+	report.expect ( made.ui.editing == "entity_create ", "Tab completes the first match" );
+
+	int32_t steps = bench.doc.steps.count ( );
+
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &command, false );
+	report.expect ( bench.doc.steps.count ( ) == steps + 1 && made.log.back ( ) == "entity_create: created", "and Enter runs it like any other door" );
+
 	shell_click ( made, gui::node_kind::BUTTON, "Play" );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( made.play.playing && !made.showing_console && made.showing_game, "Play shows the game" );
