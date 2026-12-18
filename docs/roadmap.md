@@ -34,7 +34,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Math: own sin, cos, exp, log, pow and the other elementary functions | Done |
 | Math: vectors, matrices, quaternions, transforms | Not started |
 | Math: 64-bit positions, fixed point, geometry, color, curves, SIMD | Not started |
-| Files, folders, known places, path helpers, memory maps, file watching | Done |
+| Files, folders, known places, path helpers, memory maps, file watching, async reads | Done |
 | Async reads, mount table | Not started |
 | Threads, locks, signals, semaphores, events, address wait, per-thread storage | Done |
 | Jobs: work-stealing pool, parallel loops with a fixed merge order, task graph | Done |

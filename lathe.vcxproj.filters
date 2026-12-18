@@ -148,6 +148,9 @@
     <Filter Include="src\os\files\mapping">
       <UniqueIdentifier>{807FA13B-3854-1670-7EDA-40FF596E0C89}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\files\reading">
+      <UniqueIdentifier>{50125FC6-CDE3-1AE1-FE48-4053AB25AEEC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\files\watching">
       <UniqueIdentifier>{6C73741D-10EC-551F-2DF6-14DF6A541063}</UniqueIdentifier>
     </Filter>
@@ -478,6 +481,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reading_tests">
+      <UniqueIdentifier>{E3D71AF2-0B0E-DAE2-B724-379BDD46479F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
@@ -599,6 +605,9 @@
     </ClCompile>
     <ClCompile Include="src\os\files\mapping\mapping.cpp">
       <Filter>src\os\files\mapping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\files\reading\reading.cpp">
+      <Filter>src\os\files\reading</Filter>
     </ClCompile>
     <ClCompile Include="src\os\files\watching\watching.cpp">
       <Filter>src\os\files\watching</Filter>
@@ -834,6 +843,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reading_tests\reading_tests.cpp">
+      <Filter>src\tests\reading_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClCompile>
@@ -967,6 +979,9 @@
     </ClInclude>
     <ClInclude Include="src\os\files\mapping\mapping.h">
       <Filter>src\os\files\mapping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\files\reading\reading.h">
+      <Filter>src\os\files\reading</Filter>
     </ClInclude>
     <ClInclude Include="src\os\files\watching\watching.h">
       <Filter>src\os\files\watching</Filter>
@@ -1240,6 +1255,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reading_tests\reading_tests.h">
+      <Filter>src\tests\reading_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>

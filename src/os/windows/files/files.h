@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 #include "os/windows/kernel/kernel.h"
 #include "os/files/files/files.h"
+#include "os/files/reading/reading.h"
 
 #if defined ( _WIN32 )
 
@@ -117,6 +118,28 @@ namespace os {
 	};
 
 	file_error watch_arm ( watch_state& state );
+
+	struct reading_slot {
+
+		win32_overlapped overlapped = { };
+		int32_t job = -1;
+		uint32_t asked = 0;
+
+	};
+
+	struct reading_state {
+
+		void* port = nullptr;
+		stock::list < void* > files;
+		stock::list < bool > uncached;
+		stock::list < reading_slot > slots;
+		stock::list < read_job > jobs;
+		stock::list < int32_t > free_jobs;
+		int64_t queued = 0;
+		int64_t finished = 0;
+		int32_t busy = 0;
+
+	};
 
 	file_error win32_error ( uint32_t code );
 

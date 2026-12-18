@@ -180,6 +180,38 @@ Events are merged per path until it settles, so one save gives one event:
 
 A rename away from a file created in the same burst counts as creating the new name, so the temporary-file-and-rename of `file_replace` (or any editor's safe save) gives one `CHANGED` for the target and nothing for the temporary file. Folders being touched because something inside them changed are not reported; only their own creation, removal and renames are. `OVERFLOW` (with an empty path) means the system lost track of changes and the caller should rescan.
 
+## Async reads
+
+`os::file_reader` (`src/os/files/reading`) reads many pieces of many files at once without a thread per read, for streaming content. On Windows it is an I/O completion port; nothing above the OS layer sees that.
+
+```cpp
+os::file_reader reader;
+int32_t file = -1;
+uint64_t ticket = 0;
+os::read_result got;
+
+reader.start ( );
+reader.open ( path, file );
+reader.queue ( file, offset, buffer, size, priority, ticket );
+
+if ( reader.poll ( ticket, got ) )
+	use ( buffer, got.got );
+```
+
+| Call | Does |
+| --- | --- |
+| `start ( in_flight )` | Starts the reader with up to `in_flight` reads running at once (default 32, at most 256) |
+| `open ( path, file, uncached )` | Opens a file for reading and gives its number. `uncached` bypasses the system cache: then offsets, sizes and the buffer address must be multiples of 4,096. |
+| `queue ( file, offset, into, size, priority, ticket )` | Queues a read into the caller's buffer and gives a ticket. The buffer must stay alive until the result is taken. |
+| `poll ( ticket, result )` | True when the read is finished; the result is then taken and the ticket is spent. |
+| `wait ( ticket, result, limit )` | Waits up to `limit` nanoseconds (or forever) |
+| `cancel ( ticket )` | A waiting read finishes at once as `CANCELED`; a running one is asked to stop and finishes as `CANCELED` unless it was already done |
+| `pump ( limit )` | Takes finished reads and starts waiting ones; `poll` and `wait` call it |
+| `close ( file )` | `BUSY` while reads of the file are waiting or running |
+| `stop ( )` | Cancels everything, waits for running reads and closes the files; the destructor does the same |
+
+Waiting reads start highest priority first, then in the order they were queued. `result.got` is the bytes read, which is less than asked only at the end of the file; `result.order` counts finished reads, so a caller can tell what finished first. Reads larger than 1 GB are split into pieces.
+
 ## Known places
 
 | Call | Gives |
@@ -193,3 +225,5 @@ A rename away from a file created in the same burst counts as creating the new n
 ## Tests
 
 `src/tests/files_tests`. Each test makes its own folder with `folder_temp_make` and removes it again. They cover reading, writing, offsets, truncating, saves, safe replaces, facts, renames, copies, missing files, files held open without sharing, folders where files are expected, closed files and bad requests, names with spaces and non-ASCII letters (`été and spaces/日本.txt`), paths longer than 260 characters, an unchanged handle count after many opens and failures, folder creation and removal, sorted listings, tree walks and the known places.
+
+`src/tests/reading_tests` covers async reads: `reads_land_whole_at_their_offsets`, `reads_past_the_end_stop_short`, `bad_reads_are_refused`, `waiting_reads_go_by_priority_then_order`, `reads_can_be_canceled_waiting_or_running`, `many_small_reads_all_arrive`, `uncached_reads_need_aligned_pieces`, `readers_stop_with_reads_in_flight`.

@@ -57,6 +57,7 @@
     <ClCompile Include="src\os\files\files\files.cpp" />
     <ClCompile Include="src\os\files\folders\folders.cpp" />
     <ClCompile Include="src\os\files\mapping\mapping.cpp" />
+    <ClCompile Include="src\os\files\reading\reading.cpp" />
     <ClCompile Include="src\os\files\watching\watching.cpp" />
     <ClCompile Include="src\os\memory\pages\pages.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
@@ -135,6 +136,7 @@
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
+    <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
@@ -181,6 +183,7 @@
     <ClInclude Include="src\os\files\files\files.h" />
     <ClInclude Include="src\os\files\folders\folders.h" />
     <ClInclude Include="src\os\files\mapping\mapping.h" />
+    <ClInclude Include="src\os\files\reading\reading.h" />
     <ClInclude Include="src\os\files\watching\watching.h" />
     <ClInclude Include="src\os\memory\pages\pages.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
@@ -272,6 +275,7 @@
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
+    <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
