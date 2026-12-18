@@ -60,6 +60,7 @@
     <ClCompile Include="src\gpu\vulkan\submit\submit.cpp" />
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
+    <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
@@ -176,6 +177,7 @@
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
+    <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
@@ -245,6 +247,7 @@
     <ClInclude Include="src\gpu\vulkan\table\table.h" />
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
+    <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
@@ -377,6 +380,7 @@
     <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
+    <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />

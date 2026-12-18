@@ -10,11 +10,14 @@ Early. The build is Windows only for now; other systems come after the engine wo
 
 | Part | State |
 | --- | --- |
-| Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, scalar math) | Working, tested |
-| OS layer for Windows (console, clock, pages, process, threads, sound device) | Working, tested |
+| Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, math, compression) | Working, tested |
+| OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
-| Self-test runner | Working |
-| Everything else | Not started |
+| Fonts, images (BMP, TGA), sound mixer | Working, tested |
+| GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
+| Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
+| Frame graph | Working, tested |
+| Sprites, shapes, text drawing, the world, the editor | Not started |
 
 ## Build
 
@@ -33,10 +36,13 @@ The result is `build\debug\windows\lathe.exe` or `build\release\windows\lathe.ex
 lathe --self-test
 lathe --self-test --only list
 lathe --measure jobs
+lathe --triangle
+lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
+lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers.
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `doctor` checks the tools that build game code.
 
 ## Docs
 
@@ -50,3 +56,14 @@ lathe --version
 - [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.
 - [docs/manual/threads.md](docs/manual/threads.md): threads, locks, events and per-thread storage.
 - [docs/manual/jobs.md](docs/manual/jobs.md): the job pool, parallel loops and the task graph.
+- [docs/manual/files.md](docs/manual/files.md): files, folders and reads in the background.
+- [docs/manual/window.md](docs/manual/window.md): windows, keyboard, text input, mouse and cursors.
+- [docs/manual/pads.md](docs/manual/pads.md): gamepads.
+- [docs/manual/sound.md](docs/manual/sound.md): the sound device and the mixer.
+- [docs/manual/fonts.md](docs/manual/fonts.md): reading fonts.
+- [docs/manual/images.md](docs/manual/images.md): pictures and image formats.
+- [docs/manual/gpu.md](docs/manual/gpu.md): the GPU layer, the Vulkan backend and the reference backend.
+- [docs/manual/shade.md](docs/manual/shade.md): the shader compiler, SPIR-V and the processor reference.
+- [docs/manual/graphics.md](docs/manual/graphics.md): the renderer, starting with the frame graph.
+- [docs/manual/build.md](docs/manual/build.md): building game code.
+- [docs/manual/reflect.md](docs/manual/reflect.md): reading game code's declarations.

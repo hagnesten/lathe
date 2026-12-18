@@ -74,7 +74,7 @@ States: Done, Partial, Missing, Later.
 | DXIL target | Missing | | |
 | Metal text target | Missing | | |
 | Processor reference for every shader | Done | `src/shade/processor` | `processor_runs_the_compute_test_like_the_cpu`, `processor_runs_the_sprite_shaders`, `processor_samples_like_vulkan`, `processor_refuses_bad_modules_and_endless_loops`, `shade_probe_matches_the_processor` ([manual](manual/shade.md#the-processor-reference)) |
-| Frame graph | Missing | | |
+| Frame graph | Partial | `src/graphics/graph` | Passes with declared reads and writes, culling, kept order, a texture pool with reuse inside and across frames, load and store choices, text dump ([manual](manual/graphics.md#frame-graph)): `graph_culls_passes_nothing_uses`, `graph_reuses_memory_between_lifetimes`, `graph_picks_load_and_store_choices`, `graph_refuses_bad_orders`, `graph_draws_through_a_transient_texture`. Buffers, recording on several jobs and the frame-debugger picture are missing. |
 | Pipeline variants, disk cache, background compile | Missing | | |
 | Async readback | Missing | | |
 

@@ -80,6 +80,18 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Interface checks and Lathe's own Vulkan call checker | Not started |
 | Background pipelines, pipeline cache, recording on several threads | Not started |
 
+## Stage 1: renderer
+
+| Piece | State |
+| --- | --- |
+| Frame graph: declared passes, culling, order, texture pool, load and store choices | Done |
+| Frame graph: buffers, recording on several jobs, frame-debugger picture | Not started |
+| Sprites: instanced quads, sorting, batching, atlas pages | Not started |
+| Shapes: signed-distance rectangles, circles, lines, paths | Not started |
+| Glyphs: atlas upload, coverage and distance-field text | Not started |
+| Canvas: immediate drawing over the drawers | Not started |
+| `lathe --capture` | Not started |
+
 ## Stage 1: text
 
 | Piece | State |
