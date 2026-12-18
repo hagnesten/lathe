@@ -72,7 +72,7 @@ The schedule is built once per change of the system set (startup, a module reloa
 | Form | Used for | Notes |
 | --- | --- | --- |
 | Binary | Snapshots, saves, replication, cooked scenes | Type records travel with the data (names and layout hashes). On load, a type whose layout changed is converted field by field by name; fields can declare old names. |
-| Lines (`base/lines`) | Scenes and patterns in a project | One fact per line and stable ids, for small diffs and clean merges. Values are written with the shortest exact number form. |
+| Lines (`stock/formats/lines`) | Scenes and patterns in a project | One fact per line and stable ids, for small diffs and clean merges. Values are written with the shortest exact number form. |
 
 ## Replays
 

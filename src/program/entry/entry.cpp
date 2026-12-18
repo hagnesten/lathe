@@ -1,15 +1,15 @@
 #include "program/entry/entry.h"
 #include "program/commands/commands.h"
-#include "host/arguments/arguments.h"
-#include "host/console/console.h"
-#include "host/process/process.h"
+#include "os/process/arguments/arguments.h"
+#include "os/process/console/console.h"
+#include "os/process/control/control.h"
 
 int32_t program::begin ( ) {
 
-	base::list < base::text > arguments;
+	stock::list < stock::text > arguments;
 
-	host::console_begin ( );
-	host::arguments_read ( arguments );
+	os::console_begin ( );
+	os::arguments_read ( arguments );
 
 	return run ( arguments );
 
@@ -17,6 +17,6 @@ int32_t program::begin ( ) {
 
 void start ( ) {
 
-	host::process_exit ( program::begin ( ) );
+	os::process_exit ( program::begin ( ) );
 
 }

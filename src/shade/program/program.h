@@ -1,8 +1,8 @@
 #pragma once
 
-#include "base/types/types.h"
-#include "base/list/list.h"
-#include "base/text/text.h"
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
 
 #define SHADE_SET_COUNT 4
 #define SHADE_TARGET_COUNT 8
@@ -136,7 +136,7 @@ namespace shade {
 
 	struct stage_value {
 
-		base::text name;
+		stock::text name;
 		numeric type;
 		int32_t location = -1;
 		built_in built = built_in::NONE;
@@ -145,8 +145,8 @@ namespace shade {
 
 	struct member {
 
-		base::text name;
-		base::text type_name;
+		stock::text name;
+		stock::text type_name;
 		numeric type;
 		int32_t offset = 0;
 		int32_t size = 0;
@@ -154,13 +154,13 @@ namespace shade {
 		int32_t stride = 0;
 		int32_t matrix_stride = 0;
 		bool by_rows = false;
-		base::list < member > members;
+		stock::list < member > members;
 
 	};
 
 	struct resource {
 
-		base::text name;
+		stock::text name;
 		resource_kind kind = resource_kind::UNIFORM;
 		int32_t set = -1;
 		int32_t binding = -1;
@@ -169,15 +169,15 @@ namespace shade {
 		scalar sampled = scalar::NONE;
 		image_format format = image_format::NONE;
 		int32_t size = 0;
-		base::text element_name;
+		stock::text element_name;
 		numeric element;
-		base::list < member > members;
+		stock::list < member > members;
 
 	};
 
 	struct option {
 
-		base::text name;
+		stock::text name;
 		scalar type = scalar::INT;
 		int32_t value = 0;
 
@@ -186,25 +186,25 @@ namespace shade {
 	struct reflection {
 
 		stage of = stage::VERTEX;
-		base::text entry;
-		base::list < stage_value > inputs;
-		base::list < stage_value > outputs;
-		base::list < resource > resources;
-		base::list < option > options;
+		stock::text entry;
+		stock::list < stage_value > inputs;
+		stock::list < stage_value > outputs;
+		stock::list < resource > resources;
+		stock::list < option > options;
 		int32_t group [ 3 ] = { 0, 0, 0 };
 
 	};
 
 	struct error {
 
-		base::text file;
+		stock::text file;
 		int32_t line = 0;
 		int32_t column = 0;
-		base::text message;
+		stock::text message;
 
 	};
 
-	typedef bool ( *import_reader ) ( void* context, const char* name, const char* from, base::text& path, base::text& source );
+	typedef bool ( *import_reader ) ( void* context, const char* name, const char* from, stock::text& path, stock::text& source );
 
 	struct request {
 
@@ -213,17 +213,17 @@ namespace shade {
 		int32_t source_size = 0;
 		const char* entry = "";
 		target to = target::SPIRV;
-		base::list < option > options;
+		stock::list < option > options;
 		import_reader reader = nullptr;
 		void* reader_context = nullptr;
-		const base::list < stage_value >* previous = nullptr;
+		const stock::list < stage_value >* previous = nullptr;
 
 	};
 
 	struct result {
 
-		base::list < error > errors;
-		base::list < uint32_t > words;
+		stock::list < error > errors;
+		stock::list < uint32_t > words;
 		reflection reflect;
 
 	};

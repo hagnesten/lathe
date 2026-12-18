@@ -1,0 +1,16 @@
+#include "tests/areas/areas.h"
+#include "tests/codec_tests/codec_tests.h"
+#include "tests/os_tests/os_tests.h"
+#include "tests/sound_tests/sound_tests.h"
+#include "tests/stock_tests/stock_tests.h"
+#include "tests/threads_tests/threads_tests.h"
+
+void tests::areas_add ( suite& into ) {
+
+	codec_tests ( into );
+	os_tests ( into );
+	sound_tests ( into );
+	stock_tests ( into );
+	threads_tests ( into );
+
+}

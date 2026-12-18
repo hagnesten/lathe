@@ -1,20 +1,20 @@
 # Threads
 
-The thread pieces of `src/host`. Their headers name no operating-system type, so the rest of the engine uses them as they are; the Windows calls behind them are declared in `host/win32_threads/win32_threads.h`.
+The thread pieces of `src/os`. Their headers name no operating-system type, so the rest of the engine uses them as they are; the Windows calls behind them are declared in `os/windows/threads/threads.h`.
 
 Every limit is in nanoseconds. A negative limit (`THREADS_FOREVER`, `LOCKS_FOREVER`, `EVENTS_FOREVER`, `ADDRESS_WAIT_FOREVER`) waits without end. Windows counts waits in milliseconds, so a limit is rounded up to the next millisecond.
 
 ## Threads
 
-`host/threads/threads.h`.
+`os/threading/threads/threads.h`.
 
 ```cpp
-host::thread worker;
-host::thread_settings how;
+os::thread worker;
+os::thread_settings how;
 
 how.name = "lathe loader";
 how.stack_size = 1048576;
-how.priority = host::thread_priority::LOW;
+how.priority = os::thread_priority::LOW;
 how.core = 3;
 worker.start ( entry, &state, how );
 worker.join ( );
@@ -39,7 +39,7 @@ A `thread` is a handle and an id. It does not join itself when it goes out of sc
 
 ## Locks
 
-`host/locks/locks.h`. All three are one pointer wide, need no setup and no teardown, and start unlocked when zeroed, so they can sit in a constant-initialized global.
+`os/threading/locks/locks.h`. All three are one pointer wide, need no setup and no teardown, and start unlocked when zeroed, so they can sit in a constant-initialized global.
 
 | Type | Calls | Use |
 | --- | --- | --- |
@@ -52,17 +52,17 @@ A `thread` is a handle and an id. It does not join itself when it goes out of sc
 `signal::wait` gives the lock up while it sleeps and holds it again when it returns. It returns false when the limit passed. A wait can also return without a wake, so always wait in a loop on the condition itself:
 
 ```cpp
-host::lock_hold hold ( guard );
+os::lock_hold hold ( guard );
 
 while ( queue.empty ( ) )
 	changed.wait ( guard );
 ```
 
-For a lock held for a handful of instructions, `base::spin` in `base/atomic/atomic.h` never enters the system.
+For a lock held for a handful of instructions, `stock::spin` in `stock/threading/atomic/atomic.h` never enters the system.
 
 ## Address wait
 
-`host/address_wait/address_wait.h`. The building block under the events below and under the job system's idle workers.
+`os/threading/address_wait/address_wait.h`. The building block under the events below and under the job system's idle workers.
 
 | Call | Does |
 | --- | --- |
@@ -70,11 +70,11 @@ For a lock held for a handful of instructions, `base::spin` in `base/atomic/atom
 | `address_wake_one ( word )` | Wakes one thread sleeping on `word`. |
 | `address_wake_all ( word )` | Wakes every thread sleeping on `word`. |
 
-`word` is a `base::atomic < uint32_t >`. The check of the value and going to sleep are one step, so a wake sent after the value changed is never missed: change the value first, then wake. A wait can return without a wake; loop on the value.
+`word` is a `stock::atomic < uint32_t >`. The check of the value and going to sleep are one step, so a wake sent after the value changed is never missed: change the value first, then wake. A wait can return without a wake; loop on the value.
 
 ## Semaphore and events
 
-`host/events/events.h`. Written on the address wait; each is two 32-bit words, needs no setup, and starts empty or unset when zeroed.
+`os/threading/events/events.h`. Written on the address wait; each is two 32-bit words, needs no setup, and starts empty or unset when zeroed.
 
 | Type | Calls | Behavior |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ For a lock held for a handful of instructions, `base::spin` in `base/atomic/atom
 
 ## Per-thread storage
 
-`host/thread_storage/thread_storage.h`. Every thread has one `host::thread_block`:
+`os/threading/thread_storage/thread_storage.h`. Every thread has one `os::thread_block`:
 
 | Field | Holds |
 | --- | --- |
@@ -105,7 +105,7 @@ For a lock held for a handful of instructions, `base::spin` in `base/atomic/atom
 
 ### The mechanism
 
-The block is an ordinary `thread_local` variable, `host::thread_block_here`. There is no runtime library, so `thread_storage.cpp` supplies what the compiler and the Windows loader expect from one:
+The block is an ordinary `thread_local` variable, `os::thread_block_here`. There is no runtime library, so `thread_storage.cpp` supplies what the compiler and the Windows loader expect from one:
 
 | Symbol | Role |
 | --- | --- |

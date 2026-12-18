@@ -1,6 +1,6 @@
 #pragma once
 
-#include "base/types/types.h"
+#include "stock/essentials/integers/integers.h"
 
 extern "C" {
 

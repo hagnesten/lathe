@@ -4,113 +4,83 @@
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base">
-      <UniqueIdentifier>{C607EC87-4F5A-2625-5498-8A0DAC68A489}</UniqueIdentifier>
+    <Filter Include="src\os">
+      <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\adler">
-      <UniqueIdentifier>{6DF31DCB-89C8-6AE9-00D5-5368F3BC4559}</UniqueIdentifier>
+    <Filter Include="src\os\devices">
+      <UniqueIdentifier>{020F30E3-AC65-0EBA-DED2-788D041E434B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\atomic">
-      <UniqueIdentifier>{EC4672AA-38C8-4ED7-DCF4-5995777D2B6E}</UniqueIdentifier>
+    <Filter Include="src\os\devices\sound_device">
+      <UniqueIdentifier>{95D263FA-2BD6-BF46-7CFE-A780A3FD2625}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\base64">
-      <UniqueIdentifier>{2A30724D-0EB1-4350-89E4-E84B62269C04}</UniqueIdentifier>
+    <Filter Include="src\os\memory">
+      <UniqueIdentifier>{F2B4DCFF-BE95-7D8E-AE29-5D4263386D74}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\bytes">
-      <UniqueIdentifier>{4C5E7E21-4E60-EB7B-4358-3C63D40CD623}</UniqueIdentifier>
+    <Filter Include="src\os\memory\pages">
+      <UniqueIdentifier>{B9824EDE-9915-0446-18BF-6150A70629B5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\check">
-      <UniqueIdentifier>{F83CF497-CBE6-5912-5932-5336BAF8C48C}</UniqueIdentifier>
+    <Filter Include="src\os\process">
+      <UniqueIdentifier>{7E8788BD-E2AA-4CB6-743F-6D803F75F641}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\crc">
-      <UniqueIdentifier>{653A4D0D-26C6-4CD6-C3D9-AD1901E90D75}</UniqueIdentifier>
+    <Filter Include="src\os\process\arguments">
+      <UniqueIdentifier>{893037E7-5FD4-9CC0-8FBA-E3A47EF20DC9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\endian">
-      <UniqueIdentifier>{777153F4-2839-612F-FCE9-0F52D0598577}</UniqueIdentifier>
+    <Filter Include="src\os\process\console">
+      <UniqueIdentifier>{85E43A12-4F10-E286-2117-71E47427BD5B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\hex">
-      <UniqueIdentifier>{D0938269-21DA-5EE6-016A-E1BCC154344F}</UniqueIdentifier>
+    <Filter Include="src\os\process\control">
+      <UniqueIdentifier>{FAD40472-BE95-31BD-B451-87E94E24922F}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\list">
-      <UniqueIdentifier>{ED602672-3AE6-5934-1FFF-65CACE7EE4CA}</UniqueIdentifier>
+    <Filter Include="src\os\process\environment">
+      <UniqueIdentifier>{6F3D069B-50A9-9E10-FD39-80DB5EE7DA47}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\memory">
-      <UniqueIdentifier>{4D4E819A-AE46-9BE4-A86B-A46D1B107326}</UniqueIdentifier>
+    <Filter Include="src\os\process\library">
+      <UniqueIdentifier>{654CE843-0606-4D1B-AC8A-CAEA530FEBFC}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\sha">
-      <UniqueIdentifier>{E5A09E26-DF13-6A87-7781-4525E8D4E4FB}</UniqueIdentifier>
+    <Filter Include="src\os\process\machine_lock">
+      <UniqueIdentifier>{0EC99FE2-AA62-A193-7945-6A7C8B74EE38}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\text">
-      <UniqueIdentifier>{9DD33E0D-0D0B-BCD0-E4D9-CD2C61ED0DF9}</UniqueIdentifier>
+    <Filter Include="src\os\start">
+      <UniqueIdentifier>{225434FA-EBBF-11F9-B4C6-961938A2D46D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\types">
-      <UniqueIdentifier>{4BEF8A59-1882-52EE-53ED-C1BC55DCCEC4}</UniqueIdentifier>
+    <Filter Include="src\os\start\runtime">
+      <UniqueIdentifier>{79890E50-2318-E834-364C-40617AB7A63C}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\utf">
-      <UniqueIdentifier>{0392C3B6-08D4-5FD5-B2B1-2E6F9B77F063}</UniqueIdentifier>
+    <Filter Include="src\os\threading">
+      <UniqueIdentifier>{ACFD6019-BC0D-7649-23CF-C865EEADDC26}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\utility">
-      <UniqueIdentifier>{D27C9288-8889-66A6-F641-E5EF9B4DEBC5}</UniqueIdentifier>
+    <Filter Include="src\os\threading\address_wait">
+      <UniqueIdentifier>{9A80C07B-72F5-C214-DE6F-5E4C14764EF1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\base\writer">
-      <UniqueIdentifier>{5E9033BE-5628-EFAC-8413-8BC479FCD68D}</UniqueIdentifier>
+    <Filter Include="src\os\threading\events">
+      <UniqueIdentifier>{B9E816E1-D48E-661B-8174-345BA035A337}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host">
-      <UniqueIdentifier>{E429A470-C521-F9AE-F870-DF83CE303F9B}</UniqueIdentifier>
+    <Filter Include="src\os\threading\locks">
+      <UniqueIdentifier>{334E30D6-DCE9-B991-4F9A-6FD3F89CC8E4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\address_wait">
-      <UniqueIdentifier>{3B8FCCC3-08FF-822E-6CE8-8CCDFC3793EB}</UniqueIdentifier>
+    <Filter Include="src\os\threading\thread_storage">
+      <UniqueIdentifier>{D0CE46D9-E8AF-111B-4AF7-C34150DAF7CA}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\arguments">
-      <UniqueIdentifier>{9EA55094-BD33-0059-9AC3-F4E76281DA3E}</UniqueIdentifier>
+    <Filter Include="src\os\threading\threads">
+      <UniqueIdentifier>{9D7902D8-6006-86F0-D7EE-6D37219E4464}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\clock">
-      <UniqueIdentifier>{38FBCFBA-DFAB-6C4A-E945-62624BC2DF62}</UniqueIdentifier>
+    <Filter Include="src\os\time">
+      <UniqueIdentifier>{C6B3F345-8BD1-F02A-7D39-3E7AE7B66C99}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\console">
-      <UniqueIdentifier>{998FB4A4-288E-99DD-4485-6249724E9FA0}</UniqueIdentifier>
+    <Filter Include="src\os\time\clock">
+      <UniqueIdentifier>{78E83E3E-53FC-20CD-2197-F366ABEDD811}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\environment">
-      <UniqueIdentifier>{1B390FC9-9F90-208E-BA22-A953B07EFFCA}</UniqueIdentifier>
+    <Filter Include="src\os\windows">
+      <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\events">
-      <UniqueIdentifier>{B8C10DC0-47AE-6BE4-5CC7-BB91BB8B7439}</UniqueIdentifier>
+    <Filter Include="src\os\windows\kernel">
+      <UniqueIdentifier>{24F70EAC-34E0-3199-9E8F-DB3D40A406CE}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\library">
-      <UniqueIdentifier>{D280E2D3-079F-9E03-FE30-9C1D72DE491E}</UniqueIdentifier>
+    <Filter Include="src\os\windows\sound">
+      <UniqueIdentifier>{A110EBE7-697B-16B0-C6C3-67C56CDCDC3A}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\host\locks">
-      <UniqueIdentifier>{3D528FA1-5397-08D4-6567-BD0C29C05349}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\machine_lock">
-      <UniqueIdentifier>{C73D8938-626D-258B-0111-5F3ED3A62254}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\pages">
-      <UniqueIdentifier>{63CA9713-E50B-7C9B-0CD0-8259B4D5F4A9}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\process">
-      <UniqueIdentifier>{10E913DB-755E-2CD4-2D1A-242ADE5AE70E}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\runtime">
-      <UniqueIdentifier>{C15BFDE6-037B-0B5C-E1B4-998A601B1EAF}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\sound_device">
-      <UniqueIdentifier>{6563993E-EA47-0BC7-627C-E9967C03AED4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\thread_storage">
-      <UniqueIdentifier>{69F1D9AF-ADA0-D114-37D6-436B3321A56D}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\threads">
-      <UniqueIdentifier>{64021449-B198-638B-5FCE-B17188B922A1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\win32">
-      <UniqueIdentifier>{DEFB0236-948C-4245-CC43-4F76F1C46AF5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\win32_sound">
-      <UniqueIdentifier>{5925A082-A6BF-EB35-162D-B0E0F60031B1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\host\win32_threads">
-      <UniqueIdentifier>{78088A12-C57E-0704-1E17-81723427003D}</UniqueIdentifier>
+    <Filter Include="src\os\windows\threads">
+      <UniqueIdentifier>{6D5E9234-FD1A-DA09-802E-514C1BE3520B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program">
       <UniqueIdentifier>{B704932F-6154-421B-8CAE-7F719B4EC424}</UniqueIdentifier>
@@ -124,118 +94,154 @@
     <Filter Include="src\program\version">
       <UniqueIdentifier>{0C6CCE09-3B24-90BF-B4B3-B173EDD85F23}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\proof">
-      <UniqueIdentifier>{C7A740B2-2174-7FEB-D965-31504F4B578A}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\areas">
-      <UniqueIdentifier>{9192D031-0AFD-A324-26F7-C5C76F6BA98F}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\base_proof">
-      <UniqueIdentifier>{BF16445F-2A21-7D67-281C-D595949B8625}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\codec_proof">
-      <UniqueIdentifier>{12032ED0-9EDC-80FD-EBF1-EE14D8C63374}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\host_proof">
-      <UniqueIdentifier>{A31C4367-E9FB-4DB1-4417-28D078D1D958}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\runner">
-      <UniqueIdentifier>{C4E3B5BC-9446-B0F2-0014-9C1180F874EE}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\sound_proof">
-      <UniqueIdentifier>{A4ABCEF6-232F-8BE7-6A6C-E15D83DD3AD4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\suite">
-      <UniqueIdentifier>{DCC0C4C6-497F-3D8C-6BD2-219E1245A155}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\proof\threads_proof">
-      <UniqueIdentifier>{1E1D675E-405D-0001-C195-0599D80ECF10}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\shade">
       <UniqueIdentifier>{0284714A-E90E-69FE-9C6E-5FFC801C83F8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade\program">
       <UniqueIdentifier>{00C39032-B6B1-F446-0631-088B71DACE0E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock">
+      <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs">
+      <UniqueIdentifier>{00A3838A-E0C2-C295-AAA4-1BA5D3E0F066}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\adler">
+      <UniqueIdentifier>{E396B2E0-99B0-9416-34EC-0A95DC86239A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\base64">
+      <UniqueIdentifier>{4A866C3F-9BDA-B78B-472A-6637C3877360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\crc">
+      <UniqueIdentifier>{B96EB581-DD20-E4C4-403E-A0DE38B78C9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\hex">
+      <UniqueIdentifier>{12C68120-3897-E513-A851-D72013747EB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\sha">
+      <UniqueIdentifier>{0904619B-A7D6-49B0-6BE7-7F8C0C55ED0D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\containers">
+      <UniqueIdentifier>{51F04D8E-28D2-37E1-A472-9E98D2EC6E5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\containers\list">
+      <UniqueIdentifier>{B9090BE4-D12C-6674-C366-0B3167948DAB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\essentials">
+      <UniqueIdentifier>{61F747CC-7E2E-F6B6-B829-158AE12490F6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\essentials\basics">
+      <UniqueIdentifier>{8DC0321C-4417-2F84-2642-66A97AEA9DCB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\essentials\check">
+      <UniqueIdentifier>{1AB3880A-CAFA-393D-F0CB-E18D43011B84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\essentials\endian">
+      <UniqueIdentifier>{A32B075E-F7BE-4A9C-4F05-254087068105}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\essentials\integers">
+      <UniqueIdentifier>{B730F20F-D741-0B55-ABCA-5528E97CE56F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\memory">
+      <UniqueIdentifier>{CC8AAA7F-90D5-82D8-B901-B814DF916255}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\memory\allocator">
+      <UniqueIdentifier>{800B8B05-2FBA-4E72-93A9-52CF22E9A19F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\memory\bytes">
+      <UniqueIdentifier>{5AE87C63-45C3-8049-BAF3-291679508F0C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\strings">
+      <UniqueIdentifier>{672BE00A-C738-1D21-F2CB-70EB3E5DF0F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\strings\text">
+      <UniqueIdentifier>{7497C277-9B67-8B6D-AFE8-5FA247B31755}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\strings\utf">
+      <UniqueIdentifier>{1D7D71DE-0DA7-5AD3-1696-BF8D339B4579}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\strings\writer">
+      <UniqueIdentifier>{DFA444FA-F81E-5E65-F7A2-BB6BEC54F976}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\threading">
+      <UniqueIdentifier>{C46AAC89-073C-5A58-F17C-0842C24B72B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\threading\atomic">
+      <UniqueIdentifier>{C4C2F781-FBA7-07A0-42F6-AE47F33F3230}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests">
+      <UniqueIdentifier>{5B27C6C5-60AB-DE40-084B-8DB342996995}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\areas">
+      <UniqueIdentifier>{92978E55-5A6A-26DC-0631-5C0AE726FF4D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\codec_tests">
+      <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\os_tests">
+      <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\runner">
+      <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\sound_tests">
+      <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\stock_tests">
+      <UniqueIdentifier>{461DAFD1-C85D-1C2F-DC69-FAD39A5042E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\suite">
+      <UniqueIdentifier>{9341764C-AA07-B936-F38A-244C24D8E437}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\threads_tests">
+      <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\base\adler\adler.cpp">
-      <Filter>src\base\adler</Filter>
+    <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
+      <Filter>src\os\devices\sound_device</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\base64\base64.cpp">
-      <Filter>src\base\base64</Filter>
+    <ClCompile Include="src\os\memory\pages\pages.cpp">
+      <Filter>src\os\memory\pages</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\bytes\bytes.cpp">
-      <Filter>src\base\bytes</Filter>
+    <ClCompile Include="src\os\process\arguments\arguments.cpp">
+      <Filter>src\os\process\arguments</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\check\check.cpp">
-      <Filter>src\base\check</Filter>
+    <ClCompile Include="src\os\process\console\console.cpp">
+      <Filter>src\os\process\console</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\crc\crc.cpp">
-      <Filter>src\base\crc</Filter>
+    <ClCompile Include="src\os\process\control\control.cpp">
+      <Filter>src\os\process\control</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\hex\hex.cpp">
-      <Filter>src\base\hex</Filter>
+    <ClCompile Include="src\os\process\environment\environment.cpp">
+      <Filter>src\os\process\environment</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\memory\memory.cpp">
-      <Filter>src\base\memory</Filter>
+    <ClCompile Include="src\os\process\library\library.cpp">
+      <Filter>src\os\process\library</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\sha\sha.cpp">
-      <Filter>src\base\sha</Filter>
+    <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp">
+      <Filter>src\os\process\machine_lock</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\text\text.cpp">
-      <Filter>src\base\text</Filter>
+    <ClCompile Include="src\os\start\runtime\runtime.cpp">
+      <Filter>src\os\start\runtime</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\utf\utf.cpp">
-      <Filter>src\base\utf</Filter>
+    <ClCompile Include="src\os\threading\address_wait\address_wait.cpp">
+      <Filter>src\os\threading\address_wait</Filter>
     </ClCompile>
-    <ClCompile Include="src\base\writer\writer.cpp">
-      <Filter>src\base\writer</Filter>
+    <ClCompile Include="src\os\threading\events\events.cpp">
+      <Filter>src\os\threading\events</Filter>
     </ClCompile>
-    <ClCompile Include="src\host\address_wait\address_wait.cpp">
-      <Filter>src\host\address_wait</Filter>
+    <ClCompile Include="src\os\threading\locks\locks.cpp">
+      <Filter>src\os\threading\locks</Filter>
     </ClCompile>
-    <ClCompile Include="src\host\arguments\arguments.cpp">
-      <Filter>src\host\arguments</Filter>
+    <ClCompile Include="src\os\threading\thread_storage\thread_storage.cpp">
+      <Filter>src\os\threading\thread_storage</Filter>
     </ClCompile>
-    <ClCompile Include="src\host\clock\clock.cpp">
-      <Filter>src\host\clock</Filter>
+    <ClCompile Include="src\os\threading\threads\threads.cpp">
+      <Filter>src\os\threading\threads</Filter>
     </ClCompile>
-    <ClCompile Include="src\host\console\console.cpp">
-      <Filter>src\host\console</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\environment\environment.cpp">
-      <Filter>src\host\environment</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\events\events.cpp">
-      <Filter>src\host\events</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\library\library.cpp">
-      <Filter>src\host\library</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\locks\locks.cpp">
-      <Filter>src\host\locks</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\machine_lock\machine_lock.cpp">
-      <Filter>src\host\machine_lock</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\pages\pages.cpp">
-      <Filter>src\host\pages</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\process\process.cpp">
-      <Filter>src\host\process</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\runtime\runtime.cpp">
-      <Filter>src\host\runtime</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\sound_device\sound_device.cpp">
-      <Filter>src\host\sound_device</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\thread_storage\thread_storage.cpp">
-      <Filter>src\host\thread_storage</Filter>
-    </ClCompile>
-    <ClCompile Include="src\host\threads\threads.cpp">
-      <Filter>src\host\threads</Filter>
+    <ClCompile Include="src\os\time\clock\clock.cpp">
+      <Filter>src\os\time\clock</Filter>
     </ClCompile>
     <ClCompile Include="src\program\commands\commands.cpp">
       <Filter>src\program\commands</Filter>
@@ -243,136 +249,121 @@
     <ClCompile Include="src\program\entry\entry.cpp">
       <Filter>src\program\entry</Filter>
     </ClCompile>
-    <ClCompile Include="src\proof\areas\areas.cpp">
-      <Filter>src\proof\areas</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\base_proof\base_proof.cpp">
-      <Filter>src\proof\base_proof</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\codec_proof\codec_proof.cpp">
-      <Filter>src\proof\codec_proof</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\host_proof\host_proof.cpp">
-      <Filter>src\proof\host_proof</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\runner\runner.cpp">
-      <Filter>src\proof\runner</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\sound_proof\sound_proof.cpp">
-      <Filter>src\proof\sound_proof</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\suite\suite.cpp">
-      <Filter>src\proof\suite</Filter>
-    </ClCompile>
-    <ClCompile Include="src\proof\threads_proof\threads_proof.cpp">
-      <Filter>src\proof\threads_proof</Filter>
-    </ClCompile>
     <ClCompile Include="src\shade\program\program.cpp">
       <Filter>src\shade\program</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\adler\adler.cpp">
+      <Filter>src\stock\codecs\adler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\base64\base64.cpp">
+      <Filter>src\stock\codecs\base64</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\crc\crc.cpp">
+      <Filter>src\stock\codecs\crc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\hex\hex.cpp">
+      <Filter>src\stock\codecs\hex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\sha\sha.cpp">
+      <Filter>src\stock\codecs\sha</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\essentials\check\check.cpp">
+      <Filter>src\stock\essentials\check</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
+      <Filter>src\stock\memory\allocator</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\memory\bytes\bytes.cpp">
+      <Filter>src\stock\memory\bytes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\strings\text\text.cpp">
+      <Filter>src\stock\strings\text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\strings\utf\utf.cpp">
+      <Filter>src\stock\strings\utf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\strings\writer\writer.cpp">
+      <Filter>src\stock\strings\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\areas\areas.cpp">
+      <Filter>src\tests\areas</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
+      <Filter>src\tests\codec_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\os_tests\os_tests.cpp">
+      <Filter>src\tests\os_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\runner\runner.cpp">
+      <Filter>src\tests\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
+      <Filter>src\tests\sound_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\stock_tests\stock_tests.cpp">
+      <Filter>src\tests\stock_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\suite\suite.cpp">
+      <Filter>src\tests\suite</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
+      <Filter>src\tests\threads_tests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\base\adler\adler.h">
-      <Filter>src\base\adler</Filter>
+    <ClInclude Include="src\os\devices\sound_device\sound_device.h">
+      <Filter>src\os\devices\sound_device</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\atomic\atomic.h">
-      <Filter>src\base\atomic</Filter>
+    <ClInclude Include="src\os\memory\pages\pages.h">
+      <Filter>src\os\memory\pages</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\base64\base64.h">
-      <Filter>src\base\base64</Filter>
+    <ClInclude Include="src\os\process\arguments\arguments.h">
+      <Filter>src\os\process\arguments</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\bytes\bytes.h">
-      <Filter>src\base\bytes</Filter>
+    <ClInclude Include="src\os\process\console\console.h">
+      <Filter>src\os\process\console</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\check\check.h">
-      <Filter>src\base\check</Filter>
+    <ClInclude Include="src\os\process\control\control.h">
+      <Filter>src\os\process\control</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\crc\crc.h">
-      <Filter>src\base\crc</Filter>
+    <ClInclude Include="src\os\process\environment\environment.h">
+      <Filter>src\os\process\environment</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\endian\endian.h">
-      <Filter>src\base\endian</Filter>
+    <ClInclude Include="src\os\process\library\library.h">
+      <Filter>src\os\process\library</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\hex\hex.h">
-      <Filter>src\base\hex</Filter>
+    <ClInclude Include="src\os\process\machine_lock\machine_lock.h">
+      <Filter>src\os\process\machine_lock</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\list\list.h">
-      <Filter>src\base\list</Filter>
+    <ClInclude Include="src\os\start\runtime\runtime.h">
+      <Filter>src\os\start\runtime</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\memory\memory.h">
-      <Filter>src\base\memory</Filter>
+    <ClInclude Include="src\os\threading\address_wait\address_wait.h">
+      <Filter>src\os\threading\address_wait</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\sha\sha.h">
-      <Filter>src\base\sha</Filter>
+    <ClInclude Include="src\os\threading\events\events.h">
+      <Filter>src\os\threading\events</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\text\text.h">
-      <Filter>src\base\text</Filter>
+    <ClInclude Include="src\os\threading\locks\locks.h">
+      <Filter>src\os\threading\locks</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\types\types.h">
-      <Filter>src\base\types</Filter>
+    <ClInclude Include="src\os\threading\thread_storage\thread_storage.h">
+      <Filter>src\os\threading\thread_storage</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\utf\utf.h">
-      <Filter>src\base\utf</Filter>
+    <ClInclude Include="src\os\threading\threads\threads.h">
+      <Filter>src\os\threading\threads</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\utility\utility.h">
-      <Filter>src\base\utility</Filter>
+    <ClInclude Include="src\os\time\clock\clock.h">
+      <Filter>src\os\time\clock</Filter>
     </ClInclude>
-    <ClInclude Include="src\base\writer\writer.h">
-      <Filter>src\base\writer</Filter>
+    <ClInclude Include="src\os\windows\kernel\kernel.h">
+      <Filter>src\os\windows\kernel</Filter>
     </ClInclude>
-    <ClInclude Include="src\host\address_wait\address_wait.h">
-      <Filter>src\host\address_wait</Filter>
+    <ClInclude Include="src\os\windows\sound\sound.h">
+      <Filter>src\os\windows\sound</Filter>
     </ClInclude>
-    <ClInclude Include="src\host\arguments\arguments.h">
-      <Filter>src\host\arguments</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\clock\clock.h">
-      <Filter>src\host\clock</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\console\console.h">
-      <Filter>src\host\console</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\environment\environment.h">
-      <Filter>src\host\environment</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\events\events.h">
-      <Filter>src\host\events</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\library\library.h">
-      <Filter>src\host\library</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\locks\locks.h">
-      <Filter>src\host\locks</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\machine_lock\machine_lock.h">
-      <Filter>src\host\machine_lock</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\pages\pages.h">
-      <Filter>src\host\pages</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\process\process.h">
-      <Filter>src\host\process</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\runtime\runtime.h">
-      <Filter>src\host\runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\sound_device\sound_device.h">
-      <Filter>src\host\sound_device</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\thread_storage\thread_storage.h">
-      <Filter>src\host\thread_storage</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\threads\threads.h">
-      <Filter>src\host\threads</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\win32\win32.h">
-      <Filter>src\host\win32</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\win32_sound\win32_sound.h">
-      <Filter>src\host\win32_sound</Filter>
-    </ClInclude>
-    <ClInclude Include="src\host\win32_threads\win32_threads.h">
-      <Filter>src\host\win32_threads</Filter>
+    <ClInclude Include="src\os\windows\threads\threads.h">
+      <Filter>src\os\windows\threads</Filter>
     </ClInclude>
     <ClInclude Include="src\program\commands\commands.h">
       <Filter>src\program\commands</Filter>
@@ -383,32 +374,80 @@
     <ClInclude Include="src\program\version\version.h">
       <Filter>src\program\version</Filter>
     </ClInclude>
-    <ClInclude Include="src\proof\areas\areas.h">
-      <Filter>src\proof\areas</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\base_proof\base_proof.h">
-      <Filter>src\proof\base_proof</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\codec_proof\codec_proof.h">
-      <Filter>src\proof\codec_proof</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\host_proof\host_proof.h">
-      <Filter>src\proof\host_proof</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\runner\runner.h">
-      <Filter>src\proof\runner</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\sound_proof\sound_proof.h">
-      <Filter>src\proof\sound_proof</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\suite\suite.h">
-      <Filter>src\proof\suite</Filter>
-    </ClInclude>
-    <ClInclude Include="src\proof\threads_proof\threads_proof.h">
-      <Filter>src\proof\threads_proof</Filter>
-    </ClInclude>
     <ClInclude Include="src\shade\program\program.h">
       <Filter>src\shade\program</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\adler\adler.h">
+      <Filter>src\stock\codecs\adler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\base64\base64.h">
+      <Filter>src\stock\codecs\base64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\crc\crc.h">
+      <Filter>src\stock\codecs\crc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\hex\hex.h">
+      <Filter>src\stock\codecs\hex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\sha\sha.h">
+      <Filter>src\stock\codecs\sha</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\containers\list\list.h">
+      <Filter>src\stock\containers\list</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\essentials\basics\basics.h">
+      <Filter>src\stock\essentials\basics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\essentials\check\check.h">
+      <Filter>src\stock\essentials\check</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\essentials\endian\endian.h">
+      <Filter>src\stock\essentials\endian</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\essentials\integers\integers.h">
+      <Filter>src\stock\essentials\integers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\memory\allocator\allocator.h">
+      <Filter>src\stock\memory\allocator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\memory\bytes\bytes.h">
+      <Filter>src\stock\memory\bytes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\strings\text\text.h">
+      <Filter>src\stock\strings\text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\strings\utf\utf.h">
+      <Filter>src\stock\strings\utf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\strings\writer\writer.h">
+      <Filter>src\stock\strings\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\threading\atomic\atomic.h">
+      <Filter>src\stock\threading\atomic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\areas\areas.h">
+      <Filter>src\tests\areas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\codec_tests\codec_tests.h">
+      <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\os_tests\os_tests.h">
+      <Filter>src\tests\os_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\runner\runner.h">
+      <Filter>src\tests\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sound_tests\sound_tests.h">
+      <Filter>src\tests\sound_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\stock_tests\stock_tests.h">
+      <Filter>src\tests\stock_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\suite\suite.h">
+      <Filter>src\tests\suite</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\threads_tests\threads_tests.h">
+      <Filter>src\tests\threads_tests</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

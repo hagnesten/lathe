@@ -72,7 +72,7 @@ From [conventions.md](conventions.md): clip-space Y up, depth 0 to 1, counter-cl
 
 | Backend | Folder | State |
 | --- | --- | --- |
-| Vulkan 1.3 | `src/gpu/vulkan`, with the API declared by hand in `src/host/vulkan_api` and the library loaded at run time | First |
+| Vulkan 1.3 | `src/gpu/vulkan`, with the API declared by hand in `src/gpu/vulkan_api` and the library loaded at run time | First |
 | Processor reference | `src/gpu/reference` | Second. A software rasterizer that runs shaders through `src/shade/reference`. Slow and exact: the same pictures on every machine. Used by tests, by golden pictures for the docs and wherever no GPU exists. |
 | Direct3D 12, Metal, WebGPU | | With the other targets |
 
@@ -81,7 +81,7 @@ From [conventions.md](conventions.md): clip-space Y up, depth 0 to 1, counter-cl
 - The loader is `vulkan-1.dll`, opened at run time; functions are fetched through `vkGetInstanceProcAddr` and `vkGetDeviceProcAddr`. If it is missing the device fails to open with a clear reason and the caller can fall back to the reference.
 - Needs 1.3: dynamic rendering, synchronization2, descriptor indexing, scalar block layout, timeline semaphores. Phones will get a 1.1 path with the other targets.
 - Self-tests open the device with overlay layers turned off (`VK_LOADER_LAYERS_DISABLE=~implicit~` set in the process before loading), so capture and overlay tools installed on the machine cannot change results.
-- Self-tests that open a device take a machine-wide lock first (`host::machine_lock ( "lathe_gpu" )`), so several test runs on one PC use the GPU one at a time.
+- Self-tests that open a device take a machine-wide lock first (`os::machine_lock ( "lathe_gpu" )`), so several test runs on one PC use the GPU one at a time.
 - Picks the discrete GPU by default; the choice can be overridden.
 
 ## Tests

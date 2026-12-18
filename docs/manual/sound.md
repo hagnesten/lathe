@@ -1,10 +1,10 @@
 # Sound
 
-Sound has two layers. `src/host/sound_device` talks to the sound hardware through the operating system and knows nothing about mixing. `src/audio` is the mixer and knows nothing about hardware: it turns voices into frames of 32-bit float samples, and can do that for a device or for a test.
+Sound has two layers. `src/os/devices/sound_device` talks to the sound hardware through the operating system and knows nothing about mixing. `src/sound` is the mixer and knows nothing about hardware: it turns voices into frames of 32-bit float samples, and can do that for a device or for a test.
 
 ## Sound device
 
-`host/sound_device/sound_device.h`. On Windows this is WASAPI in shared mode with event-driven buffering. The COM interfaces it uses are declared by hand in `host/win32_sound/win32_sound.h`; the header above names no Windows type.
+`os/devices/sound_device/sound_device.h`. On Windows this is WASAPI in shared mode with event-driven buffering. The COM interfaces it uses are declared by hand in `os/windows/sound/sound.h`; the header above names no Windows type.
 
 | Function | Does |
 | --- | --- |

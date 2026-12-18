@@ -7,11 +7,11 @@ bool shade::compile ( const request& from, result& into ) {
 	into.errors.clear ( );
 	into.words.clear ( );
 	into.reflect = reflection ( );
-	missing.file = base::text ( from.file );
+	missing.file = stock::text ( from.file );
 	missing.line = 1;
 	missing.column = 1;
-	missing.message = base::text ( "the shader compiler is not built yet" );
-	into.errors.push ( base::move ( missing ) );
+	missing.message = stock::text ( "the shader compiler is not built yet" );
+	into.errors.push ( stock::move ( missing ) );
 
 	return false;
 

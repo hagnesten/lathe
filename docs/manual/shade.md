@@ -43,7 +43,7 @@ if ( !shade::compile ( ask, got ) )
 ## Imports
 
 ```cpp
-bool read ( void* context, const char* name, const char* from, base::text& path, base::text& source );
+bool read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source );
 ```
 
 The compiler calls the reader for every `import "name";`. `from` is the path of the file holding the import. The reader fills `path` with the full name of the file it found and `source` with its text, and returns false when there is no such file. The compiler uses `path` to bring each file in only once, however many files import it, and in error positions.

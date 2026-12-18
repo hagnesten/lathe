@@ -4,7 +4,7 @@ Checksums, hashes, text encodings of bytes and compression. Everything here work
 
 ## Byte order
 
-`base/endian/endian.h` reads and writes 16, 32 and 64 bit numbers at any address in either byte order: `read_le16`, `read_le32`, `read_le64`, `read_be16`, `read_be32`, `read_be64` and the matching `write_` functions. `flip_16`, `flip_32` and `flip_64` reverse the bytes of a value.
+`stock/essentials/endian/endian.h` reads and writes 16, 32 and 64 bit numbers at any address in either byte order: `read_le16`, `read_le32`, `read_le64`, `read_be16`, `read_be32`, `read_be64` and the matching `write_` functions. `flip_16`, `flip_32` and `flip_64` reverse the bytes of a value.
 
 ## Checksums
 
@@ -20,14 +20,14 @@ The CRC tables are computed by the compiler from the polynomial (`crc_rows_make`
 
 ## SHA
 
-`base/sha/sha.h` has SHA-1, SHA-256 and SHA-512 from FIPS 180-4. SHA-256 is the content hash of assets and packs. SHA-1 and SHA-512 are there for network and signing code; do not use SHA-1 where collisions matter.
+`stock/codecs/sha/sha.h` has SHA-1, SHA-256 and SHA-512 from FIPS 180-4. SHA-256 is the content hash of assets and packs. SHA-1 and SHA-512 are there for network and signing code; do not use SHA-1 where collisions matter.
 
 ```cpp
 uint8_t digest [ SHA256_SIZE ];
 
-base::sha256_of ( data, size, digest );
+stock::sha256_of ( data, size, digest );
 
-base::sha256 hash;
+stock::sha256 hash;
 
 hash.add ( first, first_size );
 hash.add ( second, second_size );
@@ -40,7 +40,7 @@ The round constants are not typed in. The compiler derives them as the standard 
 
 ## Base64
 
-`base/base64/base64.h`, RFC 4648.
+`stock/codecs/base64/base64.h`, RFC 4648.
 
 | Form | Alphabet | Padding |
 | --- | --- | --- |

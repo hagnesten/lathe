@@ -1,0 +1,40 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+
+namespace tests {
+
+	struct check {
+
+		stock::list < stock::text > failures;
+
+		bool expect ( bool passed, const char* what );
+
+		bool same ( int64_t got, int64_t wanted, const char* what );
+
+		bool same ( const stock::text& got, const char* wanted, const char* what );
+
+		bool close ( double got, double wanted, double slack, const char* what );
+
+	};
+
+	typedef void ( *test ) ( check& report );
+
+	struct entry {
+
+		const char* name = "";
+		test run = nullptr;
+
+	};
+
+	struct suite {
+
+		stock::list < entry > entries;
+
+		void add ( const char* name, test run );
+
+	};
+
+}
