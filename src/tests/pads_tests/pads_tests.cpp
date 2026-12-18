@@ -95,10 +95,7 @@ uint32_t tests::pads_next_random ( uint32_t& seed ) {
 
 void tests::pads_skipped ( const char* test, const char* why ) {
 
-	stock::writer line;
-
-	line.add ( "  " ).add ( test ).add ( " skipped: " ).add ( why ).letter ( '\n' );
-	os::console_write ( line.get ( ), line.size ( ) );
+	skip_now ( why );
 
 }
 

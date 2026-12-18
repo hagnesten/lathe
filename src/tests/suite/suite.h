@@ -9,6 +9,9 @@ namespace tests {
 	struct check {
 
 		stock::list < stock::text > failures;
+		stock::text skipped;
+
+		void skip ( const char* why );
 
 		bool expect ( bool passed, const char* what );
 
@@ -36,5 +39,9 @@ namespace tests {
 		void add ( const char* name, test run );
 
 	};
+
+	extern check* check_now;
+
+	void skip_now ( const char* why );
 
 }

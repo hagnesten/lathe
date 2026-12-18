@@ -10,6 +10,7 @@ int32_t tests::run_all ( const char* only ) {
 
 	int32_t ran = 0;
 	int32_t passed = 0;
+	int32_t skipped = 0;
 	int64_t began = os::clock_now ( );
 
 	{
@@ -27,14 +28,17 @@ int32_t tests::run_all ( const char* only ) {
 			int64_t blocks = 0;
 			int64_t left = 0;
 			bool fine = false;
+			bool skip = false;
 
 			{
 
 				check report;
 
 				blocks = stock::memory_blocks ( );
+				check_now = &report;
 				each.run ( report );
-				left = stock::memory_blocks ( ) - report.failures.count ( ) - ( report.failures.data ( ) ? 1 : 0 );
+				check_now = nullptr;
+				left = stock::memory_blocks ( ) - report.failures.count ( ) - ( report.failures.data ( ) ? 1 : 0 ) - ( report.skipped.empty ( ) ? 0 : 1 );
 
 				if ( left != blocks ) {
 
@@ -46,7 +50,12 @@ int32_t tests::run_all ( const char* only ) {
 				}
 
 				fine = report.failures.empty ( );
-				line.add ( fine ? "ok    " : "FAIL  " ).add ( each.name ).letter ( '\n' );
+				skip = fine && !report.skipped.empty ( );
+
+				if ( skip )
+					line.add ( "skip  " ).add ( each.name ).letter ( '\n' ).add ( "  " ).add ( report.skipped ).letter ( '\n' );
+				else
+					line.add ( fine ? "ok    " : "FAIL  " ).add ( each.name ).letter ( '\n' );
 
 				for ( const stock::text& why : report.failures )
 					line.add ( "  " ).add ( why ).letter ( '\n' );
@@ -54,6 +63,15 @@ int32_t tests::run_all ( const char* only ) {
 			}
 
 			os::console_write ( line.get ( ), line.size ( ) );
+
+			if ( skip ) {
+
+				skipped++;
+
+				continue;
+
+			}
+
 			ran++;
 			passed += fine ? 1 : 0;
 
@@ -63,9 +81,14 @@ int32_t tests::run_all ( const char* only ) {
 
 	stock::writer summary;
 
-	summary.number ( passed ).add ( " of " ).number ( ran ).add ( " passed in " ).fixed ( static_cast < double > ( os::clock_now ( ) - began ) / 1000000000.0, 2 ).add ( " s\n" );
+	summary.number ( passed ).add ( " of " ).number ( ran ).add ( " passed in " ).fixed ( static_cast < double > ( os::clock_now ( ) - began ) / 1000000000.0, 2 ).add ( " s" );
+
+	if ( skipped > 0 )
+		summary.add ( ", " ).number ( skipped ).add ( " skipped" );
+
+	summary.letter ( '\n' );
 	os::console_write ( summary.get ( ), summary.size ( ) );
 
-	return ran > 0 && passed == ran ? 0 : 1;
+	return ( ran > 0 || skipped > 0 ) && passed == ran ? 0 : 1;
 
 }

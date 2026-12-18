@@ -1,6 +1,21 @@
 #include "tests/suite/suite.h"
 #include "stock/strings/writer/writer.h"
 
+constinit tests::check* tests::check_now = nullptr;
+
+void tests::check::skip ( const char* why ) {
+
+	skipped = stock::text ( why && why [ 0 ] ? why : "skipped" );
+
+}
+
+void tests::skip_now ( const char* why ) {
+
+	if ( check_now )
+		check_now->skip ( why );
+
+}
+
 bool tests::check::expect ( bool passed, const char* what ) {
 
 	if ( !passed )

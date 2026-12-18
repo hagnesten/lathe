@@ -541,7 +541,7 @@ void tests::reference_matches_vulkan_on_scenes ( check& report ) {
 
 		bool hardware_drawn = reference_scene_on_vulkan ( scene, hardware.data ( ), report );
 
-		if ( !report.expect ( hardware_drawn, "the scene is drawn on Vulkan" ) )
+		if ( !report.expect ( hardware_drawn || !report.skipped.empty ( ), "the scene is drawn on Vulkan" ) || !hardware_drawn )
 			return;
 
 		gpu::device on = reference_device_open ( report );

@@ -5,10 +5,7 @@
 
 void tests::gpu_skipped ( const char* test, const char* why ) {
 
-	stock::writer line;
-
-	line.add ( "  " ).add ( test ).add ( " skipped: " ).add ( why ).letter ( '\n' );
-	os::console_write ( line.get ( ), line.size ( ) );
+	skip_now ( why );
 
 }
 
