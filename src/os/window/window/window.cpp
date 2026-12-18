@@ -5,6 +5,7 @@
 #include "os/linux/window/window.h"
 #include "os/linux/x11/x11.h"
 #include "os/window/keys/keys.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -1228,6 +1229,26 @@ void os::window_pump ( ) {
 	while ( x11_next_event ( link, event ) )
 		linux_window_event ( link, event );
 
+	int64_t now = clock_now ( );
+
+	for ( window* each : system->open ) {
+
+		if ( each->size_held && now >= each->size_until ) {
+
+			each->size_held = false;
+			window_note_size ( each, each->minimized ? WINDOW_SIZE_MINIMIZED : each->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, each->held_width, each->held_height );
+
+		}
+
+		if ( each->place_held && now >= each->place_until ) {
+
+			each->place_held = false;
+			window_note_move ( each, each->held_x, each->held_y );
+
+		}
+
+	}
+
 }
 
 void os::window_yield ( ) {
@@ -1388,6 +1409,11 @@ void os::window_move ( window* moved, int32_t x, int32_t y ) {
 
 	const int32_t values [ 2 ] = { x, y };
 
+	moved->asked_x = x;
+	moved->asked_y = y;
+	moved->place_until = clock_now ( ) + LINUX_STALE_SPAN;
+	moved->place_held = false;
+
 	x11_configure ( *linux_windows_now.link, linux_window_id ( moved ), X11_CONFIGURE_X | X11_CONFIGURE_Y, values, 2 );
 	x11_flush ( *linux_windows_now.link );
 	window_note_move ( moved, x, y );
@@ -1400,6 +1426,11 @@ void os::window_resize ( window* resized, int32_t width, int32_t height ) {
 		return;
 
 	const int32_t values [ 2 ] = { stock::max ( width, 1 ), stock::max ( height, 1 ) };
+
+	resized->asked_width = values [ 0 ];
+	resized->asked_height = values [ 1 ];
+	resized->size_until = clock_now ( ) + LINUX_STALE_SPAN;
+	resized->size_held = false;
 
 	x11_configure ( *linux_windows_now.link, linux_window_id ( resized ), X11_CONFIGURE_WIDTH | X11_CONFIGURE_HEIGHT, values, 2 );
 	x11_flush ( *linux_windows_now.link );
@@ -1779,11 +1810,37 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 		int32_t width = x11_read16 ( event + 20 );
 		int32_t height = x11_read16 ( event + 22 );
+		int32_t x = static_cast < int16_t > ( x11_read16 ( event + 16 ) );
+		int32_t y = static_cast < int16_t > ( x11_read16 ( event + 18 ) );
+		int64_t now = clock_now ( );
 
-		window_note_size ( on, on->minimized ? WINDOW_SIZE_MINIMIZED : on->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, width, height );
+		if ( now < on->size_until && ( width != on->asked_width || height != on->asked_height ) ) {
 
-		if ( event [ 0 ] & 0x80u )
-			window_note_move ( on, static_cast < int16_t > ( x11_read16 ( event + 16 ) ), static_cast < int16_t > ( x11_read16 ( event + 18 ) ) );
+			on->held_width = width;
+			on->held_height = height;
+			on->size_held = true;
+
+		} else {
+
+			on->size_until = 0;
+			on->size_held = false;
+			window_note_size ( on, on->minimized ? WINDOW_SIZE_MINIMIZED : on->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, width, height );
+
+		}
+
+		if ( ( event [ 0 ] & 0x80u ) && now < on->place_until && ( x != on->asked_x || y != on->asked_y ) ) {
+
+			on->held_x = x;
+			on->held_y = y;
+			on->place_held = true;
+
+		} else if ( event [ 0 ] & 0x80u ) {
+
+			on->place_until = 0;
+			on->place_held = false;
+			window_note_move ( on, x, y );
+
+		}
 
 	} else if ( code == X11_MAP_NOTIFY || code == X11_UNMAP_NOTIFY ) {
 

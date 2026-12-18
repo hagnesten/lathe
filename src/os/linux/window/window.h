@@ -9,6 +9,7 @@
 #if defined ( __linux__ )
 
 #define LINUX_MONITOR_ID 0x58310000ull
+#define LINUX_STALE_SPAN 1000000000ll
 
 namespace os {
 

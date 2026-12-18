@@ -70,6 +70,18 @@ namespace os {
 		uint32_t saved_style = 0;
 		bool saved_maximized = false;
 		bool own_frame = false;
+		int32_t asked_x = 0;
+		int32_t asked_y = 0;
+		int32_t asked_width = 0;
+		int32_t asked_height = 0;
+		int32_t held_x = 0;
+		int32_t held_y = 0;
+		int32_t held_width = 0;
+		int32_t held_height = 0;
+		int64_t place_until = 0;
+		int64_t size_until = 0;
+		bool place_held = false;
+		bool size_held = false;
 		int32_t caption = 0;
 		stock::list < int32_t > caption_holes;
 		void* icon_big = nullptr;

@@ -7,6 +7,8 @@
 
 #if defined ( __linux__ )
 
+constinit uint32_t os::x11_ids_made = 0;
+
 bool os::x11_display ( stock::text& path, stock::text& number ) {
 
 	stock::text display;
@@ -329,9 +331,9 @@ void os::x11_disconnect ( x11_link& link ) {
 uint32_t os::x11_new_id ( x11_link& link ) {
 
 	uint32_t step = link.id_mask & ( ~link.id_mask + 1 );
-	uint32_t made = link.id_base | ( ( link.id_next * step ) & link.id_mask );
+	uint32_t made = link.id_base | ( ( x11_ids_made * step ) & link.id_mask );
 
-	link.id_next++;
+	x11_ids_made++;
 
 	return made;
 

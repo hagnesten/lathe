@@ -110,7 +110,6 @@ namespace os {
 		int32_t socket = -1;
 		uint32_t id_base = 0;
 		uint32_t id_mask = 0;
-		uint32_t id_next = 0;
 		uint32_t sequence = 0;
 		int64_t request_most = 0;
 		uint8_t image_bits = 32;
@@ -137,6 +136,8 @@ namespace os {
 		uint32_t cursors [ X11_CURSOR_GLYPHS ] = { };
 
 	};
+
+	extern uint32_t x11_ids_made;
 
 	bool x11_display ( stock::text& path, stock::text& number );
 
