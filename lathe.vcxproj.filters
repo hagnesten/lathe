@@ -13,6 +13,21 @@
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\reflect">
+      <UniqueIdentifier>{68372A49-23CB-3581-29B8-9B5656B5755F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\reflect\constants">
+      <UniqueIdentifier>{86FE3FCD-B6BD-F2CF-A369-B5E9C0DB8C15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\reflect\problems">
+      <UniqueIdentifier>{4DA9BF8F-64E2-2279-7D8B-33052AD22A50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\reflect\source">
+      <UniqueIdentifier>{568E5ED3-45A4-24B3-3038-824416D1BCDA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\reflect\tokens">
+      <UniqueIdentifier>{67148411-7E2D-91E9-56A3-E1C1E940789F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu">
       <UniqueIdentifier>{F36F1BD3-E70F-0306-F9CC-E66391965857}</UniqueIdentifier>
     </Filter>
@@ -391,6 +406,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reflect_tokens_tests">
+      <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
@@ -419,6 +437,18 @@
   <ItemGroup>
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\constants\constants.cpp">
+      <Filter>src\code\reflect\constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\problems\problems.cpp">
+      <Filter>src\code\reflect\problems</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\source\source.cpp">
+      <Filter>src\code\reflect\source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\tokens\tokens.cpp">
+      <Filter>src\code\reflect\tokens</Filter>
     </ClCompile>
     <ClCompile Include="src\gpu\device\device.cpp">
       <Filter>src\gpu\device</Filter>
@@ -672,6 +702,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
+      <Filter>src\tests\reflect_tokens_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
@@ -700,6 +733,18 @@
   <ItemGroup>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\constants\constants.h">
+      <Filter>src\code\reflect\constants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\problems\problems.h">
+      <Filter>src\code\reflect\problems</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\source\source.h">
+      <Filter>src\code\reflect\source</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\tokens\tokens.h">
+      <Filter>src\code\reflect\tokens</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\device\device.h">
       <Filter>src\gpu\device</Filter>
@@ -1000,6 +1045,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
+      <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>

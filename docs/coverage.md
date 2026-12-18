@@ -49,7 +49,7 @@ States: Done, Partial, Missing, Later.
 | --- | --- | --- | --- |
 | `sdk/lathe.h`: one header, no standard headers | Missing | | |
 | Attributes for components, resources, events, systems, behaviors, fields | Missing | | |
-| Reflection generator | Missing | | |
+| Reflection generator | Partial | `src/code/reflect` | Tokens, preprocessor lines and constant expressions ([manual](manual/reflect.md)): `tokens_read_every_number_form`, `tokens_read_every_operator_and_digraph`, `source_reads_only_the_taken_branches`, `constants_evaluate_integer_expressions`, `tokens_survive_garbage_truncation_and_deep_nesting`. The declaration reader, the model and its checks, layout and the emitter are missing. |
 | Systems scheduled across cores from their signatures | Missing | | |
 | Modules as DLLs in development, one executable when shipped | Missing | | |
 | Build driver with compile commands and IDE project output | Partial | `src/code/build/tools` | Tool finding and `lathe doctor` ([manual](manual/build.md)): `tools_search_follows_the_order`, `tools_read_the_visual_studio_setup_file`, `tools_found_here_report_their_versions`. Compiling, linking, incremental builds, diagnostics and project files are missing. |
