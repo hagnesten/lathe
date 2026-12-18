@@ -45,6 +45,7 @@ namespace os {
 		MOUSE_ENTERED,
 		MOUSE_LEFT,
 		FILES_DROPPED,
+		APPEARANCE_CHANGED,
 		COUNT
 
 	};

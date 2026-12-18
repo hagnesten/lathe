@@ -13,6 +13,9 @@
 #define NODES_FACE 1u
 #define NODES_ICON_FACE 2u
 #define NODES_FAR 1.0e9f
+#define NODES_GLOW_SECONDS 0.12
+#define NODES_PRESS_SECONDS 0.06
+#define NODES_GLOW_STEP_MOST 0.1
 
 namespace gui {
 
@@ -81,7 +84,11 @@ namespace gui {
 		SPHERE,
 		MOVE,
 		TURN,
-		SIZE
+		SIZE,
+		MINIMIZE,
+		MAXIMIZE,
+		RESTORE,
+		CLOSE_WINDOW
 
 	};
 
@@ -168,6 +175,21 @@ namespace gui {
 		float fold_at = 0.0f;
 		float color [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		stock::text tip;
+		float glow = 0.0f;
+		float press_glow = 0.0f;
+		tone hover_fill = tone::NONE;
+		tone hover_ink = tone::NONE;
+		bool square = false;
+		float icon_size = 0.0f;
+		bool bar_room = false;
+
+	};
+
+	struct node_glow {
+
+		uint64_t id = 0;
+		float hover = 0.0f;
+		float press = 0.0f;
 
 	};
 
@@ -217,12 +239,18 @@ namespace gui {
 		stock::list < stock::text > popup_options;
 		uint64_t popup_done = 0;
 		int32_t popup_pick = -1;
+		stock::list < node_glow > glows;
+		double glow_time = 0.0;
 
 	};
 
 	void nodes_begin ( context& ui, const theme& look, const fonts::face* font, float width, float height, const pointer_state& pointer );
 
 	void nodes_end ( context& ui );
+
+	void nodes_glow ( context& ui );
+
+	float nodes_toward ( float from, float to, float step );
 
 	int32_t nodes_add ( context& ui, node_kind kind, const char* key, int32_t index );
 

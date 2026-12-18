@@ -25,12 +25,8 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	if ( one.kind == node_kind::BUTTON ) {
 
-		tone fill = one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : one.flat ? tone::NONE : tone::CONTROL;
-
-		if ( fill != tone::NONE )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
-
-		paint_words ( ui, one, one.words, one.ink, paint, true );
+		paint_back ( look, one, one.flat ? tone::NONE : tone::CONTROL, paint );
+		paint_words ( ui, one, one.words, one.hover_ink != tone::NONE && one.glow > 0.5f ? one.hover_ink : one.ink, paint, true );
 
 	} else if ( one.kind == node_kind::VIEWPORT ) {
 
@@ -49,9 +45,10 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::FIELD ) {
 
-		tone fill = one.focused ? tone::BACKGROUND : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
-
-		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		if ( one.focused )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::BACKGROUND ) );
+		else
+			paint_back ( look, one, tone::CONTROL, paint );
 
 		if ( one.focused )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::ACCENT ) );
@@ -88,10 +85,11 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 	} else if ( one.kind == node_kind::SELECTABLE ) {
 
 		tone picked = one.flat ? tone::CONTROL_PRESS : tone::ACCENT_SOFT;
-		tone fill = one.selected ? picked : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
 
-		if ( fill != tone::NONE )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		if ( one.selected )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, picked ) );
+		else
+			paint_back ( look, one, tone::NONE, paint );
 
 		if ( one.selected && !one.flat )
 			graphics::canvas_rectangle ( paint, one.x, one.y + look.space_small, PAINT_MARK, one.height - look.space_small * 2.0f, style_color ( look, tone::ACCENT ) );
@@ -103,15 +101,16 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::TAB ) {
 
-		tone fill = one.selected ? tone::PANEL : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
 		float half = stock::round ( one.height * 0.5f );
 
-		if ( fill != tone::NONE ) {
+		if ( one.selected ) {
 
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::PANEL ) );
+			graphics::canvas_rectangle ( paint, one.x, one.y + half, one.width, one.height - half, style_color ( look, tone::PANEL ) );
 
-			if ( one.selected )
-				graphics::canvas_rectangle ( paint, one.x, one.y + half, one.width, one.height - half, style_color ( look, fill ) );
+		} else {
+
+			paint_back ( look, one, tone::NONE, paint );
 
 		}
 
@@ -122,27 +121,27 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::MENU_ITEM ) {
 
-		bool lit = one.selected && ( one.hovered || one.pressed );
-
-		if ( lit )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, one.pressed ? tone::CONTROL_PRESS : tone::CONTROL_HOVER ) );
+		if ( one.selected )
+			paint_back ( look, one, tone::NONE, paint );
 
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 		paint_keys ( ui, one, tone::TEXT_DIM, paint );
 
 	} else if ( one.kind == node_kind::TILE ) {
 
-		tone fill = one.selected ? tone::ACCENT_SOFT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
-
-		if ( fill != tone::NONE )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		if ( one.selected )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT_SOFT ) );
+		else
+			paint_back ( look, one, tone::NONE, paint );
 
 	} else if ( one.kind == node_kind::CHECK ) {
 
-		tone fill = one.selected ? tone::ACCENT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
 		float u = one.width / 18.0f;
 
-		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		if ( one.selected )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT ) );
+		else
+			paint_back ( look, one, tone::CONTROL, paint );
 
 		if ( one.selected ) {
 
@@ -155,12 +154,14 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::CHOICE ) {
 
-		tone fill = one.selected || one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
 		const float* ink = style_color ( look, tone::TEXT_DIM );
 		float middle_x = one.x + one.width - one.padding - FLOATING_ARROW * 0.5f;
 		float middle_y = one.y + stock::round ( one.height * 0.5f );
 
-		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		if ( one.selected )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::CONTROL_PRESS ) );
+		else
+			paint_back ( look, one, tone::CONTROL, paint );
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 		graphics::canvas_line ( paint, middle_x - 4.0f, middle_y - 2.0f, middle_x, middle_y + 2.0f, 1.5f, ink );
 		graphics::canvas_line ( paint, middle_x, middle_y + 2.0f, middle_x + 4.0f, middle_y - 2.0f, 1.5f, ink );
@@ -232,7 +233,8 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 
 	bool iconic = one.iconic && ( &words == &one.words || &words == &one.hint );
 	bool bare = iconic && one.icon_only;
-	float lead = iconic ? ICON_SIZE + ( words.empty ( ) || bare ? 0.0f : ICON_GAP ) : 0.0f;
+	float icon_size = one.icon_size > 0.0f ? one.icon_size : ICON_SIZE;
+	float lead = iconic ? icon_size + ( words.empty ( ) || bare ? 0.0f : ICON_GAP ) : 0.0f;
 
 	if ( !ui.font || ( words.empty ( ) && !iconic ) )
 		return;
@@ -253,7 +255,7 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 		x = one.x + stock::round ( ( one.width - lead - stock::ceil ( made.width ) ) * 0.5f );
 
 	if ( iconic )
-		paint_icon ( ui, one.shape, x, one.y + stock::round ( ( one.height - ICON_SIZE ) * 0.5f ), ICON_SIZE, style_color ( *ui.look, one.icon_ink != tone::NONE ? one.icon_ink : ink ), paint );
+		paint_icon ( ui, one.shape, x, one.y + stock::round ( ( one.height - icon_size ) * 0.5f ), icon_size, style_color ( *ui.look, one.icon_ink != tone::NONE ? one.icon_ink : ink ), paint );
 
 	if ( shown.empty ( ) )
 		return;
@@ -300,6 +302,48 @@ void gui::paint_icon ( const context& ui, glyph shape, float x, float y, float s
 	style.size = size;
 	fonts::layout_text ( *ui.icons, letters, count, style, made );
 	graphics::canvas_text ( paint, *ui.icons, ui.icon_face, size, made, x + stock::round ( ( size - made.width ) * 0.5f ), y + stock::round ( ( size - made.line_height ) * 0.5f ), ink );
+
+}
+
+float gui::paint_ease ( float amount ) {
+
+	float t = stock::clamp ( amount, 0.0f, 1.0f );
+
+	return t * t * ( 3.0f - 2.0f * t );
+
+}
+
+bool gui::paint_shade ( const theme& look, const node& one, tone rest, float* out ) {
+
+	const float* hover = style_color ( look, one.hover_fill != tone::NONE ? one.hover_fill : tone::CONTROL_HOVER );
+	const float* press = style_color ( look, one.hover_fill != tone::NONE ? one.hover_fill : tone::CONTROL_PRESS );
+	const float* base = rest == tone::NONE ? hover : style_color ( look, rest );
+	float lit = paint_ease ( one.glow );
+	float held = paint_ease ( one.press_glow );
+	float deeper = one.hover_fill != tone::NONE ? 0.82f : 1.0f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		float now = base [ i ] + ( hover [ i ] - base [ i ] ) * lit;
+
+		out [ i ] = now + ( press [ i ] * deeper - now ) * held;
+
+	}
+
+	float alpha = rest == tone::NONE ? hover [ 3 ] * stock::max ( lit, held ) : base [ 3 ];
+
+	out [ 3 ] = alpha;
+
+	return alpha > 0.002f;
+
+}
+
+void gui::paint_back ( const theme& look, const node& one, tone rest, graphics::canvas& paint ) {
+
+	float color [ 4 ] = { };
+
+	if ( paint_shade ( look, one, rest, color ) )
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, one.square ? 0.0f : look.radius, color );
 
 }
 

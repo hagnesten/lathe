@@ -17,7 +17,7 @@ namespace workshop {
 
 	void views_content_crumbs ( shell& made, const stock::text& root );
 
-	void views_content_folders ( shell& made );
+	stock::text views_content_folders ( shell& made );
 
 	void views_content_details ( shell& made );
 

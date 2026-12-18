@@ -11,6 +11,7 @@
 #include "os/window/window_input/window_input.h"
 #include "os/time/clock/clock.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "os/process/console/console.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
@@ -24,6 +25,8 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/keying/keying.h"
 #include "workshop/naming/naming.h"
+#include "workshop/emblem/emblem.h"
+#include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
 #include "stock/strings/paths/paths.h"
@@ -55,6 +58,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	if ( !shot && option_number ( arguments, "--frames", 0 ) <= 0 )
 		state.at.launch = os::launch;
 	made->audit = shot && option_given ( arguments, "--audit" );
+	made->own_frame = true;
 	made->zoom = static_cast < float > ( stock::clamp ( option_number ( arguments, "--zoom", EDITING_ZOOM_SAME ), EDITING_ZOOM_LEAST, EDITING_ZOOM_MOST ) ) / 100.0f;
 
 	if ( !fonts::pixel_font_open ( pixel_bytes, pixel ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
@@ -77,6 +81,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	if ( start ) {
 
 		workshop::shell_start ( *made, nullptr, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
+		editing_theme ( *made, arguments, shot != nullptr );
 		editing_start_page ( *made );
 		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
@@ -93,6 +98,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		}
 
 		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
+		editing_theme ( *made, arguments, shot != nullptr );
 
 		stock::text actions = option_value ( arguments, "--actions" ) ? stock::text ( option_value ( arguments, "--actions" ) ) : state.at.game ? workshop::project_path ( state.opened, state.opened.actions ) : stock::text ( );
 
@@ -311,6 +317,103 @@ void program::editing_set ( workshop::shell& made, uint64_t id, const char* fiel
 
 }
 
+void program::editing_theme ( workshop::shell& made, const stock::list < stock::text >& arguments, bool shot ) {
+
+	stock::text path;
+
+	if ( option_given ( arguments, "--light" ) )
+		made.theme_mode = ARRANGING_THEME_LIGHT;
+	else if ( option_given ( arguments, "--dark" ) || shot )
+		made.theme_mode = ARRANGING_THEME_DARK;
+	else
+		made.theme_mode = editing_theme_file ( path ) ? editing_theme_read ( path ) : ARRANGING_THEME_SYSTEM;
+
+	made.system_light = !shot && os::appearance_light ( );
+	workshop::shell_theme_apply ( made );
+
+}
+
+bool program::editing_theme_file ( stock::text& out ) {
+
+	stock::text settings;
+
+	if ( os::folder_settings ( "Lathe", settings ) != os::file_error::NONE )
+		return false;
+
+	out = stock::path_join ( settings, EDITING_APPEARANCE );
+
+	return true;
+
+}
+
+int32_t program::editing_theme_read ( const stock::text& path ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
+		return ARRANGING_THEME_SYSTEM;
+
+	stock::text written ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	if ( written.find ( "theme \"dark\"" ) >= 0 )
+		return ARRANGING_THEME_DARK;
+
+	if ( written.find ( "theme \"light\"" ) >= 0 )
+		return ARRANGING_THEME_LIGHT;
+
+	return ARRANGING_THEME_SYSTEM;
+
+}
+
+bool program::editing_theme_keep ( const stock::text& path, int32_t mode ) {
+
+	const char* names [ 3 ] = { "system", "dark", "light" };
+	stock::writer lines;
+	stock::text folder = stock::path_parent ( path );
+
+	lines.add ( "lathe appearance 1\ntheme \"" ).add ( names [ stock::clamp ( mode, 0, 2 ) ] ).add ( "\"\n" );
+
+	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
+		return false;
+
+	return os::file_replace ( path, lines.get ( ), lines.size ( ) ) == os::file_error::NONE;
+
+}
+
+void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& quit ) {
+
+	stock::list < int32_t > holes;
+
+	for ( int32_t at : made.caption_nodes ) {
+
+		if ( at < 0 || at >= made.ui.nodes.count ( ) )
+			continue;
+
+		const gui::node& one = made.ui.nodes [ at ];
+
+		holes.push ( static_cast < int32_t > ( stock::floor ( one.x * made.zoom ) ) );
+		holes.push ( static_cast < int32_t > ( stock::floor ( one.y * made.zoom ) ) );
+		holes.push ( static_cast < int32_t > ( stock::ceil ( one.width * made.zoom ) ) );
+		holes.push ( static_cast < int32_t > ( stock::ceil ( one.height * made.zoom ) ) );
+
+	}
+
+	os::window_caption ( shown, static_cast < int32_t > ( stock::round ( SHELL_MENU_HEIGHT * made.zoom ) ), holes.data ( ), holes.count ( ) / 4 );
+
+	if ( made.window_wanted == ARRANGING_WINDOW_MINIMIZE )
+		os::window_minimize ( shown );
+	else if ( made.window_wanted == ARRANGING_WINDOW_MAXIMIZE && shown->maximized )
+		os::window_restore ( shown );
+	else if ( made.window_wanted == ARRANGING_WINDOW_MAXIMIZE )
+		os::window_maximize ( shown );
+	else if ( made.window_wanted == ARRANGING_WINDOW_CLOSE )
+		quit = true;
+
+	made.window_wanted = 0;
+	made.window_zoomed = shown->maximized;
+
+}
+
 void program::editing_start_page ( workshop::shell& made ) {
 
 	stock::text sdk;
@@ -358,7 +461,15 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 	stock::writer why;
 	stock::text actions = workshop::project_path ( state.opened, state.opened.actions );
 
+	workshop::dock_layout kept = made.layout;
+	int32_t theme = made.theme_mode;
+
+	if ( !state.at.shortcuts.empty ( ) )
+		workshop::keying_load ( state.registry, state.at.shortcuts );
+
 	workshop::shell_start ( made, state.at.doc, state.registry, state.at, font, made.dark );
+	made.layout = kept;
+	made.theme_mode = theme;
 	made.hub = false;
 
 	if ( !actions.empty ( ) && !editing_controls ( made, actions.get ( ), why ) )
@@ -567,9 +678,19 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	shape.activate = frames <= 0;
 	shape.focusable = frames <= 0;
 	shape.behind = frames > 0;
+	shape.own_frame = true;
 
 	os::window* shown = os::window_open ( shape );
 	os::window_native native = os::window_native_handle ( shown );
+	stock::list < uint32_t > big_icon;
+	stock::list < uint32_t > small_icon;
+	bool framed_dark = !made.dark;
+	int32_t theme_kept = made.theme_mode;
+
+	workshop::emblem_pixels ( EDITING_ICON_BIG, big_icon );
+	workshop::emblem_pixels ( EDITING_ICON_SMALL, small_icon );
+	os::window_set_icon ( shown, big_icon.data ( ), EDITING_ICON_BIG, small_icon.data ( ), EDITING_ICON_SMALL );
+	made.own_frame = true;
 	gpu::surface_desc surface_wanted;
 
 	surface_wanted.module = native.module;
@@ -604,6 +725,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
 				quit = true;
+
+			} else if ( got.kind == os::event_kind::APPEARANCE_CHANGED ) {
+
+				made.system_light = os::appearance_light ( );
 
 			} else if ( got.kind == os::event_kind::MOUSE_MOVED || got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP ) {
 
@@ -783,6 +908,21 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, seen );
 			pointer.wheel = 0.0f;
 			pointer.twice = false;
+			editing_chrome ( made, shown, quit );
+
+			if ( made.dark != framed_dark ) {
+
+				framed_dark = made.dark;
+				os::window_frame_look ( shown, made.dark, gui::style_color ( made.look, gui::tone::BORDER ) );
+
+			}
+
+			stock::text appearance;
+
+			if ( made.theme_mode != theme_kept && frames <= 0 && editing_theme_file ( appearance ) )
+				editing_theme_keep ( appearance, made.theme_mode );
+
+			theme_kept = made.theme_mode;
 
 			if ( made.cursor != cursor ) {
 

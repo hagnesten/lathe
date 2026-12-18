@@ -41,6 +41,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The Content view: the game's folder as tiles in the editor | Working, tested |
 | Shortcuts recorded by pressing keys, kept for the next start | Working, tested |
 | Interface zoom from 50 to 200 percent with Ctrl and the wheel or Ctrl and = and - | Working, tested |
+| The editor's own title bar and window icon; dark and light themes following Windows; hover colors that ease in and out | Working, tested |
 | 3D scenes in games: cube, sphere, plane, cylinder and cone, a 3D camera and a sun | Working, tested |
 | A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |

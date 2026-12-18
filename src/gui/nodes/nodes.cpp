@@ -1,6 +1,7 @@
 #include "gui/nodes/nodes.h"
 #include "gui/layout/layout.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/math/scalar/scalar.h"
 
 void gui::nodes_begin ( context& ui, const theme& look, const fonts::face* font, float width, float height, const pointer_state& pointer ) {
 
@@ -57,6 +58,8 @@ void gui::nodes_end ( context& ui ) {
 	if ( ui.focus != 0 && !nodes_find ( ui, ui.focus ) )
 		ui.focus = 0;
 
+	nodes_glow ( ui );
+
 	const node* tipped = nullptr;
 
 	for ( const node& one : ui.nodes )
@@ -76,6 +79,65 @@ void gui::nodes_end ( context& ui ) {
 		ui.tip_y = tipped->y + tipped->height;
 
 	}
+
+}
+
+void gui::nodes_glow ( context& ui ) {
+
+	double now = ui.pointer.time;
+	bool snap = now <= 0.0 || ui.glow_time <= 0.0 || now < ui.glow_time;
+	double passed = snap ? 0.0 : stock::min ( now - ui.glow_time, NODES_GLOW_STEP_MOST );
+	stock::list < node_glow > kept;
+
+	ui.glow_time = now;
+
+	for ( node& one : ui.nodes ) {
+
+		const node_glow* was = nullptr;
+		float hover = one.hovered ? 1.0f : 0.0f;
+		float press = one.pressed ? 1.0f : 0.0f;
+
+		for ( const node_glow& each : ui.glows ) {
+
+			if ( each.id == one.id ) {
+
+				was = &each;
+
+				break;
+
+			}
+
+		}
+
+		if ( !was && hover == 0.0f && press == 0.0f )
+			continue;
+
+		one.glow = snap ? hover : nodes_toward ( was ? was->hover : 0.0f, hover, static_cast < float > ( passed / NODES_GLOW_SECONDS ) );
+		one.press_glow = snap ? press : nodes_toward ( was ? was->press : 0.0f, press, static_cast < float > ( passed / NODES_PRESS_SECONDS ) );
+
+		if ( one.glow > 0.0f || one.press_glow > 0.0f ) {
+
+			node_glow keep;
+
+			keep.id = one.id;
+			keep.hover = one.glow;
+			keep.press = one.press_glow;
+			kept.push ( keep );
+
+		}
+
+	}
+
+	ui.glows = stock::move ( kept );
+
+}
+
+float gui::nodes_toward ( float from, float to, float step ) {
+
+	if ( from < to )
+		return stock::min ( from + step, to );
+
+	return stock::max ( from - step, to );
 
 }
 

@@ -54,8 +54,8 @@
       <StackCommitSize>65536</StackCommitSize>
     </Link>
     <PostBuildEvent>
-      <Command>"$(TargetPath)" --console-copy "$(OutDir)lathe.com"</Command>
-      <Message>Making lathe.com, the console copy of lathe.exe</Message>
+      <Command>"$(TargetPath)" --console-copy "$(OutDir)lathe.com" &amp;&amp; "$(OutDir)lathe.com" --stamp-icon "$(TargetPath)"</Command>
+      <Message>Making lathe.com, the console copy of lathe.exe, and giving both Lathe's icon</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
 

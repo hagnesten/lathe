@@ -90,8 +90,14 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	}
 
-	if ( one.scrolls && one.axis == node_axis::COLUMN )
+	if ( one.scrolls && one.axis == node_axis::COLUMN ) {
+
 		content_height = 0.0f;
+
+		if ( one.bar_room )
+			content_width += LAYOUT_SCROLL_ROOM;
+
+	}
 
 	one.measured_width = one.want_width > 0.0f ? one.want_width : layout_snap ( content_width + ( one.padding + one.inset ) * 2.0f );
 	one.measured_height = one.want_height > 0.0f ? one.want_height : layout_snap ( content_height + one.padding * 2.0f );

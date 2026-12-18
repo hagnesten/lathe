@@ -33,6 +33,8 @@
 #define SHELL_MENU_NONE -1
 #define SHELL_FINDER_WIDTH 640.0f
 #define SHELL_WORKSPACES_READ 120
+#define SHELL_CAPTION_BUTTON 46.0f
+#define SHELL_CAPTION_GLYPH 10.0f
 
 namespace workshop {
 
@@ -147,6 +149,12 @@ namespace workshop {
 		stock::text status;
 		bool status_wrong = false;
 		bool dark = true;
+		int32_t theme_mode = 1;
+		bool system_light = false;
+		bool own_frame = false;
+		bool window_zoomed = false;
+		int32_t window_wanted = 0;
+		stock::list < int32_t > caption_nodes;
 		float zoom = 1.0f;
 		play::play_state play;
 		stock::list < code::module_entry > modules;
@@ -187,7 +195,8 @@ namespace workshop {
 		stock::list < listing_entry > content_entries;
 		int32_t content_read_at = -1000000;
 		stock::list < folder_row > content_tree;
-		stock::list < stock::text > content_closed;
+		stock::list < stock::text > content_opened;
+		stock::text content_opened_to;
 		stock::text content_tree_root;
 		int32_t content_tree_at = -1000000;
 		stock::text content_search;
@@ -256,6 +265,10 @@ namespace workshop {
 	void shell_show ( shell& made, dock_view view );
 
 	void shell_bar ( shell& made );
+
+	void shell_theme_apply ( shell& made );
+
+	bool shell_caption_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool closing );
 
 	bool shell_button ( shell& made, const char* words, const char* action );
 

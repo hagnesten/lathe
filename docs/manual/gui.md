@@ -72,7 +72,7 @@ Measuring goes from the leaves up and arranging from the root down. Text is meas
 
 ## Themes
 
-A theme is a table of tones (background, panel, raised, border, text, dim text, accent, accent text, control at rest, hovered and pressed, a see-through accent for marks over other things, and an amber for warnings) and sizes (a 4 px corner radius, 4, 8 and 16 px spacing, 13 px text, 24 px controls). `style_dark` and `style_light` are built in, both in neutral grays with one blue accent.
+A theme is a table of tones (background, panel, raised, border, text, dim text, accent, accent text, control at rest, hovered and pressed, a see-through accent for marks over other things, an amber for warnings and a red for closing) and sizes (a 4 px corner radius, 4, 8 and 16 px spacing, 13 px text, 24 px controls). `style_dark` and `style_light` are built in: the dark one in deep blue-tinted grays, the light one with white panels on a pale background, both with one blue accent.
 
 ## Input
 
@@ -81,6 +81,8 @@ The interface reads a `pointer_state` (position, whether the main button is down
 ## Painting
 
 `paint_all ( ui, canvas )` draws the tree in order through the canvas ([graphics.md](graphics.md)): fills as rounded rectangles, buttons in their control tone for their state with centered text, labels at the start of their box, centered down it.
+
+States change color smoothly. `nodes_end` keeps, for every node that is hovered or pressed or still fading, how far it has come: toward hovered over 0.12 seconds and toward pressed over 0.06, by the pointer's time since the last frame (`nodes_glow`); `paint_shade` blends the rest, hover and press tones by those amounts along a smooth step. When the time is 0 or goes backward, as in tests and shots, every amount snaps to its end, so pictures do not depend on timing. A node may name its own hover tone and ink (`hover_fill`, `hover_ink`, as the window's Close does with red and white), draw with square corners (`square`), and size its icon (`icon_size`). A scroller whose box is sized by what it holds sets `bar_room` to leave room for its bar, as the menus do when they scroll.
 
 ## Tests
 

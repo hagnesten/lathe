@@ -4,6 +4,8 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
 #include "ship/manifest/manifest.h"
+#include "ship/stamping/stamping.h"
+#include "workshop/emblem/emblem.h"
 #include "world/scenes/scenes.h"
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
@@ -213,8 +215,74 @@ void tests::ship_refuses_what_it_cannot_ship ( check& report ) {
 
 }
 
+void tests::ship_stamps_an_icon_into_a_program ( check& report ) {
+
+	stock::text self;
+	stock::list < uint8_t > program;
+	stock::list < ship::stamp_image > images;
+	stock::text why;
+	const int32_t sizes [ 3 ] = { 16, 32, 256 };
+
+	if ( !report.expect ( os::program_path ( self ) == os::file_error::NONE && os::file_load ( self, program ) == os::file_error::NONE, "the running program can be read" ) )
+		return;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		ship::stamp_image one;
+
+		one.size = sizes [ i ];
+		workshop::emblem_pixels ( sizes [ i ], one.pixels );
+		images.push ( stock::move ( one ) );
+
+	}
+
+	report.expect ( ( images [ 1 ].pixels [ 0 ] >> 24 ) == 0 && ( images [ 1 ].pixels [ 16 * 32 + 16 ] >> 24 ) == 255 && ( images [ 1 ].pixels [ 16 * 32 + 3 ] & 0xFFu ) > 200, "the mark is clear in its rounded corners, solid inside and blue at its edge" );
+
+	ship::pe_layout before;
+
+	ship::stamping_layout ( program, before );
+
+	uint32_t last = before.table + ( before.sections - 1 ) * STAMPING_SECTION_BYTES;
+	bool already = before.sections > 0 && stock::bytes_compare ( program.data ( ) + last, STAMPING_SECTION, 6 ) == 0;
+	bool stamped = ship::stamping_icon ( program, images, why );
+	ship::pe_layout after;
+	stock::list < ship::resource_leaf > leaves;
+	int32_t icons = 0;
+	int32_t groups = 0;
+
+	report.expect ( stamped && ship::stamping_layout ( program, after ) && after.sections == before.sections + ( already ? 0 : 1 ) && ship::stamping_read ( program, after, leaves ), why.empty ( ) ? "stamping adds one resource section, or replaces its own, that the program's own reader finds" : why.get ( ) );
+
+	for ( const ship::resource_leaf& one : leaves ) {
+
+		icons += one.type == STAMPING_RT_ICON ? 1 : 0;
+		groups += one.type == STAMPING_RT_GROUP_ICON ? 1 : 0;
+
+	}
+
+	report.expect ( icons == 3 && groups == 1 && leaves.count ( ) >= 4, "with an icon picture for each size and one group naming them" );
+
+	const ship::resource_leaf* group = nullptr;
+
+	for ( const ship::resource_leaf& one : leaves )
+		if ( one.type == STAMPING_RT_GROUP_ICON )
+			group = &one;
+
+	report.expect ( group && group->data.count ( ) == 6 + 14 * 3 && group->data [ 6 + 28 ] == 0 && group->data [ 6 ] == 16, "the group lists 16, 32 and 256, with 256 written as 0" );
+
+	int32_t size = program.count ( );
+
+	report.expect ( ship::stamping_icon ( program, images, why ) && ship::stamping_layout ( program, after ) && after.sections == before.sections + ( already ? 0 : 1 ) && program.count ( ) == size, "stamping again replaces its own section instead of adding one" );
+
+	stock::list < uint8_t > junk;
+
+	junk.fill ( 512, 7 );
+	report.expect ( !ship::stamping_icon ( junk, images, why ) && why.find ( "not a 64-bit Windows program" ) >= 0, "a file that is not a program is refused" );
+
+}
+
 void tests::ship_tests ( suite& into ) {
 
+	into.add ( "ship_stamps_an_icon_into_a_program", ship_stamps_an_icon_into_a_program );
 	into.add ( "ship_manifests_read_back", ship_manifests_read_back );
 	into.add ( "ship_manifests_refuse_mistakes", ship_manifests_refuse_mistakes );
 	into.add ( "ship_bundles_run_on_their_own", ship_bundles_run_on_their_own );

@@ -7,8 +7,8 @@
 ![The editor playing Ember's module code in its game view, with a scene of three entities beside it](../media/editor.png)
 
 ```
-lathe --editor [--light]
-lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
+lathe --editor [--light | --dark]
+lathe --editor --scene level.scene [--light | --dark] [--module folder] [--actions file]
 lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoom percent] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship|content|shortcuts] [--menu name] [--ship] [--content folder] [--find words] [--audit] [--module folder --play-ticks N]
 ```
 
@@ -16,11 +16,13 @@ lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoo
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
-The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). Its text is Segoe UI and its icons Segoe Fluent Icons, the fonts Windows ships, read from the system's font folder by Lathe's own TrueType reader and drawn by its own rasterizer (`src/fonts/system`); without them the built-in pixel font is used and the icons are drawn as shapes. The game view keeps the pixel font, so games look the same in the editor as shipped.
+The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). By default the theme follows Windows' setting for apps, read when the editor starts and again whenever Windows changes it; Window and Theme, or `theme_use theme=system|dark|light`, picks one, kept in `appearance.lines` in Lathe's settings folder for the next start (only by the editor's window, never by shots or tests). `--light` and `--dark` choose for one run, and shots are dark unless `--light` is given.
+
+The editor draws its own title bar: the menu row is the window's caption, so dragging its empty space moves the window, a double click maximizes it, a right click opens the window's system menu, and dragging an edge or corner sizes it, with Windows' snapping. At its right are Minimize, Maximize (Restore when maximized) and Close, running `window_minimize`, `window_maximize` and `window_close`; Close turns red under the pointer. The window's border follows the theme, its corners are rounded on Windows 11, and its taskbar and title icon is Lathe's mark, drawn by Lathe at 16 and 32 pixels (`src/workshop/emblem`). Its text is Segoe UI and its icons Segoe Fluent Icons, the fonts Windows ships, read from the system's font folder by Lathe's own TrueType reader and drawn by its own rasterizer (`src/fonts/system`); without them the built-in pixel font is used and the icons are drawn as shapes. The game view keeps the pixel font, so games look the same in the editor as shipped.
 
 | Part | Shows and does |
 | --- | --- |
-| Menu row | Lathe's mark, the game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before anything else |
+| Menu row | The window's caption: Lathe's mark, the menus ([below](#menus)), the game's name with a project and the scene's file name, which gives up room before anything else, and the window's Minimize, Maximize and Close |
 | Tool row | On the left Create, Undo and Redo, each running its action; Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. In the middle Play, Pause and Step, the ones that cannot run now dim; while playing, Stop takes Play's place, Pause becomes Resume when paused, and the timeline replaces the tools on the left. On the right Ship with a project, and the workspace in use, a choice that lists 2D, Code and the saved workspaces and runs `workspace_use` for the one picked |
 | Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)), Content ([below](#the-content-view)) and Shortcuts ([below](#shortcuts)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
 | Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id with an icon for what it is (a camera, a box or circle shape, or a cube for anything else), scrolling when there are more than fit. A parent has an arrow before it: a click on the arrow folds its children away or opens them again. A click elsewhere on the row selects. The Search field above keeps, as a flat list, the entities whose names hold what is typed, whatever its case, as it is typed. A double click renames in place: Enter runs `entity_rename`, Escape or a click elsewhere leaves the name. Dragging a row onto another runs `entity_move` to put it under that one, the target marked as the row moves; dropping it below the rows takes it back to the top. A right click opens a menu to create a child, rename, move to the top and destroy |
@@ -32,7 +34,7 @@ The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the d
 | Status bar | The last action's message, after a check mark, or after a warning sign when the action was refused; then, each after a thin rule with its icon, the number of steps and whether the scene is saved (the tick while playing), and the interface's zoom when it is not 100% |
 | Tips | Resting the pointer on a tool or a menu entry for 0.6 seconds shows its action's description, with its shortcut |
 
-Lists that can outgrow their room scroll: the hierarchy, the inspector, the console, the content view's folders and files, the Shortcuts view, and the menus and the finder, which stop at the bottom of the window. Nothing in the window moves on its own: every change shows at once, with no animation.
+Lists that can outgrow their room scroll: the hierarchy, the inspector, the console, the content view's folders and files, the Shortcuts view, and the menus and the finder, which stop at the bottom of the window. Nothing moves on its own; buttons, rows, tabs, fields and menu entries ease into their hover color over 0.12 seconds and into their pressed color over 0.06, and back the same way when the pointer leaves ([gui.md](gui.md)).
 
 ### Zoom
 

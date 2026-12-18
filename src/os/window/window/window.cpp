@@ -1,6 +1,8 @@
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
+#include "os/windows/frame/frame.h"
 #include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/strings/utf/utf.h"
 
@@ -167,6 +169,7 @@ os::window* os::window_open ( const window_options& options ) {
 	made->resizable = options.resizable;
 	made->decorated = options.decorated;
 	made->focusable = options.focusable;
+	made->own_frame = options.own_frame && options.decorated;
 	made->style = options.decorated ? WIN32_WS_CAPTION | WIN32_WS_SYSMENU | WIN32_WS_MINIMIZEBOX | ( options.resizable ? WIN32_WS_THICKFRAME | WIN32_WS_MAXIMIZEBOX : 0u ) : WIN32_WS_POPUP;
 	made->extended_style = options.focusable ? 0u : WIN32_WS_EX_NOACTIVATE;
 
@@ -192,7 +195,9 @@ os::window* os::window_open ( const window_options& options ) {
 	win32_rect outer = { x, y, x + width, y + height };
 	stock::list < wchar_t > title;
 
-	AdjustWindowRectExForDpi ( &outer, made->style, 0, made->extended_style, dpi_x );
+	if ( !made->own_frame )
+		AdjustWindowRectExForDpi ( &outer, made->style, 0, made->extended_style, dpi_x );
+
 	stock::widen ( options.title ? options.title : "", options.title ? stock::length ( options.title ) : 0, title );
 
 	void* handle = CreateWindowExW ( made->extended_style, reinterpret_cast < const wchar_t* > ( static_cast < uintptr_t > ( windows_now.class_atom ) ), title.data ( ), made->style, outer.left, outer.top, outer.right - outer.left, outer.bottom - outer.top, nullptr, nullptr, windows_now.module, made );
@@ -211,6 +216,16 @@ os::window* os::window_open ( const window_options& options ) {
 
 	system->open.push ( made );
 	DragAcceptFiles ( handle, 1 );
+
+	if ( made->own_frame ) {
+
+		const win32_margins margins = { 0, 0, 1, 0 };
+
+		DwmExtendFrameIntoClientArea ( handle, &margins );
+		SetWindowPos ( handle, nullptr, 0, 0, 0, 0, WIN32_SWP_NOMOVE | WIN32_SWP_NOSIZE | WIN32_SWP_NOZORDER | WIN32_SWP_NOACTIVATE | WIN32_SWP_FRAMECHANGED | WIN32_SWP_NOOWNERZORDER );
+
+	}
+
 	window_read_client ( made );
 
 	if ( made->width != width || made->height != height )
@@ -256,6 +271,12 @@ void os::window_close ( window* closing ) {
 		DestroyWindow ( closing->handle );
 
 	}
+
+	if ( closing->icon_big )
+		DestroyIcon ( closing->icon_big );
+
+	if ( closing->icon_small )
+		DestroyIcon ( closing->icon_small );
 
 	events_forget ( closing );
 	stock::destruct ( closing );
@@ -317,7 +338,8 @@ void os::window_outer_size ( const window* of, int32_t width, int32_t height, ui
 
 	win32_rect outer = { 0, 0, width, height };
 
-	AdjustWindowRectExForDpi ( &outer, style, 0, of->extended_style, of->dpi );
+	if ( !of->own_frame || of->fullscreen )
+		AdjustWindowRectExForDpi ( &outer, style, 0, of->extended_style, of->dpi );
 	outer_width = outer.right - outer.left;
 	outer_height = outer.bottom - outer.top;
 	left = outer.left;
@@ -658,6 +680,226 @@ os::window* os::window_from_handle ( void* handle ) {
 
 }
 
+void os::window_caption ( window* on, int32_t height, const int32_t* holes, int32_t count ) {
+
+	if ( !on )
+		return;
+
+	on->caption = stock::max ( height, 0 );
+	on->caption_holes.clear ( );
+
+	for ( int32_t i = 0; holes && i < count * 4; i++ )
+		on->caption_holes.push ( holes [ i ] );
+
+}
+
+void os::window_frame_look ( window* on, bool dark, const float* border ) {
+
+	if ( !on || !on->handle )
+		return;
+
+	uint32_t dark_on = dark ? 1u : 0u;
+	uint32_t corners = WIN32_DWMWCP_ROUND;
+
+	DwmSetWindowAttribute ( on->handle, WIN32_DWMWA_USE_IMMERSIVE_DARK_MODE, &dark_on, sizeof ( dark_on ) );
+	DwmSetWindowAttribute ( on->handle, WIN32_DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof ( corners ) );
+
+	if ( !border )
+		return;
+
+	uint32_t red = static_cast < uint32_t > ( stock::clamp ( border [ 0 ], 0.0f, 1.0f ) * 255.0f + 0.5f );
+	uint32_t green = static_cast < uint32_t > ( stock::clamp ( border [ 1 ], 0.0f, 1.0f ) * 255.0f + 0.5f );
+	uint32_t blue = static_cast < uint32_t > ( stock::clamp ( border [ 2 ], 0.0f, 1.0f ) * 255.0f + 0.5f );
+	uint32_t color = red | ( green << 8 ) | ( blue << 16 );
+
+	DwmSetWindowAttribute ( on->handle, WIN32_DWMWA_BORDER_COLOR, &color, sizeof ( color ) );
+
+}
+
+void* os::window_icon_make ( const uint32_t* pixels, int32_t size ) {
+
+	if ( !pixels || size <= 0 || size > 256 )
+		return nullptr;
+
+	win32_bitmap_header header = { };
+	void* bits = nullptr;
+
+	header.size = sizeof ( win32_bitmap_header );
+	header.width = size;
+	header.height = -size;
+	header.planes = 1;
+	header.bits_per_pixel = 32;
+	header.compression = WIN32_BI_BITFIELDS;
+	header.red_mask = 0x00FF0000u;
+	header.green_mask = 0x0000FF00u;
+	header.blue_mask = 0x000000FFu;
+	header.alpha_mask = 0xFF000000u;
+
+	void* screen = GetDC ( nullptr );
+	void* color = CreateDIBSection ( screen, &header, 0, &bits, nullptr, 0 );
+
+	ReleaseDC ( nullptr, screen );
+
+	if ( !color || !bits ) {
+
+		if ( color )
+			DeleteObject ( color );
+
+		return nullptr;
+
+	}
+
+	stock::list < uint8_t > clear;
+
+	clear.fill ( ( size + 15 ) / 16 * 2 * size, 0 );
+	stock::bytes_copy ( bits, pixels, static_cast < int64_t > ( size ) * size * 4 );
+
+	void* mask = CreateBitmap ( size, size, 1, 1, clear.data ( ) );
+	win32_icon_info info = { };
+
+	info.icon = 1;
+	info.mask = mask;
+	info.color = color;
+
+	void* handle = mask ? CreateIconIndirect ( &info ) : nullptr;
+
+	DeleteObject ( color );
+
+	if ( mask )
+		DeleteObject ( mask );
+
+	return handle;
+
+}
+
+bool os::window_set_icon ( window* on, const uint32_t* big, int32_t big_size, const uint32_t* small, int32_t small_size ) {
+
+	if ( !on || !on->handle )
+		return false;
+
+	void* large = window_icon_make ( big, big_size );
+	void* little = window_icon_make ( small, small_size );
+
+	if ( !large || !little ) {
+
+		if ( large )
+			DestroyIcon ( large );
+
+		if ( little )
+			DestroyIcon ( little );
+
+		return false;
+
+	}
+
+	SendMessageW ( on->handle, WIN32_WM_SETICON, WIN32_ICON_BIG, reinterpret_cast < intptr_t > ( large ) );
+	SendMessageW ( on->handle, WIN32_WM_SETICON, WIN32_ICON_SMALL, reinterpret_cast < intptr_t > ( little ) );
+
+	if ( on->icon_big )
+		DestroyIcon ( on->icon_big );
+
+	if ( on->icon_small )
+		DestroyIcon ( on->icon_small );
+
+	on->icon_big = large;
+	on->icon_small = little;
+
+	return true;
+
+}
+
+int32_t os::window_frame_thickness ( const window* of ) {
+
+	uint32_t dpi = of && of->dpi ? of->dpi : 96u;
+
+	return GetSystemMetricsForDpi ( WIN32_SM_CXSIZEFRAME, dpi ) + GetSystemMetricsForDpi ( WIN32_SM_CXPADDEDBORDER, dpi );
+
+}
+
+intptr_t os::window_hit ( window* on, int32_t screen_x, int32_t screen_y ) {
+
+	win32_rect outer = { };
+	win32_point origin = { 0, 0 };
+
+	GetWindowRect ( on->handle, &outer );
+	ClientToScreen ( on->handle, &origin );
+
+	int32_t x = screen_x - outer.left;
+	int32_t y = screen_y - outer.top;
+	int32_t width = outer.right - outer.left;
+	int32_t height = outer.bottom - outer.top;
+
+	if ( on->resizable && !IsZoomed ( on->handle ) ) {
+
+		int32_t edge = window_frame_thickness ( on );
+		int32_t top_edge = stock::max ( edge / 2, 2 );
+		bool left = x < edge;
+		bool right = x >= width - edge;
+		bool top = y < top_edge;
+		bool bottom = y >= height - edge;
+
+		if ( top && left )
+			return WIN32_HTTOPLEFT;
+
+		if ( top && right )
+			return WIN32_HTTOPRIGHT;
+
+		if ( bottom && left )
+			return WIN32_HTBOTTOMLEFT;
+
+		if ( bottom && right )
+			return WIN32_HTBOTTOMRIGHT;
+
+		if ( left )
+			return WIN32_HTLEFT;
+
+		if ( right )
+			return WIN32_HTRIGHT;
+
+		if ( top )
+			return WIN32_HTTOP;
+
+		if ( bottom )
+			return WIN32_HTBOTTOM;
+
+	}
+
+	int32_t cx = screen_x - origin.x;
+	int32_t cy = screen_y - origin.y;
+
+	if ( cy < 0 || cy >= on->caption )
+		return WIN32_HTCLIENT_AREA;
+
+	for ( int32_t i = 0; i + 3 < on->caption_holes.count ( ); i += 4 ) {
+
+		const int32_t* hole = on->caption_holes.data ( ) + i;
+
+		if ( cx >= hole [ 0 ] && cy >= hole [ 1 ] && cx < hole [ 0 ] + hole [ 2 ] && cy < hole [ 1 ] + hole [ 3 ] )
+			return WIN32_HTCLIENT_AREA;
+
+	}
+
+	return WIN32_HTCAPTION;
+
+}
+
+void os::window_system_menu ( window* on, int32_t screen_x, int32_t screen_y ) {
+
+	if ( !on || !on->handle )
+		return;
+
+	void* menu = GetSystemMenu ( on->handle, 0 );
+
+	if ( !menu )
+		return;
+
+	int32_t picked = TrackPopupMenu ( menu, WIN32_TPM_RETURNCMD | WIN32_TPM_RIGHTBUTTON, screen_x, screen_y, 0, on->handle, nullptr );
+
+	if ( picked )
+		PostMessageW ( on->handle, WIN32_WM_SYSCOMMAND_MESSAGE, static_cast < uintptr_t > ( picked ), 0 );
+
+}
+
 intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintptr_t wparam, intptr_t lparam ) {
 
 	if ( message == WIN32_WM_NCCREATE ) {
@@ -758,6 +1000,61 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 		case WIN32_WM_DISPLAYCHANGE:
 
 			event_push ( event_make ( on, event_kind::MONITORS_CHANGED ) );
+
+			break;
+
+		case WIN32_WM_SETTINGCHANGE:
+
+			event_push ( event_make ( on, event_kind::APPEARANCE_CHANGED ) );
+
+			break;
+
+		case WIN32_WM_NCCALCSIZE:
+
+			if ( on->own_frame && wparam && !on->fullscreen ) {
+
+				win32_calc_size* sizes = reinterpret_cast < win32_calc_size* > ( lparam );
+
+				if ( IsZoomed ( handle ) ) {
+
+					int32_t inset = window_frame_thickness ( on );
+
+					sizes->rects [ 0 ] [ 0 ] += inset;
+					sizes->rects [ 0 ] [ 1 ] += inset;
+					sizes->rects [ 0 ] [ 2 ] -= inset;
+					sizes->rects [ 0 ] [ 3 ] -= inset;
+
+				}
+
+				return 0;
+
+			}
+
+			break;
+
+		case WIN32_WM_NCHITTEST:
+
+			if ( on->own_frame && !on->fullscreen )
+				return window_hit ( on, low, high );
+
+			break;
+
+		case WIN32_WM_NCACTIVATE:
+
+			if ( on->own_frame )
+				return DefWindowProcW ( handle, message, wparam, -1 );
+
+			break;
+
+		case WIN32_WM_NCRBUTTONUP:
+
+			if ( on->own_frame && wparam == WIN32_HTCAPTION ) {
+
+				window_system_menu ( on, low, high );
+
+				return 0;
+
+			}
 
 			break;
 

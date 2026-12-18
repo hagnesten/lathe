@@ -51,6 +51,7 @@ os::window_close ( shown );
 | `activate` | true | Showing it makes it the active window; false shows it without taking focus |
 | `focusable` | true | false means the window can never be activated, not even by a click |
 | `behind` | false | Shown below the other windows |
+| `own_frame` | false | With `decorated`, the program draws its own title bar: the whole window is client area, while Windows still gives it its shadow, snapping, minimize and maximize animations and rounded corners |
 
 Sizes and positions are in physical pixels. The program is per-monitor DPI aware (version 2), set by itself the first time a window or monitor is touched, so every window has a `dpi` and a `scale` (`dpi / 96`) that follow the monitor it is on.
 
@@ -70,6 +71,18 @@ Sizes and positions are in physical pixels. The program is per-monitor DPI aware
 | `window_native_handle ( window )` | `module` and `handle`: on Windows the instance and the window handle, which is what a Vulkan or Direct3D surface needs |
 
 The `window` struct keeps its current state as fields: `x`, `y`, `width`, `height`, `dpi`, `scale`, `monitor_id`, `visible`, `focused`, `minimized`, `maximized`, `fullscreen`.
+
+### An own title bar
+
+| Function | Does |
+| --- | --- |
+| `window_caption ( window, height, holes, count )` | The top `height` pixels of the client area act as the title bar (dragged to move, double-clicked to maximize, right-clicked for the system menu), except `count` holes given as x, y, width and height, which stay client area for the program's own menus and buttons. The program sends it every frame from its layout |
+| `window_frame_look ( window, dark, border )` | Asks Windows for its dark or light window style, rounded corners and a border color |
+| `window_set_icon ( window, big, big_size, small, small_size )` | The title and taskbar icon from two square RGBA pictures (straight alpha, 0xAARRGGBB) |
+| `window_hit ( window, x, y )` | What a screen point is: an edge or corner that sizes the window (a frame's thickness wide, half that at the top, none when maximized), the caption, or the client area |
+| `appearance_light ( )` | Whether Windows is set to light mode for apps (`os/window/appearance`); a change sends `APPEARANCE_CHANGED` |
+
+When maximized, the client area is inset by the frame's thickness, so nothing is drawn off the screen.
 
 ## Events
 

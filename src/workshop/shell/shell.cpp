@@ -41,12 +41,15 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	made.font = font;
 	made.dark = dark;
 	made.look = dark ? gui::style_dark ( ) : gui::style_light ( );
+	made.theme_mode = dark ? ARRANGING_THEME_DARK : ARRANGING_THEME_LIGHT;
 	made.status = stock::text ( doc ? "Ready" : "No scene is open" );
 	at.play = &made.play;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;
 	at.handles = &made.handles;
+	at.window_wanted = &made.window_wanted;
+	at.theme = &made.theme_mode;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
@@ -60,6 +63,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	gui::context& ui = made.ui;
 
 	ui.icons = made.icons;
+	shell_theme_apply ( made );
 
 	if ( made.play.playing != made.was_playing ) {
 
@@ -86,11 +90,32 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 		int32_t bar = gui::row ( ui, "bar", made.look.space );
 
-		ui.nodes [ bar ].inset = made.look.space + made.look.space_small;
-		gui::size ( ui, bar, 0.0f, SHELL_BAR_HEIGHT );
+		made.caption_nodes.clear ( );
+		ui.nodes [ bar ].inset = made.own_frame ? 0.0f : made.look.space + made.look.space_small;
+		gui::size ( ui, bar, 0.0f, made.own_frame ? SHELL_MENU_HEIGHT : SHELL_BAR_HEIGHT );
 		gui::align ( ui, bar, gui::node_align::CENTER );
+
+		if ( made.own_frame ) {
+
+			gui::size ( ui, gui::column ( ui, "before logo" ), made.look.space_small, 0.0f );
+			gui::end ( ui );
+
+		}
+
 		gui::icon ( ui, "logo", gui::glyph::LOGO, SHELL_LOGO, gui::tone::ACCENT );
 		gui::label ( ui, "Start", gui::tone::TEXT_DIM );
+
+		if ( made.own_frame ) {
+
+			gui::space ( ui, "middle", 1.0f );
+			gui::row ( ui, "caption", 0.0f );
+			shell_caption_button ( made, "Minimize", "window_minimize", gui::glyph::MINIMIZE, false );
+			shell_caption_button ( made, made.window_zoomed ? "Restore" : "Maximize", "window_maximize", made.window_zoomed ? gui::glyph::RESTORE : gui::glyph::MAXIMIZE, false );
+			shell_caption_button ( made, "Close", "window_close", gui::glyph::CLOSE_WINDOW, true );
+			gui::end ( ui );
+
+		}
+
 		gui::end ( ui );
 		views_start ( made );
 		shell_status ( made );
@@ -405,14 +430,67 @@ void workshop::shell_show ( shell& made, dock_view view ) {
 
 }
 
+void workshop::shell_theme_apply ( shell& made ) {
+
+	bool dark = made.theme_mode == ARRANGING_THEME_DARK || ( made.theme_mode == ARRANGING_THEME_SYSTEM && !made.system_light );
+
+	if ( dark == made.dark )
+		return;
+
+	made.dark = dark;
+	made.look = dark ? gui::style_dark ( ) : gui::style_light ( );
+
+}
+
+bool workshop::shell_caption_button ( shell& made, const char* words, const char* action, gui::glyph shape, bool closing ) {
+
+	gui::context& ui = made.ui;
+	int32_t at = ui.nodes.count ( );
+	bool clicked = gui::button ( ui, words );
+	gui::node& one = ui.nodes [ at ];
+
+	gui::with_icon ( ui, at, shape );
+	gui::icon_only ( ui, at );
+	gui::flat ( ui, at );
+	gui::tip ( ui, at, shell_tip ( made, action ).get ( ) );
+	one.want_width = SHELL_CAPTION_BUTTON;
+	one.want_height = SHELL_MENU_HEIGHT;
+	one.icon_size = SHELL_CAPTION_GLYPH;
+	one.square = true;
+
+	if ( closing ) {
+
+		one.hover_fill = gui::tone::DANGER;
+		one.hover_ink = gui::tone::ACCENT_TEXT;
+
+	}
+
+	made.caption_nodes.push ( at );
+
+	if ( clicked )
+		shell_act ( made, action );
+
+	return clicked;
+
+}
+
 void workshop::shell_bar ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	int32_t bar = gui::row ( ui, "bar" );
 
-	ui.nodes [ bar ].inset = made.look.space + made.look.space_small;
+	made.caption_nodes.clear ( );
+	ui.nodes [ bar ].inset = made.own_frame ? 0.0f : made.look.space + made.look.space_small;
 	gui::size ( ui, bar, 0.0f, SHELL_MENU_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
+
+	if ( made.own_frame ) {
+
+		gui::size ( ui, gui::column ( ui, "before logo" ), made.look.space + made.look.space_small, 0.0f );
+		gui::end ( ui );
+
+	}
+
 	gui::icon ( ui, "logo", gui::glyph::LOGO, SHELL_LOGO, gui::tone::ACCENT );
 	gui::size ( ui, gui::column ( ui, "after logo" ), made.look.space_small, 0.0f );
 	gui::end ( ui );
@@ -433,6 +511,17 @@ void workshop::shell_bar ( shell& made ) {
 
 	ui.nodes [ title ].cut_middle = true;
 	ui.nodes [ title ].inset = made.look.space_small;
+
+	if ( made.own_frame ) {
+
+		gui::size ( ui, gui::column ( ui, "before buttons" ), made.look.space, 0.0f );
+		gui::end ( ui );
+		shell_caption_button ( made, "Minimize", "window_minimize", gui::glyph::MINIMIZE, false );
+		shell_caption_button ( made, made.window_zoomed ? "Restore" : "Maximize", "window_maximize", made.window_zoomed ? gui::glyph::RESTORE : gui::glyph::MAXIMIZE, false );
+		shell_caption_button ( made, "Close", "window_close", gui::glyph::CLOSE_WINDOW, true );
+
+	}
+
 	gui::end ( ui );
 
 	int32_t tools = gui::row ( ui, "tools" );
@@ -805,6 +894,8 @@ void workshop::shell_menu_titles ( shell& made ) {
 		if ( made.menu == i )
 			made.menu_title = ui.nodes [ at ].id;
 
+		made.caption_nodes.push ( at );
+
 	}
 
 }
@@ -836,8 +927,11 @@ void workshop::shell_menu_drop ( shell& made ) {
 
 	ui.nodes [ drop ].padding = made.look.space_small;
 	gui::blocking ( ui, drop );
-	gui::scroller ( ui, "entries" );
-	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH + ( scrolls ? LAYOUT_SCROLL_ROOM : 0.0f ), 0.0f );
+
+	int32_t list = gui::scroller ( ui, "entries" );
+
+	ui.nodes [ list ].bar_room = scrolls;
+	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
 	gui::end ( ui );
 
 	for ( int32_t i = 0; i < entries.count ( ); i++ ) {

@@ -27,6 +27,7 @@ namespace os {
 		bool activate = true;
 		bool focusable = true;
 		bool behind = false;
+		bool own_frame = false;
 
 	};
 
@@ -65,6 +66,11 @@ namespace os {
 		int32_t saved_height = 0;
 		uint32_t saved_style = 0;
 		bool saved_maximized = false;
+		bool own_frame = false;
+		int32_t caption = 0;
+		stock::list < int32_t > caption_holes;
+		void* icon_big = nullptr;
+		void* icon_small = nullptr;
 		window_input input;
 
 	};
@@ -149,6 +155,20 @@ namespace os {
 	void window_note_focus ( window* changed, bool focused );
 
 	window* window_from_handle ( void* handle );
+
+	void window_caption ( window* on, int32_t height, const int32_t* holes, int32_t count );
+
+	void window_frame_look ( window* on, bool dark, const float* border );
+
+	bool window_set_icon ( window* on, const uint32_t* big, int32_t big_size, const uint32_t* small, int32_t small_size );
+
+	void* window_icon_make ( const uint32_t* pixels, int32_t size );
+
+	int32_t window_frame_thickness ( const window* of );
+
+	intptr_t window_hit ( window* on, int32_t screen_x, int32_t screen_y );
+
+	void window_system_menu ( window* on, int32_t screen_x, int32_t screen_y );
 
 	void __stdcall window_pump_loop ( void* given );
 

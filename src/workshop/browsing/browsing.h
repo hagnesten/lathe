@@ -16,14 +16,19 @@ namespace workshop {
 		stock::text name;
 		int32_t depth = 0;
 		bool inner = false;
+		bool folder = true;
+		bool open = false;
+		listing_kind kind = listing_kind::FOLDER;
 
 	};
 
 	void browsing_register ( action_registry& registry );
 
-	void browsing_tree ( const stock::text& root, const stock::list < stock::text >& closed, stock::list < folder_row >& out );
+	void browsing_tree ( const stock::text& root, const stock::list < stock::text >& opened, stock::list < folder_row >& out );
 
-	void browsing_tree_walk ( const stock::text& folder, int32_t depth, const stock::list < stock::text >& closed, stock::list < folder_row >& out );
+	void browsing_tree_walk ( const stock::text& folder, int32_t depth, const stock::list < stock::text >& opened, stock::list < folder_row >& out );
+
+	void browsing_open_to ( const stock::text& root, const stock::text& folder, stock::list < stock::text >& opened );
 
 	stock::text browsing_root ( const project& game );
 

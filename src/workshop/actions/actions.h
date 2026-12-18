@@ -73,6 +73,8 @@ namespace workshop {
 		dock_layout* layout = nullptr;
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
+		int32_t* window_wanted = nullptr;
+		int32_t* theme = nullptr;
 		stock::text studio;
 		bool ( *launch ) ( const stock::text& program, const stock::text& arguments, stock::text& why ) = nullptr;
 		stock::text workspaces;

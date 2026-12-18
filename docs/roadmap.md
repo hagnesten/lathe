@@ -154,7 +154,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Views: the inspector's controls by field type, numbers dragged as one step | Done |
 | Views: hierarchy search, rename in place, drag to reparent, right-click menu, `entity_rename` | Done |
 | Shell: the finder on Ctrl+K; `scene_open` from the Content view, the finder and MCP | Done |
-| Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: docked tab views with saved workspaces, the menu bar, shortcuts, the finder over actions, entities and files, and the start page with the 2D starter, the Shortcuts view that records, clears and resets keys, the tool row, system fonts and icons, and interface zoom |
+| Shell: docking, menus, finder, shortcuts, workspaces, project hub | Partial: docked tab views with saved workspaces, the menu bar, shortcuts, the finder over actions, entities and files, and the start page with the 2D starter, the Shortcuts view that records, clears and resets keys, the tool row, system fonts and icons, interface zoom, the editor's own title bar and icon, themes that follow Windows, and hover fades |
 | Views: the editor window with hierarchy, inspector, action bar and status bar, `lathe --editor` | Done |
 | Views: editing values in the inspector, text fields with keyboard editing | Done |
 | Views: adding and removing components, destroying entities in the inspector | Done |

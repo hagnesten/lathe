@@ -38,16 +38,16 @@ void workshop::browsing_register ( action_registry& registry ) {
 
 }
 
-void workshop::browsing_tree ( const stock::text& root, const stock::list < stock::text >& closed, stock::list < folder_row >& out ) {
+void workshop::browsing_tree ( const stock::text& root, const stock::list < stock::text >& opened, stock::list < folder_row >& out ) {
 
 	out.clear ( );
 
 	if ( os::file_is_folder ( root ) )
-		browsing_tree_walk ( root, 0, closed, out );
+		browsing_tree_walk ( root, 0, opened, out );
 
 }
 
-void workshop::browsing_tree_walk ( const stock::text& folder, int32_t depth, const stock::list < stock::text >& closed, stock::list < folder_row >& out ) {
+void workshop::browsing_tree_walk ( const stock::text& folder, int32_t depth, const stock::list < stock::text >& opened, stock::list < folder_row >& out ) {
 
 	stock::list < listing_entry > entries;
 	stock::text why;
@@ -59,18 +59,51 @@ void workshop::browsing_tree_walk ( const stock::text& folder, int32_t depth, co
 	row.path = folder;
 	row.name = stock::path_name ( folder );
 	row.depth = depth;
-
-	for ( const listing_entry& one : entries )
-		row.inner = row.inner || one.kind == listing_kind::FOLDER;
-
+	row.inner = !entries.empty ( );
+	row.open = row.inner && ( depth == 0 || opened.find ( folder ) >= 0 ) && depth < BROWSING_TREE_DEEPEST;
 	out.push ( row );
 
-	if ( closed.find ( folder ) >= 0 || depth >= BROWSING_TREE_DEEPEST )
+	if ( !row.open )
 		return;
 
-	for ( const listing_entry& one : entries )
-		if ( one.kind == listing_kind::FOLDER && out.count ( ) < BROWSING_TREE_MOST )
-			browsing_tree_walk ( one.path, depth + 1, closed, out );
+	for ( const listing_entry& one : entries ) {
+
+		if ( out.count ( ) >= BROWSING_TREE_MOST )
+			return;
+
+		if ( one.kind == listing_kind::FOLDER ) {
+
+			browsing_tree_walk ( one.path, depth + 1, opened, out );
+
+			continue;
+
+		}
+
+		folder_row file;
+
+		file.path = one.path;
+		file.name = one.name;
+		file.depth = depth + 1;
+		file.folder = false;
+		file.kind = one.kind;
+		out.push ( file );
+
+	}
+
+}
+
+void workshop::browsing_open_to ( const stock::text& root, const stock::text& folder, stock::list < stock::text >& opened ) {
+
+	stock::text at = folder;
+
+	for ( int32_t step = 0; step < BROWSING_TREE_DEEPEST && listing_inside ( root, at ) && !( at == root ); step++ ) {
+
+		if ( opened.find ( at ) < 0 )
+			opened.push ( at );
+
+		at = stock::path_parent ( at );
+
+	}
 
 }
 

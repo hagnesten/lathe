@@ -169,6 +169,7 @@
     <ClCompile Include="src\os\threading\thread_storage\thread_storage.cpp" />
     <ClCompile Include="src\os\threading\threads\threads.cpp" />
     <ClCompile Include="src\os\time\clock\clock.cpp" />
+    <ClCompile Include="src\os\window\appearance\appearance.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
@@ -219,6 +220,7 @@
     <ClCompile Include="src\ship\bundle\bundle.cpp" />
     <ClCompile Include="src\ship\manifest\manifest.cpp" />
     <ClCompile Include="src\ship\player\player.cpp" />
+    <ClCompile Include="src\ship\stamping\stamping.cpp" />
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp" />
     <ClCompile Include="src\sound\formats\wav\wav.cpp" />
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
@@ -366,6 +368,7 @@
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
+    <ClCompile Include="src\workshop\emblem\emblem.cpp" />
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
@@ -562,6 +565,7 @@
     <ClInclude Include="src\os\threading\thread_storage\thread_storage.h" />
     <ClInclude Include="src\os\threading\threads\threads.h" />
     <ClInclude Include="src\os\time\clock\clock.h" />
+    <ClInclude Include="src\os\window\appearance\appearance.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
@@ -571,6 +575,7 @@
     <ClInclude Include="src\os\window\window_input\window_input.h" />
     <ClInclude Include="src\os\windows\desktop\desktop.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
+    <ClInclude Include="src\os\windows\frame\frame.h" />
     <ClInclude Include="src\os\windows\kernel\kernel.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
@@ -620,6 +625,7 @@
     <ClInclude Include="src\ship\bundle\bundle.h" />
     <ClInclude Include="src\ship\manifest\manifest.h" />
     <ClInclude Include="src\ship\player\player.h" />
+    <ClInclude Include="src\ship\stamping\stamping.h" />
     <ClInclude Include="src\sound\effects\limiter\limiter.h" />
     <ClInclude Include="src\sound\formats\wav\wav.h" />
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
@@ -777,6 +783,7 @@
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
+    <ClInclude Include="src\workshop\emblem\emblem.h" />
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />

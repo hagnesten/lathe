@@ -135,6 +135,112 @@ void workshop::arranging_register ( action_registry& registry ) {
 	made.run = arranging_frame;
 	actions_register ( registry, made, why );
 
+	made.shortcut = stock::text ( );
+	made.name = stock::text ( "window_minimize" );
+	made.title = stock::text ( "Minimize" );
+	made.description = stock::text ( "Minimizes the editor's window to the taskbar." );
+	made.menu = stock::text ( "Window/Minimize" );
+	made.keywords = stock::text ( "hide taskbar window" );
+	made.run = arranging_minimize;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "window_maximize" );
+	made.title = stock::text ( "Maximize" );
+	made.description = stock::text ( "Fills the screen with the editor's window, or gives it back its size when it already fills it." );
+	made.menu = stock::text ( "Window/Maximize" );
+	made.keywords = stock::text ( "restore full screen window size" );
+	made.run = arranging_maximize;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "window_close" );
+	made.title = stock::text ( "Exit" );
+	made.description = stock::text ( "Closes the editor, saving the scene and the arrangement of the views as closing the window does." );
+	made.menu = stock::text ( "Window/Exit" );
+	made.keywords = stock::text ( "quit close leave window" );
+	made.run = arranging_quit;
+	actions_register ( registry, made, why );
+
+	action_argument chosen = actions_argument ( "theme", argument_kind::CHOICE, "system follows Windows' light or dark setting", true, nullptr );
+
+	chosen.choices.push ( stock::text ( "system" ) );
+	chosen.choices.push ( stock::text ( "dark" ) );
+	chosen.choices.push ( stock::text ( "light" ) );
+	made.arguments.clear ( );
+	made.arguments.push ( chosen );
+	made.name = stock::text ( "theme_use" );
+	made.title = stock::text ( "Theme" );
+	made.description = stock::text ( "Colors the editor dark or light, or as Windows is set, which is the default." );
+	made.menu = stock::text ( "Window/Theme" );
+	made.keywords = stock::text ( "dark light mode colors appearance system" );
+	made.run = arranging_theme;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::arranging_minimize ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_window ( at, ARRANGING_WINDOW_MINIMIZE, "minimized the window", out );
+
+}
+
+bool workshop::arranging_maximize ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_window ( at, ARRANGING_WINDOW_MAXIMIZE, "maximized or restored the window", out );
+
+}
+
+bool workshop::arranging_quit ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_window ( at, ARRANGING_WINDOW_CLOSE, "closing", out );
+
+}
+
+bool workshop::arranging_window ( action_context& at, int32_t wanted, const char* said, action_result& out ) {
+
+	if ( !at.window_wanted ) {
+
+		out.message = stock::text ( "there is no editor window here" );
+
+		return false;
+
+	}
+
+	*at.window_wanted = wanted;
+	out.message = stock::text ( said );
+
+	return true;
+
+}
+
+bool workshop::arranging_theme ( action_context& at, const action_values& given, action_result& out ) {
+
+	int32_t picked = arranging_theme_find ( given.get ( "theme" ) );
+
+	if ( !at.theme || picked < 0 ) {
+
+		out.message = stock::text ( at.theme ? "the theme is system, dark or light" : "there is no editor window here" );
+
+		return false;
+
+	}
+
+	*at.theme = picked;
+	out.message = stock::text ( stock::writer ( ).add ( "using the " ).add ( given.get ( "theme" ) ).add ( " theme" ).get ( ) );
+
+	return true;
+
+}
+
+int32_t workshop::arranging_theme_find ( const char* name ) {
+
+	const char* names [ 3 ] = { "system", "dark", "light" };
+
+	for ( int32_t i = 0; name && i < 3; i++ )
+		if ( stock::text ( name ) == names [ i ] )
+			return i;
+
+	return -1;
+
 }
 
 bool workshop::arranging_tool_move ( action_context& at, const action_values& given, action_result& out ) {

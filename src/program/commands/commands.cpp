@@ -21,6 +21,8 @@
 #include "os/process/subsystem/subsystem.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "ship/stamping/stamping.h"
+#include "workshop/emblem/emblem.h"
 
 const char* program::option_value ( const stock::list < stock::text >& arguments, const char* name ) {
 
@@ -78,6 +80,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 
 	if ( option_value ( arguments, "--console-copy" ) )
 		return console_copy ( stock::text ( option_value ( arguments, "--console-copy" ) ) );
+
+	if ( option_value ( arguments, "--stamp-icon" ) )
+		return stamp_run ( stock::text ( option_value ( arguments, "--stamp-icon" ) ) );
 
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "ship" )
 		return shipping_run ( arguments );
@@ -155,7 +160,7 @@ int32_t program::console_copy ( const stock::text& to ) {
 
 	}
 
-	if ( !os::subsystem_set ( to, false, why ) ) {
+	if ( !os::subsystem_set ( to, false, why ) || !stamp_icon ( to, why ) ) {
 
 		said.add ( why ).letter ( '\n' );
 		os::console_error ( said.get ( ), said.size ( ) );
@@ -165,5 +170,40 @@ int32_t program::console_copy ( const stock::text& to ) {
 	}
 
 	return 0;
+
+}
+
+bool program::stamp_icon ( const stock::text& path, stock::text& why ) {
+
+	const int32_t sizes [ COMMANDS_ICON_SIZES ] = { 16, 24, 32, 48, 64, 256 };
+	stock::list < ship::stamp_image > images;
+
+	for ( int32_t i = 0; i < COMMANDS_ICON_SIZES; i++ ) {
+
+		ship::stamp_image one;
+
+		one.size = sizes [ i ];
+		workshop::emblem_pixels ( sizes [ i ], one.pixels );
+		images.push ( stock::move ( one ) );
+
+	}
+
+	return ship::stamping_file_icon ( path, images, why );
+
+}
+
+int32_t program::stamp_run ( const stock::text& path ) {
+
+	stock::text why;
+
+	if ( stamp_icon ( path, why ) )
+		return 0;
+
+	stock::writer said;
+
+	said.add ( why ).letter ( '\n' );
+	os::console_error ( said.get ( ), said.size ( ) );
+
+	return 1;
 
 }

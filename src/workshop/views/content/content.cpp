@@ -49,9 +49,17 @@ void workshop::views_content ( shell& made ) {
 
 	}
 
+	if ( !( made.content_opened_to == made.content_folder ) ) {
+
+		browsing_open_to ( root, made.content_folder, made.content_opened );
+		made.content_opened_to = made.content_folder;
+		made.content_tree_at = -1000000;
+
+	}
+
 	if ( !( made.content_tree_root == root ) || ui.frame - made.content_tree_at >= CONTENT_REFRESH ) {
 
-		browsing_tree ( root, made.content_closed, made.content_tree );
+		browsing_tree ( root, made.content_opened, made.content_tree );
 		made.content_tree_root = root;
 		made.content_tree_at = ui.frame;
 
@@ -79,7 +87,8 @@ void workshop::views_content ( shell& made ) {
 	int32_t split = gui::row ( ui, "split" );
 
 	gui::grow ( ui, split, 1.0f );
-	views_content_folders ( made );
+
+	stock::text from_tree = views_content_folders ( made );
 
 	int32_t divider = gui::column ( ui, "divider" );
 
@@ -123,6 +132,9 @@ void workshop::views_content ( shell& made ) {
 	gui::end ( ui );
 	views_content_details ( made );
 	gui::end ( ui );
+
+	if ( opened.empty ( ) )
+		opened = from_tree;
 
 	if ( opened.empty ( ) )
 		return;
@@ -188,11 +200,12 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 
 }
 
-void workshop::views_content_folders ( shell& made ) {
+stock::text workshop::views_content_folders ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	int32_t side = gui::scroller ( ui, "folders", 0.0f, made.look.space_small );
-	int32_t hidden = -1;
+	bool started = ui.pointer.down && !ui.was_down;
+	stock::text opened;
 
 	ui.nodes [ side ].grow = 0.0f;
 	ui.nodes [ side ].want_width = CONTENT_TREE_WIDTH;
@@ -200,34 +213,43 @@ void workshop::views_content_folders ( shell& made ) {
 	for ( int32_t i = 0; i < made.content_tree.count ( ); i++ ) {
 
 		const folder_row& one = made.content_tree [ i ];
+		int32_t fold = !one.folder || !one.inner ? TREE_LEAF : one.open ? TREE_OPEN : TREE_CLOSED;
+		bool picked = one.folder ? made.content_folder == one.path && made.content_picked.empty ( ) : made.content_picked == one.path;
+		int32_t at = ui.nodes.count ( );
+		int32_t done = gui::tree_row ( ui, one.name.get ( ), one.folder ? gui::glyph::FOLDER : views_content_glyph ( one.kind ), one.depth, fold, picked, i );
+		bool twice = started && ui.pointer.twice && at < ui.nodes.count ( ) && ui.nodes [ at ].hovered;
 
-		if ( hidden >= 0 && one.depth > hidden )
-			continue;
-
-		hidden = -1;
-
-		bool closed = made.content_closed.find ( one.path ) >= 0;
-		int32_t fold = !one.inner ? TREE_LEAF : closed ? TREE_CLOSED : TREE_OPEN;
-		int32_t done = gui::tree_row ( ui, one.name.get ( ), gui::glyph::FOLDER, one.depth, fold, made.content_folder == one.path, i );
-
-		if ( closed )
-			hidden = one.depth;
-
-		if ( done == TREE_PICKED ) {
+		if ( done == TREE_PICKED && one.folder ) {
 
 			made.content_folder = one.path;
 			made.content_picked = stock::text ( );
 
+			if ( one.inner && !one.open && made.content_opened.find ( one.path ) < 0 ) {
+
+				made.content_opened.push ( one.path );
+				made.content_tree_at = -1000000;
+
+			}
+
+		} else if ( done == TREE_PICKED ) {
+
+			made.content_folder = stock::path_parent ( one.path );
+			made.content_opened_to = made.content_folder;
+			made.content_picked = one.path;
+
+			if ( twice && ( one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE ) )
+				opened = one.path;
+
 		}
 
-		if ( done == TREE_FOLDED ) {
+		if ( done == TREE_FOLDED && one.folder ) {
 
-			int32_t at = made.content_closed.find ( one.path );
+			int32_t place = made.content_opened.find ( one.path );
 
-			if ( at >= 0 )
-				made.content_closed.remove ( at );
+			if ( place >= 0 )
+				made.content_opened.remove ( place );
 			else
-				made.content_closed.push ( one.path );
+				made.content_opened.push ( one.path );
 
 			made.content_tree_at = -1000000;
 
@@ -236,6 +258,8 @@ void workshop::views_content_folders ( shell& made ) {
 	}
 
 	gui::end ( ui );
+
+	return opened;
 
 }
 

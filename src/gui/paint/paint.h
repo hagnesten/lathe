@@ -30,4 +30,10 @@ namespace gui {
 
 	void paint_logo ( const theme& look, float x, float y, float size, graphics::canvas& paint );
 
+	bool paint_shade ( const theme& look, const node& one, tone rest, float* out );
+
+	void paint_back ( const theme& look, const node& one, tone rest, graphics::canvas& paint );
+
+	float paint_ease ( float amount );
+
 }

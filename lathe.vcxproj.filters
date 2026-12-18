@@ -565,6 +565,9 @@
     <Filter Include="src\os\window">
       <UniqueIdentifier>{02DB6FE3-3812-27FE-4B4C-00F18DC74532}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\appearance">
+      <UniqueIdentifier>{712A0350-6EC5-CEB5-CF9A-C0D49A5CEDDB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\cursors">
       <UniqueIdentifier>{E27A9C98-FDA1-A5F0-888F-323ED90587E3}</UniqueIdentifier>
     </Filter>
@@ -594,6 +597,9 @@
     </Filter>
     <Filter Include="src\os\windows\files">
       <UniqueIdentifier>{F276ACEB-C640-6CA5-4157-A84D0EEFE02D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\frame">
+      <UniqueIdentifier>{558CB64E-1F58-8560-E44C-9638CF4EB799}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\kernel">
       <UniqueIdentifier>{24F70EAC-34E0-3199-9E8F-DB3D40A406CE}</UniqueIdentifier>
@@ -759,6 +765,9 @@
     </Filter>
     <Filter Include="src\ship\player">
       <UniqueIdentifier>{BBF2B2CF-B221-F446-5E49-10FF8A106D03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ship\stamping">
+      <UniqueIdentifier>{28163DA7-BE51-6CB1-A619-4D5B849E5162}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound">
       <UniqueIdentifier>{B52E55D9-4E66-7D1C-B5F1-C5E2C2AB4CAC}</UniqueIdentifier>
@@ -1281,6 +1290,9 @@
     </Filter>
     <Filter Include="src\workshop\editors">
       <UniqueIdentifier>{55BFF9B0-4E1C-0EF7-23DA-06F3CDD6CE51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\emblem">
+      <UniqueIdentifier>{546F8905-1FAA-E622-3ED0-A749A582D033}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
@@ -1851,6 +1863,9 @@
     <ClCompile Include="src\os\time\clock\clock.cpp">
       <Filter>src\os\time\clock</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\appearance\appearance.cpp">
+      <Filter>src\os\window\appearance</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
       <Filter>src\os\window\cursors</Filter>
     </ClCompile>
@@ -2000,6 +2015,9 @@
     </ClCompile>
     <ClCompile Include="src\ship\player\player.cpp">
       <Filter>src\ship\player</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ship\stamping\stamping.cpp">
+      <Filter>src\ship\stamping</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp">
       <Filter>src\sound\effects\limiter</Filter>
@@ -2441,6 +2459,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\editors\editors.cpp">
       <Filter>src\workshop\editors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\emblem\emblem.cpp">
+      <Filter>src\workshop\emblem</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
@@ -3026,6 +3047,9 @@
     <ClInclude Include="src\os\time\clock\clock.h">
       <Filter>src\os\time\clock</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\appearance\appearance.h">
+      <Filter>src\os\window\appearance</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\cursors\cursors.h">
       <Filter>src\os\window\cursors</Filter>
     </ClInclude>
@@ -3052,6 +3076,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\files\files.h">
       <Filter>src\os\windows\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\frame\frame.h">
+      <Filter>src\os\windows\frame</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\kernel\kernel.h">
       <Filter>src\os\windows\kernel</Filter>
@@ -3199,6 +3226,9 @@
     </ClInclude>
     <ClInclude Include="src\ship\player\player.h">
       <Filter>src\ship\player</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ship\stamping\stamping.h">
+      <Filter>src\ship\stamping</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\effects\limiter\limiter.h">
       <Filter>src\sound\effects\limiter</Filter>
@@ -3670,6 +3700,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\editors\editors.h">
       <Filter>src\workshop\editors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\emblem\emblem.h">
+      <Filter>src\workshop\emblem</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
