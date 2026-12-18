@@ -19,6 +19,8 @@ namespace tests {
 
 	void text_messages_join_surrogates_and_drop_controls ( check& report );
 
+	void typed_characters_carry_their_letters ( check& report );
+
 	void mouse_messages_become_mouse_events ( check& report );
 
 	void losing_focus_releases_held_keys ( check& report );

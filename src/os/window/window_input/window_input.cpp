@@ -383,9 +383,12 @@ void os::window_note_code_point ( window* on, uint32_t code ) {
 		return;
 
 	event made = event_make ( on, event_kind::TEXT );
+	char letters [ 4 ] = { };
+	int32_t size = stock::utf8_write ( code, letters );
 
 	made.code = code;
 	made.modifiers = window_modifiers_now ( on );
+	event_keep ( made, letters, size );
 	event_push ( made );
 
 }

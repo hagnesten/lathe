@@ -86,7 +86,7 @@ Events are plain structs in one queue for all windows. `from` names the window. 
 | `MONITOR_CHANGED` | The window moved onto another monitor |
 | `MONITORS_CHANGED` | A monitor was added, removed or changed mode |
 | `KEY_DOWN`, `KEY_UP` | `pressed`: the key; `code`: the scan code with `KEYS_EXTENDED` for extended keys; `repeat`: a down while already held; `modifiers` |
-| `TEXT` | `code`: one Unicode code point, surrogate pairs joined; control characters are never text |
+| `TEXT` | `code`: one Unicode code point, surrogate pairs joined, and the same character as UTF-8 (`event_text`); control characters are never text |
 | `COMPOSITION_STARTED`, `COMPOSITION_UPDATED`, `COMPOSITION_COMMITTED`, `COMPOSITION_ENDED` | An input method's text being composed: the text (`event_text`) and `caret` in code points. The committed text also arrives as `TEXT` events. |
 | `MOUSE_MOVED` | `x`, `y`: window pixels, which may be outside the window while a button is held |
 | `MOUSE_MOTION` | `delta_x`, `delta_y`: raw device motion while the mouse is captured, unaffected by pointer speed and screen edges |
@@ -128,7 +128,7 @@ There is no flicker: the window class has no background brush, erasing is refuse
 
 ## Tests
 
-`window_opens_hidden_with_its_size_title_and_handle`, `window_moves_and_resizes_with_events`, `windows_get_their_own_events`, `window_shown_without_activation_never_takes_focus`, `window_translates_maximize_restore_and_dpi_changes`, `monitors_list_the_primary_first_with_work_areas`, `window_goes_fullscreen_on_a_monitor_and_back`, `window_closed_with_events_waiting_drops_them`, `keys_map_scan_codes_both_ways`, `key_messages_become_key_events_with_repeats`, `held_modifiers_ride_on_later_events`, `text_messages_join_surrogates_and_drop_controls`, `mouse_messages_become_mouse_events`, `losing_focus_releases_held_keys`, `cursors_are_made_from_pixels_and_chosen_per_window`.
+`window_opens_hidden_with_its_size_title_and_handle`, `window_moves_and_resizes_with_events`, `windows_get_their_own_events`, `window_shown_without_activation_never_takes_focus`, `window_translates_maximize_restore_and_dpi_changes`, `monitors_list_the_primary_first_with_work_areas`, `window_goes_fullscreen_on_a_monitor_and_back`, `window_closed_with_events_waiting_drops_them`, `keys_map_scan_codes_both_ways`, `key_messages_become_key_events_with_repeats`, `held_modifiers_ride_on_later_events`, `text_messages_join_surrogates_and_drop_controls`, `typed_characters_carry_their_letters`, `mouse_messages_become_mouse_events`, `losing_focus_releases_held_keys`, `cursors_are_made_from_pixels_and_chosen_per_window`.
 
 Input method composition, dropped files and raw mouse motion are not yet covered by a test: each needs input from a real device or the shell.
 

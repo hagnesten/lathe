@@ -163,6 +163,34 @@ void tests::text_messages_join_surrogates_and_drop_controls ( check& report ) {
 
 }
 
+void tests::typed_characters_carry_their_letters ( check& report ) {
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+	stock::list < os::event > got;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	window_input_collect ( opened, got );
+	os::window_feed_text ( opened, 0x4E );
+	os::window_feed_text ( opened, 0xE9 );
+	os::window_feed_text ( opened, 0x20AC );
+	os::window_feed_text ( opened, 0xD83D );
+	os::window_feed_text ( opened, 0xDE00 );
+	window_input_collect ( opened, got );
+
+	if ( report.same ( window_input_count ( got, os::event_kind::TEXT ), 4, "four characters" ) ) {
+
+		report.expect ( stock::text ( os::event_text ( got [ 0 ] ) ) == "N", "a letter's event carries the letter as text, which is what the editor types into a field" );
+		report.expect ( stock::text ( os::event_text ( got [ 1 ] ) ) == "\xC3\xA9" && stock::text ( os::event_text ( got [ 2 ] ) ) == "\xE2\x82\xAC", "two and three byte characters come as UTF-8" );
+		report.expect ( stock::text ( os::event_text ( got [ 3 ] ) ) == "\xF0\x9F\x98\x80", "a surrogate pair comes as one four byte character" );
+
+	}
+
+	os::window_close ( opened );
+
+}
+
 void tests::mouse_messages_become_mouse_events ( check& report ) {
 
 	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
@@ -312,6 +340,7 @@ void tests::window_input_tests ( suite& into ) {
 	into.add ( "key_messages_become_key_events_with_repeats", key_messages_become_key_events_with_repeats );
 	into.add ( "held_modifiers_ride_on_later_events", held_modifiers_ride_on_later_events );
 	into.add ( "text_messages_join_surrogates_and_drop_controls", text_messages_join_surrogates_and_drop_controls );
+	into.add ( "typed_characters_carry_their_letters", typed_characters_carry_their_letters );
 	into.add ( "mouse_messages_become_mouse_events", mouse_messages_become_mouse_events );
 	into.add ( "losing_focus_releases_held_keys", losing_focus_releases_held_keys );
 	into.add ( "cursors_are_made_from_pixels_and_chosen_per_window", cursors_are_made_from_pixels_and_chosen_per_window );
