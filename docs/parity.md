@@ -23,7 +23,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 2 | 50 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
-| Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
+| Scenes, objects and patterns | 24 | 0 | 1 | 23 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 2 | 29 | 1 |
 | 2D | 32 | 0 | 1 | 31 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 7 | 33 | 728 | 31 |
+| Total | 799 | 7 | 34 | 727 | 31 |
 
 ## Editor: shell and views
 
@@ -233,7 +233,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Reuse of object memory | ObjectPool | - | Rows stay packed in chunks and ids are reused in a fixed order; add and remove without stalls (6.2) | Missing | |
 | Scenes | Scenes | Levels | Scenes as text files with stable ids and stable ordering (6.2) | Missing | |
 | Several scenes at once | Multi-scene editing, additive loading | Sublevels, Managing Multiple Levels | Several scenes loaded at once (6.2) | Missing | |
-| Text scene files | Text-based scene files (UnityYAML) | - | The lines format: one fact per line, shortest exact numbers (6.2) | Missing | |
+| Text scene files | Text-based scene files (UnityYAML) | - | The lines format: one fact per line, shortest exact numbers (6.2). The format's reader and writer are built in `stock/formats/lines`; writing worlds in it comes with the world in stage 2 | Partial | `lines_read_words_numbers_text_and_references`, `lines_write_and_read_back` |
 | One file per object | - | One File Per Actor | A scene can be stored as one file per entity tree so two people rarely touch the same file (6.2, new) | Missing | |
 | Per-scene settings | Lighting and scene settings | World Settings | Per-scene resources (5, 6.2) | Missing | |
 | Start scene | Scene list in Build Profiles | Default maps | Start scene in the project settings (6.17) | Missing | |

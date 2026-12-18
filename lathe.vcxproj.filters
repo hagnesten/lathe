@@ -652,6 +652,9 @@
     <Filter Include="src\stock\formats\json">
       <UniqueIdentifier>{8D44A996-8B92-5C93-9C42-72B72F343DDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\formats\lines">
+      <UniqueIdentifier>{32D1E88B-45D0-8E53-3211-1BD08EA9E629}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\formats\xml">
       <UniqueIdentifier>{4D6B6DD7-2E07-0729-F3AB-326D6575B705}</UniqueIdentifier>
     </Filter>
@@ -801,6 +804,9 @@
     </Filter>
     <Filter Include="src\tests\json_tests">
       <UniqueIdentifier>{F11A76B1-2EFF-3591-A83B-99BC5777B758}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\lines_tests">
+      <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
@@ -1365,6 +1371,9 @@
     <ClCompile Include="src\stock\formats\json\json.cpp">
       <Filter>src\stock\formats\json</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\formats\lines\lines.cpp">
+      <Filter>src\stock\formats\lines</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\formats\xml\xml.cpp">
       <Filter>src\stock\formats\xml</Filter>
     </ClCompile>
@@ -1490,6 +1499,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\json_tests\json_tests.cpp">
       <Filter>src\tests\json_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
+      <Filter>src\tests\lines_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
@@ -2120,6 +2132,9 @@
     <ClInclude Include="src\stock\formats\json\json.h">
       <Filter>src\stock\formats\json</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\formats\lines\lines.h">
+      <Filter>src\stock\formats\lines</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\formats\xml\xml.h">
       <Filter>src\stock\formats\xml</Filter>
     </ClInclude>
@@ -2251,6 +2266,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\json_tests\json_tests.h">
       <Filter>src\tests\json_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\lines_tests\lines_tests.h">
+      <Filter>src\tests\lines_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>

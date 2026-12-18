@@ -44,7 +44,7 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Checksums (CRC-32, CRC-32C, Adler-32), SHA-1, SHA-256, SHA-512, base64, hex | Done |
 | Compression: DEFLATE decode and encode with zlib and gzip framing | Done |
 | Compression: own fast and strong codecs | Not started |
-| Data formats: JSON, CSV, INI, XML, the line format for scenes | In progress: JSON, CSV, INI and XML readers and writers |
+| Data formats: JSON, CSV, INI, XML, the line format for scenes | Done |
 | Unicode tables | Not started |
 | Sound device: device lists, output and input streams, latency, device-change notices | Done |
 | Mixer: voices, real and virtual voices, buses, sends, limiter, resampling, command queue | Done |

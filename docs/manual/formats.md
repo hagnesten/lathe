@@ -1,6 +1,6 @@
 # Data formats
 
-`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON, CSV, INI and XML are here; the line format for scenes follows.
+`src/stock/formats` reads and writes text data formats from memory. Nothing here touches a file; read the bytes with the OS layer first. JSON, CSV, INI, XML and the line format for scenes are here.
 
 ## JSON
 
@@ -118,3 +118,30 @@ What it refuses, with `problem`, `line` and `column`: invalid UTF-8 and characte
 ### Tests
 
 `xml_reads_elements_attributes_and_text`, `xml_refuses_what_is_not_well_formed`, `xml_writes_and_reads_back`, `xml_reports_where_it_failed`, `xml_survives_damaged_input`.
+
+## Lines
+
+`stock/formats/lines` is the text form of scenes and patterns (see [the world design](../design/world.md#reading-and-writing-worlds)): one fact per line, so a change to one field is a one-line diff and two people's changes merge cleanly. This layer only reads and writes lines of tokens; the world decides what the tokens mean.
+
+```
+# a scene
+@12 entity
+@12 name "Player one"
+@12 position 1.5 -2 0
+@13 parent @12
+```
+
+| Token | Written as | Read into |
+| --- | --- | --- |
+| Word | A letter or `_`, then letters, digits, `_`, `.`, `-`, `/`, `:` | `WORD`, its letters |
+| Number | JSON's number grammar, or `inf`, `-inf`, `nan` | `NUMBER`: a correctly rounded `double`, and an exact `int64_t` (`whole`, `integer`) when it has no fraction or exponent |
+| Text | In double quotes with JSON's escapes, on one line | `TEXT`, unescaped UTF-8 |
+| Reference | `@` and a whole number without leading zeros | `REFERENCE`, a `uint64_t` id |
+
+Tokens are separated by spaces or tabs and must be: `2x` or `a"b"` are refused. `#` at the start of a token starts a comment to the end of the line; blank and comment-only lines are skipped, and each `lines_line` keeps its line number in the file. `lines_count`, `lines_tokens`, `lines_token_at`, `lines_letters` and `lines_word_is` read the document; a refused one leaves `problem`, `line` and `column`.
+
+`lines_writer` writes tokens with one space between them: `lines_word`, `lines_number` (a `double` or a `float`, each in the shortest digits that read back to the same value, so a float written and read back as a double and narrowed keeps its bits), `lines_integer`, `lines_text`, `lines_reference` and `lines_end`.
+
+### Tests
+
+`lines_read_words_numbers_text_and_references`, `lines_refuse_broken_lines`, `lines_write_and_read_back` (1,000 random doubles and floats with the same bits), `lines_survive_damaged_input`.
