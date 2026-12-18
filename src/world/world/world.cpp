@@ -30,6 +30,7 @@ void world::world_release ( world& of ) {
 	of.resource_index.clear ( );
 	of.events.clear ( );
 	of.event_index.clear ( );
+	of.data = store ( );
 
 }
 
@@ -135,7 +136,13 @@ bool world::world_destroy ( world& from, entity which ) {
 	if ( !slot )
 		return false;
 
-	entity moved = table_remove ( from.tables [ slot->table ], slot->chunk, slot->row );
+	table& rows = from.tables [ slot->table ];
+
+	for ( int32_t c = 0; c < rows.columns.count ( ); c++ )
+		if ( rows.columns [ c ].size > 0 )
+			world_release_handles ( from, rows.columns [ c ].type, table_cell ( rows, slot->chunk, slot->row, c ) );
+
+	entity moved = table_remove ( rows, slot->chunk, slot->row );
 
 	if ( moved.valid ( ) ) {
 
@@ -244,9 +251,13 @@ bool world::world_remove ( world& in, entity which, int32_t type ) {
 		return false;
 
 	table& now = in.tables [ slot->table ];
+	int32_t column = table_column_of ( now, type );
 
-	if ( table_column_of ( now, type ) == TABLE_NO_COLUMN )
+	if ( column == TABLE_NO_COLUMN )
 		return false;
+
+	if ( now.columns [ column ].size > 0 )
+		world_release_handles ( in, type, table_cell ( now, slot->chunk, slot->row, column ) );
 
 	int32_t wanted [ WORLD_TYPES_MOST ] = { };
 	int32_t used = 0;
@@ -308,5 +319,39 @@ uint8_t* world::world_write ( world& in, entity which, int32_t type ) {
 int32_t world::world_count ( const world& in ) {
 
 	return in.entities.alive;
+
+}
+
+void world::world_release_handles ( world& in, int32_t type, uint8_t* cell ) {
+
+	const type_record* record = types_at ( in.types, type );
+
+	if ( !record || !record->holds_handles || !cell )
+		return;
+
+	for ( const field_record& field : record->fields ) {
+
+		for ( int32_t i = 0; i < field.count; i++ ) {
+
+			if ( field.kind == field_kind::TEXT || field.kind == field_kind::BUFFER ) {
+
+				store_handle handle;
+
+				stock::bytes_copy ( &handle, cell + field.offset + i * 8, 8 );
+				store_free ( in.data, handle );
+				stock::bytes_zero ( cell + field.offset + i * 8, 8 );
+
+			} else if ( field.kind == field_kind::RECORD ) {
+
+				const type_record* nested = types_at ( in.types, field.record );
+
+				if ( nested )
+					world_release_handles ( in, field.record, cell + field.offset + i * nested->size );
+
+			}
+
+		}
+
+	}
 
 }

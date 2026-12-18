@@ -1,6 +1,6 @@
 # The world
 
-`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule, and snapshots. Links and transforms, the store for buffers and texts, and the stored forms come next.
+`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule, snapshots and the store for buffers and texts. Links and transforms and the stored forms come next.
 
 ## Type records
 
@@ -91,6 +91,11 @@ The phases are `INPUT`, `BEFORE_TICK`, `TICK`, `AFTER_TICK`, `FRAME` and `DRAW`.
 `schedule_run_phase ( schedule, world, phase, pool )` moves the world's change tick on, makes last phase's events readable, gives each system its own command list keyed by its place in the phase, and runs the systems: with a job pool, as a task graph in which a system waits only for earlier systems that write what it touches or touch what it writes, so the result is exactly the one running them one after another gives; without one, one by one. At the end of the phase every system's commands are applied together in that order: the sync point. `schedule_tick` runs the three tick phases.
 
 A test runs twelve systems over 3,000 entities for 30 ticks on eight workers and alone, and checks the two worlds hash the same.
+## The store
+
+Variable-size data (per-entity buffers and texts) lives in the world's `store` (`src/world/store`), never in components. A component holds an 8-byte `store_handle` (a slot and a generation) in a `TEXT` or `BUFFER` field, so copying the store's pages and slot table copies every buffer, and no pointer into the world ever needs fixing.
+
+Blocks come in powers of two from 16 bytes to 64 KB, cut from 64 KB pages; larger ones get a page of their own. A freed block goes on a free list for its size and is used again last-freed-first; a freed slot moves its generation on, so old handles find nothing. `store_make`, `store_bytes`, `store_size`, `store_resize` (in place while the block has room, otherwise moved with its contents kept and the rest cleared) and `store_free`; `store_text_set` and `store_text` for text. Destroying an entity or removing a component frees the handles its fields hold, nested records included. Snapshots carry the store and the hash reads every live block.
 ## Snapshots
 
 `src/world/snapshots` copies, restores, hashes and compares whole worlds.
@@ -106,4 +111,4 @@ A test runs twelve systems over 3,000 entities for 30 ticks on eight workers and
 Restoring a snapshot from N ticks ago and running the same ticks again reaches the same hash; a test checks this. A system's own variables, and a query's last-run tick, are not in the world, so anything a system needs after a rewind belongs in a resource.
 ## Tests
 
-`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`, `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`, `snapshots_compare_finds_changed_rows`, `snapshots_rewind_and_replay`.
+`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`, `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`, `snapshots_compare_finds_changed_rows`, `snapshots_rewind_and_replay`, `store_hands_out_and_reuses_blocks`, `store_resizes_in_place_or_by_moving`, `store_holds_texts`, `store_follows_components_and_snapshots`.

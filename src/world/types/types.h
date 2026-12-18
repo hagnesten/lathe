@@ -80,6 +80,7 @@ namespace world {
 		stock::list < type_range > ranges;
 		stock::list < uint8_t > defaults;
 		uint64_t layout_hash = 0;
+		bool holds_handles = false;
 
 	};
 

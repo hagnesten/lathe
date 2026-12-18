@@ -90,6 +90,16 @@ bool world::types_add ( type_registry& registry, type_record record, int32_t& id
 
 	types_ranges ( registry, record );
 	record.layout_hash = types_layout_hash ( registry, record );
+	record.holds_handles = false;
+
+	for ( const field_record& field : record.fields ) {
+
+		const type_record* nested = field.kind == field_kind::RECORD ? types_at ( registry, field.record ) : nullptr;
+
+		if ( field.kind == field_kind::TEXT || field.kind == field_kind::BUFFER || ( nested && nested->holds_handles ) )
+			record.holds_handles = true;
+
+	}
 
 	if ( record.defaults.empty ( ) && record.size > 0 ) {
 

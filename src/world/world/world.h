@@ -6,6 +6,7 @@
 #include "world/types/types.h"
 #include "world/entities/entities.h"
 #include "world/tables/tables.h"
+#include "world/store/store.h"
 
 #define WORLD_TYPES_MOST 256
 
@@ -38,6 +39,7 @@ namespace world {
 		stock::table < int32_t, int32_t > resource_index;
 		stock::list < event_queue > events;
 		stock::table < int32_t, int32_t > event_index;
+		store data;
 		uint64_t tick = 1;
 
 		world ( ) = default;
@@ -75,5 +77,7 @@ namespace world {
 	uint8_t* world_write ( world& in, entity which, int32_t type );
 
 	int32_t world_count ( const world& in );
+
+	void world_release_handles ( world& in, int32_t type, uint8_t* cell );
 
 }

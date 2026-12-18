@@ -256,6 +256,7 @@
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
+    <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
@@ -272,6 +273,7 @@
     <ClCompile Include="src\world\resources\resources.cpp" />
     <ClCompile Include="src\world\schedule\schedule.cpp" />
     <ClCompile Include="src\world\snapshots\snapshots.cpp" />
+    <ClCompile Include="src\world\store\store.cpp" />
     <ClCompile Include="src\world\tables\tables.cpp" />
     <ClCompile Include="src\world\types\types.cpp" />
     <ClCompile Include="src\world\world\world.cpp" />
@@ -530,6 +532,7 @@
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
+    <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
@@ -546,6 +549,7 @@
     <ClInclude Include="src\world\resources\resources.h" />
     <ClInclude Include="src\world\schedule\schedule.h" />
     <ClInclude Include="src\world\snapshots\snapshots.h" />
+    <ClInclude Include="src\world\store\store.h" />
     <ClInclude Include="src\world\tables\tables.h" />
     <ClInclude Include="src\world\types\types.h" />
     <ClInclude Include="src\world\world\world.h" />

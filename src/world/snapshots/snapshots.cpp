@@ -10,6 +10,7 @@ void world::snapshot_take ( const world& from, snapshot& out ) {
 	out.tables.clear ( );
 	out.resources = from.resources;
 	out.events = from.events;
+	out.data = from.data;
 
 	for ( const table& rows : from.tables ) {
 
@@ -97,6 +98,7 @@ bool world::snapshot_restore ( world& into, const snapshot& from ) {
 	for ( int32_t i = 0; i < into.events.count ( ); i++ )
 		into.event_index.set ( into.events [ i ].type, i );
 
+	into.data = from.data;
 	into.tick = from.tick;
 
 	return true;
@@ -156,6 +158,19 @@ uint64_t world::snapshot_hash ( const world& of ) {
 		hash = stock::hash_bytes ( queue.next.data ( ), queue.next.count ( ), hash );
 
 	}
+
+	for ( const store_slot& slot : of.data.slots ) {
+
+		uint64_t facts = ( static_cast < uint64_t > ( slot.generation ) << 33 ) | ( static_cast < uint64_t > ( static_cast < uint32_t > ( slot.size ) ) << 1 ) | ( slot.alive ? 1u : 0u );
+
+		hash = stock::hash_bytes ( &facts, 8, hash );
+
+		if ( slot.alive )
+			hash = stock::hash_bytes ( of.data.pages [ slot.page ].bytes.data ( ) + slot.offset, slot.size, hash );
+
+	}
+
+	hash = stock::hash_bytes ( of.data.free_slots.data ( ), static_cast < int64_t > ( of.data.free_slots.count ( ) ) * 4, hash );
 
 	return hash;
 
