@@ -422,6 +422,9 @@ bool world::scene_read_with ( world& into, const char* letters, int32_t size, ui
 
 	}
 
+	if ( !scene_loop_free ( into, existing ? reader.touched : reader.ids.values, why ) )
+		return false;
+
 	if ( existing ) {
 
 		for ( entity child : reader.touched ) {
@@ -447,6 +450,25 @@ bool world::scene_read_with ( world& into, const char* letters, int32_t size, ui
 
 		if ( parent.valid ( ) )
 			hierarchy_list ( into, parent, child, hierarchy_order ( into, child ) );
+
+	}
+
+	return true;
+
+}
+
+bool world::scene_loop_free ( const world& in, const stock::list < entity >& children, stock::text& why ) {
+
+	for ( entity child : children ) {
+
+		entity parent = hierarchy_parent ( in, child );
+
+		if ( !parent.valid ( ) || !( parent == child || hierarchy_descends ( in, parent, child ) ) )
+			continue;
+
+		why = stock::text ( stock::writer ( ).add ( "a parent link makes a loop: @" ).natural ( scene_key ( in, child ) ).add ( " would be under itself" ).get ( ) );
+
+		return false;
 
 	}
 

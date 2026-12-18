@@ -180,6 +180,8 @@ void tests::scene_lines_refuse_bad_scenes ( check& report ) {
 	report.expect ( refused ( "lathe scene 1\n@0 aim.target @9\n", "not in the scene" ), "a link to an entity the scene does not have" );
 	report.expect ( refused ( "lathe scene 1\n@0 children.list \"00\"\n", "not registered for scenes" ), "a derived component" );
 	report.expect ( refused ( "lathe scene 1\nentity\n", "line 2" ), "a line not starting with an entity" );
+	report.expect ( refused ( "lathe scene 1\n@1 entity\n@1 parent.entity @1\n@1 parent.order 0\n", "loop" ), "an entity that is its own parent" );
+	report.expect ( refused ( "lathe scene 1\n@1 entity\n@1 parent.entity @3\n@1 parent.order 0\n@2 entity\n@2 parent.entity @1\n@2 parent.order 0\n@3 entity\n@3 parent.entity @2\n@3 parent.order 0\n", "loop" ), "parents that come back around, which would hide them all from the hierarchy" );
 
 }
 

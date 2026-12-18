@@ -78,6 +78,8 @@ namespace world {
 
 	bool scene_read_lines ( scene_reader& reader );
 
+	bool scene_loop_free ( const world& in, const stock::list < entity >& children, stock::text& why );
+
 	bool scene_fail ( scene_reader& reader, const char* what );
 
 	entity scene_entity ( scene_reader& reader, uint64_t id );

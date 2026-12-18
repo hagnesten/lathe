@@ -163,6 +163,17 @@ void tests::journal_refuses_bad_changes ( check& report ) {
 	report.expect ( !workshop::journal_destroy ( bench.doc, 12345 ), "an unknown entity is refused" );
 	report.expect ( workshop::journal_move ( bench.doc, two, one, 0 ) && !workshop::journal_move ( bench.doc, one, two, 0 ), "a move into one's own child is refused" );
 	report.expect ( !workshop::journal_destroy ( bench.doc, one ), "an entity with children is not destroyed" );
+
+	stock::writer child;
+
+	child.letter ( '@' ).natural ( two );
+
+	stock::text before = journal_text ( bench );
+	const world::entity* children = nullptr;
+
+	report.expect ( !workshop::journal_set ( bench.doc, one, "parent.entity", child.get ( ) ) && bench.doc.problem.find ( "loop" ) >= 0, "setting a parent to one's own child is refused too, by field" );
+	report.expect ( !workshop::journal_set ( bench.doc, two, "parent.entity", child.get ( ) ) && bench.doc.problem.find ( "loop" ) >= 0, "and so is an entity made its own parent" );
+	report.expect ( journal_text ( bench ) == before.get ( ) && !world::hierarchy_parent ( bench.game, world::scenes_find ( bench.game, one ) ).valid ( ) && world::hierarchy_children ( bench.game, world::scenes_find ( bench.game, one ), children ) == 1, "leaving the hierarchy as it was" );
 	report.expect ( !workshop::journal_add ( bench.doc, one, "children" ) && !workshop::journal_remove ( bench.doc, two, "health" ), "built-in bookkeeping and missing components are refused" );
 	report.same ( bench.doc.steps.count ( ), steps + 1, "only the good move was recorded" );
 
