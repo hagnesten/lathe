@@ -136,6 +136,50 @@ if ( view.open ( "C:/game/level.bin", os::map_mode::READ ) == os::file_error::NO
 
 `data` and `size` describe the mapped bytes. An empty file maps with `data` null and `size` 0. While a map is open the file cannot be removed, overwritten or truncated (`BUSY`).
 
+## Watching
+
+`os/files/watching/watching.h`. Watches a folder and everything below it without blocking; the caller polls.
+
+```cpp
+os::folder_watch watch;
+stock::list < os::watch_event > changes;
+
+watch.start ( "C:/game/content" );
+
+for ( ;; ) {
+
+	watch.poll ( changes );
+
+	for ( const os::watch_event& change : changes )
+		reload ( change.path );
+
+	changes.clear ( );
+
+}
+```
+
+| Call | Does |
+| --- | --- |
+| `start ( path )` | Starts watching a folder tree. `NOT_FOUND` for a missing folder, `NOT_FOLDER` for a file. Starting again stops the old watch first. |
+| `poll ( out )` | Takes what the system has reported, merges it, and appends the events that have settled to `out`. Never waits. `CLOSED` when not started; a system failure (the watched folder itself removed) is returned once. |
+| `stop ( )` | Cancels and closes. The destructor does the same. |
+| `settle` | Nanoseconds a path must stay quiet before its event is given out; 100 ms by default. |
+
+A `watch_event` has `change` (`CREATED`, `CHANGED`, `REMOVED`, `RENAMED`, `OVERFLOW`), `path` relative to the watched folder with forward slashes (`sub/deeper/c.txt`), and `old_path` for a rename.
+
+Events are merged per path until it settles, so one save gives one event:
+
+| First | Then | Gives |
+| --- | --- | --- |
+| created | changed | created |
+| created | removed | nothing |
+| changed | changed | changed |
+| removed | created | changed |
+| renamed | changed | renamed |
+| renamed | removed | removed, at the old path |
+
+A rename away from a file created in the same burst counts as creating the new name, so the temporary-file-and-rename of `file_replace` (or any editor's safe save) gives one `CHANGED` for the target and nothing for the temporary file. Folders being touched because something inside them changed are not reported; only their own creation, removal and renames are. `OVERFLOW` (with an empty path) means the system lost track of changes and the caller should rescan.
+
 ## Known places
 
 | Call | Gives |

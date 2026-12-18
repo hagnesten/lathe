@@ -803,6 +803,211 @@ void tests::maps_grow_empty_files_and_fail_cleanly ( check& report ) {
 
 }
 
+void tests::files_watch_gather ( os::folder_watch& watch, stock::list < os::watch_event >& out ) {
+
+	int64_t start = os::clock_now ( );
+	int64_t heard = start;
+
+	out.clear ( );
+
+	for ( ;; ) {
+
+		int32_t before = out.count ( );
+
+		watch.poll ( out );
+
+		int64_t now = os::clock_now ( );
+
+		if ( out.count ( ) > before )
+			heard = now;
+
+		if ( now - start > FILES_PROOF_WATCH_LIMIT )
+			return;
+
+		if ( !out.empty ( ) && watch.pending.empty ( ) && now - heard > watch.settle * 3 )
+			return;
+
+		os::clock_rest ( 5000000 );
+
+	}
+
+}
+
+bool tests::files_watch_one ( check& report, os::folder_watch& watch, os::watch_change change, const char* path, const char* what ) {
+
+	stock::list < os::watch_event > got;
+	stock::writer line;
+
+	files_watch_gather ( watch, got );
+	line.add ( what ).add ( ": " );
+
+	for ( const os::watch_event& each : got )
+		line.add ( os::watch_change_name ( each.change ) ).letter ( ' ' ).add ( each.path ).add ( "; " );
+
+	bool right = got.count ( ) == 1 && got [ 0 ].change == change && got [ 0 ].path == path;
+
+	return report.expect ( right, line.get ( ) );
+
+}
+
+void tests::watches_report_created_changed_renamed_and_removed ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < os::watch_event > got;
+
+	{
+
+		os::folder_watch watch;
+
+		watch.settle = FILES_PROOF_SETTLE;
+		report.expect ( watch.start ( folder ) == os::file_error::NONE, "a folder is watched" );
+		os::file_save ( files_in ( folder, "a.txt" ), "one", 3 );
+		files_watch_one ( report, watch, os::watch_change::CREATED, "a.txt", "a new file gives one created event" );
+
+		for ( int32_t i = 0; i < 5; i++ )
+			os::file_save ( files_in ( folder, "a.txt" ), "several", 7 - i );
+
+		files_watch_one ( report, watch, os::watch_change::CHANGED, "a.txt", "a burst of saves gives one changed event" );
+		os::file_rename ( files_in ( folder, "a.txt" ), files_in ( folder, "b.txt" ) );
+		files_watch_gather ( watch, got );
+		report.expect ( got.count ( ) == 1 && got [ 0 ].change == os::watch_change::RENAMED, "a rename gives one renamed event" );
+
+		if ( got.count ( ) == 1 ) {
+
+			report.same ( got [ 0 ].path, "b.txt", "the renamed event has the new name" );
+			report.same ( got [ 0 ].old_path, "a.txt", "and the old name" );
+
+		}
+
+		os::file_remove ( files_in ( folder, "b.txt" ) );
+		files_watch_one ( report, watch, os::watch_change::REMOVED, "b.txt", "removing gives one removed event" );
+		os::file_save ( files_in ( folder, "brief.txt" ), "x", 1 );
+		os::file_remove ( files_in ( folder, "brief.txt" ) );
+		os::file_save ( files_in ( folder, "marker.txt" ), "x", 1 );
+		files_watch_one ( report, watch, os::watch_change::CREATED, "marker.txt", "a file made and removed inside one burst gives nothing" );
+		watch.stop ( );
+		report.expect ( !watch.watching ( ), "a stopped watch is not watching" );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
+void tests::watches_turn_a_safe_replace_into_one_change ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	os::file_save ( files_in ( folder, "data.txt" ), "old", 3 );
+
+	{
+
+		os::folder_watch watch;
+
+		watch.settle = FILES_PROOF_SETTLE;
+		report.expect ( watch.start ( folder ) == os::file_error::NONE, "a folder is watched" );
+		os::file_replace ( files_in ( folder, "data.txt" ), "new contents", 12 );
+		files_watch_one ( report, watch, os::watch_change::CHANGED, "data.txt", "a safe replace gives one changed event for the target" );
+		os::file_replace ( files_in ( folder, "fresh.txt" ), "new", 3 );
+		files_watch_one ( report, watch, os::watch_change::CREATED, "fresh.txt", "a safe replace of a missing file gives one created event" );
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
+void tests::watches_see_new_folders_and_files_deep_in_the_tree ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < os::watch_event > got;
+
+	os::folder_create ( files_in ( folder, "old/inner" ) );
+
+	{
+
+		os::folder_watch watch;
+
+		watch.settle = FILES_PROOF_SETTLE;
+		report.expect ( watch.start ( folder ) == os::file_error::NONE, "a folder is watched" );
+		os::file_save ( files_in ( folder, "old/inner/deep.txt" ), "x", 1 );
+		files_watch_one ( report, watch, os::watch_change::CREATED, "old/inner/deep.txt", "a file deep in the tree gives one event with its relative path" );
+		os::folder_create ( files_in ( folder, "sub/deeper" ) );
+		os::file_save ( files_in ( folder, "sub/deeper/c.txt" ), "x", 1 );
+		files_watch_gather ( watch, got );
+		report.same ( got.count ( ), 3, "two new folders and a file give three events" );
+
+		if ( got.count ( ) == 3 ) {
+
+			report.same ( got [ 0 ].path, "sub", "the outer folder comes first" );
+			report.same ( got [ 1 ].path, "sub/deeper", "then the inner folder" );
+			report.same ( got [ 2 ].path, "sub/deeper/c.txt", "then the file" );
+			report.expect ( got [ 2 ].change == os::watch_change::CREATED, "all are created" );
+
+		}
+
+	}
+
+	files_clean ( report, folder );
+
+}
+
+void tests::watches_fail_cleanly_and_stay_quiet_when_nothing_changes ( check& report ) {
+
+	stock::text folder;
+
+	if ( !files_scratch ( report, folder ) )
+		return;
+
+	stock::list < os::watch_event > got;
+	int64_t before = os::handles_open ( );
+
+	os::file_save ( files_in ( folder, "plain.txt" ), "x", 1 );
+
+	{
+
+		os::folder_watch watch;
+
+		report.expect ( watch.poll ( got ) == os::file_error::CLOSED, "polling an idle watch says closed" );
+		report.expect ( watch.start ( files_in ( folder, "missing" ) ) == os::file_error::NOT_FOUND, "watching a missing folder says not found" );
+		report.expect ( watch.start ( files_in ( folder, "plain.txt" ) ) == os::file_error::NOT_FOLDER, "watching a file says not a folder" );
+		report.expect ( !watch.watching ( ), "a failed start is not watching" );
+		watch.settle = FILES_PROOF_SETTLE;
+		report.expect ( watch.start ( folder ) == os::file_error::NONE, "a folder is watched" );
+
+		int64_t start = os::clock_now ( );
+
+		while ( os::clock_now ( ) - start < 300000000ll ) {
+
+			report.expect ( watch.poll ( got ) == os::file_error::NONE, "polling never blocks or fails" );
+			os::clock_rest ( 10000000 );
+
+		}
+
+		report.same ( got.count ( ), 0, "a quiet folder gives no events" );
+		report.expect ( watch.start ( folder ) == os::file_error::NONE, "a watch restarts" );
+		watch.stop ( );
+		watch.stop ( );
+
+	}
+
+	report.same ( os::handles_open ( ), before, "watches leak no handles" );
+	report.same ( os::watch_change_name ( os::watch_change::RENAMED ), "renamed", "changes have names" );
+	files_clean ( report, folder );
+
+}
+
 void tests::files_tests ( suite& into ) {
 
 	into.add ( "files_write_read_seek_and_truncate", files_write_read_seek_and_truncate );
@@ -827,5 +1032,9 @@ void tests::files_tests ( suite& into ) {
 	into.add ( "paths_relative_to_a_base", paths_relative_to_a_base );
 	into.add ( "maps_read_a_file_and_write_through_to_it", maps_read_a_file_and_write_through_to_it );
 	into.add ( "maps_grow_empty_files_and_fail_cleanly", maps_grow_empty_files_and_fail_cleanly );
+	into.add ( "watches_report_created_changed_renamed_and_removed", watches_report_created_changed_renamed_and_removed );
+	into.add ( "watches_turn_a_safe_replace_into_one_change", watches_turn_a_safe_replace_into_one_change );
+	into.add ( "watches_see_new_folders_and_files_deep_in_the_tree", watches_see_new_folders_and_files_deep_in_the_tree );
+	into.add ( "watches_fail_cleanly_and_stay_quiet_when_nothing_changes", watches_fail_cleanly_and_stay_quiet_when_nothing_changes );
 
 }

@@ -61,6 +61,9 @@
     <Filter Include="src\os\files\mapping">
       <UniqueIdentifier>{807FA13B-3854-1670-7EDA-40FF596E0C89}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\files\watching">
+      <UniqueIdentifier>{6C73741D-10EC-551F-2DF6-14DF6A541063}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\memory">
       <UniqueIdentifier>{F2B4DCFF-BE95-7D8E-AE29-5D4263386D74}</UniqueIdentifier>
     </Filter>
@@ -402,6 +405,9 @@
     <ClCompile Include="src\os\files\mapping\mapping.cpp">
       <Filter>src\os\files\mapping</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\files\watching\watching.cpp">
+      <Filter>src\os\files\watching</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\memory\pages\pages.cpp">
       <Filter>src\os\memory\pages</Filter>
     </ClCompile>
@@ -649,6 +655,9 @@
     </ClInclude>
     <ClInclude Include="src\os\files\mapping\mapping.h">
       <Filter>src\os\files\mapping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\files\watching\watching.h">
+      <Filter>src\os\files\watching</Filter>
     </ClInclude>
     <ClInclude Include="src\os\memory\pages\pages.h">
       <Filter>src\os\memory\pages</Filter>

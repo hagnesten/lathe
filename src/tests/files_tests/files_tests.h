@@ -2,8 +2,12 @@
 
 #include "tests/suite/suite.h"
 #include "stock/strings/text/text.h"
+#include "stock/containers/list/list.h"
+#include "os/files/watching/watching.h"
 
 #define FILES_PROOF_LONG 300
+#define FILES_PROOF_WATCH_LIMIT 5000000000ll
+#define FILES_PROOF_SETTLE 50000000ll
 
 namespace tests {
 
@@ -58,6 +62,18 @@ namespace tests {
 	void maps_read_a_file_and_write_through_to_it ( check& report );
 
 	void maps_grow_empty_files_and_fail_cleanly ( check& report );
+
+	void files_watch_gather ( os::folder_watch& watch, stock::list < os::watch_event >& out );
+
+	bool files_watch_one ( check& report, os::folder_watch& watch, os::watch_change change, const char* path, const char* what );
+
+	void watches_report_created_changed_renamed_and_removed ( check& report );
+
+	void watches_turn_a_safe_replace_into_one_change ( check& report );
+
+	void watches_see_new_folders_and_files_deep_in_the_tree ( check& report );
+
+	void watches_fail_cleanly_and_stay_quiet_when_nothing_changes ( check& report );
 
 	void files_tests ( suite& into );
 

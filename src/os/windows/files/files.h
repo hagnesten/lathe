@@ -105,6 +105,19 @@ namespace os {
 
 	};
 
+	struct watch_state {
+
+		void* folder = nullptr;
+		void* event = nullptr;
+		uint8_t* buffer = nullptr;
+		win32_overlapped overlapped = { };
+		stock::text renamed_from;
+		bool reading = false;
+
+	};
+
+	file_error watch_arm ( watch_state& state );
+
 	file_error win32_error ( uint32_t code );
 
 	file_error win32_failure ( const wchar_t* path, uint32_t code );
