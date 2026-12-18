@@ -1,0 +1,48 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/math/matrices/matrices.h"
+
+#define MODEL_VERTICES_MOST 16777216
+#define MODEL_FLAT_NORMAL 0.000001f
+
+namespace models {
+
+	struct model_vertex {
+
+		float position [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float normal [ 3 ] = { 0.0f, 1.0f, 0.0f };
+		float uv [ 2 ] = { 0.0f, 0.0f };
+
+	};
+
+	struct model_part {
+
+		int32_t first_index = 0;
+		int32_t index_count = 0;
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		stock::text material;
+
+	};
+
+	struct model {
+
+		stock::list < model_vertex > vertices;
+		stock::list < uint32_t > indices;
+		stock::list < model_part > parts;
+		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
+
+	};
+
+	void model_bounds ( model& made );
+
+	void model_normals ( model& made, int32_t first_vertex, int32_t first_index );
+
+	void model_place ( model& made, int32_t first_vertex, const stock::matrix4& world );
+
+	bool model_valid ( const model& made, stock::text& why );
+
+}

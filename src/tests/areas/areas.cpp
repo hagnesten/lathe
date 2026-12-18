@@ -43,6 +43,7 @@
 #include "tests/memory_tests/memory_tests.h"
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/mixer_tests/mixer_tests.h"
+#include "tests/models_tests/models_tests.h"
 #include "tests/modules_tests/modules_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
 #include "tests/os_tests/os_tests.h"
@@ -134,6 +135,7 @@ void tests::areas_add ( suite& into ) {
 	memory_tests ( into );
 	meshes_tests ( into );
 	mixer_tests ( into );
+	models_tests ( into );
 	modules_tests ( into );
 	numbers_tests ( into );
 	os_tests ( into );

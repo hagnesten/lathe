@@ -526,6 +526,15 @@
     <Filter Include="src\jobs\queue">
       <UniqueIdentifier>{A0F2B5F2-0713-6D75-58C6-158F4889FB37}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models">
+      <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\gltf">
+      <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\model">
+      <UniqueIdentifier>{27225538-D1CE-A45E-8B3B-AF0D90E7A256}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
@@ -1242,6 +1251,9 @@
     </Filter>
     <Filter Include="src\tests\mixer_tests">
       <UniqueIdentifier>{18998480-5599-F0A2-AE73-8A5FCA60B0D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\models_tests">
+      <UniqueIdentifier>{86E7C80B-E11F-B4D3-C8F6-1098793D4DA8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\modules_tests">
       <UniqueIdentifier>{EAE9C9DD-773E-5174-FD22-0D8CC22A9AB8}</UniqueIdentifier>
@@ -1965,6 +1977,12 @@
     <ClCompile Include="src\jobs\queue\queue.cpp">
       <Filter>src\jobs\queue</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\gltf\gltf.cpp">
+      <Filter>src\models\gltf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\model\model.cpp">
+      <Filter>src\models\model</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClCompile>
@@ -2519,6 +2537,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp">
       <Filter>src\tests\mixer_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\models_tests\models_tests.cpp">
+      <Filter>src\tests\models_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp">
       <Filter>src\tests\modules_tests</Filter>
@@ -3260,6 +3281,12 @@
     <ClInclude Include="src\jobs\queue\queue.h">
       <Filter>src\jobs\queue</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\gltf\gltf.h">
+      <Filter>src\models\gltf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\model\model.h">
+      <Filter>src\models\model</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClInclude>
@@ -3874,6 +3901,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h">
       <Filter>src\tests\mixer_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\models_tests\models_tests.h">
+      <Filter>src\tests\models_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\modules_tests\modules_tests.h">
       <Filter>src\tests\modules_tests</Filter>

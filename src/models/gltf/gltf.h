@@ -1,0 +1,78 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/json/json.h"
+#include "stock/math/matrices/matrices.h"
+#include "models/model/model.h"
+
+#define GLTF_MAGIC 0x46546C67u
+#define GLTF_JSON_CHUNK 0x4E4F534Au
+#define GLTF_BIN_CHUNK 0x004E4942u
+#define GLTF_FILE_MOST 1073741824ll
+#define GLTF_DEPTH_MOST 64
+#define GLTF_BYTE 5120
+#define GLTF_UNSIGNED_BYTE 5121
+#define GLTF_SHORT 5122
+#define GLTF_UNSIGNED_SHORT 5123
+#define GLTF_UNSIGNED_INT 5125
+#define GLTF_FLOAT 5126
+#define GLTF_TRIANGLES 4
+#define GLTF_TRIANGLE_STRIP 5
+#define GLTF_TRIANGLE_FAN 6
+
+namespace models {
+
+	struct gltf_file {
+
+		stock::json_document json;
+		stock::list < stock::list < uint8_t > > buffers;
+		stock::text folder;
+
+	};
+
+	struct gltf_view {
+
+		const uint8_t* data = nullptr;
+		int32_t count = 0;
+		int32_t stride = 0;
+		int32_t component = GLTF_FLOAT;
+		int32_t components = 1;
+		bool normalized = false;
+
+	};
+
+	bool gltf_load ( const stock::text& path, model& out, stock::text& why );
+
+	bool gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& folder, model& out, stock::text& why );
+
+	bool gltf_split ( const uint8_t* bytes, int64_t size, const char*& json, int32_t& json_size, const uint8_t*& binary, int64_t& binary_size, stock::text& why );
+
+	bool gltf_buffers ( gltf_file& file, const uint8_t* binary, int64_t binary_size, stock::text& why );
+
+	bool gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::list < uint8_t >& out, stock::text& why );
+
+	int32_t gltf_component_size ( int32_t component );
+
+	int32_t gltf_type_size ( const char* type );
+
+	bool gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& out, stock::text& why );
+
+	float gltf_value ( const gltf_view& view, int32_t element, int32_t part );
+
+	uint32_t gltf_index ( const gltf_view& view, int32_t element );
+
+	int32_t gltf_child ( const stock::json_document& json, int32_t object, const char* name, int32_t fallback );
+
+	stock::matrix4 gltf_node_matrix ( const gltf_file& file, int32_t node );
+
+	bool gltf_node ( const gltf_file& file, int32_t node, const stock::matrix4& parent, int32_t depth, model& out, stock::text& why );
+
+	bool gltf_mesh ( const gltf_file& file, int32_t mesh, const stock::matrix4& world, model& out, stock::text& why );
+
+	bool gltf_primitive ( const gltf_file& file, int32_t primitive, const stock::matrix4& world, model& out, stock::text& why );
+
+	void gltf_material ( const gltf_file& file, int32_t material, model_part& part );
+
+}
