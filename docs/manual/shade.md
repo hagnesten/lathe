@@ -108,8 +108,32 @@ Uniform blocks and draw constants follow the std140 rules and buffers the std430
 | --- | --- | --- |
 | Lexer | `shade/lexer` | Bytes to tokens with byte offsets. Whole numbers must fit in 32 bits (in 31 without `u`); real numbers are read exactly, rounded to the nearest float with ties to even. |
 | Parser | `shade/parser`, `shade/syntax` | Tokens to a syntax tree of `node`s held in one `store` per compile. Recovers at the next `;` or `}` after an error, so one run reports every error it can find (up to 64). Nesting deeper than 160 levels is an error, never a stack overflow. |
+| Checker | `shade/checker`, `shade/expressions`, `shade/calls` | Names and scopes, types, overloads, the conversion rules, swizzles, constructors, built-in functions, stage rules, constant folding and options. Rewrites the tree in place into the checked tree: every node has its final type, names become variables, calls become `INVOKE`, `INTRINSIC` or `CONSTRUCT`, implicit conversions become explicit `CONVERT` nodes, and every constant expression becomes a `VALUE`. |
+| Layout | `shade/layout` | Sets and bindings, draw constants, std140 and std430 offsets, input and output locations, the reflection |
+| SPIR-V | `shade/spirv` | Not yet; `shade/spirv/words` is the word builder it will use |
 
 `syntax_write` prints a tree as nested lists, `(binary + (name a) (number 1))`, which is what the parser tests compare against.
+
+## The checker's rules
+
+These are the language's rules as the checker applies them; [the design](../design/shade.md) has the language itself.
+
+| Rule | Detail |
+| --- | --- |
+| Literals adapt | A whole-number literal becomes a `float`, `uint` or `int` where one is wanted, if it fits |
+| Arithmetic widens | In arithmetic, calls to built-ins and compound assignments, an `int` or `uint` meets a `float` as a `float`, and a scalar spreads to a vector. `int` and `uint` never mix silently. |
+| Assignments, returns and user calls are exact | Only literals adapt there; anything else needs a constructor such as `int ( x )` or `v.xy` |
+| Comparisons | Work per component: comparing two `float3` gives a `bool3`, which `any` and `all` reduce |
+| Overloads | A user function is chosen by exact parameter types, with literal adaptation as the only allowed difference; two equally good choices are an error |
+| Folding | Constant expressions, constants and options are folded to values. An `if` on a known value keeps only the taken side when code is made, and `? :` on a known value keeps only its taken side. Array sizes and compute group sizes must fold. |
+| Options | `bool` or `int`, with a default in the source; a value in the request's `options` replaces it |
+| Stages | `discard`, `ddx`, `ddy`, `fwidth`, `sample`, `sample_bias` and `sample_compare` make a function pixel-only, and that follows every call; a vertex or compute entry point that reaches one is an error. Recursion is an error. |
+| Entry points | Parameters are inputs; a struct parameter's members each become an input. Built-ins are checked against the table in the design: `vertex_index` is a vertex input, `position` a vertex output and a pixel input, and so on. A vertex entry point gives a `: position` member or returns a `float4`. |
+| Scopes | Every `{ }` opens a scope; a name may hide one from an outer scope but not one in its own scope |
+
+## Layout
+
+Resources are laid out in the order they are declared, imports first. The frequency tag picks the set (`[frame]` 0, `[pass]` 1, `[material]` 2, the default, `[draw]` 3) and the order within the set picks the binding. The first `[draw] uniform` of 128 bytes or less becomes the draw constants and takes no binding. Stage inputs and outputs get locations in member order, skipping built-ins; a pixel `float4` result is color target 0; members marked `target0` to `target7` take that target. When the request carries the previous stage's outputs, inputs take the location of the output with the same name.
 
 ## Errors you will meet
 
@@ -124,6 +148,20 @@ Uniform blocks and draw constants follow the std140 rules and buffers the std430
 | `only resources take a frequency tag` | `[frame]` and the other tags go on resources, never on structs, constants or functions. |
 | `a resource takes only one frequency tag` | Two tags on one declaration. |
 | `this is nested too deeply` | More than 160 levels of parentheses, blocks or initializer braces. |
+| `unknown name light_color` | A name that is not declared in this scope, an outer one or the file |
+| `expected int but found float` | An assignment, return or argument where the types differ; use a constructor |
+| `+ mixes int and uint; convert one with int ( ) or uint ( )` | `int` and `uint` never convert silently |
+| `+ needs the same sizes, not float2 and float3` | Vectors of different sizes in one operation |
+| `float2 has no part z` | A swizzle letter past the vector's size, or a mix of `xyzw` and `rgba` |
+| `this cannot be written to` | Assigning to a constant, an input value or an expression |
+| `sprite_vertex uses discard, a derivative or sample, which only pixel entry points may` | Something pixel-only reached from a vertex or compute entry point; use `sample_level` there |
+| `blur calls itself; shaders cannot recurse` | A function reached from itself, directly or through others |
+| `pow takes 2 arguments, not 1` | A built-in function with the wrong number of arguments |
+| `float3 needs 3 parts, not 2` | A constructor whose parts do not add up |
+| `an array size must be a positive whole-number constant` | Array sizes fold at compile time |
+| `a vertex entry point must give a member marked : position` | The clip position is missing |
+| `bool has no layout in a uniform; use uint` | `bool` cannot go in a uniform or a buffer |
+| `vertex_index is not a pixel input here` | A built-in used in a stage where it does not exist |
 
 ## Names
 

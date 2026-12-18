@@ -228,7 +228,17 @@ namespace shade {
 
 	};
 
+	struct node;
+
+	struct store;
+
+	struct problems;
+
+	struct source;
+
 	bool compile ( const request& from, result& into );
+
+	node* compile_imports ( const request& from, store& memory, stock::list < source >& files, problems& report, node* tree, int32_t depth );
 
 	const char* stage_name ( stage of );
 

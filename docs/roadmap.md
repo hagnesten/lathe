@@ -60,8 +60,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Piece | State |
 | --- | --- |
 | Lexer and parser | Done |
-| Checker: names, types, overloads, conversions, stage rules, constant folding, options, imports | Not started |
-| Layout and reflection: sets, bindings, locations, std140 and std430 offsets | Not started |
+| Checker: names, types, overloads, conversions, stage rules, constant folding, options, imports | Done |
+| Layout and reflection: sets, bindings, locations, std140 and std430 offsets | Done |
 | SPIR-V 1.5 for vertex, pixel and compute | Not started |
 | Processor reference | Not started |
 | `lathe shade` developer command | Not started |

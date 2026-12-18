@@ -66,8 +66,8 @@ States: Done, Partial, Missing, Later.
 | Device layer on Direct3D 12 | Missing | | |
 | Device layer on Metal | Missing | | |
 | Shader language: lexer and parser with several errors per run | Done | `src/shade/lexer`, `src/shade/parser`, `src/shade/syntax` | `shade_lexer_reads_every_mark_and_keyword`, `shade_lexer_reads_numbers_exactly`, `shade_lexer_reports_bad_characters_and_numbers`, `shade_parser_follows_operator_precedence`, `shade_parser_reads_statements`, `shade_parser_reads_every_declaration`, `shade_parser_reports_several_errors_with_places`, `shade_parser_survives_truncated_input`, `shade_parser_survives_garbage_and_deep_nesting` |
-| Shader language: checker (names, types, overloads, conversions, stage rules, folding, options, imports) | Missing | | |
-| Shader language: layout and reflection | Missing | | |
+| Shader language: checker (names, types, overloads, conversions, stage rules, folding, options, imports) | Done | `src/shade/checker`, `src/shade/expressions`, `src/shade/calls` | `shade_checker_accepts_well_formed_shaders`, `shade_checker_reports_each_rule_with_its_message`, `shade_checker_folds_options_and_constants`, `shade_checker_reports_many_errors_in_one_run` ([manual](manual/shade.md#the-checkers-rules)) |
+| Shader language: layout and reflection | Done | `src/shade/layout` | `shade_layout_follows_std140_for_uniforms`, `shade_layout_follows_std430_for_buffers`, `shade_layout_gives_sets_bindings_and_draw_constants`, `shade_layout_matches_locations_between_stages` ([manual](manual/shade.md#layout)) |
 | Shader language: IR, optimizer | Missing | | |
 | SPIR-V target | Missing | | |
 | DXIL target | Missing | | |

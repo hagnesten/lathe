@@ -1,19 +1,128 @@
 #include "shade/program/program.h"
+#include "shade/parser/parser.h"
+#include "shade/checker/checker.h"
+#include "shade/layout/layout.h"
+#include "stock/strings/text/text.h"
+
+shade::node* shade::compile_imports ( const request& from, store& memory, stock::list < source >& files, problems& report, node* tree, int32_t depth ) {
+
+	node* imported = nullptr;
+	node** imported_end = &imported;
+
+	for ( node* top = tree; top; top = top->next ) {
+
+		if ( top->kind != node_kind::IMPORT || top->name.size == 0 )
+			continue;
+
+		if ( !from.reader ) {
+
+			fail ( report, top->where, "imports need a file reader" );
+
+			continue;
+
+		}
+
+		if ( depth > 16 ) {
+
+			fail ( report, top->where, "imports are nested too deeply" );
+
+			continue;
+
+		}
+
+		stock::text wanted ( top->name.letters, top->name.size );
+		stock::text path;
+		stock::text text;
+		const source& parent = files [ top->where.file ];
+		stock::text parent_path ( parent.path.letters, parent.path.size );
+
+		if ( !from.reader ( from.reader_context, wanted.get ( ), parent_path.get ( ), path, text ) ) {
+
+			fail ( report, top->where, "% could not be read", top->name );
+
+			continue;
+
+		}
+
+		bool seen = false;
+
+		for ( const source& each : files )
+			seen = seen || ( each.path.size == path.size ( ) && slice_is ( each.path, path.get ( ) ) );
+
+		if ( seen )
+			continue;
+
+		source added;
+
+		added.path = memory.keep ( path.get ( ), path.size ( ) );
+		added.letters = memory.keep ( text.get ( ), text.size ( ) ).letters;
+		added.size = text.size ( );
+		files.push ( added );
+
+		node* inner = parse ( added.letters, added.size, files.count ( ) - 1, memory, report );
+
+		inner = compile_imports ( from, memory, files, report, inner, depth + 1 );
+		*imported_end = inner;
+
+		while ( *imported_end )
+			imported_end = &( *imported_end )->next;
+
+	}
+
+	*imported_end = tree;
+
+	return imported;
+
+}
 
 bool shade::compile ( const request& from, result& into ) {
 
-	error missing;
+	store memory;
+	stock::list < source > files;
+	problems report;
+	source main;
 
 	into.errors.clear ( );
 	into.words.clear ( );
 	into.reflect = reflection ( );
-	missing.file = stock::text ( from.file );
-	missing.line = 1;
-	missing.column = 1;
-	missing.message = stock::text ( "the shader compiler is not built yet" );
-	into.errors.push ( stock::move ( missing ) );
+	report.into = &into.errors;
+	report.files = &files;
+	main.path = slice_of ( from.file ? from.file : "" );
+	main.letters = from.source ? from.source : "";
+	main.size = from.source_size > 0 ? from.source_size : stock::length ( main.letters );
+	files.push ( main );
 
-	return false;
+	node* tree = parse ( main.letters, main.size, 0, memory, report );
+
+	tree = compile_imports ( from, memory, files, report, tree, 0 );
+
+	checker state;
+
+	checker_begin ( state, memory, report, &from.options );
+	check_program ( state, tree );
+
+	function* entry = nullptr;
+
+	if ( from.entry && from.entry [ 0 ] ) {
+
+		for ( function* each = state.functions; each; each = each->next )
+			if ( each->entry && slice_is ( each->name, from.entry ) )
+				entry = each;
+
+		if ( !entry )
+			fail ( report, spot { 0, 0 }, "there is no entry point named %", from.entry );
+
+	}
+
+	if ( into.errors.empty ( ) && entry ) {
+
+		layout_program ( state, entry, from, into.reflect, report );
+
+	}
+
+	problems_sort ( report );
+
+	return into.errors.empty ( );
 
 }
 

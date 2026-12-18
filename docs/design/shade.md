@@ -60,7 +60,7 @@ pixel float4 sprite_pixel ( to_pixel from ) {
 | Samplers | `sampler`, `sampler_compare` |
 | Blocks | `uniform name { members }` read-only data; `buffer < type > name` a read-only array on the GPU; `rw_buffer < type > name` a read-write one |
 
-Conversions: a whole-number literal adapts to `float` where a float is wanted. `int` and `uint` convert to `float` in arithmetic with a float. A scalar spreads to a vector in arithmetic with a vector (`v * 2`). Nothing else converts silently: float to int, signed to unsigned and vector shortening all need a constructor (`int ( x )`, `v.xy`).
+Conversions: a whole-number literal adapts to `float` where a float is wanted. `int` and `uint` convert to `float` in arithmetic with a float, in arguments to built-in functions and in compound assignments. A scalar spreads to a vector in arithmetic with a vector (`v * 2`). Nothing else converts silently: float to int, signed to unsigned and vector shortening all need a constructor (`int ( x )`, `v.xy`). Comparisons work per component, so comparing two vectors gives a bool vector for `any` and `all`.
 
 ## Declarations at file scope
 

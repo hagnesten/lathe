@@ -105,7 +105,11 @@
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
+    <ClCompile Include="src\shade\calls\calls.cpp" />
+    <ClCompile Include="src\shade\checker\checker.cpp" />
     <ClCompile Include="src\shade\decimal\decimal.cpp" />
+    <ClCompile Include="src\shade\expressions\expressions.cpp" />
+    <ClCompile Include="src\shade\layout\layout.cpp" />
     <ClCompile Include="src\shade\lexer\lexer.cpp" />
     <ClCompile Include="src\shade\parser\parser.cpp" />
     <ClCompile Include="src\shade\problems\problems.cpp" />
@@ -173,6 +177,7 @@
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
+    <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
@@ -275,7 +280,11 @@
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
+    <ClInclude Include="src\shade\calls\calls.h" />
+    <ClInclude Include="src\shade\checker\checker.h" />
     <ClInclude Include="src\shade\decimal\decimal.h" />
+    <ClInclude Include="src\shade\expressions\expressions.h" />
+    <ClInclude Include="src\shade\layout\layout.h" />
     <ClInclude Include="src\shade\lexer\lexer.h" />
     <ClInclude Include="src\shade\parser\parser.h" />
     <ClInclude Include="src\shade\problems\problems.h" />
@@ -350,6 +359,7 @@
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
+    <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />

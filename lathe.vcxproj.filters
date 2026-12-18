@@ -352,8 +352,20 @@
     <Filter Include="src\shade">
       <UniqueIdentifier>{0284714A-E90E-69FE-9C6E-5FFC801C83F8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\shade\calls">
+      <UniqueIdentifier>{E2E779C5-13D3-1391-4066-B11083B63C73}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\checker">
+      <UniqueIdentifier>{0DEC65C5-BFD7-2DAD-9BDB-12323A2A2ABB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\shade\decimal">
       <UniqueIdentifier>{9868A980-97B2-F2E7-BB9A-46FF2CBAC6BA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\expressions">
+      <UniqueIdentifier>{27923727-8D59-B6D7-D4AD-BEC38C1D45ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\layout">
+      <UniqueIdentifier>{1A954368-6070-8E9D-D897-AE3D1D70AEE7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shade\lexer">
       <UniqueIdentifier>{CA602DBB-90F1-8FAA-ADBF-7B2EF158CD62}</UniqueIdentifier>
@@ -622,6 +634,9 @@
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shade_checker_tests">
+      <UniqueIdentifier>{8A25CE20-FF39-B0B9-3BEB-1A3FD6FB0511}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shade_parser_tests">
       <UniqueIdentifier>{4F8EFD70-5AC0-327D-7FF9-D8138A7E0C21}</UniqueIdentifier>
     </Filter>
@@ -885,8 +900,20 @@
     <ClCompile Include="src\program\triangle\triangle.cpp">
       <Filter>src\program\triangle</Filter>
     </ClCompile>
+    <ClCompile Include="src\shade\calls\calls.cpp">
+      <Filter>src\shade\calls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\checker\checker.cpp">
+      <Filter>src\shade\checker</Filter>
+    </ClCompile>
     <ClCompile Include="src\shade\decimal\decimal.cpp">
       <Filter>src\shade\decimal</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\expressions\expressions.cpp">
+      <Filter>src\shade\expressions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\layout\layout.cpp">
+      <Filter>src\shade\layout</Filter>
     </ClCompile>
     <ClCompile Include="src\shade\lexer\lexer.cpp">
       <Filter>src\shade\lexer</Filter>
@@ -1088,6 +1115,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp">
+      <Filter>src\tests\shade_checker_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp">
       <Filter>src\tests\shade_parser_tests</Filter>
@@ -1391,8 +1421,20 @@
     <ClInclude Include="src\program\version\version.h">
       <Filter>src\program\version</Filter>
     </ClInclude>
+    <ClInclude Include="src\shade\calls\calls.h">
+      <Filter>src\shade\calls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\checker\checker.h">
+      <Filter>src\shade\checker</Filter>
+    </ClInclude>
     <ClInclude Include="src\shade\decimal\decimal.h">
       <Filter>src\shade\decimal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\expressions\expressions.h">
+      <Filter>src\shade\expressions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\layout\layout.h">
+      <Filter>src\shade\layout</Filter>
     </ClInclude>
     <ClInclude Include="src\shade\lexer\lexer.h">
       <Filter>src\shade\lexer</Filter>
@@ -1615,6 +1657,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h">
+      <Filter>src\tests\shade_checker_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h">
       <Filter>src\tests\shade_parser_tests</Filter>
