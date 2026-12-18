@@ -1,0 +1,55 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "world/world/world.h"
+#include "world/schedule/schedule.h"
+#include "stock/math/positions/positions.h"
+
+#define BODIES_SCENE_HASH 0x7D8136F9CCB9EC6Cull
+
+namespace tests {
+
+	struct bodies_bench {
+
+		world::world game;
+		world::schedule plan;
+
+	};
+
+	void bodies_bench_start ( bodies_bench& bench );
+
+	world::entity bodies_solid ( world::world& game, double x, double y, double z, uint32_t shape, bool moving );
+
+	world::entity bodies_flat ( world::world& game, double x, double y, uint32_t shape, bool moving );
+
+	void bodies_size ( world::world& game, world::entity one, float x, float y, float z );
+
+	void bodies_run ( bodies_bench& bench, int32_t ticks );
+
+	stock::vector3d bodies_where ( const world::world& game, world::entity one );
+
+	void bodies_scene ( bodies_bench& bench );
+
+	void bodies_types_match_the_sdk ( check& report );
+
+	void bodies_fall_and_rest_on_colliders ( check& report );
+
+	void bodies_collisions_reach_game_code_as_events ( check& report );
+
+	void bodies_follow_their_components ( check& report );
+
+	void bodies_rewind_replays_the_same_bits ( check& report );
+
+	void bodies_scene_ends_in_fixed_bits ( check& report );
+
+	void bodies_planar_bodies_fall_in_their_plane ( check& report );
+
+	void bodies_children_move_in_their_parents_frame ( check& report );
+
+	void bodies_outlines_follow_the_collider ( check& report );
+
+	void bodies_editor_fits_a_collider_to_the_solid ( check& report );
+
+	void bodies_tests ( suite& into );
+
+}

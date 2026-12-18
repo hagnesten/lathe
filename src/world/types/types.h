@@ -12,6 +12,22 @@
 #define TYPES_LIGHT_SUN 0u
 #define TYPES_LIGHT_POINT 1u
 #define TYPES_LIGHT_SPOT 2u
+#define TYPES_RIGID_BODY_3D_SIZE 52
+#define TYPES_COLLIDER_3D_SIZE 52
+#define TYPES_RIGID_BODY_2D_SIZE 40
+#define TYPES_COLLIDER_2D_SIZE 44
+#define TYPES_COLLISION_3D_SIZE 56
+#define TYPES_COLLISION_2D_SIZE 48
+#define TYPES_PHYSICS_SETTINGS_SIZE 152
+#define TYPES_PHYSICS_LAYERS 32
+#define TYPES_BODY_DYNAMIC 0u
+#define TYPES_BODY_KINEMATIC 1u
+#define TYPES_BODY_STATIC 2u
+#define TYPES_COLLIDER_BOX 0u
+#define TYPES_COLLIDER_SPHERE 1u
+#define TYPES_COLLIDER_CAPSULE 2u
+#define TYPES_COLLIDER_CYLINDER 3u
+#define TYPES_COLLIDER_CONE 4u
 #define TYPES_POST_3D_SIZE 28
 #define TYPES_POST_TONE_NONE 0u
 #define TYPES_POST_TONE_NEUTRAL 1u
@@ -135,6 +151,14 @@ namespace world {
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
 		int32_t sound_3d = TYPES_NONE;
+		int32_t rigid_body_3d = TYPES_NONE;
+		int32_t collider_3d = TYPES_NONE;
+		int32_t rigid_body_2d = TYPES_NONE;
+		int32_t collider_2d = TYPES_NONE;
+		int32_t collision_3d = TYPES_NONE;
+		int32_t collision_2d = TYPES_NONE;
+		int32_t physics_settings = TYPES_NONE;
+		int32_t physics_state = TYPES_NONE;
 
 	};
 
@@ -165,6 +189,8 @@ namespace world {
 	void types_builtin ( type_registry& registry );
 
 	void types_builtin_components ( type_registry& registry );
+
+	void types_builtin_physics ( type_registry& registry );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 

@@ -1,5 +1,6 @@
 #include "workshop/views/scene/scene.h"
 #include "play/drawing/drawing.h"
+#include "play/bodies/bodies.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
 #include "gui/widgets/viewport/viewport.h"
@@ -296,8 +297,35 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	}
 
-	if ( chosen.valid ( ) )
+	if ( chosen.valid ( ) ) {
+
 		views_scene_entity ( made, *in, chosen, paint, x, y, width, height, true );
+		views_scene_collider ( made, *in, chosen, paint, x, y, width, height );
+
+	}
+
+}
+
+void workshop::views_scene_collider ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	const float green [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
+	stock::list < stock::vector3d > outline;
+
+	if ( !play::bodies_collider_lines ( in, one, outline ) )
+		return;
+
+	for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
+
+		float ax = 0.0f;
+		float ay = 0.0f;
+		float bx = 0.0f;
+		float by = 0.0f;
+
+		views_scene_to_screen ( made.camera, x, y, width, height, outline [ i ].x, outline [ i ].y, ax, ay );
+		views_scene_to_screen ( made.camera, x, y, width, height, outline [ i + 1 ].x, outline [ i + 1 ].y, bx, by );
+		graphics::canvas_line ( paint, ax, ay, bx, by, 1.0f, green );
+
+	}
 
 }
 

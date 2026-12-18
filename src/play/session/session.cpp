@@ -1,5 +1,6 @@
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
+#include "play/bodies/bodies.h"
 #include "play/recording/recording.h"
 #include "code/live/session/session.h"
 #include "world/binary/binary.h"
@@ -53,6 +54,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.listener = &state.hearing;
 	state.host.output.sound = hearing_output_cue;
 	hearing_start ( state.hearing, state.aloud );
+	bodies_add ( state.plan );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
 

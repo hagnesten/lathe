@@ -2,6 +2,7 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/naming/naming.h"
 #include "play/drawing/drawing.h"
+#include "play/bodies/bodies.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -36,7 +37,26 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) );
+
+}
+
+void workshop::views_space_collider ( const world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
+
+	const float green [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
+	stock::list < stock::vector3d > outline;
+
+	if ( !play::bodies_collider_lines ( in, one, outline ) )
+		return;
+
+	for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
+
+		const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
+		const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
+
+		views_space_line ( out, eye, from, to, green );
+
+	}
 
 }
 
@@ -447,6 +467,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		play::drawing_meshes_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
+
+		if ( chosen.valid ( ) )
+			views_space_collider ( *in, chosen, eye, view.lines );
 
 		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {
 

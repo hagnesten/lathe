@@ -493,7 +493,7 @@ void physics::space_collide ( space& in ) {
 		const contact& old = in.contacts [ j ];
 		const body* a = space_body ( in, old.a );
 		const body* b = space_body ( in, old.b );
-		bool kept = a && b && a->key == old.key_a && b->key == old.key_b && !space_queries ( *a ) && !space_queries ( *b );
+		bool kept = a && b && a->key == old.key_a && b->key == old.key_b && a->has_shape && b->has_shape && !space_queries ( *a ) && !space_queries ( *b );
 
 		if ( kept ) {
 
@@ -590,8 +590,12 @@ void physics::space_collide_pair ( space& in, const body_pair& pair, const conta
 			stock::vector3 rate_a = a.velocity + stock::cross ( a.angular_velocity, at - a.center );
 			stock::vector3 rate_b = b.velocity + stock::cross ( b.angular_velocity, at - b.center );
 
+			stock::vector3 relative = rate_b - rate_a;
+			float along = stock::dot ( made.found.normal, relative );
+
 			change.point = at;
-			change.speed = -stock::dot ( made.found.normal, rate_b - rate_a );
+			change.speed = -along;
+			change.sliding = stock::length ( relative - made.found.normal * along );
 
 		} else if ( before && before->found.count > 0 ) {
 
@@ -886,7 +890,7 @@ void physics::space_finish ( space& in, float step ) {
 
 			float speed = stock::length ( one.velocity ) + one.reach * stock::length ( one.angular_velocity );
 
-			if ( !one.can_sleep || !in.settings.sleeping || speed > in.settings.sleep_speed )
+			if ( !one.can_sleep || !one.has_shape || !in.settings.sleeping || speed > in.settings.sleep_speed )
 				one.sleep_time = 0.0f;
 			else
 				one.sleep_time += step;
@@ -1099,6 +1103,9 @@ bool physics::space_load_contacts ( space& in, const uint8_t* bytes, int32_t siz
 		made.sensor = bytes [ at + 177 ] != 0;
 		made.a = find ( made.key_a );
 		made.b = find ( made.key_b );
+
+		if ( made.touching && ( made.a < 0 ) != ( made.b < 0 ) )
+			space_wake ( in, made.a < 0 ? made.b : made.a );
 
 		if ( made.a < 0 || made.b < 0 || made.found.count < 0 || made.found.count > MANIFOLDS_POINTS_MOST || !( made.key_a < made.key_b ) )
 			continue;

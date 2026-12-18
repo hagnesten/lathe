@@ -790,6 +790,9 @@
     <Filter Include="src\play\animating">
       <UniqueIdentifier>{F3988872-6C26-CDA2-4F7F-FD27D4C490FA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\bodies">
+      <UniqueIdentifier>{4669E987-1394-7D5D-0E2B-3A779BEA507A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
@@ -1191,6 +1194,9 @@
     </Filter>
     <Filter Include="src\tests\binary_tests">
       <UniqueIdentifier>{E454E0F5-C58F-4670-27DF-832D29BEC406}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\bodies_tests">
+      <UniqueIdentifier>{D10147B7-593E-163D-459C-E0D335FAEEBB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\build_tests">
       <UniqueIdentifier>{7439CE1D-47C4-8F34-1A9B-C9013E498335}</UniqueIdentifier>
@@ -2244,6 +2250,9 @@
     <ClCompile Include="src\play\animating\animating.cpp">
       <Filter>src\play\animating</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\bodies\bodies.cpp">
+      <Filter>src\play\bodies</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
@@ -2546,6 +2555,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp">
       <Filter>src\tests\binary_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp">
+      <Filter>src\tests\bodies_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\build_tests\build_tests.cpp">
       <Filter>src\tests\build_tests</Filter>
@@ -3644,6 +3656,9 @@
     <ClInclude Include="src\play\animating\animating.h">
       <Filter>src\play\animating</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\bodies\bodies.h">
+      <Filter>src\play\bodies</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
     </ClInclude>
@@ -3982,6 +3997,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\binary_tests\binary_tests.h">
       <Filter>src\tests\binary_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\bodies_tests\bodies_tests.h">
+      <Filter>src\tests\bodies_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\build_tests\build_tests.h">
       <Filter>src\tests\build_tests</Filter>

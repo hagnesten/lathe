@@ -223,6 +223,7 @@
     <ClCompile Include="src\physics\geometry\hulls\hulls.cpp" />
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
     <ClCompile Include="src\play\animating\animating.cpp" />
+    <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
@@ -324,6 +325,7 @@
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
+    <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
@@ -691,6 +693,7 @@
     <ClInclude Include="src\physics\geometry\hulls\hulls.h" />
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
     <ClInclude Include="src\play\animating\animating.h" />
+    <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\picture\picture.h" />
@@ -804,6 +807,7 @@
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
+    <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />

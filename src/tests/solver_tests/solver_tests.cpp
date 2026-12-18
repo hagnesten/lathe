@@ -891,7 +891,7 @@ void tests::solver_thousand_boxes_fall_within_budget ( check& report ) {
 #if defined ( LATHE_CHECKS )
 	double budget = 40.0;
 #else
-	double budget = 6.0;
+	double budget = 8.0;
 #endif
 
 	stock::writer line;

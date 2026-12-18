@@ -57,6 +57,7 @@ namespace physics {
 		stock::vector3 point;
 		stock::vector3 normal;
 		float speed = 0.0f;
+		float sliding = 0.0f;
 
 	};
 

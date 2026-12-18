@@ -17,6 +17,8 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `sky_3d` | The sky behind and above a 3D scene: `top`, `horizon`, `ground`, `intensity`, `sun_size`, `light`, `turn`, `picture`; see [play.md](play.md#sky) |
 | `post_3d` | Post effects on a 3D camera: `exposure`, `tone` (`POST_3D_NONE`, `POST_3D_NEUTRAL`, `POST_3D_FILMIC`), `bloom`, `bloom_threshold`, `vignette`, `saturation`, `contrast`; see [play.md](play.md#post-effects) |
 | `model_3d`, `animation_3d` | A glTF model drawn from the game's folder (`path`) and the clip it plays (`clip`, `time`, `speed`, `start`, `loop`, `playing`); see [play.md](play.md#playing-clips) |
+| `rigid_body_3d`, `collider_3d`, `rigid_body_2d`, `collider_2d` | Bodies the engine moves on each tick, and their shapes (`BODY_DYNAMIC`, `BODY_KINEMATIC`, `BODY_STATIC`; `COLLIDER_BOX`, `SPHERE`, `CAPSULE`, `CYLINDER`, `CONE`; `COLLIDER_2D_BOX`, `CIRCLE`, `CAPSULE`); see [physics.md](physics.md) |
+| `collision_3d`, `collision_2d`, `physics_settings` | The events sent when colliders start and stop touching (`COLLISION_BEGIN`, `COLLISION_END`), and the resource holding gravity, substeps and the layer masks |
 | `tick`, `input` | The built-in resources: the step and tick number, and the sampled input |
 | `view` | The built-in frame resource: the window's width and height, the blend between the last two ticks, and the time. Frame state, so tick systems cannot read it |
 | `draw` | Painting, for draw systems: `shape`, `rectangle` (with an optional corner radius), `frame`, `circle`, `glow`, `line`, `text` (returns the width it took), `push` and `pop` of a 2D affine transform |

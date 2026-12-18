@@ -8,6 +8,8 @@
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
 #include "image/bmp/bmp.h"
+#include "sdk/lathe/lathe.h"
+#include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -57,6 +59,23 @@ void workshop::making_register ( action_registry& registry ) {
 	made.run = making_sprite;
 	actions_register ( registry, made, why );
 
+	action_argument kind_of_body = actions_argument ( "kind", argument_kind::CHOICE, "How the body moves: dynamic falls and is pushed, kinematic moves only at its own velocity, static never moves", false, "dynamic" );
+
+	kind_of_body.choices.push ( stock::text ( "dynamic" ) );
+	kind_of_body.choices.push ( stock::text ( "kinematic" ) );
+	kind_of_body.choices.push ( stock::text ( "static" ) );
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to give a body, as @id", true, nullptr ) );
+	made.arguments.push ( kind_of_body );
+	made.name = stock::text ( "body_add" );
+	made.title = stock::text ( "Add physics body" );
+	made.description = stock::text ( "Gives an entity a rigid body and a collider fitted to what it shows: a box for a cube, a ball for a sphere, a cylinder or a cone for those, a thin static box for a plane, and a box or a circle for a 2D shape. It is one step." );
+	made.menu = stock::text ( "Entity/Physics body" );
+	made.keywords = stock::text ( "physics rigid body collider collision gravity fall dynamic static kinematic" );
+	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	made.run = making_body;
+	actions_register ( registry, made, why );
+
 }
 
 bool workshop::making_sprite ( action_context& at, const action_values& given, action_result& out ) {
@@ -103,6 +122,80 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " from " ).add ( relative ).add ( ", " ).number ( read.width ).letter ( 'x' ).number ( read.height ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::making_body ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const char* kinds [ 3 ] = { "dynamic", "kinematic", "static" };
+	const char* asked = given.get ( "kind" );
+	int32_t kind = 0;
+
+	if ( !one.valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( asked && stock::equal ( asked, kinds [ i ] ) )
+			kind = i;
+
+	const world::world& in = *at.doc->in;
+	bool flat = ( in.types.shape_2d >= 0 && world::world_has ( in, one, in.types.shape_2d ) ) || ( in.types.position_2d >= 0 && world::world_has ( in, one, in.types.position_2d ) );
+	stock::writer chosen;
+	bool fine = true;
+
+	chosen.number ( kind );
+
+	if ( flat ) {
+
+		uint32_t look = 0;
+
+		if ( world::world_has ( in, one, in.types.shape_2d ) )
+			stock::bytes_copy ( &look, world::world_read ( in, one, in.types.shape_2d ), 4 );
+
+		fine = journal_set ( *at.doc, id, "rigid_body_2d.kind", chosen.get ( ) ) && journal_set ( *at.doc, id, "collider_2d.shape", look == lathe::SHAPE_2D_CIRCLE ? "1" : "0" );
+		out.message = stock::text ( stock::writer ( ).add ( "gave it a " ).add ( kinds [ kind ] ).add ( look == lathe::SHAPE_2D_CIRCLE ? " 2D body with a circle collider" : " 2D body with a box collider" ).get ( ) );
+
+	} else {
+
+		uint32_t look = lathe::MESH_3D_CUBE;
+		const char* shapes [ 5 ] = { "0", "1", "0", "3", "4" };
+		const char* names [ 5 ] = { "box", "ball", "thin box", "cylinder", "cone" };
+
+		if ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) )
+			stock::bytes_copy ( &look, world::world_read ( in, one, in.types.mesh_3d ), 4 );
+
+		if ( look > lathe::MESH_3D_CONE )
+			look = lathe::MESH_3D_CUBE;
+
+		if ( look == lathe::MESH_3D_PLANE ) {
+
+			chosen.clear ( );
+			chosen.number ( 2 );
+
+		}
+
+		fine = journal_set ( *at.doc, id, "rigid_body_3d.kind", chosen.get ( ) ) && journal_set ( *at.doc, id, "collider_3d.shape", shapes [ look ] );
+
+		if ( fine && look == lathe::MESH_3D_PLANE )
+			fine = journal_set ( *at.doc, id, "collider_3d.size", "1 0.02 1" ) && journal_set ( *at.doc, id, "collider_3d.center", "0 -0.01 0" );
+
+		out.message = stock::text ( stock::writer ( ).add ( "gave it a " ).add ( look == lathe::MESH_3D_PLANE ? "static" : kinds [ kind ] ).add ( " body with a " ).add ( names [ look ] ).add ( " collider" ).get ( ) );
+
+	}
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 
 	return true;
 

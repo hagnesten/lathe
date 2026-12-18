@@ -24,4 +24,6 @@ namespace workshop {
 
 	bool making_relative ( const stock::text& root, const stock::text& path, stock::text& out );
 
+	bool making_body ( action_context& at, const action_values& given, action_result& out );
+
 }

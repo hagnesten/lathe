@@ -46,6 +46,7 @@ Early. Windows has the whole engine and the editor; Linux builds and passes the 
 | The editor's own title bar and window icon; dark and light themes following Windows; hover colors that ease in and out | Working, tested |
 | 3D scenes in games: cube, sphere, plane, cylinder and cone, a 3D camera and a sun | Working, tested |
 | A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
+| Physics: rigid bodies and colliders in 3D and 2D on one deterministic solver, collision events, sleeping, joints and queries | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
 
 ## Build
@@ -130,5 +131,6 @@ The stage 3 game, made in the editor and shipped: gather every coin while the wa
 - [docs/manual/mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
 - [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [docs/manual/play.md](docs/manual/play.md): what the engine draws: shapes, solids, cameras and lights.
+- [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
 - [docs/manual/samples.md](docs/manual/samples.md): the sample games.

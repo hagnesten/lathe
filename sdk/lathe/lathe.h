@@ -398,6 +398,141 @@ namespace lathe {
 
 	};
 
+	enum body_kind : uint32_t {
+
+		BODY_DYNAMIC = 0,
+		BODY_KINEMATIC = 1,
+		BODY_STATIC = 2
+
+	};
+
+	enum collider_shape : uint32_t {
+
+		COLLIDER_BOX = 0,
+		COLLIDER_SPHERE = 1,
+		COLLIDER_CAPSULE = 2,
+		COLLIDER_CYLINDER = 3,
+		COLLIDER_CONE = 4
+
+	};
+
+	enum collider_2d_shape : uint32_t {
+
+		COLLIDER_2D_BOX = 0,
+		COLLIDER_2D_CIRCLE = 1,
+		COLLIDER_2D_CAPSULE = 2
+
+	};
+
+	enum collision_kind : uint32_t {
+
+		COLLISION_BEGIN = 0,
+		COLLISION_END = 1
+
+	};
+
+	struct rigid_body_3d {
+
+		uint32_t kind = BODY_DYNAMIC;
+		float mass = 1.0f;
+		float linear_damping = 0.0f;
+		float angular_damping = 0.05f;
+		float gravity_scale = 1.0f;
+		vector3 velocity;
+		vector3 angular_velocity;
+		float sleep_time = 0.0f;
+		bool can_sleep = true;
+		bool asleep = false;
+		bool lock_rotation = false;
+
+	};
+
+	struct collider_3d {
+
+		uint32_t shape = COLLIDER_BOX;
+		vector3 size = { 1.0f, 1.0f, 1.0f };
+		float radius = 0.5f;
+		float height = 1.0f;
+		vector3 center;
+		float friction = 0.6f;
+		float bounce = 0.0f;
+		uint32_t layer = 0;
+		bool sensor = false;
+
+	};
+
+	struct rigid_body_2d {
+
+		uint32_t kind = BODY_DYNAMIC;
+		float mass = 1.0f;
+		float linear_damping = 0.0f;
+		float angular_damping = 0.05f;
+		float gravity_scale = 1.0f;
+		vector2 velocity;
+		float angular_velocity = 0.0f;
+		float sleep_time = 0.0f;
+		bool can_sleep = true;
+		bool asleep = false;
+		bool lock_rotation = false;
+
+	};
+
+	struct collider_2d {
+
+		uint32_t shape = COLLIDER_2D_BOX;
+		vector2 size = { 1.0f, 1.0f };
+		float radius = 0.5f;
+		float height = 1.0f;
+		vector2 center;
+		float friction = 0.6f;
+		float bounce = 0.0f;
+		uint32_t layer = 0;
+		bool sensor = false;
+
+	};
+
+	struct collision_3d {
+
+		entity a;
+		entity b;
+		vector3 point;
+		vector3 normal;
+		float speed = 0.0f;
+		float sliding = 0.0f;
+		uint32_t kind = COLLISION_BEGIN;
+		bool sensor = false;
+
+	};
+
+	struct collision_2d {
+
+		entity a;
+		entity b;
+		vector2 point;
+		vector2 normal;
+		float speed = 0.0f;
+		float sliding = 0.0f;
+		uint32_t kind = COLLISION_BEGIN;
+		bool sensor = false;
+
+	};
+
+	struct physics_settings {
+
+		vector3 gravity = { 0.0f, -9.81f, 0.0f };
+		vector2 gravity_2d = { 0.0f, -9.81f };
+		int32_t substeps = 4;
+		uint32_t layers [ 32 ] = {
+
+			0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu,
+			0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu,
+			0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu,
+			0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu
+
+		};
+
+	};
+
 	template < typename type >
 	struct buffer {
 
