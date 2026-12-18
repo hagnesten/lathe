@@ -5,6 +5,7 @@
 #include "code/loader/host/host.h"
 
 #define LOAD_ENTRY "lathe_module"
+#define LOAD_ATTEMPTS 64
 
 namespace code {
 
@@ -30,7 +31,7 @@ namespace code {
 
 	void load_release ( loaded_module& module );
 
-	stock::text load_copy_name ( const stock::text& built, int32_t serial );
+	stock::text load_copy_name ( const stock::text& built, int32_t serial, int32_t attempt );
 
 	stock::text load_backslashes ( const stock::text& path );
 

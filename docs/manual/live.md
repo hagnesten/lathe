@@ -33,6 +33,14 @@ After a swap the session is settling: the old library stays loaded until the fir
 
 Module state that must survive a swap belongs in resources; a module's own globals start over with each library.
 
+## Watching
+
+`code::watch_start ( watch, tools, request, folder )` (`src/code/live/watch`) starts a thread that looks at the module's folder five times a second: the names, sizes and change times of its files. When they change it builds the module on that thread, so the game never waits for clang. The game asks with `watch_take` at a tick boundary; a finished build hands back whether it built, the library and its messages. The game swaps, then calls `watch_done`, and only then may the next build start, so a library is never rewritten while it is being loaded.
+
+## Drawing to a window
+
+`code::screen_output ( screen, output )` (`src/code/live/screen`) points a host's output at a canvas: SDK shapes become canvas shapes, lines and transforms pass through, and text is laid out in the given face and placed by its alignment.
+
 ## Tests
 
-`live_swaps_code_and_keeps_state`, `live_converts_changed_components`, `live_rolls_back_a_bad_first_tick`, `live_keeps_running_code_when_a_build_fails`, `live_refuses_a_swap_that_cannot_schedule`.
+`live_swaps_code_and_keeps_state`, `live_converts_changed_components`, `live_rolls_back_a_bad_first_tick`, `live_keeps_running_code_when_a_build_fails`, `live_refuses_a_swap_that_cannot_schedule`, and the whole loop on a real game: `ember_modules_change_while_running` ([samples.md](samples.md#ember-as-modules)).

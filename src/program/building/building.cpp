@@ -3,6 +3,7 @@
 #include "code/build/driver/driver.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
+#include "os/files/files/files.h"
 
 int32_t program::building_run ( const stock::list < stock::text >& arguments ) {
 
@@ -24,6 +25,14 @@ int32_t program::building_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( arguments [ i ].starts ( "--" ) )
 			continue;
+
+		if ( os::file_is_folder ( arguments [ i ] ) ) {
+
+			code::build_gather_folder ( arguments [ i ], asked );
+
+			continue;
+
+		}
 
 		asked.sources.push ( arguments [ i ] );
 

@@ -46,6 +46,7 @@ lathe --measure jobs
 lathe --triangle
 lathe --capture shot.png
 lathe --play ember
+lathe --play ember --modules
 lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
 lathe reflect game game.h game.cpp --out game.generated.cpp
 lathe build game game.h game.cpp
@@ -60,6 +61,8 @@ lathe --version
 ![Ember mid-run: the ember, sparks, cold drifters and the heat bar](docs/media/ember.png)
 
 The first sample game, written directly against the engine: gather sparks to keep the ember warm and stay clear of the cold drifters. Shapes and text through the canvas, sounds made by code, a fixed 60 Hz tick and replays that end in the same state on every build. Controls and options are in [docs/manual/samples.md](docs/manual/samples.md).
+
+`lathe --play ember --modules` runs the same game written as game code in `samples/ember/module`: components, resources and systems built by clang into a module. Save a file while it runs and the change is built in the background and swapped in at the next tick with every entity kept; recordings replay with the world's hash the same on every tick.
 
 ## Docs
 

@@ -50,3 +50,34 @@ Input is one `arena_input` a tick. The dash button acts when it goes down, so a 
 ### Tests
 
 `ember_arena_is_deterministic`, `ember_rules_hold`, `ember_random_input_keeps_the_arena_sane`, `ember_replay_round_trips`, `ember_replay_refuses_damaged_files`, `ember_sounds_are_made_by_code`, `ember_events_play_through_the_mixer`, `ember_pads_steer_dash_and_pick`, `ember_draws_on_the_reference`.
+
+## Ember as modules
+
+The same game written again as game code: plain components and resources, systems in phases, drawing through the SDK, built by clang into a module and changed while it runs. It needs clang and lld ([build.md](build.md)).
+
+```
+lathe --play ember --modules
+lathe --play ember --modules --seed 5 --record run.tape
+lathe --play ember --modules --replay run.tape
+lathe --play ember --modules --pilot
+```
+
+While it runs, save any file in `samples/ember/module` and the change is built in the background and swapped in at the next tick: every spark, drifter and mote stays where it is, along with the heat, the score and the level ([live.md](live.md)). A change that does not build prints clang's messages and the old code keeps running; a change whose first tick makes a number that is not finite is rolled back. Esc pauses, Q leaves from the pause, F11 is full screen. A recording stops at a code change, since a replay plays one version of the code.
+
+`--replay` plays a recording without a window and checks every tick's world hash against the one recorded; it prints `the replay matches its recording` or the first tick that differs.
+
+| Folder | Holds |
+| --- | --- |
+| `samples/ember/module/parts` | The components (`body`, the `player` tag, `spark`, `drifter`, `mote`), the `arena_state` resource with the random stream, the `pilot_state` frame resource and the `happened` event |
+| `samples/ember/module/rules` | The tick systems: `rules_begin` starts or restarts a run and remembers last positions, `rules_steer` moves and dashes, `rules_take` takes sparks, `rules_meet` meets drifters, `rules_settle` ends the run, `rules_drift` and `rules_age` move drifters and age sparks, `rules_refill` places new ones and `rules_fade` moves and ends motes. Spawning goes through deferred commands |
+| `samples/ember/module/chance` | A PCG random stream kept in the `arena_state` resource, so it is part of the world and of every replay |
+| `samples/ember/module/noises` | An after-tick system that turns `happened` events into sound cues |
+| `samples/ember/module/pilot` | The autopilot as an input-phase system that writes the `input` resource |
+| `samples/ember/module/look` | The draw system: the arena, sparks, drifters, motes and the ember interpolated with the `view` resource's blend, the heat bar, score, level and the end of a run |
+| `samples/ember/live` | The engine side: building and loading the module, keys and pads into the `input` resource, the canvas and the sound bank behind the module's output, the watcher, swapping and settling, recording and replaying |
+
+The module's files include each other from the module folder (`parts/parts.h`) and see only `lathe.h`. They are not part of `lathe.exe`.
+
+### Tests
+
+`ember_modules_replay_identically` builds the module, lets the autopilot play 1,800 ticks while recording, replays the recording in a second world with every tick's hash the same, and plays the same seed again without the recording to the same final world. `ember_modules_change_while_running` changes a rule in a copy of the module after 300 ticks, rebuilds only that file, swaps it in with every entity, the score and the tick kept, and checks that the next spark scores by the new rule.

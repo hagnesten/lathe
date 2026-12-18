@@ -1,0 +1,101 @@
+#include "code/live/screen/screen.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/math/scalar/scalar.h"
+
+void code::screen_output ( live_screen& screen, module_output& out ) {
+
+	out.given = &screen;
+	out.shape = screen_shape;
+	out.line = screen_line;
+	out.text = screen_text;
+	out.push = screen_push;
+	out.pop = screen_pop;
+
+}
+
+graphics::shape code::screen_convert ( const lathe::shape& one ) {
+
+	graphics::shape made;
+
+	made.kind = one.kind == lathe::shape_kind::ELLIPSE ? graphics::shape_kind::ELLIPSE : graphics::shape_kind::BOX;
+	made.fill = one.fill == lathe::shape_fill::LINEAR ? graphics::shape_fill::LINEAR : one.fill == lathe::shape_fill::RADIAL ? graphics::shape_fill::RADIAL : graphics::shape_fill::SOLID;
+	made.angle = one.angle;
+	made.radius = one.radius;
+	made.outline = one.outline;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		made.center [ i ] = one.center [ i ];
+		made.size [ i ] = one.size [ i ];
+
+	}
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		made.color [ i ] = one.color [ i ];
+		made.second [ i ] = one.second [ i ];
+		made.gradient [ i ] = one.gradient [ i ];
+
+	}
+
+	return made;
+
+}
+
+void code::screen_shape ( void* given, const lathe::shape& one ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_shape ( *screen.paint, screen_convert ( one ) );
+
+}
+
+void code::screen_line ( void* given, float x0, float y0, float x1, float y1, float width, const float* color ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_line ( *screen.paint, x0, y0, x1, y1, width, color );
+
+}
+
+float code::screen_text ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( !screen.font )
+		return 0.0f;
+
+	fonts::text_layout layout;
+	fonts::text_style style;
+
+	style.size = size;
+	fonts::layout_text ( *screen.font, words, stock::length ( words ), style, layout );
+
+	float start = how == lathe::align::CENTER ? x - layout.width * 0.5f : how == lathe::align::RIGHT ? x - layout.width : x;
+
+	if ( screen.paint )
+		graphics::canvas_text ( *screen.paint, *screen.font, screen.face, size, layout, stock::round ( start ), stock::round ( y ), color );
+
+	return layout.width;
+
+}
+
+void code::screen_push ( void* given, const float* affine ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_transform_push ( *screen.paint, affine );
+
+}
+
+void code::screen_pop ( void* given ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_transform_pop ( *screen.paint );
+
+}

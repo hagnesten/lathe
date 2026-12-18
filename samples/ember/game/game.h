@@ -39,6 +39,8 @@ namespace ember {
 		uint64_t seed = 0;
 		const char* record = nullptr;
 		const char* watch = nullptr;
+		const char* modules = nullptr;
+		const char* modules_out = nullptr;
 
 	};
 

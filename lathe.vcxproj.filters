@@ -13,6 +13,9 @@
     <Filter Include="samples\ember\game">
       <UniqueIdentifier>{23CC5321-8547-3EC7-DA5D-9649E3F53C1F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="samples\ember\live">
+      <UniqueIdentifier>{9951A5A0-60D4-D49D-7387-A8B695DAAB5A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="samples\ember\paint">
       <UniqueIdentifier>{5D590DC2-D858-E1FF-D654-101C380DABF4}</UniqueIdentifier>
     </Filter>
@@ -58,8 +61,14 @@
     <Filter Include="src\code\live\checks">
       <UniqueIdentifier>{46EF0108-2CEA-C934-C64D-8AA8B15B818F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\live\screen">
+      <UniqueIdentifier>{AB4F6930-4585-EF71-8BDC-2B09A0E75305}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\live\session">
       <UniqueIdentifier>{7B5A0A83-63D6-C5B7-8DA2-1E632B929B87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\live\watch">
+      <UniqueIdentifier>{15059CA5-606E-1F63-C4F2-403F754A720C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\loader">
       <UniqueIdentifier>{4790BF33-5436-CE2F-61A1-0E96D34D6F00}</UniqueIdentifier>
@@ -844,6 +853,9 @@
     <Filter Include="src\tests\driver_tests">
       <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ember_live_tests">
+      <UniqueIdentifier>{DB17CD89-B3BB-0D1F-B37C-375A4566DBD1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ember_tests">
       <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
     </Filter>
@@ -1083,6 +1095,9 @@
     <ClCompile Include="samples\ember\game\game.cpp">
       <Filter>samples\ember\game</Filter>
     </ClCompile>
+    <ClCompile Include="samples\ember\live\live.cpp">
+      <Filter>samples\ember\live</Filter>
+    </ClCompile>
     <ClCompile Include="samples\ember\paint\paint.cpp">
       <Filter>samples\ember\paint</Filter>
     </ClCompile>
@@ -1110,8 +1125,14 @@
     <ClCompile Include="src\code\live\checks\checks.cpp">
       <Filter>src\code\live\checks</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\live\screen\screen.cpp">
+      <Filter>src\code\live\screen</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\live\session\session.cpp">
       <Filter>src\code\live\session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\live\watch\watch.cpp">
+      <Filter>src\code\live\watch</Filter>
     </ClCompile>
     <ClCompile Include="src\code\loader\host\host.cpp">
       <Filter>src\code\loader\host</Filter>
@@ -1683,6 +1704,9 @@
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
       <Filter>src\tests\driver_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp">
+      <Filter>src\tests\ember_live_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
       <Filter>src\tests\ember_tests</Filter>
     </ClCompile>
@@ -1916,6 +1940,9 @@
     <ClInclude Include="samples\ember\game\game.h">
       <Filter>samples\ember\game</Filter>
     </ClInclude>
+    <ClInclude Include="samples\ember\live\live.h">
+      <Filter>samples\ember\live</Filter>
+    </ClInclude>
     <ClInclude Include="samples\ember\paint\paint.h">
       <Filter>samples\ember\paint</Filter>
     </ClInclude>
@@ -1946,8 +1973,14 @@
     <ClInclude Include="src\code\live\checks\checks.h">
       <Filter>src\code\live\checks</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\live\screen\screen.h">
+      <Filter>src\code\live\screen</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\live\session\session.h">
       <Filter>src\code\live\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\live\watch\watch.h">
+      <Filter>src\code\live\watch</Filter>
     </ClInclude>
     <ClInclude Include="src\code\loader\host\host.h">
       <Filter>src\code\loader\host</Filter>
@@ -2590,6 +2623,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\driver_tests\driver_tests.h">
       <Filter>src\tests\driver_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h">
+      <Filter>src\tests\ember_live_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ember_tests\ember_tests.h">
       <Filter>src\tests\ember_tests</Filter>

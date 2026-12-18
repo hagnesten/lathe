@@ -131,7 +131,10 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Build driver: compile commands and IDE project files | Not started |
 | Module loader: load, register, run | Done |
 | Module loader: stop, swap while running, roll back | Done |
-| Live code: watching files and building in the background | Not started |
+| Live code: watching files and building in the background | Done |
+| SDK: drawing, sound cues, the view resource, engine math | Done |
+| Ember as modules, changed while it runs, replay identical | Done |
+| Scenes on disk, patterns, input actions | Not started |
 | Reflection: tokens, preprocessor lines, constant expressions | Done |
 | Reflection: declaration reader | Done |
 | Reflection: model and checks, generated registration and glue, `lathe reflect` | Done |

@@ -32,7 +32,8 @@ namespace code {
 		float ( *text ) ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color ) = nullptr;
 		void ( *push ) ( void* given, const float* affine ) = nullptr;
 		void ( *pop ) ( void* given ) = nullptr;
-		void ( *sound ) ( void* given, const char* cue, float volume, float pitch ) = nullptr;
+		void* listener = nullptr;
+		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
 
 	};
 

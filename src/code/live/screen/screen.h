@@ -1,0 +1,34 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "graphics/canvas/canvas.h"
+#include "fonts/file/face/face.h"
+#include "code/loader/host/host.h"
+
+#define SCREEN_FACE 1u
+
+namespace code {
+
+	struct live_screen {
+
+		graphics::canvas* paint = nullptr;
+		const fonts::face* font = nullptr;
+		uint32_t face = SCREEN_FACE;
+
+	};
+
+	void screen_output ( live_screen& screen, module_output& out );
+
+	graphics::shape screen_convert ( const lathe::shape& one );
+
+	void screen_shape ( void* given, const lathe::shape& one );
+
+	void screen_line ( void* given, float x0, float y0, float x1, float y1, float width, const float* color );
+
+	float screen_text ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color );
+
+	void screen_push ( void* given, const float* affine );
+
+	void screen_pop ( void* given );
+
+}

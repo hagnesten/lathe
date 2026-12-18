@@ -29,6 +29,7 @@
   <ItemGroup>
     <ClCompile Include="samples\ember\arena\arena.cpp" />
     <ClCompile Include="samples\ember\game\game.cpp" />
+    <ClCompile Include="samples\ember\live\live.cpp" />
     <ClCompile Include="samples\ember\paint\paint.cpp" />
     <ClCompile Include="samples\ember\pilot\pilot.cpp" />
     <ClCompile Include="samples\ember\replay\replay.cpp" />
@@ -38,7 +39,9 @@
     <ClCompile Include="src\code\build\driver\driver.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
     <ClCompile Include="src\code\live\checks\checks.cpp" />
+    <ClCompile Include="src\code\live\screen\screen.cpp" />
     <ClCompile Include="src\code\live\session\session.cpp" />
+    <ClCompile Include="src\code\live\watch\watch.cpp" />
     <ClCompile Include="src\code\loader\host\host.cpp" />
     <ClCompile Include="src\code\loader\load\load.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
@@ -229,6 +232,7 @@
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
+    <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp" />
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
@@ -308,6 +312,7 @@
   <ItemGroup>
     <ClInclude Include="samples\ember\arena\arena.h" />
     <ClInclude Include="samples\ember\game\game.h" />
+    <ClInclude Include="samples\ember\live\live.h" />
     <ClInclude Include="samples\ember\paint\paint.h" />
     <ClInclude Include="samples\ember\pilot\pilot.h" />
     <ClInclude Include="samples\ember\replay\replay.h" />
@@ -318,7 +323,9 @@
     <ClInclude Include="src\code\build\driver\driver.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
     <ClInclude Include="src\code\live\checks\checks.h" />
+    <ClInclude Include="src\code\live\screen\screen.h" />
     <ClInclude Include="src\code\live\session\session.h" />
+    <ClInclude Include="src\code\live\watch\watch.h" />
     <ClInclude Include="src\code\loader\host\host.h" />
     <ClInclude Include="src\code\loader\load\load.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
@@ -533,6 +540,7 @@
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
+    <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h" />
     <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />

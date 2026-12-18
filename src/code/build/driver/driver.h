@@ -17,6 +17,7 @@ namespace code {
 
 		stock::text name;
 		stock::list < stock::text > sources;
+		stock::list < stock::text > includes;
 		stock::text folder;
 		stock::text sdk;
 		bool optimize = false;
@@ -72,6 +73,8 @@ namespace code {
 	stock::text build_object_name ( const stock::text& folder, const stock::text& source );
 
 	bool build_make_folder ( const stock::text& folder );
+
+	bool build_gather_folder ( const stock::text& folder, build_request& into );
 
 	stock::text build_absolute ( const stock::text& path );
 

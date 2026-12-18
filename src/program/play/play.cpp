@@ -2,6 +2,7 @@
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
 #include "samples/ember/game/game.h"
+#include "samples/ember/live/live.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 #include "os/process/console/console.h"
@@ -20,7 +21,7 @@ int32_t program::play_run ( const stock::list < stock::text >& arguments ) {
 
 		stock::writer out;
 
-		out.add ( "usage: lathe --play ember [--pilot] [--seed N] [--record file] [--replay file] [--frames N] [--quiet]\n" );
+		out.add ( "usage: lathe --play ember [--modules] [--pilot] [--seed N] [--record file] [--replay file] [--frames N] [--quiet]\n" );
 		out.add ( "       lathe --play ember --shot file.png [--size WxH] [--ticks N] [--title] [--reference]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 
@@ -40,6 +41,9 @@ int32_t program::play_run ( const stock::list < stock::text >& arguments ) {
 	options.seed = seed_value;
 	options.record = option_value ( arguments, "--record" );
 	options.watch = option_value ( arguments, "--replay" );
+
+	if ( option_given ( arguments, "--modules" ) )
+		return ember::live_run ( options );
 
 	return ember::game_run ( options );
 

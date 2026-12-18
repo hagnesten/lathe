@@ -14,9 +14,21 @@ bool code::load_module ( const stock::text& built, int32_t serial, loaded_module
 
 	load_release ( out );
 
-	stock::text copy = load_copy_name ( built, serial );
+	stock::text copy;
+	bool copied = false;
 
-	if ( os::file_copy ( built, copy, true ) != os::file_error::NONE ) {
+	for ( int32_t attempt = 0; attempt < LOAD_ATTEMPTS && !copied; attempt++ ) {
+
+		copy = load_copy_name ( built, serial, attempt );
+
+		if ( os::file_exists ( copy ) )
+			os::file_remove ( copy );
+
+		copied = !os::file_exists ( copy ) && os::file_copy ( built, copy, false ) == os::file_error::NONE;
+
+	}
+
+	if ( !copied ) {
 
 		why = stock::text ( stock::writer ( ).add ( "cannot copy " ).add ( built ).add ( " to load it" ).get ( ) );
 
@@ -71,11 +83,16 @@ void code::load_release ( loaded_module& module ) {
 
 }
 
-stock::text code::load_copy_name ( const stock::text& built, int32_t serial ) {
+stock::text code::load_copy_name ( const stock::text& built, int32_t serial, int32_t attempt ) {
 
 	stock::writer name;
 
-	name.add ( stock::path_stem ( built ) ).add ( ".loaded-" ).number ( serial ).add ( ".dll" );
+	name.add ( stock::path_stem ( built ) ).add ( ".loaded-" ).number ( serial );
+
+	if ( attempt > 0 )
+		name.letter ( '-' ).number ( attempt );
+
+	name.add ( ".dll" );
 
 	return stock::path_join ( stock::path_parent ( built ), stock::text ( name.get ( ), name.size ( ) ) );
 

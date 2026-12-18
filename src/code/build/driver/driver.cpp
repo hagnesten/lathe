@@ -23,6 +23,9 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 	for ( stock::text& source : asked.sources )
 		source = build_absolute ( source );
 
+	for ( stock::text& folder : asked.includes )
+		folder = build_absolute ( folder );
+
 	if ( !tools.found ( ) ) {
 
 		out.report.add ( problem_level::ERROR, "", 0, 0, "clang and lld were not found; lathe doctor shows where they were looked for" );
@@ -263,7 +266,7 @@ bool code::build_generate ( const build_request& asked, build_result& out, stock
 
 void code::build_compile_arguments ( const build_request& asked, const build_unit& unit, stock::list < stock::text >& out ) {
 
-	const char* fixed [ 16 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-ffp-contract=off", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
+	const char* fixed [ 17 ] = { "--target=x86_64-pc-windows-msvc", "-std=c++20", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector", "-mno-stack-arg-probe", "-ffp-contract=off", "-fno-math-errno", "-nostdinc", "-fno-color-diagnostics", "-fno-caret-diagnostics", "-Wall", "-Wno-unknown-attributes", "-Wno-unused-command-line-argument", "-DLATHE_MODULE=1" };
 
 	out.clear ( );
 
@@ -272,6 +275,13 @@ void code::build_compile_arguments ( const build_request& asked, const build_uni
 
 	out.push ( stock::text ( "-I" ) );
 	out.push ( gather_forward_slashes ( asked.sdk ) );
+
+	for ( const stock::text& folder : asked.includes ) {
+
+		out.push ( stock::text ( "-I" ) );
+		out.push ( gather_forward_slashes ( folder ) );
+
+	}
 	out.push ( stock::text ( asked.optimize ? "-O2" : "-O0" ) );
 
 	if ( asked.debug_info ) {
@@ -417,11 +427,37 @@ stock::text code::build_object_name ( const stock::text& folder, const stock::te
 stock::text code::build_absolute ( const stock::text& path ) {
 
 	stock::text here;
+	stock::text plain = gather_forward_slashes ( path );
 
-	if ( path.empty ( ) || stock::path_is_absolute ( path ) || os::folder_current ( here ) != os::file_error::NONE )
-		return gather_forward_slashes ( stock::path_normalize ( path ) );
+	if ( plain.empty ( ) || stock::path_is_absolute ( plain ) || os::folder_current ( here ) != os::file_error::NONE )
+		return gather_forward_slashes ( stock::path_normalize ( plain ) );
 
-	return gather_forward_slashes ( stock::path_normalize ( stock::path_join ( here, path ) ) );
+	return gather_forward_slashes ( stock::path_normalize ( stock::path_join ( gather_forward_slashes ( here ), plain ) ) );
+
+}
+
+bool code::build_gather_folder ( const stock::text& folder, build_request& into ) {
+
+	stock::list < os::folder_entry > found;
+	stock::list < stock::text > picked;
+
+	if ( os::folder_walk ( folder, found ) != os::file_error::NONE )
+		return false;
+
+	for ( const os::folder_entry& entry : found )
+		if ( !entry.folder && ( entry.name.ends ( ".cpp" ) || gather_is_header ( entry.name ) ) )
+			picked.push ( gather_forward_slashes ( stock::path_join ( folder, entry.name ) ) );
+
+	for ( int32_t i = 1; i < picked.count ( ); i++ )
+		for ( int32_t j = i; j > 0 && picked [ j ] < picked [ j - 1 ]; j-- )
+			stock::swap ( picked [ j ], picked [ j - 1 ] );
+
+	for ( stock::text& one : picked )
+		into.sources.push ( stock::move ( one ) );
+
+	into.includes.push ( folder );
+
+	return true;
 
 }
 

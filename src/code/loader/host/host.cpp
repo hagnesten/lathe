@@ -428,7 +428,7 @@ void code::module_sound_play ( lathe::context* at, const char* cue, float volume
 	module_output* out = module_output_of ( at );
 
 	if ( out && out->sound && cue )
-		out->sound ( out->given, cue, volume, pitch );
+		out->sound ( out->listener ? out->listener : out->given, cue, volume, pitch );
 
 }
 
