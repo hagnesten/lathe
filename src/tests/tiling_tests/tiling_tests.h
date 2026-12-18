@@ -32,6 +32,8 @@ namespace tests {
 
 	void tiling_solid_maps_hold_bodies_up ( check& report );
 
+	void tiling_entity_menu_makes_2d_objects ( check& report );
+
 	void tiling_tests ( suite& into );
 
 }

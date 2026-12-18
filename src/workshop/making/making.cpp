@@ -76,6 +76,114 @@ void workshop::making_register ( action_registry& registry ) {
 	made.run = making_body;
 	actions_register ( registry, made, why );
 
+	const char* flats [ MAKING_FLAT_KINDS ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera" };
+	action_argument flat = actions_argument ( "kind", argument_kind::CHOICE, "What to make: a box or circle shape, a sprite, a tile map, a point light, a global light or a 2D camera", true, nullptr );
+
+	for ( const char* one : flats )
+		flat.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( flat );
+	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in units", false, "0" ) );
+	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in units", false, "0" ) );
+	made.arguments.push ( actions_argument ( "picture", argument_kind::TEXT, "For a sprite or a tile map, a picture in the game's folder, relative to it", false, "" ) );
+	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
+	made.name = stock::text ( "entity_create_2d" );
+	made.title = stock::text ( "Create 2D object" );
+	made.description = stock::text ( "Makes a named entity for a 2D scene where asked: a box or a circle shape, a sprite, a tile map sixteen tiles square, a warm point light, a dim global light or a 2D camera. It is selected and is one step." );
+	made.menu = stock::text ( "Entity/2D object" );
+	made.keywords = stock::text ( "box circle shape sprite picture tile tilemap map light lamp global ambient camera 2d flat add new" );
+	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	made.journaled = true;
+	made.run = making_flat;
+	actions_register ( registry, made, why );
+
+}
+
+int32_t workshop::making_flat_kind ( const char* name ) {
+
+	const char* flats [ MAKING_FLAT_KINDS ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera" };
+
+	for ( int32_t i = 0; name && i < MAKING_FLAT_KINDS; i++ )
+		if ( stock::text ( name ) == flats [ i ] )
+			return i;
+
+	return -1;
+
+}
+
+bool workshop::making_flat ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* titles [ MAKING_FLAT_KINDS ] = { "\"Box\"", "\"Circle\"", "\"Sprite\"", "\"Tile map\"", "\"Light\"", "\"Global light\"", "\"Camera\"" };
+	int32_t kind = making_flat_kind ( given.get ( "kind" ) );
+	uint64_t parent = actions_id ( given.get ( "parent" ) );
+	const char* x = given.get ( "x" );
+	const char* y = given.get ( "y" );
+	const char* path = given.get ( "picture" );
+	stock::text picture;
+
+	if ( kind < 0 ) {
+
+		out.message = stock::text ( "the kind is box, circle, sprite, tile_map, light, global_light or camera" );
+
+		return false;
+
+	}
+
+	if ( path && path [ 0 ] ) {
+
+		if ( !at.game ) {
+
+			out.message = stock::text ( "a picture needs an open project, so it can be found in the game's folder" );
+
+			return false;
+
+		}
+
+		stock::text root = browsing_root ( *at.game );
+
+		if ( !making_relative ( root, stock::text ( path ), picture ) ) {
+
+			out.message = stock::text ( stock::writer ( ).add ( "the picture must be a file inside the game's folder, " ).add ( root ).get ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	uint64_t id = journal_create ( *at.doc );
+	stock::writer place;
+	stock::text quoted = stock::text ( stock::writer ( ).letter ( '"' ).add ( picture ).letter ( '"' ).get ( ) );
+
+	place.add ( x && x [ 0 ] ? x : "0" ).letter ( ' ' ).add ( y && y [ 0 ] ? y : "0" ).add ( " 0" );
+
+	bool fine = journal_set ( *at.doc, id, "name.value", titles [ kind ] ) && journal_set ( *at.doc, id, "position.value", place.get ( ) );
+
+	if ( kind < MAKING_FLAT_SPRITE )
+		fine = fine && journal_set ( *at.doc, id, "shape_2d.kind", kind == 0 ? "0" : "1" ) && journal_set ( *at.doc, id, "shape_2d.color", "0.82 0.82 0.84 1" );
+	else if ( kind == MAKING_FLAT_SPRITE )
+		fine = fine && journal_set ( *at.doc, id, "sprite_2d.color", "1 1 1 1" ) && ( picture.empty ( ) || journal_set ( *at.doc, id, "sprite_2d.picture", quoted.get ( ) ) );
+	else if ( kind == MAKING_FLAT_TILES )
+		fine = fine && journal_set ( *at.doc, id, "tile_map_2d.width", "16" ) && ( picture.empty ( ) || journal_set ( *at.doc, id, "tile_map_2d.picture", quoted.get ( ) ) );
+	else if ( kind == MAKING_FLAT_LIGHT )
+		fine = fine && journal_set ( *at.doc, id, "light_2d.kind", "0" );
+	else if ( kind == MAKING_FLAT_GLOBAL )
+		fine = fine && journal_set ( *at.doc, id, "light_2d.kind", "1" ) && journal_set ( *at.doc, id, "light_2d.color", "0.4 0.42 0.5 1" );
+	else
+		fine = fine && journal_set ( *at.doc, id, "camera_2d.height", "10" );
+
+	if ( fine && parent )
+		fine = journal_move ( *at.doc, id, parent, 0 );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "created a " ).add ( given.get ( "kind" ) ).get ( ) );
+
+	return true;
+
 }
 
 bool workshop::making_sprite ( action_context& at, const action_values& given, action_result& out ) {

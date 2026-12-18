@@ -524,6 +524,54 @@ void tests::tiling_solid_maps_hold_bodies_up ( check& report ) {
 
 }
 
+void tests::tiling_entity_menu_makes_2d_objects ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	const char* kinds [ 7 ] = { "box", "circle", "sprite", "tile_map", "light", "global_light", "camera" };
+	world::entity made [ 7 ];
+	bool fine = true;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+
+	for ( int32_t k = 0; k < 7; k++ ) {
+
+		int32_t steps = bench.doc.at;
+		workshop::action_result one = workshop::actions_command ( registry, at, stock::writer ( ).add ( "entity_create_2d x=2 y=-3 kind=" ).add ( kinds [ k ] ).get ( ) );
+
+		made [ k ] = one.fine ? world::scenes_find ( bench.game, workshop::actions_id ( one.value.get ( ) ) ) : world::entity ( );
+		fine = fine && made [ k ].valid ( ) && bench.doc.at == steps + 1;
+
+	}
+
+	if ( !report.expect ( fine, "each 2D object is made as one step" ) )
+		return;
+
+	double place [ 3 ] = { };
+	uint32_t shape = 9;
+	uint32_t glow = 9;
+	uint32_t sky = 9;
+	uint32_t wide = 0;
+
+	stock::bytes_copy ( place, world::world_read ( bench.game, made [ 0 ], bench.game.types.position ), 24 );
+	stock::bytes_copy ( &shape, world::world_read ( bench.game, made [ 1 ], bench.game.types.shape_2d ), 4 );
+	stock::bytes_copy ( &glow, world::world_read ( bench.game, made [ 4 ], bench.game.types.light_2d ), 4 );
+	stock::bytes_copy ( &sky, world::world_read ( bench.game, made [ 5 ], bench.game.types.light_2d ), 4 );
+	stock::bytes_copy ( &wide, world::world_read ( bench.game, made [ 3 ], bench.game.types.tile_map_2d ) + 48, 4 );
+
+	report.expect ( place [ 0 ] == 2.0 && place [ 1 ] == -3.0 && world::world_has ( bench.game, made [ 0 ], bench.game.types.shape_2d ) && shape == 1, "where asked, a box and a circle as shapes" );
+	report.expect ( world::world_has ( bench.game, made [ 2 ], bench.game.types.sprite_2d ) && wide == 16 && glow == TYPES_LIGHT_2D_POINT && sky == TYPES_LIGHT_2D_GLOBAL && world::world_has ( bench.game, made [ 6 ], bench.game.types.camera_2d ), "a sprite, a tile map sixteen tiles square, a point and a global light, and a camera" );
+	report.expect ( !workshop::actions_command ( registry, at, "entity_create_2d kind=sprite picture=art/hero.png" ).fine && !workshop::actions_command ( registry, at, "entity_create_2d kind=tree" ).fine, "a picture without an open project, or a kind it does not know, is refused" );
+
+	const workshop::action_definition* maker = workshop::actions_find ( registry, "entity_create_2d" );
+
+	report.expect ( maker && maker->menu == "Entity/2D object", "and it is in the Entity menu as 2D object" );
+
+}
+
 void tests::tiling_tests ( suite& into ) {
 
 	into.add ( "tiling_types_match_the_sdk", tiling_types_match_the_sdk );
@@ -537,5 +585,6 @@ void tests::tiling_tests ( suite& into ) {
 	into.add ( "tiling_brush_strokes_paint_the_scene_view", tiling_brush_strokes_paint_the_scene_view );
 	into.add ( "tiling_solid_cells_merge_into_few_boxes", tiling_solid_cells_merge_into_few_boxes );
 	into.add ( "tiling_solid_maps_hold_bodies_up", tiling_solid_maps_hold_bodies_up );
+	into.add ( "tiling_entity_menu_makes_2d_objects", tiling_entity_menu_makes_2d_objects );
 
 }

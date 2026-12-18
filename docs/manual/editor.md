@@ -183,6 +183,21 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 
 While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`. Sprites and tile maps are drawn with their pictures, and a click anywhere on a map's tiles picks it.
 
+### 2D objects
+
+Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) makes a named entity ready for a 2D scene, at `x`, `y` (the origin when left out), selected, as one step:
+
+| Kind | Made with |
+| --- | --- |
+| `box`, `circle` | A light gray `shape_2d` |
+| `sprite` | A `sprite_2d`, showing `picture` when one is given |
+| `tile_map` | A `tile_map_2d` sixteen tiles square, cut from `picture` when one is given, ready for the brush |
+| `light` | A warm point `light_2d` reaching four units |
+| `global_light` | A dim global `light_2d`, so the scene is lit evenly before lamps are added |
+| `camera` | A `camera_2d` ten units high |
+
+A picture is a file in the game's folder, so it needs an open project.
+
 ### Painting tiles
 
 ![Painting Ledge's ground: the brush held in the bar, the brick tile picked in the palette, the map's collision boxes in green](../media/tiles.png)
