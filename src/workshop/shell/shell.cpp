@@ -153,6 +153,7 @@ void workshop::shell_play ( shell& made, bool on ) {
 
 	if ( !on ) {
 
+		shell_capture ( made, false );
 		play_stop ( made.play );
 		made.at->playing = false;
 		made.status = stock::text ( "Stopped; the scene is as it was" );
@@ -181,7 +182,7 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 
 	for ( int32_t i = 0; i < ticks && made.play.playing; i++ ) {
 
-		if ( !play_tick ( made.play ) ) {
+		if ( !play_tick ( made.play, made.captured ? &made.held : nullptr ) ) {
 
 			made.status = made.play.problem;
 			made.play.paused = true;
@@ -191,5 +192,22 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 		}
 
 	}
+
+}
+
+void workshop::shell_capture ( shell& made, bool on ) {
+
+	bool wanted = on && made.play.playing && made.play.controlled;
+
+	if ( wanted == made.captured )
+		return;
+
+	made.captured = wanted;
+	made.held = input::device_frame ( );
+
+	if ( wanted )
+		made.status = stock::text ( "Keys go to the game; Esc gives them back" );
+	else if ( made.play.playing )
+		made.status = stock::text ( "Keys are the editor's again" );
 
 }

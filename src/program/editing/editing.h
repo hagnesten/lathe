@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
 #include "graphics/canvas/canvas.h"
 #include "gpu/device/device.h"
 #include "workshop/shell/shell.h"
@@ -20,6 +21,8 @@ namespace program {
 	};
 
 	int32_t editing_run ( const stock::list < stock::text >& arguments );
+
+	bool editing_controls ( workshop::shell& made, const char* path, stock::writer& out );
 
 	void editing_demo ( doing_state& state, workshop::shell& made );
 

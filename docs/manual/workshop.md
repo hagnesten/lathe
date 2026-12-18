@@ -7,11 +7,11 @@
 ![The editor playing Ember's module code in its game view, with a scene of three entities beside it](../media/editor.png)
 
 ```
-lathe --editor --scene level.scene [--light] [--module folder]
+lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
 lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--module folder --play-ticks N]
 ```
 
-`--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<folder name>`.
+`--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<folder name>`.
 
 The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`):
 
@@ -27,7 +27,9 @@ Ctrl+Z and Ctrl+Y undo and redo when no field is being edited.
 
 ## Playing
 
-Play (`src/workshop/play`) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at 60 ticks a second. The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play. A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
+Play (`src/workshop/play`) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at 60 ticks a second. The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
+
+With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go. A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 
 ## The journal
 
@@ -102,4 +104,4 @@ A message that is not JSON gets a parse error, an unknown method gets method-not
 
 ## Tests
 
-`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.
+`shell_lists_and_inspects_the_scene`, `shell_buttons_run_actions`, `shell_inspector_edits_values`, `shell_inspector_adds_and_removes`, `shell_plays_a_copy_of_the_scene`, `shell_plays_with_the_keyboard`, `mcp_answers_initialize_and_lists_tools`, `mcp_calls_actions_and_keeps_a_feed`, `mcp_answers_mistakes_with_errors`, `journal_undoes_and_redoes_every_change`, `journal_groups_a_drag_into_one_step`, `journal_tracks_the_saved_point`, `journal_refuses_bad_changes`, `registry_runs_commands_as_steps`, `registry_refuses_what_it_cannot_run`, `registry_describes_tools_for_mcp`, `registry_finds_actions`.

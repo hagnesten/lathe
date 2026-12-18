@@ -6,6 +6,8 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "code/loader/host/host.h"
+#include "input/actions/actions.h"
+#include "input/devices/devices.h"
 
 #define PLAY_STEP ( 1.0 / 60.0 )
 
@@ -20,6 +22,9 @@ namespace workshop {
 		bool paused = false;
 		int64_t ticks = 0;
 		stock::text problem;
+		input::action_map controls;
+		input::action_player player;
+		bool controlled = false;
 
 		play_state ( ) = default;
 
@@ -33,7 +38,9 @@ namespace workshop {
 
 	bool play_start ( play_state& state, const world::world& authored, const stock::list < code::module_entry >& modules );
 
-	bool play_tick ( play_state& state );
+	bool play_controls ( play_state& state, const char* text, int32_t size, stock::text& why );
+
+	bool play_tick ( play_state& state, const input::device_frame* now );
 
 	void play_stop ( play_state& state );
 

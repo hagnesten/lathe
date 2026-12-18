@@ -34,6 +34,9 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 		}
 
+		if ( one.focused )
+			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::ACCENT ) );
+
 	} else if ( one.kind == node_kind::FIELD ) {
 
 		tone fill = one.focused ? tone::BACKGROUND : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;

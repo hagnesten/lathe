@@ -350,6 +350,69 @@ void tests::shell_inspector_adds_and_removes ( check& report ) {
 
 }
 
+float tests::shell_move_x ( const workshop::shell& made ) {
+
+	if ( !made.play.in )
+		return -1.0f;
+
+	const uint8_t* cell = world::resource_read ( *made.play.in, world::types_find ( made.play.in->types, "input" ) );
+	lathe::input seen;
+
+	if ( !cell )
+		return -1.0f;
+
+	stock::bytes_copy ( &seen, cell, sizeof ( lathe::input ) );
+
+	return seen.move.x;
+
+}
+
+void tests::shell_plays_with_the_keyboard ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text why;
+	const char* controls = "lathe actions 1\naction move stick move\nbind move keys \"A\" \"D\" \"W\" \"S\"\n";
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::journal_create ( bench.doc );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	if ( !report.expect ( workshop::play_controls ( made.play, controls, stock::text ( controls ).size ( ), why ), why.get ( ) ) )
+		return;
+
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::VIEWPORT, nullptr );
+	report.expect ( !made.captured, "the game view takes no keys while the scene is only being edited" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Play" );
+	shell_click ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	const gui::node* view = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
+
+	report.expect ( made.play.playing && made.captured && view && view->focused, "a click on the game view while playing gives it the keys, and it shows so" );
+
+	made.held.keys [ static_cast < int32_t > ( os::key::D ) ] = true;
+	workshop::shell_play_ticks ( made, 1 );
+	report.expect ( shell_move_x ( made ) > 0.99f, "a held key reaches the game through its action file" );
+
+	workshop::shell_capture ( made, false );
+	workshop::shell_play_ticks ( made, 1 );
+	report.expect ( !made.captured && shell_move_x ( made ) == 0.0f, "giving the keys back lets go of everything held" );
+
+	shell_click ( made, gui::node_kind::VIEWPORT, nullptr );
+	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
+	report.expect ( !made.play.playing && !made.captured, "stopping gives the keys back too" );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -357,5 +420,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_inspector_edits_values", shell_inspector_edits_values );
 	into.add ( "shell_plays_a_copy_of_the_scene", shell_plays_a_copy_of_the_scene );
 	into.add ( "shell_inspector_adds_and_removes", shell_inspector_adds_and_removes );
+	into.add ( "shell_plays_with_the_keyboard", shell_plays_with_the_keyboard );
 
 }

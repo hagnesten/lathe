@@ -14,6 +14,8 @@
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
+#include "os/devices/pads/pad_hub/pad_hub.h"
+#include "input/devices/devices.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -32,7 +34,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
 
-		out.add ( "usage: lathe --editor [--scene file] [--light] [--shot file.png --size WxH --reference]\n" );
+		out.add ( "usage: lathe --editor [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 		stock::destroy ( made );
 
@@ -52,6 +54,16 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		}
 
 		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
+
+		if ( !editing_controls ( *made, option_value ( arguments, "--actions" ), out ) ) {
+
+			os::console_write ( out.get ( ), out.size ( ) );
+			stock::destroy ( made );
+			doing_close ( state );
+
+			return 1;
+
+		}
 
 		for ( code::live_module* one : state.live->modules )
 			made->modules.push ( one->loaded->entry );
@@ -84,6 +96,34 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	doing_close ( state );
 
 	return result;
+
+}
+
+bool program::editing_controls ( workshop::shell& made, const char* path, stock::writer& out ) {
+
+	if ( !path )
+		return true;
+
+	stock::list < uint8_t > bytes;
+	stock::text why;
+
+	if ( os::file_load ( stock::text ( path ), bytes ) != os::file_error::NONE ) {
+
+		out.add ( "cannot read the action file " ).add ( path ).letter ( '\n' );
+
+		return false;
+
+	}
+
+	if ( !workshop::play_controls ( made.play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), why ) ) {
+
+		out.add ( path ).add ( ", " ).add ( why ).letter ( '\n' );
+
+		return false;
+
+	}
+
+	return true;
 
 }
 
@@ -218,6 +258,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	graphics::canvas paint;
 	gui::pointer_state pointer;
 	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
+	os::pad_hub pads;
+	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
 	int64_t drawn = 0;
 	int64_t previous = os::clock_now ( );
 	int64_t waiting = 0;
@@ -246,6 +288,11 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
 
 				pointer.inside = false;
+
+			} else if ( made.captured ) {
+
+				if ( got.kind == os::event_kind::KEY_DOWN && got.pressed == os::key::ESCAPE )
+					workshop::shell_capture ( made, false );
 
 			} else if ( got.kind == os::event_kind::TEXT ) {
 
@@ -281,6 +328,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			break;
 
 		int64_t now = os::clock_now ( );
+
+		if ( pads_on )
+			os::pads_poll ( pads, now );
+
+		if ( made.captured )
+			input::devices_sample ( shown, pads_on ? &pads : nullptr, made.held );
 
 		if ( made.play.playing && !made.play.paused ) {
 
@@ -355,6 +408,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
+	os::pads_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::canvas_stop ( paint );
 

@@ -1,6 +1,7 @@
 #include "workshop/play/play.h"
 #include "world/binary/binary.h"
 #include "world/resources/resources.h"
+#include "input/maps/maps.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -54,11 +55,29 @@ bool workshop::play_start ( play_state& state, const world::world& authored, con
 	state.ticks = 0;
 	state.problem = stock::text ( );
 
+	if ( state.controlled )
+		input::actions_start ( state.controls, state.player );
+
 	return true;
 
 }
 
-bool workshop::play_tick ( play_state& state ) {
+bool workshop::play_controls ( play_state& state, const char* text, int32_t size, stock::text& why ) {
+
+	input::action_map read;
+
+	if ( !input::maps_read ( text, size, read, why ) )
+		return false;
+
+	state.controls = stock::move ( read );
+	state.controlled = true;
+	input::actions_start ( state.controls, state.player );
+
+	return true;
+
+}
+
+bool workshop::play_tick ( play_state& state, const input::device_frame* now ) {
 
 	if ( !state.playing || !state.in )
 		return false;
@@ -73,7 +92,21 @@ bool workshop::play_tick ( play_state& state ) {
 
 	}
 
-	if ( !world::schedule_tick ( state.plan, *state.in, nullptr ) ) {
+	if ( state.controlled ) {
+
+		input::device_frame idle;
+		lathe::input given;
+		uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
+
+		input::actions_sample ( state.controls, state.player, now ? *now : idle );
+		input::actions_fill ( state.controls, state.player, given );
+
+		if ( place )
+			stock::bytes_copy ( place, &given, sizeof ( lathe::input ) );
+
+	}
+
+	if ( !world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, nullptr ) || !world::schedule_tick ( state.plan, *state.in, nullptr ) ) {
 
 		state.problem = state.plan.problem;
 

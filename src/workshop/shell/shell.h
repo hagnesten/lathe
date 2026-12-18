@@ -30,6 +30,8 @@ namespace workshop {
 		code::module_host* authoring_host = nullptr;
 		world::schedule* authoring_plan = nullptr;
 		code::live_screen screen;
+		bool captured = false;
+		input::device_frame held;
 
 	};
 
@@ -48,5 +50,7 @@ namespace workshop {
 	void shell_play ( shell& made, bool on );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
+
+	void shell_capture ( shell& made, bool on );
 
 }

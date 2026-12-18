@@ -22,6 +22,10 @@ namespace tests {
 
 	void shell_inspector_adds_and_removes ( check& report );
 
+	float shell_move_x ( const workshop::shell& made );
+
+	void shell_plays_with_the_keyboard ( check& report );
+
 	double shell_x ( const world::world& in, uint64_t id );
 
 	void shell_tests ( suite& into );

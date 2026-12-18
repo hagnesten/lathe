@@ -5,7 +5,14 @@
 
 void workshop::views_game ( shell& made ) {
 
-	gui::viewport ( made.ui, "game", views_game_draw, &made );
+	gui::context& ui = made.ui;
+	int32_t at = gui::viewport ( ui, "game", views_game_draw, &made );
+	bool started = ui.pointer.down && !ui.was_down;
+
+	if ( started )
+		shell_capture ( made, ui.nodes [ at ].hovered );
+
+	ui.nodes [ at ].focused = made.captured;
 
 }
 
