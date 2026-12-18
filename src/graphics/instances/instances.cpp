@@ -1,0 +1,48 @@
+#include "graphics/instances/instances.h"
+#include "gpu/frames/frames.h"
+#include "stock/essentials/basics/basics.h"
+
+uint8_t* graphics::instances_take ( gpu::device on, instance_memory& memory, int64_t bytes, int64_t& offset ) {
+
+	uint64_t frame = gpu::frame_number ( on );
+
+	if ( frame != memory.frame ) {
+
+		memory.frame = frame;
+		memory.used = 0;
+
+	}
+
+	if ( memory.used + bytes > memory.capacity ) {
+
+		gpu::buffer_desc desc;
+
+		desc.size = stock::max < int64_t > ( stock::max < int64_t > ( memory.capacity * 2, bytes ), INSTANCES_FIRST_BYTES );
+		desc.uses = GPU_BUFFER_VERTEX;
+		desc.memory = gpu::memory_kind::UPLOAD;
+		desc.name = memory.name;
+		gpu::buffer_destroy ( on, memory.buffer );
+		memory.buffer = gpu::buffer_make ( on, desc );
+		memory.capacity = memory.buffer.value ? desc.size : 0;
+		memory.used = 0;
+
+	}
+
+	uint8_t* mapped = memory.buffer.value ? gpu::buffer_mapped ( on, memory.buffer ) : nullptr;
+
+	if ( !mapped )
+		return nullptr;
+
+	offset = memory.used;
+	memory.used += bytes;
+
+	return mapped + offset;
+
+}
+
+void graphics::instances_drop ( gpu::device on, instance_memory& memory ) {
+
+	gpu::buffer_destroy ( on, memory.buffer );
+	memory = instance_memory ( );
+
+}

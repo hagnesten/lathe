@@ -83,6 +83,7 @@ States: Done, Partial, Missing, Later.
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
 | Sprites: batching, atlases, 9-slice, sorting | Partial | `src/graphics/sprites`, `src/graphics/shaders` | 32-byte instances, one strip quad each, layers and order keys with a stable radix sort, batching by page, fill on the job pool, pivots, rotation, flips, tints ([manual](manual/graphics.md#sprites)): `sprites_sort_by_layer_and_batch_by_page`, `sprite_instances_pack_into_32_bytes`, `sprites_draw_exactly_on_the_reference`, `sprites_match_vulkan`; budget in `lathe --measure sprites`. Atlas packing, 9-slice and tiled sprites and custom sprite materials are missing. |
+| Shapes: boxes, rounded boxes, ellipses, lines, outlines, gradients, paths | Partial | `src/graphics/shapes`, `src/graphics/instances` | One instanced quad per shape resolved by signed distance, anti-aliased over one pixel at any scale ([manual](manual/graphics.md#shapes)): `shape_helpers_place_lines_and_circles`, `shapes_resolve_edges_on_the_reference`, `shapes_match_vulkan`. Filled and stroked paths with curves, and texture fills, are missing. |
 | Sprite animation | Missing | | |
 | Bones in 2D with a rig editor | Missing | | |
 | Tiles: square, isometric, hexagonal, auto-tiling | Missing | | |

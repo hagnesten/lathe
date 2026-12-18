@@ -7,9 +7,9 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 #include "jobs/pool/pool.h"
+#include "graphics/instances/instances.h"
 
 #define SPRITE_INSTANCE_BYTES 32
-#define SPRITE_FIRST_CAPACITY 1024
 #define SPRITE_FILL_GRAIN 16384
 
 namespace graphics {
@@ -78,10 +78,7 @@ namespace graphics {
 		int32_t page_binding = 0;
 		int32_t filter_binding = 0;
 		stock::list < sprite_page_set > pages;
-		gpu::buffer instances;
-		int64_t capacity = 0;
-		int64_t used = 0;
-		uint64_t frame = ~0ull;
+		instance_memory instances;
 		stock::list < sprite > requests;
 		stock::list < int32_t > sorted;
 		stock::list < uint64_t > keys;
@@ -114,8 +111,6 @@ namespace graphics {
 	gpu::bind_set sprites_page_set ( sprite_drawer& drawer, gpu::texture page );
 
 	void sprites_forget ( sprite_drawer& drawer, gpu::texture page );
-
-	bool sprites_room ( sprite_drawer& drawer, int64_t bytes );
 
 	void sprites_fill_range ( sprite_drawer& drawer, const sprite_batch& batch, int32_t begin, int32_t end, uint8_t* into );
 

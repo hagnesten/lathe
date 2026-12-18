@@ -154,8 +154,14 @@
     <Filter Include="src\graphics\graph">
       <UniqueIdentifier>{DC5F9D49-85B8-53BD-5205-4DAC6FCB6182}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\instances">
+      <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\shaders">
       <UniqueIdentifier>{79256836-F8C7-6FCD-D628-9C9DDAC869A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\shapes">
+      <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\sprites">
       <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
@@ -721,6 +727,9 @@
     <Filter Include="src\tests\shade_spirv_tests">
       <UniqueIdentifier>{44A3B3F2-45DB-13B7-EE9B-5947B0804042}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shapes_tests">
+      <UniqueIdentifier>{8F66695A-824D-91D8-FE27-38829E26D12C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
     </Filter>
@@ -852,8 +861,14 @@
     <ClCompile Include="src\graphics\graph\graph.cpp">
       <Filter>src\graphics\graph</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\instances\instances.cpp">
+      <Filter>src\graphics\instances</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\shaders\shaders.cpp">
       <Filter>src\graphics\shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\shapes\shapes.cpp">
+      <Filter>src\graphics\shapes</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
       <Filter>src\graphics\sprites</Filter>
@@ -1275,6 +1290,9 @@
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp">
       <Filter>src\tests\shade_spirv_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp">
+      <Filter>src\tests\shapes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
     </ClCompile>
@@ -1421,8 +1439,14 @@
     <ClInclude Include="src\graphics\graph\graph.h">
       <Filter>src\graphics\graph</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\instances\instances.h">
+      <Filter>src\graphics\instances</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\shaders\shaders.h">
       <Filter>src\graphics\shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\shapes\shapes.h">
+      <Filter>src\graphics\shapes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\sprites\sprites.h">
       <Filter>src\graphics\sprites</Filter>
@@ -1891,6 +1915,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h">
       <Filter>src\tests\shade_spirv_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shapes_tests\shapes_tests.h">
+      <Filter>src\tests\shapes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>

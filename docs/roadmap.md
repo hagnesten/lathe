@@ -88,7 +88,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Frame graph: buffers, recording on several jobs, frame-debugger picture | Not started |
 | Sprites: instanced quads, sorting, batching | Done |
 | Sprites: atlas pages, 9-slice and tiled sprites, custom materials | Not started |
-| Shapes: signed-distance rectangles, circles, lines, paths | Not started |
+| Shapes: signed-distance boxes, ellipses, lines, outlines, gradients | Done |
+| Shapes: filled and stroked paths, texture fills | Not started |
 | Glyphs: atlas upload, coverage and distance-field text | Not started |
 | Canvas: immediate drawing over the drawers | Not started |
 | `lathe --capture` | Not started |

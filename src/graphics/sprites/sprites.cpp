@@ -135,7 +135,7 @@ void graphics::sprites_end ( sprite_drawer& drawer ) {
 		gpu::bind_layout_destroy ( drawer.on, drawer.layouts [ i ] );
 
 	gpu::sampler_destroy ( drawer.on, drawer.filter );
-	gpu::buffer_destroy ( drawer.on, drawer.instances );
+	instances_drop ( drawer.on, drawer.instances );
 	drawer = sprite_drawer ( );
 
 }
@@ -321,35 +321,6 @@ void graphics::sprites_forget ( sprite_drawer& drawer, gpu::texture page ) {
 
 }
 
-bool graphics::sprites_room ( sprite_drawer& drawer, int64_t bytes ) {
-
-	uint64_t frame = gpu::frame_number ( drawer.on );
-
-	if ( frame != drawer.frame ) {
-
-		drawer.frame = frame;
-		drawer.used = 0;
-
-	}
-
-	if ( drawer.used + bytes <= drawer.capacity )
-		return true;
-
-	gpu::buffer_desc desc;
-
-	desc.size = stock::max < int64_t > ( stock::max < int64_t > ( drawer.capacity * 2, bytes ), SPRITE_FIRST_CAPACITY * SPRITE_INSTANCE_BYTES );
-	desc.uses = GPU_BUFFER_VERTEX;
-	desc.memory = gpu::memory_kind::UPLOAD;
-	desc.name = "sprite instances";
-	gpu::buffer_destroy ( drawer.on, drawer.instances );
-	drawer.instances = gpu::buffer_make ( drawer.on, desc );
-	drawer.capacity = drawer.instances.value ? desc.size : 0;
-	drawer.used = 0;
-
-	return drawer.instances.value != 0;
-
-}
-
 void graphics::sprites_fill_range ( sprite_drawer& drawer, const sprite_batch& batch, int32_t begin, int32_t end, uint8_t* into ) {
 
 	const sprite* requests = drawer.requests.data ( );
@@ -369,18 +340,11 @@ bool graphics::sprites_draw ( sprite_drawer& drawer, gpu::commands list, const f
 	if ( count == 0 )
 		return true;
 
-	int64_t bytes = static_cast < int64_t > ( count ) * SPRITE_INSTANCE_BYTES;
+	int64_t offset = 0;
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( count ) * SPRITE_INSTANCE_BYTES, offset );
 
-	if ( !sprites_room ( drawer, bytes ) )
+	if ( !into )
 		return false;
-
-	int64_t offset = drawer.used;
-	uint8_t* mapped = gpu::buffer_mapped ( drawer.on, drawer.instances );
-
-	if ( !mapped )
-		return false;
-
-	uint8_t* into = mapped + offset;
 
 	for ( sprite_batch& batch : drawer.batches ) {
 
@@ -405,9 +369,7 @@ bool graphics::sprites_draw ( sprite_drawer& drawer, gpu::commands list, const f
 
 	}
 
-	drawer.used += bytes;
-
-	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances, offset );
+	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset );
 
 	for ( const sprite_batch& batch : drawer.batches ) {
 

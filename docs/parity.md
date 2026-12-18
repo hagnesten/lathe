@@ -40,7 +40,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Physics | 30 | 0 | 0 | 30 | 0 |
 | Sound | 26 | 0 | 1 | 25 | 0 |
 | Video | 10 | 0 | 0 | 10 | 0 |
-| Interface | 28 | 0 | 0 | 28 | 0 |
+| Interface | 28 | 0 | 1 | 27 | 0 |
 | Input | 20 | 0 | 0 | 20 | 0 |
 | AI and navigation | 21 | 0 | 0 | 21 | 0 |
 | Gameplay frameworks | 16 | 0 | 0 | 16 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 0 | 4 | 10 |
-| Total | 799 | 4 | 24 | 740 | 31 |
+| Total | 799 | 4 | 25 | 739 | 31 |
 
 ## Editor: shell and views
 
@@ -741,7 +741,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Text fields and IME | TextField, InputField | Editable Text, IME | Text fields with IME support (6.12, 6.1) | Missing | |
 | Lists and trees | ListView, TreeView, MultiColumnListView | List View, Tile View, Tree View | Virtual lists and trees (6.12) | Missing | |
 | Clipping and masks | Mask, RectMask2D, overflow | Clipping, Retainer Box | Clipping and masks (6.12, new) | Missing | |
-| Vector shapes | Vector API, Painter2D | - | Vector shapes (6.12) | Missing | |
+| Vector shapes | Vector API, Painter2D | - | Vector shapes: boxes, rounded boxes, ellipses, lines with caps, outlines and gradients drawn by signed distance are built; filled and stroked paths are not (6.12) | Partial | `shapes_resolve_edges_on_the_reference`, `shapes_match_vulkan` |
 | 3D in the interface | Render textures in UI | Widget render targets | 3D views as interface content (6.12) | Missing | |
 | Interface in the world | World Space UI | Widget Component | Interface on surfaces in the 3D scene (6.12) | Missing | |
 | Focus and gamepad navigation | Navigation, Event System | Widget navigation, Common UI | Mouse, touch, keyboard and gamepad focus (6.12) | Missing | |

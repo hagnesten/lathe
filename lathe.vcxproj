@@ -61,7 +61,9 @@
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
+    <ClCompile Include="src\graphics\instances\instances.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
+    <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
@@ -202,6 +204,7 @@
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
     <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
+    <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\spawn_tests\spawn_tests.cpp" />
@@ -252,7 +255,9 @@
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
+    <ClInclude Include="src\graphics\instances\instances.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
+    <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
@@ -409,6 +414,7 @@
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
     <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
+    <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\spawn_tests\spawn_tests.h" />

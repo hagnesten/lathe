@@ -1,6 +1,6 @@
 # Graphics
 
-`src/graphics` is the renderer. This page covers what exists: the frame graph and sprites. Shapes, glyphs and the canvas come next; [the design](../design/graphics.md) has the whole plan.
+`src/graphics` is the renderer. This page covers what exists: the frame graph, sprites and shapes. Glyphs and the canvas come next; [the design](../design/graphics.md) has the whole plan.
 
 ## Frame graph
 
@@ -99,6 +99,36 @@ Batching: consecutive sprites on one page are one instanced draw. Each sprite is
 
 Atlas packing, 9-slice and tiled sprites and custom sprite materials are not built yet.
 
+Sprites and shapes take their per-frame instance memory from `graphics/instances`: one mapped buffer per drawer, handed out from the start again each frame, grown by doubling when a frame needs more. A replaced buffer is destroyed through the GPU layer, which waits for the frames still using it.
+
+## Shapes
+
+`src/graphics/shapes` draws boxes, rounded boxes, ellipses and lines. Each shape is one instanced quad, one pixel larger than the shape on every side, and the pixel shader works out the signed distance from the pixel to the edge. Coverage is `0.5 - distance / spread`, where the spread is how much the distance changes from one pixel to the next, so an edge is anti-aliased over exactly one pixel at any scale or rotation, and an edge on whole pixels is sharp.
+
+```cpp
+graphics::shape_drawer drawer;
+const float red [ 4 ] = { 1, 0, 0, 1 };
+
+graphics::shapes_begin ( drawer, device, gpu::format::RGBA8_SRGB );
+graphics::shapes_add ( drawer, graphics::shape_rectangle ( 10, 10, 200, 40, red ) );
+graphics::shapes_add ( drawer, graphics::shape_line ( 10, 60, 210, 60, 2, graphics::line_cap::ROUND, red ) );
+graphics::shapes_draw ( drawer, list, camera, 1.0f, 1.0f );
+```
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | `BOX` or `ELLIPSE` |
+| `center`, `size`, `angle` | Placement in the camera's units; rotation in radians around the center |
+| `radius` | Corner radius of a box, at most half its smaller side |
+| `outline` | 0 fills the shape; more draws a ring that wide inside the edge |
+| `color` | Fill color, stored as 8 bits a channel |
+| `fill`, `second`, `gradient` | `SOLID`, or `LINEAR` from `gradient` (x, y) to (z, w), or `RADIAL` around (x, y) with radius z, both in the shape's own coordinates from its center, running from `color` to `second` |
+| `layer`, `order` | Drawing order, as for sprites; all shapes are one draw |
+
+`shape_rectangle ( x, y, width, height, color )`, `shape_circle ( x, y, radius, color )` and `shape_line ( x0, y0, x1, y1, width, cap, color )` fill in the common cases. A line is a turned box: `BUTT` ends at the points, `SQUARE` reaches half the width past them, `ROUND` does too and rounds the box by half the width. `shapes_draw` takes the camera and the size of one pixel in camera units along x and y, which is how far each quad grows for the soft edge. Shapes blend with straight alpha.
+
+Ellipses use the usual first-order distance (the distance to the unit circle divided by its gradient), which is exact for circles and close to the edge for ellipses, where it matters. Filled and stroked paths and texture fills come later.
+
 ## Tests
 
 All run on the reference backend, so they need no GPU, except the ones that compare with Vulkan.
@@ -114,3 +144,6 @@ All run on the reference backend, so they need no GPU, except the ones that comp
 | `sprite_instances_pack_into_32_bytes` | Instance size, pivots, source rows for Y up and Y down, flips and tints |
 | `sprites_draw_exactly_on_the_reference` | Texel blocks, a mirrored sprite, a quarter turn, layers over submission order, tinting, blending and five draws for six sprites on two pages |
 | `sprites_match_vulkan` | The same sprite scene on Vulkan and the reference within one step |
+| `shape_helpers_place_lines_and_circles` | Line caps, circles and instance packing |
+| `shapes_resolve_edges_on_the_reference` | Sharp edges on whole pixels, half coverage on a pixel center, circles, rounded corners, outlines, round caps, a gradient and a turned box |
+| `shapes_match_vulkan` | The same shape scene on Vulkan and the reference within two steps |
