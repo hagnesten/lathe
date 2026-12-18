@@ -38,4 +38,5 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Compression: DEFLATE with zlib and gzip framing, own fast and strong codecs | Not started |
 | Data formats: JSON, CSV, INI, XML, the line format for scenes | Not started |
 | Unicode tables | Not started |
-| Gamepads, sound device, sockets | Not started |
+| Sound device: device lists, output and input streams, latency, device-change notices | Done |
+| Gamepads, sockets | Not started |

@@ -20,3 +20,4 @@ The program's entry is `start` in `src/program/entry`. There is no runtime libra
 | Libraries | `host/library/library.h` | Open a system library by name at run time, find a symbol in it, close it. Used for parts of the system that may be missing, such as the Vulkan loader. |
 | Machine lock | `host/machine_lock/machine_lock.h` | A named lock shared by every Lathe process on the machine, with a wait time. Self-tests that use the GPU take one so several runs use it one at a time. A lock left behind by a process that died is taken over. |
 | Environment | `host/environment/environment.h` | Read, set and clear environment variables of this process |
+| Sound device | `host/sound_device/sound_device.h` | List sound devices, open output and input streams that ask for or deliver float frames on their own thread, read the latency, and hear about device changes. See [sound.md](sound.md). |

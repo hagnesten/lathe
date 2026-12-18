@@ -94,6 +94,9 @@
     <Filter Include="src\host\runtime">
       <UniqueIdentifier>{C15BFDE6-037B-0B5C-E1B4-998A601B1EAF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\sound_device">
+      <UniqueIdentifier>{6563993E-EA47-0BC7-627C-E9967C03AED4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\thread_storage">
       <UniqueIdentifier>{69F1D9AF-ADA0-D114-37D6-436B3321A56D}</UniqueIdentifier>
     </Filter>
@@ -102,6 +105,9 @@
     </Filter>
     <Filter Include="src\host\win32">
       <UniqueIdentifier>{DEFB0236-948C-4245-CC43-4F76F1C46AF5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\win32_sound">
+      <UniqueIdentifier>{5925A082-A6BF-EB35-162D-B0E0F60031B1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\win32_threads">
       <UniqueIdentifier>{78088A12-C57E-0704-1E17-81723427003D}</UniqueIdentifier>
@@ -135,6 +141,9 @@
     </Filter>
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{C4E3B5BC-9446-B0F2-0014-9C1180F874EE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\sound_proof">
+      <UniqueIdentifier>{A4ABCEF6-232F-8BE7-6A6C-E15D83DD3AD4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\suite">
       <UniqueIdentifier>{DCC0C4C6-497F-3D8C-6BD2-219E1245A155}</UniqueIdentifier>
@@ -219,6 +228,9 @@
     <ClCompile Include="src\host\runtime\runtime.cpp">
       <Filter>src\host\runtime</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\sound_device\sound_device.cpp">
+      <Filter>src\host\sound_device</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\thread_storage\thread_storage.cpp">
       <Filter>src\host\thread_storage</Filter>
     </ClCompile>
@@ -245,6 +257,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\sound_proof\sound_proof.cpp">
+      <Filter>src\proof\sound_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\suite\suite.cpp">
       <Filter>src\proof\suite</Filter>
@@ -341,6 +356,9 @@
     <ClInclude Include="src\host\runtime\runtime.h">
       <Filter>src\host\runtime</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\sound_device\sound_device.h">
+      <Filter>src\host\sound_device</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\thread_storage\thread_storage.h">
       <Filter>src\host\thread_storage</Filter>
     </ClInclude>
@@ -349,6 +367,9 @@
     </ClInclude>
     <ClInclude Include="src\host\win32\win32.h">
       <Filter>src\host\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\win32_sound\win32_sound.h">
+      <Filter>src\host\win32_sound</Filter>
     </ClInclude>
     <ClInclude Include="src\host\win32_threads\win32_threads.h">
       <Filter>src\host\win32_threads</Filter>
@@ -376,6 +397,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\sound_proof\sound_proof.h">
+      <Filter>src\proof\sound_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\suite\suite.h">
       <Filter>src\proof\suite</Filter>

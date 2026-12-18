@@ -20,7 +20,7 @@ States: Done, Partial, Missing, Later.
 | Unicode: categories, case, normalization, line breaking, bidirectional text | Missing | | |
 | Window: fullscreen, borderless, monitors, DPI, HDR, cursor, clipboard, drag and drop, IME | Missing | | |
 | Devices: keyboard, mouse, pen, touch, gamepads, wheels | Missing | | |
-| Sound device | Missing | | |
+| Sound device | Partial | `src/host/sound_device`, `src/host/win32_sound` | `sound_devices_list_with_names_and_formats`, `sound_output_asks_for_frames_while_running`, `sound_open_refuses_unknown_devices`. Output and input streams on WASAPI with device-change notices; ALSA and PulseAudio are missing. [Manual](manual/sound.md) |
 | Sockets | Missing | | |
 | Startup, console, clock, process, arguments | Done | `src/program/entry`, `src/host/runtime`, `src/host/console`, `src/host/clock`, `src/host/process`, `src/host/arguments` | `arguments_split_like_windows`, `clock_moves_forward`; the runner itself uses the console and clock |
 | System libraries, machine-wide locks, environment variables | Done | `src/host/library`, `src/host/machine_lock`, `src/host/environment` | `library_opens_and_finds_symbols`, `machine_lock_takes_and_gives_back`, `environment_sets_reads_and_clears` |
