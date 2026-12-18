@@ -349,6 +349,26 @@ namespace lathe {
 
 	};
 
+	enum sprite_3d_facing : uint32_t {
+
+		SPRITE_3D_FLAT = 0,
+		SPRITE_3D_CAMERA = 1,
+		SPRITE_3D_UPRIGHT = 2
+
+	};
+
+	struct sprite_3d {
+
+		text picture;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		vector2 size = { 1.0f, 1.0f };
+		vector2 pivot = { 0.5f, 0.0f };
+		uint32_t facing = SPRITE_3D_FLAT;
+		float cutout = 0.5f;
+		bool shadows = true;
+
+	};
+
 	struct model_3d {
 
 		text path;

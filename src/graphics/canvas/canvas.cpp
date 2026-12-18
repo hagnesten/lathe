@@ -479,16 +479,25 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 	paint.meshes.content_root = paint.content_root;
 
-	for ( const scene_request& request : paint.scenes )
-		for ( const mesh_item& item : request.view.items )
+	for ( const scene_request& request : paint.scenes ) {
+
+		for ( const mesh_item& item : request.view.items ) {
+
 			if ( !item.file.empty ( ) )
 				meshes_file ( paint.meshes, item.file );
+
+			if ( !item.picture.empty ( ) )
+				meshes_picture_file ( paint.meshes, item.picture );
+
+		}
+
+	}
 
 	for ( const scene_request& request : paint.scenes )
 		if ( request.view.light.sky && !request.view.light.sky_picture.empty ( ) )
 			meshes_sky_load ( paint.meshes, list, request.view.light.sky_picture );
 
-	fine = fine && meshes_files_upload ( paint.meshes, list );
+	fine = fine && meshes_files_upload ( paint.meshes, list ) && meshes_pictures_upload ( paint.meshes, list );
 
 	for ( const scene_request& request : paint.scenes ) {
 

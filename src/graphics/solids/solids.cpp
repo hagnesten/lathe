@@ -8,7 +8,7 @@ void graphics::solids_build ( solid_set& out ) {
 	out.points.clear ( );
 	out.indices.clear ( );
 
-	void ( *makers [ SOLIDS_COUNT ] ) ( solid_set& ) = { solids_cube, solids_sphere, solids_plane, solids_cylinder, solids_cone };
+	void ( *makers [ SOLIDS_COUNT ] ) ( solid_set& ) = { solids_cube, solids_sphere, solids_plane, solids_cylinder, solids_cone, solids_card };
 
 	for ( int32_t i = 0; i < SOLIDS_COUNT; i++ ) {
 
@@ -139,6 +139,17 @@ void graphics::solids_plane ( solid_set& out ) {
 
 }
 
+void graphics::solids_card ( solid_set& out ) {
+
+	const float corner [ 3 ] = { -0.5f, -0.5f, 0.0f };
+	const float across [ 3 ] = { 1.0f, 0.0f, 0.0f };
+	const float up [ 3 ] = { 0.0f, 1.0f, 0.0f };
+	const float normal [ 3 ] = { 0.0f, 0.0f, 1.0f };
+
+	solids_quad ( out, corner, across, up, normal );
+
+}
+
 void graphics::solids_cylinder ( solid_set& out ) {
 
 	uint32_t first = static_cast < uint32_t > ( out.points.count ( ) );
@@ -235,7 +246,7 @@ void graphics::solids_cone ( solid_set& out ) {
 
 const char* graphics::solids_name ( solid shape ) {
 
-	const char* names [ SOLIDS_COUNT ] = { "cube", "sphere", "plane", "cylinder", "cone" };
+	const char* names [ SOLIDS_COUNT ] = { "cube", "sphere", "plane", "cylinder", "cone", "card" };
 	int32_t at = static_cast < int32_t > ( shape );
 
 	return at >= 0 && at < SOLIDS_COUNT ? names [ at ] : "cube";

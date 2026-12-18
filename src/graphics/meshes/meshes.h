@@ -51,6 +51,8 @@
 #define MESH_LIGHT_SKY 21
 #define MESH_SKY_DRAW_DATA 128
 #define MESH_SUN_DISC_BRIGHT 30.0f
+#define MESH_PICTURE_FILES_MOST 512
+#define MESH_SHADOW_SETS_MOST 128
 #define MESH_FILES_MOST 256
 #define MESH_PICTURE_SIDE 8192
 #define MESH_POINT_FLOATS 12
@@ -83,6 +85,8 @@ namespace graphics {
 		float glow [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		bool casts = true;
 		stock::text file;
+		stock::text picture;
+		float cutout = 0.0f;
 		bool animated = false;
 		stock::text clip;
 		float clip_time = 0.0f;
@@ -107,6 +111,23 @@ namespace graphics {
 		bool uploaded = false;
 		stock::text problem;
 		int64_t used = 0;
+
+	};
+
+	struct mesh_picture_slot {
+
+		stock::text path;
+		gpu::texture texture;
+		bool failed = false;
+		bool uploaded = false;
+		stock::text problem;
+
+	};
+
+	struct mesh_shadow_set {
+
+		uint32_t texture = 0;
+		gpu::bind_set set;
 
 	};
 
@@ -199,6 +220,10 @@ namespace graphics {
 		gpu::texture lamp_shadow_color;
 		gpu::texture lamp_shadow_depth;
 		int32_t lamp_shadow_binding = 0;
+		int32_t shadow_picture_binding = 0;
+		int32_t shadow_picture_filter_binding = 0;
+		stock::list < mesh_shadow_set > shadow_sets;
+		stock::list < mesh_picture_slot > picture_files;
 		gpu::shader sky_vertex;
 		gpu::shader sky_pixel;
 		gpu::bind_layout sky_layouts [ 4 ];
@@ -309,6 +334,16 @@ namespace graphics {
 	void meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
 
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
+
+	int32_t meshes_picture_file ( mesh_drawer& drawer, const stock::text& path );
+
+	gpu::texture meshes_picture_found ( const mesh_drawer& drawer, const stock::text& path );
+
+	bool meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list );
+
+	gpu::bind_set meshes_shadow_material ( mesh_drawer& drawer, gpu::texture picture );
+
+	bool meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only );
 
 	bool meshes_posed_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, const stock::list < stock::matrix4 >& deltas, gpu::buffer& buffer, int64_t& offset );
 

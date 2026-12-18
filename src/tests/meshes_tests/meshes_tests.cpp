@@ -3,6 +3,8 @@
 #include "graphics/offscreen/offscreen.h"
 #include "play/drawing/drawing.h"
 #include "image/hdr/hdr.h"
+#include "image/png/png.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -499,6 +501,127 @@ void tests::meshes_sky_pictures_draw_and_light ( check& report ) {
 
 }
 
+void tests::meshes_sprites_face_their_way ( check& report ) {
+
+	world::placed_transform placed;
+	stock::vector3d origin = { 0.0, 0.0, 0.0 };
+	const float size [ 2 ] = { 2.0f, 3.0f };
+	const float pivot [ 2 ] = { 0.5f, 0.0f };
+	graphics::mesh_item item;
+	stock::matrix4 model;
+
+	placed.position = { 4.0, 0.0, 0.0 };
+	play::drawing_sprite_place ( placed, origin, { 0.0f, 0.0f, -1.0f }, TYPES_SPRITE_CAMERA, size, pivot, item );
+	stock::bytes_copy ( &model, item.model, 64 );
+	report.expect ( stock::abs ( model.columns [ 2 ].z - 1.0f ) < 0.001f && stock::abs ( model.columns [ 0 ].x - 2.0f ) < 0.001f && stock::abs ( model.columns [ 3 ].y - 1.5f ) < 0.001f && stock::abs ( model.columns [ 3 ].x - 4.0f ) < 0.001f, "a sprite facing the camera turns its front to it, two wide and three high, standing on its pivot" );
+
+	play::drawing_sprite_place ( placed, origin, stock::normalize ( stock::vector3 { 1.0f, -1.0f, 0.0f } ), TYPES_SPRITE_UPRIGHT, size, pivot, item );
+	stock::bytes_copy ( &model, item.model, 64 );
+	report.expect ( stock::abs ( model.columns [ 2 ].x + 1.0f ) < 0.001f && stock::abs ( model.columns [ 1 ].y - 3.0f ) < 0.001f, "an upright sprite turns only about the up axis, so it stays standing when looked down on" );
+
+	placed.rotation = stock::axis_angle ( { 0.0f, 1.0f, 0.0f }, stock::pi_float * 0.5f );
+	play::drawing_sprite_place ( placed, origin, { 0.0f, 0.0f, -1.0f }, TYPES_SPRITE_FLAT, size, pivot, item );
+	stock::bytes_copy ( &model, item.model, 64 );
+	report.expect ( stock::abs ( model.columns [ 2 ].x - 1.0f ) < 0.001f, "a flat sprite keeps its entity's turn whatever the camera does" );
+
+}
+
+bool tests::meshes_card_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const meshes_panorama_case& one = *static_cast < const meshes_panorama_case* > ( given );
+	graphics::scene_view view;
+	graphics::mesh_item ground;
+	graphics::mesh_item card;
+	stock::matrix4 look = stock::look_at ( { 0.0f, MESHES_GROUND_HEIGHT, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+	stock::matrix4 wide = stock::scaling ( { 20.0f, 1.0f, 20.0f } );
+	stock::matrix4 lying;
+
+	lying.columns [ 0 ] = { 2.0f, 0.0f, 0.0f, 0.0f };
+	lying.columns [ 1 ] = { 0.0f, 0.0f, -2.0f, 0.0f };
+	lying.columns [ 2 ] = { 0.0f, 1.0f, 0.0f, 0.0f };
+	lying.columns [ 3 ] = { 0.0f, 1.0f, 0.0f, 1.0f };
+	paint.content_root = one.root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	stock::bytes_copy ( ground.model, &wide, 64 );
+	stock::bytes_copy ( card.model, &lying, 64 );
+	ground.shape = graphics::solid::PLANE;
+	card.shape = graphics::solid::CARD;
+	card.picture = stock::text ( "card.png" );
+	card.cutout = 0.5f;
+	view.eye [ 1 ] = MESHES_GROUND_HEIGHT;
+	view.light = one.light;
+	view.items.push ( ground );
+	view.items.push ( card );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+void tests::meshes_sprites_cut_and_shade ( check& report ) {
+
+	meshes_panorama_case one;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-card", one.root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	image::picture half;
+	stock::list < uint8_t > png;
+
+	half.create ( 2, 1, image::layout::RGBA8 );
+	half.pixels [ 4 ] = 230;
+	half.pixels [ 7 ] = 255;
+	image::png_write ( half, png );
+	os::file_replace ( stock::path_join ( one.root, "card.png" ), png.data ( ), png.count ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( one.root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > pixels;
+	stock::text why;
+
+	one.light.sun [ 0 ] = -1.0f;
+	one.light.sun [ 1 ] = -1.0f;
+	one.light.sun [ 2 ] = 0.0f;
+	one.light.sun_shadows = true;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+
+		one.light.sun_color [ c ] = 1.0f;
+		one.light.ambient [ c ] = 0.15f;
+
+	}
+
+	bool drawn = graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_card_fill, &one, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+	if ( !report.expect ( drawn && pixels.count ( ) == MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4, why.empty ( ) ? "a card half see-through lying over the ground is drawn" : why.get ( ) ) )
+		return;
+
+	int32_t row = meshes_ground_x ( 0.0f );
+	const uint8_t* opaque = pixels.data ( ) + ( row * MESHES_TEST_SIZE + meshes_ground_x ( 0.5f ) ) * 4;
+	const uint8_t* under = pixels.data ( ) + ( row * MESHES_TEST_SIZE + meshes_ground_x ( -0.4f ) ) * 4;
+	const uint8_t* beyond = pixels.data ( ) + ( row * MESHES_TEST_SIZE + meshes_ground_x ( -1.6f ) ) * 4;
+	stock::writer said;
+
+	said.add ( "the card's opaque half shows red, and through its clear half the ground shows, gray: " ).number ( opaque [ 0 ] ).letter ( '/' ).number ( opaque [ 1 ] ).add ( " and " ).number ( under [ 0 ] ).letter ( '/' ).number ( under [ 1 ] );
+	report.expect ( opaque [ 0 ] > opaque [ 1 ] * 3 && stock::abs ( static_cast < int32_t > ( under [ 0 ] ) - static_cast < int32_t > ( under [ 1 ] ) ) < 12, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "the opaque half's shadow falls on the ground seen through the clear half, and the clear half casts none: " ).number ( under [ 1 ] ).add ( " against " ).number ( beyond [ 1 ] );
+	report.expect ( under [ 1 ] + 40 < beyond [ 1 ], said.get ( ) );
+
+}
+
 void tests::meshes_lamps_share_the_shadow_tiles ( check& report ) {
 
 	graphics::mesh_light light;
@@ -944,6 +1067,8 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_sky_comes_from_the_world", meshes_sky_comes_from_the_world );
 	into.add ( "meshes_sky_pictures_light_by_harmonics", meshes_sky_pictures_light_by_harmonics );
 	into.add ( "meshes_sky_pictures_draw_and_light", meshes_sky_pictures_draw_and_light );
+	into.add ( "meshes_sprites_face_their_way", meshes_sprites_face_their_way );
+	into.add ( "meshes_sprites_cut_and_shade", meshes_sprites_cut_and_shade );
 	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

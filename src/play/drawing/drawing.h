@@ -75,6 +75,10 @@ namespace play {
 
 	void drawing_files_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
 
+	void drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, stock::list < graphics::mesh_item >& out );
+
+	void drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item );
+
 	void drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item );
 
 	void drawing_post_read ( const uint8_t* cell, graphics::post_settings& out );

@@ -309,6 +309,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	out.post = eye.post;
 	drawing_light ( in, eye.place, out.light );
 	drawing_meshes_gather ( in, eye.place, out.items );
+	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 
 }
 
@@ -365,6 +366,93 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 
 	stock::matrix4 model = stock::transform_matrix ( shaped );
 
+	stock::bytes_copy ( item.model, &model, 64 );
+
+}
+
+void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, stock::list < graphics::mesh_item >& out ) {
+
+	if ( in.types.sprite_3d < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.sprite_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			const uint8_t* cell = world::world_read ( in, one, in.types.sprite_3d );
+			world::store_handle handle;
+			graphics::mesh_item item;
+			float size [ 2 ] = { 1.0f, 1.0f };
+			float pivot [ 2 ] = { 0.5f, 0.0f };
+			uint32_t facing = TYPES_SPRITE_FLAT;
+
+			if ( !cell )
+				continue;
+
+			stock::bytes_copy ( &handle, cell, 8 );
+			stock::bytes_copy ( item.color, cell + 8, 16 );
+			stock::bytes_copy ( size, cell + 24, 8 );
+			stock::bytes_copy ( pivot, cell + 32, 8 );
+			stock::bytes_copy ( &facing, cell + 40, 4 );
+			stock::bytes_copy ( &item.cutout, cell + 44, 4 );
+			item.casts = cell [ 48 ] != 0;
+			item.shape = graphics::solid::CARD;
+			item.rough = 0.8f;
+
+			const char* picture = world::store_text ( in.data, handle );
+
+			item.picture = stock::text ( picture ? picture : "" );
+			item.cutout = stock::clamp ( item.cutout, 0.0f, 1.0f );
+			drawing_sprite_place ( drawing_place ( in, one ), origin, forward, facing, size, pivot, item );
+			out.push ( item );
+
+		}
+
+	}
+
+}
+
+void play::drawing_sprite_place ( const world::placed_transform& placed, const stock::vector3d& origin, const stock::vector3& forward, uint32_t facing, const float* size, const float* pivot, graphics::mesh_item& item ) {
+
+	stock::vector3 across = stock::rotate ( placed.rotation, { 1.0f, 0.0f, 0.0f } );
+	stock::vector3 upward = stock::rotate ( placed.rotation, { 0.0f, 1.0f, 0.0f } );
+	stock::vector3 front = stock::rotate ( placed.rotation, { 0.0f, 0.0f, 1.0f } );
+	stock::vector3 back = stock::normalize ( stock::vector3 { -forward.x, -forward.y, -forward.z } );
+
+	if ( facing == TYPES_SPRITE_CAMERA ) {
+
+		stock::vector3 sky = stock::abs ( back.y ) > 0.99f ? stock::vector3 { 0.0f, 0.0f, -1.0f } : stock::vector3 { 0.0f, 1.0f, 0.0f };
+
+		front = back;
+		across = stock::normalize ( stock::cross ( sky, front ) );
+		upward = stock::cross ( front, across );
+
+	} else if ( facing == TYPES_SPRITE_UPRIGHT ) {
+
+		stock::vector3 level = { back.x, 0.0f, back.z };
+
+		front = stock::length ( level ) > 0.0001f ? stock::normalize ( level ) : stock::vector3 { 0.0f, 0.0f, 1.0f };
+		upward = { 0.0f, 1.0f, 0.0f };
+		across = stock::cross ( upward, front );
+
+	}
+
+	float wide = size [ 0 ] * placed.scale.x;
+	float high = size [ 1 ] * placed.scale.y;
+	stock::vector3 shift = across * ( ( 0.5f - pivot [ 0 ] ) * wide ) + upward * ( ( 0.5f - pivot [ 1 ] ) * high );
+	stock::matrix4 model;
+
+	model.columns [ 0 ] = { across.x * wide, across.y * wide, across.z * wide, 0.0f };
+	model.columns [ 1 ] = { upward.x * high, upward.y * high, upward.z * high, 0.0f };
+	model.columns [ 2 ] = { front.x, front.y, front.z, 0.0f };
+	model.columns [ 3 ] = { static_cast < float > ( placed.position.x - origin.x ) + shift.x, static_cast < float > ( placed.position.y - origin.y ) + shift.y, static_cast < float > ( placed.position.z - origin.z ) + shift.z, 1.0f };
 	stock::bytes_copy ( item.model, &model, 64 );
 
 }

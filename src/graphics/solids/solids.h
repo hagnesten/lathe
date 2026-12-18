@@ -3,7 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 
-#define SOLIDS_COUNT 5
+#define SOLIDS_COUNT 6
 #define SOLIDS_SEGMENTS 32
 #define SOLIDS_RINGS 16
 #define SOLIDS_POINT_BYTES 48
@@ -16,7 +16,8 @@ namespace graphics {
 		SPHERE,
 		PLANE,
 		CYLINDER,
-		CONE
+		CONE,
+		CARD
 
 	};
 
@@ -55,6 +56,8 @@ namespace graphics {
 	void solids_cylinder ( solid_set& out );
 
 	void solids_cone ( solid_set& out );
+
+	void solids_card ( solid_set& out );
 
 	void solids_quad ( solid_set& out, const float* corner, const float* across, const float* up, const float* normal );
 

@@ -77,6 +77,12 @@ namespace tests {
 
 	void meshes_sky_pictures_draw_and_light ( check& report );
 
+	void meshes_sprites_face_their_way ( check& report );
+
+	bool meshes_card_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void meshes_sprites_cut_and_shade ( check& report );
+
 	bool meshes_test_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
 	bool meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given );

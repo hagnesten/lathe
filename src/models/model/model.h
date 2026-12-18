@@ -77,6 +77,7 @@ namespace models {
 		int32_t glow_image = -1;
 		int32_t shade_image = -1;
 		float shade_strength = 1.0f;
+		float cutout = 0.0f;
 
 	};
 

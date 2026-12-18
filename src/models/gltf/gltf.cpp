@@ -1001,6 +1001,11 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 		part.finish = gltf_image ( file, finish_source, made );
 
 	int32_t glowing = stock::json_member ( json, found, "emissiveFactor" );
+	const char* alpha = stock::json_text_of ( json, stock::json_member ( json, found, "alphaMode" ) );
+
+	if ( alpha && stock::text ( alpha ) == "MASK" )
+		part.cutout = stock::max ( static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, found, "alphaCutoff" ), 0.5 ) ), 0.0001f );
+
 	int32_t extensions = stock::json_member ( json, found, "extensions" );
 	int32_t brighter = stock::json_member ( json, extensions, "KHR_materials_emissive_strength" );
 	float boost = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, brighter, "emissiveStrength" ), 1.0 ) );

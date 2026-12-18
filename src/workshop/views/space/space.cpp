@@ -441,8 +441,11 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		world::entity chosen = made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
 		bool solid = false;
 
+		stock::vector3 ahead = { static_cast < float > ( made.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.orbit.pivot [ 2 ] - eye [ 2 ] ) };
+
 		play::drawing_light ( open, origin, view.light );
 		play::drawing_meshes_gather ( open, origin, view.items );
+		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
 		if ( chosen.valid ( ) && views_space_counts ( *in, chosen, solid ) ) {

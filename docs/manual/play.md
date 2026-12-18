@@ -47,6 +47,22 @@ The sun casts shadows while its `shadows` is on. Before each 3D view is drawn, e
 
 Point and spot lights cast shadows too while their `shadows` is on. They share a second 2048 by 2048 map cut into sixteen 512 by 512 tiles: a spot light takes one tile, looking down its cone with a little room to spare, and a point light takes six, one for each side of a cube around it. The lights the drawer ranked nearest get tiles first, and a light that no longer fits goes without shadows that frame. Each tile keeps the distance from its light to the nearest surface, so the view compares distances rather than depths, nine samples a point, with the point nudged along its surface by a little more the farther it is from the light.
 
+### Sprites in 3D
+
+A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lamps and sky as everything else, hidden by what stands in front of it and casting shadows in its own shape.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `picture` | empty | a PNG, JPEG, TGA or BMP in the game's folder; empty draws a plain card in `color` |
+| `color` | white | multiplies the picture |
+| `size` | 1 by 1 | the card's width and height in meters, times the entity's scale |
+| `pivot` | 0.5, 0 | the point of the picture that sits on the entity's place, from 0, 0 at the bottom left to 1, 1 at the top right, so by default it stands on its bottom middle |
+| `facing` | flat | `flat` faces the entity's +Z and turns with it; `camera` always faces the camera, like a billboard; `upright` turns only about the up axis to face the camera, so trees and characters stay standing when the camera looks down |
+| `cutout` | 0.5 | parts of the picture less opaque than this are cut away, in the view and in its shadows; 0 keeps every part |
+| `shadows` | on | whether it casts shadows |
+
+Cards are drawn with the depth buffer like solids, so they sort with them correctly, and both sides show. glTF materials with `alphaMode` `MASK` cut away the same way, at their `alphaCutoff`. Pictures are read once per path and shared by every card that names them.
+
 ### Sky
 
 Add a `sky_3d` to any entity to put a sky behind the scene in place of the camera's background color; with several, the one with the smallest stable id is used.

@@ -625,6 +625,30 @@ void world::types_builtin_components ( type_registry& registry ) {
 	types_put_float ( sky_3d.defaults, 56, 0.5f );
 	types_add ( registry, stock::move ( sky_3d ), registry.sky_3d, why );
 
+	type_record sprite_3d = add ( "sprite_3d", type_clock::TICK, TYPES_SPRITE_3D_SIZE, 8, registry.sprite_3d );
+
+	sprite_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	sprite_3d.fields.push ( field_make ( "color", field_kind::RECORD, 8, 1, registry.vector4 ) );
+	sprite_3d.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
+	sprite_3d.fields.push ( field_make ( "pivot", field_kind::RECORD, 32, 1, registry.vector2 ) );
+	sprite_3d.fields.push ( field_make ( "facing", field_kind::UINT32, 40 ) );
+	sprite_3d.fields.back ( ).names.push ( stock::text ( "flat" ) );
+	sprite_3d.fields.back ( ).names.push ( stock::text ( "camera" ) );
+	sprite_3d.fields.back ( ).names.push ( stock::text ( "upright" ) );
+	sprite_3d.fields.push ( field_make ( "cutout", field_kind::FLOAT32, 44 ) );
+	sprite_3d.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 48 ) );
+	sprite_3d.defaults.fill ( TYPES_SPRITE_3D_SIZE, 0 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		types_put_float ( sprite_3d.defaults, 8 + i * 4, 1.0f );
+
+	types_put_float ( sprite_3d.defaults, 24, 1.0f );
+	types_put_float ( sprite_3d.defaults, 28, 1.0f );
+	types_put_float ( sprite_3d.defaults, 32, 0.5f );
+	types_put_float ( sprite_3d.defaults, 44, 0.5f );
+	sprite_3d.defaults [ 48 ] = 1;
+	types_add ( registry, stock::move ( sprite_3d ), registry.sprite_3d, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

@@ -605,6 +605,28 @@ void code::model_builtins ( model& into ) {
 
 	}
 
+	model_type sprite;
+	const char* sprite_fields [ 7 ] = { "picture", "color", "size", "pivot", "facing", "cutout", "shadows" };
+	const model_kind sprite_kinds [ 7 ] = { model_kind::TEXT, model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::FLOAT32, model_kind::BOOLEAN };
+	const int32_t sprite_records [ 7 ] = { -1, 2, 0, 0, -1, -1, -1 };
+
+	sprite.name = stock::text ( "lathe::sprite_3d" );
+	sprite.register_name = stock::text ( "sprite_3d" );
+	sprite.builtin = true;
+
+	for ( int32_t f = 0; f < 7; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( sprite_fields [ f ] );
+		field.kind = sprite_kinds [ f ];
+		field.record = sprite_records [ f ];
+		sprite.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( sprite ) );
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {
