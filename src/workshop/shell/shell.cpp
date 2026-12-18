@@ -4,6 +4,7 @@
 #include "workshop/views/game/game.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/console/console.h"
+#include "workshop/views/code/code.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -33,8 +34,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	if ( made.play.playing != made.was_playing ) {
 
-		made.showing_game = made.play.playing;
-		made.showing_console = false;
+		made.middle = made.play.playing ? SHELL_GAME : SHELL_SCENE;
 		made.was_playing = made.play.playing;
 
 	}
@@ -63,28 +63,29 @@ void workshop::shell_views ( shell& made ) {
 	gui::grow ( ui, holder, 1.0f );
 	gui::row ( ui, "tabs", made.look.space_small );
 
-	if ( gui::selectable ( ui, "Scene", !made.showing_game && !made.showing_console ) ) {
+	const char* tabs [ 4 ] = { "Scene", "Game", "Code", "Console" };
 
-		made.showing_game = false;
-		made.showing_console = false;
+	for ( int32_t tab = 0; tab < 4; tab++ ) {
+
+		stock::writer name;
+
+		name.add ( tabs [ tab ] );
+
+		if ( tab == SHELL_CODE && made.problems.errors > 0 )
+			name.add ( " (" ).number ( made.problems.errors ).letter ( ')' );
+
+		if ( gui::selectable ( ui, name.get ( ), made.middle == tab ) )
+			made.middle = tab;
 
 	}
-
-	if ( gui::selectable ( ui, "Game", made.showing_game && !made.showing_console ) ) {
-
-		made.showing_game = true;
-		made.showing_console = false;
-
-	}
-
-	if ( gui::selectable ( ui, "Console", made.showing_console ) )
-		made.showing_console = true;
 
 	gui::end ( ui );
 
-	if ( made.showing_console )
+	if ( made.middle == SHELL_CONSOLE )
 		views_console ( made );
-	else if ( made.showing_game )
+	else if ( made.middle == SHELL_CODE )
+		views_code ( made );
+	else if ( made.middle == SHELL_GAME )
 		views_game ( made );
 	else
 		views_scene ( made );

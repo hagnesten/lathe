@@ -1,6 +1,9 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/modules_tests/modules_tests.h"
 #include "workshop/views/scene/scene.h"
+#include "tests/build_tests/build_tests.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -539,7 +542,7 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 	const gui::node* found = shell_node ( made, gui::node_kind::VIEWPORT, nullptr );
 	const gui::node* tab = shell_node ( made, gui::node_kind::SELECTABLE, "Scene" );
 
-	if ( !report.expect ( found && tab && tab->selected && !made.showing_game, "the middle shows the scene view, with Scene and Game tabs" ) )
+	if ( !report.expect ( found && tab && tab->selected && made.middle == SHELL_SCENE, "the middle shows the scene view, with Scene and Game tabs" ) )
 		return;
 
 	gui::node view = *found;
@@ -618,7 +621,7 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::SELECTABLE, "Console" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.showing_console && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
+	report.expect ( made.middle == SHELL_CONSOLE && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ) == nullptr, "the Console tab lists the log in place of the scene" );
 
 	gui::node command = *shell_node ( made, gui::node_kind::FIELD, nullptr );
 
@@ -642,7 +645,7 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 
 	shell_click ( made, gui::node_kind::BUTTON, "Play" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.play.playing && !made.showing_console && made.showing_game, "Play shows the game" );
+	report.expect ( made.play.playing && made.middle == SHELL_GAME, "Play shows the game" );
 	shell_click ( made, gui::node_kind::BUTTON, "Stop" );
 
 }
@@ -757,6 +760,55 @@ void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 
 }
 
+void tests::shell_code_tab_shows_problems ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-code", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text source = stock::path_join ( root, "rules.cpp" );
+
+	build_write ( root, "rules.cpp", "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12" );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.middle = SHELL_CODE;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No build problems" ) != nullptr, "with nothing wrong the Code tab says so" );
+
+	made.problems.add ( code::problem_level::ERROR, source.get ( ), 6, 3, "something is wrong" );
+	made.problems.add ( code::problem_level::WARNING, source.get ( ), 11, 1, "something is odd" );
+	made.problem_picked = 0;
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "Code (1)" ) != nullptr, "the tab counts the errors" );
+	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp:6:3  error: something is wrong" ) != nullptr && shell_node ( made, gui::node_kind::SELECTABLE, "rules.cpp:11:1  warning: something is odd" ) != nullptr, "every problem is listed with its file, line and column" );
+
+	const gui::node* marked = shell_node ( made, gui::node_kind::SELECTABLE, "6  line 6" );
+
+	report.expect ( marked && marked->selected && shell_node ( made, gui::node_kind::TEXT, "2  line 2" ) && shell_node ( made, gui::node_kind::TEXT, "10  line 10" ) && !shell_node ( made, gui::node_kind::TEXT, "1  line 1" ), "the picked problem shows the lines around it, its own line marked" );
+
+	shell_click ( made, gui::node_kind::SELECTABLE, "rules.cpp:11:1" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.problem_picked == 1 && shell_node ( made, gui::node_kind::SELECTABLE, "11  line 11" ) && shell_node ( made, gui::node_kind::TEXT, "12  line 12" ), "and picking another shows its lines, up to the end of the file" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
@@ -769,5 +821,6 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_scene_view_selects_and_moves", shell_scene_view_selects_and_moves );
 	into.add ( "shell_shortcuts_and_the_console", shell_shortcuts_and_the_console );
 	into.add ( "shell_scene_view_turns_and_sizes", shell_scene_view_turns_and_sizes );
+	into.add ( "shell_code_tab_shows_problems", shell_code_tab_shows_problems );
 
 }

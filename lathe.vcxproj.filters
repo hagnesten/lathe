@@ -1201,6 +1201,9 @@
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\code">
+      <UniqueIdentifier>{3F9BA59D-AD20-1564-6884-4DCEE574E1CD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\console">
       <UniqueIdentifier>{B742E8E0-67BD-1EEA-D194-F069B82131B7}</UniqueIdentifier>
     </Filter>
@@ -2219,6 +2222,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\shipping\shipping.cpp">
       <Filter>src\workshop\shipping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\code\code.cpp">
+      <Filter>src\workshop\views\code</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\console\console.cpp">
       <Filter>src\workshop\views\console</Filter>
@@ -3307,6 +3313,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\shipping\shipping.h">
       <Filter>src\workshop\shipping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\code\code.h">
+      <Filter>src\workshop\views\code</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\console\console.h">
       <Filter>src\workshop\views\console</Filter>

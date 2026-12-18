@@ -6,6 +6,7 @@
 #include "workshop/actions/actions.h"
 #include "play/session/session.h"
 #include "code/live/screen/screen.h"
+#include "code/reflect/problems/problems.h"
 
 #define SHELL_SIDE_WIDTH 280.0f
 #define SHELL_INSPECTOR_WIDTH 420.0f
@@ -13,6 +14,10 @@
 #define SHELL_STATUS_HEIGHT 28.0f
 #define SHELL_TIMELINE_WIDTH 320.0f
 #define SHELL_LOG_MOST 500
+#define SHELL_SCENE 0
+#define SHELL_GAME 1
+#define SHELL_CODE 2
+#define SHELL_CONSOLE 3
 
 namespace workshop {
 
@@ -57,14 +62,17 @@ namespace workshop {
 		input::device_frame held;
 		scene_camera camera;
 		scene_drag drag;
-		bool showing_game = false;
+		int32_t middle = SHELL_SCENE;
 		bool was_playing = false;
 		bool was_panning = false;
 		float pan_x = 0.0f;
 		float pan_y = 0.0f;
-		bool showing_console = false;
 		stock::list < stock::text > log;
 		int32_t log_seen = 0;
+		code::problems problems;
+		int32_t problem_picked = -1;
+		stock::text source_path;
+		stock::list < stock::text > source_lines;
 
 	};
 

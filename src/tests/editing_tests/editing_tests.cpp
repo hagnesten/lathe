@@ -93,6 +93,22 @@ void tests::editing_swaps_new_code_while_playing ( check& report ) {
 		double after = editing_x ( made->play, 9 );
 
 		report.expect ( after > 5.999 && after < 6.001, "and the next ticks run the changed rule, twice as fast" );
+		report.expect ( made->problems.errors == 0, "a build that worked leaves no errors in the Code tab" );
+
+		build_write ( module, "game.cpp", "#include \"game.h\"\nnamespace game {\nvoid broken ( ) { return 1; }\n}\n" );
+
+		for ( int32_t i = 0; i < 300 && !made->status.starts ( "the change did not build" ); i++ ) {
+
+			program::editing_swap ( state, *made, watch );
+
+			if ( !made->status.starts ( "the change did not build" ) )
+				os::clock_rest ( 50000000ll );
+
+		}
+
+		bool listed = made->problems.errors > 0 && made->problem_picked == 0 && made->problems.items [ 0 ].file.find ( "game.cpp" ) >= 0 && made->problems.items [ 0 ].line == 3;
+
+		report.expect ( made->status.starts ( "the change did not build" ) && listed && made->play.playing && editing_x ( made->play, 9 ) == after, listed ? made->status.get ( ) : "a change that does not build lists its problems in the Code tab, with the game still playing the old code" );
 		code::watch_stop ( watch );
 		workshop::shell_play ( *made, false );
 		stock::destroy ( made );

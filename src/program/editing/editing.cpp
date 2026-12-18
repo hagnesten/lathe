@@ -91,8 +91,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( view ) {
 
 			made->was_playing = made->play.playing;
-			made->showing_game = stock::text ( view ) == "game";
-			made->showing_console = stock::text ( view ) == "console";
+			stock::text wanted ( view );
+
+			made->middle = wanted == "game" ? SHELL_GAME : wanted == "code" ? SHELL_CODE : wanted == "console" ? SHELL_CONSOLE : SHELL_SCENE;
 
 		}
 
@@ -214,6 +215,9 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 		said.add ( "the change did not build, so the old code keeps running: " ).add ( all.get ( ), end );
 		workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
+		made.problems = report;
+		made.problem_picked = report.items.empty ( ) ? -1 : 0;
+		made.source_path = stock::text ( );
 		code::watch_done ( watch );
 
 		return;
@@ -232,6 +236,9 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	stock::text why;
 	bool playing = made.play.playing;
 
+	made.problems = report;
+	made.problem_picked = report.items.empty ( ) ? -1 : 0;
+	made.source_path = stock::text ( );
 	made.modules.clear ( );
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
 
