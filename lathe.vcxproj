@@ -260,6 +260,7 @@
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
+    <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
@@ -416,6 +417,7 @@
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
+    <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
@@ -781,6 +783,7 @@
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
+    <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
@@ -950,6 +953,7 @@
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
+    <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />

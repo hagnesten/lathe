@@ -201,6 +201,27 @@ bool navigation::paths_same ( stock::vector3 a, stock::vector3 b ) {
 
 }
 
+bool navigation::paths_on_portal ( stock::vector3 point, stock::vector3 left, stock::vector3 right ) {
+
+	float dx = right.x - left.x;
+	float dz = right.z - left.z;
+	float span = dx * dx + dz * dz;
+
+	if ( !( span > 0.0f ) )
+		return false;
+
+	float along = ( ( point.x - left.x ) * dx + ( point.z - left.z ) * dz ) / span;
+
+	if ( along < 0.0f || along > 1.0f )
+		return false;
+
+	float off_x = left.x + dx * along - point.x;
+	float off_z = left.z + dz * along - point.z;
+
+	return off_x * off_x + off_z * off_z <= PATHS_ON * PATHS_ON;
+
+}
+
 void navigation::paths_pull ( const mesh_view& in, stock::vector3 from, stock::vector3 to, const stock::list < int32_t >& corridor, stock::list < stock::vector3 >& out ) {
 
 	stock::list < stock::vector3 > lefts;
@@ -244,6 +265,9 @@ void navigation::paths_pull ( const mesh_view& in, stock::vector3 from, stock::v
 
 		stock::vector3 next_left = lefts [ i ];
 		stock::vector3 next_right = rights [ i ];
+
+		if ( i + 1 < lefts.count ( ) && paths_same ( apex, left ) && paths_same ( apex, right ) && paths_on_portal ( apex, next_left, next_right ) )
+			continue;
 
 		if ( queries_side ( apex, right, next_right ) >= 0.0f ) {
 

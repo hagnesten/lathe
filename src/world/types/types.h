@@ -51,6 +51,16 @@
 #define TYPES_SPRITE_FLAT 0u
 #define TYPES_SPRITE_CAMERA 1u
 #define TYPES_SPRITE_UPRIGHT 2u
+#define TYPES_NAV_MESH_3D_SIZE 48
+#define TYPES_NAV_AGENT_3D_SIZE 88
+#define TYPES_NAV_AREA_3D_SIZE 20
+#define TYPES_NAV_LINK_3D_SIZE 20
+#define TYPES_NAV_FROM_SCENE 0u
+#define TYPES_NAV_FROM_CHILDREN 1u
+#define TYPES_NAV_IDLE 0u
+#define TYPES_NAV_MOVING 1u
+#define TYPES_NAV_ARRIVED 2u
+#define TYPES_NAV_BLOCKED 3u
 
 namespace world {
 
@@ -177,6 +187,10 @@ namespace world {
 		int32_t flipbook = TYPES_NONE;
 		int32_t tile_map_2d = TYPES_NONE;
 		int32_t light_2d = TYPES_NONE;
+		int32_t nav_mesh_3d = TYPES_NONE;
+		int32_t nav_agent_3d = TYPES_NONE;
+		int32_t nav_area_3d = TYPES_NONE;
+		int32_t nav_link_3d = TYPES_NONE;
 
 	};
 
@@ -211,6 +225,8 @@ namespace world {
 	void types_builtin_physics ( type_registry& registry );
 
 	void types_builtin_tiles ( type_registry& registry );
+
+	void types_builtin_navigation ( type_registry& registry );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 

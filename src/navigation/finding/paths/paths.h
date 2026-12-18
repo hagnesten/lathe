@@ -8,6 +8,7 @@
 
 #define PATHS_NONE -1
 #define PATHS_SAME 0.0001f
+#define PATHS_ON 0.001f
 
 namespace navigation {
 
@@ -59,6 +60,8 @@ namespace navigation {
 	bool paths_portal ( const mesh_view& in, int32_t from, int32_t to, stock::vector3& left, stock::vector3& right );
 
 	bool paths_same ( stock::vector3 a, stock::vector3 b );
+
+	bool paths_on_portal ( stock::vector3 point, stock::vector3 left, stock::vector3 right );
 
 	void paths_pull ( const mesh_view& in, stock::vector3 from, stock::vector3 to, const stock::list < int32_t >& corridor, stock::list < stock::vector3 >& out );
 

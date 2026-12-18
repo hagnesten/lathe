@@ -352,6 +352,108 @@ void world::types_builtin ( type_registry& registry ) {
 	types_builtin_components ( registry );
 	types_builtin_physics ( registry );
 	types_builtin_tiles ( registry );
+	types_builtin_navigation ( registry );
+
+}
+
+void world::types_builtin_navigation ( type_registry& registry ) {
+
+	stock::text why;
+	const char* froms [ 2 ] = { "scene", "children" };
+	const char* states [ 4 ] = { "idle", "moving", "arrived", "blocked" };
+	uint32_t everything = 0xFFFFFFFFu;
+	int32_t cells = 64;
+
+	auto make = [ ] ( const char* name, int32_t size, int32_t align ) {
+
+		type_record made;
+
+		made.name = stock::text ( name );
+		made.role = type_role::COMPONENT;
+		made.clock = type_clock::TICK;
+		made.size = size;
+		made.align = align;
+		made.defaults.fill ( size, 0 );
+
+		return made;
+
+	};
+
+	type_record mesh = make ( "nav_mesh_3d", TYPES_NAV_MESH_3D_SIZE, 8 );
+
+	mesh.fields.push ( field_make ( "agent_radius", field_kind::FLOAT32, 0 ) );
+	mesh.fields.push ( field_make ( "agent_height", field_kind::FLOAT32, 4 ) );
+	mesh.fields.push ( field_make ( "climb", field_kind::FLOAT32, 8 ) );
+	mesh.fields.push ( field_make ( "slope", field_kind::FLOAT32, 12 ) );
+	mesh.fields.push ( field_make ( "cell_size", field_kind::FLOAT32, 16 ) );
+	mesh.fields.push ( field_make ( "tile_cells", field_kind::INT32, 20 ) );
+	mesh.fields.push ( field_make ( "from", field_kind::UINT32, 24 ) );
+
+	for ( const char* one : froms )
+		mesh.fields.back ( ).names.push ( stock::text ( one ) );
+
+	mesh.fields.push ( field_make ( "layers", field_kind::UINT32, 28 ) );
+	mesh.fields.push ( field_make ( "built", field_kind::UINT64, 32 ) );
+	mesh.fields.push ( field_make ( "baked", field_kind::BUFFER, 40 ) );
+	types_put_float ( mesh.defaults, 0, 0.4f );
+	types_put_float ( mesh.defaults, 4, 2.0f );
+	types_put_float ( mesh.defaults, 8, 0.4f );
+	types_put_float ( mesh.defaults, 12, 45.0f );
+	types_put_float ( mesh.defaults, 16, 0.2f );
+	stock::bytes_copy ( mesh.defaults.data ( ) + 20, &cells, 4 );
+	stock::bytes_copy ( mesh.defaults.data ( ) + 28, &everything, 4 );
+	types_add ( registry, stock::move ( mesh ), registry.nav_mesh_3d, why );
+
+	type_record agent = make ( "nav_agent_3d", TYPES_NAV_AGENT_3D_SIZE, 8 );
+
+	agent.fields.push ( field_make ( "target", field_kind::RECORD, 0, 1, registry.vector3 ) );
+	agent.fields.push ( field_make ( "going", field_kind::BOOLEAN, 12 ) );
+	agent.fields.push ( field_make ( "face", field_kind::BOOLEAN, 13 ) );
+	agent.fields.push ( field_make ( "speed", field_kind::FLOAT32, 16 ) );
+	agent.fields.push ( field_make ( "acceleration", field_kind::FLOAT32, 20 ) );
+	agent.fields.push ( field_make ( "radius", field_kind::FLOAT32, 24 ) );
+	agent.fields.push ( field_make ( "height", field_kind::FLOAT32, 28 ) );
+	agent.fields.push ( field_make ( "stopping", field_kind::FLOAT32, 32 ) );
+	agent.fields.push ( field_make ( "lift", field_kind::FLOAT32, 36 ) );
+	agent.fields.push ( field_make ( "state", field_kind::UINT32, 40 ) );
+
+	for ( const char* one : states )
+		agent.fields.back ( ).names.push ( stock::text ( one ) );
+
+	agent.fields.push ( field_make ( "corner", field_kind::INT32, 44 ) );
+	agent.fields.push ( field_make ( "velocity", field_kind::RECORD, 48, 1, registry.vector3 ) );
+	agent.fields.push ( field_make ( "planned", field_kind::RECORD, 60, 1, registry.vector3 ) );
+	agent.fields.push ( field_make ( "mesh", field_kind::ENTITY, 72 ) );
+	agent.fields.push ( field_make ( "path", field_kind::BUFFER, 80 ) );
+	agent.defaults [ 13 ] = 1;
+	types_put_float ( agent.defaults, 16, 3.5f );
+	types_put_float ( agent.defaults, 20, 8.0f );
+	types_put_float ( agent.defaults, 24, 0.4f );
+	types_put_float ( agent.defaults, 28, 2.0f );
+	types_put_float ( agent.defaults, 32, 0.1f );
+	types_add ( registry, stock::move ( agent ), registry.nav_agent_3d, why );
+
+	type_record area = make ( "nav_area_3d", TYPES_NAV_AREA_3D_SIZE, 4 );
+
+	area.fields.push ( field_make ( "size", field_kind::RECORD, 0, 1, registry.vector3 ) );
+	area.fields.push ( field_make ( "cost", field_kind::FLOAT32, 12 ) );
+	area.fields.push ( field_make ( "blocked", field_kind::BOOLEAN, 16 ) );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		types_put_float ( area.defaults, i * 4, 1.0f );
+
+	types_put_float ( area.defaults, 12, 2.0f );
+	types_add ( registry, stock::move ( area ), registry.nav_area_3d, why );
+
+	type_record link = make ( "nav_link_3d", TYPES_NAV_LINK_3D_SIZE, 4 );
+
+	link.fields.push ( field_make ( "end", field_kind::RECORD, 0, 1, registry.vector3 ) );
+	link.fields.push ( field_make ( "cost", field_kind::FLOAT32, 12 ) );
+	link.fields.push ( field_make ( "both_ways", field_kind::BOOLEAN, 16 ) );
+	types_put_float ( link.defaults, 8, 2.0f );
+	types_put_float ( link.defaults, 12, 1.0f );
+	link.defaults [ 16 ] = 1;
+	types_add ( registry, stock::move ( link ), registry.nav_link_3d, why );
 
 }
 

@@ -84,6 +84,8 @@ namespace world {
 
 	bool store_text_set ( store& in, store_handle& handle, const char* letters );
 
+	bool store_put ( store& in, store_handle& handle, const void* bytes, int32_t size );
+
 	const char* store_text ( const store& in, store_handle handle );
 
 }

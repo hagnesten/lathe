@@ -775,6 +775,44 @@ void code::model_builtins ( model& into ) {
 	}
 
 	model_builtins_physics ( into );
+	model_builtins_navigation ( into );
+
+}
+
+void code::model_builtins_navigation ( model& into ) {
+
+	const char* names [ 4 ] = { "nav_mesh_3d", "nav_agent_3d", "nav_area_3d", "nav_link_3d" };
+	const char* members [ 4 ] [ 15 ] = {
+		{ "agent_radius", "agent_height", "climb", "slope", "cell_size", "tile_cells", "from", "layers", "built", "baked", "", "", "", "", "" },
+		{ "target", "going", "face", "speed", "acceleration", "radius", "height", "stopping", "lift", "state", "corner", "velocity", "planned", "mesh", "path" },
+		{ "size", "cost", "blocked", "", "", "", "", "", "", "", "", "", "", "", "" },
+		{ "end", "cost", "both_ways", "", "", "", "", "", "", "", "", "", "", "", "" }
+	};
+	const char* shapes [ 4 ] = { "fffffiuuwx", "vbbffffffuivvea", "vfb", "vfb" };
+
+	for ( int32_t t = 0; t < 4; t++ ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
+		made.register_name = stock::text ( names [ t ] );
+		made.builtin = true;
+
+		for ( int32_t f = 0; f < 15 && members [ t ] [ f ] [ 0 ]; f++ ) {
+
+			model_field field;
+			char letter = shapes [ t ] [ f ];
+
+			field.name = stock::text ( members [ t ] [ f ] );
+			field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'i' ? model_kind::INT32 : letter == 'u' ? model_kind::UINT32 : letter == 'w' ? model_kind::UINT64 : letter == 'x' || letter == 'a' ? model_kind::BUFFER : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : model_kind::RECORD;
+			field.record = letter == 'v' ? 1 : MODEL_NONE;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
+
+	}
 
 }
 

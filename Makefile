@@ -269,6 +269,7 @@ SOURCES = \
 	src/play/bodies/bodies.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/hearing/hearing.cpp \
+	src/play/navigating/navigating.cpp \
 	src/play/picture/picture.cpp \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
@@ -425,6 +426,7 @@ SOURCES = \
 	src/tests/mixer_tests/mixer_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
+	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
 	src/tests/obj_tests/obj_tests.cpp \
@@ -785,6 +787,7 @@ HEADERS = \
 	src/play/bodies/bodies.h \
 	src/play/drawing/drawing.h \
 	src/play/hearing/hearing.h \
+	src/play/navigating/navigating.h \
 	src/play/picture/picture.h \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
@@ -954,6 +957,7 @@ HEADERS = \
 	src/tests/mixer_tests/mixer_tests.h \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
+	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
 	src/tests/obj_tests/obj_tests.h \

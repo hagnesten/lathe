@@ -254,6 +254,33 @@ bool world::store_text_set ( store& in, store_handle& handle, const char* letter
 
 }
 
+bool world::store_put ( store& in, store_handle& handle, const void* bytes, int32_t size ) {
+
+	if ( size <= 0 ) {
+
+		store_free ( in, handle );
+		handle = store_handle ( );
+
+		return true;
+
+	}
+
+	if ( !store_slot_of ( in, handle ) )
+		handle = store_make ( in, size );
+	else if ( !store_resize ( in, handle, size ) )
+		return false;
+
+	uint8_t* place = store_bytes ( in, handle );
+
+	if ( !place )
+		return false;
+
+	stock::bytes_copy ( place, bytes, size );
+
+	return true;
+
+}
+
 const char* world::store_text ( const store& in, store_handle handle ) {
 
 	const uint8_t* bytes = store_bytes ( in, handle );
