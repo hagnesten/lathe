@@ -27,4 +27,14 @@ namespace image {
 
 	bool unpremultiply ( picture& changed );
 
+	bool convert_for_file ( const picture& from, layout wanted, picture& into );
+
+	bool alpha_all_zero ( const picture& from );
+
+	bool alpha_all_opaque ( const picture& from );
+
+	void alpha_fill_opaque ( picture& changed );
+
+	bool colors_all_gray ( const picture& from );
+
 }

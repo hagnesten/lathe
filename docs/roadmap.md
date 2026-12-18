@@ -47,7 +47,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Sound device: device lists, output and input streams, latency, device-change notices | Done |
 | Gamepads, sockets | Not started |
 | Pictures: layouts, sRGB, alpha, flips, turns, crops, resize filters, mip chains | Done |
-| Image formats: BMP, TGA, PNG, JPEG, GIF, HDR, DDS, KTX2, EXR, PSD, WebP | Not started |
+| Image formats: BMP and TGA, read and written | Done |
+| Image formats: PNG, JPEG, GIF, HDR, DDS, KTX2, EXR, PSD, WebP | Not started |
 
 ## Stage 1: shader language
 

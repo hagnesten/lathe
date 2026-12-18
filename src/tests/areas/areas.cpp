@@ -2,6 +2,7 @@
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "tests/image_files_tests/image_files_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
@@ -20,6 +21,7 @@ void tests::areas_add ( suite& into ) {
 	codec_tests ( into );
 	files_tests ( into );
 	gpu_tests ( into );
+	image_files_tests ( into );
 	jobs_tests ( into );
 	math_scalar_tests ( into );
 	numbers_tests ( into );

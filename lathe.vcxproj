@@ -31,9 +31,11 @@
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
     <ClCompile Include="src\gpu\vulkan\opening\opening.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
+    <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
     <ClCompile Include="src\image\resize\resize.cpp" />
+    <ClCompile Include="src\image\tga\tga.cpp" />
     <ClCompile Include="src\image\transfer\transfer.cpp" />
     <ClCompile Include="src\jobs\graph\graph.cpp" />
     <ClCompile Include="src\jobs\loops\loops.cpp" />
@@ -100,6 +102,7 @@
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
+    <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
@@ -122,10 +125,13 @@
     <ClInclude Include="src\gpu\vulkan\opening\opening.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
+    <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\curves\curves.h" />
+    <ClInclude Include="src\image\output\output.h" />
     <ClInclude Include="src\image\picture\picture.h" />
     <ClInclude Include="src\image\resize\resize.h" />
+    <ClInclude Include="src\image\tga\tga.h" />
     <ClInclude Include="src\image\transfer\transfer.h" />
     <ClInclude Include="src\jobs\graph\graph.h" />
     <ClInclude Include="src\jobs\loops\loops.h" />
@@ -205,6 +211,7 @@
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
+    <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />

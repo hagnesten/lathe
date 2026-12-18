@@ -28,17 +28,26 @@
     <Filter Include="src\image\arrange">
       <UniqueIdentifier>{6EB6ABFE-A9F7-B0B1-61AF-AA647795EF29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\bmp">
+      <UniqueIdentifier>{78180CA8-1918-E3C0-292F-43B1B62826CD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\convert">
       <UniqueIdentifier>{3BF615CF-E2EC-6126-5E36-D25D4EA7B051}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\curves">
       <UniqueIdentifier>{66708FD9-4121-7AD6-E74E-635A7595BA29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\output">
+      <UniqueIdentifier>{004976AA-29D6-0651-5AC4-BEB0C09920D8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\picture">
       <UniqueIdentifier>{F5ED1B1A-130D-D145-2E15-82933300D90D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\resize">
       <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\tga">
+      <UniqueIdentifier>{D70EB589-9344-6F7A-14BE-8862CC76B7DD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\transfer">
       <UniqueIdentifier>{D320C7D8-1474-EC62-63D5-617D5DA3458B}</UniqueIdentifier>
@@ -346,6 +355,9 @@
     <Filter Include="src\tests\gpu_tests">
       <UniqueIdentifier>{B1D6656C-4395-0AC0-2114-53396EF32514}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\image_files_tests">
+      <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
     </Filter>
@@ -405,6 +417,9 @@
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\bmp\bmp.cpp">
+      <Filter>src\image\bmp</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\convert\convert.cpp">
       <Filter>src\image\convert</Filter>
     </ClCompile>
@@ -413,6 +428,9 @@
     </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
       <Filter>src\image\resize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\tga\tga.cpp">
+      <Filter>src\image\tga</Filter>
     </ClCompile>
     <ClCompile Include="src\image\transfer\transfer.cpp">
       <Filter>src\image\transfer</Filter>
@@ -612,6 +630,9 @@
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp">
       <Filter>src\tests\gpu_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
+      <Filter>src\tests\image_files_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
     </ClCompile>
@@ -674,17 +695,26 @@
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\bmp\bmp.h">
+      <Filter>src\image\bmp</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\convert\convert.h">
       <Filter>src\image\convert</Filter>
     </ClInclude>
     <ClInclude Include="src\image\curves\curves.h">
       <Filter>src\image\curves</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\output\output.h">
+      <Filter>src\image\output</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\picture\picture.h">
       <Filter>src\image\picture</Filter>
     </ClInclude>
     <ClInclude Include="src\image\resize\resize.h">
       <Filter>src\image\resize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\tga\tga.h">
+      <Filter>src\image\tga</Filter>
     </ClInclude>
     <ClInclude Include="src\image\transfer\transfer.h">
       <Filter>src\image\transfer</Filter>
@@ -922,6 +952,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h">
       <Filter>src\tests\gpu_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
+      <Filter>src\tests\image_files_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>

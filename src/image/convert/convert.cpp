@@ -242,3 +242,140 @@ bool image::unpremultiply ( picture& changed ) {
 	return multiply_alpha ( changed, false );
 
 }
+
+bool image::convert_for_file ( const picture& from, layout wanted, picture& into ) {
+
+	if ( from.empty ( ) || &from == &into )
+		return false;
+
+	bool straight = !from.premultiplied || !layout_has_alpha ( from.form );
+
+	if ( from.srgb && straight ) {
+
+		if ( !convert ( from, wanted, into ) )
+			return false;
+
+		into.premultiplied = false;
+
+		return true;
+
+	}
+
+	picture real;
+
+	if ( !convert ( from, layout_make ( from.channels ( ), sample::FLOAT32 ), real ) )
+		return false;
+
+	if ( !unpremultiply ( real ) || !to_srgb ( real ) )
+		return false;
+
+	real.premultiplied = false;
+
+	return convert ( real, wanted, into );
+
+}
+
+bool image::alpha_all_zero ( const picture& from ) {
+
+	if ( from.empty ( ) || !layout_has_alpha ( from.form ) )
+		return false;
+
+	int32_t step = from.pixel_bytes ( );
+	int32_t size = layout_sample_bytes ( from.form );
+
+	for ( int32_t y = 0; y < from.height; y++ ) {
+
+		const uint8_t* line = from.row ( y );
+
+		for ( int32_t x = 0; x < from.width; x++ )
+			for ( int32_t i = 0; i < size; i++ )
+				if ( line [ static_cast < int64_t > ( x ) * step + step - size + i ] != 0 )
+					return false;
+
+	}
+
+	return true;
+
+}
+
+bool image::alpha_all_opaque ( const picture& from ) {
+
+	if ( from.empty ( ) || !layout_has_alpha ( from.form ) )
+		return true;
+
+	for ( int32_t y = 0; y < from.height; y++ ) {
+
+		for ( int32_t x = 0; x < from.width; x++ ) {
+
+			float pixel [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+			from.read ( x, y, pixel );
+
+			if ( pixel [ 3 ] != 1.0f )
+				return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void image::alpha_fill_opaque ( picture& changed ) {
+
+	if ( changed.empty ( ) || !layout_has_alpha ( changed.form ) )
+		return;
+
+	int32_t step = changed.pixel_bytes ( );
+	int32_t size = layout_sample_bytes ( changed.form );
+	sample kind = layout_sample ( changed.form );
+
+	for ( int32_t y = 0; y < changed.height; y++ ) {
+
+		uint8_t* line = changed.row ( y );
+
+		for ( int32_t x = 0; x < changed.width; x++ ) {
+
+			uint8_t* at = line + static_cast < int64_t > ( x ) * step + step - size;
+
+			if ( kind == sample::FLOAT32 )
+				store_float ( at, 1.0f );
+			else
+				stock::bytes_fill ( at, 255, size );
+
+		}
+
+	}
+
+}
+
+bool image::colors_all_gray ( const picture& from ) {
+
+	if ( from.empty ( ) )
+		return false;
+
+	if ( from.channels ( ) <= 2 )
+		return true;
+
+	int32_t step = from.pixel_bytes ( );
+	int32_t size = layout_sample_bytes ( from.form );
+
+	for ( int32_t y = 0; y < from.height; y++ ) {
+
+		const uint8_t* line = from.row ( y );
+
+		for ( int32_t x = 0; x < from.width; x++ ) {
+
+			const uint8_t* at = line + static_cast < int64_t > ( x ) * step;
+
+			if ( !stock::bytes_equal ( at, at + size, size ) || !stock::bytes_equal ( at, at + size * 2, size ) )
+				return false;
+
+		}
+
+	}
+
+	return true;
+
+}

@@ -55,3 +55,31 @@ Source images keep straight alpha and their own encoding. The renderer wants pre
 `image/resize/resize.h`: `resize ( from, width, height, filter, into )` with `BOX`, `BILINEAR`, `BICUBIC` (Catmull-Rom) or `LANCZOS` (three lobes). Work happens in linear light with premultiplied alpha in float, so clear pixels do not bleed their color and sRGB pictures average light, not encoded values. The filters widen with the scale when shrinking. Edges clamp. The result keeps the layout and flags of the source.
 
 `mip_chain ( from, filter, levels )` makes every level down to one pixel, each side halving and rounding down, each level made from the one above. `mip_count` gives the number of levels.
+
+## File formats
+
+Every format has a reader and, where noted, a writer:
+
+```cpp
+image::picture made;
+image::status found = image::bmp_read ( data, size, made );
+
+stock::list < uint8_t > file;
+
+image::tga_write ( made, file, true );
+```
+
+Readers take bytes in memory and return a `status`: `OK`, `NOT_THIS_FORMAT`, `TRUNCATED`, `BAD_HEADER`, `BAD_DATA`, `BAD_CHECKSUM`, `UNSUPPORTED`, `TOO_LARGE` or `NO_MEMORY`. On any failure the picture is left empty. Every size and offset is checked before it is used, the picture size limits are checked before anything is allocated, and every loop consumes input, so a damaged file is an error, never a crash or a hang. The tests cut every valid test file at every length and scramble it thousands of times.
+
+Readers return straight-alpha sRGB pictures in the smallest 8-bit layout that holds the file: gray when the file is gray, alpha only when the file carries it.
+
+Writers take any picture. A linear picture is encoded to sRGB, a premultiplied one is made straight, and the result is written in RGB or RGBA by whether the picture's layout has alpha. Writers replace the contents of the list.
+
+| Format | Read | Written | Not supported |
+| --- | --- | --- | --- |
+| BMP (`image/bmp`) | 1, 2, 4, 8, 16, 24 and 32-bit pixels; RLE4 and RLE8 with deltas; bit fields and alpha bit fields; core, info, version 2 to 5 and OS/2 headers; bottom-up and top-down rows | 24-bit with an info header; 32-bit with a version 4 header, bit fields and the sRGB space | Embedded JPEG and PNG, 64-bit pixels, OS/2 Huffman and RLE24, color profiles (ignored) |
+| TGA (`image/tga`) | True color at 15, 16, 24 and 32 bits; color maps with 8 or 16-bit indices and 15 to 32-bit entries; 8-bit gray and gray with alpha; run-length packets of every kind, also across rows; all four origins; the 2.0 extension area's alpha kind | 24 or 32-bit true color, bottom-left origin, optionally run-length packets that stop at each row; a 2.0 footer, and an extension area marking alpha as useful | Huffman and delta kinds 32 and 33, interleaved rows, postage stamps, the developer area |
+
+BMP details: 32-bit files without bit fields keep their fourth byte as alpha only when some pixel has a non-zero value there, since most writers leave it zero. Pixels a run-length delta or early end of line skips are clear, and the picture then has alpha. Pixels a run puts past the end of a row are dropped; rows past the last one are an error. A palette shorter than the depth allows is fine; indices past it are black. When the header gives no palette size, it is taken from the room before the pixels, up to the depth's full count.
+
+TGA details: without an extension area, a 32-bit or alpha-carrying file whose alpha is zero everywhere is read as opaque. With one, the alpha kind decides: 0 to 2 drop alpha, 3 keeps it, 4 keeps it and sets `premultiplied`. Color-map indices outside the map are an error, and so is a run that would pass the last pixel.
