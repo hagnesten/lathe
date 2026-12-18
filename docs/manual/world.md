@@ -1,6 +1,6 @@
 # The world
 
-`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule, snapshots, the store for buffers and texts, links, the hierarchy and transforms. The stored forms and replays come next.
+`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule, snapshots, the store for buffers and texts, links, the hierarchy and transforms, and scenes as lines. The binary form and replays come next.
 
 ## Type records
 
@@ -105,6 +105,25 @@ A field of kind `ENTITY` is a link; `world_link ( world, stored )` gives it back
 `hierarchy_set_parent ( world, child, parent, order )` attaches a child, moving it out of its old parent's list and into the new one's, which stays sorted by sibling index and then by id; it refuses a parent that is the child or one of its descendants, or dead. An empty parent detaches the child. `hierarchy_parent`, `hierarchy_order`, `hierarchy_children` and `hierarchy_descends` read the tree; `hierarchy_destroy` takes an entity out of its parent's list before destroying it, and `hierarchy_destroy_tree` destroys an entity with everything under it.
 
 `transforms_update ( world )` (`src/world/links/transforms`) gives every entity with a `position` or `position_2d` a `world_transform` and fills it parents first, walking down from each placed entity that has no placed ancestor: a child is scaled by its parent's scale, turned by its rotation and moved by its position, with the offset worked in floats and added to the 64-bit position, so a millimeter stays a millimeter ten thousand kilometers out. Entities without a position in between pass their parent's transform through. 2D entities turn about +Z, counter-clockwise for positive angles. World transforms are frame state, so they never reach the hash.
+## Scenes as lines
+
+`scene_write ( world, writer )` and `scene_read ( world, letters, size, why )` (`src/world/lines`) store a world as text in the [line format](formats.md#lines), one fact per line:
+
+```
+lathe scene 1
+@0 entity
+@0 health.amount 1.5
+@1 entity
+@1 parent.entity @0
+@1 parent.order 2
+@1 player
+@1 spot.where 1.0 -2.25 0.1
+@2 label.name "the \"third\" one"
+```
+
+Entities go in id order, then their components by type name, then fields in declaration order, so changing one value changes one line and two people's changes merge cleanly. Values: truths as `true` and `false`, whole numbers, floats in the shortest digits that read back to the same bits, records as the run of their fields' values, fixed arrays as runs of values, links as references (`none` for a dead link), texts quoted, buffers as hex. A tag is a line with its name alone. Only tick components and tags are written; the `children` lists are rebuilt from the `parent` links on reading, and frame state is worked out again.
+
+Reading makes one entity per id met and resolves links once every entity exists. It refuses, with the line number, a missing header, unknown types or fields, values of the wrong kind or out of range, too many or too few values, and links to ids the scene does not hold. The ids in a file are the ones it was written with; the editor will keep each entity's id stable across saves.
 ## Snapshots
 
 `src/world/snapshots` copies, restores, hashes and compares whole worlds.
@@ -120,4 +139,4 @@ A field of kind `ENTITY` is a link; `world_link ( world, stored )` gives it back
 Restoring a snapshot from N ticks ago and running the same ticks again reaches the same hash; a test checks this. A system's own variables, and a query's last-run tick, are not in the world, so anything a system needs after a rewind belongs in a resource.
 ## Tests
 
-`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`, `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`, `snapshots_compare_finds_changed_rows`, `snapshots_rewind_and_replay`, `store_hands_out_and_reuses_blocks`, `store_resizes_in_place_or_by_moving`, `store_holds_texts`, `store_follows_components_and_snapshots`, `links_keep_ordered_children`, `links_refuse_loops_and_read_dead_as_none`, `links_destroy_whole_trees`, `transforms_combine_parents_first`, `transforms_work_in_2d`.
+`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`, `snapshots_restore_the_world_exactly`, `snapshots_hash_only_tick_data`, `snapshots_compare_finds_changed_rows`, `snapshots_rewind_and_replay`, `store_hands_out_and_reuses_blocks`, `store_resizes_in_place_or_by_moving`, `store_holds_texts`, `store_follows_components_and_snapshots`, `links_keep_ordered_children`, `links_refuse_loops_and_read_dead_as_none`, `links_destroy_whole_trees`, `transforms_combine_parents_first`, `transforms_work_in_2d`, `scene_lines_round_trip_a_world`, `scene_lines_change_one_line_per_fact`, `scene_lines_refuse_bad_scenes`.

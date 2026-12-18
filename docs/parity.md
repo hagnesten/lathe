@@ -233,7 +233,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Reuse of object memory | ObjectPool | - | Rows stay packed in chunks and ids are reused in a fixed order; add and remove without stalls (6.2) | Missing | |
 | Scenes | Scenes | Levels | Scenes as text files with stable ids and stable ordering (6.2) | Missing | |
 | Several scenes at once | Multi-scene editing, additive loading | Sublevels, Managing Multiple Levels | Several scenes loaded at once (6.2) | Missing | |
-| Text scene files | Text-based scene files (UnityYAML) | - | The lines format: one fact per line, shortest exact numbers (6.2). The format's reader and writer are built in `stock/formats/lines`; writing worlds in it comes with the world in stage 2 | Partial | `lines_read_words_numbers_text_and_references`, `lines_write_and_read_back` |
+| Text scene files | Text-based scene files (UnityYAML) | - | The lines format: one fact per line, shortest exact numbers (6.2). The format's reader and writer are built, and worlds are written and read in it; scene files and stable editor ids come with the editor | Partial | `lines_read_words_numbers_text_and_references`, `lines_write_and_read_back`, `scene_lines_round_trip_a_world`, `scene_lines_change_one_line_per_fact` |
 | One file per object | - | One File Per Actor | A scene can be stored as one file per entity tree so two people rarely touch the same file (6.2, new) | Missing | |
 | Per-scene settings | Lighting and scene settings | World Settings | Per-scene resources (5, 6.2) | Missing | |
 | Start scene | Scene list in Build Profiles | Default maps | Start scene in the project settings (6.17) | Missing | |

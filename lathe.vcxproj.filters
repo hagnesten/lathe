@@ -877,6 +877,9 @@
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\scene_tests">
+      <UniqueIdentifier>{01A71A7D-6FBA-3F45-B731-326DB9AD3115}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\schedule_tests">
       <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
     </Filter>
@@ -957,6 +960,9 @@
     </Filter>
     <Filter Include="src\world\events">
       <UniqueIdentifier>{FD388760-2769-9C59-57B9-0B6F611918B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\lines">
+      <UniqueIdentifier>{3DB0E2CC-CA03-53B9-0426-2ACC510A8921}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\links">
       <UniqueIdentifier>{3A52DF62-D875-6386-DDF0-F361D4CE2747}</UniqueIdentifier>
@@ -1644,6 +1650,9 @@
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\scene_tests\scene_tests.cpp">
+      <Filter>src\tests\scene_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <Filter>src\tests\schedule_tests</Filter>
     </ClCompile>
@@ -1721,6 +1730,9 @@
     </ClCompile>
     <ClCompile Include="src\world\events\events.cpp">
       <Filter>src\world\events</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\lines\lines.cpp">
+      <Filter>src\world\lines</Filter>
     </ClCompile>
     <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp">
       <Filter>src\world\links\hierarchy</Filter>
@@ -2477,6 +2489,9 @@
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\scene_tests\scene_tests.h">
+      <Filter>src\tests\scene_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
       <Filter>src\tests\schedule_tests</Filter>
     </ClInclude>
@@ -2554,6 +2569,9 @@
     </ClInclude>
     <ClInclude Include="src\world\events\events.h">
       <Filter>src\world\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\lines\lines.h">
+      <Filter>src\world\lines</Filter>
     </ClInclude>
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h">
       <Filter>src\world\links\hierarchy</Filter>
