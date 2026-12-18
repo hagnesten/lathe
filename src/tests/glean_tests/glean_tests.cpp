@@ -1,5 +1,8 @@
 #include "tests/glean_tests/glean_tests.h"
 #include "tests/driver_tests/driver_tests.h"
+#include "program/doing/doing.h"
+#include "image/png/png.h"
+#include "os/files/files/files.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/project/project.h"
 #include "world/resources/resources.h"
@@ -124,8 +127,94 @@ void tests::glean_ships_and_gathers ( check& report ) {
 
 }
 
+int32_t tests::glean_writing_rows ( const image::picture& seen ) {
+
+	int32_t rows = 0;
+
+	for ( int32_t y = 0; y < seen.height * 15 / 100; y++ ) {
+
+		bool pale = false;
+
+		for ( int32_t x = 0; x < seen.width * 35 / 100 && !pale; x++ ) {
+
+			const uint8_t* at = seen.pixels + ( static_cast < int64_t > ( y ) * seen.width + x ) * 4;
+
+			pale = at [ 0 ] > 200 && at [ 1 ] > 200 && at [ 2 ] > 200;
+
+		}
+
+		rows += pale ? 1 : 0;
+
+	}
+
+	return rows;
+
+}
+
+void tests::glean_writing_grows_with_the_view ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "glean_writing_grows_with_the_view", tools, sdk, root ) )
+		return;
+
+	stock::text project = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "samples/glean/project/glean.project" );
+	int32_t rows [ 2 ] = { 0, 0 };
+
+	{
+
+		program::doing_state state;
+		play::play_state play;
+		stock::list < code::module_entry > modules;
+		stock::list < stock::text > arguments;
+		stock::writer out;
+
+		arguments.push ( stock::text ( "lathe" ) );
+		arguments.push ( stock::text ( "--project" ) );
+		arguments.push ( project );
+
+		if ( report.expect ( program::doing_project ( state, arguments, nullptr, "test", out ), out.get ( ) ) ) {
+
+			code::live_entries ( *state.live, LIVE_NONE, nullptr, modules );
+			state.at.play = &play;
+			state.at.modules = &modules;
+			workshop::actions_command ( state.registry, state.at, "play_start paused=true" );
+
+			const int32_t sizes [ 2 ] [ 2 ] = { { 1280, 720 }, { 640, 360 } };
+
+			for ( int32_t i = 0; i < 2; i++ ) {
+
+				stock::text path = stock::path_join ( root, i == 0 ? "large.png" : "small.png" );
+				stock::list < uint8_t > bytes;
+				image::picture seen;
+				stock::writer line;
+
+				line.add ( "play_picture out=" ).add ( workshop::actions_quoted ( path ) ).add ( " width=" ).number ( sizes [ i ] [ 0 ] ).add ( " height=" ).number ( sizes [ i ] [ 1 ] );
+
+				if ( workshop::actions_command ( state.registry, state.at, line.get ( ) ).fine && os::file_load ( path, bytes ) == os::file_error::NONE && image::png_read ( bytes.data ( ), bytes.count ( ), seen ) == image::status::OK )
+					rows [ i ] = glean_writing_rows ( seen );
+
+			}
+
+			workshop::actions_command ( state.registry, state.at, "play_stop" );
+
+		}
+
+		program::doing_close ( state );
+
+	}
+
+	report.expect ( rows [ 0 ] > 0 && rows [ 1 ] > 0, "Glean writes its coin count in the corner" );
+	report.expect ( rows [ 1 ] * 3 < rows [ 0 ] * 2, stock::text ( stock::writer ( ).add ( "and at half the size the writing is about half as tall, as the rest of the game is: rows " ).number ( rows [ 0 ] ).add ( " and " ).number ( rows [ 1 ] ).get ( ) ).get ( ) );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::glean_tests ( suite& into ) {
 
 	into.add ( "glean_ships_and_gathers", glean_ships_and_gathers );
+	into.add ( "glean_writing_grows_with_the_view", glean_writing_grows_with_the_view );
 
 }

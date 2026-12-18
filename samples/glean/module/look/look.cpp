@@ -4,6 +4,9 @@ void glean::look_tally ( const tally& state, const lathe::view& seen, lathe::dra
 
 	const float pale [ 4 ] = { 0.9f, 0.92f, 0.96f, 1.0f };
 	const float gold [ 4 ] = { 1.0f, 0.8f, 0.25f, 1.0f };
+	float scale = lathe::max ( GLEAN_SCALE_LEAST, static_cast < float > ( seen.height ) / GLEAN_HEIGHT );
+	float size = GLEAN_TEXT * scale;
+	float margin = GLEAN_MARGIN * scale;
 	char line [ 64 ];
 	int32_t at = 0;
 	const char* coins = "COINS ";
@@ -17,7 +20,7 @@ void glean::look_tally ( const tally& state, const lathe::view& seen, lathe::dra
 	line [ at++ ] = ' ';
 	at = look_number ( line, at, state.taken + state.left );
 	line [ at ] = 0;
-	out.text ( line, GLEAN_TEXT, GLEAN_MARGIN, GLEAN_MARGIN, lathe::align::LEFT, state.done ? gold : pale );
+	out.text ( line, size, margin, margin, lathe::align::LEFT, state.done ? gold : pale );
 
 	if ( !state.done )
 		return;
@@ -36,7 +39,7 @@ void glean::look_tally ( const tally& state, const lathe::view& seen, lathe::dra
 	line [ at++ ] = ' ';
 	line [ at++ ] = 'S';
 	line [ at ] = 0;
-	out.text ( line, GLEAN_TEXT * 1.5f, static_cast < float > ( seen.width ) * 0.5f, static_cast < float > ( seen.height ) * 0.5f - GLEAN_TEXT, lathe::align::CENTER, gold );
+	out.text ( line, size * 1.5f, static_cast < float > ( seen.width ) * 0.5f, static_cast < float > ( seen.height ) * 0.5f - size, lathe::align::CENTER, gold );
 
 }
 

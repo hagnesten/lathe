@@ -5,6 +5,8 @@
 #define GLEAN_RATE 60
 #define GLEAN_TEXT 32.0f
 #define GLEAN_MARGIN 24.0f
+#define GLEAN_HEIGHT 720.0f
+#define GLEAN_SCALE_LEAST 0.05f
 #define GLEAN_BUTTON_START 0x02u
 
 namespace glean {
