@@ -51,6 +51,7 @@
     <ClCompile Include="src\stock\codecs\hex\hex.cpp" />
     <ClCompile Include="src\stock\codecs\sha\sha.cpp" />
     <ClCompile Include="src\stock\essentials\check\check.cpp" />
+    <ClCompile Include="src\stock\math\scalar\scalar.cpp" />
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp" />
     <ClCompile Include="src\stock\memory\bytes\bytes.cpp" />
     <ClCompile Include="src\stock\strings\text\text.cpp" />
@@ -58,6 +59,8 @@
     <ClCompile Include="src\stock\strings\writer\writer.cpp" />
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
+    <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
+    <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
@@ -98,6 +101,7 @@
     <ClInclude Include="src\stock\essentials\check\check.h" />
     <ClInclude Include="src\stock\essentials\endian\endian.h" />
     <ClInclude Include="src\stock\essentials\integers\integers.h" />
+    <ClInclude Include="src\stock\math\scalar\scalar.h" />
     <ClInclude Include="src\stock\memory\allocator\allocator.h" />
     <ClInclude Include="src\stock\memory\bytes\bytes.h" />
     <ClInclude Include="src\stock\strings\text\text.h" />
@@ -106,6 +110,8 @@
     <ClInclude Include="src\stock\threading\atomic\atomic.h" />
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
+    <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
+    <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />

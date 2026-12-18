@@ -41,6 +41,7 @@ lathe --version
 - [docs/roadmap.md](docs/roadmap.md): the stages and where the work is.
 - [docs/coverage.md](docs/coverage.md): every planned feature, its state and the test that proves it.
 - [docs/manual/stock.md](docs/manual/stock.md): the base library.
+- [docs/manual/math.md](docs/manual/math.md): the math library and the engine's axis, matrix and unit conventions.
 - [docs/manual/tests.md](docs/manual/tests.md): how tests are written and run.
 - [docs/manual/codecs.md](docs/manual/codecs.md): checksums, hashes, base64, hex and compression.
 - [docs/manual/threads.md](docs/manual/threads.md): threads, locks, events and per-thread storage.

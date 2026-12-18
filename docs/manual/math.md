@@ -1,0 +1,112 @@
+# Math
+
+Lathe's math library lives in `src/stock`. It uses no system math library. Every function is built from operations IEEE 754 defines exactly (add, subtract, multiply, divide, square root, comparisons, conversions) and from whole-number operations, in a fixed order, so a result has the same bits on every machine, compiler and optimization level.
+
+## Conventions
+
+These hold for the whole engine.
+
+| Subject | Decision | Why |
+| --- | --- | --- |
+| Handedness | Right-handed. | It is glTF's convention, so glTF import needs no conversion. |
+| Axes | +X right, +Y up, -Z forward. A camera looks down -Z. | The same axes as glTF; with X right and Y up on screen, Z comes toward the viewer. |
+| 2D | The same space: +X right, +Y up, in world units. Only interface space differs: origin top-left, +Y down, in pixels. | A scene holds 2D and 3D content together, so a sprite and a mesh must agree on axes. |
+| Vectors and matrices | Column vectors, `M * v`, matrices stored column-major. A chain reads right to left: `projection * view * world * position`. | It is the usual written form, and the stored columns are the basis vectors and the translation. |
+| Rotation | A positive angle turns counter-clockwise looking down the axis toward the origin (right-hand rule). | In 2D a positive angle turns +X toward +Y, as in mathematics, and a 2D rotation is the 3D rotation about +Z. |
+| Units | Angles in radians, distances in meters, time in seconds. | The functions take radians directly, and one unit per quantity means no conversion factors in engine code. |
+| Winding | Front faces are counter-clockwise. | It follows from a right-handed space with outward normals. |
+| Projection | Clip-space Y up, depth from 0 to 1, reversed by default (near plane at 1, far at 0), with an infinite far plane variant. Non-reversed forms exist too. | Reversed depth spreads float precision evenly over distance. |
+| Texture coordinates | (0, 0) is the top-left texel. | It matches the row order images are stored in. |
+| Quaternions | Stored x, y, z, w. Euler angles are yaw (about Y), pitch (about X), roll (about Z), with roll applied first. | The layout is glTF's; the order keeps yaw about the world's up axis. |
+| Colors | Linear float unless a name says sRGB. | Light adds and blends correctly only in linear values. |
+
+## Same bits everywhere
+
+| Rule | Detail |
+| --- | --- |
+| No system math | Nothing here calls a C library or a compiler math routine. Square root uses `__builtin_sqrt` and `__builtin_sqrtf`, which compile to the exact instruction. |
+| No contraction, no fast-math | The build turns both off, and no function is written so that its result would depend on either. |
+| Rounding mode | Round to nearest, ties to even. The engine never changes it. |
+| Baseline | x86-64 with SSE2. Nothing needs a newer instruction. |
+| NaN | A function that returns NaN for bad input returns `float_nan` or `double_nan` (quiet, positive, no payload). Which NaN plain arithmetic gives when both inputs are NaN is left to the hardware. |
+
+## Scalars
+
+`stock/math/scalar/scalar.h`. Every function exists for `float` and `double`; `abs` and `sign` also take `int32_t` and `int64_t`.
+
+### Constants
+
+| Name | Value |
+| --- | --- |
+| `pi`, `tau`, `half_pi`, `quarter_pi` | pi, 2 pi, pi / 2, pi / 4 |
+| `sqrt_two`, `ln_two` | The square root of 2 and the natural logarithm of 2 |
+| `degrees_per_radian`, `radians_per_degree` | 180 / pi and pi / 180 |
+| `double_infinity`, `double_nan` | Positive infinity and the quiet NaN |
+| `double_most`, `double_least`, `double_epsilon` | The largest finite value, the smallest normal value, and the step from 1 to the next value |
+
+Each has a `float` twin: `pi_float`, `tau_float`, `float_infinity`, `float_most`, `float_epsilon` and so on.
+
+### Bits and classes
+
+| Function | Does |
+| --- | --- |
+| `float_bits`, `float_from_bits`, `double_bits`, `double_from_bits` | Read and build a value from its bit pattern. |
+| `is_nan`, `is_finite`, `is_infinite` | Classify a value. |
+| `is_negative` | True when the sign bit is set, so true for -0. |
+| `abs` | Clears the sign bit; -0 becomes +0. For whole numbers the least value wraps to itself. |
+| `sign` | -1, +1, or the value itself for a zero or NaN (so -0 stays -0). For whole numbers -1, 0 or 1. |
+| `copy_sign ( size, sign )` | The size of the first with the sign bit of the second. |
+| `sqrt` | Correctly rounded square root. |
+
+### Rounding
+
+| Function | Does |
+| --- | --- |
+| `floor`, `ceil`, `trunc` | Round down, up, or toward zero. |
+| `round` | To nearest, halves away from zero. |
+| `round_even` | To nearest, halves to the even neighbor. |
+| `fraction` | `value - floor ( value )`, always in [0, 1). |
+
+All are exact. A zero result keeps the sign of the input (`ceil ( -0.5 )` is -0). Infinities and NaN come back unchanged.
+
+### Remainders
+
+| Function | Does |
+| --- | --- |
+| `fmod ( value, divisor )` | `value - n * divisor` with `n` the quotient cut toward zero. The result has the sign of `value` and is smaller in size than `divisor`. |
+| `remainder ( value, divisor )` | The same with `n` the nearest whole number, halves to even. The result is at most half of `divisor` in size. |
+| `fmod_counted ( value, divisor, quotient )` | `fmod` that also gives the low 64 bits of the size of the quotient. |
+| `wrap ( value, least, most )` | The value moved by whole ranges into [`least`, `most`). An empty or backward range gives `least`. |
+
+`fmod` and `remainder` are exact for every input: they work on the whole-number parts of the values, so no rounding happens at all. Division by zero, an infinite `value` or a NaN give NaN. A zero result has the sign of `value`.
+
+### Order and blending
+
+| Function | Does |
+| --- | --- |
+| `min`, `max` | The smaller or larger value. When one input is NaN the other is returned. -0 orders below +0. |
+| `clamp ( value, least, most )` | `min ( max ( value, least ), most )`. NaN becomes `least`. |
+| `saturate` | `clamp ( value, 0, 1 )`. |
+| `lerp ( from, to, amount )` | `from + ( to - from ) * amount`. Exact at 0 and for equal ends; at 1 it is within one rounding of `to`. `amount` is not clamped. |
+| `inverse_lerp ( from, to, value )` | The amount that `lerp` would need to give `value`; 0 when the ends are equal. |
+| `remap ( value, from_least, from_most, to_least, to_most )` | Moves a value from one range to another. |
+| `step ( edge, value )` | 0 below the edge, 1 at or above it. |
+| `smoothstep ( least, most, value )` | 0 to 1 over the range along `3 t^2 - 2 t^3`. An empty range is a step. |
+| `radians`, `degrees` | Convert angles. |
+
+### Neighbors and exponents
+
+| Function | Does |
+| --- | --- |
+| `next_after ( from, toward )` | The next value after `from` in the direction of `toward`; `toward` itself when they are equal. |
+| `split_exponent ( value, exponent )` | Splits a value into a fraction in [0.5, 1) and a power of two: `value = fraction * 2^exponent`. Zero, infinity and NaN come back unchanged with exponent 0. |
+| `scale_exponent ( value, exponent )` | `value * 2^exponent`, rounded once, also when the result is subnormal. Overflow gives infinity. |
+
+### To whole numbers
+
+| Function | Does |
+| --- | --- |
+| `to_int32`, `to_int64`, `to_uint32`, `to_uint64` | Drop the fraction (toward zero). A value outside the range gives the nearest end of the range, and NaN gives 0. |
+| `round_to_int32`, `floor_to_int32`, `ceil_to_int32` and the `int64` forms | Round first, then convert the same safe way. |
+
+A plain cast from a float to a whole number is undefined when the value does not fit. These never are.

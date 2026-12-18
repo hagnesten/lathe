@@ -142,6 +142,12 @@
     <Filter Include="src\stock\essentials\integers">
       <UniqueIdentifier>{B730F20F-D741-0B55-ABCA-5528E97CE56F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math">
+      <UniqueIdentifier>{BDE2A647-B62B-210D-DDDA-7DED1D421798}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\math\scalar">
+      <UniqueIdentifier>{A896AC0B-3F53-A0F6-B9BC-C7AEA648E9A3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\memory">
       <UniqueIdentifier>{CC8AAA7F-90D5-82D8-B901-B814DF916255}</UniqueIdentifier>
     </Filter>
@@ -177,6 +183,12 @@
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_scalar_tests">
+      <UniqueIdentifier>{0BCBECA9-58E8-2FFC-B854-59104C6A896C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\math_tools">
+      <UniqueIdentifier>{ABE08AC7-FC2B-DBA2-5899-F6A18C790611}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
@@ -270,6 +282,9 @@
     <ClCompile Include="src\stock\essentials\check\check.cpp">
       <Filter>src\stock\essentials\check</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\scalar\scalar.cpp">
+      <Filter>src\stock\math\scalar</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\memory\allocator\allocator.cpp">
       <Filter>src\stock\memory\allocator</Filter>
     </ClCompile>
@@ -290,6 +305,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp">
+      <Filter>src\tests\math_scalar_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\math_tools\math_tools.cpp">
+      <Filter>src\tests\math_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
@@ -407,6 +428,9 @@
     <ClInclude Include="src\stock\essentials\integers\integers.h">
       <Filter>src\stock\essentials\integers</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\scalar\scalar.h">
+      <Filter>src\stock\math\scalar</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\memory\allocator\allocator.h">
       <Filter>src\stock\memory\allocator</Filter>
     </ClInclude>
@@ -430,6 +454,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h">
+      <Filter>src\tests\math_scalar_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\math_tools\math_tools.h">
+      <Filter>src\tests\math_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>

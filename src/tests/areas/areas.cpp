@@ -1,5 +1,6 @@
 #include "tests/areas/areas.h"
 #include "tests/codec_tests/codec_tests.h"
+#include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/os_tests/os_tests.h"
 #include "tests/sound_tests/sound_tests.h"
 #include "tests/stock_tests/stock_tests.h"
@@ -8,6 +9,7 @@
 void tests::areas_add ( suite& into ) {
 
 	codec_tests ( into );
+	math_scalar_tests ( into );
 	os_tests ( into );
 	sound_tests ( into );
 	stock_tests ( into );
