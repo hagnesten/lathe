@@ -243,6 +243,7 @@
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
+    <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
@@ -268,6 +269,7 @@
     <ClCompile Include="src\world\events\events.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
+    <ClCompile Include="src\world\schedule\schedule.cpp" />
     <ClCompile Include="src\world\tables\tables.cpp" />
     <ClCompile Include="src\world\types\types.cpp" />
     <ClCompile Include="src\world\world\world.cpp" />
@@ -513,6 +515,7 @@
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
+    <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
@@ -538,6 +541,7 @@
     <ClInclude Include="src\world\events\events.h" />
     <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\resources\resources.h" />
+    <ClInclude Include="src\world\schedule\schedule.h" />
     <ClInclude Include="src\world\tables\tables.h" />
     <ClInclude Include="src\world\types\types.h" />
     <ClInclude Include="src\world\world\world.h" />

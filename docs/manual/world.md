@@ -1,6 +1,6 @@
 # The world
 
-`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources and events. Systems and the schedule, snapshots and the stored forms come next.
+`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities, queries, deferred commands, resources, events, systems and the schedule. Snapshots, links and transforms, and the stored forms come next.
 
 ## Type records
 
@@ -82,6 +82,15 @@ Systems never change the shape of the world while they run. They record changes 
 A resource is one value of a `RESOURCE` type per world (`src/world/resources`): `resource_add` makes it from the type's defaults, `resource_read` reads it, and `resource_write` gives it for writing and marks it with the tick.
 
 Events (`src/world/events`) are values of `EVENT` types. Emitted through command lists, they are posted in command order into the type's queue for the next phase; `events_advance`, run at each phase boundary, makes them readable through `events_read ( world, type, count )` for one phase, then drops them.
+## Systems and the schedule
+
+A system is a function `void ( world::system_context& )` with a `system_record` (`src/world/schedule`): its name, phase, what it reads and writes (type ids of components, resources and events), names it runs `before` and `after`, its module and a `given` pointer for its own state. The reflection generator will write these records from game code.
+
+The phases are `INPUT`, `BEFORE_TICK`, `TICK`, `AFTER_TICK`, `FRAME` and `DRAW`. `schedule_build` orders each phase: the order constraints must hold; among systems free to go next, the one from the lower module goes first, then the one declared first. A constraint naming no system or one in another phase, constraints that loop, and two systems with one name are refused with the reason in `problem`.
+
+`schedule_run_phase ( schedule, world, phase, pool )` moves the world's change tick on, makes last phase's events readable, gives each system its own command list keyed by its place in the phase, and runs the systems: with a job pool, as a task graph in which a system waits only for earlier systems that write what it touches or touch what it writes, so the result is exactly the one running them one after another gives; without one, one by one. At the end of the phase every system's commands are applied together in that order: the sync point. `schedule_tick` runs the three tick phases.
+
+A test runs twelve systems over 3,000 entities for 30 ticks on eight workers and alone, and checks the two worlds hash the same.
 ## Tests
 
-`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`.
+`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`, `world_commands_apply_in_a_fixed_order`, `world_resources_and_events`, `schedule_orders_by_constraints_then_module_then_declaration`, `schedule_refuses_bad_constraints`, `schedule_applies_commands_between_phases`, `schedule_on_jobs_matches_one_by_one`.

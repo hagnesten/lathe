@@ -874,6 +874,9 @@
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\schedule_tests">
+      <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shade_checker_tests">
       <UniqueIdentifier>{8A25CE20-FF39-B0B9-3BEB-1A3FD6FB0511}</UniqueIdentifier>
     </Filter>
@@ -951,6 +954,9 @@
     </Filter>
     <Filter Include="src\world\resources">
       <UniqueIdentifier>{1B7E37F3-4708-B726-5AA2-9B71F2FC5D2E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\schedule">
+      <UniqueIdentifier>{457D7C1A-4B51-6517-0ACB-BB9D10C60848}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
@@ -1611,6 +1617,9 @@
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
+      <Filter>src\tests\schedule_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClCompile>
@@ -1685,6 +1694,9 @@
     </ClCompile>
     <ClCompile Include="src\world\resources\resources.cpp">
       <Filter>src\world\resources</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\schedule\schedule.cpp">
+      <Filter>src\world\schedule</Filter>
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
@@ -2417,6 +2429,9 @@
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
+      <Filter>src\tests\schedule_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClInclude>
@@ -2491,6 +2506,9 @@
     </ClInclude>
     <ClInclude Include="src\world\resources\resources.h">
       <Filter>src\world\resources</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\schedule\schedule.h">
+      <Filter>src\world\schedule</Filter>
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>

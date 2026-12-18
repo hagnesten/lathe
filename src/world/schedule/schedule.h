@@ -1,0 +1,81 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "world/world/world.h"
+#include "world/commands/commands.h"
+#include "jobs/pool/pool.h"
+#include "jobs/graph/graph.h"
+
+#define SCHEDULE_PHASES 6
+
+namespace world {
+
+	enum class phase : uint8_t {
+
+		INPUT,
+		BEFORE_TICK,
+		TICK,
+		AFTER_TICK,
+		FRAME,
+		DRAW
+
+	};
+
+	struct system_context;
+
+	typedef void ( *system_run ) ( system_context& context );
+
+	struct system_record {
+
+		stock::text name;
+		phase when = phase::TICK;
+		system_run run = nullptr;
+		void* given = nullptr;
+		stock::list < int32_t > reads;
+		stock::list < int32_t > writes;
+		stock::list < stock::text > before;
+		stock::list < stock::text > after;
+		int32_t module = 0;
+		int32_t declared = 0;
+
+	};
+
+	struct system_context {
+
+		world* in = nullptr;
+		command_list* commands = nullptr;
+		const system_record* record = nullptr;
+		uint32_t position = 0;
+
+	};
+
+	struct schedule {
+
+		stock::list < system_record > systems;
+		stock::list < int32_t > order [ SCHEDULE_PHASES ];
+		stock::list < command_list > lists;
+		stock::list < system_context > contexts;
+		bool built = false;
+		stock::text problem;
+
+	};
+
+	const char* phase_name ( phase which );
+
+	int32_t schedule_add ( schedule& into, const system_record& record );
+
+	int32_t schedule_find ( const schedule& of, const char* name );
+
+	bool schedule_build ( schedule& of );
+
+	bool schedule_order_phase ( schedule& of, int32_t phase_index );
+
+	bool schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on );
+
+	bool schedule_tick ( schedule& of, world& in, jobs::pool* on );
+
+	void schedule_system_job ( void* given );
+
+}

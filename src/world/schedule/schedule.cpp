@@ -1,0 +1,258 @@
+#include "world/schedule/schedule.h"
+#include "world/events/events.h"
+#include "stock/strings/writer/writer.h"
+
+const char* world::phase_name ( phase which ) {
+
+	const char* names [ SCHEDULE_PHASES ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw" };
+	int32_t at = static_cast < int32_t > ( which );
+
+	return at >= 0 && at < SCHEDULE_PHASES ? names [ at ] : "unknown";
+
+}
+
+int32_t world::schedule_add ( schedule& into, const system_record& record ) {
+
+	into.systems.push ( record );
+	into.built = false;
+
+	return into.systems.count ( ) - 1;
+
+}
+
+int32_t world::schedule_find ( const schedule& of, const char* name ) {
+
+	for ( int32_t i = 0; i < of.systems.count ( ); i++ )
+		if ( of.systems [ i ].name == ( name ? name : "" ) )
+			return i;
+
+	return -1;
+
+}
+
+bool world::schedule_build ( schedule& of ) {
+
+	of.built = false;
+	of.problem = stock::text ( );
+
+	for ( int32_t i = 0; i < of.systems.count ( ); i++ ) {
+
+		for ( int32_t j = 0; j < i; j++ ) {
+
+			if ( of.systems [ i ].name == of.systems [ j ].name ) {
+
+				stock::writer why;
+
+				why.add ( "two systems are named " ).add ( of.systems [ i ].name );
+				of.problem = stock::text ( why.get ( ) );
+
+				return false;
+
+			}
+
+		}
+
+	}
+
+	for ( int32_t p = 0; p < SCHEDULE_PHASES; p++ )
+		if ( !schedule_order_phase ( of, p ) )
+			return false;
+
+	of.lists.clear ( );
+	of.contexts.clear ( );
+	of.lists.resize ( of.systems.count ( ) );
+	of.contexts.resize ( of.systems.count ( ) );
+
+	for ( int32_t i = 0; i < of.systems.count ( ); i++ ) {
+
+		of.contexts [ i ].commands = &of.lists [ i ];
+		of.contexts [ i ].record = &of.systems [ i ];
+
+	}
+
+	of.built = true;
+
+	return true;
+
+}
+
+bool world::schedule_order_phase ( schedule& of, int32_t phase_index ) {
+
+	stock::list < int32_t > members;
+	stock::list < int32_t > needs;
+	stock::list < int32_t > edges_from;
+	stock::list < int32_t > edges_to;
+	stock::list < int32_t >& order = of.order [ phase_index ];
+
+	order.clear ( );
+
+	for ( int32_t i = 0; i < of.systems.count ( ); i++ )
+		if ( static_cast < int32_t > ( of.systems [ i ].when ) == phase_index )
+			members.push ( i );
+
+	auto fail = [ & ] ( const char* first, const char* middle, const char* second, const char* last ) {
+
+		stock::writer why;
+
+		why.add ( first ).add ( middle ).add ( second ).add ( last );
+		of.problem = stock::text ( why.get ( ) );
+
+		return false;
+
+	};
+
+	for ( int32_t m : members ) {
+
+		const system_record& one = of.systems [ m ];
+
+		for ( int32_t side = 0; side < 2; side++ ) {
+
+			const stock::list < stock::text >& names = side == 0 ? one.before : one.after;
+
+			for ( const stock::text& name : names ) {
+
+				int32_t other = schedule_find ( of, name.get ( ) );
+
+				if ( other < 0 )
+					return fail ( one.name.get ( ), " is ordered against ", name.get ( ), ", which is not a system" );
+
+				if ( of.systems [ other ].when != one.when )
+					return fail ( one.name.get ( ), " is ordered against ", name.get ( ), ", which runs in another phase" );
+
+				edges_from.push ( side == 0 ? m : other );
+				edges_to.push ( side == 0 ? other : m );
+
+			}
+
+		}
+
+	}
+
+	needs.fill ( of.systems.count ( ), 0 );
+
+	for ( int32_t e = 0; e < edges_to.count ( ); e++ )
+		needs [ edges_to [ e ] ]++;
+
+	stock::list < uint8_t > placed;
+
+	placed.fill ( of.systems.count ( ), 0 );
+
+	for ( int32_t round = 0; round < members.count ( ); round++ ) {
+
+		int32_t best = -1;
+
+		for ( int32_t m : members ) {
+
+			if ( placed [ m ] || needs [ m ] > 0 )
+				continue;
+
+			if ( best < 0 || of.systems [ m ].module < of.systems [ best ].module )
+				best = m;
+
+		}
+
+		if ( best < 0 )
+			return fail ( "the order constraints in phase ", phase_name ( static_cast < phase > ( phase_index ) ), " form a loop", "" );
+
+		placed [ best ] = 1;
+		order.push ( best );
+
+		for ( int32_t e = 0; e < edges_from.count ( ); e++ )
+			if ( edges_from [ e ] == best )
+				needs [ edges_to [ e ] ]--;
+
+	}
+
+	return true;
+
+}
+
+bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on ) {
+
+	if ( !of.built && !schedule_build ( of ) )
+		return false;
+
+	const stock::list < int32_t >& order = of.order [ static_cast < int32_t > ( which ) ];
+
+	in.tick++;
+	events_advance ( in );
+
+	for ( int32_t k = 0; k < order.count ( ); k++ ) {
+
+		system_context& context = of.contexts [ order [ k ] ];
+
+		context.in = &in;
+		context.position = static_cast < uint32_t > ( k );
+		commands_at ( *context.commands, context.position, 0, 0 );
+
+	}
+
+	if ( on && on->running ( ) && order.count ( ) > 1 ) {
+
+		jobs::graph tasks;
+		stock::list < uint32_t > reads;
+		stock::list < uint32_t > writes;
+
+		for ( int32_t s : order ) {
+
+			const system_record& one = of.systems [ s ];
+
+			reads.clear ( );
+			writes.clear ( );
+
+			for ( int32_t type : one.reads )
+				reads.push ( static_cast < uint32_t > ( type ) );
+
+			for ( int32_t type : one.writes )
+				writes.push ( static_cast < uint32_t > ( type ) );
+
+			tasks.add ( schedule_system_job, &of.contexts [ s ], reads.data ( ), reads.count ( ), writes.data ( ), writes.count ( ) );
+
+		}
+
+		if ( !tasks.run ( *on ) )
+			return false;
+
+	} else {
+
+		for ( int32_t s : order )
+			schedule_system_job ( &of.contexts [ s ] );
+
+	}
+
+	command_list* lists [ 256 ] = { };
+	int32_t count = 0;
+
+	for ( int32_t s : order ) {
+
+		if ( count == 256 ) {
+
+			commands_apply ( in, lists, count );
+			count = 0;
+
+		}
+
+		lists [ count++ ] = &of.lists [ s ];
+
+	}
+
+	commands_apply ( in, lists, count );
+
+	return true;
+
+}
+
+bool world::schedule_tick ( schedule& of, world& in, jobs::pool* on ) {
+
+	return schedule_run_phase ( of, in, phase::BEFORE_TICK, on ) && schedule_run_phase ( of, in, phase::TICK, on ) && schedule_run_phase ( of, in, phase::AFTER_TICK, on );
+
+}
+
+void world::schedule_system_job ( void* given ) {
+
+	system_context* context = static_cast < system_context* > ( given );
+
+	if ( context->record && context->record->run )
+		context->record->run ( *context );
+
+}
