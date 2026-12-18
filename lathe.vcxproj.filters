@@ -43,6 +43,9 @@
     <Filter Include="src\code\reflect\constants">
       <UniqueIdentifier>{86FE3FCD-B6BD-F2CF-A369-B5E9C0DB8C15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\reflect\declarations">
+      <UniqueIdentifier>{817C650F-1A33-48AC-DF65-254C88ADA9D2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\reflect\problems">
       <UniqueIdentifier>{4DA9BF8F-64E2-2279-7D8B-33052AD22A50}</UniqueIdentifier>
     </Filter>
@@ -787,6 +790,9 @@
     <Filter Include="src\tests\containers_tests">
       <UniqueIdentifier>{89C965EC-1935-931A-F5FD-1725A221A05E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\declarations_tests">
+      <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ember_tests">
       <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
     </Filter>
@@ -1034,6 +1040,9 @@
     </ClCompile>
     <ClCompile Include="src\code\reflect\constants\constants.cpp">
       <Filter>src\code\reflect\constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\declarations\declarations.cpp">
+      <Filter>src\code\reflect\declarations</Filter>
     </ClCompile>
     <ClCompile Include="src\code\reflect\problems\problems.cpp">
       <Filter>src\code\reflect\problems</Filter>
@@ -1572,6 +1581,9 @@
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp">
       <Filter>src\tests\containers_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
+      <Filter>src\tests\declarations_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
       <Filter>src\tests\ember_tests</Filter>
     </ClCompile>
@@ -1813,6 +1825,9 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\constants\constants.h">
       <Filter>src\code\reflect\constants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\declarations\declarations.h">
+      <Filter>src\code\reflect\declarations</Filter>
     </ClInclude>
     <ClInclude Include="src\code\reflect\problems\problems.h">
       <Filter>src\code\reflect\problems</Filter>
@@ -2422,6 +2437,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\containers_tests\containers_tests.h">
       <Filter>src\tests\containers_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
+      <Filter>src\tests\declarations_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ember_tests\ember_tests.h">
       <Filter>src\tests\ember_tests</Filter>

@@ -1,6 +1,6 @@
 # Reflection reader
 
-`src/code/reflect` reads game code's C++ source to learn its components, systems and actions. It is not a compiler: it reads declarations and skips function bodies. This page covers the parts that exist: tokens, preprocessor lines and constant expressions.
+`src/code/reflect` reads game code's C++ source to learn its components, systems and actions. It is not a compiler: it reads declarations and skips function bodies. This page covers the parts that exist: tokens, preprocessor lines, constant expressions and declarations.
 
 ## Tokens
 
@@ -35,6 +35,21 @@ Conditions see the file's own object-like macros and a fixed set of known macros
 
 `src/code/reflect/constants` evaluates integer constant expressions in 64 bits with C++ precedence: unary `+ - ~ !`, `* / %`, `+ -`, shifts, comparisons, `& ^ |`, `&& ||`, `?:` and parentheses. Overflow, division by zero and shifts out of range are reported as problems rather than wrapping. The same evaluator will compute enum values, array bounds and `constexpr` integers in the declaration reader.
 
+## Declarations
+
+`code::declare_read ( file, unit, report )` (`src/code/reflect/declarations`) reads the declarations in a file's taken tokens into a `declared_unit`: a list of `declaration`s and one pool of `type_ref`s they point into.
+
+| Read | Kept |
+| --- | --- |
+| Namespaces, nested, inline and anonymous | Each declaration's `space`, such as `outer::inner` |
+| `[[lathe::name ( ... )]]` attributes | Name and arguments: a word, a decoded string or a number, each optionally with values in parentheses, as in `before ( spawn )`. Attributes from other namespaces are skipped |
+| Structs and classes | Name (nested ones as `outer::inner`), attributes, whether they have bases, virtual functions or member functions, and every data member: its type, array size (a constant expression, worked out), default as written, static or bit field, and its own attributes. Several members in one declaration each count. Constructors, destructors, operators and member functions are skipped |
+| Enums, scoped or not | Name, underlying type and each enumerator's value, counted on from the last and worked out from constant expressions that may name earlier enumerators |
+| Functions with `lathe` attributes | Return type, name and parameters |
+| Types | A tree: the name as written (qualified, or words such as `unsigned int` joined), `const`, reference and pointer, and template arguments, which may be types or numbers; `>>` closes two lists |
+
+Templates, `using`, `typedef`, `static_assert`, `friend`, `extern "C"` blocks, access labels, function bodies and initializers are skipped as balanced groups, so the reader follows any C++ it is given without understanding it. An array size or enumerator it cannot work out, a struct, namespace, parameter list or attribute list never closed and too deep a nesting are reported with file, line and column, and `declare_read` returns false. Every step moves forward, so any input, random tokens included, ends.
+
 ## Not yet
 
-The declaration reader, the model and its checks, field layout and the generated code are still to come.
+The model and its checks, field layout and the generated code are still to come.
