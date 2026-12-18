@@ -286,7 +286,7 @@ void graphics::shape_instance_fill ( const shape& one, shape_instance& into ) {
 
 }
 
-bool graphics::shapes_draw ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height ) {
+bool graphics::shapes_prepare ( shape_drawer& drawer ) {
 
 	shapes_sort ( drawer );
 
@@ -301,8 +301,19 @@ bool graphics::shapes_draw ( shape_drawer& drawer, gpu::commands list, const flo
 	if ( !into )
 		return false;
 
+	drawer.offset = offset;
+
 	for ( int32_t i = 0; i < count; i++ )
 		shape_instance_fill ( drawer.requests [ drawer.sorted [ i ] ], *reinterpret_cast < shape_instance* > ( into + static_cast < int64_t > ( i ) * SHAPE_INSTANCE_BYTES ) );
+
+	return true;
+
+}
+
+bool graphics::shapes_draw_span ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height, int32_t first, int32_t count ) {
+
+	if ( count <= 0 )
+		return true;
 
 	float constants [ SHAPE_DRAW_DATA / 4 ] = { };
 
@@ -313,6 +324,12 @@ bool graphics::shapes_draw ( shape_drawer& drawer, gpu::commands list, const flo
 	constants [ 17 ] = pixel_height;
 	drawer.draws++;
 
-	return gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, SHAPE_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset ) && gpu::draw ( list, 4, count );
+	return gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, constants, SHAPE_DRAW_DATA ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset ) && gpu::draw ( list, 4, count, 0, first );
+
+}
+
+bool graphics::shapes_draw ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height ) {
+
+	return shapes_prepare ( drawer ) && shapes_draw_span ( drawer, list, camera, pixel_width, pixel_height, 0, drawer.sorted.count ( ) );
 
 }

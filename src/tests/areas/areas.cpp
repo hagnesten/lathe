@@ -1,5 +1,6 @@
 #include "tests/areas/areas.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/canvas_tests/canvas_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
@@ -40,6 +41,7 @@
 void tests::areas_add ( suite& into ) {
 
 	build_tests ( into );
+	canvas_tests ( into );
 	codec_tests ( into );
 	files_tests ( into );
 	font_file_tests ( into );

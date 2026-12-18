@@ -338,6 +338,38 @@ void graphics::sprites_fill_range ( sprite_drawer& drawer, const sprite_batch& b
 
 bool graphics::sprites_draw ( sprite_drawer& drawer, gpu::commands list, const float* camera ) {
 
+	return sprites_prepare ( drawer ) && sprites_draw_span ( drawer, list, camera, 0, drawer.sorted.count ( ) );
+
+}
+
+bool graphics::sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count ) {
+
+	if ( count <= 0 )
+		return true;
+
+	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, drawer.offset );
+
+	for ( const sprite_batch& batch : drawer.batches ) {
+
+		int32_t low = stock::max ( batch.first, first );
+		int32_t high = stock::min ( batch.first + batch.count, first + count );
+
+		if ( low >= high )
+			continue;
+
+		gpu::bind_set set = sprites_page_set ( drawer, batch.page );
+
+		fine = fine && set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, high - low, 0, low );
+		drawer.draws++;
+
+	}
+
+	return fine;
+
+}
+
+bool graphics::sprites_prepare ( sprite_drawer& drawer ) {
+
 	sprites_sort ( drawer );
 
 	int32_t count = drawer.sorted.count ( );
@@ -350,6 +382,8 @@ bool graphics::sprites_draw ( sprite_drawer& drawer, gpu::commands list, const f
 
 	if ( !into )
 		return false;
+
+	drawer.offset = offset;
 
 	for ( sprite_batch& batch : drawer.batches ) {
 
@@ -374,18 +408,7 @@ bool graphics::sprites_draw ( sprite_drawer& drawer, gpu::commands list, const f
 
 	}
 
-	bool fine = gpu::pipeline_set ( list, drawer.pipeline ) && gpu::draw_data ( list, camera, 64 ) && gpu::vertices_set ( list, 0, drawer.instances.buffer, offset );
-
-	for ( const sprite_batch& batch : drawer.batches ) {
-
-		gpu::bind_set set = sprites_page_set ( drawer, batch.page );
-
-		fine = fine && set.value && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 4, batch.count, 0, batch.first );
-		drawer.draws++;
-
-	}
-
-	return fine;
+	return true;
 
 }
 

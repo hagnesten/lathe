@@ -92,7 +92,8 @@ Lathe is built in stages. Each stage ends with a working engine and a sample gam
 | Shapes: filled and stroked paths, texture fills | Not started |
 | Glyphs: atlas upload and coverage text | Done |
 | Glyphs: distance-field text for scaled and 3D text | Not started |
-| Canvas: immediate drawing over the drawers | Not started |
+| Canvas: immediate drawing over the drawers, box clips, transforms | Done |
+| Canvas: clips of any shape through the stencil | Not started |
 | `lathe --capture` | Not started |
 
 ## Stage 1: text

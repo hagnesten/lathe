@@ -84,6 +84,7 @@ namespace graphics {
 		gpu::bind_layout layouts [ 4 ];
 		gpu::pipeline pipeline;
 		instance_memory instances;
+		int64_t offset = 0;
 		stock::list < shape > requests;
 		stock::list < uint64_t > keys;
 		stock::list < int32_t > sorted;
@@ -112,5 +113,9 @@ namespace graphics {
 	void shape_instance_fill ( const shape& one, shape_instance& into );
 
 	bool shapes_draw ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height );
+
+	bool shapes_prepare ( shape_drawer& drawer );
+
+	bool shapes_draw_span ( shape_drawer& drawer, gpu::commands list, const float* camera, float pixel_width, float pixel_height, int32_t first, int32_t count );
 
 }

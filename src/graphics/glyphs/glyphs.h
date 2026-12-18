@@ -34,6 +34,10 @@ namespace graphics {
 
 	bool glyphs_draw ( glyph_drawer& drawer, gpu::commands list, const float* camera );
 
+	bool glyphs_prepare ( glyph_drawer& drawer );
+
+	bool glyphs_draw_span ( glyph_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count );
+
 	void glyphs_clear ( glyph_drawer& drawer );
 
 }

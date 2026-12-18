@@ -159,6 +159,18 @@ bool graphics::glyphs_draw ( glyph_drawer& drawer, gpu::commands list, const flo
 
 }
 
+bool graphics::glyphs_prepare ( glyph_drawer& drawer ) {
+
+	return sprites_prepare ( drawer.sprites );
+
+}
+
+bool graphics::glyphs_draw_span ( glyph_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count ) {
+
+	return sprites_draw_span ( drawer.sprites, list, camera, first, count );
+
+}
+
 void graphics::glyphs_clear ( glyph_drawer& drawer ) {
 
 	sprites_clear ( drawer.sprites );

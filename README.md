@@ -16,8 +16,8 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Fonts, images (BMP, TGA), sound mixer | Working, tested |
 | GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
 | Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
-| Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer | Working, tested |
-| The canvas, the world, the editor | Not started |
+| Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
+| The world, live game code, the editor | Not started |
 
 ## Build
 

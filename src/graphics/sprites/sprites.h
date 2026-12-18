@@ -79,6 +79,7 @@ namespace graphics {
 		int32_t filter_binding = 0;
 		stock::list < sprite_page_set > pages;
 		instance_memory instances;
+		int64_t offset = 0;
 		stock::list < sprite > requests;
 		stock::list < int32_t > sorted;
 		stock::list < uint64_t > keys;
@@ -115,6 +116,10 @@ namespace graphics {
 	void sprites_fill_range ( sprite_drawer& drawer, const sprite_batch& batch, int32_t begin, int32_t end, uint8_t* into );
 
 	bool sprites_draw ( sprite_drawer& drawer, gpu::commands list, const float* camera );
+
+	bool sprites_prepare ( sprite_drawer& drawer );
+
+	bool sprites_draw_span ( sprite_drawer& drawer, gpu::commands list, const float* camera, int32_t first, int32_t count );
 
 	void sprites_camera_pixels ( int32_t width, int32_t height, bool y_down, float* camera );
 

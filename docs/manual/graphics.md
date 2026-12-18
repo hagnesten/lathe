@@ -1,6 +1,6 @@
 # Graphics
 
-`src/graphics` is the renderer. This page covers what exists: the frame graph, sprites, shapes and text. The canvas comes next; [the design](../design/graphics.md) has the whole plan.
+`src/graphics` is the renderer. This page covers what exists: the frame graph, sprites, shapes, text and the canvas over them; [the design](../design/graphics.md) has the whole plan.
 
 ## Frame graph
 
@@ -151,6 +151,38 @@ graphics::glyphs_draw ( text, list, camera );
 
 Distance-field pages for scaled and 3D text, shaping and the built-in font come later.
 
+## Canvas
+
+`src/graphics/canvas` is the immediate drawing surface for interface, debug drawing and simple games. It owns a shape drawer, a sprite drawer and a glyph drawer for one target format, and draws everything given to it in the order it was given.
+
+```cpp
+graphics::canvas paint;
+
+graphics::canvas_start ( paint, device, gpu::format::RGBA8_SRGB );
+
+graphics::canvas_begin ( paint, 1920, 1080 );
+graphics::canvas_rounded ( paint, 20, 20, 300, 120, 4, panel );
+graphics::canvas_text ( paint, font, 1, 16, title, 32, 28, white );
+graphics::canvas_clip_push ( paint, 20, 60, 300, 80 );
+graphics::canvas_sprite ( paint, icons, source, 32, 70, 24, 24, nullptr );
+graphics::canvas_clip_pop ( paint );
+graphics::canvas_upload ( paint, list );
+gpu::pass_begin ( list, pass );
+graphics::canvas_draw ( paint, list );
+```
+
+| Call | Draws |
+| --- | --- |
+| `canvas_rectangle`, `canvas_rounded`, `canvas_frame` | A filled box, a rounded box, an outlined (rounded) box |
+| `canvas_circle`, `canvas_line` | A filled circle, a straight line with flat ends |
+| `canvas_shape` | Any `shape` |
+| `canvas_sprite ( paint, page, source, x, y, width, height, tint )` | A texture region at a box; `source` and `tint` may be null for the whole page and white |
+| `canvas_text ( paint, font, face_id, size, layout, x, y, color )` | Laid-out text with its top-left at (x, y) |
+| `canvas_clip_push`, `canvas_clip_pop` | Clip to a box, inside the current clip |
+| `canvas_transform_push ( paint, affine )`, `canvas_transform_pop` | Apply a 2x3 transform (a, b, c, d, e, f: x' = a x + c y + e, y' = b x + d y + f) on top of the current one |
+
+Coordinates are interface space: origin top-left, Y down, pixels. `canvas_begin` starts a frame at a size and empties everything; `canvas_upload` sends new glyphs to their pages and is recorded outside the pass; `canvas_draw` draws inside it. Each call becomes a request in its drawer, and the canvas keeps a list of items: runs of one kind of request under one clip. Drawing walks the items in order, setting the scissor and drawing that span of the drawer's instances, so a sprite drawn between two shapes stays between them while consecutive shapes still go out as one draw. Transforms move, scale and turn shapes and sprites (uniform scale), and move text, which stays on whole pixels. Clips are boxes made into scissor rectangles (a turned clip uses its bounding box); clips of other shapes come with the stencil.
+
 ## Tests
 
 All run on the reference backend, so they need no GPU, except the ones that compare with Vulkan.
@@ -171,3 +203,5 @@ All run on the reference backend, so they need no GPU, except the ones that comp
 | `shapes_match_vulkan` | The same shape scene on Vulkan and the reference within two steps |
 | `glyphs_draw_text_on_the_reference` | Glyph bars on exact pixels, kerning, half-covered edges from a half-pixel pen, a descender below the baseline |
 | `glyphs_match_vulkan` | The same text on Vulkan and the reference within one step |
+| `canvas_keeps_order_clips_and_transforms` | Shapes, a sprite and text keep their order; a clip cuts a box; a transform moves and halves another; six items for seven draws |
+| `canvas_matches_vulkan` | The same canvas on Vulkan and the reference within one step |
