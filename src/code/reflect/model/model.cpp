@@ -1,0 +1,731 @@
+#include "code/reflect/model/model.h"
+#include "stock/strings/writer/writer.h"
+#include "stock/essentials/basics/basics.h"
+
+bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
+
+	int32_t errors = report.errors;
+	const char* struct_words [ 5 ] = { "component", "tag", "resource", "event", "value" };
+	const char* field_words [ 7 ] = { "range", "unit", "tip", "hidden", "replicated", "saved", "was" };
+	const char* function_words [ 1 ] = { "system" };
+	const char* system_words [ 9 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw", "before", "after", "parallel" };
+	stock::list < stock::text > enums;
+	stock::list < model_kind > enum_kinds;
+
+	out = model ( );
+	out.module = stock::text ( module_name ? module_name : "module" );
+	model_builtins ( out );
+
+	auto fail = [ & ] ( const stock::text& file, int32_t line, int32_t column, const char* first, const char* second, const char* third ) {
+
+		stock::writer message;
+
+		message.add ( first ).add ( second ? second : "" ).add ( third ? third : "" );
+		report.add ( problem_level::ERROR, file.get ( ), line, column, message );
+
+	};
+
+	auto unknown = [ & ] ( const declaration& where, const declared_attribute& attribute, const char* const* known, int32_t count ) {
+
+		stock::writer message;
+		stock::text suggestion = model_suggest ( attribute.name.get ( ), known, count );
+
+		message.add ( "lathe::" ).add ( attribute.name ).add ( " is not an attribute here" );
+
+		if ( !suggestion.empty ( ) )
+			message.add ( "; did you mean lathe::" ).add ( suggestion ).letter ( '?' );
+
+		report.add ( problem_level::ERROR, where.file.get ( ), attribute.line, attribute.column, message );
+
+	};
+
+	for ( const model_source& source : sources ) {
+
+		if ( source.header )
+			out.headers.push ( source.path );
+
+		for ( const declaration& one : source.unit->declarations ) {
+
+			if ( one.kind != declared_kind::ENUM )
+				continue;
+
+			stock::writer full;
+
+			if ( !one.space.empty ( ) )
+				full.add ( one.space ).add ( "::" );
+
+			full.add ( one.name );
+
+			model_kind kind = model_kind::ENUM;
+
+			if ( !one.underlying.empty ( ) && !model_scalar ( one.underlying, kind ) )
+				kind = model_kind::ENUM;
+
+			if ( kind == model_kind::INT32 )
+				kind = model_kind::ENUM;
+
+			enums.push ( stock::text ( full.get ( ), full.size ( ) ) );
+			enum_kinds.push ( kind );
+
+		}
+
+	}
+
+	stock::list < const declaration* > structs;
+	stock::list < const model_source* > struct_sources;
+
+	for ( const model_source& source : sources ) {
+
+		for ( const declaration& one : source.unit->declarations ) {
+
+			if ( one.kind != declared_kind::STRUCT || one.attributes.empty ( ) )
+				continue;
+
+			model_type made;
+			stock::writer full;
+			bool role_given = false;
+
+			if ( !one.space.empty ( ) )
+				full.add ( one.space ).add ( "::" );
+
+			full.add ( one.name );
+			made.name = stock::text ( full.get ( ), full.size ( ) );
+			made.register_name = made.name;
+
+			for ( const declared_attribute& attribute : one.attributes ) {
+
+				bool known_role = true;
+
+				if ( attribute.name == "component" )
+					made.role = model_role::COMPONENT;
+				else if ( attribute.name == "tag" )
+					made.role = model_role::TAG;
+				else if ( attribute.name == "resource" )
+					made.role = model_role::RESOURCE;
+				else if ( attribute.name == "event" )
+					made.role = model_role::EVENT;
+				else if ( attribute.name == "value" )
+					made.role = model_role::VALUE;
+				else
+					known_role = false;
+
+				if ( !known_role ) {
+
+					unknown ( one, attribute, struct_words, 5 );
+
+					continue;
+
+				}
+
+				role_given = true;
+
+				for ( const declared_argument& argument : attribute.arguments ) {
+
+					if ( argument.name == "frame" )
+						made.frame = true;
+					else if ( argument.name == "interpolated" )
+						made.interpolated = true;
+					else
+						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " takes only frame or interpolated" );
+
+				}
+
+			}
+
+			if ( !role_given )
+				continue;
+
+			if ( !source.header )
+				fail ( one.file, one.line, one.column, made.name.get ( ), " is reflected, so it belongs in a header the generated code can include", nullptr );
+
+			if ( one.has_bases || one.has_virtual )
+				fail ( one.file, one.line, one.column, made.name.get ( ), " is stored as plain data, so it cannot have base classes or virtual functions", nullptr );
+
+			if ( made.role == model_role::TAG ) {
+
+				for ( const declared_member& member : one.members )
+					if ( !member.is_static )
+						fail ( one.file, member.line, member.column, made.name.get ( ), " is a tag and holds no data; make it a component to give it ", member.name.get ( ) );
+
+			}
+
+			out.types.push ( stock::move ( made ) );
+			structs.push ( &one );
+			struct_sources.push ( &source );
+
+		}
+
+	}
+
+	for ( int32_t s = 0; s < structs.count ( ); s++ ) {
+
+		const declaration& one = *structs [ s ];
+		const declared_unit& unit = *struct_sources [ s ]->unit;
+		stock::writer full;
+
+		if ( !one.space.empty ( ) )
+			full.add ( one.space ).add ( "::" );
+
+		full.add ( one.name );
+
+		int32_t index = model_find_type ( out, stock::text ( full.get ( ), full.size ( ) ), stock::text ( ) );
+
+		if ( index == MODEL_NONE || out.types [ index ].role == model_role::TAG )
+			continue;
+
+		for ( const declared_member& member : one.members ) {
+
+			if ( member.is_static )
+				continue;
+
+			if ( member.is_bit_field ) {
+
+				fail ( one.file, member.line, member.column, member.name.get ( ), " is a bit field, which reflected types cannot hold", nullptr );
+
+				continue;
+
+			}
+
+			model_field field;
+			const type_ref& kind = unit.types [ member.type ];
+
+			field.name = member.name;
+			field.count = member.count;
+
+			for ( const declared_attribute& attribute : member.attributes ) {
+
+				bool known = false;
+
+				for ( const char* word : field_words )
+					known = known || attribute.name == word;
+
+				if ( !known )
+					unknown ( one, attribute, field_words, 7 );
+
+				if ( attribute.name == "was" && !attribute.arguments.empty ( ) )
+					field.was = attribute.arguments [ 0 ].name;
+
+			}
+
+			if ( kind.is_pointer || kind.is_reference ) {
+
+				fail ( one.file, member.line, member.column, member.name.get ( ), " is a pointer or reference; reflected types hold plain data, use lathe::entity or a handle", nullptr );
+
+				continue;
+
+			}
+
+			if ( model_scalar ( kind.name, field.kind ) ) {
+
+				out.types [ index ].fields.push ( stock::move ( field ) );
+
+				continue;
+
+			}
+
+			if ( kind.name == "lathe::entity" ) {
+
+				field.kind = model_kind::ENTITY;
+
+			} else if ( kind.name == "lathe::text" ) {
+
+				field.kind = model_kind::TEXT;
+
+			} else if ( kind.name == "lathe::buffer" ) {
+
+				field.kind = model_kind::BUFFER;
+
+			} else {
+
+				int32_t found_enum = -1;
+
+				for ( int32_t e = 0; e < enums.count ( ); e++ ) {
+
+					stock::writer qualified;
+
+					qualified.add ( one.space ).add ( "::" ).add ( kind.name );
+
+					if ( enums [ e ] == kind.name || enums [ e ] == qualified.get ( ) )
+						found_enum = e;
+
+				}
+
+				if ( found_enum >= 0 ) {
+
+					field.kind = enum_kinds [ found_enum ];
+
+				} else {
+
+					int32_t record = model_find_type ( out, kind.name, one.space );
+
+					if ( record == MODEL_NONE ) {
+
+						fail ( one.file, member.line, member.column, member.name.get ( ), " has a type the generator does not know: ", kind.name.get ( ) );
+
+						continue;
+
+					}
+
+					if ( out.types [ record ].role == model_role::TAG ) {
+
+						fail ( one.file, member.line, member.column, member.name.get ( ), " holds a tag, which has no data", nullptr );
+
+						continue;
+
+					}
+
+					field.kind = model_kind::RECORD;
+					field.record = record;
+
+				}
+
+			}
+
+			out.types [ index ].fields.push ( stock::move ( field ) );
+
+		}
+
+	}
+
+	for ( const model_source& source : sources ) {
+
+		for ( const declaration& one : source.unit->declarations ) {
+
+			if ( one.kind != declared_kind::FUNCTION )
+				continue;
+
+			const declared_attribute* system = nullptr;
+
+			for ( const declared_attribute& attribute : one.attributes ) {
+
+				if ( attribute.name == "system" )
+					system = &attribute;
+				else
+					unknown ( one, attribute, function_words, 1 );
+
+			}
+
+			if ( !system )
+				continue;
+
+			model_system made;
+			bool phased = false;
+
+			made.name = one.name;
+			made.space = one.space;
+
+			stock::writer function;
+
+			function.add ( "::" );
+
+			if ( !one.space.empty ( ) )
+				function.add ( one.space ).add ( "::" );
+
+			function.add ( one.name );
+			made.function = stock::text ( function.get ( ), function.size ( ) );
+
+			for ( const declared_argument& argument : system->arguments ) {
+
+				model_phase when = model_phase::TICK;
+
+				if ( model_phase_named ( argument.name, when ) ) {
+
+					if ( phased )
+						fail ( one.file, system->line, system->column, made.name.get ( ), " names two phases", nullptr );
+
+					made.when = when;
+					phased = true;
+
+				} else if ( argument.name == "before" || argument.name == "after" ) {
+
+					for ( const stock::text& value : argument.values )
+						( argument.name == "before" ? made.before : made.after ).push ( value );
+
+				} else if ( argument.name == "parallel" ) {
+
+					made.parallel = true;
+
+				} else {
+
+					stock::writer message;
+					stock::text suggestion = model_suggest ( argument.name.get ( ), system_words, 9 );
+
+					message.add ( argument.name ).add ( " is not a system option" );
+
+					if ( !suggestion.empty ( ) )
+						message.add ( "; did you mean " ).add ( suggestion ).letter ( '?' );
+
+					report.add ( problem_level::ERROR, one.file.get ( ), system->line, system->column, message );
+
+				}
+
+			}
+
+			if ( !phased )
+				fail ( one.file, one.line, one.column, made.name.get ( ), " needs its phase, as in lathe::system ( tick )", nullptr );
+
+			for ( const declared_parameter& parameter : one.parameters ) {
+
+				model_parameter given;
+				const type_ref& kind = source.unit->types [ parameter.type ];
+
+				given.name = parameter.name;
+				given.type_text = model_type_text ( *source.unit, parameter.type, one.space, out );
+
+				if ( kind.name == "lathe::query" ) {
+
+					given.kind = parameter_kind::QUERY;
+
+					for ( int32_t part : kind.arguments ) {
+
+						const type_ref& term = source.unit->types [ part ];
+						int32_t type = model_find_type ( out, term.name, one.space );
+
+						if ( type == MODEL_NONE || ( out.types [ type ].role != model_role::COMPONENT && out.types [ type ].role != model_role::TAG ) ) {
+
+							fail ( one.file, one.line, one.column, made.name.get ( ), " queries a type that is not a component: ", term.name.get ( ) );
+
+							continue;
+
+						}
+
+						if ( model_tick_phase ( made.when ) && out.types [ type ].frame )
+							fail ( one.file, one.line, one.column, made.name.get ( ), " runs on the tick and cannot see frame state: ", term.name.get ( ) );
+
+						if ( made.when == model_phase::DRAW && !term.is_const )
+							fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot write the world: ", term.name.get ( ) );
+
+						given.terms.push ( model_term { type, !term.is_const } );
+
+					}
+
+					made.queries++;
+
+				} else if ( kind.name == "lathe::commands" ) {
+
+					given.kind = parameter_kind::COMMANDS;
+
+					if ( made.when == model_phase::DRAW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot change the world", nullptr );
+
+				} else if ( ( kind.name == "lathe::events" || kind.name == "lathe::emit" ) && kind.arguments.count ( ) == 1 ) {
+
+					given.kind = kind.name == "lathe::events" ? parameter_kind::EVENTS : parameter_kind::EMIT;
+					given.type = model_find_type ( out, source.unit->types [ kind.arguments [ 0 ] ].name, one.space );
+
+					if ( given.type == MODEL_NONE || out.types [ given.type ].role != model_role::EVENT )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " reads or sends something that is not an event: ", source.unit->types [ kind.arguments [ 0 ] ].name.get ( ) );
+
+				} else {
+
+					int32_t type = model_find_type ( out, kind.name, one.space );
+
+					if ( type == MODEL_NONE || out.types [ type ].role != model_role::RESOURCE || !kind.is_reference ) {
+
+						fail ( one.file, one.line, one.column, made.name.get ( ), " takes a parameter the generator does not know: ", kind.name.get ( ) );
+
+						continue;
+
+					}
+
+					if ( model_tick_phase ( made.when ) && out.types [ type ].frame )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " runs on the tick and cannot see frame state: ", kind.name.get ( ) );
+
+					given.kind = kind.is_const ? parameter_kind::RESOURCE_READ : parameter_kind::RESOURCE_WRITE;
+					given.type = type;
+
+				}
+
+				made.parameters.push ( stock::move ( given ) );
+
+			}
+
+			out.systems.push ( stock::move ( made ) );
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < out.types.count ( ); i++ )
+		for ( int32_t j = 0; j < i; j++ )
+			if ( out.types [ i ].register_name == out.types [ j ].register_name )
+				report.add ( problem_level::ERROR, out.module.get ( ), 0, 0, stock::writer ( ).add ( "two types are named " ).add ( out.types [ i ].register_name ) );
+
+	for ( int32_t i = 0; i < out.systems.count ( ); i++ ) {
+
+		for ( int32_t j = 0; j < i; j++ )
+			if ( out.systems [ i ].name == out.systems [ j ].name )
+				report.add ( problem_level::ERROR, out.module.get ( ), 0, 0, stock::writer ( ).add ( "two systems are named " ).add ( out.systems [ i ].name ) );
+
+		for ( int32_t side = 0; side < 2; side++ ) {
+
+			const stock::list < stock::text >& names = side == 0 ? out.systems [ i ].before : out.systems [ i ].after;
+
+			for ( const stock::text& name : names ) {
+
+				bool found = false;
+
+				for ( const model_system& other : out.systems )
+					found = found || other.name == name;
+
+				if ( !found )
+					report.add ( problem_level::ERROR, out.module.get ( ), 0, 0, stock::writer ( ).add ( out.systems [ i ].name ).add ( " is ordered against " ).add ( name ).add ( ", which is not a system" ) );
+
+			}
+
+		}
+
+	}
+
+	return report.errors == errors;
+
+}
+
+void code::model_builtins ( model& into ) {
+
+	const char* values [ 6 ] = { "vector2", "vector3", "vector4", "quaternion", "vector2d", "vector3d" };
+	const int32_t counts [ 6 ] = { 2, 3, 4, 4, 2, 3 };
+	const char* parts [ 4 ] = { "x", "y", "z", "w" };
+
+	for ( int32_t v = 0; v < 6; v++ ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( values [ v ] ).get ( ) );
+		made.register_name = stock::text ( values [ v ] );
+		made.role = model_role::VALUE;
+		made.builtin = true;
+
+		for ( int32_t i = 0; i < counts [ v ]; i++ ) {
+
+			model_field field;
+
+			field.name = stock::text ( parts [ i ] );
+			field.kind = v >= 4 ? model_kind::FLOAT64 : model_kind::FLOAT32;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
+
+	}
+
+	const char* components [ 6 ] = { "position", "rotation", "scale", "position_2d", "rotation_2d", "scale_2d" };
+	const int32_t records [ 6 ] = { 5, 3, 1, 4, -1, 0 };
+
+	for ( int32_t c = 0; c < 6; c++ ) {
+
+		model_type made;
+		model_field field;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( components [ c ] ).get ( ) );
+		made.register_name = stock::text ( components [ c ] );
+		made.builtin = true;
+		field.name = stock::text ( records [ c ] < 0 ? "angle" : "value" );
+		field.kind = records [ c ] < 0 ? model_kind::FLOAT32 : model_kind::RECORD;
+		field.record = records [ c ];
+		made.fields.push ( stock::move ( field ) );
+		into.types.push ( stock::move ( made ) );
+
+	}
+
+	const char* resources [ 2 ] = { "tick", "input" };
+
+	for ( const char* name : resources ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( name ).get ( ) );
+		made.register_name = stock::text ( name );
+		made.role = model_role::RESOURCE;
+		made.builtin = true;
+		into.types.push ( stock::move ( made ) );
+
+	}
+
+}
+
+int32_t code::model_find_type ( const model& in, const stock::text& name, const stock::text& space ) {
+
+	if ( name.empty ( ) )
+		return MODEL_NONE;
+
+	stock::text bare = name.starts ( "::" ) ? name.part ( 2, name.size ( ) - 2 ) : name;
+
+	for ( int32_t i = 0; i < in.types.count ( ); i++ )
+		if ( in.types [ i ].name == bare )
+			return i;
+
+	stock::text scope = space;
+
+	while ( !scope.empty ( ) ) {
+
+		stock::writer joined;
+
+		joined.add ( scope ).add ( "::" ).add ( bare );
+
+		for ( int32_t i = 0; i < in.types.count ( ); i++ )
+			if ( in.types [ i ].name == joined.get ( ) )
+				return i;
+
+		int32_t cut = -1;
+
+		for ( int32_t i = 0; i + 1 < scope.size ( ); i++ )
+			if ( scope [ i ] == ':' && scope [ i + 1 ] == ':' )
+				cut = i;
+
+		scope = cut >= 0 ? scope.part ( 0, cut ) : stock::text ( );
+
+	}
+
+	return MODEL_NONE;
+
+}
+
+bool code::model_scalar ( const stock::text& name, model_kind& kind ) {
+
+	const char* names [ 21 ] = { "bool", "int8_t", "signed char", "char", "int16_t", "short", "int32_t", "int", "int64_t", "long long", "uint8_t", "unsigned char", "uint16_t", "unsigned short", "uint32_t", "unsigned int", "unsigned", "uint64_t", "unsigned long long", "float", "double" };
+	const model_kind kinds [ 21 ] = { model_kind::BOOLEAN, model_kind::INT8, model_kind::INT8, model_kind::INT8, model_kind::INT16, model_kind::INT16, model_kind::INT32, model_kind::INT32, model_kind::INT64, model_kind::INT64, model_kind::UINT8, model_kind::UINT8, model_kind::UINT16, model_kind::UINT16, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::UINT64, model_kind::UINT64, model_kind::FLOAT32, model_kind::FLOAT64 };
+
+	for ( int32_t i = 0; i < 21; i++ ) {
+
+		if ( name == names [ i ] ) {
+
+			kind = kinds [ i ];
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+stock::text code::model_type_text ( const declared_unit& unit, int32_t type, const stock::text& space, const model& in ) {
+
+	if ( type < 0 || type >= unit.types.count ( ) )
+		return stock::text ( );
+
+	const type_ref& one = unit.types [ type ];
+	stock::writer out;
+	int32_t found = model_find_type ( in, one.name, space );
+
+	if ( one.is_const )
+		out.add ( "const " );
+
+	if ( found != MODEL_NONE )
+		out.add ( "::" ).add ( in.types [ found ].name );
+	else
+		out.add ( one.name );
+
+	if ( !one.arguments.empty ( ) ) {
+
+		out.add ( " < " );
+
+		for ( int32_t i = 0; i < one.arguments.count ( ); i++ ) {
+
+			if ( i > 0 )
+				out.add ( ", " );
+
+			out.add ( model_type_text ( unit, one.arguments [ i ], space, in ) );
+
+		}
+
+		out.add ( " >" );
+
+	}
+
+	if ( one.is_pointer )
+		out.letter ( '*' );
+
+	if ( one.is_reference )
+		out.letter ( '&' );
+
+	return stock::text ( out.get ( ), out.size ( ) );
+
+}
+
+stock::text code::model_suggest ( const char* name, const char* const* known, int32_t count ) {
+
+	int32_t best = -1;
+	int32_t closest = 3;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t distance = model_distance ( name, known [ i ] );
+
+		if ( distance < closest ) {
+
+			closest = distance;
+			best = i;
+
+		}
+
+	}
+
+	return best >= 0 ? stock::text ( known [ best ] ) : stock::text ( );
+
+}
+
+int32_t code::model_distance ( const char* a, const char* b ) {
+
+	int32_t size_a = stock::length ( a );
+	int32_t size_b = stock::length ( b );
+
+	if ( size_a > 64 || size_b > 64 )
+		return 1000;
+
+	int32_t row [ 65 ] = { };
+
+	for ( int32_t j = 0; j <= size_b; j++ )
+		row [ j ] = j;
+
+	for ( int32_t i = 1; i <= size_a; i++ ) {
+
+		int32_t diagonal = row [ 0 ];
+
+		row [ 0 ] = i;
+
+		for ( int32_t j = 1; j <= size_b; j++ ) {
+
+			int32_t above = row [ j ];
+			int32_t cost = a [ i - 1 ] == b [ j - 1 ] ? 0 : 1;
+
+			row [ j ] = stock::min ( stock::min ( row [ j ] + 1, row [ j - 1 ] + 1 ), diagonal + cost );
+			diagonal = above;
+
+		}
+
+	}
+
+	return row [ size_b ];
+
+}
+
+bool code::model_phase_named ( const stock::text& name, model_phase& out ) {
+
+	const char* names [ 6 ] = { "input", "before_tick", "tick", "after_tick", "frame", "draw" };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		if ( name == names [ i ] ) {
+
+			out = static_cast < model_phase > ( i );
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+bool code::model_tick_phase ( model_phase which ) {
+
+	return which == model_phase::BEFORE_TICK || which == model_phase::TICK || which == model_phase::AFTER_TICK;
+
+}

@@ -1,6 +1,6 @@
-# Reflection reader
+# Reflection and the generator
 
-`src/code/reflect` reads game code's C++ source to learn its components, systems and actions. It is not a compiler: it reads declarations and skips function bodies. This page covers the parts that exist: tokens, preprocessor lines, constant expressions and declarations.
+`src/code/reflect` reads game code's C++ source to learn its components, systems and actions, checks them, and writes the code that registers them with the engine. It is not a compiler: it reads declarations and skips function bodies. This page covers tokens, preprocessor lines, constant expressions, declarations, the model with its checks, and the generated code.
 
 ## Tokens
 
@@ -50,6 +50,68 @@ Conditions see the file's own object-like macros and a fixed set of known macros
 
 Templates, `using`, `typedef`, `static_assert`, `friend`, `extern "C"` blocks, access labels, function bodies and initializers are skipped as balanced groups, so the reader follows any C++ it is given without understanding it. An array size or enumerator it cannot work out, a struct, namespace, parameter list or attribute list never closed and too deep a nesting are reported with file, line and column, and `declare_read` returns false. Every step moves forward, so any input, random tokens included, ends.
 
-## Not yet
+## The model
 
-The model and its checks, field layout and the generated code are still to come.
+`code::model_build ( name, sources, model, report )` (`src/code/reflect/model`) turns the declarations of a module's files into a `model`: its types, its systems and the headers the generated code includes. `code::gather_module ( name, paths, model, report )` (`src/code/reflect/gather`) does the same from files on disk; a path ending in `.h`, `.hpp`, `.hh` or `.hxx` is a header.
+
+Types are structs with one of these attributes:
+
+| Attribute | Means |
+| --- | --- |
+| `[[lathe::component]]` | Data on entities. `( frame )` marks frame state, which tick systems cannot see; `( interpolated )` asks for blending between ticks |
+| `[[lathe::tag]]` | A component with no data |
+| `[[lathe::resource]]` | One value per world |
+| `[[lathe::event]]` | A message read in the phase after it was sent |
+| `[[lathe::value]]` | Plain data held inside other types |
+
+Each data member becomes a field. `bool`, the sized integers and their plain spellings, `float` and `double` are numbers; `lathe::entity`, `lathe::text` and `lathe::buffer` are handles; an enum is stored as its underlying type; another reflected type, or one of the SDK's values (`lathe::vector3`, `lathe::quaternion`...), is a record. Arrays keep their size. `[[lathe::was ( old_name )]]` on a field keeps saved data and live state when a field is renamed. `range`, `unit`, `tip`, `hidden`, `replicated` and `saved` are accepted for the inspector and the network.
+
+Systems are functions with `[[lathe::system ( phase, before ( name ), after ( name ), parallel )]]`, where phase is `input`, `before_tick`, `tick`, `after_tick`, `frame` or `draw`. Each parameter says what the system touches:
+
+| Parameter | Becomes |
+| --- | --- |
+| `lathe::query < lathe::position&, const mover& >` | A query; `const` terms are read, the others written |
+| `lathe::commands` | Deferred commands |
+| `lathe::events < hit >`, `lathe::emit < hit >` | Events read or sent |
+| `const score&`, `score&` | A resource read or written |
+
+From these the schedule learns each system's reads and writes, so nothing is declared twice.
+
+The checks, each reported with file, line and column:
+
+- an unknown attribute or system option, with the closest known name (`did you mean lathe::component?`)
+- a reflected type outside a header, with base classes or virtual functions, a tag holding data, a bit field, a pointer or reference field, a field of a type the generator does not know
+- a system without a phase or with two, a parameter it does not know (a resource taken by value, events of something that is not an event, a query of something that is not a component)
+- a tick system that sees frame state, a draw system that writes or holds commands
+- two types or two systems with one name, and ordering against a system that does not exist
+
+## Generated code
+
+`code::emit_module ( model, writer )` (`src/code/reflect/emit`) writes the module's registration as one C++ file that includes `lathe.h` and the module's headers:
+
+- an id for every type and `lathe::id_of < type > ( )` returning it
+- a declaration of each system and a glue function that builds its parameters from the system's context and calls it
+- `lathe_module ( lathe::registry* )`, exported from the module, which finds the built-in types by name, registers the module's types with their fields (records before the types holding them) and then its systems with their queries, reads, writes and order
+
+Sizes, alignments and offsets come from the compiler (`sizeof`, `alignof`, `__builtin_offsetof`), so the layout the engine sees is always the one the game code was built with. The same model always writes the same text.
+
+`lathe reflect <module> <files...>` reads a module's files, prints its problems or its types and systems, and with `--out file.cpp` writes the generated code:
+
+```
+lathe reflect game game.h game.cpp --out game.generated.cpp
+```
+
+```
+game: 6 types, 3 systems
+  value game::lane_pair  2 fields
+  component game::mover  7 fields
+  tag game::frozen
+  resource game::score  1 field
+  event game::bumped  2 fields
+  component game::glow  1 field
+  system game::move_things  tick
+  system game::count_bumps  after_tick
+  system game::paint  draw
+```
+
+Tests: `generator_model_reads_a_module`, `generator_model_reports_mistakes`, `generator_suggests_close_names`, `generator_emits_registration_and_glue`, `generator_orders_records_first`.

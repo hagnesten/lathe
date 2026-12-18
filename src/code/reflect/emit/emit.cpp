@@ -1,0 +1,376 @@
+#include "code/reflect/emit/emit.h"
+
+void code::emit_module ( const model& of, stock::writer& out ) {
+
+	stock::list < int32_t > order;
+
+	emit_order ( of, order );
+	out.add ( "#include \"lathe.h\"\n" );
+
+	for ( const stock::text& header : of.headers )
+		out.add ( "#include \"" ).add ( header ).add ( "\"\n" );
+
+	out.letter ( '\n' );
+
+	for ( int32_t i = 0; i < of.types.count ( ); i++ )
+		out.add ( "int32_t lathe_type_" ).number ( i ).add ( " = -1;\n" );
+
+	out.letter ( '\n' );
+
+	for ( int32_t i = 0; i < of.types.count ( ); i++ )
+		out.add ( "template < >\nint32_t lathe::id_of < ::" ).add ( of.types [ i ].name ).add ( " > ( ) {\n\n\treturn lathe_type_" ).number ( i ).add ( ";\n\n}\n\n" );
+
+	for ( int32_t s = 0; s < of.systems.count ( ); s++ ) {
+
+		const model_system& one = of.systems [ s ];
+
+		if ( !one.space.empty ( ) )
+			out.add ( "namespace " ).add ( one.space ).add ( " {\n\n" );
+
+		out.add ( "void " ).add ( one.name ).add ( " ( " );
+
+		for ( int32_t p = 0; p < one.parameters.count ( ); p++ ) {
+
+			if ( p > 0 )
+				out.add ( ", " );
+
+			out.add ( one.parameters [ p ].type_text ).letter ( ' ' ).add ( one.parameters [ p ].name.empty ( ) ? "unnamed" : one.parameters [ p ].name.get ( ) );
+
+			if ( one.parameters [ p ].name.empty ( ) )
+				out.number ( p );
+
+		}
+
+		out.add ( one.parameters.empty ( ) ? ");\n\n" : " );\n\n" );
+
+		if ( !one.space.empty ( ) )
+			out.add ( "}\n\n" );
+
+		emit_glue ( of, s, out );
+
+	}
+
+	out.add ( "extern \"C\" __declspec ( dllexport ) int32_t lathe_module ( lathe::registry* into ) {\n\n\tconst lathe::engine* calls = into->calls;\n\tbool fine = true;\n\n" );
+
+	for ( int32_t i = 0; i < of.types.count ( ); i++ ) {
+
+		if ( !of.types [ i ].builtin )
+			continue;
+
+		out.add ( "\tlathe_type_" ).number ( i ).add ( " = calls->type_find ( into, \"" ).add ( of.types [ i ].register_name ).add ( "\" );\n" );
+
+	}
+
+	out.letter ( '\n' );
+
+	for ( int32_t index : order )
+		emit_type ( of, index, out );
+
+	for ( int32_t s = 0; s < of.systems.count ( ); s++ )
+		emit_system ( of, s, out );
+
+	out.add ( "\treturn fine ? 0 : 1;\n\n}\n" );
+
+}
+
+void code::emit_order ( const model& of, stock::list < int32_t >& out ) {
+
+	stock::list < uint8_t > placed;
+
+	out.clear ( );
+	placed.fill ( of.types.count ( ), 0 );
+
+	for ( int32_t round = 0; round < of.types.count ( ); round++ ) {
+
+		for ( int32_t i = 0; i < of.types.count ( ); i++ ) {
+
+			if ( placed [ i ] || of.types [ i ].builtin )
+				continue;
+
+			bool ready = true;
+
+			for ( const model_field& field : of.types [ i ].fields )
+				if ( field.kind == model_kind::RECORD && field.record >= 0 && !of.types [ field.record ].builtin && !placed [ field.record ] )
+					ready = false;
+
+			if ( !ready )
+				continue;
+
+			placed [ i ] = 1;
+			out.push ( i );
+
+		}
+
+	}
+
+}
+
+void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_type& one = of.types [ index ];
+
+	out.add ( "\t{\n\n" );
+
+	if ( !one.fields.empty ( ) )
+		out.add ( "\t\tlathe::field_info fields [ " ).number ( one.fields.count ( ) ).add ( " ];\n" );
+
+	if ( one.role != model_role::TAG )
+		out.add ( "\t\t::" ).add ( one.name ).add ( " defaults { };\n" );
+
+	out.add ( "\t\tlathe::type_info info;\n\n" );
+
+	for ( int32_t f = 0; f < one.fields.count ( ); f++ ) {
+
+		const model_field& field = one.fields [ f ];
+
+		out.add ( "\t\tfields [ " ).number ( f ).add ( " ].name = \"" ).add ( field.name ).add ( "\";\n" );
+		out.add ( "\t\tfields [ " ).number ( f ).add ( " ].kind = " ).add ( emit_kind_name ( field.kind ) ).add ( ";\n" );
+		out.add ( "\t\tfields [ " ).number ( f ).add ( " ].offset = static_cast < int32_t > ( __builtin_offsetof ( ::" ).add ( one.name ).add ( ", " ).add ( field.name ).add ( " ) );\n" );
+		out.add ( "\t\tfields [ " ).number ( f ).add ( " ].count = " ).number ( field.count ).add ( ";\n" );
+
+		if ( field.record >= 0 )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].record = lathe_type_" ).number ( field.record ).add ( ";\n" );
+
+		if ( !field.was.empty ( ) )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].was = \"" ).add ( field.was ).add ( "\";\n" );
+
+	}
+
+	out.add ( "\t\tinfo.name = \"" ).add ( one.register_name ).add ( "\";\n" );
+	out.add ( "\t\tinfo.size = static_cast < int32_t > ( sizeof ( ::" ).add ( one.name ).add ( " ) );\n" );
+	out.add ( "\t\tinfo.align = static_cast < int32_t > ( alignof ( ::" ).add ( one.name ).add ( " ) );\n" );
+	out.add ( "\t\tinfo.role = " ).add ( emit_role_name ( one.role ) ).add ( ";\n" );
+	out.add ( "\t\tinfo.clock = " ).add ( one.frame ? "lathe::type_clock::FRAME" : "lathe::type_clock::TICK" ).add ( ";\n" );
+	out.add ( "\t\tinfo.interpolated = " ).add ( one.interpolated ? "true" : "false" ).add ( ";\n" );
+
+	if ( !one.fields.empty ( ) )
+		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );
+
+	if ( one.role != model_role::TAG )
+		out.add ( "\t\tinfo.defaults = &defaults;\n" );
+
+	out.add ( "\t\tlathe_type_" ).number ( index ).add ( " = calls->type_add ( into, &info );\n\t\tfine = fine && lathe_type_" ).number ( index ).add ( " >= 0;\n\n\t}\n\n" );
+
+}
+
+void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_system& one = of.systems [ index ];
+	stock::list < int32_t > reads;
+	stock::list < int32_t > writes;
+	int32_t query = 0;
+
+	for ( const model_parameter& given : one.parameters ) {
+
+		if ( given.kind == parameter_kind::QUERY )
+			for ( const model_term& term : given.terms )
+				( term.write ? writes : reads ).push ( term.type );
+		else if ( given.kind == parameter_kind::RESOURCE_READ || given.kind == parameter_kind::EVENTS )
+			reads.push ( given.type );
+		else if ( given.kind == parameter_kind::RESOURCE_WRITE || given.kind == parameter_kind::EMIT )
+			writes.push ( given.type );
+
+	}
+
+	out.add ( "\t{\n\n\t\tlathe::system_info info;\n" );
+
+	for ( const model_parameter& given : one.parameters ) {
+
+		if ( given.kind != parameter_kind::QUERY || given.terms.empty ( ) )
+			continue;
+
+		out.add ( "\t\tconst int32_t query_types_" ).number ( query ).add ( " [ " ).number ( given.terms.count ( ) ).add ( " ] = { " );
+
+		for ( int32_t t = 0; t < given.terms.count ( ); t++ )
+			out.add ( t > 0 ? ", " : "" ).add ( "lathe_type_" ).number ( given.terms [ t ].type );
+
+		out.add ( " };\n\t\tconst lathe::access query_accesses_" ).number ( query ).add ( " [ " ).number ( given.terms.count ( ) ).add ( " ] = { " );
+
+		for ( int32_t t = 0; t < given.terms.count ( ); t++ )
+			out.add ( t > 0 ? ", " : "" ).add ( given.terms [ t ].write ? "lathe::access::WRITE" : "lathe::access::READ" );
+
+		out.add ( " };\n" );
+		query++;
+
+	}
+
+	if ( query > 0 )
+		out.add ( "\t\tlathe::query_info queries [ " ).number ( query ).add ( " ];\n" );
+
+	if ( !reads.empty ( ) ) {
+
+		out.add ( "\t\tconst int32_t reads [ " ).number ( reads.count ( ) ).add ( " ] = { " );
+
+		for ( int32_t i = 0; i < reads.count ( ); i++ )
+			out.add ( i > 0 ? ", " : "" ).add ( "lathe_type_" ).number ( reads [ i ] );
+
+		out.add ( " };\n" );
+
+	}
+
+	if ( !writes.empty ( ) ) {
+
+		out.add ( "\t\tconst int32_t writes [ " ).number ( writes.count ( ) ).add ( " ] = { " );
+
+		for ( int32_t i = 0; i < writes.count ( ); i++ )
+			out.add ( i > 0 ? ", " : "" ).add ( "lathe_type_" ).number ( writes [ i ] );
+
+		out.add ( " };\n" );
+
+	}
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		const stock::list < stock::text >& names = side == 0 ? one.before : one.after;
+
+		if ( names.empty ( ) )
+			continue;
+
+		out.add ( "\t\tconst char* const " ).add ( side == 0 ? "before" : "after" ).add ( " [ " ).number ( names.count ( ) ).add ( " ] = { " );
+
+		for ( int32_t i = 0; i < names.count ( ); i++ )
+			out.add ( i > 0 ? ", " : "" ).letter ( '"' ).add ( names [ i ] ).letter ( '"' );
+
+		out.add ( " };\n" );
+
+	}
+
+	out.letter ( '\n' );
+
+	for ( int32_t q = 0; q < query; q++ ) {
+
+		int32_t count = 0;
+		int32_t seen = 0;
+
+		for ( const model_parameter& given : one.parameters ) {
+
+			if ( given.kind != parameter_kind::QUERY || given.terms.empty ( ) )
+				continue;
+
+			if ( seen++ == q )
+				count = given.terms.count ( );
+
+		}
+
+		out.add ( "\t\tqueries [ " ).number ( q ).add ( " ].types = query_types_" ).number ( q ).add ( ";\n" );
+		out.add ( "\t\tqueries [ " ).number ( q ).add ( " ].accesses = query_accesses_" ).number ( q ).add ( ";\n" );
+		out.add ( "\t\tqueries [ " ).number ( q ).add ( " ].count = " ).number ( count ).add ( ";\n" );
+
+	}
+
+	out.add ( "\t\tinfo.name = \"" ).add ( one.name ).add ( "\";\n" );
+	out.add ( "\t\tinfo.when = " ).add ( emit_phase_name ( one.when ) ).add ( ";\n" );
+	out.add ( "\t\tinfo.run = lathe_glue_" ).number ( index ).add ( ";\n" );
+
+	if ( !reads.empty ( ) )
+		out.add ( "\t\tinfo.reads = reads;\n\t\tinfo.read_count = " ).number ( reads.count ( ) ).add ( ";\n" );
+
+	if ( !writes.empty ( ) )
+		out.add ( "\t\tinfo.writes = writes;\n\t\tinfo.write_count = " ).number ( writes.count ( ) ).add ( ";\n" );
+
+	if ( !one.before.empty ( ) )
+		out.add ( "\t\tinfo.before = before;\n\t\tinfo.before_count = " ).number ( one.before.count ( ) ).add ( ";\n" );
+
+	if ( !one.after.empty ( ) )
+		out.add ( "\t\tinfo.after = after;\n\t\tinfo.after_count = " ).number ( one.after.count ( ) ).add ( ";\n" );
+
+	if ( query > 0 )
+		out.add ( "\t\tinfo.queries = queries;\n\t\tinfo.query_count = " ).number ( query ).add ( ";\n" );
+
+	out.add ( "\t\tfine = fine && calls->system_add ( into, &info ) >= 0;\n\n\t}\n\n" );
+
+}
+
+void code::emit_glue ( const model& of, int32_t index, stock::writer& out ) {
+
+	const model_system& one = of.systems [ index ];
+	int32_t query = 0;
+
+	bool parts = false;
+
+	out.add ( "void lathe_glue_" ).number ( index ).add ( " ( lathe::context& at ) {\n\n" );
+
+	for ( int32_t p = 0; p < one.parameters.count ( ); p++ ) {
+
+		const model_parameter& given = one.parameters [ p ];
+
+		if ( given.kind == parameter_kind::RESOURCE_READ || given.kind == parameter_kind::RESOURCE_WRITE )
+			continue;
+
+		out.letter ( '\t' ).add ( emit_bare ( given.type_text ) ).add ( " part_" ).number ( p ).add ( ";\n" );
+		parts = true;
+
+	}
+
+	if ( parts )
+		out.letter ( '\n' );
+
+	for ( int32_t p = 0; p < one.parameters.count ( ); p++ ) {
+
+		const model_parameter& given = one.parameters [ p ];
+
+		if ( given.kind == parameter_kind::RESOURCE_READ || given.kind == parameter_kind::RESOURCE_WRITE )
+			continue;
+
+		out.add ( "\tpart_" ).number ( p ).add ( ".at = &at;\n" );
+
+		if ( given.kind == parameter_kind::QUERY )
+			out.add ( "\tpart_" ).number ( p ).add ( ".index = " ).number ( query++ ).add ( ";\n" );
+
+	}
+
+	out.add ( "\t" ).add ( one.function ).add ( " ( " );
+
+	for ( int32_t p = 0; p < one.parameters.count ( ); p++ ) {
+
+		const model_parameter& given = one.parameters [ p ];
+
+		if ( p > 0 )
+			out.add ( ", " );
+
+		if ( given.kind == parameter_kind::RESOURCE_READ || given.kind == parameter_kind::RESOURCE_WRITE )
+			out.add ( "lathe::resource < ::" ).add ( of.types [ given.type ].name ).add ( " > ( at, " ).add ( given.kind == parameter_kind::RESOURCE_WRITE ? "true" : "false" ).add ( " )" );
+		else
+			out.add ( "part_" ).number ( p );
+
+	}
+
+	out.add ( one.parameters.empty ( ) ? ");\n\n}\n\n" : " );\n\n}\n\n" );
+
+}
+
+stock::text code::emit_bare ( const stock::text& type_text ) {
+
+	int32_t first = type_text.starts ( "const " ) ? 6 : 0;
+	int32_t last = type_text.size ( );
+
+	while ( last > first && ( type_text [ last - 1 ] == '&' || type_text [ last - 1 ] == ' ' ) )
+		last--;
+
+	return type_text.part ( first, last - first );
+
+}
+
+const char* code::emit_kind_name ( model_kind kind ) {
+
+	const char* names [ 17 ] = { "lathe::field_kind::BOOLEAN", "lathe::field_kind::INT8", "lathe::field_kind::INT16", "lathe::field_kind::INT32", "lathe::field_kind::INT64", "lathe::field_kind::UINT8", "lathe::field_kind::UINT16", "lathe::field_kind::UINT32", "lathe::field_kind::UINT64", "lathe::field_kind::FLOAT32", "lathe::field_kind::FLOAT64", "lathe::field_kind::ENTITY", "lathe::field_kind::TEXT", "lathe::field_kind::BUFFER", "lathe::field_kind::ASSET", "lathe::field_kind::ENUM", "lathe::field_kind::RECORD" };
+
+	return names [ static_cast < int32_t > ( kind ) % 17 ];
+
+}
+
+const char* code::emit_role_name ( model_role role ) {
+
+	const char* names [ 5 ] = { "lathe::type_role::COMPONENT", "lathe::type_role::TAG", "lathe::type_role::RESOURCE", "lathe::type_role::EVENT", "lathe::type_role::VALUE" };
+
+	return names [ static_cast < int32_t > ( role ) % 5 ];
+
+}
+
+const char* code::emit_phase_name ( model_phase when ) {
+
+	const char* names [ 6 ] = { "lathe::phase::INPUT", "lathe::phase::BEFORE_TICK", "lathe::phase::TICK", "lathe::phase::AFTER_TICK", "lathe::phase::FRAME", "lathe::phase::DRAW" };
+
+	return names [ static_cast < int32_t > ( when ) % 6 ];
+
+}

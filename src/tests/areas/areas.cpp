@@ -9,6 +9,7 @@
 #include "tests/ember_tests/ember_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
+#include "tests/generator_tests/generator_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "tests/gpu_drawing_tests/gpu_drawing_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
@@ -71,6 +72,7 @@ void tests::areas_add ( suite& into ) {
 	ember_tests ( into );
 	files_tests ( into );
 	font_file_tests ( into );
+	generator_tests ( into );
 	gpu_tests ( into );
 	gpu_drawing_tests ( into );
 	gpu_reference_tests ( into );

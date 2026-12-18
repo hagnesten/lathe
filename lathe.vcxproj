@@ -37,6 +37,9 @@
     <ClCompile Include="src\code\loader\host\host.cpp" />
     <ClCompile Include="src\code\reflect\constants\constants.cpp" />
     <ClCompile Include="src\code\reflect\declarations\declarations.cpp" />
+    <ClCompile Include="src\code\reflect\emit\emit.cpp" />
+    <ClCompile Include="src\code\reflect\gather\gather.cpp" />
+    <ClCompile Include="src\code\reflect\model\model.cpp" />
     <ClCompile Include="src\code\reflect\problems\problems.cpp" />
     <ClCompile Include="src\code\reflect\source\source.cpp" />
     <ClCompile Include="src\code\reflect\tokens\tokens.cpp" />
@@ -134,6 +137,7 @@
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
     <ClCompile Include="src\program\play\play.cpp" />
+    <ClCompile Include="src\program\reflecting\reflecting.cpp" />
     <ClCompile Include="src\program\shading\shading.cpp" />
     <ClCompile Include="src\program\triangle\triangle.cpp" />
     <ClCompile Include="src\shade\calls\calls.cpp" />
@@ -220,6 +224,7 @@
     <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
+    <ClCompile Include="src\tests\generator_tests\generator_tests.cpp" />
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp" />
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
@@ -303,6 +308,9 @@
     <ClInclude Include="src\code\loader\host\host.h" />
     <ClInclude Include="src\code\reflect\constants\constants.h" />
     <ClInclude Include="src\code\reflect\declarations\declarations.h" />
+    <ClInclude Include="src\code\reflect\emit\emit.h" />
+    <ClInclude Include="src\code\reflect\gather\gather.h" />
+    <ClInclude Include="src\code\reflect\model\model.h" />
     <ClInclude Include="src\code\reflect\problems\problems.h" />
     <ClInclude Include="src\code\reflect\source\source.h" />
     <ClInclude Include="src\code\reflect\tokens\tokens.h" />
@@ -412,6 +420,7 @@
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\measure\measure.h" />
     <ClInclude Include="src\program\play\play.h" />
+    <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\shading\shading.h" />
     <ClInclude Include="src\program\triangle\triangle.h" />
     <ClInclude Include="src\program\version\version.h" />
@@ -510,6 +519,7 @@
     <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
+    <ClInclude Include="src\tests\generator_tests\generator_tests.h" />
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h" />
     <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />

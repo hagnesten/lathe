@@ -58,6 +58,15 @@
     <Filter Include="src\code\reflect\declarations">
       <UniqueIdentifier>{817C650F-1A33-48AC-DF65-254C88ADA9D2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\reflect\emit">
+      <UniqueIdentifier>{EE487633-74D4-803B-730A-736113B8EED0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\reflect\gather">
+      <UniqueIdentifier>{9921A6A9-0C0E-A420-6424-E6E15F0CA8B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\reflect\model">
+      <UniqueIdentifier>{F02D4714-E82F-6F11-4AE0-BB737232A71F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\reflect\problems">
       <UniqueIdentifier>{4DA9BF8F-64E2-2279-7D8B-33052AD22A50}</UniqueIdentifier>
     </Filter>
@@ -463,6 +472,9 @@
     <Filter Include="src\program\play">
       <UniqueIdentifier>{535959D1-CFD7-DC0A-4DED-0BD79985091B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\reflecting">
+      <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\shading">
       <UniqueIdentifier>{09B90F2A-8B90-639D-2F19-C9FE4F7BDD6D}</UniqueIdentifier>
     </Filter>
@@ -814,6 +826,9 @@
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\generator_tests">
+      <UniqueIdentifier>{F5F9285E-3DBF-17E1-DF92-DBED25BD93E5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\gpu_drawing_tests">
       <UniqueIdentifier>{762435B3-AC0E-8C3D-8ED0-6D5C13363DF6}</UniqueIdentifier>
     </Filter>
@@ -1061,6 +1076,15 @@
     </ClCompile>
     <ClCompile Include="src\code\reflect\declarations\declarations.cpp">
       <Filter>src\code\reflect\declarations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\emit\emit.cpp">
+      <Filter>src\code\reflect\emit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\gather\gather.cpp">
+      <Filter>src\code\reflect\gather</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\reflect\model\model.cpp">
+      <Filter>src\code\reflect\model</Filter>
     </ClCompile>
     <ClCompile Include="src\code\reflect\problems\problems.cpp">
       <Filter>src\code\reflect\problems</Filter>
@@ -1353,6 +1377,9 @@
     <ClCompile Include="src\program\play\play.cpp">
       <Filter>src\program\play</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\reflecting\reflecting.cpp">
+      <Filter>src\program\reflecting</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\shading\shading.cpp">
       <Filter>src\program\shading</Filter>
     </ClCompile>
@@ -1611,6 +1638,9 @@
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\generator_tests\generator_tests.cpp">
+      <Filter>src\tests\generator_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.cpp">
       <Filter>src\tests\gpu_drawing_tests</Filter>
     </ClCompile>
@@ -1855,6 +1885,15 @@
     </ClInclude>
     <ClInclude Include="src\code\reflect\declarations\declarations.h">
       <Filter>src\code\reflect\declarations</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\emit\emit.h">
+      <Filter>src\code\reflect\emit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\gather\gather.h">
+      <Filter>src\code\reflect\gather</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\reflect\model\model.h">
+      <Filter>src\code\reflect\model</Filter>
     </ClInclude>
     <ClInclude Include="src\code\reflect\problems\problems.h">
       <Filter>src\code\reflect\problems</Filter>
@@ -2183,6 +2222,9 @@
     <ClInclude Include="src\program\play\play.h">
       <Filter>src\program\play</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\reflecting\reflecting.h">
+      <Filter>src\program\reflecting</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\shading\shading.h">
       <Filter>src\program\shading</Filter>
     </ClInclude>
@@ -2476,6 +2518,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\generator_tests\generator_tests.h">
+      <Filter>src\tests\generator_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\gpu_drawing_tests\gpu_drawing_tests.h">
       <Filter>src\tests\gpu_drawing_tests</Filter>

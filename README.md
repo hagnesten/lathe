@@ -20,7 +20,9 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
 | Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
 | Ember, the first sample game, written directly against the engine | Playable, tested |
-| The world, live game code, the editor | Not started |
+| The world: entities in chunks, queries, the schedule on jobs, snapshots, replays | Working, tested |
+| Reflection: reading game code, checking it, writing its registration | Working, tested |
+| Live game code, the editor | Not started |
 
 ## Build
 
@@ -43,11 +45,12 @@ lathe --triangle
 lathe --capture shot.png
 lathe --play ember
 lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
+lathe reflect game game.h game.cpp --out game.generated.cpp
 lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `doctor` checks the tools that build game code.
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `doctor` checks the tools that build game code.
 
 ## Ember
 
@@ -80,5 +83,5 @@ The first sample game, written directly against the engine: gather sparks to kee
 - [docs/manual/samples.md](docs/manual/samples.md): the sample games, starting with Ember.
 - [docs/manual/world.md](docs/manual/world.md): the world that holds all game state.
 - [docs/manual/build.md](docs/manual/build.md): building game code.
-- [docs/manual/reflect.md](docs/manual/reflect.md): reading game code's declarations.
+- [docs/manual/reflect.md](docs/manual/reflect.md): reading game code, checking it and generating its registration.
 - [docs/manual/sdk.md](docs/manual/sdk.md): the header game code includes, and how modules register.
