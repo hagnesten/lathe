@@ -141,6 +141,13 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 	shape.focusable = frames <= 0;
 	shape.behind = frames > 0;
 
+	if ( frames <= 0 ) {
+
+		state.play.aloud = true;
+		play::hearing_aloud ( state.play.hearing );
+
+	}
+
 	os::window* shown = os::window_open ( shape );
 	os::window_native native = os::window_native_handle ( shown );
 	gpu::surface_desc surface_wanted;

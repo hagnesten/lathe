@@ -18,6 +18,7 @@
 #define TYPES_POST_TONE_FILMIC 2u
 #define TYPES_SKY_3D_SIZE 72
 #define TYPES_SPRITE_3D_SIZE 56
+#define TYPES_SOUND_3D_SIZE 32
 #define TYPES_SPRITE_FLAT 0u
 #define TYPES_SPRITE_CAMERA 1u
 #define TYPES_SPRITE_UPRIGHT 2u
@@ -133,6 +134,7 @@ namespace world {
 		int32_t post_3d = TYPES_NONE;
 		int32_t sky_3d = TYPES_NONE;
 		int32_t sprite_3d = TYPES_NONE;
+		int32_t sound_3d = TYPES_NONE;
 
 	};
 

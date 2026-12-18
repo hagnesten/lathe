@@ -63,6 +63,24 @@ A `sprite_3d` puts a picture in the 3D scene as a card, lit by the same sun, lam
 
 Cards are drawn with the depth buffer like solids, so they sort with them correctly, and both sides show. glTF materials with `alphaMode` `MASK` cut away the same way, at their `alphaCutoff`. Pictures are read once per path and shared by every card that names them.
 
+### Sound in 3D
+
+A `sound_3d` plays a WAV file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `clip` | empty | a WAV file in the game's folder: 16 or 24-bit or float, any rate (the mixer resamples it), with its loop points if it has a `smpl` chunk |
+| `volume` | 1 | how loud, before distance |
+| `pitch` | 1 | playback speed, so 2 is an octave up |
+| `near` | 1 | within this many meters it plays at full volume |
+| `far` | 40 | beyond this it is silent |
+| `loop` | on | plays again from the start (or the file's loop points) when it ends |
+| `playing` | on | off stops it; turning it on again starts it over |
+
+Past `near`, a sound falls off as one over distance, as real sounds do, and over the last fifth of the way to `far` it fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the camera's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
+
+Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), 64 real voices out of 256 with the quietest made silent first, into the system's sound device at its own rate and channels. The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
+
 ### Sky
 
 Add a `sky_3d` to any entity to put a sky behind the scene in place of the camera's background color; with several, the one with the smallest stable id is used.

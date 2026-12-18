@@ -1,4 +1,5 @@
 #include "workshop/playing/playing.h"
+#include "workshop/browsing/browsing.h"
 #include "world/lines/lines.h"
 #include "play/picture/picture.h"
 #include "play/recording/recording.h"
@@ -231,6 +232,8 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 }
 
 bool workshop::playing_start ( action_context& at, const action_values& given, action_result& out ) {
+
+	at.play->hearing.root = at.game ? browsing_root ( *at.game ) : stock::text ( );
 
 	if ( !play::play_start ( *at.play, *at.doc->in, *at.modules ) ) {
 

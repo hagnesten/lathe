@@ -793,6 +793,9 @@
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\hearing">
+      <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
     </Filter>
@@ -1266,6 +1269,9 @@
     </Filter>
     <Filter Include="src\tests\gui_tests">
       <UniqueIdentifier>{BCCBF095-190C-8F2E-642D-A5F6BE187C89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\hearing_tests">
+      <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
@@ -2241,6 +2247,9 @@
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\hearing\hearing.cpp">
+      <Filter>src\play\hearing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
     </ClCompile>
@@ -2615,6 +2624,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
       <Filter>src\tests\gui_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
+      <Filter>src\tests\hearing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
@@ -3635,6 +3647,9 @@
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\hearing\hearing.h">
+      <Filter>src\play\hearing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
     </ClInclude>
@@ -4045,6 +4060,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\gui_tests\gui_tests.h">
       <Filter>src\tests\gui_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
+      <Filter>src\tests\hearing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>

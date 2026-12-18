@@ -833,6 +833,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		made.ui.clipboard.read = editing_clipboard_read;
 		made.ui.clipboard.write = editing_clipboard_write;
 		made.ui.clipboard.given = shown;
+		made.play.aloud = true;
 
 	}
 	gpu::surface_desc surface_wanted;

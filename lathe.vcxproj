@@ -224,6 +224,7 @@
     <ClCompile Include="src\physics\geometry\shapes\shapes.cpp" />
     <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
+    <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
@@ -349,6 +350,7 @@
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
+    <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
@@ -690,6 +692,7 @@
     <ClInclude Include="src\physics\geometry\shapes\shapes.h" />
     <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
+    <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
@@ -827,6 +830,7 @@
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
+    <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />

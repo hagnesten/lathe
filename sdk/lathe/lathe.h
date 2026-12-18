@@ -369,6 +369,18 @@ namespace lathe {
 
 	};
 
+	struct sound_3d {
+
+		text clip;
+		float volume = 1.0f;
+		float pitch = 1.0f;
+		float near = 1.0f;
+		float far = 40.0f;
+		bool loop = true;
+		bool playing = true;
+
+	};
+
 	struct model_3d {
 
 		text path;

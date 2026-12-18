@@ -12,6 +12,7 @@
 #include "graphics/canvas/canvas.h"
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
+#include "play/hearing/hearing.h"
 
 #define PLAY_STEP ( 1.0 / 60.0 )
 #define PLAY_MARK_EVERY 30
@@ -56,6 +57,8 @@ namespace play {
 		world::world_replay tape;
 		bool recording = false;
 		int64_t recorded_from = 0;
+		hearing_state hearing;
+		bool aloud = false;
 
 		play_state ( ) = default;
 

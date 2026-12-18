@@ -649,6 +649,24 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sprite_3d.defaults [ 48 ] = 1;
 	types_add ( registry, stock::move ( sprite_3d ), registry.sprite_3d, why );
 
+	type_record sound_3d = add ( "sound_3d", type_clock::TICK, TYPES_SOUND_3D_SIZE, 8, registry.sound_3d );
+
+	sound_3d.fields.push ( field_make ( "clip", field_kind::TEXT, 0 ) );
+	sound_3d.fields.push ( field_make ( "volume", field_kind::FLOAT32, 8 ) );
+	sound_3d.fields.push ( field_make ( "pitch", field_kind::FLOAT32, 12 ) );
+	sound_3d.fields.push ( field_make ( "near", field_kind::FLOAT32, 16 ) );
+	sound_3d.fields.push ( field_make ( "far", field_kind::FLOAT32, 20 ) );
+	sound_3d.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 24 ) );
+	sound_3d.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 25 ) );
+	sound_3d.defaults.fill ( TYPES_SOUND_3D_SIZE, 0 );
+	types_put_float ( sound_3d.defaults, 8, 1.0f );
+	types_put_float ( sound_3d.defaults, 12, 1.0f );
+	types_put_float ( sound_3d.defaults, 16, 1.0f );
+	types_put_float ( sound_3d.defaults, 20, 40.0f );
+	sound_3d.defaults [ 24 ] = 1;
+	sound_3d.defaults [ 25 ] = 1;
+	types_add ( registry, stock::move ( sound_3d ), registry.sound_3d, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

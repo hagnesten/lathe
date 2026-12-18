@@ -12,6 +12,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
 | `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units); see [play.md](play.md#shapes-and-cameras) |
 | `mesh_3d`, `camera_3d`, `light_3d` | A solid the engine draws in 3D (`shape` `MESH_3D_CUBE`, `SPHERE`, `PLANE`, `CYLINDER` or `CONE`, `color`), the 3D camera (`field_y` in degrees, `near`, `far`, `background`) and lights (`kind` `LIGHT_3D_SUN`, `LIGHT_3D_POINT` or `LIGHT_3D_SPOT`, `color`, `intensity`, `range`, `cone`, `inner`, `shadows`); see [play.md](play.md#solids-and-3d-cameras) |
+| `sound_3d` | A sound placed in the world, heard from the 3D camera: `clip`, `volume`, `pitch`, `near`, `far`, `loop`, `playing`; see [play.md](play.md#sound-in-3d) |
 | `sprite_3d` | A picture as a card in a 3D scene: `picture`, `color`, `size`, `pivot`, `facing` (`SPRITE_3D_FLAT`, `SPRITE_3D_CAMERA`, `SPRITE_3D_UPRIGHT`), `cutout`, `shadows`; see [play.md](play.md#sprites-in-3d) |
 | `sky_3d` | The sky behind and above a 3D scene: `top`, `horizon`, `ground`, `intensity`, `sun_size`, `light`, `turn`, `picture`; see [play.md](play.md#sky) |
 | `post_3d` | Post effects on a 3D camera: `exposure`, `tone` (`POST_3D_NONE`, `POST_3D_NEUTRAL`, `POST_3D_FILMIC`), `bloom`, `bloom_threshold`, `vignette`, `saturation`, `contrast`; see [play.md](play.md#post-effects) |
@@ -19,7 +20,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `tick`, `input` | The built-in resources: the step and tick number, and the sampled input |
 | `view` | The built-in frame resource: the window's width and height, the blend between the last two ticks, and the time. Frame state, so tick systems cannot read it |
 | `draw` | Painting, for draw systems: `shape`, `rectangle` (with an optional corner radius), `frame`, `circle`, `glow`, `line`, `text` (returns the width it took), `push` and `pop` of a 2D affine transform |
-| `sounds` | `play ( cue, volume, pitch )`: a named sound the game provides. Sound is output only and never feeds back into tick state |
+| `sounds` | `play ( cue, volume, pitch )`: plays `sounds/<cue>.wav` from the game's folder once, centered, or the file itself when the cue has an extension (`"music/theme.wav"`); see [play.md](play.md#sound-in-3d). Sound is output only and never feeds back into tick state |
 | `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |

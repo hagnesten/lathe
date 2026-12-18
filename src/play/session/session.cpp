@@ -49,6 +49,10 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	}
 
 	drawing_add ( state.plan, &state.host.output );
+	hearing_add ( state.plan, &state.hearing );
+	state.host.output.listener = &state.hearing;
+	state.host.output.sound = hearing_output_cue;
+	hearing_start ( state.hearing, state.aloud );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
 
@@ -417,6 +421,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 void play::play_stop ( play_state& state ) {
 
+	hearing_stop ( state.hearing );
 	code::module_host_stop ( state.host );
 	state.plan = world::schedule ( );
 
