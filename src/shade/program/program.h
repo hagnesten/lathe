@@ -1,0 +1,245 @@
+#pragma once
+
+#include "base/types/types.h"
+#include "base/list/list.h"
+#include "base/text/text.h"
+
+#define SHADE_SET_COUNT 4
+#define SHADE_TARGET_COUNT 8
+#define SHADE_DRAW_CONSTANTS_MOST 128
+
+namespace shade {
+
+	enum class target : int32_t {
+
+		NONE,
+		SPIRV,
+		COUNT
+
+	};
+
+	enum class stage : int32_t {
+
+		VERTEX,
+		PIXEL,
+		COMPUTE,
+		COUNT
+
+	};
+
+	enum class scalar : int32_t {
+
+		NONE,
+		BOOL,
+		INT,
+		UINT,
+		FLOAT,
+		COUNT
+
+	};
+
+	enum class built_in : int32_t {
+
+		NONE,
+		POSITION,
+		VERTEX_INDEX,
+		INSTANCE_INDEX,
+		FRONT_FACING,
+		DEPTH,
+		THREAD_ID,
+		GROUP_ID,
+		LOCAL_ID,
+		COUNT
+
+	};
+
+	enum class resource_kind : int32_t {
+
+		UNIFORM,
+		DRAW_CONSTANTS,
+		BUFFER,
+		RW_BUFFER,
+		TEXTURE,
+		DEPTH_TEXTURE,
+		IMAGE,
+		SAMPLER,
+		SAMPLER_COMPARE,
+		COUNT
+
+	};
+
+	enum class texture_shape : int32_t {
+
+		NONE,
+		TWO_D,
+		TWO_D_ARRAY,
+		THREE_D,
+		CUBE,
+		CUBE_ARRAY,
+		COUNT
+
+	};
+
+	enum class image_format : int32_t {
+
+		NONE,
+		RGBA32F,
+		RGBA16F,
+		R32F,
+		RGBA8,
+		RGBA8_SNORM,
+		RGBA32I,
+		RGBA16I,
+		RGBA8I,
+		R32I,
+		RGBA32UI,
+		RGBA16UI,
+		RGBA8UI,
+		R32UI,
+		RG32F,
+		RG16F,
+		RG11B10F,
+		R16F,
+		RGBA16,
+		RGB10A2,
+		RG16,
+		RG8,
+		R16,
+		R8,
+		RGBA16_SNORM,
+		RG16_SNORM,
+		RG8_SNORM,
+		R16_SNORM,
+		R8_SNORM,
+		RG32I,
+		RG16I,
+		RG8I,
+		R16I,
+		R8I,
+		RGB10A2UI,
+		RG32UI,
+		RG16UI,
+		RG8UI,
+		R16UI,
+		R8UI,
+		COUNT
+
+	};
+
+	struct numeric {
+
+		scalar of = scalar::NONE;
+		int32_t rows = 1;
+		int32_t columns = 1;
+
+	};
+
+	struct stage_value {
+
+		base::text name;
+		numeric type;
+		int32_t location = -1;
+		built_in built = built_in::NONE;
+
+	};
+
+	struct member {
+
+		base::text name;
+		base::text type_name;
+		numeric type;
+		int32_t offset = 0;
+		int32_t size = 0;
+		int32_t count = 0;
+		int32_t stride = 0;
+		int32_t matrix_stride = 0;
+		bool by_rows = false;
+		base::list < member > members;
+
+	};
+
+	struct resource {
+
+		base::text name;
+		resource_kind kind = resource_kind::UNIFORM;
+		int32_t set = -1;
+		int32_t binding = -1;
+		bool used = false;
+		texture_shape shape = texture_shape::NONE;
+		scalar sampled = scalar::NONE;
+		image_format format = image_format::NONE;
+		int32_t size = 0;
+		base::text element_name;
+		numeric element;
+		base::list < member > members;
+
+	};
+
+	struct option {
+
+		base::text name;
+		scalar type = scalar::INT;
+		int32_t value = 0;
+
+	};
+
+	struct reflection {
+
+		stage of = stage::VERTEX;
+		base::text entry;
+		base::list < stage_value > inputs;
+		base::list < stage_value > outputs;
+		base::list < resource > resources;
+		base::list < option > options;
+		int32_t group [ 3 ] = { 0, 0, 0 };
+
+	};
+
+	struct error {
+
+		base::text file;
+		int32_t line = 0;
+		int32_t column = 0;
+		base::text message;
+
+	};
+
+	typedef bool ( *import_reader ) ( void* context, const char* name, const char* from, base::text& path, base::text& source );
+
+	struct request {
+
+		const char* file = "";
+		const char* source = "";
+		int32_t source_size = 0;
+		const char* entry = "";
+		target to = target::SPIRV;
+		base::list < option > options;
+		import_reader reader = nullptr;
+		void* reader_context = nullptr;
+		const base::list < stage_value >* previous = nullptr;
+
+	};
+
+	struct result {
+
+		base::list < error > errors;
+		base::list < uint32_t > words;
+		reflection reflect;
+
+	};
+
+	bool compile ( const request& from, result& into );
+
+	const char* stage_name ( stage of );
+
+	const char* scalar_name ( scalar of );
+
+	const char* built_in_name ( built_in of );
+
+	const char* resource_kind_name ( resource_kind of );
+
+	const char* texture_shape_name ( texture_shape of );
+
+	const char* image_format_name ( image_format of );
+
+}

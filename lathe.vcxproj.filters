@@ -100,6 +100,12 @@
     <Filter Include="src\proof\suite">
       <UniqueIdentifier>{DCC0C4C6-497F-3D8C-6BD2-219E1245A155}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\shade">
+      <UniqueIdentifier>{0284714A-E90E-69FE-9C6E-5FFC801C83F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shade\program">
+      <UniqueIdentifier>{00C39032-B6B1-F446-0631-088B71DACE0E}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\base\bytes\bytes.cpp">
@@ -167,6 +173,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\suite\suite.cpp">
       <Filter>src\proof\suite</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shade\program\program.cpp">
+      <Filter>src\shade\program</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -253,6 +262,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\suite\suite.h">
       <Filter>src\proof\suite</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shade\program\program.h">
+      <Filter>src\shade\program</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,0 +1,107 @@
+# Shade
+
+`src/shade` is the compiler for Lathe's shader language. The language itself is described in [the design](../design/shade.md). This page covers how engine code calls the compiler and what it gets back.
+
+## Compiling
+
+`shade/program/program.h` is the whole interface. One call compiles one entry point of one file:
+
+```cpp
+shade::request ask;
+shade::result got;
+
+ask.file = "game:/shaders/sprite.shade";
+ask.source = letters;
+ask.source_size = size;
+ask.entry = "sprite_pixel";
+ask.to = shade::target::SPIRV;
+ask.options.push ( outlined );
+
+if ( !shade::compile ( ask, got ) )
+	for ( const shade::error& each : got.errors )
+		report ( each.file, each.line, each.column, each.message );
+```
+
+| Field of `request` | Meaning |
+| --- | --- |
+| `file` | The name of the file, used in errors and handed to the import reader as `from`. |
+| `source`, `source_size` | The source text as UTF-8 and its size in bytes. The caller keeps it alive during the call. |
+| `entry` | The name of the entry point to compile. |
+| `to` | `target::SPIRV` gives SPIR-V 1.5 for Vulkan 1.3. `target::NONE` checks the shader and fills the reflection without producing code. |
+| `options` | Values for the shader's `option` declarations, by name. `value` is 0 or 1 for a `bool` option. Options that are not listed keep the default written in the shader. Naming an option the shader does not declare is an error. |
+| `reader`, `reader_context` | How `import` finds files (below). Without a reader every `import` is an error. |
+| `previous` | The `outputs` of the stage that feeds this one (the vertex stage when compiling a pixel entry point). When given, inputs take their locations from the outputs with the same name, and a missing name or a different type is an error. When null, locations follow declaration order, which already matches when both stages use the same struct. |
+
+`compile` returns true when there were no errors. It keeps no state between calls and may be called from several threads at once.
+
+| Field of `result` | Meaning |
+| --- | --- |
+| `errors` | Every error found, in source order. Each has `file`, `line` and `column` (both counted from 1; a column is a character, not a byte) and `message`. |
+| `words` | The target code as 32-bit words. Empty when there are errors or the target is `NONE`. |
+| `reflect` | The reflection data. |
+
+## Imports
+
+```cpp
+bool read ( void* context, const char* name, const char* from, base::text& path, base::text& source );
+```
+
+The compiler calls the reader for every `import "name";`. `from` is the path of the file holding the import. The reader fills `path` with the full name of the file it found and `source` with its text, and returns false when there is no such file. The compiler uses `path` to bring each file in only once, however many files import it, and in error positions.
+
+## Reflection
+
+| Field of `reflection` | Meaning |
+| --- | --- |
+| `of` | The stage: `VERTEX`, `PIXEL` or `COMPUTE`. |
+| `entry` | The entry point's name. In SPIR-V the entry point is always called `main`. |
+| `inputs`, `outputs` | The values that enter and leave the stage. |
+| `resources` | Every resource the file and its imports declare. |
+| `options` | Every option the file and its imports declare, with the value this compile used. |
+| `group` | The compute group size; zeros for the other stages. |
+
+### Inputs and outputs
+
+A `stage_value` has a `name`, a `type`, a `location` and a `built`.
+
+- A struct parameter or return value gives one value per member, named after the member. A single value is named after its parameter. The single value a pixel function returns is `target0`, and the single `float4` a vertex function returns is `position`.
+- `type` is a `numeric`: the scalar kind (`BOOL`, `INT`, `UINT`, `FLOAT`), `rows` (the components of a vector, or the rows of a matrix) and `columns` (1 unless it is a matrix).
+- Values tagged with a built-in have `built` set and `location` -1. All others have `built` `NONE` and a location counted from 0 in declaration order. A matrix takes one location per column.
+- Pixel outputs `target0` to `target7` have locations 0 to 7.
+- Whole-number pixel inputs are not interpolated.
+
+### Resources
+
+A `resource` has a `name`, a `kind`, a `set` and a `binding`.
+
+The set is the frequency tag: `[frame]` 0, `[pass]` 1, `[material]` 2 (also when no tag is written), `[draw]` 3. The binding is the resource's place among the resources of its set, counted from 0 in declaration order, imports first where they are imported. Every entry point of a file therefore agrees on every number. `used` says whether this entry point reaches the resource; the SPIR-V declares only those.
+
+| Kind | Vulkan descriptor | Extra fields |
+| --- | --- | --- |
+| `UNIFORM` | Uniform buffer | `size` is the block size in bytes; `members` describes it |
+| `DRAW_CONSTANTS` | Push constants at offset 0 | The same. `set` and `binding` are -1. |
+| `BUFFER`, `RW_BUFFER` | Storage buffer | `size` is the bytes from one element to the next; `element` and `element_name` give its type; `members` describes a struct element |
+| `TEXTURE`, `DEPTH_TEXTURE` | Sampled image | `shape`, and `sampled` (`FLOAT`, `INT` or `UINT`) |
+| `IMAGE` | Storage image | `shape`, `sampled` and `format` |
+| `SAMPLER`, `SAMPLER_COMPARE` | Sampler | |
+
+The first `[draw] uniform` of 128 bytes or less is the draw constants. Any other `[draw] uniform` is an ordinary uniform buffer in set 3.
+
+### Members
+
+A `member` describes one field of a block.
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `type_name` | The field's name and the name of its type as written in the shader |
+| `type` | The numeric type; `scalar::NONE` for a struct |
+| `offset` | Bytes from the start of the enclosing block or struct |
+| `size` | Bytes the field covers, every array element included |
+| `count`, `stride` | For an array, the number of elements and the bytes from one element to the next; 0 otherwise |
+| `matrix_stride`, `by_rows` | For a matrix, the bytes from one stored vector to the next, and whether those vectors are rows |
+| `members` | The fields of a struct, with offsets from the start of the struct |
+
+Uniform blocks and draw constants follow the std140 rules and buffers the std430 rules. Square matrices are stored by column. A `float3x4` is stored as its three rows, 48 bytes. `bool` has no place in a block.
+
+## Names
+
+`stage_name`, `scalar_name`, `built_in_name`, `resource_kind_name`, `texture_shape_name` and `image_format_name` give the lowercase name of an enum value, for messages and tools.

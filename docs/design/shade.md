@@ -74,9 +74,9 @@ Conversions: a whole-number literal adapts to `float` where a float is wanted. `
 | Functions | `float3 name ( float3 a, float b ) { ... }`; overloading by parameter types; `out` and `inout` parameters; no recursion |
 | Entry points | A function marked `vertex`, `pixel` or `compute ( x, y, z )` (the group size). One file may hold many. |
 
-Binding numbers are assigned by the compiler: the frequency tag picks the set (frame 0, pass 1, material 2, draw 3) and declaration order picks the binding. A `[draw] uniform` of 128 bytes or less is passed as inline draw constants. Engine code binds by name through the reflection data; nothing in a shader or in engine code writes a number.
+Binding numbers are assigned by the compiler: the frequency tag picks the set (frame 0, pass 1, material 2, draw 3) and declaration order picks the binding, counted over every resource of that set in the file and its imports, so all entry points of a file agree. The first `[draw] uniform` of 128 bytes or less is passed as inline draw constants; any other `[draw] uniform` is an ordinary uniform buffer in set 3. Engine code binds by name through the reflection data; nothing in a shader or in engine code writes a number.
 
-Entry point inputs and outputs are a struct or a single value. Members are matched between stages by name. A member may name a built-in after a colon:
+Entry point inputs and outputs are a struct or a single value; an entry point may take several parameters. Members are matched between stages by name: locations follow declaration order, which already agrees when both stages use the same struct, and when the compiler is handed the outputs of the stage before, inputs take their locations from the outputs of the same name. A member, or a parameter that is a single value, may name a built-in after a colon:
 
 | Built-in | Stage | Type |
 | --- | --- | --- |
@@ -86,6 +86,8 @@ Entry point inputs and outputs are a struct or a single value. Members are match
 | `depth` | pixel out | `float` |
 | `target0` to `target7` | pixel out | Color targets; a pixel function that returns one `float4` writes target 0 |
 | `thread_id`, `group_id`, `local_id` | compute in | `uint3` |
+
+A vertex function that returns one `float4` returns the clip position.
 
 ## Statements and expressions
 
@@ -112,7 +114,9 @@ Constructors: `float4 ( v.xyz, 1 )`, `float3 ( 0 )`, `float3x3 ( column0, column
 
 ## Layout of blocks
 
-Uniform blocks follow the std140 rules and buffers the std430 rules, on every target. The compiler reports every member's offset, and the engine generates the matching C++ struct, so C++ code never computes an offset.
+Uniform blocks and draw constants follow the std140 rules and buffers the std430 rules, on every target. The compiler reports every member's offset, and the engine generates the matching C++ struct, so C++ code never computes an offset.
+
+Square matrices are stored by column. A `float3x4` is stored as its three rows (three `float4`, 48 bytes), which is what makes it smaller than a `float4x4`. `bool` has no defined layout, so a block or buffer member cannot be `bool`; use `uint`.
 
 ## What the compiler produces
 

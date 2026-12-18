@@ -49,6 +49,7 @@
     <ClCompile Include="src\proof\host_proof\host_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\suite\suite.cpp" />
+    <ClCompile Include="src\shade\program\program.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\base\atomic\atomic.h" />
@@ -79,6 +80,7 @@
     <ClInclude Include="src\proof\host_proof\host_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\suite\suite.h" />
+    <ClInclude Include="src\shade\program\program.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
