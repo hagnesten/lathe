@@ -25,6 +25,8 @@ namespace tests {
 
 	void samples_compare ( const char* sample, check& report );
 
+	void projects_record_the_compiler_choice ( check& report );
+
 	void lathe_built_glean_ticks_like_clang ( check& report );
 
 	void lathe_built_ember_ticks_like_clang ( check& report );

@@ -112,6 +112,16 @@ int32_t code::scopes_enclosing_namespace ( const translation& t, int32_t scope )
 
 }
 
+bool code::scopes_internal ( const translation& t, int32_t scope ) {
+
+	for ( int32_t walk = scope; walk >= 0; walk = t.scopes [ walk ].parent )
+		if ( t.scopes [ walk ].internal )
+			return true;
+
+	return false;
+
+}
+
 int32_t code::scopes_record_of ( const translation& t, int32_t scope ) {
 
 	for ( int32_t walk = scope; walk >= 0; walk = t.scopes [ walk ].parent ) {

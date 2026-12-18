@@ -195,8 +195,34 @@ void tests::lathe_built_ledge_ticks_like_clang ( check& report ) {
 
 }
 
+void tests::projects_record_the_compiler_choice ( check& report ) {
+
+	workshop::project made;
+	workshop::project back;
+	stock::lines_writer out;
+	stock::text why;
+
+	made.name = stock::text ( "Game" );
+	made.scene = stock::text ( "first.scene" );
+	made.module = stock::text ( "../module" );
+	made.compiler = code::build_compiler::LATHE;
+	workshop::project_write ( made, out );
+	report.expect ( workshop::project_read ( out.out.get ( ), out.out.size ( ), back, why ) && back.compiler == code::build_compiler::LATHE, why.empty ( ) ? "a project that builds with Lathe's compiler says so and reads back" : why.get ( ) );
+	report.expect ( stock::text ( out.out.get ( ), out.out.size ( ) ).find ( "compiler lathe" ) >= 0, "as the line compiler lathe" );
+
+	const char* plain = "lathe project 1\nname \"Game\"\nscene \"a.scene\"\nmodule \"m\"\n";
+	const char* clang = "lathe project 1\nname \"Game\"\nscene \"a.scene\"\nmodule \"m\"\ncompiler clang\n";
+	const char* other = "lathe project 1\nname \"Game\"\nscene \"a.scene\"\nmodule \"m\"\ncompiler gcc\n";
+
+	report.expect ( workshop::project_read ( plain, stock::length ( plain ), back, why ) && back.compiler == code::build_compiler::CLANG, "a project without the line builds with clang" );
+	report.expect ( workshop::project_read ( clang, stock::length ( clang ), back, why ) && back.compiler == code::build_compiler::CLANG, "compiler clang reads" );
+	report.expect ( !workshop::project_read ( other, stock::length ( other ), back, why ) && why.find ( "line 5" ) >= 0, "a compiler Lathe does not drive is refused with its line" );
+
+}
+
 void tests::compile_samples_tests ( suite& into ) {
 
+	into.add ( "projects_record_the_compiler_choice", projects_record_the_compiler_choice );
 	into.add ( "lathe_built_glean_ticks_like_clang", lathe_built_glean_ticks_like_clang );
 	into.add ( "lathe_built_ember_ticks_like_clang", lathe_built_ember_ticks_like_clang );
 	into.add ( "lathe_built_ledge_ticks_like_clang", lathe_built_ledge_ticks_like_clang );

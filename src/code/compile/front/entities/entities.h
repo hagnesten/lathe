@@ -82,6 +82,7 @@ namespace code {
 		int32_t entity = -1;
 		stock::list < int32_t > used;
 		bool inline_namespace = false;
+		bool internal = false;
 
 	};
 

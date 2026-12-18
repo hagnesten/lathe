@@ -57,6 +57,15 @@ namespace code {
 
 	};
 
+	struct label_entry {
+
+		int32_t name = -1;
+		int32_t block = -1;
+		int32_t place = 0;
+		bool defined = false;
+
+	};
+
 	struct emission {
 
 		int32_t function = -1;
@@ -75,6 +84,7 @@ namespace code {
 		int32_t capture_default = 0;
 		int32_t returns = 0;
 		stock::list < int32_t > captured;
+		stock::list < label_entry > labels;
 		bool has_arrays = false;
 
 	};

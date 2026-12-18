@@ -8,6 +8,7 @@
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/statements/statements.h"
+#include "code/compile/front/literals/literals.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -2344,15 +2345,28 @@ code::operand code::expressions_number ( translation& t ) {
 
 	if ( form.floating ) {
 
+		bool single = suffix_size == 1 && ( suffix [ 0 ] == 'f' || suffix [ 0 ] == 'F' );
+
 		if ( form.base == 16 ) {
 
-			read_problem ( t, place, "hexadecimal floating numbers are not supported yet" );
+			float narrow = 0.0f;
+			double wide = 0.0;
+			literal_result read = single ? literals_hex_float ( one.letters, form.suffix_at, narrow ) : literals_hex_double ( one.letters, form.suffix_at, wide );
 
-			return expressions_bad ( );
+			if ( read != literal_result::FINE ) {
+
+				read_problem ( t, place, read == literal_result::TOO_LARGE ? "this hexadecimal floating number is too large for its type" : "this hexadecimal floating number cannot be read" );
+
+				return expressions_bad ( );
+
+			}
+
+			if ( single )
+				return convert_real ( types_builtin ( type_kind::FLOAT ), static_cast < double > ( narrow ) );
+
+			return convert_real ( types_builtin ( suffix_size > 0 ? type_kind::LDOUBLE : type_kind::DOUBLE ), wide );
 
 		}
-
-		bool single = suffix_size == 1 && ( suffix [ 0 ] == 'f' || suffix [ 0 ] == 'F' );
 		stock::list < char > digits;
 
 		for ( int32_t i = 0; i < form.suffix_at; i++ )

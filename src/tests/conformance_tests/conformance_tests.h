@@ -1,0 +1,21 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "tests/compile_back_tests/compile_back_tests.h"
+#include "code/reflect/problems/problems.h"
+
+namespace tests {
+
+	bool conform_refused ( const char* letters, const char* message, int32_t line, int32_t column, check& report );
+
+	void stmt_goto_jumps_forward_and_back ( check& report );
+
+	void stmt_label_must_be_defined ( check& report );
+
+	void namespace_nameless_members_have_internal_linkage ( check& report );
+
+	void lex_hex_floats_round_correctly ( check& report );
+
+	void conformance_tests ( suite& into );
+
+}

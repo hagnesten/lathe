@@ -10,6 +10,8 @@ namespace code {
 
 	void statements_end ( translation& t );
 
+	int32_t statements_label ( translation& t, int32_t name, int32_t place, bool defining );
+
 	void statements_lambda ( translation& t, int32_t function_index, int32_t record_index, stock::list < int32_t >& captures, int32_t capture_default );
 
 	void statements_block ( translation& t );

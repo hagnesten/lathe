@@ -2,6 +2,8 @@
 
 #include "code/compile/front/unit/unit.h"
 
+#define DECLARATIONS_NAMELESS "(nameless)"
+
 namespace code {
 
 	struct specifiers {

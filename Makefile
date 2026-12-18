@@ -59,6 +59,7 @@ SOURCES = \
 	src/code/compile/front/expand/expand.cpp \
 	src/code/compile/front/expressions/expressions.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
+	src/code/compile/front/literals/literals.cpp \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
@@ -384,6 +385,7 @@ SOURCES = \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
+	src/tests/conformance_tests/conformance_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
@@ -570,6 +572,7 @@ HEADERS = \
 	src/code/compile/front/expand/expand.h \
 	src/code/compile/front/expressions/expressions.h \
 	src/code/compile/front/initialize/initialize.h \
+	src/code/compile/front/literals/literals.h \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/qualify/qualify.h \
@@ -919,6 +922,7 @@ HEADERS = \
 	src/tests/compile_front_tests/compile_front_tests.h \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \
+	src/tests/conformance_tests/conformance_tests.h \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \

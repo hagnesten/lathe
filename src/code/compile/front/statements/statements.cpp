@@ -143,7 +143,59 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 }
 
+int32_t code::statements_label ( translation& t, int32_t name, int32_t place, bool defining ) {
+
+	if ( t.emit < 0 )
+		return -1;
+
+	for ( int32_t i = 0; i < t.emissions [ t.emit ].labels.count ( ); i++ ) {
+
+		label_entry& one = t.emissions [ t.emit ].labels [ i ];
+
+		if ( one.name != name )
+			continue;
+
+		if ( defining && one.defined ) {
+
+			stock::writer message;
+
+			message.add ( "label " ).add ( names_letters ( t.names, name ) ).add ( " is defined twice" );
+			read_problem ( t, place, message );
+
+		}
+
+		if ( defining )
+			t.emissions [ t.emit ].labels [ i ].defined = true;
+
+		return t.emissions [ t.emit ].labels [ i ].block;
+
+	}
+
+	int32_t block = lower_block ( t );
+	label_entry& made = t.emissions [ t.emit ].labels.emplace ( );
+
+	made.name = name;
+	made.block = block;
+	made.place = place;
+	made.defined = defining;
+
+	return block;
+
+}
+
 void code::statements_end ( translation& t ) {
+
+	for ( const label_entry& one : t.emissions [ t.emit ].labels ) {
+
+		if ( one.defined )
+			continue;
+
+		stock::writer message;
+
+		message.add ( "label " ).add ( names_letters ( t.names, one.name ) ).add ( " is used but never defined" );
+		read_problem ( t, one.place, message );
+
+	}
 
 	emission& here = t.emissions [ t.emit ];
 	ir_function& made = t.module.functions [ here.ir ];
@@ -339,9 +391,28 @@ void code::statements_one ( translation& t ) {
 
 		read_expect ( t, ";" );
 
-	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_GOTO || one.name == KEYWORD_TRY || one.name == KEYWORD_ASM || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_GOTO ) {
 
-		read_problem ( t, place, one.name == KEYWORD_GOTO ? "goto is not supported" : one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : one.name == KEYWORD_ASM ? "use __asm { } for inline assembly" : "coroutines are not supported yet" );
+		t.at++;
+
+		int32_t target = t.at;
+		int32_t name = read_name ( t );
+
+		if ( name < 0 ) {
+
+			read_problem ( t, target, "goto needs the name of a label" );
+			read_skip_statement ( t );
+
+		} else {
+
+			lower_jump ( t, statements_label ( t, name, target, false ) );
+			read_expect ( t, ";" );
+
+		}
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_TRY || one.name == KEYWORD_ASM || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+
+		read_problem ( t, place, one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : one.name == KEYWORD_ASM ? "use __asm { } for inline assembly" : "coroutines are not supported yet" );
 		read_skip_statement ( t );
 
 	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_STATIC_ASSERT ) {
@@ -352,10 +423,13 @@ void code::statements_one ( translation& t ) {
 
 		declarations_using ( t );
 
-	} else if ( one.kind == token_kind::NAME && one.name >= KEYWORD_FINAL && read_mark ( t, ":", 1 ) ) {
+	} else if ( one.kind == token_kind::NAME && one.name >= KEYWORD_FINAL && read_mark ( t, ":", 1 ) && !read_mark ( t, "::", 1 ) ) {
 
-		read_problem ( t, place, "labels are not supported" );
+		int32_t block = statements_label ( t, one.name, place, true );
+
 		t.at += 2;
+		lower_jump ( t, block );
+		lower_enter ( t, block );
 
 	} else if ( statements_starts_declaration ( t ) ) {
 

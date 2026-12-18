@@ -53,6 +53,7 @@
     <ClCompile Include="src\code\compile\front\expand\expand.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\expressions.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
+    <ClCompile Include="src\code\compile\front\literals\literals.cpp" />
     <ClCompile Include="src\code\compile\front\lower\lower.cpp" />
     <ClCompile Include="src\code\compile\front\names\names.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
@@ -374,6 +375,7 @@
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
     <ClCompile Include="src\tests\compile_link_tests\compile_link_tests.cpp" />
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp" />
+    <ClCompile Include="src\tests\conformance_tests\conformance_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
@@ -560,6 +562,7 @@
     <ClInclude Include="src\code\compile\front\expand\expand.h" />
     <ClInclude Include="src\code\compile\front\expressions\expressions.h" />
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
+    <ClInclude Include="src\code\compile\front\literals\literals.h" />
     <ClInclude Include="src\code\compile\front\lower\lower.h" />
     <ClInclude Include="src\code\compile\front\names\names.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
@@ -913,6 +916,7 @@
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />
     <ClInclude Include="src\tests\compile_link_tests\compile_link_tests.h" />
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h" />
+    <ClInclude Include="src\tests\conformance_tests\conformance_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />

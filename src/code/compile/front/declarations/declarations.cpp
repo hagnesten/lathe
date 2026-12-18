@@ -1255,7 +1255,6 @@ int32_t code::declarations_enum ( translation& t, specifiers& given ) {
 void code::declarations_namespace ( translation& t ) {
 
 	bool is_inline = read_take ( t, KEYWORD_INLINE );
-	int32_t place = t.at;
 
 	t.at++;
 
@@ -1268,18 +1267,33 @@ void code::declarations_namespace ( translation& t ) {
 
 	}
 
+	int32_t saved = t.current;
+
 	if ( read_mark ( t, "{" ) ) {
 
-		read_problem ( t, place, "nameless namespaces are not supported yet" );
-		read_skip_balanced ( t );
+		int32_t name = names_intern ( t.names, DECLARATIONS_NAMELESS );
+		int32_t found = scopes_find_here ( t, t.current, name );
 
-		return;
+		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::NAMESPACE && t.symbols [ found ].scope == t.current ) {
+
+			t.current = t.symbols [ found ].entity;
+
+		} else {
+
+			int32_t inner = scopes_add ( t, scope_kind::NAMESPACE, t.current, name, -1 );
+			int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::NAMESPACE );
+
+			t.symbols [ declared ].entity = inner;
+			t.scopes [ inner ].internal = true;
+			t.scopes [ inner ].inline_namespace = is_inline;
+			t.scopes [ t.current ].used.push ( inner );
+			t.current = inner;
+
+		}
 
 	}
 
-	int32_t saved = t.current;
-
-	for ( ;; ) {
+	for ( bool named = t.current == saved; named; ) {
 
 		int32_t name = read_name ( t );
 
@@ -1582,7 +1596,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.attributes & READ_NO_BUILTIN )
 		flags |= FUNCTION_NO_BUILTIN;
 
-	if ( given.is_static && record < 0 )
+	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && scopes_internal ( t, record >= 0 ? t.records [ record ].scope : named.scope >= 0 ? named.scope : t.current ) ) )
 		flags |= FUNCTION_INTERNAL;
 
 	if ( given.is_static && record >= 0 )
@@ -1841,7 +1855,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" );
 	bool defining = has_initializer || !given.is_extern;
-	bool internal = ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern ) ) && !given.is_extern_c && named.scope < 0;
+	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern ) ) && !given.is_extern_c && named.scope < 0 ) || ( !given.is_extern_c && scopes_internal ( t, scope ) );
 	int32_t index = existing;
 
 	if ( index < 0 ) {
