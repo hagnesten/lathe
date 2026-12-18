@@ -328,7 +328,7 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	}
 
-	if ( shape == glyph::CIRCLE ) {
+	if ( shape == glyph::CIRCLE || shape == glyph::SPHERE ) {
 
 		graphics::canvas_frame ( paint, x + 3.0f * u, y + 3.0f * u, 10.0f * u, 10.0f * u, 5.0f * u, line, ink );
 

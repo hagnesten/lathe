@@ -29,6 +29,22 @@ The view is centered on the `camera_2d` entity with the smallest stable id, and 
 
 The editor's scene view fills each shape in its color under the entity's outline ([workshop.md](workshop.md#the-scene-view)). The picture above is `lathe --editor --shot docs/media/shapes.png --size 1920x1080 --reference --view game`.
 
+## Solids and 3D cameras
+
+![The game view drawing the room sample: a crate, a ball, a pillar and a cone on a ground plane, lit by the sun](../media/room.png)
+
+3D scenes need no game code either. Three more built-in components drive them:
+
+| Component | Fields |
+| --- | --- |
+| `mesh_3d` | `shape`: 0 a cube, 1 a sphere, 2 a plane facing up, 3 a cylinder, 4 a cone, each one unit across about its middle; `color`. The default is a white cube |
+| `camera_3d` | `field_y`: the lens's height in degrees, 60 by default; `near` and `far`: the nearest and farthest distances drawn, 0.1 and 1,000; `background`: the color behind everything |
+| `light_3d` | `kind`: 0 the sun, the only kind so far; `color` and `intensity`. It shines down its entity's -Z |
+
+The engine system `lathe_draw_meshes` runs in the draw phase before `lathe_draw_shapes`, so 2D shapes and game code draw over the 3D scene. When the scene has a `camera_3d`, the one with the smallest stable id looks down its entity's -Z with +Y up; every entity with a `mesh_3d` is drawn by its world transform (`position`, `rotation` and `scale` with its parents'), lit by the `light_3d` with the smallest stable id (a warm sun from above when there is none), a soft sky light and a little shine, with depth so nearer solids hide farther ones. Positions are taken relative to the camera before they become 32-bit, so a world far from its origin keeps its precision. Without a 3D camera, nothing 3D is drawn.
+
+The solids are built in `src/graphics/solids` and drawn by `src/graphics/meshes` into a color and depth target the canvas keeps for the view ([graphics.md](graphics.md#canvas)), on Vulkan and on the processor reference alike. The picture above is `lathe --editor --scene samples/room/room.scene --view game --shot docs/media/room.png --size 1920x1080 --reference`.
+
 ## Tests
 
-`drawing_places_shapes_in_the_view`, `drawing_types_match_the_sdk`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_rewinds_and_plays_on`, `ship_bundles_run_on_their_own`.
+`drawing_places_shapes_in_the_view`, `drawing_places_meshes_for_a_camera`, `drawing_types_match_the_sdk`, `meshes_solids_are_closed_and_unit_sized`, `meshes_draw_lit_solids_with_depth`, `playing_runs_through_actions`, `playing_holds_actions_like_a_player`, `playing_rewinds_and_plays_on`, `ship_bundles_run_on_their_own`.

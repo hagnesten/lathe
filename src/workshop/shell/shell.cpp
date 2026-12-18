@@ -426,7 +426,7 @@ void workshop::shell_bar ( shell& made ) {
 
 	}
 
-	int32_t title = gui::label ( ui, made.doc ? stock::path_name ( made.doc->name ).get ( ) : "", gui::tone::TEXT_DIM );
+	int32_t title = gui::label ( ui, made.doc ? stock::path_name ( stock::path_normalize ( made.doc->name ) ).get ( ) : "", gui::tone::TEXT_DIM );
 
 	ui.nodes [ title ].cut_middle = true;
 	ui.nodes [ title ].inset = made.look.space_small;

@@ -41,6 +41,7 @@ Early. The build is Windows only for now; other systems come after the engine wo
 | The Content view: the game's folder as tiles in the editor | Working, tested |
 | Shortcuts recorded by pressing keys, kept for the next start | Working, tested |
 | Interface zoom from 50 to 200 percent with Ctrl and the wheel or Ctrl and = and - | Working, tested |
+| 3D scenes in games: cube, sphere, plane, cylinder and cone, a 3D camera and a sun | Working, tested |
 | 3D scene views | Not started |
 
 ## Build

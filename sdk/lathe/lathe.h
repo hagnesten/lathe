@@ -221,6 +221,46 @@ namespace lathe {
 
 	};
 
+	enum mesh_3d_shape : uint32_t {
+
+		MESH_3D_CUBE = 0,
+		MESH_3D_SPHERE = 1,
+		MESH_3D_PLANE = 2,
+		MESH_3D_CYLINDER = 3,
+		MESH_3D_CONE = 4
+
+	};
+
+	struct mesh_3d {
+
+		uint32_t shape = MESH_3D_CUBE;
+		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	};
+
+	struct camera_3d {
+
+		float field_y = 60.0f;
+		float near = 0.1f;
+		float far = 1000.0f;
+		vector4 background = { 0.09f, 0.1f, 0.12f, 1.0f };
+
+	};
+
+	enum light_3d_kind : uint32_t {
+
+		LIGHT_3D_SUN = 0
+
+	};
+
+	struct light_3d {
+
+		uint32_t kind = LIGHT_3D_SUN;
+		vector4 color = { 1.0f, 0.97f, 0.92f, 1.0f };
+		float intensity = 1.0f;
+
+	};
+
 	struct tick {
 
 		double step = 0.0;

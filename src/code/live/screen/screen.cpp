@@ -10,6 +10,16 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.text = screen_text;
 	out.push = screen_push;
 	out.pop = screen_pop;
+	out.scene = screen_scene;
+
+}
+
+void code::screen_scene ( void* given, const graphics::scene_view& view, float width, float height ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint )
+		graphics::canvas_scene ( *screen.paint, view, 0.0f, 0.0f, width, height );
 
 }
 

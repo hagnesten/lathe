@@ -11,6 +11,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `vector2`, `vector3`, `vector4`, `quaternion`, `vector2d`, `vector3d` | Math values laid out like the engine's |
 | `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
 | `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units); see [play.md](play.md#shapes-and-cameras) |
+| `mesh_3d`, `camera_3d`, `light_3d` | A solid the engine draws in 3D (`shape` `MESH_3D_CUBE`, `SPHERE`, `PLANE`, `CYLINDER` or `CONE`, `color`), the 3D camera (`field_y` in degrees, `near`, `far`, `background`) and the sun (`kind` `LIGHT_3D_SUN`, `color`, `intensity`); see [play.md](play.md#solids-and-3d-cameras) |
 | `tick`, `input` | The built-in resources: the step and tick number, and the sampled input |
 | `view` | The built-in frame resource: the window's width and height, the blend between the last two ticks, and the time. Frame state, so tick systems cannot read it |
 | `draw` | Painting, for draw systems: `shape`, `rectangle` (with an optional corner radius), `frame`, `circle`, `glow`, `line`, `text` (returns the width it took), `push` and `pop` of a 2D affine transform |

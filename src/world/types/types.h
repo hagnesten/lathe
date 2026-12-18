@@ -111,6 +111,9 @@ namespace world {
 		int32_t shape_2d = TYPES_NONE;
 		int32_t camera_2d = TYPES_NONE;
 		int32_t name = TYPES_NONE;
+		int32_t mesh_3d = TYPES_NONE;
+		int32_t camera_3d = TYPES_NONE;
+		int32_t light_3d = TYPES_NONE;
 
 	};
 

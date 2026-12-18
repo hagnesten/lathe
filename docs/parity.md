@@ -23,13 +23,13 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: extension and automation | 13 | 0 | 2 | 11 | 0 |
 | Programming model | 52 | 0 | 18 | 34 | 0 |
 | Core runtime | 22 | 7 | 11 | 4 | 0 |
-| Scenes, objects and patterns | 24 | 0 | 7 | 17 | 0 |
+| Scenes, objects and patterns | 24 | 0 | 8 | 16 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 3 | 28 | 1 |
 | 2D | 32 | 0 | 3 | 29 | 0 |
 | Cameras | 17 | 0 | 2 | 15 | 0 |
 | Rendering | 46 | 0 | 0 | 46 | 0 |
-| Lighting | 28 | 0 | 0 | 28 | 0 |
+| Lighting | 28 | 0 | 1 | 27 | 0 |
 | Materials and shaders | 32 | 0 | 6 | 26 | 0 |
 | Post-processing | 13 | 0 | 0 | 13 | 0 |
 | Sky, water and volumes | 13 | 0 | 0 | 13 | 0 |
@@ -53,7 +53,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Access | 8 | 0 | 0 | 8 | 0 |
 | XR | 8 | 0 | 0 | 0 | 8 |
 | Services and collaboration | 14 | 0 | 1 | 3 | 10 |
-| Total | 799 | 8 | 96 | 664 | 31 |
+| Total | 799 | 8 | 98 | 662 | 31 |
 
 ## Editor: shell and views
 
@@ -223,7 +223,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Turning objects off | Deactivate GameObjects | Hidden and disabled Actors | A disabled tag that queries skip by default (6.2, new) | Missing | |
 | Tags | Tags | Actor Tags | Tag components; named tags in the abilities kit (6.2, 6.16) | Missing | |
 | Layers and masks | Layers, LayerMask | Collision channels, Lighting Channels | Layers with a filter matrix for physics, drawing and lights (6.9, 6.5) | Missing | |
-| Built-in shapes | Primitive and placeholder objects | Basic shapes | Shape meshes and placeholder sprites made by code (6.5, 6.4) | Missing | |
+| Built-in shapes | Primitive and placeholder objects | Basic shapes | Shape meshes and placeholder sprites made by code (6.5, 6.4). Cube, sphere, plane, cylinder and cone made by code and drawn with `mesh_3d`, and 2D boxes and circles with `shape_2d`, are built ([manual](manual/play.md#solids-and-3d-cameras)); a capsule, a torus and placeholder sprites are missing | Partial | `meshes_solids_are_closed_and_unit_sized`, `drawing_places_meshes_for_a_camera` |
 | Constraint components | Aim, Look At, Parent, Position, Rotation and Scale Constraints | Attachment rules, constraints in Sequencer | Constraint components solved with the hierarchy (6.2, 6.8, new) | Missing | |
 | Reusable object trees | Prefabs | Blueprint Classes, Level Instances | Patterns (6.2). A library of patterns kept as scenes, placed as trees with fresh ids and links kept inside each copy ([manual](manual/world.md#patterns)); the editor's pattern view is missing | Partial | `patterns_place_trees` |
 | Nesting | Nested prefabs | Child Actor Component, nested Level Instances | Patterns nested in patterns (6.2). Nested patterns saved and read back, with changes running outward through every level; the editor view is missing | Partial | `patterns_nest_and_vary` |
@@ -353,7 +353,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Cameras | Camera component | Camera Component, Camera Actor | Camera components; any number of views (6.5). The `camera_2d` component is built ([manual](manual/play.md#shapes-and-cameras)); 3D cameras and several views are missing | Partial | `drawing_places_shapes_in_the_view` |
+| Cameras | Camera component | Camera Component, Camera Actor | Camera components; any number of views (6.5). The `camera_2d` component and the perspective `camera_3d` (lens height, near, far, background), drawing lit solids relative to the camera, are built ([manual](manual/play.md#solids-and-3d-cameras)); orthographic 3D cameras and several views are missing | Partial | `drawing_places_shapes_in_the_view`, `drawing_places_meshes_for_a_camera`, `meshes_draw_lit_solids_with_depth` |
 | Projections | Perspective, orthographic, oblique | Perspective, Orthographic Camera | Perspective, orthographic and off-axis projections (6.5). The 2D orthographic projection, a height in units fitted to the view, is built; perspective and off-axis are missing | Partial | `drawing_places_shapes_in_the_view` |
 | Physical camera | Physical Camera: sensor, lens shift, gate fit | Cine Camera Actor: filmback, lens | Sensor size, focal length, aperture and gate fit on the camera (6.5, new) | Missing | |
 | Camera layers | Camera stacking | - | Views drawn over each other in a set order (6.5) | Missing | |
@@ -426,7 +426,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 
 | Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
 | --- | --- | --- | --- | --- | --- |
-| Light types | Directional, Point, Spot, Area lights | Directional, Point, Spot, Rect and Sky Light | Sun, point, spot, area and sky (6.5) | Missing | |
+| Light types | Directional, Point, Spot, Area lights | Directional, Point, Spot, Rect and Sky Light | Sun, point, spot, area and sky (6.5). A sun from `light_3d` and a soft sky light are built ([manual](manual/play.md#solids-and-3d-cameras)); point, spot and area lights and shadows are missing | Partial | `meshes_draw_lit_solids_with_depth`, `drawing_places_meshes_for_a_camera` |
 | Many lights | Forward+ and Deferred+ light lists | Clustered deferred lighting, MegaLights | Thousands of lights through clustered lists; stochastic many-light sampling in the ray-traced tier (6.5, new for sampling) | Missing | |
 | Physical light units | Physical light units in HDRP | Lux, candela and nits units | Physical units on every light and on the camera exposure (6.5, new) | Missing | |
 | Light profiles | IES profiles | IES Light Profiles | Light profiles (6.5) | Missing | |

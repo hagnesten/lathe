@@ -268,6 +268,9 @@
     <Filter Include="src\graphics\instances">
       <UniqueIdentifier>{2D1C0F92-DB4D-0A3D-0704-FBC56C976875}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\meshes">
+      <UniqueIdentifier>{39A7E735-15A8-9366-0F25-8188593CD473}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\offscreen">
       <UniqueIdentifier>{A5C037E6-AC55-875B-604E-4E336881AD60}</UniqueIdentifier>
     </Filter>
@@ -279,6 +282,9 @@
     </Filter>
     <Filter Include="src\graphics\shapes">
       <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\solids">
+      <UniqueIdentifier>{EB26CAED-0D23-3834-6DB0-23E91A91F1E0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\sprites">
       <UniqueIdentifier>{4EE5F5E9-D294-03E6-88DA-E4F32BAD5EF2}</UniqueIdentifier>
@@ -1096,6 +1102,9 @@
     <Filter Include="src\tests\memory_tests">
       <UniqueIdentifier>{E586556E-E443-86A5-1B26-997801B8E714}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\meshes_tests">
+      <UniqueIdentifier>{437800D6-755C-2EA2-B576-F445F18C471C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\mixer_tests">
       <UniqueIdentifier>{18998480-5599-F0A2-AE73-8A5FCA60B0D8}</UniqueIdentifier>
     </Filter>
@@ -1569,6 +1578,9 @@
     <ClCompile Include="src\graphics\instances\instances.cpp">
       <Filter>src\graphics\instances</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\meshes\meshes.cpp">
+      <Filter>src\graphics\meshes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp">
       <Filter>src\graphics\offscreen</Filter>
     </ClCompile>
@@ -1580,6 +1592,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
       <Filter>src\graphics\shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\solids\solids.cpp">
+      <Filter>src\graphics\solids</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
       <Filter>src\graphics\sprites</Filter>
@@ -2223,6 +2238,9 @@
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
       <Filter>src\tests\memory_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp">
+      <Filter>src\tests\meshes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp">
       <Filter>src\tests\mixer_tests</Filter>
     </ClCompile>
@@ -2702,6 +2720,9 @@
     <ClInclude Include="src\graphics\instances\instances.h">
       <Filter>src\graphics\instances</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\meshes\meshes.h">
+      <Filter>src\graphics\meshes</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\offscreen\offscreen.h">
       <Filter>src\graphics\offscreen</Filter>
     </ClInclude>
@@ -2713,6 +2734,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\shapes\shapes.h">
       <Filter>src\graphics\shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\solids\solids.h">
+      <Filter>src\graphics\solids</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\sprites\sprites.h">
       <Filter>src\graphics\sprites</Filter>
@@ -3412,6 +3436,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\memory_tests\memory_tests.h">
       <Filter>src\tests\memory_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\meshes_tests\meshes_tests.h">
+      <Filter>src\tests\meshes_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h">
       <Filter>src\tests\mixer_tests</Filter>

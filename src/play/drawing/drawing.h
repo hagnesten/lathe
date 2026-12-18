@@ -6,12 +6,25 @@
 #include "world/schedule/schedule.h"
 #include "world/links/transforms/transforms.h"
 #include "code/loader/host/host.h"
+#include "graphics/canvas/canvas.h"
 
 #define DRAWING_SYSTEM "lathe_draw_shapes"
+#define DRAWING_MESHES_SYSTEM "lathe_draw_meshes"
 #define DRAWING_HEIGHT 10.0f
 #define DRAWING_DEPTH 64
 
 namespace play {
+
+	struct drawing_eye {
+
+		stock::vector3d place;
+		stock::quaternion turn;
+		float field_y = 60.0f;
+		float near = 0.1f;
+		float far = 1000.0f;
+		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
+
+	};
 
 	struct drawing_camera {
 
@@ -40,5 +53,17 @@ namespace play {
 	float drawing_turn ( const stock::quaternion& rotation );
 
 	lathe::shape drawing_shape ( const world::world& in, const drawing_item& item, const drawing_camera& camera, float width, float height );
+
+	void drawing_meshes ( world::system_context& context );
+
+	bool drawing_find_eye ( world::world& in, drawing_eye& out );
+
+	void drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_view& out );
+
+	void drawing_meshes_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out );
+
+	void drawing_light ( world::world& in, graphics::mesh_light& out );
+
+	void drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* view_projection );
 
 }

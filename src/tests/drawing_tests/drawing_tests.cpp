@@ -6,6 +6,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/math/matrices/matrices.h"
 
 void tests::drawing_record ( void* given, const lathe::shape& one ) {
 
@@ -48,7 +49,7 @@ void tests::drawing_places_shapes_in_the_view ( check& report ) {
 	output.shape = drawing_record;
 	play::drawing_add ( plan, &output );
 	play::drawing_add ( plan, &output );
-	report.expect ( plan.systems.count ( ) == 1 && world::schedule_build ( plan ), "the shape drawing is one engine system, added once" );
+	report.expect ( plan.systems.count ( ) == 2 && world::schedule_build ( plan ) && world::schedule_find ( plan, DRAWING_MESHES_SYSTEM ) >= 0, "the mesh and shape drawing are two engine systems, added once" );
 
 	facts.width = 200;
 	facts.height = 100;
@@ -98,6 +99,74 @@ void tests::drawing_places_shapes_in_the_view ( check& report ) {
 
 }
 
+void tests::drawing_scene_record ( void* given, const graphics::scene_view& view, float width, float height ) {
+
+	drawing_seen& seen = *static_cast < drawing_seen* > ( given );
+
+	seen.scenes++;
+	seen.items = view.items.count ( );
+	seen.width = width;
+	stock::bytes_copy ( seen.view_projection, view.view_projection, 64 );
+	stock::bytes_copy ( seen.clear, view.clear, 16 );
+
+	if ( !view.items.empty ( ) )
+		stock::bytes_copy ( seen.first_model, view.items [ 0 ].model, 64 );
+
+}
+
+void tests::drawing_places_meshes_for_a_camera ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_output output;
+	drawing_seen seen;
+	lathe::view facts;
+	lathe::mesh_3d cube;
+	lathe::mesh_3d ball;
+	lathe::camera_3d lens;
+
+	world::world_start ( game );
+	output.given = &seen;
+	output.shape = drawing_record;
+	output.scene = drawing_scene_record;
+	play::drawing_add ( plan, &output );
+	world::schedule_build ( plan );
+	facts.width = 200;
+	facts.height = 100;
+	stock::bytes_copy ( world::resource_add ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+
+	world::entity block = drawing_entity ( game, 10.0, 0.0, 0.0 );
+	world::entity round = drawing_entity ( game, 12.0, 1.0, 0.0 );
+
+	ball.shape = lathe::MESH_3D_SPHERE;
+	stock::bytes_copy ( world::world_add ( game, block, game.types.mesh_3d ), &cube, sizeof ( lathe::mesh_3d ) );
+	stock::bytes_copy ( world::world_add ( game, round, game.types.mesh_3d ), &ball, sizeof ( lathe::mesh_3d ) );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	report.expect ( seen.scenes == 0, "meshes without a 3D camera draw nothing" );
+
+	world::entity eye = drawing_entity ( game, 10.0, 0.0, 5.0 );
+
+	lens.background = { 0.2f, 0.3f, 0.4f, 1.0f };
+	stock::bytes_copy ( world::world_add ( game, eye, game.types.camera_3d ), &lens, sizeof ( lathe::camera_3d ) );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+
+	if ( !report.expect ( seen.scenes == 1 && seen.items == 2 && seen.width == 200.0f, "a 3D camera draws every mesh as one scene in the view" ) )
+		return;
+
+	stock::matrix4 both;
+	stock::matrix4 model;
+
+	stock::bytes_copy ( &both, seen.view_projection, 64 );
+	stock::bytes_copy ( &model, seen.first_model, 64 );
+
+	stock::vector4 middle = both * stock::vector4 { model.columns [ 3 ].x, model.columns [ 3 ].y, model.columns [ 3 ].z, 1.0f };
+
+	report.expect ( drawing_near ( model.columns [ 3 ].x, 0.0f ) && drawing_near ( model.columns [ 3 ].z, -5.0f ), "meshes are placed relative to the camera, so far-off worlds keep their precision" );
+	report.expect ( middle.w > 0.0f && drawing_near ( middle.x / middle.w, 0.0f ) && drawing_near ( middle.y / middle.w, 0.0f ) && middle.z / middle.w > 0.0f && middle.z / middle.w < 1.0f, "a mesh straight ahead lands in the middle of the view, inside the depth range" );
+	report.expect ( drawing_near ( seen.clear [ 0 ], 0.2f ) && drawing_near ( seen.clear [ 2 ], 0.4f ), "the camera's background clears the view" );
+
+}
+
 void tests::drawing_types_match_the_sdk ( check& report ) {
 
 	world::world game;
@@ -111,6 +180,16 @@ void tests::drawing_types_match_the_sdk ( check& report ) {
 
 	report.expect ( shape && camera && shape->size == static_cast < int32_t > ( sizeof ( lathe::shape_2d ) ) && camera->size == static_cast < int32_t > ( sizeof ( lathe::camera_2d ) ), "shape_2d and camera_2d have the SDK's layout" );
 	report.expect ( shape && shape->defaults.count ( ) == 20 && stock::bytes_equal ( shape->defaults.data ( ), &look, 20 ), "and its defaults: a white box" );
+
+	const world::type_record* mesh = world::types_at ( game.types, game.types.mesh_3d );
+	const world::type_record* lens = world::types_at ( game.types, game.types.camera_3d );
+	const world::type_record* light = world::types_at ( game.types, game.types.light_3d );
+	lathe::mesh_3d mesh_look;
+	lathe::camera_3d lens_look;
+	lathe::light_3d light_look;
+
+	report.expect ( mesh && lens && light && mesh->size == static_cast < int32_t > ( sizeof ( lathe::mesh_3d ) ) && lens->size == static_cast < int32_t > ( sizeof ( lathe::camera_3d ) ) && light->size == static_cast < int32_t > ( sizeof ( lathe::light_3d ) ), "mesh_3d, camera_3d and light_3d have the SDK's layout" );
+	report.expect ( mesh && lens && light && stock::bytes_equal ( mesh->defaults.data ( ), &mesh_look, mesh->size ) && stock::bytes_equal ( lens->defaults.data ( ), &lens_look, lens->size ) && stock::bytes_equal ( light->defaults.data ( ), &light_look, light->size ), "and the SDK's defaults: a white cube, a 60 degree lens and a warm white sun" );
 
 	world::entity one = world::world_create ( game );
 
@@ -127,6 +206,7 @@ void tests::drawing_types_match_the_sdk ( check& report ) {
 void tests::drawing_tests ( suite& into ) {
 
 	into.add ( "drawing_places_shapes_in_the_view", drawing_places_shapes_in_the_view );
+	into.add ( "drawing_places_meshes_for_a_camera", drawing_places_meshes_for_a_camera );
 	into.add ( "drawing_types_match_the_sdk", drawing_types_match_the_sdk );
 
 }

@@ -7,11 +7,23 @@
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/math/matrices/matrices.h"
+#include "stock/math/transforms/transforms.h"
+#include "stock/math/quaternions/quaternions.h"
 
 void play::drawing_add ( world::schedule& plan, code::module_output* output ) {
 
 	if ( world::schedule_find ( plan, DRAWING_SYSTEM ) >= 0 )
 		return;
+
+	world::system_record meshes;
+
+	meshes.name = stock::text ( DRAWING_MESHES_SYSTEM );
+	meshes.when = world::phase::DRAW;
+	meshes.run = drawing_meshes;
+	meshes.given = output;
+	meshes.module = -1;
+	world::schedule_add ( plan, meshes );
 
 	world::system_record made;
 
@@ -167,5 +179,193 @@ lathe::shape play::drawing_shape ( const world::world& in, const drawing_item& i
 	made.angle = -drawing_turn ( item.placed.rotation );
 
 	return made;
+
+}
+
+void play::drawing_meshes ( world::system_context& context ) {
+
+	world::world& in = *context.in;
+	const code::module_output* output = static_cast < const code::module_output* > ( context.record->given );
+	const uint8_t* seen = world::resource_read ( in, in.types.view );
+
+	if ( !output || !output->scene || !seen || in.types.mesh_3d < 0 )
+		return;
+
+	lathe::view facts;
+	drawing_eye eye;
+
+	stock::bytes_copy ( &facts, seen, sizeof ( lathe::view ) );
+
+	if ( facts.width <= 0 || facts.height <= 0 || !drawing_find_eye ( in, eye ) )
+		return;
+
+	graphics::scene_view view;
+
+	drawing_scene_view ( in, eye, static_cast < float > ( facts.width ) / static_cast < float > ( facts.height ), view );
+	output->scene ( output->given, view, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
+
+}
+
+bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
+
+	if ( in.types.camera_3d < 0 )
+		return false;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+	uint64_t best = 0;
+	bool any = false;
+
+	world::query_add ( all, in.types.camera_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			uint64_t key = world::scene_key ( in, one );
+
+			if ( any && key >= best )
+				continue;
+
+			world::placed_transform placed = drawing_place ( in, one );
+			const uint8_t* cell = world::world_read ( in, one, in.types.camera_3d );
+			float values [ 7 ] = { };
+
+			stock::bytes_copy ( values, cell, 28 );
+			out.place = placed.position;
+			out.turn = placed.rotation;
+			out.field_y = values [ 0 ] > 1.0f && values [ 0 ] < 179.0f ? values [ 0 ] : 60.0f;
+			out.near = values [ 1 ] > 0.0f ? values [ 1 ] : 0.1f;
+			out.far = values [ 2 ] > out.near ? values [ 2 ] : out.near * 10000.0f;
+
+			for ( int32_t i = 0; i < 4; i++ )
+				out.background [ i ] = values [ 3 + i ];
+
+			best = key;
+			any = true;
+
+		}
+
+	}
+
+	return any;
+
+}
+
+void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* view_projection ) {
+
+	stock::vector3 forward = stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } );
+	stock::vector3 up = stock::rotate ( eye.turn, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 0.0f }, forward, up );
+	stock::matrix4 lens = stock::perspective ( eye.field_y * stock::pi_float / 180.0f, aspect > 0.0f ? aspect : 1.0f, eye.near, eye.far );
+	stock::matrix4 both = lens * look;
+
+	stock::bytes_copy ( view_projection, &both, 64 );
+
+}
+
+void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float aspect, graphics::scene_view& out ) {
+
+	drawing_eye_matrix ( eye, aspect, out.view_projection );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		out.eye [ i ] = 0.0f;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		out.clear [ i ] = eye.background [ i ];
+
+	drawing_light ( in, out.light );
+	drawing_meshes_gather ( in, eye.place, out.items );
+
+}
+
+void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& origin, stock::list < graphics::mesh_item >& out ) {
+
+	out.clear ( );
+
+	if ( in.types.mesh_3d < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.mesh_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			world::placed_transform placed = drawing_place ( in, one );
+			const uint8_t* cell = world::world_read ( in, one, in.types.mesh_3d );
+			graphics::mesh_item item;
+			stock::transform shaped;
+			uint32_t shape = 0;
+
+			stock::bytes_copy ( &shape, cell, 4 );
+			stock::bytes_copy ( item.color, cell + 4, 16 );
+			shaped.position = { static_cast < float > ( placed.position.x - origin.x ), static_cast < float > ( placed.position.y - origin.y ), static_cast < float > ( placed.position.z - origin.z ) };
+			shaped.rotation = placed.rotation;
+			shaped.scale = placed.scale;
+
+			stock::matrix4 model = stock::transform_matrix ( shaped );
+
+			stock::bytes_copy ( item.model, &model, 64 );
+			item.shape = shape < SOLIDS_COUNT ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
+			out.push ( item );
+
+		}
+
+	}
+
+}
+
+void play::drawing_light ( world::world& in, graphics::mesh_light& out ) {
+
+	if ( in.types.light_3d < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+	uint64_t best = 0;
+	bool any = false;
+
+	world::query_add ( all, in.types.light_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			world::entity one = chunk.ids [ r ];
+			uint64_t key = world::scene_key ( in, one );
+
+			if ( any && key >= best )
+				continue;
+
+			world::placed_transform placed = drawing_place ( in, one );
+			const uint8_t* cell = world::world_read ( in, one, in.types.light_3d );
+			float color [ 4 ] = { };
+			float intensity = 1.0f;
+			stock::vector3 toward = stock::rotate ( placed.rotation, { 0.0f, 0.0f, -1.0f } );
+
+			stock::bytes_copy ( color, cell + 4, 16 );
+			stock::bytes_copy ( &intensity, cell + 20, 4 );
+			out.sun [ 0 ] = toward.x;
+			out.sun [ 1 ] = toward.y;
+			out.sun [ 2 ] = toward.z;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				out.sun_color [ i ] = color [ i ] * intensity;
+
+			best = key;
+			any = true;
+
+		}
+
+	}
 
 }

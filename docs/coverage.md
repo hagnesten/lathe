@@ -104,7 +104,7 @@ States: Done, Partial, Missing, Later.
 | GPU-driven geometry with occlusion culling and a visibility buffer | Missing | | |
 | Virtual geometry with classic LOD as the fallback | Missing | | |
 | Materials and the material graph | Missing | | |
-| Lights: sun, point, spot, area, sky, clustered lists | Missing | | |
+| Lights: sun, point, spot, area, sky, clustered lists | Partial | `src/graphics/meshes`, `src/play/drawing` | A sun from `light_3d` with a soft sky light on solids drawn by `mesh_3d` through a `camera_3d` ([manual](manual/play.md#solids-and-3d-cameras), picture `docs/media/room.png`): `meshes_solids_are_closed_and_unit_sized`, `meshes_draw_lit_solids_with_depth`, `drawing_places_meshes_for_a_camera`. Point, spot, area and sky lights and clustered lists are missing. |
 | Shadows: virtual shadow maps, contact, ray-traced | Missing | | |
 | Global light, baked tier | Missing | | |
 | Global light, dynamic tier for any GPU | Missing | | |

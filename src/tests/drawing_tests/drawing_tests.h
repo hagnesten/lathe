@@ -8,10 +8,20 @@ namespace tests {
 	struct drawing_seen {
 
 		stock::list < lathe::shape > shapes;
+		int32_t scenes = 0;
+		int32_t items = 0;
+		float width = 0.0f;
+		float view_projection [ 16 ] = { };
+		float first_model [ 16 ] = { };
+		float clear [ 4 ] = { };
 
 	};
 
 	void drawing_record ( void* given, const lathe::shape& one );
+
+	void drawing_scene_record ( void* given, const graphics::scene_view& view, float width, float height );
+
+	void drawing_places_meshes_for_a_camera ( check& report );
 
 	world::entity drawing_entity ( world::world& game, double x, double y, double z );
 

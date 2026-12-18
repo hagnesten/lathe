@@ -570,6 +570,33 @@ void code::model_builtins ( model& into ) {
 	camera.fields.push ( stock::move ( height ) );
 	into.types.push ( stock::move ( camera ) );
 
+	const char* solids [ 3 ] = { "mesh_3d", "camera_3d", "light_3d" };
+	const char* members [ 3 ] [ 4 ] = { { "shape", "color", "", "" }, { "field_y", "near", "far", "background" }, { "kind", "color", "intensity", "" } };
+	const model_kind kinds [ 3 ] [ 4 ] = { { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32 }, { model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::RECORD }, { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32 } };
+
+	for ( int32_t s = 0; s < 3; s++ ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( solids [ s ] ).get ( ) );
+		made.register_name = stock::text ( solids [ s ] );
+		made.builtin = true;
+
+		for ( int32_t f = 0; f < 4 && members [ s ] [ f ] [ 0 ]; f++ ) {
+
+			model_field field;
+
+			field.name = stock::text ( members [ s ] [ f ] );
+			field.kind = kinds [ s ] [ f ];
+			field.record = kinds [ s ] [ f ] == model_kind::RECORD ? 2 : -1;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
+
+	}
+
 	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {

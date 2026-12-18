@@ -8,6 +8,12 @@
 #include "world/queries/queries.h"
 #include "sdk/lathe/lathe.h"
 
+namespace graphics {
+
+	struct scene_view;
+
+}
+
 namespace code {
 
 	typedef int32_t ( *module_entry ) ( lathe::registry* into );
@@ -32,6 +38,7 @@ namespace code {
 		float ( *text ) ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color ) = nullptr;
 		void ( *push ) ( void* given, const float* affine ) = nullptr;
 		void ( *pop ) ( void* given ) = nullptr;
+		void ( *scene ) ( void* given, const graphics::scene_view& view, float width, float height ) = nullptr;
 		void* listener = nullptr;
 		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
 

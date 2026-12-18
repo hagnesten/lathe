@@ -90,10 +90,12 @@
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
     <ClCompile Include="src\graphics\instances\instances.cpp" />
+    <ClCompile Include="src\graphics\meshes\meshes.cpp" />
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
+    <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\input\input.cpp" />
@@ -308,6 +310,7 @@
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp" />
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
+    <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp" />
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -469,10 +472,12 @@
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
     <ClInclude Include="src\graphics\instances\instances.h" />
+    <ClInclude Include="src\graphics\meshes\meshes.h" />
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
+    <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\input\input.h" />
@@ -706,6 +711,7 @@
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\mcp_tests\mcp_tests.h" />
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
+    <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />

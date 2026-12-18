@@ -31,4 +31,6 @@ namespace code {
 
 	void screen_pop ( void* given );
 
+	void screen_scene ( void* given, const graphics::scene_view& view, float width, float height );
+
 }

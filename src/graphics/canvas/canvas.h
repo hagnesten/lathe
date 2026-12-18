@@ -9,11 +9,42 @@
 #include "graphics/shapes/shapes.h"
 #include "graphics/glyphs/glyphs.h"
 #include "graphics/pictures/pictures.h"
+#include "graphics/meshes/meshes.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
+#define CANVAS_TARGETS_MOST 8
+#define CANVAS_TARGET_IDLE 120
 
 namespace graphics {
+
+	struct scene_view {
+
+		float view_projection [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+		float eye [ 3 ] = { 0.0f, 0.0f, 0.0f };
+		float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		mesh_light light;
+		stock::list < mesh_item > items;
+
+	};
+
+	struct scene_target {
+
+		gpu::texture color;
+		gpu::texture depth;
+		int32_t width = 0;
+		int32_t height = 0;
+		int64_t used = 0;
+		bool taken = false;
+
+	};
+
+	struct scene_request {
+
+		scene_view view;
+		int32_t target = -1;
+
+	};
 
 	enum class canvas_kind : int32_t {
 
@@ -39,6 +70,11 @@ namespace graphics {
 		sprite_drawer sprites;
 		glyph_drawer text;
 		picture_cache pictures;
+		mesh_drawer meshes;
+		bool meshes_tried = false;
+		stock::list < scene_target > targets;
+		stock::list < scene_request > scenes;
+		int64_t frame = 0;
 		stock::list < canvas_item > items;
 		int32_t clips [ CANVAS_DEPTH ] [ 4 ] = { };
 		int32_t clip_depth = 0;
@@ -80,6 +116,14 @@ namespace graphics {
 	void canvas_sprite ( canvas& paint, gpu::texture page, const float* source, float x, float y, float width, float height, const float* tint );
 
 	bool canvas_picture ( canvas& paint, const stock::text& path, float x, float y, float width, float height );
+
+	bool canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height );
+
+	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height );
+
+	bool canvas_scenes_render ( canvas& paint, gpu::commands list );
+
+	void canvas_targets_settle ( canvas& paint, bool everything );
 
 	void canvas_text ( canvas& paint, const fonts::face& font, uint32_t face_id, float size, const fonts::text_layout& layout, float x, float y, const float* color );
 

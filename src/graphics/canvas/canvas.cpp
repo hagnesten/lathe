@@ -39,6 +39,11 @@ bool graphics::canvas_start ( canvas& paint, gpu::device on, gpu::format target 
 
 void graphics::canvas_stop ( canvas& paint ) {
 
+	canvas_targets_settle ( paint, true );
+
+	if ( paint.meshes.pipeline.value )
+		meshes_end ( paint.meshes );
+
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
@@ -55,6 +60,9 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	sprites_clear ( paint.sprites );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
+	paint.scenes.clear ( );
+	paint.frame++;
+	canvas_targets_settle ( paint, false );
 	paint.width = width;
 	paint.height = height;
 	paint.clips [ 0 ] [ 0 ] = 0;
@@ -334,8 +342,163 @@ bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 
 	bool letters = glyphs_upload ( paint.text, list );
 	bool pictures = pictures_upload ( paint.pictures, paint.on, list );
+	bool scenes = canvas_scenes_render ( paint, list );
 
-	return letters && pictures;
+	return letters && pictures && scenes;
+
+}
+
+bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, float y, float width, float height ) {
+
+	float scale = canvas_scale ( paint );
+	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) );
+	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) );
+
+	if ( pixels_wide <= 0 || pixels_high <= 0 )
+		return false;
+
+	if ( !paint.meshes_tried ) {
+
+		paint.meshes_tried = true;
+
+		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA8_UNORM, gpu::format::D32_FLOAT ) )
+			paint.problem = paint.meshes.problem;
+
+	}
+
+	if ( !paint.meshes.pipeline.value )
+		return false;
+
+	int32_t target = canvas_target ( paint, pixels_wide, pixels_high );
+
+	if ( target < 0 )
+		return false;
+
+	scene_request request;
+
+	request.view = view;
+	request.target = target;
+	paint.scenes.push ( stock::move ( request ) );
+	canvas_sprite ( paint, paint.targets [ target ].color, nullptr, x, y, width, height, nullptr );
+
+	return true;
+
+}
+
+int32_t graphics::canvas_target ( canvas& paint, int32_t width, int32_t height ) {
+
+	for ( int32_t i = 0; i < paint.targets.count ( ); i++ ) {
+
+		scene_target& one = paint.targets [ i ];
+
+		if ( one.taken || one.width != width || one.height != height )
+			continue;
+
+		one.taken = true;
+		one.used = paint.frame;
+
+		return i;
+
+	}
+
+	if ( paint.targets.count ( ) >= CANVAS_TARGETS_MOST )
+		return -1;
+
+	gpu::texture_desc color;
+	gpu::texture_desc depth;
+	scene_target made;
+
+	color.width = width;
+	color.height = height;
+	color.pixels = gpu::format::RGBA8_UNORM;
+	color.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	color.name = "scene color";
+	depth.width = width;
+	depth.height = height;
+	depth.pixels = gpu::format::D32_FLOAT;
+	depth.uses = GPU_TEXTURE_DEPTH_TARGET;
+	depth.name = "scene depth";
+	made.color = gpu::texture_make ( paint.on, color );
+	made.depth = gpu::texture_make ( paint.on, depth );
+	made.width = width;
+	made.height = height;
+	made.used = paint.frame;
+	made.taken = true;
+
+	if ( !made.color.value || !made.depth.value ) {
+
+		gpu::texture_destroy ( paint.on, made.color );
+		gpu::texture_destroy ( paint.on, made.depth );
+
+		return -1;
+
+	}
+
+	paint.targets.push ( made );
+
+	return paint.targets.count ( ) - 1;
+
+}
+
+bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
+
+	if ( paint.scenes.empty ( ) )
+		return true;
+
+	bool fine = meshes_fill ( paint.meshes, list );
+
+	for ( const scene_request& request : paint.scenes ) {
+
+		if ( !fine )
+			break;
+
+		const scene_target& target = paint.targets [ request.target ];
+		gpu::pass_desc pass;
+
+		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.color );
+
+		for ( int32_t c = 0; c < 4; c++ )
+			pass.colors [ 0 ].clear.real [ c ] = request.view.clear [ c ];
+
+		pass.color_count = 1;
+		pass.depth.target = gpu::texture_view ( paint.on, target.depth );
+		pass.depth.clear.depth = 0.0f;
+		pass.width = target.width;
+		pass.height = target.height;
+		pass.name = "scene";
+		fine = gpu::pass_begin ( list, pass );
+
+		if ( !fine )
+			break;
+
+		gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
+		gpu::scissor_set ( list, 0, 0, target.width, target.height );
+		fine = meshes_draw ( paint.meshes, list, request.view.view_projection, request.view.eye, request.view.light, request.view.items.data ( ), request.view.items.count ( ) );
+		gpu::pass_end ( list );
+
+	}
+
+	return fine;
+
+}
+
+void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
+
+	for ( int32_t i = paint.targets.count ( ) - 1; i >= 0; i-- ) {
+
+		scene_target& one = paint.targets [ i ];
+
+		one.taken = false;
+
+		if ( !everything && paint.frame - one.used < CANVAS_TARGET_IDLE )
+			continue;
+
+		sprites_forget ( paint.sprites, one.color );
+		gpu::texture_destroy ( paint.on, one.color );
+		gpu::texture_destroy ( paint.on, one.depth );
+		paint.targets.remove ( i );
+
+	}
 
 }
 

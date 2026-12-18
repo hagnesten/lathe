@@ -75,11 +75,23 @@ void workshop::views_hierarchy ( shell& made ) {
 
 gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::entity one ) {
 
-	if ( in.types.camera_2d >= 0 && world::world_has ( in, one, in.types.camera_2d ) )
+	if ( ( in.types.camera_2d >= 0 && world::world_has ( in, one, in.types.camera_2d ) ) || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) )
 		return gui::glyph::CAMERA;
 
+	if ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) )
+		return gui::glyph::LIGHT;
+
+	const uint8_t* solid = in.types.mesh_3d >= 0 ? world::world_read ( in, one, in.types.mesh_3d ) : nullptr;
 	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
 	uint32_t kind = 0;
+
+	if ( solid ) {
+
+		stock::bytes_copy ( &kind, solid, 4 );
+
+		return kind == lathe::MESH_3D_SPHERE ? gui::glyph::SPHERE : gui::glyph::ENTITY;
+
+	}
 
 	if ( !look )
 		return gui::glyph::ENTITY;

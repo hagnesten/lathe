@@ -76,7 +76,9 @@ namespace gui {
 		WARNING,
 		SAVE,
 		ZOOM,
-		LOGO
+		LOGO,
+		LIGHT,
+		SPHERE
 
 	};
 
