@@ -700,6 +700,15 @@
     <Filter Include="src\os\devices\sound_device">
       <UniqueIdentifier>{95D263FA-2BD6-BF46-7CFE-A780A3FD2625}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\devices\sound_links">
+      <UniqueIdentifier>{93FA0A67-B4C2-4FF8-5391-BB082E177D7B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\sound_links\alsa_settings">
+      <UniqueIdentifier>{7E171040-0724-67A4-5BEA-9108B6DDB4E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\devices\sound_links\pulse_packets">
+      <UniqueIdentifier>{85E8C4B9-6F6B-7432-44B4-0EBDB6893822}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\files">
       <UniqueIdentifier>{7F3E23ED-1A20-2CEF-3170-AEE12F7E5C2F}</UniqueIdentifier>
     </Filter>
@@ -1615,6 +1624,9 @@
     <Filter Include="src\tests\solver_tests">
       <UniqueIdentifier>{F8BC6B5C-DC9A-425D-8106-C9DD20865012}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sound_links_tests">
+      <UniqueIdentifier>{3834A131-3EC6-47D9-92E5-DA51C75BFCD8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sound_tests">
       <UniqueIdentifier>{6B926519-4A3E-2A54-AE95-2E27A4EBC798}</UniqueIdentifier>
     </Filter>
@@ -2409,6 +2421,12 @@
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp">
       <Filter>src\os\devices\sound_device</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\devices\sound_links\alsa_settings\alsa_settings.cpp">
+      <Filter>src\os\devices\sound_links\alsa_settings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\devices\sound_links\pulse_packets\pulse_packets.cpp">
+      <Filter>src\os\devices\sound_links\pulse_packets</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\files\files\files.cpp">
       <Filter>src\os\files\files</Filter>
     </ClCompile>
@@ -3146,6 +3164,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp">
       <Filter>src\tests\solver_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\sound_links_tests\sound_links_tests.cpp">
+      <Filter>src\tests\sound_links_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp">
       <Filter>src\tests\sound_tests</Filter>
@@ -3956,6 +3977,12 @@
     <ClInclude Include="src\os\devices\sound_device\sound_device.h">
       <Filter>src\os\devices\sound_device</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\devices\sound_links\alsa_settings\alsa_settings.h">
+      <Filter>src\os\devices\sound_links\alsa_settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\devices\sound_links\pulse_packets\pulse_packets.h">
+      <Filter>src\os\devices\sound_links\pulse_packets</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\files\files\files.h">
       <Filter>src\os\files\files</Filter>
     </ClInclude>
@@ -4765,6 +4792,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\solver_tests\solver_tests.h">
       <Filter>src\tests\solver_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sound_links_tests\sound_links_tests.h">
+      <Filter>src\tests\sound_links_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\sound_tests\sound_tests.h">
       <Filter>src\tests\sound_tests</Filter>

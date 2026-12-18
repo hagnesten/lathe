@@ -19,6 +19,18 @@ void tests::sound_feed_silence ( void* given, float* frames, int32_t frame_count
 
 }
 
+void tests::sound_count_heard ( void* given, const float* frames, int32_t frame_count, int32_t channels ) {
+
+	sound_tally* tally = static_cast < sound_tally* > ( given );
+
+	if ( !frames || frame_count <= 0 || channels != tally->channels )
+		tally->odd.add ( 1 );
+
+	tally->frames.add ( frame_count );
+	tally->calls.add ( 1 );
+
+}
+
 void tests::sound_skipped ( const char* test, const char* why ) {
 
 	skip_now ( why );
@@ -102,6 +114,16 @@ void tests::sound_output_asks_for_frames_while_running ( check& report ) {
 	report.same ( tally.odd.load ( ), 0, "every request had frames and the stream's channel count" );
 	report.expect ( !facts.running, "a stopped stream says so" );
 	report.expect ( os::sound_latency ( stream ) > 0 && os::sound_latency ( stream ) < 2000000000, "the latency is more than nothing and less than two seconds" );
+
+	stock::writer line;
+	const os::sound_device_facts* shown = &found [ 0 ];
+
+	for ( const os::sound_device_facts& each : found )
+		if ( each.preferred )
+			shown = &each;
+
+	line.add ( "  " ).add ( shown->name ).add ( ": " ).number ( facts.channels ).add ( " channels at " ).number ( facts.sample_rate ).add ( " Hz, periods of " ).number ( facts.period_frames ).add ( " frames in a buffer of " ).number ( facts.buffer_frames ).add ( ", " ).fixed ( static_cast < double > ( os::sound_latency ( stream ) ) / 1000000.0, 1 ).add ( " ms latency\n" );
+	os::console_write ( line.get ( ), line.size ( ) );
 	os::clock_rest ( 40000000 );
 	report.same ( tally.frames.load ( ), first, "nothing is asked for after the stream stops" );
 	report.expect ( os::sound_start ( stream ), "the stream starts again" );
@@ -112,6 +134,65 @@ void tests::sound_output_asks_for_frames_while_running ( check& report ) {
 	stream = os::sound_open_output ( nullptr, 1, sound_feed_silence, &tally );
 	facts = os::sound_facts ( stream );
 	report.expect ( stream != nullptr && facts.queue_frames == facts.period_frames, "a stream asked for the shortest period keeps one period waiting" );
+	os::sound_close ( stream );
+
+}
+
+void tests::sound_input_hears_a_loopback_while_running ( check& report ) {
+
+	stock::list < os::sound_device_facts > found;
+	const os::sound_device_facts* loop = nullptr;
+	sound_tally tally;
+
+	if ( !os::sound_devices ( os::sound_flow::INPUT, found ) ) {
+
+		sound_skipped ( "sound_input_hears_a_loopback_while_running", "the sound system is not available" );
+
+		return;
+
+	}
+
+	for ( const os::sound_device_facts& each : found )
+		if ( each.loopback && !loop )
+			loop = &each;
+
+	if ( !loop ) {
+
+		sound_skipped ( "sound_input_hears_a_loopback_while_running", "no input hears an output back, and the test never opens a microphone" );
+
+		return;
+
+	}
+
+	os::sound_stream* stream = os::sound_open_input ( loop->id.get ( ), 0, sound_count_heard, &tally );
+
+	if ( !report.expect ( stream != nullptr, "an output's loopback opens as an input" ) )
+		return;
+
+	os::sound_stream_facts facts = os::sound_facts ( stream );
+
+	tally.channels = facts.channels;
+	report.expect ( facts.flow == os::sound_flow::INPUT && facts.channels > 0 && facts.sample_rate >= 8000, "the input has a format" );
+	report.expect ( facts.period_frames > 0 && facts.buffer_frames >= facts.period_frames, "and a buffer of at least one period" );
+	report.expect ( !facts.running && tally.frames.load ( ) == 0, "nothing arrives before the input starts" );
+	report.expect ( os::sound_start ( stream ), "the input starts" );
+
+	int64_t until = os::clock_now ( ) + 2000000000ll;
+
+	while ( tally.frames.load ( ) == 0 && os::clock_now ( ) < until )
+		os::clock_rest ( 10000000 );
+
+	os::sound_stop ( stream );
+
+	int64_t heard = tally.frames.load ( );
+
+	facts = os::sound_facts ( stream );
+	report.expect ( heard > 0, "frames arrive while it runs" );
+	report.same ( facts.frames_done, heard, "the stream counted the same frames" );
+	report.same ( tally.odd.load ( ), 0, "every delivery had frames and the stream's channel count" );
+	os::clock_rest ( 40000000 );
+	report.same ( tally.frames.load ( ), heard, "nothing arrives after the input stops" );
+	report.same ( os::sound_notices ( stream ) & SOUND_NOTICE_REMOVED, 0, "the device was not reported removed" );
 	os::sound_close ( stream );
 
 }
@@ -138,6 +219,7 @@ void tests::sound_tests ( suite& into ) {
 
 	into.add ( "sound_devices_list_with_names_and_formats", sound_devices_list_with_names_and_formats );
 	into.add ( "sound_output_asks_for_frames_while_running", sound_output_asks_for_frames_while_running );
+	into.add ( "sound_input_hears_a_loopback_while_running", sound_input_hears_a_loopback_while_running );
 	into.add ( "sound_open_refuses_unknown_devices", sound_open_refuses_unknown_devices );
 
 }

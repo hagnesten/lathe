@@ -135,6 +135,8 @@ Past `near`, a sound falls off as one over distance, as real sounds do, and over
 
 Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), 64 real voices out of 256 with the quietest made silent first, into the system's sound device at its own rate and channels. The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
 
+On Windows the sound device is the preferred output in the sound settings. On Linux Lathe talks to PulseAudio or PipeWire (through PipeWire's PulseAudio socket) itself: the server named in `PULSE_SERVER` if that is set, otherwise the one in `$XDG_RUNTIME_DIR/pulse/native`, and the output follows the server's default sink when it changes. With no sound server running, it plays straight to the first ALSA device in `/dev/snd`.
+
 ### Sky
 
 Add a `sky_3d` to any entity to put a sky behind the scene in place of the camera's background color; with several, the one with the smallest stable id is used.

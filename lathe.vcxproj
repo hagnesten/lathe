@@ -210,6 +210,8 @@
     <ClCompile Include="src\os\devices\pads\switch_pro\switch_pro.cpp" />
     <ClCompile Include="src\os\devices\pads\xinput\xinput.cpp" />
     <ClCompile Include="src\os\devices\sound_device\sound_device.cpp" />
+    <ClCompile Include="src\os\devices\sound_links\alsa_settings\alsa_settings.cpp" />
+    <ClCompile Include="src\os\devices\sound_links\pulse_packets\pulse_packets.cpp" />
     <ClCompile Include="src\os\files\files\files.cpp" />
     <ClCompile Include="src\os\files\folders\folders.cpp" />
     <ClCompile Include="src\os\files\mapping\mapping.cpp" />
@@ -456,6 +458,7 @@
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
+    <ClCompile Include="src\tests\sound_links_tests\sound_links_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
     <ClCompile Include="src\tests\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\tests\space_tests\space_tests.cpp" />
@@ -727,6 +730,8 @@
     <ClInclude Include="src\os\devices\pads\switch_pro\switch_pro.h" />
     <ClInclude Include="src\os\devices\pads\xinput\xinput.h" />
     <ClInclude Include="src\os\devices\sound_device\sound_device.h" />
+    <ClInclude Include="src\os\devices\sound_links\alsa_settings\alsa_settings.h" />
+    <ClInclude Include="src\os\devices\sound_links\pulse_packets\pulse_packets.h" />
     <ClInclude Include="src\os\files\files\files.h" />
     <ClInclude Include="src\os\files\folders\folders.h" />
     <ClInclude Include="src\os\files\mapping\mapping.h" />
@@ -997,6 +1002,7 @@
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
+    <ClInclude Include="src\tests\sound_links_tests\sound_links_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />
     <ClInclude Include="src\tests\sound_tools\sound_tools.h" />
     <ClInclude Include="src\tests\space_tests\space_tests.h" />

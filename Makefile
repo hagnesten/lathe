@@ -216,15 +216,20 @@ SOURCES = \
 	src/os/devices/pads/switch_pro/switch_pro.cpp \
 	src/os/devices/pads/xinput/xinput.cpp \
 	src/os/devices/sound_device/sound_device.cpp \
+	src/os/devices/sound_links/alsa_settings/alsa_settings.cpp \
+	src/os/devices/sound_links/pulse_packets/pulse_packets.cpp \
 	src/os/files/files/files.cpp \
 	src/os/files/folders/folders.cpp \
 	src/os/files/mapping/mapping.cpp \
 	src/os/files/reading/reading.cpp \
 	src/os/files/watching/watching.cpp \
+	src/os/linux/alsa/alsa.cpp \
 	src/os/linux/elf/elf.cpp \
 	src/os/linux/files/files.cpp \
 	src/os/linux/kernel/kernel.cpp \
 	src/os/linux/pads/pads.cpp \
+	src/os/linux/pulse/pulse.cpp \
+	src/os/linux/sound/sound.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
@@ -466,6 +471,7 @@ SOURCES = \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
+	src/tests/sound_links_tests/sound_links_tests.cpp \
 	src/tests/sound_tests/sound_tests.cpp \
 	src/tests/sound_tools/sound_tools.cpp \
 	src/tests/space_tests/space_tests.cpp \
@@ -737,15 +743,20 @@ HEADERS = \
 	src/os/devices/pads/switch_pro/switch_pro.h \
 	src/os/devices/pads/xinput/xinput.h \
 	src/os/devices/sound_device/sound_device.h \
+	src/os/devices/sound_links/alsa_settings/alsa_settings.h \
+	src/os/devices/sound_links/pulse_packets/pulse_packets.h \
 	src/os/files/files/files.h \
 	src/os/files/folders/folders.h \
 	src/os/files/mapping/mapping.h \
 	src/os/files/reading/reading.h \
 	src/os/files/watching/watching.h \
+	src/os/linux/alsa/alsa.h \
 	src/os/linux/elf/elf.h \
 	src/os/linux/files/files.h \
 	src/os/linux/kernel/kernel.h \
 	src/os/linux/pads/pads.h \
+	src/os/linux/pulse/pulse.h \
+	src/os/linux/sound/sound.h \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \
 	src/os/linux/window/window.h \
@@ -1003,6 +1014,7 @@ HEADERS = \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/solver_tests/solver_tests.h \
+	src/tests/sound_links_tests/sound_links_tests.h \
 	src/tests/sound_tests/sound_tests.h \
 	src/tests/sound_tools/sound_tools.h \
 	src/tests/space_tests/space_tests.h \

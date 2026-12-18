@@ -1,6 +1,10 @@
 #include "os/devices/sound_device/sound_device.h"
 #include "os/windows/sound/sound.h"
 #include "os/windows/kernel/kernel.h"
+#include "os/linux/sound/sound.h"
+#include "os/linux/pulse/pulse.h"
+#include "os/linux/alsa/alsa.h"
+#include "os/time/clock/clock.h"
 #include "os/process/library/library.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/memory/allocator/allocator.h"
@@ -735,6 +739,72 @@ void os::sound_close ( sound_stream* stream ) {
 
 }
 
+#elif defined ( __linux__ )
+
+bool os::sound_devices ( sound_flow flow, stock::list < sound_device_facts >& found ) {
+
+	int32_t listed = linux_pulse_devices ( flow, found );
+
+	if ( listed != SOUND_NO_SERVER )
+		return listed == SOUND_OPENED;
+
+	return linux_alsa_devices ( flow, found );
+
+}
+
+os::sound_stream* os::sound_open_output ( const char* device, int32_t period_frames, sound_fill fill, void* given ) {
+
+	return fill ? linux_sound_open ( sound_flow::OUTPUT, device, period_frames, fill, nullptr, given ) : nullptr;
+
+}
+
+os::sound_stream* os::sound_open_input ( const char* device, int32_t period_frames, sound_take take, void* given ) {
+
+	return take ? linux_sound_open ( sound_flow::INPUT, device, period_frames, nullptr, take, given ) : nullptr;
+
+}
+
+bool os::sound_start ( sound_stream* stream ) {
+
+	if ( !stream )
+		return false;
+
+	if ( stream->state.load ( ) == SOUND_STREAM_RUNNING )
+		return true;
+
+	stream->state.store ( SOUND_STREAM_PENDING );
+	stream->wanted.store ( 1 );
+	linux_sound_wake ( *stream );
+
+	for ( int32_t waited = 0; waited < 3000 && stream->state.load ( ) == SOUND_STREAM_PENDING; waited++ )
+		clock_rest ( 1000000 );
+
+	return stream->state.load ( ) == SOUND_STREAM_RUNNING;
+
+}
+
+void os::sound_stop ( sound_stream* stream ) {
+
+	if ( !stream || stream->state.load ( ) != SOUND_STREAM_RUNNING )
+		return;
+
+	stream->state.store ( SOUND_STREAM_PENDING );
+	stream->wanted.store ( 0 );
+	linux_sound_wake ( *stream );
+
+	for ( int32_t waited = 0; waited < 3000 && stream->state.load ( ) == SOUND_STREAM_PENDING; waited++ )
+		clock_rest ( 1000000 );
+
+}
+
+void os::sound_close ( sound_stream* stream ) {
+
+	linux_sound_close ( stream );
+
+}
+
+#endif
+
 os::sound_stream_facts os::sound_facts ( const sound_stream* stream ) {
 
 	sound_stream_facts facts;
@@ -774,59 +844,3 @@ uint32_t os::sound_notices ( sound_stream* stream ) {
 	return stream ? stream->notices.exchange ( 0 ) : 0;
 
 }
-
-#elif defined ( __linux__ )
-
-bool os::sound_devices ( sound_flow flow, stock::list < sound_device_facts >& found ) {
-
-	found.clear ( );
-
-	return true;
-
-}
-
-os::sound_stream* os::sound_open_output ( const char* device, int32_t period_frames, sound_fill fill, void* given ) {
-
-	return nullptr;
-
-}
-
-os::sound_stream* os::sound_open_input ( const char* device, int32_t period_frames, sound_take take, void* given ) {
-
-	return nullptr;
-
-}
-
-bool os::sound_start ( sound_stream* stream ) {
-
-	return false;
-
-}
-
-void os::sound_stop ( sound_stream* stream ) {
-
-}
-
-void os::sound_close ( sound_stream* stream ) {
-
-}
-
-os::sound_stream_facts os::sound_facts ( const sound_stream* stream ) {
-
-	return sound_stream_facts ( );
-
-}
-
-int64_t os::sound_latency ( const sound_stream* stream ) {
-
-	return 0;
-
-}
-
-uint32_t os::sound_notices ( sound_stream* stream ) {
-
-	return 0;
-
-}
-
-#endif

@@ -22,6 +22,7 @@ namespace os {
 		stock::text name;
 		sound_flow flow = sound_flow::OUTPUT;
 		bool preferred = false;
+		bool loopback = false;
 		int32_t channels = 0;
 		int32_t sample_rate = 0;
 
