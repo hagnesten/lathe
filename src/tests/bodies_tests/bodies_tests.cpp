@@ -14,6 +14,9 @@
 #include "sdk/lathe/lathe.h"
 #include "world/store/store.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/containers/sorting/sorting.h"
+#include "os/time/clock/clock.h"
+#include "os/process/console/console.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -549,6 +552,50 @@ void tests::bodies_inspector_names_kinds_and_shapes ( check& report ) {
 
 }
 
+void tests::bodies_thousand_entities_step_within_budget ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	stock::list < int64_t > times;
+
+	bodies_bench_start ( bench );
+	bodies_size ( game, bodies_solid ( game, 0.0, -0.5, 0.0, TYPES_COLLIDER_BOX, false ), 100.0f, 1.0f, 100.0f );
+
+	for ( int32_t i = 0; i < 1000; i++ )
+		bodies_solid ( game, ( i % 10 ) * 1.5 - 6.75, 0.6 + ( ( i / 10 ) % 10 ) * 1.5, ( i / 100 ) * 1.5 - 6.75, TYPES_COLLIDER_BOX, true );
+
+	for ( int32_t tick = 0; tick < 120; tick++ ) {
+
+		int64_t began = os::clock_now ( );
+
+		bodies_run ( bench, 1 );
+		times.push ( os::clock_now ( ) - began );
+
+	}
+
+	stock::sort_stable ( times, [ ] ( int64_t a, int64_t b ) {
+
+		return a < b;
+
+	} );
+
+#if defined ( LATHE_CHECKS )
+	double budget = 60.0;
+#else
+	double budget = 15.0;
+#endif
+
+	double middle = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
+	stock::writer line;
+	stock::writer note;
+
+	line.add ( "1000 boxes as entities, read from and written back to the world each tick, step in under " ).fixed ( budget, 0 ).add ( " ms a tick, the median tick took " ).fixed ( middle, 2 ).add ( " ms" );
+	note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
+	os::console_write ( note.get ( ), note.size ( ) );
+	report.expect ( middle < budget, line.get ( ) );
+
+}
+
 void tests::bodies_tests ( suite& into ) {
 
 	into.add ( "bodies_types_match_the_sdk", bodies_types_match_the_sdk );
@@ -562,5 +609,6 @@ void tests::bodies_tests ( suite& into ) {
 	into.add ( "bodies_outlines_follow_the_collider", bodies_outlines_follow_the_collider );
 	into.add ( "bodies_editor_fits_a_collider_to_the_solid", bodies_editor_fits_a_collider_to_the_solid );
 	into.add ( "bodies_inspector_names_kinds_and_shapes", bodies_inspector_names_kinds_and_shapes );
+	into.add ( "bodies_thousand_entities_step_within_budget", bodies_thousand_entities_step_within_budget );
 
 }

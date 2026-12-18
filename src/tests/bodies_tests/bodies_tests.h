@@ -54,6 +54,8 @@ namespace tests {
 
 	void bodies_inspector_names_kinds_and_shapes ( check& report );
 
+	void bodies_thousand_entities_step_within_budget ( check& report );
+
 	void bodies_tests ( suite& into );
 
 }
