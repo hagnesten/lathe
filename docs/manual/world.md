@@ -1,6 +1,6 @@
 # The world
 
-`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, and changing entities. Queries, systems and the schedule, commands, snapshots and the stored forms come next.
+`src/world` holds all game state as plain data in chunks; the design and the reasons are in [design/world.md](../design/world.md). This page covers what is built: type records, entity ids, tables and chunks, changing entities and queries. Systems and the schedule, commands, snapshots and the stored forms come next.
 
 ## Type records
 
@@ -44,6 +44,26 @@ A new row goes into the first chunk with room and starts from each type's defaul
 
 A table is made the first time its set of types is needed and kept; sets are found by a hash of the sorted type ids. Structural changes inside systems will go through deferred commands applied in a fixed order; these calls are the immediate form used at setup and by those commands.
 
+## Queries
+
+A `query` (`src/world/queries`) names up to 16 types, each with an access: `READ`, `WRITE`, `WITH` (must be there, not handed out), `WITHOUT` (must not be there) and `CHANGED` (must be there and written since the query last finished). It keeps the list of matching tables and adds tables made later the next time it is walked, checking each table once.
+
+```
+world::query moving;
+world::query_walk walk;
+world::query_chunk chunk;
+
+world::query_add ( moving, position, world::query_access::WRITE );
+world::query_add ( moving, velocity, world::query_access::READ );
+
+while ( world::query_next ( game, moving, walk, chunk ) )
+	for ( int32_t r = 0; r < chunk.count; r++ )
+		step ( chunk.arrays [ 0 ] + r * position_size, chunk.arrays [ 1 ] + r * velocity_size );
+
+world::query_finish ( game, moving );
+```
+
+`query_next` hands out one chunk at a time in table order and then chunk order, which is the same on every machine: its row count, its entity ids and one array per term (null for tags and `WITHOUT`). A chunk handed to a query with `WRITE` access is marked written at the world's tick. A chunk with a `CHANGED` term is skipped unless that term's array was written after the tick of the query's last `query_finish`. `query_count` counts matching rows.
 ## Tests
 
-`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`.
+`world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`, `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`.

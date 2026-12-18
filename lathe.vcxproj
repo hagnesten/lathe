@@ -264,6 +264,7 @@
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
     <ClCompile Include="src\world\entities\entities.cpp" />
+    <ClCompile Include="src\world\queries\queries.cpp" />
     <ClCompile Include="src\world\tables\tables.cpp" />
     <ClCompile Include="src\world\types\types.cpp" />
     <ClCompile Include="src\world\world\world.cpp" />
@@ -530,6 +531,7 @@
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
     <ClInclude Include="src\world\entities\entities.h" />
+    <ClInclude Include="src\world\queries\queries.h" />
     <ClInclude Include="src\world\tables\tables.h" />
     <ClInclude Include="src\world\types\types.h" />
     <ClInclude Include="src\world\world\world.h" />

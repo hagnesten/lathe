@@ -940,6 +940,9 @@
     <Filter Include="src\world\entities">
       <UniqueIdentifier>{19749CF7-DF83-0E5D-FFA7-7804622BDCBD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\queries">
+      <UniqueIdentifier>{EA817072-EF87-CF57-7445-4805E700E8F4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
     </Filter>
@@ -1661,6 +1664,9 @@
     </ClCompile>
     <ClCompile Include="src\world\entities\entities.cpp">
       <Filter>src\world\entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\queries\queries.cpp">
+      <Filter>src\world\queries</Filter>
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
@@ -2455,6 +2461,9 @@
     </ClInclude>
     <ClInclude Include="src\world\entities\entities.h">
       <Filter>src\world\entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\queries\queries.h">
+      <Filter>src\world\queries</Filter>
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>

@@ -312,6 +312,124 @@ void tests::world_writes_mark_their_chunks ( check& report ) {
 
 }
 
+void tests::world_queries_match_and_walk_chunks ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+	const int32_t health_spot [ 2 ] = { types.health, types.spot };
+	const int32_t health_player [ 2 ] = { types.health, types.player };
+
+	for ( int32_t i = 0; i < 1000; i++ )
+		world::world_create_with ( game, &types.health, 1 );
+
+	for ( int32_t i = 0; i < 500; i++ )
+		world::world_create_with ( game, health_spot, 2 );
+
+	for ( int32_t i = 0; i < 300; i++ )
+		world::world_create_with ( game, &types.spot, 1 );
+
+	for ( int32_t i = 0; i < 200; i++ )
+		world::world_create_with ( game, health_player, 2 );
+
+	world::query all;
+	world::query plain;
+	world::query tagged;
+
+	world::query_add ( all, types.health, world::query_access::READ );
+	world::query_add ( plain, types.health, world::query_access::WRITE );
+	world::query_add ( plain, types.player, world::query_access::WITHOUT );
+	world::query_add ( tagged, types.health, world::query_access::READ );
+	world::query_add ( tagged, types.player, world::query_access::WITH );
+	report.expect ( world::query_count ( game, all ) == 1700 && world::query_count ( game, plain ) == 1500 && world::query_count ( game, tagged ) == 200, "queries match the tables that hold what they name and not what they exclude" );
+	report.expect ( !world::query_add ( all, types.health, world::query_access::WRITE ), "a type is named once per query" );
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+	int32_t seen = 0;
+	int32_t chunks = 0;
+	bool arrays = true;
+	int32_t last_table = -1;
+	bool ordered = true;
+
+	while ( world::query_next ( game, all, walk, chunk ) ) {
+
+		arrays = arrays && chunk.arrays [ 0 ] != nullptr && chunk.ids != nullptr;
+
+		for ( int32_t r = 0; r < chunk.count && arrays; r++ )
+			arrays = world::world_read ( game, chunk.ids [ r ], types.health ) == chunk.arrays [ 0 ] + r * 12;
+
+		ordered = ordered && chunk.table_index >= last_table;
+		last_table = chunk.table_index;
+		seen += chunk.count;
+		chunks++;
+
+	}
+
+	report.expect ( seen == 1700 && chunks == 5, "walking hands out each chunk once: two of health, two of health and spot, one of health and player" );
+	report.expect ( arrays && ordered, "as plain arrays in table and chunk order" );
+
+	const int32_t later [ 2 ] = { types.health, types.turn };
+
+	world::world_create_with ( game, later, 2 );
+	report.same ( world::query_count ( game, all ), 1701, "tables made after the query are picked up" );
+
+	world::query tags;
+
+	world::query_add ( tags, types.player, world::query_access::WITH );
+	walk = world::query_walk ( );
+	report.expect ( world::query_next ( game, tags, walk, chunk ) && chunk.arrays [ 0 ] == nullptr && chunk.count == 200, "a tag term gives rows but no array" );
+
+}
+
+void tests::world_queries_skip_unchanged_chunks ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	world_test_types types = world_test_register ( game );
+	stock::list < world::entity > made;
+
+	for ( int32_t i = 0; i < 2000; i++ )
+		made.push ( world::world_create_with ( game, &types.health, 1 ) );
+
+	world::query changed;
+	world::query writer;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( changed, types.health, world::query_access::CHANGED );
+	world::query_add ( writer, types.health, world::query_access::WRITE );
+
+	auto chunks_seen = [ & ] ( world::query& of ) {
+
+		int32_t count = 0;
+
+		walk = world::query_walk ( );
+
+		while ( world::query_next ( game, of, walk, chunk ) )
+			count++;
+
+		return count;
+
+	};
+
+	report.same ( chunks_seen ( changed ), 3, "a first run sees every chunk as changed" );
+	world::query_finish ( game, changed );
+	game.tick++;
+	report.same ( chunks_seen ( changed ), 0, "with no writes since, it sees none" );
+	world::world_write ( game, made [ 1000 ], types.health );
+	report.same ( chunks_seen ( changed ), 1, "a write marks only its chunk" );
+	world::query_finish ( game, changed );
+	game.tick++;
+	report.same ( chunks_seen ( writer ), 3, "a writing query" );
+	report.same ( chunks_seen ( changed ), 3, "marks every chunk it was handed" );
+
+}
+
 void tests::world_tests ( suite& into ) {
 
 	into.add ( "world_types_describe_their_layout", world_types_describe_their_layout );
@@ -320,5 +438,7 @@ void tests::world_tests ( suite& into ) {
 	into.add ( "world_rows_stay_packed_in_chunks", world_rows_stay_packed_in_chunks );
 	into.add ( "world_components_move_between_tables", world_components_move_between_tables );
 	into.add ( "world_writes_mark_their_chunks", world_writes_mark_their_chunks );
+	into.add ( "world_queries_match_and_walk_chunks", world_queries_match_and_walk_chunks );
+	into.add ( "world_queries_skip_unchanged_chunks", world_queries_skip_unchanged_chunks );
 
 }

@@ -32,7 +32,7 @@ States: Done, Partial, Missing, Later.
 | Feature | State | Where | Proof |
 | --- | --- | --- | --- |
 | Entities in chunks, add and remove without stalls, per-entity buffers | Partial | `src/world/types`, `src/world/entities`, `src/world/tables`, `src/world/world` | Type records, ids, tables and chunks ([manual](manual/world.md)): `world_types_describe_their_layout`, `world_types_refuse_bad_records`, `world_entities_reuse_ids_last_freed_first`, `world_rows_stay_packed_in_chunks`, `world_components_move_between_tables`, `world_writes_mark_their_chunks`. Deferred changes and the store for per-entity buffers are missing. |
-| Queries compiled from system signatures, change filters | Missing | | |
+| Queries compiled from system signatures, change filters | Partial | `src/world/queries` | Queries with read, write, with, without and changed terms ([manual](manual/world.md#queries)): `world_queries_match_and_walk_chunks`, `world_queries_skip_unchanged_chunks`. Building them from system signatures comes with the reflection generator. |
 | Schedule: phases, ordering, deferred commands in a fixed order | Missing | | |
 | Hierarchy, 2D and 3D transforms, 64-bit positions | Missing | | |
 | Events, timers, tick-side state machines | Missing | | |

@@ -1,0 +1,132 @@
+#include "world/queries/queries.h"
+
+bool world::query_add ( query& into, int32_t type, query_access access ) {
+
+	if ( into.terms.count ( ) >= QUERY_TERMS_MOST || type < 0 )
+		return false;
+
+	for ( const query_term& term : into.terms )
+		if ( term.type == type )
+			return false;
+
+	into.terms.push ( query_term { type, access } );
+	into.tables.clear ( );
+	into.tables_seen = 0;
+
+	return true;
+
+}
+
+bool world::query_matches ( const table& rows, const query& of ) {
+
+	for ( const query_term& term : of.terms ) {
+
+		bool held = table_column_of ( rows, term.type ) != TABLE_NO_COLUMN;
+
+		if ( held == ( term.access == query_access::WITHOUT ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+void world::query_update ( const world& in, query& of ) {
+
+	for ( ; of.tables_seen < in.tables.count ( ); of.tables_seen++ )
+		if ( query_matches ( in.tables [ of.tables_seen ], of ) )
+			of.tables.push ( of.tables_seen );
+
+}
+
+bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& out ) {
+
+	if ( walk.table_at == 0 && walk.chunk_at == 0 )
+		query_update ( in, of );
+
+	while ( walk.table_at < of.tables.count ( ) ) {
+
+		int32_t index = of.tables [ walk.table_at ];
+		table& rows = in.tables [ index ];
+
+		if ( walk.chunk_at >= rows.chunks.count ( ) ) {
+
+			walk.table_at++;
+			walk.chunk_at = 0;
+
+			continue;
+
+		}
+
+		int32_t chunk = walk.chunk_at++;
+		table_chunk& place = rows.chunks [ chunk ];
+
+		if ( place.rows == 0 )
+			continue;
+
+		bool fresh = true;
+
+		for ( const query_term& term : of.terms ) {
+
+			if ( term.access != query_access::CHANGED )
+				continue;
+
+			int32_t column = table_column_of ( rows, term.type );
+
+			fresh = fresh && place.written [ column ] > of.last_run;
+
+		}
+
+		if ( !fresh )
+			continue;
+
+		out = query_chunk ( );
+		out.table_index = index;
+		out.chunk = chunk;
+		out.count = place.rows;
+		out.ids = table_entities ( rows, chunk );
+
+		for ( int32_t t = 0; t < of.terms.count ( ); t++ ) {
+
+			const query_term& term = of.terms [ t ];
+
+			if ( term.access == query_access::WITHOUT )
+				continue;
+
+			int32_t column = table_column_of ( rows, term.type );
+
+			if ( rows.columns [ column ].size > 0 )
+				out.arrays [ t ] = place.memory + rows.columns [ column ].offset;
+
+			if ( term.access == query_access::WRITE )
+				place.written [ column ] = in.tick;
+
+		}
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void world::query_finish ( const world& in, query& of ) {
+
+	of.last_run = in.tick;
+
+}
+
+int32_t world::query_count ( world& in, query& of ) {
+
+	int32_t total = 0;
+
+	query_update ( in, of );
+
+	for ( int32_t index : of.tables )
+		total += in.tables [ index ].rows;
+
+	return total;
+
+}
