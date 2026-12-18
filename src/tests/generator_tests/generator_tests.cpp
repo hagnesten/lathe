@@ -89,7 +89,7 @@ void tests::generator_model_reads_a_module ( check& report ) {
 	int32_t pair = code::model_find_type ( made, stock::text ( "game::lane_pair" ), stock::text ( ) );
 	int32_t vector3 = code::model_find_type ( made, stock::text ( "lathe::vector3" ), stock::text ( "game" ) );
 
-	report.same ( made.types.count ( ), 20, "fourteen built-in types and six of the module's" );
+	report.same ( made.types.count ( ), 21, "fifteen built-in types and six of the module's" );
 
 	if ( !report.expect ( mover >= 0 && pair >= 0 && vector3 >= 0, "types are found by their short name inside their namespace" ) )
 		return;
@@ -155,6 +155,9 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( game::score s ) { }", "does not know: game::score" ), "a resource taken by value" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::events < game::score > e ) { }", "not an event" ), "events of something that is not an event" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < game::score& > q ) { }", "not a component" ), "a query of a resource" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( frame )]] void f ( lathe::draw paint ) { }", "runs in the draw phase" ), "painting outside the draw phase" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( draw )]] void f ( lathe::sounds noise ) { }", "cannot play sounds" ), "sounds from a draw system" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( const lathe::view& seen ) { }", "cannot see frame state" ), "the view read on the tick" );
 
 	code::model made;
 	code::problems problems;

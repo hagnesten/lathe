@@ -11,6 +11,10 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `vector2`, `vector3`, `vector4`, `quaternion`, `vector2d`, `vector3d` | Math values laid out like the engine's |
 | `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
 | `tick`, `input` | The built-in resources: the step and tick number, and the sampled input |
+| `view` | The built-in frame resource: the window's width and height, the blend between the last two ticks, and the time. Frame state, so tick systems cannot read it |
+| `draw` | Painting, for draw systems: `shape`, `rectangle` (with an optional corner radius), `frame`, `circle`, `glow`, `line`, `text` (returns the width it took), `push` and `pop` of a 2D affine transform |
+| `sounds` | `play ( cue, volume, pitch )`: a named sound the game provides. Sound is output only and never feeds back into tick state |
+| `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |
 | `commands` | Deferred changes: `create < types... > ( )`, `destroy`, `add`, `remove`, `set` |
@@ -35,10 +39,14 @@ A module exports one function, `int32_t lathe_module ( lathe::registry* into )`.
 
 `code::module_host` (`src/code/loader/host`) fills the `engine` table for a world and a schedule. `module_register ( host, entry, why )` calls a module's registration function. Types become world type records; a type registered again with the same layout keeps its id, and with another layout is refused. Each system becomes a schedule system whose run builds a `lathe::context` over the world's system context, so its queries walk the world's chunks, its commands go into its own command list in schedule order, and its resources and events are the world's.
 
+## Output
+
+`code::module_output` on the host is where a module's drawing and sounds go: functions for shapes, lines, text, transforms and sound cues, and a pointer handed back to each. The game points it at its canvas and mixer; tests point it at a recorder. It survives every live swap. A draw system's calls arrive in the order it made them.
+
 ## Loading a module
 
 `code::load_module ( built, serial, loaded, why )` (`src/code/loader/load`) copies a built library to `<name>.loaded-<serial>.dll` beside it and loads the copy, so the build can write the library again while the game runs, and finds `lathe_module`. `load_release` unloads the copy and removes it. A module's systems must leave the schedule before its library is let go.
 
 ## Tests
 
-`modules_register_types_and_systems`, `modules_run_systems_through_the_sdk`, `driver_builds_loads_and_runs_a_module`.
+`modules_register_types_and_systems`, `modules_run_systems_through_the_sdk`, `driver_builds_loads_and_runs_a_module`, `driver_draws_and_plays_through_the_sdk`.

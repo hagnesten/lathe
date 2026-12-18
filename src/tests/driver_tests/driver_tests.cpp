@@ -344,6 +344,161 @@ void tests::driver_reports_errors_with_places ( check& report ) {
 
 }
 
+void tests::driver_record_shape ( void* given, const lathe::shape& one ) {
+
+	driver_record& into = *static_cast < driver_record* > ( given );
+
+	into.shapes++;
+	into.last_size = one.size [ 0 ];
+
+}
+
+void tests::driver_record_line ( void* given, float x0, float y0, float x1, float y1, float width, const float* color ) {
+
+	static_cast < driver_record* > ( given )->lines++;
+
+}
+
+float tests::driver_record_text ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color ) {
+
+	driver_record& into = *static_cast < driver_record* > ( given );
+
+	into.texts++;
+	into.words = stock::text ( words );
+
+	return size * 2.5f;
+
+}
+
+void tests::driver_record_push ( void* given, const float* affine ) {
+
+	static_cast < driver_record* > ( given )->pushes++;
+
+}
+
+void tests::driver_record_pop ( void* given ) {
+
+	static_cast < driver_record* > ( given )->pops++;
+
+}
+
+void tests::driver_record_sound ( void* given, const char* cue, float volume, float pitch ) {
+
+	driver_record& into = *static_cast < driver_record* > ( given );
+
+	into.sounds++;
+	into.cue = stock::text ( cue );
+	into.pitch = pitch;
+
+}
+
+void tests::driver_draws_and_plays_through_the_sdk ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "driver_draws_and_plays_through_the_sdk", tools, sdk, root ) )
+		return;
+
+	code::loaded_module loaded;
+	code::build_request asked;
+	code::build_result made;
+	stock::text why;
+
+	build_write ( root, "game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::component]] mover { float speed = 4; int32_t lane = 0; };\nstruct [[lathe::event]] bumped { int32_t by = 1; };\n}\n" );
+	build_write ( root, "game.cpp",
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void bump ( lathe::emit < bumped > tell ) {\n\tbumped one;\n\tone.by = 2;\n\ttell ( one );\n}\n"
+		"[[lathe::system ( after_tick )]]\n"
+		"void ring ( lathe::events < bumped > heard, lathe::sounds noise ) {\n\tfor ( const bumped& one : heard )\n\t\tnoise.play ( \"bump\", 0.5f, static_cast < float > ( one.by ) );\n}\n"
+		"[[lathe::system ( draw )]]\n"
+		"void paint ( lathe::query < const lathe::position&, const mover& > shown, const lathe::view& seen, lathe::draw out ) {\n"
+		"\tconst float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };\n"
+		"\tconst float place [ 6 ] = { 2.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f };\n"
+		"\tout.push ( place );\n"
+		"\tfor ( auto [ at, how ] : shown )\n"
+		"\t\tout.circle ( static_cast < float > ( at.value.x ), static_cast < float > ( at.value.y ), how.speed * seen.blend + lathe::sin ( 0.0f ) + lathe::cos ( 0.0f ), white );\n"
+		"\tout.line ( 0.0f, 0.0f, 10.0f, 10.0f, 1.0f, white );\n"
+		"\tfloat wide = out.text ( \"SCORE\", 16.0f, 0.0f, 0.0f, lathe::align::LEFT, white );\n"
+		"\tout.rectangle ( 0.0f, 20.0f, wide, 4.0f, white );\n"
+		"\tout.pop ( );\n"
+		"}\n"
+		"}\n" );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( stock::path_join ( root, "game.h" ) );
+	asked.sources.push ( stock::path_join ( root, "game.cpp" ) );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+	asked.debug_info = false;
+
+	bool built = code::build_module ( tools, asked, made );
+	bool opened = built && code::load_module ( made.library, 1, loaded, why );
+
+	if ( !report.expect ( built && opened, why.empty ( ) ? "a module that draws and plays sounds builds and loads" : why.get ( ) ) ) {
+
+		stock::writer said;
+
+		code::problems_write ( made.report, said );
+		report.expect ( false, said.get ( ) );
+		code::load_release ( loaded );
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	{
+
+		world::world game;
+		world::schedule plan;
+		code::module_host host;
+		driver_record seen;
+
+		world::world_start ( game );
+		code::module_host_start ( host, game, plan );
+		host.output.given = &seen;
+		host.output.shape = driver_record_shape;
+		host.output.line = driver_record_line;
+		host.output.text = driver_record_text;
+		host.output.push = driver_record_push;
+		host.output.pop = driver_record_pop;
+		host.output.sound = driver_record_sound;
+
+		bool registered = code::module_register ( host, loaded.entry, why ) && world::schedule_build ( plan );
+
+		if ( report.expect ( registered, why.empty ( ) ? "the module registers" : why.get ( ) ) ) {
+
+			const int32_t both [ 2 ] = { world::types_find ( game.types, "position" ), world::types_find ( game.types, "game::mover" ) };
+			lathe::view shown;
+
+			for ( int32_t i = 0; i < 3; i++ )
+				world::world_create_with ( game, both, 2 );
+
+			shown.width = 640;
+			shown.height = 360;
+			shown.blend = 0.5f;
+			stock::bytes_copy ( world::resource_add ( game, world::types_find ( game.types, "view" ) ), &shown, sizeof ( lathe::view ) );
+			world::schedule_tick ( plan, game, nullptr );
+			world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+
+			report.expect ( seen.sounds == 1 && seen.cue == "bump" && seen.pitch == 2.0f, "an event sent on the tick plays a cue after it" );
+			report.expect ( seen.shapes == 4 && seen.lines == 1 && seen.texts == 1 && seen.words == "SCORE" && seen.pushes == 1 && seen.pops == 1, "the draw system paints shapes, a line and text inside a transform" );
+			report.expect ( seen.last_size == 40.0f, "text measures come back to the module, which sizes a bar by them" );
+
+		}
+
+		code::module_host_stop ( host );
+
+	}
+
+	code::load_release ( loaded );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::driver_tests ( suite& into ) {
 
 	into.add ( "driver_reads_dependency_files", driver_reads_dependency_files );
@@ -351,5 +506,6 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_builds_loads_and_runs_a_module", driver_builds_loads_and_runs_a_module );
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
+	into.add ( "driver_draws_and_plays_through_the_sdk", driver_draws_and_plays_through_the_sdk );
 
 }

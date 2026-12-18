@@ -12,12 +12,27 @@ namespace code {
 
 	typedef int32_t ( *module_entry ) ( lathe::registry* into );
 
+	struct module_host;
+
 	struct module_system {
 
 		stock::text name;
 		void ( *run ) ( lathe::context& at ) = nullptr;
 		stock::list < world::query > queries;
 		int32_t index = -1;
+		module_host* host = nullptr;
+
+	};
+
+	struct module_output {
+
+		void* given = nullptr;
+		void ( *shape ) ( void* given, const lathe::shape& one ) = nullptr;
+		void ( *line ) ( void* given, float x0, float y0, float x1, float y1, float width, const float* color ) = nullptr;
+		float ( *text ) ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color ) = nullptr;
+		void ( *push ) ( void* given, const float* affine ) = nullptr;
+		void ( *pop ) ( void* given ) = nullptr;
+		void ( *sound ) ( void* given, const char* cue, float volume, float pitch ) = nullptr;
 
 	};
 
@@ -27,6 +42,7 @@ namespace code {
 		world::schedule* plan = nullptr;
 		stock::list < module_system* > systems;
 		lathe::engine calls;
+		module_output output;
 		stock::text problem;
 
 		module_host ( ) = default;
@@ -81,6 +97,26 @@ namespace code {
 	void module_emit ( lathe::context* at, int32_t type, const void* bytes, int32_t size );
 
 	const void* module_events ( lathe::context* at, int32_t type, int32_t* count );
+
+	module_output* module_output_of ( lathe::context* at );
+
+	void module_draw_shape ( lathe::context* at, const lathe::shape* one );
+
+	void module_draw_line ( lathe::context* at, float x0, float y0, float x1, float y1, float width, const float* color );
+
+	float module_draw_text ( lathe::context* at, const char* words, float size, float x, float y, lathe::align how, const float* color );
+
+	void module_draw_push ( lathe::context* at, const float* affine );
+
+	void module_draw_pop ( lathe::context* at );
+
+	void module_sound_play ( lathe::context* at, const char* cue, float volume, float pitch );
+
+	float module_sine ( float value );
+
+	float module_cosine ( float value );
+
+	float module_arc_tangent ( float y, float x );
 
 	world::entity module_entity ( lathe::entity which );
 

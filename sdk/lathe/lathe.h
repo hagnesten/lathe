@@ -10,7 +10,7 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef __UINT64_TYPE__ uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 1u
+#define LATHE_SDK_VERSION 2u
 #define LATHE_QUERY_TERMS 16
 
 namespace lathe {
@@ -72,6 +72,29 @@ namespace lathe {
 		WITH,
 		WITHOUT,
 		CHANGED
+
+	};
+
+	enum class shape_kind : int32_t {
+
+		BOX,
+		ELLIPSE
+
+	};
+
+	enum class shape_fill : int32_t {
+
+		SOLID,
+		LINEAR,
+		RADIAL
+
+	};
+
+	enum class align : int32_t {
+
+		LEFT,
+		CENTER,
+		RIGHT
 
 	};
 
@@ -194,6 +217,30 @@ namespace lathe {
 
 	};
 
+	struct view {
+
+		int32_t width = 0;
+		int32_t height = 0;
+		float blend = 0.0f;
+		double time = 0.0;
+
+	};
+
+	struct shape {
+
+		shape_kind kind = shape_kind::BOX;
+		float center [ 2 ] = { 0.0f, 0.0f };
+		float size [ 2 ] = { 1.0f, 1.0f };
+		float angle = 0.0f;
+		float radius = 0.0f;
+		float outline = 0.0f;
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		shape_fill fill = shape_fill::SOLID;
+		float second [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float gradient [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	};
+
 	struct text {
 
 		uint32_t slot = 0;
@@ -300,8 +347,79 @@ namespace lathe {
 		void ( *set ) ( context* at, entity which, int32_t type, const void* bytes, int32_t size ) = nullptr;
 		void ( *emit ) ( context* at, int32_t type, const void* bytes, int32_t size ) = nullptr;
 		const void* ( *events ) ( context* at, int32_t type, int32_t* count ) = nullptr;
+		void ( *draw_shape ) ( context* at, const shape* one ) = nullptr;
+		void ( *draw_line ) ( context* at, float x0, float y0, float x1, float y1, float width, const float* color ) = nullptr;
+		float ( *draw_text ) ( context* at, const char* words, float size, float x, float y, align how, const float* color ) = nullptr;
+		void ( *draw_push ) ( context* at, const float* affine ) = nullptr;
+		void ( *draw_pop ) ( context* at ) = nullptr;
+		void ( *sound_play ) ( context* at, const char* cue, float volume, float pitch ) = nullptr;
+		float ( *sine ) ( float value ) = nullptr;
+		float ( *cosine ) ( float value ) = nullptr;
+		float ( *arc_tangent ) ( float y, float x ) = nullptr;
 
 	};
+
+	extern const engine* engine_calls;
+
+	inline float sqrt ( float value ) {
+
+		return __builtin_sqrtf ( value );
+
+	}
+
+	inline float abs ( float value ) {
+
+		return value < 0.0f ? -value : value;
+
+	}
+
+	inline float min ( float a, float b ) {
+
+		return a < b ? a : b;
+
+	}
+
+	inline float max ( float a, float b ) {
+
+		return a > b ? a : b;
+
+	}
+
+	inline int32_t min ( int32_t a, int32_t b ) {
+
+		return a < b ? a : b;
+
+	}
+
+	inline int32_t max ( int32_t a, int32_t b ) {
+
+		return a > b ? a : b;
+
+	}
+
+	inline float clamp ( float value, float low, float high ) {
+
+		return value < low ? low : value > high ? high : value;
+
+	}
+
+	inline float sin ( float value ) {
+
+		return engine_calls->sine ( value );
+
+	}
+
+	inline float cos ( float value ) {
+
+		return engine_calls->cosine ( value );
+
+	}
+
+	inline float atan2 ( float y, float x ) {
+
+		return engine_calls->arc_tangent ( y, x );
+
+	}
 
 	template < typename type >
 	int32_t id_of ( );
@@ -531,6 +649,129 @@ namespace lathe {
 		void operator ( ) ( const type& value ) const {
 
 			at->calls->emit ( at, id_of < type > ( ), &value, static_cast < int32_t > ( sizeof ( type ) ) );
+
+		}
+
+	};
+
+	struct draw {
+
+		context* at = nullptr;
+
+		void shape ( const lathe::shape& one ) const {
+
+			at->calls->draw_shape ( at, &one );
+
+		}
+
+		void rectangle ( float x, float y, float width, float height, const float* color, float radius = 0.0f ) const {
+
+			lathe::shape made;
+
+			made.center [ 0 ] = x + width * 0.5f;
+			made.center [ 1 ] = y + height * 0.5f;
+			made.size [ 0 ] = width;
+			made.size [ 1 ] = height;
+			made.radius = radius;
+
+			for ( int32_t i = 0; i < 4; i++ )
+				made.color [ i ] = color [ i ];
+
+			shape ( made );
+
+		}
+
+		void frame ( float x, float y, float width, float height, float radius, float thickness, const float* color ) const {
+
+			lathe::shape made;
+
+			made.center [ 0 ] = x + width * 0.5f;
+			made.center [ 1 ] = y + height * 0.5f;
+			made.size [ 0 ] = width;
+			made.size [ 1 ] = height;
+			made.radius = radius;
+			made.outline = thickness;
+
+			for ( int32_t i = 0; i < 4; i++ )
+				made.color [ i ] = color [ i ];
+
+			shape ( made );
+
+		}
+
+		void circle ( float x, float y, float radius, const float* color ) const {
+
+			lathe::shape made;
+
+			made.kind = shape_kind::ELLIPSE;
+			made.center [ 0 ] = x;
+			made.center [ 1 ] = y;
+			made.size [ 0 ] = radius * 2.0f;
+			made.size [ 1 ] = radius * 2.0f;
+
+			for ( int32_t i = 0; i < 4; i++ )
+				made.color [ i ] = color [ i ];
+
+			shape ( made );
+
+		}
+
+		void glow ( float x, float y, float radius, const float* inner, const float* outer ) const {
+
+			lathe::shape made;
+
+			made.kind = shape_kind::ELLIPSE;
+			made.center [ 0 ] = x;
+			made.center [ 1 ] = y;
+			made.size [ 0 ] = radius * 2.0f;
+			made.size [ 1 ] = radius * 2.0f;
+			made.fill = shape_fill::RADIAL;
+			made.gradient [ 2 ] = radius;
+
+			for ( int32_t i = 0; i < 4; i++ ) {
+
+				made.color [ i ] = inner [ i ];
+				made.second [ i ] = outer [ i ];
+
+			}
+
+			shape ( made );
+
+		}
+
+		void line ( float x0, float y0, float x1, float y1, float width, const float* color ) const {
+
+			at->calls->draw_line ( at, x0, y0, x1, y1, width, color );
+
+		}
+
+		float text ( const char* words, float size, float x, float y, align how, const float* color ) const {
+
+			return at->calls->draw_text ( at, words, size, x, y, how, color );
+
+		}
+
+		void push ( const float* affine ) const {
+
+			at->calls->draw_push ( at, affine );
+
+		}
+
+		void pop ( ) const {
+
+			at->calls->draw_pop ( at );
+
+		}
+
+	};
+
+	struct sounds {
+
+		context* at = nullptr;
+
+		void play ( const char* cue, float volume = 1.0f, float pitch = 1.0f ) const {
+
+			at->calls->sound_play ( at, cue, volume, pitch );
 
 		}
 

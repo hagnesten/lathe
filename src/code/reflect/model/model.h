@@ -60,7 +60,9 @@ namespace code {
 		EVENTS,
 		EMIT,
 		RESOURCE_READ,
-		RESOURCE_WRITE
+		RESOURCE_WRITE,
+		DRAW,
+		SOUNDS
 
 	};
 

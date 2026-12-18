@@ -2,8 +2,38 @@
 
 #include "tests/suite/suite.h"
 #include "code/build/driver/driver.h"
+#include "code/loader/host/host.h"
 
 namespace tests {
+
+	struct driver_record {
+
+		int32_t shapes = 0;
+		int32_t lines = 0;
+		int32_t texts = 0;
+		int32_t pushes = 0;
+		int32_t pops = 0;
+		int32_t sounds = 0;
+		float last_size = 0.0f;
+		float pitch = 0.0f;
+		stock::text words;
+		stock::text cue;
+
+	};
+
+	void driver_record_shape ( void* given, const lathe::shape& one );
+
+	void driver_record_line ( void* given, float x0, float y0, float x1, float y1, float width, const float* color );
+
+	float driver_record_text ( void* given, const char* words, float size, float x, float y, lathe::align how, const float* color );
+
+	void driver_record_push ( void* given, const float* affine );
+
+	void driver_record_pop ( void* given );
+
+	void driver_record_sound ( void* given, const char* cue, float volume, float pitch );
+
+	void driver_draws_and_plays_through_the_sdk ( check& report );
 
 	const char* driver_header ( );
 

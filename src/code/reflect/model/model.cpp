@@ -408,6 +408,20 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when == model_phase::DRAW )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot change the world", nullptr );
 
+				} else if ( kind.name == "lathe::draw" ) {
+
+					given.kind = parameter_kind::DRAW;
+
+					if ( made.when != model_phase::DRAW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " paints, so it runs in the draw phase", nullptr );
+
+				} else if ( kind.name == "lathe::sounds" ) {
+
+					given.kind = parameter_kind::SOUNDS;
+
+					if ( made.when == model_phase::DRAW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot play sounds; play them from the frame phase", nullptr );
+
 				} else if ( ( kind.name == "lathe::events" || kind.name == "lathe::emit" ) && kind.arguments.count ( ) == 1 ) {
 
 					given.kind = kind.name == "lathe::events" ? parameter_kind::EVENTS : parameter_kind::EMIT;
@@ -529,7 +543,7 @@ void code::model_builtins ( model& into ) {
 
 	}
 
-	const char* resources [ 2 ] = { "tick", "input" };
+	const char* resources [ 3 ] = { "tick", "input", "view" };
 
 	for ( const char* name : resources ) {
 
@@ -538,6 +552,7 @@ void code::model_builtins ( model& into ) {
 		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( name ).get ( ) );
 		made.register_name = stock::text ( name );
 		made.role = model_role::RESOURCE;
+		made.frame = made.register_name == "view";
 		made.builtin = true;
 		into.types.push ( stock::move ( made ) );
 

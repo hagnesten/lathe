@@ -448,6 +448,15 @@ void world::types_builtin_components ( type_registry& registry ) {
 	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
 	types_add ( registry, stock::move ( input ), registry.input, why );
 
+	type_record view = add ( "view", type_clock::FRAME, 24, 8, registry.view );
+
+	view.role = type_role::RESOURCE;
+	view.fields.push ( field_make ( "width", field_kind::INT32, 0 ) );
+	view.fields.push ( field_make ( "height", field_kind::INT32, 4 ) );
+	view.fields.push ( field_make ( "blend", field_kind::FLOAT32, 8 ) );
+	view.fields.push ( field_make ( "time", field_kind::FLOAT64, 16 ) );
+	types_add ( registry, stock::move ( view ), registry.view, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

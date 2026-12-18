@@ -5,6 +5,8 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/math/trigonometry/trigonometry.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 
 code::module_host::~module_host ( ) {
 
@@ -30,6 +32,15 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.set = module_set;
 	host.calls.emit = module_emit;
 	host.calls.events = module_events;
+	host.calls.draw_shape = module_draw_shape;
+	host.calls.draw_line = module_draw_line;
+	host.calls.draw_text = module_draw_text;
+	host.calls.draw_push = module_draw_push;
+	host.calls.draw_pop = module_draw_pop;
+	host.calls.sound_play = module_sound_play;
+	host.calls.sine = module_sine;
+	host.calls.cosine = module_cosine;
+	host.calls.arc_tangent = module_arc_tangent;
 
 }
 
@@ -172,6 +183,7 @@ int32_t code::module_system_add ( lathe::registry* into, const lathe::system_inf
 
 	made->name = stock::text ( info->name );
 	made->run = info->run;
+	made->host = host;
 
 	for ( int32_t q = 0; q < info->query_count; q++ ) {
 
@@ -214,20 +226,10 @@ void code::module_system_run ( world::system_context& context ) {
 	module_system* owner = static_cast < module_system* > ( context.record->given );
 	module_bridge bridge;
 	lathe::context at;
-	lathe::engine calls;
 
-	calls.chunk_next = module_chunk_next;
-	calls.resource = module_resource;
-	calls.create = module_create;
-	calls.destroy = module_destroy;
-	calls.add = module_add;
-	calls.remove = module_remove;
-	calls.set = module_set;
-	calls.emit = module_emit;
-	calls.events = module_events;
 	bridge.system = &context;
 	bridge.owner = owner;
-	at.calls = &calls;
+	at.calls = &owner->host->calls;
 	at.self = &bridge;
 	at.position = context.position;
 	owner->run ( at );
@@ -366,5 +368,84 @@ lathe::entity code::module_entity ( world::entity which ) {
 	made.generation = which.generation;
 
 	return made;
+
+}
+
+code::module_output* code::module_output_of ( lathe::context* at ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	return bridge && bridge->owner && bridge->owner->host ? &bridge->owner->host->output : nullptr;
+
+}
+
+void code::module_draw_shape ( lathe::context* at, const lathe::shape* one ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->shape && one )
+		out->shape ( out->given, *one );
+
+}
+
+void code::module_draw_line ( lathe::context* at, float x0, float y0, float x1, float y1, float width, const float* color ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->line && color )
+		out->line ( out->given, x0, y0, x1, y1, width, color );
+
+}
+
+float code::module_draw_text ( lathe::context* at, const char* words, float size, float x, float y, lathe::align how, const float* color ) {
+
+	module_output* out = module_output_of ( at );
+
+	return out && out->text && words && color ? out->text ( out->given, words, size, x, y, how, color ) : 0.0f;
+
+}
+
+void code::module_draw_push ( lathe::context* at, const float* affine ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->push && affine )
+		out->push ( out->given, affine );
+
+}
+
+void code::module_draw_pop ( lathe::context* at ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->pop )
+		out->pop ( out->given );
+
+}
+
+void code::module_sound_play ( lathe::context* at, const char* cue, float volume, float pitch ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->sound && cue )
+		out->sound ( out->given, cue, volume, pitch );
+
+}
+
+float code::module_sine ( float value ) {
+
+	return stock::sin ( value );
+
+}
+
+float code::module_cosine ( float value ) {
+
+	return stock::cos ( value );
+
+}
+
+float code::module_arc_tangent ( float y, float x ) {
+
+	return stock::atan2 ( y, x );
 
 }

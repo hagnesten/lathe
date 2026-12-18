@@ -105,6 +105,7 @@ namespace world {
 		int32_t world_transform = TYPES_NONE;
 		int32_t tick = TYPES_NONE;
 		int32_t input = TYPES_NONE;
+		int32_t view = TYPES_NONE;
 
 	};
 

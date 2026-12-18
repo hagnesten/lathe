@@ -74,6 +74,8 @@ Systems are functions with `[[lathe::system ( phase, before ( name ), after ( na
 | `lathe::commands` | Deferred commands |
 | `lathe::events < hit >`, `lathe::emit < hit >` | Events read or sent |
 | `const score&`, `score&` | A resource read or written |
+| `lathe::draw` | Painting; only in the draw phase |
+| `lathe::sounds` | Sound cues; any phase but draw |
 
 From these the schedule learns each system's reads and writes, so nothing is declared twice.
 
@@ -82,7 +84,7 @@ The checks, each reported with file, line and column:
 - an unknown attribute or system option, with the closest known name (`did you mean lathe::component?`)
 - a reflected type outside a header, with base classes or virtual functions, a tag holding data, a bit field, a pointer or reference field, a field of a type the generator does not know
 - a system without a phase or with two, a parameter it does not know (a resource taken by value, events of something that is not an event, a query of something that is not a component)
-- a tick system that sees frame state, a draw system that writes or holds commands
+- a tick system that sees frame state (the `view` resource included), a draw system that writes, holds commands or plays sounds, painting outside the draw phase
 - two types or two systems with one name, and ordering against a system that does not exist
 
 ## Generated code
