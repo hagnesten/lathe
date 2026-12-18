@@ -461,6 +461,8 @@ int32_t graphics::meshes_file ( mesh_drawer& drawer, const stock::text& path ) {
 		made.points = gpu::buffer_make ( drawer.on, points );
 		made.indices = gpu::buffer_make ( drawer.on, indices );
 		made.parts = made.data.parts;
+		made.nodes = made.data.nodes;
+		made.clips = made.data.clips;
 		made.failed = !made.points.value || !made.indices.value;
 
 	}
@@ -551,13 +553,28 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 			continue;
 
 		const mesh_model_slot& file = drawer.files [ slot ];
+		stock::list < stock::matrix4 > deltas;
 
+		meshes_file_pose ( file, items [ i ], deltas );
 		fine = gpu::vertices_set ( list, 0, file.points, 0 ) && gpu::indices_set ( list, file.indices, 0, true );
 
 		for ( int32_t p = 0; fine && p < file.parts.count ( ); p++ ) {
 
 			const models::model_part& part = file.parts [ p ];
 			float color [ 4 ] = { };
+			float placed [ 16 ] = { };
+
+			stock::bytes_copy ( placed, items [ i ].model, 64 );
+
+			if ( part.node >= 0 && part.node < deltas.count ( ) ) {
+
+				stock::matrix4 whole;
+
+				stock::bytes_copy ( &whole, items [ i ].model, 64 );
+				whole = whole * deltas [ part.node ];
+				stock::bytes_copy ( placed, &whole, 64 );
+
+			}
 
 			for ( int32_t c = 0; c < 4; c++ )
 				color [ c ] = items [ i ].color [ c ] * part.color [ c ];
@@ -578,7 +595,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, 0.0f };
 
-			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, placed, 64 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, color, 16 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 80, surface, 16 );
 			fine = gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
@@ -679,6 +696,33 @@ bool graphics::meshes_draw_lines ( mesh_drawer& drawer, gpu::commands list, cons
 gpu::texture graphics::meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback ) {
 
 	return index >= 0 && index < file.pictures.count ( ) && file.pictures [ index ].value ? file.pictures [ index ] : fallback;
+
+}
+
+void graphics::meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas ) {
+
+	const models::model_clip* clip = nullptr;
+
+	deltas.clear ( );
+
+	if ( !item.animated || file.nodes.empty ( ) )
+		return;
+
+	for ( int32_t c = 0; !clip && c < file.clips.count ( ); c++ )
+		if ( item.clip.empty ( ) || file.clips [ c ].name == item.clip )
+			clip = &file.clips [ c ];
+
+	if ( !clip )
+		return;
+
+	float time = item.clip_time;
+
+	if ( item.loop && clip->length > 0.0f )
+		time = stock::wrap ( time, 0.0f, clip->length );
+	else
+		time = stock::clamp ( time, 0.0f, clip->length );
+
+	models::model_pose ( file.nodes, clip, time, deltas );
 
 }
 

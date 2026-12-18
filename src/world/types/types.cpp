@@ -561,6 +561,20 @@ void world::types_builtin_components ( type_registry& registry ) {
 	model_3d.fields.push ( field_make ( "path", field_kind::TEXT, 0 ) );
 	types_add ( registry, stock::move ( model_3d ), registry.model_3d, why );
 
+	type_record animation_3d = add ( "animation_3d", type_clock::TICK, 24, 8, registry.animation_3d );
+
+	animation_3d.fields.push ( field_make ( "clip", field_kind::TEXT, 0 ) );
+	animation_3d.fields.push ( field_make ( "time", field_kind::FLOAT32, 8 ) );
+	animation_3d.fields.push ( field_make ( "speed", field_kind::FLOAT32, 12 ) );
+	animation_3d.fields.push ( field_make ( "start", field_kind::FLOAT32, 16 ) );
+	animation_3d.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 20 ) );
+	animation_3d.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 21 ) );
+	animation_3d.defaults.fill ( 24, 0 );
+	types_put_float ( animation_3d.defaults, 12, 1.0f );
+	animation_3d.defaults [ 20 ] = 1;
+	animation_3d.defaults [ 21 ] = 1;
+	types_add ( registry, stock::move ( animation_3d ), registry.animation_3d, why );
+
 }
 
 void world::types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value ) {

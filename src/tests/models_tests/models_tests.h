@@ -9,13 +9,29 @@
 
 namespace tests {
 
+	struct models_posed {
+
+		stock::text root;
+		float time = 0.0f;
+		bool loop = true;
+
+	};
+
 	void models_draw_from_files ( check& report );
 
 	void models_draw_textures ( check& report );
 
 	void models_draw_bumps ( check& report );
 
+	void models_door_glb ( stock::list < uint8_t >& file );
+
 	void models_read_and_pose_clips ( check& report );
+
+	void models_play_clips ( check& report );
+
+	bool models_draw_posed_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void models_draw_posed ( check& report );
 
 	void models_place_and_ship_from_files ( check& report );
 

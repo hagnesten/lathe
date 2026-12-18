@@ -49,6 +49,10 @@ namespace graphics {
 		float rough = 0.5f;
 		bool casts = true;
 		stock::text file;
+		bool animated = false;
+		stock::text clip;
+		float clip_time = 0.0f;
+		bool loop = true;
 
 	};
 
@@ -59,6 +63,8 @@ namespace graphics {
 		gpu::buffer indices;
 		stock::list < models::model_part > parts;
 		stock::list < gpu::texture > pictures;
+		stock::list < models::model_node > nodes;
+		stock::list < models::model_clip > clips;
 		models::model data;
 		bool failed = false;
 		bool uploaded = false;
@@ -188,6 +194,8 @@ namespace graphics {
 	gpu::bind_set meshes_material_set ( mesh_drawer& drawer, gpu::texture picture, gpu::texture bumps, gpu::texture finish );
 
 	gpu::texture meshes_file_picture ( const mesh_model_slot& file, int32_t index, gpu::texture fallback );
+
+	void meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
 
 	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
 

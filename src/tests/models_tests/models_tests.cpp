@@ -5,6 +5,10 @@
 #include "workshop/actions/actions.h"
 #include "workshop/project/project.h"
 #include "play/drawing/drawing.h"
+#include "play/animating/animating.h"
+#include "graphics/meshes/meshes.h"
+#include "world/resources/resources.h"
+#include "world/schedule/schedule.h"
 #include "ship/bundle/bundle.h"
 #include "world/scenes/scenes.h"
 #include "world/store/store.h"
@@ -386,10 +390,9 @@ void tests::models_draw_bumps ( check& report ) {
 
 }
 
-void tests::models_read_and_pose_clips ( check& report ) {
+void tests::models_door_glb ( stock::list < uint8_t >& file ) {
 
 	stock::list < uint8_t > bytes;
-	stock::list < uint8_t > file;
 	const float times [ 2 ] = { 0.0f, 1.0f };
 	const float moves [ 6 ] = { 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f };
 	const float turns [ 8 ] = { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.7071068f, 0.0f, 0.7071068f };
@@ -408,6 +411,14 @@ void tests::models_read_and_pose_clips ( check& report ) {
 		"{ \"name\": \"Swing\", \"samplers\": [ { \"input\": 2, \"output\": 4, \"interpolation\": \"STEP\" } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 0, \"path\": \"rotation\" } } ] } ] }" );
 
 	models_glb ( json, bytes, file );
+
+}
+
+void tests::models_read_and_pose_clips ( check& report ) {
+
+	stock::list < uint8_t > file;
+
+	models_door_glb ( file );
 
 	models::model read;
 	stock::text why;
@@ -443,6 +454,183 @@ void tests::models_read_and_pose_clips ( check& report ) {
 	stock::vector3 stepped = stock::transform_point ( deltas [ 0 ], { 2.0f, 0.0f, 0.0f } );
 
 	report.expect ( stock::abs ( stepped.x - 2.0f ) < 0.001f && stock::abs ( stepped.z ) < 0.001f, "a stepped clip holds each key until the next" );
+
+}
+
+void tests::models_play_clips ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	world::store_handle path;
+	world::store_handle clip;
+	const double at [ 3 ] = { 0.0, 0.0, 0.0 };
+	const double step [ 2 ] = { 0.5, 0.0 };
+	float time = 0.0f;
+	const float speed = 2.0f;
+	const float start = 0.25f;
+
+	world::world_start ( game );
+	play::animating_add ( plan );
+	world::schedule_build ( plan );
+	stock::bytes_copy ( world::resource_add ( game, game.types.tick ), step, 16 );
+
+	world::entity door = world::world_create ( game );
+
+	stock::bytes_copy ( world::world_add ( game, door, game.types.position ), at, 24 );
+	world::store_text_set ( game.data, path, "door.glb" );
+	stock::bytes_copy ( world::world_add ( game, door, game.types.model_3d ), &path, 8 );
+	world::store_text_set ( game.data, clip, "Slide" );
+
+	uint8_t* playing = world::world_add ( game, door, game.types.animation_3d );
+
+	stock::bytes_copy ( playing, &clip, 8 );
+	stock::bytes_copy ( playing + 12, &speed, 4 );
+	stock::bytes_copy ( playing + 16, &start, 4 );
+	playing [ 20 ] = 1;
+	playing [ 21 ] = 1;
+	world::schedule_run_phase ( plan, game, world::phase::TICK, nullptr );
+	stock::bytes_copy ( &time, world::world_read ( game, door, game.types.animation_3d ) + 8, 4 );
+	report.expect ( stock::abs ( time - 1.0f ) < 0.001f, "each fixed tick moves a playing clip on by the step times its speed" );
+
+	stock::list < graphics::mesh_item > items;
+	stock::vector3d origin = { 0.0, 0.0, 0.0 };
+
+	play::drawing_meshes_gather ( game, origin, items );
+
+	if ( !report.expect ( items.count ( ) == 1 && items [ 0 ].animated && items [ 0 ].clip == "Slide" && stock::abs ( items [ 0 ].clip_time - 1.25f ) < 0.001f && items [ 0 ].loop, "the drawer gathers the model with its clip, at its start plus its time" ) )
+		return;
+
+	world::world_write ( game, door, game.types.animation_3d ) [ 21 ] = 0;
+	world::schedule_run_phase ( plan, game, world::phase::TICK, nullptr );
+	stock::bytes_copy ( &time, world::world_read ( game, door, game.types.animation_3d ) + 8, 4 );
+	report.expect ( stock::abs ( time - 1.0f ) < 0.001f, "a paused clip keeps its time" );
+
+	stock::list < uint8_t > file;
+	models::model read;
+	stock::text why;
+
+	models_door_glb ( file );
+
+	if ( !report.expect ( models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, why ), why.empty ( ) ? "the door is read" : why.get ( ) ) )
+		return;
+
+	graphics::mesh_model_slot slot;
+	stock::list < stock::matrix4 > deltas;
+
+	slot.nodes = read.nodes;
+	slot.clips = read.clips;
+	graphics::meshes_file_pose ( slot, items [ 0 ], deltas );
+
+	stock::vector3 looped = deltas.count ( ) == 1 ? stock::transform_point ( deltas [ 0 ], { 1.0f, 0.0f, 0.0f } ) : stock::vector3 { };
+
+	report.expect ( stock::abs ( looped.x - 0.5f ) < 0.001f, "a looping clip wraps at its length: 1.25 seconds into a one second slide from 0 to 2 is 0.5" );
+
+	items [ 0 ].loop = false;
+	graphics::meshes_file_pose ( slot, items [ 0 ], deltas );
+
+	stock::vector3 held = deltas.count ( ) == 1 ? stock::transform_point ( deltas [ 0 ], { 1.0f, 0.0f, 0.0f } ) : stock::vector3 { };
+
+	report.expect ( stock::abs ( held.x - 2.0f ) < 0.001f, "a clip that does not loop holds its end" );
+
+	items [ 0 ].clip = stock::text ( "Dance" );
+	graphics::meshes_file_pose ( slot, items [ 0 ], deltas );
+	report.expect ( deltas.empty ( ), "a clip the file does not have leaves the model in its rest pose" );
+
+}
+
+bool tests::models_draw_posed_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const models_posed& posed = *static_cast < const models_posed* > ( given );
+	graphics::scene_view view;
+	graphics::mesh_item quad;
+	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+
+	paint.content_root = posed.root;
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	view.eye [ 2 ] = 3.0f;
+	view.light.sun [ 0 ] = 0.0f;
+	view.light.sun [ 1 ] = 0.0f;
+	view.light.sun [ 2 ] = -1.0f;
+	quad.file = stock::text ( "lid.glb" );
+	quad.animated = true;
+	quad.clip = stock::text ( "Away" );
+	quad.clip_time = posed.time;
+	quad.loop = posed.loop;
+	view.items.push ( quad );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MODELS_DRAW_SIZE ), static_cast < float > ( MODELS_DRAW_SIZE ) );
+
+}
+
+void tests::models_draw_posed ( check& report ) {
+
+	models_posed posed;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-posed", posed.root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	const float positions [ 12 ] = { -1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 0.0f, -1.0f, 1.0f, 0.0f };
+	const uint16_t indices [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+	const float times [ 2 ] = { 0.0f, 1.0f };
+	const float moves [ 6 ] = { 0.0f, 0.0f, 0.0f, 10.0f, 0.0f, 0.0f };
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > file;
+
+	bytes.add ( reinterpret_cast < const uint8_t* > ( positions ), 48 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( indices ), 12 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( times ), 8 );
+	bytes.add ( reinterpret_cast < const uint8_t* > ( moves ), 24 );
+
+	stock::text json = stock::text ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": 92 } ], "
+		"\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 48 }, { \"buffer\": 0, \"byteOffset\": 48, \"byteLength\": 12 }, { \"buffer\": 0, \"byteOffset\": 60, \"byteLength\": 8 }, { \"buffer\": 0, \"byteOffset\": 68, \"byteLength\": 24 } ], "
+		"\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5123, \"count\": 6, \"type\": \"SCALAR\" }, { \"bufferView\": 2, \"componentType\": 5126, \"count\": 2, \"type\": \"SCALAR\" }, { \"bufferView\": 3, \"componentType\": 5126, \"count\": 2, \"type\": \"VEC3\" } ], "
+		"\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.9, 0.1, 0.1, 1.0 ], \"metallicFactor\": 0.0, \"roughnessFactor\": 0.6 } } ], "
+		"\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0 }, \"indices\": 1, \"material\": 0 } ] } ], "
+		"\"nodes\": [ { \"name\": \"Lid\", \"mesh\": 0 } ], \"scenes\": [ { \"nodes\": [ 0 ] } ], "
+		"\"animations\": [ { \"name\": \"Away\", \"samplers\": [ { \"input\": 2, \"output\": 3 } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 0, \"path\": \"translation\" } } ] } ] }" );
+
+	models_glb ( json, bytes, file );
+	os::file_replace ( stock::path_join ( posed.root, "lid.glb" ), file.data ( ), file.count ( ) );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( posed.root );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > wrapped;
+	stock::list < uint8_t > ended;
+	stock::text why;
+
+	posed.time = 3.05f;
+	posed.loop = true;
+
+	bool first = graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_posed_fill, &posed, wrapped, why );
+
+	posed.loop = false;
+
+	bool second = first && graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_posed_fill, &posed, ended, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( posed.root );
+
+	if ( !report.expect ( second && wrapped.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4 && ended.count ( ) == wrapped.count ( ), why.empty ( ) ? "the posed model is drawn twice" : why.get ( ) ) )
+		return;
+
+	int32_t middle = ( MODELS_DRAW_SIZE / 2 * MODELS_DRAW_SIZE + MODELS_DRAW_SIZE / 2 ) * 4;
+	stock::writer said;
+
+	said.add ( "a looping clip wraps back near its start, so the lid still covers the middle: " ).number ( wrapped [ middle ] );
+	report.expect ( wrapped [ middle ] > 100, said.get ( ) );
+	said.clear ( );
+	said.add ( "and once a clip that does not loop has ended, the lid has slid ten units away: " ).number ( ended [ middle ] );
+	report.expect ( ended [ middle ] < 40, said.get ( ) );
 
 }
 
@@ -509,6 +697,8 @@ void tests::models_tests ( suite& into ) {
 	into.add ( "models_draw_textures", models_draw_textures );
 	into.add ( "models_draw_bumps", models_draw_bumps );
 	into.add ( "models_read_and_pose_clips", models_read_and_pose_clips );
+	into.add ( "models_play_clips", models_play_clips );
+	into.add ( "models_draw_posed", models_draw_posed );
 	into.add ( "models_place_and_ship_from_files", models_place_and_ship_from_files );
 
 	into.add ( "models_read_glb_with_nodes_and_materials", models_read_glb_with_nodes_and_materials );

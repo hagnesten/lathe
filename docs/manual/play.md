@@ -53,4 +53,19 @@ A `model_3d` draws a glTF 2.0 model in place of a solid. Its one field, `path`, 
 
 Double click a model in the Content view and `entity_create_model path=...` makes an entity named after the file, at the origin, as one step. `lathe ship` and the Ship view copy every model a scene names, and a `.gltf`'s buffer files, into the shipped folder at the same paths, so the game finds them there.
 
+### Playing clips
+
+A glTF file's animations are read as clips, each with its name, its length and a channel per node and path (move, turn or size) with linear, stepped or cubic spline keys; turns blend along the sphere. Add an `animation_3d` beside a `model_3d` to play one:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `clip` | empty | the clip's name; empty plays the file's first clip |
+| `time` | 0 | seconds into the clip, moved on by the built-in tick system |
+| `speed` | 1 | how many clip seconds pass per second of play; negative plays backward |
+| `start` | 0 | seconds added to `time`, to set entities playing the same clip apart |
+| `loop` | on | wraps at the clip's length; off holds the first or last key past either end |
+| `playing` | on | off keeps `time` where it is |
+
+The system `lathe_animate` runs on each fixed tick and adds the tick's step times `speed` to `time` for every playing entity, so a clip runs the same at any frame rate and a script can read, set or pause it like any other field. When drawing, each node is posed from the clip and the model's parts follow their nodes, children carrying along with their parents; the pose is the change from the node's rest place, so a part's own placement in the file stays as it was. A clip name the file does not have leaves the model at rest. Skinned meshes, which bend one part by many joints, are not drawn bent yet.
+
 The solids are built in `src/graphics/solids` and drawn by `src/graphics/meshes` into a color and depth target the canvas keeps for the view, on Vulkan and on the processor reference alike. The picture above is `lathe --editor --scene samples/room/room.scene --view game --shot docs/media/room.png --size 1920x1080 --reference`.

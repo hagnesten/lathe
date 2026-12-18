@@ -1,5 +1,6 @@
 #include "tests/drawing_tests/drawing_tests.h"
 #include "play/session/session.h"
+#include "play/animating/animating.h"
 #include "world/resources/resources.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
@@ -49,7 +50,7 @@ void tests::drawing_places_shapes_in_the_view ( check& report ) {
 	output.shape = drawing_record;
 	play::drawing_add ( plan, &output );
 	play::drawing_add ( plan, &output );
-	report.expect ( plan.systems.count ( ) == 2 && world::schedule_build ( plan ) && world::schedule_find ( plan, DRAWING_MESHES_SYSTEM ) >= 0, "the mesh and shape drawing are two engine systems, added once" );
+	report.expect ( plan.systems.count ( ) == 3 && world::schedule_build ( plan ) && world::schedule_find ( plan, DRAWING_MESHES_SYSTEM ) >= 0 && world::schedule_find ( plan, ANIMATING_SYSTEM ) >= 0, "the mesh and shape drawing and clip playing are three engine systems, added once" );
 
 	facts.width = 200;
 	facts.height = 100;

@@ -207,6 +207,7 @@
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
     <ClCompile Include="src\os\window\window_input\window_input.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
+    <ClCompile Include="src\play\animating\animating.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
@@ -653,6 +654,7 @@
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
+    <ClInclude Include="src\play\animating\animating.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\recording\recording.h" />

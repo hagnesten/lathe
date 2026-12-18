@@ -727,6 +727,9 @@
     <Filter Include="src\play">
       <UniqueIdentifier>{578EE5C5-3542-F676-7648-BD8BA759AAA1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\animating">
+      <UniqueIdentifier>{F3988872-6C26-CDA2-4F7F-FD27D4C490FA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
@@ -2118,6 +2121,9 @@
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\animating\animating.cpp">
+      <Filter>src\play\animating</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
@@ -3451,6 +3457,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\window\window.h">
       <Filter>src\os\windows\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\animating\animating.h">
+      <Filter>src\play\animating</Filter>
     </ClInclude>
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>

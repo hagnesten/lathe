@@ -1,4 +1,5 @@
 #include "play/drawing/drawing.h"
+#include "play/animating/animating.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/queries/queries.h"
@@ -17,6 +18,8 @@ void play::drawing_add ( world::schedule& plan, code::module_output* output ) {
 
 	if ( world::schedule_find ( plan, DRAWING_SYSTEM ) >= 0 )
 		return;
+
+	animating_add ( plan );
 
 	world::system_record meshes;
 
@@ -371,11 +374,38 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 
 			drawing_item_place ( in, one, origin, item );
 			item.file = stock::text ( path );
+			drawing_clip_read ( in, one, item );
 			out.push ( item );
 
 		}
 
 	}
+
+}
+
+void play::drawing_clip_read ( world::world& in, world::entity one, graphics::mesh_item& item ) {
+
+	if ( in.types.animation_3d < 0 || !world::world_has ( in, one, in.types.animation_3d ) )
+		return;
+
+	const uint8_t* cell = world::world_read ( in, one, in.types.animation_3d );
+	world::store_handle handle;
+	float time = 0.0f;
+	float start = 0.0f;
+
+	if ( !cell )
+		return;
+
+	stock::bytes_copy ( &handle, cell, 8 );
+	stock::bytes_copy ( &time, cell + 8, 4 );
+	stock::bytes_copy ( &start, cell + 16, 4 );
+
+	const char* clip = world::store_text ( in.data, handle );
+
+	item.animated = true;
+	item.clip = stock::text ( clip ? clip : "" );
+	item.clip_time = start + time;
+	item.loop = cell [ 20 ] != 0;
 
 }
 

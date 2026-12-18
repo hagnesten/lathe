@@ -322,6 +322,17 @@ namespace lathe {
 
 	};
 
+	struct animation_3d {
+
+		text clip;
+		float time = 0.0f;
+		float speed = 1.0f;
+		float start = 0.0f;
+		bool loop = true;
+		bool playing = true;
+
+	};
+
 	template < typename type >
 	struct buffer {
 
