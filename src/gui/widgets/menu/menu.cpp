@@ -8,7 +8,8 @@ bool gui::menu_title ( context& ui, const char* key, const char* words, bool ope
 
 	one.words = stock::text ( words ? words : "" );
 	one.selected = open;
-	one.ink = open ? tone::ACCENT_TEXT : tone::TEXT;
+	one.ink = tone::TEXT;
+	one.flat = true;
 	one.padding = ui.look ? ui.look->space : 8.0f;
 	one.want_height = ui.look ? ui.look->control_height : 28.0f;
 	nodes_press ( ui, at );

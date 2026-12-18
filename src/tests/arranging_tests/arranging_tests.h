@@ -9,6 +9,8 @@ namespace tests {
 
 	void arranging_saves_and_uses_workspaces ( check& report );
 
+	void arranging_zooms_the_interface ( check& report );
+
 	void arranging_tests ( suite& into );
 
 }

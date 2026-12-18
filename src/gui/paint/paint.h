@@ -5,6 +5,8 @@
 #include "gui/nodes/nodes.h"
 
 #define PAINT_DOTS "..."
+#define PAINT_MARK 2.0f
+#define PAINT_ARROW 10.0f
 
 namespace gui {
 
@@ -20,6 +22,12 @@ namespace gui {
 
 	void paint_keys ( const context& ui, const node& one, tone ink, graphics::canvas& paint );
 
-	void paint_glyph ( const node& one, const float* ink, graphics::canvas& paint );
+	void paint_glyph ( const context& ui, const node& one, const float* ink, graphics::canvas& paint );
+
+	void paint_icon ( const context& ui, glyph shape, float x, float y, float size, const float* ink, graphics::canvas& paint );
+
+	void paint_drawn ( glyph shape, float x, float y, float size, const float* ink, graphics::canvas& paint );
+
+	void paint_logo ( const theme& look, float x, float y, float size, graphics::canvas& paint );
 
 }

@@ -409,6 +409,36 @@ os::file_error os::folder_settings ( const char* program, stock::text& out ) {
 
 }
 
+os::file_error os::folder_fonts ( stock::text& out ) {
+
+	stock::list < wchar_t > wide;
+	uint32_t room = 512;
+
+	out = stock::text ( );
+
+	for ( ;; ) {
+
+		wide.resize ( static_cast < int32_t > ( room ) );
+
+		uint32_t made = GetEnvironmentVariableW ( L"WINDIR", wide.data ( ), room );
+
+		if ( made == 0 )
+			return file_error::NOT_FOUND;
+
+		if ( made < room ) {
+
+			out = stock::path_join ( win32_path_text ( wide.data ( ), static_cast < int32_t > ( made ) ), "Fonts" );
+
+			return file_error::NONE;
+
+		}
+
+		room = made + 1;
+
+	}
+
+}
+
 os::file_error os::program_path ( stock::text& out ) {
 
 	stock::list < wchar_t > wide;

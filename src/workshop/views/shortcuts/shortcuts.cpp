@@ -5,6 +5,7 @@
 #include "gui/widgets/keys/keys.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/icon/icon.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_shortcuts ( shell& made ) {
@@ -30,6 +31,7 @@ void workshop::views_shortcuts ( shell& made ) {
 		made.shortcuts_search = typed;
 
 	gui::field_hint ( ui, search, "Search actions" );
+	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 	gui::grow ( ui, search, 1.0f );
 
 	if ( picked && !picked->shortcut.empty ( ) && shell_button ( made, "Clear", "shortcut_set" ) )

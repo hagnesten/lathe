@@ -3,6 +3,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "gui/widgets/menu/menu.h"
 #include "gui/widgets/floating/floating.h"
+#include "gui/widgets/icon/icon.h"
 #include "stock/containers/sorting/sorting.h"
 
 void gui::layout_measure ( context& ui, int32_t at ) {
@@ -79,6 +80,13 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 	} else if ( one.kind == node_kind::SLIDER ) {
 
 		content_height = stock::max ( content_height, ui.look ? ui.look->control_height : 28.0f );
+
+	}
+
+	if ( one.iconic ) {
+
+		content_width = one.icon_only ? ICON_SIZE : content_width + ICON_SIZE + ( one.words.empty ( ) && one.hint.empty ( ) ? 0.0f : ICON_GAP );
+		content_height = stock::max ( content_height, ICON_SIZE );
 
 	}
 

@@ -11,6 +11,7 @@
 #define NODES_NONE -1
 #define NODES_ROOT_ID 0x4C41544845475549ull
 #define NODES_FACE 1u
+#define NODES_ICON_FACE 2u
 #define NODES_FAR 1.0e9f
 
 namespace gui {
@@ -46,7 +47,36 @@ namespace gui {
 		SOUND,
 		GAME,
 		LIST,
-		REPLAY
+		REPLAY,
+		PLAY,
+		PAUSE,
+		STOP,
+		STEP,
+		SHIP,
+		ADD,
+		UNDO,
+		REDO,
+		REMOVE,
+		SEARCH,
+		HIERARCHY,
+		INSPECTOR,
+		CONSOLE,
+		CONTENT,
+		KEYS,
+		CAMERA,
+		BOX,
+		CIRCLE,
+		DOWN,
+		RIGHT,
+		CLOSE,
+		RECORD,
+		SETTINGS,
+		ENTITY,
+		CHECK,
+		WARNING,
+		SAVE,
+		ZOOM,
+		LOGO
 
 	};
 
@@ -125,6 +155,12 @@ namespace gui {
 		float cell_height = 0.0f;
 		float last_width = 0.0f;
 		glyph shape = glyph::FILE;
+		bool iconic = false;
+		bool icon_only = false;
+		tone icon_ink = tone::NONE;
+		bool flat = false;
+		int32_t fold = -1;
+		float fold_at = 0.0f;
 		float color [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		stock::text tip;
 
@@ -145,6 +181,8 @@ namespace gui {
 		const theme* look = nullptr;
 		const fonts::face* font = nullptr;
 		uint32_t face = NODES_FACE;
+		const fonts::face* icons = nullptr;
+		uint32_t icon_face = NODES_ICON_FACE;
 		pointer_state pointer;
 		keyboard_state keys;
 		uint64_t focus = 0;

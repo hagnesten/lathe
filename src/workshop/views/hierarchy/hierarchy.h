@@ -6,11 +6,11 @@
 #include "workshop/shell/shell.h"
 #include "workshop/naming/naming.h"
 
-#define HIERARCHY_INDENT 16.0f
-
 namespace workshop {
 
 	void views_hierarchy ( shell& made );
+
+	gui::glyph views_hierarchy_glyph ( const world::world& in, world::entity one );
 
 	void views_hierarchy_drag ( shell& made );
 

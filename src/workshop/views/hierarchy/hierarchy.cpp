@@ -6,6 +6,8 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/tree/tree.h"
+#include "gui/widgets/icon/icon.h"
 #include "stock/formats/lines/lines.h"
 #include "world/scenes/scenes.h"
 #include "stock/containers/sorting/sorting.h"
@@ -29,10 +31,11 @@ void workshop::views_hierarchy ( shell& made ) {
 		made.hierarchy_search = typed;
 
 	gui::field_hint ( ui, field, "Search" );
+	gui::with_icon ( ui, field, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
 
 	stock::text filter = ui.nodes [ field ].focused ? ui.editing : made.hierarchy_search;
 
-	gui::scroller ( ui, "rows", made.look.space_small );
+	gui::scroller ( ui, "rows" );
 
 	if ( made.doc ) {
 
@@ -67,6 +70,23 @@ void workshop::views_hierarchy ( shell& made ) {
 
 	gui::end ( ui );
 	gui::end ( ui );
+
+}
+
+gui::glyph workshop::views_hierarchy_glyph ( const world::world& in, world::entity one ) {
+
+	if ( in.types.camera_2d >= 0 && world::world_has ( in, one, in.types.camera_2d ) )
+		return gui::glyph::CAMERA;
+
+	const uint8_t* look = in.types.shape_2d >= 0 ? world::world_read ( in, one, in.types.shape_2d ) : nullptr;
+	uint32_t kind = 0;
+
+	if ( !look )
+		return gui::glyph::ENTITY;
+
+	stock::bytes_copy ( &kind, look, 4 );
+
+	return kind == lathe::SHAPE_2D_CIRCLE ? gui::glyph::CIRCLE : gui::glyph::BOX;
 
 }
 
@@ -132,19 +152,14 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 	int32_t row = gui::row ( ui, key.get ( ) );
 	row_place place;
+	const world::entity* children = nullptr;
+	int32_t count = world::hierarchy_children ( in, one, children );
+	bool open = made.folded.find ( id ) < 0;
+	int32_t fold = !tree || count == 0 ? TREE_LEAF : open ? TREE_OPEN : TREE_CLOSED;
 
 	place.id = id;
 	place.node = row;
 	made.rows_building.push ( place );
-
-	if ( depth > 0 ) {
-
-		int32_t indent = gui::column ( ui, "indent" );
-
-		gui::size ( ui, indent, HIERARCHY_INDENT * static_cast < float > ( depth ), 0.0f );
-		gui::end ( ui );
-
-	}
 
 	int32_t before = ui.nodes.count ( );
 
@@ -154,6 +169,8 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 		bool committed = gui::text_field ( ui, "rename", name.get ( ), typed );
 
 		gui::grow ( ui, before, 1.0f );
+		ui.nodes [ before ].inset = gui::tree_lead ( depth ) + ICON_SIZE + ICON_GAP - ui.nodes [ before ].padding + ui.look->space_small;
+		ui.nodes [ before ].want_height = TREE_ROW;
 
 		if ( made.rename_focus ) {
 
@@ -187,14 +204,27 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 	} else {
 
-		if ( gui::selectable ( ui, name.get ( ), made.selected == id ) ) {
+		int32_t clicked = gui::tree_row ( ui, name.get ( ), views_hierarchy_glyph ( in, one ), depth, fold, made.selected == id );
+
+		if ( clicked == TREE_PICKED ) {
 
 			made.selected = id;
 			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( name ).get ( ) );
 
 		}
 
-		bool hovered = ui.nodes [ before ].hovered;
+		if ( clicked == TREE_FOLDED ) {
+
+			int32_t at = made.folded.find ( id );
+
+			if ( at >= 0 )
+				made.folded.remove ( at );
+			else
+				made.folded.push ( id );
+
+		}
+
+		bool hovered = ui.nodes [ before ].hovered && clicked != TREE_FOLDED;
 
 		gui::grow ( ui, before, 1.0f );
 		gui::end ( ui );
@@ -228,12 +258,12 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 	}
 
-	if ( !tree )
+	if ( !tree || !open )
 		return;
 
-	const world::entity* children = nullptr;
-	int32_t count = world::hierarchy_children ( in, one, children );
 	stock::list < world::entity > kept;
+
+	count = world::hierarchy_children ( in, one, children );
 
 	for ( int32_t i = 0; i < count; i++ )
 		kept.push ( children [ i ] );

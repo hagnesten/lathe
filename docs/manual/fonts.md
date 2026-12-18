@@ -62,7 +62,11 @@ A `coverage` is the bitmap (`width`, `height`, `values` top row first) and where
 
 ## Lathe Pixel, the built-in pixel font
 
-`src/fonts/builtin/pixel` holds Lathe's first built-in typeface, made by code: every printable ASCII character drawn on a 5 by 7 grid with two rows below the baseline for descenders, kept as text patterns in `pixel_font_rows`. `pixel_font_open ( bytes, face )` builds it into a TrueType font in memory with the font builder (each horizontal run of a pattern row is one rectangle) and opens it. A design pixel is 125 units and an em is 8 design pixels, so at 8, 16, 24 and every multiple of 8 pixels each design pixel covers whole screen pixels and the text is perfectly sharp. Glyphs advance 6 design pixels; the ascender is 7, the descender 2 and the line gap 1. It is used for the sample game, debug drawing and `lathe --capture`; the interface typeface for the editor comes later.
+`src/fonts/builtin/pixel` holds Lathe's first built-in typeface, made by code: every printable ASCII character drawn on a 5 by 7 grid with two rows below the baseline for descenders, kept as text patterns in `pixel_font_rows`. `pixel_font_open ( bytes, face )` builds it into a TrueType font in memory with the font builder (each horizontal run of a pattern row is one rectangle) and opens it. A design pixel is 125 units and an em is 8 design pixels, so at 8, 16, 24 and every multiple of 8 pixels each design pixel covers whole screen pixels and the text is perfectly sharp. Glyphs advance 6 design pixels; the ascender is 7, the descender 2 and the line gap 1. It is used for the sample games, the game view, debug drawing and `lathe --capture`, and for the editor when the system's fonts are missing.
+
+## System fonts
+
+`src/fonts/system` opens fonts the operating system ships, from its font folder (`os::folder_fonts`, the `Fonts` folder of Windows), with the same reader as any other font: `system_text` opens Segoe UI (`segoeui.ttf`) for the editor's interface and `system_icons` opens Segoe Fluent Icons (`SegoeIcons.ttf`, or the older `segmdl2.ttf`) for its icons, each refused unless it has the letters wanted. Nothing is copied into Lathe or shipped with games. Both are drawn by Lathe's own rasterizer, without hinting, so text keeps its exact shapes at every size and zoom.
 
 ## Safety
 

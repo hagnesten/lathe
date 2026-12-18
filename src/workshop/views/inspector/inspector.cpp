@@ -8,6 +8,8 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/check/check.h"
 #include "gui/widgets/number/number.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/paint/paint.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -15,7 +17,7 @@
 void workshop::views_inspector ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t side = gui::panel ( ui, "inspector", gui::tone::PANEL, made.look.space_small, made.look.space );
+	int32_t side = gui::panel ( ui, "inspector", gui::tone::PANEL );
 
 	gui::grow ( ui, side, 1.0f );
 
@@ -24,7 +26,11 @@ void workshop::views_inspector ( shell& made ) {
 
 	if ( !one.valid ( ) ) {
 
+		int32_t empty = gui::column ( ui, "empty", 0.0f, made.look.space );
+
 		gui::label ( ui, "Nothing selected", gui::tone::TEXT_DIM );
+		gui::end ( ui );
+		ui.nodes [ empty ].inset = made.look.space_small;
 		gui::end ( ui );
 
 		return;
@@ -36,9 +42,31 @@ void workshop::views_inspector ( shell& made ) {
 	stock::text pending;
 
 	title.letter ( '@' ).natural ( made.selected );
-	gui::label ( ui, naming_title ( in, one ).get ( ) );
-	gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM );
-	gui::scroller ( ui, "fields", made.look.space_small );
+
+	int32_t head = gui::column ( ui, "head", 0.0f, made.look.space_small );
+
+	ui.nodes [ head ].inset = made.look.space_small;
+
+	int32_t line = gui::row ( ui, "name", made.look.space_small );
+	int32_t named = gui::label ( ui, naming_title ( in, one ).get ( ) );
+
+	gui::align ( ui, line, gui::node_align::CENTER );
+	gui::with_icon ( ui, named, views_hierarchy_glyph ( in, one ), gui::tone::TEXT_DIM );
+	gui::grow ( ui, named, 1.0f );
+	gui::keep_start ( ui, named );
+	ui.nodes [ named ].want_height = made.look.control_height;
+
+	if ( !made.play.playing && shell_icon_tool ( made, "Destroy entity", "entity_destroy", gui::glyph::REMOVE, gui::tone::NONE ) )
+		pending = stock::text ( stock::writer ( ).add ( "entity_destroy id=@" ).natural ( made.selected ).get ( ) );
+
+	gui::end ( ui );
+
+	int32_t key_line = gui::label ( ui, title.get ( ), gui::tone::TEXT_DIM );
+
+	ui.nodes [ key_line ].inset = ICON_SIZE + ICON_GAP;
+	gui::keep_start ( ui, key_line );
+	gui::end ( ui );
+	gui::scroller ( ui, "fields", INSPECTOR_SECTION_GAP );
 
 	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
 
@@ -47,19 +75,57 @@ void workshop::views_inspector ( shell& made ) {
 
 		const world::type_record& record = in.types.types [ type ];
 		const uint8_t* cell = world::world_read ( in, one, type );
+		bool open = made.folded_sections.find ( record.name ) < 0;
 
-		gui::panel ( ui, record.name.get ( ), gui::tone::RAISED, made.look.space_small, made.look.space );
+		gui::column ( ui, record.name.get ( ) );
 
-		int32_t header = gui::row ( ui, "header", made.look.space );
+		int32_t header = gui::row ( ui, "header", made.look.space_small );
+		bool started = ui.pointer.down && !ui.was_down;
+		bool header_hovered = ui.nodes [ header ].hovered;
 
+		ui.nodes [ header ].fill = gui::tone::RAISED;
+		ui.nodes [ header ].inset = made.look.space;
+		gui::size ( ui, header, 0.0f, INSPECTOR_HEADER );
 		gui::align ( ui, header, gui::node_align::CENTER );
-		gui::label ( ui, record.name.get ( ) );
-		gui::space ( ui, "gap", 1.0f );
+		gui::icon ( ui, "fold", open ? gui::glyph::DOWN : gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM );
 
-		if ( !made.play.playing && type != in.types.parent && gui::button ( ui, "Remove" ) )
+		int32_t heading = gui::label ( ui, naming_label ( record.name.get ( ) ).get ( ) );
+
+		gui::grow ( ui, heading, 1.0f );
+		gui::keep_start ( ui, heading );
+
+		int32_t remove = ui.nodes.count ( );
+		bool removing = !made.play.playing && type != in.types.parent && shell_icon_tool ( made, "Remove", "component_remove", gui::glyph::REMOVE, gui::tone::NONE );
+
+		if ( removing )
 			pending = stock::text ( stock::writer ( ).add ( "component_remove id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
 
+		bool on_remove = remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered;
+
 		gui::end ( ui );
+
+		if ( started && header_hovered && !on_remove ) {
+
+			int32_t at = made.folded_sections.find ( record.name );
+
+			if ( at >= 0 )
+				made.folded_sections.remove ( at );
+			else
+				made.folded_sections.push ( record.name );
+
+		}
+
+		if ( !open ) {
+
+			gui::end ( ui );
+
+			continue;
+
+		}
+
+		int32_t body = gui::column ( ui, "body", INSPECTOR_ROW_GAP, INSPECTOR_BODY_PADDING );
+
+		ui.nodes [ body ].inset = made.look.space - INSPECTOR_BODY_PADDING;
 
 		for ( int32_t f = 0; cell && f < record.fields.count ( ); f++ ) {
 
@@ -69,9 +135,11 @@ void workshop::views_inspector ( shell& made ) {
 
 			gui::align ( ui, row, gui::node_align::CENTER );
 
-			int32_t name = gui::label ( ui, field.name.get ( ), gui::tone::TEXT_DIM );
+			int32_t name = gui::label ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
 
 			gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
+			gui::keep_start ( ui, name );
+			ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
 
 			stock::writer key;
 			stock::text edited;
@@ -115,31 +183,23 @@ void workshop::views_inspector ( shell& made ) {
 		}
 
 		gui::end ( ui );
+		gui::end ( ui );
 
 	}
 
 	if ( !made.play.playing ) {
 
-		int32_t tools = gui::column ( ui, "entity tools", made.look.space_small );
+		gui::column ( ui, "entity tools", 0.0f, made.look.space );
 		stock::text wanted;
 		int32_t place = ui.nodes.count ( );
 
-		ui.nodes [ tools ].inset = made.look.space;
-
-		bool named = gui::text_field ( ui, "add component", "", wanted );
+		bool adding = gui::text_field ( ui, "add component", "", wanted );
 
 		gui::field_hint ( ui, place, "Add component" );
 
-		if ( named && !wanted.empty ( ) )
+		if ( adding && !wanted.empty ( ) )
 			pending = stock::text ( stock::writer ( ).add ( "component_add id=@" ).natural ( made.selected ).add ( " type=" ).add ( wanted ).get ( ) );
 
-		gui::row ( ui, "entity actions", made.look.space );
-		gui::space ( ui, "gap", 1.0f );
-
-		if ( gui::button ( ui, "Destroy entity" ) )
-			pending = stock::text ( stock::writer ( ).add ( "entity_destroy id=@" ).natural ( made.selected ).get ( ) );
-
-		gui::end ( ui );
 		gui::end ( ui );
 
 	}

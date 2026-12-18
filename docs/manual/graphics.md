@@ -180,7 +180,7 @@ graphics::canvas_draw ( paint, list );
 | `canvas_picture ( paint, path, x, y, width, height )` | A picture file (PNG, TGA or BMP) fitted inside a box and centered, keeping its shape. The canvas reads each file once into its picture cache (`src/graphics/pictures`), shrunk to at most 128 pixels a side with a box filter, makes its texture at once and copies the pixels in the next `canvas_upload`. It keeps up to 256 pictures and returns false for a file it cannot read, so the caller can draw something else |
 | `canvas_text ( paint, font, face_id, size, layout, x, y, color )` | Laid-out text with its top-left at (x, y) |
 | `canvas_clip_push`, `canvas_clip_pop` | Clip to a box, inside the current clip |
-| `canvas_transform_push ( paint, affine )`, `canvas_transform_pop` | Apply a 2x3 transform (a, b, c, d, e, f: x' = a x + c y + e, y' = b x + d y + f) on top of the current one |
+| `canvas_transform_push ( paint, affine )`, `canvas_transform_pop` | Apply a 2x3 transform (a, b, c, d, e, f: x' = a x + c y + e, y' = b x + d y + f) on top of the current one. Text under a scale is laid out and rasterized again at the scaled size, so it stays sharp; the editor's zoom is one scale over everything |
 
 ![The capture showcase: shapes, gradients and sprites drawn through the canvas](../media/canvas.png)
 

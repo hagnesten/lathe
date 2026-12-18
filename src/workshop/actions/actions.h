@@ -70,6 +70,7 @@ namespace workshop {
 		play::play_state* play = nullptr;
 		const stock::list < code::module_entry >* modules = nullptr;
 		dock_layout* layout = nullptr;
+		float* zoom = nullptr;
 		stock::text workspaces;
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;

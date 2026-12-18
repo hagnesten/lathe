@@ -5,7 +5,7 @@ bool gui::grip ( context& ui, const char* key, bool across, int32_t index ) {
 	int32_t at = nodes_add ( ui, node_kind::GRIP, key, index );
 	node& one = ui.nodes [ at ];
 	bool started = ui.pointer.down && !ui.was_down;
-	float thick = ui.look ? ui.look->space : 8.0f;
+	float thick = ui.look ? ui.look->space_small : 4.0f;
 
 	one.axis = across ? node_axis::ROW : node_axis::COLUMN;
 

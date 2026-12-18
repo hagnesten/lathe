@@ -24,3 +24,37 @@ stock::text workshop::naming_title ( const world::world& in, world::entity one )
 	return stock::text ( stock::writer ( ).add ( "Entity " ).natural ( world::scene_key ( in, one ) % 100000ull ).get ( ) );
 
 }
+
+stock::text workshop::naming_label ( const char* name ) {
+
+	stock::writer out;
+	bool start = true;
+	bool digits = false;
+
+	for ( int32_t i = 0; name && name [ i ]; i++ ) {
+
+		char letter = name [ i ];
+
+		if ( letter == '_' ) {
+
+			out.letter ( ' ' );
+			start = true;
+			digits = false;
+
+			continue;
+
+		}
+
+		if ( start )
+			digits = letter >= '0' && letter <= '9';
+
+		bool upper = ( start || digits ) && letter >= 'a' && letter <= 'z';
+
+		out.letter ( upper ? static_cast < char > ( letter - 32 ) : letter );
+		start = false;
+
+	}
+
+	return stock::text ( out.get ( ), out.size ( ) );
+
+}

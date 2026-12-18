@@ -9,27 +9,42 @@
 ```
 lathe --editor [--light]
 lathe --editor --scene level.scene [--light] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship|content] [--menu name] [--ship] [--content folder] [--find words] [--audit] [--module folder --play-ticks N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoom percent] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship|content|shortcuts] [--menu name] [--ship] [--content folder] [--find words] [--audit] [--module folder --play-ticks N]
 ```
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
-The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`):
+The window is drawn by Lathe's own interface system ([gui.md](gui.md)), in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). Its text is Segoe UI and its icons Segoe Fluent Icons, the fonts Windows ships, read from the system's font folder by Lathe's own TrueType reader and drawn by its own rasterizer (`src/fonts/system`); without them the built-in pixel font is used and the icons are drawn as shapes. The game view keeps the pixel font, so games look the same in the editor as shipped.
 
 | Part | Shows and does |
 | --- | --- |
-| Bar | The game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before any button does; Play; Ship with a project; Create, Undo and Redo, each running its action. Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. While playing: the timeline, Pause or Resume, Step when paused, and Stop |
+| Menu row | Lathe's mark, the game's name with a project (Lathe without one), the menus ([below](#menus)), and the scene's file name, which gives up room before anything else |
+| Tool row | On the left Create, Undo and Redo, each running its action; Create makes a child of the selected entity, or a top entity when nothing is selected, and selects it. In the middle Play, Pause and Step, the ones that cannot run now dim; while playing, Stop takes Play's place, Pause becomes Resume when paused, and the timeline replaces the tools on the left. On the right Ship with a project, and the workspace in use, a choice that lists 2D, Code and the saved workspaces and runs `workspace_use` for the one picked |
 | Views | Hierarchy, Scene, Game, Code, Console, Inspector, Ship ([ship.md](ship.md#the-ship-view)), Content ([below](#the-content-view)) and Shortcuts ([below](#shortcuts)), each a tab in a docked group ([below](#views-and-workspaces)). In the 2D workspace the hierarchy is on the left, the inspector on the right, Scene, Game, Code and Ship are tabs in the middle, and Content and Console share the group below them. Play shows Game and Stop shows Scene again; the Ship button shows Ship |
-| Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id, scrolling when there are more than fit. A click selects. The Search field above keeps, as a flat list, the entities whose names hold what is typed, whatever its case, as it is typed. A double click renames in place: Enter runs `entity_rename`, Escape or a click elsewhere leaves the name. Dragging a row onto another runs `entity_move` to put it under that one, the target marked as the row moves; dropping it below the rows takes it back to the top. A right click opens a menu to create a child, rename, move to the top and destroy |
+| Hierarchy | Every entity of the scene as a tree in stable-id order, children indented under their parents, each by its `name` or as "Entity" and the end of its id with an icon for what it is (a camera, a box or circle shape, or a cube for anything else), scrolling when there are more than fit. A parent has an arrow before it: a click on the arrow folds its children away or opens them again. A click elsewhere on the row selects. The Search field above keeps, as a flat list, the entities whose names hold what is typed, whatever its case, as it is typed. A double click renames in place: Enter runs `entity_rename`, Escape or a click elsewhere leaves the name. Dragging a row onto another runs `entity_move` to put it under that one, the target marked as the row moves; dropping it below the rows takes it back to the top. A right click opens a menu to create a child, rename, move to the top and destroy |
 | Code | The problems of the last build of the game code, each with its file, line, column and level, the tab counting the errors. Picking one shows the lines of its file around it with its own line marked. A build that works clears the errors |
 | Console | Every action run in the window, written as the command that ran it (so it can be run again with `lathe do`) with its answer, and the code swaps, build problems and failed saves; the newest last and brightest, scrolled into view. It keeps the newest 500 lines. Below it, a command line runs any action written as a command, such as `field_set id=@5 field=position.value values="1 2 0"`; while typing, the matching actions are listed with their arguments (optional ones in brackets), and Tab completes the first |
 | Scene view | The scene in 2D on a grid, every entity where it stands ([below](#the-scene-view)) |
 | Game view | Kept to the game's window shape (the project's `window`, or 16 by 9) and centered, with black around it: the engine's shapes ([play.md](play.md#shapes-and-cameras)), then the shown world's frame and draw systems, run into the view's box each frame with the `view` resource set to its size: the authored scene as the game would draw it, or the play world while playing. A module's drawing is clipped to the view |
-| Inspector | The selected entity's name and id, and below them, scrolling when they do not fit, each of its components with every field by its type: a box to check for true and false; a number for each part of a number or a vector of numbers (x, y, z and w), with a swatch before the four parts of a field named `color`; other values in a field, written as in scene files. A number can be typed after a click, or dragged left and right, a hundredth a pixel (one for whole numbers), the pointer showing a resize arrow over it; the whole drag is one step, its value showing in the scene as it moves, and the console logs it once. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. Remove on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; Destroy entity runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
-| Status bar | The last action's message, the number of steps, whether the scene is saved, and at the end the workspace in use, a choice that lists 2D, Code and the saved workspaces and runs `workspace_use` for the one picked |
-| Tips | Resting the pointer on a bar button or a menu entry for 0.6 seconds shows its action's description, with its shortcut |
+| Inspector | The selected entity's icon, name and id with a button that destroys it, and below them, scrolling when they do not fit, each of its components as a section: a header with its name in title case (`shape_2d` shows as Shape 2D) that folds the section away or opens it when clicked, and a button that removes the component; then every field, its name on the left, its value on the right by its type: a box to check for true and false; a number for each part of a number or a vector of numbers (x, y, z and w), with a swatch before the four parts of a field named `color`; other values in a field, written as in scene files. A number can be typed after a click, or dragged left and right, a hundredth a pixel (one for whole numbers), the pointer showing a resize arrow over it; the whole drag is one step, its value showing in the scene as it moves, and the console logs it once. Editing a value and pressing Enter runs `field_set`, one undoable step; a value the field cannot take is refused and the reason shows in the status bar. The remove button on a component's header runs `component_remove`; typing a component's name in Add component and pressing Enter runs `component_add`; the destroy button runs `entity_destroy` and drops the selection. Each is one undoable step, so a scene can be built entirely in the window |
+| Status bar | The last action's message, after a check mark, or after a warning sign when the action was refused; then, each after a thin rule with its icon, the number of steps and whether the scene is saved (the tick while playing), and the interface's zoom when it is not 100% |
+| Tips | Resting the pointer on a tool or a menu entry for 0.6 seconds shows its action's description, with its shortcut |
+
+Lists that can outgrow their room scroll: the hierarchy, the inspector, the console, the content view's folders and files, the Shortcuts view, and the menus and the finder, which stop at the bottom of the window. Nothing in the window moves on its own: every change shows at once, with no animation.
+
+### Zoom
+
+Ctrl and the wheel, or Ctrl+= and Ctrl+-, make the whole interface larger or smaller in steps of 50, 67, 75, 80, 90, 100, 110, 125, 150, 175 and 200 percent, and Ctrl+0 puts it back at 100. Everything scales together and text is drawn afresh at the new size, so it stays sharp. The number pad's plus, minus and 0, and Shift with =, do the same.
+
+| Action | Does |
+| --- | --- |
+| `zoom_in` | One step larger, up to 200%. Shortcut Ctrl+= |
+| `zoom_out` | One step smaller, down to 50%. Shortcut Ctrl+- |
+| `zoom_reset` | Back to 100%. Shortcut Ctrl+0 |
+
+They need the editor's window and are not undo steps. `--zoom 150` takes a shot at that zoom.
 
 ![The Console tab: every action as the command that ran it, the command line below](../media/console.png)
 
@@ -37,9 +52,9 @@ When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs th
 
 ## The content view
 
-![The Content view below the scene, showing Glean's project folder with its action file, project and scene](../media/content.png)
+![The Content view below the scene: the game's folders as a tree on the left, Glean's project folder as tiles on the right](../media/content.png)
 
-The Content view (`src/workshop/views/content`) shows the open project's game folder, the one that holds its `project` folder. Each entry is a tile with an icon for its kind, or for a picture (PNG, TGA, BMP) the picture itself shrunk to fit, and its name, broken onto a second line at a dot or dash when it is long; folders come first, each group by name, and names starting with a dot are left out. The kinds come from the ending (`src/workshop/listing`): folder, project, scene, code (`.cpp`, `.h`, `.shade`), picture, sound, actions, replay, workspace, game and pattern files, and plain files.
+The Content view (`src/workshop/views/content`) shows the open project's game folder, the one that holds its `project` folder. Above, the path of the folder shown and a Search field; on the left the game's folders as a tree, the shown one marked, each folder with subfolders behind an arrow that folds them away; on the right the folder's entries; below, a line about the picked entry. Each entry is a tile with an icon for its kind, or for a picture (PNG, TGA, BMP) the picture itself shrunk to fit, and its name, broken onto a second line at a dot or dash when it is long; folders come first, each group by name, and names starting with a dot are left out. The kinds come from the ending (`src/workshop/listing`): folder, project, scene, code (`.cpp`, `.h`, `.shade`), picture, sound, actions, replay, workspace, game and pattern files, and plain files.
 
 | Do | Does |
 | --- | --- |
@@ -47,8 +62,10 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a folder | Opens it, through `content_show`, so the console shows it |
 | Double click a scene | Opens it in the editor in place of the open scene, through `scene_open`: the open scene is saved first, the new one comes with an empty undo history, the selection is dropped and the scene view frames it |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
+| Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
+| Type in Search | Keeps the entries whose names hold the words, whatever their case |
 
-The view reads its folder again every 60 frames, so files made outside the editor appear. It never leaves the game's folder. The actions:
+The view reads its folder and the tree again every 60 frames, so files made outside the editor appear; the tree goes 12 folders deep and lists up to 512 (`browsing_tree`). It never leaves the game's folder. The actions:
 
 | Action | Does |
 | --- | --- |

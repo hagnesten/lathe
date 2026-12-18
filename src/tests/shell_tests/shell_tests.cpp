@@ -10,6 +10,8 @@
 #include "stock/math/scalar/scalar.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "gui/audit/audit.h"
+#include "gui/widgets/tree/tree.h"
+#include "workshop/naming/naming.h"
 
 const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
 
@@ -75,7 +77,7 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	const gui::node* under = shell_node ( made, gui::node_kind::SELECTABLE, child_name.get ( ) );
 
 	report.expect ( rows == 2 && top && under, "the hierarchy lists every entity of the scene" );
-	report.expect ( top && under && under->x > top->x && under->y > top->y, "a child sits under its parent, indented" );
+	report.expect ( top && under && under->fold_at > top->fold_at && under->inset > top->inset && under->y > top->y && top->fold == TREE_OPEN && under->fold == TREE_LEAF, "a child sits under its parent, indented, the parent with an open fold" );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Nothing selected" ) != nullptr, "with nothing selected the inspector says so" );
 
 	if ( !top )
@@ -88,7 +90,26 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	report.expect ( made.selected == root, "clicking a row selects its entity" );
 
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "health" ) && shell_node ( made, gui::node_kind::FIELD, "3.5" ) && shell_node ( made, gui::node_kind::TEXT, "amount" ), "the inspector shows its components with their fields and values" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Health" ) && shell_node ( made, gui::node_kind::FIELD, "3.5" ) && shell_node ( made, gui::node_kind::TEXT, "Amount" ), "the inspector shows its components with their fields and values, named in title case" );
+
+	const gui::node* section = shell_node ( made, gui::node_kind::TEXT, "Health" );
+
+	if ( section ) {
+
+		gui::node heading = *section;
+
+		shell_frame_point ( made, heading.x + 2.0f, heading.y + heading.height * 0.5f, false );
+		shell_frame_point ( made, heading.x + 2.0f, heading.y + heading.height * 0.5f, true );
+		shell_frame_point ( made, heading.x + 2.0f, heading.y + heading.height * 0.5f, false );
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+		report.expect ( !shell_node ( made, gui::node_kind::FIELD, "3.5" ) && made.folded_sections.find ( stock::text ( "health" ) ) >= 0, "clicking a component's header folds it" );
+
+		shell_frame_point ( made, heading.x + 2.0f, heading.y + heading.height * 0.5f, true );
+		shell_frame_point ( made, heading.x + 2.0f, heading.y + heading.height * 0.5f, false );
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+		report.expect ( shell_node ( made, gui::node_kind::FIELD, "3.5" ) != nullptr, "and clicking it again opens it" );
+
+	}
 
 	bool inside = true;
 
@@ -96,6 +117,30 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 		inside = inside && one.x >= 0.0f && one.y >= 0.0f && one.x + one.width <= 1280.0f && one.y + one.height <= 720.0f;
 
 	report.expect ( inside, "everything fits inside the window" );
+
+	top = shell_node ( made, gui::node_kind::SELECTABLE, root_name.get ( ) );
+
+	if ( !top )
+		return;
+
+	row = *top;
+
+	float fold_x = row.x + row.padding + row.fold_at + TREE_FOLD * 0.5f;
+	float fold_y = row.y + row.height * 0.5f;
+
+	made.selected = 0;
+	shell_frame_point ( made, fold_x, fold_y, false );
+	shell_frame_point ( made, fold_x, fold_y, true );
+	shell_frame_point ( made, fold_x, fold_y, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( !shell_node ( made, gui::node_kind::SELECTABLE, child_name.get ( ) ) && shell_node ( made, gui::node_kind::SELECTABLE, root_name.get ( ) )->fold == TREE_CLOSED && made.selected == 0, "clicking the fold arrow hides the children without selecting" );
+
+	shell_frame_point ( made, fold_x, fold_y, false );
+	shell_frame_point ( made, fold_x, fold_y, true );
+	shell_frame_point ( made, fold_x, fold_y, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, child_name.get ( ) ) != nullptr, "and clicking it again shows them" );
+	report.expect ( workshop::naming_label ( "shape_2d" ) == "Shape 2D" && workshop::naming_label ( "world_transform" ) == "World Transform" && workshop::naming_label ( "value" ) == "Value" && workshop::naming_label ( "" ).empty ( ), "names are shown in title case, with 2d as 2D" );
 
 }
 
@@ -134,7 +179,7 @@ void tests::shell_buttons_run_actions ( check& report ) {
 	report.expect ( bench.doc.at == 1 && made.status == "undone" && made.selected == 0, "Undo runs edit_undo, and a selection that no longer exists is dropped" );
 
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "1 step" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "not saved" ) != nullptr, "the status bar counts the steps and says the scene is not saved" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "1 step" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "Not saved" ) != nullptr, "the status bar counts the steps and says the scene is not saved" );
 
 }
 
@@ -936,7 +981,7 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
 	report.expect ( game_place.box.width == DOCK_NEW_SIZE && shell_node ( made, gui::node_kind::VIEWPORT, nullptr ), "the new group starts at its set width, beside the scene view" );
 
-	float grip_x = game_place.box.x - made.look.space * 0.5f;
+	float grip_x = game_place.box.x - made.look.space_small * 0.5f;
 	float grip_y = game_place.box.y + game_place.box.height * 0.5f;
 
 	shell_frame_point ( made, grip_x, grip_y, false );
@@ -1054,14 +1099,22 @@ void tests::shell_menus_run_actions ( check& report ) {
 	if ( !report.expect ( found && found->selected && found->hint == "Delete", "with a selection it can run" ) )
 		return;
 
-	gui::node target = *found;
 	gui::node row = *shell_hinted ( made, "Search" );
+	const gui::node* covered = nullptr;
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::MENU_ITEM && one.y < row.y + row.height && one.y + one.height > row.y && one.x < row.x + row.width )
+			covered = &one;
+
+	if ( !report.expect ( covered != nullptr, "the menu lies over the hierarchy's search field" ) )
+		return;
+
+	gui::node target = *covered;
 	float over_y = stock::max ( target.y, row.y ) + 2.0f;
 
-	report.expect ( target.y < row.y + row.height && target.y + target.height > row.y && target.x < row.x + row.width, "the menu lies over the hierarchy's search field" );
 	shell_frame_point ( made, target.x + 6.0f, over_y, false );
 	shell_frame_point ( made, target.x + 6.0f, over_y, false );
-	report.expect ( !shell_hinted ( made, "Search" )->hovered && shell_menu_item ( made, "Destroy entity" )->hovered, "and the field under it does not see the pointer" );
+	report.expect ( !shell_hinted ( made, "Search" )->hovered && gui::nodes_find ( made.ui, target.id ) && gui::nodes_find ( made.ui, target.id )->hovered, "and the field under it does not see the pointer" );
 
 	shell_click ( made, gui::node_kind::MENU_ITEM, "Destroy entity" );
 	report.expect ( !world::scenes_find ( bench.game, one ).valid ( ) && made.menu == SHELL_MENU_NONE && made.log.back ( ).starts ( "entity_destroy id=@" ) && made.selected == 0, "picking an entry runs its action on the selection and closes the menu" );
@@ -1530,7 +1583,7 @@ void tests::shell_bar_tips_and_workspaces ( check& report ) {
 	if ( !report.expect ( code != nullptr && shell_menu_item ( made, "2D" ), "pressing it lists the workspaces" ) )
 		return;
 
-	report.expect ( code->y + code->height <= 720.0f && code->y < pick.y && code->x + code->width <= 1280.0f, "above it, since the status bar is at the bottom of the window" );
+	report.expect ( code->y + code->height <= 720.0f && code->y > pick.y && code->x + code->width <= 1280.0f, "below it, inside the window" );
 
 	gui::node target = *code;
 

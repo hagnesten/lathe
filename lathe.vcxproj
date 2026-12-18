@@ -62,6 +62,7 @@
     <ClCompile Include="src\fonts\outline\path\path.cpp" />
     <ClCompile Include="src\fonts\raster\atlas\atlas.cpp" />
     <ClCompile Include="src\fonts\raster\coverage\coverage.cpp" />
+    <ClCompile Include="src\fonts\system\system.cpp" />
     <ClCompile Include="src\fonts\text\layout\layout.cpp" />
     <ClCompile Include="src\fonts\writing\builder\builder.cpp" />
     <ClCompile Include="src\gpu\device\device.cpp" />
@@ -116,6 +117,7 @@
     <ClCompile Include="src\gui\widgets\slider\slider.cpp" />
     <ClCompile Include="src\gui\widgets\tab\tab.cpp" />
     <ClCompile Include="src\gui\widgets\tile\tile.cpp" />
+    <ClCompile Include="src\gui\widgets\tree\tree.cpp" />
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
@@ -434,6 +436,7 @@
     <ClInclude Include="src\fonts\outline\path\path.h" />
     <ClInclude Include="src\fonts\raster\atlas\atlas.h" />
     <ClInclude Include="src\fonts\raster\coverage\coverage.h" />
+    <ClInclude Include="src\fonts\system\system.h" />
     <ClInclude Include="src\fonts\text\layout\layout.h" />
     <ClInclude Include="src\fonts\writing\builder\builder.h" />
     <ClInclude Include="src\gpu\backend\backend.h" />
@@ -492,6 +495,7 @@
     <ClInclude Include="src\gui\widgets\slider\slider.h" />
     <ClInclude Include="src\gui\widgets\tab\tab.h" />
     <ClInclude Include="src\gui\widgets\tile\tile.h" />
+    <ClInclude Include="src\gui\widgets\tree\tree.h" />
     <ClInclude Include="src\gui\widgets\viewport\viewport.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />

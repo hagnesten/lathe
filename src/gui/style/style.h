@@ -2,7 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 
-#define STYLE_COLORS 13
+#define STYLE_COLORS 14
 
 namespace gui {
 
@@ -20,6 +20,7 @@ namespace gui {
 		CONTROL_HOVER,
 		CONTROL_PRESS,
 		ACCENT_SOFT,
+		WARNING,
 		NONE
 
 	};
@@ -31,8 +32,8 @@ namespace gui {
 		float space_small = 4.0f;
 		float space = 8.0f;
 		float space_large = 16.0f;
-		float text = 16.0f;
-		float control_height = 28.0f;
+		float text = 13.0f;
+		float control_height = 24.0f;
 
 	};
 

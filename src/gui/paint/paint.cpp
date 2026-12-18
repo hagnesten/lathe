@@ -9,6 +9,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/strings/utf/utf.h"
 
 void gui::paint_all ( const context& ui, graphics::canvas& paint ) {
 
@@ -24,9 +25,11 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	if ( one.kind == node_kind::BUTTON ) {
 
-		tone fill = one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::CONTROL;
+		tone fill = one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : one.flat ? tone::NONE : tone::CONTROL;
 
-		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+		if ( fill != tone::NONE )
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
 		paint_words ( ui, one, one.words, one.ink, paint, true );
 
 	} else if ( one.kind == node_kind::VIEWPORT ) {
@@ -66,7 +69,7 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 			layout_text ( ui, head.get ( ), one.text_size, before, tall );
 
-			float x = one.x + one.padding + one.inset + before;
+			float x = one.x + one.padding + one.inset + before + ( one.iconic ? ICON_SIZE + ICON_GAP : 0.0f );
 
 			graphics::canvas_rectangle ( paint, x, one.y + look.space_small, 1.0f, one.height - look.space_small * 2.0f, style_color ( look, tone::TEXT ) );
 
@@ -84,10 +87,17 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::SELECTABLE ) {
 
-		tone fill = one.selected ? tone::ACCENT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
+		tone picked = one.flat ? tone::CONTROL_PRESS : tone::ACCENT_SOFT;
+		tone fill = one.selected ? picked : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
 
 		if ( fill != tone::NONE )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
+
+		if ( one.selected && !one.flat )
+			graphics::canvas_rectangle ( paint, one.x, one.y + look.space_small, PAINT_MARK, one.height - look.space_small * 2.0f, style_color ( look, tone::ACCENT ) );
+
+		if ( one.fold >= 0 )
+			paint_icon ( ui, one.fold > 0 ? glyph::DOWN : glyph::RIGHT, one.x + one.padding + one.fold_at + stock::round ( ( ICON_SIZE - PAINT_ARROW ) * 0.5f ), one.y + stock::round ( ( one.height - PAINT_ARROW ) * 0.5f ), PAINT_ARROW, style_color ( look, tone::TEXT_DIM ), paint );
 
 		paint_words ( ui, one, one.words, one.ink, paint, false );
 
@@ -115,14 +125,14 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 		bool lit = one.selected && ( one.hovered || one.pressed );
 
 		if ( lit )
-			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, tone::ACCENT ) );
+			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, one.pressed ? tone::CONTROL_PRESS : tone::CONTROL_HOVER ) );
 
-		paint_words ( ui, one, one.words, lit ? tone::ACCENT_TEXT : one.ink, paint, false );
-		paint_keys ( ui, one, lit ? tone::ACCENT_TEXT : tone::TEXT_DIM, paint );
+		paint_words ( ui, one, one.words, one.ink, paint, false );
+		paint_keys ( ui, one, tone::TEXT_DIM, paint );
 
 	} else if ( one.kind == node_kind::TILE ) {
 
-		tone fill = one.selected ? tone::ACCENT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
+		tone fill = one.selected ? tone::ACCENT_SOFT : one.pressed ? tone::CONTROL_PRESS : one.hovered ? tone::CONTROL_HOVER : tone::NONE;
 
 		if ( fill != tone::NONE )
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, style_color ( look, fill ) );
@@ -162,12 +172,12 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::ICON ) {
 
-		paint_glyph ( one, style_color ( look, one.ink ), paint );
+		paint_glyph ( ui, one, style_color ( look, one.ink ), paint );
 
 	} else if ( one.kind == node_kind::PICTURE ) {
 
 		if ( !graphics::canvas_picture ( paint, one.words, one.x, one.y, one.width, one.height ) )
-			paint_glyph ( one, style_color ( look, one.ink ), paint );
+			paint_glyph ( ui, one, style_color ( look, one.ink ), paint );
 
 	} else if ( one.kind == node_kind::GRIP ) {
 
@@ -220,37 +230,113 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 void gui::paint_words ( const context& ui, const node& one, const stock::text& words, tone ink, graphics::canvas& paint, bool centered ) {
 
-	if ( !ui.font || words.empty ( ) )
+	bool iconic = one.iconic && ( &words == &one.words || &words == &one.hint );
+	bool bare = iconic && one.icon_only;
+	float lead = iconic ? ICON_SIZE + ( words.empty ( ) || bare ? 0.0f : ICON_GAP ) : 0.0f;
+
+	if ( !ui.font || ( words.empty ( ) && !iconic ) )
 		return;
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	stock::text shown = one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f, one.cut_start, one.cut_middle );
+	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - ( one.padding + one.inset ) * 2.0f - lead, one.cut_start, one.cut_middle );
 
 	style.size = one.text_size;
-	fonts::layout_text ( *ui.font, shown.get ( ), shown.size ( ), style, made );
+
+	if ( !shown.empty ( ) )
+		fonts::layout_text ( *ui.font, shown.get ( ), shown.size ( ), style, made );
 
 	float x = one.x + one.padding + one.inset;
 	float y = one.y + stock::round ( ( one.height - stock::ceil ( stock::max ( made.height, made.line_height ) ) ) * 0.5f );
 
 	if ( centered )
-		x = one.x + stock::round ( ( one.width - stock::ceil ( made.width ) ) * 0.5f );
+		x = one.x + stock::round ( ( one.width - lead - stock::ceil ( made.width ) ) * 0.5f );
+
+	if ( iconic )
+		paint_icon ( ui, one.shape, x, one.y + stock::round ( ( one.height - ICON_SIZE ) * 0.5f ), ICON_SIZE, style_color ( *ui.look, one.icon_ink != tone::NONE ? one.icon_ink : ink ), paint );
+
+	if ( shown.empty ( ) )
+		return;
 
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
-	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x, y, style_color ( *ui.look, ink ) );
+	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x + lead, y, style_color ( *ui.look, ink ) );
 	graphics::canvas_clip_pop ( paint );
 
 }
 
-void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& paint ) {
+void gui::paint_glyph ( const context& ui, const node& one, const float* ink, graphics::canvas& paint ) {
 
 	float size = stock::min ( one.width, one.height );
-	float u = size / 16.0f;
-	float x = one.x + stock::round ( ( one.width - size ) * 0.5f );
-	float y = one.y + stock::round ( ( one.height - size ) * 0.5f );
-	float line = ICON_LINE;
 
-	if ( one.shape == glyph::FOLDER ) {
+	paint_icon ( ui, one.shape, one.x + stock::round ( ( one.width - size ) * 0.5f ), one.y + stock::round ( ( one.height - size ) * 0.5f ), size, ink, paint );
+
+}
+
+void gui::paint_icon ( const context& ui, glyph shape, float x, float y, float size, const float* ink, graphics::canvas& paint ) {
+
+	uint32_t code = icon_code ( shape );
+
+	if ( shape == glyph::LOGO && ui.look ) {
+
+		paint_logo ( *ui.look, x, y, size, paint );
+
+		return;
+
+	}
+
+	if ( !ui.icons || code == 0 || fonts::face_glyph ( *ui.icons, code ) == 0 ) {
+
+		paint_drawn ( shape, x, y, size, ink, paint );
+
+		return;
+
+	}
+
+	char letters [ 8 ] = { };
+	int32_t count = stock::utf8_write ( code, letters );
+	fonts::text_layout made;
+	fonts::text_style style;
+
+	style.size = size;
+	fonts::layout_text ( *ui.icons, letters, count, style, made );
+	graphics::canvas_text ( paint, *ui.icons, ui.icon_face, size, made, x + stock::round ( ( size - made.width ) * 0.5f ), y + stock::round ( ( size - made.line_height ) * 0.5f ), ink );
+
+}
+
+void gui::paint_logo ( const theme& look, float x, float y, float size, graphics::canvas& paint ) {
+
+	const float* mark = style_color ( look, tone::ACCENT_TEXT );
+	float u = size / 20.0f;
+
+	graphics::canvas_rounded ( paint, x, y, size, size, 5.0f * u, style_color ( look, tone::ACCENT ) );
+	graphics::canvas_rounded ( paint, x + 5.5f * u, y + 4.5f * u, 3.0f * u, 11.0f * u, 1.5f * u, mark );
+	graphics::canvas_rounded ( paint, x + 5.5f * u, y + 12.5f * u, 9.5f * u, 3.0f * u, 1.5f * u, mark );
+	graphics::canvas_circle ( paint, x + 13.0f * u, y + 6.5f * u, 2.0f * u, mark );
+
+}
+
+void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* ink, graphics::canvas& paint ) {
+
+	float u = size / 16.0f;
+	float line = stock::max ( 1.0f, ICON_LINE * u * 0.75f );
+
+	if ( shape == glyph::BOX || shape == glyph::ENTITY ) {
+
+		graphics::canvas_frame ( paint, x + 3.0f * u, y + 3.0f * u, 10.0f * u, 10.0f * u, u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::CIRCLE ) {
+
+		graphics::canvas_frame ( paint, x + 3.0f * u, y + 3.0f * u, 10.0f * u, 10.0f * u, 5.0f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::FOLDER ) {
 
 		graphics::canvas_rounded ( paint, x + u, y + 3.0f * u, 6.0f * u, 3.0f * u, u, ink );
 		graphics::canvas_rounded ( paint, x + u, y + 4.5f * u, 14.0f * u, 9.5f * u, u, ink );
@@ -259,7 +345,7 @@ void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& pai
 
 	}
 
-	if ( one.shape == glyph::PICTURE ) {
+	if ( shape == glyph::PICTURE ) {
 
 		graphics::canvas_frame ( paint, x + u, y + 3.0f * u, 14.0f * u, 10.0f * u, u * 0.5f, line, ink );
 		graphics::canvas_circle ( paint, x + 5.0f * u, y + 6.5f * u, 1.2f * u, ink );
@@ -272,7 +358,7 @@ void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& pai
 
 	}
 
-	if ( one.shape == glyph::SOUND ) {
+	if ( shape == glyph::SOUND ) {
 
 		graphics::canvas_rectangle ( paint, x + 2.5f * u, y + 6.0f * u, 3.0f * u, 4.0f * u, ink );
 		graphics::canvas_line ( paint, x + 5.5f * u, y + 6.0f * u, x + 8.5f * u, y + 3.0f * u, line, ink );
@@ -287,7 +373,7 @@ void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& pai
 
 	}
 
-	if ( one.shape == glyph::GAME ) {
+	if ( shape == glyph::GAME ) {
 
 		graphics::canvas_frame ( paint, x + u, y + 4.5f * u, 14.0f * u, 7.0f * u, 3.0f * u, line, ink );
 		graphics::canvas_rectangle ( paint, x + 3.5f * u, y + 7.5f * u, 3.0f * u, line, ink );
@@ -299,7 +385,7 @@ void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& pai
 
 	}
 
-	if ( one.shape == glyph::REPLAY ) {
+	if ( shape == glyph::REPLAY ) {
 
 		graphics::canvas_frame ( paint, x + 2.0f * u, y + 2.0f * u, 12.0f * u, 12.0f * u, 6.0f * u, line, ink );
 		graphics::canvas_line ( paint, x + 6.5f * u, y + 5.0f * u, x + 11.0f * u, y + 8.0f * u, line, ink );
@@ -310,21 +396,24 @@ void gui::paint_glyph ( const node& one, const float* ink, graphics::canvas& pai
 
 	}
 
+	if ( static_cast < int32_t > ( shape ) > static_cast < int32_t > ( glyph::REPLAY ) )
+		return;
+
 	graphics::canvas_frame ( paint, x + 3.0f * u, y + u, 10.0f * u, 14.0f * u, u * 0.5f, line, ink );
 
-	if ( one.shape == glyph::SCENE ) {
+	if ( shape == glyph::SCENE ) {
 
 		graphics::canvas_circle ( paint, x + 6.5f * u, y + 6.5f * u, 1.5f * u, ink );
 		graphics::canvas_rectangle ( paint, x + 7.5f * u, y + 9.0f * u, 3.0f * u, 3.0f * u, ink );
 
-	} else if ( one.shape == glyph::CODE ) {
+	} else if ( shape == glyph::CODE ) {
 
 		graphics::canvas_line ( paint, x + 7.0f * u, y + 6.0f * u, x + 5.5f * u, y + 8.0f * u, line, ink );
 		graphics::canvas_line ( paint, x + 5.5f * u, y + 8.0f * u, x + 7.0f * u, y + 10.0f * u, line, ink );
 		graphics::canvas_line ( paint, x + 9.0f * u, y + 6.0f * u, x + 10.5f * u, y + 8.0f * u, line, ink );
 		graphics::canvas_line ( paint, x + 10.5f * u, y + 8.0f * u, x + 9.0f * u, y + 10.0f * u, line, ink );
 
-	} else if ( one.shape == glyph::LIST ) {
+	} else if ( shape == glyph::LIST ) {
 
 		for ( int32_t i = 0; i < 3; i++ )
 			graphics::canvas_rectangle ( paint, x + 5.0f * u, y + ( 5.5f + 2.5f * static_cast < float > ( i ) ) * u, 6.0f * u, line, ink );

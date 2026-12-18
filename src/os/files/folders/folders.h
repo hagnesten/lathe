@@ -43,6 +43,8 @@ namespace os {
 
 	file_error folder_settings ( const char* program, stock::text& out );
 
+	file_error folder_fonts ( stock::text& out );
+
 	file_error program_path ( stock::text& out );
 
 }

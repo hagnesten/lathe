@@ -5,6 +5,7 @@
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/math/scalar/scalar.h"
 
 void workshop::arranging_register ( action_registry& registry ) {
 
@@ -69,6 +70,79 @@ void workshop::arranging_register ( action_registry& registry ) {
 	made.keywords = stock::text ( "layout keep store preset" );
 	made.run = arranging_save;
 	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.name = stock::text ( "zoom_in" );
+	made.title = stock::text ( "Zoom in" );
+	made.description = stock::text ( "Makes the whole interface larger, a step at a time up to twice its size. Ctrl and the wheel do the same." );
+	made.menu = stock::text ( "Window/Zoom in" );
+	made.keywords = stock::text ( "larger bigger scale size interface magnify" );
+	made.shortcut = stock::text ( "Ctrl+=" );
+	made.run = arranging_zoom_in;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "zoom_out" );
+	made.title = stock::text ( "Zoom out" );
+	made.description = stock::text ( "Makes the whole interface smaller, a step at a time down to half its size. Ctrl and the wheel do the same." );
+	made.menu = stock::text ( "Window/Zoom out" );
+	made.keywords = stock::text ( "smaller scale size interface shrink" );
+	made.shortcut = stock::text ( "Ctrl+-" );
+	made.run = arranging_zoom_out;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "zoom_reset" );
+	made.title = stock::text ( "Actual size" );
+	made.description = stock::text ( "Puts the interface back at its own size." );
+	made.menu = stock::text ( "Window/Actual size" );
+	made.keywords = stock::text ( "zoom reset scale size interface normal" );
+	made.shortcut = stock::text ( "Ctrl+0" );
+	made.run = arranging_zoom_reset;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::arranging_zoom_in ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_zoom_step ( at, 1, out );
+
+}
+
+bool workshop::arranging_zoom_out ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_zoom_step ( at, -1, out );
+
+}
+
+bool workshop::arranging_zoom_reset ( action_context& at, const action_values& given, action_result& out ) {
+
+	return arranging_zoom_step ( at, 0, out );
+
+}
+
+bool workshop::arranging_zoom_step ( action_context& at, int32_t way, action_result& out ) {
+
+	const float levels [ ARRANGING_ZOOMS ] = { 0.5f, 0.67f, 0.75f, 0.8f, 0.9f, 1.0f, 1.1f, 1.25f, 1.5f, 1.75f, 2.0f };
+
+	if ( !at.zoom ) {
+
+		out.message = stock::text ( "there is no interface to zoom here" );
+
+		return false;
+
+	}
+
+	int32_t near = ARRANGING_ZOOM_SAME;
+
+	for ( int32_t i = 0; i < ARRANGING_ZOOMS; i++ )
+		if ( stock::abs ( levels [ i ] - *at.zoom ) < stock::abs ( levels [ near ] - *at.zoom ) )
+			near = i;
+
+	int32_t picked = way == 0 ? ARRANGING_ZOOM_SAME : stock::clamp ( near + way, 0, ARRANGING_ZOOMS - 1 );
+
+	*at.zoom = levels [ picked ];
+	out.message = stock::text ( stock::writer ( ).add ( "zoom " ).number ( stock::round_to_int64 ( static_cast < double > ( levels [ picked ] ) * 100.0 ) ).letter ( '%' ).get ( ) );
+
+	return true;
 
 }
 

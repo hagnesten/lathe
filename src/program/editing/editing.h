@@ -14,6 +14,9 @@
 #define EDITING_CATCH_UP 5
 #define EDITING_TWICE 450000000ll
 #define EDITING_TWICE_REACH 4.0f
+#define EDITING_ZOOM_SAME 100
+#define EDITING_ZOOM_LEAST 50
+#define EDITING_ZOOM_MOST 200
 
 namespace program {
 
@@ -34,6 +37,8 @@ namespace program {
 	void editing_set ( workshop::shell& made, uint64_t id, const char* field, const char* values );
 
 	bool editing_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void editing_paint ( workshop::shell& made, graphics::canvas& paint );
 
 	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference );
 

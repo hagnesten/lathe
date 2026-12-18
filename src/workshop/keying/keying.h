@@ -5,6 +5,7 @@
 #include "workshop/actions/actions.h"
 
 #define KEYING_FILE "shortcuts.lines"
+#define KEYING_ALIASES 4
 
 namespace workshop {
 
@@ -17,6 +18,8 @@ namespace workshop {
 	bool keying_reset ( action_registry& registry, const char* action, stock::text& why );
 
 	bool keying_chord_fine ( const char* keys );
+
+	stock::text keying_alias ( const char* chord );
 
 	bool keying_set ( action_registry& registry, const char* action, const char* keys, stock::text& why );
 

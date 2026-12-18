@@ -11,6 +11,7 @@
 #include "graphics/pictures/pictures.h"
 
 #define CANVAS_DEPTH 32
+#define CANVAS_SAME_SCALE 0.001f
 
 namespace graphics {
 

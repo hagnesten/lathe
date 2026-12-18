@@ -3,15 +3,21 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
-#define CONTENT_TILE_WIDTH 128.0f
-#define CONTENT_TILE_HEIGHT 108.0f
+#define CONTENT_TILE_WIDTH 104.0f
+#define CONTENT_TILE_HEIGHT 96.0f
 #define CONTENT_REFRESH 60
+#define CONTENT_BAR 36.0f
+#define CONTENT_SEARCH_WIDTH 200.0f
+#define CONTENT_TREE_WIDTH 200.0f
+#define CONTENT_DETAILS 26.0f
 
 namespace workshop {
 
 	void views_content ( shell& made );
 
 	void views_content_crumbs ( shell& made, const stock::text& root );
+
+	void views_content_folders ( shell& made );
 
 	void views_content_details ( shell& made );
 

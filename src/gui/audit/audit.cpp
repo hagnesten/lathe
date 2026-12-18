@@ -1,5 +1,6 @@
 #include "gui/audit/audit.h"
 #include "gui/layout/layout.h"
+#include "gui/widgets/icon/icon.h"
 #include "stock/math/scalar/scalar.h"
 
 void gui::audit_run ( const context& ui, stock::list < audit_note >& out ) {
@@ -74,13 +75,13 @@ bool gui::audit_cut ( const context& ui, const node& one, float& wanted, float& 
 
 	bool worded = one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON || one.kind == node_kind::SELECTABLE || one.kind == node_kind::MENU_ITEM;
 
-	if ( !worded || one.words.empty ( ) || one.cut_start || one.cut_middle || one.cut_end || one.shrink > 0.0f || one.words.find ( "\n" ) >= 0 || !ui.font )
+	if ( !worded || one.words.empty ( ) || one.icon_only || one.cut_start || one.cut_middle || one.cut_end || one.shrink > 0.0f || one.words.find ( "\n" ) >= 0 || !ui.font )
 		return false;
 
 	float tall = 0.0f;
 
 	layout_text ( ui, one.words.get ( ), one.text_size, wanted, tall );
-	room = one.width - ( one.padding + one.inset ) * 2.0f;
+	room = one.width - ( one.padding + one.inset ) * 2.0f - ( one.iconic ? ICON_SIZE + ICON_GAP : 0.0f );
 
 	return wanted > room + AUDIT_SLACK;
 

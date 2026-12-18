@@ -11,11 +11,18 @@
 #include "workshop/docking/docking.h"
 #include "workshop/shipping/shipping.h"
 #include "workshop/listing/listing.h"
+#include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
 
-#define SHELL_BAR_HEIGHT 44.0f
-#define SHELL_STATUS_HEIGHT 32.0f
-#define SHELL_STATUS_PADDING 2.0f
+#define SHELL_BAR_HEIGHT 36.0f
+#define SHELL_MENU_HEIGHT 28.0f
+#define SHELL_TOOLS_HEIGHT 36.0f
+#define SHELL_TOOL_GAP 2.0f
+#define SHELL_TOOL_SIDE 28.0f
+#define SHELL_STATUS_HEIGHT 24.0f
+#define SHELL_STATUS_PADDING 0.0f
+#define SHELL_STATUS_RULE 14.0f
+#define SHELL_LOGO 18.0f
 #define SHELL_TIMELINE_WIDTH 320.0f
 #define SHELL_LOG_MOST 500
 #define SHELL_DRAG_START 6.0f
@@ -112,9 +119,13 @@ namespace workshop {
 		gui::context ui;
 		gui::theme look;
 		const fonts::face* font = nullptr;
+		const fonts::face* icons = nullptr;
+		const fonts::face* game_font = nullptr;
 		uint64_t selected = 0;
 		stock::text status;
+		bool status_wrong = false;
 		bool dark = true;
+		float zoom = 1.0f;
 		play::play_state play;
 		stock::list < code::module_entry > modules;
 		code::module_host* authoring_host = nullptr;
@@ -141,8 +152,15 @@ namespace workshop {
 		stock::text content_picked;
 		stock::list < listing_entry > content_entries;
 		int32_t content_read_at = -1000000;
+		stock::list < folder_row > content_tree;
+		stock::list < stock::text > content_closed;
+		stock::text content_tree_root;
+		int32_t content_tree_at = -1000000;
+		stock::text content_search;
 		bool scrubbing = false;
 		stock::text hierarchy_search;
+		stock::list < uint64_t > folded;
+		stock::list < stock::text > folded_sections;
 		uint64_t renaming = 0;
 		bool rename_focus = false;
 		row_drag row_dragging;
@@ -207,6 +225,14 @@ namespace workshop {
 
 	bool shell_button ( shell& made, const char* words, const char* action );
 
+	bool shell_tool ( shell& made, const char* words, const char* action, gui::glyph shape, gui::tone ink );
+
+	bool shell_icon_tool ( shell& made, const char* words, const char* action, gui::glyph shape, gui::tone ink, bool ready = true );
+
+	gui::glyph shell_view_glyph ( int32_t view );
+
+	float shell_list_height ( const shell& made, float top, int32_t rows, float padding, bool& scrolls );
+
 	stock::text shell_tip ( const shell& made, const char* action );
 
 	void shell_workspaces ( shell& made );
@@ -232,6 +258,8 @@ namespace workshop {
 	void shell_rows ( shell& made );
 
 	void shell_status ( shell& made );
+
+	void shell_status_part ( shell& made, const char* key, const char* words, gui::glyph shape );
 
 	void shell_act ( shell& made, const char* line );
 

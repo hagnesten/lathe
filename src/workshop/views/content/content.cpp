@@ -5,19 +5,27 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/tile/tile.h"
+#include "gui/widgets/tree/tree.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/widgets/field/field.h"
+#include "gui/paint/paint.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_content ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t box = gui::panel ( ui, "content", gui::tone::PANEL, made.look.space_small, made.look.space );
+	int32_t box = gui::panel ( ui, "content", gui::tone::PANEL );
 
 	gui::grow ( ui, box, 1.0f );
 
 	if ( !made.at || !made.at->game ) {
 
+		int32_t empty = gui::column ( ui, "empty", 0.0f, made.look.space );
+
+		ui.nodes [ empty ].inset = made.look.space_small;
 		gui::label ( ui, "No project is open", gui::tone::TEXT_DIM );
+		gui::end ( ui );
 		gui::end ( ui );
 
 		return;
@@ -41,16 +49,61 @@ void workshop::views_content ( shell& made ) {
 
 	}
 
+	if ( !( made.content_tree_root == root ) || ui.frame - made.content_tree_at >= CONTENT_REFRESH ) {
+
+		browsing_tree ( root, made.content_closed, made.content_tree );
+		made.content_tree_root = root;
+		made.content_tree_at = ui.frame;
+
+	}
+
+	int32_t bar = gui::row ( ui, "bar", made.look.space );
+
+	ui.nodes [ bar ].inset = made.look.space;
+	gui::size ( ui, bar, 0.0f, CONTENT_BAR );
+	gui::align ( ui, bar, gui::node_align::CENTER );
 	views_content_crumbs ( made, root );
-	gui::scroller ( ui, "tiles", made.look.space_small );
+
+	int32_t search = ui.nodes.count ( );
+	stock::text typed;
+
+	if ( gui::text_field ( ui, "content search", made.content_search.get ( ), typed ) )
+		made.content_search = typed;
+
+	gui::field_hint ( ui, search, "Search" );
+	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
+	ui.nodes [ search ].want_width = CONTENT_SEARCH_WIDTH;
+	gui::end ( ui );
+
+	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.content_search;
+	int32_t split = gui::row ( ui, "split" );
+
+	gui::grow ( ui, split, 1.0f );
+	views_content_folders ( made );
+
+	int32_t divider = gui::column ( ui, "divider" );
+
+	ui.nodes [ divider ].fill = gui::tone::BORDER;
+	ui.nodes [ divider ].want_width = 1.0f;
+	gui::end ( ui );
+
+	int32_t files = gui::scroller ( ui, "tiles", 0.0f, made.look.space );
+
 	gui::grid ( ui, "grid", CONTENT_TILE_WIDTH, CONTENT_TILE_HEIGHT, made.look.space_small );
 
 	stock::text opened;
+	int32_t shown = 0;
 
 	for ( int32_t i = 0; i < made.content_entries.count ( ); i++ ) {
 
 		const listing_entry& one = made.content_entries [ i ];
+
+		if ( !filter.empty ( ) && !stock::contains_folded ( one.name.get ( ), filter.get ( ) ) )
+			continue;
+
 		int32_t done = gui::tile ( ui, one.path.get ( ), one.name.get ( ), views_content_glyph ( one.kind ), made.content_picked == one.path, i, one.kind == listing_kind::PICTURE ? one.path.get ( ) : nullptr );
+
+		shown++;
 
 		if ( done == TILE_PICKED )
 			made.content_picked = one.path;
@@ -61,6 +114,12 @@ void workshop::views_content ( shell& made ) {
 	}
 
 	gui::end ( ui );
+
+	if ( shown == 0 )
+		gui::label ( ui, filter.empty ( ) ? "This folder is empty" : "Nothing matches", gui::tone::TEXT_DIM );
+
+	gui::end ( ui );
+	gui::grow ( ui, files, 1.0f );
 	gui::end ( ui );
 	views_content_details ( made );
 	gui::end ( ui );
@@ -80,9 +139,10 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 	gui::context& ui = made.ui;
 	stock::list < stock::text > folders;
 	stock::text at = made.content_folder;
-	int32_t row = gui::row ( ui, "crumbs", made.look.space_small );
+	int32_t row = gui::row ( ui, "crumbs", 0.0f );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::grow ( ui, row, 1.0f );
 
 	while ( listing_inside ( root, at ) ) {
 
@@ -103,17 +163,73 @@ void workshop::views_content_crumbs ( shell& made, const stock::text& root ) {
 
 			int32_t here = gui::label ( ui, name.get ( ), gui::tone::TEXT, i );
 
-			ui.nodes [ here ].padding = made.look.space;
+			ui.nodes [ here ].inset = made.look.space_small;
 			ui.nodes [ here ].want_height = made.look.control_height;
+			gui::keep_start ( ui, here );
 
 			break;
 
 		}
 
+		int32_t step = ui.nodes.count ( );
+
 		if ( gui::selectable ( ui, name.get ( ), false, i ) )
 			made.content_folder = folders [ i ];
 
-		gui::label ( ui, "/", gui::tone::TEXT_DIM, i );
+		ui.nodes [ step ].ink = gui::tone::TEXT_DIM;
+		ui.nodes [ step ].padding = made.look.space_small;
+		gui::icon ( ui, "step", gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM, i );
+
+	}
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_content_folders ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t side = gui::scroller ( ui, "folders", 0.0f, made.look.space_small );
+	int32_t hidden = -1;
+
+	ui.nodes [ side ].grow = 0.0f;
+	ui.nodes [ side ].want_width = CONTENT_TREE_WIDTH;
+
+	for ( int32_t i = 0; i < made.content_tree.count ( ); i++ ) {
+
+		const folder_row& one = made.content_tree [ i ];
+
+		if ( hidden >= 0 && one.depth > hidden )
+			continue;
+
+		hidden = -1;
+
+		bool closed = made.content_closed.find ( one.path ) >= 0;
+		int32_t fold = !one.inner ? TREE_LEAF : closed ? TREE_CLOSED : TREE_OPEN;
+		int32_t done = gui::tree_row ( ui, one.name.get ( ), gui::glyph::FOLDER, one.depth, fold, made.content_folder == one.path, i );
+
+		if ( closed )
+			hidden = one.depth;
+
+		if ( done == TREE_PICKED ) {
+
+			made.content_folder = one.path;
+			made.content_picked = stock::text ( );
+
+		}
+
+		if ( done == TREE_FOLDED ) {
+
+			int32_t at = made.content_closed.find ( one.path );
+
+			if ( at >= 0 )
+				made.content_closed.remove ( at );
+			else
+				made.content_closed.push ( one.path );
+
+			made.content_tree_at = -1000000;
+
+		}
 
 	}
 
@@ -132,6 +248,9 @@ void workshop::views_content_details ( shell& made ) {
 
 	int32_t row = gui::row ( ui, "details", made.look.space );
 
+	ui.nodes [ row ].inset = made.look.space + made.look.space_small;
+	ui.nodes [ row ].fill = gui::tone::RAISED;
+	gui::size ( ui, row, 0.0f, CONTENT_DETAILS );
 	gui::align ( ui, row, gui::node_align::CENTER );
 
 	if ( !picked ) {

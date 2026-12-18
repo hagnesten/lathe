@@ -13,6 +13,7 @@
 #include "world/scenes/scenes.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/arranging/arranging.h"
+#include "workshop/keying/keying.h"
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/floating/floating.h"
 #include "os/files/folders/folders.h"
@@ -24,6 +25,9 @@
 #include "gui/widgets/tab/tab.h"
 #include "gui/widgets/grip/grip.h"
 #include "gui/widgets/menu/menu.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "gui/layout/layout.h"
 #include "gui/paint/paint.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -41,6 +45,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.play = &made.play;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
+	at.zoom = &made.zoom;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
@@ -52,6 +57,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 void workshop::shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer ) {
 
 	gui::context& ui = made.ui;
+
+	ui.icons = made.icons;
 
 	if ( made.play.playing != made.was_playing ) {
 
@@ -74,12 +81,12 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	if ( made.hub ) {
 
-		int32_t bar = gui::row ( ui, "bar", made.look.space, made.look.space );
+		int32_t bar = gui::row ( ui, "bar", made.look.space );
 
-		ui.nodes [ bar ].fill = gui::tone::PANEL;
+		ui.nodes [ bar ].inset = made.look.space + made.look.space_small;
 		gui::size ( ui, bar, 0.0f, SHELL_BAR_HEIGHT );
 		gui::align ( ui, bar, gui::node_align::CENTER );
-		gui::label ( ui, "Lathe" );
+		gui::icon ( ui, "logo", gui::glyph::LOGO, SHELL_LOGO, gui::tone::ACCENT );
 		gui::label ( ui, "Start", gui::tone::TEXT_DIM );
 		gui::end ( ui );
 		views_start ( made );
@@ -117,7 +124,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_drag ( made );
 	shell_bar ( made );
 
-	int32_t middle = gui::row ( ui, "middle", 0.0f, made.look.space );
+	int32_t middle = gui::row ( ui, "middle", 0.0f, made.look.space_small );
 
 	gui::grow ( ui, middle, 1.0f );
 	made.building.clear ( );
@@ -154,7 +161,7 @@ int32_t workshop::shell_dock ( shell& made, int32_t part ) {
 
 	int32_t box = here.across ? gui::row ( ui, key.get ( ) ) : gui::column ( ui, key.get ( ) );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
-	float room = before ? ( here.across ? before->width : before->height ) - made.look.space - DOCK_LEAST : DOCK_MOST;
+	float room = before ? ( here.across ? before->width : before->height ) - made.look.space_small - DOCK_LEAST : DOCK_MOST;
 	float kept = stock::max ( 0.0f, stock::min ( here.size, room ) );
 	int32_t first = shell_dock ( made, here.first );
 	int32_t grip = ui.nodes.count ( );
@@ -174,7 +181,7 @@ int32_t workshop::shell_dock ( shell& made, int32_t part ) {
 		float pointer = here.across ? ui.pointer.x : ui.pointer.y;
 		float start = here.across ? before->x : before->y;
 		float length = here.across ? before->width : before->height;
-		float half = made.look.space * 0.5f;
+		float half = made.look.space_small * 0.5f;
 
 		dock_resize ( made.layout, part, here.keep_second ? start + length - pointer - half : pointer - start - half );
 
@@ -221,6 +228,8 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 
 		if ( gui::tab ( ui, dock_view_key ( view ), title.get ( ), view == shown, group == made.marked ) )
 			dock_show ( made.layout, view );
+
+		gui::with_icon ( ui, at, shell_view_glyph ( view ) );
 
 		if ( started && ui.nodes [ at ].hovered ) {
 
@@ -396,18 +405,44 @@ void workshop::shell_show ( shell& made, dock_view view ) {
 void workshop::shell_bar ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t bar = gui::row ( ui, "bar", made.look.space, made.look.space );
+	int32_t bar = gui::row ( ui, "bar" );
 
-	ui.nodes [ bar ].fill = gui::tone::PANEL;
-	gui::size ( ui, bar, 0.0f, SHELL_BAR_HEIGHT );
+	ui.nodes [ bar ].inset = made.look.space + made.look.space_small;
+	gui::size ( ui, bar, 0.0f, SHELL_MENU_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
-	gui::label ( ui, made.at && made.at->game ? made.at->game->name.get ( ) : "Lathe" );
+	gui::icon ( ui, "logo", gui::glyph::LOGO, SHELL_LOGO, gui::tone::ACCENT );
+	gui::size ( ui, gui::column ( ui, "after logo" ), made.look.space_small, 0.0f );
+	gui::end ( ui );
 	shell_menu_titles ( made );
+	gui::space ( ui, "middle", 1.0f );
+
+	if ( made.at && made.at->game ) {
+
+		int32_t name = gui::label ( ui, made.at->game->name.get ( ), gui::tone::TEXT_DIM );
+
+		gui::keep_start ( ui, name );
+		gui::icon ( ui, "between", gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM );
+		ui.nodes [ name ].inset = made.look.space_small;
+
+	}
 
 	int32_t title = gui::label ( ui, made.doc ? stock::path_name ( made.doc->name ).get ( ) : "", gui::tone::TEXT_DIM );
 
-	gui::grow ( ui, title, 1.0f );
 	ui.nodes [ title ].cut_middle = true;
+	ui.nodes [ title ].inset = made.look.space_small;
+	gui::end ( ui );
+
+	int32_t tools = gui::row ( ui, "tools" );
+
+	ui.nodes [ tools ].inset = made.look.space_small;
+	gui::size ( ui, tools, 0.0f, SHELL_TOOLS_HEIGHT );
+	gui::align ( ui, tools, gui::node_align::CENTER );
+
+	int32_t left = gui::row ( ui, "left", SHELL_TOOL_GAP );
+
+	gui::align ( ui, left, gui::node_align::CENTER );
+	gui::grow ( ui, left, 1.0f );
+	ui.nodes [ left ].want_width = 1.0f;
 
 	if ( made.play.playing ) {
 
@@ -431,51 +466,132 @@ void workshop::shell_bar ( shell& made ) {
 
 		}
 
-		if ( shell_button ( made, made.play.paused ? "Resume" : "Pause", "play_pause" ) )
-			shell_act ( made, made.play.paused ? "play_pause paused=false" : "play_pause" );
+	} else {
 
-		if ( made.play.paused && shell_button ( made, "Step", "play_step" ) )
-			shell_act ( made, "play_step" );
+		if ( shell_tool ( made, "Create", "entity_create", gui::glyph::ADD, gui::tone::NONE ) ) {
 
-		if ( shell_button ( made, "Stop", "play_stop" ) )
-			shell_play ( made, false );
+			stock::writer line;
 
-		gui::end ( ui );
+			line.add ( "entity_create" );
 
-		return;
+			if ( made.selected )
+				line.add ( " parent=@" ).natural ( made.selected );
+
+			shell_act ( made, line.get ( ) );
+
+		}
+
+		if ( shell_icon_tool ( made, "Undo", "edit_undo", gui::glyph::UNDO, gui::tone::NONE ) )
+			shell_act ( made, "edit_undo" );
+
+		if ( shell_icon_tool ( made, "Redo", "edit_redo", gui::glyph::REDO, gui::tone::NONE ) )
+			shell_act ( made, "edit_redo" );
 
 	}
 
-	if ( shell_button ( made, "Play", "play_start" ) )
-		shell_play ( made, true );
+	gui::end ( ui );
 
-	if ( made.at && made.at->game && shell_button ( made, "Ship", "game_ship" ) ) {
+	int32_t middle = gui::row ( ui, "play", SHELL_TOOL_GAP, SHELL_TOOL_GAP );
+
+	gui::align ( ui, middle, gui::node_align::CENTER );
+	ui.nodes [ middle ].fill = gui::tone::RAISED;
+	ui.nodes [ middle ].radius = made.look.radius;
+
+	if ( made.play.playing ) {
+
+		if ( shell_icon_tool ( made, "Stop", "play_stop", gui::glyph::STOP, gui::tone::ACCENT ) )
+			shell_play ( made, false );
+
+		if ( shell_icon_tool ( made, made.play.paused ? "Resume" : "Pause", "play_pause", made.play.paused ? gui::glyph::PLAY : gui::glyph::PAUSE, gui::tone::NONE ) )
+			shell_act ( made, made.play.paused ? "play_pause paused=false" : "play_pause" );
+
+	} else {
+
+		if ( shell_icon_tool ( made, "Play", "play_start", gui::glyph::PLAY, gui::tone::ACCENT ) )
+			shell_play ( made, true );
+
+		shell_icon_tool ( made, "Pause", "play_pause", gui::glyph::PAUSE, gui::tone::NONE, false );
+
+	}
+
+	if ( shell_icon_tool ( made, "Step", "play_step", gui::glyph::STEP, gui::tone::NONE, made.play.playing && made.play.paused ) )
+		shell_act ( made, "play_step" );
+
+	gui::end ( ui );
+
+	int32_t right = gui::row ( ui, "right", SHELL_TOOL_GAP );
+
+	gui::align ( ui, right, gui::node_align::CENTER );
+	gui::grow ( ui, right, 1.0f );
+	ui.nodes [ right ].want_width = 1.0f;
+	gui::grow ( ui, gui::column ( ui, "space" ), 1.0f );
+	gui::end ( ui );
+
+	if ( !made.play.playing && made.at && made.at->game && shell_tool ( made, "Ship", "game_ship", gui::glyph::SHIP, gui::tone::NONE ) ) {
 
 		shell_show ( made, dock_view::SHIP );
 		shell_act ( made, "game_ship" );
 
 	}
 
-	if ( shell_button ( made, "Create", "entity_create" ) ) {
-
-		stock::writer line;
-
-		line.add ( "entity_create" );
-
-		if ( made.selected )
-			line.add ( " parent=@" ).natural ( made.selected );
-
-		shell_act ( made, line.get ( ) );
-
-	}
-
-	if ( shell_button ( made, "Undo", "edit_undo" ) )
-		shell_act ( made, "edit_undo" );
-
-	if ( shell_button ( made, "Redo", "edit_redo" ) )
-		shell_act ( made, "edit_redo" );
+	if ( !made.hub )
+		shell_workspaces ( made );
 
 	gui::end ( ui );
+	gui::end ( ui );
+
+}
+
+bool workshop::shell_icon_tool ( shell& made, const char* words, const char* action, gui::glyph shape, gui::tone ink, bool ready ) {
+
+	int32_t at = made.ui.nodes.count ( );
+	bool clicked = shell_tool ( made, words, action, shape, ready ? ink : gui::tone::TEXT_DIM );
+	gui::node& one = made.ui.nodes [ at ];
+
+	gui::icon_only ( made.ui, at );
+	one.padding = made.look.space_small;
+	one.want_width = SHELL_TOOL_SIDE;
+	one.want_height = SHELL_TOOL_SIDE;
+
+	if ( ready )
+		return clicked;
+
+	one.ink = gui::tone::TEXT_DIM;
+	one.hovered = false;
+	one.pressed = false;
+
+	return false;
+
+}
+
+float workshop::shell_list_height ( const shell& made, float top, int32_t rows, float padding, bool& scrolls ) {
+
+	float wanted = static_cast < float > ( rows ) * made.look.control_height + padding * 2.0f;
+	float room = stock::max ( made.look.control_height + padding * 2.0f, stock::floor ( made.ui.height - top - made.look.space ) );
+
+	scrolls = wanted > room;
+
+	return stock::min ( wanted, room );
+
+}
+
+gui::glyph workshop::shell_view_glyph ( int32_t view ) {
+
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS };
+
+	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
+
+}
+
+bool workshop::shell_tool ( shell& made, const char* words, const char* action, gui::glyph shape, gui::tone ink ) {
+
+	int32_t at = made.ui.nodes.count ( );
+	bool clicked = shell_button ( made, words, action );
+
+	gui::with_icon ( made.ui, at, shape, ink );
+	gui::flat ( made.ui, at );
+
+	return clicked;
 
 }
 
@@ -710,11 +826,15 @@ void workshop::shell_menu_drop ( shell& made ) {
 
 	shell_menu_entries ( made, names [ made.menu ], entries );
 
-	int32_t drop = gui::overlay ( ui, "menu", title->x, title->y + title->height + made.look.space_small, 0.0f, 0.0f, gui::tone::RAISED );
+	float top = title->y + title->height + made.look.space_small;
+	bool scrolls = false;
+	float tall = shell_list_height ( made, top, entries.count ( ), made.look.space_small, scrolls );
+	int32_t drop = gui::overlay ( ui, "menu", title->x, top, 0.0f, tall, gui::tone::RAISED );
 
 	ui.nodes [ drop ].padding = made.look.space_small;
 	gui::blocking ( ui, drop );
-	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH, 0.0f );
+	gui::scroller ( ui, "entries" );
+	gui::size ( ui, gui::column ( ui, "least" ), MENU_LEAST_WIDTH + ( scrolls ? LAYOUT_SCROLL_ROOM : 0.0f ), 0.0f );
 	gui::end ( ui );
 
 	for ( int32_t i = 0; i < entries.count ( ); i++ ) {
@@ -728,6 +848,7 @@ void workshop::shell_menu_drop ( shell& made ) {
 
 	}
 
+	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( picked < 0 )
@@ -819,7 +940,7 @@ void workshop::shell_finder ( shell& made ) {
 	}
 
 	float width = stock::min ( SHELL_FINDER_WIDTH, ui.width - made.look.space * 4.0f );
-	int32_t box = gui::overlay ( ui, "finder", stock::round ( ( ui.width - width ) * 0.5f ), SHELL_BAR_HEIGHT + made.look.space * 2.0f, width, 0.0f, gui::tone::RAISED );
+	int32_t box = gui::overlay ( ui, "finder", stock::round ( ( ui.width - width ) * 0.5f ), SHELL_MENU_HEIGHT + SHELL_TOOLS_HEIGHT + made.look.space * 2.0f, width, 0.0f, gui::tone::RAISED );
 
 	ui.nodes [ box ].padding = made.look.space;
 	ui.nodes [ box ].gap = made.look.space_small;
@@ -858,6 +979,12 @@ void workshop::shell_finder ( shell& made ) {
 	finding_search ( *made.registry, here, in, made.doc ? made.doc->scene : 0, made.finder_root, made.finder_files, query.get ( ), hits );
 
 	int32_t picked = entered && !hits.empty ( ) && hits [ 0 ].ready ? 0 : -1;
+	float top = ui.nodes [ box ].place_y + made.look.space * 2.0f + made.look.control_height + made.look.space_small;
+	bool scrolls = false;
+	int32_t list = gui::scroller ( ui, "hits" );
+
+	ui.nodes [ list ].grow = 0.0f;
+	ui.nodes [ list ].want_height = shell_list_height ( made, top, stock::max ( 1, hits.count ( ) ), 0.0f, scrolls );
 
 	for ( int32_t i = 0; i < hits.count ( ); i++ )
 		if ( gui::menu_item ( ui, hits [ i ].words.get ( ), hits [ i ].words.get ( ), hits [ i ].detail.get ( ), hits [ i ].ready, i ) )
@@ -866,6 +993,7 @@ void workshop::shell_finder ( shell& made ) {
 	if ( hits.empty ( ) )
 		gui::label ( ui, query.empty ( ) ? "Type to find" : "Nothing found", gui::tone::TEXT_DIM );
 
+	gui::end ( ui );
 	gui::end ( ui );
 
 	if ( picked < 0 )
@@ -1002,12 +1130,10 @@ void workshop::shell_menu_pick ( shell& made, const menu_entry& entry ) {
 void workshop::shell_status ( shell& made ) {
 
 	gui::context& ui = made.ui;
-	int32_t bar = gui::row ( ui, "status", made.look.space, 0.0f );
-	stock::writer steps;
+	int32_t bar = gui::row ( ui, "status" );
 
-	ui.nodes [ bar ].fill = gui::tone::PANEL;
 	ui.nodes [ bar ].padding = SHELL_STATUS_PADDING;
-	ui.nodes [ bar ].inset = made.look.space_small;
+	ui.nodes [ bar ].inset = made.look.space + made.look.space_small;
 	gui::size ( ui, bar, 0.0f, SHELL_STATUS_HEIGHT );
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	stock::text said = made.status;
@@ -1015,29 +1141,55 @@ void workshop::shell_status ( shell& made ) {
 	if ( !said.empty ( ) && said [ 0 ] >= 'a' && said [ 0 ] <= 'z' )
 		said = stock::text ( stock::writer ( ).letter ( static_cast < char > ( said [ 0 ] - 32 ) ).add ( said.get ( ) + 1 ).get ( ) );
 
-	int32_t message = gui::label ( ui, said.get ( ), gui::tone::TEXT_DIM );
+	int32_t message = gui::label ( ui, said.get ( ), made.status_wrong ? gui::tone::TEXT : gui::tone::TEXT_DIM );
 
+	gui::with_icon ( ui, message, made.status_wrong ? gui::glyph::WARNING : gui::glyph::CHECK, made.status_wrong ? gui::tone::WARNING : gui::tone::TEXT_DIM );
 	gui::grow ( ui, message, 1.0f );
+	gui::keep_start ( ui, message );
 
 	if ( made.play.playing ) {
 
-		steps.add ( made.play.paused ? "Paused at tick " : "Playing, tick " ).number ( made.play.ticks );
+		stock::writer ticks;
+
+		ticks.add ( made.play.paused ? "Paused at tick " : "Playing, tick " ).number ( made.play.ticks );
+		shell_status_part ( made, "play", ticks.get ( ), made.play.paused ? gui::glyph::PAUSE : gui::glyph::PLAY );
 
 	} else if ( made.doc ) {
 
-		steps.number ( made.doc->at ).add ( made.doc->at == 1 ? " step" : " steps" );
+		stock::writer steps;
+		bool dirty = journal_dirty ( *made.doc );
 
-		if ( journal_dirty ( *made.doc ) )
-			steps.add ( ", not saved" );
+		steps.number ( made.doc->at ).add ( made.doc->at == 1 ? " step" : " steps" );
+		shell_status_part ( made, "steps", steps.get ( ), gui::glyph::REPLAY );
+		shell_status_part ( made, "saved", dirty ? "Not saved" : "Saved", dirty ? gui::glyph::SAVE : gui::glyph::CHECK );
 
 	}
 
-	gui::label ( ui, steps.get ( ), gui::tone::TEXT_DIM );
-
-	if ( !made.hub )
-		shell_workspaces ( made );
+	if ( stock::abs ( made.zoom - 1.0f ) > 0.001f )
+		shell_status_part ( made, "zoom", stock::text ( stock::writer ( ).number ( stock::round_to_int64 ( static_cast < double > ( made.zoom ) * 100.0 ) ).letter ( '%' ).get ( ) ).get ( ), gui::glyph::ZOOM );
 
 	gui::end ( ui );
+
+}
+
+void workshop::shell_status_part ( shell& made, const char* key, const char* words, gui::glyph shape ) {
+
+	gui::context& ui = made.ui;
+	stock::writer rule_key;
+
+	rule_key.add ( key ).add ( " rule" );
+
+	int32_t rule = gui::column ( ui, rule_key.get ( ) );
+
+	ui.nodes [ rule ].fill = gui::tone::BORDER;
+	ui.nodes [ rule ].want_width = 1.0f;
+	ui.nodes [ rule ].want_height = SHELL_STATUS_RULE;
+	gui::end ( ui );
+
+	int32_t part = gui::label ( ui, words, gui::tone::TEXT_DIM );
+
+	ui.nodes [ part ].inset = made.look.space + made.look.space_small;
+	gui::with_icon ( ui, part, shape, gui::tone::TEXT_DIM );
 
 }
 
@@ -1048,6 +1200,7 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	said.add ( line ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
 	shell_say ( made, done.message.get ( ) );
+	made.status_wrong = !done.fine;
 	made.log.back ( ) = stock::text ( said.get ( ), said.size ( ) );
 
 	uint64_t picked = done.fine && done.value.starts ( "@" ) ? actions_id ( done.value.get ( ) ) : 0;
@@ -1063,6 +1216,7 @@ void workshop::shell_act ( shell& made, const char* line ) {
 void workshop::shell_say ( shell& made, const char* words ) {
 
 	made.status = stock::text ( words ? words : "" );
+	made.status_wrong = false;
 
 	if ( made.log.count ( ) >= SHELL_LOG_MOST ) {
 
@@ -1105,7 +1259,9 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
 	}
 
-	return false;
+	stock::text alias = keying_alias ( chord );
+
+	return !( alias == chord ) && shell_shortcut ( made, alias.get ( ) );
 
 }
 

@@ -126,6 +126,29 @@ bool workshop::keying_run ( action_context& at, const action_values& given, acti
 
 }
 
+stock::text workshop::keying_alias ( const char* chord ) {
+
+	const char* from [ KEYING_ALIASES ] = { "Shift+=", "Numpad +", "Numpad -", "Numpad 0" };
+	const char* to [ KEYING_ALIASES ] = { "=", "=", "-", "0" };
+	stock::text made ( chord ? chord : "" );
+
+	for ( int32_t i = 0; i < KEYING_ALIASES; i++ ) {
+
+		int32_t at = made.find ( from [ i ] );
+
+		if ( at < 0 )
+			continue;
+
+		int32_t after = at + stock::length ( from [ i ] );
+
+		made = stock::text ( stock::writer ( ).add ( made.part ( 0, at ) ).add ( to [ i ] ).add ( made.part ( after, made.size ( ) - after ) ).get ( ) );
+
+	}
+
+	return made;
+
+}
+
 bool workshop::keying_chord_fine ( const char* keys ) {
 
 	const char* parts [ 3 ] = { "Ctrl+", "Shift+", "Alt+" };

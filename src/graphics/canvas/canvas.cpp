@@ -242,10 +242,30 @@ void graphics::canvas_text ( canvas& paint, const fonts::face& font, uint32_t fa
 
 	float place_x = 0.0f;
 	float place_y = 0.0f;
+	float scale = canvas_scale ( paint );
 	int32_t first = paint.text.sprites.requests.count ( );
 
 	canvas_place ( paint, x, y, place_x, place_y );
-	glyphs_add ( paint.text, font, face_id, size, layout, place_x, place_y, color, 0 );
+
+	if ( stock::abs ( scale - 1.0f ) < CANVAS_SAME_SCALE ) {
+
+		glyphs_add ( paint.text, font, face_id, size, layout, place_x, place_y, color, 0 );
+
+	} else {
+
+		fonts::text_layout scaled = layout;
+
+		for ( fonts::placed_glyph& one : scaled.glyphs ) {
+
+			one.x *= scale;
+			one.y *= scale;
+
+		}
+
+		glyphs_add ( paint.text, font, face_id, size * scale, scaled, stock::round ( place_x ), stock::round ( place_y ), color, 0 );
+
+	}
+
 	canvas_note ( paint, canvas_kind::TEXT, first, paint.text.sprites.requests.count ( ) - first );
 
 }

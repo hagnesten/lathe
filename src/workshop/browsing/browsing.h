@@ -5,9 +5,25 @@
 #include "workshop/actions/actions.h"
 #include "workshop/listing/listing.h"
 
+#define BROWSING_TREE_MOST 512
+#define BROWSING_TREE_DEEPEST 12
+
 namespace workshop {
 
+	struct folder_row {
+
+		stock::text path;
+		stock::text name;
+		int32_t depth = 0;
+		bool inner = false;
+
+	};
+
 	void browsing_register ( action_registry& registry );
+
+	void browsing_tree ( const stock::text& root, const stock::list < stock::text >& closed, stock::list < folder_row >& out );
+
+	void browsing_tree_walk ( const stock::text& folder, int32_t depth, const stock::list < stock::text >& closed, stock::list < folder_row >& out );
 
 	stock::text browsing_root ( const project& game );
 

@@ -38,6 +38,42 @@ void workshop::browsing_register ( action_registry& registry ) {
 
 }
 
+void workshop::browsing_tree ( const stock::text& root, const stock::list < stock::text >& closed, stock::list < folder_row >& out ) {
+
+	out.clear ( );
+
+	if ( os::file_is_folder ( root ) )
+		browsing_tree_walk ( root, 0, closed, out );
+
+}
+
+void workshop::browsing_tree_walk ( const stock::text& folder, int32_t depth, const stock::list < stock::text >& closed, stock::list < folder_row >& out ) {
+
+	stock::list < listing_entry > entries;
+	stock::text why;
+	folder_row row;
+
+	if ( !listing_read ( folder, entries, why ) )
+		entries.clear ( );
+
+	row.path = folder;
+	row.name = stock::path_name ( folder );
+	row.depth = depth;
+
+	for ( const listing_entry& one : entries )
+		row.inner = row.inner || one.kind == listing_kind::FOLDER;
+
+	out.push ( row );
+
+	if ( closed.find ( folder ) >= 0 || depth >= BROWSING_TREE_DEEPEST )
+		return;
+
+	for ( const listing_entry& one : entries )
+		if ( one.kind == listing_kind::FOLDER && out.count ( ) < BROWSING_TREE_MOST )
+			browsing_tree_walk ( one.path, depth + 1, closed, out );
+
+}
+
 stock::text workshop::browsing_root ( const project& game ) {
 
 	return stock::path_normalize ( hub_place ( game.file, stock::text ( ) ) );

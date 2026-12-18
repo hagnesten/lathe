@@ -714,8 +714,8 @@ void tests::gui_tabs_grips_and_overlays ( check& report ) {
 	const gui::node& tab = ui.nodes [ 5 ];
 	const gui::node& mark = ui.nodes [ 6 ];
 
-	report.expect ( grip.kind == gui::node_kind::GRIP && grip.x == 100.0f && grip.width == look.space && grip.height == GUI_TEST_HEIGHT, "a grip is a gap the theme's spacing wide, as tall as its row" );
-	report.expect ( tab.kind == gui::node_kind::TAB && tab.selected && tab.focused && tab.x == 100.0f + look.space && tab.height == look.control_height, "a shown tab in the marked group is selected and marked" );
+	report.expect ( grip.kind == gui::node_kind::GRIP && grip.x == 100.0f && grip.width == look.space_small && grip.height == GUI_TEST_HEIGHT, "a grip is a gap the theme's small spacing wide, as tall as its row" );
+	report.expect ( tab.kind == gui::node_kind::TAB && tab.selected && tab.focused && tab.x == 100.0f + look.space_small && tab.height == look.control_height, "a shown tab in the marked group is selected and marked" );
 	report.expect ( mark.placed && mark.x == 30.0f && mark.y == 40.0f && mark.width == 50.0f && mark.height == 20.0f && ui.nodes [ 1 ].height == GUI_TEST_HEIGHT, "an overlay sits where it was put and takes no room from the others" );
 
 	float grip_x = grip.x + 2.0f;

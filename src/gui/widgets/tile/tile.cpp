@@ -32,11 +32,11 @@ int32_t gui::tile ( context& ui, const char* key, const char* words, glyph shape
 	nodes_push ( ui, at );
 
 	if ( shown && shown [ 0 ] )
-		picture ( ui, "icon", shown, TILE_ICON, selected ? tone::ACCENT_TEXT : tone::TEXT_DIM );
+		picture ( ui, "icon", shown, TILE_ICON, tone::TEXT_DIM );
 	else
-		icon ( ui, "icon", shape, TILE_ICON, selected ? tone::ACCENT_TEXT : tone::TEXT_DIM );
+		icon ( ui, "icon", shape, TILE_ICON, tone::TEXT_DIM );
 
-	int32_t name = label ( ui, words, selected ? tone::ACCENT_TEXT : tone::TEXT );
+	int32_t name = label ( ui, words, tone::TEXT );
 
 	ui.nodes [ name ].words = lines;
 	ui.nodes [ name ].cut_middle = true;

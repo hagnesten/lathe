@@ -8,4 +8,6 @@ namespace workshop {
 
 	stock::text naming_title ( const world::world& in, world::entity one );
 
+	stock::text naming_label ( const char* name );
+
 }

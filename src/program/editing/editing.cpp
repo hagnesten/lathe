@@ -4,6 +4,7 @@
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "fonts/system/system.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
@@ -33,7 +34,11 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	doing_state state;
 	stock::writer out;
 	stock::list < uint8_t > font_bytes;
+	stock::list < uint8_t > pixel_bytes;
+	stock::list < uint8_t > icon_bytes;
 	fonts::face font;
+	fonts::face pixel;
+	fonts::face icons;
 	workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::EDITOR );
 	const char* scene = option_value ( arguments, "--scene" );
 	const char* shot = option_value ( arguments, "--shot" );
@@ -45,8 +50,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	state.at.opener_given = &state;
 	state.at.registry = &state.registry;
 	made->audit = shot && option_given ( arguments, "--audit" );
+	made->zoom = static_cast < float > ( stock::clamp ( option_number ( arguments, "--zoom", EDITING_ZOOM_SAME ), EDITING_ZOOM_LEAST, EDITING_ZOOM_MOST ) ) / 100.0f;
 
-	if ( !fonts::pixel_font_open ( font_bytes, font ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
+	if ( !fonts::pixel_font_open ( pixel_bytes, pixel ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
 
 		out.add ( "usage: lathe --editor [--project file] [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
@@ -56,11 +62,16 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	}
 
+	const fonts::face* text = fonts::system_text ( font_bytes, font ) ? &font : &pixel;
+
+	made->icons = fonts::system_icons ( icon_bytes, icons ) ? &icons : nullptr;
+	made->game_font = &pixel;
+
 	bool start = option_given ( arguments, "--start" ) || ( !shot && !scene && !option_value ( arguments, "--project" ) && !option_value ( arguments, "--module" ) );
 
 	if ( start ) {
 
-		workshop::shell_start ( *made, nullptr, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
+		workshop::shell_start ( *made, nullptr, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
 		editing_start_page ( *made );
 		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ) );
@@ -76,7 +87,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, &font, !option_given ( arguments, "--light" ) );
+		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
 
 		stock::text actions = option_value ( arguments, "--actions" ) ? stock::text ( option_value ( arguments, "--actions" ) ) : state.at.game ? workshop::project_path ( state.opened, state.opened.actions ) : stock::text ( );
 
@@ -435,9 +446,19 @@ bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 	editing_picture& picture = *static_cast < editing_picture* > ( given );
 
-	gui::paint_all ( picture.made->ui, paint );
+	editing_paint ( *picture.made, paint );
 
 	return true;
+
+}
+
+void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
+
+	const float scale [ 6 ] = { made.zoom, 0.0f, 0.0f, made.zoom, 0.0f, 0.0f };
+
+	graphics::canvas_transform_push ( paint, scale );
+	gui::paint_all ( made.ui, paint );
+	graphics::canvas_transform_pop ( paint );
 
 }
 
@@ -452,8 +473,8 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	options.overlays_off = true;
 	options.backend = reference ? gpu::backend_kind::REFERENCE : gpu::backend_kind::VULKAN;
 
-	workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), away );
-	workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), away );
+	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 
 	if ( made.audit ) {
 
@@ -552,6 +573,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	int64_t waiting = 0;
 	int32_t cursor = SHELL_CURSOR_ARROW;
 	int64_t pressed_at = 0;
+	float zoom_wheel = 0.0f;
 	float pressed_x = 0.0f;
 	float pressed_y = 0.0f;
 
@@ -594,7 +616,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			} else if ( got.kind == os::event_kind::MOUSE_WHEEL ) {
 
-				pointer.wheel += got.delta_y;
+				if ( os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT ) )
+					zoom_wheel += got.delta_y;
+				else
+					pointer.wheel += got.delta_y;
 
 			} else if ( got.kind == os::event_kind::MOUSE_LEFT ) {
 
@@ -656,6 +681,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( quit )
 			break;
+
+		for ( ; zoom_wheel >= 1.0f; zoom_wheel -= 1.0f )
+			workshop::shell_act ( made, "zoom_in" );
+
+		for ( ; zoom_wheel <= -1.0f; zoom_wheel += 1.0f )
+			workshop::shell_act ( made, "zoom_out" );
 
 		if ( made.hub && !made.hub_choice.empty ( ) && editing_open_choice ( state, made ) ) {
 
@@ -721,7 +752,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			pointer.control = os::key_down ( shown, os::key::CONTROL_LEFT ) || os::key_down ( shown, os::key::CONTROL_RIGHT );
 			pointer.time = static_cast < double > ( now ) / 1.0e9;
-			workshop::shell_frame ( made, static_cast < float > ( width ), static_cast < float > ( height ), pointer );
+
+			gui::pointer_state seen = pointer;
+
+			seen.x = pointer.x / made.zoom;
+			seen.y = pointer.y / made.zoom;
+			workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, seen );
 			pointer.wheel = 0.0f;
 			pointer.twice = false;
 
@@ -732,7 +768,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			}
 			graphics::canvas_begin ( paint, width, height );
-			gui::paint_all ( made.ui, paint );
+			editing_paint ( made, paint );
 			graphics::canvas_upload ( paint, list );
 			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
 

@@ -1,5 +1,6 @@
 #include "tests/arranging_tests/arranging_tests.h"
 #include "tests/docking_tests/docking_tests.h"
+#include "workshop/keying/keying.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -91,9 +92,46 @@ void tests::arranging_saves_and_uses_workspaces ( check& report ) {
 
 }
 
+void tests::arranging_zooms_the_interface ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::dock_layout layout;
+	float zoom = 1.0f;
+
+	workshop::actions_builtin ( registry );
+	report.expect ( !workshop::actions_command ( registry, at, "zoom_in" ).fine, "without the editor's window there is nothing to zoom" );
+
+	workshop::dock_workspace_2d ( layout );
+	at.layout = &layout;
+	at.zoom = &zoom;
+
+	workshop::action_result larger = workshop::actions_command ( registry, at, "zoom_in" );
+
+	report.expect ( larger.fine && zoom == 1.1f && larger.message == "zoom 110%", "zoom_in takes the interface one step larger" );
+
+	for ( int32_t i = 0; i < 20; i++ )
+		workshop::actions_command ( registry, at, "zoom_in" );
+
+	report.expect ( zoom == 2.0f, "up to twice its size" );
+
+	for ( int32_t i = 0; i < 20; i++ )
+		workshop::actions_command ( registry, at, "zoom_out" );
+
+	report.expect ( zoom == 0.5f, "and zoom_out down to half" );
+
+	workshop::action_result back = workshop::actions_command ( registry, at, "zoom_reset" );
+
+	report.expect ( back.fine && zoom == 1.0f && back.message == "zoom 100%", "zoom_reset puts it back at its own size" );
+	report.expect ( workshop::actions_find ( registry, "zoom_in" )->shortcut == "Ctrl+=" && workshop::actions_find ( registry, "zoom_out" )->shortcut == "Ctrl+-" && workshop::actions_find ( registry, "zoom_reset" )->shortcut == "Ctrl+0", "on Ctrl and =, - and 0" );
+	report.expect ( workshop::keying_alias ( "Ctrl+Shift+=" ) == "Ctrl+=" && workshop::keying_alias ( "Ctrl+Numpad +" ) == "Ctrl+=" && workshop::keying_alias ( "Ctrl+Numpad -" ) == "Ctrl+-" && workshop::keying_alias ( "Ctrl+Numpad 0" ) == "Ctrl+0" && workshop::keying_alias ( "Ctrl+Z" ) == "Ctrl+Z", "and the plus key and the number pad's keys count as the same" );
+
+}
+
 void tests::arranging_tests ( suite& into ) {
 
 	into.add ( "arranging_moves_shows_and_closes_views", arranging_moves_shows_and_closes_views );
 	into.add ( "arranging_saves_and_uses_workspaces", arranging_saves_and_uses_workspaces );
+	into.add ( "arranging_zooms_the_interface", arranging_zooms_the_interface );
 
 }

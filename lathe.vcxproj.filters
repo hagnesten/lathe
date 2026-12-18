@@ -154,6 +154,9 @@
     <Filter Include="src\fonts\raster\coverage">
       <UniqueIdentifier>{2645C287-4665-591F-F21C-A67D5E802483}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fonts\system">
+      <UniqueIdentifier>{AF95E26C-0D56-76B0-7518-222E77F07BC3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fonts\text">
       <UniqueIdentifier>{8A06AC75-972C-BD34-BE1A-6599FE4BCDF4}</UniqueIdentifier>
     </Filter>
@@ -351,6 +354,9 @@
     </Filter>
     <Filter Include="src\gui\widgets\tile">
       <UniqueIdentifier>{271ED0C6-2199-E9B7-7095-015591D10F25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets\tree">
+      <UniqueIdentifier>{61A833F4-30FE-056E-13CD-84B9C9B7C492}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\widgets\viewport">
       <UniqueIdentifier>{1F4D7FB4-D662-FCCC-0943-7C986C462E44}</UniqueIdentifier>
@@ -1476,6 +1482,9 @@
     <ClCompile Include="src\fonts\raster\coverage\coverage.cpp">
       <Filter>src\fonts\raster\coverage</Filter>
     </ClCompile>
+    <ClCompile Include="src\fonts\system\system.cpp">
+      <Filter>src\fonts\system</Filter>
+    </ClCompile>
     <ClCompile Include="src\fonts\text\layout\layout.cpp">
       <Filter>src\fonts\text\layout</Filter>
     </ClCompile>
@@ -1637,6 +1646,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\widgets\tile\tile.cpp">
       <Filter>src\gui\widgets\tile</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\tree\tree.cpp">
+      <Filter>src\gui\widgets\tree</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
       <Filter>src\gui\widgets\viewport</Filter>
@@ -2588,6 +2600,9 @@
     <ClInclude Include="src\fonts\raster\coverage\coverage.h">
       <Filter>src\fonts\raster\coverage</Filter>
     </ClInclude>
+    <ClInclude Include="src\fonts\system\system.h">
+      <Filter>src\fonts\system</Filter>
+    </ClInclude>
     <ClInclude Include="src\fonts\text\layout\layout.h">
       <Filter>src\fonts\text\layout</Filter>
     </ClInclude>
@@ -2761,6 +2776,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\tile\tile.h">
       <Filter>src\gui\widgets\tile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\tree\tree.h">
+      <Filter>src\gui\widgets\tree</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\viewport\viewport.h">
       <Filter>src\gui\widgets\viewport</Filter>

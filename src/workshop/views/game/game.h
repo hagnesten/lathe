@@ -5,6 +5,7 @@
 #include "workshop/shell/shell.h"
 
 #define GAME_ASPECT ( 16.0f / 9.0f )
+#define GAME_FACE 3u
 
 namespace workshop {
 

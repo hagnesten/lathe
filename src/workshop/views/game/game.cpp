@@ -47,7 +47,8 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 
 	graphics::canvas_rectangle ( paint, fit_x, fit_y, fit_width, fit_height, black );
 	graphics::canvas_clip_push ( paint, fit_x, fit_y, fit_width, fit_height );
-	made.screen.font = made.font;
+	made.screen.font = made.game_font ? made.game_font : made.font;
+	made.screen.face = made.game_font && made.game_font != made.font ? GAME_FACE : SCREEN_FACE;
 	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, static_cast < double > ( made.play.ticks ) / 60.0 );
 	graphics::canvas_clip_pop ( paint );
 
