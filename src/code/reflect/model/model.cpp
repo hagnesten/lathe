@@ -571,7 +571,7 @@ void code::model_builtins ( model& into ) {
 	into.types.push ( stock::move ( camera ) );
 
 	const char* solids [ 4 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d" };
-	const char* members [ 4 ] [ 7 ] = { { "shape", "color", "", "", "", "", "" }, { "field_y", "near", "far", "background", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows" }, { "path", "", "", "", "", "", "" } };
+	const char* members [ 4 ] [ 7 ] = { { "shape", "color", "metal", "rough", "", "", "" }, { "field_y", "near", "far", "background", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows" }, { "path", "", "", "", "", "", "" } };
 	const model_kind kinds [ 4 ] [ 7 ] = {
 		{ model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },

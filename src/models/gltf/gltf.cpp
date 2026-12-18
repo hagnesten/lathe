@@ -744,6 +744,8 @@ void models::gltf_material ( const gltf_file& file, int32_t material, model_part
 	int32_t base = stock::json_member ( json, surface, "baseColorFactor" );
 
 	part.material = stock::text ( name ? name : "" );
+	part.metal = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, surface, "metallicFactor" ), 1.0 ) );
+	part.rough = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, surface, "roughnessFactor" ), 1.0 ) );
 
 	for ( int32_t i = 0; base >= 0 && i < 4; i++ )
 		part.color [ i ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, base, i ), 1.0 ) );

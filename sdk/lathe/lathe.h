@@ -235,6 +235,8 @@ namespace lathe {
 
 		uint32_t shape = MESH_3D_CUBE;
 		vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
 
 	};
 

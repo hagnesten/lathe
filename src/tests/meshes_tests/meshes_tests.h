@@ -8,6 +8,20 @@
 
 namespace tests {
 
+	struct meshes_finish {
+
+		graphics::mesh_light light;
+		float metal = 0.0f;
+		float rough = 0.5f;
+
+	};
+
+	void meshes_surfaces_shine_by_metal_and_rough ( check& report );
+
+	bool meshes_finish_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	int32_t meshes_finish_draw ( gpu::device on, float metal, float rough, int32_t at, stock::text& why );
+
 	void meshes_solids_are_closed_and_unit_sized ( check& report );
 
 	void meshes_draw_lit_solids_with_depth ( check& report );

@@ -270,6 +270,89 @@ void tests::meshes_shadows_stay_on_the_world_grid ( check& report ) {
 
 }
 
+bool tests::meshes_finish_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const meshes_finish& asked = *static_cast < const meshes_finish* > ( given );
+	graphics::scene_view view;
+	graphics::mesh_item ground;
+	stock::matrix4 look = stock::look_at ( { 0.0f, MESHES_GROUND_HEIGHT, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f } );
+	stock::matrix4 lens = stock::perspective ( stock::pi_float / 3.0f, 1.0f, 0.1f, 100.0f );
+	stock::matrix4 both = lens * look;
+	stock::matrix4 wide = stock::scaling ( { 20.0f, 1.0f, 20.0f } );
+
+	stock::bytes_copy ( view.view_projection, &both, 64 );
+	stock::bytes_copy ( ground.model, &wide, 64 );
+	ground.shape = graphics::solid::PLANE;
+	ground.metal = asked.metal;
+	ground.rough = asked.rough;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		ground.color [ i ] = 0.3f;
+
+	view.eye [ 1 ] = MESHES_GROUND_HEIGHT;
+	view.light = asked.light;
+	view.items.push ( ground );
+
+	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, static_cast < float > ( MESHES_TEST_SIZE ), static_cast < float > ( MESHES_TEST_SIZE ) );
+
+}
+
+int32_t tests::meshes_finish_draw ( gpu::device on, float metal, float rough, int32_t at, stock::text& why ) {
+
+	meshes_finish asked;
+	stock::list < uint8_t > pixels;
+
+	asked.metal = metal;
+	asked.rough = rough;
+	asked.light.sun [ 0 ] = 0.0f;
+	asked.light.sun [ 1 ] = -1.0f;
+	asked.light.sun [ 2 ] = 0.0f;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		asked.light.sun_color [ i ] = 1.0f;
+		asked.light.ambient [ i ] = 0.0f;
+
+	}
+
+	if ( !graphics::offscreen_draw ( on, MESHES_TEST_SIZE, MESHES_TEST_SIZE, nullptr, meshes_finish_fill, &asked, pixels, why ) || pixels.count ( ) != MESHES_TEST_SIZE * MESHES_TEST_SIZE * 4 )
+		return -1;
+
+	return pixels [ ( MESHES_TEST_SIZE / 2 * MESHES_TEST_SIZE + at ) * 4 ];
+
+}
+
+void tests::meshes_surfaces_shine_by_metal_and_rough ( check& report ) {
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	stock::text why;
+	int32_t middle = MESHES_TEST_SIZE / 2;
+	int32_t aside = meshes_ground_x ( 1.8f );
+	int32_t smooth_middle = meshes_finish_draw ( on, 0.0f, 0.12f, middle, why );
+	int32_t smooth_aside = meshes_finish_draw ( on, 0.0f, 0.12f, aside, why );
+	int32_t rough_middle = meshes_finish_draw ( on, 0.0f, 1.0f, middle, why );
+	int32_t rough_aside = meshes_finish_draw ( on, 0.0f, 1.0f, aside, why );
+	int32_t metal_aside = meshes_finish_draw ( on, 1.0f, 0.12f, aside, why );
+
+	gpu::device_close ( on );
+
+	stock::writer said;
+
+	said.add ( "a smooth surface gathers the sun's reflection where it mirrors into the eye: " ).number ( smooth_middle ).add ( " there, " ).number ( smooth_aside ).add ( " aside" );
+	report.expect ( smooth_middle > smooth_aside + 80, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "a rough one spreads it: " ).number ( rough_middle ).add ( " there, " ).number ( rough_aside ).add ( " aside" );
+	report.expect ( rough_middle >= 0 && rough_middle - rough_aside < 40 && rough_middle < smooth_middle, said.get ( ) );
+	said = stock::writer ( );
+	said.add ( "and a metal gives no diffuse light away from its reflection: " ).number ( metal_aside ).add ( " against " ).number ( smooth_aside );
+	report.expect ( metal_aside >= 0 && metal_aside * 2 < smooth_aside, said.get ( ) );
+
+}
+
 bool tests::meshes_ground_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
 
 	graphics::scene_view view;
@@ -373,5 +456,6 @@ void tests::meshes_tests ( suite& into ) {
 	into.add ( "meshes_lamps_light_what_they_reach", meshes_lamps_light_what_they_reach );
 	into.add ( "meshes_sun_casts_shadows", meshes_sun_casts_shadows );
 	into.add ( "meshes_shadows_stay_on_the_world_grid", meshes_shadows_stay_on_the_world_grid );
+	into.add ( "meshes_surfaces_shine_by_metal_and_rough", meshes_surfaces_shine_by_metal_and_rough );
 
 }

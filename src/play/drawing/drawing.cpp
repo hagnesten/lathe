@@ -311,6 +311,8 @@ void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& orig
 
 			stock::bytes_copy ( &shape, cell, 4 );
 			stock::bytes_copy ( item.color, cell + 4, 16 );
+			stock::bytes_copy ( &item.metal, cell + 20, 4 );
+			stock::bytes_copy ( &item.rough, cell + 24, 4 );
 			drawing_item_place ( in, one, origin, item );
 			item.shape = shape < SOLIDS_COUNT ? static_cast < graphics::solid > ( shape ) : graphics::solid::CUBE;
 			out.push ( item );

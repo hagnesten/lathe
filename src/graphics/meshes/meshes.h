@@ -10,7 +10,7 @@
 #include "graphics/solids/solids.h"
 #include "models/model/model.h"
 
-#define MESH_INSTANCE_BYTES 80
+#define MESH_INSTANCE_BYTES 96
 #define MESH_DRAW_DATA 128
 #define MESH_LINE_BYTES 28
 #define MESH_LAMPS_MOST 64
@@ -45,6 +45,8 @@ namespace graphics {
 		solid shape = solid::CUBE;
 		float model [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
 		bool casts = true;
 		stock::text file;
 

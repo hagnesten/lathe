@@ -23,6 +23,8 @@ namespace models {
 		int32_t first_index = 0;
 		int32_t index_count = 0;
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.5f;
 		stock::text material;
 		int32_t image = -1;
 

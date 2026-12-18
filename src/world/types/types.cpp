@@ -494,7 +494,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	name.fields.push ( field_make ( "value", field_kind::TEXT, 0 ) );
 	types_add ( registry, stock::move ( name ), registry.name, why );
 
-	type_record mesh_3d = add ( "mesh_3d", type_clock::TICK, 20, 4, registry.mesh_3d );
+	type_record mesh_3d = add ( "mesh_3d", type_clock::TICK, 28, 4, registry.mesh_3d );
 
 	const char* shapes [ 5 ] = { "cube", "sphere", "plane", "cylinder", "cone" };
 
@@ -504,11 +504,14 @@ void world::types_builtin_components ( type_registry& registry ) {
 		mesh_3d.fields.back ( ).names.push ( stock::text ( shape ) );
 
 	mesh_3d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
-	mesh_3d.defaults.fill ( 20, 0 );
+	mesh_3d.fields.push ( field_make ( "metal", field_kind::FLOAT32, 20 ) );
+	mesh_3d.fields.push ( field_make ( "rough", field_kind::FLOAT32, 24 ) );
+	mesh_3d.defaults.fill ( 28, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ )
 		types_put_float ( mesh_3d.defaults, 4 + i * 4, 1.0f );
 
+	types_put_float ( mesh_3d.defaults, 24, 0.5f );
 	types_add ( registry, stock::move ( mesh_3d ), registry.mesh_3d, why );
 
 	type_record camera_3d = add ( "camera_3d", type_clock::TICK, 28, 4, registry.camera_3d );

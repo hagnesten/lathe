@@ -29,6 +29,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat4 forward;\n"
 	"\tfloat4 place;\n"
 	"\tfloat4 color;\n"
+	"\tfloat4 surface;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform mesh_camera {\n"
@@ -51,6 +52,27 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tfloat3 world;\n"
 	"\tfloat4 color;\n"
 	"\tfloat2 uv;\n"
+	"\tfloat2 finish;\n"
+	"}\n"
+	"\n"
+	"float3 mesh_shade ( float3 n, float3 v, float3 l, float3 base, float metal, float rough ) {\n"
+	"\tfloat3 h = normalize ( l + v );\n"
+	"\tfloat nl = max ( dot ( n, l ), 0.0 );\n"
+	"\tfloat nv = max ( dot ( n, v ), 0.0001 );\n"
+	"\tfloat nh = max ( dot ( n, h ), 0.0 );\n"
+	"\tfloat vh = max ( dot ( v, h ), 0.0 );\n"
+	"\tfloat a = max ( rough * rough, 0.002 );\n"
+	"\tfloat a2 = a * a;\n"
+	"\tfloat d = nh * nh * ( a2 - 1.0 ) + 1.0;\n"
+	"\tfloat spread = a2 / ( 3.14159265 * d * d );\n"
+	"\tfloat k = ( rough + 1.0 ) * ( rough + 1.0 ) / 8.0;\n"
+	"\tfloat from_eye = nv / ( nv * ( 1.0 - k ) + k );\n"
+	"\tfloat from_light = nl / ( nl * ( 1.0 - k ) + k );\n"
+	"\tfloat3 f0 = lerp ( float3 ( 0.04 ), base, metal );\n"
+	"\tfloat3 fresnel = f0 + ( float3 ( 1.0 ) - f0 ) * pow ( 1.0 - vh, 5.0 );\n"
+	"\tfloat3 mirror = fresnel * ( spread * from_eye * from_light / max ( 4.0 * nl * nv, 0.0001 ) );\n"
+	"\tfloat3 diffuse = ( float3 ( 1.0 ) - fresnel ) * ( 1.0 - metal ) * base;\n"
+	"\treturn ( diffuse + mirror * 3.14159265 ) * nl;\n"
 	"}\n"
 	"\n"
 	"vertex mesh_to_pixel mesh_vertex ( mesh_point point, mesh_instance from ) {\n"
@@ -62,6 +84,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\tout.world = world.xyz;\n"
 	"\tout.color = from.color;\n"
 	"\tout.uv = point.uv;\n"
+	"\tout.finish = from.surface.xy;\n"
 	"\treturn out;\n"
 	"}\n"
 	"\n"
@@ -90,11 +113,12 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\t\tunshaded = open / 9.0;\n"
 	"\t\t}\n"
 	"\t}\n"
-	"\tfloat3 half_way = normalize ( toward + seen );\n"
-	"\tfloat shine = lit > 0 ? pow ( max ( dot ( n, half_way ), 0.0 ), 48.0 ) * 0.18 * unshaded : 0.0;\n"
-	"\tlit = lit * unshaded;\n"
+	"\tfloat metal = clamp ( from.finish.x, 0.0, 1.0 );\n"
+	"\tfloat rough = clamp ( from.finish.y, 0.04, 1.0 );\n"
 	"\tfloat sky = 0.5 + 0.5 * n.y;\n"
-	"\tfloat3 color = base.rgb * ( mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky ) + mesh_camera.sun_color.rgb * lit ) + mesh_camera.sun_color.rgb * shine;\n"
+	"\tfloat3 f0 = lerp ( float3 ( 0.04 ), base.rgb, metal );\n"
+	"\tfloat3 color = mesh_camera.ambient.rgb * ( 0.6 + 0.4 * sky ) * ( base.rgb * ( 1.0 - metal ) + f0 * ( 1.0 - rough * 0.5 ) );\n"
+	"\tcolor += mesh_shade ( n, seen, toward, base.rgb, metal, rough ) * mesh_camera.sun_color.rgb * unshaded;\n"
 	"\tuint count = uint ( mesh_camera.eye.w );\n"
 	"\tfor ( uint k = 0u; k < count; k++ ) {\n"
 	"\t\tfloat4 place = mesh_lamps [ 8u + k * 4u ];\n"
@@ -111,10 +135,7 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat fade = window * window / ( 1.0 + 8.0 * reach * reach );\n"
 	"\t\tif ( tint.w > 0.5 )\n"
 	"\t\t\tfade = fade * smoothstep ( aim.w, edge.x, dot ( -l, aim.xyz ) );\n"
-	"\t\tfloat facing = max ( dot ( n, l ), 0.0 );\n"
-	"\t\tfloat3 lamp_half = normalize ( l + seen );\n"
-	"\t\tfloat lamp_shine = facing > 0 ? pow ( max ( dot ( n, lamp_half ), 0.0 ), 48.0 ) * 0.18 : 0.0;\n"
-	"\t\tcolor += ( base.rgb * facing + lamp_shine ) * tint.rgb * fade;\n"
+	"\t\tcolor += mesh_shade ( n, seen, l, base.rgb, metal, rough ) * tint.rgb * fade;\n"
 	"\t}\n"
 	"\treturn float4 ( color, base.a );\n"
 	"}";
@@ -158,6 +179,7 @@ constinit const char* const graphics::mesh_shadow_source =
 	"\tfloat4 forward;\n"
 	"\tfloat4 place;\n"
 	"\tfloat4 color;\n"
+	"\tfloat4 surface;\n"
 	"}\n"
 	"\n"
 	"[draw] uniform shadow_camera {\n"
@@ -219,10 +241,10 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 	desc.attributes [ 1 ] = gpu::vertex_attribute { 1, 0, gpu::vertex_format::FLOAT3, 12 };
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 
-	for ( int32_t i = 0; i < 5; i++ )
+	for ( int32_t i = 0; i < 6; i++ )
 		desc.attributes [ 3 + i ] = gpu::vertex_attribute { 3 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 8;
+	desc.attribute_count = 9;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = gpu::format::R32_FLOAT;
@@ -321,8 +343,11 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) )
 				continue;
 
+			float surface [ 4 ] = { items [ i ].metal, items [ i ].rough, 0.0f, 0.0f };
+
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, items [ i ].color, 16 );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 80, surface, 16 );
 			written++;
 
 		}
@@ -526,8 +551,11 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 			}
 
+			float surface [ 4 ] = { part.metal, part.rough, 0.0f, 0.0f };
+
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, items [ i ].model, 64 );
 			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 64, color, 16 );
+			stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES + 80, surface, 16 );
 			fine = gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
 			written++;
 			drawer.draws++;
@@ -800,10 +828,10 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	desc.attributes [ 1 ] = gpu::vertex_attribute { 1, 0, gpu::vertex_format::FLOAT3, 12 };
 	desc.attributes [ 2 ] = gpu::vertex_attribute { 2, 0, gpu::vertex_format::FLOAT2, 24 };
 
-	for ( int32_t i = 0; i < 5; i++ )
+	for ( int32_t i = 0; i < 6; i++ )
 		desc.attributes [ 3 + i ] = gpu::vertex_attribute { 3 + i, 1, gpu::vertex_format::FLOAT4, i * 16 };
 
-	desc.attribute_count = 8;
+	desc.attribute_count = 9;
 	desc.shape = gpu::topology::TRIANGLES;
 	desc.culling = gpu::cull::NONE;
 	desc.colors [ 0 ] = color;

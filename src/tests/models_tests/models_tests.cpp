@@ -195,7 +195,7 @@ void tests::models_draw_from_files ( check& report ) {
 	stock::text json = stock::text ( "{ \"asset\": { \"version\": \"2.0\" }, \"buffers\": [ { \"byteLength\": 60 } ], "
 		"\"bufferViews\": [ { \"buffer\": 0, \"byteOffset\": 0, \"byteLength\": 48 }, { \"buffer\": 0, \"byteOffset\": 48, \"byteLength\": 12 } ], "
 		"\"accessors\": [ { \"bufferView\": 0, \"componentType\": 5126, \"count\": 4, \"type\": \"VEC3\" }, { \"bufferView\": 1, \"componentType\": 5123, \"count\": 6, \"type\": \"SCALAR\" } ], "
-		"\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.9, 0.1, 0.1, 1.0 ] } } ], "
+		"\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.9, 0.1, 0.1, 1.0 ], \"metallicFactor\": 0.0, \"roughnessFactor\": 0.6 } } ], "
 		"\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": 0 }, \"indices\": 1, \"material\": 0 } ] } ] }" );
 
 	models_glb ( json, bytes, file );
