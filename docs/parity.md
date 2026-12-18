@@ -22,7 +22,7 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Editor: shell and views | 51 | 0 | 1 | 50 | 0 |
 | Editor: extension and automation | 13 | 0 | 0 | 13 | 0 |
 | Programming model | 52 | 0 | 1 | 51 | 0 |
-| Core runtime | 21 | 3 | 9 | 9 | 0 |
+| Core runtime | 21 | 3 | 11 | 7 | 0 |
 | Scenes, objects and patterns | 24 | 0 | 0 | 24 | 0 |
 | Asset pipeline | 28 | 0 | 0 | 25 | 3 |
 | Import and export formats | 32 | 0 | 0 | 31 | 1 |
@@ -30,15 +30,30 @@ How to read a row: `Unity 6` and `Unreal 5` give the feature's name in that engi
 | Cameras | 17 | 0 | 0 | 17 | 0 |
 | Rendering | 46 | 0 | 0 | 45 | 1 |
 | Lighting | 28 | 0 | 0 | 28 | 0 |
-| Materials and shaders | 31 | 0 | 0 | 31 | 0 |
+| Materials and shaders | 32 | 0 | 1 | 31 | 0 |
 | Post-processing | 13 | 0 | 0 | 13 | 0 |
 | Sky, water and volumes | 13 | 0 | 0 | 13 | 0 |
 | Terrain and foliage | 15 | 0 | 0 | 15 | 0 |
 | World building | 16 | 0 | 0 | 16 | 0 |
 | Visual effects | 18 | 0 | 0 | 18 | 0 |
-| Total | 450 | 3 | 11 | 431 | 5 |
-
-The remaining sections (animation, physics, sound, video, interface, input, AI, gameplay frameworks, networking, cinematics, platforms, tools, testing, languages, access, XR and services) are being added.
+| Animation | 44 | 0 | 0 | 43 | 1 |
+| Physics | 30 | 0 | 0 | 30 | 0 |
+| Sound | 26 | 0 | 1 | 25 | 0 |
+| Video | 10 | 0 | 0 | 10 | 0 |
+| Interface | 28 | 0 | 0 | 28 | 0 |
+| Input | 20 | 0 | 0 | 20 | 0 |
+| AI and navigation | 21 | 0 | 0 | 21 | 0 |
+| Gameplay frameworks | 16 | 0 | 0 | 16 | 0 |
+| Networking | 28 | 0 | 0 | 26 | 2 |
+| Cinematics | 22 | 0 | 0 | 17 | 5 |
+| Build and platforms | 30 | 0 | 0 | 24 | 6 |
+| Tools and profiling | 18 | 0 | 1 | 16 | 1 |
+| Testing | 11 | 0 | 1 | 10 | 0 |
+| Languages | 13 | 0 | 0 | 13 | 0 |
+| Access | 8 | 0 | 0 | 8 | 0 |
+| XR | 8 | 0 | 0 | 0 | 8 |
+| Services and collaboration | 14 | 0 | 0 | 4 | 10 |
+| Total | 798 | 3 | 17 | 740 | 38 |
 
 ## Editor: shell and views
 
@@ -179,16 +194,16 @@ The remaining sections (animation, physics, sound, video, interface, input, AI, 
 | Memory tracking by tag | Memory Profiler counters | Low-Level Memory Tracker | Tags with counts are built; budgets per tag are not (6.1) | Partial | `memory_counts_follow_use` |
 | Leak detection | Native leak detection | Memory leak tracking | Every self-test is checked for memory it left behind; the leak report at exit is not built (6.1) | Partial | The runner, on every run |
 | Containers | Collections | TArray, TMap, TSet | Lists are built; maps, sets, rings and sparse sets are not (6.1) | Partial | `list_grows_and_keeps_order`, `list_inserts_and_removes`, `list_runs_constructors_and_destructors` |
-| Strings and encodings | string, FixedString | FString, FName, FText, Character Encoding | UTF-8 text, UTF-16 conversion and a formatting writer are built; string ids, paths and number parsing are not (6.1) | Partial | `text_compares_and_searches`, `utf8_reads_and_writes_every_length`, `utf8_rejects_bad_bytes`, `wide_text_round_trips`, `writer_formats_numbers` |
+| Strings and encodings | string, FixedString | FString, FName, FText, Character Encoding | UTF-8 text, UTF-16 conversion, a formatting writer, correctly rounded number parsing and path helpers are built; string ids and shortest number writing are not (6.1) | Partial | `text_compares_and_searches`, `utf8_rejects_bad_bytes`, `wide_text_round_trips`, `writer_formats_numbers`, `scan_reads_known_hard_doubles`, `scan_breaks_exact_ties_to_even`, `paths_normalize_dots_and_slashes`, `paths_relative_to_a_base` |
 | Math library | Mathematics | Core math types | Scalar functions are built (rounding, min and max, lerp, exact fmod and remainder, stepping, saturating conversions); vectors, matrices, quaternions, fixed point, SIMD and own sin, cos, exp, log and pow are not (6.1) | Partial | `scalar_rounding_matches_whole_number_arithmetic`, `scalar_fmod_is_exact`, `scalar_remainder_rounds_the_quotient_to_even`, `scalar_integer_conversions_saturate` |
 | Checksums and hashes | Hash128 | CRC, SHA-1, fast hashes | CRC-32, CRC-32C, Adler-32, SHA-1, SHA-256 and SHA-512 are built; a fast content hash is not (6.1) | Partial | `crc32_matches_the_published_check_values`, `crc32c_matches_the_rfc_3720_vectors`, `sha1_matches_the_fips_vectors`, `sha256_matches_the_fips_vectors`, `sha512_matches_the_fips_vectors` |
 | Base64 and hex text | .NET Convert | FBase64, hex helpers | Base64 in standard, URL and bare forms; hex (6.1) | Done | `base64_matches_the_rfc_4648_vectors`, `base64_url_and_bare_forms`, `base64_rejects_malformed_text`, `hex_round_trips_and_rejects_bad_digits` |
 | Compression | LZ4 and LZMA | Oodle Data, zlib | Lathe's own codecs: a fast one for loading and a strong one for packs (6.1) | Missing | |
-| File access | File APIs, async read manager | Platform file layer, pak mounting | Async reads, a mount table of loose files and packs, file watching, memory mapping (6.1) | Missing | |
+| File access | File APIs, async read manager | Platform file layer, pak mounting | Files, folders, safe replace, known places and memory mapping are built; async reads, the mount table of loose files and packs, and file watching are not (6.1) | Partial | `files_write_read_seek_and_truncate`, `whole_files_save_load_and_replace`, `folder_walks_visit_the_whole_tree_in_order`, `paths_longer_than_260_characters_work`, `maps_read_a_file_and_write_through_to_it` |
 | JSON | JsonUtility, JSON serialization | Json module | JSON reader and writer; reflected structs to and from JSON (6.1) | Missing | |
 | CSV, XML and INI | TextAsset parsing | CSV and XML parsers, config files | CSV, XML and INI readers and writers (6.1) | Missing | |
 | Unicode data | .NET globalization | ICU | Categories, case, normalization, line breaking, bidirectional text (6.1) | Missing | |
-| Windows and display modes | Screen, full-screen modes | Game User Settings, window modes | Fullscreen, borderless, several monitors, DPI (6.1) | Missing | |
+| Windows and display modes | Screen, full-screen modes | Game User Settings, window modes | Windows with events, several at once, monitors, per-monitor DPI and borderless full screen are built; HDR is not (6.1) | Partial | `window_opens_hidden_with_its_size_title_and_handle`, `window_translates_maximize_restore_and_dpi_changes`, `monitors_list_the_primary_first_with_work_areas`, `window_goes_fullscreen_on_a_monitor_and_back` |
 | Cursor, clipboard and drag and drop | Cursor, clipboard access | Platform cursor and clipboard | Cursor, clipboard, drag and drop from the system (6.1) | Missing | |
 | Text input from the system | IME | IME | IME support in the window layer and the text field (6.1) | Missing | |
 | Sockets | Unity Transport, .NET sockets | Sockets module | UDP and TCP, IPv4 and IPv6 (6.1) | Missing | |
@@ -461,6 +476,7 @@ The remaining sections (animation, physics, sound, video, interface, input, AI, 
 | Shader debugging | RenderDoc and PIX integration | RenderDoc plugin, shader debugging | The processor reference runs any shader step by step; pixel history in the frame debugger (6.3, 6.20) | Missing | |
 | Shaders checked without a driver | - | - | Every shader compared against the processor reference in the self-tests (6.3) | Missing | |
 | Textures | Texture import settings | Texture assets, texture groups | Texture kinds with cook settings (6.17) | Missing | |
+| Texture processing | Texture import: sRGB, alpha, mipmap generation, resizing | Texture settings: sRGB, Mip Gen Settings, resizing | Picture layouts, sRGB and linear conversion, premultiplied alpha, flips, crops, resizing in linear light and mip chains are built; the cook step around them is not (6.17) | Partial | `srgb_transfer_is_the_exact_curve`, `alpha_premultiplies_in_linear_light`, `resize_box_averages_in_linear_light`, `mip_chain_halves_down_to_one_pixel` |
 | Texture compression | BC, ASTC and ETC formats | BC, ASTC and ETC formats, Oodle Texture | Own BC1-7 and ASTC encoders; ETC2 added for older phones (6.17, new for ETC2) | Missing | |
 | Texture arrays, volumes and cubes | Texture2DArray, Texture3D, Cubemap | Texture arrays, volume textures, cube maps | Arrays, volumes and cubes in the device layer (6.3) | Missing | |
 | Procedural textures | - | Texture Graph | A texture graph that bakes textures from noise, shapes and filters (6.5, new) | Missing | |
@@ -574,3 +590,464 @@ The remaining sections (animation, physics, sound, video, interface, input, AI, 
 | Effect parameters | Exposed properties | User Parameters | Effect fields bound to components (6.5) | Missing | |
 | Effects in the interface | - | Niagara UI Renderer | Effects drawn inside the interface (6.12, new) | Missing | |
 | 2D particles | Particle System in 2D | - | The same effects graph on flat content (6.4) | Missing | |
+
+## Animation
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Animation clips | Animation Clips | Animation Sequences | Clips with skeletal, morph, property and sprite tracks (6.8) | Missing | |
+| Keyframe editing | Animation window, Dopesheet | Animation editor, Sequencer keying | Animation editor with a dope sheet (6.18) | Missing | |
+| Curves | Animation curves, Curves view | Curve Editor, animation curves | Curves with tangents (6.8) | Missing | |
+| Animation events | Animation Events | Anim Notifies, Notify States | Events on clips, read in tick order (6.8) | Missing | |
+| Animation compression | Keyframe reduction, compression settings | Animation Compression codecs | Clip compression (6.8) | Missing | |
+| State machines | Animator Controller | Animation Blueprint state machines | State machines in the animation graph (6.8) | Missing | |
+| Blend spaces | Blend Trees | Blend Spaces, Aim Offsets | Blend spaces (6.8) | Missing | |
+| Layers and masks | Animator layers, Avatar Masks | Layered blend per bone, Slots | Layers and masks (6.8) | Missing | |
+| Additive animation | Additive layers | Additive animations | Additive poses (6.8) | Missing | |
+| Sync groups | - | Sync Groups, Sync Markers | Sync groups (6.8) | Missing | |
+| Animation graph | Animator Controller graph | Animation Blueprints | Animation graph editor with live values (6.8, 6.18) | Missing | |
+| Shared animation graphs | Animator Override Controller | Linked Anim Graphs, Linked Anim Layers | Graph instances with clip overrides and linked layers (6.8, new for linked layers) | Missing | |
+| Montages | - | Animation Montages | One-shot clips with sections played over the graph (6.8, new) | Missing | |
+| Clip choice tables | - | Chooser Tables | Tables that pick a clip from conditions (6.8, new) | Missing | |
+| Root motion | Root Motion | Root Motion | Root motion fed to physics characters (6.8, 6.9, new) | Missing | |
+| Motion warping | - | Motion Warping | Root motion bent to reach a target (6.8, new) | Missing | |
+| Humanoid rigs | Humanoid Avatar | IK Rig | Humanoid skeleton definitions for retargeting (6.8) | Missing | |
+| Retargeting | Humanoid retargeting | IK Retargeter | Retargeting between skeletons of different proportions (6.8) | Missing | |
+| Mirroring | Mirror in Animator | Mirror Data Tables | Mirrored poses by a bone map (6.8, new) | Missing | |
+| Inverse kinematics | IK in Animator, Animation Rigging | Two Bone IK, FABRIK, CCDIK, Full Body IK | Two-bone, chain, look-at, foot placement and full body (6.8) | Missing | |
+| Rig constraints | Animation Rigging constraints | Control Rig constraints | Constraints in the animation graph (6.8, new) | Missing | |
+| Rigging graphs | Animation Rigging | Control Rig | A rig graph for procedural and hand-keyed control (6.8, new) | Missing | |
+| Animating in the editor with controls | - | Control Rig animation mode | Key rig controls in the scene view (6.18, new) | Missing | |
+| Motion matching | - | Pose Search | Motion matching over a clip database, with build and inspect tools (6.8) | Missing | |
+| Morph targets | Blend Shapes | Morph Targets | Morph targets (6.8) | Missing | |
+| Pose assets | - | Pose Assets | Named poses blended by curves (6.8, new) | Missing | |
+| Facial animation | - | MetaHuman face rig, Live Link Face | Face bone rigs and morphs; lip sync from audio (6.8) | Missing | |
+| Lip sync | - | - | Lip sync from audio (6.8) | Missing | |
+| Ragdolls | Ragdoll Wizard | Physics Assets | Ragdolls (6.8) | Missing | |
+| Physics-driven animation | - | Physical Animation Component | Active ragdolls with motors toward the animated pose (6.8) | Missing | |
+| Hit reactions | - | Physics blend weights | Hit reactions blended in physics (6.8) | Missing | |
+| Secondary motion | - | AnimDynamics, Rigid Body node, Spring Controller | Springs, chains and secondary motion (6.8) | Missing | |
+| Procedural legs | - | - | Procedural walk for many-legged things (6.8) | Missing | |
+| Learned deformation | - | ML Deformer | Corrective shapes trained from simulated poses by a small own network (6.8, new) | Missing | |
+| Deformers | - | Deformer Graph | Mesh deformers written in the shader language (6.5, 6.8, new) | Missing | |
+| Character customization | - | Mutable | Character parts and morphs merged into one mesh and atlas at run time (6.8, new) | Missing | |
+| Skin weight editing | - | Skeletal Mesh Editing Tools, Skin Weight painting | Weight painting in the 3D tools, or in Kiln through the link (6.18, new) | Missing | |
+| Animation budgets | - | Animation Budget Allocator | Update rate per character by distance and budget (6.8, new) | Missing | |
+| Animation sharing | - | Animation Sharing plugin | Shared poses and animation textures for crowds (6.5) | Missing | |
+| Contextual animation | - | Contextual Animation | Paired animations aligned between characters and objects (6.8, new) | Missing | |
+| Recording animation | Recorder animation clips, GameObject Recorder | Take Recorder | Record any field during play into a clip (6.8, 6.2, new) | Missing | |
+| Animation preview | Animation preview window | Animation editor viewport | Preview world per editor view (6.2, 6.18) | Missing | |
+| Stepped animation | - | - | Per-material stepped animation, on twos or threes (6.5, 6.6) | Missing | |
+| Motion capture devices | - | Live Link with capture hardware | Later: needs motion capture hardware this PC lacks (suits, optical rigs, depth-camera phones) | Later | |
+
+## Physics
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Physics engine | PhysX, Unity Physics, Havok Physics for Unity | Chaos Physics | One solver core for 2D and 3D, written here and deterministic (6.9) | Missing | |
+| Deterministic physics | Unity Physics (stateless), Havok | Chaos deterministic mode for networking | Every part deterministic, solved in sorted order (6.9, 3.2) | Missing | |
+| Rigid bodies | Rigidbody | Simulated Physics Bodies | Rigid bodies (6.9) | Missing | |
+| Collision shapes | Box, Sphere, Capsule, Mesh, Terrain, Wheel Colliders | Simple collision, complex collision | Sphere, capsule, box, convex hull, triangle mesh, height field, compound (6.9) | Missing | |
+| Convex decomposition | - | Auto convex collision | Own convex decomposition (6.9) | Missing | |
+| Physics materials | Physics Material | Physical Materials | Friction, bounce and surface kinds (6.9, new) | Missing | |
+| Collision filters | Layer Collision Matrix | Collision channels and presets | Layers with a filter matrix (6.9) | Missing | |
+| Triggers | Trigger colliders | Overlap events | Overlap events through the typed event queues (6.9, 6.2) | Missing | |
+| Continuous collision | Continuous collision detection | CCD | Speculative contacts and time of impact (6.9) | Missing | |
+| Sub-stepping | Fixed timestep | Physics Sub-Stepping | Sub-steps in the solver (6.9) | Missing | |
+| Sleeping and islands | Sleeping | Sleep, islands | Islands and sleeping (6.9) | Missing | |
+| Joints | Fixed, Hinge, Spring, Character, Configurable Joint | Physics Constraints | Fixed, hinge, slider, ball, cone, distance, spring, motor, gear, wheel and six-axis (6.9) | Missing | |
+| Articulations | Articulation Body | - | Reduced-coordinate chains for robots and machines (6.9, new) | Missing | |
+| Queries | Raycast, SphereCast, Overlap queries | Line, sweep and overlap traces | Ray, shape cast, overlap and closest point (6.9) | Missing | |
+| Batch queries | RaycastCommand | Async traces | Queries in batches on jobs (6.9, 6.1, new) | Missing | |
+| Character controller | Character Controller | Character Movement Component, Mover | Capsule controller with steps, slopes, platforms, crouch and swim (6.9) | Missing | |
+| Vehicles | Wheel Collider | Chaos Vehicles | Wheels, suspension, tires, engine, gearbox and differential; tracked and hover (6.9) | Missing | |
+| Cloth | Cloth | Chaos Cloth, Cloth Panel Editor | Cloth by position-based dynamics (6.9) | Missing | |
+| Ropes and chains | - | Cable Component | Ropes and chains (6.9) | Missing | |
+| Soft bodies | - | Chaos Flesh | Soft bodies (6.9) | Missing | |
+| Destruction | - | Chaos Destruction, Geometry Collections | Pre-cut and run-time fracture with debris pooling (6.9) | Missing | |
+| Fracture tools | - | Fracture Mode | Fracture tools in the 3D tools (6.9, 6.18, new) | Missing | |
+| Physics fields | - | Physics Fields | Force and break fields as volumes (6.9, new) | Missing | |
+| Ragdoll setup | Ragdoll Wizard | Physics Asset Editor | A ragdoll view to fit shapes and joints (6.8, 6.18, new) | Missing | |
+| Fluids | - | Chaos Fluids | Particle liquids for looks; a tick-side solver for liquids that matter (6.7) | Missing | |
+| Buoyancy | Water surface queries | Buoyancy Component | Buoyancy against water (6.5, 6.9) | Missing | |
+| Moving platforms and frames | - | Based movement | Moving reference frames for ships and planets (6.9) | Missing | |
+| Networked physics | - | Physics replication, networked physics | Physics state replicated and rolled back with the world (6.14) | Missing | |
+| Physics debugger | Physics Debugger | Chaos Visual Debugger | Physics debug views, recorded with rewind (6.20, 6.2) | Missing | |
+| Scenes with their own physics | Physics scenes | - | Several worlds, each with its own physics (6.2) | Missing | |
+
+## Sound
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Sources and listeners | Audio Source, Audio Listener | Audio Component, listener | Voice components and listeners per view (6.10) | Missing | |
+| Mixer | Audio Mixer | Submixes, Sound Classes | Mixer with buses and sends (6.10) | Missing | |
+| Voice limits | Voice limits, priority | Sound Concurrency, virtualization | Voices with priorities and virtual voices (6.10) | Missing | |
+| Snapshots and ducking | Mixer snapshots, ducking | Sound Mix, Audio Modulation | Snapshots and ducking (6.10) | Missing | |
+| Parameter modulation | - | Audio Modulation | Parameters driven by curves, game values and buses (6.10, new) | Missing | |
+| Effects | Audio effects on mixer groups | Submix effects, source effects | Equalizer, compressor, limiter, reverb, delay, chorus, distortion, pitch and time stretch (6.10) | Missing | |
+| Convolution reverb | - | Convolution Reverb | Convolution reverb (6.10) | Missing | |
+| Distance and cones | 3D sound settings, rolloff | Attenuation, Sound Attenuation assets | Distance curves and cones (6.10) | Missing | |
+| Doppler | Doppler level | Doppler | Doppler (6.10) | Missing | |
+| Head-related filtering | Spatializer plug-ins | Spatialization, built-in HRTF | Head-related filtering from Lathe's own head model (6.10) | Missing | |
+| Occlusion | - | Occlusion traces | Occlusion from physics rays (6.10) | Missing | |
+| Reverb zones | Audio Reverb Zone | Audio Volumes, reverb settings | Reverb zones (6.10) | Missing | |
+| Ambisonics | Ambisonic audio clips | Soundfield submixes | Ambisonic beds decoded to the output (6.10, new) | Missing | |
+| Random and sequenced sounds | Audio Random Container | Sound Cues | Sound containers: random, sequence, switch and layer (6.10, new) | Missing | |
+| Procedural sound graph | - | MetaSounds | Synthesis graph of oscillators, FM, wavetables, noise, filters and envelopes (6.10) | Missing | |
+| Granular playback | - | Granular synth | Granular playback (6.10) | Missing | |
+| Sample-accurate timing | PlayScheduled, DSP time | Quartz | Sample-accurate scheduling and the sound clock (6.10) | Missing | |
+| Interactive music | - | Harmonix music system | Layers and segments with beat-synced transitions and stingers; tempo maps (6.10) | Missing | |
+| MIDI playback | - | Harmonix MIDI | MIDI with SF2 instruments (6.10) | Missing | |
+| Streaming sound | Streaming load type | Stream caching | Streaming from packs (6.10) | Missing | |
+| Compression formats | Vorbis, ADPCM, PCM | Vorbis, Opus, ADPCM, BINKA | Own encoders and decoders: Vorbis, Opus, ADPCM (6.10) | Missing | |
+| Microphone input | Microphone | Audio Capture | Input streams on the sound device (6.1) | Partial | `sound_devices_list_with_names_and_formats` |
+| Sound analysis | AudioSource spectrum data | Audio Synesthesia, envelope following | Loudness, onset and spectrum analysis on buses (6.10, new) | Missing | |
+| Sound middleware | FMOD and Wwise integrations | FMOD and Wwise integrations | Not needed: the mixer, containers and synthesis graph cover the same work (6.10) | Missing | |
+| Sound debugging | Audio profiler module | Audio Insights | Voice list, bus meters and timings in the profiler (6.20, new for the voice list) | Missing | |
+| Latency calibration | - | - | Input and output latency calibration (6.10) | Missing | |
+
+## Video
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Video playback | Video Player | Media Framework, Media Player | Video player decoding with Lathe's own code (6.12, new) | Missing | |
+| Video codecs | H.264, H.265, VP8 through the platform | Platform codecs, Electra player | Own decoders for open codecs: AV1, VP9 and an own fast intra codec for cooked video (6.17, new) | Missing | |
+| Bink video | - | Bink Video | Covered by the own codecs; Bink itself is a closed format (6.17, new) | Missing | |
+| Video on surfaces | Video textures, render texture target | Media Textures | Video drawn into textures on any material (6.5, 6.12, new) | Missing | |
+| Video in the interface | Video in UI | Media in UMG | Video content in the interface (6.12) | Missing | |
+| Video with transparency | Alpha in VP8 and ProRes | Image sequence alpha | Alpha in the own intra codec (6.17, new) | Missing | |
+| Image sequences | Image sequence import | Img Media | Image sequences as video (6.17, new) | Missing | |
+| Streaming video from a web address | URL sources | Stream sources | Video read over HTTP (6.12, new) | Missing | |
+| Startup movies | Splash Screen | Startup Movies | Startup video played before the first scene (6.17, new) | Missing | |
+| Video sound | Video audio output | Media Sound Component | Video sound routed into the mixer (6.10, new) | Missing | |
+
+## Interface
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Interface system | UI Toolkit, Unity UI | UMG, Slate | One retained interface system for games and the editor (6.12) | Missing | |
+| Immediate-mode interface | IMGUI | Slate declarative syntax | An immediate-style API on top of the retained tree (6.12) | Missing | |
+| Layout | Flexbox in UI Toolkit, Layout Groups | Panels: Canvas, Horizontal, Vertical, Grid, Overlay | Flex, grid, anchors and scrolling (6.12) | Missing | |
+| Anchors and scaling | Rect Transform anchors, Canvas Scaler, Panel Settings | Anchors, DPI Scaling | Anchors and a DPI-aware scale (6.12) | Missing | |
+| Style sheets | USS | Slate styles, widget styles | Style sheets, themes and states (6.12) | Missing | |
+| Templates | UXML | Widget Blueprints | Interface documents in text with reusable parts (6.12, new) | Missing | |
+| Visual designer | UI Builder | UMG Designer | Interface designer with live data (6.12) | Missing | |
+| Data binding | Runtime data binding | UMG Viewmodel (MVVM) | Fields bound to components and resources (6.12) | Missing | |
+| Interface animation | USS transitions, Animator on UI | UMG Animations | Transitions and animations that land on whole pixels (6.12) | Missing | |
+| Text | TextCore, TextMeshPro | Text Block, Rich Text Block | Text with rich spans (6.12) | Missing | |
+| Distance-field fonts | TextMeshPro SDF font assets | Distance field fonts | Distance-field and direct outline drawing (6.4) | Missing | |
+| Color emoji | Color emoji in TextCore | Emoji fonts | Color glyphs (6.4) | Missing | |
+| Text fields and IME | TextField, InputField | Editable Text, IME | Text fields with IME support (6.12, 6.1) | Missing | |
+| Lists and trees | ListView, TreeView, MultiColumnListView | List View, Tile View, Tree View | Virtual lists and trees (6.12) | Missing | |
+| Clipping and masks | Mask, RectMask2D, overflow | Clipping, Retainer Box | Clipping and masks (6.12, new) | Missing | |
+| Vector shapes | Vector API, Painter2D | - | Vector shapes (6.12) | Missing | |
+| 3D in the interface | Render textures in UI | Widget render targets | 3D views as interface content (6.12) | Missing | |
+| Interface in the world | World Space UI | Widget Component | Interface on surfaces in the 3D scene (6.12) | Missing | |
+| Focus and gamepad navigation | Navigation, Event System | Widget navigation, Common UI | Mouse, touch, keyboard and gamepad focus (6.12) | Missing | |
+| Menus and screen stacks | - | Common UI activatable widgets | Screen stacks with input routing (6.12, new) | Missing | |
+| Input prompts | - | Common UI controller data | Device glyphs for prompts (6.11) | Missing | |
+| Safe areas | Screen.safeArea | Safe Zone | Safe areas in layout (6.12, new) | Missing | |
+| Tooltips and context menus | Tooltips, ContextualMenuManipulator | Tooltips, menu anchors | Tooltips and context menus as interface modules (6.12) | Missing | |
+| Drag and drop | Drag and drop events | Drag Drop Operation | Drag and drop inside the interface (6.12) | Missing | |
+| Interface debugger | UI Toolkit Debugger | Widget Reflector | Interface debugger: tree, layout boxes, styles (6.12, new) | Missing | |
+| Interface performance | UI Toolkit profiler markers | Invalidation, Slate Insights | Retained tree with invalidation; interface cost in the profiler (6.12, 6.20) | Missing | |
+| Interface sounds | - | Common UI sounds | Interface sounds from styles (6.12, new) | Missing | |
+| Heads-up display | Canvas | HUD class | Interface modules drawn over views (6.12) | Missing | |
+
+## Input
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Input actions | Input System actions | Enhanced Input actions | Named actions and axes bound to any device (6.11) | Missing | |
+| Contexts | Action Maps | Input Mapping Contexts | Contexts with priorities (6.11) | Missing | |
+| Triggers and modifiers | Interactions, Processors | Triggers, Modifiers | Chords, holds, taps, dead zones and curves (6.11) | Missing | |
+| Rebinding | Interactive rebinding | Player Mappable Input | Run-time rebinding with a ready-made screen (6.11) | Missing | |
+| Legacy polling | Input Manager | Raw key state | Raw device state for game code (6.11) | Missing | |
+| Keyboard and mouse | Keyboard, Mouse | Keyboard, mouse | Keyboard and mouse (6.1) | Missing | |
+| Gamepads | Gamepad support | Gamepad support | Gamepads through XInput and HID with own report readers (6.1) | Missing | |
+| Joysticks and flight sticks | HID support | Raw Input plugin | HID joysticks and throttles (6.1) | Missing | |
+| Racing wheels | HID support | Raw Input, force feedback plugins | Wheels with force feedback (6.1) | Missing | |
+| Touch and gestures | Touchscreen, Enhanced Touch | Touch input, gestures | Touch with gestures (6.1, 6.11, new for gestures) | Missing | |
+| Pen | Pen | Stylus Input plugin | Pen with pressure and tilt (6.1) | Missing | |
+| Motion sensors | Accelerometer, Gyroscope | Motion input | Gyro on gamepads and phones (6.1) | Missing | |
+| Rumble and haptics | Gamepad rumble | Force Feedback, Haptic Feedback Effects | Rumble, adaptive triggers and force feedback as curves (6.11) | Missing | |
+| Controller lights and touchpads | DualSense support | Game controller plugins | Lights and touchpads from own report readers (6.1) | Missing | |
+| On-screen controls | On-Screen Stick and Button | Virtual Joysticks | On-screen sticks and buttons (6.11, new) | Missing | |
+| Local players | PlayerInputManager | Local players | Devices assigned to local players (6.11, new) | Missing | |
+| Input debugger | Input Debugger | showdebug enhancedinput | Device and action view in the profiler (6.11, 6.20, new) | Missing | |
+| Input injection for tests | InputTestFixture | Input injection | Inputs sent from tests and over MCP (6.11, 6.19) | Missing | |
+| Input recording | Input Recorder sample | - | Inputs recorded per tick for replays, tests and fuzzing (6.11) | Missing | |
+| Fighting game input buffer | - | - | Input buffer with motion sequences (6.11) | Missing | |
+
+## AI and navigation
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Navigation meshes | AI Navigation: NavMesh Surface | Navigation System, Recast navigation mesh | Navigation meshes from Lathe's own voxelizer (6.13) | Missing | |
+| Rebuilding while running | NavMesh Surface runtime bake | Dynamic navigation mesh generation | Tiled meshes rebuilt while the game runs (6.13) | Missing | |
+| Links | NavMesh Link, Off Mesh Links | Nav Link Proxy, Smart Links | Links (6.13) | Missing | |
+| Areas and costs | NavMesh areas | Nav Areas, query filters | Areas and costs (6.13) | Missing | |
+| Obstacles | NavMesh Obstacle | Nav Modifiers, dynamic obstacles | Obstacles that carve tiles (6.13, new) | Missing | |
+| Agent sizes | Agent types | Supported Agents | Several agent sizes per world (6.13, new) | Missing | |
+| Path following | NavMeshAgent | Path Following Component | Path following with smoothing (6.13) | Missing | |
+| Hierarchical paths | - | Hierarchical pathfinding | Hierarchical search (6.13) | Missing | |
+| Avoidance | NavMeshAgent avoidance | RVO, Detour Crowd | Avoidance for thousands of agents (6.13) | Missing | |
+| Mass crowds | - | MassAI, ZoneGraph | Crowds with formations and lanes (6.13) | Missing | |
+| Behavior trees | Behavior package | Behavior Trees | Behavior trees with an editor and live debugger (6.13) | Missing | |
+| State trees | - | StateTree | State machines for decisions with an editor and live debugger (6.13) | Missing | |
+| Utility scoring | - | - | Utility scoring (6.13) | Missing | |
+| Goal planners | - | - | Goal planners (6.13) | Missing | |
+| Perception | - | AI Perception | Sight, hearing, touch and memory (6.13) | Missing | |
+| Position queries | - | Environment Query System | World queries that score positions (6.13) | Missing | |
+| Smart objects | - | Smart Objects | Usable places and objects that agents reserve (6.13, new) | Missing | |
+| AI debugging | Behavior debugger | Gameplay Debugger, Visual Logger | Live decision debuggers; debug drawing recorded with rewind (6.13, 6.20) | Missing | |
+| Machine learning agents | ML-Agents | Learning Agents | Training of small policies from play and rewards on Lathe's own network code (6.13, new) | Missing | |
+| Neural network inference | Inference Engine (Sentis) | Neural Network Engine | Own runner for small networks on the processor and the GPU, reading ONNX files (6.13, 6.17, new) | Missing | |
+| Bots for tests and matches | - | - | Input-level bots (6.13) | Missing | |
+
+## Gameplay frameworks
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Game rules framework | - | Gameplay Framework: Game Mode, Game State, Player State | Resources for game rules and player state; a starter module in the kits (5, 6.16, new for the starter) | Missing | |
+| Player control | - | Player Controller, Pawn, possession | Input contexts bound to the entity a player controls (6.11, 6.16, new) | Missing | |
+| Characters | Character Controller, starter assets | Character class, Character Movement Component, Mover | Characters kit: first-person, third-person, platformer, top-down (6.16) | Missing | |
+| Abilities | - | Gameplay Ability System | Abilities kit: attributes, effects, tags, cooldowns with network prediction (6.16) | Missing | |
+| Gameplay tags | - | Gameplay Tags | Hierarchical tags in the abilities kit (6.16) | Missing | |
+| Ability cues | - | Gameplay Cues | Effects and sounds started from ability events (6.16, new) | Missing | |
+| Feature modules | - | Game Features, Modular Gameplay | Modules turned on and off while running (5) | Missing | |
+| Inventory | - | - | Items and saves kit: inventory and equipment (6.16) | Missing | |
+| Save slots | - | SaveGame, save slots | Save slots with pictures, versioned saves (6.16) | Missing | |
+| Dialogue | - | - | Branching dialogue graphs with conditions, voice and languages (6.16) | Missing | |
+| Quests | - | - | Quest state in the dialogue and quests kit (6.16) | Missing | |
+| Data tables | - | Data Tables, Curve Tables | Tables of reflected structs and curves (6.17) | Missing | |
+| Game messages | - | Gameplay Message Router | Typed events between modules (6.2) | Missing | |
+| Starter projects | Templates: 3D, 2D, first-person, third-person | Templates: First Person, Third Person, Top Down, Vehicle | Project templates built from the kits (6.18, 6.16) | Missing | |
+| Sample games | Sample projects | Lyra, City Sample, Content Examples | The twelve sample games (9) | Missing | |
+| Genre kits | - | - | Fighting, rhythm, strategy, racing, turn-based, card, visual novel, roguelike (6.16) | Missing | |
+
+## Networking
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Transport | Unity Transport | Net drivers, sockets | Reliable and unreliable channels over UDP with congestion control and fragmentation (6.14) | Missing | |
+| Encryption | DTLS in Unity Transport | Packet handler encryption | Key exchange and encryption written here, checked against RFC vectors (6.14) | Missing | |
+| Object replication | Netcode for GameObjects | Actor Replication, Iris | Fields marked in attributes, diffs against acknowledged state (6.14) | Missing | |
+| Entity replication | Netcode for Entities | Iris replication system | The same replication over chunks (6.14) | Missing | |
+| Remote calls | RPCs | RPCs | Network events (6.14) | Missing | |
+| Relevance and priority | Network visibility, relevancy | Relevancy, Replication Graph, dormancy | Relevance, priority and quantization (6.14) | Missing | |
+| Ownership | Ownership, authority | Network roles, authority | Ownership and authority (6.14) | Missing | |
+| Shared authority | Distributed Authority | - | Authority handed between peers through the relay (6.14, new) | Missing | |
+| Client prediction | Netcode for Entities prediction | Network Prediction, Character Movement prediction | Client prediction with server correction (6.14) | Missing | |
+| Interpolation | Interpolation | Smoothing | Interpolation of others (6.14) | Missing | |
+| Lag compensation | Netcode for Entities lag compensation | - | Lag compensation (6.14) | Missing | |
+| Rollback | - | - | Rollback from the snapshot system, with input delay settings and a desync finder (6.14) | Missing | |
+| Lockstep | - | - | Input-only lockstep (6.14) | Missing | |
+| Dedicated servers | Dedicated Server build target | Dedicated servers | Headless server build (6.14) | Missing | |
+| Listen servers and peer-to-peer | Host mode | Listen servers | A player hosts; peer-to-peer rollback (6.14) | Missing | |
+| Relay | Relay service | Epic Online Services P2P relay | Relay server in the repository (6.14) | Missing | |
+| Lobbies and sessions | Lobby service, Sessions | Online Sessions | Lobby server in the repository (6.14) | Missing | |
+| Matchmaking | Matchmaker service | Online subsystem matchmaking | Matchmaker server in the repository (6.14) | Missing | |
+| Join codes | Relay join codes | - | Join codes with no account (6.14) | Missing | |
+| NAT traversal | Relay | EOS P2P NAT traversal | NAT traversal (6.14) | Missing | |
+| Network simulation | Network Simulator | Network Emulation | Network simulator: delay, jitter, loss, reorder (6.14) | Missing | |
+| Network profiling | Network Profiler, Runtime Network Stats Monitor | Networking Insights | Network on the profiler timeline (6.20) | Missing | |
+| Server replays | - | Replay System | Server-side recordings, spectating, re-simulation (6.14) | Missing | |
+| Server-side checks | - | - | Re-simulation to check a client's result (6.14) | Missing | |
+| Web requests and sockets | UnityWebRequest | HTTP, WebSockets | HTTP and WebSocket clients on own sockets and encryption (6.14, new) | Missing | |
+| Voice chat | Vivox | Voice chat interfaces | Opus voice chat with spatial playback (6.10) | Missing | |
+| Game hosting service | Multiplay Hosting | - | Later: a paid outside service; the headless server runs on any machine | Later | |
+| Platform online services | Unity Gaming Services | Online Subsystems, Epic Online Services | Later: accounts, friends and achievements are outside services | Later | |
+
+## Cinematics
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Timeline | Timeline | Sequencer | Sequencer (6.8) | Missing | |
+| Cameras and cuts | Cinemachine tracks | Camera Cuts track | Cameras and cuts (6.8) | Missing | |
+| Shots and nesting | Nested timelines | Subsequences, shots | Sequences inside sequences (6.8, new) | Missing | |
+| Event tracks | Signals, markers | Event tracks | Events (6.8) | Missing | |
+| Sound tracks | Audio track | Audio track | Sound (6.8) | Missing | |
+| Subtitles | - | Subtitles | Subtitles (6.8) | Missing | |
+| Animation tracks | Animation track | Skeletal animation track, Control Rig track | Animation (6.8) | Missing | |
+| Effects tracks | Particle and activation tracks | Niagara track | Effects (6.8) | Missing | |
+| Property tracks | Animation of any property | Property tracks | Property clips (6.8) | Missing | |
+| Custom tracks | Custom playables | Custom tracks | Modules add track kinds (6.8, new) | Missing | |
+| Cinematic cameras | Physical Camera, Cinemachine | Cine Camera Actor | Physical camera (6.5) | Missing | |
+| Rendering movies | Recorder | Movie Render Queue, Movie Render Graph | Offline frame render to images and video with high samples (6.8, 6.5, new) | Missing | |
+| Render passes for compositing | Recorder AOVs | Render passes, Cryptomatte | Separate passes and id mattes from the offline render (6.5, new) | Missing | |
+| Recording takes | Recorder | Take Recorder | Record play into a sequence (6.8, new) | Missing | |
+| Virtual camera | Virtual Camera app | VCam | A camera driven by a gamepad or a phone page served over the local network (6.8, new) | Missing | |
+| Compositing | Compositor | Composure | Layers of views and images combined in post (6.5, new) | Missing | |
+| Scripting sequences | Timeline API | Sequencer scripting | Sequencer actions and MCP tools (6.8, 6.19) | Missing | |
+| LED stage walls | - | nDisplay, In-Camera VFX | Later: needs an LED volume and a cluster of render machines | Later | |
+| Lighting control rigs | - | DMX | Later: needs DMX hardware | Later | |
+| Timecode and genlock | - | Timecode, genlock | Later: needs genlock and timecode hardware | Later | |
+| Video input and output cards | - | Blackmagic and AJA media | Later: needs capture and output cards | Later | |
+| Virtual scouting | - | VR scouting | Later: needs a headset | Later | |
+
+## Build and platforms
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Build profiles | Build Profiles | Project Launcher, packaging settings | Ship view and `lathe ship` per target (6.17) | Missing | |
+| Windows | Windows player | Windows | Windows x64 and ARM64 (2, 6.17) | Missing | |
+| Linux | Linux player | Linux | Linux x64 and ARM64 (2, 6.17) | Missing | |
+| Steam Deck | Linux player | Linux, Steam Deck | Steam Deck profile (11) | Missing | |
+| macOS | macOS player | macOS | macOS with Metal (2, 6.17) | Missing | |
+| iOS | iOS | iOS | iOS with Metal (2, 6.17) | Missing | |
+| tvOS | tvOS | tvOS | tvOS from the iOS layer (2, new) | Missing | |
+| Android | Android | Android | Android with Vulkan; APK and AAB written and signed here (2, 6.17) | Missing | |
+| Chrome OS | ChromeOS | - | Chrome OS through the Android layer (2) | Missing | |
+| Web | Web (WebGL, WebGPU) | - | Web on WASM and WebGPU (2) | Missing | |
+| Embedded Linux | Embedded Linux | Linux ARM64 | Embedded Linux from the Linux layer (2, new) | Missing | |
+| QNX | QNX | - | Later: licensed SDK and target hardware | Later | |
+| Consoles | PlayStation, Xbox, Nintendo Switch | PlayStation, Xbox, Nintendo Switch | Later: licensed SDKs and dev kits | Later | |
+| Visual headsets as platforms | visionOS, Android XR, Meta Quest | Meta Quest, OpenXR | Later: needs a headset | Later | |
+| Cross-building | Build Support modules | Remote builds, cross-compile toolchains | clang targets: one Windows machine builds every target (2) | Missing | |
+| Cooking for a target | Build asset processing | Cooking | Cooking per target (6.17) | Missing | |
+| One-command build | BuildPipeline, command line | BuildCookRun, BuildGraph | `lathe ship` (6.17) | Missing | |
+| Package signing | Code signing, keystore | Signing settings | Package signing written here (6.17) | Missing | |
+| Install chunks | Play Asset Delivery, on-demand resources | Chunk installs, ChunkDownloader | Packs by streaming order and install chunk (6.17) | Missing | |
+| Size reports | Build report | Size Map, cook stats | Size report with each ship (6.17) | Missing | |
+| Icons and splash screens | Player settings icons, Splash Screen | Platform icons, splash | Icons and splash pictures per target (6.17, new) | Missing | |
+| Player settings | Player settings | Platform settings | Target settings documents (6.17) | Missing | |
+| Device list | Build and Run, connected devices | Device manager, Turnkey | Devices in the ship view: run, attach, profile (6.17, 6.18, new) | Missing | |
+| Builds across machines | - | Horde, Unreal Build Accelerator | Compile and cook jobs spread over machines on the local network (6.17, new) | Missing | |
+| Cloud builds | Build Automation | - | Later: a paid outside service | Later | |
+| Mods | - | Mod support through plugins | Data packs and signed code modules from players (6.17) | Missing | |
+| Notifications | Mobile Notifications | Local notifications | Local notifications in the host layers (2, new) | Missing | |
+| Deep links | Deep linking | Deep links | Launch arguments from links in each host layer (2, new) | Missing | |
+| In-app purchases | In-App Purchasing | In-app purchases | Later: a store service | Later | |
+| Ads | LevelPlay ads | Advertising plugins | Later: a paid outside service | Later | |
+
+## Tools and profiling
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Profiler | Profiler window | Unreal Insights | Profiler: processor, GPU, memory, network and loading on one timeline (6.20) | Missing | |
+| Per-system cost | Profiler markers | Trace events, stat groups | Per-system and per-pass cost (6.20) | Missing | |
+| GPU profiling | GPU Usage module | GPU Visualizer, ProfileGPU | Per-pass GPU timings (6.20) | Missing | |
+| Memory profiling | Memory Profiler | Memory Insights, LLM | Memory on the timeline; tags with counts exist today (6.20, 6.1) | Partial | `memory_counts_follow_use` |
+| Comparing captures | Profile Analyzer | Insights comparison | Compare two captures (6.20) | Missing | |
+| Loading profiling | Asset Loading profiler | Asset Loading Insights | Loading on the timeline (6.20) | Missing | |
+| Profiling on a device | Profiler connected to a player | Insights over the network | Remote attach: profile a game on another machine (6.18) | Missing | |
+| Frame debugger | Frame Debugger | RenderDoc plugin, GPU dump | Frame debugger: passes, draws, any target, pixel history (6.20) | Missing | |
+| GPU crash breadcrumbs | - | GPU crash debugging, breadcrumbs | Markers written around passes so a GPU crash names the pass (6.20, new) | Missing | |
+| Statistics overlays | Statistics window | stat commands | Overlays from the profiler (6.20) | Missing | |
+| Console commands | - | Console | Console commands and settings (6.20) | Missing | |
+| Crash reports | Cloud Diagnostics | Crash Reporter | Own stack walking, private symbols per build, a report folder with replay, picture and log (6.20) | Missing | |
+| Crash collection service | Cloud Diagnostics service | Crash report server | Later: a hosted collection service; reports are files Lathe writes | Later | |
+| Gameplay debugging | - | Gameplay Debugger | Inspect a running world from the editor or on screen (6.18, 6.20) | Missing | |
+| Rewind debugging | - | Rewind Debugger | Rewind: scrub back, step a tick, see which system wrote a field (6.2) | Missing | |
+| Visual logging | - | Visual Logger | Debug drawing from game code, recorded with rewind (6.20) | Missing | |
+| Performance adapting to heat | Adaptive Performance | - | Quality tiers moved by frame time and device temperature (6.5, new) | Missing | |
+| Mobile and remote tweaking | Unity Remote | Remote Control | Remote attach: inspect and tweak (6.18) | Missing | |
+
+## Testing
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Unit tests | Unity Test Framework (edit mode) | Automation tests, Automation Spec, Low Level Tests | Self-tests: `lathe --self-test`, named sentence tests, a leak check per test; from the editor and MCP later (6.20, 8) | Partial | The runner, on every run |
+| Play tests | Play mode tests | Functional Testing | Tests that run a world for some ticks and check it (6.20) | Missing | |
+| Picture tests | Graphics Test Framework | Screenshot comparison | Golden frames per feature with a tolerance (8) | Missing | |
+| Performance tests | Performance Testing package | Gauntlet, performance captures | Budget tests (8, 9) | Missing | |
+| Replay tests | Input Recorder sample | - | Replays with a state hash per tick (6.2, 8) | Missing | |
+| Same results everywhere | - | - | Same-tick tests across systems, builds and thread counts (8) | Missing | |
+| Fuzzing | - | - | Fuzzing with replay shrinking (6.20) | Missing | |
+| Test runner view | Test Runner window | Session Frontend automation tab | Tests view in the editor (6.18) | Missing | |
+| Tests in automation | Batch mode tests | Gauntlet, BuildGraph | Self-tests from the command line and MCP (6.19, 6.20) | Missing | |
+| Code coverage | Code Coverage package | - | Coverage from clang instrumentation in development builds (6.20, new) | Missing | |
+| Multiplayer tests | Multiplayer Play Mode | Multi-client automation | Several clients and a server in one process (6.2, 6.14) | Missing | |
+
+## Languages
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| String tables | Localization: String Tables | Localization Dashboard, String Tables | String tables (6.12) | Missing | |
+| Text gathering | - | Text gathering | Text fields marked for translation gathered by the reflection generator (6.12, 5, new) | Missing | |
+| Plurals and formatting | Smart Strings | Text formatting, plural forms | Plurals, numbers and dates per language (6.12) | Missing | |
+| Language assets | Asset Tables | Asset localization | Per-language assets (6.12) | Missing | |
+| Right-to-left text | Right-to-left in TextCore | Bidirectional text | Right-to-left and bidirectional lines (6.4, 6.12) | Missing | |
+| Complex scripts | - | HarfBuzz shaping | Own shaping: kerning, ligatures, marks, then Arabic and Indic (6.4) | Missing | |
+| Font fallback | Fallback font assets | Composite Fonts | Font fallback (6.12) | Missing | |
+| Pseudo-localization | Pseudo-Localization | Pseudo-localization preview | Pseudo-languages that stretch and accent text (6.12, new) | Missing | |
+| Translation files | XLIFF, CSV, Google Sheets | PO files | PO, XLIFF and CSV in and out (6.12, new) | Missing | |
+| Translation editor | Localization Tables window | Translation Editor | Language view in production tools (6.18) | Missing | |
+| Voice per language | Localized audio | Localized Dialogue Waves | Voice and languages in dialogue (6.16) | Missing | |
+| Switching language while running | Locale selection | Culture switching | Language switch with no restart (6.12, new) | Missing | |
+| Sorting and case by language | .NET culture | ICU | Collation and case rules from the Unicode data (6.1, new for collation) | Missing | |
+
+## Access
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Screen readers | Accessibility module for screen readers | Slate screen reader support | Screen reader output (6.12) | Missing | |
+| Text to speech | - | Text To Speech | Own speech synthesizer for menus and chat (6.12, new) | Missing | |
+| Color vision filters | - | Color deficiency correction | Color filters (6.12) | Missing | |
+| Text scale | Font scale settings | DPI scale | Text scale (6.12) | Missing | |
+| Subtitles and captions | - | Subtitles | Subtitles and captions (6.12) | Missing | |
+| Hold to toggle | - | - | Hold-to-toggle (6.12) | Missing | |
+| Flash checks | - | - | Checks of captured frames for harmful flashes and patterns (6.12, 6.20, new) | Missing | |
+| Remapping for access | Rebinding | Player Mappable Input | Rebinding of every action (6.11) | Missing | |
+
+## XR
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| OpenXR | OpenXR plug-in | OpenXR | Later: needs a headset to prove | Later | |
+| Interaction toolkit | XR Interaction Toolkit | VR Template, XR interaction | Later: needs a headset to prove | Later | |
+| Hand tracking | XR Hands | OpenXR hand tracking | Later: needs a headset to prove | Later | |
+| Stereo rendering | Single Pass Instanced | Instanced Stereo, Mobile Multi-View | Later: needs a headset to prove | Later | |
+| Foveated rendering | Foveated rendering | Foveated rendering | Later: needs a headset to prove | Later | |
+| Augmented reality | AR Foundation | ARKit and ARCore support | Later: needs an AR device to prove | Later | |
+| Mixed reality | Passthrough, PolySpatial | Passthrough | Later: needs a headset to prove | Later | |
+| Device simulation | XR Device Simulator | VR Preview | Later: needs a headset to prove | Later | |
+
+## Services and collaboration
+
+| Feature | Unity 6 | Unreal 5 | Lathe | State | Proof |
+| --- | --- | --- | --- | --- | --- |
+| Live editing together | - | Multi-User Editing | Live sessions with presence, join codes and per-person undo (6.19) | Missing | |
+| AI help in the editor | Unity AI Assistant | - | Every action is an MCP tool; any outside AI client can build and play (6.19) | Missing | |
+| AI activity view | - | - | Activity feed of each tool call with client names (6.19) | Missing | |
+| Generated assets service | Unity AI Generators | - | Later: a paid outside service | Later | |
+| Analytics | Analytics | Analytics providers | Later: a paid outside service | Later | |
+| Cloud save | Cloud Save | EOS Player Data Storage | Later: a paid outside service | Later | |
+| Cloud code and remote settings | Cloud Code, Remote Config | - | Later: paid outside services | Later | |
+| Leaderboards and achievements | Leaderboards | EOS leaderboards and achievements | Later: outside services | Later | |
+| Accounts | Authentication | Epic Account Services | Later: outside services | Later | |
+| In-game economy | Economy | - | Later: a paid outside service | Later | |
+| Content delivery service | Cloud Content Delivery | - | Later: a paid outside service; packs download from any web host (6.17) | Later | |
+| Hosted version control | Unity Version Control | - | Later: a paid outside service; Lathe drives git (6.18) | Later | |
+| Anti-cheat service | - | Easy Anti-Cheat | Later: an outside service; server-side re-simulation covers server games (6.14) | Later | |
+| Streaming the game from a server | - | Pixel Streaming | Frames encoded with the own video codec and sent to a browser page (6.14, 6.17, new) | Missing | |
+
+## Beyond both
+
+The features of the plan's section 4: things games are known for that took a custom engine or deep engine changes, built into Lathe. Neither Unity 6 nor Unreal 5 has them built in; where one has a partial piece, the last column says which. They are not counted in the summary.
+
+| Lathe feature | Games known for it | Closest in Unity 6 or Unreal 5 | State |
+| --- | --- | --- | --- |
+| Flats, turned sprites and depth sprites: pixel art lit by real 3D lights (6.6) | Eastward, Dead Cells, Octopath Traveler, Hades | Sprites in a 3D scene with hand-made lit shaders | Missing |
+| Flatten: 2D collision made from the 3D scene as seen along the camera (6.6) | Fez, Crush, Paper Mario | - | Missing |
+| Grain worlds: every pixel simulated (6.7) | Noita | - | Missing |
+| Voxel volumes with destruction and ray-traced light (6.7) | Teardown, Red Faction | Unreal's Chaos Destruction breaks meshes, not volumes | Missing |
+| Living terrain: water, lava and sand that flow and erode during play (6.7) | From Dust | Unreal's water fluid simulation is local and for looks | Missing |
+| Deterministic tick: rollback and lockstep are settings (6.14, 3.2) | Skullgirls, Street Fighter 6, Factorio | Unity Physics is stateless for netcode; neither has rollback or lockstep built in | Missing |
+| Rewind as a game feature and a debugger (6.2) | Braid, Forza Horizon, Prince of Persia | Unreal's Rewind Debugger replays recorded data but cannot restore a game | Missing |
+| Portals that carry drawing, physics, sound and navigation (6.15) | Portal, Antichamber, Manifold Garden | Scene captures to textures, by hand | Missing |
+| Nested scenes drawn and simulated at any scale (6.15) | Cocoon, Patrick's Parabox, Maquette | - | Missing |
+| A million things at once: chunked data, jobs on every core, GPU-driven drawing, flow fields (6.2, 6.13) | Factorio, They Are Billions, Total War | Unity Entities and Unreal Mass, without flow fields | Missing |
+| Planets and space without seams: 64-bit positions and moving reference frames (6.15) | Kerbal Space Program, Outer Wilds | Unreal's Large World Coordinates, without moving frames | Missing |
+| 3D that reads as drawn: stepped animation, editable shading normals, line drawing (6.5, 6.8) | Guilty Gear Xrd, Hi-Fi Rush | - | Missing |
+| Music-exact timing: the sound clock can drive the tick, with latency calibration (6.10) | Crypt of the NecroDancer, Beat Saber | Unreal's Quartz schedules sounds but does not drive game time | Missing |
+| Active ragdolls: motors follow the animation (6.8, 6.9) | Gang Beasts, Exanima, Human Fall Flat | Unreal's Physical Animation Component, not deterministic | Missing |
+| A level editor inside the game: editor views ship in games (3.5) | Super Mario Maker, Trackmania | - | Missing |
+| Glyph grids: worlds made of text (6.4) | Dwarf Fortress, Caves of Qud | - | Missing |
+| Era looks: vertex snapping, affine textures, palettes, dithering, scanlines (6.6) | PS1- and N64-style games | - | Missing |
+| Views with split lines that move (6.5) | LEGO games, It Takes Two | Fixed split-screen rectangles | Missing |
+| Distance-field sculpt volumes (6.7) | Dreams | - | Missing |
+| Gaussian splat import and drawing (6.5) | Splat viewers | Outside plugins only | Missing |
+| An AI that can build and play: every action is an MCP tool (6.19) | None | - | Missing |
+| Working in the same scene together, with each person's AI activity (6.19) | Unreal Multi-User Editing on a local network | Unreal Multi-User Editing, without AI activity or join codes | Missing |
