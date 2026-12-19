@@ -1,6 +1,7 @@
 #include "workshop/configuring/configuring.h"
 #include "workshop/project/project.h"
 #include "workshop/views/settings/settings.h"
+#include "play/session/session.h"
 #include "os/files/files/files.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
@@ -68,6 +69,100 @@ void workshop::configuring_register ( action_registry& registry ) {
 	made.keywords = stock::text ( "project settings name scene module actions window compiler tick rate hz simulation speed catch up" );
 	made.run = configuring_project;
 	actions_register ( registry, made, why );
+
+	action_argument system = actions_argument ( "name", argument_kind::TEXT, "The system's name, as the Settings view and the profiler show it", true, nullptr );
+	action_argument every = actions_argument ( "every", argument_kind::WHOLE, "Run it once every this many ticks, 1 for every tick", false, "1" );
+	action_argument offset = actions_argument ( "offset", argument_kind::WHOLE, "Which of those ticks it runs on, from 0", false, "0" );
+	action_argument running = actions_argument ( "on", argument_kind::CHOICE, "off stops it running at all", false, "on" );
+
+	every.least = 1.0;
+	every.most = TIMING_EVERY_MOST;
+	offset.least = 0.0;
+	running.choices.push ( stock::text ( "on" ) );
+	running.choices.push ( stock::text ( "off" ) );
+	made.arguments.clear ( );
+	made.arguments.push ( system );
+	made.arguments.push ( every );
+	made.arguments.push ( offset );
+	made.arguments.push ( running );
+	made.name = stock::text ( "system_set" );
+	made.title = stock::text ( "Set a system's rate" );
+	made.description = stock::text ( "Runs one of the game's or the engine's systems every tick, once every few ticks, or not at all, kept in the project file and used from the next Play, or at once while playing." );
+	made.keywords = stock::text ( "system rate every tick off disable enable throttle schedule" );
+	made.run = configuring_system;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::configuring_system ( action_context& at, const action_values& given, action_result& out ) {
+
+	project changed;
+	project checked;
+	stock::lines_writer written;
+	stock::text name ( given.get ( "name" ) );
+	int64_t every = 1;
+	int64_t offset = 0;
+	const char* every_text = given.get ( "every" );
+	const char* offset_text = given.get ( "offset" );
+	const char* running = given.get ( "on" );
+	bool off = running && stock::text ( running ) == "off";
+
+	if ( every_text && every_text [ 0 ] )
+		stock::scan_number ( every_text, stock::length ( every_text ), every );
+
+	if ( offset_text && offset_text [ 0 ] )
+		stock::scan_number ( offset_text, stock::length ( offset_text ), offset );
+
+	if ( !project_open ( at.game->file, changed, out.message ) )
+		return false;
+
+	if ( !play::timing_rule_set ( changed.time, name, static_cast < int32_t > ( every ), static_cast < int32_t > ( offset ), off, out.message ) )
+		return false;
+
+	project_write ( changed, written );
+
+	stock::text problem;
+
+	if ( !project_read ( written.out.get ( ), written.out.size ( ), checked, problem ) ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "refused: " ).add ( problem ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( os::file_replace ( at.game->file, written.out.get ( ), written.out.size ( ) ) != os::file_error::NONE ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( at.game->file ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( at.play && at.play->playing ) {
+
+		at.play->time.rules = changed.time.rules;
+		play::timing_apply ( at.play->time, at.play->plan );
+
+	}
+
+	if ( at.project_changed )
+		*at.project_changed = true;
+
+	stock::writer said;
+
+	said.add ( name );
+
+	if ( off )
+		said.add ( " is off" );
+	else if ( every > 1 )
+		said.add ( " runs once every " ).number ( every ).add ( " ticks" );
+	else
+		said.add ( " runs every tick" );
+
+	out.message = stock::text ( said.get ( ), said.size ( ) );
+
+	return true;
 
 }
 

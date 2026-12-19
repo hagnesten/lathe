@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/containers/list/list.h"
+#include "world/schedule/schedule.h"
 
 #define TIMING_RATE 60
 #define TIMING_RATE_LEAST 1
@@ -12,8 +14,18 @@
 #define TIMING_SPEED_LEAST 0.01
 #define TIMING_SPEED_MOST 100.0
 #define TIMING_SECOND 1000000000.0
+#define TIMING_EVERY_MOST 1000
 
 namespace play {
+
+	struct system_rule {
+
+		stock::text name;
+		int32_t every = 1;
+		int32_t offset = 0;
+		bool off = false;
+
+	};
 
 	struct timing {
 
@@ -21,6 +33,7 @@ namespace play {
 		int32_t catch_up = TIMING_CATCH_UP;
 		double speed = 1.0;
 		bool smooth = true;
+		stock::list < system_rule > rules;
 
 	};
 
@@ -39,5 +52,13 @@ namespace play {
 	bool timing_set ( timing& into, const stock::text& field, const stock::text& value, stock::text& why );
 
 	bool timing_field ( const stock::text& field );
+
+	bool timing_rule_read ( const stock::lines_document& document, int32_t line, timing& out, stock::text& why );
+
+	bool timing_rule_set ( timing& into, const stock::text& name, int32_t every, int32_t offset, bool off, stock::text& why );
+
+	const system_rule* timing_rule_find ( const timing& with, const stock::text& name );
+
+	void timing_apply ( const timing& with, world::schedule& plan );
 
 }

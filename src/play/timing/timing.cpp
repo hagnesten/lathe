@@ -56,19 +56,186 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
-	if ( timing_default ( with ) )
-		return;
+	if ( !timing_default ( with ) ) {
 
-	stock::lines_word ( out, "simulation" );
-	stock::lines_word ( out, "rate" );
-	stock::lines_integer ( out, with.rate );
-	stock::lines_word ( out, "catch_up" );
-	stock::lines_integer ( out, with.catch_up );
-	stock::lines_word ( out, "speed" );
-	stock::lines_number ( out, with.speed );
-	stock::lines_word ( out, "smooth" );
-	stock::lines_integer ( out, with.smooth ? 1 : 0 );
-	stock::lines_end ( out );
+		stock::lines_word ( out, "simulation" );
+		stock::lines_word ( out, "rate" );
+		stock::lines_integer ( out, with.rate );
+		stock::lines_word ( out, "catch_up" );
+		stock::lines_integer ( out, with.catch_up );
+		stock::lines_word ( out, "speed" );
+		stock::lines_number ( out, with.speed );
+		stock::lines_word ( out, "smooth" );
+		stock::lines_integer ( out, with.smooth ? 1 : 0 );
+		stock::lines_end ( out );
+
+	}
+
+	for ( const system_rule& one : with.rules ) {
+
+		stock::lines_word ( out, "system" );
+		stock::lines_text ( out, one.name.get ( ), one.name.size ( ) );
+
+		if ( one.off )
+			stock::lines_word ( out, "off" );
+
+		if ( one.every > 1 ) {
+
+			stock::lines_word ( out, "every" );
+			stock::lines_integer ( out, one.every );
+
+		}
+
+		if ( one.offset != 0 ) {
+
+			stock::lines_word ( out, "offset" );
+			stock::lines_integer ( out, one.offset );
+
+		}
+
+		stock::lines_end ( out );
+
+	}
+
+}
+
+bool play::timing_rule_read ( const stock::lines_document& document, int32_t line, timing& out, stock::text& why ) {
+
+	const stock::lines_token* named = stock::lines_token_at ( document, line, 1 );
+	int32_t count = stock::lines_tokens ( document, line );
+	int64_t every = 1;
+	int64_t offset = 0;
+	bool off = false;
+
+	if ( !named || named->kind != stock::lines_kind::TEXT ) {
+
+		why = stock::text ( "system takes the system's name in quotes" );
+
+		return false;
+
+	}
+
+	for ( int32_t at = 2; at < count; at++ ) {
+
+		const stock::lines_token* value = stock::lines_token_at ( document, line, at + 1 );
+		bool number = value && value->kind == stock::lines_kind::NUMBER && value->whole;
+
+		if ( stock::lines_word_is ( document, line, at, "off" ) ) {
+
+			off = true;
+
+		} else if ( stock::lines_word_is ( document, line, at, "every" ) && number ) {
+
+			every = value->integer;
+			at++;
+
+		} else if ( stock::lines_word_is ( document, line, at, "offset" ) && number ) {
+
+			offset = value->integer;
+			at++;
+
+		} else {
+
+			why = stock::text ( "system takes off, every and a whole number, and offset and a whole number" );
+
+			return false;
+
+		}
+
+	}
+
+	if ( every > TIMING_EVERY_MOST || offset > TIMING_EVERY_MOST ) {
+
+		why = stock::text ( stock::writer ( ).add ( "a system runs every 1 to " ).number ( TIMING_EVERY_MOST ).add ( " ticks" ).get ( ) );
+
+		return false;
+
+	}
+
+	return timing_rule_set ( out, stock::text ( stock::lines_letters ( document, named ), named->text_size ), static_cast < int32_t > ( every ), static_cast < int32_t > ( offset ), off, why );
+
+}
+
+bool play::timing_rule_set ( timing& into, const stock::text& name, int32_t every, int32_t offset, bool off, stock::text& why ) {
+
+	if ( name.empty ( ) ) {
+
+		why = stock::text ( "a system rule names its system" );
+
+		return false;
+
+	}
+
+	if ( every < 1 || every > TIMING_EVERY_MOST ) {
+
+		why = stock::text ( stock::writer ( ).add ( "a system runs every 1 to " ).number ( TIMING_EVERY_MOST ).add ( " ticks" ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( offset < 0 || offset >= every ) {
+
+		why = stock::text ( "the offset is from 0 to one less than every" );
+
+		return false;
+
+	}
+
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < into.rules.count ( ) && found < 0; i++ )
+		if ( into.rules [ i ].name == name )
+			found = i;
+
+	bool plain = every == 1 && offset == 0 && !off;
+
+	if ( plain ) {
+
+		if ( found >= 0 )
+			into.rules.remove ( found );
+
+		return true;
+
+	}
+
+	if ( found < 0 ) {
+
+		into.rules.push ( system_rule ( ) );
+		found = into.rules.count ( ) - 1;
+
+	}
+
+	into.rules [ found ].name = name;
+	into.rules [ found ].every = every;
+	into.rules [ found ].offset = offset;
+	into.rules [ found ].off = off;
+
+	return true;
+
+}
+
+const play::system_rule* play::timing_rule_find ( const timing& with, const stock::text& name ) {
+
+	for ( const system_rule& one : with.rules )
+		if ( one.name == name )
+			return &one;
+
+	return nullptr;
+
+}
+
+void play::timing_apply ( const timing& with, world::schedule& plan ) {
+
+	for ( world::system_record& one : plan.systems ) {
+
+		const system_rule* rule = timing_rule_find ( with, one.name );
+
+		one.every = rule ? rule->every : 1;
+		one.offset = rule ? rule->offset : 0;
+		one.off = rule && rule->off;
+
+	}
 
 }
 

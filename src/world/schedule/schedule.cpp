@@ -1,5 +1,7 @@
 #include "world/schedule/schedule.h"
 #include "world/events/events.h"
+#include "world/resources/resources.h"
+#include "stock/memory/bytes/bytes.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/strings/writer/writer.h"
 
@@ -203,6 +205,8 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 	}
 
+	int64_t now = schedule_tick_number ( in );
+
 	if ( on && on->running ( ) && order.count ( ) > 1 ) {
 
 		jobs::graph tasks;
@@ -212,6 +216,9 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 		for ( int32_t s : order ) {
 
 			const system_record& one = of.systems [ s ];
+
+			if ( !schedule_runs_now ( one, now ) )
+				continue;
 
 			reads.clear ( );
 			writes.clear ( );
@@ -232,7 +239,8 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 	} else {
 
 		for ( int32_t s : order )
-			schedule_system_job ( &of.contexts [ s ] );
+			if ( schedule_runs_now ( of.systems [ s ], now ) )
+				schedule_system_job ( &of.contexts [ s ] );
 
 	}
 
@@ -255,6 +263,32 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 	commands_apply ( in, lists, count );
 
 	return true;
+
+}
+
+int64_t world::schedule_tick_number ( const world& in ) {
+
+	const uint8_t* told = in.types.tick >= 0 ? resource_read ( in, in.types.tick ) : nullptr;
+	int64_t number = 0;
+
+	if ( told )
+		stock::bytes_copy ( &number, told + 8, 8 );
+
+	return number;
+
+}
+
+bool world::schedule_runs_now ( const system_record& one, int64_t tick ) {
+
+	if ( one.off )
+		return false;
+
+	if ( one.every <= 1 || one.when == phase::FRAME || one.when == phase::DRAW )
+		return true;
+
+	int64_t step = one.every;
+
+	return ( ( tick - one.offset ) % step + step ) % step == 0;
 
 }
 

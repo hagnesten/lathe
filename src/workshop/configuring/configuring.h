@@ -21,4 +21,6 @@ namespace workshop {
 
 	bool configuring_change ( project& changed, const stock::text& field, const stock::text& value, stock::text& why );
 
+	bool configuring_system ( action_context& at, const action_values& given, action_result& out );
+
 }

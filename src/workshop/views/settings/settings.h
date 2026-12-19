@@ -8,6 +8,7 @@
 #define SETTINGS_LABEL_SHARE 0.4f
 #define SETTINGS_CONTROL_WIDTH 320.0f
 #define SETTINGS_CONTROL_LEAST 80.0f
+#define SETTINGS_EVERY_WIDTH 80.0f
 #define SETTINGS_EDITOR 0
 #define SETTINGS_PROJECT 1
 
@@ -24,6 +25,8 @@ namespace workshop {
 	void views_settings_editor ( shell& made, stock::text& wanted );
 
 	void views_settings_project ( shell& made, stock::text& wanted );
+
+	void views_settings_systems ( shell& made, const project& game, stock::text& wanted );
 
 	void views_settings_text ( shell& made, const char* key, const char* name, const char* note, const stock::text& value, const char* field, bool browse, stock::text& wanted );
 

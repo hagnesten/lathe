@@ -39,6 +39,9 @@ namespace world {
 		stock::list < stock::text > after;
 		int32_t module = 0;
 		int32_t declared = 0;
+		int32_t every = 1;
+		int32_t offset = 0;
+		bool off = false;
 
 	};
 
@@ -77,6 +80,10 @@ namespace world {
 	bool schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on );
 
 	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on );
+
+	int64_t schedule_tick_number ( const world& in );
+
+	bool schedule_runs_now ( const system_record& one, int64_t tick );
 
 	bool schedule_tick ( schedule& of, world& in, jobs::pool* on );
 

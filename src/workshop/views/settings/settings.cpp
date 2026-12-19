@@ -2,6 +2,7 @@
 #include "workshop/arranging/arranging.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
+#include "play/session/session.h"
 #include "gpu/surfaces/surfaces.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
@@ -182,6 +183,57 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 
 }
 
+void workshop::views_settings_systems ( shell& made, const project& game, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const world::world* authored = shell_world ( made );
+	world::schedule known;
+
+	if ( made.play.playing )
+		play::play_systems_known ( *made.play.in, &made.play.plan, known );
+	else if ( authored )
+		play::play_systems_known ( *authored, made.authoring_plan, known );
+
+	if ( known.systems.empty ( ) )
+		return;
+
+	gui::label ( ui, "Systems", gui::tone::TEXT );
+	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
+
+	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Run a system once every few ticks, or turn it off. Kept in the project; used at once while playing." ), most ).get ( ), gui::tone::TEXT_DIM );
+
+	for ( const world::system_record& one : known.systems ) {
+
+		const play::system_rule* rule = play::timing_rule_find ( game.time, one.name );
+		int32_t every = rule ? rule->every : 1;
+		bool on = !( rule && rule->off );
+		stock::writer key;
+		stock::writer note;
+		stock::writer shown;
+		stock::text typed;
+
+		key.add ( "system " ).add ( one.name );
+		note.add ( "Runs in the " ).add ( world::phase_name ( one.when ) ).add ( " phase" ).add ( every > 1 ? stock::text ( stock::writer ( ).add ( ", once in " ).number ( every ).add ( " ticks" ).get ( ) ).get ( ) : "" );
+		shown.number ( every );
+		views_settings_row ( made, key.get ( ), one.name.get ( ), note.get ( ) );
+
+		int32_t at = ui.nodes.count ( );
+
+		if ( gui::text_field ( ui, "every", shown.get ( ), typed ) && ui.keys.enter && !( typed == stock::text ( shown.get ( ) ) ) )
+			wanted = stock::text ( stock::writer ( ).add ( "system_set name=" ).add ( actions_quoted ( one.name ) ).add ( " every=" ).add ( actions_quoted ( typed ) ).add ( on ? " on=on" : " on=off" ).get ( ) );
+
+		ui.nodes [ at ].want_width = SETTINGS_EVERY_WIDTH;
+		gui::tip ( ui, at, "Ticks between runs; 1 runs it every tick" );
+
+		if ( gui::check ( ui, "on", on ) )
+			wanted = stock::text ( stock::writer ( ).add ( "system_set name=" ).add ( actions_quoted ( one.name ) ).add ( " every=" ).number ( every ).add ( on ? " on=off" : " on=on" ).get ( ) );
+
+		gui::end ( ui );
+
+	}
+
+}
+
 void workshop::views_settings_text ( shell& made, const char* key, const char* name, const char* note, const stock::text& value, const char* field, bool browse, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -265,6 +317,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 		wanted = stock::text ( game.time.smooth ? "project_set field=smooth value=off" : "project_set field=smooth value=on" );
 
 	gui::end ( ui );
+	views_settings_systems ( made, game, wanted );
 
 	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation settings from the next Play." ).get ( ) );
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;

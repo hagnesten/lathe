@@ -4,6 +4,10 @@
 #include "workshop/configuring/configuring.h"
 #include "ship/manifest/manifest.h"
 #include "world/resources/resources.h"
+#include "play/drawing/drawing.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -175,11 +179,168 @@ void tests::timing_play_runs_at_the_project_rate ( check& report ) {
 
 }
 
+void tests::timing_count_runs ( world::system_context& context ) {
+
+	int32_t* runs = static_cast < int32_t* > ( context.record->given );
+
+	( *runs )++;
+
+}
+
+void tests::timing_systems_run_at_their_own_rate ( check& report ) {
+
+	world::system_record every_third;
+	world::system_record late;
+	world::system_record drawn;
+	world::system_record stopped;
+
+	every_third.every = 3;
+	late.every = 3;
+	late.offset = 1;
+	drawn.every = 3;
+	drawn.when = world::phase::DRAW;
+	stopped.off = true;
+	stopped.when = world::phase::DRAW;
+
+	report.expect ( !world::schedule_runs_now ( every_third, 1 ) && !world::schedule_runs_now ( every_third, 2 ) && world::schedule_runs_now ( every_third, 3 ) && world::schedule_runs_now ( every_third, 6 ), "once every 3 ticks runs on ticks 3, 6, 9" );
+	report.expect ( world::schedule_runs_now ( late, 1 ) && world::schedule_runs_now ( late, 4 ) && !world::schedule_runs_now ( late, 3 ), "an offset of 1 moves it to ticks 1, 4, 7, so slow systems can share the load" );
+	report.expect ( world::schedule_runs_now ( drawn, 2 ), "drawing runs every frame whatever its rate" );
+	report.expect ( !world::schedule_runs_now ( stopped, 3 ), "a system that is off never runs, drawing or not" );
+
+	world::world game;
+	world::schedule plan;
+	world::system_record counted;
+	int32_t runs = 0;
+	lathe::tick clock;
+
+	world::world_start ( game );
+	counted.name = stock::text ( "count" );
+	counted.run = timing_count_runs;
+	counted.given = &runs;
+	counted.every = 4;
+	world::schedule_add ( plan, counted );
+
+	for ( int32_t t = 1; t <= 12; t++ ) {
+
+		clock.number = t;
+		stock::bytes_copy ( world::resource_add ( game, game.types.tick ), &clock, sizeof ( lathe::tick ) );
+		world::schedule_tick ( plan, game, nullptr );
+
+	}
+
+	report.same ( runs, 3, "a system set to every 4 ticks runs 3 times in 12 ticks" );
+
+	plan.systems [ 0 ].off = true;
+	clock.number = 16;
+	stock::bytes_copy ( world::resource_add ( game, game.types.tick ), &clock, sizeof ( lathe::tick ) );
+	world::schedule_tick ( plan, game, nullptr );
+	report.same ( runs, 3, "and not at all once it is off" );
+
+}
+
+void tests::timing_system_rules_are_kept_and_applied ( check& report ) {
+
+	play::timing time;
+	stock::text why;
+
+	report.expect ( play::timing_rule_set ( time, stock::text ( "lathe_navigation" ), 6, 2, false, why ) && play::timing_rule_set ( time, stock::text ( "game::think" ), 1, 0, true, why ), "rules are set by system name" );
+	report.expect ( !play::timing_rule_set ( time, stock::text ( "x" ), 0, 0, false, why ) && !play::timing_rule_set ( time, stock::text ( "x" ), 3, 3, false, why ) && !play::timing_rule_set ( time, stock::text ( ), 2, 0, false, why ), "every below 1, an offset past every and a missing name are refused" );
+
+	stock::lines_writer written;
+	stock::lines_document document;
+	play::timing read;
+	int32_t lines_read = 0;
+
+	play::timing_write ( time, written );
+
+	if ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) )
+		for ( int32_t line = 0; line < stock::lines_count ( document ); line++ )
+			if ( stock::lines_word_is ( document, line, 0, "system" ) && play::timing_rule_read ( document, line, read, why ) )
+				lines_read++;
+
+	const play::system_rule* navigation = play::timing_rule_find ( read, stock::text ( "lathe_navigation" ) );
+	const play::system_rule* thinking = play::timing_rule_find ( read, stock::text ( "game::think" ) );
+
+	report.expect ( lines_read == 2 && navigation && navigation->every == 6 && navigation->offset == 2 && thinking && thinking->off, "both rules are written as system lines and read back, names with :: included" );
+
+	report.expect ( play::timing_rule_set ( time, stock::text ( "lathe_navigation" ), 1, 0, false, why ) && !play::timing_rule_find ( time, stock::text ( "lathe_navigation" ) ), "setting a system back to every tick drops its rule" );
+
+	world::world authored;
+	play::play_state play;
+	stock::list < code::module_entry > none;
+
+	world::world_start ( authored );
+	world::world_create ( authored );
+	play::timing_rule_set ( play.time, stock::text ( "lathe_navigation" ), 1, 0, true, why );
+	play::timing_rule_set ( play.time, stock::text ( "lathe_physics" ), 2, 0, false, why );
+
+	if ( !report.expect ( play::play_start ( play, authored, none ), "play starts with the rules" ) )
+		return;
+
+	int32_t walking = world::schedule_find ( play.plan, "lathe_navigation" );
+	int32_t drawing = world::schedule_find ( play.plan, DRAWING_SYSTEM );
+
+	report.expect ( walking >= 0 && play.plan.systems [ walking ].off, "play turns the engine's navigation off as the project says" );
+	report.expect ( drawing >= 0 && !play.plan.systems [ drawing ].off && play.plan.systems [ drawing ].every == 1, "and leaves systems without a rule as they are" );
+
+	world::schedule known;
+
+	play::play_systems_known ( authored, nullptr, known );
+	report.expect ( world::schedule_find ( known, "lathe_navigation" ) >= 0 && world::schedule_find ( known, DRAWING_SYSTEM ) >= 0, "the engine's systems are known before play, so the Settings view can list them" );
+
+}
+
+void tests::timing_system_set_writes_the_project ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "timing", root ) == os::file_error::NONE, "a folder for the project is made" ) )
+		return;
+
+	stock::text file = stock::path_join ( root, stock::text ( "Kite.project" ) );
+	workshop::project game;
+	stock::lines_writer written;
+
+	game.file = file;
+	game.name = stock::text ( "Kite" );
+	game.scene = stock::text ( "Kite.scene" );
+	game.module = stock::text ( "module" );
+	workshop::project_write ( game, written );
+	os::file_save ( file, written.out.get ( ), written.out.size ( ) );
+
+	workshop::action_context at;
+	workshop::action_values given;
+	workshop::action_result out;
+	bool changed = false;
+
+	at.game = &game;
+	at.project_changed = &changed;
+	given.names.push ( stock::text ( "name" ) );
+	given.values.push ( stock::text ( "lathe_navigation" ) );
+	given.names.push ( stock::text ( "every" ) );
+	given.values.push ( stock::text ( "6" ) );
+	given.names.push ( stock::text ( "on" ) );
+	given.values.push ( stock::text ( "on" ) );
+
+	report.expect ( workshop::configuring_system ( at, given, out ) && changed && out.message == "lathe_navigation runs once every 6 ticks", "system_set writes the rule into the project file" );
+
+	workshop::project back;
+	stock::text why;
+	const play::system_rule* rule = workshop::project_open ( file, back, why ) ? play::timing_rule_find ( back.time, stock::text ( "lathe_navigation" ) ) : nullptr;
+
+	report.expect ( rule && rule->every == 6 && !rule->off, "and the project reads it back" );
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::timing_tests ( suite& into ) {
 
 	into.add ( "timing_settings_read_write_and_refuse", timing_settings_read_write_and_refuse );
 	into.add ( "timing_paces_ticks_by_rate_and_speed", timing_paces_ticks_by_rate_and_speed );
 	into.add ( "timing_projects_and_games_keep_their_rate", timing_projects_and_games_keep_their_rate );
 	into.add ( "timing_play_runs_at_the_project_rate", timing_play_runs_at_the_project_rate );
+	into.add ( "timing_systems_run_at_their_own_rate", timing_systems_run_at_their_own_rate );
+	into.add ( "timing_system_rules_are_kept_and_applied", timing_system_rules_are_kept_and_applied );
+	into.add ( "timing_system_set_writes_the_project", timing_system_set_writes_the_project );
 
 }

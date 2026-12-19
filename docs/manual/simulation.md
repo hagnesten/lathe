@@ -50,3 +50,29 @@ Only drawing is blended. Tick systems, physics, collisions and game code always 
 Game code that draws for itself reads how far between ticks the frame is from the `view` resource: `blend` goes from 0, the tick before, to 1, the newest tick. The engine's own drawing of shapes, sprites, tile maps, solids, models, particles, cameras and lights already uses it.
 
 The tests `smoothing_mixes_place_turn_and_size`, `smoothing_draws_between_the_last_two_ticks` and `smoothing_play_keeps_the_tick_before` cover the blending, new entities, reused slots and play keeping the tick before.
+
+## Systems at their own rate
+
+Every system, the engine's and the game's, can run every tick, once every few ticks, or not at all. A strategy game might plan its units' routes every 10 ticks while physics runs every tick; a game that does its own movement can turn the engine's physics off and write its own.
+
+The Project page of the Settings view lists every system the game will run, the engine's (`lathe_physics`, `lathe_navigation`, `lathe_animate`, `lathe_draw_shapes`, `lathe_draw_meshes`, `lathe_hear`) and the game code's, each with the phase it runs in, how many ticks apart it runs, and whether it is on. The same is one action:
+
+| Do | Action |
+| --- | --- |
+| Run navigation once every 6 ticks | `system_set name=lathe_navigation every=6` |
+| Spread two slow systems over different ticks | `system_set name=game::plan every=4 offset=2` |
+| Turn the engine's physics off | `system_set name=lathe_physics on=off` |
+| Back to every tick | `system_set name=lathe_navigation` |
+
+A system set to run every n ticks runs on the ticks whose number, less its offset, divides by n: every 3 runs on ticks 3, 6 and 9, and with an offset of 1 on ticks 1, 4 and 7. Systems in the frame and draw phases run every frame whatever their rate, and only off stops them. A system that does not run on a tick keeps its place in the order, so the others still run before and after it as they declare.
+
+The rules are kept in the project file, one line each, and copied into shipped games:
+
+```
+system "lathe_navigation" every 6
+system "lathe_physics" off
+```
+
+They apply from the next Play, and at once to a game that is playing. A rule for a system the game does not have does nothing, so rules survive renaming code until the name comes back. Systems that run less often see the `tick` resource's `step` as usual, so a system that runs every 6 ticks and wants real time multiplies by `now.step * 6`.
+
+The tests `timing_systems_run_at_their_own_rate`, `timing_system_rules_are_kept_and_applied` and `timing_system_set_writes_the_project` cover the rule, offsets, drawing, turning off, the project file, play applying the rules and the action.

@@ -15,6 +15,14 @@ namespace tests {
 
 	void timing_play_runs_at_the_project_rate ( check& report );
 
+	void timing_count_runs ( world::system_context& context );
+
+	void timing_systems_run_at_their_own_rate ( check& report );
+
+	void timing_system_rules_are_kept_and_applied ( check& report );
+
+	void timing_system_set_writes_the_project ( check& report );
+
 	void timing_tests ( suite& into );
 
 }

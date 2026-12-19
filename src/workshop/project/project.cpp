@@ -118,11 +118,12 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 			}
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) ) {
 
 			stock::text problem;
+			bool read = stock::lines_word_is ( document, line, 0, "system" ) ? play::timing_rule_read ( document, line, out.time, problem ) : play::timing_read ( document, line, out.time, problem );
 
-			if ( !play::timing_read ( document, line, out.time, problem ) ) {
+			if ( !read ) {
 
 				why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).get ( ) );
 

@@ -61,6 +61,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	bodies_add ( state.plan, &state.in->types );
 	navigating_add ( state.plan, &state.in->types );
 	state.host.output.ray = bodies_ray;
+	timing_apply ( state.time, state.plan );
 
 	if ( !world::binary_read ( *state.in, bytes, size, why ) || !world::schedule_build ( state.plan ) ) {
 
@@ -382,6 +383,8 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 	if ( !world::binary_read ( *state.in, bytes.data ( ), bytes.count ( ), why ) )
 		return false;
 
+	timing_apply ( state.time, state.plan );
+
 	if ( !world::schedule_build ( state.plan ) ) {
 
 		why = state.plan.problem;
@@ -447,6 +450,44 @@ void play::play_blend ( play_state& state, int64_t waited, int64_t interval ) {
 	}
 
 	state.smooth.blend = stock::clamp ( static_cast < float > ( static_cast < double > ( waited ) / static_cast < double > ( interval ) ), 0.0f, 1.0f );
+
+}
+
+void play::play_systems_known ( const world::world& in, const world::schedule* authoring, world::schedule& out ) {
+
+	out = world::schedule ( );
+
+	if ( authoring ) {
+
+		for ( const world::system_record& one : authoring->systems ) {
+
+			world::system_record named;
+
+			named.name = one.name;
+			named.when = one.when;
+			named.module = one.module;
+			out.systems.push ( named );
+
+		}
+
+	}
+
+	drawing_add ( out, nullptr );
+	hearing_add ( out, nullptr );
+	bodies_add ( out, &in.types );
+	navigating_add ( out, &in.types );
+
+	for ( int32_t i = out.systems.count ( ) - 1; i > 0; i-- ) {
+
+		bool seen = false;
+
+		for ( int32_t j = 0; j < i && !seen; j++ )
+			seen = out.systems [ j ].name == out.systems [ i ].name;
+
+		if ( seen )
+			out.systems.remove ( i );
+
+	}
 
 }
 

@@ -99,6 +99,8 @@ namespace play {
 
 	void play_blend ( play_state& state, int64_t waited, int64_t interval );
 
+	void play_systems_known ( const world::world& in, const world::schedule* authoring, world::schedule& out );
+
 	double play_shown_time ( const play_state& state );
 
 	void play_stop ( play_state& state );
