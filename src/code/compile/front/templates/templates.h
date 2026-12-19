@@ -10,6 +10,10 @@ namespace code {
 
 	bool templates_parameters ( translation& t, stock::list < template_parameter >& out );
 
+	bool templates_parameter_list ( translation& t, int32_t scope, stock::list < template_parameter >& out );
+
+	int32_t templates_value_type ( translation& t, int32_t primary, int32_t index, const stock::list < template_argument >& so_far, int32_t given );
+
 	bool templates_arguments ( translation& t, int32_t template_index, stock::list < template_argument >& out );
 
 	bool templates_argument_list ( translation& t, stock::list < template_argument >& raw );
@@ -41,6 +45,14 @@ namespace code {
 	int32_t templates_function ( translation& t, int32_t template_index, const template_argument* explicit_arguments, int32_t explicit_count, const operand* arguments, int32_t count, int32_t place );
 
 	int32_t templates_function_instance ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );
+
+	int32_t templates_skip_bases ( translation& t );
+
+	int32_t templates_statement_end ( const translation& t, int32_t from );
+
+	int32_t templates_alias ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );
+
+	int32_t templates_variable ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );
 
 	int32_t templates_pack_of ( translation& t, int32_t type );
 

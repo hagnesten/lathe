@@ -5,6 +5,7 @@
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/initialize/initialize.h"
 
 void code::templates_save ( translation& t, stock::list < pack_index >& packs, int32_t& at, int32_t& current, bool& pattern, bool& angle, int32_t& split, bool& discard ) {
 
@@ -90,9 +91,23 @@ bool code::templates_parameters ( translation& t, stock::list < template_paramet
 	if ( read_take_mark ( t, ">" ) )
 		return true;
 
+	int32_t saved = t.current;
+	int32_t scope = scopes_add ( t, scope_kind::BINDINGS, t.current, -1, -1 );
+	bool fine = templates_parameter_list ( t, scope, out );
+
+	t.current = saved;
+
+	return fine;
+
+}
+
+bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list < template_parameter >& out ) {
+
 	for ( ;; ) {
 
 		template_parameter made;
+
+		t.current = scope;
 
 		if ( !read_step ( t ) )
 			return false;
@@ -115,6 +130,7 @@ bool code::templates_parameters ( translation& t, stock::list < template_paramet
 			specifiers given;
 
 			made.is_type = false;
+			made.type_first = t.at;
 
 			if ( !declarations_specifiers ( t, given ) || given.type == 0 ) {
 
@@ -124,6 +140,7 @@ bool code::templates_parameters ( translation& t, stock::list < template_paramet
 
 			}
 
+			made.type_end = t.at;
 			made.value_type = given.type;
 
 		}
@@ -142,6 +159,16 @@ bool code::templates_parameters ( translation& t, stock::list < template_paramet
 
 		}
 
+		if ( made.name >= 0 ) {
+
+			int32_t declared = scopes_declare ( t, scope, made.name, made.is_type ? symbol_kind::TYPE : symbol_kind::VALUE );
+
+			t.symbols [ declared ].type = made.is_type ? types_param ( t.types, out.count ( ), made.pack ) : made.value_type;
+			t.symbols [ declared ].value = out.count ( );
+			t.symbols [ declared ].first = made.is_type ? 0 : TEMPLATES_PLACEHOLDER;
+
+		}
+
 		out.push ( made );
 
 		if ( read_take_mark ( t, "," ) )
@@ -155,6 +182,41 @@ bool code::templates_parameters ( translation& t, stock::list < template_paramet
 		return false;
 
 	}
+
+}
+
+int32_t code::templates_value_type ( translation& t, int32_t primary, int32_t index, const stock::list < template_argument >& so_far, int32_t given ) {
+
+	const template_parameter one = t.templates [ primary ].parameters [ index ];
+
+	if ( types_kind ( t.types, one.value_type ) == type_kind::AUTO )
+		return given != 0 ? given : one.value_type;
+
+	if ( !types_is_dependent ( t.types, one.value_type ) || one.type_first < 0 )
+		return one.value_type;
+
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+	stock::list < template_argument > bound = so_far;
+	specifiers made;
+
+	while ( bound.count ( ) < t.templates [ primary ].parameters.count ( ) )
+		bound.emplace ( );
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	t.current = templates_bind ( t, primary, bound.data ( ), index );
+	t.at = one.type_first;
+
+	bool fine = declarations_specifiers ( t, made ) && made.type != 0;
+
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+	return fine ? made.type : one.value_type;
 
 }
 
@@ -382,8 +444,12 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 			if ( given.kind == argument_kind::VALUE ) {
 
-				given.value = convert_wrap ( t, given.value, one.value_type );
-				given.type = one.value_type;
+				int32_t value_type = templates_value_type ( t, primary, i, out, given.type );
+
+				if ( !types_is_dependent ( t.types, value_type ) )
+					given.value = convert_wrap ( t, given.value, value_type );
+
+				given.type = value_type;
 
 			}
 
@@ -437,8 +503,12 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 		if ( made.kind == argument_kind::VALUE ) {
 
-			made.value = convert_wrap ( t, made.value, one.value_type );
-			made.type = one.value_type;
+			int32_t value_type = templates_value_type ( t, primary, i, out, made.type );
+
+			if ( !types_is_dependent ( t.types, value_type ) )
+				made.value = convert_wrap ( t, made.value, value_type );
+
+			made.type = value_type;
 
 		}
 
@@ -944,8 +1014,21 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 	templates_save ( t, packs, at, current, pattern, angle, split, discard );
 	t.pattern = false;
 	t.discard = false;
-	t.at = t.templates [ source ].first;
 	t.current = members;
+
+	int32_t emit = t.emit;
+
+	t.emit = -1;
+
+	if ( t.templates [ source ].bases_first >= 0 ) {
+
+		t.at = t.templates [ source ].bases_first;
+		declarations_bases ( t, index );
+
+	}
+
+	t.emit = emit;
+	t.at = t.templates [ source ].first;
 
 	if ( read_enter ( t ) )
 		declarations_record_body ( t, index );
@@ -954,6 +1037,222 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
 
 	return t.records [ index ].type;
+
+}
+
+int32_t code::templates_skip_bases ( translation& t ) {
+
+	if ( !read_mark ( t, ":" ) )
+		return -1;
+
+	int32_t first = t.at + 1;
+
+	t.at++;
+
+	while ( !read_end ( t ) && !read_mark ( t, "{" ) && !read_mark ( t, ";" ) ) {
+
+		if ( read_mark ( t, "<" ) ) {
+
+			t.at = read_angle_close ( t, t.at ) + 1;
+
+			continue;
+
+		}
+
+		if ( read_mark ( t, "(" ) || read_mark ( t, "[" ) ) {
+
+			read_skip_balanced ( t );
+
+			continue;
+
+		}
+
+		t.at++;
+
+	}
+
+	return first;
+
+}
+
+int32_t code::templates_statement_end ( const translation& t, int32_t from ) {
+
+	int32_t depth = 0;
+
+	for ( int32_t at = from; at < t.token_count; at++ ) {
+
+		const piece& one = t.tokens [ at ];
+
+		if ( one.kind == token_kind::END )
+			return at;
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
+			depth++;
+		else if ( piece_mark ( one, ")" ) || piece_mark ( one, "]" ) || piece_mark ( one, "}" ) )
+			depth--;
+		else if ( depth <= 0 && piece_mark ( one, ";" ) )
+			return at;
+
+	}
+
+	return t.token_count - 1;
+
+}
+
+int32_t code::templates_alias ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+
+	if ( !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return 0;
+
+	}
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	t.current = templates_bind ( t, template_index, arguments, count );
+	t.at = t.templates [ template_index ].first;
+	t.in_angle = false;
+
+	int32_t type = declarations_type_id ( t );
+
+	if ( type != 0 && t.at != t.templates [ template_index ].end ) {
+
+		read_problem ( t, t.at, "expected ; after the type of an alias template" );
+		type = 0;
+
+	}
+
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+	read_leave ( t );
+
+	if ( type == 0 )
+		read_note ( t, place, "while using this alias template" );
+
+	return type;
+
+}
+
+int32_t code::templates_variable ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
+
+	int32_t key = types_template_id ( t.types, template_index, arguments, count );
+	int32_t found = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
+
+	if ( found >= 0 )
+		return found;
+
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+	specifiers given;
+	declarator named;
+	int32_t emit = t.emit;
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+
+	int32_t bindings = templates_bind ( t, template_index, arguments, count );
+
+	t.current = bindings;
+	t.at = t.templates [ template_index ].first;
+	t.pattern = false;
+	t.discard = false;
+	t.emit = -1;
+
+	int32_t made = -1;
+
+	if ( declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false ) ) {
+
+		int32_t type = named.type;
+
+		if ( types_kind ( t.types, type ) == type_kind::AUTO )
+			type = declarations_deduce ( t, type, given.is_constexpr );
+		else if ( given.is_constexpr && types_kind ( t.types, type ) != type_kind::ARRAY )
+			type = types_qualified ( t.types, type, TYPES_CONST );
+
+		stock::writer spelled;
+		int32_t scope = t.templates [ template_index ].scope;
+
+		if ( scope > 0 ) {
+
+			scopes_write_name ( t, scope, spelled );
+			spelled.add ( "::" );
+
+		}
+
+		spelled.add ( names_letters ( t.names, named.name ) ).letter ( '<' );
+		scopes_write_arguments ( t, arguments, count, spelled );
+		spelled.letter ( '>' );
+
+		int32_t symbol = ir_symbol_find ( t.module, spelled.get ( ), spelled.size ( ) );
+
+		if ( symbol < 0 )
+			symbol = ir_symbol_add ( t.module, spelled.get ( ), spelled.size ( ), ir_symbol_kind::DATA );
+
+		bool internal = scopes_internal ( t, scope );
+
+		t.module.symbols [ symbol ].local = internal;
+		t.module.symbols [ symbol ].shared = !internal;
+		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
+		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
+
+		int32_t index = t.variables.count ( );
+		variable& one = t.variables.emplace ( );
+
+		one.name = named.name;
+		one.type = type;
+		one.storage = storage_kind::GLOBAL;
+		one.place = named.place;
+		one.symbol = symbol;
+		made = scopes_declare ( t, bindings, named.name, symbol_kind::VARIABLE );
+		t.symbols [ made ].entity = index;
+		t.symbols [ made ].type = type;
+		stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), made );
+
+		if ( types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) && read_mark ( t, "=" ) ) {
+
+			int32_t start = t.at;
+			int32_t failures = t.quiet_failures;
+			operand value;
+
+			t.at++;
+			t.quiet++;
+
+			bool known = expressions_constant ( t, value ) && t.quiet_failures == failures;
+
+			t.quiet--;
+			t.quiet_failures = failures;
+			t.at = start;
+
+			if ( known ) {
+
+				t.variables [ index ].known = true;
+				t.variables [ index ].number = convert_wrap ( t, value.number, type );
+
+			}
+
+		}
+
+		if ( scopes_complete ( t, type, named.place ) )
+			initialize_global ( t, symbol, type, named.place );
+
+	}
+
+	t.emit = emit;
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+	return made;
 
 }
 
@@ -1451,6 +1750,8 @@ void code::templates_declaration ( translation& t ) {
 			made.record = scopes_record_of ( t, t.current );
 			t.at = close + 1;
 
+			int32_t bases_first = templates_skip_bases ( t );
+
 			if ( !read_mark ( t, "{" ) ) {
 
 				read_problem ( t, t.at, "a partial specialization needs a body" );
@@ -1460,6 +1761,7 @@ void code::templates_declaration ( translation& t ) {
 
 			}
 
+			t.templates [ index ].bases_first = bases_first;
 			t.templates [ index ].first = t.at;
 			read_skip_balanced ( t );
 			t.templates [ index ].end = t.at;
@@ -1493,14 +1795,7 @@ void code::templates_declaration ( translation& t ) {
 		if ( read_take_mark ( t, ";" ) )
 			return;
 
-		if ( read_mark ( t, ":" ) ) {
-
-			read_problem ( t, t.at, "base classes are not supported yet" );
-			read_skip_statement ( t );
-
-			return;
-
-		}
+		int32_t bases_first = templates_skip_bases ( t );
 
 		if ( !read_mark ( t, "{" ) ) {
 
@@ -1518,6 +1813,7 @@ void code::templates_declaration ( translation& t ) {
 		}
 
 		t.templates [ primary ].first = t.at;
+		t.templates [ primary ].bases_first = bases_first;
 		read_skip_balanced ( t );
 		t.templates [ primary ].end = t.at;
 		t.templates [ primary ].has_body = true;
@@ -1529,8 +1825,40 @@ void code::templates_declaration ( translation& t ) {
 
 	if ( read_is ( t, KEYWORD_USING ) ) {
 
-		read_problem ( t, t.at, "alias templates are not supported yet" );
-		read_skip_statement ( t );
+		t.at++;
+
+		int32_t name_place = t.at;
+		int32_t name = read_name ( t );
+
+		read_attributes ( t );
+
+		if ( name < 0 || !read_expect ( t, "=" ) ) {
+
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		int32_t end = templates_statement_end ( t, t.at );
+		int32_t alias = t.templates.count ( );
+		template_entry& made = t.templates.emplace ( );
+
+		made.is_alias = true;
+		made.name = name;
+		made.scope = t.current;
+		made.parameters = parameters;
+		made.first = t.at;
+		made.end = end;
+		made.place = name_place;
+		made.has_body = true;
+		made.record = scopes_record_of ( t, t.current );
+
+		int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::TEMPLATE );
+
+		t.symbols [ declared ].entity = alias;
+		t.at = end;
+		read_expect ( t, ";" );
 
 		return;
 
@@ -1567,10 +1895,31 @@ void code::templates_declaration ( translation& t ) {
 
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
 
+	if ( fine && named.name >= 0 && types_kind ( t.types, named.type ) != type_kind::FUNCTION && named.scope < 0 ) {
+
+		int32_t end = templates_statement_end ( t, after );
+
+		t.templates [ index ].is_function = false;
+		t.templates [ index ].is_variable = true;
+		t.templates [ index ].name = named.name;
+		t.templates [ index ].end = end;
+		t.templates [ index ].has_body = true;
+		t.templates [ index ].place = named.place;
+
+		int32_t declared = scopes_declare ( t, t.current, named.name, symbol_kind::TEMPLATE );
+
+		t.symbols [ declared ].entity = index;
+		t.at = end;
+		read_expect ( t, ";" );
+
+		return;
+
+	}
+
 	if ( !fine || named.name < 0 || types_kind ( t.types, named.type ) != type_kind::FUNCTION ) {
 
 		if ( fine && named.name >= 0 )
-			read_problem ( t, named.place, "variable templates are not supported yet" );
+			read_problem ( t, named.place, "a static member of a class template defined outside the class is not supported yet; set it in the class with inline or constexpr" );
 
 		t.at = after;
 		read_skip_statement ( t );

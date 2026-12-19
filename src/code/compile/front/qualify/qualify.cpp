@@ -241,7 +241,27 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 			}
 
-			out.type = templates_instantiate ( t, index, arguments.data ( ), arguments.count ( ), place );
+			if ( t.templates [ index ].is_variable ) {
+
+				int32_t made = templates_variable ( t, index, arguments.data ( ), arguments.count ( ), place );
+
+				if ( made < 0 ) {
+
+					t.at = start;
+
+					return false;
+
+				}
+
+				out.kind = symbol_kind::VARIABLE;
+				out.symbol = made;
+				out.type = t.symbols [ made ].type;
+
+				return true;
+
+			}
+
+			out.type = t.templates [ index ].is_alias ? templates_alias ( t, index, arguments.data ( ), arguments.count ( ), place ) : templates_instantiate ( t, index, arguments.data ( ), arguments.count ( ), place );
 			out.kind = symbol_kind::TYPE;
 
 			if ( out.type == 0 ) {

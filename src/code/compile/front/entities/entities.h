@@ -232,6 +232,9 @@ namespace code {
 	struct template_entry {
 
 		bool is_function = false;
+		bool is_alias = false;
+		bool is_variable = false;
+		int32_t bases_first = -1;
 		int32_t name = -1;
 		int32_t scope = -1;
 		stock::list < template_parameter > parameters;

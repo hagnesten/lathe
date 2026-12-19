@@ -56,6 +56,8 @@ namespace tests {
 
 	void temp_variadic_packs_expand_and_fold ( check& report );
 
+	void temp_alias_variable_and_derived_templates ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

@@ -957,6 +957,43 @@ void tests::temp_variadic_packs_expand_and_fold ( check& report ) {
 
 }
 
+void tests::temp_alias_variable_and_derived_templates ( check& report ) {
+
+	const char* letters =
+		"template < class T > using pointer = T*;\n"
+		"template < class T, int N > struct array_of { T items [ N ]; int size ( ) const { return N; } };\n"
+		"template < class T > using four = array_of < T, 4 >;\n"
+		"template < class T > constexpr T scale = T ( 2.5 );\n"
+		"template < int N > constexpr int squared = N * N;\n"
+		"template < class T, T v > struct constant { static constexpr T value = v; using type = constant; constexpr operator T ( ) const { return v; } };\n"
+		"template < bool B > struct flag : constant < bool, B > { };\n"
+		"using yes = flag < true >;\n"
+		"template < class T > struct base_box { T held; T get ( ) const { return held; } };\n"
+		"template < class T > struct derived_box : base_box < T > { T twice ( ) const { return this->held * 2; } };\n"
+		"template < class T > T deref ( pointer < T > p ) { return *p; }\n"
+		"int aliases ( int k ) { int value = k; pointer < int > p = &value; four < short > f; return *p * 100 + f.size ( ) + static_cast < int > ( sizeof ( f ) ); }\n"
+		"int variables ( int k ) { int sized [ squared < 3 > ]; return static_cast < int > ( sizeof ( sized ) / sizeof ( int ) ) * 10 + static_cast < int > ( scale < double > * 2.0 ) + scale < int >; }\n"
+		"int bases ( int k ) { derived_box < int > d; d.held = k; return d.twice ( ) * 10 + d.get ( ) + yes::value * 1000 + flag < false >::value; }\n"
+		"int deduced ( int k ) { int value = k + 1; return deref ( &value ); }\n"
+		"int converted ( int k ) { flag < true > on; return on ? 1 : 0; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "aliases(int)" ) ) ( 3 ), 312, "[temp.alias] an alias template names the type it stands for, also one that passes on its arguments" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "variables(int)" ) ) ( 0 ), 97, "[temp.pre] a variable template gives one constant per set of arguments, usable as an array size" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "bases(int)" ) ) ( 4 ), 1084, "[temp.res] a class template with a dependent base finds the base's members, static constants included" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deduced(int)" ) ) ( 6 ), 7, "[temp.deduct] arguments are deduced through an alias template" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "converted(int)" ) ) ( 0 ), 1, "a conversion function in a class template converts its instances" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -977,5 +1014,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_conv_functions_convert_objects", class_conv_functions_convert_objects );
 	into.add ( "stmt_static_locals_start_once", stmt_static_locals_start_once );
 	into.add ( "temp_variadic_packs_expand_and_fold", temp_variadic_packs_expand_and_fold );
+	into.add ( "temp_alias_variable_and_derived_templates", temp_alias_variable_and_derived_templates );
 
 }
