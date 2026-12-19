@@ -448,6 +448,14 @@ bool graphics::meshes_shadows_begin ( mesh_drawer& drawer, gpu::device on ) {
 
 	}
 
+	if ( !skinning_shadows_begin ( drawer.skinned, drawer.shadow_pixel, drawer.shadow_layouts ) ) {
+
+		drawer.problem = drawer.skinned.problem;
+
+		return false;
+
+	}
+
 	return true;
 
 }
@@ -645,7 +653,7 @@ bool graphics::meshes_shadow_casters ( mesh_drawer& drawer, gpu::commands list, 
 
 	}
 
-	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true );
+	return fine && meshes_draw_files ( drawer, list, items, count, true ) && meshes_draw_pictures ( drawer, list, items, count, true ) && meshes_draw_skinned ( drawer, list, data, MESH_SHADOW_DRAW_DATA, gpu::bind_set ( ), items, count, true );
 
 }
 
@@ -954,12 +962,10 @@ void graphics::meshes_file_fill ( mesh_drawer& drawer, mesh_model_slot& made ) {
 		made.parts = made.data.parts;
 		made.nodes = made.data.nodes;
 		made.clips = made.data.clips;
-		made.binds = made.data.binds;
 		made.skins = made.data.skins;
-
-		if ( !made.binds.empty ( ) )
-			made.rest = made.data.vertices;
-		made.failed = !made.points.value || !made.indices.value;
+		models::model_weight_firsts ( made.nodes, made.weight_firsts );
+		skinning_file_fill ( drawer.skinned, made.skinning, made.data );
+		made.failed = !made.points.value || !made.indices.value || ( !made.data.binds.empty ( ) && !made.data.skins.empty ( ) && !made.skinning.skinned );
 
 	}
 
@@ -982,6 +988,8 @@ int32_t graphics::meshes_reload ( mesh_drawer& drawer, const stock::text& path )
 
 		if ( one.indices.value )
 			gpu::buffer_destroy ( drawer.on, one.indices );
+
+		skinning_file_drop ( drawer.skinned, one.skinning );
 
 		for ( gpu::texture& picture : one.pictures )
 			if ( picture.value )
@@ -1048,7 +1056,7 @@ bool graphics::meshes_files_upload ( mesh_drawer& drawer, gpu::commands list ) {
 		for ( const models::model_image& image : one.data.images )
 			one.pictures.push ( meshes_picture ( drawer, list, image ) );
 
-		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 );
+		one.uploaded = gpu::upload_to_buffer ( list, one.points, 0, points.data ( ), static_cast < int64_t > ( points.count ( ) ) * 4 ) && gpu::upload_to_buffer ( list, one.indices, 0, one.data.indices.data ( ), static_cast < int64_t > ( one.data.indices.count ( ) ) * 4 ) && skinning_file_upload ( drawer.skinned, one.skinning, list, one.data, points );
 		one.failed = !one.uploaded;
 		one.data = models::model ( );
 		fine = fine && one.uploaded;
@@ -1094,7 +1102,7 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 
 		meshes_file_pose ( file, items [ i ], deltas );
 
-		if ( !file.binds.empty ( ) && !deltas.empty ( ) && !meshes_posed_points ( drawer, slot, items [ i ], deltas, points, points_at ) ) {
+		if ( !meshes_item_points ( drawer, slot, items [ i ], false, points, points_at ) ) {
 
 			points = file.points;
 			points_at = 0;
@@ -1108,6 +1116,9 @@ bool graphics::meshes_draw_files ( mesh_drawer& drawer, gpu::commands list, cons
 			const models::model_part& part = file.parts [ p ];
 			float color [ 4 ] = { };
 			float placed [ 16 ] = { };
+
+			if ( part.skin >= 0 && file.skinning.skinned )
+				continue;
 
 			stock::bytes_copy ( placed, items [ i ].model, 64 );
 
@@ -1276,108 +1287,220 @@ void graphics::meshes_point_write ( const models::model_vertex& vertex, float* o
 
 }
 
-bool graphics::meshes_posed_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, const stock::list < stock::matrix4 >& deltas, gpu::buffer& buffer, int64_t& offset ) {
-
-	uint64_t frame = gpu::frame_number ( drawer.on );
-
-	if ( frame != drawer.posed_frame ) {
-
-		drawer.posed_frame = frame;
-		drawer.posed_spots.clear ( );
-
-	}
-
-	for ( const mesh_posed& spot : drawer.posed_spots ) {
-
-		if ( spot.slot == slot && spot.clip == item.clip && spot.clip_time == item.clip_time && spot.loop == item.loop && spot.buffer.value == drawer.posed.buffer.value ) {
-
-			buffer = spot.buffer;
-			offset = spot.offset;
-
-			return true;
-
-		}
-
-	}
-
-	const mesh_model_slot& file = drawer.files [ slot ];
-	stock::list < stock::list < stock::matrix4 > > joints;
-
-	for ( const models::model_skin& skin : file.skins ) {
-
-		stock::list < stock::matrix4 > one;
-
-		models::model_skin_matrices ( skin, file.nodes, deltas, one );
-		joints.push ( one );
-
-	}
-
-	uint32_t before = drawer.posed.buffer.value;
-	int64_t at = 0;
-	uint8_t* into = instances_take ( drawer.on, drawer.posed, static_cast < int64_t > ( file.rest.count ( ) ) * SOLIDS_POINT_BYTES, at );
-
-	if ( !into )
-		return false;
-
-	if ( drawer.posed.buffer.value != before )
-		drawer.posed_spots.clear ( );
-
-	float point [ MESH_POINT_FLOATS ] = { };
-
-	for ( int32_t v = 0; v < file.rest.count ( ); v++ ) {
-
-		models::model_vertex posed = file.rest [ v ];
-		int32_t skin = v < file.binds.count ( ) ? file.binds [ v ].skin : -1;
-
-		if ( skin >= 0 && skin < joints.count ( ) )
-			models::model_skin_vertex ( file.binds [ v ], joints [ skin ], posed );
-
-		meshes_point_write ( posed, point );
-		stock::bytes_copy ( into + static_cast < int64_t > ( v ) * SOLIDS_POINT_BYTES, point, SOLIDS_POINT_BYTES );
-
-	}
-
-	mesh_posed made;
-
-	made.slot = slot;
-	made.clip = item.clip;
-	made.clip_time = item.clip_time;
-	made.loop = item.loop;
-	made.buffer = drawer.posed.buffer;
-	made.offset = at;
-	drawer.posed_spots.push ( made );
-	drawer.posed_count++;
-	buffer = made.buffer;
-	offset = at;
-
-	return true;
-
-}
-
 void graphics::meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas ) {
 
-	const models::model_clip* clip = nullptr;
+	float time = 0.0f;
 
 	deltas.clear ( );
 
-	if ( !item.animated || file.nodes.empty ( ) )
+	if ( !item.pose.empty ( ) && item.pose.count ( ) == file.nodes.count ( ) ) {
+
+		models::model_deltas ( file.nodes, item.pose, deltas );
+
 		return;
+
+	}
+
+	const models::model_clip* clip = meshes_file_clip ( file, item, time );
+
+	if ( clip )
+		models::model_pose ( file.nodes, clip, time, deltas );
+
+}
+
+const models::model_clip* graphics::meshes_file_clip ( const mesh_model_slot& file, const mesh_item& item, float& time ) {
+
+	const models::model_clip* clip = nullptr;
+
+	time = 0.0f;
+
+	if ( !item.animated || file.nodes.empty ( ) )
+		return nullptr;
 
 	for ( int32_t c = 0; !clip && c < file.clips.count ( ); c++ )
 		if ( item.clip.empty ( ) || file.clips [ c ].name == item.clip )
 			clip = &file.clips [ c ];
 
 	if ( !clip )
-		return;
+		return nullptr;
 
-	float time = item.clip_time;
+	time = item.clip_time;
 
 	if ( item.loop && clip->length > 0.0f )
 		time = stock::wrap ( time, 0.0f, clip->length );
 	else
 		time = stock::clamp ( time, 0.0f, clip->length );
 
-	models::model_pose ( file.nodes, clip, time, deltas );
+	return clip;
+
+}
+
+void graphics::meshes_file_weights ( const mesh_model_slot& file, const mesh_item& item, stock::list < float >& out ) {
+
+	float time = 0.0f;
+	int32_t total = 0;
+
+	for ( const models::model_node& one : file.nodes )
+		total += one.weights.count ( );
+
+	if ( !item.weights.empty ( ) && item.weights.count ( ) == total ) {
+
+		out = item.weights;
+
+		return;
+
+	}
+
+	const models::model_clip* clip = meshes_file_clip ( file, item, time );
+
+	models::model_weights ( file.nodes, clip, time, out );
+
+}
+
+uint64_t graphics::meshes_pose_key ( const mesh_item& item ) {
+
+	uint64_t key = 14695981039346656037ull;
+	uint8_t flags [ 2 ] = { static_cast < uint8_t > ( item.animated ? 1 : 0 ), static_cast < uint8_t > ( item.loop ? 1 : 0 ) };
+
+	key = skinning_hash ( key, flags, 2 );
+	key = skinning_hash ( key, item.clip.get ( ), item.clip.size ( ) );
+	key = skinning_hash ( key, &item.clip_time, 4 );
+	key = skinning_hash ( key, item.pose.data ( ), static_cast < int64_t > ( item.pose.count ( ) ) * static_cast < int64_t > ( sizeof ( stock::transform ) ) );
+	key = skinning_hash ( key, item.weights.data ( ), static_cast < int64_t > ( item.weights.count ( ) ) * 4 );
+
+	return key;
+
+}
+
+bool graphics::meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, bool bound, gpu::buffer& buffer, int64_t& offset ) {
+
+	const mesh_model_slot& file = drawer.files [ slot ];
+
+	buffer = bound ? file.skinning.bound : file.points;
+	offset = 0;
+
+	if ( file.skinning.morphs.empty ( ) )
+		return true;
+
+	stock::list < float > weights;
+
+	meshes_file_weights ( file, item, weights );
+
+	if ( !skinning_weighted ( file.skinning, weights, file.weight_firsts ) )
+		return true;
+
+	uint64_t key = skinning_hash ( meshes_pose_key ( item ), weights.data ( ), static_cast < int64_t > ( weights.count ( ) ) * 4 );
+
+	return skinning_points ( drawer.skinned, slot, key, file.skinning, weights, file.weight_firsts, bound, buffer, offset );
+
+}
+
+bool graphics::meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only ) {
+
+	int32_t wanted = 0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		int32_t slot = items [ i ].file.empty ( ) || ( casters_only && !items [ i ].casts ) ? -1 : meshes_file_find ( drawer, items [ i ].file );
+
+		if ( slot < 0 || !drawer.files [ slot ].skinning.skinned )
+			continue;
+
+		for ( const models::model_part& part : drawer.files [ slot ].parts )
+			if ( part.skin >= 0 )
+				wanted++;
+
+	}
+
+	gpu::pipeline pipeline = casters_only ? drawer.skinned.shadow : drawer.skinned.mesh;
+
+	if ( wanted == 0 || !pipeline.value )
+		return true;
+
+	int64_t offset = 0;
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( wanted ) * SKINNING_INSTANCE_BYTES, offset );
+	gpu::buffer instances = drawer.instances.buffer;
+	int32_t written = 0;
+	bool fine = into != nullptr && gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, constants, constants_size ) && ( casters_only || gpu::bind_set_use ( list, 1, lamps ) );
+	uint32_t joint_set = 0;
+
+	for ( int32_t i = 0; fine && i < count; i++ ) {
+
+		int32_t slot = items [ i ].file.empty ( ) || ( casters_only && !items [ i ].casts ) ? -1 : meshes_file_find ( drawer, items [ i ].file );
+
+		if ( slot < 0 || !drawer.files [ slot ].skinning.skinned )
+			continue;
+
+		const mesh_model_slot& file = drawer.files [ slot ];
+		stock::list < stock::matrix4 > deltas;
+		gpu::buffer points;
+		int64_t points_at = 0;
+
+		meshes_file_pose ( file, items [ i ], deltas );
+
+		int32_t first = skinning_rows ( drawer.skinned, slot, meshes_pose_key ( items [ i ] ), file.skinning, file.skins, file.nodes, deltas );
+		gpu::bind_set joints = skinning_set ( drawer.skinned );
+
+		if ( first < 0 || !joints.value || !meshes_item_points ( drawer, slot, items [ i ], true, points, points_at ) )
+			continue;
+
+		if ( joints.value != joint_set ) {
+
+			fine = gpu::bind_set_use ( list, 3, joints );
+			joint_set = joints.value;
+
+		}
+
+		fine = fine && gpu::vertices_set ( list, 0, points, points_at ) && gpu::vertices_set ( list, 1, file.skinning.bones, 0 ) && gpu::vertices_set ( list, 2, instances, offset ) && gpu::indices_set ( list, file.indices, 0, true );
+
+		for ( int32_t p = 0; fine && p < file.parts.count ( ); p++ ) {
+
+			const models::model_part& part = file.parts [ p ];
+			float color [ 4 ] = { };
+
+			if ( part.skin < 0 )
+				continue;
+
+			for ( int32_t c = 0; c < 4; c++ )
+				color [ c ] = items [ i ].color [ c ] * part.color [ c ];
+
+			if ( !casters_only ) {
+
+				const gpu::texture pictures [ MESH_MATERIAL_PICTURES ] = {
+					meshes_file_picture ( file, part.image, drawer.white ),
+					meshes_file_picture ( file, part.bumps, drawer.flat ),
+					meshes_file_picture ( file, part.finish, drawer.white ),
+					meshes_file_picture ( file, part.glow_image, drawer.white ),
+					meshes_file_picture ( file, part.shade_image, drawer.white )
+				};
+				gpu::bind_set look = meshes_material_set ( drawer, pictures );
+
+				fine = look.value && gpu::bind_set_use ( list, 2, look );
+
+			} else {
+
+				gpu::bind_set cut = meshes_shadow_material ( drawer, part.cutout > 0.0f ? meshes_file_picture ( file, part.image, drawer.white ) : drawer.white );
+
+				fine = cut.value && gpu::bind_set_use ( list, 2, cut );
+
+			}
+
+			if ( !fine )
+				break;
+
+			float surface [ 4 ] = { part.metal, part.rough, part.bumps >= 0 ? part.bump_scale : 1.0f, part.cutout };
+			float glow [ 4 ] = { part.glow [ 0 ], part.glow [ 1 ], part.glow [ 2 ], part.shade_image >= 0 ? part.shade_strength : 0.0f };
+
+			skinning_instance ( items [ i ].model, color, surface, glow, first, into + static_cast < int64_t > ( written ) * SKINNING_INSTANCE_BYTES );
+			fine = gpu::draw_indexed ( list, part.index_count, 1, part.first_index, 0, written );
+			written++;
+			drawer.draws++;
+
+		}
+
+	}
+
+	return fine;
 
 }
 
@@ -1540,7 +1663,6 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	drawer.instances.name = "mesh instances";
 	drawer.lamp_memory.name = "mesh lamps";
 	drawer.lamp_memory.uses = GPU_BUFFER_STORAGE;
-	drawer.posed.name = "posed points";
 	drawer.lamp_memory.alignment = stock::max < int64_t > ( gpu::device_limits ( on ).storage_offset_alignment, 16 );
 
 	shade::result vertex_code;
@@ -1619,6 +1741,14 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 	if ( !drawer.pipeline.value || !drawer.glass.value || !drawer.shine.value ) {
 
 		drawer.problem = stock::text ( "the mesh pipeline could not be made" );
+
+		return false;
+
+	}
+
+	if ( !skinning_begin ( drawer.skinned, on, drawer.pixel, drawer.layouts, color, depth ) ) {
+
+		drawer.problem = drawer.skinned.problem;
 
 		return false;
 
@@ -2025,15 +2155,18 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::texture_destroy ( drawer.on, drawer.lamp_shadow_depth );
 	gpu::sampler_destroy ( drawer.on, drawer.shadow_filter );
 
-	for ( const mesh_model_slot& one : drawer.files ) {
+	for ( mesh_model_slot& one : drawer.files ) {
 
 		gpu::buffer_destroy ( drawer.on, one.points );
 		gpu::buffer_destroy ( drawer.on, one.indices );
+		skinning_file_drop ( drawer.skinned, one.skinning );
 
 		for ( gpu::texture picture : one.pictures )
 			gpu::texture_destroy ( drawer.on, picture );
 
 	}
+
+	skinning_end ( drawer.skinned );
 
 	for ( const mesh_material_set& one : drawer.materials )
 		gpu::bind_set_destroy ( drawer.on, one.set );
@@ -2047,7 +2180,6 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::buffer_destroy ( drawer.on, drawer.indices );
 	instances_drop ( drawer.on, drawer.instances );
 	instances_drop ( drawer.on, drawer.lamp_memory );
-	instances_drop ( drawer.on, drawer.posed );
 	drawer = mesh_drawer ( );
 
 }
@@ -2198,7 +2330,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 
 	}
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && meshes_draw_blended ( drawer, list, constants, lamp_set, eye, items, count );
+	return fine && meshes_draw_files ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false ) && meshes_draw_blended ( drawer, list, constants, lamp_set, eye, items, count );
 
 }
 

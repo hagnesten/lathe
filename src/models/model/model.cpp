@@ -198,9 +198,19 @@ int32_t models::model_clip_find ( const model& made, const stock::text& name ) {
 
 }
 
+int32_t models::model_channel_parts ( const model_channel& channel ) {
+
+	if ( channel.parts > 0 )
+		return channel.parts;
+
+	return channel.path == MODEL_TURN ? 4 : channel.path == MODEL_WEIGHTS ? 1 : 3;
+
+}
+
 void models::model_sample ( const model_channel& channel, float time, float* out ) {
 
-	int32_t parts = channel.path == MODEL_TURN ? 4 : 3;
+	int32_t parts = model_channel_parts ( channel );
+	bool turning = channel.path == MODEL_TURN;
 	int32_t keys = channel.times.count ( );
 	int32_t stride = channel.blend == MODEL_CUBIC ? parts * 3 : parts;
 	int32_t middle = channel.blend == MODEL_CUBIC ? parts : 0;
@@ -264,7 +274,7 @@ void models::model_sample ( const model_channel& channel, float time, float* out
 		for ( int32_t c = 0; c < parts; c++ )
 			out [ c ] = ( 2.0f * s3 - 3.0f * s2 + 1.0f ) * from [ c ] + ( s3 - 2.0f * s2 + s ) * gap * leaving [ c ] + ( -2.0f * s3 + 3.0f * s2 ) * to [ c ] + ( s3 - s2 ) * gap * arriving [ c ];
 
-	} else if ( parts == 4 ) {
+	} else if ( turning ) {
 
 		stock::quaternion a = { from [ 0 ], from [ 1 ], from [ 2 ], from [ 3 ] };
 		stock::quaternion b = { to [ 0 ], to [ 1 ], to [ 2 ], to [ 3 ] };
@@ -284,7 +294,7 @@ void models::model_sample ( const model_channel& channel, float time, float* out
 
 	}
 
-	if ( parts == 4 ) {
+	if ( turning ) {
 
 		float length = stock::sqrt ( out [ 0 ] * out [ 0 ] + out [ 1 ] * out [ 1 ] + out [ 2 ] * out [ 2 ] + out [ 3 ] * out [ 3 ] );
 
@@ -309,7 +319,7 @@ void models::model_pose ( const stock::list < model_node >& nodes, const model_c
 		const model_channel& channel = clip->channels [ c ];
 		float value [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-		if ( channel.node < 0 || channel.node >= locals.count ( ) )
+		if ( channel.node < 0 || channel.node >= locals.count ( ) || channel.path == MODEL_WEIGHTS )
 			continue;
 
 		model_sample ( channel, time, value );
@@ -325,8 +335,105 @@ void models::model_pose ( const stock::list < model_node >& nodes, const model_c
 
 	}
 
+	model_deltas ( nodes, locals, deltas );
+
+}
+
+void models::model_deltas ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, stock::list < stock::matrix4 >& deltas ) {
+
+	model_worlds ( nodes, locals, deltas );
+
+	for ( int32_t i = 0; i < deltas.count ( ); i++ )
+		deltas [ i ] = deltas [ i ] * nodes [ i ].rest_inverse;
+
+}
+
+void models::model_worlds ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, stock::list < stock::matrix4 >& out ) {
+
+	stock::list < uint8_t > done;
+
+	out.clear ( );
+
+	if ( locals.count ( ) != nodes.count ( ) )
+		return;
+
+	out.resize ( nodes.count ( ) );
+	done.fill ( nodes.count ( ), 0 );
+
 	for ( int32_t i = 0; i < nodes.count ( ); i++ )
-		deltas.push ( model_world ( nodes, locals, i, 0 ) * nodes [ i ].rest_inverse );
+		model_world_fill ( nodes, locals, i, 0, out, done );
+
+}
+
+void models::model_world_fill ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, int32_t node, int32_t depth, stock::list < stock::matrix4 >& out, stock::list < uint8_t >& done ) {
+
+	if ( done [ node ] )
+		return;
+
+	int32_t parent = nodes [ node ].parent;
+	stock::matrix4 local = stock::transform_matrix ( locals [ node ] );
+
+	if ( parent >= 0 && parent < nodes.count ( ) && depth < MODEL_DEPTH_MOST ) {
+
+		model_world_fill ( nodes, locals, parent, depth + 1, out, done );
+		out [ node ] = out [ parent ] * local;
+
+	} else {
+
+		out [ node ] = local;
+
+	}
+
+	done [ node ] = 1;
+
+}
+
+int32_t models::model_weight_firsts ( const stock::list < model_node >& nodes, stock::list < int32_t >& out ) {
+
+	int32_t total = 0;
+
+	out.clear ( );
+
+	for ( const model_node& one : nodes ) {
+
+		out.push ( one.weights.empty ( ) ? -1 : total );
+		total += one.weights.count ( );
+
+	}
+
+	return total;
+
+}
+
+void models::model_weights ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < float >& out ) {
+
+	stock::list < int32_t > firsts;
+	float value [ MODEL_MORPHS_MOST * 3 ] = { };
+
+	out.clear ( );
+	model_weight_firsts ( nodes, firsts );
+
+	for ( const model_node& one : nodes )
+		out.add ( one.weights.data ( ), one.weights.count ( ) );
+
+	for ( int32_t c = 0; clip && c < clip->channels.count ( ); c++ ) {
+
+		const model_channel& channel = clip->channels [ c ];
+
+		if ( channel.path != MODEL_WEIGHTS || channel.node < 0 || channel.node >= nodes.count ( ) || firsts [ channel.node ] < 0 )
+			continue;
+
+		int32_t parts = stock::min ( model_channel_parts ( channel ), nodes [ channel.node ].weights.count ( ) );
+
+		if ( parts > MODEL_MORPHS_MOST )
+			continue;
+
+		model_sample ( channel, time, value );
+
+		for ( int32_t p = 0; p < parts; p++ )
+			out [ firsts [ channel.node ] + p ] = value [ p ];
+
+	}
 
 }
 

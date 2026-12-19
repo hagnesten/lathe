@@ -490,6 +490,9 @@
     <Filter Include="src\graphics\shapes">
       <UniqueIdentifier>{AE451371-159D-2062-0482-993F7F6564BE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\skinning">
+      <UniqueIdentifier>{8136F0FC-AA47-17DA-89CF-72AA2943D866}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\solids">
       <UniqueIdentifier>{EB26CAED-0D23-3834-6DB0-23E91A91F1E0}</UniqueIdentifier>
     </Filter>
@@ -1744,6 +1747,9 @@
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\figure_tools">
+      <UniqueIdentifier>{B33C7A6A-B743-339C-F3E7-A32BB64CF6FC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
     </Filter>
@@ -2013,6 +2019,9 @@
     </Filter>
     <Filter Include="src\tests\skeleton_tests">
       <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\skinning_tests">
+      <UniqueIdentifier>{6F6BFA82-1E97-9C37-A2F1-5CC61340553C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\snapshots_tests">
       <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
@@ -2840,6 +2849,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
       <Filter>src\graphics\shapes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\skinning\skinning.cpp">
+      <Filter>src\graphics\skinning</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\solids\solids.cpp">
       <Filter>src\graphics\solids</Filter>
@@ -3816,6 +3828,9 @@
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\figure_tools\figure_tools.cpp">
+      <Filter>src\tests\figure_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
     </ClCompile>
@@ -4085,6 +4100,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
       <Filter>src\tests\skeleton_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp">
+      <Filter>src\tests\skinning_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
       <Filter>src\tests\snapshots_tests</Filter>
@@ -4915,6 +4933,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\shapes\shapes.h">
       <Filter>src\graphics\shapes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\skinning\skinning.h">
+      <Filter>src\graphics\skinning</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\solids\solids.h">
       <Filter>src\graphics\solids</Filter>
@@ -5984,6 +6005,9 @@
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\figure_tools\figure_tools.h">
+      <Filter>src\tests\figure_tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
     </ClInclude>
@@ -6253,6 +6277,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
       <Filter>src\tests\skeleton_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\skinning_tests\skinning_tests.h">
+      <Filter>src\tests\skinning_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
       <Filter>src\tests\snapshots_tests</Filter>

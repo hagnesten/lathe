@@ -235,3 +235,34 @@ A drag paints: each frame it dabs every point within the reach, by the brush's s
 | `weights_paint id=@sprite bone=@id x= y= [radius=0.5] [strength=0.5] [mode=add]` | One dab at a place in the world, for scripts and agents. A bone the skin does not follow, and a dab that reaches no point, are refused. One step |
 
 The move tool (W) puts the brush down.
+
+# 3D animation
+
+Skeletal animation for 3D models: skins and morph targets read from glTF and FBX files and drawn on the graphics card (`src/graphics/skinning`).
+
+## Skins
+
+A model's skeleton is its nodes. A skin names some of them as joints and gives each an inverse bind matrix, the matrix that takes a point of the mesh as it was modeled into the joint as it stood then. Each vertex of a skinned mesh leans on up to four joints with weights.
+
+| Read from | glTF | FBX |
+| --- | --- | --- |
+| Joints and their hierarchy | `skins[].joints`, the nodes' `children` | the clusters' bones, the models' parents |
+| Rest pose | each node's `translation`, `rotation` and `scale`, or `matrix` | each model's local transform |
+| Inverse bind matrices | `inverseBindMatrices`, one 4 by 4 float matrix a joint; the identity when left out | each cluster's `Transform` and `TransformLink` |
+| Weights | `JOINTS_0` and `WEIGHTS_0`, and `JOINTS_1` and `WEIGHTS_1` when there are eight | each cluster's `Indexes` and `Weights` |
+
+Of a vertex's influences, the four strongest are kept, strongest first, and scaled to add up to one; a glTF vertex whose weights are all zero follows the first joint it names, and an FBX point no cluster names follows its mesh's node. A skinned mesh's own node place is set aside, as glTF has it: its joints alone put it in the world. A skin of more than 1,024 joints, a joint that is not a node, a vertex naming a joint past its skin's, or joints that are not four unsigned bytes or shorts, make the file refuse to load with the reason.
+
+The graphics card bends the mesh. For each model and pose a frame writes, once, every joint's matrix (its place in the model now times its inverse bind matrix) as three rows of four floats into one storage buffer. Each skinned instance carries the index of its first joint, and the vertex shader blends its four joints' rows by its weights, then moves the point, its normal and its tangent by the blend:
+
+```
+point in the model = sum over its joints of weight * ( joint now * inverse bind ) * point as modeled
+```
+
+Entities showing the same model in the same pose share one set of matrices in a frame, and the sun and lamp shadow passes draw the bent mesh with the same matrices, so shadows bend with it. The processor reference runs the same shader, and a mesh it bends covers exactly the pixels of the same mesh bent on the processor and drawn as it stands; Vulkan matches the reference but for a few pixels on the mesh's edges.
+
+## Morph targets
+
+A glTF mesh's `targets` are read as morph targets: for each target, a move for every point (`POSITION`) and, when given, a change to every normal (`NORMAL`). The node keeps one weight a target, from the node's `weights`, else the mesh's, else zero, and the targets' names from the mesh's `extras.targetNames` when the file has them. A clip channel whose path is `weights` moves them, with step, linear or cubic spline keys; a mesh with more than 256 targets, or a weights channel on a node without targets, is refused.
+
+When any weight of a drawn model is not zero, its points are written for the frame with each target's moves added, times its weight, and the normals made whole again; a skinned mesh's targets are added before it is bent, in the space it was modeled in. The weights come from the clip playing, or from the drawn item's own list when a system sets one (all the model's weights, node by node in file order).

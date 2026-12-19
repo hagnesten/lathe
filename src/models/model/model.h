@@ -11,12 +11,14 @@
 #define MODEL_MOVE 0
 #define MODEL_TURN 1
 #define MODEL_SIZE 2
+#define MODEL_WEIGHTS 3
 #define MODEL_STEP 0
 #define MODEL_LINEAR 1
 #define MODEL_CUBIC 2
 #define MODEL_DEPTH_MOST 64
 #define MODEL_INFLUENCES 4
 #define MODEL_JOINTS_MOST 1024
+#define MODEL_MORPHS_MOST 256
 
 namespace models {
 
@@ -29,6 +31,8 @@ namespace models {
 		stock::matrix4 matrix;
 		stock::matrix4 rest_world;
 		stock::matrix4 rest_inverse;
+		stock::list < float > weights;
+		stock::list < stock::text > morph_names;
 
 	};
 
@@ -37,8 +41,21 @@ namespace models {
 		int32_t node = -1;
 		int32_t path = MODEL_MOVE;
 		int32_t blend = MODEL_LINEAR;
+		int32_t parts = 0;
 		stock::list < float > times;
 		stock::list < float > values;
+
+	};
+
+	struct model_morph {
+
+		int32_t node = -1;
+		int32_t target = 0;
+		int32_t first_vertex = 0;
+		int32_t count = 0;
+		bool bound = false;
+		stock::list < float > positions;
+		stock::list < float > normals;
 
 	};
 
@@ -118,6 +135,7 @@ namespace models {
 		stock::list < model_clip > clips;
 		stock::list < model_bind > binds;
 		stock::list < model_skin > skins;
+		stock::list < model_morph > morphs;
 		float low [ 3 ] = { 0.0f, 0.0f, 0.0f };
 		float high [ 3 ] = { 0.0f, 0.0f, 0.0f };
 
@@ -135,11 +153,23 @@ namespace models {
 
 	int32_t model_clip_find ( const model& made, const stock::text& name );
 
+	int32_t model_channel_parts ( const model_channel& channel );
+
 	void model_sample ( const model_channel& channel, float time, float* out );
 
 	void model_pose ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < stock::matrix4 >& deltas );
 
+	void model_deltas ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, stock::list < stock::matrix4 >& deltas );
+
+	void model_worlds ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, stock::list < stock::matrix4 >& out );
+
+	void model_world_fill ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, int32_t node, int32_t depth, stock::list < stock::matrix4 >& out, stock::list < uint8_t >& done );
+
 	stock::matrix4 model_world ( const stock::list < model_node >& nodes, const stock::list < stock::transform >& locals, int32_t node, int32_t depth );
+
+	int32_t model_weight_firsts ( const stock::list < model_node >& nodes, stock::list < int32_t >& out );
+
+	void model_weights ( const stock::list < model_node >& nodes, const model_clip* clip, float time, stock::list < float >& out );
 
 	void model_skin_matrices ( const model_skin& skin, const stock::list < model_node >& nodes, const stock::list < stock::matrix4 >& deltas, stock::list < stock::matrix4 >& out );
 

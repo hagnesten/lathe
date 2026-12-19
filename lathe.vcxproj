@@ -157,6 +157,7 @@
     <ClCompile Include="src\graphics\post\post.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
+    <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
@@ -482,6 +483,7 @@
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp" />
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
+    <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
@@ -572,6 +574,7 @@
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp" />
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
+    <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
@@ -850,6 +853,7 @@
     <ClInclude Include="src\graphics\post\post.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
+    <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
@@ -1206,6 +1210,7 @@
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h" />
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
+    <ClInclude Include="src\tests\figure_tools\figure_tools.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
@@ -1296,6 +1301,7 @@
     <ClInclude Include="src\tests\shell_tests\shell_tests.h" />
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
+    <ClInclude Include="src\tests\skinning_tests\skinning_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />

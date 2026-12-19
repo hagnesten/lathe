@@ -806,44 +806,46 @@ void tests::models_draw_skins ( check& report ) {
 
 	bool second = first && graphics::offscreen_draw ( on, MODELS_DRAW_SIZE, MODELS_DRAW_SIZE, nullptr, models_draw_skin_fill, &posed, folded, why );
 
-	graphics::mesh_drawer drawer;
+	graphics::skin_state state;
 	models::model read;
 	stock::text unread;
 	bool cached = false;
 
-	drawer.on = on;
+	state.on = on;
+	state.rows.uses = GPU_BUFFER_STORAGE;
+	state.rows.alignment = SKINNING_ROW_FLOATS * 4;
 
 	if ( models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, unread ) ) {
 
 		graphics::mesh_model_slot slot;
 		graphics::mesh_item item;
 		stock::list < stock::matrix4 > deltas;
-		gpu::buffer first_buffer;
-		gpu::buffer again_buffer;
-		int64_t first_at = -1;
-		int64_t again_at = -1;
 
 		slot.nodes = read.nodes;
 		slot.clips = read.clips;
-		slot.binds = read.binds;
 		slot.skins = read.skins;
-		slot.rest = read.vertices;
-		drawer.files.push ( slot );
+		slot.skinning.joint_count = read.skins [ 0 ].joints.count ( );
+		slot.skinning.firsts.push ( 0 );
 		item.animated = true;
 		item.clip = stock::text ( "Fold" );
 		item.clip_time = 0.5f;
-		graphics::meshes_file_pose ( drawer.files [ 0 ], item, deltas );
-		cached = graphics::meshes_posed_points ( drawer, 0, item, deltas, first_buffer, first_at ) && graphics::meshes_posed_points ( drawer, 0, item, deltas, again_buffer, again_at ) && first_at == again_at && drawer.posed_count == 1;
+		graphics::meshes_file_pose ( slot, item, deltas );
+
+		int32_t first = graphics::skinning_rows ( state, 0, graphics::meshes_pose_key ( item ), slot.skinning, slot.skins, slot.nodes, deltas );
+		int32_t again = graphics::skinning_rows ( state, 0, graphics::meshes_pose_key ( item ), slot.skinning, slot.skins, slot.nodes, deltas );
+
+		cached = first >= 0 && first == again && state.posed_count == 1;
 		item.clip_time = 0.75f;
-		graphics::meshes_file_pose ( drawer.files [ 0 ], item, deltas );
-		cached = cached && graphics::meshes_posed_points ( drawer, 0, item, deltas, again_buffer, again_at ) && again_at != first_at && drawer.posed_count == 2;
-		graphics::instances_drop ( on, drawer.posed );
+		graphics::meshes_file_pose ( slot, item, deltas );
+		again = graphics::skinning_rows ( state, 0, graphics::meshes_pose_key ( item ), slot.skinning, slot.skins, slot.nodes, deltas );
+		cached = cached && again == first + 2 && state.posed_count == 2;
+		graphics::instances_drop ( on, state.rows );
 
 	}
 
 	gpu::device_close ( on );
 	os::folder_remove_tree ( posed.root );
-	report.expect ( cached, "entities showing the same clip at the same time share one set of posed points each frame" );
+	report.expect ( cached, "entities showing the same clip at the same time share one set of joint matrices each frame, the next pose taking the joints after them" );
 
 	if ( !report.expect ( second && standing.count ( ) == MODELS_DRAW_SIZE * MODELS_DRAW_SIZE * 4 && folded.count ( ) == standing.count ( ), why.empty ( ) ? "the skinned strip is drawn standing and folded" : why.get ( ) ) )
 		return;

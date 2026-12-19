@@ -587,6 +587,7 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int3
 	}
 
 	int32_t first_part = out.parts.count ( );
+	int32_t first_morph = out.morphs.count ( );
 
 	for ( int32_t i = 0; stock::json_item ( json, primitives, i ) >= 0; i++ )
 		if ( !gltf_primitive ( file, stock::json_item ( json, primitives, i ), world, skin, out, why ) )
@@ -594,6 +595,8 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int3
 
 	for ( int32_t p = first_part; p < out.parts.count ( ); p++ )
 		out.parts [ p ].node = node;
+
+	gltf_morph_weights ( file, mesh, node, first_morph, out );
 
 	return true;
 
@@ -791,6 +794,9 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 	if ( !has_tangents )
 		model_tangents ( out, base, first_index );
 
+	if ( !gltf_targets ( file, primitive, base, positions.count, skin < 0 ? &world : nullptr, out, why ) )
+		return false;
+
 	if ( skin >= 0 )
 		gltf_binds ( joints, weights, sets, skin, base, out );
 	else
@@ -807,6 +813,132 @@ bool models::gltf_primitive ( const gltf_file& file, int32_t primitive, const st
 		out.parts.push ( part );
 
 	return true;
+
+}
+
+bool models::gltf_targets ( const gltf_file& file, int32_t primitive, int32_t base, int32_t count, const stock::matrix4* world, model& out, stock::text& why ) {
+
+	const stock::json_document& json = file.json;
+	int32_t targets = stock::json_member ( json, primitive, "targets" );
+	stock::matrix3 bending;
+	stock::matrix3 turning;
+
+	if ( world ) {
+
+		bending = stock::upper ( *world );
+
+		if ( !stock::normal_matrix ( *world, turning ) )
+			turning = bending;
+
+	}
+
+	for ( int32_t t = 0; stock::json_item ( json, targets, t ) >= 0; t++ ) {
+
+		int32_t target = stock::json_item ( json, targets, t );
+		int32_t moved = gltf_child ( json, target, "POSITION", -1 );
+		int32_t turned = gltf_child ( json, target, "NORMAL", -1 );
+		gltf_view positions;
+		gltf_view normals;
+		model_morph made;
+
+		if ( t >= MODEL_MORPHS_MOST ) {
+
+			why = stock::text ( "a mesh has more morph targets than Lathe takes" );
+
+			return false;
+
+		}
+
+		if ( ( moved >= 0 && !gltf_accessor ( file, moved, positions, why ) ) || ( turned >= 0 && !gltf_accessor ( file, turned, normals, why ) ) )
+			return false;
+
+		if ( ( moved >= 0 && ( positions.components != 3 || positions.count != count ) ) || ( turned >= 0 && ( normals.components != 3 || normals.count != count ) ) ) {
+
+			why = stock::text ( stock::writer ( ).add ( "morph target " ).number ( t ).add ( " does not have three numbers for each of the mesh's points" ).get ( ) );
+
+			return false;
+
+		}
+
+		made.target = t;
+		made.first_vertex = base;
+		made.count = count;
+		made.bound = world == nullptr;
+		made.positions.fill ( count * 3, 0.0f );
+		made.normals.fill ( count * 3, 0.0f );
+
+		for ( int32_t v = 0; v < count; v++ ) {
+
+			stock::vector3 move = { 0.0f, 0.0f, 0.0f };
+			stock::vector3 bend = { 0.0f, 0.0f, 0.0f };
+
+			if ( moved >= 0 )
+				move = { gltf_value ( positions, v, 0 ), gltf_value ( positions, v, 1 ), gltf_value ( positions, v, 2 ) };
+
+			if ( turned >= 0 )
+				bend = { gltf_value ( normals, v, 0 ), gltf_value ( normals, v, 1 ), gltf_value ( normals, v, 2 ) };
+
+			if ( world ) {
+
+				move = bending * move;
+				bend = turning * bend;
+
+			}
+
+			made.positions [ v * 3 ] = move.x;
+			made.positions [ v * 3 + 1 ] = move.y;
+			made.positions [ v * 3 + 2 ] = move.z;
+			made.normals [ v * 3 ] = bend.x;
+			made.normals [ v * 3 + 1 ] = bend.y;
+			made.normals [ v * 3 + 2 ] = bend.z;
+
+		}
+
+		if ( turned < 0 )
+			made.normals.clear ( );
+
+		out.morphs.push ( stock::move ( made ) );
+
+	}
+
+	return true;
+
+}
+
+void models::gltf_morph_weights ( const gltf_file& file, int32_t mesh, int32_t node, int32_t first_morph, model& out ) {
+
+	const stock::json_document& json = file.json;
+	int32_t found = stock::json_item ( json, stock::json_member ( json, 0, "meshes" ), mesh );
+	int32_t targets = 0;
+
+	for ( int32_t m = first_morph; m < out.morphs.count ( ); m++ ) {
+
+		out.morphs [ m ].node = node;
+		targets = stock::max ( targets, out.morphs [ m ].target + 1 );
+
+	}
+
+	if ( node < 0 || node >= out.nodes.count ( ) || targets == 0 )
+		return;
+
+	int32_t given = stock::json_member ( json, stock::json_item ( json, stock::json_member ( json, 0, "nodes" ), node ), "weights" );
+	int32_t names = stock::json_member ( json, stock::json_member ( json, found, "extras" ), "targetNames" );
+	model_node& holder = out.nodes [ node ];
+
+	if ( given < 0 )
+		given = stock::json_member ( json, found, "weights" );
+
+	holder.weights.fill ( targets, 0.0f );
+	holder.morph_names.clear ( );
+
+	for ( int32_t t = 0; t < targets; t++ ) {
+
+		const char* name = stock::json_text_of ( json, stock::json_item ( json, names, t ) );
+
+		holder.weights [ t ] = static_cast < float > ( stock::json_number_of ( json, stock::json_item ( json, given, t ), 0.0 ) );
+		holder.morph_names.push ( stock::text ( name ? name : "" ) );
+
+	}
 
 }
 
@@ -1094,14 +1226,14 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 			gltf_view times;
 			gltf_view values;
 
-			if ( !path || stock::text ( path ) == "weights" )
+			if ( !path )
 				continue;
 
-			made.node = gltf_child ( json, target, "node", -1 );
-			made.path = stock::text ( path ) == "rotation" ? MODEL_TURN : stock::text ( path ) == "scale" ? MODEL_SIZE : MODEL_MOVE;
-			made.blend = !blend ? MODEL_LINEAR : stock::text ( blend ) == "STEP" ? MODEL_STEP : stock::text ( blend ) == "CUBICSPLINE" ? MODEL_CUBIC : MODEL_LINEAR;
+			stock::text named = stock::text ( path );
 
-			int32_t parts = made.path == MODEL_TURN ? 4 : 3;
+			made.node = gltf_child ( json, target, "node", -1 );
+			made.path = named == "rotation" ? MODEL_TURN : named == "scale" ? MODEL_SIZE : named == "weights" ? MODEL_WEIGHTS : MODEL_MOVE;
+			made.blend = !blend ? MODEL_LINEAR : stock::text ( blend ) == "STEP" ? MODEL_STEP : stock::text ( blend ) == "CUBICSPLINE" ? MODEL_CUBIC : MODEL_LINEAR;
 
 			if ( made.node < 0 || made.node >= out.nodes.count ( ) || sampler < 0 || !gltf_accessor ( file, gltf_child ( json, sampler, "input", -1 ), times, why ) || !gltf_accessor ( file, gltf_child ( json, sampler, "output", -1 ), values, why ) ) {
 
@@ -1112,9 +1244,20 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 
 			}
 
-			int32_t wanted = times.count * ( made.blend == MODEL_CUBIC ? 3 : 1 );
+			if ( made.path == MODEL_WEIGHTS && out.nodes [ made.node ].weights.empty ( ) ) {
 
-			if ( times.components != 1 || values.components != parts || values.count != wanted || times.count == 0 ) {
+				why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " moves the morph weights of a node without morph targets" ).get ( ) );
+
+				return false;
+
+			}
+
+			int32_t parts = made.path == MODEL_TURN ? 4 : made.path == MODEL_WEIGHTS ? out.nodes [ made.node ].weights.count ( ) : 3;
+			int64_t wanted = static_cast < int64_t > ( times.count ) * ( made.blend == MODEL_CUBIC ? 3 : 1 ) * parts;
+
+			made.parts = parts;
+
+			if ( times.components != 1 || static_cast < int64_t > ( values.count ) * values.components != wanted || times.count == 0 || ( made.path != MODEL_WEIGHTS && values.components != parts ) ) {
 
 				why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " has keys and values that do not match" ).get ( ) );
 
@@ -1130,7 +1273,7 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 			}
 
 			for ( int32_t v = 0; v < values.count; v++ )
-				for ( int32_t p = 0; p < parts; p++ )
+				for ( int32_t p = 0; p < values.components; p++ )
 					made.values.push ( gltf_value ( values, v, p ) );
 
 			clip.channels.push ( stock::move ( made ) );

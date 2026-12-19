@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "graphics/instances/instances.h"
 #include "graphics/solids/solids.h"
+#include "graphics/skinning/skinning.h"
 #include "models/model/model.h"
 #include "image/picture/picture.h"
 
@@ -97,6 +98,8 @@ namespace graphics {
 		stock::text clip;
 		float clip_time = 0.0f;
 		bool loop = true;
+		stock::list < stock::transform > pose;
+		stock::list < float > weights;
 
 	};
 
@@ -109,9 +112,9 @@ namespace graphics {
 		stock::list < gpu::texture > pictures;
 		stock::list < models::model_node > nodes;
 		stock::list < models::model_clip > clips;
-		stock::list < models::model_bind > binds;
 		stock::list < models::model_skin > skins;
-		stock::list < models::model_vertex > rest;
+		stock::list < int32_t > weight_firsts;
+		skin_file skinning;
 		models::model data;
 		bool failed = false;
 		bool uploaded = false;
@@ -134,17 +137,6 @@ namespace graphics {
 
 		uint32_t texture = 0;
 		gpu::bind_set set;
-
-	};
-
-	struct mesh_posed {
-
-		int32_t slot = -1;
-		stock::text clip;
-		float clip_time = 0.0f;
-		bool loop = true;
-		gpu::buffer buffer;
-		int64_t offset = 0;
 
 	};
 
@@ -259,10 +251,7 @@ namespace graphics {
 		instance_memory lamp_memory;
 		stock::list < mesh_lamp_set > lamp_sets;
 		stock::list < mesh_model_slot > files;
-		instance_memory posed;
-		uint64_t posed_frame = ~0ull;
-		stock::list < mesh_posed > posed_spots;
-		int32_t posed_count = 0;
+		skin_state skinned;
 		stock::text content_root;
 		gpu::texture white;
 		gpu::texture flat;
@@ -348,6 +337,16 @@ namespace graphics {
 
 	void meshes_file_pose ( const mesh_model_slot& file, const mesh_item& item, stock::list < stock::matrix4 >& deltas );
 
+	const models::model_clip* meshes_file_clip ( const mesh_model_slot& file, const mesh_item& item, float& time );
+
+	void meshes_file_weights ( const mesh_model_slot& file, const mesh_item& item, stock::list < float >& out );
+
+	uint64_t meshes_pose_key ( const mesh_item& item );
+
+	bool meshes_item_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, bool bound, gpu::buffer& buffer, int64_t& offset );
+
+	bool meshes_draw_skinned ( mesh_drawer& drawer, gpu::commands list, const float* constants, int32_t constants_size, gpu::bind_set lamps, const mesh_item* items, int32_t count, bool casters_only );
+
 	void meshes_point_write ( const models::model_vertex& vertex, float* out );
 
 	int32_t meshes_picture_file ( mesh_drawer& drawer, const stock::text& path );
@@ -363,8 +362,6 @@ namespace graphics {
 	bool meshes_draw_blended ( mesh_drawer& drawer, gpu::commands list, const float* constants, gpu::bind_set lamps, const float* eye, const mesh_item* items, int32_t count );
 
 	void meshes_blended_order ( mesh_drawer& drawer, const float* eye, const mesh_item* items, int32_t count );
-
-	bool meshes_posed_points ( mesh_drawer& drawer, int32_t slot, const mesh_item& item, const stock::list < stock::matrix4 >& deltas, gpu::buffer& buffer, int64_t& offset );
 
 	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
 

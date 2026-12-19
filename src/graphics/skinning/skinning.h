@@ -1,0 +1,119 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/math/matrices/matrices.h"
+#include "gpu/resources/resources.h"
+#include "gpu/pipelines/pipelines.h"
+#include "gpu/device/device.h"
+#include "gpu/drawing/drawing.h"
+#include "graphics/instances/instances.h"
+#include "models/model/model.h"
+
+#define SKINNING_INSTANCE_BYTES 128
+#define SKINNING_BONES_BYTES 32
+#define SKINNING_ROW_FLOATS 12
+#define SKINNING_POINT_FLOATS 12
+#define SKINNING_POINT_BYTES 48
+#define SKINNING_SETS_MOST 16
+#define SKINNING_MESH_DRAW_DATA 128
+#define SKINNING_SHADOW_DRAW_DATA 80
+#define SKINNING_FLAT 0.000001f
+
+namespace graphics {
+
+	extern const char* const skinning_mesh_source;
+
+	extern const char* const skinning_shadow_source;
+
+	struct skin_file {
+
+		gpu::buffer bound;
+		gpu::buffer bones;
+		stock::list < int32_t > firsts;
+		int32_t joint_count = 0;
+		stock::list < models::model_morph > morphs;
+		stock::list < float > rest;
+		stock::list < float > bind;
+		bool skinned = false;
+
+	};
+
+	struct skin_spot {
+
+		int32_t slot = -1;
+		uint64_t key = 0;
+		bool bound = false;
+		uint32_t buffer = 0;
+		int64_t offset = 0;
+		int32_t first = 0;
+
+	};
+
+	struct skin_set {
+
+		uint32_t buffer = 0;
+		int64_t size = 0;
+		gpu::bind_set set;
+
+	};
+
+	struct skin_state {
+
+		gpu::device on;
+		gpu::shader vertex;
+		gpu::shader shadow_vertex;
+		gpu::bind_layout layout;
+		gpu::pipeline mesh;
+		gpu::pipeline shadow;
+		int32_t binding = 0;
+		instance_memory rows;
+		instance_memory shapes;
+		stock::list < skin_spot > posed;
+		stock::list < skin_spot > shaped;
+		uint64_t frame = ~0ull;
+		stock::list < skin_set > sets;
+		int32_t posed_count = 0;
+		int32_t shaped_count = 0;
+		stock::text problem;
+
+	};
+
+	bool skinning_begin ( skin_state& state, gpu::device on, gpu::shader pixel, const gpu::bind_layout* layouts, gpu::format color, gpu::format depth );
+
+	bool skinning_shadows_begin ( skin_state& state, gpu::shader pixel, const gpu::bind_layout* layouts );
+
+	void skinning_end ( skin_state& state );
+
+	void skinning_streams ( gpu::pipeline_desc& desc );
+
+	void skinning_file_fill ( skin_state& state, skin_file& made, const models::model& data );
+
+	bool skinning_file_upload ( skin_state& state, skin_file& file, gpu::commands list, const models::model& data, const stock::list < float >& points );
+
+	void skinning_file_drop ( skin_state& state, skin_file& file );
+
+	void skinning_frame ( skin_state& state );
+
+	int32_t skinning_rows ( skin_state& state, int32_t slot, uint64_t key, const skin_file& file, const stock::list < models::model_skin >& skins, const stock::list < models::model_node >& nodes, const stock::list < stock::matrix4 >& deltas );
+
+	void skinning_joints ( const stock::list < models::model_skin >& skins, const stock::list < models::model_node >& nodes, const stock::list < stock::matrix4 >& deltas, stock::list < stock::matrix4 >& out );
+
+	void skinning_row_write ( const stock::matrix4& joint, float* out );
+
+	gpu::bind_set skinning_set ( skin_state& state );
+
+	bool skinning_weighted ( const skin_file& file, const stock::list < float >& weights, const stock::list < int32_t >& firsts );
+
+	bool skinning_points ( skin_state& state, int32_t slot, uint64_t key, const skin_file& file, const stock::list < float >& weights, const stock::list < int32_t >& firsts, bool bound, gpu::buffer& buffer, int64_t& offset );
+
+	void skinning_morph ( const models::model_morph& morph, float weight, bool bound, float* points );
+
+	void skinning_normals ( const stock::list < models::model_morph >& morphs, const stock::list < float >& weights, const stock::list < int32_t >& firsts, bool bound, float* points );
+
+	void skinning_instance ( const float* model, const float* color, const float* surface, const float* glow, int32_t first, uint8_t* out );
+
+	uint64_t skinning_hash ( uint64_t hash, const void* bytes, int64_t size );
+
+}

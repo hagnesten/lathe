@@ -163,6 +163,7 @@ SOURCES = \
 	src/graphics/post/post.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shapes/shapes.cpp \
+	src/graphics/skinning/skinning.cpp \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/gui/audit/audit.cpp \
@@ -514,6 +515,7 @@ SOURCES = \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
+	src/tests/figure_tools/figure_tools.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
@@ -604,6 +606,7 @@ SOURCES = \
 	src/tests/shell_tests/shell_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
+	src/tests/skinning_tests/skinning_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/sockets_tests/sockets_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
@@ -882,6 +885,7 @@ HEADERS = \
 	src/graphics/post/post.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shapes/shapes.h \
+	src/graphics/skinning/skinning.h \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/gui/audit/audit.h \
@@ -1253,6 +1257,7 @@ HEADERS = \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/feeding_tests/feeding_tests.h \
+	src/tests/figure_tools/figure_tools.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
@@ -1343,6 +1348,7 @@ HEADERS = \
 	src/tests/shell_tests/shell_tests.h \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
+	src/tests/skinning_tests/skinning_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/sockets_tests/sockets_tests.h \
 	src/tests/solver_tests/solver_tests.h \
