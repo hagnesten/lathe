@@ -4,6 +4,7 @@
 #include "os/linux/sound/sound.h"
 #include "os/linux/pulse/pulse.h"
 #include "os/linux/alsa/alsa.h"
+#include "os/linux/pulse_null/pulse_null.h"
 #include "os/time/clock/clock.h"
 #include "os/process/library/library.h"
 #include "stock/memory/bytes/bytes.h"
@@ -739,7 +740,65 @@ void os::sound_close ( sound_stream* stream ) {
 
 }
 
+bool os::sound_null_start ( const stock::text& folder ) {
+
+	return false;
+
+}
+
+void os::sound_null_stop ( ) {
+
+}
+
+int64_t os::sound_null_heard ( ) {
+
+	return 0;
+
+}
+
+int64_t os::sound_null_loud ( ) {
+
+	return 0;
+
+}
+
+int64_t os::sound_null_recorded ( ) {
+
+	return 0;
+
+}
+
 #elif defined ( __linux__ )
+
+bool os::sound_null_start ( const stock::text& folder ) {
+
+	return pulse_null_start ( folder );
+
+}
+
+void os::sound_null_stop ( ) {
+
+	pulse_null_stop ( );
+
+}
+
+int64_t os::sound_null_heard ( ) {
+
+	return pulse_null_now.server ? pulse_null_now.server->heard.load ( ) : 0;
+
+}
+
+int64_t os::sound_null_loud ( ) {
+
+	return pulse_null_now.server ? pulse_null_now.server->loud.load ( ) : 0;
+
+}
+
+int64_t os::sound_null_recorded ( ) {
+
+	return pulse_null_now.server ? pulse_null_now.server->recorded.load ( ) : 0;
+
+}
 
 bool os::sound_devices ( sound_flow flow, stock::list < sound_device_facts >& found ) {
 

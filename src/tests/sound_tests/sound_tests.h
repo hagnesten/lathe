@@ -26,6 +26,8 @@ namespace tests {
 
 	void sound_input_hears_a_loopback_while_running ( check& report );
 
+	void sound_streams_play_to_a_null_server ( check& report );
+
 	void sound_open_refuses_unknown_devices ( check& report );
 
 	void sound_tests ( suite& into );

@@ -229,6 +229,7 @@ SOURCES = \
 	src/os/linux/kernel/kernel.cpp \
 	src/os/linux/pads/pads.cpp \
 	src/os/linux/pulse/pulse.cpp \
+	src/os/linux/pulse_null/pulse_null.cpp \
 	src/os/linux/sound/sound.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/memory/pages/pages.cpp \
@@ -758,6 +759,7 @@ HEADERS = \
 	src/os/linux/kernel/kernel.h \
 	src/os/linux/pads/pads.h \
 	src/os/linux/pulse/pulse.h \
+	src/os/linux/pulse_null/pulse_null.h \
 	src/os/linux/sound/sound.h \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \

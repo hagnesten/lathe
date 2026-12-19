@@ -4,6 +4,7 @@
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "os/devices/sound_device/sound_device.h"
+#include "os/files/folders/folders.h"
 
 void tests::sound_feed_silence ( void* given, float* frames, int32_t frame_count, int32_t channels ) {
 
@@ -197,6 +198,86 @@ void tests::sound_input_hears_a_loopback_while_running ( check& report ) {
 
 }
 
+void tests::sound_streams_play_to_a_null_server ( check& report ) {
+
+	stock::text folder;
+	sound_tally tally;
+	sound_tally heard;
+	stock::list < os::sound_device_facts > outputs;
+	stock::list < os::sound_device_facts > inputs;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-sound-test", folder ) == os::file_error::NONE, "a scratch folder is made in the temp folder" ) )
+		return;
+
+	if ( !os::sound_null_start ( folder ) ) {
+
+		os::folder_remove_tree ( folder );
+		sound_skipped ( "sound_streams_play_to_a_null_server", "Lathe's silent sound server speaks the PulseAudio protocol, which only the Linux sound layer uses" );
+
+		return;
+
+	}
+
+	report.expect ( os::sound_devices ( os::sound_flow::OUTPUT, outputs ) && outputs.count ( ) == 1 && outputs [ 0 ].preferred && outputs [ 0 ].channels == 2 && outputs [ 0 ].sample_rate == 48000, "while the silent server runs it is the only output" );
+	report.expect ( os::sound_devices ( os::sound_flow::INPUT, inputs ) && inputs.count ( ) == 1 && inputs [ 0 ].loopback, "and its loopback the only input" );
+
+	os::sound_stream* stream = os::sound_open_output ( nullptr, 0, sound_feed_silence, &tally );
+
+	if ( report.expect ( stream != nullptr, "the preferred output opens on it" ) ) {
+
+		os::sound_stream_facts facts = os::sound_facts ( stream );
+
+		tally.channels = facts.channels;
+		report.expect ( facts.channels == 2 && facts.sample_rate == 48000 && facts.period_frames == 480 && facts.buffer_frames == 1920 && facts.queue_frames == 1920, "with 10 ms periods and four of them waiting" );
+		report.expect ( os::sound_start ( stream ), "the stream starts" );
+		os::clock_rest ( 150000000 );
+		os::sound_stop ( stream );
+
+		int64_t asked = tally.frames.load ( );
+
+		report.expect ( asked >= 1920 && asked <= 48000, "frames were asked for as the server played them" );
+		report.same ( os::sound_null_heard ( ), asked, "every frame asked for reached the server" );
+		report.same ( os::sound_null_loud ( ), 0, "and all of it was silence" );
+		report.same ( tally.odd.load ( ), 0, "every request had frames and two channels" );
+		report.expect ( os::sound_latency ( stream ) > 0 && os::sound_latency ( stream ) < 1000000000, "the latency is measured" );
+		os::sound_close ( stream );
+
+	}
+
+	stream = os::sound_open_output ( outputs.empty ( ) ? "" : outputs [ 0 ].id.get ( ), 1, sound_feed_silence, &tally );
+
+	os::sound_stream_facts shortest = os::sound_facts ( stream );
+
+	report.expect ( stream != nullptr && shortest.queue_frames == shortest.period_frames && shortest.period_frames < 480, "an output named by its id and asked for the shortest period keeps one short period waiting" );
+	os::sound_close ( stream );
+	report.expect ( os::sound_open_output ( "lathe-no-such-device", 0, sound_feed_silence, &tally ) == nullptr, "an output the server does not have does not open" );
+
+	stream = os::sound_open_input ( inputs.empty ( ) ? "" : inputs [ 0 ].id.get ( ), 0, sound_count_heard, &heard );
+
+	if ( report.expect ( stream != nullptr, "the loopback opens as an input" ) ) {
+
+		heard.channels = os::sound_facts ( stream ).channels;
+		report.expect ( os::sound_start ( stream ), "the input starts" );
+
+		int64_t until = os::clock_now ( ) + 2000000000ll;
+
+		while ( heard.frames.load ( ) < 960 && os::clock_now ( ) < until )
+			os::clock_rest ( 5000000 );
+
+		os::sound_stop ( stream );
+		report.expect ( heard.frames.load ( ) >= 960 && heard.frames.load ( ) <= os::sound_null_recorded ( ), "the frames the server records arrive" );
+		report.same ( heard.odd.load ( ), 0, "with two channels each time" );
+		report.same ( os::sound_facts ( stream ).frames_done, heard.frames.load ( ), "and the stream counted the same frames" );
+		os::sound_close ( stream );
+
+	}
+
+	os::sound_null_stop ( );
+	report.same ( os::sound_null_heard ( ), 0, "a stopped server counts nothing" );
+	report.expect ( os::folder_remove_tree ( folder ) == os::file_error::NONE, "the scratch folder is removed" );
+
+}
+
 void tests::sound_open_refuses_unknown_devices ( check& report ) {
 
 	sound_tally tally;
@@ -220,6 +301,7 @@ void tests::sound_tests ( suite& into ) {
 	into.add ( "sound_devices_list_with_names_and_formats", sound_devices_list_with_names_and_formats );
 	into.add ( "sound_output_asks_for_frames_while_running", sound_output_asks_for_frames_while_running );
 	into.add ( "sound_input_hears_a_loopback_while_running", sound_input_hears_a_loopback_while_running );
+	into.add ( "sound_streams_play_to_a_null_server", sound_streams_play_to_a_null_server );
 	into.add ( "sound_open_refuses_unknown_devices", sound_open_refuses_unknown_devices );
 
 }

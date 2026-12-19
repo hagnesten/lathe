@@ -69,4 +69,14 @@ namespace os {
 
 	uint32_t sound_notices ( sound_stream* stream );
 
+	bool sound_null_start ( const stock::text& folder );
+
+	void sound_null_stop ( );
+
+	int64_t sound_null_heard ( );
+
+	int64_t sound_null_loud ( );
+
+	int64_t sound_null_recorded ( );
+
 }
