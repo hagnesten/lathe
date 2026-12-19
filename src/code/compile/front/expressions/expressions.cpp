@@ -1985,6 +1985,9 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	if ( member.kind == symbol_kind::FIELD )
 		return expressions_field ( t, base, member.entity, name_place );
 
+	if ( member.kind == symbol_kind::VARIABLE )
+		return expressions_variable ( t, member.entity, name_place );
+
 	if ( member.kind == symbol_kind::FUNCTION || member.kind == symbol_kind::TEMPLATE ) {
 
 		operand made;

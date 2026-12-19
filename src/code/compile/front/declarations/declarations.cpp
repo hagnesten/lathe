@@ -2144,9 +2144,42 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 	int32_t type = named.type;
 	type_kind kind = types_kind ( t.types, type );
 
+	if ( kind == type_kind::AUTO && read_mark ( t, "=" ) ) {
+
+		int32_t start = t.at;
+		bool discard = t.discard;
+
+		t.discard = true;
+		t.at++;
+
+		operand sample = expressions_assignment ( t );
+
+		t.discard = discard;
+		t.at = start;
+
+		if ( !expressions_is_bad ( sample ) && types_kind ( t.types, sample.type ) != type_kind::VOID ) {
+
+			int32_t deduced = types_unqualified ( t.types, sample.type );
+
+			if ( types_kind ( t.types, deduced ) == type_kind::ARRAY )
+				deduced = types_pointer ( t.types, types_at ( t.types, deduced ).base );
+			else if ( types_kind ( t.types, deduced ) == type_kind::FUNCTION )
+				deduced = types_pointer ( t.types, deduced );
+
+			if ( types_is_const ( t.types, type ) || given.is_constexpr )
+				deduced = types_qualified ( t.types, deduced, TYPES_CONST );
+
+			type = deduced;
+			named.type = deduced;
+			kind = types_kind ( t.types, type );
+
+		}
+
+	}
+
 	if ( kind == type_kind::VOID || kind == type_kind::AUTO ) {
 
-		read_problem ( t, named.place, kind == type_kind::VOID ? "a variable cannot be void" : "auto is not supported for globals yet" );
+		read_problem ( t, named.place, kind == type_kind::VOID ? "a variable cannot be void" : "a global declared auto needs = and a value to take its type from" );
 
 		if ( read_take_mark ( t, "=" ) )
 			read_skip_to ( t, ";" );
@@ -2189,7 +2222,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" );
 	bool defining = has_initializer || !given.is_extern;
-	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern ) ) && !given.is_extern_c && named.scope < 0 ) || ( !given.is_extern_c && scopes_internal ( t, scope ) );
+	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline ) ) && !given.is_extern_c && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && scopes_internal ( t, scope ) );
 	int32_t index = existing;
 
 	if ( index < 0 ) {
@@ -2232,6 +2265,7 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 			symbol = ir_symbol_add ( t.module, spelled.get ( ), spelled.size ( ), ir_symbol_kind::DATA );
 
 		t.module.symbols [ symbol ].local = internal;
+		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && !given.is_extern ) );
 		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
 		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
 		t.variables [ index ].symbol = symbol;
@@ -2265,6 +2299,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		return;
 
 	}
+
+	if ( data.defined && named.scope >= 0 )
+		return;
 
 	if ( has_initializer && types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) && read_mark ( t, "=" ) ) {
 
@@ -2302,10 +2339,24 @@ void code::declarations_field ( translation& t, const specifiers& given, declara
 
 	if ( given.is_static ) {
 
-		read_problem ( t, named.place, "static data members are not supported yet" );
+		specifiers member = given;
 
-		if ( read_take_mark ( t, "=" ) )
-			read_skip_to ( t, ";" );
+		member.is_static = false;
+		member.is_member = true;
+		member.is_extern = !( given.is_inline || given.is_constexpr || read_mark ( t, "=" ) || read_mark ( t, "{" ) );
+
+		if ( t.records [ record_index ].is_lambda || t.records [ record_index ].name < 0 ) {
+
+			read_problem ( t, named.place, "a class without a name cannot have static data members" );
+
+			if ( read_take_mark ( t, "=" ) )
+				read_skip_to ( t, ";" );
+
+			return;
+
+		}
+
+		declarations_global ( t, member, named );
 
 		return;
 

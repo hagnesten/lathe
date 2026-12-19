@@ -702,6 +702,45 @@ void tests::expr_new_and_delete_build_and_free_objects ( check& report ) {
 
 }
 
+void tests::class_static_members_live_once ( check& report ) {
+
+	const char* letters =
+		"struct counter { static int made; static const int limit = 5; static constexpr int table [ 3 ] = { 2, 4, 6 }; inline static int seen = 7; int id; counter ( ) : id ( made ) { made++; } static int total ( ) { return made + seen; } };\n"
+		"int counter::made = 10;\n"
+		"const int counter::limit;\n"
+		"namespace outer { struct holder { static constexpr auto scale = 2.5; static constexpr const char* name = \"holder\"; }; }\n"
+		"constexpr auto doubled = counter::limit * 2;\n"
+		"int statics ( int k ) { counter a; counter b; return counter::made * 100 + b.id; }\n"
+		"int constants ( int k ) { int sized [ counter::limit ]; return static_cast < int > ( sizeof ( sized ) / sizeof ( int ) ) * 100 + counter::table [ k ] * 10 + doubled; }\n"
+		"int through ( int k ) { counter c; return c.seen * 1000 + c.total ( ) - counter::made; }\n"
+		"double scaled ( double x ) { return x * outer::holder::scale; }\n"
+		"int first ( int k ) { return outer::holder::name [ k ]; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+		using one_double = double ( * ) ( double );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "statics(int)" ) ) ( 0 ), 1211, "[class.static.data] a static data member defined outside its class is one object every instance shares" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "constants(int)" ) ) ( 1 ), 550, "a static const member set in the class is a constant, and constexpr arrays and auto globals take their values" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "through(int)" ) ) ( 0 ), 7007, "static members are found through objects and from static member functions" );
+		report.expect ( reinterpret_cast < one_double > ( back_function ( program, "scaled(double)" ) ) ( 2.0 ) == 5.0, "a static constexpr auto member takes the type of its value" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "first(int)" ) ) ( 0 ), 104, "a static member of a class in a namespace holds a string" );
+
+		int32_t seen = code::ir_symbol_find ( program.unit->module, "counter::seen", 13 );
+		int32_t made = code::ir_symbol_find ( program.unit->module, "counter::made", 13 );
+
+		report.expect ( seen >= 0 && program.unit->module.symbols [ seen ].shared && made >= 0 && !program.unit->module.symbols [ made ].shared && !program.unit->module.symbols [ made ].local, "an inline static member is shared across units, and a static member defined outside its class has one external definition" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "struct a { static int n; };\nint a::n = 1;\nint a::n = 2;\n", "n is defined twice", 3, 8, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -718,5 +757,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
+	into.add ( "class_static_members_live_once", class_static_members_live_once );
 
 }

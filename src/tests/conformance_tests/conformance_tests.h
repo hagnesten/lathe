@@ -38,6 +38,8 @@ namespace tests {
 
 	void expr_new_and_delete_build_and_free_objects ( check& report );
 
+	void class_static_members_live_once ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }
