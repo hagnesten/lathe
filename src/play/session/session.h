@@ -13,8 +13,8 @@
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
 #include "play/hearing/hearing.h"
+#include "play/timing/timing.h"
 
-#define PLAY_STEP ( 1.0 / 60.0 )
 #define PLAY_MARK_EVERY 30
 #define PLAY_MARKS_MOST 1200
 
@@ -59,6 +59,7 @@ namespace play {
 		int64_t recorded_from = 0;
 		hearing_state hearing;
 		bool aloud = false;
+		timing time;
 
 		play_state ( ) = default;
 

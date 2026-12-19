@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/formats/lines/lines.h"
 #include "code/build/tools/tools.h"
+#include "play/timing/timing.h"
 
 #define PROJECT_VERSION 1
 #define PROJECT_EXTENSION ".project"
@@ -21,6 +22,7 @@ namespace workshop {
 		int32_t width = 1280;
 		int32_t height = 720;
 		code::build_compiler compiler = code::build_compiler::CLANG;
+		play::timing time;
 
 	};
 

@@ -8,9 +8,6 @@
 #include "gpu/device/device.h"
 #include "ship/player/player.h"
 
-#define RUNNING_TICK 16666667ll
-#define RUNNING_CATCH_UP 5
-
 namespace program {
 
 	stock::text running_beside ( );

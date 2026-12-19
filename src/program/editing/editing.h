@@ -14,11 +14,9 @@
 #include "os/window/window/window.h"
 #include "program/feeding/feeding.h"
 
-#define EDITING_TICK 16666667ll
 #define EDITING_ICON_BIG 32
 #define EDITING_ICON_SMALL 16
 #define EDITING_APPEARANCE "appearance.lines"
-#define EDITING_CATCH_UP 5
 #define EDITING_TWICE 450000000ll
 #define EDITING_SAVE_RETRY 60
 #define EDITING_TWICE_REACH 4.0f

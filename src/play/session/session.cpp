@@ -75,7 +75,8 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	if ( !fresh && place )
 		stock::bytes_copy ( &step, place, sizeof ( lathe::tick ) );
 
-	step.step = PLAY_STEP;
+	step.step = timing_step ( state.time );
+	step.rate = state.time.rate;
 
 	if ( place )
 		stock::bytes_copy ( place, &step, sizeof ( lathe::tick ) );

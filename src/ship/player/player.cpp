@@ -88,6 +88,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	state.screen.font = &state.font;
 	state.play.remembering = false;
 	state.play.hearing.root = state.folder;
+	state.play.time = state.game.time;
 
 	if ( !play::play_start ( state.play, *state.authored, modules ) ) {
 

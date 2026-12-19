@@ -121,6 +121,7 @@ namespace workshop {
 		stock::list < reference_hit >* references = nullptr;
 		stock::text* references_name = nullptr;
 		bool* check_off = nullptr;
+		int32_t* settings_page = nullptr;
 		bool* project_changed = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;

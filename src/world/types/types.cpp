@@ -825,11 +825,14 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	types_add ( registry, stock::move ( placed ), registry.world_transform, why );
 
-	type_record tick = add ( "tick", type_clock::TICK, 16, 8, registry.tick );
+	type_record tick = add ( "tick", type_clock::TICK, 24, 8, registry.tick );
 
 	tick.role = type_role::RESOURCE;
 	tick.fields.push ( field_make ( "step", field_kind::FLOAT64, 0 ) );
 	tick.fields.push ( field_make ( "number", field_kind::INT64, 8 ) );
+	tick.fields.push ( field_make ( "rate", field_kind::INT32, 16 ) );
+	tick.defaults.fill ( 24, 0 );
+	tick.defaults [ 16 ] = 60;
 	types_add ( registry, stock::move ( tick ), registry.tick, why );
 
 	type_record input = add ( "input", type_clock::TICK, 24, 4, registry.input );

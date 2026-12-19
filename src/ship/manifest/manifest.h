@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/strings/text/text.h"
 #include "stock/formats/lines/lines.h"
+#include "play/timing/timing.h"
 
 #define MANIFEST_VERSION 1
 #define MANIFEST_EXTENSION ".game"
@@ -19,6 +20,7 @@ namespace ship {
 		stock::text actions;
 		int32_t width = 1280;
 		int32_t height = 720;
+		play::timing time;
 
 	};
 

@@ -304,6 +304,7 @@ namespace lathe {
 
 		double step = 0.0;
 		int64_t number = 0;
+		int32_t rate = 60;
 
 	};
 

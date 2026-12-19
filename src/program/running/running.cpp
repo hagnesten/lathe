@@ -202,14 +202,16 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		if ( pads_on )
 			os::pads_poll ( pads, now );
 
+		int64_t interval = play::timing_interval ( state.play.time );
+
 		input::devices_sample ( shown, pads_on ? &pads : nullptr, held );
 		waiting += now - previous;
 		previous = now;
 
 		if ( frames > 0 )
-			waiting = RUNNING_TICK;
+			waiting = interval;
 
-		while ( waiting >= RUNNING_TICK && steps < RUNNING_CATCH_UP ) {
+		while ( waiting >= interval && steps < state.play.time.catch_up ) {
 
 			if ( !ship::player_ticks ( state, 1, &held ) ) {
 
@@ -223,12 +225,12 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 			}
 
-			waiting -= RUNNING_TICK;
+			waiting -= interval;
 			steps++;
 
 		}
 
-		if ( waiting >= RUNNING_TICK )
+		if ( waiting >= interval )
 			waiting = 0;
 
 		gpu::frame_begin ( on );

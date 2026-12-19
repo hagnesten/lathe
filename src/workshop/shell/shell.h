@@ -353,6 +353,7 @@ namespace workshop {
 		int64_t recover_at = 0;
 		int64_t recover_mark = -1;
 		int32_t settings_page = 0;
+		float settings_room = 0.0f;
 		stock::text settings_browse;
 		bool check_off = false;
 		bool project_changed = false;

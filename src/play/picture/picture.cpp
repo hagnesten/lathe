@@ -63,7 +63,7 @@ bool play::picture_fill ( graphics::canvas& paint, gpu::commands list, void* giv
 	picture_job& job = *static_cast < picture_job* > ( given );
 	play_state& state = *job.play;
 
-	play_draw ( *state.in, state.plan, state.host, job.screen, paint, 0.0f, 0.0f, job.width, job.height, static_cast < double > ( state.ticks ) * PLAY_STEP );
+	play_draw ( *state.in, state.plan, state.host, job.screen, paint, 0.0f, 0.0f, job.width, job.height, static_cast < double > ( state.ticks ) * timing_step ( state.time ) );
 
 	return true;
 

@@ -1,5 +1,6 @@
 #include "workshop/configuring/configuring.h"
 #include "workshop/project/project.h"
+#include "workshop/views/settings/settings.h"
 #include "os/files/files/files.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
@@ -11,9 +12,12 @@ void workshop::configuring_register ( action_registry& registry ) {
 	action_argument percent = actions_argument ( "percent", argument_kind::WHOLE, "How large the interface is, from 50 to 200 percent of its own size", true, nullptr );
 	action_argument checking = actions_argument ( "checking", argument_kind::CHOICE, "on checks code as it is typed, off waits for a save", true, nullptr );
 	action_argument field = actions_argument ( "field", argument_kind::CHOICE, "The project setting to change", true, nullptr );
-	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, or clang or lathe", true, nullptr );
-	const char* fields [ 7 ] = { "name", "scene", "module", "actions", "width", "height", "compiler" };
+	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, or a speed where 1 is real time", true, nullptr );
+	const char* fields [ 10 ] = { "name", "scene", "module", "actions", "width", "height", "compiler", "tick_rate", "catch_up", "speed" };
+	action_argument page = actions_argument ( "page", argument_kind::CHOICE, "The page to show: editor for the editor's own settings, project for the open project's", false, "" );
 
+	page.choices.push ( stock::text ( "editor" ) );
+	page.choices.push ( stock::text ( "project" ) );
 	percent.least = CONFIGURING_ZOOM_LEAST;
 	percent.most = CONFIGURING_ZOOM_MOST;
 	checking.choices.push ( stock::text ( "on" ) );
@@ -30,11 +34,13 @@ void workshop::configuring_register ( action_registry& registry ) {
 	made.menu = stock::text ( "File/Settings" );
 	made.shortcut = stock::text ( "Ctrl+," );
 	made.keywords = stock::text ( "preferences options settings project configuration" );
+	made.arguments.push ( page );
 	made.run = configuring_show;
 	actions_register ( registry, made, why );
 
 	made.shortcut = stock::text ( );
 	made.menu = stock::text ( );
+	made.arguments.clear ( );
 	made.arguments.push ( percent );
 	made.name = stock::text ( "zoom_set" );
 	made.title = stock::text ( "Interface size" );
@@ -59,7 +65,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	made.name = stock::text ( "project_set" );
 	made.title = stock::text ( "Change project setting" );
 	made.description = stock::text ( "Changes one of the open project's settings and writes its .project file; a setting that would make the project unreadable is refused." );
-	made.keywords = stock::text ( "project settings name scene module actions window compiler" );
+	made.keywords = stock::text ( "project settings name scene module actions window compiler tick rate hz simulation speed catch up" );
 	made.run = configuring_project;
 	actions_register ( registry, made, why );
 
@@ -67,7 +73,13 @@ void workshop::configuring_register ( action_registry& registry ) {
 
 bool workshop::configuring_show ( action_context& at, const action_values& given, action_result& out ) {
 
+	const char* page = given.get ( "page" );
+
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::SETTINGS ) );
+
+	if ( at.settings_page && page && page [ 0 ] )
+		*at.settings_page = stock::text ( page ) == "project" ? SETTINGS_PROJECT : SETTINGS_EDITOR;
+
 	out.message = stock::text ( "showing the settings" );
 
 	return true;
@@ -135,6 +147,9 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 		return true;
 
 	}
+
+	if ( play::timing_field ( field ) )
+		return play::timing_set ( changed.time, field, value, why );
 
 	if ( field == "compiler" ) {
 

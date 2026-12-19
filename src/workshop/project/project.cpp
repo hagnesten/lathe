@@ -43,6 +43,8 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	play::timing_write ( made.time, out );
+
 }
 
 bool workshop::project_read ( const char* letters, int32_t size, project& out, stock::text& why ) {
@@ -116,6 +118,18 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 			}
 
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) ) {
+
+			stock::text problem;
+
+			if ( !play::timing_read ( document, line, out.time, problem ) ) {
+
+				why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).get ( ) );
+
+				return false;
+
+			}
+
 		} else {
 
 			fine = false;
@@ -124,7 +138,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 		if ( !fine ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module or actions with a path, window with a width and height, or compiler lathe or clang" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module or actions with a path, window with a width and height, compiler lathe or clang, or simulation settings" ).get ( ) );
 
 			return false;
 

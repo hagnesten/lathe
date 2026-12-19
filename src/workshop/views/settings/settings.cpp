@@ -32,8 +32,10 @@ void workshop::views_settings ( shell& made ) {
 	gui::end ( ui );
 
 	int32_t list = gui::scroller ( ui, "settings rows", made.look.space, made.look.space_small );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ list ].id );
 
 	gui::grow ( ui, list, 1.0f );
+	made.settings_room = before ? before->width : 0.0f;
 
 	if ( made.settings_page == SETTINGS_PROJECT )
 		views_settings_project ( made, wanted );
@@ -48,6 +50,24 @@ void workshop::views_settings ( shell& made ) {
 
 }
 
+float workshop::views_settings_label_width ( const shell& made ) {
+
+	if ( made.settings_room <= 0.0f )
+		return SETTINGS_LABEL_WIDTH;
+
+	return stock::clamp ( made.settings_room * SETTINGS_LABEL_SHARE, SETTINGS_LABEL_LEAST, SETTINGS_LABEL_WIDTH );
+
+}
+
+float workshop::views_settings_control_width ( const shell& made ) {
+
+	if ( made.settings_room <= 0.0f )
+		return SETTINGS_CONTROL_WIDTH;
+
+	return stock::clamp ( made.settings_room - views_settings_label_width ( made ) - made.look.space * 3.0f, SETTINGS_CONTROL_LEAST, SETTINGS_CONTROL_WIDTH );
+
+}
+
 int32_t workshop::views_settings_row ( shell& made, const char* key, const char* name, const char* note ) {
 
 	gui::context& ui = made.ui;
@@ -55,7 +75,7 @@ int32_t workshop::views_settings_row ( shell& made, const char* key, const char*
 	int32_t words = gui::column ( ui, "words", 2.0f );
 
 	gui::align ( ui, row, gui::node_align::CENTER );
-	gui::size ( ui, words, SETTINGS_LABEL_WIDTH, 0.0f );
+	gui::size ( ui, words, views_settings_label_width ( made ), 0.0f );
 	gui::label ( ui, name, gui::tone::TEXT );
 
 	int32_t said = gui::label ( ui, note, gui::tone::TEXT_DIM );
@@ -87,7 +107,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "theme", theme_words [ stock::clamp ( made.theme_mode, 0, 2 ) ], options, picked ) && picked >= 0 && picked < 3 )
 		wanted = stock::text ( stock::writer ( ).add ( "theme_use theme=" ).add ( themes [ picked ] ).get ( ) );
 
-	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
 	views_settings_row ( made, "size row", "Interface size", "Ctrl and the wheel change it too" );
@@ -107,7 +127,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "size", shown.get ( ), options, picked ) && picked >= 0 && picked < 7 )
 		wanted = stock::text ( stock::writer ( ).add ( "zoom_set percent=" ).number ( sizes [ picked ] ).get ( ) );
 
-	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
 	views_settings_row ( made, "rate row", "Frame rate", "How many frames a second the editor draws" );
@@ -122,7 +142,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "rate", pacing_rate_name ( made.frame_cap ).get ( ), options, picked ) && picked >= 0 && picked < PACING_RATES )
 		wanted = stock::text ( stock::writer ( ).add ( "game_frame_rate fps=" ).add ( options [ picked ] ).get ( ) );
 
-	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
 	stock::text hdr_note = display_hdr_said ( made.hdr_facts, made.hdr_known, made.hdr_range, made.hdr_shown );
@@ -156,7 +176,9 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 
 	gui::end ( ui );
 
-	gui::label ( ui, "These are kept in appearance.lines in Lathe's settings folder and apply to every project.", gui::tone::TEXT_DIM );
+	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
+
+	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "These are kept in appearance.lines in Lathe's settings folder and apply to every project." ), most ).get ( ), gui::tone::TEXT_DIM );
 
 }
 
@@ -224,9 +246,23 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "compiler", game.compiler == code::build_compiler::LATHE ? "lathe" : "clang", options, picked ) && picked >= 0 && picked < 2 )
 		wanted = stock::text ( stock::writer ( ).add ( "project_set field=compiler value=" ).add ( options [ picked ] ).get ( ) );
 
-	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
-	gui::keep_start ( ui, gui::label ( ui, stock::text ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( "; paths are from its folder. A new scene or code folder is used the next time the project opens." ).get ( ) ).get ( ), gui::tone::TEXT_DIM ) );
+	stock::writer rate;
+	stock::writer catch_up;
+	stock::writer speed;
+
+	rate.number ( game.time.rate );
+	catch_up.number ( game.time.catch_up );
+	speed.fixed ( game.time.speed, 2 );
+	views_settings_text ( made, "tick rate row", "Tick rate", "Ticks a second, in the editor and shipped", stock::text ( rate.get ( ) ), "tick_rate", false, wanted );
+	views_settings_text ( made, "catch up row", "Catch-up", "Most ticks one late frame runs", stock::text ( catch_up.get ( ) ), "catch_up", false, wanted );
+	views_settings_text ( made, "speed row", "Speed", "Against the clock; 0.5 is slow motion", stock::text ( speed.get ( ) ), "speed", false, wanted );
+
+	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation settings from the next Play." ).get ( ) );
+	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
+
+	gui::label ( ui, gui::floating_wrap ( ui, kept, most ).get ( ), gui::tone::TEXT_DIM );
 
 }

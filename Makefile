@@ -384,6 +384,7 @@ SOURCES = \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
 	src/play/tiling/tiling.cpp \
+	src/play/timing/timing.cpp \
 	src/program/building/building.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
@@ -644,6 +645,7 @@ SOURCES = \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
+	src/tests/timing_tests/timing_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
@@ -1132,6 +1134,7 @@ HEADERS = \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
 	src/play/tiling/tiling.h \
+	src/play/timing/timing.h \
 	src/program/building/building.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
@@ -1405,6 +1408,7 @@ HEADERS = \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
+	src/tests/timing_tests/timing_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
 	src/tests/typing_tests/typing_tests.h \

@@ -67,6 +67,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.actions = asked.actions.empty ( ) ? stock::text ( ) : stock::path_name ( asked.actions );
 	game.width = asked.width;
 	game.height = asked.height;
+	game.time = asked.time;
 
 	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) )
 		return ship_fail ( result, "the scene and action files need plain names: ", asked.scene );

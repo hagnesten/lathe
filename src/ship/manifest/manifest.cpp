@@ -29,6 +29,7 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_integer ( out, game.width );
 	stock::lines_integer ( out, game.height );
 	stock::lines_end ( out );
+	play::timing_write ( game.time, out );
 
 }
 
@@ -99,6 +100,18 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) ) {
+
+			stock::text problem;
+
+			if ( !play::timing_read ( document, line, out.time, problem ) ) {
+
+				why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).get ( ) );
+
+				return false;
+
+			}
+
 		} else {
 
 			fine = false;
@@ -107,7 +120,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module or actions with a file name beside the game, or window with a width and height" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module or actions with a file name beside the game, window with a width and height, or simulation settings" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;

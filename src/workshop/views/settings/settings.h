@@ -4,13 +4,20 @@
 #include "workshop/shell/shell.h"
 
 #define SETTINGS_LABEL_WIDTH 320.0f
+#define SETTINGS_LABEL_LEAST 150.0f
+#define SETTINGS_LABEL_SHARE 0.4f
 #define SETTINGS_CONTROL_WIDTH 320.0f
+#define SETTINGS_CONTROL_LEAST 80.0f
 #define SETTINGS_EDITOR 0
 #define SETTINGS_PROJECT 1
 
 namespace workshop {
 
 	void views_settings ( shell& made );
+
+	float views_settings_label_width ( const shell& made );
+
+	float views_settings_control_width ( const shell& made );
 
 	int32_t views_settings_row ( shell& made, const char* key, const char* name, const char* note );
 

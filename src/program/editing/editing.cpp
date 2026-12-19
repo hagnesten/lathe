@@ -655,6 +655,7 @@ void program::editing_project_reload ( doing_state& state ) {
 	state.opened.width = fresh.width;
 	state.opened.height = fresh.height;
 	state.opened.compiler = fresh.compiler;
+	state.opened.time = fresh.time;
 
 }
 
@@ -1637,19 +1638,20 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( made.play.playing && !made.play.paused ) {
 
-			waiting += now - previous;
-
+			int64_t interval = play::timing_interval ( made.play.time );
 			int32_t steps = 0;
 
-			while ( waiting >= EDITING_TICK && steps < EDITING_CATCH_UP ) {
+			waiting += now - previous;
+
+			while ( waiting >= interval && steps < made.play.time.catch_up ) {
 
 				workshop::shell_play_ticks ( made, 1 );
-				waiting -= EDITING_TICK;
+				waiting -= interval;
 				steps++;
 
 			}
 
-			if ( waiting >= EDITING_TICK )
+			if ( waiting >= interval )
 				waiting = 0;
 
 		} else {

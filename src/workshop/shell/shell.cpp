@@ -94,6 +94,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.references = &made.references;
 	at.references_name = &made.references_name;
 	at.check_off = &made.check_off;
+	at.settings_page = &made.settings_page;
 	at.project_changed = &made.project_changed;
 	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
