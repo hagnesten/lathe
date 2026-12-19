@@ -533,6 +533,7 @@ SOURCES = \
 	src/tests/conformance_tests/conformance_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
+	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
@@ -1315,6 +1316,7 @@ HEADERS = \
 	src/tests/conformance_tests/conformance_tests.h \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
+	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \

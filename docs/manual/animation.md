@@ -325,6 +325,8 @@ A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`
 
 When the game draws between two ticks ([simulation.md](simulation.md)), each character is drawn in the pose between `before` and `pose` by how far the frame is from the last tick to the next, every joint's place and size blended in a line and its turn by normalized linear interpolation, so characters move smoothly at any frame rate.
 
+On this machine (a desktop processor, one thread), 200 characters of 60 joints, each blending a walk and a run in a blend space under an additive aim layer with root motion, and each then turned into the 60 joint matrices the graphics card bends the mesh with, take 2.8 ms a tick in a release build, 3.9 ms while another build runs beside it; the test that measures it allows 5 ms.
+
 Without a machine the animator plays `clip` like the 2D one: game code fades by setting `next`, and `next_time` and `faded` to 0; when the fade is done `next` becomes `clip`. Clips are found by name in the model's file and packed when it is first loaded.
 
 Game code sets a machine's parameters by name, through the SDK:

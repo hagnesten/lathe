@@ -501,6 +501,7 @@
     <ClCompile Include="src\tests\conformance_tests\conformance_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
+    <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
@@ -1269,6 +1270,7 @@
     <ClInclude Include="src\tests\conformance_tests\conformance_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
+    <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
