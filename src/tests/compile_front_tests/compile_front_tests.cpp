@@ -464,9 +464,9 @@ void tests::translate_lowers_a_function_to_ir ( check& report ) {
 
 	report.expect ( front_translate ( letters, *unit, problems ), front_first_problem ( problems ).get ( ) );
 
-	int32_t add = code::ir_symbol_find ( unit->module, "add(int,int)", 12 );
-	int32_t half = code::ir_symbol_find ( unit->module, "half(float)", 11 );
-	int32_t folded = code::ir_symbol_find ( unit->module, "folded()", 8 );
+	int32_t add = code::ir_symbol_find_shown ( unit->module, "add(int,int)", 12 );
+	int32_t half = code::ir_symbol_find_shown ( unit->module, "half(float)", 11 );
+	int32_t folded = code::ir_symbol_find_shown ( unit->module, "folded()", 8 );
 
 	if ( !report.expect ( add >= 0 && half >= 0 && folded >= 0, "the functions get symbols named by their signature" ) ) {
 

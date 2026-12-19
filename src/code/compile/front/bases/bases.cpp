@@ -1,6 +1,7 @@
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
+#include "code/compile/front/mangle/mangle.h"
 
 void code::bases_collect ( translation& t, int32_t record_index ) {
 
@@ -109,13 +110,16 @@ int32_t code::bases_vbtable ( translation& t, int32_t record_index, int32_t k ) 
 		return t.records [ record_index ].vbptr_symbols [ k ];
 
 	stock::writer name;
+	stock::writer shown;
 	int64_t location = t.records [ record_index ].vbptr_offsets [ k ];
 	int32_t holder = t.records [ record_index ].vbptr_classes [ k ];
 	const stock::list < int32_t > order = t.records [ holder ].vbtable_order;
 	stock::list < int64_t > entries;
+	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
 
-	scopes_write_type ( t, t.records [ record_index ].type, name );
-	name.add ( "::(vbtable at " ).number ( location ).letter ( ')' );
+	scopes_write_type ( t, t.records [ record_index ].type, shown );
+	shown.add ( "::(vbtable at " ).number ( location ).letter ( ')' );
+	mangle_table ( t, record_index, holder, '7', name );
 	entries.push ( -t.records [ holder ].vbptr );
 
 	for ( int32_t one : order )
@@ -123,13 +127,18 @@ int32_t code::bases_vbtable ( translation& t, int32_t record_index, int32_t k ) 
 
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
-	if ( symbol < 0 )
+	if ( symbol < 0 ) {
+
 		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+		t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+
+	}
 
 	ir_symbol& made = t.module.symbols [ symbol ];
 
 	made.defined = true;
-	made.shared = true;
+	made.shared = !internal;
+	made.local = internal;
 	made.align = BASES_ENTRY;
 	made.size = entries.count ( ) * BASES_ENTRY;
 	made.bytes.fill ( entries.count ( ) * BASES_ENTRY, 0 );

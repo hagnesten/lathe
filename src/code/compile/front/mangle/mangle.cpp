@@ -1,0 +1,711 @@
+#include "code/compile/front/mangle/mangle.h"
+
+void code::mangle_number ( int64_t value, stock::writer& out ) {
+
+	uint64_t magnitude = value < 0 ? 0 - static_cast < uint64_t > ( value ) : static_cast < uint64_t > ( value );
+	char digits [ 16 ];
+	int32_t count = 0;
+
+	if ( value < 0 )
+		out.letter ( '?' );
+
+	if ( magnitude >= 1 && magnitude <= 10 ) {
+
+		out.letter ( static_cast < char > ( '0' + magnitude - 1 ) );
+
+		return;
+
+	}
+
+	for ( ; magnitude > 0; magnitude >>= 4 )
+		digits [ count++ ] = static_cast < char > ( 'A' + ( magnitude & 15 ) );
+
+	if ( count == 0 )
+		out.letter ( 'A' );
+
+	for ( int32_t i = count - 1; i >= 0; i-- )
+		out.letter ( digits [ i ] );
+
+	out.letter ( '@' );
+
+}
+
+void code::mangle_piece ( mangle_state& state, const char* letters, int32_t size, stock::writer& out ) {
+
+	stock::text one ( letters, size );
+
+	for ( int32_t i = 0; i < state.names.count ( ); i++ ) {
+
+		if ( state.names [ i ] == one ) {
+
+			out.letter ( static_cast < char > ( '0' + i ) );
+
+			return;
+
+		}
+
+	}
+
+	if ( state.names.count ( ) < MANGLE_MOST_BACK )
+		state.names.push ( one );
+
+	out.add ( letters, size ).letter ( '@' );
+
+}
+
+bool code::mangle_operator ( const translation& t, int32_t name, stock::writer& out ) {
+
+	const mangle_operator_code codes [ 46 ] = {
+		{ "operator new", "?2" }, { "operator delete", "?3" }, { "operator=", "?4" }, { "operator>>", "?5" }, { "operator<<", "?6" }, { "operator!", "?7" },
+		{ "operator==", "?8" }, { "operator!=", "?9" }, { "operator[]", "?A" }, { "operator->", "?C" }, { "operator*", "?D" }, { "operator++", "?E" },
+		{ "operator--", "?F" }, { "operator-", "?G" }, { "operator+", "?H" }, { "operator&", "?I" }, { "operator->*", "?J" }, { "operator/", "?K" },
+		{ "operator%", "?L" }, { "operator<", "?M" }, { "operator<=", "?N" }, { "operator>", "?O" }, { "operator>=", "?P" }, { "operator,", "?Q" },
+		{ "operator()", "?R" }, { "operator~", "?S" }, { "operator^", "?T" }, { "operator|", "?U" }, { "operator&&", "?V" }, { "operator||", "?W" },
+		{ "operator*=", "?X" }, { "operator+=", "?Y" }, { "operator-=", "?Z" }, { "operator/=", "?_0" }, { "operator%=", "?_1" }, { "operator>>=", "?_2" },
+		{ "operator<<=", "?_3" }, { "operator&=", "?_4" }, { "operator|=", "?_5" }, { "operator^=", "?_6" }, { "operator new[]", "?_U" }, { "operator delete[]", "?_V" },
+		{ "operator<=>", "?__M" }, { "operator co_await", "?__L" }, { "operator\"\"", "?__K" }, { "operator ", "?B" }
+	};
+
+	if ( name < 0 )
+		return false;
+
+	const char* letters = names_letters ( t.names, name );
+	stock::text spelled ( letters, names_size ( t.names, name ) );
+
+	if ( !spelled.starts ( "operator" ) )
+		return false;
+
+	for ( const mangle_operator_code& one : codes ) {
+
+		if ( spelled == one.name ) {
+
+			out.add ( one.code );
+
+			return true;
+
+		}
+
+	}
+
+	if ( spelled.starts ( "operator " ) ) {
+
+		out.add ( "?B" );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void code::mangle_scope ( translation& t, mangle_state& state, int32_t scope, stock::writer& out ) {
+
+	for ( int32_t walk = scope; walk > ENTITIES_GLOBAL_SCOPE; walk = t.scopes [ walk ].parent ) {
+
+		const code::scope one = t.scopes [ walk ];
+
+		if ( one.kind == scope_kind::RECORD && one.entity >= 0 ) {
+
+			mangle_record_name ( t, state, one.entity, out );
+
+		} else if ( one.kind == scope_kind::NAMESPACE && one.name >= 0 ) {
+
+			mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
+
+		} else if ( one.kind == scope_kind::NAMESPACE ) {
+
+			mangle_piece ( state, "?A0x4c617468", 12, out );
+
+		} else if ( one.kind == scope_kind::PARAMETERS || one.kind == scope_kind::BLOCK ) {
+
+			stock::writer local;
+
+			local.add ( "?local" ).number ( walk );
+			mangle_piece ( state, local.get ( ), local.size ( ), out );
+
+		}
+
+	}
+
+	out.letter ( '@' );
+
+}
+
+void code::mangle_record_name ( translation& t, mangle_state& state, int32_t record_index, stock::writer& out ) {
+
+	const record& one = t.records [ record_index ];
+
+	if ( one.template_index >= 0 && one.name >= 0 ) {
+
+		stock::writer id;
+
+		mangle_template_id ( t, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, id );
+		mangle_piece ( state, id.get ( ), id.size ( ), out );
+
+		return;
+
+	}
+
+	if ( one.is_lambda || one.name < 0 ) {
+
+		stock::writer made;
+
+		made.add ( one.is_lambda ? "<lambda_" : "<unnamed-type-" ).number ( record_index ).letter ( '>' );
+		mangle_piece ( state, made.get ( ), made.size ( ), out );
+
+		return;
+
+	}
+
+	mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
+
+}
+
+void code::mangle_template_id ( translation& t, int32_t name, const template_argument* arguments, int32_t count, stock::writer& out ) {
+
+	mangle_state fresh;
+	stock::list < template_argument > given;
+
+	given.add ( arguments, count );
+	out.add ( "?$" );
+	mangle_piece ( fresh, names_letters ( t.names, name ), names_size ( t.names, name ), out );
+
+	for ( const template_argument& one : given )
+		mangle_argument ( t, fresh, one, out );
+
+}
+
+void code::mangle_argument ( translation& t, mangle_state& state, const template_argument& argument, stock::writer& out ) {
+
+	if ( argument.kind == argument_kind::TYPE ) {
+
+		const type_entry& one = types_at ( t.types, argument.type );
+
+		if ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) {
+
+			out.add ( "$$C" );
+			mangle_qualifiers ( one.qualifiers, out );
+
+		}
+
+		mangle_type ( t, state, argument.type, out );
+
+		return;
+
+	}
+
+	if ( argument.kind == argument_kind::VALUE || argument.kind == argument_kind::VALUE_PARAM ) {
+
+		out.add ( "$0" );
+		mangle_number ( argument.value, out );
+
+		return;
+
+	}
+
+	if ( argument.kind == argument_kind::PACK ) {
+
+		stock::list < template_argument > inner;
+
+		inner.add ( t.types.arguments.data ( ) + argument.first, argument.count );
+
+		if ( inner.empty ( ) )
+			out.add ( "$S" );
+
+		for ( const template_argument& one : inner )
+			mangle_argument ( t, state, one, out );
+
+		return;
+
+	}
+
+	int32_t chosen = static_cast < int32_t > ( argument.value );
+
+	out.add ( "$$Y" );
+
+	if ( chosen >= 0 && chosen < t.templates.count ( ) && t.templates [ chosen ].name >= 0 ) {
+
+		mangle_piece ( state, names_letters ( t.names, t.templates [ chosen ].name ), names_size ( t.names, t.templates [ chosen ].name ), out );
+		mangle_scope ( t, state, t.templates [ chosen ].scope, out );
+
+	} else {
+
+		out.letter ( '@' );
+
+	}
+
+}
+
+void code::mangle_qualifiers ( uint8_t qualifiers, stock::writer& out ) {
+
+	bool is_const = ( qualifiers & TYPES_CONST ) != 0;
+	bool is_volatile = ( qualifiers & TYPES_VOLATILE ) != 0;
+
+	out.letter ( is_const && is_volatile ? 'D' : is_volatile ? 'C' : is_const ? 'B' : 'A' );
+
+}
+
+void code::mangle_pointee ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::FUNCTION ) {
+
+		out.letter ( '6' );
+		mangle_function_type ( t, state, type, false, out );
+
+		return;
+
+	}
+
+	out.letter ( 'E' );
+	mangle_qualifiers ( one.qualifiers, out );
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		stock::list < int64_t > lengths;
+		int32_t element = type;
+
+		while ( types_kind ( t.types, element ) == type_kind::ARRAY ) {
+
+			lengths.push ( types_at ( t.types, element ).length );
+			element = types_at ( t.types, element ).base;
+
+		}
+
+		out.letter ( 'Y' );
+		mangle_number ( lengths.count ( ), out );
+
+		for ( int64_t length : lengths )
+			mangle_number ( length, out );
+
+		if ( types_at ( t.types, element ).qualifiers != 0 ) {
+
+			out.add ( "$$C" );
+			mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
+
+		}
+
+		mangle_type ( t, state, element, out );
+
+		return;
+
+	}
+
+	mangle_type ( t, state, type, out );
+
+}
+
+void code::mangle_type ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	switch ( one.kind ) {
+
+		case type_kind::VOID: out.letter ( 'X' ); return;
+		case type_kind::BOOL: out.add ( "_N" ); return;
+		case type_kind::CHAR: out.letter ( 'D' ); return;
+		case type_kind::SCHAR: out.letter ( 'C' ); return;
+		case type_kind::UCHAR: out.letter ( 'E' ); return;
+		case type_kind::WCHAR: out.add ( "_W" ); return;
+		case type_kind::CHAR8: out.add ( "_Q" ); return;
+		case type_kind::CHAR16: out.add ( "_S" ); return;
+		case type_kind::CHAR32: out.add ( "_U" ); return;
+		case type_kind::SHORT: out.letter ( 'F' ); return;
+		case type_kind::USHORT: out.letter ( 'G' ); return;
+		case type_kind::INT: out.letter ( 'H' ); return;
+		case type_kind::UINT: out.letter ( 'I' ); return;
+		case type_kind::LONG: out.letter ( 'J' ); return;
+		case type_kind::ULONG: out.letter ( 'K' ); return;
+		case type_kind::LLONG: out.add ( "_J" ); return;
+		case type_kind::ULLONG: out.add ( "_K" ); return;
+		case type_kind::FLOAT: out.letter ( 'M' ); return;
+		case type_kind::DOUBLE: out.letter ( 'N' ); return;
+		case type_kind::LDOUBLE: out.letter ( 'O' ); return;
+		case type_kind::NULLPTR: out.add ( "$$T" ); return;
+
+		case type_kind::POINTER: {
+
+			bool is_const = ( one.qualifiers & TYPES_CONST ) != 0;
+			bool is_volatile = ( one.qualifiers & TYPES_VOLATILE ) != 0;
+
+			out.letter ( is_const && is_volatile ? 'S' : is_volatile ? 'R' : is_const ? 'Q' : 'P' );
+			mangle_pointee ( t, state, one.base, out );
+
+			return;
+
+		}
+
+		case type_kind::REFERENCE:
+
+			out.letter ( 'A' );
+			mangle_pointee ( t, state, one.base, out );
+
+			return;
+
+		case type_kind::RVALUE:
+
+			out.add ( "$$Q" );
+			mangle_pointee ( t, state, one.base, out );
+
+			return;
+
+		case type_kind::RECORD: {
+
+			const record& holder = t.records [ one.entity ];
+			int32_t scope = holder.scope;
+
+			out.letter ( holder.is_union ? 'T' : holder.is_class ? 'V' : 'U' );
+			mangle_record_name ( t, state, one.entity, out );
+			mangle_scope ( t, state, scope, out );
+
+			return;
+
+		}
+
+		case type_kind::ENUM: {
+
+			const enumeration& holder = t.enums [ one.entity ];
+			int32_t scope = holder.scope;
+
+			out.add ( "W4" );
+
+			if ( holder.name >= 0 ) {
+
+				mangle_piece ( state, names_letters ( t.names, holder.name ), names_size ( t.names, holder.name ), out );
+
+			} else {
+
+				stock::writer made;
+
+				made.add ( "<unnamed-enum-" ).number ( one.entity ).letter ( '>' );
+				mangle_piece ( state, made.get ( ), made.size ( ), out );
+
+			}
+
+			mangle_scope ( t, state, scope, out );
+
+			return;
+
+		}
+
+		case type_kind::FUNCTION:
+
+			out.letter ( '6' );
+			mangle_function_type ( t, state, type, false, out );
+
+			return;
+
+		case type_kind::ARRAY:
+
+			out.letter ( 'P' );
+			mangle_pointee ( t, state, one.base, out );
+
+			return;
+
+		default:
+
+			out.letter ( 'X' );
+
+			return;
+
+	}
+
+}
+
+void code::mangle_function_type ( translation& t, mangle_state& state, int32_t function_type, bool structor, stock::writer& out ) {
+
+	const type_entry type = types_at ( t.types, function_type );
+	stock::list < int32_t > parameters;
+
+	parameters.add ( t.types.lists.data ( ) + type.first, type.count );
+	out.letter ( 'A' );
+
+	if ( structor )
+		out.letter ( '@' );
+	else
+		mangle_result ( t, state, type.base, out );
+
+	if ( parameters.empty ( ) && !type.variadic ) {
+
+		out.letter ( 'X' );
+
+	} else {
+
+		for ( int32_t one : parameters )
+			mangle_parameter ( t, state, one, out );
+
+		out.letter ( type.variadic ? 'Z' : '@' );
+
+	}
+
+	out.letter ( 'Z' );
+
+}
+
+void code::mangle_parameter ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+
+	int32_t key = types_unqualified ( t.types, type );
+
+	for ( int32_t i = 0; i < state.types.count ( ); i++ ) {
+
+		if ( state.types [ i ] == key ) {
+
+			out.letter ( static_cast < char > ( '0' + i ) );
+
+			return;
+
+		}
+
+	}
+
+	stock::writer encoded;
+
+	mangle_type ( t, state, type, encoded );
+
+	if ( encoded.size ( ) > 1 && state.types.count ( ) < MANGLE_MOST_BACK )
+		state.types.push ( key );
+
+	out.add ( encoded.get ( ), encoded.size ( ) );
+
+}
+
+void code::mangle_result ( translation& t, mangle_state& state, int32_t type, stock::writer& out ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM || ( one.qualifiers != 0 && one.kind != type_kind::POINTER ) ) {
+
+		out.letter ( '?' );
+		mangle_qualifiers ( one.qualifiers, out );
+
+	}
+
+	mangle_type ( t, state, type, out );
+
+}
+
+void code::mangle_access ( uint8_t access, bool is_static, bool is_virtual, stock::writer& out ) {
+
+	if ( is_static )
+		out.letter ( access == ENTITIES_PRIVATE ? 'C' : access == ENTITIES_PROTECTED ? 'K' : 'S' );
+	else if ( is_virtual )
+		out.letter ( access == ENTITIES_PRIVATE ? 'E' : access == ENTITIES_PROTECTED ? 'M' : 'U' );
+	else
+		out.letter ( access == ENTITIES_PRIVATE ? 'A' : access == ENTITIES_PROTECTED ? 'I' : 'Q' );
+
+}
+
+bool code::mangle_plain ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+	const char* plain [ 6 ] = { "main", "wmain", "WinMain", "wWinMain", "DllMain", "DllEntryPoint" };
+
+	if ( one.record >= 0 || one.made != function_made::WRITTEN )
+		return false;
+
+	if ( one.flags & FUNCTION_EXTERN_C )
+		return true;
+
+	if ( one.scope != ENTITIES_GLOBAL_SCOPE || one.name < 0 )
+		return false;
+
+	for ( const char* name : plain )
+		if ( stock::equal ( names_letters ( t.names, one.name ), name ) )
+			return true;
+
+	return false;
+
+}
+
+void code::mangle_function_name ( translation& t, mangle_state& state, int32_t function_index, stock::writer& out ) {
+
+	const function one = t.functions [ function_index ];
+	int32_t scope = one.record >= 0 ? t.records [ one.record ].members : one.scope;
+
+	if ( one.made == function_made::DELETING ) {
+
+		out.add ( "?_E" );
+
+	} else if ( one.flags & FUNCTION_CONSTRUCTOR ) {
+
+		out.add ( "?0" );
+
+	} else if ( one.flags & FUNCTION_DESTRUCTOR ) {
+
+		out.add ( "?1" );
+
+	} else if ( one.template_index >= 0 && one.template_index < t.templates.count ( ) && t.templates [ one.template_index ].is_function && one.name >= 0 ) {
+
+		mangle_template_id ( t, one.name, t.types.arguments.data ( ) + one.arguments_first, one.arguments_count, out );
+		out.letter ( '@' );
+
+	} else if ( !mangle_operator ( t, one.name, out ) ) {
+
+		if ( one.name >= 0 )
+			mangle_piece ( state, names_letters ( t.names, one.name ), names_size ( t.names, one.name ), out );
+		else
+			mangle_piece ( state, "<unnamed>", 9, out );
+
+	}
+
+	mangle_scope ( t, state, scope, out );
+
+}
+
+void code::mangle_function ( translation& t, int32_t function_index, stock::writer& out ) {
+
+	const function one = t.functions [ function_index ];
+	mangle_state state;
+	bool structor = one.made == function_made::WRITTEN && ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) != 0;
+
+	out.letter ( '?' );
+	mangle_function_name ( t, state, function_index, out );
+
+	if ( one.record >= 0 ) {
+
+		bool is_static = ( one.flags & FUNCTION_STATIC ) != 0;
+
+		mangle_access ( one.access, is_static, ( one.flags & FUNCTION_VIRTUAL ) != 0 || one.made == function_made::DELETING, out );
+
+		if ( !is_static ) {
+
+			out.letter ( 'E' );
+			out.letter ( ( one.flags & FUNCTION_CONST ) ? 'B' : 'A' );
+
+		}
+
+	} else {
+
+		out.letter ( 'Y' );
+
+	}
+
+	mangle_function_type ( t, state, one.type, structor, out );
+
+}
+
+void code::mangle_thunk ( translation& t, int32_t function_index, int64_t adjust, stock::writer& out ) {
+
+	const function one = t.functions [ function_index ];
+	mangle_state state;
+	bool structor = one.made == function_made::WRITTEN && ( one.flags & ( FUNCTION_CONSTRUCTOR | FUNCTION_DESTRUCTOR ) ) != 0;
+
+	out.letter ( '?' );
+	mangle_function_name ( t, state, function_index, out );
+	out.letter ( one.access == ENTITIES_PRIVATE ? 'G' : one.access == ENTITIES_PROTECTED ? 'O' : 'W' );
+	mangle_number ( adjust, out );
+	out.letter ( 'E' );
+	out.letter ( ( one.flags & FUNCTION_CONST ) ? 'B' : 'A' );
+	mangle_function_type ( t, state, one.type, structor, out );
+
+}
+
+void code::mangle_variable ( translation& t, int32_t name, int32_t scope, int32_t type, bool member, uint8_t access, stock::writer& out ) {
+
+	mangle_state state;
+	const type_entry one = types_at ( t.types, type );
+
+	out.letter ( '?' );
+	mangle_piece ( state, names_letters ( t.names, name ), names_size ( t.names, name ), out );
+	mangle_scope ( t, state, scope, out );
+
+	if ( member )
+		out.letter ( access == ENTITIES_PRIVATE ? '0' : access == ENTITIES_PROTECTED ? '1' : '2' );
+	else
+		out.letter ( '3' );
+
+	if ( one.kind == type_kind::POINTER || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE ) {
+
+		mangle_type ( t, state, type, out );
+		out.letter ( 'E' );
+		mangle_qualifiers ( types_at ( t.types, one.base ).qualifiers, out );
+
+		return;
+
+	}
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		stock::list < int64_t > lengths;
+		int32_t element = one.base;
+
+		while ( types_kind ( t.types, element ) == type_kind::ARRAY ) {
+
+			lengths.push ( types_at ( t.types, element ).length );
+			element = types_at ( t.types, element ).base;
+
+		}
+
+		out.letter ( 'P' );
+		mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
+
+		if ( !lengths.empty ( ) ) {
+
+			out.letter ( 'Y' );
+			mangle_number ( lengths.count ( ), out );
+
+			for ( int64_t length : lengths )
+				mangle_number ( length, out );
+
+		}
+
+		mangle_type ( t, state, types_unqualified ( t.types, element ), out );
+		mangle_qualifiers ( types_at ( t.types, element ).qualifiers, out );
+
+		return;
+
+	}
+
+	mangle_type ( t, state, type, out );
+	mangle_qualifiers ( one.qualifiers, out );
+
+}
+
+void code::mangle_variable_template ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t type, stock::writer& out ) {
+
+	mangle_state state;
+	stock::writer id;
+	const type_entry one = types_at ( t.types, type );
+
+	mangle_template_id ( t, t.templates [ template_index ].name, arguments, count, id );
+	out.letter ( '?' );
+	mangle_piece ( state, id.get ( ), id.size ( ), out );
+	mangle_scope ( t, state, t.templates [ template_index ].scope, out );
+	out.letter ( t.templates [ template_index ].record >= 0 ? '2' : '3' );
+	mangle_type ( t, state, type, out );
+
+	if ( one.kind == type_kind::POINTER || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE ) {
+
+		out.letter ( 'E' );
+		mangle_qualifiers ( types_at ( t.types, one.base ).qualifiers, out );
+
+		return;
+
+	}
+
+	mangle_qualifiers ( one.qualifiers, out );
+
+}
+
+void code::mangle_table ( translation& t, int32_t record_index, int32_t holder, char kind, stock::writer& out ) {
+
+	mangle_state state;
+
+	out.add ( kind == '6' ? "??_7" : "??_8" );
+	mangle_record_name ( t, state, record_index, out );
+	mangle_scope ( t, state, t.records [ record_index ].scope, out );
+	out.letter ( kind );
+	out.letter ( 'B' );
+
+	if ( holder >= 0 && holder != record_index ) {
+
+		mangle_record_name ( t, state, holder, out );
+		mangle_scope ( t, state, t.records [ holder ].scope, out );
+
+	}
+
+	out.letter ( '@' );
+
+}

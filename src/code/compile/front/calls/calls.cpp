@@ -13,6 +13,7 @@
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/mangle/mangle.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -698,20 +699,33 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 		return t.records [ record_index ].vtable;
 
 	stock::writer name;
+	stock::writer shown;
 
-	scopes_write_type ( t, t.records [ record_index ].type, name );
-	name.add ( "::(vtable)" );
+	int32_t introducer = record_index;
+
+	while ( t.records [ introducer ].primary >= 0 )
+		introducer = t.records [ introducer ].bases [ t.records [ introducer ].primary ];
+
+	scopes_write_type ( t, t.records [ record_index ].type, shown );
+	shown.add ( "::(vtable)" );
+	mangle_table ( t, record_index, t.records [ record_index ].table_offsets.empty ( ) ? -1 : introducer, '6', name );
 
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
-	if ( symbol < 0 )
+	if ( symbol < 0 ) {
+
 		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+		t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+
+	}
 
 	stock::list < int32_t > slots = t.records [ record_index ].slots;
+	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
 
 	t.records [ record_index ].vtable = symbol;
 	t.module.symbols [ symbol ].defined = true;
-	t.module.symbols [ symbol ].shared = true;
+	t.module.symbols [ symbol ].shared = !internal;
+	t.module.symbols [ symbol ].local = internal;
 	t.module.symbols [ symbol ].align = 8;
 	t.module.symbols [ symbol ].size = slots.count ( ) * 8;
 	t.module.symbols [ symbol ].bytes.fill ( slots.count ( ) * 8, 0 );
@@ -1054,6 +1068,38 @@ void code::calls_mangle ( translation& t, int32_t function_index, stock::writer&
 
 }
 
+void code::calls_link_name ( translation& t, int32_t function_index, stock::writer& out ) {
+
+	const function& one = t.functions [ function_index ];
+
+	if ( mangle_plain ( t, function_index ) ) {
+
+		out.add ( names_letters ( t.names, one.name ) );
+
+		return;
+
+	}
+
+	if ( ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) || one.made == function_made::STATIC_DESTROY ) {
+
+		calls_mangle ( t, function_index, out );
+
+		return;
+
+	}
+
+	if ( one.made == function_made::THUNK ) {
+
+		mangle_thunk ( t, one.target, one.adjust, out );
+
+		return;
+
+	}
+
+	mangle_function ( t, function_index, out );
+
+}
+
 int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 
 	if ( t.functions [ function_index ].symbol >= 0 ) {
@@ -1066,18 +1112,25 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 	}
 
 	stock::writer name;
+	stock::writer shown;
 
-	calls_mangle ( t, function_index, name );
+	calls_mangle ( t, function_index, shown );
+	calls_link_name ( t, function_index, name );
 
 	const function& one = t.functions [ function_index ];
 	int32_t symbol = ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) ? -1 : ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
 	if ( symbol < 0 ) {
 
-		if ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) )
-			name.add ( "@" ).number ( t.strings++ );
+		if ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) {
+
+			name.add ( "@" ).number ( t.strings );
+			shown.add ( "@" ).number ( t.strings++ );
+
+		}
 
 		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::FUNCTION );
+		t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
 
 	}
 

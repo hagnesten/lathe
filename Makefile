@@ -71,6 +71,7 @@ SOURCES = \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/literals/literals.cpp \
 	src/code/compile/front/lower/lower.cpp \
+	src/code/compile/front/mangle/mangle.cpp \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
@@ -716,6 +717,7 @@ HEADERS = \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/literals/literals.h \
 	src/code/compile/front/lower/lower.h \
+	src/code/compile/front/mangle/mangle.h \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \

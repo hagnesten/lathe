@@ -558,7 +558,7 @@ void tests::generated_code_keeps_floats_and_saved_registers_across_calls ( check
 
 		for ( const code::generated_function& one : program.made.functions ) {
 
-			if ( program.unit->module.symbols [ one.symbol ].name != "copies(const block&,int)" )
+			if ( program.unit->module.symbols [ one.symbol ].shown != "copies(const block&,int)" )
 				continue;
 
 			bool rsi = false;
@@ -606,7 +606,7 @@ void tests::generated_code_guards_stack_arrays ( check& report ) {
 			for ( const code::assembled_relocation& moved : one.code.relocations )
 				uses = uses || moved.symbol == cookie;
 
-			if ( program.unit->module.symbols [ one.symbol ].name == "array_sum(int)" )
+			if ( program.unit->module.symbols [ one.symbol ].shown == "array_sum(int)" )
 				guarded = uses;
 			else
 				plain_guarded = plain_guarded || uses;

@@ -65,6 +65,7 @@
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
     <ClCompile Include="src\code\compile\front\literals\literals.cpp" />
     <ClCompile Include="src\code\compile\front\lower\lower.cpp" />
+    <ClCompile Include="src\code\compile\front\mangle\mangle.cpp" />
     <ClCompile Include="src\code\compile\front\names\names.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
@@ -687,6 +688,7 @@
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\literals\literals.h" />
     <ClInclude Include="src\code\compile\front\lower\lower.h" />
+    <ClInclude Include="src\code\compile\front\mangle\mangle.h" />
     <ClInclude Include="src\code\compile\front\names\names.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />

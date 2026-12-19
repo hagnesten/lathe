@@ -250,7 +250,7 @@ void tests::archives_read_members_and_import_entries ( check& report ) {
 
 	if ( report.expect ( code::archive_read ( copy, "plain.lib", read, why ), why.get ( ) ) ) {
 
-		const int32_t* value = read.symbols.find ( stock::text ( "thing_value()" ) );
+		const int32_t* value = read.symbols.find ( stock::text ( "?thing_value@@YAHXZ" ) );
 
 		report.expect ( value && *value == 1 && read.symbols.has ( stock::text ( "__imp_Thing" ) ), "without an index, the members themselves are read for their symbols" );
 
@@ -594,6 +594,103 @@ void tests::link_reads_clang_objects_and_lld_reads_ours ( check& report ) {
 
 }
 
+void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
+
+	if ( !link_windows ( report ) )
+		return;
+
+	code::toolset tools;
+
+	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "clang and lld are not installed" );
+
+		return;
+
+	}
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-names", root ) == os::file_error::NONE, "a temporary folder" ) )
+		return;
+
+	const char* shared =
+		"struct pair_t { int a; int b; int sum ( ) const; };\n"
+		"struct counter_t { virtual int step ( int x ); int base = 1; };\n"
+		"namespace geo { int area ( const pair_t& p ); }\n"
+		"int lathe_twice ( int x );\n"
+		"extern int total_seen;\n";
+	stock::writer theirs;
+	stock::writer ours;
+
+	theirs.add ( shared );
+	theirs.add ( "int pair_t::sum ( ) const { return a + b; }\n" );
+	theirs.add ( "int counter_t::step ( int x ) { total_seen += x; return x + base; }\n" );
+	theirs.add ( "int lathe_run ( int k );\n" );
+	theirs.add ( "extern \"C\" __declspec ( dllexport ) int mixed_run ( int k ) { pair_t p { k, 2 }; return lathe_twice ( p.sum ( ) ) + geo::area ( p ) + lathe_run ( k ) * 1000; }\n" );
+	ours.add ( shared );
+	ours.add ( "int total_seen = 0;\n" );
+	ours.add ( "int lathe_twice ( int x ) { return x * 2; }\n" );
+	ours.add ( "namespace geo { int area ( const pair_t& p ) { return p.a * p.b + p.sum ( ); } }\n" );
+	ours.add ( "int lathe_run ( int k ) { counter_t c; counter_t* p = &c; int s = p->step ( k ); return s + total_seen; }\n" );
+
+	stock::text source_path = stock::path_join ( root, "theirs.cpp" );
+	stock::text object_path = stock::path_join ( root, "theirs.obj" );
+	stock::text ours_path = stock::path_join ( root, "ours.obj" );
+	os::process clang;
+	os::spawn_settings settings;
+	const char* arguments [ 9 ] = { "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-ffreestanding", "-fno-exceptions", "-fno-rtti", "-fno-stack-protector", "-nostdinc", "-o" };
+	code::coff_object made;
+
+	os::file_replace ( source_path, theirs.get ( ), theirs.size ( ) );
+	settings.program = tools.clang;
+
+	for ( const char* one : arguments )
+		settings.arguments.push ( stock::text ( one ) );
+
+	settings.arguments.push ( object_path );
+	settings.arguments.push ( source_path );
+
+	if ( report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", made, report ) ) {
+
+		stock::list < uint8_t > bytes;
+		stock::list < stock::text > paths;
+		code::link_options options;
+		code::problems problems;
+		stock::list < uint8_t > image;
+
+		code::coff_write ( made, bytes );
+		link_write ( ours_path, bytes );
+		paths.push ( object_path );
+		paths.push ( ours_path );
+		options.output = stock::text ( "mixed.dll" );
+
+		if ( report.expect ( code::link_files ( paths, options, image, problems ), link_problems_text ( problems ).get ( ) ) ) {
+
+			stock::text path = stock::path_join ( root, "mixed.dll" );
+
+			link_write ( path, image );
+
+			void* library = os::library_open ( path.get ( ) );
+
+			if ( report.expect ( library != nullptr, "a DLL linked from clang's C++ object and Lathe's loads" ) ) {
+
+				using one = int32_t ( * ) ( int32_t );
+				one run = reinterpret_cast < one > ( os::library_find ( library, "mixed_run" ) );
+
+				report.expect ( run && run ( 5 ) == 11031, "clang's code calls Lathe's functions in namespaces and by reference, Lathe's calls clang's member and virtual functions, and both share a global, all by their MSVC names" );
+				os::library_close ( library );
+
+			}
+
+		}
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::link_reports_missing_and_doubled_symbols ( check& report ) {
 
 	stock::list < code::coff_object > objects;
@@ -609,8 +706,8 @@ void tests::link_reports_missing_and_doubled_symbols ( check& report ) {
 	stock::list < uint8_t > image;
 
 	report.expect ( !code::link_image ( objects, options, image, problems ), "the link fails" );
-	report.expect ( problems.has ( "f() is defined in both a.cpp and b.cpp" ), link_problems_text ( problems ).get ( ) );
-	report.expect ( problems.has ( "undefined symbol h(), used by a.cpp" ), link_problems_text ( problems ).get ( ) );
+	report.expect ( problems.has ( "?f@@YAHXZ is defined in both a.cpp and b.cpp" ), link_problems_text ( problems ).get ( ) );
+	report.expect ( problems.has ( "undefined symbol ?h@@YAHXZ, used by a.cpp" ), link_problems_text ( problems ).get ( ) );
 
 	options.exports.push ( stock::text ( "nothing_here" ) );
 	objects.pop ( );
@@ -682,6 +779,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_makes_a_program_that_runs", link_makes_a_program_that_runs );
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
+	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );
 	into.add ( "link_reports_missing_and_doubled_symbols", link_reports_missing_and_doubled_symbols );
 	into.add ( "link_survives_damaged_objects", link_survives_damaged_objects );
 

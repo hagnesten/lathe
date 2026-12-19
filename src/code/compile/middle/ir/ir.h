@@ -206,6 +206,8 @@ namespace code {
 
 	int32_t ir_symbol_find ( const ir_module& module, const char* name, int32_t size );
 
+	int32_t ir_symbol_find_shown ( const ir_module& module, const char* name, int32_t size );
+
 	int32_t ir_symbol_add ( ir_module& module, const char* name, int32_t size, ir_symbol_kind kind );
 
 	uint64_t ir_name_key ( const char* name, int32_t size );

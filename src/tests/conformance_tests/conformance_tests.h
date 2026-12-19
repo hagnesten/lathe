@@ -95,6 +95,8 @@ namespace tests {
 
 	void basic_thread_local_has_one_copy_per_thread ( check& report );
 
+	void basic_link_names_match_msvc ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

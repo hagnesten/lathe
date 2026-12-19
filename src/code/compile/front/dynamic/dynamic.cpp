@@ -12,6 +12,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/statements/statements.h"
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/mangle/mangle.h"
 
 bool code::dynamic_is_allocation ( translation& t, int32_t name ) {
 
@@ -974,24 +975,32 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 		return t.records [ record_index ].table_symbols [ k ];
 
 	stock::writer name;
+	stock::writer shown;
 
-	scopes_write_type ( t, t.records [ record_index ].type, name );
-	name.add ( "::(vtable at " ).number ( t.records [ record_index ].table_offsets [ k ] ).letter ( ')' );
+	scopes_write_type ( t, t.records [ record_index ].type, shown );
+	shown.add ( "::(vtable at " ).number ( t.records [ record_index ].table_offsets [ k ] ).letter ( ')' );
+	mangle_table ( t, record_index, t.records [ record_index ].table_classes [ k ], '6', name );
 
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
-	if ( symbol < 0 )
+	if ( symbol < 0 ) {
+
 		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+		t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+
+	}
 
 	int32_t first = t.records [ record_index ].table_firsts [ k ];
 	int32_t end = scopes_table_end ( t.records [ record_index ], k );
 	int64_t offset = t.records [ record_index ].table_offsets [ k ];
 	stock::list < int32_t > entries = t.records [ record_index ].table_slots;
 	stock::list < int64_t > adjusts = t.records [ record_index ].table_adjusts;
+	bool internal = scopes_internal ( t, t.records [ record_index ].scope );
 
 	t.records [ record_index ].table_symbols [ k ] = symbol;
 	t.module.symbols [ symbol ].defined = true;
-	t.module.symbols [ symbol ].shared = true;
+	t.module.symbols [ symbol ].shared = !internal;
+	t.module.symbols [ symbol ].local = internal;
 	t.module.symbols [ symbol ].align = 8;
 	t.module.symbols [ symbol ].size = ( end - first ) * 8;
 	t.module.symbols [ symbol ].bytes.fill ( ( end - first ) * 8, 0 );
@@ -1026,9 +1035,15 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 
 	stock::writer name;
+	stock::writer shown;
 
-	calls_mangle ( t, target, name );
-	name.add ( "(this-" ).number ( adjust ).letter ( ')' );
+	calls_mangle ( t, target, shown );
+	shown.add ( "(this-" ).number ( adjust ).letter ( ')' );
+
+	if ( t.functions [ target ].flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) )
+		name.add ( shown.get ( ), shown.size ( ) );
+	else
+		mangle_thunk ( t, target, adjust, name );
 
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
@@ -1057,7 +1072,9 @@ int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
 	made.made = function_made::THUNK;
 	made.target = target;
 	made.adjust = adjust;
+	made.access = t.functions [ target ].access;
 	symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::FUNCTION );
+	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
 
 	while ( t.symbol_functions.count ( ) <= symbol )
 		t.symbol_functions.push ( -1 );

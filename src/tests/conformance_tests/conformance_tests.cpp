@@ -697,7 +697,7 @@ void tests::class_virtual_calls_reach_the_final_overrider ( check& report ) {
 
 		conform_sequence ( program, "dtors(int)", 0, dtors, 2, "a virtual destructor runs the derived destructor, then the base one", report );
 
-		int32_t freed = code::ir_symbol_find ( program.unit->module, "operator delete(void*)", 22 );
+		int32_t freed = code::ir_symbol_find_shown ( program.unit->module, "operator delete(void*)", 22 );
 
 		report.expect ( freed >= 0 && !program.unit->module.symbols [ freed ].firm && program.unit->module.symbols [ freed ].fallback >= 0, "the deleting destructor names operator delete weakly, so a module that never deletes links without one" );
 
@@ -866,8 +866,8 @@ void tests::class_static_members_live_once ( check& report ) {
 		report.expect ( reinterpret_cast < one_double > ( back_function ( program, "scaled(double)" ) ) ( 2.0 ) == 5.0, "a static constexpr auto member takes the type of its value" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "first(int)" ) ) ( 0 ), 104, "a static member of a class in a namespace holds a string" );
 
-		int32_t seen = code::ir_symbol_find ( program.unit->module, "counter::seen", 13 );
-		int32_t made = code::ir_symbol_find ( program.unit->module, "counter::made", 13 );
+		int32_t seen = code::ir_symbol_find_shown ( program.unit->module, "counter::seen", 13 );
+		int32_t made = code::ir_symbol_find_shown ( program.unit->module, "counter::made", 13 );
 
 		report.expect ( seen >= 0 && program.unit->module.symbols [ seen ].shared && made >= 0 && !program.unit->module.symbols [ made ].shared && !program.unit->module.symbols [ made ].local, "an inline static member is shared across units, and a static member defined outside its class has one external definition" );
 
@@ -1096,10 +1096,10 @@ void tests::stmt_static_locals_start_once ( check& report ) {
 
 			const code::ir_symbol& one = program.unit->module.symbols [ s ];
 
-			shared_data = shared_data || ( one.name.find ( "shared()::n#" ) == 0 && one.shared );
-			guarded = guarded || ( one.name.find ( "object(int)::one#" ) == 0 && one.name.find ( "@guard" ) > 0 );
+			shared_data = shared_data || ( one.shown.find ( "shared()::n#" ) == 0 && one.shared );
+			guarded = guarded || ( one.shown.find ( "object(int)::one#" ) == 0 && one.shown.find ( "@guard" ) > 0 );
 
-			if ( one.name.find ( "(destroy static)" ) == 0 )
+			if ( one.shown.find ( "(destroy static)" ) == 0 )
 				destroyer = reinterpret_cast < none > ( program.image.addresses [ s ] );
 
 		}
@@ -1538,6 +1538,106 @@ void tests::basic_thread_local_has_one_copy_per_thread ( check& report ) {
 
 }
 
+void tests::basic_link_names_match_msvc ( check& report ) {
+
+	const char* letters =
+		"int f ( int x ) { return x; }\n"
+		"void g ( ) { }\n"
+		"int add ( int a, int b ) { return a + b; }\n"
+		"double scale ( double a, float b ) { return a * b; }\n"
+		"void p ( int* a, int* b ) { }\n"
+		"void q ( const char* s ) { }\n"
+		"void r ( int& a ) { }\n"
+		"void r2 ( const int& a ) { }\n"
+		"namespace ns { int h ( long long v ) { return 0; } struct item { int a; }; }\n"
+		"struct point { int x; int len ( ) const { return x; } void set ( int v ) { x = v; } static int count ( ) { return 1; } static int made; point ( ) : x ( 0 ) { } ~point ( ) { } };\n"
+		"int point::made = 0;\n"
+		"class secret { int v; int get ( ) { return 4; } public: secret ( ) : v ( get ( ) ) { } };\n"
+		"point operator+ ( const point& a, const point& b ) { return a; }\n"
+		"struct shape { virtual int area ( ) const { return 0; } virtual ~shape ( ) { } };\n"
+		"int counter = 0;\n"
+		"int* where = nullptr;\n"
+		"template < class T > struct box { T v; T get ( ) const { return v; } };\n"
+		"template < class T > T twice ( T v ) { return v * 2; }\n"
+		"template < int N > struct fixed { int size ( ) const { return N; } };\n"
+		"void take ( ns::item i ) { }\n"
+		"void both ( ns::item i, ns::item* j ) { }\n"
+		"enum color { red };\n"
+		"void paint ( color c ) { }\n"
+		"void call ( int ( *fn ) ( int ) ) { }\n"
+		"bool even ( unsigned v ) { return true; }\n"
+		"struct wrap { operator int ( ) const { return 1; } };\n"
+		"struct outer_t { struct inner { void go ( ) { } }; };\n"
+		"extern \"C\" int plain_c ( int v ) { return v; }\n"
+		"int use ( int k ) { box < int > b; b.v = k; fixed < 3 > f3; shape s; secret c; wrap w; outer_t::inner i; i.go ( ); int wv = w; point pt; pt.set ( k ); return b.get ( ) + twice ( k ) + f3.size ( ) + s.area ( ) + wv + pt.len ( ) + point::count ( ); }\n";
+	const char* names [ 34 ] = {
+		"?f@@YAHH@Z", "?g@@YAXXZ", "?add@@YAHHH@Z", "?scale@@YANNM@Z", "?p@@YAXPEAH0@Z", "?q@@YAXPEBD@Z", "?r@@YAXAEAH@Z", "?r2@@YAXAEBH@Z",
+		"?h@ns@@YAH_J@Z", "?len@point@@QEBAHXZ", "?set@point@@QEAAXH@Z", "?count@point@@SAHXZ", "??0point@@QEAA@XZ", "??1point@@QEAA@XZ", "?made@point@@2HA",
+		"?get@secret@@AEAAHXZ", "??0secret@@QEAA@XZ", "??H@YA?AUpoint@@AEBU0@0@Z", "?area@shape@@UEBAHXZ", "??1shape@@UEAA@XZ", "??_7shape@@6B@", "??_Eshape@@UEAAPEAXI@Z",
+		"?counter@@3HA", "?where@@3PEAHEA", "?get@?$box@H@@QEBAHXZ", "??$twice@H@@YAHH@Z", "?size@?$fixed@$02@@QEBAHXZ", "?take@@YAXUitem@ns@@@Z",
+		"?both@@YAXUitem@ns@@PEAU12@@Z", "?paint@@YAXW4color@@@Z", "?call@@YAXP6AHH@Z@Z", "?even@@YA_NI@Z", "??Bwrap@@QEBAHXZ", "?go@inner@outer_t@@QEAAXXZ"
+	};
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		stock::writer missing;
+
+		for ( const char* name : names )
+			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
+				missing.add ( name ).letter ( ' ' );
+
+		int32_t readable = code::ir_symbol_find ( program.unit->module, "?len@point@@QEBAHXZ", 19 );
+
+		report.expect ( missing.empty ( ), missing.empty ( ) ? "functions, members, constructors, operators, templates, variables and tables get the names MSVC gives them" : missing.get ( ) );
+		report.expect ( code::ir_symbol_find ( program.unit->module, "plain_c", 7 ) >= 0, "extern \"C\" functions keep their plain names" );
+		report.expect ( readable >= 0 && program.unit->module.symbols [ readable ].shown == "point::len() const", "and each keeps a readable name for messages and lookups" );
+
+	}
+
+	back_release ( program );
+
+	const char* more =
+		"struct A { virtual void f ( ) { } virtual ~A ( ) { } int a; };\n"
+		"struct B { virtual void f ( ) { } virtual ~B ( ) { } int b; };\n"
+		"struct C : A, B { void f ( ) override { } ~C ( ) { } };\n"
+		"class P { protected: virtual int g ( ) { return 1; } private: virtual int h ( ) { return 2; } public: virtual ~P ( ) { } };\n"
+		"template < class T, int N > struct arr { T data [ N ]; T* begin ( ) { return data; } };\n"
+		"namespace outer { namespace inner { struct deep { static int j; }; } }\n"
+		"int outer::inner::deep::j = 4;\n"
+		"struct holder { int* p; holder* next; };\n"
+		"void with_holder ( holder&& h, const holder* c, holder** pp ) { }\n"
+		"void more_params ( short a, unsigned short b, long c, unsigned long d, unsigned long long e, signed char f, unsigned char g, wchar_t h, char16_t i, char32_t j, long double k ) { }\n"
+		"void fn_ref ( void ( &fn ) ( ) ) { }\n"
+		"void nullp ( decltype ( nullptr ) n ) { }\n"
+		"int values [ 3 ];\n"
+		"const char* text_ptr = \"x\";\n"
+		"struct vtop { int v; };\n"
+		"struct vmid : virtual vtop { int m; };\n"
+		"int use ( int k ) { C c; P p; arr < char, 16 > x; vmid v; return x.begin ( ) != nullptr; }\n";
+	const char* more_names [ 18 ] = {
+		"??_7C@@6BA@@@", "??_7C@@6BB@@@", "?f@C@@UEAAXXZ", "?f@C@@WBA@EAAXXZ", "??_EC@@UEAAPEAXI@Z", "??_EC@@WBA@EAAPEAXI@Z", "??1C@@UEAA@XZ",
+		"?g@P@@MEAAHXZ", "?h@P@@EEAAHXZ", "?begin@?$arr@D$0BA@@@QEAAPEADXZ", "?j@deep@inner@outer@@2HA", "?with_holder@@YAX$$QEAUholder@@PEBU1@PEAPEAU1@@Z",
+		"?more_params@@YAXFGJK_KCE_W_S_UO@Z", "?fn_ref@@YAXA6AXXZ@Z", "?nullp@@YAX$$T@Z", "?values@@3PAHA", "?text_ptr@@3PEBDEB", "??_8vmid@@7B@"
+	};
+	back_program second;
+
+	if ( back_build ( more, second, report ) ) {
+
+		stock::writer missing;
+
+		for ( const char* name : more_names )
+			if ( code::ir_symbol_find ( second.unit->module, name, stock::length ( name ) ) < 0 )
+				missing.add ( name ).letter ( ' ' );
+
+		report.expect ( missing.empty ( ), missing.empty ( ) ? "thunks, tables for each base, access, nested namespaces, value arguments and every built-in type match MSVC too" : missing.get ( ) );
+
+	}
+
+	back_release ( second );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1570,5 +1670,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "temp_concepts_constrain_templates", temp_concepts_constrain_templates );
 	into.add ( "temp_template_template_parameters", temp_template_template_parameters );
 	into.add ( "basic_thread_local_has_one_copy_per_thread", basic_thread_local_has_one_copy_per_thread );
+	into.add ( "basic_link_names_match_msvc", basic_link_names_match_msvc );
 
 }

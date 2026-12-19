@@ -29,6 +29,9 @@
 #define FUNCTION_CONVERSION 0x200000u
 #define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
+#define ENTITIES_PUBLIC 0
+#define ENTITIES_PROTECTED 1
+#define ENTITIES_PRIVATE 2
 
 namespace code {
 
@@ -115,6 +118,7 @@ namespace code {
 		bool reference = false;
 		bool known = false;
 		bool extern_c = false;
+		uint8_t access = ENTITIES_PUBLIC;
 		int64_t number = 0;
 		double real = 0.0;
 
@@ -139,6 +143,8 @@ namespace code {
 		int32_t members = -1;
 		int32_t type = 0;
 		bool is_union = false;
+		bool is_class = false;
+		uint8_t access = ENTITIES_PUBLIC;
 		bool complete = false;
 		bool defining = false;
 		bool is_lambda = false;
@@ -160,6 +166,7 @@ namespace code {
 		stock::list < int32_t > slots;
 		stock::list < int64_t > table_offsets;
 		stock::list < int32_t > table_vbases;
+		stock::list < int32_t > table_classes;
 		stock::list < int32_t > table_firsts;
 		stock::list < int32_t > table_symbols;
 		stock::list < int32_t > table_slots;
@@ -225,6 +232,7 @@ namespace code {
 		int32_t pack_count = 0;
 		int32_t pack_name = -1;
 		function_made made = function_made::WRITTEN;
+		uint8_t access = ENTITIES_PUBLIC;
 		int32_t target = -1;
 		int64_t adjust = 0;
 		bool requested = false;
@@ -263,6 +271,8 @@ namespace code {
 		bool is_alias = false;
 		bool is_variable = false;
 		bool is_concept = false;
+		bool is_class = false;
+		uint8_t access = ENTITIES_PUBLIC;
 		int32_t bases_first = -1;
 		int32_t requires_first = -1;
 		int32_t requires_end = -1;

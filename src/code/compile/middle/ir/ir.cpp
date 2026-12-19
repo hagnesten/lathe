@@ -90,6 +90,21 @@ int32_t code::ir_symbol_find ( const ir_module& module, const char* name, int32_
 
 }
 
+int32_t code::ir_symbol_find_shown ( const ir_module& module, const char* name, int32_t size ) {
+
+	int32_t found = ir_symbol_find ( module, name, size );
+
+	if ( found >= 0 )
+		return found;
+
+	for ( int32_t i = 0; i < module.symbols.count ( ); i++ )
+		if ( module.symbols [ i ].shown.size ( ) == size && stock::bytes_equal ( module.symbols [ i ].shown.get ( ), name, size ) )
+			return i;
+
+	return -1;
+
+}
+
 int32_t code::ir_symbol_add ( ir_module& module, const char* name, int32_t size, ir_symbol_kind kind ) {
 
 	uint64_t key = ir_name_key ( name, size );

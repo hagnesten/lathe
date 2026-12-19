@@ -7,6 +7,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/mangle/mangle.h"
 
 void code::templates_save ( translation& t, stock::list < pack_index >& packs, int32_t& at, int32_t& current, bool& pattern, bool& angle, int32_t& split, bool& discard ) {
 
@@ -1078,6 +1079,7 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 
 	made.name = t.templates [ template_index ].name;
 	made.scope = t.templates [ template_index ].scope;
+	made.is_class = t.templates [ template_index ].is_class;
 	made.template_index = template_index;
 	made.arguments_first = types_store_arguments ( t.types, arguments, count );
 	made.arguments_count = count;
@@ -1294,12 +1296,22 @@ int32_t code::templates_variable ( translation& t, int32_t template_index, const
 		scopes_write_arguments ( t, arguments, count, spelled );
 		spelled.letter ( '>' );
 
-		int32_t symbol = ir_symbol_find ( t.module, spelled.get ( ), spelled.size ( ) );
-
-		if ( symbol < 0 )
-			symbol = ir_symbol_add ( t.module, spelled.get ( ), spelled.size ( ), ir_symbol_kind::DATA );
-
 		bool internal = scopes_internal ( t, scope );
+		stock::writer linked;
+
+		if ( internal )
+			linked.add ( spelled.get ( ), spelled.size ( ) );
+		else
+			mangle_variable_template ( t, template_index, arguments, count, type, linked );
+
+		int32_t symbol = ir_symbol_find ( t.module, linked.get ( ), linked.size ( ) );
+
+		if ( symbol < 0 ) {
+
+			symbol = ir_symbol_add ( t.module, linked.get ( ), linked.size ( ), ir_symbol_kind::DATA );
+			t.module.symbols [ symbol ].shown = stock::text ( spelled.get ( ), spelled.size ( ) );
+
+		}
 
 		t.module.symbols [ symbol ].local = internal;
 		t.module.symbols [ symbol ].shared = !internal;
@@ -1732,6 +1744,8 @@ void code::templates_declaration ( translation& t ) {
 
 		if ( read_is ( t, KEYWORD_STRUCT ) || read_is ( t, KEYWORD_CLASS ) || read_is ( t, KEYWORD_UNION ) ) {
 
+			bool is_class = read_is ( t, KEYWORD_CLASS );
+
 			t.at++;
 			read_attributes ( t );
 
@@ -1759,6 +1773,9 @@ void code::templates_declaration ( translation& t ) {
 			}
 
 			int32_t made = templates_specialize_record ( t, t.symbols [ found ].entity, raw, name_place );
+
+			if ( made >= 0 )
+				t.records [ made ].is_class = is_class;
 
 			if ( made < 0 || read_take_mark ( t, ";" ) ) {
 
@@ -1822,6 +1839,8 @@ void code::templates_declaration ( translation& t ) {
 
 	if ( read_is ( t, KEYWORD_STRUCT ) || read_is ( t, KEYWORD_CLASS ) || read_is ( t, KEYWORD_UNION ) ) {
 
+		bool is_class = read_is ( t, KEYWORD_CLASS );
+
 		t.at++;
 		read_attributes ( t );
 
@@ -1863,6 +1882,7 @@ void code::templates_declaration ( translation& t ) {
 
 			made.name = name;
 			made.scope = t.current;
+			made.is_class = is_class;
 			made.parameters = parameters;
 			made.primary = primary;
 			made.pattern_first = t.at + 1;
@@ -1902,6 +1922,7 @@ void code::templates_declaration ( translation& t ) {
 
 			made.name = name;
 			made.scope = t.current;
+			made.is_class = is_class;
 			made.place = name_place;
 			made.record = scopes_record_of ( t, t.current );
 
@@ -1994,6 +2015,7 @@ void code::templates_declaration ( translation& t ) {
 	made.first = t.at;
 	made.place = t.at;
 	made.record = scopes_record_of ( t, t.current );
+	made.access = made.record >= 0 ? t.records [ made.record ].access : ENTITIES_PUBLIC;
 
 	stock::list < pack_index > packs;
 	int32_t at = 0;

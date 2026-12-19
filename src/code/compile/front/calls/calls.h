@@ -46,6 +46,8 @@ namespace code {
 
 	void calls_mangle ( translation& t, int32_t function_index, stock::writer& out );
 
+	void calls_link_name ( translation& t, int32_t function_index, stock::writer& out );
+
 	bool calls_memory_result ( translation& t, int32_t result_type, bool member );
 
 	ir_type calls_abi_type ( translation& t, int32_t type );

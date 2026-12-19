@@ -145,6 +145,9 @@
     <Filter Include="src\code\compile\front\lower">
       <UniqueIdentifier>{B3EF9A46-0DC1-14DB-48AA-DE1685D81A9D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\mangle">
+      <UniqueIdentifier>{5C904E9C-B098-DE32-63AB-A3763B017B59}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\names">
       <UniqueIdentifier>{4FB7CCD4-038A-2441-7002-D6BC429F5B9F}</UniqueIdentifier>
     </Filter>
@@ -2334,6 +2337,9 @@
     <ClCompile Include="src\code\compile\front\lower\lower.cpp">
       <Filter>src\code\compile\front\lower</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\mangle\mangle.cpp">
+      <Filter>src\code\compile\front\mangle</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\names\names.cpp">
       <Filter>src\code\compile\front\names</Filter>
     </ClCompile>
@@ -4195,6 +4201,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\lower\lower.h">
       <Filter>src\code\compile\front\lower</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\mangle\mangle.h">
+      <Filter>src\code\compile\front\mangle</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\names\names.h">
       <Filter>src\code\compile\front\names</Filter>

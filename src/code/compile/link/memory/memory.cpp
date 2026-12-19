@@ -238,7 +238,7 @@ void code::memory_release ( memory_image& image ) {
 
 void* code::memory_address ( const memory_image& image, const ir_module& module, const char* name ) {
 
-	int32_t found = ir_symbol_find ( module, name, stock::length ( name ) );
+	int32_t found = ir_symbol_find_shown ( module, name, stock::length ( name ) );
 
 	return found >= 0 && found < image.addresses.count ( ) ? reinterpret_cast < void* > ( image.addresses [ found ] ) : nullptr;
 

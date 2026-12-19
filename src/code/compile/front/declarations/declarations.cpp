@@ -10,6 +10,7 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/mangle/mangle.h"
 
 void code::declarations_unit ( translation& t ) {
 
@@ -90,6 +91,11 @@ void code::declarations_one ( translation& t, bool member ) {
 	}
 
 	if ( member && ( read_is ( t, KEYWORD_PUBLIC ) || read_is ( t, KEYWORD_PRIVATE ) || read_is ( t, KEYWORD_PROTECTED ) ) && read_mark ( t, ":", 1 ) ) {
+
+		int32_t holder = scopes_record_of ( t, t.current );
+
+		if ( holder >= 0 )
+			t.records [ holder ].access = read_is ( t, KEYWORD_PUBLIC ) ? ENTITIES_PUBLIC : read_is ( t, KEYWORD_PROTECTED ) ? ENTITIES_PROTECTED : ENTITIES_PRIVATE;
 
 		t.at += 2;
 		read_leave ( t );
@@ -1112,6 +1118,7 @@ bool code::declarations_starts_type ( translation& t ) {
 int32_t code::declarations_record ( translation& t, specifiers& given ) {
 
 	bool is_union = read_is ( t, KEYWORD_UNION );
+	bool is_class = read_is ( t, KEYWORD_CLASS );
 	int32_t place = t.at;
 
 	t.at++;
@@ -1195,6 +1202,7 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		made.name = name;
 		made.scope = t.current;
 		made.is_union = is_union;
+		made.is_class = is_class;
 		made.place = place;
 		made.type = types_record ( t.types, index );
 
@@ -1288,6 +1296,7 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 	int32_t saved = t.current;
 
 	t.records [ record_index ].defining = true;
+	t.records [ record_index ].access = t.records [ record_index ].is_class ? ENTITIES_PRIVATE : ENTITIES_PUBLIC;
 	t.current = t.records [ record_index ].members;
 
 	if ( !read_expect ( t, "{" ) ) {
@@ -2374,12 +2383,14 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.pack_first = named.pack_first;
 		made.pack_count = named.pack_count;
 		made.pack_name = named.pack_name;
+		made.access = record >= 0 ? t.records [ record ].access : ENTITIES_PUBLIC;
 
 		if ( instantiating ) {
 
 			made.template_index = t.instantiating;
 			made.arguments_first = t.instantiating_first;
 			made.arguments_count = t.instantiating_count;
+			made.access = t.templates [ t.instantiating ].access;
 
 		} else if ( specializing ) {
 
@@ -2617,33 +2628,45 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		made.storage = storage_kind::GLOBAL;
 		made.place = named.place;
 		made.extern_c = given.is_extern_c;
+		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
 
 		stock::writer spelled;
+		stock::writer shown;
 
 		if ( given.is_extern_c ) {
 
 			spelled.add ( names_letters ( t.names, named.name ) );
+			shown.add ( names_letters ( t.names, named.name ) );
 
 		} else {
 
 			if ( scope > 0 ) {
 
-				scopes_write_name ( t, scope, spelled );
-				spelled.add ( "::" );
+				scopes_write_name ( t, scope, shown );
+				shown.add ( "::" );
 
 			}
 
-			spelled.add ( names_letters ( t.names, named.name ) );
+			shown.add ( names_letters ( t.names, named.name ) );
 
 			if ( internal )
-				spelled.add ( "@" ).number ( t.strings++ );
+				shown.add ( "@" ).number ( t.strings++ );
+
+			if ( internal )
+				spelled.add ( shown.get ( ), shown.size ( ) );
+			else
+				mangle_variable ( t, named.name, scope, type, given.is_member, t.variables [ index ].access, spelled );
 
 		}
 
 		int32_t symbol = ir_symbol_find ( t.module, spelled.get ( ), spelled.size ( ) );
 
-		if ( symbol < 0 )
+		if ( symbol < 0 ) {
+
 			symbol = ir_symbol_add ( t.module, spelled.get ( ), spelled.size ( ), ir_symbol_kind::DATA );
+			t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+
+		}
 
 		t.module.symbols [ symbol ].local = internal;
 		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && !given.is_extern ) );

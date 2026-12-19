@@ -836,12 +836,13 @@ int32_t code::scopes_table_end ( const record& holder, int32_t k ) {
 
 }
 
-void code::scopes_add_table ( translation& t, int32_t record_index, int64_t offset, int32_t vbase, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end ) {
+void code::scopes_add_table ( translation& t, int32_t record_index, int64_t offset, int32_t vbase, int32_t holder, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end ) {
 
 	record& made = t.records [ record_index ];
 
 	made.table_offsets.push ( offset );
 	made.table_vbases.push ( vbase );
+	made.table_classes.push ( holder );
 	made.table_firsts.push ( made.table_slots.count ( ) );
 	made.table_symbols.push ( -1 );
 
@@ -871,11 +872,11 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 		const record base = t.records [ bases [ b ] ];
 
 		if ( base.vfptr != ENTITIES_NO_VFPTR && b != t.records [ record_index ].primary )
-			scopes_add_table ( t, record_index, offsets [ b ] + base.vfptr, -1, base.slots, none, 0, base.slots.count ( ) );
+			scopes_add_table ( t, record_index, offsets [ b ] + base.vfptr, -1, bases [ b ], base.slots, none, 0, base.slots.count ( ) );
 
 		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ )
 			if ( base.table_vbases [ k ] < 0 )
-				scopes_add_table ( t, record_index, offsets [ b ] + base.table_offsets [ k ], -1, base.table_slots, base.table_adjusts, base.table_firsts [ k ], scopes_table_end ( base, k ) );
+				scopes_add_table ( t, record_index, offsets [ b ] + base.table_offsets [ k ], -1, base.table_classes [ k ], base.table_slots, base.table_adjusts, base.table_firsts [ k ], scopes_table_end ( base, k ) );
 
 	}
 
@@ -886,11 +887,11 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 		const record base = t.records [ vbases [ i ] ];
 
 		if ( base.vfptr != ENTITIES_NO_VFPTR )
-			scopes_add_table ( t, record_index, vbase_offsets [ i ] + base.vfptr, vbases [ i ], base.slots, none, 0, base.slots.count ( ) );
+			scopes_add_table ( t, record_index, vbase_offsets [ i ] + base.vfptr, vbases [ i ], vbases [ i ], base.slots, none, 0, base.slots.count ( ) );
 
 		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ )
 			if ( base.table_vbases [ k ] < 0 )
-				scopes_add_table ( t, record_index, vbase_offsets [ i ] + base.table_offsets [ k ], vbases [ i ], base.table_slots, base.table_adjusts, base.table_firsts [ k ], scopes_table_end ( base, k ) );
+				scopes_add_table ( t, record_index, vbase_offsets [ i ] + base.table_offsets [ k ], vbases [ i ], base.table_classes [ k ], base.table_slots, base.table_adjusts, base.table_firsts [ k ], scopes_table_end ( base, k ) );
 
 	}
 

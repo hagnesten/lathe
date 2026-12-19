@@ -121,11 +121,16 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 		return;
 
 	int32_t owner = t.module.functions [ t.emissions [ t.emit ].ir ].symbol;
+	int32_t number = t.emissions [ t.emit ].statics++;
 	stock::writer spelled;
+	stock::writer shown;
 
-	spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( t.emissions [ t.emit ].statics++ );
+	spelled.add ( t.module.symbols [ owner ].name ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
+	shown.add ( t.module.symbols [ owner ].shown ).add ( "::" ).add ( names_letters ( t.names, named.name ) ).letter ( '#' ).number ( number );
 
 	int32_t symbol = statics_data ( t, spelled, scopes_size ( t, type ), scopes_align ( t, type ), owner );
+
+	t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
 	int32_t index = t.variables.count ( );
 	variable& made = t.variables.emplace ( );
 
@@ -204,11 +209,15 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 void code::statics_guarded ( translation& t, int32_t variable_index, int32_t symbol, int32_t type, bool has_initializer, int32_t place ) {
 
 	stock::writer named;
+	stock::writer shown;
 
 	named.add ( t.module.symbols [ symbol ].name ).add ( "@guard" );
+	shown.add ( t.module.symbols [ symbol ].shown ).add ( "@guard" );
 
 	int32_t owner = t.module.functions [ t.emissions [ t.emit ].ir ].symbol;
 	int32_t guard_symbol = statics_data ( t, named, 4, 4, owner );
+
+	t.module.symbols [ guard_symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
 
 	if ( !lower_live ( t ) ) {
 
