@@ -101,6 +101,8 @@ namespace workshop {
 		const stock::list < text_document >* code_docs = nullptr;
 		stock::list < reference_hit >* references = nullptr;
 		stock::text* references_name = nullptr;
+		bool* check_off = nullptr;
+		bool* project_changed = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
 		action_registry* registry = nullptr;

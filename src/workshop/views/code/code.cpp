@@ -959,7 +959,7 @@ void workshop::views_code_check ( shell& made ) {
 
 	}
 
-	if ( made.check_clang.empty ( ) || made.check.running || ( doc.path == made.check_path && doc.version == made.check_version ) || now - made.code_changed_at < CODE_CHECK_PAUSE || !referencing_code_file ( doc.path ) )
+	if ( made.check_off || made.check_clang.empty ( ) || made.check.running || ( doc.path == made.check_path && doc.version == made.check_version ) || now - made.code_changed_at < CODE_CHECK_PAUSE || !referencing_code_file ( doc.path ) )
 		return;
 
 	if ( code::checking_start ( made.check, made.check_clang, made.check_asked, doc.path, writing_text ( doc ), doc.version ) ) {

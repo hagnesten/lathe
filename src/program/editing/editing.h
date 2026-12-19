@@ -80,9 +80,9 @@ namespace program {
 
 	int32_t editing_theme_read ( const stock::text& path );
 
-	void editing_view_read ( const stock::text& path, bool& stats, int32_t& cap );
+	void editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off );
 
-	bool editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap );
+	bool editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off );
 
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
 
@@ -91,6 +91,10 @@ namespace program {
 	void editing_built ( doing_state& state, workshop::shell& made );
 
 	void editing_recovery ( doing_state& state, workshop::shell& made );
+
+	void editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown );
+
+	void editing_project_reload ( doing_state& state );
 
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
 

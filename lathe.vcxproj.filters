@@ -1525,6 +1525,9 @@
     <Filter Include="src\tests\compile_samples_tests">
       <UniqueIdentifier>{E75FD994-E2D3-3AAA-88EB-2BD99379CA6C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\configuring_tests">
+      <UniqueIdentifier>{5E9A3706-F1E5-1A7A-A582-2E2ADB5B1F82}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\conformance_tests">
       <UniqueIdentifier>{8B7A8D6C-602B-5CAA-520D-20053181FA9B}</UniqueIdentifier>
     </Filter>
@@ -1882,6 +1885,9 @@
     <Filter Include="src\workshop\committing">
       <UniqueIdentifier>{43F63CEE-0B88-0D1D-C28C-BA118095E250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\configuring">
+      <UniqueIdentifier>{FBBC9BC2-0155-90CF-62DC-34E20BC60545}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
@@ -2013,6 +2019,9 @@
     </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\settings">
+      <UniqueIdentifier>{119FEEB8-1A6E-D314-34EE-311117B3EB40}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\ship">
       <UniqueIdentifier>{BAA9DCA3-1176-F6B8-E516-D09D24A81039}</UniqueIdentifier>
@@ -3273,6 +3282,9 @@
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp">
       <Filter>src\tests\compile_samples_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp">
+      <Filter>src\tests\configuring_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\conformance_tests\conformance_tests.cpp">
       <Filter>src\tests\conformance_tests</Filter>
     </ClCompile>
@@ -3624,6 +3636,9 @@
     <ClCompile Include="src\workshop\committing\committing.cpp">
       <Filter>src\workshop\committing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\configuring\configuring.cpp">
+      <Filter>src\workshop\configuring</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
@@ -3752,6 +3767,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\settings\settings.cpp">
+      <Filter>src\workshop\views\settings</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\ship\ship.cpp">
       <Filter>src\workshop\views\ship</Filter>
@@ -5108,6 +5126,9 @@
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h">
       <Filter>src\tests\compile_samples_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\configuring_tests\configuring_tests.h">
+      <Filter>src\tests\configuring_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\conformance_tests\conformance_tests.h">
       <Filter>src\tests\conformance_tests</Filter>
     </ClInclude>
@@ -5462,6 +5483,9 @@
     <ClInclude Include="src\workshop\committing\committing.h">
       <Filter>src\workshop\committing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\configuring\configuring.h">
+      <Filter>src\workshop\configuring</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
@@ -5590,6 +5614,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\settings\settings.h">
+      <Filter>src\workshop\views\settings</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\ship\ship.h">
       <Filter>src\workshop\views\ship</Filter>

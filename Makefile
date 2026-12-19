@@ -440,6 +440,7 @@ SOURCES = \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
+	src/tests/configuring_tests/configuring_tests.cpp \
 	src/tests/conformance_tests/conformance_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
 	src/tests/content_tests/content_tests.cpp \
@@ -557,6 +558,7 @@ SOURCES = \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
+	src/workshop/configuring/configuring.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
@@ -600,6 +602,7 @@ SOURCES = \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/scene/scene.cpp \
+	src/workshop/views/settings/settings.cpp \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
@@ -1059,6 +1062,7 @@ HEADERS = \
 	src/tests/compile_front_tests/compile_front_tests.h \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \
+	src/tests/configuring_tests/configuring_tests.h \
 	src/tests/conformance_tests/conformance_tests.h \
 	src/tests/containers_tests/containers_tests.h \
 	src/tests/content_tests/content_tests.h \
@@ -1177,6 +1181,7 @@ HEADERS = \
 	src/workshop/brushes/brushes.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
+	src/workshop/configuring/configuring.h \
 	src/workshop/docking/docking.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
@@ -1220,6 +1225,7 @@ HEADERS = \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/references/references.h \
 	src/workshop/views/scene/scene.h \
+	src/workshop/views/settings/settings.h \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \

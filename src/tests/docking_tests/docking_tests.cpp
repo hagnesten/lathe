@@ -24,7 +24,7 @@ void tests::docking_moves_views_between_groups ( check& report ) {
 	int32_t bottom = docking_group_of ( layout, workshop::dock_view::CONSOLE );
 	int32_t side = docking_group_of ( layout, workshop::dock_view::HIERARCHY );
 
-	report.expect ( middle != DOCK_NONE && middle == docking_group_of ( layout, workshop::dock_view::SHIP ) && layout.parts [ middle ].views.count ( ) == 4 && bottom == docking_group_of ( layout, workshop::dock_view::CONTENT ) && layout.parts [ middle ].parent == layout.parts [ bottom ].parent && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 4 && docking_group_of ( layout, workshop::dock_view::SHORTCUTS ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::HISTORY ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::REFERENCES ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::CHANGES ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::ERRORS ) == bottom, "the 2D workspace has every view but Shortcuts, References and Git Changes: four tabs in the middle over Content, Console, Error List and Output" );
+	report.expect ( middle != DOCK_NONE && middle == docking_group_of ( layout, workshop::dock_view::SHIP ) && layout.parts [ middle ].views.count ( ) == 4 && bottom == docking_group_of ( layout, workshop::dock_view::CONTENT ) && layout.parts [ middle ].parent == layout.parts [ bottom ].parent && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 5 && docking_group_of ( layout, workshop::dock_view::SHORTCUTS ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::SETTINGS ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::HISTORY ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::REFERENCES ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::CHANGES ) == DOCK_NONE && docking_group_of ( layout, workshop::dock_view::ERRORS ) == bottom, "the 2D workspace has every view but Shortcuts, References and Git Changes: four tabs in the middle over Content, Console, Error List and Output" );
 	report.expect ( workshop::dock_shown ( layout, middle ) == static_cast < int32_t > ( workshop::dock_view::SCENE ) && workshop::dock_shown ( layout, bottom ) == static_cast < int32_t > ( workshop::dock_view::CONTENT ), "showing the scene and the content first" );
 
 	report.expect ( workshop::dock_move ( layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ), side, workshop::dock_side::MIDDLE, why ), why.get ( ) );
@@ -54,7 +54,7 @@ void tests::docking_splits_and_collapses ( check& report ) {
 	int32_t split = layout.parts [ moved ].parent;
 
 	report.expect ( moved != middle && split != DOCK_NONE && layout.parts [ split ].split && layout.parts [ split ].across && layout.parts [ split ].first == middle && layout.parts [ split ].second == moved && layout.parts [ split ].keep_second && layout.parts [ split ].size == DOCK_NEW_SIZE, "dropping on a group's right side splits it, the view on the right at a set width" );
-	report.expect ( layout.parts [ middle ].parent == split && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 4, "with the old group on the left and nothing lost" );
+	report.expect ( layout.parts [ middle ].parent == split && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 5, "with the old group on the left and nothing lost" );
 
 	int32_t inspector = static_cast < int32_t > ( workshop::dock_view::INSPECTOR );
 	int32_t right = docking_group_of ( layout, workshop::dock_view::INSPECTOR );
@@ -103,7 +103,7 @@ void tests::docking_closes_and_shows_views ( check& report ) {
 	int32_t console = static_cast < int32_t > ( workshop::dock_view::CONSOLE );
 
 	workshop::dock_workspace_2d ( layout );
-	report.expect ( workshop::dock_close ( layout, inspector, why ) && docking_group_of ( layout, workshop::dock_view::INSPECTOR ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 5, "closing a view takes it out of the layout" );
+	report.expect ( workshop::dock_close ( layout, inspector, why ) && docking_group_of ( layout, workshop::dock_view::INSPECTOR ) == DOCK_NONE && workshop::dock_open_count ( layout ) == DOCK_VIEWS - 6, "closing a view takes it out of the layout" );
 	report.expect ( layout.parts [ layout.parts [ layout.root ].second ].first == docking_group_of ( layout, workshop::dock_view::SCENE ), "and its empty group with it" );
 	report.expect ( workshop::dock_close ( layout, inspector, why ), "closing a closed view does nothing" );
 

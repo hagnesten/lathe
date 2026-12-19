@@ -420,6 +420,7 @@
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
     <ClCompile Include="src\tests\compile_link_tests\compile_link_tests.cpp" />
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp" />
+    <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp" />
     <ClCompile Include="src\tests\conformance_tests\conformance_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
@@ -537,6 +538,7 @@
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
     <ClCompile Include="src\workshop\committing\committing.cpp" />
+    <ClCompile Include="src\workshop\configuring\configuring.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
@@ -580,6 +582,7 @@
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
+    <ClCompile Include="src\workshop\views\settings\settings.cpp" />
     <ClCompile Include="src\workshop\views\ship\ship.cpp" />
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\space\space.cpp" />
@@ -1033,6 +1036,7 @@
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />
     <ClInclude Include="src\tests\compile_link_tests\compile_link_tests.h" />
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h" />
+    <ClInclude Include="src\tests\configuring_tests\configuring_tests.h" />
     <ClInclude Include="src\tests\conformance_tests\conformance_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
@@ -1151,6 +1155,7 @@
     <ClInclude Include="src\workshop\brushes\brushes.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\committing\committing.h" />
+    <ClInclude Include="src\workshop\configuring\configuring.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
@@ -1194,6 +1199,7 @@
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
+    <ClInclude Include="src\workshop\views\settings\settings.h" />
     <ClInclude Include="src\workshop\views\ship\ship.h" />
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\space\space.h" />

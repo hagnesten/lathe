@@ -406,7 +406,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 		made.theme_mode = editing_theme_file ( path ) ? editing_theme_read ( path ) : ARRANGING_THEME_SYSTEM;
 
 	if ( !shot && editing_theme_file ( path ) )
-		editing_view_read ( path, made.stats_shown, made.frame_cap );
+		editing_view_read ( path, made.stats_shown, made.frame_cap, made.check_off );
 
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );
@@ -445,7 +445,7 @@ int32_t program::editing_theme_read ( const stock::text& path ) {
 
 }
 
-void program::editing_view_read ( const stock::text& path, bool& stats, int32_t& cap ) {
+void program::editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off ) {
 
 	stock::list < uint8_t > bytes;
 
@@ -456,6 +456,7 @@ void program::editing_view_read ( const stock::text& path, bool& stats, int32_t&
 	int32_t at = written.find ( "\nframes " );
 
 	stats = written.find ( "\nstats \"on\"" ) >= 0;
+	checking_off = written.find ( "\nchecking \"off\"" ) >= 0;
 
 	if ( at < 0 )
 		return;
@@ -472,7 +473,7 @@ void program::editing_view_read ( const stock::text& path, bool& stats, int32_t&
 
 }
 
-bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap ) {
+bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off ) {
 
 	const char* names [ 3 ] = { "system", "dark", "light" };
 	stock::writer lines;
@@ -480,6 +481,7 @@ bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool s
 
 	lines.add ( "lathe appearance 1\ntheme \"" ).add ( names [ stock::clamp ( mode, 0, 2 ) ] ).add ( "\"\n" );
 	lines.add ( "stats \"" ).add ( stats ? "on" : "off" ).add ( "\"\nframes " ).number ( cap ).letter ( '\n' );
+	lines.add ( "checking \"" ).add ( checking_off ? "off" : "on" ).add ( "\"\n" );
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;
@@ -524,6 +526,66 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 	made.window_wanted = 0;
 	made.window_zoomed = shown->maximized;
+
+}
+
+void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text field = made.settings_browse;
+	stock::list < stock::text > picked;
+	stock::text chosen;
+	stock::text relative;
+
+	made.settings_browse = stock::text ( );
+
+	if ( !state.at.game )
+		return;
+
+	if ( !os::dialog_supported ( ) ) {
+
+		workshop::shell_say ( made, "type the path in the field; there is no file dialog here" );
+
+		return;
+
+	}
+
+	bool scene = field == "scene";
+	bool actions = field == "actions";
+
+	if ( !shown || !os::dialog_pick ( shown, scene ? "Pick the scene" : actions ? "Pick the action file" : "Pick a file in the code's folder", state.opened.folder, scene ? "Scenes" : actions ? "Action files" : "C++ files", scene ? "*.scene" : actions ? "*.actions" : "*.cpp;*.h", false, picked ) )
+		return;
+
+	chosen = stock::path_normalize ( field == "module" ? stock::path_parent ( picked [ 0 ] ) : picked [ 0 ] );
+
+	stock::text home = stock::path_normalize ( state.opened.folder );
+	stock::text above = stock::path_parent ( home );
+
+	if ( stock::path_relative_to ( chosen, home, relative ) )
+		chosen = relative;
+	else if ( stock::path_relative_to ( chosen, above, relative ) )
+		chosen = stock::text ( stock::writer ( ).add ( "../" ).add ( relative ).get ( ) );
+	else if ( chosen == above )
+		chosen = stock::text ( ".." );
+
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "project_set field=" ).add ( field ).add ( " value=" ).add ( workshop::actions_quoted ( chosen ) ).get ( ) ).get ( ) );
+
+}
+
+void program::editing_project_reload ( doing_state& state ) {
+
+	workshop::project fresh;
+	stock::text why;
+
+	if ( !workshop::project_open ( state.opened.file, fresh, why ) )
+		return;
+
+	state.opened.name = fresh.name;
+	state.opened.scene = fresh.scene;
+	state.opened.module = fresh.module;
+	state.opened.actions = fresh.actions;
+	state.opened.width = fresh.width;
+	state.opened.height = fresh.height;
+	state.opened.compiler = fresh.compiler;
 
 }
 
@@ -1078,6 +1140,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	int64_t waiting = 0;
 	bool stats_kept = made.stats_shown;
 	int32_t cap_kept = made.frame_cap;
+	bool checking_kept = made.check_off;
 	int32_t cursor = SHELL_CURSOR_ARROW;
 	int64_t pressed_at = 0;
 	float zoom_wheel = 0.0f;
@@ -1236,6 +1299,16 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		if ( !made.settings_browse.empty ( ) && feed.empty ( ) )
+			editing_settings_browse ( state, made, shown );
+
+		if ( made.project_changed ) {
+
+			made.project_changed = false;
+			editing_project_reload ( state );
+
+		}
+
 		if ( made.project_asked ) {
 
 			made.project_asked = false;
@@ -1364,14 +1437,15 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			}
 
 			stock::text appearance;
-			bool changed = made.theme_mode != theme_kept || made.stats_shown != stats_kept || made.frame_cap != cap_kept;
+			bool changed = made.theme_mode != theme_kept || made.stats_shown != stats_kept || made.frame_cap != cap_kept || made.check_off != checking_kept;
 
 			if ( changed && frames <= 0 && editing_theme_file ( appearance ) )
-				editing_theme_keep ( appearance, made.theme_mode, made.stats_shown, made.frame_cap );
+				editing_theme_keep ( appearance, made.theme_mode, made.stats_shown, made.frame_cap, made.check_off );
 
 			theme_kept = made.theme_mode;
 			stats_kept = made.stats_shown;
 			cap_kept = made.frame_cap;
+			checking_kept = made.check_off;
 
 			if ( made.cursor != cursor ) {
 

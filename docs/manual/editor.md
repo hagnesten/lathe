@@ -156,7 +156,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 
 | Action | Does |
 | --- | --- |
-| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References and History open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes` and `history` |
+| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References and History open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes`, `history` and `settings` |
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D and Code are built in, others are saved ones |
@@ -325,6 +325,7 @@ On the right, Get started has Open a project, which opens the system's file dial
 | --- | --- |
 | Open project (Ctrl+Shift+O) | Opens the system's file dialog for a `.project` file and opens it in this window. Where there is no system dialog, as on Linux, it shows the start page, whose search field takes a typed path |
 | Start page | Shows the start page; the open project stays open behind it, and Back to returns to it |
+| Settings (Ctrl+,) | Shows the Settings view ([below](#settings)) |
 | 1 Kite, 2 Glean, ... | The nine newest recent projects other than the open one; pinned ones carry the pin |
 
 Opening another project stops play, saves the scene, asks about code files with changes ([below](#saving-before-closing)), closes the project and opens the new one in the same window with the same workspace, theme and shortcuts. If the new one fails to build or load, the start page comes back and the status bar says why.
@@ -347,6 +348,23 @@ project "C:/Users/me/Documents/Lathe/Kite/project/Kite.project" 1797528060000000
 ```
 
 Tests and shots never write it; `--recent file` points the editor at another one, which shots read and tests write. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`). The picture above is `lathe --editor --start --recent <file> --shot docs/media/start.png --size 1920x1080 --reference`.
+
+### Settings
+
+![The Settings view on its Editor page](../media/settings.png)
+
+The Settings view (`src/workshop/views/settings`) keeps the editor's own settings apart from the project's, as Unity's Preferences and Project Settings and Unreal's Editor Preferences and Project Settings do. Every control runs an action, so the same can be done from the console or over MCP.
+
+| Page | Setting | Action |
+| --- | --- | --- |
+| Editor | Theme: follow Windows, dark or light | `theme_use theme=dark` |
+| Editor | Interface size, 50 to 200 percent | `zoom_set percent=125` |
+| Editor | Frame rate the editor draws at | `game_frame_rate fps=120` |
+| Editor | Show stats over the Game view | `game_stats shown=on` |
+| Editor | Check code while typing ([above](#the-error-list-and-output)) | `code_checking checking=off` |
+| Project | Name, scene, code folder, controls (action file), window width and height, compiler | `project_set field=width value=1920` |
+
+The Editor page is kept in `appearance.lines` in Lathe's settings folder and applies to every project. The Project page is the open project's `.project` file: a change is checked by reading the file back as a project before it is written, so a name that is not a plain file name, an empty scene, a window smaller than 64 pixels or a compiler other than clang or lathe is refused with the reason and the file is left alone. The scene, code folder and controls each have a Browse button for the system's file dialog (for the code folder, pick any file in it); paths are kept from the project's folder. A new scene or code folder is used the next time the project opens.
 
 ### Saving before closing
 

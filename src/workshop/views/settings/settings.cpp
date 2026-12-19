@@ -1,0 +1,213 @@
+#include "workshop/views/settings/settings.h"
+#include "workshop/arranging/arranging.h"
+#include "workshop/pacing/pacing.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/button/button.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/check/check.h"
+#include "gui/widgets/tab/tab.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_settings ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::panel ( ui, "settings", gui::tone::PANEL, made.look.space, made.look.space );
+	stock::text wanted;
+
+	gui::grow ( ui, box, 1.0f );
+	gui::row ( ui, "settings pages", 2.0f );
+
+	if ( gui::tab ( ui, "editor page", "Editor", made.settings_page == SETTINGS_EDITOR, false ) )
+		made.settings_page = SETTINGS_EDITOR;
+
+	if ( gui::tab ( ui, "project page", "Project", made.settings_page == SETTINGS_PROJECT, false ) )
+		made.settings_page = SETTINGS_PROJECT;
+
+	gui::end ( ui );
+
+	int32_t list = gui::scroller ( ui, "settings rows", made.look.space, made.look.space_small );
+
+	gui::grow ( ui, list, 1.0f );
+
+	if ( made.settings_page == SETTINGS_PROJECT )
+		views_settings_project ( made, wanted );
+	else
+		views_settings_editor ( made, wanted );
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( !wanted.empty ( ) )
+		shell_act ( made, wanted.get ( ) );
+
+}
+
+int32_t workshop::views_settings_row ( shell& made, const char* key, const char* name, const char* note ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, key, made.look.space );
+	int32_t words = gui::column ( ui, "words", 2.0f );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, words, SETTINGS_LABEL_WIDTH, 0.0f );
+	gui::label ( ui, name, gui::tone::TEXT );
+
+	int32_t said = gui::label ( ui, note, gui::tone::TEXT_DIM );
+
+	ui.nodes [ said ].cut_end = true;
+	gui::end ( ui );
+
+	return row;
+
+}
+
+void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > options;
+	int32_t picked = -1;
+	const char* themes [ 3 ] = { "system", "dark", "light" };
+	const char* theme_words [ 3 ] = { "Follow Windows", "Dark", "Light" };
+	const int32_t sizes [ 7 ] = { 50, 75, 90, 100, 125, 150, 200 };
+
+	views_settings_row ( made, "theme row", "Theme", "Dark, light, or as Windows is set" );
+	options.clear ( );
+
+	for ( const char* one : theme_words )
+		options.push ( stock::text ( one ) );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "theme", theme_words [ stock::clamp ( made.theme_mode, 0, 2 ) ], options, picked ) && picked >= 0 && picked < 3 )
+		wanted = stock::text ( stock::writer ( ).add ( "theme_use theme=" ).add ( themes [ picked ] ).get ( ) );
+
+	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	gui::end ( ui );
+
+	views_settings_row ( made, "size row", "Interface size", "Ctrl and the wheel change it too" );
+	options.clear ( );
+
+	int32_t now = static_cast < int32_t > ( stock::round ( made.zoom * 100.0f ) );
+	stock::writer shown;
+
+	shown.number ( now ).add ( " percent" );
+
+	for ( int32_t one : sizes )
+		options.push ( stock::text ( stock::writer ( ).number ( one ).add ( " percent" ).get ( ) ) );
+
+	at = ui.nodes.count ( );
+	picked = -1;
+
+	if ( gui::choice ( ui, "size", shown.get ( ), options, picked ) && picked >= 0 && picked < 7 )
+		wanted = stock::text ( stock::writer ( ).add ( "zoom_set percent=" ).number ( sizes [ picked ] ).get ( ) );
+
+	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	gui::end ( ui );
+
+	views_settings_row ( made, "rate row", "Frame rate", "How many frames a second the editor draws" );
+	options.clear ( );
+
+	for ( int32_t i = 0; i < PACING_RATES; i++ )
+		options.push ( pacing_rate_name ( pacing_rate_value ( i ) ) );
+
+	at = ui.nodes.count ( );
+	picked = -1;
+
+	if ( gui::choice ( ui, "rate", pacing_rate_name ( made.frame_cap ).get ( ), options, picked ) && picked >= 0 && picked < PACING_RATES )
+		wanted = stock::text ( stock::writer ( ).add ( "game_frame_rate fps=" ).add ( options [ picked ] ).get ( ) );
+
+	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	gui::end ( ui );
+
+	views_settings_row ( made, "stats row", "Show stats", "Frames a second and frame times over the Game view" );
+
+	if ( gui::check ( ui, "stats", made.stats_shown ) )
+		wanted = stock::text ( made.stats_shown ? "game_stats shown=off" : "game_stats shown=on" );
+
+	gui::end ( ui );
+
+	views_settings_row ( made, "check row", "Check code while typing", "Marks mistakes before a save, with clang" );
+
+	if ( gui::check ( ui, "checking", !made.check_off ) )
+		wanted = stock::text ( made.check_off ? "code_checking checking=on" : "code_checking checking=off" );
+
+	gui::end ( ui );
+
+	gui::label ( ui, "These are kept in appearance.lines in Lathe's settings folder and apply to every project.", gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_settings_text ( shell& made, const char* key, const char* name, const char* note, const stock::text& value, const char* field, bool browse, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+
+	views_settings_row ( made, key, name, note );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::text_field ( ui, field, value.get ( ), typed ) && ui.keys.enter && !( typed == value ) )
+		wanted = stock::text ( stock::writer ( ).add ( "project_set field=" ).add ( field ).add ( " value=" ).add ( actions_quoted ( typed ) ).get ( ) );
+
+	gui::grow ( ui, at, 1.0f );
+
+	if ( browse ) {
+
+		int32_t pick = ui.nodes.count ( );
+
+		if ( gui::button ( ui, "Browse..." ) )
+			made.settings_browse = stock::text ( field );
+
+		gui::tip ( ui, pick, "Pick it with the system's file dialog" );
+
+	}
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+
+	if ( !made.at || !made.at->game ) {
+
+		gui::label ( ui, "Open a project to change its settings", gui::tone::TEXT_DIM );
+
+		return;
+
+	}
+
+	const project& game = *made.at->game;
+	stock::writer width;
+	stock::writer height;
+	stock::list < stock::text > options;
+	int32_t picked = -1;
+
+	width.number ( game.width );
+	height.number ( game.height );
+	views_settings_text ( made, "name row", "Name", "The shipped program is named after it", game.name, "name", false, wanted );
+	views_settings_text ( made, "scene row", "Scene", "The scene the game starts in", game.scene, "scene", true, wanted );
+	views_settings_text ( made, "module row", "Code", "The folder of the game's C++ code", game.module, "module", true, wanted );
+	views_settings_text ( made, "actions row", "Controls", "The action file that maps keys and pads to actions", game.actions, "actions", true, wanted );
+	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
+	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
+	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );
+	options.push ( stock::text ( "clang" ) );
+	options.push ( stock::text ( "lathe" ) );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "compiler", game.compiler == code::build_compiler::LATHE ? "lathe" : "clang", options, picked ) && picked >= 0 && picked < 2 )
+		wanted = stock::text ( stock::writer ( ).add ( "project_set field=compiler value=" ).add ( options [ picked ] ).get ( ) );
+
+	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	gui::end ( ui );
+
+	gui::keep_start ( ui, gui::label ( ui, stock::text ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( "; paths are from its folder. A new scene or code folder is used the next time the project opens." ).get ( ) ).get ( ), gui::tone::TEXT_DIM ) );
+
+}

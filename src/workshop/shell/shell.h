@@ -280,6 +280,10 @@ namespace workshop {
 		stock::list < recovered_file > recovered;
 		int64_t recover_at = 0;
 		int64_t recover_mark = -1;
+		int32_t settings_page = 0;
+		stock::text settings_browse;
+		bool check_off = false;
+		bool project_changed = false;
 		stock::text references_name;
 		stock::list < reference_hit > references;
 		int32_t references_picked = -1;
