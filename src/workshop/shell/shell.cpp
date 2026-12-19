@@ -17,6 +17,7 @@
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/table/table.h"
 #include "workshop/views/layers/layers.h"
+#include "workshop/views/states/states.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
@@ -97,6 +98,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.check_off = &made.check_off;
 	at.settings_page = &made.settings_page;
 	at.hiding = &made.hiding;
+	at.shelving = &made.shelving;
 
 	if ( at.game )
 		hiding_read ( at.game->folder, made.hiding );
@@ -665,6 +667,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_profiler ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::LAYERS ) )
 		views_layers ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::STATES ) )
+		views_states ( made );
 
 }
 
@@ -1045,7 +1049,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 
@@ -1172,7 +1176,7 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "tool_turn", gui::glyph::TURN }, { "tool_size", gui::glyph::SIZE }, { "view_frame", gui::glyph::ZOOM }, { "play_start", gui::glyph::PLAY },
 		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
 		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
-		{ "game_ship", gui::glyph::SHIP }, { "game_build", gui::glyph::CODE }, { "game_rebuild", gui::glyph::CODE }, { "entity_hide", gui::glyph::HIDDEN }, { "entity_lock", gui::glyph::LOCK }, { "view_show_all", gui::glyph::EYE }, { "layer_hide", gui::glyph::HIDDEN }, { "layer_lock", gui::glyph::LOCK }, { "layer_select", gui::glyph::LAYERS }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
+		{ "game_ship", gui::glyph::SHIP }, { "game_build", gui::glyph::CODE }, { "game_rebuild", gui::glyph::CODE }, { "entity_hide", gui::glyph::HIDDEN }, { "entity_lock", gui::glyph::LOCK }, { "view_show_all", gui::glyph::EYE }, { "layer_hide", gui::glyph::HIDDEN }, { "layer_lock", gui::glyph::LOCK }, { "layer_select", gui::glyph::LAYERS }, { "state_save", gui::glyph::SAVE }, { "state_restore", gui::glyph::UNDO }, { "state_compare", gui::glyph::SEARCH }, { "state_delete", gui::glyph::REMOVE }, { "state_list", gui::glyph::LIST }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
 		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS }, { "scene_stats", gui::glyph::LIST },
 		{ "profiler_record", gui::glyph::RECORD }, { "profiler_pause", gui::glyph::PAUSE }, { "profiler_clear", gui::glyph::REMOVE }, { "profiler_save", gui::glyph::SAVE },
 		{ "profiler_open", gui::glyph::FOLDER }, { "profiler_pick", gui::glyph::CHART }, { "profiler_view", gui::glyph::ZOOM }, { "profiler_report", gui::glyph::TEXT_FILE },

@@ -45,6 +45,8 @@ namespace workshop {
 
 	struct hiding_state;
 
+	struct shelving_state;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -130,6 +132,7 @@ namespace workshop {
 		code_builder build = nullptr;
 		void* build_given = nullptr;
 		hiding_state* hiding = nullptr;
+		shelving_state* shelving = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

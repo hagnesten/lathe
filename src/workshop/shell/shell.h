@@ -5,6 +5,7 @@
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
 #include "workshop/hiding/hiding.h"
+#include "workshop/shelving/shelving.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
@@ -356,6 +357,8 @@ namespace workshop {
 		int32_t settings_page = 0;
 		float settings_room = 0.0f;
 		hiding_state hiding;
+		shelving_state shelving;
+		stock::text state_typed;
 		stock::text settings_browse;
 		bool check_off = false;
 		bool project_changed = false;

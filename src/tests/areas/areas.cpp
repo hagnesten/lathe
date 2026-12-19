@@ -131,6 +131,7 @@
 #include "tests/shade_spirv_tests/shade_spirv_tests.h"
 #include "tests/shapes_tests/shapes_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "tests/shelving_tests/shelving_tests.h"
 #include "tests/ship_tests/ship_tests.h"
 #include "tests/skeleton_tests/skeleton_tests.h"
 #include "tests/skinning_tests/skinning_tests.h"
@@ -303,6 +304,7 @@ void tests::areas_add ( suite& into ) {
 	shade_spirv_tests ( into );
 	shapes_tests ( into );
 	shell_tests ( into );
+	shelving_tests ( into );
 	ship_tests ( into );
 	skeleton_tests ( into );
 	skinning_tests ( into );

@@ -748,6 +748,24 @@ The History view (`src/workshop/views/history`, Window > Show view: History) lis
 | `edit_history step=2` | Goes to a step: 0 is the scene as it was opened, the count of steps the newest |
 | `edit_history_list` | Lists the history, one step per line with its number, title and who did it; `*` marks the current step and `saved` the saved one |
 
+### Saved states
+
+![The States view under the scene: two saved states of the campfire, the first being compared, and the flames' rate shown as 90 in the state and 160 now](../media/states.png)
+
+The history ends when the editor closes; a saved state lasts. A state is the open scene kept as it is under a name (`src/workshop/shelving`), to compare with or go back to later, the way Unreal keeps Level Snapshots. The States view (`view_show view=states`, Window > Show view: States) has a field for a new state's name and Save state, then the scene's states, newest first, each with Compare, Restore and Delete.
+
+Compare lists what differs between the state and the scene now (`src/workshop/comparing`): entities added or removed whole, and for each component that changed, added or removed, only the lines that differ, the state's on the left and the scene's on the right, with the full lines in a tip. The list follows every change, undo and redo until Stop comparing. Restore puts the scene back as the state was in one step that undoes: entities made again with their own ids, changed and destroyed, children before their parents. With `components`, only those components are put back, on the entities in both.
+
+| Action | Does |
+| --- | --- |
+| `state_save name="First camp"` | Keeps the scene now as a state; a state of the same name is replaced. Edit > Save state |
+| `state_list` | Lists the scene's states, newest first, one per line |
+| `state_compare name=...` | Compares with a state; an empty name stops comparing |
+| `state_restore name=... [components="position rotation"]` | Puts the scene back as the state was, or only the named components, as one step |
+| `state_delete name=...` | Deletes a state |
+
+A name is 1 to 64 letters, digits, spaces, dashes and underscores. States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so. The picture saves "First camp" in the campfire scene, moves the tent, destroys the lantern, saves "Tent moved", sets the flames' rate to 160 and runs `state_compare name="First camp"` and `view_show view=states` before `--shot docs/media/states.png --size 1920x1080`.
+
 ## Actions
 
 Every operation is an action, defined once in `src/workshop/actions`: a name (`entity_create`), a title, a sentence on what it does, a menu place, a default shortcut, finder keywords, what it needs (an open scene, a selection, play stopped, an open project, a place to play, the game playing), typed arguments, and a run function. Running one checks its needs and arguments, opens one journal step titled after the action and named after who ran it, runs it, and keeps the step only if it succeeded. An action run while the editor holds a step open, as it does through an inspector drag, joins that step instead of making its own.

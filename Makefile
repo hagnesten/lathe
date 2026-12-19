@@ -649,6 +649,7 @@ SOURCES = \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
 	src/tests/shell_tests/shell_tests.cpp \
+	src/tests/shelving_tests/shelving_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
@@ -700,6 +701,7 @@ SOURCES = \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
+	src/workshop/comparing/comparing.cpp \
 	src/workshop/configuring/configuring.cpp \
 	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
@@ -742,6 +744,7 @@ SOURCES = \
 	src/workshop/selecting/selecting.cpp \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
+	src/workshop/shelving/shelving.cpp \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/starter/starter.cpp \
@@ -776,6 +779,7 @@ SOURCES = \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/start/start.cpp \
+	src/workshop/views/states/states.cpp \
 	src/workshop/views/table/table.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
@@ -1447,6 +1451,7 @@ HEADERS = \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
 	src/tests/shell_tests/shell_tests.h \
+	src/tests/shelving_tests/shelving_tests.h \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
@@ -1499,6 +1504,7 @@ HEADERS = \
 	src/workshop/choosing/choosing.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
+	src/workshop/comparing/comparing.h \
 	src/workshop/configuring/configuring.h \
 	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
@@ -1541,6 +1547,7 @@ HEADERS = \
 	src/workshop/selecting/selecting.h \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \
+	src/workshop/shelving/shelving.h \
 	src/workshop/shipping/shipping.h \
 	src/workshop/skeletons/skeletons.h \
 	src/workshop/starter/starter.h \
@@ -1575,6 +1582,7 @@ HEADERS = \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/start/start.h \
+	src/workshop/views/states/states.h \
 	src/workshop/views/table/table.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/wayfinding/wayfinding.h \

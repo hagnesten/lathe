@@ -2164,6 +2164,9 @@
     <Filter Include="src\tests\shell_tests">
       <UniqueIdentifier>{19C8A7ED-75F7-A19A-5EE7-A1722335880A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shelving_tests">
+      <UniqueIdentifier>{9C595B92-96B0-7361-78ED-7F0D1941FD62}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ship_tests">
       <UniqueIdentifier>{2A474FEE-DCD2-3273-7BD5-C1B7F8796A50}</UniqueIdentifier>
     </Filter>
@@ -2329,6 +2332,9 @@
     <Filter Include="src\workshop\committing">
       <UniqueIdentifier>{43F63CEE-0B88-0D1D-C28C-BA118095E250}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\comparing">
+      <UniqueIdentifier>{471577D5-95E7-1FCA-4358-AAA1AE26602B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\configuring">
       <UniqueIdentifier>{FBBC9BC2-0155-90CF-62DC-34E20BC60545}</UniqueIdentifier>
     </Filter>
@@ -2455,6 +2461,9 @@
     <Filter Include="src\workshop\shell">
       <UniqueIdentifier>{5CC69F68-E42C-C556-84F4-E6C6935FA846}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\shelving">
+      <UniqueIdentifier>{FA51116E-C8A5-98E5-ED97-85C9A5F9EC74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\shipping">
       <UniqueIdentifier>{20436E73-5C23-7D77-BEF4-4EB4B8E18EAC}</UniqueIdentifier>
     </Filter>
@@ -2559,6 +2568,9 @@
     </Filter>
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\states">
+      <UniqueIdentifier>{2F9E339D-F63C-F842-A259-46DC40AA0589}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\table">
       <UniqueIdentifier>{46E2ECE1-AD17-5AED-ED2B-34CBC56B090A}</UniqueIdentifier>
@@ -4413,6 +4425,9 @@
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp">
       <Filter>src\tests\shell_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp">
+      <Filter>src\tests\shelving_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp">
       <Filter>src\tests\ship_tests</Filter>
     </ClCompile>
@@ -4566,6 +4581,9 @@
     <ClCompile Include="src\workshop\committing\committing.cpp">
       <Filter>src\workshop\committing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\comparing\comparing.cpp">
+      <Filter>src\workshop\comparing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\configuring\configuring.cpp">
       <Filter>src\workshop\configuring</Filter>
     </ClCompile>
@@ -4692,6 +4710,9 @@
     <ClCompile Include="src\workshop\shell\shell.cpp">
       <Filter>src\workshop\shell</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\shelving\shelving.cpp">
+      <Filter>src\workshop\shelving</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\shipping\shipping.cpp">
       <Filter>src\workshop\shipping</Filter>
     </ClCompile>
@@ -4793,6 +4814,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\states\states.cpp">
+      <Filter>src\workshop\views\states</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\table\table.cpp">
       <Filter>src\workshop\views\table</Filter>
@@ -6761,6 +6785,9 @@
     <ClInclude Include="src\tests\shell_tests\shell_tests.h">
       <Filter>src\tests\shell_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\shelving_tests\shelving_tests.h">
+      <Filter>src\tests\shelving_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\ship_tests\ship_tests.h">
       <Filter>src\tests\ship_tests</Filter>
     </ClInclude>
@@ -6917,6 +6944,9 @@
     <ClInclude Include="src\workshop\committing\committing.h">
       <Filter>src\workshop\committing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\comparing\comparing.h">
+      <Filter>src\workshop\comparing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\configuring\configuring.h">
       <Filter>src\workshop\configuring</Filter>
     </ClInclude>
@@ -7043,6 +7073,9 @@
     <ClInclude Include="src\workshop\shell\shell.h">
       <Filter>src\workshop\shell</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\shelving\shelving.h">
+      <Filter>src\workshop\shelving</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\shipping\shipping.h">
       <Filter>src\workshop\shipping</Filter>
     </ClInclude>
@@ -7144,6 +7177,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\states\states.h">
+      <Filter>src\workshop\views\states</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\table\table.h">
       <Filter>src\workshop\views\table</Filter>

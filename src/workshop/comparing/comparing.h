@@ -1,0 +1,58 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+
+namespace workshop {
+
+	struct compared_part {
+
+		stock::text type;
+		stock::text lines;
+
+	};
+
+	struct compared_entity {
+
+		uint64_t id = 0;
+		stock::text name;
+		stock::text whole;
+		stock::list < compared_part > parts;
+
+	};
+
+	enum class compared_change : uint8_t {
+
+		ADDED,
+		REMOVED,
+		CHANGED
+
+	};
+
+	struct compared_difference {
+
+		uint64_t id = 0;
+		stock::text name;
+		compared_change change = compared_change::CHANGED;
+		stock::text type;
+		stock::text before;
+		stock::text after;
+
+	};
+
+	void comparing_split ( const char* letters, int32_t size, stock::list < compared_entity >& out );
+
+	int32_t comparing_find ( const stock::list < compared_entity >& in, uint64_t id );
+
+	int32_t comparing_part ( const compared_entity& one, const char* type );
+
+	void comparing_scenes ( const stock::list < compared_entity >& before, const stock::list < compared_entity >& after, stock::list < compared_difference >& out );
+
+	void comparing_entity ( const compared_entity& before, const compared_entity& after, stock::list < compared_difference >& out );
+
+	stock::text comparing_only ( const stock::text& lines, const stock::text& other );
+
+	const char* comparing_change_name ( compared_change change );
+
+}
