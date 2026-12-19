@@ -5,6 +5,8 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/declarations/declarations.h"
 #include "stock/memory/bytes/bytes.h"
 
 code::init_place code::initialize_at ( const init_place& base, int64_t offset ) {
@@ -54,6 +56,169 @@ bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 
 }
 
+int32_t code::initialize_constructors ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || !t.records [ one.entity ].user_constructor )
+		return -1;
+
+	return scopes_find_here ( t, t.records [ one.entity ].members, names_intern ( t.names, DECLARATIONS_CONSTRUCTOR ) );
+
+}
+
+bool code::initialize_braced_arguments ( translation& t, stock::list < operand >& out ) {
+
+	bool angle = t.in_angle;
+
+	t.in_angle = false;
+	t.at++;
+
+	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
+
+		if ( read_mark ( t, "{" ) ) {
+
+			operand braced;
+
+			braced.kind = operand_kind::BRACED;
+			braced.type = types_builtin ( type_kind::VOID );
+			braced.number = t.at;
+			braced.place = t.at;
+			read_skip_balanced ( t );
+			out.push ( braced );
+
+		} else {
+
+			operand one = expressions_assignment ( t );
+
+			if ( expressions_is_bad ( one ) ) {
+
+				t.in_angle = angle;
+
+				return false;
+
+			}
+
+			out.push ( one );
+
+		}
+
+		if ( !read_take_mark ( t, "," ) )
+			break;
+
+	}
+
+	t.in_angle = angle;
+
+	return read_expect ( t, "}" );
+
+}
+
+bool code::initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+	int32_t record_index = types_at ( t.types, plain ).entity;
+	int32_t found = initialize_constructors ( t, plain );
+	init_place at;
+
+	at.address = address;
+
+	for ( const operand& one : arguments )
+		if ( expressions_is_bad ( one ) )
+			return false;
+
+	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) && ( !t.records [ record_index ].user_copy || !arguments [ 0 ].lvalue ) ) {
+
+		operand source = convert_address ( t, arguments [ 0 ] );
+
+		lower_copy ( t, address, source.value, scopes_size ( t, plain ) );
+
+		return true;
+
+	}
+
+	if ( found < 0 ) {
+
+		read_problem ( t, place, "this class has no constructor that takes these values" );
+
+		return false;
+
+	}
+
+	operand callee;
+
+	callee.kind = operand_kind::OVERLOADS;
+	callee.symbol = found;
+	callee.object = address;
+	callee.object_type = plain;
+	callee.type = types_builtin ( type_kind::VOID );
+
+	int32_t chosen = -1;
+
+	if ( copying ) {
+
+		bool converting = t.converting;
+		int32_t failures = t.quiet_failures;
+
+		t.converting = true;
+		t.quiet++;
+		chosen = calls_resolve ( t, callee, arguments, place );
+		t.quiet--;
+		t.quiet_failures = failures;
+		t.converting = converting;
+
+		if ( chosen < 0 ) {
+
+			t.quiet++;
+			chosen = calls_resolve ( t, callee, arguments, place );
+			t.quiet--;
+			t.quiet_failures = failures;
+
+			if ( chosen >= 0 && ( t.functions [ chosen ].flags & FUNCTION_EXPLICIT ) ) {
+
+				read_problem ( t, place, "the constructor that takes this value is explicit, so = does not use it; write the type with ( ) or { } around the value" );
+
+				return false;
+
+			}
+
+			chosen = calls_resolve ( t, callee, arguments, place );
+
+		}
+
+	} else {
+
+		chosen = calls_resolve ( t, callee, arguments, place );
+
+	}
+
+	if ( chosen < 0 )
+		return false;
+
+	if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
+
+		if ( arguments.empty ( ) ) {
+
+			initialize_fields ( t, at, record_index, 0, false, place );
+
+		} else {
+
+			operand source = convert_address ( t, arguments [ 0 ] );
+
+			lower_copy ( t, address, source.value, scopes_size ( t, plain ) );
+
+		}
+
+		return true;
+
+	}
+
+	calls_function ( t, chosen, address, plain, arguments, place );
+
+	return true;
+
+}
+
 bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	const type_entry& one = types_at ( t.types, type );
@@ -65,6 +230,9 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 		return false;
 
 	const record& made = t.records [ one.entity ];
+
+	if ( made.user_constructor )
+		return true;
 
 	for ( int32_t index : made.fields )
 		if ( t.fields [ index ].init_first >= 0 || initialize_needs_code ( t, t.fields [ index ].type ) )
@@ -173,6 +341,24 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 	if ( !initialize_needs_code ( t, type ) )
 		return;
+
+	if ( one.kind == type_kind::RECORD && t.records [ one.entity ].user_constructor ) {
+
+		stock::list < operand > none;
+
+		if ( at.symbol >= 0 ) {
+
+			read_problem ( t, place, "a global of a class with a constructor would need code when the module loads; build it inside a function instead" );
+
+			return;
+
+		}
+
+		initialize_construct ( t, initialize_address ( t, at ), type, none, false, place );
+
+		return;
+
+	}
 
 	if ( one.kind == type_kind::RECORD ) {
 
@@ -338,6 +524,17 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
+	if ( one.kind == type_kind::RECORD && t.records [ one.entity ].user_constructor ) {
+
+		stock::list < operand > arguments;
+
+		arguments.push ( value );
+		initialize_construct ( t, initialize_address ( t, at ), type, arguments, true, place );
+
+		return;
+
+	}
+
 	if ( one.kind == type_kind::ARRAY && value.kind == operand_kind::ADDRESS && value.global >= 0 && initialize_is_text ( t, types_unqualified ( t.types, type ), value.type ) ) {
 
 		int64_t size = scopes_size ( t, type );
@@ -370,6 +567,33 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 	bool angle = t.in_angle;
+
+	if ( one.kind == type_kind::RECORD && t.records [ one.entity ].user_constructor ) {
+
+		stock::list < operand > arguments;
+
+		if ( braced ) {
+
+			if ( !initialize_braced_arguments ( t, arguments ) )
+				return false;
+
+		} else {
+
+			arguments.push ( expressions_assignment ( t ) );
+
+		}
+
+		if ( at.symbol >= 0 ) {
+
+			read_problem ( t, place, "a global of a class with a constructor would need code when the module loads; build it inside a function instead" );
+
+			return false;
+
+		}
+
+		return initialize_construct ( t, initialize_address ( t, at ), type, arguments, false, place );
+
+	}
 
 	if ( !read_enter ( t ) ) {
 
@@ -635,6 +859,37 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 
 	at.address = address;
 
+	if ( initialize_constructors ( t, type ) >= 0 ) {
+
+		stock::list < operand > arguments;
+		bool copying = read_take_mark ( t, "=" );
+
+		if ( copying && !read_mark ( t, "{" ) ) {
+
+			initialize_from ( t, at, type, expressions_assignment ( t ), place );
+
+			return;
+
+		}
+
+		if ( read_mark ( t, "{" ) ) {
+
+			if ( !initialize_braced_arguments ( t, arguments ) )
+				return;
+
+		} else if ( read_mark ( t, "(" ) ) {
+
+			if ( !expressions_arguments ( t, arguments ) )
+				return;
+
+		}
+
+		initialize_construct ( t, address, type, arguments, copying, place );
+
+		return;
+
+	}
+
 	if ( read_take_mark ( t, "=" ) ) {
 
 		if ( read_mark ( t, "{" ) )
@@ -663,7 +918,7 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 
 		if ( arguments.count ( ) != 1 ) {
 
-			read_problem ( t, place, "constructors are not supported yet; give one value in ( ) or use { }" );
+			read_problem ( t, place, "a type that is not a class with constructors takes one value in ( ); use { } for more" );
 
 			return;
 

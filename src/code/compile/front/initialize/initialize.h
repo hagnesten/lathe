@@ -44,6 +44,12 @@ namespace code {
 
 	bool initialize_is_text ( translation& t, int32_t array, int32_t given );
 
+	int32_t initialize_constructors ( translation& t, int32_t type );
+
+	bool initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place );
+
+	bool initialize_braced_arguments ( translation& t, stock::list < operand >& out );
+
 	int64_t initialize_count ( translation& t );
 
 }

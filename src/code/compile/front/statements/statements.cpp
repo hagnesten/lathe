@@ -242,11 +242,153 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
 	statements_begin ( t, function_index, -1 );
+
+	if ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR )
+		statements_construct ( t, function_index );
+
 	t.at = t.functions [ function_index ].body_first;
 	statements_block ( t );
 	statements_end ( t );
 	t.emit = previous;
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+}
+
+void code::statements_construct ( translation& t, int32_t function_index ) {
+
+	const function one = t.functions [ function_index ];
+	const record owner = t.records [ one.record ];
+	stock::list < int32_t > names;
+	stock::list < int32_t > starts;
+	stock::list < int32_t > places;
+	init_place at;
+
+	at.address = t.emissions [ t.emit ].this_value;
+
+	if ( one.inits_first >= 0 ) {
+
+		t.at = one.inits_first;
+
+		while ( t.at < one.inits_end && !read_end ( t ) ) {
+
+			int32_t place = t.at;
+			int32_t name = read_name ( t );
+
+			if ( name < 0 || ( !read_mark ( t, "(" ) && !read_mark ( t, "{" ) ) ) {
+
+				read_problem ( t, place, "expected a member's name and its value in ( ) or { }" );
+
+				break;
+
+			}
+
+			names.push ( name );
+			starts.push ( t.at );
+			places.push ( place );
+			read_skip_balanced ( t );
+			read_take_mark ( t, "..." );
+
+			if ( !read_take_mark ( t, "," ) )
+				break;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < names.count ( ); i++ ) {
+
+		if ( names [ i ] != owner.name )
+			continue;
+
+		stock::list < operand > arguments;
+
+		if ( names.count ( ) != 1 )
+			read_problem ( t, places [ i ], "a constructor that hands its work to another constructor may not initialize anything else" );
+
+		t.at = starts [ i ];
+
+		if ( read_mark ( t, "(" ) ? expressions_arguments ( t, arguments ) : initialize_braced_arguments ( t, arguments ) )
+			initialize_construct ( t, at.address, owner.type, arguments, false, places [ i ] );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < names.count ( ); i++ ) {
+
+		stock::writer message;
+
+		if ( scopes_field ( t, one.record, names [ i ] ) < 0 ) {
+
+			message.add ( names_letters ( t.names, names [ i ] ) ).add ( " is not a member of " );
+			scopes_write_type ( t, owner.type, message );
+			read_problem ( t, places [ i ], message );
+
+		}
+
+		for ( int32_t j = 0; j < i; j++ ) {
+
+			if ( names [ j ] != names [ i ] )
+				continue;
+
+			message.clear ( );
+			message.add ( names_letters ( t.names, names [ i ] ) ).add ( " is initialized twice" );
+			read_problem ( t, places [ i ], message );
+
+		}
+
+	}
+
+	for ( int32_t index : owner.fields ) {
+
+		const field member = t.fields [ index ];
+		init_place inner = initialize_at ( at, member.offset );
+		int32_t found = -1;
+
+		for ( int32_t i = 0; i < names.count ( ) && found < 0; i++ )
+			if ( names [ i ] == member.name )
+				found = i;
+
+		if ( found >= 0 ) {
+
+			t.at = starts [ found ];
+
+			if ( read_mark ( t, "{" ) ) {
+
+				initialize_list ( t, inner, member.type, true, places [ found ] );
+
+			} else {
+
+				stock::list < operand > arguments;
+
+				if ( !expressions_arguments ( t, arguments ) )
+					continue;
+
+				if ( initialize_constructors ( t, member.type ) >= 0 )
+					initialize_construct ( t, initialize_address ( t, inner ), member.type, arguments, false, places [ found ] );
+				else if ( arguments.empty ( ) )
+					initialize_value ( t, inner, member.type, places [ found ] );
+				else if ( arguments.count ( ) == 1 )
+					initialize_from ( t, inner, member.type, arguments [ 0 ], places [ found ] );
+				else
+					read_problem ( t, places [ found ], "a member that is not a class with constructors takes one value in ( )" );
+
+			}
+
+		} else if ( member.init_first >= 0 ) {
+
+			initialize_member ( t, at, one.record, index, one.place );
+
+		} else if ( initialize_needs_code ( t, member.type ) ) {
+
+			initialize_default ( t, inner, member.type, one.place );
+
+		}
+
+		if ( owner.is_union && ( found >= 0 || member.init_first >= 0 ) )
+			break;
+
+	}
 
 }
 
@@ -2057,6 +2199,20 @@ void code::statements_return ( translation& t ) {
 	}
 
 	if ( types_is_record ( t.types, result ) ) {
+
+		if ( !convert_same_unqualified ( t, value.type, result ) && initialize_constructors ( t, result ) >= 0 ) {
+
+			operand made = expressions_temporary ( t, types_unqualified ( t.types, result ), place );
+			stock::list < operand > arguments;
+
+			arguments.push ( value );
+
+			if ( expressions_is_bad ( made ) || !initialize_construct ( t, made.value, made.type, arguments, true, place ) )
+				return;
+
+			value = made;
+
+		}
 
 		if ( !convert_same_unqualified ( t, value.type, result ) ) {
 

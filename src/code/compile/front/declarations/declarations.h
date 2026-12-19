@@ -3,6 +3,8 @@
 #include "code/compile/front/unit/unit.h"
 
 #define DECLARATIONS_NAMELESS "(nameless)"
+#define DECLARATIONS_CONSTRUCTOR "(constructor)"
+#define DECLARATIONS_DESTRUCTOR "(destructor)"
 
 namespace code {
 
@@ -66,6 +68,12 @@ namespace code {
 	void declarations_record_body ( translation& t, int32_t record_index );
 
 	void declarations_member ( translation& t, int32_t record_index );
+
+	int32_t declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, int32_t start );
+
+	int32_t declarations_special_owner ( translation& t, bool& destructor, int32_t& name_at );
+
+	void declarations_skip_initializers ( translation& t );
 
 	int32_t declarations_enum ( translation& t, specifiers& given );
 

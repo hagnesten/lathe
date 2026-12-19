@@ -142,6 +142,7 @@ namespace code {
 		int64_t steps = 0;
 		bool discard = false;
 		bool stopped = false;
+		bool converting = false;
 		bool in_angle = false;
 		bool pattern = false;
 		int32_t split_at = -1;

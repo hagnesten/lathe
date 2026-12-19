@@ -2316,9 +2316,20 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t type, 
 
 	}
 
+	if ( initialize_constructors ( t, type ) >= 0 ) {
+
+		operand made = expressions_temporary ( t, type, place );
+
+		if ( expressions_is_bad ( made ) || !initialize_construct ( t, made.value, made.type, arguments, false, place ) )
+			return expressions_bad ( );
+
+		return made;
+
+	}
+
 	if ( arguments.count ( ) != 1 ) {
 
-		read_problem ( t, place, "constructors are not supported yet; a type here takes one value or none" );
+		read_problem ( t, place, "a type that is not a class with constructors takes one value or none here" );
 
 		return expressions_bad ( );
 

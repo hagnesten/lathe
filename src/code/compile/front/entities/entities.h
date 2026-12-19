@@ -21,6 +21,7 @@
 #define FUNCTION_CONSTRUCTOR 0x2000u
 #define FUNCTION_DESTRUCTOR 0x4000u
 #define FUNCTION_SPECIALIZED 0x8000u
+#define FUNCTION_EXPLICIT 0x10000u
 #define ENTITIES_GLOBAL_SCOPE 0
 
 namespace code {
@@ -174,6 +175,8 @@ namespace code {
 		int32_t symbol = -1;
 		int32_t place = 0;
 		int32_t closure = -1;
+		int32_t inits_first = -1;
+		int32_t inits_end = -1;
 		bool requested = false;
 		bool emitted = false;
 

@@ -22,6 +22,8 @@ namespace tests {
 
 	void over_postfix_increment_takes_an_int ( check& report );
 
+	void class_ctor_builds_objects ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

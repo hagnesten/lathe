@@ -306,6 +306,61 @@ void tests::over_postfix_increment_takes_an_int ( check& report ) {
 
 }
 
+void tests::class_ctor_builds_objects ( check& report ) {
+
+	const char* letters =
+		"struct point {\n"
+		"\tint x;\n"
+		"\tint y;\n"
+		"\tpoint ( ) : x ( 1 ), y ( 2 ) { }\n"
+		"\tpoint ( int both ) : x ( both ), y ( both ) { }\n"
+		"\tpoint ( int a, int b ) : x { a }, y ( b * 10 ) { }\n"
+		"\texplicit point ( double d ) : x ( static_cast < int > ( d ) ), y ( -1 ) { }\n"
+		"\tint sum ( ) const { return x + y; }\n"
+		"};\n"
+		"struct holder {\n"
+		"\tpoint p;\n"
+		"\tpoint q { 3, 4 };\n"
+		"\tint n = 7;\n"
+		"\tholder ( ) : n ( 9 ) { }\n"
+		"\tholder ( int k ) : p ( k ), n ( k * 2 ) { }\n"
+		"};\n"
+		"struct handing { int v; handing ( int a ) : v ( a ) { v += 1; } handing ( ) : handing ( 41 ) { } };\n"
+		"struct later { int v; later ( int a ); int get ( ) const; };\n"
+		"later::later ( int a ) : v ( a * 3 ) { }\n"
+		"int later::get ( ) const { return v; }\n"
+		"struct plain { int a = 4; int b = 5; plain ( ) = default; };\n"
+		"int take ( point p ) { return p.sum ( ); }\n"
+		"int take_ref ( const point& p ) { return p.sum ( ) * 2; }\n"
+		"int locals ( ) { point a; point b ( 5 ); point c { 2, 3 }; point d = 6; point e = { 7, 8 }; point f ( 2.5 ); point g = 2.5; return a.sum ( ) + b.sum ( ) + c.sum ( ) + d.sum ( ) + e.sum ( ) + f.sum ( ) + g.sum ( ) * 1000; }\n"
+		"int members ( ) { holder h; holder k ( 4 ); return h.p.sum ( ) + h.q.sum ( ) * 10 + h.n * 100 + k.p.sum ( ) * 1000 + k.n * 10000; }\n"
+		"int conversions ( ) { return take ( 5 ) + take_ref ( 3 ) + take ( point ( 1, 1 ) ) + point ( 4 ).sum ( ) + point { }.sum ( ); }\n"
+		"int handed ( ) { handing d; later l ( 5 ); plain p; return d.v * 100 + l.get ( ) + p.a * 1000 + p.b * 10000; }\n"
+		"int arrays ( ) { point many [ 3 ]; return many [ 0 ].sum ( ) + many [ 2 ].sum ( ); }\n"
+		"point made ( int k ) { if ( k > 0 ) return k; return { 2, 2 }; }\n"
+		"int returned ( ) { return made ( 3 ).sum ( ) + made ( 0 ).sum ( ) * 100; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using none = int32_t ( * ) ( );
+
+		report.same ( reinterpret_cast < none > ( back_function ( program, "locals()" ) ) ( ), 145 + 4000, "[class.ctor] locals built by default, ( ), { }, = value and = { } pick their constructors; = with a double skips the explicit one" );
+		report.same ( reinterpret_cast < none > ( back_function ( program, "members()" ) ) ( ), 89333, "[class.base.init] members are built from the initializer list, their default member initializers or their default constructors, in order" );
+		report.same ( reinterpret_cast < none > ( back_function ( program, "conversions()" ) ) ( ), 44, "[over.ics.user] a converting constructor turns a value into an argument, and T ( ) and T { } make temporaries" );
+		report.same ( reinterpret_cast < none > ( back_function ( program, "handed()" ) ) ( ), 4215 + 4000 + 50000, "a constructor hands its work to another, one is defined outside its class, and = default keeps default member initializers" );
+		report.same ( reinterpret_cast < none > ( back_function ( program, "arrays()" ) ) ( ), 6, "every element of an array is built" );
+		report.same ( reinterpret_cast < none > ( back_function ( program, "returned()" ) ) ( ), 6 + 2200, "return converts through a constructor, and return { } calls one" );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct needs { needs ( int ) { } };\nvoid f ( ) {\n\tneeds x;\n}\n", "no constructor of needs takes these arguments", 3, 8, report );
+	conform_refused ( "struct p { int x; p ( ) : x ( 1 ), z ( 2 ) { } };\nvoid g ( ) {\n\tp one;\n}\n", "z is not a member of p", 1, 36, report );
+	conform_refused ( "struct only { explicit only ( int ) { } };\nvoid f ( ) {\n\tonly o = 3;\n}\n", "is explicit, so = does not use it", 3, 7, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -315,5 +370,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "lex_wide_and_unicode_strings_hold_their_units", lex_wide_and_unicode_strings_hold_their_units );
 	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
+	into.add ( "class_ctor_builds_objects", class_ctor_builds_objects );
 
 }

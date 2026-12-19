@@ -100,28 +100,49 @@ void code::declarations_one ( translation& t, bool member ) {
 	if ( member && record_index >= 0 && t.instantiating < 0 ) {
 
 		int32_t name = t.records [ record_index ].name;
-		bool destructor = read_mark ( t, "~" ) && read_is ( t, name, 1 );
+		int32_t start = t.at;
+
+		while ( read_is ( t, KEYWORD_EXPLICIT ) || read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) || read_is ( t, KEYWORD_INLINE ) )
+			t.at++;
+
+		bool destructor = read_mark ( t, "~" ) && read_is ( t, name, 1 ) && read_mark ( t, "(", 2 );
 		bool constructor = read_is ( t, name ) && read_mark ( t, "(", 1 );
 
 		if ( constructor || destructor ) {
 
-			read_problem ( t, t.at, constructor ? "constructors are not supported yet; use default member initializers" : "destructors are not supported yet" );
-			read_skip_to ( t, "(" );
-			read_skip_balanced ( t );
-
-			while ( !read_end ( t ) && !read_mark ( t, ";" ) && !read_mark ( t, "{" ) )
-				t.at++;
-
-			if ( read_mark ( t, "{" ) )
-				read_skip_balanced ( t );
-			else
-				read_take_mark ( t, ";" );
-
+			declarations_special ( t, record_index, -1, destructor, start );
 			read_leave ( t );
 
 			return;
 
 		}
+
+		t.at = start;
+
+	}
+
+	if ( !member && t.instantiating < 0 ) {
+
+		bool destructor = false;
+		int32_t name_at = -1;
+		int32_t start = t.at;
+
+		while ( read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_INLINE ) )
+			t.at++;
+
+		int32_t owner = declarations_special_owner ( t, destructor, name_at );
+
+		if ( owner >= 0 ) {
+
+			t.at = name_at;
+			declarations_special ( t, owner, t.records [ owner ].members, destructor, start );
+			read_leave ( t );
+
+			return;
+
+		}
+
+		t.at = start;
 
 	}
 
@@ -721,6 +742,21 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 		}
 
+		if ( read_mark ( t, "(" ) && !function && count == 0 && depth == 0 && t.emit >= 0 && out.name >= 0 && !read_mark ( t, ")", 1 ) && !( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) ) {
+
+			int32_t start = t.at;
+
+			t.at++;
+
+			bool parameters = qualify_starts_type ( t ) || read_mark ( t, "..." );
+
+			t.at = start;
+
+			if ( !parameters )
+				break;
+
+		}
+
 		if ( read_mark ( t, "(" ) && !function && count == 0 ) {
 
 			bool record = depth == 0 && out.parameters_first < 0;
@@ -1092,6 +1128,210 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 void code::declarations_member ( translation& t, int32_t record_index ) {
 
 	declarations_one ( t, true );
+
+}
+
+int32_t code::declarations_special_owner ( translation& t, bool& destructor, int32_t& name_at ) {
+
+	int32_t at = t.at;
+	int32_t scope = t.current;
+	int32_t record_index = -1;
+	bool first = true;
+
+	destructor = false;
+	name_at = -1;
+
+	if ( at < t.token_count && piece_mark ( t.tokens [ at ], "::" ) ) {
+
+		scope = ENTITIES_GLOBAL_SCOPE;
+		first = false;
+		at++;
+
+	}
+
+	for ( int32_t step = 0; step < 64 && at + 2 < t.token_count; step++ ) {
+
+		const piece& one = t.tokens [ at ];
+
+		if ( one.kind != token_kind::NAME || one.name < KEYWORD_FINAL )
+			return -1;
+
+		if ( record_index >= 0 && one.name == t.records [ record_index ].name && piece_mark ( t.tokens [ at + 1 ], "(" ) ) {
+
+			name_at = at;
+
+			return record_index;
+
+		}
+
+		int32_t found = first ? scopes_find ( t, scope, one.name ) : scopes_find_here ( t, scope, one.name );
+
+		first = false;
+
+		if ( found < 0 || !piece_mark ( t.tokens [ at + 1 ], "::" ) )
+			return -1;
+
+		at += 2;
+
+		const symbol& named = t.symbols [ found ];
+
+		if ( named.kind == symbol_kind::NAMESPACE ) {
+
+			scope = named.entity;
+			record_index = -1;
+
+			continue;
+
+		}
+
+		if ( named.kind != symbol_kind::TYPE || !types_is_record ( t.types, named.type ) )
+			return -1;
+
+		record_index = types_at ( t.types, types_unqualified ( t.types, named.type ) ).entity;
+		scope = t.records [ record_index ].members;
+
+		if ( at + 2 < t.token_count && piece_mark ( t.tokens [ at ], "~" ) && t.tokens [ at + 1 ].kind == token_kind::NAME && t.tokens [ at + 1 ].name == t.records [ record_index ].name && piece_mark ( t.tokens [ at + 2 ], "(" ) ) {
+
+			destructor = true;
+			name_at = at;
+
+			return record_index;
+
+		}
+
+	}
+
+	return -1;
+
+}
+
+void code::declarations_skip_initializers ( translation& t ) {
+
+	for ( int32_t step = 0; step < 100000 && !read_end ( t ); step++ ) {
+
+		while ( !read_end ( t ) && !read_mark ( t, "(" ) && !read_mark ( t, "{" ) && !read_mark ( t, ";" ) ) {
+
+			if ( read_mark ( t, "<" ) ) {
+
+				t.at = read_angle_close ( t, t.at ) + 1;
+
+				continue;
+
+			}
+
+			t.at++;
+
+		}
+
+		if ( !read_mark ( t, "(" ) && !read_mark ( t, "{" ) )
+			return;
+
+		read_skip_balanced ( t );
+		read_take_mark ( t, "..." );
+
+		if ( !read_take_mark ( t, "," ) )
+			return;
+
+	}
+
+}
+
+int32_t code::declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, int32_t start ) {
+
+	specifiers given;
+	declarator named;
+	stock::list < int32_t > types;
+	bool variadic = false;
+	int32_t inits_first = -1;
+	int32_t inits_end = -1;
+	bool explicit_given = false;
+
+	given.is_inline = qualified_scope < 0;
+	given.place = start;
+
+	for ( int32_t k = start; k < t.at; k++ ) {
+
+		if ( t.tokens [ k ].kind != token_kind::NAME )
+			continue;
+
+		if ( t.tokens [ k ].name == KEYWORD_INLINE || t.tokens [ k ].name == KEYWORD_CONSTEXPR || t.tokens [ k ].name == KEYWORD_CONSTEVAL )
+			given.is_inline = true;
+
+		if ( t.tokens [ k ].name == KEYWORD_CONSTEXPR || t.tokens [ k ].name == KEYWORD_CONSTEVAL )
+			given.is_constexpr = true;
+
+		if ( t.tokens [ k ].name == KEYWORD_EXPLICIT )
+			explicit_given = true;
+
+	}
+
+	named.place = t.at;
+	named.scope = qualified_scope;
+	named.name = names_intern ( t.names, destructor ? DECLARATIONS_DESTRUCTOR : DECLARATIONS_CONSTRUCTOR );
+	t.at += destructor ? 2 : 1;
+	declarations_parameters ( t, named, types, variadic );
+
+	while ( read_is ( t, KEYWORD_NOEXCEPT ) ) {
+
+		t.at++;
+
+		if ( read_mark ( t, "(" ) )
+			read_skip_balanced ( t );
+
+	}
+
+	if ( destructor && !types.empty ( ) )
+		read_problem ( t, named.place, "a destructor takes no parameters" );
+
+	named.type = types_function ( t.types, types_builtin ( type_kind::VOID ), types.data ( ), types.count ( ), variadic );
+
+	if ( !destructor && read_mark ( t, ":" ) ) {
+
+		t.at++;
+		inits_first = t.at;
+		declarations_skip_initializers ( t );
+		inits_end = t.at;
+
+		if ( !read_mark ( t, "{" ) )
+			read_problem ( t, t.at, "expected the constructor's body after its initializers" );
+
+	}
+
+	int32_t index = declarations_function ( t, given, named, record_index );
+
+	if ( index >= 0 ) {
+
+		function& made = t.functions [ index ];
+		record& owner = t.records [ record_index ];
+
+		made.flags |= ( destructor ? FUNCTION_DESTRUCTOR : FUNCTION_CONSTRUCTOR ) | ( explicit_given ? FUNCTION_EXPLICIT : 0u );
+
+		if ( inits_first >= 0 ) {
+
+			made.inits_first = inits_first;
+			made.inits_end = inits_end;
+
+		}
+
+		if ( destructor ) {
+
+			owner.user_destructor = true;
+
+		} else {
+
+			owner.user_constructor = true;
+
+			if ( types.count ( ) == 1 && types_is_reference ( t.types, types [ 0 ] ) && convert_same_unqualified ( t, types_at ( t.types, types [ 0 ] ).base, owner.type ) )
+				owner.user_copy = true;
+
+		}
+
+	}
+
+	if ( !named.has_body && !read_expect ( t, ";" ) )
+		read_skip_statement ( t );
+
+	return index;
 
 }
 

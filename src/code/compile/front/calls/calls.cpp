@@ -6,12 +6,53 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/declarations/declarations.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
 
 	return one.record >= 0 && ( one.flags & FUNCTION_STATIC ) == 0;
+
+}
+
+int32_t code::calls_converting_rank ( translation& t, const operand& value, int32_t record_type ) {
+
+	int32_t found = initialize_constructors ( t, record_type );
+
+	if ( found < 0 || value.kind == operand_kind::OVERLOADS || value.kind == operand_kind::BRACED || types_is_record ( t.types, value.type ) )
+		return CONVERT_NONE;
+
+	int32_t name = t.symbols [ found ].name;
+
+	for ( int32_t walk = found; walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.name != name || one.kind != symbol_kind::FUNCTION )
+			continue;
+
+		const function& made = t.functions [ one.entity ];
+		const type_entry& shape = types_at ( t.types, made.type );
+
+		if ( ( made.flags & FUNCTION_EXPLICIT ) || shape.count < 1 )
+			continue;
+
+		bool rest = true;
+
+		for ( int32_t i = 1; i < shape.count; i++ )
+			rest = rest && i < made.defaults_first.count ( ) && made.defaults_first [ i ] >= 0;
+
+		int32_t parameter = t.types.lists [ shape.first ];
+		int32_t stripped = types_is_reference ( t.types, parameter ) ? types_at ( t.types, parameter ).base : parameter;
+		int32_t rank = types_is_record ( t.types, stripped ) ? CONVERT_NONE : types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, value, parameter ) : convert_rank ( t, value, parameter );
+
+		if ( rest && rank >= 0 )
+			return CONVERT_USER;
+
+	}
+
+	return CONVERT_NONE;
 
 }
 
@@ -36,7 +77,7 @@ int32_t code::calls_reference_rank ( translation& t, const operand& value, int32
 		if ( same )
 			return CONVERT_EXACT;
 
-		return types_is_record ( t.types, referred ) ? CONVERT_NONE : convert_rank ( t, value, referred );
+		return types_is_record ( t.types, referred ) ? calls_converting_rank ( t, value, referred ) : convert_rank ( t, value, referred );
 
 	}
 
@@ -58,6 +99,9 @@ bool code::calls_viable ( translation& t, int32_t function_index, const operand&
 	ranks.clear ( );
 
 	if ( one.flags & FUNCTION_DELETED )
+		return false;
+
+	if ( t.converting && ( one.flags & FUNCTION_EXPLICIT ) )
 		return false;
 
 	if ( arguments.count ( ) > type.count )
@@ -87,7 +131,7 @@ bool code::calls_viable ( translation& t, int32_t function_index, const operand&
 
 		}
 
-		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : CONVERT_NONE ) : convert_rank ( t, arguments [ i ], parameter );
+		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : calls_converting_rank ( t, arguments [ i ], parameter ) ) : convert_rank ( t, arguments [ i ], parameter );
 
 		if ( rank < 0 )
 			return false;
@@ -205,14 +249,26 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 		return best;
 
 	stock::writer message;
+	stock::writer called;
 
-	if ( ambiguous ) {
+	if ( names_letters ( t.names, name ) [ 0 ] == '(' ) {
 
-		message.add ( "the call to " ).add ( names_letters ( t.names, name ) ).add ( " is ambiguous" );
+		called.add ( stock::equal ( names_letters ( t.names, name ), DECLARATIONS_CONSTRUCTOR ) ? "constructor of " : "destructor of " );
+		scopes_write_name ( t, t.symbols [ callee.symbol ].scope, called );
 
 	} else {
 
-		message.add ( "no " ).add ( names_letters ( t.names, name ) ).add ( considered > 0 ? " takes these arguments: (" : " can be called here: (" );
+		called.add ( names_letters ( t.names, name ) );
+
+	}
+
+	if ( ambiguous ) {
+
+		message.add ( "the call to " ).add ( called.get ( ), called.size ( ) ).add ( " is ambiguous" );
+
+	} else {
+
+		message.add ( "no " ).add ( called.get ( ), called.size ( ) ).add ( considered > 0 ? " takes these arguments: (" : " can be called here: (" );
 
 		for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
 
@@ -389,6 +445,22 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 		if ( !types_is_record ( t.types, value.type ) && types_kind ( t.types, value.type ) != type_kind::ARRAY && !types_is_reference ( t.types, type ) )
 			value = convert_value ( t, value );
+
+	}
+
+	int32_t wanted = types_is_reference ( t.types, type ) ? types_at ( t.types, type ).base : type;
+
+	if ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && initialize_constructors ( t, wanted ) >= 0 ) {
+
+		operand made = expressions_temporary ( t, types_unqualified ( t.types, wanted ), place );
+		stock::list < operand > arguments;
+
+		arguments.push ( value );
+
+		if ( expressions_is_bad ( made ) || !initialize_construct ( t, made.value, made.type, arguments, true, place ) )
+			return -1;
+
+		value = made;
 
 	}
 
