@@ -510,6 +510,7 @@ SOURCES = \
 	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
+	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
@@ -588,6 +589,7 @@ SOURCES = \
 	src/workshop/naming/naming.cpp \
 	src/workshop/opening/opening.cpp \
 	src/workshop/pacing/pacing.cpp \
+	src/workshop/picking/picking.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
 	src/workshop/recovering/recovering.cpp \
@@ -614,6 +616,7 @@ SOURCES = \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
+	src/workshop/views/picker/picker.cpp \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/settings/settings.cpp \
@@ -1148,6 +1151,7 @@ HEADERS = \
 	src/tests/panes_tests/panes_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/physics_tests/physics_tests.h \
+	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \
 	src/tests/playing_tests/playing_tests.h \
 	src/tests/png_tests/png_tests.h \
@@ -1227,6 +1231,7 @@ HEADERS = \
 	src/workshop/naming/naming.h \
 	src/workshop/opening/opening.h \
 	src/workshop/pacing/pacing.h \
+	src/workshop/picking/picking.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
 	src/workshop/recovering/recovering.h \
@@ -1253,6 +1258,7 @@ HEADERS = \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
+	src/workshop/views/picker/picker.h \
 	src/workshop/views/references/references.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/settings/settings.h \

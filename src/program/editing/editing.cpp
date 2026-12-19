@@ -29,6 +29,7 @@
 #include "workshop/naming/naming.h"
 #include "workshop/emblem/emblem.h"
 #include "workshop/views/output/output.h"
+#include "workshop/views/inspector/inspector.h"
 #include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
@@ -193,6 +194,15 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		if ( chosen && opened && made->doc )
 			made->selected = workshop::naming_find ( *opened, made->doc->scene, chosen );
+
+		const char* picker = shot ? option_value ( arguments, "--picker" ) : nullptr;
+
+		if ( picker && made->selected ) {
+
+			made->picking.open = true;
+			made->picking.key = workshop::views_inspector_picking ( *made, picker );
+
+		}
 
 		const char* tool = shot ? option_value ( arguments, "--tool" ) : nullptr;
 

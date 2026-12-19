@@ -489,6 +489,7 @@
     <ClCompile Include="src\tests\panes_tests\panes_tests.cpp" />
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp" />
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
+    <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
@@ -567,6 +568,7 @@
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
+    <ClCompile Include="src\workshop\picking\picking.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
@@ -593,6 +595,7 @@
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
+    <ClCompile Include="src\workshop\views\picker\picker.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\settings\settings.cpp" />
@@ -1120,6 +1123,7 @@
     <ClInclude Include="src\tests\panes_tests\panes_tests.h" />
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h" />
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
+    <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\playing_tests\playing_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
@@ -1199,6 +1203,7 @@
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
+    <ClInclude Include="src\workshop\picking\picking.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
@@ -1225,6 +1230,7 @@
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
+    <ClInclude Include="src\workshop\views\picker\picker.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />

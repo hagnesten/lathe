@@ -1,5 +1,6 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/views/picker/picker.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
 #include "stock/memory/bytes/bytes.h"
@@ -212,6 +213,9 @@ void workshop::views_inspector ( shell& made ) {
 
 			gui::end ( ui );
 
+			if ( style == INSPECTOR_NUMBERS && field.name == "color" && parts.count ( ) == 4 && !made.play.playing && made.picking.open && made.picking.key == views_inspector_picking ( made, key.get ( ) ) )
+				views_inspector_picker ( made, key.get ( ), parts, pending );
+
 			if ( committed && !( edited == shown ) )
 				pending = views_field_line ( made.selected, key.get ( ), views_field_typed ( field, edited ) );
 
@@ -320,8 +324,19 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 	if ( color && parts.count ( ) == 4 ) {
 
 		float shade [ 4 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ), static_cast < float > ( values [ 3 ] ) };
+		int32_t swatch = gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
 
-		gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
+		if ( ui.pointer.down && !ui.was_down && ui.nodes [ swatch ].hovered ) {
+
+			stock::text picking = views_inspector_picking ( made, key );
+			bool same = made.picking.open && made.picking.key == picking;
+
+			made.picking.open = !same;
+			made.picking.key = picking;
+			made.picking.active = PICKING_NONE;
+			made.picking.kept [ 0 ] = -1.0;
+
+		}
 
 	}
 
@@ -396,6 +411,62 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 			pending = line;
 
 		}
+
+	}
+
+}
+
+stock::text workshop::views_inspector_picking ( const shell& made, const char* key ) {
+
+	return stock::text ( stock::writer ( ).natural ( made.selected ).letter ( ' ' ).add ( key ).get ( ) );
+
+}
+
+void workshop::views_inspector_picker ( shell& made, const char* key, const stock::list < stock::text >& parts, stock::text& pending ) {
+
+	double rgba [ 4 ] = { };
+
+	for ( int32_t i = 0; i < 4; i++ )
+		gui::number_read ( parts [ i ], rgba [ i ] );
+
+	int32_t done = views_picker ( made, rgba );
+
+	if ( done == PICKER_NONE )
+		return;
+
+	stock::writer values_line;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		if ( i > 0 )
+			values_line.letter ( ' ' );
+
+		values_line.real ( rgba [ i ] );
+
+	}
+
+	stock::text line = views_field_line ( made.selected, key, stock::text ( values_line.get ( ) ) );
+
+	if ( done == PICKER_DRAGGING ) {
+
+		if ( !made.scrubbing && made.doc ) {
+
+			workshop::journal_begin ( *made.doc, "Set field", made.at ? made.at->actor.get ( ) : "" );
+			made.scrubbing = true;
+
+		}
+
+		actions_command ( *made.registry, *made.at, line.get ( ) );
+
+	} else if ( made.scrubbing && made.doc ) {
+
+		shell_act ( made, line.get ( ) );
+		workshop::journal_end ( *made.doc );
+		made.scrubbing = false;
+
+	} else {
+
+		pending = line;
 
 	}
 

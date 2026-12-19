@@ -1735,6 +1735,9 @@
     <Filter Include="src\tests\physics_tests">
       <UniqueIdentifier>{E205C218-A283-8A2F-AEDE-DD52171AB1E5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\picking_tests">
+      <UniqueIdentifier>{12641FCC-644B-328F-EDE9-D69BE48CF4E7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
@@ -1975,6 +1978,9 @@
     <Filter Include="src\workshop\pacing">
       <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\picking">
+      <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
     </Filter>
@@ -2055,6 +2061,9 @@
     </Filter>
     <Filter Include="src\workshop\views\palette">
       <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\picker">
+      <UniqueIdentifier>{AB6C8407-BF41-34C9-E088-44D92EEC0C75}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\references">
       <UniqueIdentifier>{B36D0C5F-CF60-2CBA-55AA-606AEBB44A15}</UniqueIdentifier>
@@ -3537,6 +3546,9 @@
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp">
       <Filter>src\tests\physics_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\picking_tests\picking_tests.cpp">
+      <Filter>src\tests\picking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
     </ClCompile>
@@ -3771,6 +3783,9 @@
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <Filter>src\workshop\pacing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\picking\picking.cpp">
+      <Filter>src\workshop\picking</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
     </ClCompile>
@@ -3848,6 +3863,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <Filter>src\workshop\views\palette</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\picker\picker.cpp">
+      <Filter>src\workshop\views\picker</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\references\references.cpp">
       <Filter>src\workshop\views\references</Filter>
@@ -5426,6 +5444,9 @@
     <ClInclude Include="src\tests\physics_tests\physics_tests.h">
       <Filter>src\tests\physics_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\picking_tests\picking_tests.h">
+      <Filter>src\tests\picking_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
     </ClInclude>
@@ -5663,6 +5684,9 @@
     <ClInclude Include="src\workshop\pacing\pacing.h">
       <Filter>src\workshop\pacing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\picking\picking.h">
+      <Filter>src\workshop\picking</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>
     </ClInclude>
@@ -5740,6 +5764,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\palette\palette.h">
       <Filter>src\workshop\views\palette</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\picker\picker.h">
+      <Filter>src\workshop\views\picker</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\references\references.h">
       <Filter>src\workshop\views\references</Filter>
