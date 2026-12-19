@@ -56,6 +56,13 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	}
 
+	if ( paint.skins_ready ) {
+
+		fans_end ( paint.skins );
+		fans_end ( paint.skins_crisp );
+
+	}
+
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
@@ -75,6 +82,9 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	sprites_clear ( paint.glow );
 	sprites_clear ( paint.multiply );
 	fans_clear ( paint.fans );
+	fans_clear ( paint.skins );
+	fans_clear ( paint.skins_crisp );
+	paint.runs.clear ( );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
 	paint.scenes.clear ( );
@@ -291,6 +301,58 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 		one.tint [ c ] = tint [ c ];
 
 	canvas_sprite_placed ( paint, one, crisp );
+
+	return true;
+
+}
+
+bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp ) {
+
+	if ( !points || !corners || count < 3 )
+		return false;
+
+	if ( !paint.skins_tried ) {
+
+		gpu::blend_desc over = gpu::blend_alpha ( );
+
+		paint.skins_tried = true;
+		paint.skins_ready = fans_begin ( paint.skins, paint.on, paint.format, over, true ) && fans_begin ( paint.skins_crisp, paint.on, paint.format, over, false );
+
+		if ( !paint.skins_ready )
+			paint.problem = !paint.skins.problem.empty ( ) ? paint.skins.problem : paint.skins_crisp.problem;
+
+	}
+
+	int32_t at = paint.skins_ready ? pictures_full ( paint.pictures, paint.on, path, paint.content_root ) : -1;
+
+	if ( at < 0 )
+		return false;
+
+	fan_drawer& drawer = crisp ? paint.skins_crisp : paint.skins;
+	canvas_run run;
+	float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	for ( int32_t c = 0; tint && c < 4; c++ )
+		color [ c ] = tint [ c ];
+
+	run.page = paint.pictures.slots [ at ].texture;
+	run.first = drawer.vertices.count ( );
+	run.crisp = crisp;
+
+	for ( int32_t t = 0; t + 2 < count; t += 3 ) {
+
+		float placed [ 3 ] [ 2 ] = { };
+
+		for ( int32_t k = 0; k < 3; k++ )
+			canvas_place ( paint, points [ ( t + k ) * 2 ], points [ ( t + k ) * 2 + 1 ], placed [ k ] [ 0 ], placed [ k ] [ 1 ] );
+
+		fans_triangle ( drawer, placed [ 0 ], placed [ 1 ], placed [ 2 ], corners + t * 2, corners + ( t + 1 ) * 2, corners + ( t + 2 ) * 2, color );
+
+	}
+
+	run.count = drawer.vertices.count ( ) - run.first;
+	paint.runs.push ( run );
+	canvas_note ( paint, canvas_kind::MESH, paint.runs.count ( ) - 1, 1 );
 
 	return true;
 
@@ -897,7 +959,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 
-	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text ) && ( !paint.lights_ready || sprites_prepare ( paint.multiply ) );
+	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text ) && ( !paint.lights_ready || sprites_prepare ( paint.multiply ) ) && ( !paint.skins_ready || ( fans_prepare ( paint.skins ) && fans_prepare ( paint.skins_crisp ) ) );
 
 	for ( const canvas_item& item : paint.items ) {
 
@@ -916,6 +978,18 @@ bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 			case canvas_kind::TEXT: fine = glyphs_draw_span ( paint.text, list, paint.camera, item.first, item.count ); break;
 			case canvas_kind::CRISP: fine = sprites_draw_span ( paint.crisp, list, paint.camera, item.first, item.count ); break;
 			case canvas_kind::MULTIPLY: fine = sprites_draw_span ( paint.multiply, list, paint.camera, item.first, item.count ); break;
+
+			case canvas_kind::MESH:
+
+				for ( int32_t r = item.first; fine && r < item.first + item.count; r++ ) {
+
+					const canvas_run& run = paint.runs [ r ];
+
+					fine = fans_draw_span ( run.crisp ? paint.skins_crisp : paint.skins, list, paint.camera, run.page, run.first, run.count );
+
+				}
+
+				break;
 
 		}
 

@@ -5,6 +5,8 @@
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
+#include "workshop/views/bones/bones.h"
+#include "animation/bones/bones.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -509,6 +511,9 @@ void workshop::views_scene_grid_lines ( double from, double to, double step, int
 
 void workshop::views_scene_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over ) {
 
+	if ( views_bones_entity ( made, in, one, paint, x, y, width, height, over ) )
+		return;
+
 	float sx = 0.0f;
 	float sy = 0.0f;
 	bool chosen = over && made.selected && world::scene_key ( in, one ) == made.selected;
@@ -671,9 +676,17 @@ uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in,
 
 	views_scene_order ( made, in, items );
 
-	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- )
-		if ( views_scene_hit ( made, items [ i ], x, y, width, height, px, py ) || views_scene_map_hit ( made, in, items [ i ], x, y, width, height, px, py ) )
+	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- ) {
+
+		int32_t special = views_bones_hit ( made, in, items [ i ].one, x, y, width, height, px, py );
+
+		if ( special == 1 )
 			return items [ i ].key;
+
+		if ( special < 0 && ( views_scene_hit ( made, items [ i ], x, y, width, height, px, py ) || views_scene_map_hit ( made, in, items [ i ], x, y, width, height, px, py ) ) )
+			return items [ i ].key;
+
+	}
 
 	return 0;
 
@@ -765,6 +778,12 @@ int32_t workshop::views_scene_grab ( const shell& made, const world::world& in, 
 	if ( !one.valid ( ) )
 		return -1;
 
+	if ( animation::bones_is ( in, one ) )
+		return views_bones_turning ( made, in, one, x, y, width, height, px, py ) ? SCENE_TURN : -1;
+
+	if ( animation::skins_is ( in, one ) )
+		return -1;
+
 	float corners [ 8 ];
 	float turn_x = 0.0f;
 	float turn_y = 0.0f;
@@ -791,7 +810,21 @@ void workshop::views_scene_drag ( shell& made, const world::world& in, world::en
 	stock::writer value;
 	const char* field = nullptr;
 
-	if ( made.drag.mode == SCENE_TURN ) {
+	if ( made.drag.mode == SCENE_TURN && animation::bones_is ( in, one ) ) {
+
+		animation::bone_shape shape;
+		double turn = 0.0;
+
+		animation::bones_read ( in, one, shape );
+		turn = static_cast < double > ( animation::bones_aim ( in, one, static_cast < double > ( shape.length ), 0.0, wx, wy ) );
+
+		if ( snap )
+			turn = views_scene_snap ( turn, SCENE_TURN_SNAP * SCENE_HALF_TURN / 180.0 );
+
+		value.fixed ( turn, 4 );
+		field = "rotation_2d.angle";
+
+	} else if ( made.drag.mode == SCENE_TURN ) {
 
 		double turn = stock::atan2 ( wy - placed.position.y, wx - placed.position.x ) - SCENE_QUARTER - static_cast < double > ( play::drawing_turn ( parent.rotation ) );
 

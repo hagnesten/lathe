@@ -5,6 +5,8 @@
 #include "stock/math/quaternions/quaternions.h"
 #include "world/world/world.h"
 
+#define TRANSFORMS_DEPTH 64
+
 namespace world {
 
 	struct placed_transform {
@@ -25,5 +27,7 @@ namespace world {
 	int32_t transforms_update ( world& in );
 
 	placed_transform transforms_read ( const world& in, entity which );
+
+	placed_transform transforms_world ( const world& in, entity which );
 
 }

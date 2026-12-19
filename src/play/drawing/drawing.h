@@ -11,7 +11,6 @@
 #define DRAWING_SYSTEM "lathe_draw_shapes"
 #define DRAWING_MESHES_SYSTEM "lathe_draw_meshes"
 #define DRAWING_HEIGHT 10.0f
-#define DRAWING_DEPTH 64
 
 namespace play {
 
@@ -122,6 +121,8 @@ namespace play {
 	drawing_frame drawing_frame_of ( const drawing_camera& camera, float width, float height );
 
 	bool drawing_picture ( const world::world& in, const drawing_item& item, const drawing_frame& view, code::module_picture& out );
+
+	bool drawing_skin ( const world::world& in, world::entity one, const drawing_frame& view, stock::list < float >& points, stock::list < float >& corners, code::module_mesh& out );
 
 	int32_t drawing_rank ( const drawing_item& item );
 

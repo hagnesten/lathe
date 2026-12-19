@@ -2,6 +2,7 @@
 #include "play/animating/animating.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
+#include "animation/skins/skins.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/queries/queries.h"
@@ -110,6 +111,8 @@ void play::drawing_shapes ( world::system_context& context ) {
 	drawing_camera camera = drawing_find_camera ( in );
 	drawing_frame frame = drawing_frame_of ( camera, static_cast < float > ( facts.width ), static_cast < float > ( facts.height ) );
 	stock::list < code::module_picture > cells;
+	stock::list < float > bent_points;
+	stock::list < float > bent_corners;
 
 	if ( output->shape && camera.background [ 3 ] > 0.0f ) {
 
@@ -144,6 +147,16 @@ void play::drawing_shapes ( world::system_context& context ) {
 		if ( !item.sprite ) {
 
 			output->shape ( output->given, drawing_shape ( in, item, frame ) );
+
+			continue;
+
+		}
+
+		code::module_mesh bent;
+
+		if ( output->mesh && drawing_skin ( in, item.one, frame, bent_points, bent_corners, bent ) ) {
+
+			output->mesh ( output->given, bent );
 
 			continue;
 
@@ -401,20 +414,66 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 
 }
 
+bool play::drawing_skin ( const world::world& in, world::entity one, const drawing_frame& view, stock::list < float >& points, stock::list < float >& corners, code::module_mesh& out ) {
+
+	const uint8_t* cell = in.types.sprite_2d >= 0 ? world::world_read ( in, one, in.types.sprite_2d ) : nullptr;
+	animation::skin_mesh mesh;
+	world::store_handle handle;
+	uint32_t frame = 0;
+	uint32_t columns = 1;
+	uint32_t rows = 1;
+
+	points.clear ( );
+	corners.clear ( );
+
+	if ( !cell || !animation::skins_is ( in, one ) || !animation::skins_mesh ( in, one, mesh ) )
+		return false;
+
+	stock::bytes_copy ( &handle, cell, 8 );
+	stock::bytes_copy ( out.color, cell + 8, 16 );
+	stock::bytes_copy ( &frame, cell + 40, 4 );
+	stock::bytes_copy ( &columns, cell + 44, 4 );
+	stock::bytes_copy ( &rows, cell + 48, 4 );
+	out.path = world::store_text ( in.data, handle );
+	out.crisp = cell [ 54 ] == 0;
+
+	if ( !out.path || !out.path [ 0 ] )
+		return false;
+
+	bool flip_x = cell [ 52 ] != 0;
+	bool flip_y = cell [ 53 ] != 0;
+
+	columns = stock::clamp < uint32_t > ( columns, 1u, TYPES_SPRITE_SHEET_MOST );
+	rows = stock::clamp < uint32_t > ( rows, 1u, TYPES_SPRITE_SHEET_MOST );
+	frame %= columns * rows;
+
+	float window [ 4 ] = { static_cast < float > ( frame % columns ) / static_cast < float > ( columns ), static_cast < float > ( frame / columns ) / static_cast < float > ( rows ), 1.0f / static_cast < float > ( columns ), 1.0f / static_cast < float > ( rows ) };
+
+	for ( int32_t corner : mesh.triangles ) {
+
+		float u = mesh.corners [ corner * 2 ];
+		float v = mesh.corners [ corner * 2 + 1 ];
+
+		u = flip_x ? 1.0f - u : u;
+		v = flip_y ? 1.0f - v : v;
+		points.push ( view.left + view.width * 0.5f + static_cast < float > ( ( mesh.points [ corner * 2 ] - view.x ) * view.scale ) );
+		points.push ( view.top + view.height * 0.5f - static_cast < float > ( ( mesh.points [ corner * 2 + 1 ] - view.y ) * view.scale ) );
+		corners.push ( window [ 0 ] + u * window [ 2 ] );
+		corners.push ( window [ 1 ] + ( 1.0f - v ) * window [ 3 ] );
+
+	}
+
+	out.points = points.data ( );
+	out.corners = corners.data ( );
+	out.count = mesh.triangles.count ( );
+
+	return out.count >= 3;
+
+}
+
 world::placed_transform play::drawing_place ( const world::world& in, world::entity one ) {
 
-	world::entity chain [ DRAWING_DEPTH ];
-	int32_t count = 0;
-
-	for ( world::entity at = one; at.valid ( ) && count < DRAWING_DEPTH; at = world::hierarchy_parent ( in, at ) )
-		chain [ count++ ] = at;
-
-	world::placed_transform placed;
-
-	for ( int32_t i = count - 1; i >= 0; i-- )
-		placed = world::transforms_combine ( placed, world::transforms_local ( in, chain [ i ] ) );
-
-	return placed;
+	return world::transforms_world ( in, one );
 
 }
 

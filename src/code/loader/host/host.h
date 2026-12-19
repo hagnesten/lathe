@@ -45,6 +45,17 @@ namespace code {
 
 	};
 
+	struct module_mesh {
+
+		const char* path = nullptr;
+		const float* points = nullptr;
+		const float* corners = nullptr;
+		int32_t count = 0;
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		bool crisp = true;
+
+	};
+
 	struct module_output {
 
 		void* given = nullptr;
@@ -59,6 +70,7 @@ namespace code {
 		void ( *sound ) ( void* listener, const char* cue, float volume, float pitch ) = nullptr;
 		bool ( *ray ) ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) = nullptr;
 		void ( *lights ) ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height ) = nullptr;
+		void ( *mesh ) ( void* given, const module_mesh& one ) = nullptr;
 
 	};
 

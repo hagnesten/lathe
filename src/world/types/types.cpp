@@ -353,6 +353,45 @@ void world::types_builtin ( type_registry& registry ) {
 	types_builtin_physics ( registry );
 	types_builtin_tiles ( registry );
 	types_builtin_navigation ( registry );
+	types_builtin_animation ( registry );
+
+}
+
+void world::types_builtin_animation ( type_registry& registry ) {
+
+	stock::text why;
+	uint32_t single = 1;
+	type_record bone;
+
+	bone.name = stock::text ( "bone_2d" );
+	bone.clock = type_clock::TICK;
+	bone.size = TYPES_BONE_2D_SIZE;
+	bone.align = 4;
+	bone.fields.push ( field_make ( "length", field_kind::FLOAT32, 0 ) );
+	bone.fields.push ( field_make ( "rest_position", field_kind::RECORD, 4, 1, registry.vector2 ) );
+	bone.fields.push ( field_make ( "rest_angle", field_kind::FLOAT32, 12 ) );
+	bone.fields.push ( field_make ( "rest_scale", field_kind::RECORD, 16, 1, registry.vector2 ) );
+	bone.defaults.fill ( TYPES_BONE_2D_SIZE, 0 );
+	types_put_float ( bone.defaults, 0, 1.0f );
+	types_put_float ( bone.defaults, 16, 1.0f );
+	types_put_float ( bone.defaults, 20, 1.0f );
+	types_add ( registry, stock::move ( bone ), registry.bone_2d, why );
+
+	type_record skin;
+
+	skin.name = stock::text ( "skin_2d" );
+	skin.clock = type_clock::TICK;
+	skin.size = TYPES_SKIN_2D_SIZE;
+	skin.align = 8;
+	skin.fields.push ( field_make ( "bones", field_kind::ENTITY, 0, TYPES_SKIN_BONES ) );
+	skin.fields.push ( field_make ( "weights", field_kind::BUFFER, 64 ) );
+	skin.fields.push ( field_make ( "binds", field_kind::BUFFER, 72 ) );
+	skin.fields.push ( field_make ( "columns", field_kind::UINT32, 80 ) );
+	skin.fields.push ( field_make ( "rows", field_kind::UINT32, 84 ) );
+	skin.defaults.fill ( TYPES_SKIN_2D_SIZE, 0 );
+	stock::bytes_copy ( skin.defaults.data ( ) + 80, &single, 4 );
+	stock::bytes_copy ( skin.defaults.data ( ) + 84, &single, 4 );
+	types_add ( registry, stock::move ( skin ), registry.skin_2d, why );
 
 }
 

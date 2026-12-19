@@ -33,6 +33,11 @@ LINK_FLAGS += --strip-all
 endif
 
 SOURCES = \
+	src/animation/affine/affine.cpp \
+	src/animation/bones/bones.cpp \
+	src/animation/channels/channels.cpp \
+	src/animation/skins/skins.cpp \
+	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
 	src/code/build/depends/depends.cpp \
 	src/code/build/diagnostics/diagnostics.cpp \
@@ -529,6 +534,7 @@ SOURCES = \
 	src/tests/shapes_tests/shapes_tests.cpp \
 	src/tests/shell_tests/shell_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
+	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
 	src/tests/sound_links_tests/sound_links_tests.cpp \
@@ -584,6 +590,7 @@ SOURCES = \
 	src/workshop/project/project.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
+	src/workshop/rigging/rigging.cpp \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
 	src/workshop/shipping/shipping.cpp \
@@ -591,6 +598,7 @@ SOURCES = \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/versioning/versioning.cpp \
+	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/console/console.cpp \
@@ -633,6 +641,11 @@ SOURCES = \
 
 HEADERS = \
 	sdk/lathe/lathe.h \
+	src/animation/affine/affine.h \
+	src/animation/bones/bones.h \
+	src/animation/channels/channels.h \
+	src/animation/skins/skins.h \
+	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
 	src/code/build/depends/depends.h \
 	src/code/build/diagnostics/diagnostics.h \
@@ -1154,6 +1167,7 @@ HEADERS = \
 	src/tests/shapes_tests/shapes_tests.h \
 	src/tests/shell_tests/shell_tests.h \
 	src/tests/ship_tests/ship_tests.h \
+	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/solver_tests/solver_tests.h \
 	src/tests/sound_links_tests/sound_links_tests.h \
@@ -1210,6 +1224,7 @@ HEADERS = \
 	src/workshop/project/project.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \
+	src/workshop/rigging/rigging.h \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \
 	src/workshop/shipping/shipping.h \
@@ -1217,6 +1232,7 @@ HEADERS = \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/versioning/versioning.h \
+	src/workshop/views/bones/bones.h \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/code/code.h \
 	src/workshop/views/console/console.h \

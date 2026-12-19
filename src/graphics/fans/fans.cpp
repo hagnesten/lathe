@@ -36,7 +36,7 @@ constinit const char* const graphics::fan_shader_source =
 	"\treturn sample ( fan_page, fan_filter, from.uv ) * from.tint;\n"
 	"}";
 
-bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend ) {
+bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend, bool smooth ) {
 
 	drawer = fan_drawer ( );
 	drawer.on = on;
@@ -56,9 +56,9 @@ bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format targ
 	drawer.pixel = shaders_make ( on, pixel_code );
 	drawer.page_binding = shaders_binding ( pixel_code.reflect, "fan_page" );
 	drawer.filter_binding = shaders_binding ( pixel_code.reflect, "fan_filter" );
-	filter.larger = gpu::filter::LINEAR;
-	filter.smaller = gpu::filter::LINEAR;
-	filter.between_mips = gpu::filter::LINEAR;
+	filter.larger = smooth ? gpu::filter::LINEAR : gpu::filter::NEAREST;
+	filter.smaller = filter.larger;
+	filter.between_mips = filter.larger;
 	filter.u = gpu::address::CLAMP;
 	filter.v = gpu::address::CLAMP;
 	filter.name = "fans";

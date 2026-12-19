@@ -37,4 +37,6 @@ namespace code {
 
 	void screen_lights ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height );
 
+	void screen_mesh ( void* given, const module_mesh& one );
+
 }

@@ -13,6 +13,16 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.scene = screen_scene;
 	out.picture = screen_picture;
 	out.lights = screen_lights;
+	out.mesh = screen_mesh;
+
+}
+
+void code::screen_mesh ( void* given, const module_mesh& one ) {
+
+	live_screen& screen = *static_cast < live_screen* > ( given );
+
+	if ( screen.paint && one.path && one.path [ 0 ] )
+		graphics::canvas_game_mesh ( *screen.paint, stock::text ( one.path ), one.points, one.corners, one.count, one.color, one.crisp );
 
 }
 

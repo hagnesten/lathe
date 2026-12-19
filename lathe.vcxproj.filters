@@ -10,6 +10,24 @@
     <Filter Include="src">
       <UniqueIdentifier>{70C5BD2D-1245-BC63-C7E6-DBE77AF94A7D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation">
+      <UniqueIdentifier>{4E9414B0-670A-9CF9-5D66-7F317EA0E707}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\affine">
+      <UniqueIdentifier>{FD2DDE24-E2D6-E785-E12B-176675CA2683}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\bones">
+      <UniqueIdentifier>{D51A13B8-0B75-B415-1DC1-361DF76770E5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\channels">
+      <UniqueIdentifier>{292D0C91-8F75-27FF-F3CA-CBDC36EDE9D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skins">
+      <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\weights">
+      <UniqueIdentifier>{0DD0F57A-7164-6187-2A83-49424FA13E3B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code">
       <UniqueIdentifier>{7EFF3911-7AD8-BF44-FAC1-8CED31565734}</UniqueIdentifier>
     </Filter>
@@ -1789,6 +1807,9 @@
     <Filter Include="src\tests\ship_tests">
       <UniqueIdentifier>{2A474FEE-DCD2-3273-7BD5-C1B7F8796A50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\skeleton_tests">
+      <UniqueIdentifier>{DE2F9A32-AF0A-C075-BEE0-DFBB2ECF6350}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\snapshots_tests">
       <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
     </Filter>
@@ -1960,6 +1981,9 @@
     <Filter Include="src\workshop\referencing">
       <UniqueIdentifier>{C5D731C2-83DF-2AC0-E3C9-9FA67A7FF0DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\rigging">
+      <UniqueIdentifier>{A14651AC-442C-FEAC-7364-67850E6E52D5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\sheets">
       <UniqueIdentifier>{A8C7E3FF-1A92-C6E5-191C-E3D7AE1BF821}</UniqueIdentifier>
     </Filter>
@@ -1983,6 +2007,9 @@
     </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\bones">
+      <UniqueIdentifier>{2436D9C3-E56D-9F47-8185-316C14F8A4AD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\changes">
       <UniqueIdentifier>{ED783859-C79B-FE85-8820-C048F660B6A6}</UniqueIdentifier>
@@ -2109,6 +2136,21 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\animation\affine\affine.cpp">
+      <Filter>src\animation\affine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\bones\bones.cpp">
+      <Filter>src\animation\bones</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\channels\channels.cpp">
+      <Filter>src\animation\channels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skins\skins.cpp">
+      <Filter>src\animation\skins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\weights\weights.cpp">
+      <Filter>src\animation\weights</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\build\checking\checking.cpp">
       <Filter>src\code\build\checking</Filter>
     </ClCompile>
@@ -3552,6 +3594,9 @@
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp">
       <Filter>src\tests\ship_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp">
+      <Filter>src\tests\skeleton_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
       <Filter>src\tests\snapshots_tests</Filter>
     </ClCompile>
@@ -3717,6 +3762,9 @@
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
       <Filter>src\workshop\referencing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\rigging\rigging.cpp">
+      <Filter>src\workshop\rigging</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\sheets\sheets.cpp">
       <Filter>src\workshop\sheets</Filter>
     </ClCompile>
@@ -3737,6 +3785,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\bones\bones.cpp">
+      <Filter>src\workshop\views\bones</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\changes\changes.cpp">
       <Filter>src\workshop\views\changes</Filter>
@@ -3859,6 +3910,21 @@
   <ItemGroup>
     <ClInclude Include="sdk\lathe\lathe.h">
       <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\affine\affine.h">
+      <Filter>src\animation\affine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\bones\bones.h">
+      <Filter>src\animation\bones</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\channels\channels.h">
+      <Filter>src\animation\channels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skins\skins.h">
+      <Filter>src\animation\skins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\weights\weights.h">
+      <Filter>src\animation\weights</Filter>
     </ClInclude>
     <ClInclude Include="src\code\build\checking\checking.h">
       <Filter>src\code\build\checking</Filter>
@@ -5402,6 +5468,9 @@
     <ClInclude Include="src\tests\ship_tests\ship_tests.h">
       <Filter>src\tests\ship_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h">
+      <Filter>src\tests\skeleton_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
       <Filter>src\tests\snapshots_tests</Filter>
     </ClInclude>
@@ -5570,6 +5639,9 @@
     <ClInclude Include="src\workshop\referencing\referencing.h">
       <Filter>src\workshop\referencing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\rigging\rigging.h">
+      <Filter>src\workshop\rigging</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\sheets\sheets.h">
       <Filter>src\workshop\sheets</Filter>
     </ClInclude>
@@ -5590,6 +5662,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\bones\bones.h">
+      <Filter>src\workshop\views\bones</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\changes\changes.h">
       <Filter>src\workshop\views\changes</Filter>

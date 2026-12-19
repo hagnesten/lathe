@@ -18,6 +18,7 @@
 #include "workshop/layers/layers.h"
 #include "workshop/levels/levels.h"
 #include "workshop/wayfinding/wayfinding.h"
+#include "workshop/rigging/rigging.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -704,6 +705,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	layers_register ( registry );
 	levels_register ( registry );
 	wayfinding_register ( registry );
+	rigging_register ( registry );
 
 }
 

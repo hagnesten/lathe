@@ -62,6 +62,9 @@
 #define TYPES_NAV_MOVING 1u
 #define TYPES_NAV_ARRIVED 2u
 #define TYPES_NAV_BLOCKED 3u
+#define TYPES_BONE_2D_SIZE 24
+#define TYPES_SKIN_2D_SIZE 88
+#define TYPES_SKIN_BONES 8
 
 namespace world {
 
@@ -193,6 +196,8 @@ namespace world {
 		int32_t nav_agent_3d = TYPES_NONE;
 		int32_t nav_area_3d = TYPES_NONE;
 		int32_t nav_link_3d = TYPES_NONE;
+		int32_t bone_2d = TYPES_NONE;
+		int32_t skin_2d = TYPES_NONE;
 
 	};
 
@@ -229,6 +234,8 @@ namespace world {
 	void types_builtin_tiles ( type_registry& registry );
 
 	void types_builtin_navigation ( type_registry& registry );
+
+	void types_builtin_animation ( type_registry& registry );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 

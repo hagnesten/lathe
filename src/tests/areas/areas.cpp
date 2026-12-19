@@ -97,6 +97,7 @@
 #include "tests/shapes_tests/shapes_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/ship_tests/ship_tests.h"
+#include "tests/skeleton_tests/skeleton_tests.h"
 #include "tests/snapshots_tests/snapshots_tests.h"
 #include "tests/solver_tests/solver_tests.h"
 #include "tests/sound_tests/sound_tests.h"
@@ -222,6 +223,7 @@ void tests::areas_add ( suite& into ) {
 	shapes_tests ( into );
 	shell_tests ( into );
 	ship_tests ( into );
+	skeleton_tests ( into );
 	snapshots_tests ( into );
 	solver_tests ( into );
 	sound_tests ( into );

@@ -27,6 +27,11 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
+    <ClCompile Include="src\animation\affine\affine.cpp" />
+    <ClCompile Include="src\animation\bones\bones.cpp" />
+    <ClCompile Include="src\animation\channels\channels.cpp" />
+    <ClCompile Include="src\animation\skins\skins.cpp" />
+    <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
     <ClCompile Include="src\code\build\depends\depends.cpp" />
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
@@ -508,6 +513,7 @@
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp" />
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
+    <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
     <ClCompile Include="src\tests\sound_links_tests\sound_links_tests.cpp" />
@@ -563,6 +569,7 @@
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
+    <ClCompile Include="src\workshop\rigging\rigging.cpp" />
     <ClCompile Include="src\workshop\sheets\sheets.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
@@ -570,6 +577,7 @@
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
+    <ClCompile Include="src\workshop\views\bones\bones.cpp" />
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
     <ClCompile Include="src\workshop\views\console\console.cpp" />
@@ -612,6 +620,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sdk\lathe\lathe.h" />
+    <ClInclude Include="src\animation\affine\affine.h" />
+    <ClInclude Include="src\animation\bones\bones.h" />
+    <ClInclude Include="src\animation\channels\channels.h" />
+    <ClInclude Include="src\animation\skins\skins.h" />
+    <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
     <ClInclude Include="src\code\build\depends\depends.h" />
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />
@@ -1126,6 +1139,7 @@
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shell_tests\shell_tests.h" />
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
+    <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
     <ClInclude Include="src\tests\sound_links_tests\sound_links_tests.h" />
@@ -1182,6 +1196,7 @@
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
+    <ClInclude Include="src\workshop\rigging\rigging.h" />
     <ClInclude Include="src\workshop\sheets\sheets.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shipping\shipping.h" />
@@ -1189,6 +1204,7 @@
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
+    <ClInclude Include="src\workshop\views\bones\bones.h" />
     <ClInclude Include="src\workshop\views\changes\changes.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
     <ClInclude Include="src\workshop\views\console\console.h" />

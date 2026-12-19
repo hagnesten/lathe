@@ -142,6 +142,23 @@ int32_t world::transforms_update ( world& in ) {
 
 }
 
+world::placed_transform world::transforms_world ( const world& in, entity which ) {
+
+	entity chain [ TRANSFORMS_DEPTH ];
+	int32_t count = 0;
+
+	for ( entity at = which; at.valid ( ) && count < TRANSFORMS_DEPTH; at = hierarchy_parent ( in, at ) )
+		chain [ count++ ] = at;
+
+	placed_transform placed;
+
+	for ( int32_t i = count - 1; i >= 0; i-- )
+		placed = transforms_combine ( placed, transforms_local ( in, chain [ i ] ) );
+
+	return placed;
+
+}
+
 world::placed_transform world::transforms_read ( const world& in, entity which ) {
 
 	placed_transform made;

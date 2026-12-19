@@ -63,7 +63,17 @@ namespace graphics {
 		SPRITE,
 		TEXT,
 		CRISP,
-		MULTIPLY
+		MULTIPLY,
+		MESH
+
+	};
+
+	struct canvas_run {
+
+		gpu::texture page;
+		int32_t first = 0;
+		int32_t count = 0;
+		bool crisp = false;
 
 	};
 
@@ -93,6 +103,11 @@ namespace graphics {
 		fan_drawer fans;
 		bool lights_tried = false;
 		bool lights_ready = false;
+		fan_drawer skins;
+		fan_drawer skins_crisp;
+		bool skins_tried = false;
+		bool skins_ready = false;
+		stock::list < canvas_run > runs;
 		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
 		stock::list < scene_request > scenes;
@@ -143,6 +158,8 @@ namespace graphics {
 	void canvas_sprite_placed ( canvas& paint, const sprite& one, bool crisp );
 
 	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp );
+
+	bool canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp );
 
 	bool canvas_live_picture ( canvas& paint, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version, float x, float y, float shown_width, float shown_height );
 
