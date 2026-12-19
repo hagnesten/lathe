@@ -586,6 +586,7 @@ SOURCES = \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
+	src/tests/trial_tests/trial_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
@@ -1270,6 +1271,7 @@ HEADERS = \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
+	src/tests/trial_tests/trial_tests.h \
 	src/tests/typing_tests/typing_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \

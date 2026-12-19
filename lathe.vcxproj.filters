@@ -1930,6 +1930,9 @@
     <Filter Include="src\tests\tiling_tests">
       <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\trial_tests">
+      <UniqueIdentifier>{9BA8601F-B2FE-D99B-2B71-7C6DDD4FD247}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\typing_tests">
       <UniqueIdentifier>{45450CD8-DCE1-D678-4904-E37350358EBC}</UniqueIdentifier>
     </Filter>
@@ -3836,6 +3839,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\trial_tests\trial_tests.cpp">
+      <Filter>src\tests\trial_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp">
       <Filter>src\tests\typing_tests</Filter>
@@ -5830,6 +5836,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\trial_tests\trial_tests.h">
+      <Filter>src\tests\trial_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\typing_tests\typing_tests.h">
       <Filter>src\tests\typing_tests</Filter>
