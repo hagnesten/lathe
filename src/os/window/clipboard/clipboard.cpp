@@ -153,9 +153,20 @@ bool os::clipboard_open ( const window* owner ) {
 
 bool os::clipboard_read ( const window* owner, stock::text& out ) {
 
-	stock::spin_hold hold ( linux_clipboard_now.lock );
+	x11_link* link = linux_windows_now.link;
 
 	out = stock::text ( );
+
+	if ( link && owner && link->clipboard != 0 ) {
+
+		uint32_t holder = x11_selection_owner ( *link, link->clipboard );
+
+		if ( holder != 0 && !window_from_handle ( reinterpret_cast < void* > ( static_cast < uintptr_t > ( holder ) ) ) )
+			return x11_selection_fetch ( *link, linux_window_id ( owner ), link->clipboard, out );
+
+	}
+
+	stock::spin_hold hold ( linux_clipboard_now.lock );
 
 	if ( !linux_clipboard_now.held )
 		return false;
@@ -166,7 +177,48 @@ bool os::clipboard_read ( const window* owner, stock::text& out ) {
 
 }
 
+void os::linux_clipboard_answer ( x11_link& link, const uint8_t* event ) {
+
+	stock::spin_hold hold ( linux_clipboard_now.lock );
+	bool held = linux_clipboard_now.held && x11_read32 ( event + 8 ) == linux_clipboard_now.owner;
+
+	x11_selection_answer ( link, event, held ? linux_clipboard_now.block : nullptr, held ? linux_clipboard_now.size : 0 );
+
+}
+
+void os::linux_clipboard_lost ( const uint8_t* event ) {
+
+	stock::spin_hold hold ( linux_clipboard_now.lock );
+
+	if ( x11_read32 ( event + 8 ) == linux_clipboard_now.owner )
+		linux_clipboard_now.owner = 0;
+
+}
+
 bool os::clipboard_write ( const window* owner, const stock::text& words ) {
+
+	if ( !linux_clipboard_keep ( words ) )
+		return false;
+
+	x11_link* link = linux_windows_now.link;
+
+	if ( link && owner && link->clipboard != 0 ) {
+
+		uint32_t id = linux_window_id ( owner );
+
+		x11_selection_own ( *link, id, link->clipboard );
+
+		stock::spin_hold hold ( linux_clipboard_now.lock );
+
+		linux_clipboard_now.owner = id;
+
+	}
+
+	return true;
+
+}
+
+bool os::linux_clipboard_keep ( const stock::text& words ) {
 
 	stock::spin_hold hold ( linux_clipboard_now.lock );
 	linux_clipboard& now = linux_clipboard_now;

@@ -823,6 +823,9 @@
     <Filter Include="src\os\window\keys">
       <UniqueIdentifier>{E9954AAE-5987-0A4D-B265-461A5670D89F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\keysyms">
+      <UniqueIdentifier>{28B6EA8D-A149-FC97-3881-23AD73D2E4C8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\monitors">
       <UniqueIdentifier>{4DE4D38E-0329-C407-D516-AA4E344A6FDB}</UniqueIdentifier>
     </Filter>
@@ -1470,6 +1473,9 @@
     </Filter>
     <Filter Include="src\tests\keying_tests">
       <UniqueIdentifier>{1C62C678-D70B-DF17-3C4B-285A948036F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\keysyms_tests">
+      <UniqueIdentifier>{96980E0E-785E-6391-1003-CA6C7860EE41}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ledge_tests">
       <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
@@ -2517,6 +2523,9 @@
     <ClCompile Include="src\os\window\keys\keys.cpp">
       <Filter>src\os\window\keys</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\keysyms\keysyms.cpp">
+      <Filter>src\os\window\keysyms</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\monitors\monitors.cpp">
       <Filter>src\os\window\monitors</Filter>
     </ClCompile>
@@ -3011,6 +3020,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp">
       <Filter>src\tests\keying_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp">
+      <Filter>src\tests\keysyms_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
       <Filter>src\tests\ledge_tests</Filter>
@@ -4073,6 +4085,9 @@
     <ClInclude Include="src\os\window\keys\keys.h">
       <Filter>src\os\window\keys</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\keysyms\keysyms.h">
+      <Filter>src\os\window\keysyms</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\monitors\monitors.h">
       <Filter>src\os\window\monitors</Filter>
     </ClInclude>
@@ -4639,6 +4654,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keying_tests\keying_tests.h">
       <Filter>src\tests\keying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h">
+      <Filter>src\tests\keysyms_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
       <Filter>src\tests\ledge_tests</Filter>

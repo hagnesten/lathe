@@ -256,6 +256,7 @@ SOURCES = \
 	src/os/window/cursors/cursors.cpp \
 	src/os/window/dialogs/dialogs.cpp \
 	src/os/window/keys/keys.cpp \
+	src/os/window/keysyms/keysyms.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/window/window.cpp \
 	src/os/window/window_events/window_events.cpp \
@@ -420,6 +421,7 @@ SOURCES = \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
 	src/tests/json_tests/json_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
+	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
 	src/tests/lines_tests/lines_tests.cpp \
@@ -786,6 +788,7 @@ HEADERS = \
 	src/os/window/cursors/cursors.h \
 	src/os/window/dialogs/dialogs.h \
 	src/os/window/keys/keys.h \
+	src/os/window/keysyms/keysyms.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/window/window.h \
 	src/os/window/window_events/window_events.h \
@@ -963,6 +966,7 @@ HEADERS = \
 	src/tests/jpeg_tests/jpeg_tests.h \
 	src/tests/json_tests/json_tests.h \
 	src/tests/keying_tests/keying_tests.h \
+	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
 	src/tests/lines_tests/lines_tests.h \

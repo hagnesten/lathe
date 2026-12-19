@@ -1754,6 +1754,31 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	uint8_t code = event [ 0 ] & 0x7Fu;
 	uint32_t id = 0;
 
+	if ( code == X11_MAPPING_NOTIFY ) {
+
+		if ( event [ 4 ] == X11_MAPPING_KEYBOARD )
+			x11_keymap ( link );
+
+		return;
+
+	}
+
+	if ( code == X11_SELECTION_REQUEST ) {
+
+		linux_clipboard_answer ( link, event );
+
+		return;
+
+	}
+
+	if ( code == X11_SELECTION_CLEAR ) {
+
+		linux_clipboard_lost ( event );
+
+		return;
+
+	}
+
 	if ( code >= X11_KEY_PRESS && code <= X11_LEAVE_NOTIFY )
 		id = x11_read32 ( event + 12 );
 	else if ( code == X11_CONFIGURE_NOTIFY || code == X11_MAP_NOTIFY || code == X11_UNMAP_NOTIFY )
@@ -1772,9 +1797,13 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	if ( code == X11_KEY_PRESS || code == X11_KEY_RELEASE ) {
 
 		key which = key_from_evdev ( event [ 1 ] >= 8 ? event [ 1 ] - 8u : 0u );
+		uint32_t typed = code == X11_KEY_PRESS ? x11_typed ( link, event [ 1 ], x11_read16 ( event + 28 ) ) : 0;
 
 		if ( which != key::NONE )
 			window_note_key ( on, which, code == X11_KEY_PRESS, key_code ( which ) );
+
+		if ( typed != 0 )
+			window_note_code_point ( on, typed );
 
 	} else if ( code == X11_BUTTON_PRESS || code == X11_BUTTON_RELEASE ) {
 

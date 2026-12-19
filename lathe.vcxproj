@@ -242,6 +242,7 @@
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
+    <ClCompile Include="src\os\window\keysyms\keysyms.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
     <ClCompile Include="src\os\window\window\window.cpp" />
     <ClCompile Include="src\os\window\window_events\window_events.cpp" />
@@ -407,6 +408,7 @@
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp" />
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
+    <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
@@ -762,6 +764,7 @@
     <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\dialogs\dialogs.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
+    <ClInclude Include="src\os\window\keysyms\keysyms.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\window\window.h" />
     <ClInclude Include="src\os\window\window_events\window_events.h" />
@@ -951,6 +954,7 @@
     <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h" />
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
+    <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />

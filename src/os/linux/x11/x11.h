@@ -18,6 +18,9 @@
 #define X11_CHANGE_PROPERTY 18
 #define X11_DELETE_PROPERTY 19
 #define X11_GET_PROPERTY 20
+#define X11_SET_SELECTION_OWNER 22
+#define X11_GET_SELECTION_OWNER 23
+#define X11_CONVERT_SELECTION 24
 #define X11_SEND_EVENT 25
 #define X11_TRANSLATE_COORDINATES 40
 #define X11_OPEN_FONT 45
@@ -28,6 +31,7 @@
 #define X11_CREATE_GLYPH_CURSOR 94
 #define X11_FREE_CURSOR 95
 #define X11_GET_INPUT_FOCUS 43
+#define X11_GET_KEYBOARD_MAPPING 101
 
 #define X11_ERROR 0
 #define X11_REPLY 1
@@ -45,8 +49,13 @@
 #define X11_UNMAP_NOTIFY 18
 #define X11_CONFIGURE_NOTIFY 22
 #define X11_PROPERTY_NOTIFY 28
+#define X11_SELECTION_CLEAR 29
+#define X11_SELECTION_REQUEST 30
+#define X11_SELECTION_NOTIFY 31
 #define X11_CLIENT_MESSAGE 33
+#define X11_MAPPING_NOTIFY 34
 #define X11_GENERIC_EVENT 35
+#define X11_MAPPING_KEYBOARD 1
 
 #define X11_EVENT_KEY_PRESS 0x1u
 #define X11_EVENT_KEY_RELEASE 0x2u
@@ -88,6 +97,8 @@
 #define X11_READ_ROOM 65536
 #define X11_EVENT_SIZE 32
 #define X11_CURSOR_GLYPHS 13
+#define X11_PROPERTY_HEAD 24
+#define X11_SELECTION_WAIT 500000000ll
 
 namespace os {
 
@@ -111,6 +122,7 @@ namespace os {
 		uint32_t id_base = 0;
 		uint32_t id_mask = 0;
 		uint32_t sequence = 0;
+		uint32_t awaiting = 0;
 		int64_t request_most = 0;
 		uint8_t image_bits = 32;
 		bool broken = false;
@@ -131,9 +143,18 @@ namespace os {
 		uint32_t net_maximized_vertical = 0;
 		uint32_t net_user_time = 0;
 		uint32_t change_state = 0;
+		uint32_t clipboard = 0;
+		uint32_t targets = 0;
+		uint32_t text = 0;
+		uint32_t incremental = 0;
+		uint32_t pasted = 0;
 		uint32_t gc = 0;
 		uint32_t cursor_font = 0;
 		uint32_t cursors [ X11_CURSOR_GLYPHS ] = { };
+		uint8_t min_keycode = 8;
+		uint8_t max_keycode = 255;
+		int32_t keysyms_per = 0;
+		stock::list < uint32_t > keysyms;
 
 	};
 
@@ -167,6 +188,8 @@ namespace os {
 
 	bool x11_reply ( x11_link& link, uint32_t sequence, stock::list < uint8_t >& reply );
 
+	bool x11_reply_wait ( x11_link& link, uint32_t sequence, stock::list < uint8_t >& reply );
+
 	bool x11_next_event ( x11_link& link, uint8_t* event );
 
 	uint16_t x11_read16 ( const uint8_t* at );
@@ -188,6 +211,22 @@ namespace os {
 	uint32_t x11_cursor ( x11_link& link, int32_t which );
 
 	int32_t x11_dpi ( x11_link& link );
+
+	bool x11_take_event ( x11_link& link, uint8_t code, uint32_t window, uint8_t* event, int64_t nanoseconds );
+
+	void x11_send_event ( x11_link& link, uint32_t window, const uint8_t* event );
+
+	uint32_t x11_selection_owner ( x11_link& link, uint32_t selection );
+
+	void x11_selection_own ( x11_link& link, uint32_t window, uint32_t selection );
+
+	bool x11_selection_fetch ( x11_link& link, uint32_t window, uint32_t selection, stock::text& out );
+
+	void x11_selection_answer ( x11_link& link, const uint8_t* request, const char* letters, int64_t size );
+
+	bool x11_keymap ( x11_link& link );
+
+	uint32_t x11_typed ( const x11_link& link, uint8_t keycode, uint32_t state );
 
 }
 

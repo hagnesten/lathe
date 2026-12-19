@@ -1,4 +1,6 @@
 #include "os/linux/x11/x11.h"
+#include "os/window/keysyms/keysyms.h"
+#include "os/time/clock/clock.h"
 #include "os/process/environment/environment.h"
 #include "os/files/files/files.h"
 #include "stock/memory/bytes/bytes.h"
@@ -261,6 +263,8 @@ bool os::x11_connect ( x11_link& link, stock::text& why ) {
 	link.id_base = x11_read32 ( data + 4 );
 	link.id_mask = x11_read32 ( data + 8 );
 	link.request_most = static_cast < int64_t > ( x11_read16 ( data + 18 ) ) * 4;
+	link.min_keycode = data [ 26 ];
+	link.max_keycode = data [ 27 ];
 
 	for ( int32_t i = 0; i < formats; i++ )
 		if ( data [ 32 + vendor + i * 8 ] == 24 )
@@ -299,6 +303,11 @@ bool os::x11_connect ( x11_link& link, stock::text& why ) {
 	link.net_maximized_vertical = x11_atom ( link, "_NET_WM_STATE_MAXIMIZED_VERT" );
 	link.net_user_time = x11_atom ( link, "_NET_WM_USER_TIME" );
 	link.change_state = x11_atom ( link, "WM_CHANGE_STATE" );
+	link.clipboard = x11_atom ( link, "CLIPBOARD" );
+	link.targets = x11_atom ( link, "TARGETS" );
+	link.text = x11_atom ( link, "TEXT" );
+	link.incremental = x11_atom ( link, "INCR" );
+	link.pasted = x11_atom ( link, "LATHE_PASTED" );
 	link.gc = x11_new_id ( link );
 	x11_begin ( link, X11_CREATE_GC, 0, 4 );
 	x11_put32 ( link.out, link.gc );
@@ -314,7 +323,195 @@ bool os::x11_connect ( x11_link& link, stock::text& why ) {
 
 	}
 
+	x11_keymap ( link );
+
 	return true;
+
+}
+
+bool os::x11_keymap ( x11_link& link ) {
+
+	stock::list < uint8_t > reply;
+
+	if ( link.max_keycode < link.min_keycode || link.min_keycode < 8 )
+		return false;
+
+	uint32_t sequence = x11_begin ( link, X11_GET_KEYBOARD_MAPPING, 0, 2 );
+
+	x11_put8 ( link.out, link.min_keycode );
+	x11_put8 ( link.out, static_cast < uint32_t > ( link.max_keycode - link.min_keycode + 1 ) );
+	x11_put16 ( link.out, 0 );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 )
+		return false;
+
+	int32_t per = reply [ 1 ];
+	int32_t count = ( reply.count ( ) - 32 ) / 4;
+
+	link.keysyms_per = per;
+	link.keysyms.clear ( );
+
+	for ( int32_t i = 0; i < count; i++ )
+		link.keysyms.push ( x11_read32 ( reply.data ( ) + 32 + i * 4 ) );
+
+	return per > 0;
+
+}
+
+uint32_t os::x11_typed ( const x11_link& link, uint8_t keycode, uint32_t state ) {
+
+	int32_t per = link.keysyms_per;
+	int32_t at = ( static_cast < int32_t > ( keycode ) - link.min_keycode ) * per;
+
+	if ( per <= 0 || keycode < link.min_keycode || at + per > link.keysyms.count ( ) )
+		return 0;
+
+	return keysym_typed ( link.keysyms.data ( ) + at, per, state );
+
+}
+
+bool os::x11_take_event ( x11_link& link, uint8_t code, uint32_t window, uint8_t* event, int64_t nanoseconds ) {
+
+	int64_t until = clock_now ( ) + nanoseconds;
+
+	if ( !x11_flush ( link ) )
+		return false;
+
+	for ( ;; ) {
+
+		for ( int32_t at = link.events_at; at + X11_EVENT_SIZE <= link.events.count ( ); at += X11_EVENT_SIZE ) {
+
+			const uint8_t* each = link.events.data ( ) + at;
+
+			if ( ( each [ 0 ] & 0x7Fu ) != code || x11_read32 ( each + 8 ) != window )
+				continue;
+
+			int32_t after = link.events.count ( ) - at - X11_EVENT_SIZE;
+
+			stock::bytes_copy ( event, each, X11_EVENT_SIZE );
+			stock::bytes_move ( link.events.data ( ) + at, link.events.data ( ) + at + X11_EVENT_SIZE, after );
+			link.events.cut ( link.events.count ( ) - X11_EVENT_SIZE );
+
+			return true;
+
+		}
+
+		int64_t left = until - clock_now ( );
+
+		if ( left <= 0 || !x11_read ( link, left ) )
+			return false;
+
+	}
+
+}
+
+void os::x11_send_event ( x11_link& link, uint32_t window, const uint8_t* event ) {
+
+	x11_begin ( link, X11_SEND_EVENT, 0, 11 );
+	x11_put32 ( link.out, window );
+	x11_put32 ( link.out, 0 );
+	x11_put_bytes ( link.out, event, X11_EVENT_SIZE );
+
+}
+
+uint32_t os::x11_selection_owner ( x11_link& link, uint32_t selection ) {
+
+	stock::list < uint8_t > reply;
+	uint32_t sequence = x11_begin ( link, X11_GET_SELECTION_OWNER, 0, 2 );
+
+	x11_put32 ( link.out, selection );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 12 )
+		return 0;
+
+	return x11_read32 ( reply.data ( ) + 8 );
+
+}
+
+void os::x11_selection_own ( x11_link& link, uint32_t window, uint32_t selection ) {
+
+	x11_begin ( link, X11_SET_SELECTION_OWNER, 0, 4 );
+	x11_put32 ( link.out, window );
+	x11_put32 ( link.out, selection );
+	x11_put32 ( link.out, 0 );
+	x11_flush ( link );
+
+}
+
+bool os::x11_selection_fetch ( x11_link& link, uint32_t window, uint32_t selection, stock::text& out ) {
+
+	uint8_t notice [ X11_EVENT_SIZE ] = { };
+	stock::list < uint8_t > reply;
+
+	out = stock::text ( );
+	x11_begin ( link, X11_CONVERT_SELECTION, 0, 6 );
+	x11_put32 ( link.out, window );
+	x11_put32 ( link.out, selection );
+	x11_put32 ( link.out, link.utf8 );
+	x11_put32 ( link.out, link.pasted );
+	x11_put32 ( link.out, 0 );
+
+	if ( !x11_take_event ( link, X11_SELECTION_NOTIFY, window, notice, X11_SELECTION_WAIT ) || x11_read32 ( notice + 20 ) == 0 )
+		return false;
+
+	uint32_t sequence = x11_begin ( link, X11_GET_PROPERTY, 1, 6 );
+
+	x11_put32 ( link.out, window );
+	x11_put32 ( link.out, link.pasted );
+	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, 0x100000u );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 || reply [ 1 ] != 8 )
+		return false;
+
+	uint32_t kind = x11_read32 ( reply.data ( ) + 8 );
+	int64_t bytes = x11_read32 ( reply.data ( ) + 16 );
+
+	if ( kind == link.incremental || ( kind != link.utf8 && kind != X11_ATOM_STRING && kind != link.text ) || bytes > reply.count ( ) - 32 )
+		return false;
+
+	out = stock::text ( reinterpret_cast < const char* > ( reply.data ( ) + 32 ), static_cast < int32_t > ( bytes ) );
+
+	return true;
+
+}
+
+void os::x11_selection_answer ( x11_link& link, const uint8_t* request, const char* letters, int64_t size ) {
+
+	uint8_t notice [ X11_EVENT_SIZE ] = { };
+	uint32_t requestor = x11_read32 ( request + 12 );
+	uint32_t selection = x11_read32 ( request + 16 );
+	uint32_t target = x11_read32 ( request + 20 );
+	uint32_t property = x11_read32 ( request + 24 );
+
+	if ( property == 0 )
+		property = target;
+
+	if ( target == link.targets ) {
+
+		uint32_t offered [ 4 ] = { link.targets, link.utf8, X11_ATOM_STRING, link.text };
+
+		x11_change_property ( link, requestor, property, X11_ATOM_ATOM, 32, offered, 4 );
+
+	} else if ( letters && ( target == link.utf8 || target == link.text || target == X11_ATOM_STRING ) && size + X11_PROPERTY_HEAD <= link.request_most ) {
+
+		x11_change_property ( link, requestor, property, target == X11_ATOM_STRING ? X11_ATOM_STRING : link.utf8, 8, letters, static_cast < int32_t > ( size ) );
+
+	} else {
+
+		property = 0;
+
+	}
+
+	notice [ 0 ] = X11_SELECTION_NOTIFY;
+	stock::bytes_copy ( notice + 4, request + 4, 4 );
+	stock::bytes_copy ( notice + 8, request + 12, 4 );
+	stock::bytes_copy ( notice + 12, &selection, 4 );
+	stock::bytes_copy ( notice + 16, &target, 4 );
+	stock::bytes_copy ( notice + 20, &property, 4 );
+	x11_send_event ( link, requestor, notice );
+	x11_flush ( link );
 
 }
 
@@ -481,7 +678,9 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 
 		}
 
-		if ( ( packet [ 0 ] & 0x7Fu ) == X11_GENERIC_EVENT ) {
+		bool stray = link.awaiting == 0 || x11_read16 ( packet + 2 ) != ( link.awaiting & 0xFFFFu );
+
+		if ( ( packet [ 0 ] & 0x7Fu ) == X11_GENERIC_EVENT || stray ) {
 
 			link.in_at += static_cast < int32_t > ( size );
 
@@ -490,6 +689,13 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 		}
 
 		break;
+
+	}
+
+	if ( link.in_at > 0 && link.in_at == link.in.count ( ) ) {
+
+		link.in.clear ( );
+		link.in_at = 0;
 
 	}
 
@@ -503,6 +709,18 @@ bool os::x11_reply ( x11_link& link, uint32_t sequence, stock::list < uint8_t >&
 
 	if ( !x11_flush ( link ) )
 		return false;
+
+	link.awaiting = sequence;
+
+	bool fine = x11_reply_wait ( link, sequence, reply );
+
+	link.awaiting = 0;
+
+	return fine;
+
+}
+
+bool os::x11_reply_wait ( x11_link& link, uint32_t sequence, stock::list < uint8_t >& reply ) {
 
 	for ( int32_t rounds = 0; rounds < 4000; rounds++ ) {
 
