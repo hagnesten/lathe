@@ -6,6 +6,7 @@
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/concepts/concepts.h"
 
 void code::templates_save ( translation& t, stock::list < pack_index >& packs, int32_t& at, int32_t& current, bool& pattern, bool& angle, int32_t& split, bool& discard ) {
 
@@ -120,7 +121,23 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 
 		}
 
-		if ( read_is ( t, KEYWORD_TYPENAME ) || read_is ( t, KEYWORD_CLASS ) ) {
+		int32_t constrained = concepts_find ( t, t.at );
+
+		if ( constrained >= 0 && !read_mark ( t, "::", 1 ) ) {
+
+			made.is_type = true;
+			made.constraint = constrained;
+			t.at++;
+
+			if ( read_mark ( t, "<" ) ) {
+
+				made.constraint_first = t.at;
+				t.at = read_angle_close ( t, t.at ) + 1;
+				made.constraint_end = t.at;
+
+			}
+
+		} else if ( read_is ( t, KEYWORD_TYPENAME ) || read_is ( t, KEYWORD_CLASS ) ) {
 
 			t.at++;
 			made.is_type = true;
@@ -1501,6 +1518,9 @@ int32_t code::templates_function ( translation& t, int32_t template_index, const
 
 	}
 
+	if ( !concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
+		return -1;
+
 	return templates_function_instance ( t, template_index, bound.data ( ), bound.count ( ), place );
 
 }
@@ -1696,6 +1716,25 @@ void code::templates_declaration ( translation& t ) {
 		read_skip_statement ( t );
 
 		return;
+
+	}
+
+	if ( read_is ( t, KEYWORD_CONCEPT ) ) {
+
+		concepts_define ( t, parameters, t.at );
+
+		return;
+
+	}
+
+	int32_t requires_first = -1;
+	int32_t requires_end = -1;
+
+	if ( read_take ( t, KEYWORD_REQUIRES ) ) {
+
+		requires_first = t.at;
+		requires_end = concepts_skip_constraint ( t, t.at );
+		t.at = requires_end;
 
 	}
 
@@ -1937,6 +1976,8 @@ void code::templates_declaration ( translation& t ) {
 	else
 		read_skip_statement ( t );
 
+	t.templates [ index ].requires_first = requires_first >= 0 ? requires_first : named.requires_first;
+	t.templates [ index ].requires_end = requires_first >= 0 ? requires_end : named.requires_end;
 	t.templates [ index ].name = named.name;
 	t.templates [ index ].end = t.at;
 	t.templates [ index ].has_body = body;

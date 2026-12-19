@@ -70,6 +70,8 @@ namespace tests {
 
 	void class_compare_defaulted_and_rewritten ( check& report );
 
+	void temp_concepts_constrain_templates ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

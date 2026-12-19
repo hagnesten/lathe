@@ -755,7 +755,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	bool member = calls_is_member ( t, function_index );
 
-	if ( member && object < 0 ) {
+	if ( member && object < 0 && lower_live ( t ) ) {
 
 		stock::writer message;
 

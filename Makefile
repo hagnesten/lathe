@@ -51,6 +51,7 @@ SOURCES = \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
 	src/code/compile/front/comparisons/comparisons.cpp \
+	src/code/compile/front/concepts/concepts.cpp \
 	src/code/compile/front/constants/constants.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/declarations.cpp \
@@ -625,6 +626,7 @@ HEADERS = \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \
 	src/code/compile/front/comparisons/comparisons.h \
+	src/code/compile/front/concepts/concepts.h \
 	src/code/compile/front/constants/constants.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/declarations.h \

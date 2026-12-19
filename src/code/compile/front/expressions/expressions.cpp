@@ -13,6 +13,7 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/comparisons/comparisons.h"
+#include "code/compile/front/concepts/concepts.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -1975,6 +1976,7 @@ code::operand code::expressions_primary ( translation& t ) {
 			case KEYWORD_STATIC_CAST: return expressions_named_cast ( t, EXPRESSIONS_STATIC );
 			case KEYWORD_REINTERPRET_CAST: return expressions_named_cast ( t, EXPRESSIONS_REINTERPRET );
 			case KEYWORD_CONST_CAST: return expressions_named_cast ( t, EXPRESSIONS_CONST );
+			case KEYWORD_REQUIRES: return concepts_requires ( t );
 
 			case KEYWORD_DYNAMIC_CAST:
 			case KEYWORD_TYPEID:

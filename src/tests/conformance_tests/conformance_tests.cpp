@@ -1181,6 +1181,44 @@ void tests::class_compare_defaulted_and_rewritten ( check& report ) {
 
 }
 
+void tests::temp_concepts_constrain_templates ( check& report ) {
+
+	const char* letters =
+		"template < class A, class B > struct is_same_t { static constexpr bool value = false; };\n"
+		"template < class A > struct is_same_t < A, A > { static constexpr bool value = true; };\n"
+		"template < class A, class B > concept same_as = is_same_t < A, B >::value;\n"
+		"template < class T > concept small = sizeof ( T ) <= 4;\n"
+		"template < class T > concept addable = requires ( T a, T b ) { a + b; };\n"
+		"template < class T > concept has_size = requires ( T v ) { v.size ( ); { v.size ( ) } -> same_as < int >; };\n"
+		"struct sized { int n; int size ( ) const { return n; } };\n"
+		"struct blank { };\n"
+		"template < small T > int pick ( T v ) { return 1; }\n"
+		"template < class T > int pick ( T v ) requires ( !small < T > ) { return 2; }\n"
+		"template < class T > requires addable < T > int twice ( T v ) { return static_cast < int > ( v + v ); }\n"
+		"static_assert ( addable < int > && !addable < blank > );\n"
+		"int picks ( int k ) { return pick ( k ) * 10 + pick ( 2.0 ); }\n"
+		"int checks ( int k ) { return small < char > * 1000 + small < double > * 100 + has_size < sized > * 10 + has_size < blank >; }\n"
+		"int asked ( int k ) { return requires ( int x ) { x + 1; typename sized; } ? 1 : 0; }\n"
+		"int adds ( int k ) { return twice ( k ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "picks(int)" ) ) ( 0 ), 12, "[temp.constr] a constrained parameter and a requires clause choose between overloads" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "checks(int)" ) ) ( 0 ), 1010, "[temp.concept] concept-ids are constants, requires expressions check expressions and their types" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "asked(int)" ) ) ( 0 ), 1, "[expr.prim.req] a requires expression in a function is a constant too" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "adds(int)" ) ) ( 7 ), 14, "a template whose requires clause holds is called" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "template < class T > concept small = sizeof ( T ) <= 4;\ntemplate < small T > int pick ( T v ) { return 1; }\nint use ( ) { return pick ( 2.0 ); }\n", "no pick can be called here", 3, 27, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1208,5 +1246,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "dcl_init_designated_members", dcl_init_designated_members );
 	into.add ( "cpp_embed_and_using_enum", cpp_embed_and_using_enum );
 	into.add ( "class_compare_defaulted_and_rewritten", class_compare_defaulted_and_rewritten );
+	into.add ( "temp_concepts_constrain_templates", temp_concepts_constrain_templates );
 
 }

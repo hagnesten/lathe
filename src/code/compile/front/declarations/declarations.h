@@ -46,6 +46,8 @@ namespace code {
 		int32_t pack_first = -1;
 		int32_t pack_count = 0;
 		int32_t pack_name = -1;
+		int32_t requires_first = -1;
+		int32_t requires_end = -1;
 		int32_t template_index = -1;
 		bool has_arguments = false;
 		stock::list < template_argument > arguments;

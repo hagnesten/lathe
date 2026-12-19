@@ -79,6 +79,9 @@
     <Filter Include="src\code\compile\front\comparisons">
       <UniqueIdentifier>{C98A9DFC-286D-A49A-109C-B23565FC1980}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\concepts">
+      <UniqueIdentifier>{E9509881-407F-FFD6-C95A-A92F4EA98521}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\constants">
       <UniqueIdentifier>{A509EC72-094F-CDC7-FDD0-D7C7743C51D4}</UniqueIdentifier>
     </Filter>
@@ -2088,6 +2091,9 @@
     <ClCompile Include="src\code\compile\front\comparisons\comparisons.cpp">
       <Filter>src\code\compile\front\comparisons</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\concepts\concepts.cpp">
+      <Filter>src\code\compile\front\concepts</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\constants\constants.cpp">
       <Filter>src\code\compile\front\constants</Filter>
     </ClCompile>
@@ -3766,6 +3772,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\comparisons\comparisons.h">
       <Filter>src\code\compile\front\comparisons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\concepts\concepts.h">
+      <Filter>src\code\compile\front\concepts</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\constants\constants.h">
       <Filter>src\code\compile\front\constants</Filter>

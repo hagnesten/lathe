@@ -8,6 +8,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/concepts/concepts.h"
 
 void code::declarations_unit ( translation& t ) {
 
@@ -839,6 +840,21 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 					read_problem ( t, t.at, "a trailing return type needs auto in front" );
 				else if ( trailing != 0 )
 					type = trailing;
+
+			}
+
+			if ( read_take ( t, KEYWORD_REQUIRES ) ) {
+
+				int32_t first = t.at;
+
+				t.at = concepts_skip_constraint ( t, t.at );
+
+				if ( record ) {
+
+					out.requires_first = first;
+					out.requires_end = t.at;
+
+				}
 
 			}
 

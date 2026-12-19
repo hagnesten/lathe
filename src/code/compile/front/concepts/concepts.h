@@ -1,0 +1,23 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	int32_t concepts_find ( translation& t, int32_t at );
+
+	int32_t concepts_skip_constraint ( translation& t, int32_t from );
+
+	void concepts_define ( translation& t, const stock::list < template_parameter >& parameters, int32_t place );
+
+	bool concepts_satisfied ( translation& t, int32_t concept_index, const template_argument* arguments, int32_t count, int32_t place );
+
+	bool concepts_check ( translation& t, int32_t first, int32_t end, int32_t bindings );
+
+	bool concepts_template_holds ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );
+
+	operand concepts_requires ( translation& t );
+
+	bool concepts_requirement ( translation& t, int32_t end );
+
+}

@@ -4,6 +4,7 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/concepts/concepts.h"
 
 int32_t code::qualify_pack_index ( const translation& t, int32_t symbol ) {
 
@@ -236,6 +237,16 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 				out.has_arguments = true;
 				out.arguments = stock::move ( arguments );
+
+				return true;
+
+			}
+
+			if ( t.templates [ index ].is_concept ) {
+
+				out.kind = symbol_kind::VALUE;
+				out.type = types_builtin ( type_kind::BOOL );
+				out.value = concepts_satisfied ( t, index, arguments.data ( ), arguments.count ( ), place ) ? 1 : 0;
 
 				return true;
 

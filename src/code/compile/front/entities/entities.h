@@ -221,6 +221,9 @@ namespace code {
 		int32_t type_end = -1;
 		int32_t default_first = -1;
 		int32_t default_end = -1;
+		int32_t constraint = -1;
+		int32_t constraint_first = -1;
+		int32_t constraint_end = -1;
 
 	};
 
@@ -236,7 +239,10 @@ namespace code {
 		bool is_function = false;
 		bool is_alias = false;
 		bool is_variable = false;
+		bool is_concept = false;
 		int32_t bases_first = -1;
+		int32_t requires_first = -1;
+		int32_t requires_end = -1;
 		int32_t name = -1;
 		int32_t scope = -1;
 		stock::list < template_parameter > parameters;
