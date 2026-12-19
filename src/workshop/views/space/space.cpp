@@ -1,4 +1,5 @@
 #include "workshop/views/space/space.h"
+#include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/palette/palette.h"
 #include "workshop/views/weights/weights.h"
@@ -916,12 +917,17 @@ void workshop::views_space_move ( shell& made, const world::world& in, float x, 
 		double ly = 0.0;
 		double lz = 0.0;
 
-		made.selected = picked;
+		if ( ui.pointer.shift )
+			choosing_toggle ( made, picked );
+		else if ( !choosing_has ( made, picked ) )
+			choosing_only ( made, picked );
+		else
+			made.selected = picked;
 
 		if ( one.valid ( ) )
 			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( naming_title ( in, one ) ).get ( ) );
 
-		if ( one.valid ( ) && !made.play.playing && views_scene_local ( in, one, lx, ly, lz ) ) {
+		if ( one.valid ( ) && !ui.pointer.shift && !made.play.playing && views_scene_local ( in, one, lx, ly, lz ) ) {
 
 			world::placed_transform placed = play::drawing_place ( in, one );
 

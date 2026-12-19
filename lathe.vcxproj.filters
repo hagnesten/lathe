@@ -1558,6 +1558,9 @@
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\choosing_tests">
+      <UniqueIdentifier>{B5E0F5A6-16E6-2DEB-F52B-B298D7AFB610}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\clipboard_tests">
       <UniqueIdentifier>{47C3320A-A2F0-EEF0-E15E-67FB25177CE1}</UniqueIdentifier>
     </Filter>
@@ -1987,6 +1990,9 @@
     <Filter Include="src\workshop\brushes">
       <UniqueIdentifier>{56103CE1-27FC-A6D9-B11F-DB4A3E73D237}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\choosing">
+      <UniqueIdentifier>{2CBAFD3A-17B4-6B35-82FE-7798C9B84D15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\coloring">
       <UniqueIdentifier>{5017FA22-2632-4E86-D971-204D9B6FB3F9}</UniqueIdentifier>
     </Filter>
@@ -2085,6 +2091,9 @@
     </Filter>
     <Filter Include="src\workshop\rigging">
       <UniqueIdentifier>{A14651AC-442C-FEAC-7364-67850E6E52D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\selecting">
+      <UniqueIdentifier>{2B6DCD0D-17C9-2D82-03AF-8D9C3D3D08EE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\sheets">
       <UniqueIdentifier>{A8C7E3FF-1A92-C6E5-191C-E3D7AE1BF821}</UniqueIdentifier>
@@ -3477,6 +3486,9 @@
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp">
+      <Filter>src\tests\choosing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp">
       <Filter>src\tests\clipboard_tests</Filter>
     </ClCompile>
@@ -3900,6 +3912,9 @@
     <ClCompile Include="src\workshop\browsing\browsing.cpp">
       <Filter>src\workshop\browsing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\choosing\choosing.cpp">
+      <Filter>src\workshop\choosing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\coloring\coloring.cpp">
       <Filter>src\workshop\coloring</Filter>
     </ClCompile>
@@ -3998,6 +4013,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\rigging\rigging.cpp">
       <Filter>src\workshop\rigging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\selecting\selecting.cpp">
+      <Filter>src\workshop\selecting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\sheets\sheets.cpp">
       <Filter>src\workshop\sheets</Filter>
@@ -5483,6 +5501,9 @@
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\choosing_tests\choosing_tests.h">
+      <Filter>src\tests\choosing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h">
       <Filter>src\tests\clipboard_tests</Filter>
     </ClInclude>
@@ -5909,6 +5930,9 @@
     <ClInclude Include="src\workshop\brushes\brushes.h">
       <Filter>src\workshop\brushes</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\choosing\choosing.h">
+      <Filter>src\workshop\choosing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\coloring\coloring.h">
       <Filter>src\workshop\coloring</Filter>
     </ClInclude>
@@ -6007,6 +6031,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\rigging\rigging.h">
       <Filter>src\workshop\rigging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\selecting\selecting.h">
+      <Filter>src\workshop\selecting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\sheets\sheets.h">
       <Filter>src\workshop\sheets</Filter>

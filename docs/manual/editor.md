@@ -307,7 +307,9 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 | Do | Does |
 | --- | --- |
 | Click an entity | Selects it, as in the hierarchy: anywhere on its box, turned as it is, and at least 12 pixels across, the one drawn on top where boxes overlap. A click on nothing clears the selection |
-| Drag an entity | Moves it with the pointer, keeping where it was grabbed; the whole drag is one undoable step, "Move entity", that sets `position.value` (adding the component if it has none). A click that does not move is not a step |
+| Shift and click an entity | Adds it to the selection, or takes it out when it is already in ([selecting many](#selecting-many)) |
+| Drag on nothing | Draws a box; letting go selects every entity whose middle is in it. With Shift or Ctrl held the box adds to the selection |
+| Drag an entity | Moves it with the pointer, keeping where it was grabbed; the whole drag is one undoable step, "Move entity", that sets `position.value` (adding the component if it has none). A click that does not move is not a step. Dragging one of several selected moves them all by the same amount, one "Move entities" step |
 | Drag the turn handle | The selected entity has a round handle above it: dragging it turns the entity to face the pointer, one "Turn entity" step setting `rotation_2d.angle` |
 | Drag a corner handle | Sizes the selected entity about its middle so the corner follows the pointer, one "Size entity" step setting `scale.value` |
 | Hold Ctrl while dragging | Snaps: a move to the grid's step, a turn to 15 degrees, a size to quarter units |
@@ -315,6 +317,30 @@ The scene view (`src/workshop/views/scene`) draws the scene in game units, x to 
 | Drag with the right or middle button | Pans |
 
 While the game plays, the view shows the play world and nothing can be moved. The picture above is `lathe --editor --shot docs/media/scene-view.png --size 1920x1080 --reference`. Sprites and tile maps are drawn with their pictures, and a click anywhere on a map's tiles picks it. Bones are drawn as kites from joint to tip and skinned sprites as their bent meshes; dragging a bone's body turns it ([animation.md](animation.md#in-the-editor)).
+
+### Selecting many
+
+![Two entities selected at once: both rows marked in the hierarchy and both outlined in the accent tone in the scene view](../media/selecting.png)
+
+Several entities can be selected at once (`src/workshop/choosing`). The last one picked is the one the inspector and the handles show; every selected one is marked in the hierarchy and outlined in the scene view.
+
+| Do | Where | Does |
+| --- | --- | --- |
+| Click | Hierarchy, scene view | Selects that one alone |
+| Ctrl and click | Hierarchy | Adds the row, or takes it out when it is already selected |
+| Shift and click | Hierarchy | Selects every row from the one shown to the one clicked |
+| Shift and click | Scene view, 2D and 3D | Adds the entity, or takes it out; Ctrl stays for snapping while dragging |
+| Drag on nothing | Scene view, 2D | Selects what a box holds, adding to the selection with Shift or Ctrl |
+| Delete | Anywhere | With several selected, runs `selection_destroy` in place of `entity_destroy` |
+| Ctrl+G | Anywhere | Groups the selected ones through `selection_group` |
+
+| Action | Does |
+| --- | --- |
+| `selection_set ids="@1 @2"` | Selects those entities, split by spaces or commas, the last the one shown; none clears the selection. An id not in the document is refused |
+| `selection_destroy` | Destroys every selected entity, children before their parents, as one step. A selected entity with a child that is not selected is refused before anything is destroyed. Entity > Destroy selected |
+| `selection_group [name=Group]` | Makes an entity in the middle of the selected ones and moves them under it, each staying where it stood, as one step; the group goes under their parent when they share one and is selected. Entity > Group, Ctrl+G |
+
+An action given an entity's `id` from a shortcut gets the one shown. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @6267000023555066739\"" --shot docs/media/selecting.png --size 1920x1080 --reference`.
 
 ### 2D objects
 

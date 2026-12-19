@@ -430,6 +430,7 @@
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
+    <ClCompile Include="src\tests\choosing_tests\choosing_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
@@ -571,6 +572,7 @@
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
+    <ClCompile Include="src\workshop\choosing\choosing.cpp" />
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
     <ClCompile Include="src\workshop\committing\committing.cpp" />
     <ClCompile Include="src\workshop\configuring\configuring.cpp" />
@@ -604,6 +606,7 @@
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
+    <ClCompile Include="src\workshop\selecting\selecting.cpp" />
     <ClCompile Include="src\workshop\sheets\sheets.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
@@ -1100,6 +1103,7 @@
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
+    <ClInclude Include="src\tests\choosing_tests\choosing_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
@@ -1242,6 +1246,7 @@
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\brushes\brushes.h" />
+    <ClInclude Include="src\workshop\choosing\choosing.h" />
     <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\committing\committing.h" />
     <ClInclude Include="src\workshop\configuring\configuring.h" />
@@ -1275,6 +1280,7 @@
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
+    <ClInclude Include="src\workshop\selecting\selecting.h" />
     <ClInclude Include="src\workshop\sheets\sheets.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shipping\shipping.h" />

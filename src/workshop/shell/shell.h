@@ -164,6 +164,21 @@ namespace workshop {
 		float from_y = 0.0f;
 		bool moved = false;
 		int32_t mode = 0;
+		double from_wx = 0.0;
+		double from_wy = 0.0;
+		stock::list < uint64_t > others;
+		stock::list < double > starts;
+
+	};
+
+	struct scene_band {
+
+		bool active = false;
+		bool adding = false;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		float to_x = 0.0f;
+		float to_y = 0.0f;
 
 	};
 
@@ -200,6 +215,8 @@ namespace workshop {
 		const fonts::face* icons = nullptr;
 		const fonts::face* game_font = nullptr;
 		uint64_t selected = 0;
+		stock::list < uint64_t > chosen;
+		scene_band band;
 		stock::text status;
 		bool status_wrong = false;
 		bool dark = true;

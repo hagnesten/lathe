@@ -143,6 +143,7 @@ namespace workshop {
 		bool journaled = true;
 		stock::list < action_argument > arguments;
 		action_run run = nullptr;
+		stock::text many;
 
 	};
 

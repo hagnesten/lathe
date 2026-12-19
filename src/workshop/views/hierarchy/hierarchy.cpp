@@ -1,4 +1,5 @@
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/choosing/choosing.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -231,12 +232,12 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 	} else {
 
-		int32_t clicked = gui::tree_row ( ui, name.get ( ), views_hierarchy_glyph ( in, one ), depth, fold, made.selected == id );
+		int32_t clicked = gui::tree_row ( ui, name.get ( ), views_hierarchy_glyph ( in, one ), depth, fold, choosing_has ( made, id ) );
 
 		if ( clicked == TREE_PICKED ) {
 
-			made.selected = id;
-			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( name ).get ( ) );
+			choosing_click ( made, id, ui.pointer.control, ui.pointer.shift );
+			made.status = made.chosen.count ( ) > 1 ? stock::text ( stock::writer ( ).number ( made.chosen.count ( ) ).add ( " entities selected" ).get ( ) ) : stock::text ( stock::writer ( ).add ( "Selected " ).add ( name ).get ( ) );
 
 		}
 
@@ -275,7 +276,11 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 		if ( right && hovered && !made.play.playing ) {
 
-			made.selected = id;
+			if ( !choosing_has ( made, id ) )
+				choosing_only ( made, id );
+			else
+				made.selected = id;
+
 			made.context.open = true;
 			made.context.x = ui.pointer.x;
 			made.context.y = ui.pointer.y;

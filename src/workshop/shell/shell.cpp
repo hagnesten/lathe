@@ -12,6 +12,7 @@
 #include "workshop/views/start/start.h"
 #include "workshop/views/leaving/leaving.h"
 #include "workshop/views/new_scene/new_scene.h"
+#include "workshop/choosing/choosing.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
@@ -214,6 +215,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	}
 
+	choosing_settle ( made );
 	made.rows_building.clear ( );
 	made.rows_panel = -1;
 	made.scene_drop.seen = false;
@@ -1859,7 +1861,17 @@ void workshop::shell_status_part ( shell& made, const char* key, const char* wor
 
 void workshop::shell_act ( shell& made, const char* line ) {
 
+	choosing_settle ( made );
+
+	stock::list < uint64_t > before = made.at->selection;
 	action_result done = actions_command ( *made.registry, *made.at, line );
+	bool changed = before.count ( ) != made.at->selection.count ( );
+
+	for ( int32_t i = 0; !changed && i < before.count ( ); i++ )
+		changed = before [ i ] != made.at->selection [ i ];
+
+	if ( changed )
+		choosing_adopt ( made, made.at->selection );
 	stock::writer said;
 
 	said.add ( line ).add ( done.fine ? ": " : ": refused, " ).add ( done.message );
@@ -2009,6 +2021,16 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
 		if ( one.shortcut.empty ( ) || !( one.shortcut == chord ) )
 			continue;
+
+		choosing_settle ( made );
+
+		if ( made.chosen.count ( ) > 1 && !one.many.empty ( ) ) {
+
+			shell_act ( made, one.many.get ( ) );
+
+			return true;
+
+		}
 
 		stock::writer line;
 

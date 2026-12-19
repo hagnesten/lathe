@@ -4,6 +4,7 @@
 #include "workshop/templating/templating.h"
 #include "workshop/placing/placing.h"
 #include "workshop/labeling/labeling.h"
+#include "workshop/selecting/selecting.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
@@ -697,6 +698,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	templating_register ( registry );
 	placing_register ( registry );
 	labeling_register ( registry );
+	selecting_register ( registry );
 	add ( "game_ship", "Ship game", "Builds the open project's game code optimized and writes a folder that runs the game on its own, with the scene as it is now.", "Game/Ship", "", "build export package release bundle", ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT, false, shipping_game, stock::move ( ship ) );
 	arranging_register ( registry );
 	browsing_register ( registry );

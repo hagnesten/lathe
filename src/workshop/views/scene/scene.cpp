@@ -1,4 +1,6 @@
 #include "workshop/views/scene/scene.h"
+#include "workshop/choosing/choosing.h"
+#include "workshop/selecting/selecting.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/tiling/tiling.h"
@@ -208,9 +210,30 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		uint64_t picked = views_scene_pick ( made, *in, x, y, width, height, px, py );
 		world::entity one = picked ? world::scenes_find ( *in, picked ) : world::entity ( );
 
-		made.selected = picked;
+		if ( !one.valid ( ) ) {
 
-		if ( one.valid ( ) ) {
+			made.band = scene_band ( );
+			made.band.active = true;
+			made.band.adding = ui.pointer.control || ui.pointer.shift;
+			made.band.from_x = px;
+			made.band.from_y = py;
+			made.band.to_x = px;
+			made.band.to_y = py;
+
+			if ( !made.band.adding )
+				choosing_only ( made, 0 );
+
+		} else if ( ui.pointer.shift ) {
+
+			choosing_toggle ( made, picked );
+			made.status = stock::text ( stock::writer ( ).number ( made.chosen.count ( ) ).add ( made.chosen.count ( ) == 1 ? " entity selected" : " entities selected" ).get ( ) );
+
+		} else {
+
+			if ( choosing_has ( made, picked ) )
+				made.selected = picked;
+			else
+				choosing_only ( made, picked );
 
 			made.status = stock::text ( stock::writer ( ).add ( "Selected " ).add ( naming_title ( *in, one ) ).get ( ) );
 
@@ -228,8 +251,39 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 				made.drag.grab_y = ey - wy;
 				made.drag.from_x = px;
 				made.drag.from_y = py;
+				made.drag.from_wx = wx;
+				made.drag.from_wy = wy;
+
+				for ( uint64_t other : made.chosen ) {
+
+					world::entity each = world::scenes_find ( *in, other );
+					double ox = 0.0;
+					double oy = 0.0;
+
+					if ( other == picked || !each.valid ( ) || selecting_under ( *in, each, made.chosen ) || !views_scene_place ( *in, each, ox, oy ) )
+						continue;
+
+					made.drag.others.push ( other );
+					made.drag.starts.push ( ox );
+					made.drag.starts.push ( oy );
+
+				}
 
 			}
+
+		}
+
+	}
+
+	if ( made.band.active ) {
+
+		made.band.to_x = px;
+		made.band.to_y = py;
+
+		if ( !ui.pointer.down ) {
+
+			views_scene_band ( made, *in, x, y, width, height );
+			made.band = scene_band ( );
 
 		}
 
@@ -262,7 +316,7 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 			if ( !made.drag.moved ) {
 
-				journal_begin ( *made.doc, "Move entity", made.at ? made.at->actor.get ( ) : "" );
+				journal_begin ( *made.doc, made.drag.others.empty ( ) ? "Move entity" : "Move entities", made.at ? made.at->actor.get ( ) : "" );
 				made.drag.moved = true;
 
 			}
@@ -271,6 +325,30 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 			value.fixed ( nx, 3 ).letter ( ' ' ).fixed ( ny, 3 ).letter ( ' ' ).fixed ( lz, 3 );
 			journal_set ( *made.doc, made.drag.id, "position.value", value.get ( ) );
+
+			for ( int32_t k = 0; k < made.drag.others.count ( ); k++ ) {
+
+				world::entity other = world::scenes_find ( *in, made.drag.others [ k ] );
+				double ox = 0.0;
+				double oy = 0.0;
+				double oz = 0.0;
+
+				if ( !other.valid ( ) || !views_scene_local ( *in, other, ox, oy, oz ) )
+					continue;
+
+				double tx = made.drag.starts [ k * 2 ] + wx - made.drag.from_wx;
+				double ty = made.drag.starts [ k * 2 + 1 ] + wy - made.drag.from_wy;
+
+				views_scene_local_from ( *in, other, tx, ty, ox, oy );
+				ox = ui.pointer.control ? views_scene_snap ( ox, views_scene_step ( made.camera.scale ) ) : stock::round ( ox * 1000.0 ) / 1000.0;
+				oy = ui.pointer.control ? views_scene_snap ( oy, views_scene_step ( made.camera.scale ) ) : stock::round ( oy * 1000.0 ) / 1000.0;
+
+				stock::writer more;
+
+				more.fixed ( ox, 3 ).letter ( ' ' ).fixed ( oy, 3 ).letter ( ' ' ).fixed ( oz, 3 );
+				journal_set ( *made.doc, made.drag.others [ k ], "position.value", more.get ( ) );
+
+			}
 
 		}
 
@@ -314,6 +392,38 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 }
 
+void workshop::views_scene_band ( shell& made, const world::world& in, float x, float y, float width, float height ) {
+
+	float left = stock::min ( made.band.from_x, made.band.to_x );
+	float right = stock::max ( made.band.from_x, made.band.to_x );
+	float top = stock::min ( made.band.from_y, made.band.to_y );
+	float bottom = stock::max ( made.band.from_y, made.band.to_y );
+
+	if ( right - left < SCENE_BAND_LEAST && bottom - top < SCENE_BAND_LEAST )
+		return;
+
+	for ( int32_t index = 0; index < in.entities.slots.count ( ); index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+		float sx = 0.0f;
+		float sy = 0.0f;
+
+		if ( !one.valid ( ) || !made.doc || world::scene_of ( in, one ) != made.doc->scene )
+			continue;
+
+		world::placed_transform placed = play::drawing_place ( in, one );
+
+		views_scene_to_screen ( made.camera, x, y, width, height, placed.position.x, placed.position.y, sx, sy );
+
+		if ( sx >= left && sx <= right && sy >= top && sy <= bottom )
+			choosing_add ( made, world::scene_key ( in, one ) );
+
+	}
+
+	made.status = stock::text ( stock::writer ( ).number ( made.chosen.count ( ) ).add ( made.chosen.count ( ) == 1 ? " entity selected" : " entities selected" ).get ( ) );
+
+}
+
 void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
@@ -325,6 +435,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 		return;
 
 	stock::list < play::drawing_item > items;
+	stock::list < world::entity > picked;
 	world::entity chosen;
 
 	views_scene_order ( made, *in, items );
@@ -335,15 +446,34 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 		if ( made.selected && item.key == made.selected )
 			chosen = item.one;
+		else if ( choosing_has ( made, item.key ) )
+			picked.push ( item.one );
 
 	}
 
 	views_bones_overlay ( made, *in, items, paint, x, y, width, height );
 
+	for ( world::entity one : picked )
+		views_scene_entity ( made, *in, one, paint, x, y, width, height, true );
+
 	if ( chosen.valid ( ) ) {
 
 		views_scene_entity ( made, *in, chosen, paint, x, y, width, height, true );
 		views_scene_collider ( made, *in, chosen, paint, x, y, width, height );
+
+	}
+
+	if ( made.band.active ) {
+
+		float left = stock::min ( made.band.from_x, made.band.to_x );
+		float top = stock::min ( made.band.from_y, made.band.to_y );
+		float wide = stock::abs ( made.band.to_x - made.band.from_x );
+		float tall = stock::abs ( made.band.to_y - made.band.from_y );
+		const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+		float soft [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], SCENE_BAND_FILL };
+
+		graphics::canvas_rounded ( paint, left, top, wide, tall, 0.0f, soft );
+		graphics::canvas_frame ( paint, left, top, wide, tall, 0.0f, 1.0f, accent );
 
 	}
 
@@ -553,7 +683,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 
 	float sx = 0.0f;
 	float sy = 0.0f;
-	bool chosen = over && made.selected && world::scene_key ( in, one ) == made.selected;
+	bool chosen = over && choosing_has ( made, world::scene_key ( in, one ) );
 	world::placed_transform placed = play::drawing_place ( in, one );
 	float angle = play::drawing_turn ( placed.rotation );
 
@@ -609,7 +739,7 @@ void workshop::views_scene_entity ( const shell& made, const world::world& in, w
 	if ( chosen || !look )
 		graphics::canvas_rectangle ( paint, stock::round ( sx - SCENE_MARK * 0.5f ), stock::round ( sy - SCENE_MARK * 0.5f ), SCENE_MARK, SCENE_MARK, color );
 
-	if ( chosen && !made.play.playing ) {
+	if ( chosen && !made.play.playing && world::scene_key ( in, one ) == made.selected ) {
 
 		float handles [ 8 ];
 		float turn_x = 0.0f;

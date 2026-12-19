@@ -8,6 +8,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
 #include "tests/capture_tests/capture_tests.h"
+#include "tests/choosing_tests/choosing_tests.h"
 #include "tests/clipboard_tests/clipboard_tests.h"
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/codec_tests/codec_tests.h"
@@ -151,6 +152,7 @@ void tests::areas_add ( suite& into ) {
 	build_tests ( into );
 	canvas_tests ( into );
 	capture_tests ( into );
+	choosing_tests ( into );
 	clipboard_tests ( into );
 	clips_tests ( into );
 	codec_tests ( into );

@@ -21,6 +21,8 @@
 #define SCENE_TURN_SNAP 15.0
 #define SCENE_SIZE_SNAP 0.25
 #define SCENE_SIZE_LEAST 0.05
+#define SCENE_BAND_LEAST 3.0f
+#define SCENE_BAND_FILL 0.12f
 #define SCENE_HALF_TURN 3.14159265358979323846
 #define SCENE_QUARTER ( SCENE_HALF_TURN * 0.5 )
 
@@ -31,6 +33,8 @@ namespace workshop {
 	void views_scene_frame ( shell& made, float width, float height );
 
 	void views_scene_move ( shell& made, float x, float y, float width, float height );
+
+	void views_scene_band ( shell& made, const world::world& in, float x, float y, float width, float height );
 
 	void views_scene_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
