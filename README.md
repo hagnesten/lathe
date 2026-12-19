@@ -50,7 +50,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | Interface zoom from 50 to 200 percent with Ctrl and the wheel or Ctrl and = and - | Working, tested |
 | The editor's own title bar and window icon; dark and light themes following Windows; hover colors that ease in and out | Working, tested |
 | 3D scenes in games: cube, sphere, plane, cylinder and cone, a 3D camera and a sun | Working, tested |
-| Models from glTF, GLB and OBJ files with their materials and textures | Working, tested |
+| Models from glTF, GLB, OBJ and FBX files with their materials and textures | Working, tested |
 | A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
 | Physics: rigid bodies and colliders in 3D and 2D on one deterministic solver, collision events, sleeping, joints and queries | Working, tested |
 | Navigation: meshes baked in tiles from the scene's static solids, paths over them with areas and links, agents that walk them, grid paths and flow fields | Working, tested |

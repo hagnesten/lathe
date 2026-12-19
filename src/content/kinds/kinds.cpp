@@ -3,14 +3,14 @@
 
 content::asset_kind content::kinds_of ( const stock::text& path ) {
 
-	const char* endings [ 14 ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "gltf", "glb", "obj", "wav", "ttf", "otf", "ttc", "asset" };
-	asset_kind kinds [ 14 ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::NONE };
+	const char* endings [ 15 ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "gltf", "glb", "obj", "fbx", "wav", "ttf", "otf", "ttc", "asset" };
+	asset_kind kinds [ 15 ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::NONE };
 	stock::text ending = stock::path_extension ( path );
 
 	if ( ending.empty ( ) )
 		return asset_kind::NONE;
 
-	for ( int32_t i = 0; i < 14; i++ )
+	for ( int32_t i = 0; i < 15; i++ )
 		if ( stock::equal_folded ( ending.get ( ), endings [ i ] ) )
 			return kinds [ i ];
 

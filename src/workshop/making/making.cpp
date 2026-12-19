@@ -38,13 +38,13 @@ void workshop::making_register ( action_registry& registry ) {
 	actions_register ( registry, made, why );
 
 	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A .gltf, .glb or .obj file in the game's folder, relative to it", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "A .gltf, .glb, .obj or .fbx file in the game's folder, relative to it", true, nullptr ) );
 	made.arguments.push ( actions_argument ( "parent", argument_kind::ENTITY, "The entity to make it under, as @id; none for the top", false, "none" ) );
 	made.name = stock::text ( "entity_create_model" );
 	made.title = stock::text ( "Create from model" );
-	made.description = stock::text ( "Makes an entity named after a glTF model file that draws the model where it stands, its parts in their materials' colors. It is selected and is one step." );
+	made.description = stock::text ( "Makes an entity named after a model file that draws the model where it stands, its parts in their materials' colors. It is selected and is one step." );
 	made.menu = stock::text ( );
-	made.keywords = stock::text ( "model mesh gltf glb import place add" );
+	made.keywords = stock::text ( "model mesh gltf glb obj fbx import place add" );
 	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
 	made.run = making_model;
 	actions_register ( registry, made, why );

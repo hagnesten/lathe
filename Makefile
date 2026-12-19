@@ -185,6 +185,16 @@ SOURCES = \
 	src/jobs/loops/loops.cpp \
 	src/jobs/pool/pool.cpp \
 	src/jobs/queue/queue.cpp \
+	src/models/fbx/ascii/ascii.cpp \
+	src/models/fbx/binary/binary.cpp \
+	src/models/fbx/document/document.cpp \
+	src/models/fbx/geometry/geometry.cpp \
+	src/models/fbx/materials/materials.cpp \
+	src/models/fbx/motion/motion.cpp \
+	src/models/fbx/nodes/nodes.cpp \
+	src/models/fbx/objects/objects.cpp \
+	src/models/fbx/reading/reading.cpp \
+	src/models/fbx/skins/skins.cpp \
 	src/models/gltf/gltf.cpp \
 	src/models/loading/loading.cpp \
 	src/models/model/model.cpp \
@@ -397,6 +407,8 @@ SOURCES = \
 	src/tests/driver_tests/driver_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
+	src/tests/fbx_tests/fbx_tests.cpp \
+	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
@@ -710,6 +722,16 @@ HEADERS = \
 	src/jobs/loops/loops.h \
 	src/jobs/pool/pool.h \
 	src/jobs/queue/queue.h \
+	src/models/fbx/ascii/ascii.h \
+	src/models/fbx/binary/binary.h \
+	src/models/fbx/document/document.h \
+	src/models/fbx/geometry/geometry.h \
+	src/models/fbx/materials/materials.h \
+	src/models/fbx/motion/motion.h \
+	src/models/fbx/nodes/nodes.h \
+	src/models/fbx/objects/objects.h \
+	src/models/fbx/reading/reading.h \
+	src/models/fbx/skins/skins.h \
 	src/models/gltf/gltf.h \
 	src/models/loading/loading.h \
 	src/models/model/model.h \
@@ -938,6 +960,8 @@ HEADERS = \
 	src/tests/driver_tests/driver_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
+	src/tests/fbx_tests/fbx_tests.h \
+	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/feeding_tests/feeding_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \

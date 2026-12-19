@@ -577,6 +577,39 @@
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\fbx">
+      <UniqueIdentifier>{F34B2249-C9D7-B257-C020-5B3702F05DE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\ascii">
+      <UniqueIdentifier>{58FCC2C0-A05C-690C-CE3B-79446A60EC88}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\binary">
+      <UniqueIdentifier>{8C4331BD-6D9F-3537-72DB-3A7E3749AB7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\document">
+      <UniqueIdentifier>{75EAC145-859E-14EB-FE33-98D0EF971085}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\geometry">
+      <UniqueIdentifier>{A693A659-C705-30D3-88FA-673FA5666EC9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\materials">
+      <UniqueIdentifier>{DCC2B0B5-BC68-18AB-2AAE-F9CA67744633}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\motion">
+      <UniqueIdentifier>{A2D89118-FDDA-0CE9-0B75-0A3176E4447C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\nodes">
+      <UniqueIdentifier>{CEECF232-03B9-D6B4-1985-BFAF713EC145}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\objects">
+      <UniqueIdentifier>{CC3125FD-5017-7F40-637A-696E6CF3BE9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\reading">
+      <UniqueIdentifier>{4ABB7597-241D-2347-0F94-714D5B224AC9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\fbx\skins">
+      <UniqueIdentifier>{0A844195-F0FA-1F67-5F73-11A2B4D76DD4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\gltf">
       <UniqueIdentifier>{1BD5D5DE-0F6A-677C-897F-4A26F28D5DB2}</UniqueIdentifier>
     </Filter>
@@ -1392,6 +1425,12 @@
     </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fbx_tests">
+      <UniqueIdentifier>{E54F5B19-F194-DCFA-1955-0CD10C6517EF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\fbx_tools">
+      <UniqueIdentifier>{07E730F0-9510-4C8C-B2BC-9323CD87943D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\feeding_tests">
       <UniqueIdentifier>{ACAAB120-B479-231F-89B6-65F36A585BE8}</UniqueIdentifier>
@@ -2313,6 +2352,36 @@
     <ClCompile Include="src\jobs\queue\queue.cpp">
       <Filter>src\jobs\queue</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
+      <Filter>src\models\fbx\ascii</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\binary\binary.cpp">
+      <Filter>src\models\fbx\binary</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\document\document.cpp">
+      <Filter>src\models\fbx\document</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\geometry\geometry.cpp">
+      <Filter>src\models\fbx\geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\materials\materials.cpp">
+      <Filter>src\models\fbx\materials</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\motion\motion.cpp">
+      <Filter>src\models\fbx\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\nodes\nodes.cpp">
+      <Filter>src\models\fbx\nodes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\objects\objects.cpp">
+      <Filter>src\models\fbx\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\reading\reading.cpp">
+      <Filter>src\models\fbx\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\fbx\skins\skins.cpp">
+      <Filter>src\models\fbx\skins</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\gltf\gltf.cpp">
       <Filter>src\models\gltf</Filter>
     </ClCompile>
@@ -2924,6 +2993,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp">
+      <Filter>src\tests\fbx_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp">
+      <Filter>src\tests\fbx_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp">
       <Filter>src\tests\feeding_tests</Filter>
@@ -3860,6 +3935,36 @@
     <ClInclude Include="src\jobs\queue\queue.h">
       <Filter>src\jobs\queue</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\fbx\ascii\ascii.h">
+      <Filter>src\models\fbx\ascii</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\binary\binary.h">
+      <Filter>src\models\fbx\binary</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\document\document.h">
+      <Filter>src\models\fbx\document</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\geometry\geometry.h">
+      <Filter>src\models\fbx\geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\materials\materials.h">
+      <Filter>src\models\fbx\materials</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\motion\motion.h">
+      <Filter>src\models\fbx\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\nodes\nodes.h">
+      <Filter>src\models\fbx\nodes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\objects\objects.h">
+      <Filter>src\models\fbx\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\reading\reading.h">
+      <Filter>src\models\fbx\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\fbx\skins\skins.h">
+      <Filter>src\models\fbx\skins</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\gltf\gltf.h">
       <Filter>src\models\gltf</Filter>
     </ClInclude>
@@ -4543,6 +4648,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fbx_tests\fbx_tests.h">
+      <Filter>src\tests\fbx_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\fbx_tools\fbx_tools.h">
+      <Filter>src\tests\fbx_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h">
       <Filter>src\tests\feeding_tests</Filter>
