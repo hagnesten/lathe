@@ -16,6 +16,12 @@ namespace tests {
 
 	void lex_hex_floats_round_correctly ( check& report );
 
+	void lex_wide_and_unicode_strings_hold_their_units ( check& report );
+
+	void stmt_conditions_declare_and_start ( check& report );
+
+	void over_postfix_increment_takes_an_int ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

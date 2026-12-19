@@ -1,6 +1,7 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
+#include "code/compile/front/declarations/declarations.h"
 
 namespace code {
 
@@ -22,6 +23,8 @@ namespace code {
 
 	void statements_declaration ( translation& t );
 
+	bool statements_variable ( translation& t, const declarator& named, int32_t& made );
+
 	int32_t statements_local ( translation& t, int32_t name, int32_t type, int32_t place );
 
 	int32_t statements_adopt ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place );
@@ -33,6 +36,8 @@ namespace code {
 	void statements_bind_tuple ( translation& t, const stock::list < int32_t >& names, const stock::list < int32_t >& places, const operand& whole, int32_t place );
 
 	bool statements_condition ( translation& t, int32_t& value, int32_t& known );
+
+	operand statements_condition_value ( translation& t, bool init );
 
 	void statements_if ( translation& t );
 

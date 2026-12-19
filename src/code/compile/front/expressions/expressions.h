@@ -2,6 +2,7 @@
 
 #include "code/compile/front/unit/unit.h"
 #include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/literals/literals.h"
 
 #define EXPRESSIONS_STATIC 0
 #define EXPRESSIONS_REINTERPRET 1
@@ -82,7 +83,9 @@ namespace code {
 
 	operand expressions_temporary ( translation& t, int32_t type, int32_t place );
 
-	int32_t expressions_string_symbol ( translation& t, const char* bytes, int32_t size );
+	int32_t expressions_string_symbol ( translation& t, const char* bytes, int32_t size, int32_t align );
+
+	operand expressions_wide_string ( translation& t, literal_encoding encoding, int32_t place );
 
 	bool expressions_arguments ( translation& t, stock::list < operand >& out );
 

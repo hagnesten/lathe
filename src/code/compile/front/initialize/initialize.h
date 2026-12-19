@@ -42,6 +42,8 @@ namespace code {
 
 	bool initialize_needs_code ( translation& t, int32_t type );
 
+	bool initialize_is_text ( translation& t, int32_t array, int32_t given );
+
 	int64_t initialize_count ( translation& t );
 
 }

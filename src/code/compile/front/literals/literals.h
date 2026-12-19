@@ -39,4 +39,6 @@ namespace code {
 
 	bool literals_encode ( const stock::list < uint32_t >& points, literal_encoding encoding, stock::list < uint8_t >& out );
 
+	int64_t literals_units ( const char* letters, int32_t size, literal_encoding encoding );
+
 }

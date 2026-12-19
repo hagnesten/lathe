@@ -718,114 +718,13 @@ void code::statements_declaration ( translation& t ) {
 
 		} else {
 
-			int32_t type = named.type;
-			const type_entry& shape = types_at ( t.types, type );
-			int32_t inner = types_referred ( t.types, type );
-			bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
+			int32_t made = -1;
 
-			if ( deduced || types_is_reference ( t.types, type ) ) {
+			if ( !statements_variable ( t, named, made ) ) {
 
-				operand value;
+				read_skip_statement ( t );
 
-				if ( read_take_mark ( t, "=" ) ) {
-
-					value = read_mark ( t, "{" ) ? expressions_bad ( ) : expressions_assignment ( t );
-
-				} else if ( read_take_mark ( t, "{" ) ) {
-
-					value = expressions_assignment ( t );
-					read_expect ( t, "}" );
-
-				} else {
-
-					read_problem ( t, named.place, deduced ? "auto needs a value to start from" : "a reference needs a value to refer to" );
-
-				}
-
-				if ( expressions_is_bad ( value ) ) {
-
-					read_skip_statement ( t );
-
-					return;
-
-				}
-
-				if ( !deduced ) {
-
-					statements_bind_reference ( t, named.name, type, value, named.place );
-
-				} else if ( shape.kind == type_kind::REFERENCE || shape.kind == type_kind::RVALUE ) {
-
-					bool keep_const = types_is_const ( t.types, inner );
-					int32_t referred = types_qualified ( t.types, value.type, keep_const ? TYPES_CONST : 0 );
-
-					if ( shape.kind == type_kind::RVALUE && !value.lvalue )
-						statements_adopt ( t, named.name, types_unqualified ( t.types, value.type ), value, named.place );
-					else
-						statements_bind_reference ( t, named.name, types_reference ( t.types, referred ), value, named.place );
-
-				} else {
-
-					operand plain = types_is_record ( t.types, value.type ) ? value : convert_value ( t, value );
-					int32_t made_type = types_unqualified ( t.types, plain.type );
-
-					if ( value.kind == operand_kind::OVERLOADS ) {
-
-						read_problem ( t, named.place, "auto cannot hold a function name yet" );
-						read_skip_statement ( t );
-
-						return;
-
-					}
-
-					if ( types_is_const ( t.types, inner ) )
-						made_type = types_qualified ( t.types, made_type, TYPES_CONST );
-
-					statements_adopt ( t, named.name, made_type, plain, named.place );
-
-				}
-
-			} else {
-
-				if ( shape.kind == type_kind::ARRAY && shape.length < 0 ) {
-
-					int64_t length = -1;
-
-					if ( read_mark ( t, "=" ) && read_mark ( t, "{", 1 ) ) {
-
-						t.at++;
-						length = initialize_count ( t );
-						t.at--;
-
-					} else if ( read_mark ( t, "{" ) ) {
-
-						length = initialize_count ( t );
-
-					} else if ( read_mark ( t, "=" ) && read_peek ( t, 1 ).kind == token_kind::STRING ) {
-
-						stock::text value;
-
-						string_value ( read_peek ( t, 1 ).letters, read_peek ( t, 1 ).size, value );
-						length = value.size ( ) + 1;
-
-					}
-
-					if ( length <= 0 ) {
-
-						read_problem ( t, named.place, "an array without a size needs values to count" );
-						read_skip_statement ( t );
-
-						return;
-
-					}
-
-					type = types_array ( t.types, shape.base, length );
-
-				}
-
-				int32_t index = statements_local ( t, named.name, type, named.place );
-
-				initialize_local ( t, t.variables [ index ].address, type, named.place );
+				return;
 
 			}
 
@@ -848,6 +747,123 @@ void code::statements_declaration ( translation& t ) {
 		return;
 
 	}
+
+}
+
+bool code::statements_variable ( translation& t, const declarator& named, int32_t& made ) {
+
+	int32_t type = named.type;
+	const type_entry shape = types_at ( t.types, type );
+	int32_t inner = types_referred ( t.types, type );
+	bool deduced = types_kind ( t.types, types_unqualified ( t.types, inner ) ) == type_kind::AUTO;
+
+	made = -1;
+
+	if ( deduced || types_is_reference ( t.types, type ) ) {
+
+		operand value;
+
+		if ( read_take_mark ( t, "=" ) ) {
+
+			value = read_mark ( t, "{" ) ? expressions_bad ( ) : expressions_assignment ( t );
+
+		} else if ( read_take_mark ( t, "{" ) ) {
+
+			value = expressions_assignment ( t );
+			read_expect ( t, "}" );
+
+		} else {
+
+			read_problem ( t, named.place, deduced ? "auto needs a value to start from" : "a reference needs a value to refer to" );
+
+		}
+
+		if ( expressions_is_bad ( value ) )
+			return false;
+
+		if ( !deduced ) {
+
+			made = statements_bind_reference ( t, named.name, type, value, named.place );
+
+		} else if ( shape.kind == type_kind::REFERENCE || shape.kind == type_kind::RVALUE ) {
+
+			bool keep_const = types_is_const ( t.types, inner );
+			int32_t referred = types_qualified ( t.types, value.type, keep_const ? TYPES_CONST : 0 );
+
+			if ( shape.kind == type_kind::RVALUE && !value.lvalue )
+				made = statements_adopt ( t, named.name, types_unqualified ( t.types, value.type ), value, named.place );
+			else
+				made = statements_bind_reference ( t, named.name, types_reference ( t.types, referred ), value, named.place );
+
+		} else {
+
+			operand plain = types_is_record ( t.types, value.type ) ? value : convert_value ( t, value );
+			int32_t made_type = types_unqualified ( t.types, plain.type );
+
+			if ( value.kind == operand_kind::OVERLOADS ) {
+
+				read_problem ( t, named.place, "auto cannot hold a function name yet" );
+
+				return false;
+
+			}
+
+			if ( types_is_const ( t.types, inner ) )
+				made_type = types_qualified ( t.types, made_type, TYPES_CONST );
+
+			made = statements_adopt ( t, named.name, made_type, plain, named.place );
+
+		}
+
+		return true;
+
+	}
+
+	if ( shape.kind == type_kind::ARRAY && shape.length < 0 ) {
+
+		int64_t length = -1;
+
+		if ( read_mark ( t, "=" ) && read_mark ( t, "{", 1 ) ) {
+
+			t.at++;
+			length = initialize_count ( t );
+			t.at--;
+
+		} else if ( read_mark ( t, "{" ) ) {
+
+			length = initialize_count ( t );
+
+		} else if ( read_mark ( t, "=" ) && read_peek ( t, 1 ).kind == token_kind::STRING ) {
+
+			literal_encoding encoding = literal_encoding::PLAIN;
+
+			for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
+				if ( encoding == literal_encoding::PLAIN )
+					encoding = literals_encoding_of ( t.tokens [ k ].letters, t.tokens [ k ].size );
+
+			length = 1;
+
+			for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
+				length += literals_units ( t.tokens [ k ].letters, t.tokens [ k ].size, encoding );
+
+		}
+
+		if ( length <= 0 ) {
+
+			read_problem ( t, named.place, "an array without a size needs values to count" );
+
+			return false;
+
+		}
+
+		type = types_array ( t.types, shape.base, length );
+
+	}
+
+	made = statements_local ( t, named.name, type, named.place );
+	initialize_local ( t, t.variables [ made ].address, type, named.place );
+
+	return true;
 
 }
 
@@ -1159,6 +1175,63 @@ void code::statements_structured ( translation& t, bool by_reference, const oper
 
 }
 
+code::operand code::statements_condition_value ( translation& t, bool init ) {
+
+	int32_t close = read_close_of ( t, t.at - 1 );
+	bool opened = false;
+
+	for ( int32_t k = t.at; init && k < close; k++ ) {
+
+		const piece& one = t.tokens [ k ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) ) {
+
+			k = read_close_of ( t, k );
+
+			continue;
+
+		}
+
+		if ( !piece_mark ( one, ";" ) )
+			continue;
+
+		t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+		opened = true;
+		statements_one ( t );
+
+		break;
+
+	}
+
+	if ( !statements_starts_declaration ( t ) )
+		return expressions_parse ( t );
+
+	if ( !opened )
+		t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	specifiers given;
+	declarator named;
+	int32_t place = t.at;
+	int32_t made = -1;
+
+	if ( !declarations_specifiers ( t, given ) || !declarations_declarator ( t, given.type, named, false ) )
+		return expressions_bad ( );
+
+	if ( !read_mark ( t, "=" ) && !read_mark ( t, "{" ) ) {
+
+		read_problem ( t, named.place, "a declaration in a condition needs a value" );
+
+		return expressions_bad ( );
+
+	}
+
+	if ( !statements_variable ( t, named, made ) || made < 0 )
+		return expressions_bad ( );
+
+	return expressions_variable ( t, made, place );
+
+}
+
 bool code::statements_condition ( translation& t, int32_t& value, int32_t& known ) {
 
 	int32_t place = t.at;
@@ -1166,17 +1239,7 @@ bool code::statements_condition ( translation& t, int32_t& value, int32_t& known
 	if ( !read_expect ( t, "(" ) )
 		return false;
 
-	if ( statements_starts_declaration ( t ) ) {
-
-		read_problem ( t, t.at, "declarations inside conditions are not supported yet" );
-		read_skip_to ( t, ")" );
-		read_take_mark ( t, ")" );
-
-		return false;
-
-	}
-
-	operand condition = expressions_parse ( t );
+	operand condition = statements_condition_value ( t, true );
 
 	if ( !read_expect ( t, ")" ) || expressions_is_bad ( condition ) )
 		return false;
@@ -1194,6 +1257,7 @@ void code::statements_if ( translation& t ) {
 	bool constant = read_take ( t, KEYWORD_CONSTEXPR );
 	int32_t value = -1;
 	int32_t known = -1;
+	int32_t saved = t.current;
 
 	if ( !statements_condition ( t, value, known ) ) {
 
@@ -1201,6 +1265,8 @@ void code::statements_if ( translation& t ) {
 
 		if ( read_take ( t, KEYWORD_ELSE ) )
 			statements_one ( t );
+
+		t.current = saved;
 
 		return;
 
@@ -1225,6 +1291,8 @@ void code::statements_if ( translation& t ) {
 
 		}
 
+		t.current = saved;
+
 		return;
 
 	}
@@ -1244,6 +1312,7 @@ void code::statements_if ( translation& t ) {
 
 	lower_jump ( t, done );
 	lower_enter ( t, done );
+	t.current = saved;
 
 }
 
@@ -1278,10 +1347,12 @@ void code::statements_while ( translation& t ) {
 
 	int32_t value = -1;
 	int32_t known = -1;
+	int32_t saved = t.current;
 
 	if ( !statements_condition ( t, value, known ) ) {
 
 		statements_one ( t );
+		t.current = saved;
 
 		return;
 
@@ -1300,6 +1371,7 @@ void code::statements_while ( translation& t ) {
 	lower_jump ( t, head );
 	t.discard = discard;
 	lower_enter ( t, exit );
+	t.current = saved;
 
 }
 
@@ -1328,6 +1400,7 @@ void code::statements_do ( translation& t ) {
 
 	int32_t value = -1;
 	int32_t known = -1;
+	int32_t saved = t.current;
 
 	if ( statements_condition ( t, value, known ) ) {
 
@@ -1338,6 +1411,7 @@ void code::statements_do ( translation& t ) {
 
 	}
 
+	t.current = saved;
 	read_expect ( t, ";" );
 	lower_enter ( t, exit );
 
@@ -1719,7 +1793,8 @@ void code::statements_switch ( translation& t ) {
 
 	}
 
-	operand given = convert_value ( t, expressions_parse ( t ) );
+	int32_t saved = t.current;
+	operand given = convert_value ( t, statements_condition_value ( t, true ) );
 
 	read_expect ( t, ")" );
 
@@ -1729,6 +1804,7 @@ void code::statements_switch ( translation& t ) {
 			read_problem ( t, place, "switch needs an integer or an enum" );
 
 		statements_one ( t );
+		t.current = saved;
 
 		return;
 
@@ -1790,6 +1866,7 @@ void code::statements_switch ( translation& t ) {
 	}
 
 	lower_enter ( t, exit );
+	t.current = saved;
 
 }
 

@@ -32,6 +32,28 @@ void code::initialize_zero ( translation& t, const init_place& at, int64_t size 
 
 }
 
+bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
+
+	const type_entry& one = types_at ( t.types, array );
+
+	if ( one.kind != type_kind::ARRAY )
+		return false;
+
+	type_kind element = types_kind ( t.types, types_unqualified ( t.types, one.base ) );
+	bool character = element == type_kind::CHAR || element == type_kind::SCHAR || element == type_kind::UCHAR || element == type_kind::CHAR8 || element == type_kind::WCHAR || element == type_kind::CHAR16 || element == type_kind::CHAR32;
+
+	if ( !character )
+		return false;
+
+	if ( given == 0 )
+		return true;
+
+	const type_entry& source = types_at ( t.types, types_unqualified ( t.types, given ) );
+
+	return source.kind == type_kind::ARRAY && types_builtin_size ( types_kind ( t.types, types_unqualified ( t.types, source.base ) ) ) == types_builtin_size ( element );
+
+}
+
 bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	const type_entry& one = types_at ( t.types, type );
@@ -223,7 +245,7 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 		if ( amount > size )
 			amount = size;
 
-		if ( amount > 0 && given.number >= 0 && source.relocations.empty ( ) && types_builtin_size ( types_kind ( t.types, one.base ) ) == 1 ) {
+		if ( amount > 0 && given.number >= 0 && source.relocations.empty ( ) && initialize_is_text ( t, plain, given.type ) ) {
 
 			stock::list < uint8_t > copied;
 
@@ -316,7 +338,7 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
-	if ( one.kind == type_kind::ARRAY && value.kind == operand_kind::ADDRESS && types_kind ( t.types, value.type ) == type_kind::ARRAY && types_builtin_size ( types_kind ( t.types, one.base ) ) == 1 && value.global >= 0 ) {
+	if ( one.kind == type_kind::ARRAY && value.kind == operand_kind::ADDRESS && value.global >= 0 && initialize_is_text ( t, types_unqualified ( t.types, type ), value.type ) ) {
 
 		int64_t size = scopes_size ( t, type );
 		int64_t given = scopes_size ( t, value.type );
@@ -395,7 +417,7 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 
 	}
 
-	if ( one.kind == type_kind::ARRAY && braced && read_peek ( t ).kind == token_kind::STRING && types_builtin_size ( types_kind ( t.types, one.base ) ) == 1 ) {
+	if ( one.kind == type_kind::ARRAY && braced && read_peek ( t ).kind == token_kind::STRING && initialize_is_text ( t, types_unqualified ( t.types, type ), 0 ) ) {
 
 		operand value = expressions_assignment ( t );
 

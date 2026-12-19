@@ -192,11 +192,128 @@ void tests::lex_hex_floats_round_correctly ( check& report ) {
 
 }
 
+void tests::lex_wide_and_unicode_strings_hold_their_units ( check& report ) {
+
+	const char* letters =
+		"const wchar_t* wide ( ) { return L\"h\\u00e9\\U0001F600\"; }\n"
+		"const char16_t* sixteen ( ) { return u\"ab\" u\"\\u4e2d\"; }\n"
+		"const char32_t* thirty_two ( ) { return U\"x\\U0001F600\"; }\n"
+		"const char8_t* eight ( ) { return u8\"\\u00e9!\"; }\n"
+		"const wchar_t* joined ( ) { return L\"a\" \"b\"; }\n"
+		"const wchar_t* raw ( ) { return LR\"(x\\y)\"; }\n"
+		"int sizes ( ) { return sizeof ( L\"abc\" ) * 100 + sizeof ( U\"abc\" ) * 10 + sizeof ( u8\"ab\" ); }\n"
+		"wchar_t buffer [ 8 ] = L\"go\";\n"
+		"int local ( ) { char16_t here [ ] = u\"\\u00e9t\\u00e9\"; return here [ 0 ] + here [ 1 ] + sizeof ( here ); }\n"
+		"int units ( ) { return L'\\u00e9' + u'\\u4e2d' + U'\\U0001F600'; }\n"
+		"const wchar_t* global ( ) { return buffer; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using wide_text = const wchar_t* ( * ) ( );
+		using sixteen_text = const char16_t* ( * ) ( );
+		using thirty_two_text = const char32_t* ( * ) ( );
+		using eight_text = const char8_t* ( * ) ( );
+		using number = int32_t ( * ) ( );
+
+		const wchar_t* w = reinterpret_cast < wide_text > ( back_function ( program, "wide()" ) ) ( );
+		const char16_t* s = reinterpret_cast < sixteen_text > ( back_function ( program, "sixteen()" ) ) ( );
+		const char32_t* u = reinterpret_cast < thirty_two_text > ( back_function ( program, "thirty_two()" ) ) ( );
+		const char8_t* e = reinterpret_cast < eight_text > ( back_function ( program, "eight()" ) ) ( );
+		const wchar_t* j = reinterpret_cast < wide_text > ( back_function ( program, "joined()" ) ) ( );
+		const wchar_t* r = reinterpret_cast < wide_text > ( back_function ( program, "raw()" ) ) ( );
+		const wchar_t* g = reinterpret_cast < wide_text > ( back_function ( program, "global()" ) ) ( );
+		const wchar_t* host_w = L"h\u00e9\U0001F600";
+		const char16_t* host_s = u"ab\u4e2d";
+		const char32_t* host_u = U"x\U0001F600";
+		const char8_t* host_e = u8"\u00e9!";
+
+		report.expect ( stock::bytes_equal ( w, host_w, 10 ), "[lex.string] L strings are UTF-16 on Windows, with surrogate pairs above U+FFFF" );
+		report.expect ( stock::bytes_equal ( s, host_s, 8 ), "u strings join and hold UTF-16" );
+		report.expect ( stock::bytes_equal ( u, host_u, 12 ), "U strings hold UTF-32" );
+		report.expect ( stock::bytes_equal ( e, host_e, 4 ), "u8 strings hold UTF-8 as char8_t" );
+		report.expect ( j [ 0 ] == L'a' && j [ 1 ] == L'b' && j [ 2 ] == 0, "a plain string joins a wide one and takes its prefix" );
+		report.expect ( r [ 0 ] == L'x' && r [ 1 ] == L'\\' && r [ 2 ] == L'y' && r [ 3 ] == 0, "a raw wide string keeps its backslash" );
+		report.same ( reinterpret_cast < number > ( back_function ( program, "sizes()" ) ) ( ), 8 * 100 + 16 * 10 + 3, "sizeof counts code units with the terminator" );
+		report.expect ( g [ 0 ] == L'g' && g [ 1 ] == L'o' && g [ 2 ] == 0 && g [ 7 ] == 0, "a wide array is set from a wide string and the rest is zero" );
+		report.same ( reinterpret_cast < number > ( back_function ( program, "local()" ) ) ( ), 0xE9 + 't' + 8, "a local char16_t array takes its length from the string" );
+		report.same ( reinterpret_cast < number > ( back_function ( program, "units()" ) ) ( ), 0xE9 + 0x4E2D + 0x1F600, "wide and Unicode character literals" );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "const void* f ( ) {\n\treturn L\"a\" u\"b\";\n}\n", "different encoding prefixes", 2, 14, report );
+
+}
+
+void tests::stmt_conditions_declare_and_start ( check& report ) {
+
+	const char* letters =
+		"int find ( int x ) { if ( int half = x / 2; half > 3 ) return half; else return -half; }\n"
+		"int pick ( int x ) { if ( int y = x - 5 ) return y * 2; return 100; }\n"
+		"int loop ( int n ) { int total = 0; int i = 0; while ( int left = n - i ) { total += left; i++; } return total; }\n"
+		"int choose ( int x ) { switch ( int k = x * 2; k ) { case 4: return 1; case 6: return 2; default: return k; } }\n"
+		"int deduce ( int x ) { if ( auto y = x + 1 ) { return y; } return 0; }\n"
+		"int shadow ( int x ) { int y = 50; if ( int y = x; y > 0 ) x = y; return x + y; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		one_int find = reinterpret_cast < one_int > ( back_function ( program, "find(int)" ) );
+		one_int pick = reinterpret_cast < one_int > ( back_function ( program, "pick(int)" ) );
+		one_int loop = reinterpret_cast < one_int > ( back_function ( program, "loop(int)" ) );
+		one_int choose = reinterpret_cast < one_int > ( back_function ( program, "choose(int)" ) );
+		one_int deduce = reinterpret_cast < one_int > ( back_function ( program, "deduce(int)" ) );
+		one_int shadow = reinterpret_cast < one_int > ( back_function ( program, "shadow(int)" ) );
+
+		report.expect ( find ( 10 ) == 5 && find ( 4 ) == -2, "[stmt.if] an init statement before the condition, seen in both branches" );
+		report.expect ( pick ( 5 ) == 100 && pick ( 7 ) == 4, "[stmt.pre] a declaration as the condition, tested by its value" );
+		report.same ( loop ( 4 ), 10, "[stmt.while] a while condition declares again on every pass" );
+		report.expect ( choose ( 2 ) == 1 && choose ( 3 ) == 2 && choose ( 5 ) == 10, "[stmt.switch] switch with an init statement" );
+		report.same ( deduce ( 6 ), 7, "auto in a condition" );
+		report.same ( shadow ( 3 ), 53, "the condition's name hides an outer one only inside the statement" );
+
+	}
+
+	back_release ( program );
+
+}
+
+void tests::over_postfix_increment_takes_an_int ( check& report ) {
+
+	const char* letters =
+		"struct counter {\n"
+		"\tint n = 0;\n"
+		"\tcounter& operator++ ( ) { n++; return *this; }\n"
+		"\tcounter operator++ ( int ) { counter before = *this; n += 10; return before; }\n"
+		"\tcounter operator-- ( int ) { counter before = *this; n -= 100; return before; }\n"
+		"};\n"
+		"int post ( ) { counter c; counter old = c++; ++c; c++; counter last = c--; return old.n * 1000 + last.n * 10 + c.n; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using none = int32_t ( * ) ( );
+
+		report.same ( reinterpret_cast < none > ( back_function ( program, "post()" ) ) ( ), 0 * 1000 + 21 * 10 - 79, "[over.inc] x++ calls operator++ ( int ) and keeps the value from before" );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct only { only& operator++ ( ) { return *this; } };\nvoid f ( ) {\n\tonly a;\n\ta++;\n}\n", "add operator++ ( int ) or write ++x", 4, 3, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
 	into.add ( "stmt_label_must_be_defined", stmt_label_must_be_defined );
 	into.add ( "namespace_nameless_members_have_internal_linkage", namespace_nameless_members_have_internal_linkage );
 	into.add ( "lex_hex_floats_round_correctly", lex_hex_floats_round_correctly );
+	into.add ( "lex_wide_and_unicode_strings_hold_their_units", lex_wide_and_unicode_strings_hold_their_units );
+	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
+	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
 
 }

@@ -1003,9 +1003,32 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 		if ( post ) {
 
-			read_problem ( t, place, "postfix ++ and -- on a class are not supported yet; use the prefix form" );
+			int32_t record_index = types_at ( t.types, types_unqualified ( t.types, target.type ) ).entity;
+			int32_t name = names_intern ( t.names, up ? "operator++" : "operator--" );
+			int32_t member = scopes_find_here ( t, t.records [ record_index ].members, name );
+			int32_t free = scopes_find ( t, t.current, name );
+			bool postfix = free >= 0;
 
-			return expressions_bad ( );
+			for ( int32_t walk = member; walk >= 0 && !postfix; walk = t.symbols [ walk ].next )
+				if ( t.symbols [ walk ].name == name && ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE || ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type ).count == 1 ) ) )
+					postfix = true;
+
+			if ( member >= 0 && !postfix ) {
+
+				read_problem ( t, place, up ? "this class has no postfix ++ operator: x++ calls operator++ ( int ), and the class has only the prefix form; add operator++ ( int ) or write ++x" : "this class has no postfix -- operator: x-- calls operator-- ( int ), and the class has only the prefix form; add operator-- ( int ) or write --x" );
+
+				return expressions_bad ( );
+
+			}
+
+			operand operands [ 2 ] = { target, convert_constant ( types_builtin ( type_kind::INT ), 0 ) };
+			bool found = false;
+			operand made = expressions_overloaded ( t, up ? mark_of ( "++" ) : mark_of ( "--" ), operands, 2, place, found );
+
+			if ( !found )
+				read_problem ( t, place, "this class has no postfix ++ or -- operator, one that takes an int" );
+
+			return made;
 
 		}
 
@@ -2501,12 +2524,12 @@ code::operand code::expressions_character ( translation& t ) {
 
 }
 
-int32_t code::expressions_string_symbol ( translation& t, const char* bytes, int32_t size ) {
+int32_t code::expressions_string_symbol ( translation& t, const char* bytes, int32_t size, int32_t align ) {
 
-	uint64_t key = ir_name_key ( bytes, size );
+	uint64_t key = ir_name_key ( bytes, size ) ^ static_cast < uint64_t > ( align );
 	int32_t found = stock::lookup_find ( t.strings_seen, key );
 
-	if ( found >= 0 && t.module.symbols [ found ].bytes.count ( ) == size && stock::bytes_equal ( t.module.symbols [ found ].bytes.data ( ), bytes, size ) )
+	if ( found >= 0 && t.module.symbols [ found ].align == align && t.module.symbols [ found ].bytes.count ( ) == size && stock::bytes_equal ( t.module.symbols [ found ].bytes.data ( ), bytes, size ) )
 		return found;
 
 	stock::writer name;
@@ -2518,7 +2541,7 @@ int32_t code::expressions_string_symbol ( translation& t, const char* bytes, int
 
 	data.local = true;
 	data.defined = true;
-	data.align = 1;
+	data.align = align;
 	data.bytes.add ( reinterpret_cast < const uint8_t* > ( bytes ), size );
 	data.size = size;
 
@@ -2533,19 +2556,36 @@ code::operand code::expressions_string ( translation& t ) {
 
 	int32_t place = t.at;
 	stock::list < char > bytes;
+	literal_encoding encoding = literal_encoding::PLAIN;
 
-	while ( read_peek ( t ).kind == token_kind::STRING ) {
+	for ( int32_t k = t.at; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ ) {
 
-		const piece& one = read_peek ( t );
+		literal_encoding one = literals_encoding_of ( t.tokens [ k ].letters, t.tokens [ k ].size );
 
-		if ( one.letters [ 0 ] == 'L' || one.letters [ 0 ] == 'U' || ( one.letters [ 0 ] == 'u' && one.letters [ 1 ] != '8' ) ) {
+		if ( one == literal_encoding::PLAIN || one == encoding )
+			continue;
 
-			read_problem ( t, t.at, "wide strings are not supported yet" );
+		if ( encoding != literal_encoding::PLAIN ) {
+
+			read_problem ( t, k, "strings with different encoding prefixes cannot be joined" );
+
+			while ( read_peek ( t ).kind == token_kind::STRING )
+				t.at++;
 
 			return expressions_bad ( );
 
 		}
 
+		encoding = one;
+
+	}
+
+	if ( encoding != literal_encoding::PLAIN && encoding != literal_encoding::UTF8 )
+		return expressions_wide_string ( t, encoding, place );
+
+	while ( read_peek ( t ).kind == token_kind::STRING ) {
+
+		const piece& one = read_peek ( t );
 		stock::text value;
 
 		if ( !string_value ( one.letters, one.size, value ) ) {
@@ -2563,12 +2603,61 @@ code::operand code::expressions_string ( translation& t ) {
 
 	bytes.push ( 0 );
 
-	int32_t symbol = expressions_string_symbol ( t, bytes.data ( ), bytes.count ( ) );
+	int32_t symbol = expressions_string_symbol ( t, bytes.data ( ), bytes.count ( ), 1 );
 	operand made;
 
 	made.kind = operand_kind::ADDRESS;
 	made.lvalue = true;
-	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( type_kind::CHAR ), TYPES_CONST ), bytes.count ( ) );
+	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( encoding == literal_encoding::UTF8 ? type_kind::CHAR8 : type_kind::CHAR ), TYPES_CONST ), bytes.count ( ) );
+	made.global = symbol;
+	made.value = lower_symbol ( t, symbol );
+	made.place = place;
+
+	return made;
+
+}
+
+code::operand code::expressions_wide_string ( translation& t, literal_encoding encoding, int32_t place ) {
+
+	stock::list < uint32_t > points;
+	stock::list < uint32_t > part;
+	stock::list < uint8_t > bytes;
+
+	while ( read_peek ( t ).kind == token_kind::STRING ) {
+
+		const piece& one = read_peek ( t );
+
+		if ( !literals_code_points ( one.letters, one.size, part ) ) {
+
+			read_problem ( t, t.at, "this string cannot be read" );
+
+			return expressions_bad ( );
+
+		}
+
+		points.add ( part.data ( ), part.count ( ) );
+		t.at++;
+
+	}
+
+	points.push ( 0 );
+
+	if ( !literals_encode ( points, encoding, bytes ) ) {
+
+		read_problem ( t, place, "this string holds a character beyond U+10FFFF" );
+
+		return expressions_bad ( );
+
+	}
+
+	int32_t unit = literals_unit_size ( encoding );
+	type_kind kind = encoding == literal_encoding::WIDE ? type_kind::WCHAR : encoding == literal_encoding::UTF16 ? type_kind::CHAR16 : type_kind::CHAR32;
+	int32_t symbol = expressions_string_symbol ( t, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), unit );
+	operand made;
+
+	made.kind = operand_kind::ADDRESS;
+	made.lvalue = true;
+	made.type = types_array ( t.types, types_qualified ( t.types, types_builtin ( kind ), TYPES_CONST ), bytes.count ( ) / unit );
 	made.global = symbol;
 	made.value = lower_symbol ( t, symbol );
 	made.place = place;
