@@ -479,6 +479,7 @@
     <ClCompile Include="src\tests\mixer_tests\mixer_tests.cpp" />
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
+    <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -1115,6 +1116,7 @@
     <ClInclude Include="src\tests\mixer_tests\mixer_tests.h" />
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
+    <ClInclude Include="src\tests\monitors_tests\monitors_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />

@@ -268,9 +268,12 @@ SOURCES = \
 	src/os/linux/wayland_clipboard/wayland_clipboard.cpp \
 	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
+	src/os/linux/wayland_null_outputs/wayland_null_outputs.cpp \
+	src/os/linux/wayland_outputs/wayland_outputs.cpp \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/wayland_text/wayland_text.cpp \
 	src/os/linux/x11/x11.cpp \
+	src/os/linux/x11_randr/x11_randr.cpp \
 	src/os/linux/x11_selection/x11_selection.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
@@ -500,6 +503,7 @@ SOURCES = \
 	src/tests/mixer_tests/mixer_tests.cpp \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
+	src/tests/monitors_tests/monitors_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
@@ -897,10 +901,13 @@ HEADERS = \
 	src/os/linux/wayland_clipboard/wayland_clipboard.h \
 	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
+	src/os/linux/wayland_null_outputs/wayland_null_outputs.h \
+	src/os/linux/wayland_outputs/wayland_outputs.h \
 	src/os/linux/wayland_scale/wayland_scale.h \
 	src/os/linux/wayland_text/wayland_text.h \
 	src/os/linux/window/window.h \
 	src/os/linux/x11/x11.h \
+	src/os/linux/x11_randr/x11_randr.h \
 	src/os/linux/x11_selection/x11_selection.h \
 	src/os/memory/pages/pages.h \
 	src/os/memory/runnable/runnable.h \
@@ -1143,6 +1150,7 @@ HEADERS = \
 	src/tests/mixer_tests/mixer_tests.h \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
+	src/tests/monitors_tests/monitors_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \

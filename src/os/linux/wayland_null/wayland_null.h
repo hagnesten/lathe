@@ -28,15 +28,43 @@
 #define WAYLAND_NULL_SELECT 7
 #define WAYLAND_NULL_PASTE 8
 #define WAYLAND_NULL_SCALE 9
-#define WAYLAND_NULL_GLOBALS 10
+#define WAYLAND_NULL_GLOBALS 11
+#define WAYLAND_NULL_OUTPUT_GLOBAL 5u
+#define WAYLAND_NULL_OUTPUT_FIRST 100u
 #define WAYLAND_NULL_VIEWPORTER 0x40u
 #define WAYLAND_NULL_FRACTIONS 0x80u
 #define WAYLAND_NULL_ICONS 0x100u
 #define WAYLAND_NULL_TYPING 0x200u
+#define WAYLAND_NULL_XDG_OUTPUTS 0x400u
 #define WAYLAND_NULL_PREEDIT 10
 #define WAYLAND_NULL_COMMIT_TEXT 11
+#define WAYLAND_NULL_OUTPUT 12
+#define WAYLAND_NULL_OUTPUT_GONE 13
+#define WAYLAND_NULL_ENTER 14
 
 namespace os {
+
+	struct wayland_null_output {
+
+		uint32_t name = 0;
+		int32_t x = 0;
+		int32_t y = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t fraction = 120;
+		int32_t whole = 1;
+		stock::text label;
+
+	};
+
+	struct wayland_null_bound {
+
+		uint32_t id = 0;
+		uint32_t name = 0;
+		uint32_t xdg = 0;
+		uint32_t version = 0;
+
+	};
 
 	struct wayland_null_icon {
 
@@ -94,6 +122,7 @@ namespace os {
 		int32_t destination_width = 0;
 		int32_t destination_height = 0;
 		bool entered = false;
+		uint32_t on_output = 0;
 		bool icon_waiting = false;
 		int32_t icon_next_size = 0;
 		stock::list < uint32_t > icon_next;
@@ -124,7 +153,8 @@ namespace os {
 		uint32_t compositor_version = 0;
 		stock::list < wayland_null_source > sources;
 		stock::list < uint32_t > offers;
-		stock::list < uint32_t > outputs;
+		stock::list < wayland_null_bound > outputs;
+		uint32_t registry = 0;
 		stock::list < wayland_null_icon > icons;
 		uint32_t text_input = 0;
 		bool text_enabled = false;
@@ -142,6 +172,8 @@ namespace os {
 		int32_t first = 0;
 		int32_t second = 0;
 		int32_t third = 0;
+		int32_t fourth = 0;
+		int32_t fifth = 0;
 		stock::text words;
 
 	};
@@ -172,6 +204,8 @@ namespace os {
 		int32_t fraction = 120;
 		int32_t output_scale = 1;
 		uint32_t hidden = 0;
+		stock::list < wayland_null_output > outputs;
+		uint32_t next_output = WAYLAND_NULL_OUTPUT_FIRST;
 		stock::atomic < int32_t > leaving;
 		stock::atomic < int64_t > asked;
 		stock::atomic < int64_t > done;

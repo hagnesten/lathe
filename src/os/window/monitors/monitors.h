@@ -46,6 +46,16 @@ namespace os {
 
 	float monitor_refresh ( const wchar_t* device );
 
+	void monitor_name ( monitor& into, const char* name, int32_t size );
+
+	void monitors_order ( stock::list < monitor >& out );
+
+	int64_t monitors_overlap ( const monitor& one, int32_t x, int32_t y, int32_t width, int32_t height );
+
+	int32_t monitors_nearest ( const stock::list < monitor >& all, int32_t x, int32_t y, int32_t width, int32_t height );
+
+	void monitors_clip_work ( monitor& into, const int32_t* area );
+
 	int32_t __stdcall monitors_visit ( void* handle, void* context, void* area, intptr_t given );
 
 }

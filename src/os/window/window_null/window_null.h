@@ -11,6 +11,7 @@
 #define WINDOW_NULL_NO_VIEWPORTER 0x40u
 #define WINDOW_NULL_NO_FRACTIONS 0x80u
 #define WINDOW_NULL_NO_ICONS 0x100u
+#define WINDOW_NULL_NO_XDG_OUTPUTS 0x400u
 
 namespace os {
 
@@ -71,5 +72,11 @@ namespace os {
 	bool window_null_commit_text ( const window* on, const char* words );
 
 	bool window_null_text_state ( const window* on, bool& enabled, int32_t* area );
+
+	bool window_null_output_add ( int32_t x, int32_t y, int32_t width, int32_t height, int32_t fraction, const char* name );
+
+	bool window_null_output_remove ( int32_t index );
+
+	bool window_null_enter ( const window* on, int32_t index );
 
 }

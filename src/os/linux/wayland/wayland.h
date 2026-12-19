@@ -36,7 +36,7 @@
 #define WAYLAND_APP "lathe"
 #define WAYLAND_COMPOSITOR_MOST 6u
 #define WAYLAND_SEAT_MOST 5u
-#define WAYLAND_OUTPUT_MOST 2u
+#define WAYLAND_OUTPUT_MOST 4u
 #define WAYLAND_SHAPES_DEFAULT 1u
 #define WAYLAND_EDGE 6
 #define WAYLAND_EDGE_TOP 1u
@@ -81,7 +81,13 @@ namespace os {
 		ICONS,
 		ICON,
 		TEXT_MANAGER,
-		TEXT_INPUT
+		TEXT_INPUT,
+		XDG_OUTPUTS,
+		XDG_OUTPUT,
+		PRIMARY_MANAGER,
+		PRIMARY_DEVICE,
+		PRIMARY_SOURCE,
+		PRIMARY_OFFER
 
 	};
 
@@ -103,10 +109,22 @@ namespace os {
 
 		uint32_t id = 0;
 		uint32_t name = 0;
+		uint32_t version = 0;
+		uint32_t xdg = 0;
 		int32_t scale = 1;
 		int32_t width = 0;
 		int32_t height = 0;
 		int32_t refresh = 0;
+		int32_t x = 0;
+		int32_t y = 0;
+		int32_t transform = 0;
+		int32_t logical_x = 0;
+		int32_t logical_y = 0;
+		int32_t logical_width = 0;
+		int32_t logical_height = 0;
+		bool placed = false;
+		bool done = false;
+		char label [ 32 ] = { };
 
 	};
 
@@ -115,6 +133,10 @@ namespace os {
 		uint32_t id = 0;
 		uint32_t kinds = 0;
 		bool dragged = false;
+		bool primary = false;
+		bool files = false;
+		uint32_t actions = 0;
+		uint32_t action = 0;
 
 	};
 
@@ -192,6 +214,9 @@ namespace os {
 		wayland_typing typing;
 		float scale_seen = 0.0f;
 		stock::list < wayland_output > outputs;
+		uint32_t xdg_outputs = 0;
+		bool outputs_ready = false;
+		bool monitors_changed = false;
 		uint32_t shapes = 0;
 		uint32_t shape_device = 0;
 		uint32_t data_manager = 0;
@@ -200,6 +225,10 @@ namespace os {
 		uint32_t selection = 0;
 		uint32_t input_serial = 0;
 		stock::list < wayland_offer > offers;
+		uint32_t primary_manager = 0;
+		uint32_t primary_device = 0;
+		uint32_t primary_source = 0;
+		uint32_t primary_selection = 0;
 		uint32_t seat_abilities = 0;
 		uint32_t round = 0;
 		bool round_done = false;

@@ -1705,6 +1705,9 @@
     <Filter Include="src\tests\modules_tests">
       <UniqueIdentifier>{EAE9C9DD-773E-5174-FD22-0D8CC22A9AB8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\monitors_tests">
+      <UniqueIdentifier>{56D0A413-DDAA-B640-DC23-2C3216B720E1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\navigating_tests">
       <UniqueIdentifier>{52F52C89-1323-AA0F-6C38-994DEB9062D0}</UniqueIdentifier>
     </Filter>
@@ -3521,6 +3524,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp">
       <Filter>src\tests\modules_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp">
+      <Filter>src\tests\monitors_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp">
       <Filter>src\tests\navigating_tests</Filter>
@@ -5425,6 +5431,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\modules_tests\modules_tests.h">
       <Filter>src\tests\modules_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\monitors_tests\monitors_tests.h">
+      <Filter>src\tests\monitors_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h">
       <Filter>src\tests\navigating_tests</Filter>

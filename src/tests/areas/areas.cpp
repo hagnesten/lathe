@@ -62,6 +62,7 @@
 #include "tests/mixer_tests/mixer_tests.h"
 #include "tests/models_tests/models_tests.h"
 #include "tests/modules_tests/modules_tests.h"
+#include "tests/monitors_tests/monitors_tests.h"
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
 #include "tests/numbers_tests/numbers_tests.h"
@@ -191,6 +192,7 @@ void tests::areas_add ( suite& into ) {
 	mixer_tests ( into );
 	models_tests ( into );
 	modules_tests ( into );
+	monitors_tests ( into );
 	navigating_tests ( into );
 	navigation_tests ( into );
 	numbers_tests ( into );

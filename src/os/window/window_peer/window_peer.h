@@ -48,6 +48,14 @@ namespace os {
 
 	bool window_peer_remap_undo ( );
 
+	bool window_peer_private ( window_peer& peer );
+
+	bool window_peer_monitor ( window_peer& peer, const char* name, int32_t x, int32_t y, int32_t width, int32_t height, bool primary );
+
+	bool window_peer_monitor_drop ( window_peer& peer, const char* name );
+
+	bool window_peer_work_area ( window_peer& peer, const int32_t* area );
+
 	void window_peer_join ( window_peer& peer );
 
 	void window_peer_answering ( void* given );

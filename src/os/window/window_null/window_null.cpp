@@ -159,7 +159,64 @@ bool os::window_null_text_state ( const window* on, bool& enabled, int32_t* area
 
 }
 
+bool os::window_null_output_add ( int32_t x, int32_t y, int32_t width, int32_t height, int32_t fraction, const char* name ) {
+
+	return false;
+
+}
+
+bool os::window_null_output_remove ( int32_t index ) {
+
+	return false;
+
+}
+
+bool os::window_null_enter ( const window* on, int32_t index ) {
+
+	return false;
+
+}
+
 #elif defined ( __linux__ )
+
+bool os::window_null_output_add ( int32_t x, int32_t y, int32_t width, int32_t height, int32_t fraction, const char* name ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_OUTPUT;
+	order.first = x;
+	order.second = y;
+	order.third = width;
+	order.fourth = height;
+	order.fifth = fraction;
+	order.words = stock::text ( name ? name : "" );
+
+	return width > 0 && height > 0 && fraction > 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_output_remove ( int32_t index ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_OUTPUT_GONE;
+	order.first = index;
+
+	return index > 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_enter ( const window* on, int32_t index ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_ENTER;
+	order.surface = window_null_surface ( on );
+	order.first = index;
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
 
 bool os::window_null_start ( const stock::text& folder ) {
 

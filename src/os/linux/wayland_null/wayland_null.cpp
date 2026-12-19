@@ -1,4 +1,5 @@
 #include "os/linux/wayland_null/wayland_null.h"
+#include "os/linux/wayland_null_outputs/wayland_null_outputs.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/process/environment/environment.h"
 #include "os/time/clock/clock.h"
@@ -59,6 +60,8 @@ bool os::wayland_null_start ( const stock::text& folder ) {
 
 	if ( !server )
 		return false;
+
+	wayland_null_outputs_start ( *server );
 
 	linux_local_address address;
 	int64_t listener = linux_call ( LINUX_CALL_SOCKET, LINUX_AF_UNIX, LINUX_SOCK_STREAM | LINUX_SOCK_CLOEXEC | LINUX_SOCK_NONBLOCK, 0 );
@@ -354,6 +357,14 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 	}
 
+	if ( kind == wayland_kind::OUTPUT || kind == wayland_kind::XDG_OUTPUTS || kind == wayland_kind::XDG_OUTPUT ) {
+
+		wayland_null_output_request ( server, client, kind, object, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::DISPLAY && opcode == 0 ) {
 
 		uint32_t callback = wayland_get ( body, size, at );
@@ -372,14 +383,15 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
 
 		uint32_t registry = wayland_get ( body, size, at );
-		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3" };
-		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 2u, 3u, 1u, 1u, 1u, 1u };
+		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3", "zxdg_output_manager_v1" };
+		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 4u, 3u, 1u, 1u, 1u, 1u, 3u };
 
 		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
+		client.registry = registry;
 
 		for ( uint32_t i = 0; i < WAYLAND_NULL_GLOBALS; i++ ) {
 
-			if ( ( server.hidden & ( 1u << i ) ) != 0 )
+			if ( ( server.hidden & ( 1u << i ) ) != 0 || i + 1 == WAYLAND_NULL_OUTPUT_GLOBAL )
 				continue;
 
 			int32_t started = wayland_null_begin ( client, registry, 0 );
@@ -390,6 +402,9 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 			wayland_end ( client.out, started );
 
 		}
+
+		for ( const wayland_null_output& one : server.outputs )
+			wayland_null_announce ( client, one );
 
 		return;
 
@@ -616,7 +631,15 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id ) {
 
-	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER };
+	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER, wayland_kind::XDG_OUTPUTS };
+
+	if ( name == WAYLAND_NULL_OUTPUT_GLOBAL || name >= WAYLAND_NULL_OUTPUT_FIRST ) {
+
+		wayland_null_output_bind ( server, client, name, version, id );
+
+		return;
+
+	}
 
 	if ( name < 1 || name > WAYLAND_NULL_GLOBALS )
 		return;
@@ -659,21 +682,6 @@ void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& c
 		wayland_put ( client.out, WAYLAND_SEAT_POINTER | WAYLAND_SEAT_KEYBOARD );
 		wayland_end ( client.out, started );
 
-	} else if ( kind == wayland_kind::OUTPUT ) {
-
-		client.outputs.push ( id );
-		started = wayland_null_begin ( client, id, 1 );
-		wayland_put ( client.out, 3 );
-		wayland_put ( client.out, WAYLAND_NULL_WIDTH );
-		wayland_put ( client.out, WAYLAND_NULL_HEIGHT );
-		wayland_put ( client.out, 60000 );
-		wayland_end ( client.out, started );
-		started = wayland_null_begin ( client, id, 3 );
-		wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
-		wayland_end ( client.out, started );
-		started = wayland_null_begin ( client, id, 2 );
-		wayland_end ( client.out, started );
-
 	}
 
 }
@@ -682,15 +690,13 @@ void os::wayland_null_commit ( wayland_null_server& server, wayland_null_client&
 
 	if ( !surface.entered && !client.outputs.empty ( ) ) {
 
-		int32_t told = wayland_null_begin ( client, surface.id, 0 );
+		const wayland_null_bound* home = wayland_null_bound_of ( client, WAYLAND_NULL_OUTPUT_GLOBAL );
 
-		surface.entered = true;
-		wayland_put ( client.out, client.outputs [ 0 ] );
-		wayland_end ( client.out, told );
+		wayland_null_surface_enter ( client, surface, home ? home->id : client.outputs [ 0 ].id );
 
 		if ( client.compositor_version >= 6 ) {
 
-			told = wayland_null_begin ( client, surface.id, 2 );
+			int32_t told = wayland_null_begin ( client, surface.id, 2 );
 			wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
 			wayland_end ( client.out, told );
 
@@ -1228,15 +1234,7 @@ void os::wayland_null_scale_send ( wayland_null_server& server, wayland_null_cli
 
 	int32_t started = 0;
 
-	for ( uint32_t output : client.outputs ) {
-
-		started = wayland_null_begin ( client, output, 3 );
-		wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
-		wayland_end ( client.out, started );
-		started = wayland_null_begin ( client, output, 2 );
-		wayland_end ( client.out, started );
-
-	}
+	wayland_null_output_scaled ( server, client );
 
 	for ( const wayland_null_surface& surface : client.surfaces ) {
 
@@ -1301,6 +1299,14 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 
 		for ( wayland_null_client& one : server.clients )
 			wayland_null_scale_send ( server, one );
+
+		return;
+
+	}
+
+	if ( order.kind == WAYLAND_NULL_OUTPUT || order.kind == WAYLAND_NULL_OUTPUT_GONE || order.kind == WAYLAND_NULL_ENTER ) {
+
+		wayland_null_output_order ( server, order );
 
 		return;
 

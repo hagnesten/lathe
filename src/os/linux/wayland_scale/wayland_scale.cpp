@@ -1,4 +1,5 @@
 #include "os/linux/wayland_scale/wayland_scale.h"
+#include "os/linux/wayland_outputs/wayland_outputs.h"
 #include "os/linux/window/window.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
@@ -11,97 +12,6 @@ void os::wayland_scale_start ( wayland_link& link ) {
 
 	link.viewporter = wayland_bind ( link, "wp_viewporter", 1, wayland_kind::VIEWPORTER, version );
 	link.fractions = wayland_bind ( link, "wp_fractional_scale_manager_v1", 1, wayland_kind::FRACTIONS, version );
-
-	for ( const wayland_global& one : link.globals )
-		if ( one.interface == "wl_output" )
-			wayland_output_bind ( link, one );
-
-}
-
-void os::wayland_output_bind ( wayland_link& link, const wayland_global& global ) {
-
-	wayland_output made;
-	int32_t at = wayland_begin ( link, link.registry, 0 );
-
-	made.id = wayland_new ( link, wayland_kind::OUTPUT );
-	made.name = global.name;
-	wayland_put ( link.out, global.name );
-	wayland_put_text ( link.out, "wl_output", 9 );
-	wayland_put ( link.out, stock::min ( global.version, WAYLAND_OUTPUT_MOST ) );
-	wayland_put ( link.out, made.id );
-	wayland_end ( link.out, at );
-	link.outputs.push ( made );
-
-}
-
-void os::wayland_output_gone ( wayland_link& link, uint32_t name ) {
-
-	for ( int32_t i = link.outputs.count ( ) - 1; i >= 0; i-- ) {
-
-		if ( link.outputs [ i ].name != name )
-			continue;
-
-		uint32_t id = link.outputs [ i ].id;
-
-		link.outputs.remove ( i );
-
-		for ( wayland_view* view : link.views ) {
-
-			int32_t found = view->outputs.find ( id );
-
-			if ( found >= 0 )
-				view->outputs.remove ( found );
-
-		}
-
-	}
-
-	wayland_scale_all ( link );
-
-}
-
-os::wayland_output* os::wayland_output_of ( wayland_link& link, uint32_t id ) {
-
-	for ( wayland_output& one : link.outputs )
-		if ( one.id == id )
-			return &one;
-
-	return nullptr;
-
-}
-
-void os::wayland_output_event ( wayland_link& link, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size ) {
-
-	wayland_output* output = wayland_output_of ( link, object );
-	int32_t at = 0;
-
-	if ( !output )
-		return;
-
-	if ( opcode == 1 ) {
-
-		uint32_t flags = wayland_get ( body, size, at );
-		int32_t width = static_cast < int32_t > ( wayland_get ( body, size, at ) );
-		int32_t height = static_cast < int32_t > ( wayland_get ( body, size, at ) );
-		int32_t refresh = static_cast < int32_t > ( wayland_get ( body, size, at ) );
-
-		if ( ( flags & 1u ) != 0 ) {
-
-			output->width = width;
-			output->height = height;
-			output->refresh = refresh;
-
-		}
-
-	} else if ( opcode == 3 ) {
-
-		output->scale = stock::max ( 1, static_cast < int32_t > ( wayland_get ( body, size, at ) ) );
-
-	} else if ( opcode == 2 ) {
-
-		wayland_scale_all ( link );
-
-	}
 
 }
 
@@ -122,6 +32,8 @@ void os::wayland_surface_event ( wayland_link& link, uint32_t object, uint32_t o
 			view->outputs.push ( output );
 		else if ( opcode == 1 && found >= 0 )
 			view->outputs.remove ( found );
+
+		wayland_view_monitor ( link, *view );
 
 	} else if ( opcode == 2 ) {
 
@@ -349,23 +261,6 @@ void os::wayland_window_size ( wayland_link& link, window* on, uint32_t kind, in
 	}
 
 	window_note_size ( on, kind, width, height );
-
-}
-
-void os::wayland_monitor ( const wayland_link& link, monitor& out ) {
-
-	const wayland_output* first = link.outputs.empty ( ) ? nullptr : &link.outputs [ 0 ];
-
-	out = monitor ( );
-	out.id = LINUX_MONITOR_ID;
-	out.width = first && first->width > 0 ? first->width : MONITORS_GUESS_WIDTH;
-	out.height = first && first->height > 0 ? first->height : MONITORS_GUESS_HEIGHT;
-	out.work_width = out.width;
-	out.work_height = out.height;
-	out.scale = static_cast < float > ( wayland_dpi ( wayland_scale_guess ( link ) ) ) / WAYLAND_DPI_ONE;
-	out.refresh = first ? static_cast < float > ( first->refresh ) / 1000.0f : 0.0f;
-	out.primary = true;
-	stock::bytes_copy ( out.name, "Wayland output", 15 );
 
 }
 

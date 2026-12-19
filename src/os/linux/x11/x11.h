@@ -14,7 +14,9 @@
 #define X11_UNMAP_WINDOW 10
 #define X11_CONFIGURE_WINDOW 12
 #define X11_GET_GEOMETRY 14
+#define X11_QUERY_TREE 15
 #define X11_INTERN_ATOM 16
+#define X11_GET_ATOM_NAME 17
 #define X11_CHANGE_PROPERTY 18
 #define X11_DELETE_PROPERTY 19
 #define X11_GET_PROPERTY 20
@@ -198,6 +200,12 @@ namespace os {
 		uint32_t error_sequence = 0;
 		uint8_t error_code = 0;
 		bool error_seen = false;
+		uint8_t randr_major = 0;
+		uint8_t randr_event = 0;
+		uint32_t randr_minor = 0;
+		bool randr_probed = false;
+		uint32_t net_workarea = 0;
+		uint32_t net_desktop = 0;
 
 	};
 

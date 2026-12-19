@@ -2,6 +2,7 @@
 #include "os/window/window/window.h"
 #include "os/linux/window/window.h"
 #include "os/linux/x11_selection/x11_selection.h"
+#include "os/linux/x11_randr/x11_randr.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -59,6 +60,30 @@ bool os::window_peer_remap ( uint8_t keycode, const uint32_t* keysyms, int32_t c
 }
 
 bool os::window_peer_remap_undo ( ) {
+
+	return false;
+
+}
+
+bool os::window_peer_private ( window_peer& peer ) {
+
+	return false;
+
+}
+
+bool os::window_peer_monitor ( window_peer& peer, const char* name, int32_t x, int32_t y, int32_t width, int32_t height, bool primary ) {
+
+	return false;
+
+}
+
+bool os::window_peer_monitor_drop ( window_peer& peer, const char* name ) {
+
+	return false;
+
+}
+
+bool os::window_peer_work_area ( window_peer& peer, const int32_t* area ) {
 
 	return false;
 
@@ -290,6 +315,127 @@ bool os::window_peer_remap ( uint8_t keycode, const uint32_t* keysyms, int32_t c
 bool os::window_peer_remap_undo ( ) {
 
 	return linux_windows_now.link && x11_keymap ( *linux_windows_now.link );
+
+}
+
+bool os::window_peer_private ( window_peer& peer ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	x11_link* own = linux_windows_now.link;
+	stock::list < uint8_t > reply;
+
+	if ( !link || !own )
+		return false;
+
+	window_peer_join ( peer );
+
+	uint32_t sequence = x11_begin ( *link, X11_QUERY_TREE, 0, 2 );
+
+	x11_put32 ( link->out, link->screen.root );
+
+	if ( !x11_reply ( *link, sequence, reply ) || reply.count ( ) < 32 )
+		return false;
+
+	int32_t count = x11_read16 ( reply.data ( ) + 16 );
+
+	for ( int32_t i = 0; i < count && 32 + i * 4 + 4 <= reply.count ( ); i++ ) {
+
+		uint32_t child = x11_read32 ( reply.data ( ) + 32 + i * 4 );
+		bool ours = ( child & ~own->id_mask ) == own->id_base || ( child & ~link->id_mask ) == link->id_base;
+
+		if ( !ours )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool os::window_peer_monitor ( window_peer& peer, const char* name, int32_t x, int32_t y, int32_t width, int32_t height, bool primary ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+
+	if ( !link || !name )
+		return false;
+
+	window_peer_join ( peer );
+
+	uint32_t atom = x11_atom ( *link, name );
+
+	if ( atom == 0 || !x11_randr_start ( *link ) || link->randr_minor < 5 )
+		return false;
+
+	x11_begin ( *link, link->randr_major, X11_RANDR_SET_MONITOR, 8 );
+	x11_put32 ( link->out, link->screen.root );
+	x11_put32 ( link->out, atom );
+	x11_put8 ( link->out, primary ? 1u : 0u );
+	x11_put8 ( link->out, 0 );
+	x11_put16 ( link->out, 0 );
+	x11_put16 ( link->out, static_cast < uint32_t > ( x ) );
+	x11_put16 ( link->out, static_cast < uint32_t > ( y ) );
+	x11_put16 ( link->out, static_cast < uint32_t > ( width ) );
+	x11_put16 ( link->out, static_cast < uint32_t > ( height ) );
+	x11_put32 ( link->out, static_cast < uint32_t > ( width / 4 ) );
+	x11_put32 ( link->out, static_cast < uint32_t > ( height / 4 ) );
+	link->error_seen = false;
+
+	stock::list < uint8_t > reply;
+	uint32_t check = x11_begin ( *link, X11_GET_INPUT_FOCUS, 0, 1 );
+
+	return x11_reply ( *link, check, reply ) && !link->error_seen;
+
+}
+
+bool os::window_peer_monitor_drop ( window_peer& peer, const char* name ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+
+	if ( !link || !name )
+		return false;
+
+	window_peer_join ( peer );
+
+	uint32_t atom = x11_atom ( *link, name );
+
+	if ( atom == 0 || !x11_randr_start ( *link ) || link->randr_minor < 5 )
+		return false;
+
+	x11_begin ( *link, link->randr_major, X11_RANDR_DELETE_MONITOR, 3 );
+	x11_put32 ( link->out, link->screen.root );
+	x11_put32 ( link->out, atom );
+
+	return x11_flush ( *link );
+
+}
+
+bool os::window_peer_work_area ( window_peer& peer, const int32_t* area ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+
+	if ( !link )
+		return false;
+
+	window_peer_join ( peer );
+
+	uint32_t name = x11_atom ( *link, "_NET_WORKAREA" );
+
+	if ( name == 0 )
+		return false;
+
+	if ( area ) {
+
+		x11_change_property ( *link, link->screen.root, name, X11_ATOM_CARDINAL, 32, area, 4 );
+
+	} else {
+
+		x11_begin ( *link, X11_DELETE_PROPERTY, 0, 3 );
+		x11_put32 ( link->out, link->screen.root );
+		x11_put32 ( link->out, name );
+
+	}
+
+	return x11_flush ( *link );
 
 }
 

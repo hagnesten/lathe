@@ -5,6 +5,7 @@
 #include "os/linux/window/window.h"
 #include "os/linux/x11/x11.h"
 #include "os/linux/x11_selection/x11_selection.h"
+#include "os/linux/x11_randr/x11_randr.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/window/keys/keys.h"
@@ -1250,8 +1251,14 @@ bool os::window_system_begin ( ) {
 
 	linux_windows_now.link = link;
 	linux_windows_now.dpi = static_cast < uint32_t > ( x11_dpi ( *link ) );
+	linux_windows_now.monitors_known = false;
+	linux_windows_now.monitors_changed = false;
 	windows_now.system = system;
 	windows_now.module = link;
+	link->net_workarea = x11_atom ( *link, "_NET_WORKAREA" );
+	link->net_desktop = x11_atom ( *link, "_NET_CURRENT_DESKTOP" );
+	x11_watch ( *link, link->screen.root, X11_EVENT_PROPERTY );
+	x11_randr_watch ( *link );
 	events_begin ( );
 
 	return true;
@@ -1288,6 +1295,17 @@ void os::window_system_end ( ) {
 	stock::release ( system );
 	linux_windows_now.link = nullptr;
 	linux_windows_now.wayland = nullptr;
+
+	if ( linux_windows_now.monitors ) {
+
+		stock::destruct ( linux_windows_now.monitors );
+		stock::release ( linux_windows_now.monitors );
+		linux_windows_now.monitors = nullptr;
+
+	}
+
+	linux_windows_now.monitors_known = false;
+	linux_windows_now.monitors_changed = false;
 	windows_now.system = nullptr;
 	windows_now.module = nullptr;
 
@@ -1311,6 +1329,7 @@ void os::window_pump ( ) {
 			window_input_frame ( each );
 
 		wayland_pump ( *linux_windows_now.wayland );
+		linux_monitors_settle ( );
 
 		return;
 
@@ -1332,6 +1351,8 @@ void os::window_pump ( ) {
 
 	while ( x11_next_event ( link, event ) )
 		linux_window_event ( link, event );
+
+	linux_monitors_settle ( );
 
 	int64_t now = clock_now ( );
 
@@ -1412,8 +1433,21 @@ os::window* os::window_open ( const window_options& options ) {
 	made->width = width;
 	made->height = height;
 	made->dpi = linux_windows_now.dpi;
+
+	stock::list < monitor > all;
+
+	linux_monitors ( all );
+
+	if ( !all.empty ( ) ) {
+
+		const monitor& home = all [ monitors_nearest ( all, x, y, width, height ) ];
+
+		made->monitor_id = home.id;
+		made->dpi = static_cast < uint32_t > ( home.scale * 96.0f + 0.5f );
+
+	}
+
 	made->scale = static_cast < float > ( made->dpi ) / 96.0f;
-	made->monitor_id = LINUX_MONITOR_ID;
 	x11_begin ( link, X11_CREATE_WINDOW, link.screen.depth, 11 );
 	x11_put32 ( link.out, id );
 	x11_put32 ( link.out, link.screen.root );
@@ -1817,7 +1851,21 @@ void os::window_leave_fullscreen ( window* filled ) {
 
 os::monitor os::window_monitor ( const window* on ) {
 
-	return on ? monitor_primary ( ) : monitor ( );
+	stock::list < monitor > all;
+
+	if ( !on )
+		return monitor ( );
+
+	linux_monitors ( all );
+
+	if ( all.empty ( ) )
+		return monitor ( );
+
+	for ( const monitor& one : all )
+		if ( one.id == on->monitor_id )
+			return one;
+
+	return all [ linux_windows_now.wayland ? 0 : monitors_nearest ( all, on->x, on->y, on->width, on->height ) ];
 
 }
 
@@ -1851,6 +1899,9 @@ void os::window_note_move ( window* moved, int32_t x, int32_t y ) {
 
 	moved->x = x;
 	moved->y = y;
+
+	if ( linux_windows_now.link )
+		linux_window_monitor ( moved );
 
 	if ( !moved->ready )
 		return;
@@ -2173,9 +2224,33 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	if ( code == X11_PROPERTY_NOTIFY && x11_selection_step ( link, event ) )
 		return;
 
+	if ( code == X11_PROPERTY_NOTIFY && x11_read32 ( event + 4 ) == link.screen.root ) {
+
+		uint32_t atom = x11_read32 ( event + 8 );
+
+		if ( atom != 0 && ( atom == link.net_workarea || atom == link.net_desktop ) ) {
+
+			linux_windows_now.monitors_known = false;
+			linux_windows_now.monitors_changed = true;
+
+		}
+
+		return;
+
+	}
+
 	if ( link.shm_event != 0 && code == link.shm_event ) {
 
 		linux_frame_done ( x11_read32 ( event + 4 ), x11_read32 ( event + 12 ) );
+
+		return;
+
+	}
+
+	if ( x11_randr_event ( link, event ) ) {
+
+		linux_windows_now.monitors_known = false;
+		linux_windows_now.monitors_changed = true;
 
 		return;
 

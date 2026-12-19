@@ -1,6 +1,7 @@
 #include "os/linux/wayland/wayland.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
+#include "os/linux/wayland_outputs/wayland_outputs.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/linux/wayland_text/wayland_text.h"
 #include "os/linux/window/window.h"
@@ -123,6 +124,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	link.wm = wayland_bind ( link, "xdg_wm_base", 1, wayland_kind::WM_BASE, version );
 	link.seat = wayland_bind ( link, "wl_seat", WAYLAND_SEAT_MOST, wayland_kind::SEAT, version );
 	wayland_scale_start ( link );
+	wayland_outputs_start ( link );
 	wayland_icon_start ( link );
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
 	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
@@ -146,6 +148,8 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 		return false;
 
 	}
+
+	link.outputs_ready = true;
 
 	return true;
 
@@ -303,7 +307,7 @@ os::wayland_kind os::wayland_kind_of ( const wayland_link& link, uint32_t id ) {
 
 		for ( const wayland_offer& one : link.offers )
 			if ( one.id == id )
-				return wayland_kind::DATA_OFFER;
+				return one.primary ? wayland_kind::PRIMARY_OFFER : wayland_kind::DATA_OFFER;
 
 		return wayland_kind::NONE;
 
@@ -751,6 +755,14 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 	if ( kind == wayland_kind::OUTPUT ) {
 
 		wayland_output_event ( link, object, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::XDG_OUTPUT ) {
+
+		wayland_xdg_output_event ( link, object, opcode, body, size );
 
 		return;
 
@@ -1225,7 +1237,7 @@ os::window* os::wayland_window_open ( wayland_link& link, const window_options& 
 	made->height = height;
 	made->dpi = dpi;
 	made->scale = static_cast < float > ( dpi ) / WAYLAND_DPI_ONE;
-	made->monitor_id = LINUX_MONITOR_ID;
+	made->monitor_id = wayland_primary_id ( link );
 	view->logical_width = wayland_logical ( width, made->scale );
 	view->logical_height = wayland_logical ( height, made->scale );
 	link.views.push ( view );
