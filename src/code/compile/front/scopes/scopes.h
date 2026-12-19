@@ -48,4 +48,6 @@ namespace code {
 
 	bool scopes_trivial_return ( const translation& t, int32_t type );
 
+	bool scopes_plain ( const translation& t, int32_t type );
+
 }

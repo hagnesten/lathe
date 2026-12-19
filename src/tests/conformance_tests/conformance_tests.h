@@ -28,6 +28,8 @@ namespace tests {
 
 	void class_dtor_runs_in_reverse_order ( check& report );
 
+	void class_copy_and_move_run_their_constructors ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

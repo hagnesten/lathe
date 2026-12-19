@@ -969,7 +969,10 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	if ( mark == mark_of ( "=" ) ) {
 
-		expressions_store ( t, left.value, left.type, right, place );
+		if ( types_is_record ( t.types, left.type ) && convert_same_unqualified ( t, left.type, right.type ) && initialize_assign_nontrivial ( t, left.type ) )
+			initialize_assign ( t, left, right, left.type, place );
+		else
+			expressions_store ( t, left.value, left.type, right, place );
 
 		return left;
 

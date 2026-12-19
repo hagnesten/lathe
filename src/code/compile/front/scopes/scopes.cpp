@@ -526,9 +526,32 @@ bool code::scopes_trivial_return ( const translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.user_constructor || made.user_destructor || made.user_copy )
+	if ( !scopes_plain ( t, type ) )
 		return false;
 
 	return made.size == 1 || made.size == 2 || made.size == 4 || made.size == 8;
+
+}
+
+bool code::scopes_plain ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return scopes_plain ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 )
+		return true;
+
+	const record& made = t.records [ one.entity ];
+
+	if ( made.user_constructor || made.user_destructor || made.user_copy )
+		return false;
+
+	for ( int32_t index : made.fields )
+		if ( !scopes_plain ( t, t.fields [ index ].type ) )
+			return false;
+
+	return true;
 
 }

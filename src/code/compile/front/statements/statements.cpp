@@ -110,7 +110,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 			int64_t size = scopes_size ( t, parameter_type );
 
-			if ( size == 1 || size == 2 || size == 4 || size == 8 ) {
+			if ( !calls_by_address ( t, parameter_type ) ) {
 
 				int32_t slot = lower_slot ( t, size, scopes_align ( t, parameter_type ) );
 
@@ -2417,10 +2417,21 @@ void code::statements_return ( translation& t ) {
 		}
 
 		operand source = convert_address ( t, value );
+		ir_function* into = lower_function ( t );
+		bool local = into && source.value >= 0 && ( into->values [ source.value ].op == ir_op::SLOT || into->values [ source.value ].op == ir_op::PARAMETER );
 
 		cleanup_release ( t, source.value );
 
 		if ( t.emissions [ index ].memory_result ) {
+
+			if ( value.lvalue && !local ) {
+
+				initialize_copy ( t, t.emissions [ index ].sret, value, result, place );
+				statements_leave ( t, t.emissions [ index ].sret, mark, -1, place );
+
+				return;
+
+			}
 
 			lower_copy ( t, t.emissions [ index ].sret, source.value, scopes_size ( t, result ) );
 			statements_leave ( t, t.emissions [ index ].sret, mark, source.value, place );

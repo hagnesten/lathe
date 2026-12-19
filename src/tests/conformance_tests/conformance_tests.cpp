@@ -449,6 +449,57 @@ void tests::class_dtor_runs_in_reverse_order ( check& report ) {
 
 }
 
+void tests::class_copy_and_move_run_their_constructors ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"struct counted {\n"
+		"\tint id;\n"
+		"\tcounted ( int i ) : id ( i ) { note ( i ); }\n"
+		"\tcounted ( const counted& other ) : id ( other.id + 100 ) { note ( id ); }\n"
+		"\tcounted ( counted&& other ) : id ( other.id + 200 ) { note ( id ); other.id = 0; }\n"
+		"\tcounted& operator= ( const counted& other ) { id = other.id + 1000; note ( id ); return *this; }\n"
+		"\t~counted ( ) { note ( -id ); }\n"
+		"};\n"
+		"struct box { counted c; int n = 1; };\n"
+		"counted&& move_it ( counted& x ) { return static_cast < counted&& > ( x ); }\n"
+		"void take ( counted c ) { note ( c.id * 10 ); }\n"
+		"counted pass_back ( const counted& c ) { return c; }\n"
+		"int copies ( int k ) { counted a ( 1 ); counted b ( a ); counted c = a; return k; }\n"
+		"int moves ( int k ) { counted a ( 2 ); counted b ( move_it ( a ) ); return k; }\n"
+		"int assigns ( int k ) { counted a ( 3 ); counted b ( 4 ); b = a; return k; }\n"
+		"int boxes ( int k ) { box a { counted ( 5 ) }; box b = a; b = a; return k; }\n"
+		"int passes ( int k ) { counted a ( 6 ); take ( a ); return k; }\n"
+		"int returns ( int k ) { counted a ( 7 ); counted b = pass_back ( a ); return k; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		const int32_t copies [ 6 ] = { 1, 101, 101, -101, -101, -1 };
+		const int32_t moves [ 4 ] = { 2, 202, -202, 0 };
+		const int32_t assigns [ 5 ] = { 3, 4, 1003, -1003, -3 };
+		const int32_t boxes [ 5 ] = { 5, 105, 1005, -1005, -5 };
+		const int32_t passes [ 5 ] = { 6, 106, 1060, -106, -6 };
+		const int32_t returns [ 4 ] = { 7, 107, -107, -7 };
+
+		conform_sequence ( program, "copies(int)", 0, copies, 6, "[class.copy.ctor] T b ( a ) and T c = a run the copy constructor", report );
+		conform_sequence ( program, "moves(int)", 0, moves, 4, "an rvalue reference picks the move constructor over the copy constructor", report );
+		conform_sequence ( program, "assigns(int)", 0, assigns, 5, "[class.copy.assign] b = a runs operator=", report );
+		conform_sequence ( program, "boxes(int)", 0, boxes, 5, "a class without its own copy and assignment copies and assigns member by member; a temporary member is built in place", report );
+		conform_sequence ( program, "passes(int)", 0, passes, 5, "a value argument is a copy, destroyed by the callee", report );
+		conform_sequence ( program, "returns(int)", 0, returns, 4, "returning through a reference copies once", report );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -460,5 +511,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
 	into.add ( "class_ctor_builds_objects", class_ctor_builds_objects );
 	into.add ( "class_dtor_runs_in_reverse_order", class_dtor_runs_in_reverse_order );
+	into.add ( "class_copy_and_move_run_their_constructors", class_copy_and_move_run_their_constructors );
 
 }

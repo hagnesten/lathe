@@ -115,6 +115,249 @@ bool code::initialize_braced_arguments ( translation& t, stock::list < operand >
 
 }
 
+bool code::initialize_copy_nontrivial ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( one.kind == type_kind::ARRAY )
+		return initialize_copy_nontrivial ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 )
+		return false;
+
+	int32_t record_index = one.entity;
+
+	if ( t.records [ record_index ].user_copy )
+		return true;
+
+	if ( t.records [ record_index ].is_union )
+		return false;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ )
+		if ( initialize_copy_nontrivial ( t, t.fields [ t.records [ record_index ].fields [ i ] ].type ) )
+			return true;
+
+	return false;
+
+}
+
+void code::initialize_copy ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry one = types_at ( t.types, plain );
+	operand source = convert_address ( t, from );
+
+	if ( expressions_is_bad ( source ) || to < 0 )
+		return;
+
+	if ( !from.lvalue && cleanup_release ( t, source.value ) ) {
+
+		lower_copy ( t, to, source.value, scopes_size ( t, plain ) );
+
+		return;
+
+	}
+
+	if ( !initialize_copy_nontrivial ( t, plain ) ) {
+
+		lower_copy ( t, to, source.value, scopes_size ( t, plain ) );
+
+		return;
+
+	}
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		int64_t size = scopes_size ( t, one.base );
+
+		for ( int64_t i = 0; i < one.length; i++ ) {
+
+			operand element = source;
+
+			element.type = one.base;
+			element.value = lower_offset ( t, source.value, i * size );
+			initialize_copy ( t, lower_offset ( t, to, i * size ), element, one.base, place );
+
+		}
+
+		return;
+
+	}
+
+	int32_t record_index = one.entity;
+
+	if ( t.records [ record_index ].user_copy ) {
+
+		int32_t found = initialize_constructors ( t, plain );
+		stock::list < operand > arguments;
+		operand callee;
+
+		arguments.push ( source );
+		callee.kind = operand_kind::OVERLOADS;
+		callee.symbol = found;
+		callee.object = to;
+		callee.object_type = plain;
+		callee.type = types_builtin ( type_kind::VOID );
+
+		int32_t chosen = found >= 0 ? calls_resolve ( t, callee, arguments, place ) : -1;
+
+		if ( chosen < 0 )
+			return;
+
+		if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
+
+			initialize_copy_fields ( t, to, source, record_index, place );
+
+			return;
+
+		}
+
+		calls_function ( t, chosen, to, plain, arguments, place );
+
+		return;
+
+	}
+
+	initialize_copy_fields ( t, to, source, record_index, place );
+
+}
+
+void code::initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
+
+	const record owner = t.records [ record_index ];
+	int64_t done = 0;
+
+	for ( int32_t index : owner.fields ) {
+
+		const field member = t.fields [ index ];
+
+		if ( !initialize_copy_nontrivial ( t, member.type ) )
+			continue;
+
+		if ( member.offset > done )
+			lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), member.offset - done );
+
+		operand part = source;
+
+		part.type = member.type;
+		part.value = lower_offset ( t, source.value, member.offset );
+		initialize_copy ( t, lower_offset ( t, to, member.offset ), part, member.type, place );
+		done = member.offset + scopes_size ( t, member.type );
+
+	}
+
+	if ( owner.size > done )
+		lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), owner.size - done );
+
+}
+
+bool code::initialize_assign_nontrivial ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( one.kind == type_kind::ARRAY )
+		return initialize_assign_nontrivial ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 )
+		return false;
+
+	int32_t record_index = one.entity;
+
+	if ( scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 )
+		return true;
+
+	if ( t.records [ record_index ].is_union )
+		return false;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ )
+		if ( initialize_assign_nontrivial ( t, t.fields [ t.records [ record_index ].fields [ i ] ].type ) )
+			return true;
+
+	return false;
+
+}
+
+void code::initialize_assign ( translation& t, const operand& to, const operand& from, int32_t type, int32_t place ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry one = types_at ( t.types, plain );
+	operand target = convert_address ( t, to );
+	operand source = convert_address ( t, from );
+
+	if ( expressions_is_bad ( target ) || expressions_is_bad ( source ) )
+		return;
+
+	if ( !initialize_assign_nontrivial ( t, plain ) ) {
+
+		lower_copy ( t, target.value, source.value, scopes_size ( t, plain ) );
+
+		return;
+
+	}
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		int64_t size = scopes_size ( t, one.base );
+
+		for ( int64_t i = 0; i < one.length; i++ ) {
+
+			operand left = target;
+			operand right = source;
+
+			left.type = one.base;
+			left.value = lower_offset ( t, target.value, i * size );
+			right.type = one.base;
+			right.value = lower_offset ( t, source.value, i * size );
+			initialize_assign ( t, left, right, one.base, place );
+
+		}
+
+		return;
+
+	}
+
+	if ( scopes_find_here ( t, t.records [ one.entity ].members, names_intern ( t.names, "operator=" ) ) >= 0 ) {
+
+		operand pair [ 2 ] = { target, source };
+		bool found = false;
+
+		pair [ 0 ].lvalue = true;
+		expressions_overloaded ( t, mark_of ( "=" ), pair, 2, place, found );
+
+		return;
+
+	}
+
+	const record owner = t.records [ one.entity ];
+	int64_t done = 0;
+
+	for ( int32_t index : owner.fields ) {
+
+		const field member = t.fields [ index ];
+
+		if ( !initialize_assign_nontrivial ( t, member.type ) )
+			continue;
+
+		if ( member.offset > done )
+			lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), member.offset - done );
+
+		operand left = target;
+		operand right = source;
+
+		left.type = member.type;
+		left.value = lower_offset ( t, target.value, member.offset );
+		right.type = member.type;
+		right.value = lower_offset ( t, source.value, member.offset );
+		initialize_assign ( t, left, right, member.type, place );
+		done = member.offset + scopes_size ( t, member.type );
+
+	}
+
+	if ( owner.size > done )
+		lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), owner.size - done );
+
+}
+
 bool code::initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
@@ -128,14 +371,9 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 		if ( expressions_is_bad ( one ) )
 			return false;
 
-	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) && ( !t.records [ record_index ].user_copy || !arguments [ 0 ].lvalue ) ) {
+	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) ) {
 
-		operand source = convert_address ( t, arguments [ 0 ] );
-
-		if ( !arguments [ 0 ].lvalue )
-			cleanup_release ( t, source.value );
-
-		lower_copy ( t, address, source.value, scopes_size ( t, plain ) );
+		initialize_copy ( t, address, arguments [ 0 ], plain, place );
 
 		return true;
 
@@ -528,8 +766,13 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
-	if ( one.kind == type_kind::RECORD && value.kind == operand_kind::ADDRESS && !value.lvalue && convert_same_unqualified ( t, value.type, type ) && !t.records [ one.entity ].user_constructor )
-		cleanup_release ( t, value.value );
+	if ( one.kind == type_kind::RECORD && ( value.kind == operand_kind::ADDRESS || value.kind == operand_kind::VALUE ) && convert_same_unqualified ( t, value.type, type ) ) {
+
+		initialize_copy ( t, initialize_address ( t, at ), value, type, place );
+
+		return;
+
+	}
 
 	if ( one.kind == type_kind::RECORD && t.records [ one.entity ].user_constructor ) {
 

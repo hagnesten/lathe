@@ -14,6 +14,10 @@ namespace code {
 
 	int32_t calls_converting_rank ( translation& t, const operand& value, int32_t record_type );
 
+	int32_t calls_reference_preference ( translation& t, int32_t a, int32_t b, const stock::list < operand >& arguments );
+
+	bool calls_by_address ( translation& t, int32_t type );
+
 	operand calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place );
 
 	operand calls_indirect ( translation& t, const operand& pointer, stock::list < operand >& arguments, int32_t place );

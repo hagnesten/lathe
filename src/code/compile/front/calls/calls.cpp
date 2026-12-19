@@ -17,6 +17,45 @@ bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
 }
 
+bool code::calls_by_address ( translation& t, int32_t type ) {
+
+	if ( !types_is_record ( t.types, type ) )
+		return false;
+
+	int64_t size = scopes_size ( t, type );
+
+	return !( size == 1 || size == 2 || size == 4 || size == 8 ) || initialize_copy_nontrivial ( t, type );
+
+}
+
+int32_t code::calls_reference_preference ( translation& t, int32_t a, int32_t b, const stock::list < operand >& arguments ) {
+
+	const type_entry first = types_at ( t.types, t.functions [ a ].type );
+	const type_entry second = types_at ( t.types, t.functions [ b ].type );
+	int32_t better = 0;
+	int32_t worse = 0;
+
+	for ( int32_t i = 0; i < arguments.count ( ) && i < first.count && i < second.count; i++ ) {
+
+		type_kind x = types_kind ( t.types, t.types.lists [ first.first + i ] );
+		type_kind y = types_kind ( t.types, t.types.lists [ second.first + i ] );
+
+		if ( x == y || ( x != type_kind::RVALUE && x != type_kind::REFERENCE ) || ( y != type_kind::RVALUE && y != type_kind::REFERENCE ) )
+			continue;
+
+		bool rvalue = !arguments [ i ].lvalue;
+
+		if ( ( x == type_kind::RVALUE ) == rvalue )
+			better++;
+		else
+			worse++;
+
+	}
+
+	return better > 0 && worse == 0 ? 1 : worse > 0 && better == 0 ? -1 : 0;
+
+}
+
 int32_t code::calls_converting_rank ( translation& t, const operand& value, int32_t record_type ) {
 
 	int32_t found = initialize_constructors ( t, record_type );
@@ -227,6 +266,17 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 			best_template = from_template;
 			ambiguous = false;
 
+		} else if ( !better && !worse && calls_reference_preference ( t, candidate, best, arguments ) != 0 ) {
+
+			if ( calls_reference_preference ( t, candidate, best, arguments ) > 0 ) {
+
+				best = candidate;
+				best_ranks = ranks;
+				best_template = from_template;
+				ambiguous = false;
+
+			}
+
 		} else if ( !better && !worse ) {
 
 			if ( best_template && !from_template ) {
@@ -340,7 +390,7 @@ code::ir_type code::calls_abi_type ( translation& t, int32_t type ) {
 
 	if ( types_is_record ( t.types, type ) ) {
 
-		int64_t size = scopes_size ( t, type );
+		int64_t size = calls_by_address ( t, type ) ? 0 : scopes_size ( t, type );
 
 		switch ( size ) {
 
@@ -505,15 +555,18 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 		int64_t size = scopes_size ( t, type );
 		ir_type abi = calls_abi_type ( t, type );
 
-		if ( !value.lvalue )
-			cleanup_release ( t, source.value );
+		if ( !calls_by_address ( t, type ) ) {
 
-		if ( size == 1 || size == 2 || size == 4 || size == 8 )
+			if ( !value.lvalue )
+				cleanup_release ( t, source.value );
+
 			return lower_load ( t, abi, source.value );
+
+		}
 
 		int32_t copy = lower_slot ( t, size, scopes_align ( t, type ) );
 
-		lower_copy ( t, copy, source.value, size );
+		initialize_copy ( t, copy, value, type, place );
 
 		return copy;
 
@@ -562,7 +615,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( types_is_reference ( t.types, result ) ) {
 
 		made.kind = operand_kind::ADDRESS;
-		made.lvalue = true;
+		made.lvalue = types_kind ( t.types, result ) == type_kind::REFERENCE;
 		made.value = call;
 
 		return made;

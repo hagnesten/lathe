@@ -50,6 +50,16 @@ namespace code {
 
 	bool initialize_braced_arguments ( translation& t, stock::list < operand >& out );
 
+	bool initialize_copy_nontrivial ( translation& t, int32_t type );
+
+	void initialize_copy ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place );
+
+	void initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place );
+
+	bool initialize_assign_nontrivial ( translation& t, int32_t type );
+
+	void initialize_assign ( translation& t, const operand& to, const operand& from, int32_t type, int32_t place );
+
 	int64_t initialize_count ( translation& t );
 
 }
