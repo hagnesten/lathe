@@ -145,6 +145,22 @@ rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 
 first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, or offline, the call is an ordinary ray cast at the present.
 
+## Servers
+
+A dedicated server runs a project's game with no window:
+
+```
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients 16] [--ticks n] [--scene file]
+```
+
+It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
+
+A listen server, where one player hosts and plays in the same program, is a server and a client in one process: the server opens its socket, and the host's own client joins it through `127.0.0.1` like any other, with its own world, so the host's game is predicted and drawn exactly as a visitor's is. In engine code this is `net::listen_open`, then `net::listen_update` once a frame with the host's input.
+
+## Playing over the network in the editor
+
+`play_network` starts the open scene as a server and one to four clients inside the editor, each with its own world built from the scene and the game code, joined over an in-process network with the delay, jitter and loss given (`clients`, `delay` and `jitter` in milliseconds, `loss` from 0 to 1, `seed`). The game runs at its tick rate while the editor is open. `play_network_step ticks=n` runs it for that many server ticks and reports, for each client, the round trip, the loss, the bytes a second each way, the last snapshot's size and the number of corrections; `play_network_stop` ends it. All three are actions, so they are menu items under Play, MCP tools and commands.
+
 ## Network simulation
 
 Every connection can run through a simulator that sits between the transport and the socket and acts on what is sent:

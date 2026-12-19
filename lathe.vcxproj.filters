@@ -850,6 +850,9 @@
     <Filter Include="src\net\sessions\client_side">
       <UniqueIdentifier>{7AEFEE61-3C66-75DD-25FA-26FB2B4188C4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\sessions\listening">
+      <UniqueIdentifier>{AB2C248A-A920-798D-6D9B-4B2606AD6529}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\sessions\server_side">
       <UniqueIdentifier>{4BD4CF04-3C01-4B85-D8C3-5614FE29832C}</UniqueIdentifier>
     </Filter>
@@ -1263,6 +1266,9 @@
     </Filter>
     <Filter Include="src\program\creating">
       <UniqueIdentifier>{8DACF440-837F-B41D-5E9B-A726D367765A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\dedicated">
+      <UniqueIdentifier>{A292D109-2070-B428-2E96-7C2FECC0ABF1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\doing">
       <UniqueIdentifier>{CFBB06A1-5A71-9ACA-8584-7C692DA5295B}</UniqueIdentifier>
@@ -2035,6 +2041,9 @@
     <Filter Include="src\tests\second_program">
       <UniqueIdentifier>{DA06BC19-8A22-C6D0-209D-9E9DC60A0EDB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\sessions_tests">
+      <UniqueIdentifier>{87DBC070-31BD-98A8-01E8-855C69A0A27A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shade_checker_tests">
       <UniqueIdentifier>{8A25CE20-FF39-B0B9-3BEB-1A3FD6FB0511}</UniqueIdentifier>
     </Filter>
@@ -2271,6 +2280,9 @@
     </Filter>
     <Filter Include="src\workshop\naming">
       <UniqueIdentifier>{B260EB76-B11D-10DA-C954-8F3A88259107}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\networking">
+      <UniqueIdentifier>{79C90015-7DCF-AD76-0A94-AAA056B471CA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\opening">
       <UniqueIdentifier>{7E1C8D3A-7B2D-2038-B578-1EF0D48CBCA0}</UniqueIdentifier>
@@ -3183,6 +3195,9 @@
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp">
       <Filter>src\net\sessions\client_side</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\sessions\listening\listening.cpp">
+      <Filter>src\net\sessions\listening</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp">
       <Filter>src\net\sessions\server_side</Filter>
     </ClCompile>
@@ -3482,6 +3497,9 @@
     </ClCompile>
     <ClCompile Include="src\program\creating\creating.cpp">
       <Filter>src\program\creating</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\dedicated\dedicated.cpp">
+      <Filter>src\program\dedicated</Filter>
     </ClCompile>
     <ClCompile Include="src\program\doing\doing.cpp">
       <Filter>src\program\doing</Filter>
@@ -4149,6 +4167,9 @@
     <ClCompile Include="src\tests\second_program\second_program.cpp">
       <Filter>src\tests\second_program</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp">
+      <Filter>src\tests\sessions_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClCompile>
@@ -4373,6 +4394,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\naming\naming.cpp">
       <Filter>src\workshop\naming</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\networking\networking.cpp">
+      <Filter>src\workshop\networking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\opening\opening.cpp">
       <Filter>src\workshop\opening</Filter>
@@ -5309,6 +5333,9 @@
     <ClInclude Include="src\net\sessions\client_side\client_side.h">
       <Filter>src\net\sessions\client_side</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\sessions\listening\listening.h">
+      <Filter>src\net\sessions\listening</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\sessions\server_side\server_side.h">
       <Filter>src\net\sessions\server_side</Filter>
     </ClInclude>
@@ -5653,6 +5680,9 @@
     </ClInclude>
     <ClInclude Include="src\program\creating\creating.h">
       <Filter>src\program\creating</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\dedicated\dedicated.h">
+      <Filter>src\program\dedicated</Filter>
     </ClInclude>
     <ClInclude Include="src\program\doing\doing.h">
       <Filter>src\program\doing</Filter>
@@ -6359,6 +6389,9 @@
     <ClInclude Include="src\tests\second_program\second_program.h">
       <Filter>src\tests\second_program</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\sessions_tests\sessions_tests.h">
+      <Filter>src\tests\sessions_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h">
       <Filter>src\tests\shade_checker_tests</Filter>
     </ClInclude>
@@ -6586,6 +6619,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\naming\naming.h">
       <Filter>src\workshop\naming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\networking\networking.h">
+      <Filter>src\workshop\networking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\opening\opening.h">
       <Filter>src\workshop\opening</Filter>

@@ -260,6 +260,7 @@ SOURCES = \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
+	src/net/sessions/listening/listening.cpp \
 	src/net/sessions/server_side/server_side.cpp \
 	src/net/sessions/ticking/ticking.cpp \
 	src/net/simulation/simulator/simulator.cpp \
@@ -386,6 +387,7 @@ SOURCES = \
 	src/program/commands/commands.cpp \
 	src/program/compiling/compiling.cpp \
 	src/program/creating/creating.cpp \
+	src/program/dedicated/dedicated.cpp \
 	src/program/doing/doing.cpp \
 	src/program/editing/editing.cpp \
 	src/program/entry/entry.cpp \
@@ -608,6 +610,7 @@ SOURCES = \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
 	src/tests/second_program/second_program.cpp \
+	src/tests/sessions_tests/sessions_tests.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
 	src/tests/shade_gpu_tests/shade_gpu_tests.cpp \
 	src/tests/shade_parser_tests/shade_parser_tests.cpp \
@@ -683,6 +686,7 @@ SOURCES = \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/naming/naming.cpp \
+	src/workshop/networking/networking.cpp \
 	src/workshop/opening/opening.cpp \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
@@ -996,6 +1000,7 @@ HEADERS = \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
+	src/net/sessions/listening/listening.h \
 	src/net/sessions/server_side/server_side.h \
 	src/net/sessions/ticking/ticking.h \
 	src/net/simulation/simulator/simulator.h \
@@ -1126,6 +1131,7 @@ HEADERS = \
 	src/program/commands/commands.h \
 	src/program/compiling/compiling.h \
 	src/program/creating/creating.h \
+	src/program/dedicated/dedicated.h \
 	src/program/doing/doing.h \
 	src/program/editing/editing.h \
 	src/program/entry/entry.h \
@@ -1361,6 +1367,7 @@ HEADERS = \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
 	src/tests/second_program/second_program.h \
+	src/tests/sessions_tests/sessions_tests.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \
 	src/tests/shade_gpu_tests/shade_gpu_tests.h \
 	src/tests/shade_parser_tests/shade_parser_tests.h \
@@ -1437,6 +1444,7 @@ HEADERS = \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
 	src/workshop/naming/naming.h \
+	src/workshop/networking/networking.h \
 	src/workshop/opening/opening.h \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \

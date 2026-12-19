@@ -61,6 +61,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	made.theme_mode = dark ? ARRANGING_THEME_DARK : ARRANGING_THEME_LIGHT;
 	made.status = stock::text ( doc ? "Ready" : "No scene is open" );
 	at.play = &made.play;
+	at.network = &made.network;
 	at.modules = &made.modules;
 	at.layout = &made.layout;
 	at.zoom = &made.zoom;

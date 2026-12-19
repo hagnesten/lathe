@@ -254,6 +254,7 @@
     <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
     <ClCompile Include="src\net\replication\states\states.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
+    <ClCompile Include="src\net\sessions\listening\listening.cpp" />
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp" />
     <ClCompile Include="src\net\sessions\ticking\ticking.cpp" />
     <ClCompile Include="src\net\simulation\simulator\simulator.cpp" />
@@ -354,6 +355,7 @@
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\compiling\compiling.cpp" />
     <ClCompile Include="src\program\creating\creating.cpp" />
+    <ClCompile Include="src\program\dedicated\dedicated.cpp" />
     <ClCompile Include="src\program\doing\doing.cpp" />
     <ClCompile Include="src\program\editing\editing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
@@ -576,6 +578,7 @@
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
     <ClCompile Include="src\tests\second_program\second_program.cpp" />
+    <ClCompile Include="src\tests\sessions_tests\sessions_tests.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
@@ -651,6 +654,7 @@
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
+    <ClCompile Include="src\workshop\networking\networking.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp" />
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
@@ -964,6 +968,7 @@
     <ClInclude Include="src\net\replication\spawns\spawns.h" />
     <ClInclude Include="src\net\replication\states\states.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
+    <ClInclude Include="src\net\sessions\listening\listening.h" />
     <ClInclude Include="src\net\sessions\server_side\server_side.h" />
     <ClInclude Include="src\net\sessions\ticking\ticking.h" />
     <ClInclude Include="src\net\simulation\simulator\simulator.h" />
@@ -1079,6 +1084,7 @@
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\compiling\compiling.h" />
     <ClInclude Include="src\program\creating\creating.h" />
+    <ClInclude Include="src\program\dedicated\dedicated.h" />
     <ClInclude Include="src\program\doing\doing.h" />
     <ClInclude Include="src\program\editing\editing.h" />
     <ClInclude Include="src\program\entry\entry.h" />
@@ -1314,6 +1320,7 @@
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
     <ClInclude Include="src\tests\second_program\second_program.h" />
+    <ClInclude Include="src\tests\sessions_tests\sessions_tests.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
@@ -1390,6 +1397,7 @@
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
+    <ClInclude Include="src\workshop\networking\networking.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
     <ClInclude Include="src\workshop\overlaying\overlaying.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />

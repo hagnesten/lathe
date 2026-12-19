@@ -1,0 +1,27 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "net/sessions/listening/listening.h"
+
+namespace tests {
+
+	struct sessions_world {
+
+		world::world in;
+		world::schedule plan;
+
+	};
+
+	void sessions_prepare ( sessions_world& made, bool server );
+
+	world::entity sessions_avatar ( world::world& in, int32_t slot );
+
+	void listen_server_plays_a_local_and_a_remote_client ( check& report );
+
+	void serve_reads_its_address_options ( check& report );
+
+	void editor_plays_a_server_and_clients_in_process ( check& report );
+
+	void sessions_tests ( suite& into );
+
+}

@@ -202,7 +202,7 @@ bool net::link_parse ( const uint8_t* body, int32_t size, stock::list < message_
 		uint8_t tag = in.u8 ( );
 		message_view view;
 
-		if ( ( tag & CHANNELS_TAG_UNUSED ) != 0 || ( tag & CHANNELS_TAG_KIND ) >= CHANNELS_COUNT )
+		if ( ( tag & CHANNELS_TAG_UNUSED ) != 0 || ( tag & CHANNELS_TAG_KIND ) >= CHANNELS_KINDS )
 			return false;
 
 		view.on = static_cast < channel > ( tag & CHANNELS_TAG_KIND );

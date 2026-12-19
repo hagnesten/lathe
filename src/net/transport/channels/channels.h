@@ -5,7 +5,7 @@
 #include "net/transport/fragments/fragments.h"
 
 #define CHANNELS_WINDOW 1024
-#define CHANNELS_COUNT 3
+#define CHANNELS_KINDS 3
 #define CHANNELS_TAG_KIND 0x03
 #define CHANNELS_TAG_PARTS 0x04
 #define CHANNELS_TAG_UNUSED 0xF8

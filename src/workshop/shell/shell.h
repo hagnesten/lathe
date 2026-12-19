@@ -6,6 +6,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
+#include "workshop/networking/networking.h"
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
 #include "code/build/checking/checking.h"
@@ -231,6 +232,7 @@ namespace workshop {
 		float zoom = 1.0f;
 		float dpi = 1.0f;
 		play::play_state play;
+		network_play network;
 		stock::list < code::module_entry > modules;
 		code::module_host* authoring_host = nullptr;
 		world::schedule* authoring_plan = nullptr;

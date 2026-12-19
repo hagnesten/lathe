@@ -112,6 +112,7 @@
 #include "tests/scene_tests/scene_tests.h"
 #include "tests/scenes_tests/scenes_tests.h"
 #include "tests/schedule_tests/schedule_tests.h"
+#include "tests/sessions_tests/sessions_tests.h"
 #include "tests/shade_checker_tests/shade_checker_tests.h"
 #include "tests/shade_gpu_tests/shade_gpu_tests.h"
 #include "tests/shade_parser_tests/shade_parser_tests.h"
@@ -269,6 +270,7 @@ void tests::areas_add ( suite& into ) {
 	scene_tests ( into );
 	scenes_tests ( into );
 	schedule_tests ( into );
+	sessions_tests ( into );
 	shade_checker_tests ( into );
 	shade_gpu_tests ( into );
 	shade_parser_tests ( into );

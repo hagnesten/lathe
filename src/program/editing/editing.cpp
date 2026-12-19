@@ -1629,6 +1629,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		if ( made.network.running )
+			workshop::networking_frame ( made.network, os::clock_now ( ), nullptr );
+
 		previous = now;
 		gpu::frame_begin ( on );
 		workshop::profiling_gpu ( made.profiling, on );

@@ -1,6 +1,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shipping/shipping.h"
 #include "workshop/playing/playing.h"
+#include "workshop/networking/networking.h"
 #include "workshop/templating/templating.h"
 #include "workshop/placing/placing.h"
 #include "workshop/labeling/labeling.h"
@@ -696,6 +697,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 
 	ship.push ( actions_argument ( "out", argument_kind::TEXT, "The folder to ship into; build/ship/<name> beside Lathe when left out", false, "" ) );
 	playing_register ( registry );
+	networking_register ( registry );
 	keeping_register ( registry );
 	templating_register ( registry );
 	placing_register ( registry );
