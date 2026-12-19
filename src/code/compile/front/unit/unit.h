@@ -62,6 +62,7 @@ namespace code {
 		int32_t address = -1;
 		int32_t type = 0;
 		int32_t scope = -1;
+		bool part = false;
 
 	};
 
@@ -91,6 +92,7 @@ namespace code {
 		int32_t this_type = 0;
 		int32_t result_type = 0;
 		int32_t sret = -1;
+		int32_t most_derived = -1;
 		bool memory_result = false;
 		bool deduce_result = false;
 		stock::list < int32_t > breaks;
@@ -188,6 +190,8 @@ namespace code {
 		bool stopped = false;
 		bool converting = false;
 		bool direct = false;
+		bool part_next = false;
+		int32_t flag_next = -1;
 		bool in_angle = false;
 		bool pattern = false;
 		bool dynamic_declared = false;

@@ -59,4 +59,10 @@ namespace code {
 
 	bool convert_base_offset ( translation& t, int32_t from, int32_t to, bool both_ways, int64_t& offset );
 
+	bool convert_virtual_path ( translation& t, int32_t from, int32_t to );
+
+	int32_t convert_null_safe ( translation& t, int32_t pointer, int32_t from, int32_t to );
+
+	int32_t convert_base_address ( translation& t, int32_t address, int32_t from, int32_t to );
+
 }

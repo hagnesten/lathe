@@ -12,9 +12,15 @@ namespace code {
 
 	void cleanup_destroy ( translation& t, int32_t address, int32_t type, int32_t place );
 
+	void cleanup_destroy_part ( translation& t, int32_t address, int32_t type, int32_t place );
+
+	void cleanup_destroy_as ( translation& t, int32_t address, int32_t type, bool part, int32_t place );
+
 	void cleanup_fields ( translation& t, int32_t address, int32_t record_index, int32_t place );
 
 	void cleanup_push ( translation& t, int32_t address, int32_t type );
+
+	void cleanup_push_part ( translation& t, int32_t address, int32_t type );
 
 	void cleanup_temporary ( translation& t, int32_t address, int32_t type );
 

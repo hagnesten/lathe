@@ -97,6 +97,9 @@
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\bases">
+      <UniqueIdentifier>{F2866916-88AD-AC84-7D04-609940A33AC2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\calls">
       <UniqueIdentifier>{DA32DF68-5200-0F7A-B4EE-FB809AA5622D}</UniqueIdentifier>
     </Filter>
@@ -2259,6 +2262,9 @@
     <ClCompile Include="src\code\compile\command\command.cpp">
       <Filter>src\code\compile\command</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\bases\bases.cpp">
+      <Filter>src\code\compile\front\bases</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\calls\calls.cpp">
       <Filter>src\code\compile\front\calls</Filter>
     </ClCompile>
@@ -4087,6 +4093,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\command\command.h">
       <Filter>src\code\compile\command</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\bases\bases.h">
+      <Filter>src\code\compile\front\bases</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\calls\calls.h">
       <Filter>src\code\compile\front\calls</Filter>

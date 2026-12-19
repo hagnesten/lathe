@@ -52,13 +52,23 @@ namespace code {
 
 	bool scopes_overrides_other_base ( const translation& t, int32_t record_index, int32_t function_index );
 
-	void scopes_add_table ( translation& t, int32_t record_index, int64_t offset, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end );
+	int32_t scopes_table_end ( const record& holder, int32_t k );
+
+	void scopes_add_table ( translation& t, int32_t record_index, int64_t offset, int32_t vbase, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end );
 
 	void scopes_secondary_tables ( translation& t, int32_t record_index );
+
+	void scopes_inherit_overrider ( translation& t, int32_t record_index, int32_t k, int32_t e );
 
 	bool scopes_empty ( const translation& t, int32_t record_index );
 
 	bool scopes_base_offset ( const translation& t, int32_t derived, int32_t base, int64_t& offset );
+
+	bool scopes_base_path ( const translation& t, int32_t derived, int32_t base, int32_t& vbase, int64_t& offset );
+
+	bool scopes_is_base ( const translation& t, int32_t derived, int32_t base );
+
+	bool scopes_complete_offset ( const translation& t, int32_t record_index, int32_t inner, int64_t& offset );
 
 	int32_t scopes_field_deep ( const translation& t, int32_t record_index, int32_t name );
 

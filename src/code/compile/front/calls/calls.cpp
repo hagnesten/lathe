@@ -12,6 +12,7 @@
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/comparisons/comparisons.h"
+#include "code/compile/front/bases/bases.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -524,7 +525,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	if ( !types_is_reference ( t.types, type ) && types_is_record ( t.types, wanted ) && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, wanted, false, slice ) ) {
 
-		value.value = lower_offset ( t, value.value, slice );
+		value.value = convert_base_address ( t, value.value, value.type, wanted );
 		value.type = types_qualified ( t.types, types_unqualified ( t.types, wanted ), types_at ( t.types, value.type ).qualifiers );
 		value.lvalue = true;
 
@@ -553,7 +554,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 			return value.value;
 
 		if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) )
-			return lower_offset ( t, value.value, offset );
+			return convert_base_address ( t, value.value, value.type, referred );
 
 		if ( types_is_record ( t.types, referred ) ) {
 
@@ -610,7 +611,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 }
 
-code::operand code::calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t place ) {
+code::operand code::calls_emit ( translation& t, int32_t function_type, bool member, int32_t this_value, int32_t callee_value, int32_t symbol, stock::list < operand >& arguments, int32_t hidden, int32_t place ) {
 
 	const type_entry type = types_at ( t.types, function_type );
 	int32_t result = type.base;
@@ -624,6 +625,9 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 	if ( member )
 		values.push ( this_value );
 
+	if ( hidden >= 0 && type.variadic )
+		values.push ( hidden );
+
 	if ( memory ) {
 
 		sret = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
@@ -633,6 +637,9 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 	for ( int32_t i = 0; i < arguments.count ( ) && i < type.count; i++ )
 		values.push ( calls_pass ( t, arguments [ i ], t.types.lists [ type.first + i ], place ) );
+
+	if ( hidden >= 0 && !type.variadic )
+		values.push ( hidden );
 
 	ir_type result_ir = calls_result_type ( t, result, member );
 	int32_t call = lower_call ( t, result_ir, callee_value, callee_value >= 0 ? -1 : symbol, values.data ( ), values.count ( ) );
@@ -739,15 +746,42 @@ void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
 		lower_store ( t, lower_offset ( t, address, t.records [ record_index ].vfptr ), lower_symbol ( t, calls_vtable ( t, record_index ) ) );
 
 	for ( int32_t k = 0; k < t.records [ record_index ].table_offsets.count ( ); k++ )
-		lower_store ( t, lower_offset ( t, address, t.records [ record_index ].table_offsets [ k ] ), lower_symbol ( t, dynamic_secondary_vtable ( t, record_index, k ) ) );
+		lower_store ( t, calls_table_address ( t, address, record_index, k ), lower_symbol ( t, dynamic_secondary_vtable ( t, record_index, k ) ) );
+
+}
+
+int32_t code::calls_table_address ( translation& t, int32_t address, int32_t record_index, int32_t k ) {
+
+	if ( k < 0 )
+		return lower_offset ( t, address, t.records [ record_index ].vfptr );
+
+	int32_t vbase = t.records [ record_index ].table_vbases [ k ];
+	int64_t offset = t.records [ record_index ].table_offsets [ k ];
+
+	if ( vbase < 0 )
+		return lower_offset ( t, address, offset );
+
+	return lower_offset ( t, bases_vbase_address ( t, address, record_index, vbase ), offset - bases_vbase_offset ( t, record_index, vbase ) );
+
+}
+
+bool code::calls_has_vbases ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	return ( one.flags & FUNCTION_CONSTRUCTOR ) && one.record >= 0 && !t.records [ one.record ].vbases.empty ( );
 
 }
 
 code::operand code::calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place ) {
 
 	bool direct = t.direct;
+	bool part = t.part_next;
+	int32_t flag = t.flag_next;
 
 	t.direct = false;
+	t.part_next = false;
+	t.flag_next = -1;
 
 	if ( t.functions [ function_index ].flags & FUNCTION_DELETED ) {
 
@@ -803,12 +837,15 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	int32_t symbol = calls_symbol ( t, function_index );
 	int32_t owner = t.functions [ function_index ].record;
 	const type_entry& holder = types_at ( t.types, object_type );
-	int64_t extra = 0;
 
-	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_base_offset ( t, holder.entity, owner, extra ) && extra != 0 )
-		object = lower_offset ( t, object, extra );
+	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_is_base ( t, holder.entity, owner ) && lower_live ( t ) )
+		object = bases_address ( t, object, holder.entity, owner );
 
 	int32_t slot = owner >= 0 ? t.records [ owner ].slots.find ( function_index ) : -1;
+	int32_t hidden = -1;
+
+	if ( calls_has_vbases ( t, function_index ) && lower_live ( t ) )
+		hidden = flag >= 0 ? flag : lower_constant ( t, ir_type::I32, part ? 0 : 1 );
 
 	if ( member && !direct && slot >= 0 && ( t.functions [ function_index ].flags & FUNCTION_VIRTUAL ) ) {
 
@@ -828,29 +865,27 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 		}
 
-		return calls_emit ( t, type, member, object, target, -1, arguments, place );
+		return calls_emit ( t, type, member, object, target, -1, arguments, -1, place );
 
 	}
 
 	if ( member && !direct && slot < 0 && owner >= 0 && ( t.functions [ function_index ].flags & FUNCTION_VIRTUAL ) && lower_live ( t ) ) {
 
-		const record& holder_record = t.records [ owner ];
+		for ( int32_t k = 0; k < t.records [ owner ].table_offsets.count ( ); k++ ) {
 
-		for ( int32_t k = 0; k < holder_record.table_offsets.count ( ); k++ ) {
-
-			int32_t first = holder_record.table_firsts [ k ];
-			int32_t end = k + 1 < holder_record.table_firsts.count ( ) ? holder_record.table_firsts [ k + 1 ] : holder_record.table_slots.count ( );
+			int32_t first = t.records [ owner ].table_firsts [ k ];
+			int32_t end = scopes_table_end ( t.records [ owner ], k );
 
 			for ( int32_t e = first; e < end; e++ ) {
 
-				if ( holder_record.table_slots [ e ] != function_index )
+				if ( t.records [ owner ].table_slots [ e ] != function_index )
 					continue;
 
-				int32_t moved = lower_offset ( t, object, holder_record.table_offsets [ k ] );
+				int32_t moved = calls_table_address ( t, object, owner, k );
 				int32_t table = lower_load ( t, ir_type::I64, moved );
 				int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, table, static_cast < int64_t > ( e - first ) * 8 ) );
 
-				return calls_emit ( t, type, member, moved, target, -1, arguments, place );
+				return calls_emit ( t, type, member, moved, target, -1, arguments, -1, place );
 
 			}
 
@@ -858,7 +893,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
-	return calls_emit ( t, type, member, object, -1, symbol, arguments, place );
+	return calls_emit ( t, type, member, object, -1, symbol, arguments, hidden, place );
 
 }
 
@@ -880,7 +915,7 @@ code::operand code::calls_indirect ( translation& t, const operand& pointer, sto
 
 	int32_t callee = convert_materialize ( t, pointer );
 
-	return calls_emit ( t, function_type, false, -1, callee, -1, arguments, place );
+	return calls_emit ( t, function_type, false, -1, callee, -1, arguments, -1, place );
 
 }
 
@@ -907,9 +942,8 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 
 			int32_t record_type = types_at ( t.types, this_type ).base;
 			int32_t here = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
-			int64_t extra = 0;
 
-			if ( here == t.functions [ chosen ].record || ( here >= 0 && t.functions [ chosen ].record >= 0 && scopes_base_offset ( t, here, t.functions [ chosen ].record, extra ) ) ) {
+			if ( here == t.functions [ chosen ].record || ( here >= 0 && t.functions [ chosen ].record >= 0 && scopes_is_base ( t, here, t.functions [ chosen ].record ) ) ) {
 
 				object = this_value;
 				object_type = record_type;

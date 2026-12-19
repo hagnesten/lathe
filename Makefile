@@ -56,6 +56,7 @@ SOURCES = \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
+	src/code/compile/front/bases/bases.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
@@ -687,6 +688,7 @@ HEADERS = \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
+	src/code/compile/front/bases/bases.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \

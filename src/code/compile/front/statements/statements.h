@@ -2,10 +2,13 @@
 
 #include "code/compile/front/unit/unit.h"
 #include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/initialize/initialize.h"
 
 namespace code {
 
 	void statements_function ( translation& t, int32_t function_index );
+
+	void statements_base_part ( translation& t, const init_place& inner, int32_t base, const stock::list < int32_t >& names, const stock::list < int32_t >& starts, const stock::list < int32_t >& places, int32_t place );
 
 	void statements_construct ( translation& t, int32_t function_index );
 

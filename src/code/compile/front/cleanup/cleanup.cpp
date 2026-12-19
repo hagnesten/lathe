@@ -64,12 +64,24 @@ void code::cleanup_fields ( translation& t, int32_t address, int32_t record_inde
 	}
 
 	for ( int32_t i = owner.bases.count ( ) - 1; i >= 0; i-- )
-		if ( cleanup_needed ( t, t.records [ owner.bases [ i ] ].type ) )
-			cleanup_destroy ( t, lower_offset ( t, address, owner.base_offsets [ i ] ), t.records [ owner.bases [ i ] ].type, place );
+		if ( !owner.base_virtual [ i ] && cleanup_needed ( t, t.records [ owner.bases [ i ] ].type ) )
+			cleanup_destroy_part ( t, lower_offset ( t, address, owner.base_offsets [ i ] ), t.records [ owner.bases [ i ] ].type, place );
 
 }
 
 void code::cleanup_destroy ( translation& t, int32_t address, int32_t type, int32_t place ) {
+
+	cleanup_destroy_as ( t, address, type, false, place );
+
+}
+
+void code::cleanup_destroy_part ( translation& t, int32_t address, int32_t type, int32_t place ) {
+
+	cleanup_destroy_as ( t, address, type, true, place );
+
+}
+
+void code::cleanup_destroy_as ( translation& t, int32_t address, int32_t type, bool part, int32_t place ) {
 
 	if ( address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
 		return;
@@ -124,11 +136,35 @@ void code::cleanup_destroy ( translation& t, int32_t address, int32_t type, int3
 		t.direct = true;
 		calls_function ( t, destructor, address, plain, none, place );
 
-		return;
+	} else {
+
+		cleanup_fields ( t, address, one.entity, place );
 
 	}
 
-	cleanup_fields ( t, address, one.entity, place );
+	if ( part )
+		return;
+
+	const stock::list < int32_t > vbases = t.records [ one.entity ].vbases;
+	const stock::list < int64_t > offsets = t.records [ one.entity ].vbase_offsets;
+
+	for ( int32_t i = vbases.count ( ) - 1; i >= 0; i-- )
+		if ( cleanup_needed ( t, t.records [ vbases [ i ] ].type ) )
+			cleanup_destroy_part ( t, lower_offset ( t, address, offsets [ i ] ), t.records [ vbases [ i ] ].type, place );
+
+}
+
+void code::cleanup_push_part ( translation& t, int32_t address, int32_t type ) {
+
+	if ( t.emit < 0 || address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
+		return;
+
+	cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
+
+	made.address = address;
+	made.type = type;
+	made.scope = t.current;
+	made.part = true;
 
 }
 
@@ -223,7 +259,7 @@ void code::cleanup_unwind ( translation& t, int32_t depth, int32_t place ) {
 void code::cleanup_unwind_list ( translation& t, const stock::list < cleanup_entry >& live, int32_t keep, int32_t place ) {
 
 	for ( int32_t i = live.count ( ) - 1; i >= keep && i >= 0; i-- )
-		cleanup_destroy ( t, live [ i ].address, live [ i ].type, place );
+		cleanup_destroy_as ( t, live [ i ].address, live [ i ].type, live [ i ].part, place );
 
 }
 

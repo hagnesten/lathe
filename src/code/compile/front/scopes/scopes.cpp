@@ -1,5 +1,6 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/reader/reader.h"
+#include "code/compile/front/bases/bases.h"
 
 void code::scopes_start ( translation& t ) {
 
@@ -467,7 +468,7 @@ bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 
 bool code::scopes_empty ( const translation& t, int32_t record_index ) {
 
-	if ( !t.records [ record_index ].fields.empty ( ) || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
+	if ( !t.records [ record_index ].fields.empty ( ) || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR || !t.records [ record_index ].vbases.empty ( ) )
 		return false;
 
 	for ( int32_t base : t.records [ record_index ].bases )
@@ -492,7 +493,7 @@ bool code::scopes_base_offset ( const translation& t, int32_t derived, int32_t b
 
 		int64_t inner = 0;
 
-		if ( !scopes_base_offset ( t, t.records [ derived ].bases [ i ], base, inner ) )
+		if ( t.records [ derived ].base_virtual [ i ] || !scopes_base_offset ( t, t.records [ derived ].bases [ i ], base, inner ) )
 			continue;
 
 		offset = t.records [ derived ].base_offsets [ i ] + inner;
@@ -502,6 +503,54 @@ bool code::scopes_base_offset ( const translation& t, int32_t derived, int32_t b
 	}
 
 	return false;
+
+}
+
+bool code::scopes_base_path ( const translation& t, int32_t derived, int32_t base, int32_t& vbase, int64_t& offset ) {
+
+	vbase = -1;
+
+	if ( scopes_base_offset ( t, derived, base, offset ) )
+		return true;
+
+	for ( int32_t one : t.records [ derived ].vbases ) {
+
+		int64_t inner = 0;
+
+		if ( !scopes_base_offset ( t, one, base, inner ) )
+			continue;
+
+		vbase = one;
+		offset = inner;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+bool code::scopes_is_base ( const translation& t, int32_t derived, int32_t base ) {
+
+	int32_t vbase = -1;
+	int64_t offset = 0;
+
+	return scopes_base_path ( t, derived, base, vbase, offset );
+
+}
+
+bool code::scopes_complete_offset ( const translation& t, int32_t record_index, int32_t inner, int64_t& offset ) {
+
+	int32_t vbase = -1;
+
+	if ( !scopes_base_path ( t, record_index, inner, vbase, offset ) )
+		return false;
+
+	if ( vbase >= 0 )
+		offset += t.records [ record_index ].vbase_offsets [ t.records [ record_index ].vbases.find ( vbase ) ];
+
+	return true;
 
 }
 
@@ -525,7 +574,7 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 		int32_t base = t.records [ record_index ].bases [ b ];
 
-		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR )
+		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR || t.records [ record_index ].base_virtual [ b ] )
 			continue;
 
 		primary = b;
@@ -575,17 +624,23 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 	int64_t offset = 0;
 	int64_t size = 0;
 	int32_t align = 1;
-	bool own = scopes_virtuals ( t, record_index );
 	int32_t previous = -1;
+	int64_t site = 0;
+
+	bases_collect ( t, record_index );
+
+	bool own = scopes_virtuals ( t, record_index );
+	bool has_vbptr = !t.records [ record_index ].vbases.empty ( );
+	int32_t shared = t.records [ record_index ].vbptr_base;
 
 	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
 		for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
 
 			int32_t base = t.records [ record_index ].bases [ b ];
-			int32_t base_align = t.records [ base ].nv_align;
+			int32_t base_align = t.records [ base ].align;
 
-			if ( ( t.records [ base ].vfptr != ENTITIES_NO_VFPTR ) != ( pass == 0 ) )
+			if ( t.records [ record_index ].base_virtual [ b ] || ( t.records [ base ].vfptr != ENTITIES_NO_VFPTR ) != ( pass == 0 ) )
 				continue;
 
 			if ( previous < 0 )
@@ -605,6 +660,10 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 		}
 
 	}
+
+	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ )
+		if ( !t.records [ record_index ].base_virtual [ b ] )
+			site = t.records [ record_index ].base_offsets [ b ] + t.records [ t.records [ record_index ].bases [ b ] ].nv_size;
 
 	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ ) {
 
@@ -657,26 +716,61 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 	if ( !t.records [ record_index ].is_union )
 		size = offset;
 
-	if ( own ) {
+	int64_t vbptr = ENTITIES_NO_VFPTR;
 
-		int64_t shift = ( 8 + align - 1 ) / align * align;
+	if ( has_vbptr && shared >= 0 ) {
+
+		vbptr = t.records [ record_index ].base_offsets [ shared ] + t.records [ t.records [ record_index ].bases [ shared ] ].vbptr;
+
+	} else if ( has_vbptr ) {
+
+		vbptr = ( site + 7 ) / 8 * 8;
+
+		int64_t shift = ( vbptr + 8 - site + align - 1 ) / align * align;
 
 		for ( int32_t b = 0; b < t.records [ record_index ].base_offsets.count ( ); b++ )
-			t.records [ record_index ].base_offsets [ b ] += shift;
+			if ( !t.records [ record_index ].base_virtual [ b ] && t.records [ record_index ].base_offsets [ b ] >= site )
+				t.records [ record_index ].base_offsets [ b ] += shift;
 
 		for ( int32_t index : t.records [ record_index ].fields )
 			t.fields [ index ].offset += shift;
 
 		size += shift;
 
-		if ( align < 8 )
-			align = 8;
+	}
+
+	if ( own ) {
+
+		int64_t shift = ( 8 + align - 1 ) / align * align;
+
+		for ( int32_t b = 0; b < t.records [ record_index ].base_offsets.count ( ); b++ )
+			if ( !t.records [ record_index ].base_virtual [ b ] )
+				t.records [ record_index ].base_offsets [ b ] += shift;
+
+		for ( int32_t index : t.records [ record_index ].fields )
+			t.fields [ index ].offset += shift;
+
+		if ( vbptr != ENTITIES_NO_VFPTR )
+			vbptr += shift;
+
+		size += shift;
 
 	}
+
+	if ( ( own || ( has_vbptr && shared < 0 ) ) && align < 8 )
+		align = 8;
 
 	size = ( size + align - 1 ) / align * align;
 	t.records [ record_index ].nv_size = size;
 	t.records [ record_index ].nv_align = align;
+	t.records [ record_index ].vbptr = vbptr;
+
+	if ( has_vbptr ) {
+
+		bases_place ( t, record_index, size, align );
+		size = ( size + align - 1 ) / align * align;
+
+	}
 
 	if ( size == 0 ) {
 
@@ -690,6 +784,16 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 	t.records [ record_index ].align = align;
 	t.records [ record_index ].complete = true;
 	t.records [ record_index ].defining = false;
+
+	if ( has_vbptr ) {
+
+		bases_find_vbptrs ( t, record_index, record_index, 0 );
+
+		for ( int32_t i = 0; i < t.records [ record_index ].vbases.count ( ); i++ )
+			bases_find_vbptrs ( t, record_index, t.records [ record_index ].vbases [ i ], t.records [ record_index ].vbase_offsets [ i ] );
+
+	}
+
 	scopes_secondary_tables ( t, record_index );
 
 }
@@ -726,11 +830,18 @@ bool code::scopes_overrides_other_base ( const translation& t, int32_t record_in
 
 }
 
-void code::scopes_add_table ( translation& t, int32_t record_index, int64_t offset, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end ) {
+int32_t code::scopes_table_end ( const record& holder, int32_t k ) {
+
+	return k + 1 < holder.table_firsts.count ( ) ? holder.table_firsts [ k + 1 ] : holder.table_slots.count ( );
+
+}
+
+void code::scopes_add_table ( translation& t, int32_t record_index, int64_t offset, int32_t vbase, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end ) {
 
 	record& made = t.records [ record_index ];
 
 	made.table_offsets.push ( offset );
+	made.table_vbases.push ( vbase );
 	made.table_firsts.push ( made.table_slots.count ( ) );
 	made.table_symbols.push ( -1 );
 
@@ -747,29 +858,51 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 
 	stock::list < int32_t > bases = t.records [ record_index ].bases;
 	stock::list < int64_t > offsets = t.records [ record_index ].base_offsets;
+	stock::list < uint8_t > virtuals = t.records [ record_index ].base_virtual;
+	stock::list < int32_t > vbases = t.records [ record_index ].vbases;
+	stock::list < int64_t > vbase_offsets = t.records [ record_index ].vbase_offsets;
 	stock::list < int64_t > none;
 
 	for ( int32_t b = 0; b < bases.count ( ); b++ ) {
 
+		if ( virtuals [ b ] )
+			continue;
+
 		const record base = t.records [ bases [ b ] ];
 
 		if ( base.vfptr != ENTITIES_NO_VFPTR && b != t.records [ record_index ].primary )
-			scopes_add_table ( t, record_index, offsets [ b ] + base.vfptr, base.slots, none, 0, base.slots.count ( ) );
+			scopes_add_table ( t, record_index, offsets [ b ] + base.vfptr, -1, base.slots, none, 0, base.slots.count ( ) );
 
-		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ ) {
+		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ )
+			if ( base.table_vbases [ k ] < 0 )
+				scopes_add_table ( t, record_index, offsets [ b ] + base.table_offsets [ k ], -1, base.table_slots, base.table_adjusts, base.table_firsts [ k ], scopes_table_end ( base, k ) );
 
-			int32_t end = k + 1 < base.table_firsts.count ( ) ? base.table_firsts [ k + 1 ] : base.table_slots.count ( );
+	}
 
-			scopes_add_table ( t, record_index, offsets [ b ] + base.table_offsets [ k ], base.table_slots, base.table_adjusts, base.table_firsts [ k ], end );
+	int32_t plain_tables = t.records [ record_index ].table_offsets.count ( );
 
-		}
+	for ( int32_t i = 0; i < vbases.count ( ); i++ ) {
+
+		const record base = t.records [ vbases [ i ] ];
+
+		if ( base.vfptr != ENTITIES_NO_VFPTR )
+			scopes_add_table ( t, record_index, vbase_offsets [ i ] + base.vfptr, vbases [ i ], base.slots, none, 0, base.slots.count ( ) );
+
+		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ )
+			if ( base.table_vbases [ k ] < 0 )
+				scopes_add_table ( t, record_index, vbase_offsets [ i ] + base.table_offsets [ k ], vbases [ i ], base.table_slots, base.table_adjusts, base.table_firsts [ k ], scopes_table_end ( base, k ) );
 
 	}
 
 	if ( t.records [ record_index ].table_slots.empty ( ) )
 		return;
 
+	for ( int32_t k = plain_tables; k < t.records [ record_index ].table_offsets.count ( ); k++ )
+		for ( int32_t e = t.records [ record_index ].table_firsts [ k ]; e < scopes_table_end ( t.records [ record_index ], k ); e++ )
+			scopes_inherit_overrider ( t, record_index, k, e );
+
 	stock::list < int32_t > own;
+	stock::list < int32_t > reported;
 
 	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
 
@@ -793,11 +926,59 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 				if ( !scopes_same_slot ( t, f, made.table_slots [ e ] ) )
 					continue;
 
+				if ( made.table_vbases [ k ] >= 0 && ( made.user_constructor || made.user_destructor ) && ( t.functions [ f ].flags & ( FUNCTION_DESTRUCTOR | FUNCTION_PURE ) ) == 0 && !reported.has ( f ) ) {
+
+					read_problem ( t, t.functions [ f ].place, "a class with its own constructor or destructor cannot override a function of a virtual base yet: MSVC gives such a class a vtordisp, which Lathe does not make" );
+					reported.push ( f );
+
+				}
+
 				made.table_slots [ e ] = f;
 				made.table_adjusts [ e ] = made.table_offsets [ k ];
 				t.functions [ f ].flags |= FUNCTION_VIRTUAL;
 
 			}
+
+		}
+
+	}
+
+}
+
+void code::scopes_inherit_overrider ( translation& t, int32_t record_index, int32_t k, int32_t e ) {
+
+	const record& holder = t.records [ record_index ];
+	int32_t vbase = holder.table_vbases [ k ];
+	int64_t inner = holder.table_offsets [ k ] - holder.vbase_offsets [ holder.vbases.find ( vbase ) ];
+	int32_t index = e - holder.table_firsts [ k ];
+	int32_t original = holder.table_slots [ e ];
+
+	if ( t.functions [ original ].flags & FUNCTION_DESTRUCTOR )
+		return;
+
+	for ( int32_t b = 0; b < holder.bases.count ( ); b++ ) {
+
+		const record& base = t.records [ holder.bases [ b ] ];
+		int32_t at = base.vbases.find ( vbase );
+
+		if ( holder.bases [ b ] == vbase || at < 0 )
+			continue;
+
+		for ( int32_t j = 0; j < base.table_offsets.count ( ); j++ ) {
+
+			if ( base.table_vbases [ j ] != vbase || base.table_offsets [ j ] - base.vbase_offsets [ at ] != inner )
+				continue;
+
+			int32_t found = base.table_slots [ base.table_firsts [ j ] + index ];
+			int64_t offset = 0;
+
+			if ( found == original || !scopes_complete_offset ( t, record_index, t.functions [ found ].record, offset ) )
+				continue;
+
+			t.records [ record_index ].table_slots [ e ] = found;
+			t.records [ record_index ].table_adjusts [ e ] = t.records [ record_index ].table_offsets [ k ] - offset;
+
+			return;
 
 		}
 

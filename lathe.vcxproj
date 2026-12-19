@@ -50,6 +50,7 @@
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
     <ClCompile Include="src\code\compile\command\command.cpp" />
+    <ClCompile Include="src\code\compile\front\bases\bases.cpp" />
     <ClCompile Include="src\code\compile\front\calls\calls.cpp" />
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp" />
     <ClCompile Include="src\code\compile\front\closures\closures.cpp" />
@@ -661,6 +662,7 @@
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
     <ClInclude Include="src\code\compile\command\command.h" />
+    <ClInclude Include="src\code\compile\front\bases\bases.h" />
     <ClInclude Include="src\code\compile\front\calls\calls.h" />
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h" />
     <ClInclude Include="src\code\compile\front\closures\closures.h" />

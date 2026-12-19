@@ -3,6 +3,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/bases/bases.h"
 
 code::operand code::convert_constant ( int32_t type, int64_t number ) {
 
@@ -680,6 +681,20 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 				made.type = target;
 
+				if ( convert_virtual_path ( t, types_unqualified ( t.types, from_base ), types_unqualified ( t.types, to_base ) ) ) {
+
+					if ( made.kind == operand_kind::CONSTANT && made.number == 0 )
+						return made;
+
+					int32_t pointer = convert_materialize ( t, from );
+
+					made.kind = operand_kind::VALUE;
+					made.value = convert_null_safe ( t, pointer, types_unqualified ( t.types, from_base ), types_unqualified ( t.types, to_base ) );
+
+					return made;
+
+				}
+
 				if ( offset == 0 )
 					return made;
 
@@ -699,6 +714,14 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 				made.value = lower_add ( t, ir_op::SELECT, ir_type::I64, present, moved, lower_constant ( t, ir_type::I64, 0 ) );
 
 				return made;
+
+			}
+
+			if ( cast && !same && convert_virtual_path ( t, types_unqualified ( t.types, to_base ), types_unqualified ( t.types, from_base ) ) ) {
+
+				read_problem ( t, place, "a cast cannot go down from a virtual base, whose place in the object is only known at run time" );
+
+				return operand ( );
 
 			}
 
@@ -859,7 +882,9 @@ bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool 
 	if ( source.kind != type_kind::RECORD || target.kind != type_kind::RECORD || source.entity < 0 || target.entity < 0 || source.entity == target.entity )
 		return false;
 
-	if ( scopes_base_offset ( t, source.entity, target.entity, offset ) )
+	int32_t vbase = -1;
+
+	if ( scopes_base_path ( t, source.entity, target.entity, vbase, offset ) )
 		return true;
 
 	if ( both_ways && scopes_base_offset ( t, target.entity, source.entity, offset ) ) {
@@ -871,6 +896,67 @@ bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool 
 	}
 
 	return false;
+
+}
+
+bool code::convert_virtual_path ( translation& t, int32_t from, int32_t to ) {
+
+	const type_entry& source = types_at ( t.types, from );
+	const type_entry& target = types_at ( t.types, to );
+	int32_t vbase = -1;
+	int64_t offset = 0;
+
+	if ( source.kind != type_kind::RECORD || target.kind != type_kind::RECORD || source.entity < 0 || target.entity < 0 || source.entity == target.entity )
+		return false;
+
+	return scopes_base_path ( t, source.entity, target.entity, vbase, offset ) && vbase >= 0;
+
+}
+
+int32_t code::convert_null_safe ( translation& t, int32_t pointer, int32_t from, int32_t to ) {
+
+	if ( !lower_live ( t ) )
+		return pointer;
+
+	int32_t yes = lower_block ( t );
+	int32_t done = lower_block ( t );
+	int32_t null = lower_constant ( t, ir_type::I64, 0 );
+	int32_t start = lower_here ( t );
+
+	lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, pointer, null ), yes, done );
+	lower_enter ( t, yes );
+
+	int32_t moved = convert_base_address ( t, pointer, from, to );
+	int32_t yes_end = lower_here ( t );
+
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+
+	int32_t made = lower_phi ( t, ir_type::I64 );
+
+	lower_phi_add ( t, made, start, null );
+	lower_phi_add ( t, made, yes_end, moved );
+
+	return made;
+
+}
+
+int32_t code::convert_base_address ( translation& t, int32_t address, int32_t from, int32_t to ) {
+
+	const type_entry& source = types_at ( t.types, from );
+	const type_entry& target = types_at ( t.types, to );
+	int64_t offset = 0;
+
+	if ( source.kind != type_kind::RECORD || target.kind != type_kind::RECORD || source.entity < 0 || target.entity < 0 || source.entity == target.entity )
+		return address;
+
+	if ( scopes_is_base ( t, source.entity, target.entity ) )
+		return bases_address ( t, address, source.entity, target.entity );
+
+	if ( scopes_base_offset ( t, target.entity, source.entity, offset ) )
+		return lower_offset ( t, address, -offset );
+
+	return address;
 
 }
 

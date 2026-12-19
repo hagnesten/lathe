@@ -562,7 +562,74 @@ void tests::class_derived_holds_its_bases ( check& report ) {
 	}
 
 	back_release ( program );
-	conform_refused ( "struct a { };\nstruct b : virtual a { };\n", "virtual base classes are not supported yet", 2, 12, report );
+
+}
+
+void tests::class_virtual_bases_are_shared ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"char heap [ 512 ];\n"
+		"int frees = 0;\n"
+		"void* operator new ( unsigned long long size ) { return heap; }\n"
+		"void operator delete ( void* p ) noexcept { frees += p == heap ? 1 : 100; }\n"
+		"struct top { int v = 1; top ( ) { note ( 1 ); } top ( int k ) : v ( k ) { note ( k ); } ~top ( ) { note ( -1 ); } int twice ( ) const { return v * 2; } };\n"
+		"struct left : virtual top { int l = 2; left ( ) : top ( 50 ) { note ( 2 ); } ~left ( ) { note ( -2 ); } };\n"
+		"struct right : virtual top { int r = 3; right ( ) { note ( 3 ); } ~right ( ) { note ( -3 ); } };\n"
+		"struct bottom : left, right { int b = 4; bottom ( ) : top ( 7 ) { note ( 4 ); } ~bottom ( ) { note ( -4 ); } };\n"
+		"int order ( int k ) { { bottom b; } return k; }\n"
+		"int shared ( int k ) { bottom b; left& l = b; right& r = b; l.v = 9; top* a = &l; top* c = &r; return r.v * 100 + b.v * 10 + ( a == c ); }\n"
+		"int alone ( int k ) { left x; return x.v + x.twice ( ) * 100; }\n"
+		"int null_up ( int k ) { left* p = nullptr; top* q = p; return q == nullptr ? 1 : 0; }\n"
+		"int sizes ( int k ) { return sizeof ( left ) * 100 + sizeof ( bottom ); }\n"
+		"struct shape { virtual int area ( ) const { return 1; } virtual ~shape ( ) { note ( -10 ); } };\n"
+		"struct square : virtual shape { int s = 3; int area ( ) const override { return s * s; } };\n"
+		"struct named : virtual shape { int id ( ) const { return 5; } };\n"
+		"struct both : square, named { int extra = 2; };\n"
+		"struct counter : virtual shape { int area ( ) const override { return 42; } };\n"
+		"int through ( const shape& x ) { return x.area ( ); }\n"
+		"int calls ( int k ) { both v; named& n = v; shape& s = n; counter c; shape* p = &c; return v.area ( ) * 10000 + through ( v ) * 1000 + s.area ( ) * 100 + v.id ( ) * 10 + ( p->area ( ) == 42 ); }\n"
+		"int deletes ( int k ) { frees = 0; shape* p = new both; int a = p->area ( ); delete p; return a * 10 + frees; }\n"
+		"int shape_sizes ( int k ) { return sizeof ( square ) * 100 + sizeof ( both ); }\n"
+		"struct base_value { int x = 5; };\n"
+		"struct mid : virtual base_value { int m = 6; };\n"
+		"struct low : mid { int z = 7; };\n"
+		"low global_low;\n"
+		"int global_read ( int k ) { base_value& b = global_low; mid& m = global_low; return b.x * 100 + m.m * 10 + global_low.z + k; }\n"
+		"int copies ( int k ) { low a; a.x = 8; a.m = 9; low c = a; base_value& b = c; return b.x * 10 + c.m; }\n"
+		"int sliced ( int k ) { low a; a.x = 3; mid m2 = a; base_value& b = m2; return b.x * 100 + static_cast < int > ( sizeof ( m2 ) ); }\n"
+		"int assigned ( int k ) { low a; low c; a.x = 4; a.z = 2; c = a; return c.x * 10 + c.z; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		const int32_t order [ 8 ] = { 7, 2, 3, 4, -4, -3, -2, -1 };
+
+		conform_sequence ( program, "order(int)", 0, order, 8, "[class.base.init] the most derived class builds its virtual base once, first, with its own initializer, and destroys it last", report );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "shared(int)" ) ) ( 0 ), 991, "[class.mi] both paths reach the one virtual base" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "alone(int)" ) ) ( 0 ), 10050, "a class built on its own uses its own initializer for the virtual base, and its member functions work" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "null_up(int)" ) ) ( 0 ), 1, "[conv.ptr] a null pointer stays null on its way to a virtual base" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 2448, "a class with virtual bases holds a pointer to its offset table and the virtual bases at its end, as MSVC lays it out" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "calls(int)" ) ) ( 0 ), 99951, "[class.virtual] calls through a virtual base reach the overrider in another base or in the class" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deletes(int)" ) ) ( 0 ), 91, "[expr.delete] deleting through a virtual base frees the whole object once" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "shape_sizes(int)" ) ) ( 0 ), 2440, "a virtual base with virtual functions keeps its table pointer inside it" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_read(int)" ) ) ( 1 ), 568, "a global with a virtual base gets its offset table and its values without code at load" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "copies(int)" ) ) ( 0 ), 89, "a copy copies the virtual base once and keeps its own offset table" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sliced(int)" ) ) ( 0 ), 324, "a copy out of a more derived object finds the virtual base through that object's table" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "assigned(int)" ) ) ( 0 ), 42, "assignment reaches the virtual base too" );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct v { virtual int f ( ) { return 1; } };\nstruct d : virtual v { d ( ) { } int f ( ) override { return 2; } };\n", "a class with its own constructor or destructor cannot override a function of a virtual base yet", 2, 38, report );
+	conform_refused ( "struct a { int x; };\nstruct b : virtual a { };\nb* g ( a* p ) { return static_cast < b* > ( p ); }\n", "a cast cannot go down from a virtual base", 3, 24, report );
 
 }
 
@@ -1484,6 +1551,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_dtor_runs_in_reverse_order", class_dtor_runs_in_reverse_order );
 	into.add ( "class_copy_and_move_run_their_constructors", class_copy_and_move_run_their_constructors );
 	into.add ( "class_derived_holds_its_bases", class_derived_holds_its_bases );
+	into.add ( "class_virtual_bases_are_shared", class_virtual_bases_are_shared );
 	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 	into.add ( "class_virtual_calls_reach_every_base", class_virtual_calls_reach_every_base );

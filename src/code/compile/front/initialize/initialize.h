@@ -48,7 +48,17 @@ namespace code {
 
 	int32_t initialize_constructors ( translation& t, int32_t type );
 
-	void initialize_vfptr ( translation& t, const init_place& at, int32_t type );
+	void initialize_vfptr ( translation& t, const init_place& at, int32_t type, bool complete );
+
+	void initialize_virtual_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place );
+
+	void initialize_part ( translation& t, const init_place& at, int32_t type, int32_t place );
+
+	void initialize_copy_part ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place );
+
+	void initialize_copy_as ( translation& t, int32_t to, const operand& from, int32_t type, bool part, int32_t place );
+
+	void initialize_copy_vbases ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place );
 
 	void initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target );
 

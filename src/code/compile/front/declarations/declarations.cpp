@@ -1231,7 +1231,6 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 
 	for ( ;; ) {
 
-		int32_t place = t.at;
 		bool is_virtual = false;
 
 		while ( read_is ( t, KEYWORD_PUBLIC ) || read_is ( t, KEYWORD_PROTECTED ) || read_is ( t, KEYWORD_PRIVATE ) || read_is ( t, KEYWORD_VIRTUAL ) ) {
@@ -1247,14 +1246,6 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 		if ( !qualify_type ( t, type ) || type == 0 ) {
 
 			read_problem ( t, named, "expected the name of a base class" );
-
-			return false;
-
-		}
-
-		if ( is_virtual ) {
-
-			read_problem ( t, place, "virtual base classes are not supported yet" );
 
 			return false;
 
@@ -1281,6 +1272,7 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 
 		t.records [ record_index ].bases.push ( base );
 		t.records [ record_index ].base_offsets.push ( 0 );
+		t.records [ record_index ].base_virtual.push ( is_virtual ? 1 : 0 );
 		t.scopes [ t.records [ record_index ].members ].used.push ( t.records [ base ].members );
 		read_take_mark ( t, "..." );
 

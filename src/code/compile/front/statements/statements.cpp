@@ -11,6 +11,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/bases/bases.h"
 
 int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t outer ) {
 
@@ -37,14 +38,31 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	made.symbol = symbol;
 	made.line = t.tokens [ one.body_first >= 0 ? one.body_first : one.place ].line;
 
+	bool hidden = calls_has_vbases ( t, function_index );
+	int32_t hidden_at = -1;
+
 	if ( member )
 		made.parameters.push ( ir_type::I64 );
+
+	if ( hidden && type.variadic ) {
+
+		hidden_at = made.parameters.count ( );
+		made.parameters.push ( ir_type::I32 );
+
+	}
 
 	if ( memory )
 		made.parameters.push ( ir_type::I64 );
 
 	for ( int32_t i = 0; i < type.count; i++ )
 		made.parameters.push ( calls_abi_type ( t, t.types.lists [ type.first + i ] ) );
+
+	if ( hidden && !type.variadic ) {
+
+		hidden_at = made.parameters.count ( );
+		made.parameters.push ( ir_type::I32 );
+
+	}
 
 	made.result = deduce ? ir_type::NONE : calls_result_type ( t, result, member );
 	made.entry = ir_block_add ( made );
@@ -72,6 +90,12 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		next = 1;
 
 	}
+
+	if ( hidden_at >= 0 )
+		t.emissions [ index ].most_derived = ir_parameter ( t.module.functions [ ir ], hidden_at );
+
+	if ( hidden_at == next )
+		next++;
 
 	if ( memory )
 		t.emissions [ index ].sret = ir_parameter ( t.module.functions [ ir ], next++ );
@@ -177,7 +201,7 @@ void code::statements_leave ( translation& t, int32_t value, int32_t mark, int32
 
 		for ( int32_t i = live.count ( ) - 1; i >= 0; i-- )
 			if ( live [ i ].address != skip )
-				cleanup_destroy ( t, live [ i ].address, live [ i ].type, place );
+				cleanup_destroy_as ( t, live [ i ].address, live [ i ].type, live [ i ].part, place );
 
 	}
 
@@ -350,7 +374,8 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 		calls_store_vfptr ( t, self, owner.type );
 
 		for ( int32_t b = 0; b < owner.bases.count ( ); b++ )
-			cleanup_push ( t, lower_offset ( t, self, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type );
+			if ( !owner.base_virtual [ b ] )
+				cleanup_push_part ( t, lower_offset ( t, self, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type );
 
 		for ( int32_t index : owner.fields )
 			cleanup_push ( t, lower_offset ( t, self, t.fields [ index ].offset ), t.fields [ index ].type );
@@ -363,6 +388,70 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	t.functions [ function_index ].finished = true;
 	t.emit = previous;
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
+
+}
+
+void code::statements_base_part ( translation& t, const init_place& inner, int32_t base, const stock::list < int32_t >& names, const stock::list < int32_t >& starts, const stock::list < int32_t >& places, int32_t place ) {
+
+	int32_t base_type = t.records [ base ].type;
+	bool virtual_bases = !t.records [ base ].vbases.empty ( );
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < names.count ( ) && found < 0; i++ )
+		if ( names [ i ] == t.records [ base ].name )
+			found = i;
+
+	if ( found < 0 ) {
+
+		if ( initialize_needs_code ( t, base_type ) )
+			initialize_part ( t, inner, base_type, place );
+
+		return;
+
+	}
+
+	t.at = starts [ found ];
+
+	if ( read_mark ( t, "{" ) && !virtual_bases ) {
+
+		initialize_list ( t, inner, base_type, true, places [ found ] );
+
+		return;
+
+	}
+
+	stock::list < operand > arguments;
+
+	if ( read_mark ( t, "{" ) ? !initialize_braced_arguments ( t, arguments ) : !expressions_arguments ( t, arguments ) )
+		return;
+
+	if ( initialize_constructors ( t, base_type ) >= 0 ) {
+
+		t.part_next = true;
+		initialize_construct ( t, initialize_address ( t, inner ), base_type, arguments, false, places [ found ] );
+
+	} else if ( arguments.empty ( ) && virtual_bases ) {
+
+		initialize_zero ( t, inner, t.records [ base ].nv_size );
+		initialize_part ( t, inner, base_type, places [ found ] );
+
+	} else if ( arguments.empty ( ) ) {
+
+		initialize_value ( t, inner, base_type, places [ found ] );
+
+	} else if ( arguments.count ( ) == 1 && virtual_bases && convert_same_unqualified ( t, arguments [ 0 ].type, base_type ) ) {
+
+		initialize_copy_part ( t, initialize_address ( t, inner ), arguments [ 0 ], base_type, places [ found ] );
+
+	} else if ( arguments.count ( ) == 1 && !virtual_bases ) {
+
+		initialize_from ( t, inner, base_type, arguments [ 0 ], places [ found ] );
+
+	} else {
+
+		read_problem ( t, places [ found ], "a base without constructors takes one value in ( )" );
+
+	}
 
 }
 
@@ -419,57 +508,37 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 		t.at = starts [ i ];
 
-		if ( read_mark ( t, "(" ) ? expressions_arguments ( t, arguments ) : initialize_braced_arguments ( t, arguments ) )
+		if ( read_mark ( t, "(" ) ? expressions_arguments ( t, arguments ) : initialize_braced_arguments ( t, arguments ) ) {
+
+			t.flag_next = t.emissions [ t.emit ].most_derived;
 			initialize_construct ( t, at.address, owner.type, arguments, false, places [ i ] );
+
+		}
 
 		return;
 
 	}
 
-	for ( int32_t b = 0; b < owner.bases.count ( ); b++ ) {
+	if ( !owner.vbases.empty ( ) && t.emissions [ t.emit ].most_derived >= 0 && lower_live ( t ) ) {
 
-		int32_t base_type = t.records [ owner.bases [ b ] ].type;
-		init_place inner = initialize_at ( at, owner.base_offsets [ b ] );
-		int32_t found = -1;
+		int32_t build = lower_block ( t );
+		int32_t after = lower_block ( t );
 
-		for ( int32_t i = 0; i < names.count ( ) && found < 0; i++ )
-			if ( names [ i ] == t.records [ owner.bases [ b ] ].name )
-				found = i;
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, t.emissions [ t.emit ].most_derived, lower_constant ( t, ir_type::I32, 0 ) ), build, after );
+		lower_enter ( t, build );
+		bases_store_vbptrs ( t, at.address, one.record );
 
-		if ( found < 0 ) {
+		for ( int32_t i = 0; i < owner.vbases.count ( ); i++ )
+			statements_base_part ( t, initialize_at ( at, owner.vbase_offsets [ i ] ), owner.vbases [ i ], names, starts, places, one.place );
 
-			if ( initialize_needs_code ( t, base_type ) )
-				initialize_default ( t, inner, base_type, one.place );
-
-			continue;
-
-		}
-
-		t.at = starts [ found ];
-
-		if ( read_mark ( t, "{" ) ) {
-
-			initialize_list ( t, inner, base_type, true, places [ found ] );
-
-			continue;
-
-		}
-
-		stock::list < operand > arguments;
-
-		if ( !expressions_arguments ( t, arguments ) )
-			continue;
-
-		if ( initialize_constructors ( t, base_type ) >= 0 )
-			initialize_construct ( t, initialize_address ( t, inner ), base_type, arguments, false, places [ found ] );
-		else if ( arguments.empty ( ) )
-			initialize_value ( t, inner, base_type, places [ found ] );
-		else if ( arguments.count ( ) == 1 )
-			initialize_from ( t, inner, base_type, arguments [ 0 ], places [ found ] );
-		else
-			read_problem ( t, places [ found ], "a base without constructors takes one value in ( )" );
+		lower_jump ( t, after );
+		lower_enter ( t, after );
 
 	}
+
+	for ( int32_t b = 0; b < owner.bases.count ( ); b++ )
+		if ( !owner.base_virtual [ b ] )
+			statements_base_part ( t, initialize_at ( at, owner.base_offsets [ b ] ), owner.bases [ b ], names, starts, places, one.place );
 
 	calls_store_vfptr ( t, at.address, owner.type );
 
@@ -479,6 +548,9 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 		bool base = false;
 
 		for ( int32_t b : owner.bases )
+			base = base || t.records [ b ].name == names [ i ];
+
+		for ( int32_t b : owner.vbases )
 			base = base || t.records [ b ].name == names [ i ];
 
 		if ( !base && scopes_field ( t, one.record, names [ i ] ) < 0 ) {
@@ -945,7 +1017,7 @@ int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t 
 
 		}
 
-		address = lower_offset ( t, value.value, offset );
+		address = convert_base_address ( t, value.value, value.type, referred );
 
 	} else if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
 

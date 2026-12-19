@@ -9,6 +9,7 @@
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/bases/bases.h"
 #include "stock/memory/bytes/bytes.h"
 
 code::init_place code::initialize_at ( const init_place& base, int64_t offset ) {
@@ -58,7 +59,7 @@ bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 
 }
 
-void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type ) {
+void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type, bool complete ) {
 
 	const type_entry& one = types_at ( t.types, type );
 
@@ -79,7 +80,69 @@ void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type
 		initialize_relocate ( t, at.symbol, at.offset + t.records [ record_index ].vfptr, calls_vtable ( t, record_index ) );
 
 	for ( int32_t k = 0; k < t.records [ record_index ].table_offsets.count ( ); k++ )
-		initialize_relocate ( t, at.symbol, at.offset + t.records [ record_index ].table_offsets [ k ], dynamic_secondary_vtable ( t, record_index, k ) );
+		if ( complete || t.records [ record_index ].table_vbases [ k ] < 0 )
+			initialize_relocate ( t, at.symbol, at.offset + t.records [ record_index ].table_offsets [ k ], dynamic_secondary_vtable ( t, record_index, k ) );
+
+}
+
+void code::initialize_virtual_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place ) {
+
+	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
+	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
+
+	if ( vbases.empty ( ) )
+		return;
+
+	if ( at.symbol >= 0 ) {
+
+		for ( int32_t k = 0; k < t.records [ record_index ].vbptr_offsets.count ( ); k++ )
+			initialize_relocate ( t, at.symbol, at.offset + t.records [ record_index ].vbptr_offsets [ k ], bases_vbtable ( t, record_index, k ) );
+
+	} else {
+
+		bases_store_vbptrs ( t, initialize_address ( t, at ), record_index );
+
+	}
+
+	for ( int32_t i = 0; i < vbases.count ( ); i++ )
+		initialize_part ( t, initialize_at ( at, offsets [ i ] ), t.records [ vbases [ i ] ].type, place );
+
+}
+
+void code::initialize_part ( translation& t, const init_place& at, int32_t type, int32_t place ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.records [ one.entity ].vbases.empty ( ) ) {
+
+		initialize_default ( t, at, type, place );
+
+		return;
+
+	}
+
+	if ( t.records [ one.entity ].user_constructor ) {
+
+		stock::list < operand > none;
+
+		if ( at.symbol >= 0 ) {
+
+			read_problem ( t, place, "a global of a class with a constructor would need code when the module loads; build it inside a function instead" );
+
+			return;
+
+		}
+
+		t.part_next = true;
+		initialize_construct ( t, initialize_address ( t, at ), type, none, false, place );
+
+		return;
+
+	}
+
+	initialize_bases ( t, at, one.entity, place );
+	initialize_vfptr ( t, at, type, false );
+	initialize_fields ( t, at, one.entity, 0, false, place );
 
 }
 
@@ -187,7 +250,7 @@ bool code::initialize_copy_nontrivial ( translation& t, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( t.records [ record_index ].user_copy || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
+	if ( t.records [ record_index ].user_copy || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR || !t.records [ record_index ].vbases.empty ( ) )
 		return true;
 
 	if ( t.records [ record_index ].is_union )
@@ -207,14 +270,50 @@ bool code::initialize_copy_nontrivial ( translation& t, int32_t type ) {
 
 void code::initialize_copy ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place ) {
 
+	initialize_copy_as ( t, to, from, type, false, place );
+
+}
+
+void code::initialize_copy_part ( translation& t, int32_t to, const operand& from, int32_t type, int32_t place ) {
+
+	initialize_copy_as ( t, to, from, type, true, place );
+
+}
+
+void code::initialize_copy_vbases ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
+
+	const stock::list < int32_t > vbases = t.records [ record_index ].vbases;
+	const stock::list < int64_t > offsets = t.records [ record_index ].vbase_offsets;
+
+	if ( vbases.empty ( ) || !lower_live ( t ) )
+		return;
+
+	bases_store_vbptrs ( t, to, record_index );
+
+	for ( int32_t i = 0; i < vbases.count ( ); i++ ) {
+
+		operand part = source;
+
+		part.type = t.records [ vbases [ i ] ].type;
+		part.value = bases_vbase_address ( t, source.value, record_index, vbases [ i ] );
+		part.lvalue = true;
+		initialize_copy_part ( t, lower_offset ( t, to, offsets [ i ] ), part, part.type, place );
+
+	}
+
+}
+
+void code::initialize_copy_as ( translation& t, int32_t to, const operand& from, int32_t type, bool part, int32_t place ) {
+
 	int32_t plain = types_unqualified ( t.types, type );
 	const type_entry one = types_at ( t.types, plain );
 	operand source = convert_address ( t, from );
+	bool virtual_bases = one.kind == type_kind::RECORD && one.entity >= 0 && !t.records [ one.entity ].vbases.empty ( );
 
 	if ( expressions_is_bad ( source ) || to < 0 )
 		return;
 
-	if ( !from.lvalue && cleanup_release ( t, source.value ) ) {
+	if ( !( part && virtual_bases ) && !from.lvalue && cleanup_release ( t, source.value ) ) {
 
 		lower_copy ( t, to, source.value, scopes_size ( t, plain ) );
 
@@ -270,6 +369,9 @@ void code::initialize_copy ( translation& t, int32_t to, const operand& from, in
 
 		if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
 
+			if ( !part )
+				initialize_copy_vbases ( t, to, source, record_index, place );
+
 			initialize_copy_fields ( t, to, source, record_index, place );
 			calls_store_vfptr ( t, to, plain );
 
@@ -277,11 +379,15 @@ void code::initialize_copy ( translation& t, int32_t to, const operand& from, in
 
 		}
 
+		t.part_next = part;
 		calls_function ( t, chosen, to, plain, arguments, place );
 
 		return;
 
 	}
+
+	if ( !part )
+		initialize_copy_vbases ( t, to, source, record_index, place );
 
 	initialize_copy_fields ( t, to, source, record_index, place );
 	calls_store_vfptr ( t, to, plain );
@@ -295,7 +401,7 @@ void code::initialize_parts ( translation& t, int32_t record_index, stock::list 
 
 	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
 
-		if ( scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
+		if ( t.records [ record_index ].base_virtual [ i ] || scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
 			continue;
 
 		offsets.push ( t.records [ record_index ].base_offsets [ i ] );
@@ -318,8 +424,8 @@ void code::initialize_bases ( translation& t, const init_place& at, int32_t reco
 
 		int32_t base = t.records [ record_index ].bases [ i ];
 
-		if ( initialize_needs_code ( t, t.records [ base ].type ) )
-			initialize_default ( t, initialize_at ( at, t.records [ record_index ].base_offsets [ i ] ), t.records [ base ].type, place );
+		if ( !t.records [ record_index ].base_virtual [ i ] && initialize_needs_code ( t, t.records [ base ].type ) )
+			initialize_part ( t, initialize_at ( at, t.records [ record_index ].base_offsets [ i ] ), t.records [ base ].type, place );
 
 	}
 
@@ -331,27 +437,38 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 	stock::list < int32_t > types;
 	int64_t done = 0;
 	int64_t size = t.records [ record_index ].size;
+	bool gaps = t.records [ record_index ].vbases.empty ( );
+	int32_t parts = 0;
 
 	initialize_parts ( t, record_index, offsets, types );
 
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
+		if ( !t.records [ record_index ].base_virtual [ i ] && !scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
+			parts++;
+
 	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
 
-		if ( !initialize_copy_nontrivial ( t, types [ i ] ) )
+		if ( gaps && !initialize_copy_nontrivial ( t, types [ i ] ) )
 			continue;
 
-		if ( offsets [ i ] > done )
+		if ( gaps && offsets [ i ] > done )
 			lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), offsets [ i ] - done );
 
 		operand part = source;
 
 		part.type = types [ i ];
 		part.value = lower_offset ( t, source.value, offsets [ i ] );
-		initialize_copy ( t, lower_offset ( t, to, offsets [ i ] ), part, types [ i ], place );
-		done = offsets [ i ] + scopes_size ( t, types [ i ] );
+
+		if ( i < parts )
+			initialize_copy_part ( t, lower_offset ( t, to, offsets [ i ] ), part, types [ i ], place );
+		else
+			initialize_copy ( t, lower_offset ( t, to, offsets [ i ] ), part, types [ i ], place );
+
+		done = offsets [ i ] + ( i < parts ? t.records [ types_at ( t.types, types [ i ] ).entity ].nv_size : scopes_size ( t, types [ i ] ) );
 
 	}
 
-	if ( size > done )
+	if ( gaps && size > done )
 		lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), size - done );
 
 }
@@ -368,7 +485,7 @@ bool code::initialize_assign_nontrivial ( translation& t, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
+	if ( scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR || !t.records [ record_index ].vbases.empty ( ) )
 		return true;
 
 	if ( t.records [ record_index ].is_union )
@@ -441,15 +558,30 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 	stock::list < int32_t > types;
 	int64_t done = t.records [ one.entity ].vfptr != ENTITIES_NO_VFPTR ? 8 : 0;
 	int64_t size = t.records [ one.entity ].size;
+	const stock::list < int32_t > vbases = t.records [ one.entity ].vbases;
+	bool gaps = vbases.empty ( );
+
+	for ( int32_t i = 0; i < vbases.count ( ) && lower_live ( t ); i++ ) {
+
+		operand left = target;
+		operand right = source;
+
+		left.type = t.records [ vbases [ i ] ].type;
+		left.value = bases_vbase_address ( t, target.value, one.entity, vbases [ i ] );
+		right.type = left.type;
+		right.value = bases_vbase_address ( t, source.value, one.entity, vbases [ i ] );
+		initialize_assign ( t, left, right, left.type, place );
+
+	}
 
 	initialize_parts ( t, one.entity, offsets, types );
 
 	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
 
-		if ( !initialize_assign_nontrivial ( t, types [ i ] ) || offsets [ i ] + scopes_size ( t, types [ i ] ) <= done )
+		if ( gaps && ( !initialize_assign_nontrivial ( t, types [ i ] ) || offsets [ i ] + scopes_size ( t, types [ i ] ) <= done ) )
 			continue;
 
-		if ( offsets [ i ] > done )
+		if ( gaps && offsets [ i ] > done )
 			lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), offsets [ i ] - done );
 
 		operand left = target;
@@ -464,7 +596,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	if ( size > done )
+	if ( gaps && size > done )
 		lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), size - done );
 
 }
@@ -474,9 +606,13 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 	int32_t plain = types_unqualified ( t.types, type );
 	int32_t record_index = types_at ( t.types, plain ).entity;
 	int32_t found = initialize_constructors ( t, plain );
+	bool part = t.part_next;
+	int32_t flag = t.flag_next;
 	init_place at;
 
 	at.address = address;
+	t.part_next = false;
+	t.flag_next = -1;
 
 	for ( const operand& one : arguments )
 		if ( expressions_is_bad ( one ) )
@@ -484,7 +620,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) ) {
 
-		initialize_copy ( t, address, arguments [ 0 ], plain, place );
+		initialize_copy_as ( t, address, arguments [ 0 ], plain, part, place );
 
 		return true;
 
@@ -552,9 +688,16 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 		if ( arguments.empty ( ) ) {
 
+			if ( !part )
+				initialize_virtual_bases ( t, at, record_index, place );
+
 			initialize_bases ( t, at, record_index, place );
 			calls_store_vfptr ( t, address, plain );
 			initialize_fields ( t, at, record_index, 0, false, place );
+
+		} else if ( !t.records [ record_index ].vbases.empty ( ) ) {
+
+			initialize_copy_as ( t, address, arguments [ 0 ], plain, part, place );
 
 		} else {
 
@@ -569,6 +712,8 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 	}
 
+	t.part_next = part;
+	t.flag_next = flag;
 	calls_function ( t, chosen, address, plain, arguments, place );
 
 	return true;
@@ -587,7 +732,7 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.user_constructor || made.vfptr != ENTITIES_NO_VFPTR )
+	if ( made.user_constructor || made.vfptr != ENTITIES_NO_VFPTR || !made.vbases.empty ( ) )
 		return true;
 
 	for ( int32_t base : made.bases )
@@ -728,8 +873,9 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 	if ( one.kind == type_kind::RECORD ) {
 
+		initialize_virtual_bases ( t, at, one.entity, place );
 		initialize_bases ( t, at, one.entity, place );
-		initialize_vfptr ( t, at, type );
+		initialize_vfptr ( t, at, type, true );
 		initialize_fields ( t, at, one.entity, 0, false, place );
 
 		return;
@@ -897,7 +1043,7 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 		operand part = value;
 
-		part.value = lower_offset ( t, value.value, slice );
+		part.value = convert_base_address ( t, value.value, value.type, type );
 		part.type = types_unqualified ( t.types, type );
 		part.lvalue = true;
 		initialize_copy ( t, initialize_address ( t, at ), part, type, place );
@@ -1171,14 +1317,18 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 
 			}
 
-			for ( int32_t i = 0; i < made.bases.count ( ); i++ )
+			if ( !made.vbases.empty ( ) )
+				initialize_zero ( t, at, made.size );
+
+			for ( int32_t i = 0; i < made.bases.count ( ) && made.vbases.empty ( ); i++ )
 				initialize_zero ( t, initialize_at ( at, made.base_offsets [ i ] ), t.records [ made.bases [ i ] ].nv_size );
 
+			initialize_virtual_bases ( t, at, one.entity, place );
 			initialize_bases ( t, at, one.entity, place );
 
 		}
 
-		initialize_vfptr ( t, at, t.records [ one.entity ].type );
+		initialize_vfptr ( t, at, t.records [ one.entity ].type, true );
 
 		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < limit ) ) {
 

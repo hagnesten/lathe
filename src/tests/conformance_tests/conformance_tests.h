@@ -57,6 +57,8 @@ namespace tests {
 
 	void class_derived_holds_its_bases ( check& report );
 
+	void class_virtual_bases_are_shared ( check& report );
+
 	void expr_conditional_reads_only_its_branch ( check& report );
 
 	void class_virtual_calls_reach_the_final_overrider ( check& report );

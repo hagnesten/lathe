@@ -494,15 +494,15 @@ void tests::translate_lowers_a_function_to_ir ( check& report ) {
 void tests::translate_refuses_what_it_does_not_support ( check& report ) {
 
 	const char* cases [ 6 ] = {
-		"struct a { };\nstruct b : virtual a { };",
+		"struct v { virtual int f ( ) { return 1; } };\nstruct d : virtual v { d ( ) { } int f ( ) override { return 2; } };",
 		"void f ( ) {\n\tauto p = typeid ( int );\n}",
 		"void f ( ) {\n\tco_return;\n}",
 		"void f ( ) {\n\tasm ( \"nop\" );\n}",
 		"int f ( ) {\n\tthread_local int n = f ( );\n\treturn n;\n}",
 		"void f ( ) {\n\tthrow 1;\n}"
 	};
-	const char* said [ 6 ] = { "virtual base classes are not supported", "run-time type information is not supported", "coroutines are not supported", "use __asm { } for inline assembly", "a thread_local set at run time is not supported yet", "exceptions are not supported" };
-	int32_t columns [ 6 ] = { 12, 11, 2, 2, 19, 2 };
+	const char* said [ 6 ] = { "cannot override a function of a virtual base yet", "run-time type information is not supported", "coroutines are not supported", "use __asm { } for inline assembly", "a thread_local set at run time is not supported yet", "exceptions are not supported" };
+	int32_t columns [ 6 ] = { 38, 11, 2, 2, 19, 2 };
 
 	for ( int32_t i = 0; i < 6; i++ ) {
 

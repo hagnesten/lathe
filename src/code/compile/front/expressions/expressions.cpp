@@ -15,6 +15,7 @@
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/statics/statics.h"
+#include "code/compile/front/bases/bases.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -2106,9 +2107,8 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 				int32_t record_type = types_at ( t.types, this_type ).base;
 				int32_t inside = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
-				int64_t extra = 0;
 
-				if ( inside == t.scopes [ owner ].entity || ( inside >= 0 && scopes_base_offset ( t, inside, t.scopes [ owner ].entity, extra ) ) ) {
+				if ( inside == t.scopes [ owner ].entity || ( inside >= 0 && scopes_is_base ( t, inside, t.scopes [ owner ].entity ) ) ) {
 
 					made.object = this_value;
 					made.object_type = record_type;
@@ -2131,9 +2131,8 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 			operand object = expressions_dereference ( t, self, found.place );
 			int32_t here = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
 			int32_t owner = t.fields [ t.symbols [ found.symbol ].entity ].record;
-			int64_t extra = 0;
 
-			if ( here != owner && !( here >= 0 && owner >= 0 && scopes_base_offset ( t, here, owner, extra ) ) ) {
+			if ( here != owner && !( here >= 0 && owner >= 0 && scopes_is_base ( t, here, owner ) ) ) {
 
 				read_problem ( t, found.place, "this field belongs to another class" );
 
@@ -2484,11 +2483,11 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		if ( read_name ( t ) < 0 || !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
 			return expressions_bad ( );
 
-		int64_t table = 0;
+		int32_t table = -1;
 		int32_t slot = dynamic_destructor_slot ( t, record_index, table );
 
 		if ( slot >= 0 && lower_live ( t ) )
-			dynamic_call_deleting ( t, base.value, table, slot, 0 );
+			dynamic_call_deleting ( t, base.value, record_index, table, slot, 0 );
 		else
 			cleanup_destroy ( t, base.value, record_type, name_place );
 
@@ -2579,17 +2578,25 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 	const type_entry& holder = types_at ( t.types, object.type );
 	int64_t offset = one.offset;
 	int64_t extra = 0;
+	int32_t vbase = -1;
+	int32_t start = object.value;
 
-	if ( holder.kind == type_kind::RECORD && holder.entity >= 0 && one.record >= 0 && holder.entity != one.record && scopes_base_offset ( t, holder.entity, one.record, extra ) )
+	if ( holder.kind == type_kind::RECORD && holder.entity >= 0 && one.record >= 0 && holder.entity != one.record && scopes_base_path ( t, holder.entity, one.record, vbase, extra ) ) {
+
 		offset += extra;
+
+		if ( vbase >= 0 && lower_live ( t ) )
+			start = bases_vbase_address ( t, object.value, holder.entity, vbase );
+
+	}
 
 	made.kind = operand_kind::ADDRESS;
 	made.lvalue = object.lvalue;
 	made.type = types_qualified ( t.types, one.type, qualifiers );
-	made.value = lower_offset ( t, object.value, offset );
+	made.value = lower_offset ( t, start, offset );
 	made.place = place;
 
-	if ( object.global >= 0 ) {
+	if ( object.global >= 0 && vbase < 0 ) {
 
 		made.global = object.global;
 		made.number = object.number + offset;
@@ -2771,7 +2778,7 @@ code::operand code::expressions_cast ( translation& t, int32_t type, const opera
 
 	}
 
-	if ( how == EXPRESSIONS_CONST ) {
+	if ( how == EXPRESSIONS_CONST || ( how == EXPRESSIONS_REINTERPRET && target.kind == type_kind::POINTER && types_is_pointer ( t.types, types_unqualified ( t.types, value.type ) ) ) ) {
 
 		operand made = convert_value ( t, value );
 

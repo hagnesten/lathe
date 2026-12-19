@@ -11,6 +11,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/statements/statements.h"
+#include "code/compile/front/bases/bases.h"
 
 bool code::dynamic_is_allocation ( translation& t, int32_t name ) {
 
@@ -906,12 +907,12 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 
 	} else {
 
-		int64_t table = 0;
+		int32_t table = -1;
 		int32_t slot = record_index >= 0 ? dynamic_destructor_slot ( t, record_index, table ) : -1;
 
 		if ( slot >= 0 ) {
 
-			int32_t whole = dynamic_call_deleting ( t, address, table, slot, global ? 0 : DYNAMIC_DELETE_MEMORY );
+			int32_t whole = dynamic_call_deleting ( t, address, record_index, table, slot, global ? 0 : DYNAMIC_DELETE_MEMORY );
 
 			if ( global )
 				dynamic_release ( t, -1, false, true, whole, -1, align, place );
@@ -932,11 +933,11 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 
 }
 
-int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index, int64_t& table ) {
+int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index, int32_t& table ) {
 
 	const record& holder = t.records [ record_index ];
 
-	table = holder.vfptr;
+	table = -1;
 
 	for ( int32_t s = 0; s < holder.slots.count ( ); s++ )
 		if ( t.functions [ holder.slots [ s ] ].flags & FUNCTION_DESTRUCTOR )
@@ -944,9 +945,9 @@ int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index, in
 
 	for ( int32_t k = 0; k < holder.table_offsets.count ( ); k++ ) {
 
-		table = holder.table_offsets [ k ];
+		table = k;
 
-		for ( int32_t e = holder.table_firsts [ k ]; e < dynamic_table_end ( holder, k ); e++ )
+		for ( int32_t e = holder.table_firsts [ k ]; e < scopes_table_end ( holder, k ); e++ )
 			if ( t.functions [ holder.table_slots [ e ] ].flags & FUNCTION_DESTRUCTOR )
 				return e - holder.table_firsts [ k ];
 
@@ -956,20 +957,14 @@ int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index, in
 
 }
 
-int32_t code::dynamic_call_deleting ( translation& t, int32_t address, int64_t table_offset, int32_t slot, int32_t flags ) {
+int32_t code::dynamic_call_deleting ( translation& t, int32_t address, int32_t record_index, int32_t table, int32_t slot, int32_t flags ) {
 
-	int32_t moved = lower_offset ( t, address, table_offset );
-	int32_t table = lower_load ( t, ir_type::I64, moved );
-	int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, table, static_cast < int64_t > ( slot ) * 8 ) );
+	int32_t moved = calls_table_address ( t, address, record_index, table );
+	int32_t pointer = lower_load ( t, ir_type::I64, moved );
+	int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, pointer, static_cast < int64_t > ( slot ) * 8 ) );
 	int32_t values [ 2 ] = { moved, lower_constant ( t, ir_type::I32, flags ) };
 
 	return lower_call ( t, ir_type::I64, target, -1, values, 2 );
-
-}
-
-int32_t code::dynamic_table_end ( const record& holder, int32_t k ) {
-
-	return k + 1 < holder.table_firsts.count ( ) ? holder.table_firsts [ k + 1 ] : holder.table_slots.count ( );
 
 }
 
@@ -989,7 +984,7 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
 
 	int32_t first = t.records [ record_index ].table_firsts [ k ];
-	int32_t end = dynamic_table_end ( t.records [ record_index ], k );
+	int32_t end = scopes_table_end ( t.records [ record_index ], k );
 	int64_t offset = t.records [ record_index ].table_offsets [ k ];
 	stock::list < int32_t > entries = t.records [ record_index ].table_slots;
 	stock::list < int64_t > adjusts = t.records [ record_index ].table_adjusts;
