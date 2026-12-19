@@ -69,6 +69,7 @@
     <ClCompile Include="src\code\compile\front\names\names.cpp" />
     <ClCompile Include="src\code\compile\front\qualify\qualify.cpp" />
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
+    <ClCompile Include="src\code\compile\front\rtti\rtti.cpp" />
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp" />
     <ClCompile Include="src\code\compile\front\statements\statements.cpp" />
     <ClCompile Include="src\code\compile\front\statics\statics.cpp" />
@@ -698,6 +699,7 @@
     <ClInclude Include="src\code\compile\front\names\names.h" />
     <ClInclude Include="src\code\compile\front\qualify\qualify.h" />
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
+    <ClInclude Include="src\code\compile\front\rtti\rtti.h" />
     <ClInclude Include="src\code\compile\front\scopes\scopes.h" />
     <ClInclude Include="src\code\compile\front\statements\statements.h" />
     <ClInclude Include="src\code\compile\front\statics\statics.h" />

@@ -30,6 +30,8 @@ namespace tests {
 
 	void link_joins_clang_cpp_by_msvc_names ( check& report );
 
+	void link_reads_clang_rtti ( check& report );
+
 	void link_reports_missing_and_doubled_symbols ( check& report );
 
 	void link_survives_damaged_objects ( check& report );

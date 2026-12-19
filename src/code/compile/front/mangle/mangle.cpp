@@ -689,23 +689,166 @@ void code::mangle_variable_template ( translation& t, int32_t template_index, co
 
 }
 
-void code::mangle_table ( translation& t, int32_t record_index, int32_t holder, char kind, stock::writer& out ) {
+void code::mangle_paths ( translation& t, int32_t record_index, bool vbtables, stock::list < mangle_path >& out ) {
+
+	const record holder = t.records [ record_index ];
+	stock::list < int32_t > seen;
+
+	out.clear ( );
+
+	if ( vbtables ? holder.vbptr != ENTITIES_NO_VFPTR && holder.vbptr_base < 0 : holder.vfptr != ENTITIES_NO_VFPTR && holder.primary < 0 )
+		out.emplace ( ).at = vbtables ? holder.vbptr : holder.vfptr;
+
+	for ( int32_t b = 0; b < holder.bases.count ( ); b++ ) {
+
+		int32_t base = holder.bases [ b ];
+		bool is_virtual = holder.base_virtual [ b ] != 0;
+
+		if ( is_virtual && seen.has ( base ) )
+			continue;
+
+		stock::list < mangle_path > inner;
+
+		mangle_paths ( t, base, vbtables, inner );
+
+		for ( const mangle_path& one : inner ) {
+
+			if ( one.vbase >= 0 && seen.has ( one.vbase ) )
+				continue;
+
+			mangle_path made = one;
+
+			made.next = made.path.empty ( ) || made.path.back ( ) != base ? base : -1;
+
+			if ( is_virtual )
+				made.vbase = base;
+			else if ( made.vbase < 0 )
+				made.offset += holder.base_offsets [ b ];
+
+			out.push ( made );
+
+		}
+
+		if ( is_virtual )
+			seen.push ( base );
+
+		for ( int32_t one : t.records [ base ].vbases )
+			if ( !seen.has ( one ) )
+				seen.push ( one );
+
+	}
+
+	while ( mangle_rebucket ( out ) ) {
+
+	}
+
+}
+
+bool code::mangle_rebucket ( stock::list < mangle_path >& paths ) {
+
+	bool changed = false;
+	stock::list < uint8_t > extend;
+
+	extend.fill ( paths.count ( ), 0 );
+
+	for ( int32_t i = 0; i < paths.count ( ); i++ ) {
+
+		for ( int32_t j = 0; j < paths.count ( ); j++ ) {
+
+			if ( i == j || paths [ i ].path.count ( ) != paths [ j ].path.count ( ) )
+				continue;
+
+			bool same = true;
+
+			for ( int32_t k = 0; k < paths [ i ].path.count ( ) && same; k++ )
+				same = paths [ i ].path [ k ] == paths [ j ].path [ k ];
+
+			if ( same )
+				extend [ i ] = 1;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < paths.count ( ); i++ ) {
+
+		if ( !extend [ i ] || paths [ i ].next < 0 )
+			continue;
+
+		paths [ i ].path.push ( paths [ i ].next );
+		paths [ i ].next = -1;
+		changed = true;
+
+	}
+
+	return changed;
+
+}
+
+void code::mangle_path_at ( translation& t, int32_t record_index, bool vbtables, int64_t location, stock::list < int32_t >& path ) {
+
+	stock::list < mangle_path > paths;
+
+	path.clear ( );
+	mangle_paths ( t, record_index, vbtables, paths );
+
+	for ( const mangle_path& one : paths ) {
+
+		int64_t full = one.offset + one.at + ( one.vbase >= 0 ? t.records [ record_index ].vbase_offsets [ t.records [ record_index ].vbases.find ( one.vbase ) ] : 0 );
+
+		if ( full == location ) {
+
+			path = one.path;
+
+			return;
+
+		}
+
+	}
+
+}
+
+void code::mangle_table ( translation& t, int32_t record_index, int64_t location, const char* prefix, char kind, stock::writer& out ) {
 
 	mangle_state state;
+	stock::list < int32_t > path;
 
-	out.add ( kind == '6' ? "??_7" : "??_8" );
+	mangle_path_at ( t, record_index, kind == '7', location, path );
+	out.add ( prefix );
 	mangle_record_name ( t, state, record_index, out );
 	mangle_scope ( t, state, t.records [ record_index ].scope, out );
 	out.letter ( kind );
 	out.letter ( 'B' );
 
-	if ( holder >= 0 && holder != record_index ) {
+	for ( int32_t one : path ) {
 
-		mangle_record_name ( t, state, holder, out );
-		mangle_scope ( t, state, t.records [ holder ].scope, out );
+		mangle_record_name ( t, state, one, out );
+		mangle_scope ( t, state, t.records [ one ].scope, out );
 
 	}
 
 	out.letter ( '@' );
+
+}
+
+void code::mangle_class ( translation& t, int32_t record_index, stock::writer& out ) {
+
+	mangle_state state;
+
+	mangle_record_name ( t, state, record_index, out );
+	mangle_scope ( t, state, t.records [ record_index ].scope, out );
+
+}
+
+void code::mangle_descriptor_name ( translation& t, int32_t type, stock::writer& out ) {
+
+	mangle_state state;
+	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry one = types_at ( t.types, plain );
+
+	if ( one.kind == type_kind::RECORD || one.kind == type_kind::ENUM )
+		out.add ( "?A" );
+
+	mangle_type ( t, state, plain, out );
 
 }

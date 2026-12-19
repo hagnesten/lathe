@@ -13,6 +13,16 @@ namespace code {
 
 	};
 
+	struct mangle_path {
+
+		int32_t vbase = -1;
+		int64_t offset = 0;
+		int64_t at = 0;
+		int32_t next = -1;
+		stock::list < int32_t > path;
+
+	};
+
 	struct mangle_operator_code {
 
 		const char* name;
@@ -60,6 +70,16 @@ namespace code {
 
 	void mangle_variable_template ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t type, stock::writer& out );
 
-	void mangle_table ( translation& t, int32_t record_index, int32_t holder, char kind, stock::writer& out );
+	void mangle_paths ( translation& t, int32_t record_index, bool vbtables, stock::list < mangle_path >& out );
+
+	bool mangle_rebucket ( stock::list < mangle_path >& paths );
+
+	void mangle_path_at ( translation& t, int32_t record_index, bool vbtables, int64_t location, stock::list < int32_t >& path );
+
+	void mangle_table ( translation& t, int32_t record_index, int64_t location, const char* prefix, char kind, stock::writer& out );
+
+	void mangle_class ( translation& t, int32_t record_index, stock::writer& out );
+
+	void mangle_descriptor_name ( translation& t, int32_t type, stock::writer& out );
 
 }

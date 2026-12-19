@@ -157,6 +157,9 @@
     <Filter Include="src\code\compile\front\reader">
       <UniqueIdentifier>{BE24B4AE-74FC-FF03-DB21-1D86FEC76AC4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\rtti">
+      <UniqueIdentifier>{94B953CF-2CD4-6B39-33B7-FA73379F0126}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\scopes">
       <UniqueIdentifier>{2190F2B6-B811-BBF0-67EC-1E4E8DDF5F1B}</UniqueIdentifier>
     </Filter>
@@ -2367,6 +2370,9 @@
     <ClCompile Include="src\code\compile\front\reader\reader.cpp">
       <Filter>src\code\compile\front\reader</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\rtti\rtti.cpp">
+      <Filter>src\code\compile\front\rtti</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp">
       <Filter>src\code\compile\front\scopes</Filter>
     </ClCompile>
@@ -4249,6 +4255,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\reader\reader.h">
       <Filter>src\code\compile\front\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\rtti\rtti.h">
+      <Filter>src\code\compile\front\rtti</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\scopes\scopes.h">
       <Filter>src\code\compile\front\scopes</Filter>

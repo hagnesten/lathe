@@ -1240,10 +1240,15 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 	for ( ;; ) {
 
 		bool is_virtual = false;
+		uint8_t access = t.records [ record_index ].is_class ? ENTITIES_PRIVATE : ENTITIES_PUBLIC;
 
 		while ( read_is ( t, KEYWORD_PUBLIC ) || read_is ( t, KEYWORD_PROTECTED ) || read_is ( t, KEYWORD_PRIVATE ) || read_is ( t, KEYWORD_VIRTUAL ) ) {
 
 			is_virtual = is_virtual || read_is ( t, KEYWORD_VIRTUAL );
+
+			if ( !read_is ( t, KEYWORD_VIRTUAL ) )
+				access = read_is ( t, KEYWORD_PUBLIC ) ? ENTITIES_PUBLIC : read_is ( t, KEYWORD_PROTECTED ) ? ENTITIES_PROTECTED : ENTITIES_PRIVATE;
+
 			t.at++;
 
 		}
@@ -1281,6 +1286,7 @@ bool code::declarations_bases ( translation& t, int32_t record_index ) {
 		t.records [ record_index ].bases.push ( base );
 		t.records [ record_index ].base_offsets.push ( 0 );
 		t.records [ record_index ].base_virtual.push ( is_virtual ? 1 : 0 );
+		t.records [ record_index ].base_access.push ( access );
 		t.scopes [ t.records [ record_index ].members ].used.push ( t.records [ base ].members );
 		read_take_mark ( t, "..." );
 

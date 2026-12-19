@@ -160,7 +160,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 		}
 
 		objects_section_symbol ( out, section );
-		mine [ s ] = coff_add_symbol ( out, one.name, section, 0, one.local ? COFF_STORAGE_STATIC : COFF_STORAGE_EXTERNAL );
+		mine [ s ] = coff_add_symbol ( out, one.name, section, function ? 0 : static_cast < uint32_t > ( one.head ), one.local ? COFF_STORAGE_STATIC : COFF_STORAGE_EXTERNAL );
 		out.symbols [ mine [ s ] ].type = function ? COFF_TYPE_FUNCTION : 0;
 		section_of [ s ] = section;
 
@@ -219,14 +219,19 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 			coff_section& owner = out.sections [ section_of [ s ] - 1 ];
 			coff_relocation made;
+			bool image = moved.kind == IR_RELOCATION_IMAGE;
 
-			if ( moved.offset < 0 || moved.offset + 8 > owner.bytes.count ( ) )
+			if ( moved.offset < 0 || moved.offset + ( image ? 4 : 8 ) > owner.bytes.count ( ) )
 				continue;
 
-			coff_put64 ( owner.bytes.data ( ) + moved.offset, static_cast < uint64_t > ( moved.addend ) );
+			if ( image )
+				coff_put32 ( owner.bytes.data ( ) + moved.offset, static_cast < uint32_t > ( moved.addend ) );
+			else
+				coff_put64 ( owner.bytes.data ( ) + moved.offset, static_cast < uint64_t > ( moved.addend ) );
+
 			made.offset = static_cast < uint32_t > ( moved.offset );
 			made.symbol = symbol_of ( moved.symbol );
-			made.kind = COFF_AMD64_ADDR64;
+			made.kind = image ? COFF_AMD64_ADDR32NB : COFF_AMD64_ADDR64;
 			owner.relocations.push ( made );
 
 		}

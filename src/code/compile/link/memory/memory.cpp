@@ -101,6 +101,15 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 
 	}
 
+	for ( int32_t s = 0; s < symbols; s++ ) {
+
+		const ir_symbol& one = module.symbols [ s ];
+
+		if ( one.kind != ir_symbol_kind::FUNCTION && !one.defined && !one.firm && outside [ s ] == 0 && offsets [ s ] < 0 && one.fallback >= 0 && one.fallback < symbols && offsets [ one.fallback ] >= 0 )
+			offsets [ s ] = offsets [ one.fallback ] + module.symbols [ one.fallback ].head;
+
+	}
+
 	int64_t size = ( at + 4095 ) / 4096 * 4096;
 	uint8_t* base = static_cast < uint8_t* > ( os::runnable_take ( size ) );
 
@@ -117,8 +126,13 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 	out.code_size = code_size;
 	out.addresses.fill ( symbols, 0 );
 
-	for ( int32_t s = 0; s < symbols; s++ )
-		out.addresses [ s ] = offsets [ s ] >= 0 ? reinterpret_cast < int64_t > ( base + offsets [ s ] ) : thunks [ s ] >= 0 ? reinterpret_cast < int64_t > ( base + thunks [ s ] ) : outside [ s ];
+	for ( int32_t s = 0; s < symbols; s++ ) {
+
+		int64_t head = module.symbols [ s ].defined && module.symbols [ s ].kind != ir_symbol_kind::FUNCTION ? module.symbols [ s ].head : 0;
+
+		out.addresses [ s ] = offsets [ s ] >= 0 ? reinterpret_cast < int64_t > ( base + offsets [ s ] + head ) : thunks [ s ] >= 0 ? reinterpret_cast < int64_t > ( base + thunks [ s ] ) : outside [ s ];
+
+	}
 
 	for ( const generated_function& one : code.functions )
 		stock::bytes_copy ( base + offsets [ one.symbol ], one.code.bytes.data ( ), one.code.bytes.count ( ) );
@@ -166,6 +180,26 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 				memory_release ( out );
 
 				return false;
+
+			}
+
+			if ( moved.kind == IR_RELOCATION_IMAGE ) {
+
+				int64_t relative = target - reinterpret_cast < int64_t > ( base );
+				int32_t written = static_cast < int32_t > ( relative );
+
+				if ( relative < 0 || relative > 2147483647ll ) {
+
+					why.add ( "a reference to " ).add ( module.symbols [ moved.symbol ].name ).add ( " is outside the image" );
+					memory_release ( out );
+
+					return false;
+
+				}
+
+				stock::bytes_copy ( base + offsets [ s ] + moved.offset, &written, 4 );
+
+				continue;
 
 			}
 

@@ -14,6 +14,7 @@
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/rtti/rtti.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -701,14 +702,9 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 	stock::writer name;
 	stock::writer shown;
 
-	int32_t introducer = record_index;
-
-	while ( t.records [ introducer ].primary >= 0 )
-		introducer = t.records [ introducer ].bases [ t.records [ introducer ].primary ];
-
 	scopes_write_type ( t, t.records [ record_index ].type, shown );
 	shown.add ( "::(vtable)" );
-	mangle_table ( t, record_index, t.records [ record_index ].table_offsets.empty ( ) ? -1 : introducer, '6', name );
+	mangle_table ( t, record_index, t.records [ record_index ].vfptr, "??_7", '6', name );
 
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
@@ -727,8 +723,14 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 	t.module.symbols [ symbol ].shared = !internal;
 	t.module.symbols [ symbol ].local = internal;
 	t.module.symbols [ symbol ].align = 8;
-	t.module.symbols [ symbol ].size = slots.count ( ) * 8;
-	t.module.symbols [ symbol ].bytes.fill ( slots.count ( ) * 8, 0 );
+	t.module.symbols [ symbol ].head = 8;
+	t.module.symbols [ symbol ].size = slots.count ( ) * 8 + 8;
+	t.module.symbols [ symbol ].bytes.fill ( slots.count ( ) * 8 + 8, 0 );
+
+	ir_relocation located;
+
+	located.symbol = rtti_locator ( t, record_index, -1 );
+	t.module.symbols [ symbol ].relocations.push ( located );
 
 	for ( int32_t s = 0; s < slots.count ( ); s++ ) {
 
@@ -737,7 +739,7 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 
 		ir_relocation moved;
 
-		moved.offset = s * 8;
+		moved.offset = s * 8 + 8;
 		moved.symbol = calls_symbol ( t, ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR ) ? dynamic_deleting ( t, record_index ) : slots [ s ] );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 

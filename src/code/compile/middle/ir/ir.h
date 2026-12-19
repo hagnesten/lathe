@@ -10,6 +10,8 @@
 #define IR_VOLATILE 0x02
 #define IR_TAIL 0x04
 #define IR_MOST_VALUES 16777216
+#define IR_RELOCATION_ADDRESS 0
+#define IR_RELOCATION_IMAGE 1
 
 namespace code {
 
@@ -155,6 +157,7 @@ namespace code {
 		int64_t offset = 0;
 		int32_t symbol = -1;
 		int64_t addend = 0;
+		uint8_t kind = IR_RELOCATION_ADDRESS;
 
 	};
 
@@ -173,6 +176,7 @@ namespace code {
 		int32_t function = -1;
 		int32_t align = 1;
 		int64_t size = 0;
+		int64_t head = 0;
 		stock::list < uint8_t > bytes;
 		stock::list < ir_relocation > relocations;
 		int32_t file = -1;

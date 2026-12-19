@@ -16,6 +16,7 @@
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/rtti/rtti.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -1980,12 +1981,8 @@ code::operand code::expressions_primary ( translation& t ) {
 			case KEYWORD_CONST_CAST: return expressions_named_cast ( t, EXPRESSIONS_CONST );
 			case KEYWORD_REQUIRES: return concepts_requires ( t );
 
-			case KEYWORD_DYNAMIC_CAST:
-			case KEYWORD_TYPEID:
-
-				read_problem ( t, place, "run-time type information is not supported" );
-
-				return expressions_bad ( );
+			case KEYWORD_DYNAMIC_CAST: return rtti_dynamic_cast ( t );
+			case KEYWORD_TYPEID: return rtti_typeid ( t );
 
 			case KEYWORD_OFFSETOF:
 			case KEYWORD_SQRTF:

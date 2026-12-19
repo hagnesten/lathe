@@ -13,6 +13,7 @@
 #include "code/compile/front/statements/statements.h"
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/rtti/rtti.h"
 
 bool code::dynamic_is_allocation ( translation& t, int32_t name ) {
 
@@ -979,7 +980,7 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 	scopes_write_type ( t, t.records [ record_index ].type, shown );
 	shown.add ( "::(vtable at " ).number ( t.records [ record_index ].table_offsets [ k ] ).letter ( ')' );
-	mangle_table ( t, record_index, t.records [ record_index ].table_classes [ k ], '6', name );
+	mangle_table ( t, record_index, t.records [ record_index ].table_offsets [ k ], "??_7", '6', name );
 
 	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
 
@@ -1002,8 +1003,14 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 	t.module.symbols [ symbol ].shared = !internal;
 	t.module.symbols [ symbol ].local = internal;
 	t.module.symbols [ symbol ].align = 8;
-	t.module.symbols [ symbol ].size = ( end - first ) * 8;
-	t.module.symbols [ symbol ].bytes.fill ( ( end - first ) * 8, 0 );
+	t.module.symbols [ symbol ].head = 8;
+	t.module.symbols [ symbol ].size = ( end - first ) * 8 + 8;
+	t.module.symbols [ symbol ].bytes.fill ( ( end - first ) * 8 + 8, 0 );
+
+	ir_relocation located;
+
+	located.symbol = rtti_locator ( t, record_index, k );
+	t.module.symbols [ symbol ].relocations.push ( located );
 
 	for ( int32_t e = first; e < end; e++ ) {
 
@@ -1024,7 +1031,7 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 		ir_relocation moved;
 
-		moved.offset = ( e - first ) * 8;
+		moved.offset = ( e - first ) * 8 + 8;
 		moved.symbol = adjust != 0 ? dynamic_thunk ( t, aimed, adjust ) : calls_symbol ( t, aimed );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 

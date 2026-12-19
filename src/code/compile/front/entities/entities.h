@@ -157,6 +157,7 @@ namespace code {
 		stock::list < int32_t > bases;
 		stock::list < int64_t > base_offsets;
 		stock::list < uint8_t > base_virtual;
+		stock::list < uint8_t > base_access;
 		stock::list < int32_t > vbases;
 		stock::list < int64_t > vbase_offsets;
 		stock::list < int32_t > vbtable_order;

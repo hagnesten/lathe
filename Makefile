@@ -75,6 +75,7 @@ SOURCES = \
 	src/code/compile/front/names/names.cpp \
 	src/code/compile/front/qualify/qualify.cpp \
 	src/code/compile/front/reader/reader.cpp \
+	src/code/compile/front/rtti/rtti.cpp \
 	src/code/compile/front/scopes/scopes.cpp \
 	src/code/compile/front/statements/statements.cpp \
 	src/code/compile/front/statics/statics.cpp \
@@ -727,6 +728,7 @@ HEADERS = \
 	src/code/compile/front/names/names.h \
 	src/code/compile/front/qualify/qualify.h \
 	src/code/compile/front/reader/reader.h \
+	src/code/compile/front/rtti/rtti.h \
 	src/code/compile/front/scopes/scopes.h \
 	src/code/compile/front/statements/statements.h \
 	src/code/compile/front/statics/statics.h \

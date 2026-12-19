@@ -706,6 +706,104 @@ void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
 
 }
 
+void tests::link_reads_clang_rtti ( check& report ) {
+
+	if ( !link_windows ( report ) )
+		return;
+
+	code::toolset tools;
+
+	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		report.skip ( "clang and lld are not installed" );
+
+		return;
+
+	}
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-rtti", root ) == os::file_error::NONE, "a temporary folder" ) )
+		return;
+
+	const char* shared =
+		"namespace std { class type_info { public: virtual ~type_info ( ); const char* raw_name ( ) const { return decorated; } private: mutable void* undecorated; char decorated [ 1 ]; }; }\n"
+		"struct animal { virtual int legs ( ) const; virtual ~animal ( ) { } };\n"
+		"struct bird : animal { int legs ( ) const override; int wings = 2; };\n"
+		"struct dog : animal { int legs ( ) const override; };\n"
+		"animal* clang_bird ( );\n"
+		"const std::type_info* clang_bird_type ( );\n";
+	stock::writer theirs;
+	stock::writer ours;
+
+	theirs.add ( shared );
+	theirs.add ( "int animal::legs ( ) const { return 0; }\nint bird::legs ( ) const { return 2; }\nint dog::legs ( ) const { return 4; }\n" );
+	theirs.add ( "bird the_bird;\nanimal* clang_bird ( ) { return &the_bird; }\nconst std::type_info* clang_bird_type ( ) { return &typeid ( bird ); }\n" );
+	ours.add ( shared );
+	ours.add ( "void operator delete ( void* p, unsigned long long n ) noexcept { }\nextern \"C\" int atexit ( void ( *done ) ( ) ) { return 0; }\n" );
+	ours.add ( "extern \"C\" __declspec ( dllexport ) int rtti_mix ( ) { animal* a = clang_bird ( ); bird* b = dynamic_cast < bird* > ( a ); dog* d = dynamic_cast < dog* > ( a ); int same = &typeid ( *a ) == clang_bird_type ( ); return ( b != nullptr ) + ( d == nullptr ) * 10 + same * 100 + b->wings * 1000 + b->legs ( ) * 10000; }\n" );
+
+	stock::text source_path = stock::path_join ( root, "theirs.cpp" );
+	stock::text object_path = stock::path_join ( root, "theirs.obj" );
+	stock::text ours_path = stock::path_join ( root, "ours.obj" );
+	os::process clang;
+	os::spawn_settings settings;
+	const char* arguments [ 9 ] = { "--target=x86_64-pc-windows-msvc", "-c", "-O2", "-ffreestanding", "-fno-exceptions", "-frtti", "-fno-stack-protector", "-nostdinc", "-o" };
+	code::coff_object made;
+
+	os::file_replace ( source_path, theirs.get ( ), theirs.size ( ) );
+	settings.program = tools.clang;
+
+	for ( const char* one : arguments )
+		settings.arguments.push ( stock::text ( one ) );
+
+	settings.arguments.push ( object_path );
+	settings.arguments.push ( source_path );
+
+	bool compiled = clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0;
+
+	if ( report.expect ( compiled, stock::writer ( ).add ( "clang compiles the other half: " ).add ( clang.error_text ( ) ).take ( ).get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", made, report ) ) {
+
+		stock::list < uint8_t > bytes;
+		stock::list < stock::text > paths;
+		code::link_options options;
+		code::problems problems;
+		stock::list < uint8_t > image;
+
+		code::coff_write ( made, bytes );
+		link_write ( ours_path, bytes );
+		paths.push ( object_path );
+		paths.push ( ours_path );
+		options.output = stock::text ( "rtti.dll" );
+
+		bool linked = code::link_files ( paths, options, image, problems );
+
+		if ( report.expect ( linked, stock::writer ( ).add ( "the two objects link: " ).add ( link_problems_text ( problems ) ).take ( ).get ( ) ) ) {
+
+			stock::text path = stock::path_join ( root, "rtti.dll" );
+
+			link_write ( path, image );
+
+			void* library = os::library_open ( path.get ( ) );
+
+			if ( report.expect ( library != nullptr, "a DLL with clang's run-time type information and Lathe's loads" ) ) {
+
+				using none = int32_t ( * ) ( );
+				none mix = reinterpret_cast < none > ( os::library_find ( library, "rtti_mix" ) );
+
+				report.expect ( mix && mix ( ) == 22111, "Lathe's dynamic_cast and typeid read the locators, hierarchies and type descriptors clang made, and the descriptors are one object for both" );
+				os::library_close ( library );
+
+			}
+
+		}
+
+	}
+
+	os::folder_remove_tree ( root );
+
+}
+
 void tests::link_reports_missing_and_doubled_symbols ( check& report ) {
 
 	stock::list < code::coff_object > objects;
@@ -795,6 +893,7 @@ void tests::compile_link_tests ( suite& into ) {
 	into.add ( "link_imports_from_system_libraries", link_imports_from_system_libraries );
 	into.add ( "link_reads_clang_objects_and_lld_reads_ours", link_reads_clang_objects_and_lld_reads_ours );
 	into.add ( "link_joins_clang_cpp_by_msvc_names", link_joins_clang_cpp_by_msvc_names );
+	into.add ( "link_reads_clang_rtti", link_reads_clang_rtti );
 	into.add ( "link_reports_missing_and_doubled_symbols", link_reports_missing_and_doubled_symbols );
 	into.add ( "link_survives_damaged_objects", link_survives_damaged_objects );
 

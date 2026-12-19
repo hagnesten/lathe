@@ -119,7 +119,7 @@ int32_t code::bases_vbtable ( translation& t, int32_t record_index, int32_t k ) 
 
 	scopes_write_type ( t, t.records [ record_index ].type, shown );
 	shown.add ( "::(vbtable at " ).number ( location ).letter ( ')' );
-	mangle_table ( t, record_index, holder, '7', name );
+	mangle_table ( t, record_index, location, "??_8", '7', name );
 	entries.push ( -t.records [ holder ].vbptr );
 
 	for ( int32_t one : order )

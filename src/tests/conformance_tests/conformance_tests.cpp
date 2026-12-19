@@ -1648,6 +1648,59 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 
 }
 
+void tests::expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report ) {
+
+	const char* letters =
+		"namespace std { class type_info { public: virtual ~type_info ( ); const char* raw_name ( ) const { return decorated; } private: mutable void* undecorated; char decorated [ 1 ]; }; }\n"
+		"int same ( const char* a, const char* b ) { while ( *a && *a == *b ) { a++; b++; } return *a == *b; }\n"
+		"struct shape { virtual ~shape ( ) { } virtual int area ( ) const { return 0; } };\n"
+		"struct square : shape { int s = 3; int area ( ) const override { return s * s; } };\n"
+		"struct circle : shape { int r = 2; };\n"
+		"struct named { virtual int id ( ) const { return 7; } };\n"
+		"struct badge : square, named { int b = 5; };\n"
+		"struct vroot { virtual int v ( ) const { return 1; } int x = 4; };\n"
+		"struct vleft : virtual vroot { int l = 1; };\n"
+		"struct vright : virtual vroot { int r = 2; };\n"
+		"struct vjoin : vleft, vright { int j = 3; };\n"
+		"class hidden_base { public: virtual ~hidden_base ( ) { } };\n"
+		"class privately : hidden_base { public: int p = 1; hidden_base* inner ( ) { return this; } };\n"
+		"int names ( int k ) { square q; shape& s = q; return same ( typeid ( int ).raw_name ( ), \".H\" ) + same ( typeid ( s ).raw_name ( ), \".?AUsquare@@\" ) * 10 + same ( typeid ( shape ).raw_name ( ), \".?AUshape@@\" ) * 100 + ( &typeid ( s ) == &typeid ( square ) ) * 1000 + same ( typeid ( const char* ).raw_name ( ), \".PEBD\" ) * 10000; }\n"
+		"int casts ( int k ) { square q; circle c; shape* a = &q; shape* b = &c; shape* nothing = nullptr; square* sq = dynamic_cast < square* > ( a ); square* none = dynamic_cast < square* > ( b ); square* from_null = dynamic_cast < square* > ( nothing ); void* whole = dynamic_cast < void* > ( a ); return ( sq == &q ) + ( none == nullptr ) * 10 + ( from_null == nullptr ) * 100 + ( whole == &q ) * 1000 + sq->area ( ) * 10000; }\n"
+		"int across ( int k ) { badge g; named* n = &g; square* s = dynamic_cast < square* > ( n ); badge* back = dynamic_cast < badge* > ( n ); shape* sh = dynamic_cast < shape* > ( n ); void* whole = dynamic_cast < void* > ( n ); return ( back == &g ) + ( s == &g ) * 10 + ( sh == static_cast < shape* > ( &g ) ) * 100 + ( whole == &g ) * 1000 + back->b * 10000; }\n"
+		"int through_virtual ( int k ) { vjoin j; vroot* r = &j; vjoin* back = dynamic_cast < vjoin* > ( r ); vright* side = dynamic_cast < vright* > ( r ); return ( back == &j ) + ( side == static_cast < vright* > ( &j ) ) * 10 + back->j * 100 + side->r * 1000 + ( &typeid ( *r ) == &typeid ( vjoin ) ) * 10000; }\n"
+		"int references ( int k ) { square q; shape& s = q; square& r = dynamic_cast < square& > ( s ); return r.s; }\n"
+		"int hidden ( int k ) { privately p; hidden_base* h = p.inner ( ); return dynamic_cast < privately* > ( h ) == nullptr; }\n";
+	const char* names [ 12 ] = {
+		"??_R0?AUshape@@@8", "??_R4shape@@6B@", "??_R3shape@@8", "??_R2shape@@8", "??_R1A@?0A@EA@shape@@8", "??_R4badge@@6Bsquare@@@", "??_R4badge@@6Bnamed@@@",
+		"??_R1BA@?0A@EA@named@@8", "??_R1A@A@3FA@vroot@@8", "??_R4vjoin@@6B@", "??_8vjoin@@7Bvleft@@@", "??_R1A@?0A@EN@hidden_base@@8"
+	};
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+		stock::writer missing;
+
+		for ( const char* name : names )
+			if ( code::ir_symbol_find ( program.unit->module, name, stock::length ( name ) ) < 0 )
+				missing.add ( name ).letter ( ' ' );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "names(int)" ) ) ( 0 ), 11111, "[expr.typeid] typeid gives the type descriptor MSVC lays out, with its decorated name, read through the table for a polymorphic object" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "casts(int)" ) ) ( 0 ), 91111, "[expr.dynamic.cast] dynamic_cast goes down when the object is of that type, gives null when it is not or the pointer is null, and void* gives the whole object" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "across(int)" ) ) ( 0 ), 51111, "it goes across from a second base to the first and down to the whole class" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "through_virtual(int)" ) ) ( 0 ), 2311 + 10000, "and down from a virtual base" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "references(int)" ) ) ( 0 ), 3, "a reference cast gives the object" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "hidden(int)" ) ) ( 0 ), 1, "a private base is not a way down" );
+		report.expect ( missing.empty ( ), missing.empty ( ) ? "the descriptors, hierarchies, base arrays and locators have the names MSVC gives them" : missing.get ( ) );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "void f ( ) {\n\tauto& p = typeid ( int );\n}\n", "typeid needs std::type_info", 2, 12, report );
+	conform_refused ( "struct a { int x; };\nstruct b : a { };\nb* f ( a* p ) { return dynamic_cast < b* > ( p ); }\n", "dynamic_cast down or across needs a class with virtual functions", 3, 24, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1681,5 +1734,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "temp_template_template_parameters", temp_template_template_parameters );
 	into.add ( "basic_thread_local_has_one_copy_per_thread", basic_thread_local_has_one_copy_per_thread );
 	into.add ( "basic_link_names_match_msvc", basic_link_names_match_msvc );
+	into.add ( "expr_typeid_and_dynamic_cast_read_msvc_tables", expr_typeid_and_dynamic_cast_read_msvc_tables );
 
 }
