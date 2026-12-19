@@ -41,10 +41,12 @@ SOURCES = \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skeletal/animators/animators.cpp \
+	src/animation/skeletal/hitboxes/hitboxes.cpp \
 	src/animation/skeletal/limbs/limbs.cpp \
 	src/animation/skeletal/machines/machines.cpp \
 	src/animation/skeletal/packing/packing.cpp \
 	src/animation/skeletal/poses/poses.cpp \
+	src/animation/skeletal/ragdolls/ragdolls.cpp \
 	src/animation/skeletal/sampling/sampling.cpp \
 	src/animation/skeletal/shelf/shelf.cpp \
 	src/animation/skeletal/skeletons/skeletons.cpp \
@@ -385,9 +387,11 @@ SOURCES = \
 	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/hearing/hearing.cpp \
+	src/play/hitting/hitting.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
+	src/play/ragdolling/ragdolling.cpp \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
@@ -612,6 +616,7 @@ SOURCES = \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
+	src/tests/ragdoll_tests/ragdoll_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
@@ -791,10 +796,12 @@ HEADERS = \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
 	src/animation/skeletal/animators/animators.h \
+	src/animation/skeletal/hitboxes/hitboxes.h \
 	src/animation/skeletal/limbs/limbs.h \
 	src/animation/skeletal/machines/machines.h \
 	src/animation/skeletal/packing/packing.h \
 	src/animation/skeletal/poses/poses.h \
+	src/animation/skeletal/ragdolls/ragdolls.h \
 	src/animation/skeletal/sampling/sampling.h \
 	src/animation/skeletal/shelf/shelf.h \
 	src/animation/skeletal/skeletons/skeletons.h \
@@ -1149,9 +1156,11 @@ HEADERS = \
 	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
 	src/play/hearing/hearing.h \
+	src/play/hitting/hitting.h \
 	src/play/navigating/navigating.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
+	src/play/ragdolling/ragdolling.h \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
@@ -1389,6 +1398,7 @@ HEADERS = \
 	src/tests/project_tests/project_tests.h \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/querying_tests/querying_tests.h \
+	src/tests/ragdoll_tests/ragdoll_tests.h \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \

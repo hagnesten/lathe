@@ -1,6 +1,7 @@
 #include "play/animating/animating.h"
 #include "play/characters/characters.h"
 #include "play/posture/posture.h"
+#include "play/ragdolling/ragdolling.h"
 #include "animation/reaching/reaching.h"
 #include "animation/posing/posing.h"
 #include "world/queries/queries.h"
@@ -101,6 +102,7 @@ void play::animating_tick ( world::system_context& context ) {
 	animation::reaching_solve_all ( in );
 	characters_tick ( in, static_cast < float > ( step ) );
 	posture_tick ( in );
+	ragdolling_tick ( in, static_cast < float > ( step ) );
 
 }
 

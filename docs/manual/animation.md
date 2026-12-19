@@ -445,6 +445,57 @@ A `feet_3d` on a character stands its feet on the ground under them each tick, a
 
 Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
 
+## Hit boxes
+
+Every joint a skinned mesh leans on has a hit capsule, made when the model is loaded: from the joint to its first child when that bone is at least 8 cm long, otherwise around the joint's points, wide enough to hold every point that leans on the joint by half or more. Capsules follow the pose kept in the scene, so they are where the character was at the tick of the world they are read from; a world restored from a snapshot of an earlier tick gives that tick's capsules, which is how a server rewinds a shot.
+
+| Function (`src/play/hitting`) | Does |
+| --- | --- |
+| `hitting_boxes ( world, entity, capsules )` | The character's hit capsules in the world: each with its joint, its two ends and its radius |
+| `hitting_ray ( world, from, direction, reach, who, hit )` | Casts a ray through every character's capsules and gives the nearest hit: the character, the joint, the distance, the point and the normal |
+| `hitboxes_ray ( capsules, from, direction, reach, hit )` (`src/animation/skeletal/hitboxes`) | The same against a list of capsules kept from any tick |
+
+## Ragdolls and hit reactions
+
+A `ragdoll_3d` on a character lets physics take its pose:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `active` | off | on hands the pose to physics, from the pose the character has on that tick; off gives it back |
+| `ragdolled` | off | whether physics has the pose now; written by the engine |
+| `recover`, `faded` | 0.5, 0.5 | seconds the pose takes to blend back from the ragdoll to the animators, and how far it has gone |
+| `mass` | 70 | kilograms shared by the bodies of a ragdoll made from the skeleton |
+| `layer` | 31 | the physics layer of the ragdoll's bodies, which never collide with each other |
+| `react`, `stiffness`, `damping` | 5, 80, 12 | how hard hits turn the bones of a character that is not ragdolled, and how they spring back |
+| `description` | empty | a ragdoll file in the game's folder, below; empty makes one from the skeleton |
+| `state`, `back`, `reaction` | empty | the bodies, the last ragdoll pose and the moving bones; written by the engine |
+
+A ragdoll made from the skeleton has a capsule body for every hit capsule at least 8 cm long, as heavy as its share of `mass` by volume, joined to the nearest body above it by a ball joint whose turn from the rest pose is held within 1.2 radians. A description file lists the parts instead, in JSON: each with its `joint`, its capsule's ends `a` and `b` in the joint's space, its `radius` and `mass`, its `kind` (`ball`, or `hinge` about `axis` between `lower` and `upper` radians) and the `swing` a ball joint allows. A part naming a joint the model does not have, a mass that is not above zero, or a lower limit over the upper, is refused.
+
+While a character is ragdolled, each tick after the animators and the goals above, every ragdoll's bodies go into one physics world with the scene's colliders, the character's own collider left out, and are stepped by the tick; each body's joint then sets its joint's place and turn in the pose, the joints between bodies keep their animated turns. Turning `active` off keeps the last ragdoll pose and blends from it back to what the animators pose over `recover` seconds. A character shot in the chest while walking, ragdolled and left for 600 ticks ends in the same bits on Windows and Linux, in debug and release.
+
+An `hit_3d` event (`who`, `point` and `impulse`, both in the world) hits a character. A ragdolled character's nearest body takes the impulse at the point. Any other character with a `ragdoll_3d` reacts: the bone whose capsule is nearest the point, its parent and its parent's parent each start turning by the turn the impulse would give about them, times `react`, a half and a quarter, and each turn springs back with `stiffness` and `damping` until it is gone, on top of whatever the animators do. A game system sends hits like any event:
+
+```
+[[lathe::system ( tick )]]
+void shots_hit ( lathe::events < shot_landed > shots, lathe::emit < lathe::hit_3d > hits );
+
+void game::shots_hit ( lathe::events < shot_landed > shots, lathe::emit < lathe::hit_3d > hits ) {
+
+	for ( const shot_landed& one : shots ) {
+
+		lathe::hit_3d hit;
+
+		hit.who = one.victim;
+		hit.point = one.point;
+		hit.impulse = { one.direction.x * 4.0f, one.direction.y * 4.0f, one.direction.z * 4.0f };
+		hits ( hit );
+
+	}
+
+}
+```
+
 ## Animation events
 
 A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip.

@@ -850,23 +850,25 @@ void code::model_builtins ( model& into ) {
 
 void code::model_builtins_skeletal ( model& into ) {
 
-	const char* names [ 5 ] = { "skeleton_3d", "animator_3d", "animation_event_3d", "ik_3d", "feet_3d" };
-	const char* members [ 5 ] [ 14 ] = {
+	const char* names [ 7 ] = { "skeleton_3d", "animator_3d", "animation_event_3d", "ik_3d", "feet_3d", "ragdoll_3d", "hit_3d" };
+	const char* members [ 7 ] [ 14 ] = {
 		{ "pose", "before", "joints", "weights", "moved", "", "", "", "", "", "", "", "", "" },
 		{ "machine", "clip", "next", "time", "speed", "next_time", "fade", "faded", "loop", "playing", "root_motion", "keys", "values", "state" },
 		{ "who", "clip", "key", "time", "", "", "", "", "", "", "", "", "", "" },
 		{ "kind", "joint", "target", "offset", "pole", "axis", "weight", "chain", "weights", "limit", "order", "", "", "" },
-		{ "left", "right", "height", "above", "reach", "layers", "weight", "pole", "hips", "", "", "", "", "" }
+		{ "left", "right", "height", "above", "reach", "layers", "weight", "pole", "hips", "", "", "", "", "" },
+		{ "active", "ragdolled", "recover", "faded", "mass", "layer", "react", "stiffness", "damping", "description", "state", "back", "reaction", "" },
+		{ "who", "point", "impulse", "", "", "", "", "", "", "", "", "", "", "" }
 	};
-	const char* shapes [ 5 ] = { "xxuuv", "tttfffffbbbKFx", "euuf", "utevvvfuWfi", "ttffffufvb" };
+	const char* shapes [ 7 ] = { "xxuuv", "tttfffffbbbKFx", "euuf", "utevvvfuWfi", "ttffffufvb", "bbfffuffftxxx", "evv" };
 
-	for ( int32_t t = 0; t < 5; t++ ) {
+	for ( int32_t t = 0; t < 7; t++ ) {
 
 		model_type made;
 
 		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
 		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 2 ? model_role::EVENT : model_role::COMPONENT;
+		made.role = t == 2 || t == 6 ? model_role::EVENT : model_role::COMPONENT;
 		made.builtin = true;
 
 		for ( int32_t f = 0; f < 14 && members [ t ] [ f ] [ 0 ]; f++ ) {

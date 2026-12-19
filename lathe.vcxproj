@@ -35,10 +35,12 @@
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp" />
+    <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp" />
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp" />
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp" />
     <ClCompile Include="src\animation\skeletal\packing\packing.cpp" />
     <ClCompile Include="src\animation\skeletal\poses\poses.cpp" />
+    <ClCompile Include="src\animation\skeletal\ragdolls\ragdolls.cpp" />
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp" />
     <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp" />
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
@@ -353,9 +355,11 @@
     <ClCompile Include="src\play\characters\characters.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
+    <ClCompile Include="src\play\hitting\hitting.cpp" />
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
+    <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
@@ -580,6 +584,7 @@
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
+    <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp" />
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
@@ -759,10 +764,12 @@
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
     <ClInclude Include="src\animation\skeletal\animators\animators.h" />
+    <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h" />
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h" />
     <ClInclude Include="src\animation\skeletal\machines\machines.h" />
     <ClInclude Include="src\animation\skeletal\packing\packing.h" />
     <ClInclude Include="src\animation\skeletal\poses\poses.h" />
+    <ClInclude Include="src\animation\skeletal\ragdolls\ragdolls.h" />
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h" />
     <ClInclude Include="src\animation\skeletal\shelf\shelf.h" />
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
@@ -1103,9 +1110,11 @@
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
+    <ClInclude Include="src\play\hitting\hitting.h" />
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
+    <ClInclude Include="src\play\ragdolling\ragdolling.h" />
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
@@ -1343,6 +1352,7 @@
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
+    <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h" />
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />

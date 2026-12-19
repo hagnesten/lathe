@@ -680,6 +680,49 @@ void world::types_builtin_skeletal ( type_registry& registry ) {
 	feet.defaults [ 48 ] = 1;
 	types_add ( registry, stock::move ( feet ), registry.feet_3d, why );
 
+	type_record doll;
+	uint32_t last_layer = 31;
+
+	doll.name = stock::text ( "ragdoll_3d" );
+	doll.clock = type_clock::TICK;
+	doll.size = TYPES_RAGDOLL_3D_SIZE;
+	doll.align = 8;
+	doll.fields.push ( field_make ( "active", field_kind::BOOLEAN, 0 ) );
+	doll.fields.push ( field_make ( "ragdolled", field_kind::BOOLEAN, 1 ) );
+	doll.fields.push ( field_make ( "recover", field_kind::FLOAT32, 4 ) );
+	doll.fields.push ( field_make ( "faded", field_kind::FLOAT32, 8 ) );
+	doll.fields.push ( field_make ( "mass", field_kind::FLOAT32, 12 ) );
+	doll.fields.push ( field_make ( "layer", field_kind::UINT32, 16 ) );
+	doll.fields.push ( field_make ( "react", field_kind::FLOAT32, 20 ) );
+	doll.fields.push ( field_make ( "stiffness", field_kind::FLOAT32, 24 ) );
+	doll.fields.push ( field_make ( "damping", field_kind::FLOAT32, 28 ) );
+	doll.fields.push ( field_make ( "description", field_kind::TEXT, 32 ) );
+	doll.fields.push ( field_make ( "state", field_kind::BUFFER, 40 ) );
+	doll.fields.push ( field_make ( "back", field_kind::BUFFER, 48 ) );
+	doll.fields.push ( field_make ( "reaction", field_kind::BUFFER, 56 ) );
+	doll.defaults.fill ( TYPES_RAGDOLL_3D_SIZE, 0 );
+	types_put_float ( doll.defaults, 4, 0.5f );
+	types_put_float ( doll.defaults, 8, 0.5f );
+	types_put_float ( doll.defaults, 12, 70.0f );
+	stock::bytes_copy ( doll.defaults.data ( ) + 16, &last_layer, 4 );
+	types_put_float ( doll.defaults, 20, 5.0f );
+	types_put_float ( doll.defaults, 24, 80.0f );
+	types_put_float ( doll.defaults, 28, 12.0f );
+	types_add ( registry, stock::move ( doll ), registry.ragdoll_3d, why );
+
+	type_record hit;
+
+	hit.name = stock::text ( "hit_3d" );
+	hit.role = type_role::EVENT;
+	hit.clock = type_clock::TICK;
+	hit.size = TYPES_HIT_3D_SIZE;
+	hit.align = 8;
+	hit.fields.push ( field_make ( "who", field_kind::ENTITY, 0 ) );
+	hit.fields.push ( field_make ( "point", field_kind::RECORD, 8, 1, registry.vector3 ) );
+	hit.fields.push ( field_make ( "impulse", field_kind::RECORD, 20, 1, registry.vector3 ) );
+	hit.defaults.fill ( TYPES_HIT_3D_SIZE, 0 );
+	types_add ( registry, stock::move ( hit ), registry.hit_3d, why );
+
 }
 
 void world::types_builtin_navigation ( type_registry& registry ) {

@@ -953,6 +953,33 @@ namespace lathe {
 
 	};
 
+	struct ragdoll_3d {
+
+		bool active = false;
+		bool ragdolled = false;
+		bool spare [ 2 ] = { };
+		float recover = 0.5f;
+		float faded = 0.5f;
+		float mass = 70.0f;
+		uint32_t layer = 31;
+		float react = 5.0f;
+		float stiffness = 80.0f;
+		float damping = 12.0f;
+		text description;
+		buffer < uint8_t > state;
+		buffer < uint8_t > back;
+		buffer < uint8_t > reaction;
+
+	};
+
+	struct hit_3d {
+
+		entity who;
+		vector3 point;
+		vector3 impulse;
+
+	};
+
 	struct net_entity {
 
 		uint32_t id = 0;

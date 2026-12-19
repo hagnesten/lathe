@@ -424,7 +424,8 @@ void tests::figure_humanoid ( stock::list < uint8_t >& file ) {
 
 		}
 
-		figure_box ( center, small ? 0.012f : 0.04f, static_cast < uint8_t > ( j ), body );
+		if ( j > 0 )
+			figure_box ( center, small ? 0.012f : 0.04f, static_cast < uint8_t > ( j ), body );
 
 		const float inverse [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -body.worlds [ j ] [ 0 ], -body.worlds [ j ] [ 1 ], -body.worlds [ j ] [ 2 ], 1.0f };
 

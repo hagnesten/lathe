@@ -40,6 +40,9 @@
     <Filter Include="src\animation\skeletal\animators">
       <UniqueIdentifier>{2D440D3E-3188-7A1A-C9F7-4B456B3BCC45}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\hitboxes">
+      <UniqueIdentifier>{B6643B2B-A486-7BBE-4066-834A3A220A97}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\limbs">
       <UniqueIdentifier>{3DAF4434-031B-4AF7-ACE0-7693B90CF923}</UniqueIdentifier>
     </Filter>
@@ -51,6 +54,9 @@
     </Filter>
     <Filter Include="src\animation\skeletal\poses">
       <UniqueIdentifier>{A951A91E-DB72-1C5A-9557-E250214CD3FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skeletal\ragdolls">
+      <UniqueIdentifier>{8D69B77D-CD3E-6542-6926-AE872819E3D2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\animation\skeletal\sampling">
       <UniqueIdentifier>{82D69290-588C-2C93-D1B3-5D8F9C686A82}</UniqueIdentifier>
@@ -1261,6 +1267,9 @@
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\hitting">
+      <UniqueIdentifier>{69E8B93E-2659-13D4-4EFF-96D045F3D256}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\navigating">
       <UniqueIdentifier>{F7C5E17F-4066-476E-CB69-5CAB22F5B375}</UniqueIdentifier>
     </Filter>
@@ -1269,6 +1278,9 @@
     </Filter>
     <Filter Include="src\play\posture">
       <UniqueIdentifier>{FCBC6438-5C09-6375-C89C-4C59F2004FF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\ragdolling">
+      <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
@@ -2050,6 +2062,9 @@
     <Filter Include="src\tests\querying_tests">
       <UniqueIdentifier>{26873FD5-1B93-E54A-504E-BD7D39633A33}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ragdoll_tests">
+      <UniqueIdentifier>{43C31AA0-ED0D-C887-6F7D-F482B930960B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
@@ -2601,6 +2616,9 @@
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp">
       <Filter>src\animation\skeletal\animators</Filter>
     </ClCompile>
+    <ClCompile Include="src\animation\skeletal\hitboxes\hitboxes.cpp">
+      <Filter>src\animation\skeletal\hitboxes</Filter>
+    </ClCompile>
     <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp">
       <Filter>src\animation\skeletal\limbs</Filter>
     </ClCompile>
@@ -2612,6 +2630,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\poses\poses.cpp">
       <Filter>src\animation\skeletal\poses</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\ragdolls\ragdolls.cpp">
+      <Filter>src\animation\skeletal\ragdolls</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp">
       <Filter>src\animation\skeletal\sampling</Filter>
@@ -3555,6 +3576,9 @@
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\hitting\hitting.cpp">
+      <Filter>src\play\hitting</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\navigating\navigating.cpp">
       <Filter>src\play\navigating</Filter>
     </ClCompile>
@@ -3563,6 +3587,9 @@
     </ClCompile>
     <ClCompile Include="src\play\posture\posture.cpp">
       <Filter>src\play\posture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
+      <Filter>src\play\ragdolling</Filter>
     </ClCompile>
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
@@ -4236,6 +4263,9 @@
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp">
       <Filter>src\tests\querying_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ragdoll_tests\ragdoll_tests.cpp">
+      <Filter>src\tests\ragdoll_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
     </ClCompile>
@@ -4769,6 +4799,9 @@
     <ClInclude Include="src\animation\skeletal\animators\animators.h">
       <Filter>src\animation\skeletal\animators</Filter>
     </ClInclude>
+    <ClInclude Include="src\animation\skeletal\hitboxes\hitboxes.h">
+      <Filter>src\animation\skeletal\hitboxes</Filter>
+    </ClInclude>
     <ClInclude Include="src\animation\skeletal\limbs\limbs.h">
       <Filter>src\animation\skeletal\limbs</Filter>
     </ClInclude>
@@ -4780,6 +4813,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\poses\poses.h">
       <Filter>src\animation\skeletal\poses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\ragdolls\ragdolls.h">
+      <Filter>src\animation\skeletal\ragdolls</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h">
       <Filter>src\animation\skeletal\sampling</Filter>
@@ -5801,6 +5837,9 @@
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\hitting\hitting.h">
+      <Filter>src\play\hitting</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\navigating\navigating.h">
       <Filter>src\play\navigating</Filter>
     </ClInclude>
@@ -5809,6 +5848,9 @@
     </ClInclude>
     <ClInclude Include="src\play\posture\posture.h">
       <Filter>src\play\posture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\ragdolling\ragdolling.h">
+      <Filter>src\play\ragdolling</Filter>
     </ClInclude>
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
@@ -6520,6 +6562,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\querying_tests\querying_tests.h">
       <Filter>src\tests\querying_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\ragdoll_tests\ragdoll_tests.h">
+      <Filter>src\tests\ragdoll_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
