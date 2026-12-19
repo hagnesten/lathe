@@ -116,19 +116,16 @@ void workshop::views_gradient_draw ( void* given, graphics::canvas& paint, float
 
 }
 
-int32_t workshop::views_gradient_bar ( shell& made, const char* key, world::ramp& edited ) {
+int32_t workshop::views_gradient_shown ( shell& made, const world::ramp& shown, int32_t selected ) {
 
 	gui::context& ui = made.ui;
 	ramp_editing& state = made.ramping;
-	stock::text whose = views_inspector_picking ( made, key );
-	bool mine = state.key == whose;
-	bool started = ui.pointer.down && !ui.was_down;
 	ramp_seen& seen = state.seen [ state.seen_count < RAMPING_SEEN ? state.seen_count++ : RAMPING_SEEN - 1 ];
 	const float* edge = gui::style_color ( made.look, gui::tone::BORDER );
 	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
 
-	seen.shown = edited;
-	seen.selected = mine ? state.selected : -1;
+	seen.shown = shown;
+	seen.selected = selected;
 
 	for ( int32_t i = 0; i < 4; i++ ) {
 
@@ -141,6 +138,18 @@ int32_t workshop::views_gradient_bar ( shell& made, const char* key, world::ramp
 
 	ui.nodes [ bar ].want_height = GRADIENT_BAR;
 
+	return bar;
+
+}
+
+int32_t workshop::views_gradient_bar ( shell& made, const char* key, world::ramp& edited ) {
+
+	gui::context& ui = made.ui;
+	ramp_editing& state = made.ramping;
+	stock::text whose = views_inspector_picking ( made, key );
+	bool mine = state.key == whose;
+	bool started = ui.pointer.down && !ui.was_down;
+	int32_t bar = views_gradient_shown ( made, edited, mine ? state.selected : -1 );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
 
 	if ( !before || before->width <= GRADIENT_PIN * 2.0f )

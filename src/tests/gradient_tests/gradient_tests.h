@@ -17,6 +17,8 @@ namespace tests {
 
 	void gradient_is_edited_in_the_inspector ( check& report );
 
+	void gradient_shows_while_playing ( check& report );
+
 	const gui::node* gradient_bar ( const workshop::shell& made );
 
 	void gradient_press ( workshop::shell& made, float across, float to );

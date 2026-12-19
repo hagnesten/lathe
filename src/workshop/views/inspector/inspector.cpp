@@ -194,7 +194,38 @@ void workshop::views_inspector ( shell& made ) {
 
 				gui::grow ( ui, gui::label ( ui, views_field_buffer ( in, field, cell + field.offset ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
 
+			} else if ( made.play.playing && style == INSPECTOR_GRADIENT ) {
+
+				world::ramp played;
+
+				world::ramp_read ( cell + field.offset, played );
+				views_gradient_shown ( made, played, -1 );
+
 			} else if ( made.play.playing ) {
+
+				if ( style == INSPECTOR_NAMED ) {
+
+					int64_t value = -1;
+
+					stock::scan_number ( shown.get ( ), shown.size ( ), value );
+
+					if ( value >= 0 && value < field.names.count ( ) )
+						shown = naming_label ( field.names [ static_cast < int32_t > ( value ) ].get ( ) );
+
+				}
+
+				if ( field.color && style == INSPECTOR_NUMBERS && parts.count ( ) == 4 ) {
+
+					double values [ 4 ] = { };
+
+					for ( int32_t i = 0; i < 4; i++ )
+						gui::number_read ( parts [ i ], values [ i ] );
+
+					float shade [ 4 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ), static_cast < float > ( values [ 3 ] ) };
+
+					gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
+
+				}
 
 				gui::grow ( ui, gui::label ( ui, shown.get ( ) ), 1.0f );
 

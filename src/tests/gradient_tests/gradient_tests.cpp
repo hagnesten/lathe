@@ -222,11 +222,52 @@ void tests::gradient_is_edited_in_the_inspector ( check& report ) {
 
 }
 
+void tests::gradient_shows_while_playing ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::list < code::module_entry > none;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.modules = &none;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "particles_3d" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	workshop::shell_act ( made, "play_start" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	int32_t swatches = 0;
+
+	for ( const gui::node& node : made.ui.nodes )
+		if ( node.kind == gui::node_kind::SWATCH )
+			swatches++;
+
+	report.expect ( made.play.playing, "the game plays" );
+	report.expect ( gradient_bar ( made ) != nullptr, "while it plays, the color over life still shows as a gradient bar, not as numbers" );
+	report.expect ( swatches >= 2, "and the start and end colors show their swatches beside their numbers" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Add" ) != nullptr, "a named choice shows its name, not its number" );
+
+	workshop::shell_play ( made, false );
+
+}
+
 void tests::gradient_tests ( suite& into ) {
 
 	into.add ( "gradient_samples_between_keys", gradient_samples_between_keys );
 	into.add ( "gradient_keys_are_added_moved_and_removed", gradient_keys_are_added_moved_and_removed );
 	into.add ( "gradient_tints_particles_over_their_life", gradient_tints_particles_over_their_life );
+	into.add ( "gradient_shows_while_playing", gradient_shows_while_playing );
 	into.add ( "gradient_is_edited_in_the_inspector", gradient_is_edited_in_the_inspector );
 
 }
