@@ -9,6 +9,7 @@
 #include "gui/widgets/slider/slider.h"
 #include "code/loader/load/load.h"
 #include "play/interface/interface.h"
+#include "input/maps/maps.h"
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -160,6 +161,7 @@ bool tests::interface_bench_start ( interface_bench& bench ) {
 	bench.calls.ui_set = interface_bench_set;
 	bench.calls.ui_press = interface_bench_press;
 	bench.calls.ui_style = interface_bench_style;
+	bench.calls.ui_stack = interface_bench_stack;
 	bench.at.calls = &bench.calls;
 	bench.at.self = &bench.on;
 	bench.screen.at = &bench.at;
@@ -805,6 +807,10 @@ const char* tests::interface_sheet_text ( ) {
 		"tone accent 0.9 0.5 0.1\n"
 		"size text 18\n"
 		"size control 40\n"
+		"wrap on\n"
+		"navigate pad_move\n"
+		"repeat 0.3 0.1\n"
+		"blocks play\n"
 		"\n"
 		"class button\n"
 		"\tfill control\n"
@@ -893,6 +899,8 @@ void tests::interface_styles_read_and_refuse_with_lines ( check& report ) {
 
 	report.expect ( made.fit.reference_width == 1920.0f && made.fit.reference_height == 1080.0f && made.fit.match == 0.25f && made.fit.safe == 0.05f && made.fit.insets [ 1 ] == 10.0f && made.fit.insets [ 3 ] == 20.0f, "the screen's reference size, match, safe margin and insets" );
 	report.expect ( panel [ 0 ] == 0.1f && panel [ 3 ] == 0.9f && made.look.text == 18.0f && made.look.control_height == 40.0f, "tones and sizes" );
+	report.expect ( made.steer.wrap && made.steer.navigate == "pad_move" && made.steer.confirm == "ui_confirm" && made.steer.delay == 0.3f && made.steer.every == 0.1f && made.steer.blocks == "play", "focus settings, with the defaults kept for those not named" );
+	report.expect ( interface_refuses ( "lathe style 1\nwrap maybe\n", "line 2: wrap takes on or off" ), "wrap that is neither on nor off" );
 
 	int32_t button = gui::skin_find ( made.skins, "button" );
 	int32_t title = gui::skin_find ( made.skins, "title" );
@@ -1040,6 +1048,289 @@ void tests::interface_styles_reload_when_the_file_changes ( check& report ) {
 
 }
 
+int32_t tests::interface_bench_stack ( lathe::context* at, lathe::ui_verb verb, const char* name ) {
+
+	return gui::stage_stack ( *static_cast < gui::stage* > ( at->self ), verb, name );
+
+}
+
+void tests::interface_grid_frame ( interface_bench& bench, float x, float y, bool down ) {
+
+	const lathe::ui& screen = bench.screen;
+
+	bench.on.pointer.x = x;
+	bench.on.pointer.y = y;
+	bench.on.pointer.inside = x >= 0.0f;
+	bench.on.pointer.down = down;
+	gui::stage_begin ( bench.on, &bench.font, 1u, INTERFACE_BENCH_WIDTH, INTERFACE_BENCH_HEIGHT );
+	screen.column ( "holder" );
+	screen.size ( 300.0f, 0.0f );
+	screen.columns ( "keys", 3, 40.0f );
+
+	for ( int32_t i = 0; i < 9; i++ )
+		if ( screen.button ( "Key", i ) )
+			bench.picked = i;
+
+	screen.end ( );
+	screen.end ( );
+	gui::stage_end ( bench.on );
+
+}
+
+void tests::interface_key ( interface_bench& bench, int32_t which ) {
+
+	gui::keyboard_state& keys = bench.on.keys;
+
+	keys = gui::keyboard_state ( );
+	keys.left = which == 0;
+	keys.right = which == 1;
+	keys.up = which == 2;
+	keys.down = which == 3;
+	keys.tab = which == 4 || which == 5;
+	keys.chord = stock::text ( which == 5 ? "Shift+Tab" : "" );
+	keys.enter = which == 6;
+	keys.escape = which == 7;
+
+}
+
+int32_t tests::interface_navigated ( const gui::stage& on ) {
+
+	int32_t count = 0;
+
+	for ( const gui::node& one : on.ui.nodes ) {
+
+		if ( one.kind != gui::node_kind::BUTTON )
+			continue;
+
+		if ( one.navigated )
+			return count;
+
+		count++;
+
+	}
+
+	return -1;
+
+}
+
+void tests::interface_screen_frame ( interface_bench& bench, float x, float y, bool down ) {
+
+	const lathe::ui& screen = bench.screen;
+
+	bench.on.pointer.x = x;
+	bench.on.pointer.y = y;
+	bench.on.pointer.inside = x >= 0.0f;
+	bench.on.pointer.down = down;
+	gui::stage_begin ( bench.on, &bench.font, 1u, INTERFACE_BENCH_WIDTH, INTERFACE_BENCH_HEIGHT );
+
+	if ( screen.button ( "Map" ) )
+		bench.clicks++;
+
+	if ( screen.screen ( "pause" ) ) {
+
+		screen.column ( "pause menu" );
+		screen.anchor ( lathe::ui_anchor::CENTER );
+
+		if ( screen.button ( "Resume" ) )
+			bench.picked = 1;
+
+		if ( screen.button ( "Options" ) )
+			bench.picked = 2;
+
+		screen.end ( );
+		screen.end ( );
+
+	}
+
+	gui::stage_end ( bench.on );
+
+}
+
+void tests::interface_focus_moves_through_a_grid_by_keys ( check& report ) {
+
+	interface_bench bench;
+	const int32_t keys [ 11 ] = { 1, 1, 3, 0, 0, 0, 2, 2, 4, 5, 6 };
+	int32_t seen [ 11 ] = { };
+
+	if ( !report.expect ( interface_bench_start ( bench ), "the pixel font opens" ) )
+		return;
+
+	interface_grid_frame ( bench, -1.0f, -1.0f, false );
+	report.same ( interface_navigated ( bench.on ), -1, "nothing shows focus before a key is pressed" );
+
+	for ( int32_t i = 0; i < 11; i++ ) {
+
+		bench.on.styled.steer.wrap = i >= 5;
+		interface_key ( bench, keys [ i ] );
+		interface_grid_frame ( bench, -1.0f, -1.0f, false );
+		seen [ i ] = interface_navigated ( bench.on );
+
+	}
+
+	report.expect ( seen [ 0 ] == 0, "the first key shows focus on the first button without moving it" );
+	report.expect ( seen [ 1 ] == 1 && seen [ 2 ] == 4 && seen [ 3 ] == 3, "the arrows move it to the next button in their direction" );
+	report.expect ( seen [ 4 ] == 3, "at an edge it stops when wrapping is off" );
+	report.expect ( seen [ 5 ] == 5 && seen [ 6 ] == 2 && seen [ 7 ] == 8, "and wraps to the far side of its row or column when it is on" );
+	report.expect ( seen [ 8 ] == 0 && seen [ 9 ] == 8, "Tab and Shift+Tab go through the buttons in order, wrapping too" );
+	report.expect ( seen [ 10 ] == 8 && bench.picked == 8, "Enter clicks the focused button" );
+
+	const gui::node* first = interface_find ( bench.on, gui::node_kind::BUTTON, "Key" );
+
+	if ( !report.expect ( first != nullptr, "the grid has its buttons" ) )
+		return;
+
+	float x = first->x + first->width * 0.5f;
+	float y = first->y + first->height * 0.5f;
+
+	interface_grid_frame ( bench, x, y, false );
+	interface_grid_frame ( bench, x, y, false );
+	first = interface_find ( bench.on, gui::node_kind::BUTTON, "Key" );
+	report.expect ( interface_navigated ( bench.on ) == -1 && !bench.on.steering && first && first->hovered, "moving the mouse hands over to the pointer: focus hides and hover comes back" );
+
+}
+
+void tests::interface_focus_follows_the_pad_and_hands_over ( check& report ) {
+
+	interface_bench bench;
+	input::action_map map;
+	input::action_player player;
+	input::device_frame frame;
+	stock::text why;
+	const char* text = "lathe actions 1\naction ui_move stick\naction ui_confirm button\naction ui_back button\nbind ui_move buttons dpad_left dpad_right dpad_up dpad_down\nbind ui_confirm pad south\nbind ui_back pad east\n";
+	const double moments [ 6 ] = { 1.0, 1.2, 1.41, 1.45, 1.54, 1.6 };
+	const int32_t wanted [ 6 ] = { 0, 0, 1, 1, 2, 2 };
+	bool followed = true;
+
+	if ( !report.expect ( interface_bench_start ( bench ) && input::maps_read ( text, stock::length ( text ), map, why ), why.empty ( ) ? "the font opens and the action file reads" : why.get ( ) ) )
+		return;
+
+	input::actions_start ( map, player );
+	frame.connected [ 0 ] = true;
+	interface_grid_frame ( bench, -1.0f, -1.0f, false );
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		frame.pads [ 0 ].buttons = i < 5 ? os::pad_bit ( os::pad_button::DPAD_RIGHT ) : 0u;
+		play::interface_steer ( bench.on, map, player, frame, moments [ i ] );
+		interface_grid_frame ( bench, -1.0f, -1.0f, false );
+		followed = followed && interface_navigated ( bench.on ) == wanted [ i ];
+
+	}
+
+	report.expect ( followed, "the d-pad shows focus, then a held direction repeats after its delay and at its rate" );
+
+	frame.pads [ 0 ].buttons = os::pad_bit ( os::pad_button::SOUTH );
+	play::interface_steer ( bench.on, map, player, frame, 1.7 );
+	interface_grid_frame ( bench, -1.0f, -1.0f, false );
+
+	int32_t first = bench.picked;
+
+	bench.picked = -1;
+	play::interface_steer ( bench.on, map, player, frame, 1.8 );
+	interface_grid_frame ( bench, -1.0f, -1.0f, false );
+	report.expect ( first == 2 && bench.picked == -1, "the confirm action clicks the focused button once, not while it is held" );
+
+	const gui::node* key = interface_find ( bench.on, gui::node_kind::BUTTON, "Key" );
+
+	if ( !report.expect ( key != nullptr, "the grid has its buttons" ) )
+		return;
+
+	interface_grid_frame ( bench, key->x + 5.0f, key->y + 5.0f, false );
+	report.expect ( !bench.on.steering && interface_navigated ( bench.on ) == -1, "the mouse moving takes over from the pad" );
+
+	frame.pads [ 0 ].buttons = os::pad_bit ( os::pad_button::DPAD_DOWN );
+	play::interface_steer ( bench.on, map, player, frame, 2.0 );
+	interface_grid_frame ( bench, key->x + 5.0f, key->y + 5.0f, false );
+	report.same ( interface_navigated ( bench.on ), 2, "and the pad takes it back where focus was, showing it before moving it" );
+
+}
+
+void tests::interface_screens_stack_and_take_input ( check& report ) {
+
+	interface_bench bench;
+
+	if ( !report.expect ( interface_bench_start ( bench ), "the pixel font opens" ) )
+		return;
+
+	interface_screen_frame ( bench, -1.0f, -1.0f, false );
+
+	const gui::node* map = interface_find ( bench.on, gui::node_kind::BUTTON, "Map" );
+
+	if ( !report.expect ( map && !interface_find ( bench.on, gui::node_kind::BUTTON, "Resume" ), "the heads-up display shows and the closed screen does not" ) )
+		return;
+
+	float map_x = map->x + map->width * 0.5f;
+	float map_y = map->y + map->height * 0.5f;
+
+	interface_screen_frame ( bench, map_x, map_y, false );
+	interface_screen_frame ( bench, map_x, map_y, true );
+	interface_screen_frame ( bench, map_x, map_y, false );
+	report.same ( bench.clicks, 1, "the map button clicks while no screen is open" );
+
+	bench.screen.push ( "pause" );
+	report.expect ( bench.screen.top ( "pause" ) && bench.screen.depth ( ) == 1, "pushing a screen puts it on top" );
+	interface_screen_frame ( bench, -1.0f, -1.0f, false );
+
+	const gui::node* resume = interface_find ( bench.on, gui::node_kind::BUTTON, "Resume" );
+
+	if ( !report.expect ( resume != nullptr, "the open screen shows its buttons" ) )
+		return;
+
+	float resume_x = resume->x + resume->width * 0.5f;
+	float resume_y = resume->y + resume->height * 0.5f;
+
+	interface_screen_frame ( bench, map_x, map_y, false );
+	interface_screen_frame ( bench, map_x, map_y, true );
+	interface_screen_frame ( bench, map_x, map_y, false );
+	report.same ( bench.clicks, 1, "the heads-up display under the screen takes no clicks" );
+
+	interface_screen_frame ( bench, resume_x, resume_y, false );
+	interface_screen_frame ( bench, resume_x, resume_y, true );
+	interface_screen_frame ( bench, resume_x, resume_y, false );
+	report.same ( bench.picked, 1, "the screen on top does" );
+
+	int32_t steps [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		interface_key ( bench, 4 );
+		interface_screen_frame ( bench, resume_x, resume_y, false );
+		steps [ i ] = interface_navigated ( bench.on );
+
+	}
+
+	report.expect ( steps [ 0 ] == 1 && steps [ 1 ] == 2 && steps [ 2 ] == 2, "Tab stays among the screen's own buttons" );
+
+	interface_key ( bench, 7 );
+	interface_screen_frame ( bench, resume_x, resume_y, false );
+	report.expect ( bench.on.backed && bench.screen.depth ( ) == 0 && !interface_find ( bench.on, gui::node_kind::BUTTON, "Resume" ), "Escape is back: it closes the screen" );
+
+	interface_screen_frame ( bench, map_x, map_y, false );
+	interface_screen_frame ( bench, map_x, map_y, true );
+	interface_screen_frame ( bench, map_x, map_y, false );
+	report.same ( bench.clicks, 2, "and the heads-up display takes clicks again" );
+
+	interface_menu menu;
+
+	if ( !interface_menu_start ( menu, report ) )
+		return;
+
+	int32_t game = input::actions_context_find ( menu.play.controls, "game" );
+
+	if ( !report.expect ( game >= 0, "the action file's actions sit in the game context" ) )
+		return;
+
+	gui::stage_stack ( menu.play.stage, lathe::ui_verb::PUSH, "pause" );
+	play::play_tick ( menu.play, nullptr );
+
+	bool blocked = !menu.play.player.contexts_on [ game ];
+
+	gui::stage_stack ( menu.play.stage, lathe::ui_verb::POP, nullptr );
+	play::play_tick ( menu.play, nullptr );
+	report.expect ( blocked && menu.play.player.contexts_on [ game ], "while a screen is open the game's own actions are off, and they come back when it closes" );
+
+}
+
 void tests::interface_tests ( suite& into ) {
 
 	into.add ( "interface_stage_builds_every_widget", interface_stage_builds_every_widget );
@@ -1054,5 +1345,8 @@ void tests::interface_tests ( suite& into ) {
 	into.add ( "interface_styles_read_and_refuse_with_lines", interface_styles_read_and_refuse_with_lines );
 	into.add ( "interface_styles_dress_widgets_and_states", interface_styles_dress_widgets_and_states );
 	into.add ( "interface_styles_reload_when_the_file_changes", interface_styles_reload_when_the_file_changes );
+	into.add ( "interface_focus_moves_through_a_grid_by_keys", interface_focus_moves_through_a_grid_by_keys );
+	into.add ( "interface_focus_follows_the_pad_and_hands_over", interface_focus_follows_the_pad_and_hands_over );
+	into.add ( "interface_screens_stack_and_take_input", interface_screens_stack_and_take_input );
 
 }

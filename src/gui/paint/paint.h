@@ -8,6 +8,7 @@
 #define PAINT_DOTS "..."
 #define PAINT_MARK 2.0f
 #define PAINT_ARROW 10.0f
+#define PAINT_RING 2.0f
 
 namespace gui {
 
@@ -22,6 +23,8 @@ namespace gui {
 	void paint_words_in ( const context& ui, const node& one, const stock::text& words, const float* ink, graphics::canvas& paint, bool centered );
 
 	bool paint_skinned ( const context& ui, const node& one, graphics::canvas& paint );
+
+	bool paint_focus_skinned ( const context& ui, const node& one );
 
 	void paint_box ( const node& one, float radius, const skin_mix& mixed, graphics::canvas& paint );
 

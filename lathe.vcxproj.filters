@@ -550,6 +550,9 @@
     <Filter Include="src\gui\game">
       <UniqueIdentifier>{B4B17427-05CE-20FB-A2F5-B4630F2F6330}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\focus">
+      <UniqueIdentifier>{1615DE9A-7407-4070-9B80-F7A571C682E1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\sheet">
       <UniqueIdentifier>{B9C42406-2448-20BB-12B0-5B43F22F3337}</UniqueIdentifier>
     </Filter>
@@ -3171,6 +3174,9 @@
     <ClCompile Include="src\gui\audit\audit.cpp">
       <Filter>src\gui\audit</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\focus\focus.cpp">
+      <Filter>src\gui\game\focus</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\sheet\sheet.cpp">
       <Filter>src\gui\game\sheet</Filter>
     </ClCompile>
@@ -5506,6 +5512,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\audit\audit.h">
       <Filter>src\gui\audit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\game\focus\focus.h">
+      <Filter>src\gui\game\focus</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\game\sheet\sheet.h">
       <Filter>src\gui\game\sheet</Filter>

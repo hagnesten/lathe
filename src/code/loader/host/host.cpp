@@ -47,6 +47,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_set = module_ui_set;
 	host.calls.ui_press = module_ui_press;
 	host.calls.ui_style = module_ui_style;
+	host.calls.ui_stack = module_ui_stack;
 
 }
 
@@ -526,6 +527,14 @@ bool code::module_ui_style ( lathe::context* at, const char* name ) {
 	module_output* output = module_output_of ( at );
 
 	return name && output && output->ui_style && output->ui_style ( output->stage, name );
+
+}
+
+int32_t code::module_ui_stack ( lathe::context* at, lathe::ui_verb verb, const char* name ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->ui_stack ? output->ui_stack ( output->stage, verb, name ) : 0;
 
 }
 

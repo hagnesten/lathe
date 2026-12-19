@@ -15,8 +15,19 @@
 #define STAGE_CHECK_SHARE 0.625f
 #define STAGE_OPEN_LEAST 2
 #define STAGE_FACE_FIRST 16u
+#define STAGE_SCREENS_MOST 16
 
 namespace gui {
+
+	struct stage_steer {
+
+		int32_t dx = 0;
+		int32_t dy = 0;
+		int32_t order = 0;
+		bool confirm = false;
+		bool back = false;
+
+	};
 
 	struct stage_font {
 
@@ -54,6 +65,18 @@ namespace gui {
 		bool disabled = false;
 		int32_t last = NODES_NONE;
 		stock::list < stock::text > pressed;
+		stage_steer steer;
+		uint64_t steered = 0;
+		bool steering = false;
+		bool backed = false;
+		float pointer_was [ 2 ] = { -1.0f, -1.0f };
+		bool down_was = false;
+		stock::list < stock::text > screens;
+		stock::list < uint64_t > steered_below;
+		int32_t top_at = NODES_NONE;
+		int32_t repeat_dx = 0;
+		int32_t repeat_dy = 0;
+		double repeat_at = 0.0;
 
 	};
 
@@ -100,5 +123,21 @@ namespace gui {
 	bool stage_output_press ( void* given, const char* action );
 
 	bool stage_output_style ( void* given, const char* name );
+
+	void stage_navigate ( stage& on );
+
+	bool stage_live ( const stage& on );
+
+	bool stage_steers ( lathe::ui_kind kind );
+
+	void stage_steered ( stage& on, const lathe::ui_item& item, int32_t at, bool& clicked, lathe::ui_result& out );
+
+	bool stage_screen_open ( const stage& on, const char* name );
+
+	void stage_pop ( stage& on );
+
+	int32_t stage_stack ( stage& on, lathe::ui_verb verb, const char* name );
+
+	int32_t stage_output_stack ( void* given, lathe::ui_verb verb, const char* name );
 
 }

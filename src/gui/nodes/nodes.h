@@ -226,6 +226,8 @@ namespace gui {
 		const fonts::face* font = nullptr;
 		uint32_t face = 0;
 		bool disabled = false;
+		bool steerable = false;
+		bool navigated = false;
 
 	};
 

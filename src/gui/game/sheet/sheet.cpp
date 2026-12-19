@@ -197,6 +197,14 @@ bool gui::sheet_line ( const stock::lines_document& document, int32_t line, shee
 
 	}
 
+	bool known = false;
+
+	if ( !sheet_steer_line ( document, line, out.steer, known, problem ) )
+		return false;
+
+	if ( known )
+		return true;
+
 	if ( stock::equal ( first, "class" ) ) {
 
 		const char* name = sheet_word ( document, line, 1 );
@@ -337,6 +345,88 @@ bool gui::sheet_class_line ( const stock::lines_document& document, int32_t line
 	problem = stock::text ( stock::writer ( ).add ( first ).add ( " is not a class setting; a class takes fill, ink, outline, accent, radius, padding, text, width, height, gap and font, and hover, pressed, focused or disabled before a color" ).get ( ) );
 
 	return false;
+
+}
+
+bool gui::sheet_steer_line ( const stock::lines_document& document, int32_t line, sheet_steer& out, bool& known, stock::text& problem ) {
+
+	const char* first = sheet_word ( document, line, 0 );
+	int32_t count = stock::lines_tokens ( document, line );
+	const char* names [ 4 ] = { "navigate", "confirm", "back", "blocks" };
+	stock::text* places [ 4 ] = { &out.navigate, &out.confirm, &out.back, &out.blocks };
+
+	known = true;
+
+	if ( stock::equal ( first, "wrap" ) ) {
+
+		if ( count != 2 || ( !stock::lines_word_is ( document, line, 1, "on" ) && !stock::lines_word_is ( document, line, 1, "off" ) ) ) {
+
+			problem = stock::text ( "wrap takes on or off" );
+
+			return false;
+
+		}
+
+		out.wrap = stock::lines_word_is ( document, line, 1, "on" );
+
+		return true;
+
+	}
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		if ( !stock::equal ( first, names [ i ] ) )
+			continue;
+
+		const char* name = sheet_word ( document, line, 1 );
+
+		if ( !name || count != 2 ) {
+
+			problem = stock::text ( stock::writer ( ).add ( first ).add ( i == 3 ? " takes the name of an action context" : " takes the name of an action" ).get ( ) );
+
+			return false;
+
+		}
+
+		*places [ i ] = stock::text ( name );
+
+		return true;
+
+	}
+
+	if ( stock::equal ( first, "push" ) || stock::equal ( first, "step" ) ) {
+
+		bool push = stock::equal ( first, "push" );
+
+		if ( count != 2 ) {
+
+			problem = stock::text ( stock::writer ( ).add ( first ).add ( " takes one number" ).get ( ) );
+
+			return false;
+
+		}
+
+		return sheet_number ( document, line, 1, push ? 0.05f : 0.001f, 1.0f, push ? out.push : out.step, problem );
+
+	}
+
+	if ( stock::equal ( first, "repeat" ) ) {
+
+		if ( count != 3 ) {
+
+			problem = stock::text ( "repeat takes the seconds before a held direction repeats and the seconds between repeats" );
+
+			return false;
+
+		}
+
+		return sheet_number ( document, line, 1, 0.0f, 5.0f, out.delay, problem ) && sheet_number ( document, line, 2, 0.01f, 5.0f, out.every, problem );
+
+	}
+
+	known = false;
+
+	return true;
 
 }
 

@@ -180,6 +180,7 @@ SOURCES = \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/gui/audit/audit.cpp \
+	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
 	src/gui/input/input.cpp \
@@ -986,6 +987,7 @@ HEADERS = \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/gui/audit/audit.h \
+	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
 	src/gui/input/input.h \

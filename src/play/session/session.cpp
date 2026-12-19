@@ -106,8 +106,12 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	}
 
-	if ( state.controlled )
+	if ( state.controlled ) {
+
 		input::actions_start ( state.controls, state.player );
+		input::actions_start ( state.controls, state.steering );
+
+	}
 
 	return true;
 
@@ -123,6 +127,7 @@ bool play::play_controls ( play_state& state, const char* text, int32_t size, st
 	state.controls = stock::move ( read );
 	state.controlled = true;
 	input::actions_start ( state.controls, state.player );
+	input::actions_start ( state.controls, state.steering );
 
 	return true;
 
@@ -143,6 +148,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 		input::device_frame idle;
 
+		input::actions_context ( state.controls, state.player, state.stage.styled.steer.blocks.get ( ), state.stage.screens.empty ( ) );
 		input::actions_sample ( state.controls, state.player, now ? *now : idle );
 		play_apply_presses ( state );
 		play_apply_holds ( state );

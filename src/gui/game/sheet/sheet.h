@@ -27,6 +27,20 @@ namespace gui {
 
 	};
 
+	struct sheet_steer {
+
+		bool wrap = false;
+		stock::text navigate = stock::text ( "ui_move" );
+		stock::text confirm = stock::text ( "ui_confirm" );
+		stock::text back = stock::text ( "ui_back" );
+		stock::text blocks = stock::text ( "game" );
+		float push = 0.5f;
+		float delay = 0.4f;
+		float every = 0.12f;
+		float step = 0.1f;
+
+	};
+
 	struct sheet_font {
 
 		stock::text name;
@@ -38,6 +52,7 @@ namespace gui {
 
 		theme look = style_game ( );
 		stage_fit fit;
+		sheet_steer steer;
 		stock::list < sheet_font > fonts;
 		stock::list < skin > skins;
 
@@ -48,6 +63,8 @@ namespace gui {
 	bool sheet_line ( const stock::lines_document& document, int32_t line, sheet& out, int32_t& current, stock::text& problem );
 
 	bool sheet_class_line ( const stock::lines_document& document, int32_t line, sheet& out, skin& into, stock::text& problem );
+
+	bool sheet_steer_line ( const stock::lines_document& document, int32_t line, sheet_steer& out, bool& known, stock::text& problem );
 
 	bool sheet_color ( const stock::lines_document& document, int32_t line, int32_t from, skin_color& out, int32_t& used, stock::text& problem );
 

@@ -5,6 +5,8 @@
 #include "os/window/window_events/window_events.h"
 #include "gui/game/stage/stage.h"
 #include "gui/game/sheet/sheet.h"
+#include "input/actions/actions.h"
+#include "input/devices/devices.h"
 
 #define INTERFACE_POLL 250000000ll
 
@@ -25,5 +27,7 @@ namespace play {
 	bool interface_style_read ( gui::stage& on );
 
 	bool interface_fonts_load ( const stock::text& root, const gui::sheet& made, gui::stage_font* out, stock::text& why );
+
+	void interface_steer ( gui::stage& on, const input::action_map& map, input::action_player& player, const input::device_frame& now, double seconds );
 
 }

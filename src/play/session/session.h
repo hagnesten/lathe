@@ -52,6 +52,7 @@ namespace play {
 		stock::text problem;
 		input::action_map controls;
 		input::action_player player;
+		input::action_player steering;
 		bool controlled = false;
 		stock::list < play_hold > holds;
 		play_past past;

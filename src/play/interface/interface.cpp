@@ -72,6 +72,8 @@ void play::interface_key ( gui::stage& on, const os::event& got ) {
 	keys.escape = keys.escape || got.pressed == os::key::ESCAPE;
 	keys.left = keys.left || got.pressed == os::key::LEFT;
 	keys.right = keys.right || got.pressed == os::key::RIGHT;
+	keys.up = keys.up || got.pressed == os::key::UP;
+	keys.down = keys.down || got.pressed == os::key::DOWN;
 	keys.home = keys.home || got.pressed == os::key::HOME;
 	keys.end = keys.end || got.pressed == os::key::END;
 	keys.tab = keys.tab || got.pressed == os::key::TAB;
@@ -225,6 +227,56 @@ bool play::interface_fonts_load ( const stock::text& root, const gui::sheet& mad
 	}
 
 	return true;
+
+}
+
+void play::interface_steer ( gui::stage& on, const input::action_map& map, input::action_player& player, const input::device_frame& now, double seconds ) {
+
+	const gui::sheet_steer& settings = on.styled.steer;
+
+	input::actions_sample ( map, player, now );
+
+	const input::action_value* move = input::actions_value ( map, player, settings.navigate.get ( ) );
+	const input::action_value* confirm = input::actions_value ( map, player, settings.confirm.get ( ) );
+	const input::action_value* back = input::actions_value ( map, player, settings.back.get ( ) );
+	int32_t dx = 0;
+	int32_t dy = 0;
+
+	if ( move ) {
+
+		float across = move->x < 0.0f ? -move->x : move->x;
+		float down = move->y < 0.0f ? -move->y : move->y;
+
+		if ( across >= settings.push && across >= down )
+			dx = move->x < 0.0f ? -1 : 1;
+		else if ( down >= settings.push )
+			dy = move->y < 0.0f ? -1 : 1;
+
+	}
+
+	if ( dx != on.repeat_dx || dy != on.repeat_dy ) {
+
+		on.repeat_dx = dx;
+		on.repeat_dy = dy;
+		on.repeat_at = seconds + static_cast < double > ( settings.delay );
+
+		if ( dx != 0 || dy != 0 ) {
+
+			on.steer.dx = dx;
+			on.steer.dy = dy;
+
+		}
+
+	} else if ( ( dx != 0 || dy != 0 ) && seconds >= on.repeat_at ) {
+
+		on.repeat_at = seconds + static_cast < double > ( settings.every );
+		on.steer.dx = dx;
+		on.steer.dy = dy;
+
+	}
+
+	on.steer.confirm = on.steer.confirm || ( confirm && confirm->pressed );
+	on.steer.back = on.steer.back || ( back && back->pressed );
 
 }
 

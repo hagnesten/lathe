@@ -126,6 +126,7 @@ class title
 | `font name "path"` | A TrueType or OpenType font from the game's folder, up to 8 |
 | `tone name color` | One of the shared tones: `background`, `panel`, `raised`, `border`, `text`, `text_dim`, `accent`, `accent_text`, `control`, `control_hover`, `control_press`, `accent_soft`, `warning`, `danger` |
 | `size name number` | `text` (the text size), `control` (a control's height), `radius`, `space`, `space_small`, `space_large` |
+| `wrap`, `navigate`, `confirm`, `back`, `push`, `repeat`, `step`, `blocks` | Focus and screens ([Focus, keyboard and gamepad](#focus-keyboard-and-gamepad), [Screens](#screens)) |
 | `class name` | Starts a class; the lines after it belong to it |
 
 A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue and an alpha of 1 when left out). In a class:
@@ -145,6 +146,76 @@ Reading refuses, with its line, a sheet of another version, an unknown setting, 
 
 The editor and a shipped game look at the sheet's file four times a second and read it again when it changes, together with its fonts, so the interface restyles while the game runs. A sheet that no longer reads leaves the last good one in place; the problem, with its line, is kept on the stage (`sheet_problem`). A shipped game whose sheet does not read refuses to start and says why.
 
+## Focus, keyboard and gamepad
+
+Buttons, checks, sliders and fields take focus, so a whole interface works without a mouse:
+
+| Input | Does |
+| --- | --- |
+| Arrow keys, or the `navigate` action | Moves focus to the nearest widget in that direction, preferring the ones in line with it. At an edge focus stops, or with `wrap on` goes round to the far end of the same row or column |
+| Tab, Shift+Tab | The next or previous widget in the order the code adds them, wrapping the same way |
+| Enter, or the `confirm` action | Clicks a focused button, ticks a check, starts editing a field |
+| Left and right on a focused slider | Move it by `step` of its range instead of moving focus |
+| Escape, or the `back` action | Closes the top screen ([Screens](#screens)); `back ( )` reads true for that frame |
+
+The first press only shows focus, on the widget last focused or else the first one, so a stray press never clicks anything. The focused widget is drawn in its class's `focused` look, or with an accent ring when no class gives one. While keys or the pad steer, the mouse is kept from the widgets; moving or clicking it hands over to the pointer and the focus hides until the next press. While a field is being edited, keys go to the field: Enter commits it and Escape leaves it.
+
+The pad works through the game's action file. The style sheet names the actions, and these are the defaults:
+
+```
+navigate ui_move
+confirm ui_confirm
+back ui_back
+push 0.5
+repeat 0.4 0.12
+step 0.1
+wrap off
+```
+
+`navigate` is a stick action: the pad's stick, its d-pad as buttons, or keys. `push` is how far it must go to count, `repeat` the seconds before a held direction repeats and between repeats. These actions are read on the frame, apart from the tick's actions, so menus answer at the display's rate and replays are not changed by them. An action file for them:
+
+```
+action ui_move stick
+action ui_confirm button
+action ui_back button
+bind ui_move buttons dpad_left dpad_right dpad_up dpad_down
+bind ui_move stick left_x left_y dead 0.3 flip_y
+bind ui_confirm pad south
+bind ui_back pad east
+```
+
+## Screens
+
+Menus open over the game as a stack of screens:
+
+```
+if ( screen.button ( "Options" ) )
+	screen.push ( "options" );
+
+if ( screen.screen ( "options" ) ) {
+
+	screen.panel ( "options panel" );
+	screen.anchor ( lathe::ui_anchor::CENTER );
+
+	if ( screen.button ( "Back" ) )
+		screen.pop ( );
+
+	screen.end ( );
+	screen.end ( );
+
+}
+```
+
+| Call | Does |
+| --- | --- |
+| `push ( name )` | Opens a screen on top of the stack, from the next frame |
+| `pop ( )` | Closes the top screen; focus goes back to where it was under it |
+| `screen ( name )` | When that screen is open, adds its container over the whole safe area and returns true; close it with `end ( )` |
+| `top ( name )`, `depth ( )` | Whether that screen is on top, and how many are open |
+| `back ( )` | Whether back was pressed this frame |
+
+Only the top screen takes the pointer, keys and pad; what lies under it, other screens and the heads-up display, is drawn but inert, and focus moves only inside it. While any screen is open the action context named by `blocks` (`game` unless the style sheet says otherwise) is off, so the game's own buttons stop reaching the tick; closing the last screen turns it back on. A menu's buttons still press their actions, which reach the tick whatever context they are in.
+
 ## Clicks become input
 
 `press ( action )` presses an action from the game's action file ([input.md](input.md#the-action-file)) for the next tick, as if its key went down and came up again. Tick systems read it in the `input` resource like any other button, replays record it, and the frame never writes the world. An action pressed twice in one frame is pressed once. A game without an action file has no actions to press.
@@ -155,4 +226,4 @@ The interface is drawn over the game after its draw systems, at the size of the 
 
 ## The engine side
 
-`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the style sheet with its fonts, the pointer and keys, and the queue of pressed actions. Anchors, column grids and skins (`src/gui/skins`, a class's looks per state) are part of the shared interface system, so editor views can use them too; the editor's own dark and light themes do not use skins. `gui::sheet_read` (`src/gui/game/sheet`) reads a sheet, and `play::interface_style_load` and `interface_style_poll` (`src/play/interface`) load it with its fonts and read it again when it changes. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.
+`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the style sheet with its fonts, the pointer and keys, and the queue of pressed actions. Focus moves with `gui::focus_step` and `focus_order` (`src/gui/game/focus`) over the widgets laid out the frame before, and `play::interface_steer` reads the pad's actions on the frame side into the stage. Anchors, column grids and skins (`src/gui/skins`, a class's looks per state) are part of the shared interface system, so editor views can use them too; the editor's own dark and light themes do not use skins. `gui::sheet_read` (`src/gui/game/sheet`) reads a sheet, and `play::interface_style_load` and `interface_style_poll` (`src/play/interface`) load it with its fonts and read it again when it changes. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.

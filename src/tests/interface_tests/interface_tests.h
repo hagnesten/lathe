@@ -47,6 +47,7 @@ namespace tests {
 		int32_t checks = 0;
 		int32_t slides = 0;
 		int32_t typed = 0;
+		int32_t picked = -1;
 
 	};
 
@@ -115,6 +116,22 @@ namespace tests {
 	void interface_styles_dress_widgets_and_states ( check& report );
 
 	void interface_styles_reload_when_the_file_changes ( check& report );
+
+	int32_t interface_bench_stack ( lathe::context* at, lathe::ui_verb verb, const char* name );
+
+	void interface_grid_frame ( interface_bench& bench, float x, float y, bool down );
+
+	void interface_key ( interface_bench& bench, int32_t which );
+
+	int32_t interface_navigated ( const gui::stage& on );
+
+	void interface_screen_frame ( interface_bench& bench, float x, float y, bool down );
+
+	void interface_focus_moves_through_a_grid_by_keys ( check& report );
+
+	void interface_focus_follows_the_pad_and_hands_over ( check& report );
+
+	void interface_screens_stack_and_take_input ( check& report );
 
 	void interface_stage_builds_every_widget ( check& report );
 

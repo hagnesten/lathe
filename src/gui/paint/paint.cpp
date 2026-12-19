@@ -27,6 +27,9 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 	if ( !paint_skinned ( ui, one, paint ) )
 		paint_self ( ui, one, paint );
 
+	if ( one.navigated && !paint_focus_skinned ( ui, one ) )
+		graphics::canvas_frame ( paint, one.x - PAINT_RING, one.y - PAINT_RING, one.width + PAINT_RING * 2.0f, one.height + PAINT_RING * 2.0f, look.radius + PAINT_RING, PAINT_RING, style_color ( look, tone::ACCENT ) );
+
 	if ( one.scrolls )
 		graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
 
@@ -341,7 +344,7 @@ bool gui::paint_skinned ( const context& ui, const node& one, graphics::canvas& 
 
 	skin_mix mixed;
 
-	skin_blend ( *ui.look, ( *ui.skins ) [ one.skin ], one.focused, one.disabled, paint_ease ( one.glow ), paint_ease ( one.press_glow ), mixed );
+	skin_blend ( *ui.look, ( *ui.skins ) [ one.skin ], one.focused || one.navigated, one.disabled, paint_ease ( one.glow ), paint_ease ( one.press_glow ), mixed );
 	mixed.line = mixed.line > 0.0f ? stock::max ( 1.0f, stock::round ( mixed.line * ui.skin_scale ) ) : 0.0f;
 
 	const float* ink = mixed.colors [ SKINS_INK ];
@@ -446,6 +449,21 @@ bool gui::paint_skinned ( const context& ui, const node& one, graphics::canvas& 
 	}
 
 	return false;
+
+}
+
+bool gui::paint_focus_skinned ( const context& ui, const node& one ) {
+
+	if ( one.skin < 0 || !ui.skins || one.skin >= ui.skins->count ( ) )
+		return false;
+
+	const skin_state& focused = ( *ui.skins ) [ one.skin ].states [ SKINS_FOCUSED ];
+	bool any = focused.lined;
+
+	for ( int32_t c = 0; c < SKINS_COLORS; c++ )
+		any = any || focused.colors [ c ].set;
+
+	return any;
 
 }
 

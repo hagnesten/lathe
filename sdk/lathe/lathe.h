@@ -1122,7 +1122,18 @@ namespace lathe {
 		SLIDER,
 		FIELD,
 		PICTURE,
-		PROGRESS
+		PROGRESS,
+		SCREEN
+
+	};
+
+	enum class ui_verb : int32_t {
+
+		PUSH,
+		POP,
+		TOP,
+		BACK,
+		DEPTH
 
 	};
 
@@ -1293,6 +1304,7 @@ namespace lathe {
 		void ( *ui_set ) ( context* at, ui_property what, const float* values, int32_t count ) = nullptr;
 		bool ( *ui_press ) ( context* at, const char* action ) = nullptr;
 		bool ( *ui_style ) ( context* at, const char* name ) = nullptr;
+		int32_t ( *ui_stack ) ( context* at, ui_verb verb, const char* name ) = nullptr;
 
 	};
 
@@ -1976,6 +1988,54 @@ namespace lathe {
 		bool style ( const char* name ) const {
 
 			return at->calls->ui_style && at->calls->ui_style ( at, name );
+
+		}
+
+		bool screen ( const char* name, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::SCREEN;
+			made.key = name;
+			made.index = index;
+
+			return add ( made );
+
+		}
+
+		int32_t stack ( ui_verb verb, const char* name = nullptr ) const {
+
+			return at->calls->ui_stack ? at->calls->ui_stack ( at, verb, name ) : 0;
+
+		}
+
+		void push ( const char* name ) const {
+
+			stack ( ui_verb::PUSH, name );
+
+		}
+
+		void pop ( ) const {
+
+			stack ( ui_verb::POP );
+
+		}
+
+		bool top ( const char* name ) const {
+
+			return stack ( ui_verb::TOP, name ) != 0;
+
+		}
+
+		bool back ( ) const {
+
+			return stack ( ui_verb::BACK ) != 0;
+
+		}
+
+		int32_t depth ( ) const {
+
+			return stack ( ui_verb::DEPTH );
 
 		}
 

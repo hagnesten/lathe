@@ -209,6 +209,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		int64_t interval = play::timing_interval ( state.play.time );
 
 		input::devices_sample ( shown, pads_on ? &pads : nullptr, held );
+
+		if ( state.play.controlled )
+			play::interface_steer ( state.play.stage, state.play.controls, state.play.steering, held, static_cast < double > ( now - began ) / 1e9 );
 		waiting += now - previous;
 		previous = now;
 

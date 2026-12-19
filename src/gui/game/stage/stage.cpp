@@ -9,6 +9,7 @@
 #include "gui/widgets/progress/progress.h"
 #include "gui/paint/paint.h"
 #include "gui/layout/layout.h"
+#include "gui/game/focus/focus.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
 
@@ -80,6 +81,8 @@ void gui::stage_use_sheet ( stage& on, sheet& from ) {
 
 void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height ) {
 
+	stage_navigate ( on );
+	on.top_at = NODES_NONE;
 	on.scale = stage_scale ( on.fit, width, height );
 	on.scaled = stage_scaled ( on.look, on.scale );
 	stage_safe ( on.fit, width, height, on.safe_box );
@@ -100,6 +103,10 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	safe.want_width = on.safe_box [ 2 ];
 	safe.want_height = on.safe_box [ 3 ];
 	nodes_push ( on.ui, on.safe_at );
+
+	if ( on.steering )
+		on.ui.pointer.inside = false;
+
 	on.pointer.wheel = 0.0f;
 	on.pointer.twice = false;
 	on.pointer.middle = false;
@@ -116,6 +123,7 @@ void gui::stage_end ( stage& on ) {
 	nodes_end ( on.ui );
 	on.building = false;
 	on.disabled = false;
+	on.steer = stage_steer ( );
 	on.last = NODES_NONE;
 	on.ui.keys = keyboard_state ( );
 
@@ -156,10 +164,31 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	}
 
-	if ( on.disabled )
+	bool live = stage_live ( on );
+
+	if ( on.disabled || !live )
 		ui.pointer.inside = false;
 
-	if ( item.kind == lathe::ui_kind::PANEL ) {
+	if ( item.kind == lathe::ui_kind::SCREEN ) {
+
+		if ( !stage_screen_open ( on, key ) ) {
+
+			ui.pointer.inside = inside;
+
+			return false;
+
+		}
+
+		at = column ( ui, key, look.space, 0.0f, item.index );
+		ui.nodes [ at ].anchored = true;
+		ui.nodes [ at ].stretch_x = true;
+		ui.nodes [ at ].stretch_y = true;
+		out.value = 1.0f;
+
+		if ( on.screens.back ( ) == key )
+			on.top_at = at;
+
+	} else if ( item.kind == lathe::ui_kind::PANEL ) {
 
 		at = panel ( ui, key, tone::PANEL, look.space, look.space_large, item.index );
 
@@ -267,6 +296,19 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	}
 
+	if ( live && !on.disabled && stage_steers ( item.kind ) ) {
+
+		ui.nodes [ at ].steerable = true;
+
+		if ( on.steering && ui.nodes [ at ].id == on.steered ) {
+
+			ui.nodes [ at ].navigated = true;
+			stage_steered ( on, item, at, clicked, out );
+
+		}
+
+	}
+
 	const node& one = ui.nodes [ at ];
 
 	out.clicked = clicked;
@@ -281,10 +323,10 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
 
-	const char* names [ 14 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress" };
+	const char* names [ 15 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress", "screen" };
 	int32_t at = static_cast < int32_t > ( kind );
 
-	return at >= 0 && at < 14 ? names [ at ] : nullptr;
+	return at >= 0 && at < 15 ? names [ at ] : nullptr;
 
 }
 
@@ -517,5 +559,210 @@ bool gui::stage_output_press ( void* given, const char* action ) {
 bool gui::stage_output_style ( void* given, const char* name ) {
 
 	return given && name && stage_style ( *static_cast < stage* > ( given ), name );
+
+}
+
+void gui::stage_navigate ( stage& on ) {
+
+	stage_steer& steer = on.steer;
+	const keyboard_state& keys = on.keys;
+
+	if ( on.ui.focus != 0 ) {
+
+		steer = stage_steer ( );
+
+	} else {
+
+		if ( keys.left || keys.right )
+			steer.dx = keys.left ? -1 : 1;
+
+		if ( keys.up || keys.down )
+			steer.dy = keys.up ? -1 : 1;
+
+		if ( keys.tab )
+			steer.order = keys.chord == "Shift+Tab" ? -1 : 1;
+
+		steer.confirm = steer.confirm || keys.enter;
+		steer.back = steer.back || keys.escape;
+
+	}
+
+	bool moved = on.pointer.inside && ( on.pointer.x != on.pointer_was [ 0 ] || on.pointer.y != on.pointer_was [ 1 ] || on.pointer.down != on.down_was );
+	bool asked = steer.dx != 0 || steer.dy != 0 || steer.order != 0 || steer.confirm;
+
+	on.pointer_was [ 0 ] = on.pointer.x;
+	on.pointer_was [ 1 ] = on.pointer.y;
+	on.down_was = on.pointer.down;
+	on.backed = steer.back;
+
+	if ( moved && !asked )
+		on.steering = false;
+
+	if ( steer.back && !on.screens.empty ( ) )
+		stage_pop ( on );
+
+	if ( !asked && !on.steering )
+		return;
+
+	stock::list < focus_spot > spots;
+	int32_t from = on.top_at >= 0 && on.top_at < on.ui.nodes.count ( ) ? on.top_at : on.safe_at;
+
+	focus_gather ( on.ui.nodes, from, spots );
+
+	if ( spots.empty ( ) )
+		return;
+
+	int32_t current = focus_find ( spots, on.steered );
+
+	if ( current == FOCUS_NONE || !on.steering ) {
+
+		on.steered = spots [ current == FOCUS_NONE ? 0 : current ].id;
+
+		if ( asked ) {
+
+			on.steering = true;
+			steer = stage_steer ( );
+
+		}
+
+		return;
+
+	}
+
+	if ( !asked )
+		return;
+
+	const node* focused = nodes_find ( on.ui, on.steered );
+	bool sliding = focused && focused->kind == node_kind::SLIDER && steer.dx != 0 && steer.dy == 0;
+	bool wrap = on.styled.steer.wrap;
+
+	if ( steer.dx != 0 && !sliding )
+		current = focus_step ( spots, current, steer.dx, 0, wrap );
+	else if ( steer.dy != 0 )
+		current = focus_step ( spots, current, 0, steer.dy, wrap );
+
+	if ( steer.order != 0 )
+		current = focus_order ( spots, current, steer.order, wrap );
+
+	if ( current >= 0 )
+		on.steered = spots [ current ].id;
+
+	steer.dx = sliding ? steer.dx : 0;
+	steer.dy = 0;
+	steer.order = 0;
+
+}
+
+bool gui::stage_live ( const stage& on ) {
+
+	if ( on.screens.empty ( ) )
+		return true;
+
+	for ( int32_t open : on.ui.open )
+		if ( open != NODES_NONE && open == on.top_at )
+			return true;
+
+	return false;
+
+}
+
+bool gui::stage_steers ( lathe::ui_kind kind ) {
+
+	return kind == lathe::ui_kind::BUTTON || kind == lathe::ui_kind::CHECK || kind == lathe::ui_kind::SLIDER || kind == lathe::ui_kind::FIELD;
+
+}
+
+void gui::stage_steered ( stage& on, const lathe::ui_item& item, int32_t at, bool& clicked, lathe::ui_result& out ) {
+
+	context& ui = on.ui;
+	const stage_steer& steer = on.steer;
+
+	if ( item.kind == lathe::ui_kind::BUTTON && steer.confirm ) {
+
+		clicked = true;
+
+	} else if ( item.kind == lathe::ui_kind::CHECK && steer.confirm ) {
+
+		bool ticked = item.value == 0.0f;
+		int32_t box = ui.nodes [ at ].first;
+
+		if ( box != NODES_NONE )
+			ui.nodes [ box ].selected = ticked;
+
+		clicked = true;
+		out.changed = true;
+		out.value = ticked ? 1.0f : 0.0f;
+
+	} else if ( item.kind == lathe::ui_kind::SLIDER && steer.dx != 0 && item.most > item.least ) {
+
+		float moved = stock::clamp ( item.value + static_cast < float > ( steer.dx ) * on.styled.steer.step * ( item.most - item.least ), item.least, item.most );
+
+		out.changed = moved != item.value;
+		out.value = moved;
+		ui.nodes [ at ].amount = ( moved - item.least ) / ( item.most - item.least );
+
+	} else if ( item.kind == lathe::ui_kind::FIELD && steer.confirm && ui.focus != ui.nodes [ at ].id ) {
+
+		ui.focus = ui.nodes [ at ].id;
+		ui.editing = ui.nodes [ at ].words;
+		ui.caret = ui.editing.size ( );
+		ui.anchor = -1;
+
+	}
+
+}
+
+bool gui::stage_screen_open ( const stage& on, const char* name ) {
+
+	for ( const stock::text& one : on.screens )
+		if ( name && one == name )
+			return true;
+
+	return false;
+
+}
+
+void gui::stage_pop ( stage& on ) {
+
+	if ( on.screens.empty ( ) )
+		return;
+
+	on.screens.pop ( );
+	on.steered = on.steered_below.empty ( ) ? 0 : on.steered_below.back ( );
+
+	if ( !on.steered_below.empty ( ) )
+		on.steered_below.pop ( );
+
+}
+
+int32_t gui::stage_stack ( stage& on, lathe::ui_verb verb, const char* name ) {
+
+	if ( verb == lathe::ui_verb::PUSH && name && name [ 0 ] && on.screens.count ( ) < STAGE_SCREENS_MOST && ( on.screens.empty ( ) || on.screens.back ( ) != name ) ) {
+
+		on.screens.push ( stock::text ( name ) );
+		on.steered_below.push ( on.steered );
+		on.steered = 0;
+
+	} else if ( verb == lathe::ui_verb::POP ) {
+
+		stage_pop ( on );
+
+	} else if ( verb == lathe::ui_verb::TOP ) {
+
+		return !on.screens.empty ( ) && name && on.screens.back ( ) == name ? 1 : 0;
+
+	} else if ( verb == lathe::ui_verb::BACK ) {
+
+		return on.backed ? 1 : 0;
+
+	}
+
+	return on.screens.count ( );
+
+}
+
+int32_t gui::stage_output_stack ( void* given, lathe::ui_verb verb, const char* name ) {
+
+	return given ? stage_stack ( *static_cast < stage* > ( given ), verb, name ) : 0;
 
 }

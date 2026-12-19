@@ -147,6 +147,9 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 
 	play::interface_style_want ( stage, game ? game->folder : stock::text ( ), game ? game->style : stock::text ( ) );
 
+	if ( live && made.captured && made.play.controlled )
+		play::interface_steer ( stage, made.play.controls, made.play.steering, made.held, seen.time );
+
 	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, play::play_shown_time ( made.play ), live ? &made.play.smooth : nullptr );
 
 	if ( made.stats_shown )
