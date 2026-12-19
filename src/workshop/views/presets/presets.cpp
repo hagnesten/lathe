@@ -14,6 +14,8 @@ void workshop::views_presets ( shell& made ) {
 	gui::context& ui = made.ui;
 	int32_t box = gui::panel ( ui, "presets", gui::tone::PANEL, made.look.space_small, made.look.space );
 	stock::text wanted;
+	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	float most = last && last->width > 0.0f ? last->width - made.look.space * 2.0f : PRESETS_TEXT_MOST;
 
 	gui::grow ( ui, box, 1.0f );
 
@@ -30,9 +32,7 @@ void workshop::views_presets ( shell& made ) {
 
 	if ( folder.empty ( ) ) {
 
-		int32_t said = gui::label ( ui, "Presets are kept in a project; open one to keep components as presets", gui::tone::TEXT_DIM );
-
-		ui.nodes [ said ].wraps = true;
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Presets are kept in a project; open one to keep components as presets" ), most ).get ( ), gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;
@@ -49,13 +49,11 @@ void workshop::views_presets ( shell& made ) {
 
 	}
 
-	views_presets_bar ( made, wanted );
+	views_presets_bar ( made, most, wanted );
 
 	if ( kept.files.empty ( ) ) {
 
-		int32_t said = gui::label ( ui, "No presets yet. A preset keeps a component's values under a name, to apply to other entities or to start new ones from.", gui::tone::TEXT_DIM );
-
-		ui.nodes [ said ].wraps = true;
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "No presets yet. A preset keeps a component's values under a name, to apply to other entities or to start new ones from." ), most ).get ( ), gui::tone::TEXT_DIM );
 
 	} else {
 
@@ -91,7 +89,7 @@ void workshop::views_presets ( shell& made ) {
 
 }
 
-void workshop::views_presets_bar ( shell& made, stock::text& wanted ) {
+void workshop::views_presets_bar ( shell& made, float most, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	const world::world* in = made.doc ? made.doc->in : nullptr;
@@ -99,9 +97,7 @@ void workshop::views_presets_bar ( shell& made, stock::text& wanted ) {
 
 	if ( !one.valid ( ) ) {
 
-		int32_t said = gui::label ( ui, "Select an entity to keep one of its components as a preset", gui::tone::TEXT_DIM );
-
-		ui.nodes [ said ].wraps = true;
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Select an entity to keep one of its components as a preset" ), most ).get ( ), gui::tone::TEXT_DIM );
 
 		return;
 

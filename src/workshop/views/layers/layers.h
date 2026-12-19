@@ -3,6 +3,8 @@
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
 
+#define LAYERS_TEXT_MOST 260.0f
+
 namespace workshop {
 
 	void views_layers ( shell& made );

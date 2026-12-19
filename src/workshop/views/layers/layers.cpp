@@ -6,6 +6,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/scroller/scroller.h"
+#include "gui/widgets/floating/floating.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::views_layers ( shell& made ) {
@@ -31,11 +32,11 @@ void workshop::views_layers ( shell& made ) {
 
 	if ( tags.empty ( ) ) {
 
-		int32_t first = gui::label ( ui, "No layers yet. A layer is a tag in the game's code, a component with no fields: struct [[lathe::tag]] scenery { };", gui::tone::TEXT_DIM );
-		int32_t second = gui::label ( ui, "Add it to entities in the inspector, then hide, lock or select them here.", gui::tone::TEXT_DIM );
+		const gui::node* last = gui::nodes_before ( ui, ui.nodes [ box ].id );
+		float most = last && last->width > 0.0f ? last->width - made.look.space_small * 2.0f : LAYERS_TEXT_MOST;
 
-		ui.nodes [ first ].wraps = true;
-		ui.nodes [ second ].wraps = true;
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "No layers yet. A layer is a tag in the game's code, a component with no fields: struct [[lathe::tag]] scenery { };" ), most ).get ( ), gui::tone::TEXT_DIM );
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Add it to entities in the inspector, then hide, lock or select them here." ), most ).get ( ), gui::tone::TEXT_DIM );
 		gui::end ( ui );
 
 		return;
