@@ -41,6 +41,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | Shapes and a 2D camera in scenes, drawn by the engine in the editor and in shipped games | Working, tested |
 | The start page: grouped, searchable, pinnable recent projects, File > Open project, new projects from a 2D starter, a save prompt before closing | Working, tested |
 | Docked tab views in the editor, dragged to rearrange, with saved workspaces | Working, tested |
+| Error List and build Output, red and yellow squiggles that survive cached builds, Find All References, Git Changes (stage, commit, fetch, pull, push) | Working, tested |
 | The editor's menu bar, made from the actions | Working, tested |
 | The finder on Ctrl+K over actions, entities and files | Working, tested |
 | The Content view: the game's folder as tiles in the editor | Working, tested |

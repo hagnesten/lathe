@@ -17,6 +17,8 @@
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/referencing/referencing.h"
+#include "workshop/versioning/versioning.h"
 #include "content/database/database.h"
 #include "os/files/watching/watching.h"
 
@@ -48,6 +50,8 @@
 #define SHELL_LEAVE_FILE 1
 #define SHELL_LEAVE_PROJECT 2
 #define SHELL_LEAVE_WINDOW 3
+#define SHELL_PROBLEM_LEVELS 3
+#define SHELL_OUTPUT_MOST 4000
 
 namespace workshop {
 
@@ -255,6 +259,15 @@ namespace workshop {
 		int32_t log_seen = 0;
 		code::problems problems;
 		int32_t problem_picked = -1;
+		bool errors_hidden [ SHELL_PROBLEM_LEVELS ] = { false, false, false };
+		stock::text errors_search;
+		stock::list < stock::text > output_build;
+		int32_t output_source = 0;
+		int32_t output_seen = -1;
+		stock::text references_name;
+		stock::list < reference_hit > references;
+		int32_t references_picked = -1;
+		changes_state changes;
 		bool hub = false;
 		stock::list < hub_entry > hub_entries;
 		stock::text hub_choice;

@@ -1,0 +1,20 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "workshop/shell/shell.h"
+
+#define OUTPUT_SOURCE_BUILD 0
+#define OUTPUT_SOURCE_LATHE 1
+#define OUTPUT_CHOICE_WIDTH 160.0f
+
+namespace workshop {
+
+	void views_output ( shell& made );
+
+	void views_output_add ( shell& made, const stock::text& line );
+
+	void views_output_build ( shell& made, const stock::text& name, bool fine, const code::problems& report, int64_t took );
+
+	bool views_output_place ( const stock::text& line, stock::text& file, int32_t& number );
+
+}

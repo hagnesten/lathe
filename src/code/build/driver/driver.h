@@ -33,6 +33,7 @@ namespace code {
 		stock::text object;
 		stock::text depends;
 		stock::text stamp;
+		stock::text said;
 		uint64_t command = 0;
 		bool compiled = false;
 		bool failed = false;

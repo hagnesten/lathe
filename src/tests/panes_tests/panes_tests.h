@@ -1,0 +1,30 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "workshop/shell/shell.h"
+
+#define PANES_SETTLE 30000000000ll
+
+namespace tests {
+
+	void panes_settle ( workshop::shell& made );
+
+	bool panes_git ( workshop::changes_state& state, const char* first, const char* second = nullptr, const char* third = nullptr, const char* fourth = nullptr );
+
+	void referencing_finds_names_outside_comments_and_text ( check& report );
+
+	void versioning_reads_status_and_diffs ( check& report );
+
+	void versioning_runs_git_in_a_repository ( check& report );
+
+	void errors_view_filters_and_opens ( check& report );
+
+	void output_view_writes_builds_and_opens_lines ( check& report );
+
+	void references_action_and_view_find_uses ( check& report );
+
+	void changes_view_stages_and_commits ( check& report );
+
+	void panes_tests ( suite& into );
+
+}

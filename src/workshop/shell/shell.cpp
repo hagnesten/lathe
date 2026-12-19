@@ -7,6 +7,10 @@
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
 #include "workshop/views/leaving/leaving.h"
+#include "workshop/views/errors/errors.h"
+#include "workshop/views/output/output.h"
+#include "workshop/views/references/references.h"
+#include "workshop/views/changes/changes.h"
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/content/content.h"
 #include "workshop/views/shortcuts/shortcuts.h"
@@ -65,6 +69,10 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
 	at.start_wanted = &made.start_wanted;
+	at.changes = &made.changes;
+	at.code_docs = &made.code_docs;
+	at.references = &made.references;
+	at.references_name = &made.references_name;
 	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
 
@@ -86,6 +94,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	if ( !made.code_wanted.empty ( ) )
 		shell_show ( made, dock_view::CODE );
+
+	if ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) )
+		versioning_poll ( made.changes );
 
 	if ( made.code_save_wanted ) {
 
@@ -257,6 +268,10 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.folded.clear ( );
 	made.problems = code::problems ( );
 	made.problem_picked = -1;
+	made.references.clear ( );
+	made.references_name = stock::text ( );
+	made.references_picked = -1;
+	made.changes = changes_state ( );
 	made.shipped = ship_report ( );
 	made.ship_folder = stock::text ( );
 	made.assets = content::asset_database ( );
@@ -499,6 +514,14 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_content ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::SHORTCUTS ) )
 		views_shortcuts ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::ERRORS ) )
+		views_errors ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::OUTPUT ) )
+		views_output ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::REFERENCES ) )
+		views_references ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::CHANGES ) )
+		views_changes ( made );
 
 }
 
@@ -876,7 +899,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 
@@ -965,7 +988,7 @@ void workshop::shell_workspaces ( shell& made ) {
 
 void workshop::shell_menu_names ( const shell& made, stock::list < stock::text >& out ) {
 
-	const char* order [ 7 ] = { "File", "Edit", "Entity", "Component", "Play", "Game", "Window" };
+	const char* order [ 8 ] = { "File", "Edit", "Entity", "Component", "Play", "Game", "Git", "Window" };
 	stock::list < stock::text > found;
 
 	out.clear ( );

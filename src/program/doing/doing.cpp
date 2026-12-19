@@ -66,7 +66,14 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 
 		state.at.studio = code::projects_solution_path ( asked );
 
-		if ( code::live_add ( *state.live, tools, asked, made ) == LIVE_NONE ) {
+		int64_t began = os::clock_now ( );
+		bool loaded = code::live_add ( *state.live, tools, asked, made ) != LIVE_NONE;
+
+		state.built = made.report;
+		state.built_took = os::clock_now ( ) - began;
+		state.built_fine = loaded;
+
+		if ( !loaded ) {
 
 			out.add ( "the module did not build or load: " ).add ( state.live->problem ).letter ( '\n' );
 			code::problems_write ( made.report, out );
@@ -248,6 +255,9 @@ void program::doing_reset ( doing_state& state ) {
 	state.at.game = nullptr;
 	state.at.studio = stock::text ( );
 	state.at.selection.clear ( );
+	state.built = code::problems ( );
+	state.built_took = 0;
+	state.built_fine = false;
 
 }
 

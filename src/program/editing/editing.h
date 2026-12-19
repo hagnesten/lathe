@@ -23,6 +23,8 @@
 #define EDITING_ZOOM_SAME 100
 #define EDITING_ZOOM_LEAST 50
 #define EDITING_ZOOM_MOST 200
+#define EDITING_SHOT_SETTLE 20000000000ll
+#define EDITING_SHOT_REST 2000000
 
 namespace program {
 
@@ -85,6 +87,8 @@ namespace program {
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
 
 	void editing_recent ( doing_state& state, workshop::shell& made, const stock::text& recent, bool remember );
+
+	void editing_built ( doing_state& state, workshop::shell& made );
 
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
 

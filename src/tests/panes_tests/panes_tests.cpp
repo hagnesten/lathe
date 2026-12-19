@@ -1,0 +1,491 @@
+#include "tests/panes_tests/panes_tests.h"
+#include "tests/shell_tests/shell_tests.h"
+#include "tests/journal_tests/journal_tests.h"
+#include "tests/build_tests/build_tests.h"
+#include "workshop/views/errors/errors.h"
+#include "workshop/views/output/output.h"
+#include "workshop/browsing/browsing.h"
+#include "fonts/builtin/pixel/pixel.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void tests::panes_settle ( workshop::shell& made ) {
+
+	int64_t until = os::clock_now ( ) + PANES_SETTLE;
+
+	for ( int32_t round = 0; round < 2; round++ ) {
+
+		while ( ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ) && os::clock_now ( ) < until ) {
+
+			workshop::versioning_poll ( made.changes );
+			os::clock_rest ( 2000000 );
+
+		}
+
+		shell_frame_at ( made, nullptr, false );
+
+	}
+
+}
+
+bool tests::panes_git ( workshop::changes_state& state, const char* first, const char* second, const char* third, const char* fourth ) {
+
+	stock::list < stock::text > arguments;
+	stock::text said;
+	stock::text why;
+
+	workshop::versioning_words ( arguments, first, second, third, fourth );
+
+	return workshop::versioning_run ( state, arguments, said, why );
+
+}
+
+void tests::referencing_finds_names_outside_comments_and_text ( check& report ) {
+
+	stock::list < stock::text > lines;
+	stock::list < workshop::reference_hit > hits;
+
+	lines.push ( stock::text ( "struct speed { float speed = 1.0f; };" ) );
+	lines.push ( stock::text ( "// speed in a comment" ) );
+	lines.push ( stock::text ( "const char* said = \"speed in text\";" ) );
+	lines.push ( stock::text ( "float top_speed = speed_of ( 2 ) + who.speed;" ) );
+	lines.push ( stock::text ( "/* speed" ) );
+	lines.push ( stock::text ( "   speed */ int x = speed;" ) );
+	lines.push ( stock::text ( "#if 0" ) );
+	lines.push ( stock::text ( "int speed = 0;" ) );
+	lines.push ( stock::text ( "#endif" ) );
+
+	int32_t found = workshop::referencing_find_in ( stock::text ( "a.cpp" ), lines, stock::text ( "speed" ), hits );
+
+	report.expect ( found == 4 && hits.count ( ) == 4, "whole names only, outside comments, text and code left out by #if 0" );
+	report.expect ( hits.count ( ) == 4 && hits [ 0 ].line == 1 && hits [ 0 ].column == 8 && hits [ 1 ].column == 22 && hits [ 2 ].line == 4 && hits [ 2 ].column == 40 && hits [ 3 ].line == 6, "each with its line and column" );
+	report.expect ( hits.count ( ) == 4 && hits [ 3 ].text == "speed */ int x = speed;" && hits [ 0 ].file == "a.cpp", "and the line's text without its indent" );
+
+	stock::text word;
+
+	report.expect ( workshop::referencing_word_at ( lines, workshop::text_spot { 3, 9 }, word ) && word == "top_speed", "the name under the caret is the whole word" );
+	report.expect ( workshop::referencing_word_at ( lines, workshop::text_spot { 3, 6 }, word ) && word == "top_speed", "wherever in it the caret sits" );
+	report.expect ( !workshop::referencing_word_at ( lines, workshop::text_spot { 3, 16 }, word ) && !workshop::referencing_word_at ( lines, workshop::text_spot { 99, 0 }, word ), "and there is none on a symbol or past the end" );
+	report.expect ( workshop::referencing_name ( stock::text ( "_x9" ) ) && !workshop::referencing_name ( stock::text ( "9x" ) ) && !workshop::referencing_name ( stock::text ( "a-b" ) ) && !workshop::referencing_name ( stock::text ( ) ), "names are letters, digits and _, not starting with a digit" );
+	report.expect ( workshop::referencing_code_file ( stock::text ( "x/rules.CPP" ) ) && workshop::referencing_code_file ( stock::text ( "parts.h" ) ) && !workshop::referencing_code_file ( stock::text ( "level.scene" ) ), "C and C++ files are searched" );
+
+}
+
+void tests::versioning_reads_status_and_diffs ( check& report ) {
+
+	workshop::changes_state state;
+	stock::text said;
+	stock::writer built;
+
+	built.add ( "## main...origin/main [ahead 2, behind 1]" ).letter ( '\0' ).add ( " M rules.cpp" ).letter ( '\0' ).add ( "A  parts/new file.h" ).letter ( '\0' ).add ( "R  module/renamed.cpp" ).letter ( '\0' ).add ( "module/old.cpp" ).letter ( '\0' ).add ( "?? notes.txt" ).letter ( '\0' ).add ( "MM both.cpp" ).letter ( '\0' );
+	said = stock::text ( built.get ( ), built.size ( ) );
+
+	report.expect ( workshop::versioning_parse_status ( said, state ) && state.files.count ( ) == 5, "a status lists every changed file" );
+	report.expect ( state.branch == "main" && state.upstream == "origin/main" && state.ahead == 2 && state.behind == 1 && state.born, "with the branch, its remote and how far apart they are" );
+	report.expect ( state.files.count ( ) == 5 && state.files [ 1 ].path == "parts/new file.h" && state.files [ 2 ].path == "module/renamed.cpp" && state.files [ 2 ].from == "module/old.cpp" && state.files [ 3 ].worked == '?', "paths keep their spaces, a rename its old name and a new file its mark" );
+	report.expect ( workshop::versioning_count ( state, true ) == 3 && workshop::versioning_count ( state, false ) == 3, "staged and unstaged changes are counted apart, a file changed in both in each" );
+	report.expect ( workshop::versioning_mark ( state.files [ 3 ], false ) == 'A' && workshop::versioning_mark ( state.files [ 0 ], false ) == 'M', "a new file shows as added" );
+
+	workshop::versioning_parse_branch ( stock::text ( "## No commits yet on trunk" ), state );
+	report.expect ( state.branch == "trunk" && !state.born && state.upstream.empty ( ), "a branch with no commits yet" );
+	workshop::versioning_parse_branch ( stock::text ( "## feature" ), state );
+	report.expect ( state.branch == "feature" && state.born && state.ahead == 0 && state.upstream.empty ( ), "and one with no remote" );
+
+	stock::list < stock::text > diff;
+
+	workshop::versioning_parse_diff ( stock::text ( "diff --git a/x b/x\nindex 1..2 100644\n--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n keep\r\n-gone\n+came\n" ), diff );
+	report.expect ( diff.count ( ) == 4 && diff [ 0 ].starts ( "@@" ) && diff [ 1 ] == " keep" && diff [ 2 ] == "-gone" && diff [ 3 ] == "+came", "a diff keeps its hunks and drops the headers" );
+
+}
+
+void tests::versioning_runs_git_in_a_repository ( check& report ) {
+
+	workshop::changes_state state;
+	stock::text root;
+	stock::list < stock::text > status;
+	stock::text said;
+	stock::text why;
+
+	if ( !workshop::versioning_find_git ( state.git ) ) {
+
+		report.skip ( "Git is not installed here" );
+
+		return;
+
+	}
+
+	if ( os::folder_temp_make ( "lathe-git", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	state.folder = root;
+	state.found = true;
+	report.expect ( panes_git ( state, "init", "-q" ), "a repository is made" );
+	panes_git ( state, "config", "user.name", "Lathe Test" );
+	panes_git ( state, "config", "user.email", "test@example.invalid" );
+	panes_git ( state, "config", "commit.gpgsign", "false" );
+	panes_git ( state, "config", "core.autocrlf", "false" );
+	build_write ( root, "rules.cpp", "int one ( ) { return 1; }\n" );
+	status.push ( stock::text ( "status" ) );
+	status.push ( stock::text ( "--porcelain=v1" ) );
+	status.push ( stock::text ( "--branch" ) );
+	status.push ( stock::text ( "-z" ) );
+	status.push ( stock::text ( "--untracked-files=all" ) );
+	report.expect ( workshop::versioning_run ( state, status, said, why ) && workshop::versioning_parse_status ( said, state ) && state.files.count ( ) == 1 && state.files [ 0 ].worked == '?' && !state.born, why.get ( ) );
+	report.expect ( panes_git ( state, "add", "-A" ) && panes_git ( state, "commit", "-q", "-m", "first" ), "and committed to" );
+	build_write ( root, "rules.cpp", "int one ( ) { return 2; }\n" );
+	workshop::versioning_run ( state, status, said, why );
+	workshop::versioning_parse_status ( said, state );
+	report.expect ( state.files.count ( ) == 1 && state.files [ 0 ].worked == 'M' && state.born, "a change after it shows as modified" );
+
+	stock::list < stock::text > diff;
+
+	workshop::versioning_words ( diff, "diff", "--", "rules.cpp" );
+	workshop::versioning_run ( state, diff, said, why );
+	workshop::versioning_parse_diff ( said, state.diff );
+	report.expect ( state.diff.count ( ) == 3 && state.diff [ 1 ] == "-int one ( ) { return 1; }" && state.diff [ 2 ] == "+int one ( ) { return 2; }", "with its diff" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::errors_view_filters_and_opens ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-errors", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text rules = stock::path_join ( root, "rules.cpp" );
+
+	build_write ( root, "rules.cpp", "int one ( ) {\n\treturn 1\n}\n" );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.problems.add ( code::problem_level::ERROR, rules.get ( ), 2, 9, "expected ';' after return statement" );
+	made.problems.add ( code::problem_level::WARNING, rules.get ( ), 1, 5, "unused function one" );
+	made.problems.add ( code::problem_level::NOTE, rules.get ( ), 1, 1, "declared here" );
+	workshop::shell_show ( made, workshop::dock_view::ERRORS );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::BUTTON, "1 Error" ) && shell_node ( made, gui::node_kind::BUTTON, "1 Warning" ) && shell_node ( made, gui::node_kind::BUTTON, "1 Message" ), "the Error List counts errors, warnings and messages" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "expected ';'" ) && shell_node ( made, gui::node_kind::TEXT, "unused function" ) && shell_node ( made, gui::node_kind::TEXT, "declared here" ), "and lists each" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "1 Warning" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.errors_hidden [ 1 ] && !shell_node ( made, gui::node_kind::TEXT, "unused function" ) && shell_node ( made, gui::node_kind::TEXT, "expected ';'" ), "a level's button hides its rows" );
+	shell_click ( made, gui::node_kind::BUTTON, "1 Warning" );
+
+	made.errors_search = stock::text ( "DECLARED" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "declared here" ) && !shell_node ( made, gui::node_kind::TEXT, "expected ';'" ), "searching keeps the matching rows" );
+
+	made.errors_search = stock::text ( "nothing like it" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No problem matches" ) != nullptr, "and says when none match" );
+
+	made.errors_search = stock::text ( );
+	shell_frame_at ( made, nullptr, false );
+
+	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "expected ';'" );
+
+	shell_frame_at ( made, &row, false );
+	shell_frame_at ( made, &row, true );
+	shell_frame_at ( made, &row, false );
+	report.expect ( made.problem_picked == 0 && made.code_docs.empty ( ), "a click picks a row" );
+
+	gui::pointer_state pointer;
+
+	pointer.x = row.x + row.width * 0.5f;
+	pointer.y = row.y + row.height * 0.5f;
+	pointer.inside = true;
+	pointer.down = true;
+	pointer.twice = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	pointer.down = false;
+	pointer.twice = false;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.code_docs.count ( ) == 1 && made.code_docs [ 0 ].caret.line == 1, "and a double click opens its file at its line" );
+
+	made.problems = code::problems ( );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::BUTTON, "0 Errors" ) && shell_node ( made, gui::node_kind::TEXT, "Open a project" ), "with no problems it says why" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::output_view_writes_builds_and_opens_lines ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	code::problems found;
+	stock::text file;
+	int32_t number = 0;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	found.add ( code::problem_level::ERROR, "C:/game/module/rules.cpp", 12, 4, "expected ';'" );
+	found.add ( code::problem_level::WARNING, "C:/game/module/parts.h", 3, 1, "unused" );
+	workshop::views_output_build ( made, stock::text ( "Kite" ), false, found, 1250000000ll );
+	report.expect ( made.output_build.count ( ) == 4 && made.output_build [ 0 ].starts ( "Build started at " ) && made.output_build [ 0 ].ends ( ": Kite" ), "a build writes when it started" );
+	report.expect ( made.output_build.count ( ) == 4 && made.output_build [ 1 ] == "C:/game/module/rules.cpp(12,4): error: expected ';'", "each problem as file(line,column): level: message" );
+	report.expect ( made.output_build.count ( ) == 4 && made.output_build [ 3 ] == "========== Build failed in 1.25 s: 1 error, 1 warning ==========", "and how it ended" );
+	report.expect ( workshop::views_output_place ( made.output_build [ 1 ], file, number ) && file == "C:/game/module/rules.cpp" && number == 12, "a problem's line names its file and line" );
+	report.expect ( !workshop::views_output_place ( made.output_build [ 0 ], file, number ) && !workshop::views_output_place ( stock::text ( "odd (x): y" ), file, number ), "other lines do not" );
+
+	workshop::shell_show ( made, workshop::dock_view::OUTPUT );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Build failed in 1.25 s" ) && shell_node ( made, gui::node_kind::CHOICE, "Build" ), "the Output view shows the build output" );
+
+	made.output_source = OUTPUT_SOURCE_LATHE;
+	workshop::shell_say ( made, "something happened" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "something happened" ) && !shell_node ( made, gui::node_kind::TEXT, "Build failed" ), "or what the editor said" );
+
+	made.output_source = OUTPUT_SOURCE_BUILD;
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Clear all" );
+	report.expect ( made.output_build.empty ( ), "Clear all empties it" );
+
+	for ( int32_t i = 0; i < SHELL_OUTPUT_MOST + 10; i++ )
+		workshop::views_output_add ( made, stock::text ( "x" ) );
+
+	report.expect ( made.output_build.count ( ) == SHELL_OUTPUT_MOST, "and it keeps the newest lines" );
+
+}
+
+void tests::references_action_and_view_find_uses ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+	stock::text why;
+
+	if ( os::folder_temp_make ( "lathe-references", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	os::folder_create ( stock::path_join ( root, "project" ) );
+	os::folder_create ( stock::path_join ( root, "module" ) );
+	os::folder_create ( stock::path_join ( root, "module/parts" ) );
+	build_write ( stock::path_join ( root, "module/parts" ), "parts.h", "struct player {\n\tfloat speed = 5.0f;\n};" );
+	build_write ( stock::path_join ( root, "module" ), "rules.cpp", "void move ( player& who ) {\n\twho.x += who.speed; // speed\n}" );
+	build_write ( stock::path_join ( root, "module" ), "notes.txt", "speed speed" );
+
+	workshop::project game;
+
+	game.file = stock::path_join ( root, "project/game.project" );
+	game.folder = stock::path_join ( root, "project" );
+	game.name = stock::text ( "Game" );
+	game.module = stock::text ( "../module" );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &game;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	workshop::action_result bare = workshop::actions_command ( registry, at, "code_references name=speed" );
+
+	report.expect ( bare.fine && made.references.count ( ) == 2 && made.references_name == "speed" && bare.message == "2 references to speed in 2 files", bare.message.get ( ) );
+	report.expect ( bare.value.find ( "parts.h(2,8): float speed = 5.0f;" ) >= 0 && bare.value.find ( "rules.cpp(2,15)" ) >= 0, "each use is listed with its place and line" );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::REFERENCES ) ), "and the References view shows them" );
+
+	workshop::text_document open;
+
+	workshop::writing_load ( open, stock::path_join ( root, "module/rules.cpp" ), why );
+	open.lines [ 0 ] = stock::text ( "void move ( player& who ) { float speed = who.speed;" );
+	made.code_docs.push ( open );
+	workshop::actions_command ( registry, at, "code_references name=speed" );
+	report.expect ( made.references.count ( ) == 4, "a file open with changes is searched as it is in the editor" );
+	report.expect ( !workshop::actions_command ( registry, at, "code_references name=\"a b\"" ).fine, "only a name can be searched" );
+
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "'speed': 4 references in 2 files" ) && shell_node ( made, gui::node_kind::TEXT, "parts.h" ) && shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" ), "the view groups them by file" );
+
+	made.code_docs.clear ( );
+
+	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" );
+	gui::pointer_state pointer;
+
+	shell_frame_at ( made, &row, false );
+	pointer.x = row.x + row.width * 0.5f;
+	pointer.y = row.y + row.height * 0.5f;
+	pointer.inside = true;
+	pointer.down = true;
+	pointer.twice = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	pointer.down = false;
+	pointer.twice = false;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.code_docs.count ( ) == 1 && made.code_docs [ 0 ].name == "parts.h" && made.code_docs [ 0 ].caret.line == 1, "a double click opens the use" );
+
+	made.code_docs [ 0 ].caret = workshop::text_spot { 1, 9 };
+	made.code_docs [ 0 ].anchor = made.code_docs [ 0 ].caret;
+	made.code_active = 0;
+	made.ui.focus = made.code_editor;
+	made.ui.keys.chords.push ( stock::text ( "Shift+F12" ) );
+	workshop::shell_show ( made, workshop::dock_view::CODE );
+	shell_frame_at ( made, nullptr, false );
+	made.ui.focus = made.code_editor;
+	made.ui.keys.chords.push ( stock::text ( "Shift+F12" ) );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.references_name == "speed" && made.log.back ( ).starts ( "code_references name=speed" ), "Shift+F12 in the code editor finds the name under the caret" );
+	at.game = nullptr;
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::changes_view_stages_and_commits ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	workshop::changes_state plain;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+
+	if ( !workshop::versioning_find_git ( plain.git ) ) {
+
+		report.skip ( "Git is not installed here" );
+
+		return;
+
+	}
+
+	if ( os::folder_temp_make ( "lathe-changes", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	os::folder_create ( stock::path_join ( root, "project" ) );
+	os::folder_create ( stock::path_join ( root, "module" ) );
+	build_write ( stock::path_join ( root, "module" ), "rules.cpp", "int one ( ) { return 1; }\n" );
+	build_write ( root, "readme.txt", "hello\n" );
+
+	workshop::project game;
+
+	game.file = stock::path_join ( root, "project/game.project" );
+	game.folder = stock::path_join ( root, "project" );
+	game.name = stock::text ( "Game" );
+	game.module = stock::text ( "../module" );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	at.game = &game;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	workshop::shell_show ( made, workshop::dock_view::CHANGES );
+	shell_frame_at ( made, nullptr, false );
+	panes_settle ( made );
+	report.expect ( !made.changes.repository && shell_node ( made, gui::node_kind::BUTTON, "Create Git Repository" ), "a game outside Git offers to make a repository" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Create Git Repository" );
+	panes_settle ( made );
+	plain.folder = workshop::browsing_root ( game );
+	plain.found = true;
+	panes_git ( plain, "config", "user.name", "Lathe Test" );
+	panes_git ( plain, "config", "user.email", "test@example.invalid" );
+	panes_git ( plain, "config", "commit.gpgsign", "false" );
+	panes_git ( plain, "config", "core.autocrlf", "false" );
+	workshop::versioning_refresh ( made.changes );
+	panes_settle ( made );
+	report.expect ( made.changes.repository && made.changes.files.count ( ) == 2 && shell_node ( made, gui::node_kind::TEXT, "Changes (2)" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ), "then it lists the new files as changes" );
+
+	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "readme.txt" );
+
+	shell_click ( made, gui::node_kind::TEXT, "readme.txt" );
+	panes_settle ( made );
+	report.expect ( made.changes.picked == "readme.txt" && made.changes.diff.count ( ) == 2 && made.changes.diff [ 1 ] == "+hello", "a click on a file shows what changed" );
+
+	shell_frame_at ( made, &row, false );
+	shell_frame_at ( made, &row, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Stage" );
+	panes_settle ( made );
+	report.expect ( workshop::versioning_count ( made.changes, true ) == 1 && shell_node ( made, gui::node_kind::TEXT, "Staged Changes (1)" ) && shell_node ( made, gui::node_kind::TEXT, "Changes (1)" ), "Stage moves it into the staged changes" );
+
+	made.changes.message = stock::text ( "Add the readme" );
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Commit Staged" );
+	panes_settle ( made );
+
+	stock::list < stock::text > log;
+	stock::text said;
+	stock::text why;
+
+	workshop::versioning_words ( log, "log", "-1", "--format=%s" );
+	workshop::versioning_run ( plain, log, said, why );
+	report.expect ( said.starts ( "Add the readme" ) && made.changes.files.count ( ) == 1 && made.changes.message.empty ( ) && made.changes.born, "Commit Staged commits it with the message, leaving the other change" );
+
+	made.changes.message = stock::text ( "The rest" );
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Commit All" );
+	panes_settle ( made );
+	workshop::versioning_run ( plain, log, said, why );
+	report.expect ( said.starts ( "The rest" ) && made.changes.files.empty ( ) && shell_node ( made, gui::node_kind::TEXT, "No changes" ), "and Commit All commits everything" );
+
+	workshop::action_result listed = workshop::actions_command ( registry, at, "git_status" );
+
+	report.expect ( listed.fine && listed.value.starts ( "## " ), listed.message.get ( ) );
+	workshop::actions_command ( registry, at, "git_push" );
+	panes_settle ( made );
+	report.expect ( !made.changes.problem.empty ( ), "pushing with no remote is refused by Git, and the view says why" );
+	at.game = nullptr;
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::panes_tests ( suite& into ) {
+
+	into.add ( "referencing_finds_names_outside_comments_and_text", referencing_finds_names_outside_comments_and_text );
+	into.add ( "versioning_reads_status_and_diffs", versioning_reads_status_and_diffs );
+	into.add ( "versioning_runs_git_in_a_repository", versioning_runs_git_in_a_repository );
+	into.add ( "errors_view_filters_and_opens", errors_view_filters_and_opens );
+	into.add ( "output_view_writes_builds_and_opens_lines", output_view_writes_builds_and_opens_lines );
+	into.add ( "references_action_and_view_find_uses", references_action_and_view_find_uses );
+	into.add ( "changes_view_stages_and_commits", changes_view_stages_and_commits );
+
+}

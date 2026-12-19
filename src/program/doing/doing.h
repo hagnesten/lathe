@@ -26,6 +26,9 @@ namespace program {
 		workshop::project opened;
 		stock::text module_folder;
 		stock::text launch;
+		code::problems built;
+		int64_t built_took = 0;
+		bool built_fine = false;
 
 	};
 

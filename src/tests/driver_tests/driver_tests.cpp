@@ -338,6 +338,13 @@ void tests::driver_builds_only_what_changed ( check& report ) {
 	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 2 && made.linked, "the first build compiles everything" );
 	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 0 && made.reused == 2 && !made.linked, "a second build has nothing to do" );
 
+	build_write ( root, "game/game.cpp", stock::text ( stock::writer ( ).add ( driver_code ( false ) ).add ( "\nnamespace game { int warned ( ) { int unused = 1; return 0; } }\n" ).get ( ) ).get ( ) );
+	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 1 && made.report.warnings == 1 && made.report.has ( "unused" ), "a warning is reported when its file compiles" );
+	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 0 && made.report.warnings == 1 && made.report.has ( "unused" ), "and again when the file is reused, so an unchanged file keeps its warnings" );
+	build_write ( root, "game/game.cpp", driver_code ( false ) );
+	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 1 && made.report.warnings == 0, "fixing it clears them" );
+	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 0 && made.report.warnings == 0, "for good" );
+
 	build_write ( root, "game/game.cpp", driver_code ( true ) );
 	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 1 && made.units [ 0 ].compiled && !made.units [ 1 ].compiled && made.linked, "a changed system compiles only its file, since the generated code did not change" );
 

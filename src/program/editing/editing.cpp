@@ -28,6 +28,7 @@
 #include "workshop/keying/keying.h"
 #include "workshop/naming/naming.h"
 #include "workshop/emblem/emblem.h"
+#include "workshop/views/output/output.h"
 #include "os/window/appearance/appearance.h"
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
@@ -133,6 +134,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		made->authoring_host = &state.live->host;
 		made->authoring_plan = &state.plan;
 		editing_recent ( state, *made, editing_recent_file ( arguments, !shot && option_number ( arguments, "--frames", 0 ) <= 0 ), !shot );
+		editing_built ( state, *made );
 
 		if ( shot && !scene && !state.at.game )
 			editing_demo ( state, *made );
@@ -525,9 +527,23 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 }
 
+void program::editing_built ( doing_state& state, workshop::shell& made ) {
+
+	if ( state.module_folder.empty ( ) && state.built.items.empty ( ) && !state.built_fine )
+		return;
+
+	stock::text name = !state.opened.name.empty ( ) ? state.opened.name : stock::path_name ( state.module_folder );
+
+	made.problems = state.built;
+	made.problem_picked = -1;
+	workshop::views_output_build ( made, name, state.built_fine, state.built, state.built_took );
+
+}
+
 void program::editing_recent ( doing_state& state, workshop::shell& made, const stock::text& recent, bool remember ) {
 
 	made.hub_recent = recent;
+	made.hub_offset = os::calendar_offset ( );
 	state.at.recent = recent;
 
 	if ( remember && !recent.empty ( ) && state.at.game )
@@ -636,6 +652,7 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 		while ( end < out.size ( ) && out.get ( ) [ end ] != '\n' )
 			end++;
 
+		workshop::views_output_build ( made, found.name, false, state.built, state.built_took );
 		doing_reset ( state );
 		workshop::shell_start ( made, nullptr, state.registry, state.at, font, made.dark );
 		made.layout = kept;
@@ -666,6 +683,7 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, made.modules );
 	made.authoring_host = &state.live->host;
 	made.authoring_plan = &state.plan;
+	editing_built ( state, made );
 	workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "opened " ).add ( state.opened.name ).get ( ) ).get ( ) );
 
 	return true;
@@ -757,6 +775,8 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 	if ( !code::watch_take ( watch, fine, library, report, took ) )
 		return;
+
+	workshop::views_output_build ( made, !state.opened.name.empty ( ) ? state.opened.name : stock::path_name ( state.module_folder ), fine, report, took );
 
 	if ( !fine ) {
 
@@ -857,6 +877,22 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 
 	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+
+	int64_t until = os::clock_now ( ) + EDITING_SHOT_SETTLE;
+
+	for ( int32_t round = 0; round < 3 && ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ); round++ ) {
+
+		while ( ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) ) && os::clock_now ( ) < until ) {
+
+			workshop::versioning_poll ( made.changes );
+			os::clock_rest ( EDITING_SHOT_REST );
+
+		}
+
+		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+
+	}
 
 	if ( made.audit ) {
 

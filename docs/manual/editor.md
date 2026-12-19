@@ -129,7 +129,7 @@ The picture above is `lathe --editor --project <samples>/glean/project/glean.pro
 
 ![The Window menu open over the scene view, every entry an action](../media/menus.png)
 
-The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
+The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Git, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
 Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
 
@@ -155,7 +155,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 
 | Action | Does |
 | --- | --- |
-| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view |
+| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output and References open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references` and `changes` |
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D and Code are built in, others are saved ones |
@@ -411,6 +411,7 @@ New lines are indented the way Visual Studio does it, by the brackets around the
 | Tab, Shift+Tab | Indent; on a selection, indent or outdent every line |
 | Ctrl+F, F3, Shift+F3 | Find, next, back |
 | Ctrl+Space | Ask Caliper for names here |
+| Shift+F12 | Find All References to the name under the caret ([below](#find-all-references)) |
 | Arrows, Home, End, Page Up, Page Down | Move; Ctrl moves by words or to the ends of the file, Shift selects |
 | Double click | Select a word |
 | Esc | Close Caliper or find, then give the keys back to the editor's shortcuts |
@@ -425,6 +426,42 @@ New lines are indented the way Visual Studio does it, by the brackets around the
 Caliper is the code editor's completion. Typing a name, a `.` or `->` after a variable, or `::` after a namespace or type opens it under the caret with the names that fit, best first: names that start with what was typed, then names that start with it in another case, then names whose letters come in order (`pj` finds `player_jump`). Each shows its kind and, for a function, its parameters. Up and Down pick, Tab or Enter put the name in, Esc closes it, and a click takes one. It shows eight at a time and scrolls with the pick.
 
 It knows the C++ keywords, everything `lathe/lathe.h` declares, and the structs, fields, enums, values and functions in the module's `.h` and `.cpp` files, read with the same reader reflection uses; after `.` it finds the variable's type a few hundred lines back and offers that type's fields. A name it does not know after `owner::` is offered from the file's own uses after the same `owner::`, and words already in the file are offered too. The names are read again after every save and every build.
+
+### The Error List and Output
+
+![The Error List under the code editor with a warning underlined in yellow, and Git Changes on the right](../media/errors.png)
+
+Every build of the game's code, when the project opens and after every save, fills the Error List (`src/workshop/views/errors`) and writes to the Output view (`src/workshop/views/output`). In the editor, errors are underlined in red, warnings in yellow and notes in gray, with the message under the pointer. A file that did not change keeps its warnings: the build keeps what the compiler said beside each object (`.said`) and reads it back when the object is reused, so a warning does not vanish just because its file was not compiled again.
+
+The Error List has a row for each problem: its mark, the message, the file and the line. The Errors, Warnings and Messages buttons show their counts and hide or show their rows, and the search field keeps the rows whose message or file holds the words. A click picks a row and a double click opens its file at its line.
+
+The Output view shows the output from Build or from Lathe, picked above it. Build has one block per build: when it started, each problem as `file(line,column): level: message`, the way Visual Studio writes them, and how it ended, with the time and the counts. A double click on a problem's line opens it. Lathe is everything the editor said, as in the Console. Clear all empties the one shown; Build keeps its newest 4000 lines.
+
+### Find All References
+
+![References for speed, grouped by file](../media/references.png)
+
+Shift+F12 on a name in the code editor, or `code_references name=...`, finds every place the game's code uses it (`src/workshop/referencing`). It reads every `.cpp`, `.h` and other C or C++ file under the module's folder with the same reader the coloring uses, so only whole names count, never words in comments, text or code an `#if` leaves out; a file open in the editor is read as it is there, changes not saved included. The References view lists them grouped by file, each with its line number and its line; a double click opens it. Over MCP or `lathe do` the action returns them as `file(line,column): line`.
+
+| Action | Does |
+| --- | --- |
+| `code_references name=speed` | Finds every use of a name in the game's code and shows them in the References view |
+
+### Git Changes
+
+The Git Changes view (`src/workshop/views/changes`, `src/workshop/versioning`) is source control for the game's folder, run through the `git` program: the one on the PATH, else Git for Windows, else the one Visual Studio installs, else `/usr/bin/git`. It reads the repository in the background, so the window never waits on Git, and reads again every few seconds while it shows.
+
+At the top are the branch, how many commits it is ahead of and behind its remote, and Fetch, Pull (only when the branch can move forward without a merge), Push (setting the remote branch the first time) and Refresh. Below are the commit message and Commit Staged, or Commit All when nothing is staged, which stages every change first. Staged Changes and Changes list the files with their marks (M changed, A added, D deleted, R renamed); the pointer over a file shows Stage or Unstage, and over a list's title Stage All or Unstage All. A click on a file shows its changes under the lists, with added lines marked, and a double click opens it in the code editor. A game that is not in a repository gets Create Git Repository. What Git refuses, such as a push with no remote, shows in red with Git's own words.
+
+Each button runs an action, so the same works over MCP; there each action runs Git and waits for it.
+
+| Action | Does |
+| --- | --- |
+| `git_status` | The branch line, then each change as its two status letters and its path |
+| `git_stage path=...`, `git_unstage path=...` | Stage or unstage a file, or everything with `path=.` |
+| `git_commit message=... [all=true]` | Commit the staged changes, or every change |
+| `git_fetch`, `git_pull`, `git_push` | Talk to the remote |
+| `git_init` | Make the game's folder a repository |
 
 ## The Game view
 

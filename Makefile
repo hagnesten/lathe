@@ -469,6 +469,7 @@ SOURCES = \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
 	src/tests/pads_tests/pads_tests.cpp \
+	src/tests/panes_tests/panes_tests.cpp \
 	src/tests/patterns_tests/patterns_tests.cpp \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
@@ -481,6 +482,8 @@ SOURCES = \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
+	src/tests/registry_tests/registry_tests.cpp \
+	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/runner/runner.cpp \
@@ -520,6 +523,7 @@ SOURCES = \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/coloring/coloring.cpp \
+	src/workshop/committing/committing.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
@@ -538,20 +542,26 @@ SOURCES = \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
+	src/workshop/referencing/referencing.cpp \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/tiles/tiles.cpp \
+	src/workshop/versioning/versioning.cpp \
+	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/code/code.cpp \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
+	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/leaving/leaving.cpp \
+	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
+	src/workshop/views/references/references.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/ship/ship.cpp \
 	src/workshop/views/shortcuts/shortcuts.cpp \
@@ -1041,6 +1051,7 @@ HEADERS = \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \
 	src/tests/pads_tests/pads_tests.h \
+	src/tests/panes_tests/panes_tests.h \
 	src/tests/patterns_tests/patterns_tests.h \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picture_tests/picture_tests.h \
@@ -1093,6 +1104,7 @@ HEADERS = \
 	src/workshop/browsing/browsing.h \
 	src/workshop/brushes/brushes.h \
 	src/workshop/coloring/coloring.h \
+	src/workshop/committing/committing.h \
 	src/workshop/docking/docking.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
@@ -1111,20 +1123,26 @@ HEADERS = \
 	src/workshop/pacing/pacing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
+	src/workshop/referencing/referencing.h \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \
 	src/workshop/shipping/shipping.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/tiles/tiles.h \
+	src/workshop/versioning/versioning.h \
+	src/workshop/views/changes/changes.h \
 	src/workshop/views/code/code.h \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
+	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/leaving/leaving.h \
+	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
+	src/workshop/views/references/references.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/ship/ship.h \
 	src/workshop/views/shortcuts/shortcuts.h \

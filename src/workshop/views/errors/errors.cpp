@@ -1,0 +1,162 @@
+#include "workshop/views/errors/errors.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/button/button.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/icon/icon.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_errors ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::panel ( ui, "errors", gui::tone::PANEL, made.look.space_small, made.look.space );
+	int32_t bar = gui::row ( ui, "errors bar", made.look.space_small );
+	stock::text typed;
+	stock::text opening;
+
+	gui::grow ( ui, box, 1.0f );
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	views_errors_toggle ( made, 0, made.problems.errors, "Error", "Errors" );
+	views_errors_toggle ( made, 1, made.problems.warnings, "Warning", "Warnings" );
+	views_errors_toggle ( made, 2, made.problems.notes, "Message", "Messages" );
+
+	int32_t search = ui.nodes.count ( );
+
+	if ( gui::text_field ( ui, "errors search", made.errors_search.get ( ), typed ) )
+		made.errors_search = typed;
+
+	gui::field_hint ( ui, search, "Search Error List" );
+	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
+	gui::grow ( ui, search, 1.0f );
+	gui::end ( ui );
+
+	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.errors_search;
+	int32_t head = gui::row ( ui, "errors head", made.look.space, made.look.space_small );
+
+	gui::size ( ui, gui::row ( ui, "icon room" ), ERRORS_ICON, 0.0f );
+	gui::end ( ui );
+	gui::grow ( ui, gui::label ( ui, "Description", gui::tone::TEXT_DIM ), 1.0f );
+	gui::size ( ui, gui::label ( ui, "File", gui::tone::TEXT_DIM ), ERRORS_FILE_WIDTH, 0.0f );
+	gui::size ( ui, gui::label ( ui, "Line", gui::tone::TEXT_DIM ), ERRORS_LINE_WIDTH, 0.0f );
+	gui::end ( ui );
+	ui.nodes [ head ].want_height = made.look.control_height;
+
+	int32_t list = gui::scroller ( ui, "error rows", 0.0f );
+	bool started = ui.pointer.down && !ui.was_down;
+	int32_t shown = 0;
+
+	gui::grow ( ui, list, 1.0f );
+
+	for ( int32_t i = 0; i < made.problems.items.count ( ); i++ ) {
+
+		const code::problem& one = made.problems.items [ i ];
+
+		if ( !views_errors_shows ( made, one, filter ) )
+			continue;
+
+		stock::writer key;
+		stock::writer where;
+
+		key.add ( "error " ).number ( i );
+
+		int32_t row = gui::row ( ui, key.get ( ), made.look.space, made.look.space_small );
+		bool hovered = ui.nodes [ row ].hovered;
+		bool picked = made.problem_picked == i;
+
+		gui::align ( ui, row, gui::node_align::CENTER );
+		ui.nodes [ row ].radius = made.look.radius;
+		ui.nodes [ row ].fill = picked ? gui::tone::ACCENT_SOFT : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+		ui.nodes [ row ].want_height = made.look.control_height;
+		gui::icon ( ui, "level", views_errors_glyph ( one.level ), ERRORS_ICON, views_errors_tone ( one.level ) );
+
+		int32_t said = gui::label ( ui, one.message.get ( ), gui::tone::TEXT );
+
+		gui::grow ( ui, said, 1.0f );
+		ui.nodes [ said ].cut_end = true;
+		ui.nodes [ said ].tip = one.message;
+
+		int32_t file = gui::label ( ui, stock::path_name ( one.file ).get ( ), gui::tone::TEXT_DIM );
+
+		gui::size ( ui, file, ERRORS_FILE_WIDTH, 0.0f );
+		ui.nodes [ file ].cut_middle = true;
+		ui.nodes [ file ].tip = one.file;
+		where.number ( one.line );
+		gui::size ( ui, gui::label ( ui, where.get ( ), gui::tone::TEXT_DIM ), ERRORS_LINE_WIDTH, 0.0f );
+		gui::end ( ui );
+
+		if ( started && hovered ) {
+
+			made.problem_picked = i;
+
+			if ( ui.pointer.twice )
+				opening = views_errors_open_line ( one );
+
+		}
+
+		shown++;
+
+	}
+
+	if ( made.problems.items.empty ( ) )
+		gui::label ( ui, made.at && made.at->game ? "No problems from the last build" : "Open a project to see its build problems", gui::tone::TEXT_DIM );
+	else if ( shown == 0 )
+		gui::label ( ui, "No problem matches the filters", gui::tone::TEXT_DIM );
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( !opening.empty ( ) )
+		shell_act ( made, opening.get ( ) );
+
+}
+
+void workshop::views_errors_toggle ( shell& made, int32_t level, int32_t count, const char* one, const char* many ) {
+
+	gui::context& ui = made.ui;
+	stock::writer words;
+	int32_t at = ui.nodes.count ( );
+	bool hidden = made.errors_hidden [ level ];
+
+	words.number ( count ).letter ( ' ' ).add ( count == 1 ? one : many );
+
+	if ( gui::button ( ui, words.get ( ), level ) )
+		made.errors_hidden [ level ] = !hidden;
+
+	gui::with_icon ( ui, at, views_errors_glyph ( static_cast < code::problem_level > ( level ) ), hidden ? gui::tone::TEXT_DIM : views_errors_tone ( static_cast < code::problem_level > ( level ) ) );
+	gui::tip ( ui, at, hidden ? "Hidden: click to show them" : "Shown: click to hide them" );
+	ui.nodes [ at ].flat = hidden;
+	ui.nodes [ at ].ink = hidden ? gui::tone::TEXT_DIM : gui::tone::TEXT;
+
+}
+
+bool workshop::views_errors_shows ( const shell& made, const code::problem& one, const stock::text& filter ) {
+
+	int32_t level = static_cast < int32_t > ( one.level );
+
+	if ( level >= 0 && level < SHELL_PROBLEM_LEVELS && made.errors_hidden [ level ] )
+		return false;
+
+	return filter.empty ( ) || stock::contains_folded ( one.message.get ( ), filter.get ( ) ) || stock::contains_folded ( one.file.get ( ), filter.get ( ) );
+
+}
+
+gui::glyph workshop::views_errors_glyph ( code::problem_level level ) {
+
+	return level == code::problem_level::ERROR ? gui::glyph::ERROR : level == code::problem_level::WARNING ? gui::glyph::WARNING : gui::glyph::INFO;
+
+}
+
+gui::tone workshop::views_errors_tone ( code::problem_level level ) {
+
+	return level == code::problem_level::ERROR ? gui::tone::DANGER : level == code::problem_level::WARNING ? gui::tone::WARNING : gui::tone::ACCENT;
+
+}
+
+stock::text workshop::views_errors_open_line ( const code::problem& one ) {
+
+	return stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
+
+}

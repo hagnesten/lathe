@@ -94,6 +94,7 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 		unit.object = build_object_name ( asked.folder, unit.source );
 		unit.depends = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".d" ).get ( ) );
 		unit.stamp = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".stamp" ).get ( ) );
+		unit.said = stock::text ( stock::writer ( ).add ( unit.object ).add ( ".said" ).get ( ) );
 
 		if ( own )
 			inhouse_compile_arguments ( asked, arguments );
@@ -105,6 +106,11 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 		bool known = os::file_load ( unit.depends, bytes ) == os::file_error::NONE && depends_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), inputs );
 
 		if ( known && build_up_to_date ( unit.object, unit.stamp, unit.command, inputs ) ) {
+
+			stock::list < uint8_t > kept;
+
+			if ( os::file_load ( unit.said, kept ) == os::file_error::NONE )
+				diagnostics_read ( reinterpret_cast < const char* > ( kept.data ( ) ), kept.count ( ), out.report );
 
 			out.reused++;
 
@@ -169,6 +175,14 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 			diagnostics_read ( said.get ( ), said.size ( ), out.report );
 			diagnostics_read ( printed.get ( ), printed.size ( ), out.report );
+
+			stock::text both ( stock::writer ( ).add ( said ).add ( printed ).get ( ) );
+
+			if ( both.empty ( ) )
+				os::file_remove ( unit.said );
+			else
+				os::file_replace ( unit.said, both.get ( ), both.size ( ) );
+
 			unit.compiled = true;
 			out.compiled++;
 

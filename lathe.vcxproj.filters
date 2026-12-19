@@ -1615,6 +1615,9 @@
     <Filter Include="src\tests\pads_tests">
       <UniqueIdentifier>{B1BC5E45-7CC7-0297-8D66-49842B541794}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\panes_tests">
+      <UniqueIdentifier>{AF8C2E12-8E25-A9A7-3B80-E3FE2FC257A3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\patterns_tests">
       <UniqueIdentifier>{4F50BAA6-93D5-DE49-92A4-3D4BC3584A5C}</UniqueIdentifier>
     </Filter>
@@ -1774,6 +1777,9 @@
     <Filter Include="src\workshop\coloring">
       <UniqueIdentifier>{5017FA22-2632-4E86-D971-204D9B6FB3F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\committing">
+      <UniqueIdentifier>{43F63CEE-0B88-0D1D-C28C-BA118095E250}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
     </Filter>
@@ -1828,6 +1834,9 @@
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\referencing">
+      <UniqueIdentifier>{C5D731C2-83DF-2AC0-E3C9-9FA67A7FF0DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\sheets">
       <UniqueIdentifier>{A8C7E3FF-1A92-C6E5-191C-E3D7AE1BF821}</UniqueIdentifier>
     </Filter>
@@ -1846,8 +1855,14 @@
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\versioning">
+      <UniqueIdentifier>{2A9C1EA8-F917-B890-807A-945AB1F5F363}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\changes">
+      <UniqueIdentifier>{ED783859-C79B-FE85-8820-C048F660B6A6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\code">
       <UniqueIdentifier>{3F9BA59D-AD20-1564-6884-4DCEE574E1CD}</UniqueIdentifier>
@@ -1857,6 +1872,9 @@
     </Filter>
     <Filter Include="src\workshop\views\content">
       <UniqueIdentifier>{DFB287A3-9C52-0F1E-F8C3-7A9545226019}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\errors">
+      <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\game">
       <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
@@ -1870,8 +1888,14 @@
     <Filter Include="src\workshop\views\leaving">
       <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\output">
+      <UniqueIdentifier>{393E4736-8602-2057-CEAB-FACBF53EDBF8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\palette">
       <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\references">
+      <UniqueIdentifier>{B36D0C5F-CF60-2CBA-55AA-606AEBB44A15}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\scene">
       <UniqueIdentifier>{0900CF3A-338D-C3B7-D96F-79F93B0D3948}</UniqueIdentifier>
@@ -3234,6 +3258,9 @@
     <ClCompile Include="src\tests\pads_tests\pads_tests.cpp">
       <Filter>src\tests\pads_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\panes_tests\panes_tests.cpp">
+      <Filter>src\tests\panes_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\patterns_tests\patterns_tests.cpp">
       <Filter>src\tests\patterns_tests</Filter>
     </ClCompile>
@@ -3269,6 +3296,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
+      <Filter>src\tests\registry_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
+      <Filter>src\tests\registry_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
@@ -3387,6 +3420,9 @@
     <ClCompile Include="src\workshop\coloring\coloring.cpp">
       <Filter>src\workshop\coloring</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\committing\committing.cpp">
+      <Filter>src\workshop\committing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
     </ClCompile>
@@ -3441,6 +3477,9 @@
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\referencing\referencing.cpp">
+      <Filter>src\workshop\referencing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\sheets\sheets.cpp">
       <Filter>src\workshop\sheets</Filter>
     </ClCompile>
@@ -3459,6 +3498,12 @@
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <Filter>src\workshop\tiles</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\versioning\versioning.cpp">
+      <Filter>src\workshop\versioning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\changes\changes.cpp">
+      <Filter>src\workshop\views\changes</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\code\code.cpp">
       <Filter>src\workshop\views\code</Filter>
     </ClCompile>
@@ -3467,6 +3512,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\content\content.cpp">
       <Filter>src\workshop\views\content</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\errors\errors.cpp">
+      <Filter>src\workshop\views\errors</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
@@ -3480,8 +3528,14 @@
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
       <Filter>src\workshop\views\leaving</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\output\output.cpp">
+      <Filter>src\workshop\views\output</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <Filter>src\workshop\views\palette</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\references\references.cpp">
+      <Filter>src\workshop\views\references</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\scene\scene.cpp">
       <Filter>src\workshop\views\scene</Filter>
@@ -4940,6 +4994,9 @@
     <ClInclude Include="src\tests\pads_tests\pads_tests.h">
       <Filter>src\tests\pads_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\panes_tests\panes_tests.h">
+      <Filter>src\tests\panes_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\patterns_tests\patterns_tests.h">
       <Filter>src\tests\patterns_tests</Filter>
     </ClInclude>
@@ -5096,6 +5153,9 @@
     <ClInclude Include="src\workshop\coloring\coloring.h">
       <Filter>src\workshop\coloring</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\committing\committing.h">
+      <Filter>src\workshop\committing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
     </ClInclude>
@@ -5150,6 +5210,9 @@
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\referencing\referencing.h">
+      <Filter>src\workshop\referencing</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\sheets\sheets.h">
       <Filter>src\workshop\sheets</Filter>
     </ClInclude>
@@ -5168,6 +5231,12 @@
     <ClInclude Include="src\workshop\tiles\tiles.h">
       <Filter>src\workshop\tiles</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\versioning\versioning.h">
+      <Filter>src\workshop\versioning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\changes\changes.h">
+      <Filter>src\workshop\views\changes</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\code\code.h">
       <Filter>src\workshop\views\code</Filter>
     </ClInclude>
@@ -5176,6 +5245,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\content\content.h">
       <Filter>src\workshop\views\content</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\errors\errors.h">
+      <Filter>src\workshop\views\errors</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>
@@ -5189,8 +5261,14 @@
     <ClInclude Include="src\workshop\views\leaving\leaving.h">
       <Filter>src\workshop\views\leaving</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\output\output.h">
+      <Filter>src\workshop\views\output</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\views\palette\palette.h">
       <Filter>src\workshop\views\palette</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\references\references.h">
+      <Filter>src\workshop\views\references</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\scene\scene.h">
       <Filter>src\workshop\views\scene</Filter>

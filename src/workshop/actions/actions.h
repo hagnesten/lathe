@@ -10,6 +10,8 @@
 #include "workshop/docking/docking.h"
 #include "workshop/handling/handling.h"
 #include "workshop/brushes/brushes.h"
+#include "workshop/versioning/versioning.h"
+#include "workshop/referencing/referencing.h"
 #include "world/links/transforms/transforms.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
@@ -95,6 +97,10 @@ namespace workshop {
 		stock::text* project_wanted = nullptr;
 		bool* start_wanted = nullptr;
 		stock::text recent;
+		changes_state* changes = nullptr;
+		const stock::list < text_document >* code_docs = nullptr;
+		stock::list < reference_hit >* references = nullptr;
+		stock::text* references_name = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
 		action_registry* registry = nullptr;

@@ -472,6 +472,21 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 
 	int32_t page = stock::max ( 1, static_cast < int32_t > ( height / line ) - 1 );
 
+	if ( key == "F12" && shift && !control ) {
+
+		stock::text name;
+
+		made.code_suggesting = false;
+
+		if ( referencing_word_at ( doc.lines, doc.caret, name ) )
+			shell_act ( made, stock::text ( stock::writer ( ).add ( "code_references name=" ).add ( name ).get ( ) ).get ( ) );
+		else
+			shell_say ( made, "put the caret on a name to find its references" );
+
+		return false;
+
+	}
+
 	if ( key == "Left" || key == "Right" ) {
 
 		int32_t way = key == "Left" ? -1 : 1;

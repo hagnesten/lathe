@@ -631,6 +631,39 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	}
 
+	if ( shape == glyph::ERROR || shape == glyph::INFO ) {
+
+		graphics::canvas_frame ( paint, x + 1.5f * u, y + 1.5f * u, 13.0f * u, 13.0f * u, 6.5f * u, line, ink );
+
+		if ( shape == glyph::ERROR ) {
+
+			graphics::canvas_line ( paint, x + 5.5f * u, y + 5.5f * u, x + 10.5f * u, y + 10.5f * u, line, ink );
+			graphics::canvas_line ( paint, x + 10.5f * u, y + 5.5f * u, x + 5.5f * u, y + 10.5f * u, line, ink );
+
+		} else {
+
+			graphics::canvas_line ( paint, x + 8.0f * u, y + 7.0f * u, x + 8.0f * u, y + 11.5f * u, line, ink );
+			graphics::canvas_circle ( paint, x + 8.0f * u, y + 4.8f * u, 0.9f * u, ink );
+
+		}
+
+		return;
+
+	}
+
+	if ( shape == glyph::BRANCH ) {
+
+		graphics::canvas_frame ( paint, x + 2.7f * u, y + 1.2f * u, 3.6f * u, 3.6f * u, 1.8f * u, line, ink );
+		graphics::canvas_frame ( paint, x + 2.7f * u, y + 11.2f * u, 3.6f * u, 3.6f * u, 1.8f * u, line, ink );
+		graphics::canvas_frame ( paint, x + 9.7f * u, y + 3.2f * u, 3.6f * u, 3.6f * u, 1.8f * u, line, ink );
+		graphics::canvas_line ( paint, x + 4.5f * u, y + 4.8f * u, x + 4.5f * u, y + 11.2f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.5f * u, y + 6.8f * u, x + 11.5f * u, y + 8.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.5f * u, y + 8.0f * u, x + 4.5f * u, y + 11.2f * u, line, ink );
+
+		return;
+
+	}
+
 	if ( shape == glyph::SOURCE && graphics::canvas_picture_made ( paint, stock::text ( LOGOS_CPP_KEY ), logos_cpp_pixels, x, y, size, size ) )
 		return;
 

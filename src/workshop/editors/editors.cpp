@@ -38,6 +38,20 @@ void workshop::editors_register ( action_registry& registry ) {
 	made.run = editors_edit;
 	actions_register ( registry, made, why );
 
+	stock::list < action_argument > find;
+
+	find.push ( actions_argument ( "name", argument_kind::TEXT, "The name to find, as the code writes it", true, nullptr ) );
+	made.needs = ACTION_NEEDS_PROJECT;
+	made.name = stock::text ( "code_references" );
+	made.title = stock::text ( "Find All References" );
+	made.description = stock::text ( "Finds every place the game's code uses a name, outside comments and text, including changes not saved yet, and lists them in the References view. Shift+F12 in the code editor finds the name under the caret." );
+	made.menu = stock::text ( "Game/Find All References" );
+	made.keywords = stock::text ( "references usages find uses symbol name where used callers" );
+	made.arguments = find;
+	made.run = editors_references;
+	actions_register ( registry, made, why );
+
+	made.needs = ACTION_NEEDS_WINDOW;
 	made.arguments.clear ( );
 	made.name = stock::text ( "code_save" );
 	made.title = stock::text ( "Save code" );
@@ -78,6 +92,51 @@ bool workshop::editors_edit ( action_context& at, const action_values& given, ac
 	at.code_file->push ( stock::path_normalize ( stock::text ( file ) ) );
 	at.code_line->push ( static_cast < int32_t > ( line ) );
 	out.message = stock::text ( stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::editors_references ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text name ( given.get ( "name" ) );
+	stock::list < stock::text > files;
+	stock::list < reference_hit > hits;
+	stock::writer lines;
+	int32_t count = 0;
+
+	if ( !referencing_name ( name ) ) {
+
+		out.message = stock::text ( "give a name made of letters, digits and _" );
+
+		return false;
+
+	}
+
+	referencing_files ( stock::path_normalize ( project_path ( *at.game, at.game->module ) ), files );
+	referencing_find ( files, at.code_docs, name, hits );
+
+	for ( int32_t i = 0; i < hits.count ( ); i++ ) {
+
+		const reference_hit& one = hits [ i ];
+
+		count += i == 0 || !( one.file == hits [ i - 1 ].file ) ? 1 : 0;
+		lines.add ( one.file ).letter ( '(' ).number ( one.line ).letter ( ',' ).number ( one.column ).add ( "): " ).add ( one.text ).letter ( '\n' );
+
+	}
+
+	if ( at.references && at.references_name ) {
+
+		*at.references = hits;
+		*at.references_name = name;
+
+	}
+
+	if ( at.layout )
+		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::REFERENCES ) );
+
+	out.value = stock::text ( lines.get ( ), lines.size ( ) );
+	out.message = stock::text ( stock::writer ( ).number ( hits.count ( ) ).add ( hits.count ( ) == 1 ? " reference to " : " references to " ).add ( name ).add ( " in " ).number ( count ).add ( count == 1 ? " file" : " files" ).get ( ) );
 
 	return true;
 

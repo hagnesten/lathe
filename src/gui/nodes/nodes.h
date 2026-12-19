@@ -104,7 +104,10 @@ namespace gui {
 		BRUSH,
 		ERASER,
 		BUCKET,
-		PIN
+		PIN,
+		ERROR,
+		INFO,
+		BRANCH
 
 	};
 

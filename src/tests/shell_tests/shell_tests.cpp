@@ -1594,7 +1594,7 @@ void tests::shell_menus_run_actions ( check& report ) {
 	stock::list < stock::text > names;
 
 	workshop::shell_menu_names ( made, names );
-	report.expect ( names.count ( ) == 7 && names [ 0 ] == "File" && names [ 1 ] == "Edit" && names [ 2 ] == "Entity" && names [ 4 ] == "Play" && names [ 6 ] == "Window", "the menus come from the actions' menu places, in a set order" );
+	report.expect ( names.count ( ) == 8 && names [ 0 ] == "File" && names [ 1 ] == "Edit" && names [ 2 ] == "Entity" && names [ 4 ] == "Play" && names [ 6 ] == "Git" && names [ 7 ] == "Window", "the menus come from the actions' menu places, in a set order" );
 
 	stock::list < workshop::menu_entry > entries;
 
@@ -2353,7 +2353,7 @@ void tests::shell_audits_clean ( check& report ) {
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		workshop::dock_workspace_code ( made.layout );
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
-		made.menu = 6;
+		made.menu = 7;
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		made.menu = SHELL_MENU_NONE;
 		made.finding = true;
