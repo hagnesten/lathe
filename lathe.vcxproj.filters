@@ -16,6 +16,9 @@
     <Filter Include="src\code\build">
       <UniqueIdentifier>{A6E08B46-369D-5FA5-3322-04EF1E301304}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\checking">
+      <UniqueIdentifier>{D5C2B31D-3B90-639B-49E1-EE11A055EFF6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\build\depends">
       <UniqueIdentifier>{D84050A1-8D0A-6685-2DC4-F3A3FEDC85A8}</UniqueIdentifier>
     </Filter>
@@ -1986,6 +1989,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\code\build\checking\checking.cpp">
+      <Filter>src\code\build\checking</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\build\depends\depends.cpp">
       <Filter>src\code\build\depends</Filter>
     </ClCompile>
@@ -3312,12 +3318,6 @@
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
-      <Filter>src\tests\registry_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
-      <Filter>src\tests\registry_tests</Filter>
-    </ClCompile>
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
     </ClCompile>
@@ -3628,6 +3628,9 @@
   <ItemGroup>
     <ClInclude Include="sdk\lathe\lathe.h">
       <Filter>sdk\lathe</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\checking\checking.h">
+      <Filter>src\code\build\checking</Filter>
     </ClInclude>
     <ClInclude Include="src\code\build\depends\depends.h">
       <Filter>src\code\build\depends</Filter>

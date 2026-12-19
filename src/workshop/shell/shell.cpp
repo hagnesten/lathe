@@ -98,6 +98,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.changes.job_kind != VERSIONING_JOB_NONE || !made.changes.queue.empty ( ) )
 		versioning_poll ( made.changes );
 
+	views_code_check ( made );
+
 	if ( made.code_save_wanted ) {
 
 		made.code_save_wanted = false;
@@ -267,6 +269,12 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.hierarchy_search = stock::text ( );
 	made.folded.clear ( );
 	made.problems = code::problems ( );
+	made.built_problems = code::problems ( );
+	made.check.run.close ( );
+	made.check.running = false;
+	made.check_clang = stock::text ( );
+	made.check_path = stock::text ( );
+	made.check_version = -1;
 	made.problem_picked = -1;
 	made.references.clear ( );
 	made.references_name = stock::text ( );
@@ -287,6 +295,16 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.ui.focus = 0;
 
 	return true;
+
+}
+
+void workshop::shell_built ( shell& made, const code::problems& report ) {
+
+	made.built_problems = report;
+	made.problems = report;
+	made.problem_picked = -1;
+	made.check_path = stock::text ( );
+	made.check_version = -1;
 
 }
 

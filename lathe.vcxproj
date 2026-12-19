@@ -27,6 +27,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
+    <ClCompile Include="src\code\build\checking\checking.cpp" />
     <ClCompile Include="src\code\build\depends\depends.cpp" />
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
     <ClCompile Include="src\code\build\driver\driver.cpp" />
@@ -469,8 +470,6 @@
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
-    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
-    <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
@@ -576,6 +575,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sdk\lathe\lathe.h" />
+    <ClInclude Include="src\code\build\checking\checking.h" />
     <ClInclude Include="src\code\build\depends\depends.h" />
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />
     <ClInclude Include="src\code\build\driver\driver.h" />

@@ -398,6 +398,46 @@ void tests::driver_reports_errors_with_places ( check& report ) {
 
 }
 
+void tests::driver_checks_code_not_saved ( check& report ) {
+
+	code::toolset tools;
+	stock::text sdk;
+	stock::text root;
+
+	if ( !driver_prepare ( "driver_checks_code_not_saved", tools, sdk, root ) )
+		return;
+
+	code::build_request asked;
+	code::problems found;
+	stock::text source;
+	stock::text header;
+
+	build_write ( root, "game.h", driver_header ( ) );
+	build_write ( root, "game.cpp", "#include \"game.h\"\n" );
+	source = stock::path_join ( root, "game.cpp" );
+	header = stock::path_join ( root, "game.h" );
+	asked.name = stock::text ( "game" );
+	asked.sources.push ( header );
+	asked.sources.push ( source );
+	asked.folder = stock::path_join ( root, "out" );
+	asked.sdk = sdk;
+
+	report.expect ( code::checking_run ( tools.clang, asked, source, stock::text ( "#include \"game.h\"\nnamespace game {\nint one ( ) {\n\treturn missing_name;\n}\n}\n" ), found ), "text that is not saved can be checked" );
+	report.expect ( found.errors == 1 && found.items.count ( ) >= 1 && found.items [ 0 ].file == source && found.items [ 0 ].line == 4 && found.items [ 0 ].column == 9 && found.items [ 0 ].message.find ( "missing_name" ) >= 0, "its error comes back on the file being edited, at its line and column, with its includes found beside it" );
+
+	code::checking_run ( tools.clang, asked, source, stock::text ( "#include \"game.h\"\nnamespace game {\nint one ( ) {\n\tint unused = 2;\n\treturn 1;\n}\n}\n" ), found );
+	report.expect ( found.errors == 0 && found.warnings == 1 && found.items [ 0 ].line == 4, "and so do warnings" );
+
+	code::checking_run ( tools.clang, asked, source, stock::text ( "#include \"game.h\"\nnamespace game {\nint one ( ) { return 1; }\n}\n" ), found );
+	report.expect ( found.items.empty ( ), "good code has nothing to say" );
+
+	code::checking_run ( tools.clang, asked, header, stock::text ( driver_header ( ) ), found );
+	report.expect ( found.items.empty ( ), "a header checks alone, without a warning for its #pragma once" );
+	report.expect ( !os::file_exists ( asked.folder ), "and checking writes nothing" );
+	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
+
+}
+
 void tests::driver_record_shape ( void* given, const lathe::shape& one ) {
 
 	driver_record& into = *static_cast < driver_record* > ( given );
@@ -625,6 +665,7 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_builds_loads_and_runs_a_module", driver_builds_loads_and_runs_a_module );
 	into.add ( "driver_builds_only_what_changed", driver_builds_only_what_changed );
 	into.add ( "driver_reports_errors_with_places", driver_reports_errors_with_places );
+	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );
 	into.add ( "driver_draws_and_plays_through_the_sdk", driver_draws_and_plays_through_the_sdk );
 	into.add ( "driver_writes_compile_commands_and_a_project", driver_writes_compile_commands_and_a_project );
 

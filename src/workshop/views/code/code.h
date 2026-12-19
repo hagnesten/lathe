@@ -18,6 +18,7 @@
 #define CODE_POPUP_SHOWN 8
 #define CODE_CALIPER "Caliper"
 #define CODE_CALIPER_KEYS "Tab inserts   Esc closes"
+#define CODE_CHECK_PAUSE 600000000ll
 
 namespace workshop {
 
@@ -62,6 +63,10 @@ namespace workshop {
 	void views_code_close ( shell& made, int32_t index );
 
 	void views_code_drop ( shell& made, int32_t index );
+
+	void views_code_check ( shell& made );
+
+	void views_code_merge ( shell& made, const stock::text& path, const code::problems& live );
 
 	void views_code_colors ( shell& made );
 

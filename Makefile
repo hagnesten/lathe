@@ -33,6 +33,7 @@ LINK_FLAGS += --strip-all
 endif
 
 SOURCES = \
+	src/code/build/checking/checking.cpp \
 	src/code/build/depends/depends.cpp \
 	src/code/build/diagnostics/diagnostics.cpp \
 	src/code/build/driver/driver.cpp \
@@ -485,8 +486,6 @@ SOURCES = \
 	src/tests/reading_tests/reading_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
-	src/tests/registry_tests/registry_tests.cpp \
-	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
@@ -592,6 +591,7 @@ SOURCES = \
 
 HEADERS = \
 	sdk/lathe/lathe.h \
+	src/code/build/checking/checking.h \
 	src/code/build/depends/depends.h \
 	src/code/build/diagnostics/diagnostics.h \
 	src/code/build/driver/driver.h \

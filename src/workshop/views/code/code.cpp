@@ -12,6 +12,7 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/paint/paint.h"
 #include "fonts/text/layout/layout.h"
+#include "os/time/clock/clock.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -818,6 +819,84 @@ void workshop::views_code_close ( shell& made, int32_t index ) {
 
 	if ( shell_ask_leave ( made, SHELL_LEAVE_FILE, index, stock::text ( ) ) )
 		views_code_drop ( made, index );
+
+}
+
+void workshop::views_code_check ( shell& made ) {
+
+	code::problems live;
+
+	if ( code::checking_poll ( made.check, live ) ) {
+
+		bool still = false;
+
+		for ( const text_document& doc : made.code_docs )
+			still = still || ( doc.path == made.check.path && writing_dirty ( doc ) );
+
+		if ( still )
+			views_code_merge ( made, made.check.path, live );
+
+	}
+
+	if ( made.code_active < 0 || made.code_active >= made.code_docs.count ( ) )
+		return;
+
+	const text_document& doc = made.code_docs [ made.code_active ];
+	int64_t now = os::clock_now ( );
+
+	if ( !( doc.path == made.code_seen_path ) || doc.version != made.code_seen_version ) {
+
+		made.code_seen_path = doc.path;
+		made.code_seen_version = doc.version;
+		made.code_changed_at = now;
+
+	}
+
+	if ( !writing_dirty ( doc ) ) {
+
+		if ( doc.path == made.check_path ) {
+
+			made.problems = made.built_problems;
+			made.check_path = stock::text ( );
+			made.check_version = -1;
+
+		}
+
+		return;
+
+	}
+
+	if ( made.check_clang.empty ( ) || made.check.running || ( doc.path == made.check_path && doc.version == made.check_version ) || now - made.code_changed_at < CODE_CHECK_PAUSE || !referencing_code_file ( doc.path ) )
+		return;
+
+	if ( code::checking_start ( made.check, made.check_clang, made.check_asked, doc.path, writing_text ( doc ), doc.version ) ) {
+
+		made.check_path = doc.path;
+		made.check_version = doc.version;
+
+	}
+
+}
+
+void workshop::views_code_merge ( shell& made, const stock::text& path, const code::problems& live ) {
+
+	code::problems merged;
+	stock::text wanted = stock::path_normalize ( path );
+
+	for ( const code::problem& one : made.built_problems.items )
+		if ( !( stock::path_normalize ( one.file ) == wanted ) )
+			merged.add ( one.level, one.file.get ( ), one.line, one.column, one.message.get ( ) );
+
+	for ( const code::problem& one : live.items )
+		merged.add ( one.level, one.file.get ( ), one.line, one.column, one.message.get ( ) );
+
+	made.problems = merged;
+
+	if ( made.problem_picked >= made.problems.items.count ( ) )
+		made.problem_picked = -1;
+
+	if ( made.code_hovered_problem >= made.problems.items.count ( ) )
+		made.code_hovered_problem = -1;
 
 }
 

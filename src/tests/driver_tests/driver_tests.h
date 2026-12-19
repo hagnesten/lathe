@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "code/build/driver/driver.h"
+#include "code/build/checking/checking.h"
 #include "code/loader/host/host.h"
 
 namespace tests {
@@ -56,6 +57,8 @@ namespace tests {
 	void driver_builds_only_what_changed ( check& report );
 
 	void driver_reports_errors_with_places ( check& report );
+
+	void driver_checks_code_not_saved ( check& report );
 
 	void driver_tests ( suite& into );
 

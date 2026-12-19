@@ -7,6 +7,7 @@
 #include "play/session/session.h"
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
+#include "code/build/checking/checking.h"
 #include "workshop/hub/hub.h"
 #include "workshop/docking/docking.h"
 #include "workshop/shipping/shipping.h"
@@ -258,6 +259,15 @@ namespace workshop {
 		stock::list < stock::text > log;
 		int32_t log_seen = 0;
 		code::problems problems;
+		code::problems built_problems;
+		code::check_job check;
+		code::build_request check_asked;
+		stock::text check_clang;
+		stock::text check_path;
+		int32_t check_version = -1;
+		stock::text code_seen_path;
+		int32_t code_seen_version = -1;
+		int64_t code_changed_at = 0;
 		int32_t problem_picked = -1;
 		bool errors_hidden [ SHELL_PROBLEM_LEVELS ] = { false, false, false };
 		stock::text errors_search;
@@ -387,6 +397,8 @@ namespace workshop {
 	void shell_text_cursor ( shell& made );
 
 	bool shell_leave_project ( shell& made );
+
+	void shell_built ( shell& made, const code::problems& report );
 
 	bool shell_unsaved ( const shell& made, int32_t only );
 

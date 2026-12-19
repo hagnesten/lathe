@@ -534,8 +534,16 @@ void program::editing_built ( doing_state& state, workshop::shell& made ) {
 
 	stock::text name = !state.opened.name.empty ( ) ? state.opened.name : stock::path_name ( state.module_folder );
 
-	made.problems = state.built;
-	made.problem_picked = -1;
+	workshop::shell_built ( made, state.built );
+
+	code::toolset tools;
+
+	if ( state.live && !state.live->modules.empty ( ) && code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
+
+		made.check_asked = state.live->modules [ 0 ]->request;
+		made.check_clang = tools.clang;
+
+	}
 	workshop::views_output_build ( made, name, state.built_fine, state.built, state.built_took );
 
 }
@@ -792,7 +800,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 
 		said.add ( "the change did not build, so the old code keeps running: " ).add ( all.get ( ), end );
 		workshop::shell_say ( made, stock::text ( said.get ( ), said.size ( ) ).get ( ) );
-		made.problems = report;
+		workshop::shell_built ( made, report );
 		made.problem_picked = report.items.empty ( ) ? -1 : 0;
 		code::watch_done ( watch );
 
@@ -812,7 +820,7 @@ void program::editing_swap ( doing_state& state, workshop::shell& made, code::li
 	stock::text why;
 	bool playing = made.play.playing;
 
-	made.problems = report;
+	workshop::shell_built ( made, report );
 	made.problem_picked = report.items.empty ( ) ? -1 : 0;
 	made.code_indexed = false;
 	made.modules.clear ( );

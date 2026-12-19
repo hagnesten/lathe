@@ -4,6 +4,7 @@
 #include "workshop/shell/shell.h"
 #include "workshop/starter/starter.h"
 #include "workshop/keying/keying.h"
+#include "workshop/views/code/code.h"
 #include "world/scenes/scenes.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
@@ -170,6 +171,42 @@ void tests::editing_opens_a_project_from_the_start_page ( check& report ) {
 			workshop::shell_act ( *made, "play_start" );
 			report.expect ( made->play.playing && world::scenes_find ( *made->play.in, 3 ).valid ( ), "and its game plays at once" );
 			workshop::shell_play ( *made, false );
+
+			stock::text rules = stock::path_join ( stock::path_parent ( stock::path_parent ( path ) ), "module/rules/rules.cpp" );
+			workshop::text_document doc;
+			stock::text problem;
+
+			report.expect ( !made->check_clang.empty ( ) && workshop::writing_load ( doc, rules, problem ), "the opened project can be checked as it is typed" );
+			made->code_docs.push ( doc );
+			made->code_active = 0;
+			made->code_docs [ 0 ].caret = workshop::text_spot { 0, 0 };
+			made->code_docs [ 0 ].anchor = made->code_docs [ 0 ].caret;
+			workshop::writing_insert ( made->code_docs [ 0 ], stock::text ( "int broken ( ) { return nothing_here; }\n" ), false );
+			workshop::views_code_check ( *made );
+			made->code_changed_at = 0;
+
+			int64_t until = os::clock_now ( ) + 30000000000ll;
+
+			while ( made->check_version < 0 && os::clock_now ( ) < until )
+				workshop::views_code_check ( *made );
+
+			while ( made->check.running && os::clock_now ( ) < until ) {
+
+				workshop::views_code_check ( *made );
+				os::clock_rest ( 2000000 );
+
+			}
+
+			bool marked = false;
+
+			for ( const code::problem& one : made->problems.items )
+				marked = marked || ( one.level == code::problem_level::ERROR && one.line == 1 && one.message.find ( "nothing_here" ) >= 0 && stock::path_normalize ( one.file ) == stock::path_normalize ( rules ) );
+
+			report.expect ( marked && made->problems.errors >= 1, "an error typed but not saved shows up after a pause, without a build" );
+
+			workshop::writing_undo ( made->code_docs [ 0 ] );
+			workshop::views_code_check ( *made );
+			report.expect ( made->problems.errors == 0, "and goes when the change is undone" );
 
 		}
 
