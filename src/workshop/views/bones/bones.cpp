@@ -2,6 +2,8 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/naming/naming.h"
 #include "animation/bones/bones.h"
+#include "animation/reaching/reaching.h"
+#include "world/links/transforms/transforms.h"
 #include "play/drawing/drawing.h"
 #include "world/lines/lines.h"
 #include "stock/math/scalar/scalar.h"
@@ -61,6 +63,30 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 	}
 
 	if ( bone ) {
+
+		animation::reach_goal goal;
+
+		if ( !over && animation::reaching_read ( in, one, goal ) ) {
+
+			world::placed_transform aimed = world::transforms_world ( in, goal.target );
+			float faint [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], 0.7f };
+			float ox = 0.0f;
+			float oy = 0.0f;
+			float tx = 0.0f;
+			float ty = 0.0f;
+			float gx = 0.0f;
+			float gy = 0.0f;
+
+			views_bones_screen ( made, in, one, x, y, width, height, ox, oy, tx, ty );
+			views_scene_to_screen ( made.camera, x, y, width, height, aimed.position.x, aimed.position.y, gx, gy );
+			graphics::canvas_line ( paint, tx, ty, gx, gy, 1.0f, faint );
+
+			graphics::shape ring = graphics::shape_circle ( gx, gy, BONES_VIEW_JOINT * 2.0f, faint );
+
+			ring.outline = 1.5f;
+			graphics::canvas_shape ( paint, ring );
+
+		}
 
 		views_bones_bone ( made, in, one, paint, x, y, width, height, chosen ? accent : dim, chosen ? 2.0f : 1.5f );
 

@@ -7,6 +7,7 @@
 #include "animation/weights/weights.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/links/transforms/transforms.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
@@ -73,6 +74,26 @@ void workshop::rigging_register ( action_registry& registry ) {
 	made.menu = stock::text ( "Component/Automatic weights" );
 	made.keywords = stock::text ( "skin weights automatic auto distance falloff bones mesh" );
 	made.run = rigging_weights_auto;
+	actions_register ( registry, made, why );
+
+	action_argument kind = actions_argument ( "kind", argument_kind::CHOICE, "two_bone bends the bone and its parent like a limb; ccd turns a chain of bones one after another until the tip reaches", false, "two_bone" );
+	action_argument chain = actions_argument ( "chain", argument_kind::WHOLE, "For ccd, how many bones from this one up the chain turn, 1 to 16", false, "2" );
+
+	kind.choices.push ( stock::text ( "two_bone" ) );
+	kind.choices.push ( stock::text ( "ccd" ) );
+	chain.least = 1.0;
+	chain.most = 16.0;
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The bone whose tip reaches, as @id", true, nullptr ) );
+	made.arguments.push ( kind );
+	made.arguments.push ( chain );
+	made.arguments.push ( actions_argument ( "target", argument_kind::ENTITY, "The entity it reaches for, as @id; none makes one at the bone's tip", false, "none" ) );
+	made.name = stock::text ( "ik_create" );
+	made.title = stock::text ( "Add IK" );
+	made.description = stock::text ( "Makes a bone reach for a target with an ik_2d: a two-bone solver for limbs or a CCD solver for longer chains, solved on every tick and in the editor. Without a target it makes one at the bone's tip, beside the chain, and selects it. It is one step." );
+	made.menu = stock::text ( "Component/Add IK" );
+	made.keywords = stock::text ( "ik inverse kinematics reach target limb chain ccd two bone" );
+	made.run = rigging_ik_create;
 	actions_register ( registry, made, why );
 
 	made.arguments.clear ( );
@@ -342,6 +363,98 @@ bool workshop::rigging_weights_auto ( action_context& at, const action_values& g
 
 	journal_record ( *at.doc, id, in.types.skin_2d, before, "Automatic weights" );
 	out.message = stock::text ( stock::writer ( ).add ( "weighted " ).number ( animation::skins_vertex_count ( columns, rows ) ).add ( " points of " ).add ( naming_title ( in, one ) ).add ( " across " ).number ( count ).add ( count == 1 ? " bone" : " bones" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::rigging_ik_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = 0;
+	world::entity bone = rigging_entity ( at, given, "id", id, out );
+	uint64_t target = actions_id ( given.get ( "target" ) );
+	const char* kind = given.get ( "kind" );
+	bool ccd = kind && stock::equal ( kind, "ccd" );
+	int64_t chain = static_cast < int64_t > ( rigging_number ( given, "chain", 2.0 ) );
+
+	if ( !bone.valid ( ) )
+		return false;
+
+	world::world& in = *at.doc->in;
+
+	if ( !animation::bones_is ( in, bone ) ) {
+
+		out.message = stock::text ( "the entity is not a bone" );
+
+		return false;
+
+	}
+
+	if ( target && ( !journal_entity ( *at.doc, target ).valid ( ) || target == id ) ) {
+
+		out.message = stock::text ( "the target must be another entity in the scene" );
+
+		return false;
+
+	}
+
+	if ( !target ) {
+
+		world::entity root = bone;
+		int32_t steps = ccd ? static_cast < int32_t > ( chain ) - 1 : 1;
+
+		for ( int32_t i = 0; i < steps && animation::bones_parent ( in, root ).valid ( ); i++ )
+			root = animation::bones_parent ( in, root );
+
+		world::entity holder = world::hierarchy_parent ( in, root );
+		double tip_x = 0.0;
+		double tip_y = 0.0;
+		double local_x = 0.0;
+		double local_y = 0.0;
+		animation::affine_2d back;
+
+		animation::bones_tip ( in, bone, tip_x, tip_y );
+		local_x = tip_x;
+		local_y = tip_y;
+
+		if ( holder.valid ( ) && animation::affine_invert ( animation::affine_placed ( world::transforms_world ( in, holder ) ), back ) )
+			animation::affine_point ( back, tip_x, tip_y, local_x, local_y );
+
+		const world::entity* children = nullptr;
+		int32_t order = holder.valid ( ) ? world::hierarchy_children ( in, holder, children ) : 0;
+		stock::writer place;
+		stock::writer named;
+
+		place.real ( local_x ).letter ( ' ' ).real ( local_y ).add ( " 0" );
+		named.add ( naming_title ( in, bone ) ).add ( " target" );
+		target = journal_create ( *at.doc );
+
+		if ( !journal_set ( *at.doc, target, "name.value", actions_quoted ( stock::text ( named.get ( ) ) ).get ( ) ) || ( holder.valid ( ) && !journal_move ( *at.doc, target, world::scene_key ( in, holder ), order ) ) || !journal_set ( *at.doc, target, "position.value", place.get ( ) ) ) {
+
+			out.message = at.doc->problem;
+
+			return false;
+
+		}
+
+	}
+
+	stock::writer link;
+	stock::writer length;
+
+	link.letter ( '@' ).natural ( target );
+	length.number ( ccd ? chain : 2 );
+
+	if ( !journal_set ( *at.doc, id, "ik_2d.target", link.get ( ) ) || !journal_set ( *at.doc, id, "ik_2d.kind", ccd ? "1" : "0" ) || !journal_set ( *at.doc, id, "ik_2d.chain", length.get ( ) ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	out.value = stock::text ( link.get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( naming_title ( in, bone ) ).add ( ccd ? " reaches with CCD for " : " reaches as a limb for " ).add ( naming_title ( in, journal_entity ( *at.doc, target ) ) ).get ( ) );
 
 	return true;
 

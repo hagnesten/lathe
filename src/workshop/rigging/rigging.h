@@ -29,4 +29,6 @@ namespace workshop {
 
 	bool rigging_rest ( action_context& at, const action_values& given, action_result& out );
 
+	bool rigging_ik_create ( action_context& at, const action_values& given, action_result& out );
+
 }

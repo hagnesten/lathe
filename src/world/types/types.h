@@ -65,6 +65,9 @@
 #define TYPES_BONE_2D_SIZE 24
 #define TYPES_SKIN_2D_SIZE 88
 #define TYPES_SKIN_BONES 8
+#define TYPES_IK_2D_SIZE 32
+#define TYPES_IK_TWO_BONE 0u
+#define TYPES_IK_CCD 1u
 
 namespace world {
 
@@ -199,6 +202,7 @@ namespace world {
 		int32_t nav_link_3d = TYPES_NONE;
 		int32_t bone_2d = TYPES_NONE;
 		int32_t skin_2d = TYPES_NONE;
+		int32_t ik_2d = TYPES_NONE;
 
 	};
 

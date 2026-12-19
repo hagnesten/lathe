@@ -393,6 +393,29 @@ void world::types_builtin_animation ( type_registry& registry ) {
 	stock::bytes_copy ( skin.defaults.data ( ) + 84, &single, 4 );
 	types_add ( registry, stock::move ( skin ), registry.skin_2d, why );
 
+	type_record reach;
+	uint32_t chain = 2;
+	uint32_t rounds = 10;
+
+	reach.name = stock::text ( "ik_2d" );
+	reach.clock = type_clock::TICK;
+	reach.size = TYPES_IK_2D_SIZE;
+	reach.align = 8;
+	reach.fields.push ( field_make ( "target", field_kind::ENTITY, 0 ) );
+	reach.fields.push ( field_make ( "kind", field_kind::UINT32, 8 ) );
+	reach.fields.back ( ).names.push ( stock::text ( "two_bone" ) );
+	reach.fields.back ( ).names.push ( stock::text ( "ccd" ) );
+	reach.fields.push ( field_make ( "chain", field_kind::UINT32, 12 ) );
+	reach.fields.push ( field_make ( "iterations", field_kind::UINT32, 16 ) );
+	reach.fields.push ( field_make ( "weight", field_kind::FLOAT32, 20 ) );
+	reach.fields.push ( field_make ( "order", field_kind::INT32, 24 ) );
+	reach.fields.push ( field_make ( "flip", field_kind::BOOLEAN, 28 ) );
+	reach.defaults.fill ( TYPES_IK_2D_SIZE, 0 );
+	stock::bytes_copy ( reach.defaults.data ( ) + 12, &chain, 4 );
+	stock::bytes_copy ( reach.defaults.data ( ) + 16, &rounds, 4 );
+	types_put_float ( reach.defaults, 20, 1.0f );
+	types_add ( registry, stock::move ( reach ), registry.ik_2d, why );
+
 }
 
 void world::types_builtin_navigation ( type_registry& registry ) {

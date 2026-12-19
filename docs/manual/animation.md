@@ -1,6 +1,6 @@
 # 2D animation
 
-Skeletal animation for 2D characters (`src/animation`): bones, sprites bent by them, rigs made from layered art, and the editor actions and brush that make, bind and weigh them.
+Skeletal animation for 2D characters (`src/animation`): bones, sprites bent by them, bones that reach for targets, rigs made from layered art, and the editor actions and brush that make, bind and weigh them.
 
 ## Bones
 
@@ -54,6 +54,32 @@ The scene view draws a bone as a narrow kite from its place to its tip with a do
 | `bones_rest id=@entity` | Puts the bone, and every bone under it, back at rest. One step |
 
 Automatic weights come from distance: a point leans on each bone by one over its distance to the bone, from its place to its tip, to the power of `falloff`, and the four strongest are kept and scaled to add up to one. A higher `falloff` makes joints sharper. The weights are rounded to whole 16-bit parts so that they add up to exactly 65,535, the parts left over going to the bones that lost the most in rounding.
+
+## Reaching for targets
+
+An `ik_2d` on a bone makes its tip reach for a target entity, turning it and the bones above it. It is solved on every fixed tick, after the bones are posed, and in the editor on every frame while the game is stopped, so a rig follows its targets while it is built.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `target` | none | the entity whose place the tip reaches for |
+| `kind` | `two_bone` | `two_bone` bends the bone and its parent bone like an arm or a leg; `ccd` turns a chain of bones one at a time |
+| `chain` | 2 | for `ccd`, how many bones from this one up the chain take part, 1 to 16 |
+| `iterations` | 10 | for `ccd`, how many rounds over the chain at most, up to 64 |
+| `weight` | 1 | how much of the solution is used, 0 to 1: one half turns each bone half way from where it was |
+| `order` | 0 | goals with lower orders are solved first; equal orders go by stable id |
+| `flip` | off | which side a two-bone limb bends to |
+
+The two-bone solver measures the two segments, from the upper bone's place to the lower bone's place and from there to the tip, and finds the triangle they make with the target by the law of cosines: the upper bone turns so the joint lies to the left of the line to the target (to the right with `flip`), and the lower bone turns its tip onto the target. A target out of reach straightens the limb toward it. A bone with no parent bone turns to point at its target.
+
+The CCD solver goes from the reaching bone up the chain, turning each bone so that the line from it to the tip points at the target, and repeats until the tip is within a ten-thousandth of a unit of the target or the rounds run out. Turns are kept within a half turn either way, so bones never wind up over many ticks.
+
+Goals are gathered every tick and sorted by `order` and stable id, so the result is the same every run, on every system. Each solution is blended in by `weight` along the shorter way round.
+
+| Action | Does |
+| --- | --- |
+| `ik_create id=@bone [kind=two_bone\|ccd] [chain=2] [target=@id]` | Adds an `ik_2d` to the bone. Without a target it makes an entity named after the bone with ` target` at the bone's tip, under the entity holding the chain so it does not move with it, and selects it. Component and Add IK in the menu. One step |
+
+The scene view draws a thin line from a reaching bone's tip to its target, with a ring at the target.
 
 ## Characters from layered art
 

@@ -22,6 +22,9 @@
     <Filter Include="src\animation\channels">
       <UniqueIdentifier>{292D0C91-8F75-27FF-F3CA-CBDC36EDE9D0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\reaching">
+      <UniqueIdentifier>{9F10528C-EBD4-A617-EC49-4EF4373BE3D2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\rigs">
       <UniqueIdentifier>{64700776-A47B-713B-D421-5F9B2195A74C}</UniqueIdentifier>
     </Filter>
@@ -1762,6 +1765,9 @@
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reaching_tests">
+      <UniqueIdentifier>{F1F71650-ACC3-8107-C52F-F365571DFF01}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\reading_tests">
       <UniqueIdentifier>{E3D71AF2-0B0E-DAE2-B724-379BDD46479F}</UniqueIdentifier>
     </Filter>
@@ -2168,6 +2174,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\channels\channels.cpp">
       <Filter>src\animation\channels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\reaching\reaching.cpp">
+      <Filter>src\animation\reaching</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\rigs\rigs.cpp">
       <Filter>src\animation\rigs</Filter>
@@ -3573,6 +3582,9 @@
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp">
+      <Filter>src\tests\reaching_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp">
       <Filter>src\tests\reading_tests</Filter>
     </ClCompile>
@@ -3967,6 +3979,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\channels\channels.h">
       <Filter>src\animation\channels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\reaching\reaching.h">
+      <Filter>src\animation\reaching</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\rigs\rigs.h">
       <Filter>src\animation\rigs</Filter>
@@ -5470,6 +5485,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reaching_tests\reaching_tests.h">
+      <Filter>src\tests\reaching_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\reading_tests\reading_tests.h">
       <Filter>src\tests\reading_tests</Filter>

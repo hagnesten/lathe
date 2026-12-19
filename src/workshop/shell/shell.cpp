@@ -1,4 +1,5 @@
 #include "workshop/shell/shell.h"
+#include "animation/reaching/reaching.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/game/game.h"
@@ -104,6 +105,9 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		versioning_poll ( made.changes );
 
 	views_code_check ( made );
+
+	if ( made.doc && made.doc->in && !made.play.playing )
+		animation::reaching_solve_all ( *made.doc->in );
 
 	if ( made.code_save_wanted ) {
 

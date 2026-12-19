@@ -1,4 +1,5 @@
 #include "play/animating/animating.h"
+#include "animation/reaching/reaching.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "stock/memory/bytes/bytes.h"
@@ -92,6 +93,12 @@ void play::animating_tick ( world::system_context& context ) {
 		return;
 
 	animating_pages ( in, static_cast < float > ( step ) );
+	animating_clips ( in, step );
+	animation::reaching_solve_all ( in );
+
+}
+
+void play::animating_clips ( world::world& in, double step ) {
 
 	if ( in.types.animation_3d < 0 )
 		return;

@@ -30,6 +30,7 @@
     <ClCompile Include="src\animation\affine\affine.cpp" />
     <ClCompile Include="src\animation\bones\bones.cpp" />
     <ClCompile Include="src\animation\channels\channels.cpp" />
+    <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
@@ -498,6 +499,7 @@
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
+    <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
@@ -631,6 +633,7 @@
     <ClInclude Include="src\animation\affine\affine.h" />
     <ClInclude Include="src\animation\bones\bones.h" />
     <ClInclude Include="src\animation\channels\channels.h" />
+    <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
@@ -1132,6 +1135,7 @@
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
+    <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />

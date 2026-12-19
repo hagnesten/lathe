@@ -36,6 +36,7 @@ SOURCES = \
 	src/animation/affine/affine.cpp \
 	src/animation/bones/bones.cpp \
 	src/animation/channels/channels.cpp \
+	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
@@ -519,6 +520,7 @@ SOURCES = \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
+	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
 	src/tests/recovering_tests/recovering_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
@@ -652,6 +654,7 @@ HEADERS = \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \
+	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
@@ -1160,6 +1163,7 @@ HEADERS = \
 	src/tests/project_tests/project_tests.h \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/raster_tests/raster_tests.h \
+	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
 	src/tests/recovering_tests/recovering_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
