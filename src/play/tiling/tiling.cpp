@@ -48,14 +48,74 @@ bool play::tiling_read ( const world::world& in, world::entity one, tiling_map& 
 	stock::bytes_copy ( &across, bytes, 2 );
 	stock::bytes_copy ( &down, bytes + 2, 2 );
 
-	if ( static_cast < int64_t > ( TILING_HEAD ) + static_cast < int64_t > ( across ) * down * 2 > size )
+	int64_t count = static_cast < int64_t > ( across ) * down;
+
+	if ( static_cast < int64_t > ( TILING_HEAD ) + count * 2 > size )
 		return true;
 
 	out.stored_width = across;
 	out.stored_height = down;
 	out.cells = bytes + TILING_HEAD;
 
+	if ( static_cast < int64_t > ( TILING_HEAD ) + count * 3 <= size )
+		out.flips = bytes + TILING_HEAD + count * 2;
+
 	return true;
+
+}
+
+uint32_t play::tiling_flip_at ( const tiling_map& map, int32_t x, int32_t y ) {
+
+	if ( !map.cells || !map.flips || x < 0 || y < 0 )
+		return 0;
+
+	uint32_t ux = static_cast < uint32_t > ( x );
+	uint32_t uy = static_cast < uint32_t > ( y );
+
+	if ( ux >= map.width || uy >= map.height || ux >= map.stored_width || uy >= map.stored_height )
+		return 0;
+
+	return map.flips [ static_cast < uint64_t > ( uy ) * map.stored_width + ux ] & ( TILING_FLIP_X | TILING_FLIP_Y | TILING_FLIP_DIAGONAL );
+
+}
+
+void play::tiling_turn ( uint32_t flips, bool& flip_x, bool& flip_y, int32_t& quarter ) {
+
+	bool across = ( flips & TILING_FLIP_X ) != 0;
+	bool down = ( flips & TILING_FLIP_Y ) != 0;
+
+	flip_x = across;
+	flip_y = down;
+	quarter = 0;
+
+	if ( ( flips & TILING_FLIP_DIAGONAL ) == 0 )
+		return;
+
+	if ( !across && !down ) {
+
+		flip_x = false;
+		flip_y = true;
+		quarter = 1;
+
+	} else if ( across && !down ) {
+
+		flip_x = false;
+		flip_y = false;
+		quarter = 1;
+
+	} else if ( !across && down ) {
+
+		flip_x = false;
+		flip_y = false;
+		quarter = -1;
+
+	} else {
+
+		flip_x = true;
+		flip_y = false;
+		quarter = 1;
+
+	}
 
 }
 
@@ -85,19 +145,20 @@ bool play::tiling_set ( world::world& in, world::entity one, int32_t x, int32_t 
 	if ( !tiling_read ( in, one, map ) || x < 0 || y < 0 || static_cast < uint32_t > ( x ) >= map.width || static_cast < uint32_t > ( y ) >= map.height || value > 0xFFFFu )
 		return false;
 
-	if ( tiling_at ( map, x, y ) == value )
+	if ( tiling_at ( map, x, y ) == value && tiling_flip_at ( map, x, y ) == 0 )
 		return true;
 
 	uint32_t across = stock::max ( map.stored_width, map.width );
 	uint32_t down = stock::max ( map.stored_height, map.height );
 	uint8_t* cell = world::world_write ( in, one, in.types.tile_map_2d );
 	world::store_handle handle;
+	bool flipped = map.flips != nullptr;
 
 	stock::bytes_copy ( &handle, cell + 8, 8 );
 
 	if ( across != map.stored_width || down != map.stored_height ) {
 
-		int32_t size = TILING_HEAD + static_cast < int32_t > ( across * down * 2 );
+		int32_t size = TILING_HEAD + static_cast < int32_t > ( across * down * ( flipped ? 3 : 2 ) );
 		stock::list < uint8_t > fresh;
 		uint16_t head [ 2 ] = { static_cast < uint16_t > ( across ), static_cast < uint16_t > ( down ) };
 
@@ -106,6 +167,9 @@ bool play::tiling_set ( world::world& in, world::entity one, int32_t x, int32_t 
 
 		for ( uint32_t row = 0; map.cells && row < map.stored_height; row++ )
 			stock::bytes_copy ( fresh.data ( ) + TILING_HEAD + row * across * 2, map.cells + row * map.stored_width * 2, static_cast < int32_t > ( map.stored_width * 2 ) );
+
+		for ( uint32_t row = 0; flipped && row < map.stored_height; row++ )
+			stock::bytes_copy ( fresh.data ( ) + TILING_HEAD + across * down * 2 + row * across, map.flips + row * map.stored_width, static_cast < int32_t > ( map.stored_width ) );
 
 		if ( !world::store_resize ( in.data, handle, size ) ) {
 
@@ -131,6 +195,9 @@ bool play::tiling_set ( world::world& in, world::entity one, int32_t x, int32_t 
 		return false;
 
 	stock::bytes_copy ( bytes + TILING_HEAD + ( static_cast < uint64_t > ( y ) * across + static_cast < uint32_t > ( x ) ) * 2, &stored, 2 );
+
+	if ( flipped )
+		bytes [ TILING_HEAD + static_cast < uint64_t > ( across ) * down * 2 + static_cast < uint64_t > ( y ) * across + static_cast < uint32_t > ( x ) ] = 0;
 
 	return true;
 
@@ -304,9 +371,24 @@ void play::tiling_pictures ( const world::world& in, world::entity one, const wo
 			made.window [ 1 ] = static_cast < float > ( index / map.columns ) / static_cast < float > ( map.rows );
 			made.window [ 2 ] = 1.0f / static_cast < float > ( map.columns );
 			made.window [ 3 ] = 1.0f / static_cast < float > ( map.rows );
-			made.flip_x = unit_x < 0.0;
-			made.flip_y = unit_y < 0.0;
+			bool turn_x = false;
+			bool turn_y = false;
+			int32_t quarter = 0;
+
+			tiling_turn ( tiling_flip_at ( map, static_cast < int32_t > ( x ), static_cast < int32_t > ( y ) ), turn_x, turn_y, quarter );
+			made.flip_x = ( unit_x < 0.0 ) != turn_x;
+			made.flip_y = ( unit_y < 0.0 ) != turn_y;
 			made.crisp = !map.smooth;
+
+			if ( quarter != 0 ) {
+
+				float kept = made.size [ 0 ];
+
+				made.angle += static_cast < float > ( quarter ) * stock::half_pi_float;
+				made.size [ 0 ] = made.size [ 1 ];
+				made.size [ 1 ] = kept;
+
+			}
 
 			if ( turn == 0.0 )
 				drawing_snap ( frame, made.center, made.size );

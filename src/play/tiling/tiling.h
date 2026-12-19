@@ -9,6 +9,9 @@
 
 #define TILING_HEAD 4
 #define TILING_DRAWN_MOST 262144
+#define TILING_FLIP_X 1u
+#define TILING_FLIP_Y 2u
+#define TILING_FLIP_DIAGONAL 4u
 
 namespace play {
 
@@ -16,6 +19,7 @@ namespace play {
 
 		const char* picture = nullptr;
 		const uint8_t* cells = nullptr;
+		const uint8_t* flips = nullptr;
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		float cell [ 2 ] = { 1.0f, 1.0f };
 		uint32_t columns = 1;
@@ -42,6 +46,10 @@ namespace play {
 	bool tiling_read ( const world::world& in, world::entity one, tiling_map& out );
 
 	uint32_t tiling_at ( const tiling_map& map, int32_t x, int32_t y );
+
+	uint32_t tiling_flip_at ( const tiling_map& map, int32_t x, int32_t y );
+
+	void tiling_turn ( uint32_t flips, bool& flip_x, bool& flip_y, int32_t& quarter );
 
 	bool tiling_set ( world::world& in, world::entity one, int32_t x, int32_t y, uint32_t value );
 

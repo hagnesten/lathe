@@ -4,8 +4,8 @@
 
 content::asset_kind content::kinds_of ( const stock::text& path ) {
 
-	const char* endings [ KINDS_ENDINGS ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "ase", "aseprite", "psd", "psb", "gltf", "glb", "obj", "fbx", "wav", "ttf", "otf", "ttc", "asset" };
-	asset_kind kinds [ KINDS_ENDINGS ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::NONE };
+	const char* endings [ KINDS_ENDINGS ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "ase", "aseprite", "psd", "psb", "gltf", "glb", "obj", "fbx", "wav", "ttf", "otf", "ttc", "tmx", "tmj", "tsx", "tsj", "ldtk", "ldtkl", "asset" };
+	asset_kind kinds [ KINDS_ENDINGS ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::MAP, asset_kind::NONE };
 	stock::text file;
 	stock::text part;
 
@@ -26,7 +26,7 @@ content::asset_kind content::kinds_of ( const stock::text& path ) {
 
 const char* content::kinds_name ( asset_kind kind ) {
 
-	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font" };
+	const char* names [ KINDS_COUNT ] = { "none", "picture", "model", "sound", "font", "map" };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < KINDS_COUNT ? names [ at ] : "none";

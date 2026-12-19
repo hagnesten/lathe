@@ -30,6 +30,10 @@ namespace content {
 
 	bool importing_file ( const stock::text& from, const stock::text& to, import_result& out );
 
+	void importing_beside ( const stock::text& from, const stock::text& to, stock::list < import_result >& out );
+
+	bool importing_folders ( const stock::text& folder );
+
 	stock::text importing_free_name ( const stock::text& folder, const stock::text& name );
 
 }

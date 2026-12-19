@@ -1,6 +1,6 @@
 # Importing 2D files
 
-Lathe reads the files of the common 2D tools itself, with its own readers: Aseprite sprites and Photoshop documents. They come into a game like any other file ([editor.md](editor.md#importing-files)): dragged onto the editor, picked with Import, or named to `content_import`, and each gets an asset file with a permanent id.
+Lathe reads the files of the common 2D tools itself, with its own readers: Aseprite sprites, Photoshop documents, Tiled maps and LDtk projects. They come into a game like any other file ([editor.md](editor.md#importing-files)): dragged onto the editor, picked with Import, or named to `content_import`, and each gets an asset file with a permanent id.
 
 ## Aseprite
 
@@ -97,3 +97,66 @@ Double click a Photoshop file in the Content view, or run `entity_create_layers`
 | `entity_create_layers path=file [pixels=100] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the file and, under it, one entity for each visible group and one sprite for each visible layer with pixels, top layer first as Photoshop lists them. Each sprite shows its layer by name (`#layer=`), is as large as the layer's pixels at `pixels` a unit, sits where the layer lies on the canvas measured from the canvas's middle, carries the layer's opacity in its color's alpha, and draws smoothly. Deeper layers sit a thousandth of a unit further back in `position` z, so the file's order holds. One step |
 
 A sprite draws its layer blended normally; the message counts the layers whose blend modes it cannot show. Painting a layer in Photoshop and saving reloads its sprite's picture in the editor; a layer that moved or changed size keeps its sprite's old place and size until the action is run again.
+
+## Tile maps from Tiled and LDtk
+
+Tiled maps (`.tmx` in XML, `.tmj` in JSON), Tiled tilesets (`.tsx`, `.tsj`) and LDtk projects (`.ldtk`, with their level files, `.ldtkl`) are maps to the content database. A map is not loaded while a game plays: `entity_create_map` reads it once and lays it out in the scene as entities that the game draws and collides with like any others, so the map's layers become ordinary `tile_map_2d`s, sprites and entities that can be painted, moved and saved, and every change is undone in one step.
+
+| Action | Does |
+| --- | --- |
+| `entity_create_map path=file [pixels=tile] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the map, with the map's top left at its place, and under it an entity for each layer as below, `pixels` of the map to a unit (one tile a unit when left out). One step |
+
+Double click a `.tmx`, `.tmj` or `.ldtk` file in the Content view to run it.
+
+### Tiled
+
+| Part | Read |
+| --- | --- |
+| Map | Orthogonal maps, finite and infinite; isometric, staggered and hexagonal maps are refused, as Lathe's tile maps are square grids |
+| Tilesets | Embedded and external (`.tsx`, `.tsj`), with their pictures, tile size, columns, count, margin and spacing; first gids as the map gives them |
+| Tile layers | CSV, base64, base64 compressed with zlib or gzip, and the old one-element-per-tile XML; the chunks of infinite maps, laid together from the leftmost and topmost chunk; the horizontal, vertical and diagonal flip flags of each tile. zstd is refused with a reason |
+| Object layers | Rectangles, ellipses, points, polygons, polylines, text and tile objects, with name, class (or the older type), place, size, rotation and visibility |
+| Image layers | The picture, placed at the layer's offset |
+| Groups | Groups at any depth, their offsets carried by their entity |
+| Properties | Every property of the map, layers and objects, class properties flattened to `name.member` |
+
+### LDtk
+
+| Part | Read |
+| --- | --- |
+| Project | Tileset definitions with their pictures, grids, spacing and padding; every level, in one file or saved in level files of their own beside the project; levels of a multi-world project |
+| Levels | Name, place in the world and fields |
+| Tiles layers | Tiles with their flips; a tile stacked on another goes to a second layer named `Deco 2`, up to eight deep |
+| Auto layers | Their tiles, laid the same way |
+| Int grids | The values, cell by cell, and the auto layer tiles drawn from them |
+| Entity layers | Each entity placed from its pivot, with its size, its tile, its `iid` and its fields as properties |
+
+### What the scene gets
+
+| In the map | In the scene |
+| --- | --- |
+| A tile layer | A `tile_map_2d` for each tileset the layer draws from (named `Ground (props)` when there is more than one), its `cell` the map's tile size in units and its cells laid from the bottom row up, so the map looks as it did. Each tile keeps its flips. A tileset whose picture has a margin or spacing is shown through a `#grid=` part ([above](#parts-of-a-picture)). A hidden layer is kept with its color's alpha at 0 |
+| An LDtk int grid | A `tile_map_2d` with no picture whose cells hold the values, for collisions (switch `solid` on) or for game code to read |
+| An image layer | A `sprite_2d` of its picture, its top left at the layer's place |
+| A group, an object layer or an LDtk level | An entity at its offset or world place holding what is in it |
+| An object or an LDtk entity | An entity at the middle of its shape, turned as the map turns it, with an `object_2d`; a tile object, or an LDtk entity with a tile, also gets a `sprite_2d` of its tile, mirrored as flagged |
+
+Layers are drawn in the map's order: each sits a hundredth of a unit nearer than the one below it in `position` z.
+
+`object_2d` keeps what Lathe has no component for:
+
+| Field | Holds |
+| --- | --- |
+| `kind` | The object's class or type in Tiled, the entity's identifier in LDtk |
+| `properties` | Every property or field, one `name=value` line each, and a text object's words as `text=` |
+| `points` | A polygon's or polyline's points in units from the entity's place, y up, as pairs of 32-bit floats |
+| `size` | The object's width and height in units |
+| `shape` | `rectangle`, `ellipse`, `point`, `polygon`, `polyline`, `tile` or `text` |
+
+A property whose name is a component field, such as `tile_map_2d.solid` on a tile layer, `rigid_body_2d.kind` on an object or `enemy.health` for a component of the game's own, sets that field on the entity it lands on, and an object whose class names a component gets that component. Colors written as `#AARRGGBB` fill a color field. The message counts the properties that named a field but could not set it.
+
+Tiles from a collection-of-images tileset, tiles whose tileset picture lies outside the game's folder, and tilesets more than 256 tiles across or down are left out and named in the message.
+
+### Files beside a map
+
+Importing a map file on its own brings the files it names with it when they lie in its folder or below: external tilesets, tileset pictures, image layer pictures and LDtk level files, each with its asset file. When a map names a file that is not where it says, Lathe looks for a file of that name beside the map, so files dragged in together are found. Shipping copies the tileset pictures the tile maps show; a map file that a component of the game names, for game code that reads maps itself, ships with the files beside it.

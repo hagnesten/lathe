@@ -112,7 +112,7 @@ bool workshop::sheets_flipbook ( document& doc, uint64_t id, const image::asepri
 
 	first.number ( clip.first );
 	count.number ( clip.count );
-	rate.real ( static_cast < double > ( clip.rate ) );
+	rate.real ( clip.rate );
 
 	return journal_set ( doc, id, "flipbook.first", first.get ( ) ) && journal_set ( doc, id, "flipbook.count", count.get ( ) ) && journal_set ( doc, id, "flipbook.rate", rate.get ( ) ) && journal_set ( doc, id, "flipbook.time", "0" ) && journal_set ( doc, id, "flipbook.loop", clip.loop ? "true" : "false" ) && journal_set ( doc, id, "flipbook.playing", "true" ) && journal_set ( doc, id, "sprite_2d.frame", first.get ( ) );
 
@@ -194,7 +194,7 @@ bool workshop::sheets_create ( action_context& at, const action_values& given, a
 	}
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " playing " ).add ( clip.name ).add ( ", " ).number ( clip.count ).add ( clip.count == 1 ? " cell at " : " cells at " ).real ( static_cast < double > ( clip.rate ) ).add ( " a second, from a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet" ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "made " ).add ( stock::path_stem ( relative ) ).add ( " playing " ).add ( clip.name ).add ( ", " ).number ( clip.count ).add ( clip.count == 1 ? " cell at " : " cells at " ).real ( clip.rate ).add ( " a second, from a " ).number ( sheet.columns ).letter ( 'x' ).number ( sheet.rows ).add ( " sheet" ).get ( ) );
 
 	return true;
 
@@ -284,7 +284,7 @@ bool workshop::sheets_list ( action_context& at, const action_values& given, act
 	}
 
 	for ( const image::aseprite_clip& clip : sheet.clips )
-		lines.add ( "clip\t" ).add ( clip.name ).letter ( '\t' ).number ( clip.first ).letter ( '\t' ).number ( clip.count ).letter ( '\t' ).real ( static_cast < double > ( clip.rate ) ).letter ( '\t' ).add ( clip.loop ? "loop" : "once" ).letter ( '\n' );
+		lines.add ( "clip\t" ).add ( clip.name ).letter ( '\t' ).number ( clip.first ).letter ( '\t' ).number ( clip.count ).letter ( '\t' ).real ( clip.rate ).letter ( '\t' ).add ( clip.loop ? "loop" : "once" ).letter ( '\n' );
 
 	for ( const image::aseprite_slice& slice : file.slices ) {
 

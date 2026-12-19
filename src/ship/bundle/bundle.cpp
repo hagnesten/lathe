@@ -2,6 +2,7 @@
 #include "ship/player/player.h"
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
+#include "maps/loading/loading.h"
 #include "content/kinds/kinds.h"
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
@@ -212,7 +213,10 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 		stock::list < stock::text > beside;
 
-		models::loading_side_files ( from, beside );
+		if ( content::kinds_of ( relative ) == content::asset_kind::MAP )
+			maps::loading_side_files ( from, beside );
+		else
+			models::loading_side_files ( from, beside );
 
 		for ( const stock::text& one : beside ) {
 
@@ -224,7 +228,7 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 			stock::text place = stock::path_parent ( stock::path_join ( asked.out, near ) );
 
 			if ( ( !os::file_is_folder ( place ) && !code::build_make_folder ( place ) ) || !ship_copy ( stock::path_join ( asked.content, near ), asked.out, near, result ) )
-				return ship_fail ( result, "cannot ship the file the model needs: ", near );
+				return ship_fail ( result, model ? "cannot ship the file the model needs: " : "cannot ship the file it needs: ", near );
 
 		}
 

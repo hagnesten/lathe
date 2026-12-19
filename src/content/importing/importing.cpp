@@ -1,5 +1,6 @@
 #include "content/importing/importing.h"
 #include "content/sidecars/sidecars.h"
+#include "maps/loading/loading.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -84,6 +85,9 @@ bool content::importing_one ( const stock::text& from, const stock::text& folder
 
 		importing_file ( from, importing_free_name ( folder, stock::path_name ( from ) ), made );
 		out.push ( made );
+
+		if ( made.fine && made.kind == asset_kind::MAP && depth == 0 )
+			importing_beside ( from, made.to, out );
 
 		return made.fine;
 
@@ -181,6 +185,47 @@ bool content::importing_file ( const stock::text& from, const stock::text& to, i
 	out.fine = true;
 
 	return true;
+
+}
+
+void content::importing_beside ( const stock::text& from, const stock::text& to, stock::list < import_result >& out ) {
+
+	stock::list < stock::text > beside;
+
+	maps::loading_side_files ( from, beside );
+
+	for ( const stock::text& one : beside ) {
+
+		if ( one.find ( ".." ) >= 0 || one.find ( ":" ) >= 0 || one.starts ( "/" ) || out.count ( ) >= IMPORTING_FILES_MOST )
+			continue;
+
+		stock::text source = stock::path_join ( stock::path_parent ( from ), one );
+		stock::text target = stock::path_join ( stock::path_parent ( to ), one );
+
+		if ( !os::file_exists ( source ) || os::file_exists ( target ) || !importing_folders ( stock::path_parent ( target ) ) )
+			continue;
+
+		import_result made;
+
+		made.from = source;
+		importing_file ( source, target, made );
+		out.push ( made );
+
+	}
+
+}
+
+bool content::importing_folders ( const stock::text& folder ) {
+
+	if ( folder.empty ( ) || os::file_is_folder ( folder ) )
+		return true;
+
+	stock::text parent = stock::path_parent ( folder );
+
+	if ( parent == folder || !importing_folders ( parent ) )
+		return false;
+
+	return os::folder_create ( folder ) == os::file_error::NONE;
 
 }
 

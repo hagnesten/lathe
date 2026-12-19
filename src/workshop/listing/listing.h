@@ -4,8 +4,8 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 
-#define LISTING_KINDS 13
-#define LISTING_ENDINGS 24
+#define LISTING_KINDS 14
+#define LISTING_ENDINGS 29
 
 namespace workshop {
 
@@ -23,7 +23,8 @@ namespace workshop {
 		GAME,
 		PATTERN,
 		OTHER,
-		MODEL
+		MODEL,
+		MAP
 
 	};
 

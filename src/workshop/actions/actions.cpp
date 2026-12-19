@@ -14,6 +14,7 @@
 #include "workshop/tiles/tiles.h"
 #include "workshop/sheets/sheets.h"
 #include "workshop/layers/layers.h"
+#include "workshop/levels/levels.h"
 #include "workshop/wayfinding/wayfinding.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
@@ -697,6 +698,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	tiles_register ( registry );
 	sheets_register ( registry );
 	layers_register ( registry );
+	levels_register ( registry );
 	wayfinding_register ( registry );
 
 }

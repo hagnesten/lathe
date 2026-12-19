@@ -71,6 +71,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a model | Makes an entity showing a `.gltf`, `.glb`, `.obj` or `.fbx` file through `entity_create_model` ([play.md](play.md#models-from-files)) |
 | Double click an Aseprite file | Makes an animated sprite from it through `entity_create_sheet` ([importing.md](importing.md#aseprite)) |
 | Double click a Photoshop file | Makes a character with a sprite for each visible layer through `entity_create_layers` ([importing.md](importing.md#characters-from-layered-art)) |
+| Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
 | Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
 | Type in Search | Keeps the entries whose names hold the words, whatever their case |
@@ -95,7 +96,7 @@ Files come into the game in three ways, all through the `content_import` action:
 
 A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
-Every picture (PNG, JPEG, TGA, BMP, HDR, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, OBJ, FBX), sound (WAV) and font (TTF, OTF, TTC) gets an asset file beside it, with `.asset` added to its name:
+Every picture (PNG, JPEG, TGA, BMP, HDR, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, OBJ, FBX), sound (WAV), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 
 ```
 lathe asset 1

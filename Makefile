@@ -197,6 +197,12 @@ SOURCES = \
 	src/jobs/loops/loops.cpp \
 	src/jobs/pool/pool.cpp \
 	src/jobs/queue/queue.cpp \
+	src/maps/ldtk/ldtk.cpp \
+	src/maps/loading/loading.cpp \
+	src/maps/map/map.cpp \
+	src/maps/tiled/data/data.cpp \
+	src/maps/tiled/tmj/tmj.cpp \
+	src/maps/tiled/tmx/tmx.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/binary/binary.cpp \
 	src/models/fbx/document/document.cpp \
@@ -448,6 +454,7 @@ SOURCES = \
 	src/tests/json_tests/json_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
+	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
 	src/tests/lines_tests/lines_tests.cpp \
@@ -513,6 +520,7 @@ SOURCES = \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
+	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
 	src/tests/window_input_tests/window_input_tests.cpp \
@@ -535,6 +543,7 @@ SOURCES = \
 	src/workshop/journal/journal.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/layers/layers.cpp \
+	src/workshop/levels/levels.cpp \
 	src/workshop/listing/listing.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
@@ -764,6 +773,12 @@ HEADERS = \
 	src/jobs/loops/loops.h \
 	src/jobs/pool/pool.h \
 	src/jobs/queue/queue.h \
+	src/maps/ldtk/ldtk.h \
+	src/maps/loading/loading.h \
+	src/maps/map/map.h \
+	src/maps/tiled/data/data.h \
+	src/maps/tiled/tmj/tmj.h \
+	src/maps/tiled/tmx/tmx.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/binary/binary.h \
 	src/models/fbx/document/document.h \
@@ -1031,6 +1046,7 @@ HEADERS = \
 	src/tests/json_tests/json_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
+	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
 	src/tests/lines_tests/lines_tests.h \
@@ -1096,6 +1112,7 @@ HEADERS = \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/threads_tests/threads_tests.h \
+	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/wav_tests/wav_tests.h \
 	src/tests/window_input_tests/window_input_tests.h \
@@ -1119,6 +1136,7 @@ HEADERS = \
 	src/workshop/journal/journal.h \
 	src/workshop/keying/keying.h \
 	src/workshop/layers/layers.h \
+	src/workshop/levels/levels.h \
 	src/workshop/listing/listing.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \

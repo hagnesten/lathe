@@ -191,6 +191,12 @@
     <ClCompile Include="src\jobs\loops\loops.cpp" />
     <ClCompile Include="src\jobs\pool\pool.cpp" />
     <ClCompile Include="src\jobs\queue\queue.cpp" />
+    <ClCompile Include="src\maps\ldtk\ldtk.cpp" />
+    <ClCompile Include="src\maps\loading\loading.cpp" />
+    <ClCompile Include="src\maps\map\map.cpp" />
+    <ClCompile Include="src\maps\tiled\data\data.cpp" />
+    <ClCompile Include="src\maps\tiled\tmj\tmj.cpp" />
+    <ClCompile Include="src\maps\tiled\tmx\tmx.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
     <ClCompile Include="src\models\fbx\document\document.cpp" />
@@ -432,6 +438,7 @@
     <ClCompile Include="src\tests\json_tests\json_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
+    <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
@@ -497,6 +504,7 @@
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
+    <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
@@ -519,6 +527,7 @@
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
+    <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
@@ -748,6 +757,12 @@
     <ClInclude Include="src\jobs\loops\loops.h" />
     <ClInclude Include="src\jobs\pool\pool.h" />
     <ClInclude Include="src\jobs\queue\queue.h" />
+    <ClInclude Include="src\maps\ldtk\ldtk.h" />
+    <ClInclude Include="src\maps\loading\loading.h" />
+    <ClInclude Include="src\maps\map\map.h" />
+    <ClInclude Include="src\maps\tiled\data\data.h" />
+    <ClInclude Include="src\maps\tiled\tmj\tmj.h" />
+    <ClInclude Include="src\maps\tiled\tmx\tmx.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
     <ClInclude Include="src\models\fbx\document\document.h" />
@@ -1013,6 +1028,7 @@
     <ClInclude Include="src\tests\json_tests\json_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
+    <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
@@ -1078,6 +1094,7 @@
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
+    <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
@@ -1101,6 +1118,7 @@
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
+    <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />

@@ -44,6 +44,7 @@
 #include "tests/json_tests/json_tests.h"
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/keysyms_tests/keysyms_tests.h"
+#include "tests/ldtk_tests/ldtk_tests.h"
 #include "tests/ledge_tests/ledge_tests.h"
 #include "tests/lighting_tests/lighting_tests.h"
 #include "tests/lines_tests/lines_tests.h"
@@ -104,6 +105,7 @@
 #include "tests/tables_text_tests/tables_text_tests.h"
 #include "tests/text_tests/text_tests.h"
 #include "tests/threads_tests/threads_tests.h"
+#include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/window_tests/window_tests.h"
@@ -159,6 +161,7 @@ void tests::areas_add ( suite& into ) {
 	json_tests ( into );
 	keying_tests ( into );
 	keysyms_tests ( into );
+	ldtk_tests ( into );
 	ledge_tests ( into );
 	lighting_tests ( into );
 	lines_tests ( into );
@@ -219,6 +222,7 @@ void tests::areas_add ( suite& into ) {
 	tables_text_tests ( into );
 	text_tests ( into );
 	threads_tests ( into );
+	tiled_tests ( into );
 	tiling_tests ( into );
 	wav_tests ( into );
 	window_tests ( into );

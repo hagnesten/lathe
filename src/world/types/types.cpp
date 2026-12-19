@@ -515,6 +515,25 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	types_put_float ( lights.defaults, 24, 4.0f );
 	types_add ( registry, stock::move ( lights ), registry.light_2d, why );
 
+	type_record object;
+	const char* shapes [ 7 ] = { "rectangle", "ellipse", "point", "polygon", "polyline", "tile", "text" };
+
+	object.name = stock::text ( "object_2d" );
+	object.clock = type_clock::TICK;
+	object.size = TYPES_OBJECT_2D_SIZE;
+	object.align = 8;
+	object.fields.push ( field_make ( "kind", field_kind::TEXT, 0 ) );
+	object.fields.push ( field_make ( "properties", field_kind::TEXT, 8 ) );
+	object.fields.push ( field_make ( "points", field_kind::BUFFER, 16 ) );
+	object.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
+	object.fields.push ( field_make ( "shape", field_kind::UINT32, 32 ) );
+
+	for ( const char* one : shapes )
+		object.fields.back ( ).names.push ( stock::text ( one ) );
+
+	object.defaults.fill ( TYPES_OBJECT_2D_SIZE, 0 );
+	types_add ( registry, stock::move ( object ), registry.object_2d, why );
+
 }
 
 void world::types_builtin_components ( type_registry& registry ) {

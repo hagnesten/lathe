@@ -616,6 +616,30 @@
     <Filter Include="src\jobs\queue">
       <UniqueIdentifier>{A0F2B5F2-0713-6D75-58C6-158F4889FB37}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\maps">
+      <UniqueIdentifier>{670C6610-CFB9-3153-9CBF-2B6DBF9892CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\ldtk">
+      <UniqueIdentifier>{7599696E-F0EC-A694-9499-24CF5DBA6D9B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\loading">
+      <UniqueIdentifier>{8E6B3351-D8D9-C3C3-9B22-568D2D738678}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\map">
+      <UniqueIdentifier>{4BA6B855-A077-B9E2-65A7-3823E4E5AD5F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\tiled">
+      <UniqueIdentifier>{38A768FD-3DA3-926E-8A33-F24395031F3C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\tiled\data">
+      <UniqueIdentifier>{9CED0370-3482-CDAE-CDB1-01E254CDC5A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\tiled\tmj">
+      <UniqueIdentifier>{7003CDE3-6580-81E8-BAB6-9167551699B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\maps\tiled\tmx">
+      <UniqueIdentifier>{50D99380-C21A-7CC1-970C-BCEA176EA708}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
@@ -1552,6 +1576,9 @@
     <Filter Include="src\tests\keysyms_tests">
       <UniqueIdentifier>{96980E0E-785E-6391-1003-CA6C7860EE41}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\ldtk_tests">
+      <UniqueIdentifier>{0E2F32A7-F10C-3F5E-83E7-29B1A8111174}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\ledge_tests">
       <UniqueIdentifier>{E449EA1B-0F43-118A-44DF-AC01B37EF88F}</UniqueIdentifier>
     </Filter>
@@ -1747,6 +1774,9 @@
     <Filter Include="src\tests\threads_tests">
       <UniqueIdentifier>{70726F11-B4D7-6AB9-58A3-30DBEA873448}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tiled_tests">
+      <UniqueIdentifier>{B22B4751-E805-1A30-93A6-AB4C4C280DDC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tiling_tests">
       <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
     </Filter>
@@ -1818,6 +1848,9 @@
     </Filter>
     <Filter Include="src\workshop\layers">
       <UniqueIdentifier>{05247820-57F5-3553-A6AA-1079483A973D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\levels">
+      <UniqueIdentifier>{9C5C59AE-D91A-A272-A1BE-77A14C2ABEC0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
@@ -2480,6 +2513,24 @@
     </ClCompile>
     <ClCompile Include="src\jobs\queue\queue.cpp">
       <Filter>src\jobs\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\maps\ldtk\ldtk.cpp">
+      <Filter>src\maps\ldtk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\maps\loading\loading.cpp">
+      <Filter>src\maps\loading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\maps\map\map.cpp">
+      <Filter>src\maps\map</Filter>
+    </ClCompile>
+    <ClCompile Include="src\maps\tiled\data\data.cpp">
+      <Filter>src\maps\tiled\data</Filter>
+    </ClCompile>
+    <ClCompile Include="src\maps\tiled\tmj\tmj.cpp">
+      <Filter>src\maps\tiled\tmj</Filter>
+    </ClCompile>
+    <ClCompile Include="src\maps\tiled\tmx\tmx.cpp">
+      <Filter>src\maps\tiled\tmx</Filter>
     </ClCompile>
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
       <Filter>src\models\fbx\ascii</Filter>
@@ -3204,6 +3255,9 @@
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp">
       <Filter>src\tests\keysyms_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp">
+      <Filter>src\tests\ldtk_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp">
       <Filter>src\tests\ledge_tests</Filter>
     </ClCompile>
@@ -3399,6 +3453,9 @@
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp">
       <Filter>src\tests\threads_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp">
+      <Filter>src\tests\tiled_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
       <Filter>src\tests\tiling_tests</Filter>
     </ClCompile>
@@ -3464,6 +3521,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\layers\layers.cpp">
       <Filter>src\workshop\layers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\levels\levels.cpp">
+      <Filter>src\workshop\levels</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
@@ -4147,6 +4207,24 @@
     </ClInclude>
     <ClInclude Include="src\jobs\queue\queue.h">
       <Filter>src\jobs\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\ldtk\ldtk.h">
+      <Filter>src\maps\ldtk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\loading\loading.h">
+      <Filter>src\maps\loading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\map\map.h">
+      <Filter>src\maps\map</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\tiled\data\data.h">
+      <Filter>src\maps\tiled\data</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\tiled\tmj\tmj.h">
+      <Filter>src\maps\tiled\tmj</Filter>
+    </ClInclude>
+    <ClInclude Include="src\maps\tiled\tmx\tmx.h">
+      <Filter>src\maps\tiled\tmx</Filter>
     </ClInclude>
     <ClInclude Include="src\models\fbx\ascii\ascii.h">
       <Filter>src\models\fbx\ascii</Filter>
@@ -4943,6 +5021,9 @@
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h">
       <Filter>src\tests\keysyms_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h">
+      <Filter>src\tests\ldtk_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h">
       <Filter>src\tests\ledge_tests</Filter>
     </ClInclude>
@@ -5138,6 +5219,9 @@
     <ClInclude Include="src\tests\threads_tests\threads_tests.h">
       <Filter>src\tests\threads_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\tiled_tests\tiled_tests.h">
+      <Filter>src\tests\tiled_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
       <Filter>src\tests\tiling_tests</Filter>
     </ClInclude>
@@ -5206,6 +5290,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\layers\layers.h">
       <Filter>src\workshop\layers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\levels\levels.h">
+      <Filter>src\workshop\levels</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>

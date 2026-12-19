@@ -174,6 +174,9 @@ stock::text workshop::views_content_opener ( const stock::text& path ) {
 	if ( path.ends ( ".psd" ) || path.ends ( ".psb" ) )
 		return stock::text ( "entity_create_layers path=" );
 
+	if ( path.ends ( ".tmx" ) || path.ends ( ".tmj" ) || path.ends ( ".ldtk" ) )
+		return stock::text ( "entity_create_map path=" );
+
 	return stock::text ( );
 
 }
@@ -345,6 +348,7 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 	const float picture [ 3 ] = { 0.25f, 0.72f, 0.77f };
 	const float sound [ 3 ] = { 0.91f, 0.47f, 0.62f };
 	const float solid [ 3 ] = { 0.93f, 0.52f, 0.33f };
+	const float level [ 3 ] = { 0.55f, 0.74f, 0.33f };
 	const float* tint = nullptr;
 
 	shape = views_content_glyph ( kind );
@@ -356,6 +360,10 @@ bool workshop::views_content_mark ( const stock::text& path, listing_kind kind, 
 	} else if ( kind == listing_kind::MODEL ) {
 
 		tint = solid;
+
+	} else if ( kind == listing_kind::MAP ) {
+
+		tint = level;
 
 	} else if ( kind == listing_kind::CODE && ( path.ends ( ".h" ) || path.ends ( ".hpp" ) ) ) {
 
@@ -427,7 +435,7 @@ void workshop::views_content_tint ( gui::context& ui, int32_t at, const stock::t
 
 gui::glyph workshop::views_content_glyph ( listing_kind kind ) {
 
-	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX };
+	gui::glyph shapes [ LISTING_KINDS ] = { gui::glyph::FOLDER, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::CODE, gui::glyph::PICTURE, gui::glyph::SOUND, gui::glyph::LIST, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::GAME, gui::glyph::SCENE, gui::glyph::FILE, gui::glyph::BOX, gui::glyph::PLANE };
 	int32_t at = static_cast < int32_t > ( kind );
 
 	return at >= 0 && at < LISTING_KINDS ? shapes [ at ] : gui::glyph::FILE;
