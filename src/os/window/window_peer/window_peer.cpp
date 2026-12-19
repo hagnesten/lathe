@@ -10,6 +10,16 @@
 
 #if defined ( _WIN32 )
 
+bool os::window_hold_begin ( window_hold& hold ) {
+
+	return false;
+
+}
+
+void os::window_hold_end ( window_hold& hold ) {
+
+}
+
 bool os::window_peer_start ( window_peer& peer ) {
 
 	return false;
@@ -125,6 +135,44 @@ void os::window_peer_fetching ( void* given ) {
 }
 
 #elif defined ( __linux__ )
+
+bool os::window_hold_begin ( window_hold& hold ) {
+
+	stock::text why;
+
+	if ( hold.link || !x11_available ( ) )
+		return false;
+
+	x11_link* link = stock::construct < x11_link > ( stock::allocate ( sizeof ( x11_link ), stock::memory_tag::WINDOW ) );
+
+	if ( !x11_connect ( *link, why ) ) {
+
+		stock::destruct ( link );
+		stock::release ( link );
+
+		return false;
+
+	}
+
+	hold.link = link;
+
+	return true;
+
+}
+
+void os::window_hold_end ( window_hold& hold ) {
+
+	x11_link* link = static_cast < x11_link* > ( hold.link );
+
+	if ( !link )
+		return;
+
+	x11_disconnect ( *link );
+	stock::destruct ( link );
+	stock::release ( link );
+	hold.link = nullptr;
+
+}
 
 bool os::window_peer_start ( window_peer& peer ) {
 

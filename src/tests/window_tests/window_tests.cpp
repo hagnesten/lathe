@@ -756,6 +756,39 @@ void tests::window_tests_hold_on_wayland_too ( check& report ) {
 
 }
 
+void tests::windows_open_every_time_the_last_one_closed ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	int32_t opened = 0;
+	int32_t listed = 0;
+	stock::list < os::monitor > found;
+
+	for ( int32_t i = 0; i < WINDOW_TESTS_ROUNDS; i++ ) {
+
+		os::window* one = os::window_open ( window_quiet ( 120, 80 ) );
+
+		if ( !one )
+			continue;
+
+		opened++;
+		os::window_close ( one );
+
+	}
+
+	for ( int32_t i = 0; i < WINDOW_TESTS_ROUNDS * 4; i++ ) {
+
+		os::monitors_list ( found );
+		listed += found.empty ( ) ? 0 : 1;
+
+	}
+
+	report.same ( opened, WINDOW_TESTS_ROUNDS, "a window opens every time, right after the last one closed and its connection to the window system went away" );
+	report.same ( listed, WINDOW_TESTS_ROUNDS * 4, "and the monitors are read every time over a connection made and dropped at once" );
+
+}
+
 void tests::window_tests ( suite& into ) {
 
 	into.add ( "window_opens_hidden_with_its_size_title_and_handle", window_opens_hidden_with_its_size_title_and_handle );
@@ -772,5 +805,6 @@ void tests::window_tests ( suite& into ) {
 	into.add ( "wayland_keyboard_types_through_the_compositor_keymap", wayland_keyboard_types_through_the_compositor_keymap );
 	into.add ( "wayland_pointer_moves_presses_and_scrolls", wayland_pointer_moves_presses_and_scrolls );
 	into.add ( "window_tests_hold_on_wayland_too", window_tests_hold_on_wayland_too );
+	into.add ( "windows_open_every_time_the_last_one_closed", windows_open_every_time_the_last_one_closed );
 
 }

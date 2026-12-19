@@ -44,6 +44,16 @@ namespace os {
 
 	};
 
+	struct window_hold {
+
+		void* link = nullptr;
+
+	};
+
+	bool window_hold_begin ( window_hold& hold );
+
+	void window_hold_end ( window_hold& hold );
+
 	bool window_peer_start ( window_peer& peer );
 
 	void window_peer_stop ( window_peer& peer );

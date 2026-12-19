@@ -5,6 +5,7 @@
 #include "stock/strings/writer/writer.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
+#include "os/window/window_peer/window_peer.h"
 
 int32_t tests::run_all ( const char* only ) {
 
@@ -12,6 +13,9 @@ int32_t tests::run_all ( const char* only ) {
 	int32_t passed = 0;
 	int32_t skipped = 0;
 	int64_t began = os::clock_now ( );
+	os::window_hold held;
+
+	os::window_hold_begin ( held );
 
 	{
 
@@ -78,6 +82,8 @@ int32_t tests::run_all ( const char* only ) {
 		}
 
 	}
+
+	os::window_hold_end ( held );
 
 	stock::writer summary;
 
