@@ -47,8 +47,8 @@ workshop::listing_kind workshop::listing_kind_of ( const stock::text& name, bool
 	if ( folder )
 		return listing_kind::FOLDER;
 
-	const char* endings [ LISTING_ENDINGS ] = { ".project", ".scene", ".cpp", ".h", ".png", ".tga", ".wav", ".ogg", ".actions", ".replay", ".workspace", ".game", ".pattern", ".shade", ".bmp", ".jpg", ".gltf", ".glb", ".obj", ".fbx", ".ase", ".aseprite" };
-	listing_kind kinds [ LISTING_ENDINGS ] = { listing_kind::PROJECT, listing_kind::SCENE, listing_kind::CODE, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::SOUND, listing_kind::SOUND, listing_kind::ACTIONS, listing_kind::REPLAY, listing_kind::WORKSPACE, listing_kind::GAME, listing_kind::PATTERN, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::MODEL, listing_kind::MODEL, listing_kind::MODEL, listing_kind::MODEL, listing_kind::PICTURE, listing_kind::PICTURE };
+	const char* endings [ LISTING_ENDINGS ] = { ".project", ".scene", ".cpp", ".h", ".png", ".tga", ".wav", ".ogg", ".actions", ".replay", ".workspace", ".game", ".pattern", ".shade", ".bmp", ".jpg", ".gltf", ".glb", ".obj", ".fbx", ".ase", ".aseprite", ".psd", ".psb" };
+	listing_kind kinds [ LISTING_ENDINGS ] = { listing_kind::PROJECT, listing_kind::SCENE, listing_kind::CODE, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::SOUND, listing_kind::SOUND, listing_kind::ACTIONS, listing_kind::REPLAY, listing_kind::WORKSPACE, listing_kind::GAME, listing_kind::PATTERN, listing_kind::CODE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::MODEL, listing_kind::MODEL, listing_kind::MODEL, listing_kind::MODEL, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::PICTURE, listing_kind::PICTURE };
 
 	for ( int32_t i = 0; i < LISTING_ENDINGS; i++ )
 		if ( name.ends ( endings [ i ] ) )

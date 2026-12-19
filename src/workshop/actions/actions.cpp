@@ -12,6 +12,7 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/tiles/tiles.h"
 #include "workshop/sheets/sheets.h"
+#include "workshop/layers/layers.h"
 #include "workshop/wayfinding/wayfinding.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
@@ -693,6 +694,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	pacing_register ( registry );
 	tiles_register ( registry );
 	sheets_register ( registry );
+	layers_register ( registry );
 	wayfinding_register ( registry );
 
 }

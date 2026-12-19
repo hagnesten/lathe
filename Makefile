@@ -181,6 +181,8 @@ SOURCES = \
 	src/image/jpeg/jpeg.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
+	src/image/psd/pixels/pixels.cpp \
+	src/image/psd/reading/reading.cpp \
 	src/image/resize/resize.cpp \
 	src/image/tga/tga.cpp \
 	src/image/transfer/transfer.cpp \
@@ -474,6 +476,7 @@ SOURCES = \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
+	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
@@ -525,6 +528,7 @@ SOURCES = \
 	src/workshop/imports/imports.cpp \
 	src/workshop/journal/journal.cpp \
 	src/workshop/keying/keying.cpp \
+	src/workshop/layers/layers.cpp \
 	src/workshop/listing/listing.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
@@ -732,6 +736,8 @@ HEADERS = \
 	src/image/output/output.h \
 	src/image/picture/picture.h \
 	src/image/png/png.h \
+	src/image/psd/pixels/pixels.h \
+	src/image/psd/reading/reading.h \
 	src/image/resize/resize.h \
 	src/image/tga/tga.h \
 	src/image/transfer/transfer.h \
@@ -1041,6 +1047,7 @@ HEADERS = \
 	src/tests/post_tests/post_tests.h \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/project_tests/project_tests.h \
+	src/tests/psd_tests/psd_tests.h \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reading_tests/reading_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
@@ -1093,6 +1100,7 @@ HEADERS = \
 	src/workshop/imports/imports.h \
 	src/workshop/journal/journal.h \
 	src/workshop/keying/keying.h \
+	src/workshop/layers/layers.h \
 	src/workshop/listing/listing.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \

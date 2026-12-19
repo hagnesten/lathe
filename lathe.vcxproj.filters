@@ -559,6 +559,15 @@
     <Filter Include="src\image\png">
       <UniqueIdentifier>{FBA54847-1554-A8E5-FD3E-D5C32DD60729}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\psd">
+      <UniqueIdentifier>{B0086261-CEAA-E6B3-024E-FE10426961B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\psd\pixels">
+      <UniqueIdentifier>{C4FE4350-93CE-30D5-002B-3FEC036DC550}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\psd\reading">
+      <UniqueIdentifier>{BEED3B27-DDA8-3313-4424-13A49B78DAE6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\resize">
       <UniqueIdentifier>{683EE03C-10C3-ACC7-4698-C8232F7DA166}</UniqueIdentifier>
     </Filter>
@@ -1627,6 +1636,9 @@
     <Filter Include="src\tests\project_tests">
       <UniqueIdentifier>{19877A92-0CB3-808A-5F81-D9523CCEACB0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\psd_tests">
+      <UniqueIdentifier>{76012678-45D7-E9B0-FF20-221280807B64}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
@@ -1785,6 +1797,9 @@
     </Filter>
     <Filter Include="src\workshop\keying">
       <UniqueIdentifier>{20E0655F-28B8-6B6D-F9AD-EE9240F84583}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\layers">
+      <UniqueIdentifier>{05247820-57F5-3553-A6AA-1079483A973D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
@@ -2381,6 +2396,12 @@
     </ClCompile>
     <ClCompile Include="src\image\png\png.cpp">
       <Filter>src\image\png</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\psd\pixels\pixels.cpp">
+      <Filter>src\image\psd\pixels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\psd\reading\reading.cpp">
+      <Filter>src\image\psd\reading</Filter>
     </ClCompile>
     <ClCompile Include="src\image\resize\resize.cpp">
       <Filter>src\image\resize</Filter>
@@ -3231,6 +3252,9 @@
     <ClCompile Include="src\tests\project_tests\project_tests.cpp">
       <Filter>src\tests\project_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\psd_tests\psd_tests.cpp">
+      <Filter>src\tests\psd_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
     </ClCompile>
@@ -3383,6 +3407,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\keying\keying.cpp">
       <Filter>src\workshop\keying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\layers\layers.cpp">
+      <Filter>src\workshop\layers</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
@@ -4000,6 +4027,12 @@
     </ClInclude>
     <ClInclude Include="src\image\png\png.h">
       <Filter>src\image\png</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\psd\pixels\pixels.h">
+      <Filter>src\image\psd\pixels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\psd\reading\reading.h">
+      <Filter>src\image\psd\reading</Filter>
     </ClInclude>
     <ClInclude Include="src\image\resize\resize.h">
       <Filter>src\image\resize</Filter>
@@ -4922,6 +4955,9 @@
     <ClInclude Include="src\tests\project_tests\project_tests.h">
       <Filter>src\tests\project_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\psd_tests\psd_tests.h">
+      <Filter>src\tests\psd_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
     </ClInclude>
@@ -5077,6 +5113,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\keying\keying.h">
       <Filter>src\workshop\keying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\layers\layers.h">
+      <Filter>src\workshop\layers</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>

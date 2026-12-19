@@ -1,6 +1,7 @@
 #include "image/decoding/decoding.h"
 #include "image/aseprite/reading/reading.h"
 #include "image/aseprite/sheet/sheet.h"
+#include "image/psd/pixels/pixels.h"
 #include "image/png/png.h"
 #include "image/jpeg/jpeg.h"
 #include "image/tga/tga.h"
@@ -115,6 +116,18 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 	if ( kind == decoding_kind::ASEPRITE ) {
 
 		fine = decoding_aseprite ( bytes, size, asked, out, why );
+
+	} else if ( kind == decoding_kind::PSD ) {
+
+		if ( asked.key == "slice" ) {
+
+			why = stock::text ( "only Aseprite files have slices to pick" );
+
+			return false;
+
+		}
+
+		fine = psd_picture ( bytes, size, asked.key == "layer" ? asked.value.get ( ) : nullptr, out, why );
 
 	} else {
 

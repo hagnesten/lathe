@@ -121,7 +121,7 @@ lathe --version
 - [docs/manual/mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
 - [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [docs/manual/play.md](docs/manual/play.md): what the engine draws: shapes, solids, cameras and lights.
-- [docs/manual/importing.md](docs/manual/importing.md): Aseprite sprites read as sheets with their tags as clips.
+- [docs/manual/importing.md](docs/manual/importing.md): Aseprite sprites read as sheets with their tags as clips, and Photoshop documents as pictures or as characters made from their layers.
 - [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [docs/manual/navigation.md](docs/manual/navigation.md): navigation meshes, agents that walk them, areas and links.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.

@@ -171,6 +171,9 @@ stock::text workshop::views_content_opener ( const stock::text& path ) {
 	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) )
 		return stock::text ( "entity_create_sheet path=" );
 
+	if ( path.ends ( ".psd" ) || path.ends ( ".psb" ) )
+		return stock::text ( "entity_create_layers path=" );
+
 	return stock::text ( );
 
 }

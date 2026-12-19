@@ -1,6 +1,6 @@
 # Importing 2D files
 
-Lathe reads the files of the common 2D tools itself, with its own readers: Aseprite sprites. They come into a game like any other file ([editor.md](editor.md#importing-files)): dragged onto the editor, picked with Import, or named to `content_import`, and each gets an asset file with a permanent id.
+Lathe reads the files of the common 2D tools itself, with its own readers: Aseprite sprites and Photoshop documents. They come into a game like any other file ([editor.md](editor.md#importing-files)): dragged onto the editor, picked with Import, or named to `content_import`, and each gets an asset file with a permanent id.
 
 ## Aseprite
 
@@ -62,3 +62,38 @@ Double click an Aseprite file in the Content view to make an animated sprite fro
 | `entity_create_sheet path=file [clip=tag] [pixels=16] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the file with a `sprite_2d` showing its sheet, sized `pixels` of the file to a unit, and a `flipbook` playing the clip, the whole file when none is named. One step |
 | `flipbook_clip id=@id [clip=tag]` | Sets the entity's flipbook to another clip of the file its sprite shows, from its start. One step |
 | `sheet_clips path=file` | Lists the file's clips, a line each with the first cell, the count, the rate and `loop` or `once`, and its slices with their rectangles |
+
+## Photoshop
+
+`.psd` and `.psb` files are pictures too. On its own a Photoshop file is its merged image, the whole document as Photoshop shows it; with a part it is one layer, so a file of layered art can be one picture or a set of sprites.
+
+### What is read
+
+| Part | Read |
+| --- | --- |
+| Header | PSD (version 1) and PSB (version 2, the large document format, with its eight-byte lengths), RGB and grayscale at 8 and 16 bits a channel, and indexed color at 8 bits with its palette and transparent index; 16-bit values are narrowed to 8 bits by rounding |
+| Image resources | Whether the merged image is real (the version info resource) and the transparent index of an indexed file; the rest are passed over |
+| Layer and mask information | Layer records with their rectangles, channels, blend modes, opacity, clipping and visibility; Pascal names and the Unicode names (`luni`) that replace them; groups from their section dividers (`lsct`, `lsdk`); layer ids; and the layer information that 16-bit files keep in an `Lr16` block |
+| Channel image data | Raw, run-length (PackBits), zip and zip with prediction, each channel at its layer's size |
+| Merged image | Raw or run-length, with the transparency channel when the file has one |
+
+When a file says its merged image is not real, or it was saved without one, Lathe draws the layers together itself: from the bottom up, each visible layer blended in its blend mode at its opacity times its groups' opacities, clipped layers cut to the layer they clip to. Photoshop's 27 layer blend modes are all known; dissolve is drawn as normal. CMYK, Lab, multichannel, duotone, bitmap and 32-bit files are refused with a reason, as are files whose parts run past their ends. Lathe reads canvases up to 67,108,864 pixels.
+
+### Parts
+
+| Path | Gives |
+| --- | --- |
+| `hero.psd` | The merged image |
+| `hero.psd#layer=Cape` | The layer named Cape, the size of its own rectangle, hidden or not |
+| `hero.psd#layer=Body` | A group: its visible layers drawn together and cut to where they lie |
+| `hero.psd#layer=@12` | The layer whose record is twelfth from the bottom, counting from 0, for names that repeat or hold a `#` |
+
+### Characters from layered art
+
+Double click a Photoshop file in the Content view, or run `entity_create_layers`, to make a character from its layers.
+
+| Action | Does |
+| --- | --- |
+| `entity_create_layers path=file [pixels=100] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the file and, under it, one entity for each visible group and one sprite for each visible layer with pixels, top layer first as Photoshop lists them. Each sprite shows its layer by name (`#layer=`), is as large as the layer's pixels at `pixels` a unit, sits where the layer lies on the canvas measured from the canvas's middle, carries the layer's opacity in its color's alpha, and draws smoothly. Deeper layers sit a thousandth of a unit further back in `position` z, so the file's order holds. One step |
+
+A sprite draws its layer blended normally; the message counts the layers whose blend modes it cannot show. Painting a layer in Photoshop and saving reloads its sprite's picture in the editor; a layer that moved or changed size keeps its sprite's old place and size until the action is run again.
