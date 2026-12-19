@@ -6,6 +6,7 @@
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/space/space.h"
 #include "workshop/views/bones/bones.h"
+#include "workshop/views/weights/weights.h"
 #include "animation/bones/bones.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "world/lines/lines.h"
@@ -177,6 +178,9 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 
 	}
 
+	if ( made.drag.id == 0 && views_weights_input ( made, x, y, width, height ) )
+		return;
+
 	if ( made.drag.id == 0 && views_palette_input ( made, x, y, width, height ) )
 		return;
 
@@ -312,6 +316,7 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 	}
 
 	views_palette_draw ( made, *in, paint, x, y, width, height );
+	views_weights_draw ( made, *in, paint, x, y, width, height );
 
 }
 

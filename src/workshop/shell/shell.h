@@ -199,6 +199,7 @@ namespace workshop {
 		space_drag lifting;
 		handle_choice handles;
 		tile_brush brush;
+		weight_brush weights;
 		handle_drag handling;
 		handle_part handle_hot = handle_part::NONE;
 		bool was_orbiting = false;

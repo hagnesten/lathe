@@ -100,7 +100,7 @@ Double click a Photoshop file in the Content view, or run `entity_create_layers`
 | --- | --- |
 | `entity_create_layers path=file [pixels=100] [x=0] [y=0] [parent=@id]` | Makes a 2D entity named after the file and, under it, one entity for each visible group and one sprite for each visible layer with pixels, top layer first as Photoshop lists them. Each sprite shows its layer by name (`#layer=`), is as large as the layer's pixels at `pixels` a unit, sits where the layer lies on the canvas measured from the canvas's middle, carries the layer's opacity in its color's alpha, and draws smoothly. Deeper layers sit a thousandth of a unit further back in `position` z, so the file's order holds. One step |
 
-A sprite draws its layer blended normally; the message counts the layers whose blend modes it cannot show. Painting a layer in Photoshop and saving reloads its sprite's picture in the editor; a layer that moved or changed size keeps its sprite's old place and size until the action is run again.
+A sprite draws its layer blended normally; the message counts the layers whose blend modes it cannot show. `rig_create` then gives the character a bone chain with each layer bound to its bone, ready to animate ([animation.md](animation.md#characters-from-layered-art)). Painting a layer in Photoshop and saving reloads its sprite's picture in the editor; a layer that moved or changed size keeps its sprite's old place and size until the action is run again.
 
 ## Tile maps from Tiled and LDtk
 

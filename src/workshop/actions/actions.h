@@ -79,6 +79,7 @@ namespace workshop {
 		float* zoom = nullptr;
 		handle_choice* handles = nullptr;
 		tile_brush* brush = nullptr;
+		weight_brush* weights = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
 		stock::list < stock::text >* code_file = nullptr;

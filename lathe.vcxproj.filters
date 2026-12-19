@@ -22,6 +22,9 @@
     <Filter Include="src\animation\channels">
       <UniqueIdentifier>{292D0C91-8F75-27FF-F3CA-CBDC36EDE9D0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\rigs">
+      <UniqueIdentifier>{64700776-A47B-713B-D421-5F9B2195A74C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skins">
       <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
     </Filter>
@@ -1771,6 +1774,9 @@
     <Filter Include="src\tests\replays_tests">
       <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\rigs_tests">
+      <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\runner">
       <UniqueIdentifier>{A7371B77-0970-58E8-BBFF-23BE3D0CF767}</UniqueIdentifier>
     </Filter>
@@ -1993,6 +1999,9 @@
     <Filter Include="src\workshop\shipping">
       <UniqueIdentifier>{20436E73-5C23-7D77-BEF4-4EB4B8E18EAC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\skeletons">
+      <UniqueIdentifier>{DCF1F023-1BC3-6C3D-4178-0D2D1A84C81A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\starter">
       <UniqueIdentifier>{4D662E34-40E2-C852-F745-439C78E91E3B}</UniqueIdentifier>
     </Filter>
@@ -2068,8 +2077,14 @@
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\weights">
+      <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\wayfinding">
       <UniqueIdentifier>{312B65F7-4B49-510E-123D-B00599AD315E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\weighting">
+      <UniqueIdentifier>{752C5DAF-8E6C-28A7-0792-222F613E6444}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\writing">
       <UniqueIdentifier>{C289D449-B6F6-F40C-9BC8-240ED464CB18}</UniqueIdentifier>
@@ -2144,6 +2159,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\channels\channels.cpp">
       <Filter>src\animation\channels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\rigs\rigs.cpp">
+      <Filter>src\animation\rigs</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skins\skins.cpp">
       <Filter>src\animation\skins</Filter>
@@ -3558,6 +3576,9 @@
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
+      <Filter>src\tests\rigs_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\runner\runner.cpp">
       <Filter>src\tests\runner</Filter>
     </ClCompile>
@@ -3774,6 +3795,9 @@
     <ClCompile Include="src\workshop\shipping\shipping.cpp">
       <Filter>src\workshop\shipping</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\skeletons\skeletons.cpp">
+      <Filter>src\workshop\skeletons</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\starter\starter.cpp">
       <Filter>src\workshop\starter</Filter>
     </ClCompile>
@@ -3846,8 +3870,14 @@
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\weights\weights.cpp">
+      <Filter>src\workshop\views\weights</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp">
       <Filter>src\workshop\wayfinding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\weighting\weighting.cpp">
+      <Filter>src\workshop\weighting</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\writing\writing.cpp">
       <Filter>src\workshop\writing</Filter>
@@ -3919,6 +3949,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\channels\channels.h">
       <Filter>src\animation\channels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\rigs\rigs.h">
+      <Filter>src\animation\rigs</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skins\skins.h">
       <Filter>src\animation\skins</Filter>
@@ -5432,6 +5465,9 @@
     <ClInclude Include="src\tests\replays_tests\replays_tests.h">
       <Filter>src\tests\replays_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
+      <Filter>src\tests\rigs_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\runner\runner.h">
       <Filter>src\tests\runner</Filter>
     </ClInclude>
@@ -5651,6 +5687,9 @@
     <ClInclude Include="src\workshop\shipping\shipping.h">
       <Filter>src\workshop\shipping</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\skeletons\skeletons.h">
+      <Filter>src\workshop\skeletons</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\starter\starter.h">
       <Filter>src\workshop\starter</Filter>
     </ClInclude>
@@ -5723,8 +5762,14 @@
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\views\weights\weights.h">
+      <Filter>src\workshop\views\weights</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h">
       <Filter>src\workshop\wayfinding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\weighting\weighting.h">
+      <Filter>src\workshop\weighting</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\writing\writing.h">
       <Filter>src\workshop\writing</Filter>

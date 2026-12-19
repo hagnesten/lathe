@@ -30,6 +30,7 @@
     <ClCompile Include="src\animation\affine\affine.cpp" />
     <ClCompile Include="src\animation\bones\bones.cpp" />
     <ClCompile Include="src\animation\channels\channels.cpp" />
+    <ClCompile Include="src\animation\rigs\rigs.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
@@ -501,6 +502,7 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
+    <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
@@ -573,6 +575,7 @@
     <ClCompile Include="src\workshop\sheets\sheets.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
+    <ClCompile Include="src\workshop\skeletons\skeletons.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
@@ -597,7 +600,9 @@
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\space\space.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
+    <ClCompile Include="src\workshop\views\weights\weights.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
+    <ClCompile Include="src\workshop\weighting\weighting.cpp" />
     <ClCompile Include="src\workshop\writing\writing.cpp" />
     <ClCompile Include="src\world\binary\binary.cpp" />
     <ClCompile Include="src\world\commands\commands.cpp" />
@@ -623,6 +628,7 @@
     <ClInclude Include="src\animation\affine\affine.h" />
     <ClInclude Include="src\animation\bones\bones.h" />
     <ClInclude Include="src\animation\channels\channels.h" />
+    <ClInclude Include="src\animation\rigs\rigs.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
@@ -1127,6 +1133,7 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
+    <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
@@ -1200,6 +1207,7 @@
     <ClInclude Include="src\workshop\sheets\sheets.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shipping\shipping.h" />
+    <ClInclude Include="src\workshop\skeletons\skeletons.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
@@ -1224,7 +1232,9 @@
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\space\space.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
+    <ClInclude Include="src\workshop\views\weights\weights.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
+    <ClInclude Include="src\workshop\weighting\weighting.h" />
     <ClInclude Include="src\workshop\writing\writing.h" />
     <ClInclude Include="src\world\binary\binary.h" />
     <ClInclude Include="src\world\commands\commands.h" />

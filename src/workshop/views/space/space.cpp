@@ -1,6 +1,7 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/palette/palette.h"
+#include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
 #include "workshop/wayfinding/wayfinding.h"
 #include "play/drawing/drawing.h"
@@ -1032,6 +1033,7 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 	} else {
 
 		views_palette_tools ( made );
+		views_weights_tools ( made );
 
 	}
 

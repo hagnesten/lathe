@@ -36,6 +36,7 @@ SOURCES = \
 	src/animation/affine/affine.cpp \
 	src/animation/bones/bones.cpp \
 	src/animation/channels/channels.cpp \
+	src/animation/rigs/rigs.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
@@ -522,6 +523,7 @@ SOURCES = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
+	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
@@ -594,6 +596,7 @@ SOURCES = \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
 	src/workshop/shipping/shipping.cpp \
+	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/tiles/tiles.cpp \
@@ -618,7 +621,9 @@ SOURCES = \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/start/start.cpp \
+	src/workshop/views/weights/weights.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
+	src/workshop/weighting/weighting.cpp \
 	src/workshop/writing/writing.cpp \
 	src/world/binary/binary.cpp \
 	src/world/commands/commands.cpp \
@@ -644,6 +649,7 @@ HEADERS = \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \
+	src/animation/rigs/rigs.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
@@ -1155,6 +1161,7 @@ HEADERS = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/replays_tests/replays_tests.h \
+	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
@@ -1228,6 +1235,7 @@ HEADERS = \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \
 	src/workshop/shipping/shipping.h \
+	src/workshop/skeletons/skeletons.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/tiles/tiles.h \
@@ -1252,7 +1260,9 @@ HEADERS = \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/start/start.h \
+	src/workshop/views/weights/weights.h \
 	src/workshop/wayfinding/wayfinding.h \
+	src/workshop/weighting/weighting.h \
 	src/workshop/writing/writing.h \
 	src/world/binary/binary.h \
 	src/world/commands/commands.h \

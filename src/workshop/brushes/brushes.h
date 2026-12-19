@@ -7,8 +7,27 @@
 #define BRUSHES_PAINT 1
 #define BRUSHES_ERASE 2
 #define BRUSHES_FILL 3
+#define BRUSHES_WEIGHTS_ADD 0
+#define BRUSHES_WEIGHTS_REMOVE 1
+#define BRUSHES_WEIGHTS_SMOOTH 2
+#define BRUSHES_WEIGHTS_RADIUS 0.5f
+#define BRUSHES_WEIGHTS_STRENGTH 0.1f
 
 namespace workshop {
+
+	struct weight_brush {
+
+		bool held = false;
+		int32_t mode = BRUSHES_WEIGHTS_ADD;
+		uint64_t bone = 0;
+		float radius = BRUSHES_WEIGHTS_RADIUS;
+		float strength = BRUSHES_WEIGHTS_STRENGTH;
+		bool stroking = false;
+		uint64_t id = 0;
+		stock::text before;
+		int32_t dabs = 0;
+
+	};
 
 	struct tile_brush {
 

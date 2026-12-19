@@ -56,7 +56,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
 | Physics: rigid bodies and colliders in 3D and 2D on one deterministic solver, collision events, sleeping, joints and queries | Working, tested |
 | Navigation: meshes baked in tiles from the scene's static solids, paths over them with areas and links, agents that walk them, grid paths and flow fields | Working, tested |
-| 2D bones and sprites skinned to them with up to four weights a point, drawn the same on every system | Working, tested |
+| 2D bones and sprites skinned to them with up to four weights a point, drawn the same on every system; bone chains rigged from layered art; a weight brush | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
 
 ## Build
@@ -125,7 +125,7 @@ lathe --version
 - [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
 - [docs/manual/play.md](docs/manual/play.md): what the engine draws: shapes, solids, cameras and lights.
 - [docs/manual/importing.md](docs/manual/importing.md): Aseprite sprites read as sheets with their tags as clips, Photoshop documents as pictures or as characters made from their layers, and Tiled maps and LDtk projects laid out as tile maps and objects.
-- [docs/manual/animation.md](docs/manual/animation.md): 2D bones, sprites skinned to them and their weights.
+- [docs/manual/animation.md](docs/manual/animation.md): 2D bones, sprites skinned to them and their weights, rigs made from layered art and the weight brush.
 - [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [docs/manual/navigation.md](docs/manual/navigation.md): navigation meshes, agents that walk them, areas and links.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
