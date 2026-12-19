@@ -3,8 +3,11 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/codecs/packing/packing.h"
+#include "sdk/lathe/lathe.h"
 
-#define INPUTS_BYTES 24
+#define INPUTS_BYTES 188
+#define INPUTS_BASE 24
+#define INPUTS_EVENT_BYTES 20
 #define INPUTS_RING 128
 #define INPUTS_REPEAT_MOST 8
 #define INPUTS_FRACTION_ONE 65536.0

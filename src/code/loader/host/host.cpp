@@ -450,7 +450,7 @@ bool code::module_ray_cast ( lathe::context* at, bool flat, const float* from, c
 
 }
 
-bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, lathe::hit* out ) {
+bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, float moment, lathe::hit* out ) {
 
 	module_bridge* bridge = module_bridge_of ( at );
 	module_output* output = module_output_of ( at );
@@ -469,7 +469,7 @@ bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer,
 		stock::bytes_copy ( &skip, ignore, 8 );
 
 	if ( output->ray_seen )
-		return output->ray_seen ( output->rewinder, *bridge->system->in, who, from, direction, distance, layers, skip, *out );
+		return output->ray_seen ( output->rewinder, *bridge->system->in, who, from, direction, distance, layers, skip, moment, *out );
 
 	if ( !output->ray )
 		return false;

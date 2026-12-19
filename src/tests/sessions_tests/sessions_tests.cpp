@@ -63,14 +63,16 @@ void tests::listen_server_plays_a_local_and_a_remote_client ( check& report ) {
 
 	bool made [ 2 ] = { false, false };
 	int64_t deadline = os::clock_now ( ) + 4000000000ll;
-	float forward [ 6 ] = { 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+	lathe::input forward;
+
+	forward.move = { 0.0f, 1.0f };
 	double walked = 0.0;
 
 	while ( os::clock_now ( ) < deadline ) {
 
 		int64_t now = os::clock_now ( );
 
-		net::listen_update ( listening, now, reinterpret_cast < const uint8_t* > ( forward ) );
+		net::listen_update ( listening, now, reinterpret_cast < const uint8_t* > ( &forward ) );
 		net::client_side_update ( visitor, now, nullptr );
 
 		for ( int32_t slot = 0; slot < 2; slot++ ) {

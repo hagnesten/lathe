@@ -51,6 +51,26 @@ Game code that draws for itself reads how far between ticks the frame is from th
 
 The tests `smoothing_mixes_place_turn_and_size`, `smoothing_draws_between_the_last_two_ticks` and `smoothing_play_keeps_the_tick_before` cover the blending, new entities, reused slots and play keeping the tick before.
 
+## Sub-tick input
+
+A tick sees more than the state of the buttons at its start. The editor's window and the shipped runner stamp every key, mouse button and mouse movement with the time the system reported it, and each tick takes the changes inside its own stretch of wall-clock time, from its start to the start of the next one. Ticks that run several to a frame to catch up still get the changes that belong to each; a change that arrives after its tick already ran goes to the next tick at its start.
+
+Each change of a key or mouse button bound to a button action becomes an event in the tick's `input`:
+
+| Field | Meaning |
+| --- | --- |
+| `event_count` | how many of the eight `events` are used, in the order they happened |
+| `events [ i ].action` | the action's bit, as in `buttons` |
+| `events [ i ].down` | 1 for a press, 0 for a release |
+| `events [ i ].fraction` | how far through the tick it happened, from 0 to 1 |
+| `events [ i ].look` | the raw mouse movement from the tick's start to that moment |
+
+`buttons` and `pressed` still say what is held and what went down during the tick, so code that does not care about the moment works as before. A shooter fires at the moment the button went down rather than at the tick: `rays.cast_3d_seen_by ( shooter, eye, aim, range, found, layers, ignore, events [ i ].fraction )` on a server rewinds the other players to where the shooter saw them at that fraction of the tick, blending the two kept ticks around it (see [networking.md](networking.md#lag-compensation)).
+
+The events are part of the input, so rewinding in the editor and replay files keep them, and a replay plays them back at the same fractions. Clients send them with their commands; fractions travel to a 65536th of a tick.
+
+The tests `subtick_events_land_in_their_ticks`, `play_ticks_fill_sub_tick_events`, `replays_keep_sub_tick_events`, `input_commands_carry_sub_tick_events` and `lag_compensation_rewinds_to_the_fraction` cover them.
+
 ## Systems at their own rate
 
 Every system, the engine's and the game's, can run every tick, once every few ticks, or not at all. A strategy game might plan its units' routes every 10 ticks while physics runs every tick; a game that does its own movement can turn the engine's physics off and write its own.

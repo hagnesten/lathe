@@ -176,6 +176,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 		while ( os::event_next ( got ) ) {
 
+			input::stamps_note ( held.changes, got );
+
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
 				quit = true;
@@ -213,6 +215,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 		while ( waiting >= interval && steps < state.play.time.catch_up ) {
 
+			input::stamps_window ( held.changes, now - waiting, interval );
+
 			if ( !ship::player_ticks ( state, 1, &held ) ) {
 
 				stock::writer out;
@@ -226,6 +230,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			}
 
 			waiting -= interval;
+			input::stamps_prune ( held.changes, now - waiting );
 			steps++;
 
 		}
@@ -233,6 +238,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		if ( waiting >= interval )
 			waiting = 0;
 
+		input::stamps_window ( held.changes, 0, 0 );
 		play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
 
 		gpu::frame_begin ( on );

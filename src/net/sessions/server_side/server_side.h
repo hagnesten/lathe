@@ -87,9 +87,9 @@ namespace net {
 
 	void server_side_close ( server_side& of, int64_t now );
 
-	bool server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
+	bool server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
 
-	bool server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
+	bool server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out );
 
 	int32_t server_side_clients ( const server_side& of );
 

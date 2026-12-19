@@ -697,6 +697,12 @@
     <Filter Include="src\input\maps">
       <UniqueIdentifier>{9A16762B-8836-5F19-2054-B285323ACC15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\input\moments">
+      <UniqueIdentifier>{40D0E830-3C0C-B9E8-5FC8-A7695FEED9BC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\input\stamps">
+      <UniqueIdentifier>{9A85DE06-3365-157F-00DC-C6815D1938D0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\jobs">
       <UniqueIdentifier>{D43C7197-2BA5-7086-94C0-4ECA7EA775B1}</UniqueIdentifier>
     </Filter>
@@ -2179,6 +2185,9 @@
     <Filter Include="src\tests\store_tests">
       <UniqueIdentifier>{875231F3-2BBD-9857-5271-11AA14F27AAC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\subtick_tests">
+      <UniqueIdentifier>{57F2BB08-EF58-DEEF-AC61-E779B208DC13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\suite">
       <UniqueIdentifier>{9341764C-AA07-B936-F38A-244C24D8E437}</UniqueIdentifier>
     </Filter>
@@ -3164,6 +3173,12 @@
     </ClCompile>
     <ClCompile Include="src\input\maps\maps.cpp">
       <Filter>src\input\maps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\moments\moments.cpp">
+      <Filter>src\input\moments</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\stamps\stamps.cpp">
+      <Filter>src\input\stamps</Filter>
     </ClCompile>
     <ClCompile Include="src\jobs\graph\graph.cpp">
       <Filter>src\jobs\graph</Filter>
@@ -4383,6 +4398,9 @@
     <ClCompile Include="src\tests\store_tests\store_tests.cpp">
       <Filter>src\tests\store_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
+      <Filter>src\tests\subtick_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\suite\suite.cpp">
       <Filter>src\tests\suite</Filter>
     </ClCompile>
@@ -5377,6 +5395,12 @@
     </ClInclude>
     <ClInclude Include="src\input\maps\maps.h">
       <Filter>src\input\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\moments\moments.h">
+      <Filter>src\input\moments</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\stamps\stamps.h">
+      <Filter>src\input\stamps</Filter>
     </ClInclude>
     <ClInclude Include="src\jobs\graph\graph.h">
       <Filter>src\jobs\graph</Filter>
@@ -6685,6 +6709,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\store_tests\store_tests.h">
       <Filter>src\tests\store_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\subtick_tests\subtick_tests.h">
+      <Filter>src\tests\subtick_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\suite\suite.h">
       <Filter>src\tests\suite</Filter>

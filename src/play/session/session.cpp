@@ -9,6 +9,7 @@
 #include "stock/math/scalar/scalar.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
+#include "input/moments/moments.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -139,9 +140,13 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		play_apply_holds ( state );
 		input::actions_fill ( state.controls, state.player, given );
 
+		if ( now )
+			input::moments_fill ( state.controls, now->changes, given );
+
 	} else if ( place ) {
 
 		stock::bytes_copy ( &given, place, sizeof ( lathe::input ) );
+		given.event_count = 0;
 
 	}
 

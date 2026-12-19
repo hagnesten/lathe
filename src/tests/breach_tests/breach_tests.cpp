@@ -220,7 +220,18 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 		arguments.push ( stock::text ( "--project" ) );
 		arguments.push ( project );
 
-		if ( !report.expect ( program::doing_project ( state, arguments, nullptr, "test", opened ) && state.doc.in, opened.get ( ) ) ) {
+		bool fine = program::doing_project ( state, arguments, nullptr, "test", opened ) && state.doc.in;
+
+		if ( !fine && opened.empty ( ) ) {
+
+			opened.add ( "the Breach sample did not open" );
+
+			for ( int32_t i = 0; i < state.built.items.count ( ) && i < 3; i++ )
+				opened.add ( i == 0 ? ": " : "; " ).add ( state.built.items [ i ].file ).letter ( ':' ).number ( state.built.items [ i ].line ).add ( ": " ).add ( state.built.items [ i ].message );
+
+		}
+
+		if ( !report.expect ( fine, opened.get ( ) ) ) {
 
 			program::doing_close ( state );
 			os::folder_remove_tree ( root );
@@ -279,7 +290,7 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 			report.same ( net::server_side_clients ( *playing.server ), 4, "all four bots stay connected" );
 			report.expect ( truth.found && truth.frags > 0 && truth.round > 1, stock::text ( stock::writer ( ).add ( "they fight through more than one round: " ).number ( truth.frags ).add ( " frags by round " ).number ( truth.round ).get ( ) ).get ( ) );
 			report.same ( agreeing, 4, "every client's scoreboard agrees with the server's" );
-			report.same ( hash, "10daff0192196c2d", "the server's replicated state ends in the same bits on every system and build" );
+			report.same ( hash, "924ee1eb6e382148", "the server's replicated state ends in the same bits on every system and build" );
 
 		}
 

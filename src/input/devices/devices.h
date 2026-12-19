@@ -5,6 +5,7 @@
 #include "os/window/keys/keys.h"
 #include "os/window/window_events/window_events.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
+#include "input/stamps/stamps.h"
 
 #define DEVICES_PADS PAD_HUB_SEATS
 #define DEVICES_KEYS static_cast < int32_t > ( os::key::COUNT )
@@ -18,6 +19,7 @@ namespace input {
 		bool mouse [ DEVICES_MOUSE ] = { };
 		os::pad_state pads [ DEVICES_PADS ];
 		bool connected [ DEVICES_PADS ] = { };
+		change_log changes;
 
 	};
 

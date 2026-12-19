@@ -217,6 +217,8 @@
     <ClCompile Include="src\input\actions\actions.cpp" />
     <ClCompile Include="src\input\devices\devices.cpp" />
     <ClCompile Include="src\input\maps\maps.cpp" />
+    <ClCompile Include="src\input\moments\moments.cpp" />
+    <ClCompile Include="src\input\stamps\stamps.cpp" />
     <ClCompile Include="src\jobs\graph\graph.cpp" />
     <ClCompile Include="src\jobs\loops\loops.cpp" />
     <ClCompile Include="src\jobs\pool\pool.cpp" />
@@ -623,6 +625,7 @@
     <ClCompile Include="src\tests\sprites_tests\sprites_tests.cpp" />
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
+    <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
@@ -956,6 +959,8 @@
     <ClInclude Include="src\input\actions\actions.h" />
     <ClInclude Include="src\input\devices\devices.h" />
     <ClInclude Include="src\input\maps\maps.h" />
+    <ClInclude Include="src\input\moments\moments.h" />
+    <ClInclude Include="src\input\stamps\stamps.h" />
     <ClInclude Include="src\jobs\graph\graph.h" />
     <ClInclude Include="src\jobs\loops\loops.h" />
     <ClInclude Include="src\jobs\pool\pool.h" />
@@ -1392,6 +1397,7 @@
     <ClInclude Include="src\tests\sprites_tests\sprites_tests.h" />
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
+    <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />

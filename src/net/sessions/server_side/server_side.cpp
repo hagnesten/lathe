@@ -224,7 +224,7 @@ void net::server_side_inputs ( server_side& of ) {
 		} else {
 
 			one.missing++;
-			stock::bytes_zero ( one.last.bytes + 20, 4 );
+			stock::bytes_zero ( one.last.bytes + 20, 8 );
 			one.last.fraction = 0;
 
 		}
@@ -323,7 +323,7 @@ void net::server_side_close ( server_side& of, int64_t now ) {
 
 }
 
-bool net::server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) {
+bool net::server_side_ray ( server_side& of, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
 
 	int32_t owner = -1;
 	const uint8_t* tag = of.in && of.in->types.net_entity >= 0 ? world::world_read ( *of.in, seer, of.in->types.net_entity ) : nullptr;
@@ -337,19 +337,21 @@ bool net::server_side_ray ( server_side& of, world::entity seer, const float* fr
 		return play::bodies_ray ( *of.in, false, from, direction, distance, layers, skip, out );
 
 	const seat& one = of.seats [ owner ];
+	double when = one.view_fraction + stock::clamp ( static_cast < double > ( moment ), 0.0, 1.0 );
+	int64_t whole = static_cast < int64_t > ( when );
 
-	return rewind_cast ( of.history, *of.in, one.view_tick, one.view_fraction, skip, from, direction, distance, layers, out );
+	return rewind_cast ( of.history, *of.in, one.view_tick + whole, when - static_cast < double > ( whole ), skip, from, direction, distance, layers, out );
 
 }
 
-bool net::server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) {
+bool net::server_side_ray_given ( void* given, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) {
 
 	server_side* of = static_cast < server_side* > ( given );
 
 	if ( !of || of->in != &in )
 		return play::bodies_ray ( in, false, from, direction, distance, layers, ignore.valid ( ) ? ignore : seer, out );
 
-	return server_side_ray ( *of, seer, from, direction, distance, layers, ignore, out );
+	return server_side_ray ( *of, seer, from, direction, distance, layers, ignore, moment, out );
 
 }
 

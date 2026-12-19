@@ -934,22 +934,23 @@ void code::model_builtins_animation ( model& into ) {
 
 void code::model_builtins_network ( model& into ) {
 
-	const char* names [ 4 ] = { "net_entity", "net_input", "network", "net_peer" };
-	const char* members [ 4 ] [ 7 ] = {
+	const char* names [ 5 ] = { "net_entity", "net_input", "network", "net_peer", "input_event" };
+	const char* members [ 5 ] [ 7 ] = {
 		{ "id", "owner", "priority", "distance", "", "", "" },
 		{ "move", "look", "buttons", "pressed", "", "", "" },
 		{ "slot", "role", "server_tick", "rtt", "delay", "clients", "corrections" },
-		{ "slot", "joined", "", "", "", "", "" }
+		{ "slot", "joined", "", "", "", "", "" },
+		{ "action", "down", "fraction", "look", "", "", "" }
 	};
-	const char* shapes [ 4 ] = { "uiff", "wwuu", "iulffiu", "ib" };
+	const char* shapes [ 5 ] = { "uiff", "wwuu", "iulffiu", "ib", "uufw" };
 
-	for ( int32_t t = 0; t < 4; t++ ) {
+	for ( int32_t t = 0; t < 5; t++ ) {
 
 		model_type made;
 
 		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
 		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 2 ? model_role::RESOURCE : t == 3 ? model_role::EVENT : model_role::COMPONENT;
+		made.role = t == 2 ? model_role::RESOURCE : t == 3 ? model_role::EVENT : t == 4 ? model_role::VALUE : model_role::COMPONENT;
 		made.replicated = t == 0;
 		made.builtin = true;
 

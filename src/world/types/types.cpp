@@ -361,6 +361,18 @@ void world::types_builtin ( type_registry& registry ) {
 	gradient.fields.push ( field_make ( "colors", field_kind::RECORD, TYPES_GRADIENT_COLORS, TYPES_GRADIENT_KEYS, registry.vector4 ) );
 	gradient.defaults.fill ( TYPES_GRADIENT_SIZE, 0 );
 	types_add ( registry, stock::move ( gradient ), registry.gradient, why );
+
+	type_record moment;
+
+	moment.name = stock::text ( "input_event" );
+	moment.role = type_role::VALUE;
+	moment.size = TYPES_INPUT_EVENT_SIZE;
+	moment.align = 4;
+	moment.fields.push ( field_make ( "action", field_kind::UINT32, 0 ) );
+	moment.fields.push ( field_make ( "down", field_kind::UINT32, 4 ) );
+	moment.fields.push ( field_make ( "fraction", field_kind::FLOAT32, 8 ) );
+	moment.fields.push ( field_make ( "look", field_kind::RECORD, 12, 1, registry.vector2 ) );
+	types_add ( registry, stock::move ( moment ), registry.input_event, why );
 	types_builtin_components ( registry );
 	types_builtin_physics ( registry );
 	types_builtin_tiles ( registry );
@@ -403,6 +415,8 @@ void world::types_builtin_network ( type_registry& registry ) {
 	input.fields.push ( field_make ( "look", field_kind::RECORD, 8, 1, registry.vector2 ) );
 	input.fields.push ( field_make ( "buttons", field_kind::UINT32, 16 ) );
 	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
+	input.fields.push ( field_make ( "event_count", field_kind::UINT32, 24 ) );
+	input.fields.push ( field_make ( "events", field_kind::RECORD, 28, TYPES_INPUT_EVENTS, registry.input_event ) );
 	types_add ( registry, stock::move ( input ), registry.net_input, why );
 
 	type_record network;
@@ -995,13 +1009,15 @@ void world::types_builtin_components ( type_registry& registry ) {
 	tick.defaults [ 16 ] = 60;
 	types_add ( registry, stock::move ( tick ), registry.tick, why );
 
-	type_record input = add ( "input", type_clock::TICK, 24, 4, registry.input );
+	type_record input = add ( "input", type_clock::TICK, TYPES_INPUT_SIZE, 4, registry.input );
 
 	input.role = type_role::RESOURCE;
 	input.fields.push ( field_make ( "move", field_kind::RECORD, 0, 1, registry.vector2 ) );
 	input.fields.push ( field_make ( "look", field_kind::RECORD, 8, 1, registry.vector2 ) );
 	input.fields.push ( field_make ( "buttons", field_kind::UINT32, 16 ) );
 	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
+	input.fields.push ( field_make ( "event_count", field_kind::UINT32, 24 ) );
+	input.fields.push ( field_make ( "events", field_kind::RECORD, 28, TYPES_INPUT_EVENTS, registry.input_event ) );
 	types_add ( registry, stock::move ( input ), registry.input, why );
 
 	type_record entry = add ( "scene_entry", type_clock::TICK, 16, 8, registry.scene_entry );

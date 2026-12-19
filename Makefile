@@ -223,6 +223,8 @@ SOURCES = \
 	src/input/actions/actions.cpp \
 	src/input/devices/devices.cpp \
 	src/input/maps/maps.cpp \
+	src/input/moments/moments.cpp \
+	src/input/stamps/stamps.cpp \
 	src/jobs/graph/graph.cpp \
 	src/jobs/loops/loops.cpp \
 	src/jobs/pool/pool.cpp \
@@ -655,6 +657,7 @@ SOURCES = \
 	src/tests/sprites_tests/sprites_tests.cpp \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
+	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
@@ -988,6 +991,8 @@ HEADERS = \
 	src/input/actions/actions.h \
 	src/input/devices/devices.h \
 	src/input/maps/maps.h \
+	src/input/moments/moments.h \
+	src/input/stamps/stamps.h \
 	src/jobs/graph/graph.h \
 	src/jobs/loops/loops.h \
 	src/jobs/pool/pool.h \
@@ -1438,6 +1443,7 @@ HEADERS = \
 	src/tests/sprites_tests/sprites_tests.h \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \
+	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \

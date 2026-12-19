@@ -1426,6 +1426,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( !feed.empty ( ) && !got.fed && feeding_input ( got ) )
 				continue;
 
+			if ( made.captured && made.play.playing )
+				input::stamps_note ( made.held.changes, got );
+
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
 				if ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) )
@@ -1650,8 +1653,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			while ( waiting >= interval && steps < made.play.time.catch_up ) {
 
+				input::stamps_window ( made.held.changes, now - waiting, interval );
 				workshop::shell_play_ticks ( made, 1 );
 				waiting -= interval;
+				input::stamps_prune ( made.held.changes, now - waiting );
 				steps++;
 
 			}
@@ -1659,11 +1664,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( waiting >= interval )
 				waiting = 0;
 
+			input::stamps_window ( made.held.changes, 0, 0 );
 			play::play_blend ( made.play, frames > 0 ? interval : waiting, interval );
 
 		} else {
 
 			waiting = 0;
+			made.held.changes.count = 0;
 			play::play_blend ( made.play, 0, 0 );
 
 		}

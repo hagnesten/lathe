@@ -12,6 +12,7 @@ typedef __SIZE_TYPE__ size_t;
 
 #define LATHE_SDK_VERSION 2u
 #define LATHE_QUERY_TERMS 16
+#define LATHE_INPUT_EVENTS 8
 
 namespace lathe {
 
@@ -308,12 +309,23 @@ namespace lathe {
 
 	};
 
+	struct input_event {
+
+		uint32_t action = 0;
+		uint32_t down = 0;
+		float fraction = 0.0f;
+		vector2 look;
+
+	};
+
 	struct input {
 
 		vector2 move;
 		vector2 look;
 		uint32_t buttons = 0;
 		uint32_t pressed = 0;
+		uint32_t event_count = 0;
+		input_event events [ LATHE_INPUT_EVENTS ];
 
 	};
 
@@ -995,6 +1007,8 @@ namespace lathe {
 		vector2 look;
 		uint32_t buttons = 0;
 		uint32_t pressed = 0;
+		uint32_t event_count = 0;
+		input_event events [ LATHE_INPUT_EVENTS ];
 
 	};
 
@@ -1140,7 +1154,7 @@ namespace lathe {
 		float ( *cosine ) ( float value ) = nullptr;
 		float ( *arc_tangent ) ( float y, float x ) = nullptr;
 		bool ( *ray_cast ) ( context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
-		bool ( *ray_cast_seen ) ( context* at, const entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
+		bool ( *ray_cast_seen ) ( context* at, const entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, float moment, hit* out ) = nullptr;
 
 	};
 
@@ -1584,7 +1598,7 @@ namespace lathe {
 
 		}
 
-		bool cast_3d_seen_by ( entity seer, vector3 from, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+		bool cast_3d_seen_by ( entity seer, vector3 from, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ), float moment = 0.0f ) const {
 
 			const float start [ 3 ] = { from.x, from.y, from.z };
 			const float toward [ 3 ] = { direction.x, direction.y, direction.z };
@@ -1592,7 +1606,7 @@ namespace lathe {
 			if ( !at->calls->ray_cast_seen )
 				return cast_3d ( from, direction, distance, out, layers, ignore.valid ( ) ? ignore : seer );
 
-			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, &out );
+			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, moment, &out );
 
 		}
 

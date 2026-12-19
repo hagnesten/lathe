@@ -4,7 +4,10 @@
 
 void input::devices_sample ( const os::window* shown, const os::pad_hub* hub, device_frame& out ) {
 
+	change_log kept = out.changes;
+
 	out = device_frame ( );
+	out.changes = kept;
 
 	if ( shown ) {
 

@@ -162,7 +162,7 @@ void tests::prediction_fire ( world::system_context& context ) {
 		const float toward [ 3 ] = { look [ 0 ], 0.0f, look [ 1 ] };
 		lathe::hit seen;
 		lathe::hit now_hit;
-		bool hit = net::server_side_ray ( *authority, shooter, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), seen );
+		bool hit = net::server_side_ray ( *authority, shooter, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), 0.0f, seen );
 		bool plain = play::bodies_ray ( in, false, from, toward, 100.0f, 0xFFFFFFFFu, shooter, now_hit );
 		world::entity what;
 		world::entity plain_what;

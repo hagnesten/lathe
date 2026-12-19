@@ -95,7 +95,10 @@
 #define TYPES_RAGDOLL_3D_SIZE 64
 #define TYPES_HIT_3D_SIZE 32
 #define TYPES_NET_ENTITY_SIZE 16
-#define TYPES_NET_INPUT_SIZE 24
+#define TYPES_NET_INPUT_SIZE 188
+#define TYPES_INPUT_SIZE 188
+#define TYPES_INPUT_EVENT_SIZE 20
+#define TYPES_INPUT_EVENTS 8
 #define TYPES_NETWORK_SIZE 32
 #define TYPES_NET_PEER_SIZE 8
 #define TYPES_REPLICATE_FOLLOW 0u
@@ -202,6 +205,7 @@ namespace world {
 		int32_t vector2d = TYPES_NONE;
 		int32_t vector3d = TYPES_NONE;
 		int32_t gradient = TYPES_NONE;
+		int32_t input_event = TYPES_NONE;
 		int32_t parent = TYPES_NONE;
 		int32_t children = TYPES_NONE;
 		int32_t position = TYPES_NONE;

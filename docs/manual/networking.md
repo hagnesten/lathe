@@ -125,7 +125,7 @@ The `network` resource tells game code where it runs: `role` is `NETWORK_SERVER`
 
 ### Input
 
-Each tick the client samples its input into a command for that tick and sends the server its newest commands, the last four repeated, so a lost packet costs nothing. A command holds the `net_input` fields, the fraction of the tick at which its button went down, and the moment (tick and fraction) of the world the player was looking at. The server applies each client's command at the command's own tick by writing it into the `net_input` of every entity that client owns, then runs the tick. A command that has not arrived in time is replaced by the previous one with its presses cleared.
+Each tick the client samples its input into a command for that tick and sends the server its newest commands, the last four repeated, so a lost packet costs nothing. A command holds the `net_input` fields with the tick's input events, each at its fraction of the tick ([simulation.md](simulation.md#sub-tick-input)), and the moment (tick and fraction) of the world the player was looking at. The server applies each client's command at the command's own tick by writing it into the `net_input` of every entity that client owns, then runs the tick. A command that has not arrived in time is replaced by the previous one with its presses cleared.
 
 The client runs a little ahead of the server so its commands arrive before they are needed: the server reports how early they arrive, and the client ticks slightly faster or slower to keep them two ticks early. If it falls far out of step it jumps back in.
 
@@ -145,7 +145,7 @@ The server keeps a quarter of a second of the poses of every replicated entity t
 rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
 ```
 
-first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, or offline, the call is an ordinary ray cast at the present.
+first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, plus the fraction of the tick given as the last argument, usually the fire event's `fraction`, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, or offline, the call is an ordinary ray cast at the present.
 
 ## Servers
 
