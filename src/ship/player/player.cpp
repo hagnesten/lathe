@@ -101,6 +101,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	state.play.remembering = false;
 	state.play.hearing.root = state.folder;
+	state.play.hearing.mixer_file = state.game.mixer.empty ( ) ? stock::text ( ) : stock::path_join ( state.folder, state.game.mixer );
 	state.play.time = state.game.time;
 
 	if ( !play::play_start ( state.play, *state.authored, modules ) ) {

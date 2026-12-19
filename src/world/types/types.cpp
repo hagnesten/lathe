@@ -1323,6 +1323,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sound_3d.fields.push ( field_make ( "far", field_kind::FLOAT32, 20 ) );
 	sound_3d.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 24 ) );
 	sound_3d.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 25 ) );
+	sound_3d.fields.push ( field_make ( "bus", field_kind::TEXT, TYPES_SOUND_3D_BUS ) );
 	sound_3d.defaults.fill ( TYPES_SOUND_3D_SIZE, 0 );
 	types_put_float ( sound_3d.defaults, 8, 1.0f );
 	types_put_float ( sound_3d.defaults, 12, 1.0f );

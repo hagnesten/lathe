@@ -32,6 +32,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !asked.actions.empty ( ) && !os::file_exists ( asked.actions ) )
 		return ship_fail ( result, "there is no action file ", asked.actions );
 
+	if ( !asked.mixer.empty ( ) && !os::file_exists ( asked.mixer ) )
+		return ship_fail ( result, "there is no mixer file ", asked.mixer );
+
 	if ( !os::file_exists ( asked.program ) )
 		return ship_fail ( result, "there is no player program ", asked.program );
 
@@ -67,12 +70,13 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.scene = stock::path_name ( asked.scene );
 	game.module = stock::writer ( ).add ( BUNDLE_MODULE ).add ( os::library_suffix ( ) ).take ( );
 	game.actions = asked.actions.empty ( ) ? stock::text ( ) : stock::path_name ( asked.actions );
+	game.mixer = asked.mixer.empty ( ) ? stock::text ( ) : stock::path_name ( asked.mixer );
 	game.width = asked.width;
 	game.height = asked.height;
 	game.time = asked.time;
 
-	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) )
-		return ship_fail ( result, "the scene and action files need plain names: ", asked.scene );
+	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !asked.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
+		return ship_fail ( result, "the scene, action and mixer files need plain names: ", asked.scene );
 
 	if ( !ship_copy ( made.library, asked.out, game.module, result ) || !ship_copy ( asked.program, asked.out, stock::text ( program_name.get ( ), program_name.size ( ) ), result ) )
 		return false;
@@ -107,6 +111,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.language = asked.language;
 
 	if ( !asked.strings.empty ( ) && !ship_strings ( asked, game, result ) )
+		return false;
+
+	if ( !asked.mixer.empty ( ) && !ship_copy ( asked.mixer, asked.out, game.mixer, result ) )
 		return false;
 
 	stock::text scene_text = asked.scene_text;

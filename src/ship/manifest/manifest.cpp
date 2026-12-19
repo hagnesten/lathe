@@ -49,6 +49,14 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 
 	}
 
+	if ( !game.mixer.empty ( ) ) {
+
+		stock::lines_word ( out, "mixer" );
+		stock::lines_text ( out, game.mixer.get ( ), game.mixer.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, game.width );
 	stock::lines_integer ( out, game.height );
@@ -121,6 +129,9 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 		} else if ( stock::lines_word_is ( document, line, 0, "language" ) ) {
 
 			fine = manifest_text ( document, line, out.language ) && !out.language.empty ( );
+		} else if ( stock::lines_word_is ( document, line, 0, "mixer" ) ) {
+
+			fine = manifest_text ( document, line, out.mixer ) && manifest_file_name ( out.mixer );
 
 		} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
 
@@ -157,7 +168,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style or strings with a file name beside the game, language with a code, window with a width and height, or simulation settings" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, or simulation settings" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;

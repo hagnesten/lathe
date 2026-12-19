@@ -54,6 +54,14 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	if ( !made.mixer.empty ( ) ) {
+
+		stock::lines_word ( out, "mixer" );
+		stock::lines_text ( out, made.mixer.get ( ), made.mixer.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, made.width );
 	stock::lines_integer ( out, made.height );
@@ -134,6 +142,9 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 		} else if ( stock::lines_word_is ( document, line, 0, "language" ) ) {
 
 			fine = ship::manifest_text ( document, line, out.language ) && !out.language.empty ( );
+		} else if ( stock::lines_word_is ( document, line, 0, "mixer" ) ) {
+
+			fine = ship::manifest_text ( document, line, out.mixer );
 
 		} else if ( stock::lines_word_is ( document, line, 0, "compiler" ) ) {
 
@@ -175,7 +186,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 		if ( !fine ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style or strings with a path, language with a code, window with a width and height, compiler lathe or clang, or simulation settings" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, compiler lathe or clang, or simulation settings" ).get ( ) );
 
 			return false;
 

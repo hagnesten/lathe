@@ -82,6 +82,7 @@ namespace code {
 		int32_t ( *ui_stack ) ( void* stage, lathe::ui_verb verb, const char* name ) = nullptr;
 		const char* ( *ui_say ) ( void* stage, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
 		const char* ( *ui_language ) ( void* stage, const char* code ) = nullptr;
+		void ( *sound_ask ) ( void* listener, const lathe::sound_request& one ) = nullptr;
 
 	};
 
@@ -160,6 +161,8 @@ namespace code {
 	void module_draw_pop ( lathe::context* at );
 
 	void module_sound_play ( lathe::context* at, const char* cue, float volume, float pitch );
+
+	void module_sound_ask ( lathe::context* at, const lathe::sound_request* request );
 
 	bool module_ui_add ( lathe::context* at, const lathe::ui_item* item, lathe::ui_result* out );
 

@@ -113,7 +113,7 @@ namespace sound {
 		bool order_stale = true;
 		int64_t clock = 0;
 		stock::atomic < uint32_t > cursor;
-		stock::atomic < int32_t > buses_opened;
+		stock::atomic < int32_t >* claimed = nullptr;
 		stock::atomic < int64_t > clock_shown;
 		stock::atomic < int32_t > playing_shown;
 		stock::atomic < int32_t > real_shown;
@@ -160,6 +160,8 @@ namespace sound {
 
 		bool set_priority ( voice_id which, int32_t priority );
 
+		bool set_route ( voice_id which, int32_t bus );
+
 		bool playing ( voice_id which ) const;
 
 		bool is_real ( voice_id which ) const;
@@ -167,6 +169,12 @@ namespace sound {
 		int64_t position ( voice_id which ) const;
 
 		int32_t open_bus ( int32_t parent );
+
+		bool close_bus ( int32_t which );
+
+		bool bus_claimed ( int32_t which ) const;
+
+		bool set_bus_parent ( int32_t which, int32_t parent );
 
 		bool set_bus_gain ( int32_t which, float gain, int32_t fade_frames = 0 );
 
@@ -199,6 +207,8 @@ namespace sound {
 		void obey ( const mixer_command& command );
 
 		void obey_bus ( const mixer_command& command );
+
+		void shut_bus ( int32_t id );
 
 		void begin_voice ( const mixer_command& command );
 

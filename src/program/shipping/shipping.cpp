@@ -52,6 +52,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		asked.style = workshop::project_path ( game, game.style );
 		asked.strings = workshop::project_path ( game, game.strings );
 		asked.language = game.language;
+		asked.mixer = workshop::project_path ( game, game.mixer );
 
 	}
 

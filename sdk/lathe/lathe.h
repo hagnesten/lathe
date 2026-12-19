@@ -481,6 +481,8 @@ namespace lathe {
 		float far = 40.0f;
 		bool loop = true;
 		bool playing = true;
+		bool spare [ 6 ] = { };
+		text bus;
 
 	};
 
@@ -1109,6 +1111,25 @@ namespace lathe {
 
 	};
 
+	enum class sound_act : int32_t {
+
+		PLAY,
+		BUS_GAIN,
+		BUS_MUTE
+
+	};
+
+	struct sound_request {
+
+		sound_act act = sound_act::PLAY;
+		const char* name = nullptr;
+		const char* bus = nullptr;
+		float value = 1.0f;
+		float pitch = 1.0f;
+		float seconds = 0.0f;
+
+	};
+
 	enum class ui_kind : int32_t {
 
 		END,
@@ -1343,6 +1364,7 @@ namespace lathe {
 		int32_t ( *ui_stack ) ( context* at, ui_verb verb, const char* name ) = nullptr;
 		const char* ( *ui_say ) ( context* at, const char* key, const ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
 		const char* ( *ui_language ) ( context* at, const char* code ) = nullptr;
+		void ( *sound_ask ) ( context* at, const sound_request* request ) = nullptr;
 
 	};
 
@@ -1759,6 +1781,48 @@ namespace lathe {
 		void play ( const char* cue, float volume = 1.0f, float pitch = 1.0f ) const {
 
 			at->calls->sound_play ( at, cue, volume, pitch );
+
+		}
+
+		void play_on ( const char* bus, const char* cue, float volume = 1.0f, float pitch = 1.0f ) const {
+
+			sound_request made;
+
+			made.name = cue;
+			made.bus = bus;
+			made.value = volume;
+			made.pitch = pitch;
+			ask ( made );
+
+		}
+
+		void bus_gain ( const char* bus, float decibels, float seconds = 0.0f ) const {
+
+			sound_request made;
+
+			made.act = sound_act::BUS_GAIN;
+			made.bus = bus;
+			made.value = decibels;
+			made.seconds = seconds;
+			ask ( made );
+
+		}
+
+		void bus_mute ( const char* bus, bool mute ) const {
+
+			sound_request made;
+
+			made.act = sound_act::BUS_MUTE;
+			made.bus = bus;
+			made.value = mute ? 1.0f : 0.0f;
+			ask ( made );
+
+		}
+
+		void ask ( const sound_request& request ) const {
+
+			if ( at->calls->sound_ask )
+				at->calls->sound_ask ( at, &request );
 
 		}
 

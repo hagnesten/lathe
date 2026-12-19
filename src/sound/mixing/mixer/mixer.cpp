@@ -48,6 +48,14 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	keys = static_cast < uint64_t* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( uint64_t ), stock::memory_tag::SOUND ) );
 	lineup = static_cast < int32_t* > ( stock::allocate ( static_cast < int64_t > ( settings.voices ) * sizeof ( int32_t ), stock::memory_tag::SOUND ) );
 	memory = static_cast < float* > ( stock::allocate_zeroed ( floats * static_cast < int64_t > ( sizeof ( float ) ), stock::memory_tag::SOUND ) );
+	claimed = static_cast < stock::atomic < int32_t >* > ( stock::allocate ( static_cast < int64_t > ( settings.buses ) * sizeof ( stock::atomic < int32_t > ), stock::memory_tag::SOUND ) );
+
+	for ( int32_t i = 0; i < settings.buses; i++ ) {
+
+		stock::construct < stock::atomic < int32_t > > ( claimed + i );
+		claimed [ i ].store ( i == MIXER_MASTER ? 1 : 0 );
+
+	}
 
 	for ( int32_t i = 0; i < settings.voices; i++ ) {
 
@@ -88,7 +96,6 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	envelope = next;
 	buses [ MIXER_MASTER ].open = true;
 	buses [ MIXER_MASTER ].level.set ( 1.0f );
-	buses_opened.store ( 1 );
 	cursor.store ( 0 );
 	clock = 0;
 	order_stale = true;
@@ -113,9 +120,18 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 
 void sound::mixer::finish ( ) {
 
-	if ( voices )
+	if ( voices ) {
+
+		mixer_command pending;
+
+		while ( commands.pop ( pending ) )
+			if ( pending.order == mixer_order::PLAY && pending.thing )
+				static_cast < const clip* > ( pending.thing )->users.subtract ( 1 );
+
 		for ( int32_t i = 0; i < settings.voices; i++ )
 			end_voice ( i );
+
+	}
 
 	stock::release ( voices );
 	stock::release ( reports );
@@ -124,6 +140,8 @@ void sound::mixer::finish ( ) {
 	stock::release ( keys );
 	stock::release ( lineup );
 	stock::release ( memory );
+	stock::release ( claimed );
+	claimed = nullptr;
 	voices = nullptr;
 	reports = nullptr;
 	buses = nullptr;
@@ -334,6 +352,12 @@ bool sound::mixer::set_priority ( voice_id which, int32_t priority ) {
 
 }
 
+bool sound::mixer::set_route ( voice_id which, int32_t bus ) {
+
+	return bus_claimed ( bus ) && voice_command ( which, mixer_order::ROUTE, bus, 0, 0, 0.0f );
+
+}
+
 bool sound::mixer::playing ( voice_id which ) const {
 
 	if ( !started ( ) || !which.valid ( ) || which.slot >= static_cast < uint32_t > ( settings.voices ) )
@@ -357,34 +381,78 @@ int64_t sound::mixer::position ( voice_id which ) const {
 
 int32_t sound::mixer::open_bus ( int32_t parent ) {
 
-	if ( !started ( ) )
+	if ( !bus_claimed ( parent ) )
 		return -1;
 
-	for ( ;; ) {
+	for ( int32_t b = 1; b < settings.buses; b++ ) {
 
-		int32_t made = buses_opened.load ( );
+		int32_t open = 0;
 
-		if ( made >= settings.buses || parent < 0 || parent >= made )
-			return -1;
-
-		if ( !buses_opened.swap_if ( made, made + 1 ) )
+		if ( !claimed [ b ].swap_if ( open, 1 ) )
 			continue;
 
 		mixer_command command;
 
 		command.order = mixer_order::BUS_OPEN;
-		command.slot = made;
+		command.slot = b;
 		command.number = parent;
 
-		return send ( command ) ? made : -1;
+		if ( send ( command ) )
+			return b;
+
+		claimed [ b ].store ( 0 );
+
+		return -1;
 
 	}
+
+	return -1;
+
+}
+
+bool sound::mixer::close_bus ( int32_t which ) {
+
+	if ( which == MIXER_MASTER || !bus_claimed ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_CLOSE;
+	command.slot = which;
+
+	if ( !send ( command ) )
+		return false;
+
+	claimed [ which ].store ( 0 );
+
+	return true;
+
+}
+
+bool sound::mixer::bus_claimed ( int32_t which ) const {
+
+	return started ( ) && which >= 0 && which < settings.buses && claimed [ which ].load ( ) != 0;
+
+}
+
+bool sound::mixer::set_bus_parent ( int32_t which, int32_t parent ) {
+
+	if ( which == MIXER_MASTER || which == parent || !bus_claimed ( which ) || !bus_claimed ( parent ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_PARENT;
+	command.slot = which;
+	command.number = parent;
+
+	return send ( command );
 
 }
 
 bool sound::mixer::set_bus_gain ( int32_t which, float gain, int32_t fade_frames ) {
 
-	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) || !( gain >= 0.0f ) )
+	if ( !bus_claimed ( which ) || !( gain >= 0.0f ) )
 		return false;
 
 	mixer_command command;
@@ -400,7 +468,7 @@ bool sound::mixer::set_bus_gain ( int32_t which, float gain, int32_t fade_frames
 
 bool sound::mixer::set_bus_mute ( int32_t which, bool mute ) {
 
-	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) )
+	if ( !bus_claimed ( which ) )
 		return false;
 
 	mixer_command command;
@@ -415,7 +483,7 @@ bool sound::mixer::set_bus_mute ( int32_t which, bool mute ) {
 
 bool sound::mixer::set_bus_solo ( int32_t which, bool solo ) {
 
-	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) )
+	if ( !bus_claimed ( which ) )
 		return false;
 
 	mixer_command command;
@@ -430,9 +498,7 @@ bool sound::mixer::set_bus_solo ( int32_t which, bool solo ) {
 
 bool sound::mixer::set_bus_send ( int32_t from, int32_t place, int32_t to, float level, int32_t fade_frames ) {
 
-	int32_t opened = started ( ) ? buses_opened.load ( ) : 0;
-
-	if ( from < 0 || from >= opened || place < 0 || place >= MIXER_SENDS_MOST || to >= opened || to == from || !( level >= 0.0f ) )
+	if ( !bus_claimed ( from ) || place < 0 || place >= MIXER_SENDS_MOST || ( to >= 0 && !bus_claimed ( to ) ) || to == from || !( level >= 0.0f ) )
 		return false;
 
 	mixer_command command;
@@ -450,7 +516,7 @@ bool sound::mixer::set_bus_send ( int32_t from, int32_t place, int32_t to, float
 
 bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, insert_run run, void* state ) {
 
-	if ( !started ( ) || which < 0 || which >= buses_opened.load ( ) || place < 0 || place >= MIXER_INSERTS_MOST )
+	if ( !bus_claimed ( which ) || place < 0 || place >= MIXER_INSERTS_MOST )
 		return false;
 
 	mixer_command command;
@@ -751,6 +817,12 @@ void sound::mixer::obey ( const mixer_command& command ) {
 		case mixer_order::PRIORITY:
 
 			each.priority = command.number;
+
+			break;
+
+		case mixer_order::ROUTE:
+
+			each.bus = command.number >= 0 && command.number < settings.buses && buses [ command.number ].open ? command.number : MIXER_MASTER;
 
 			break;
 
@@ -1229,7 +1301,7 @@ void sound::mixer::obey_bus ( const mixer_command& command ) {
 
 	}
 
-	if ( !each.open ) {
+	if ( !each.open || ( id == MIXER_MASTER && ( command.order == mixer_order::BUS_CLOSE || command.order == mixer_order::BUS_PARENT ) ) ) {
 
 		refused_shown.add ( 1 );
 
@@ -1238,6 +1310,33 @@ void sound::mixer::obey_bus ( const mixer_command& command ) {
 	}
 
 	switch ( command.order ) {
+
+		case mixer_order::BUS_CLOSE:
+
+			shut_bus ( id );
+
+			break;
+
+		case mixer_order::BUS_PARENT: {
+
+			int32_t parent = command.number;
+
+			if ( parent < 0 || parent >= settings.buses || parent == id || !buses [ parent ].open || reaches ( parent, id ) ) {
+
+				refused_shown.add ( 1 );
+
+				break;
+
+			}
+
+			each.parent = parent;
+			order_stale = true;
+			mark_solo ( );
+			refresh_levels ( MIXER_SWAP_FRAMES );
+
+			break;
+
+		}
 
 		case mixer_order::BUS_GAIN:
 
@@ -1327,6 +1426,50 @@ void sound::mixer::obey_bus ( const mixer_command& command ) {
 			break;
 
 	}
+
+}
+
+void sound::mixer::shut_bus ( int32_t id ) {
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		bus& other = buses [ b ];
+
+		if ( !other.open )
+			continue;
+
+		if ( other.parent == id )
+			other.parent = MIXER_MASTER;
+
+		for ( int32_t s = 0; s < MIXER_SENDS_MOST; s++ ) {
+
+			if ( other.sends [ s ].to != id )
+				continue;
+
+			other.sends [ s ].to = -1;
+			other.sends [ s ].level.set ( 0.0f );
+
+		}
+
+	}
+
+	for ( int32_t slot = 0; slot < settings.voices; slot++ )
+		if ( voices [ slot ].active && voices [ slot ].bus == id )
+			voices [ slot ].bus = MIXER_MASTER;
+
+	float* planes [ MIXER_CHANNELS_MOST ];
+
+	for ( int32_t c = 0; c < MIXER_CHANNELS_MOST; c++ )
+		planes [ c ] = buses [ id ].planes [ c ];
+
+	buses [ id ] = bus ( );
+
+	for ( int32_t c = 0; c < MIXER_CHANNELS_MOST; c++ )
+		buses [ id ].planes [ c ] = planes [ c ];
+
+	order_stale = true;
+	mark_solo ( );
+	refresh_levels ( MIXER_SWAP_FRAMES );
 
 }
 

@@ -435,9 +435,11 @@
     <ClCompile Include="src\sound\formats\vorbis\transform\transform.cpp" />
     <ClCompile Include="src\sound\formats\wav\wav.cpp" />
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
+    <ClCompile Include="src\sound\mixing\desk\desk.cpp" />
     <ClCompile Include="src\sound\mixing\levels\levels.cpp" />
     <ClCompile Include="src\sound\mixing\mixer\mixer.cpp" />
     <ClCompile Include="src\sound\mixing\resampler\resampler.cpp" />
+    <ClCompile Include="src\sound\mixing\rig\rig.cpp" />
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
     <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
@@ -520,6 +522,7 @@
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\crowd_tests\crowd_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
+    <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
@@ -1240,9 +1243,11 @@
     <ClInclude Include="src\sound\formats\vorbis\transform\transform.h" />
     <ClInclude Include="src\sound\formats\wav\wav.h" />
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
+    <ClInclude Include="src\sound\mixing\desk\desk.h" />
     <ClInclude Include="src\sound\mixing\levels\levels.h" />
     <ClInclude Include="src\sound\mixing\mixer\mixer.h" />
     <ClInclude Include="src\sound\mixing\resampler\resampler.h" />
+    <ClInclude Include="src\sound\mixing\rig\rig.h" />
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
     <ClInclude Include="src\stock\calendar\dates\dates.h" />
@@ -1336,6 +1341,7 @@
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\crowd_tests\crowd_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
+    <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />

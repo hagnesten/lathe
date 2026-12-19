@@ -1,5 +1,6 @@
 #include "workshop/playing/playing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/project/project.h"
 #include "world/lines/lines.h"
 #include "play/picture/picture.h"
 #include "play/recording/recording.h"
@@ -234,6 +235,7 @@ bool workshop::playing_replay ( action_context& at, const action_values& given, 
 bool workshop::playing_start ( action_context& at, const action_values& given, action_result& out ) {
 
 	at.play->hearing.root = at.game ? browsing_root ( *at.game ) : stock::text ( );
+	at.play->hearing.mixer_file = at.game ? project_path ( *at.game, at.game->mixer ) : stock::text ( );
 	at.play->time = at.game ? at.game->time : play::timing ( );
 
 	if ( !play::play_start ( *at.play, *at.doc->in, *at.modules ) ) {
@@ -244,6 +246,8 @@ bool workshop::playing_start ( action_context& at, const action_values& given, a
 
 	}
 
+	stock::text mixing = at.play->hearing.mixer_problem;
+
 	const char* paused = given.get ( "paused" );
 
 	if ( at.kept )
@@ -252,6 +256,9 @@ bool workshop::playing_start ( action_context& at, const action_values& given, a
 	at.play->paused = paused && stock::text ( paused ) == "true";
 	at.playing = true;
 	out.message = stock::text ( at.play->paused ? "playing a copy of the scene, paused at tick 0" : "playing a copy of the scene" );
+
+	if ( !mixing.empty ( ) )
+		out.message = stock::writer ( ).add ( out.message ).add ( "; " ).add ( mixing ).take ( );
 
 	return true;
 

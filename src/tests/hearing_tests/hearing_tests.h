@@ -19,6 +19,14 @@ namespace tests {
 
 	void hearing_plays_cues_from_game_code ( check& report );
 
+	void hearing_write ( const stock::text& path, const char* letters );
+
+	void hearing_reads_the_mixer_file_and_reloads_it ( check& report );
+
+	void hearing_routes_emitters_by_their_bus ( check& report );
+
+	void hearing_sound_3d_has_the_sdk_layout ( check& report );
+
 	void hearing_tests ( suite& into );
 
 }

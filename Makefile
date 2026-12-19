@@ -467,9 +467,11 @@ SOURCES = \
 	src/sound/formats/vorbis/transform/transform.cpp \
 	src/sound/formats/wav/wav.cpp \
 	src/sound/mixing/command_queue/command_queue.cpp \
+	src/sound/mixing/desk/desk.cpp \
 	src/sound/mixing/levels/levels.cpp \
 	src/sound/mixing/mixer/mixer.cpp \
 	src/sound/mixing/resampler/resampler.cpp \
+	src/sound/mixing/rig/rig.cpp \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/sources/clip/clip.cpp \
 	src/stock/calendar/dates/dates.cpp \
@@ -552,6 +554,7 @@ SOURCES = \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/crowd_tests/crowd_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
+	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
@@ -1286,9 +1289,11 @@ HEADERS = \
 	src/sound/formats/vorbis/transform/transform.h \
 	src/sound/formats/wav/wav.h \
 	src/sound/mixing/command_queue/command_queue.h \
+	src/sound/mixing/desk/desk.h \
 	src/sound/mixing/levels/levels.h \
 	src/sound/mixing/mixer/mixer.h \
 	src/sound/mixing/resampler/resampler.h \
+	src/sound/mixing/rig/rig.h \
 	src/sound/mixing/voice/voice.h \
 	src/sound/sources/clip/clip.h \
 	src/stock/calendar/dates/dates.h \
@@ -1382,6 +1387,7 @@ HEADERS = \
 	src/tests/content_tests/content_tests.h \
 	src/tests/crowd_tests/crowd_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
+	src/tests/desk_tests/desk_tests.h \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \

@@ -606,8 +606,12 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 
 	bool scene = field == "scene";
 	bool actions = field == "actions";
+	bool mixer = field == "mixer";
+	const char* title = scene ? "Pick the scene" : actions ? "Pick the action file" : mixer ? "Pick the mixer file" : "Pick a file in the code's folder";
+	const char* kinds = scene ? "Scenes" : actions ? "Action files" : mixer ? "Mixer files" : "C++ files";
+	const char* pattern = scene ? "*.scene" : actions ? "*.actions" : mixer ? "*.mixer" : "*.cpp;*.h";
 
-	if ( !shown || !os::dialog_pick ( shown, scene ? "Pick the scene" : actions ? "Pick the action file" : "Pick a file in the code's folder", state.opened.folder, scene ? "Scenes" : actions ? "Action files" : "C++ files", scene ? "*.scene" : actions ? "*.actions" : "*.cpp;*.h", false, picked ) )
+	if ( !shown || !os::dialog_pick ( shown, title, state.opened.folder, kinds, pattern, false, picked ) )
 		return;
 
 	chosen = stock::path_normalize ( field == "module" ? stock::path_parent ( picked [ 0 ] ) : picked [ 0 ] );
@@ -657,6 +661,7 @@ void program::editing_project_reload ( doing_state& state ) {
 	state.opened.scene = fresh.scene;
 	state.opened.module = fresh.module;
 	state.opened.actions = fresh.actions;
+	state.opened.mixer = fresh.mixer;
 	state.opened.width = fresh.width;
 	state.opened.height = fresh.height;
 	state.opened.compiler = fresh.compiler;

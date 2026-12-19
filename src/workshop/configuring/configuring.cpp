@@ -14,7 +14,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	action_argument checking = actions_argument ( "checking", argument_kind::CHOICE, "on checks code as it is typed, off waits for a save", true, nullptr );
 	action_argument field = actions_argument ( "field", argument_kind::CHOICE, "The project setting to change", true, nullptr );
 	action_argument value = actions_argument ( "value", argument_kind::TEXT, "Its new value: a name, a path from the project's folder, a whole number of pixels, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, or on or off for smooth", true, nullptr );
-	const char* fields [ 14 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "width", "height", "compiler", "tick_rate", "catch_up", "speed", "smooth" };
+	const char* fields [ 15 ] = { "name", "scene", "module", "actions", "style", "strings", "language", "mixer", "width", "height", "compiler", "tick_rate", "catch_up", "speed", "smooth" };
 	action_argument page = actions_argument ( "page", argument_kind::CHOICE, "The page to show: editor for the editor's own settings, project for the open project's", false, "" );
 
 	page.choices.push ( stock::text ( "editor" ) );
@@ -66,7 +66,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	made.name = stock::text ( "project_set" );
 	made.title = stock::text ( "Change project setting" );
 	made.description = stock::text ( "Changes one of the open project's settings and writes its .project file; a setting that would make the project unreadable is refused." );
-	made.keywords = stock::text ( "project settings name scene module actions window compiler tick rate hz simulation speed catch up" );
+	made.keywords = stock::text ( "project settings name scene module actions mixer window compiler tick rate hz simulation speed catch up" );
 	made.run = configuring_project;
 	actions_register ( registry, made, why );
 
@@ -276,6 +276,8 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 		changed.strings = value;
 	else if ( field == "language" )
 		changed.language = value;
+	else if ( field == "mixer" )
+		changed.mixer = value;
 
 	return true;
 

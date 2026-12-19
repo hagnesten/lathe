@@ -1,0 +1,103 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/formats/lines/lines.h"
+
+#define DESK_VERSION 1
+#define DESK_EXTENSION ".mixer"
+#define DESK_MASTER "master"
+#define DESK_BUSES_MOST 64
+#define DESK_SENDS_MOST 4
+#define DESK_SILENT -96.0f
+#define DESK_LOUDEST 24.0f
+#define DESK_VOICES 256
+#define DESK_REAL_VOICES 64
+#define DESK_VOICES_MOST 131071
+#define DESK_CEILING 0.0f
+#define DESK_RELEASE 0.08f
+
+namespace sound {
+
+	struct desk_send {
+
+		stock::text to;
+		float decibels = 0.0f;
+		int32_t line = 0;
+
+	};
+
+	struct desk_bus {
+
+		stock::text name;
+		stock::text parent;
+		float decibels = 0.0f;
+		bool mute = false;
+		bool solo = false;
+		stock::list < desk_send > sends;
+		int32_t line = 0;
+
+	};
+
+	struct desk {
+
+		int32_t voices = DESK_VOICES;
+		int32_t real_voices = DESK_REAL_VOICES;
+		float ceiling = DESK_CEILING;
+		float release = DESK_RELEASE;
+		stock::list < desk_bus > buses;
+
+	};
+
+	struct desk_reader {
+
+		const stock::lines_document* document = nullptr;
+		desk* into = nullptr;
+		int32_t line = 0;
+		int32_t token = 0;
+		stock::text problem;
+
+	};
+
+	void desk_start ( desk& made );
+
+	bool desk_read ( const char* letters, int32_t size, desk& out, stock::text& why );
+
+	bool desk_read_line ( desk_reader& reader );
+
+	bool desk_read_bus ( desk_reader& reader );
+
+	bool desk_read_send ( desk_reader& reader );
+
+	bool desk_read_voices ( desk_reader& reader );
+
+	bool desk_read_limiter ( desk_reader& reader );
+
+	bool desk_fail ( desk_reader& reader, const char* what );
+
+	bool desk_more ( const desk_reader& reader );
+
+	bool desk_word ( desk_reader& reader, stock::text& out );
+
+	bool desk_is ( const desk_reader& reader, const char* word );
+
+	bool desk_number ( desk_reader& reader, float least, float most, const char* what, float& out );
+
+	bool desk_whole ( desk_reader& reader, int32_t least, int32_t most, const char* what, int32_t& out );
+
+	void desk_write ( const desk& made, stock::lines_writer& out );
+
+	stock::text desk_text ( const desk& made );
+
+	bool desk_name ( const stock::text& name );
+
+	int32_t desk_find ( const desk& in, const char* name );
+
+	bool desk_reaches ( const desk& in, int32_t from, int32_t to );
+
+	float desk_gain ( float decibels );
+
+	bool desk_same ( const desk& one, const desk& other );
+
+}

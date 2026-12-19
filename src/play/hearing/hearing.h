@@ -4,7 +4,10 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "sound/mixing/mixer/mixer.h"
+#include "sound/mixing/desk/desk.h"
+#include "sound/mixing/rig/rig.h"
 #include "sound/sources/clip/clip.h"
+#include "sdk/lathe/lathe.h"
 #include "os/devices/sound_device/sound_device.h"
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
@@ -16,6 +19,9 @@
 #define HEARING_FADE_FROM 0.8f
 #define HEARING_CUES "sounds"
 #define HEARING_GLIDE 256
+#define HEARING_MIXER_POLL 30
+#define HEARING_COMMANDS 4096
+#define HEARING_FADE_MOST 60.0f
 
 namespace play {
 
@@ -32,6 +38,7 @@ namespace play {
 		uint64_t key = 0;
 		stock::text path;
 		sound::voice_id voice;
+		int32_t route = MIXER_MASTER;
 		bool seen = false;
 		bool started = false;
 		bool done = false;
@@ -51,6 +58,14 @@ namespace play {
 		float right [ 3 ] = { 1.0f, 0.0f, 0.0f };
 		int32_t cues = 0;
 		stock::text problem;
+		stock::text mixer_file;
+		sound::desk desk;
+		sound::desk_rig rig;
+		int64_t mixer_stamp = -1;
+		int64_t mixer_size = -1;
+		int32_t mixer_wait = 0;
+		int32_t reloads = 0;
+		stock::text mixer_problem;
 
 		hearing_state ( ) = default;
 
@@ -64,17 +79,35 @@ namespace play {
 
 	bool hearing_start ( hearing_state& state, bool aloud );
 
+	sound::mixer_settings hearing_settings ( const hearing_state& state );
+
 	bool hearing_aloud ( hearing_state& state );
 
 	void hearing_stop ( hearing_state& state );
 
 	void hearing_fill ( void* given, float* frames, int32_t frame_count, int32_t channels );
 
+	bool hearing_mixer_load ( hearing_state& state );
+
+	bool hearing_mixer_apply ( hearing_state& state, int32_t fade_frames );
+
+	bool hearing_mixer_check ( hearing_state& state );
+
+	void hearing_mixer_fail ( hearing_state& state, const stock::text& why );
+
+	int32_t hearing_bus ( hearing_state& state, const char* name );
+
+	int32_t hearing_frames ( const hearing_state& state, float seconds );
+
 	const sound::clip* hearing_clip_of ( hearing_state& state, const stock::text& path );
 
-	bool hearing_cue ( hearing_state& state, const char* cue, float volume, float pitch );
+	bool hearing_cue ( hearing_state& state, const char* cue, const char* bus, float volume, float pitch );
 
 	void hearing_output_cue ( void* listener, const char* cue, float volume, float pitch );
+
+	bool hearing_ask ( hearing_state& state, const lathe::sound_request& one );
+
+	void hearing_output_ask ( void* listener, const lathe::sound_request& one );
 
 	void hearing_add ( world::schedule& plan, hearing_state* state );
 

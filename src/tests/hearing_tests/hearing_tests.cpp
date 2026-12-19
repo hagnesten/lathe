@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "sound/formats/wav/wav.h"
 #include "world/store/store.h"
+#include "world/types/types.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
@@ -153,9 +154,149 @@ void tests::hearing_plays_cues_from_game_code ( check& report ) {
 	play::hearing_output_cue ( &state, "coin", 1.0f, 1.0f );
 	hearing_energy ( state, left, right );
 	report.expect ( state.cues == 1 && left > 1.0f && stock::abs ( left - right ) < left * 0.05f, "a cue named coin plays sounds/coin.wav from the game's folder, centered" );
-	report.expect ( !play::hearing_cue ( state, "missing", 1.0f, 1.0f ) && state.cues == 1, "a cue with no file plays nothing" );
+	report.expect ( !play::hearing_cue ( state, "missing", nullptr, 1.0f, 1.0f ) && state.cues == 1, "a cue with no file plays nothing" );
 	play::hearing_stop ( state );
 	os::folder_remove_tree ( root );
+
+}
+
+void tests::hearing_write ( const stock::text& path, const char* letters ) {
+
+	os::file_replace ( path, letters, stock::length ( letters ) );
+
+}
+
+void tests::hearing_reads_the_mixer_file_and_reloads_it ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-mixer", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	os::folder_create ( stock::path_join ( root, stock::text ( "sounds" ) ) );
+	hearing_tone_file ( stock::path_join ( root, stock::text ( "sounds/coin.wav" ) ) );
+
+	play::hearing_state state;
+	lathe::sound_request ask;
+	stock::text file = stock::path_join ( root, stock::text ( "game.mixer" ) );
+	float left = 0.0f;
+	float right = 0.0f;
+
+	hearing_write ( file, "lathe mixer 1\nbus ui gain -96\nbus music\n" );
+	state.root = root;
+	state.mixer_file = file;
+	play::hearing_start ( state, false );
+	report.expect ( state.mixer_problem.empty ( ) && sound::rig_bus_id ( state.rig, "ui" ) > 0 && sound::rig_bus_id ( state.rig, "music" ) > 0, "the game's mixer file sets up its buses when sound starts" );
+	ask.name = "coin";
+	ask.bus = "ui";
+	report.expect ( play::hearing_ask ( state, ask ), "game code plays a cue on a bus by name" );
+	hearing_energy ( state, left, right );
+	report.close ( left + right, 0.0, 1e-9, "a cue on a silent bus is not heard" );
+	hearing_write ( file, "lathe mixer 1\nbus ui\nbus music\n" );
+	report.expect ( play::hearing_mixer_check ( state ) && state.reloads == 1, "a changed file is read again while the game plays" );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.expect ( left > 1.0f, "and the cue is heard once its bus is turned up" );
+	report.expect ( !play::hearing_mixer_check ( state ) && state.reloads == 1, "an unchanged file is not read again" );
+	ask.act = lathe::sound_act::BUS_GAIN;
+	ask.value = -96.0f;
+	ask.seconds = 0.0f;
+	report.expect ( play::hearing_ask ( state, ask ), "game code sets a bus's gain in decibels" );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.close ( left + right, 0.0, 1e-9, "and the bus goes quiet" );
+	ask.bus = "nothing";
+	report.expect ( !play::hearing_ask ( state, ask ), "a bus the file does not have cannot be set" );
+	hearing_write ( file, "lathe mixer 1\nbus ui gain loudly\n" );
+	report.expect ( !play::hearing_mixer_check ( state ), "a broken file is not taken" );
+	report.expect ( state.mixer_problem == "the mixer file game.mixer line 2: a gain is in decibels, from -96 to 24", state.mixer_problem.get ( ) );
+	report.expect ( sound::rig_bus_id ( state.rig, "music" ) > 0, "and the buses of the last good file stay" );
+	play::hearing_stop ( state );
+	hearing_write ( file, "lathe mixer 1\nbus music\nbus\n" );
+	play::hearing_start ( state, false );
+	report.expect ( state.mixer_problem.starts ( "the mixer file game.mixer line 3: " ) && state.rig.buses.count ( ) == 1, "a game whose mixer file is broken starts with the master bus alone and says why" );
+	ask.act = lathe::sound_act::PLAY;
+	ask.bus = "ui";
+	report.expect ( play::hearing_ask ( state, ask ) && state.problem.starts ( "there is no bus named ui" ), "a cue on a bus that is not there plays on the master" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::hearing_routes_emitters_by_their_bus ( check& report ) {
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-routes", root ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	hearing_tone_file ( stock::path_join ( root, "hum.wav" ) );
+	hearing_write ( stock::path_join ( root, "game.mixer" ), "lathe mixer 1\nbus distant gain -96\n" );
+
+	world::world game;
+	play::hearing_state state;
+	lathe::camera_3d lens;
+	lathe::sound_3d emitter;
+	world::store_handle clip;
+	world::store_handle bus;
+	const double eye [ 3 ] = { 0.0, 0.0, 0.0 };
+	const double ahead [ 3 ] = { 0.0, 0.0, -1.0 };
+	float left = 0.0f;
+	float right = 0.0f;
+
+	world::world_start ( game );
+	state.root = root;
+	state.mixer_file = stock::path_join ( root, "game.mixer" );
+	play::hearing_start ( state, false );
+
+	world::entity camera = world::world_create ( game );
+	world::entity hum = world::world_create ( game );
+
+	stock::bytes_copy ( world::world_add ( game, camera, game.types.position ), eye, 24 );
+	stock::bytes_copy ( world::world_add ( game, camera, game.types.camera_3d ), &lens, sizeof ( lathe::camera_3d ) );
+	stock::bytes_copy ( world::world_add ( game, hum, game.types.position ), ahead, 24 );
+	world::store_text_set ( game.data, clip, "hum.wav" );
+	world::store_text_set ( game.data, bus, "distant" );
+
+	uint8_t* cell = world::world_add ( game, hum, game.types.sound_3d );
+
+	stock::bytes_copy ( cell, &clip, 8 );
+	stock::bytes_copy ( cell + 8, &emitter.volume, 16 );
+	cell [ 24 ] = 1;
+	cell [ 25 ] = 1;
+	stock::bytes_copy ( cell + TYPES_SOUND_3D_BUS, &bus, 8 );
+	play::hearing_update ( state, game );
+	hearing_energy ( state, left, right );
+	report.expect ( state.voices.count ( ) == 1 && left + right == 0.0f, "an emitter on a silent bus plays but is not heard" );
+
+	world::store_handle none;
+
+	stock::bytes_copy ( world::world_write ( game, hum, game.types.sound_3d ) + TYPES_SOUND_3D_BUS, &none, 8 );
+	play::hearing_update ( state, game );
+	hearing_energy ( state, left, right );
+	hearing_energy ( state, left, right );
+	report.expect ( left > 1.0f && right > 1.0f, "cleared, its bus is the master and it is heard, without starting over" );
+	report.expect ( state.voices.count ( ) == 1 && state.voices [ 0 ].route == MIXER_MASTER, "the same voice moved to the master" );
+	play::hearing_stop ( state );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::hearing_sound_3d_has_the_sdk_layout ( check& report ) {
+
+	world::world game;
+
+	world::world_start ( game );
+
+	const world::type_record* sound = world::types_at ( game.types, game.types.sound_3d );
+	lathe::sound_3d one;
+	const uint8_t* start = reinterpret_cast < const uint8_t* > ( &one );
+	int64_t bus = reinterpret_cast < const uint8_t* > ( &one.bus ) - start;
+
+	stock::writer said;
+
+	said.add ( "sound_3d has the SDK's layout, with its bus after playing: " ).number ( sound ? sound->size : -1 ).add ( " bytes here, " ).number ( static_cast < int64_t > ( sizeof ( lathe::sound_3d ) ) ).add ( " in the SDK, the bus at " ).number ( bus );
+	report.expect ( sound && sound->size == static_cast < int32_t > ( sizeof ( lathe::sound_3d ) ) && bus == TYPES_SOUND_3D_BUS, said.get ( ) );
 
 }
 
@@ -164,5 +305,8 @@ void tests::hearing_tests ( suite& into ) {
 	into.add ( "hearing_shapes_by_distance_and_side", hearing_shapes_by_distance_and_side );
 	into.add ( "hearing_plays_emitters_where_they_are", hearing_plays_emitters_where_they_are );
 	into.add ( "hearing_plays_cues_from_game_code", hearing_plays_cues_from_game_code );
+	into.add ( "hearing_reads_the_mixer_file_and_reloads_it", hearing_reads_the_mixer_file_and_reloads_it );
+	into.add ( "hearing_routes_emitters_by_their_bus", hearing_routes_emitters_by_their_bus );
+	into.add ( "hearing_sound_3d_has_the_sdk_layout", hearing_sound_3d_has_the_sdk_layout );
 
 }

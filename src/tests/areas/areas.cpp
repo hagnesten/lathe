@@ -29,6 +29,7 @@
 #include "tests/content_tests/content_tests.h"
 #include "tests/crowd_tests/crowd_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
+#include "tests/desk_tests/desk_tests.h"
 #include "tests/docking_tests/docking_tests.h"
 #include "tests/dopesheet_tests/dopesheet_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
@@ -209,6 +210,7 @@ void tests::areas_add ( suite& into ) {
 	content_tests ( into );
 	crowd_tests ( into );
 	declarations_tests ( into );
+	desk_tests ( into );
 	docking_tests ( into );
 	dopesheet_tests ( into );
 	drawing_tests ( into );

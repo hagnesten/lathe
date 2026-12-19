@@ -24,6 +24,7 @@ namespace ship {
 		stock::text style;
 		stock::text strings;
 		stock::text language;
+		stock::text mixer;
 		stock::text out;
 		stock::text build;
 		stock::text sdk;

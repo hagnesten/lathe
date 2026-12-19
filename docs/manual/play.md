@@ -142,10 +142,11 @@ A `sound_3d` plays a WAV or Ogg Vorbis file from where its entity stands, heard 
 | `far` | 40 | beyond this it is silent |
 | `loop` | on | plays again from the start (or the file's loop points) when it ends |
 | `playing` | on | off stops it; turning it on again starts it over |
+| `bus` | empty | the bus of the game's mixer file it plays through ([sound.md](sound.md)); empty, or a name the file does not have, is the master bus. Changing it moves the playing sound without starting it over |
 
 Past `near`, a sound falls off as one over distance, as real sounds do, and over the last fifth of the way to `far` it fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the camera's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
 
-Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), 64 real voices out of 256 with the quietest made silent first, into the system's sound device at its own rate and channels. The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
+Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), 64 real voices out of 256 with the quietest made silent first, into the system's sound device at its own rate and channels. The game's mixer file shapes the mix: buses, sends and voices, see [sound.md](sound.md). The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
 
 ### Ogg Vorbis
 

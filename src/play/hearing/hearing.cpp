@@ -5,6 +5,7 @@
 #include "world/scenes/scenes.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
+#include "world/types/types.h"
 #include "os/files/files/files.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/math/scalar/scalar.h"
@@ -23,12 +24,10 @@ play::hearing_state::~hearing_state ( ) {
 bool play::hearing_start ( hearing_state& state, bool aloud ) {
 
 	hearing_stop ( state );
+	sound::desk_start ( state.desk );
+	hearing_mixer_load ( state );
 
-	sound::mixer_settings wanted;
-
-	wanted.sample_rate = HEARING_RATE;
-
-	if ( !state.mixer.start ( wanted ) ) {
+	if ( !state.mixer.start ( hearing_settings ( state ) ) ) {
 
 		state.problem = stock::text ( "the mixer could not start" );
 
@@ -36,7 +35,25 @@ bool play::hearing_start ( hearing_state& state, bool aloud ) {
 
 	}
 
+	hearing_mixer_apply ( state, 0 );
+
 	return !aloud || hearing_aloud ( state );
+
+}
+
+sound::mixer_settings play::hearing_settings ( const hearing_state& state ) {
+
+	sound::mixer_settings wanted;
+
+	wanted.sample_rate = HEARING_RATE;
+	wanted.voices = state.desk.voices;
+	wanted.real_voices = state.desk.real_voices;
+	wanted.buses = MIXER_BUSES_MOST;
+	wanted.commands = HEARING_COMMANDS;
+	wanted.limiter_ceiling = sound::desk_gain ( state.desk.ceiling );
+	wanted.limiter_release = state.desk.release;
+
+	return wanted;
 
 }
 
@@ -72,6 +89,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 
 		state.voices.clear ( );
 		state.mixer.finish ( );
+		sound::rig_forget ( state.rig );
 
 		if ( !state.mixer.start ( wanted ) ) {
 
@@ -81,6 +99,8 @@ bool play::hearing_aloud ( hearing_state& state ) {
 			return false;
 
 		}
+
+		hearing_mixer_apply ( state, 0 );
 
 	}
 
@@ -120,6 +140,11 @@ void play::hearing_stop ( hearing_state& state ) {
 
 	state.clips.clear ( );
 	state.cues = 0;
+	sound::rig_forget ( state.rig );
+	state.mixer_stamp = -1;
+	state.mixer_size = -1;
+	state.mixer_wait = 0;
+	state.reloads = 0;
 
 }
 
@@ -137,6 +162,133 @@ void play::hearing_fill ( void* given, float* frames, int32_t frame_count, int32
 
 	for ( int64_t i = 0; i < static_cast < int64_t > ( frame_count ) * channels; i++ )
 		frames [ i ] = 0.0f;
+
+}
+
+bool play::hearing_mixer_load ( hearing_state& state ) {
+
+	state.mixer_problem = stock::text ( );
+
+	if ( state.desk.buses.empty ( ) )
+		sound::desk_start ( state.desk );
+
+	if ( state.mixer_file.empty ( ) ) {
+
+		sound::desk_start ( state.desk );
+
+		return true;
+
+	}
+
+	os::file_facts facts;
+	stock::list < uint8_t > bytes;
+	bool found = os::file_look ( state.mixer_file, facts ) == os::file_error::NONE;
+
+	state.mixer_stamp = found ? facts.modified : -1;
+	state.mixer_size = found ? facts.size : -1;
+
+	if ( !found || os::file_load ( state.mixer_file, bytes ) != os::file_error::NONE ) {
+
+		hearing_mixer_fail ( state, stock::text ( "cannot be read; every sound plays on the master bus" ) );
+
+		return false;
+
+	}
+
+	sound::desk read;
+	stock::text why;
+
+	if ( !sound::desk_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), read, why ) ) {
+
+		hearing_mixer_fail ( state, why );
+
+		return false;
+
+	}
+
+	state.desk = stock::move ( read );
+
+	return true;
+
+}
+
+bool play::hearing_mixer_apply ( hearing_state& state, int32_t fade_frames ) {
+
+	stock::text why;
+
+	if ( !state.mixer.started ( ) )
+		return false;
+
+	if ( sound::rig_apply ( state.rig, state.mixer, state.desk, fade_frames, why ) )
+		return true;
+
+	hearing_mixer_fail ( state, why );
+
+	return false;
+
+}
+
+bool play::hearing_mixer_check ( hearing_state& state ) {
+
+	if ( state.mixer_file.empty ( ) )
+		return false;
+
+	os::file_facts facts;
+	bool found = os::file_look ( state.mixer_file, facts ) == os::file_error::NONE;
+	int64_t stamp = found ? facts.modified : -1;
+	int64_t size = found ? facts.size : -1;
+
+	if ( stamp == state.mixer_stamp && size == state.mixer_size )
+		return false;
+
+	if ( !found ) {
+
+		state.mixer_stamp = -1;
+		state.mixer_size = -1;
+		hearing_mixer_fail ( state, stock::text ( "is gone; the mixer keeps its last buses" ) );
+
+		return false;
+
+	}
+
+	if ( !hearing_mixer_load ( state ) || !hearing_mixer_apply ( state, HEARING_GLIDE ) )
+		return false;
+
+	state.reloads++;
+
+	return true;
+
+}
+
+void play::hearing_mixer_fail ( hearing_state& state, const stock::text& why ) {
+
+	state.mixer_problem = stock::writer ( ).add ( "the mixer file " ).add ( stock::path_name ( state.mixer_file ) ).letter ( ' ' ).add ( why ).take ( );
+	state.problem = state.mixer_problem;
+
+}
+
+int32_t play::hearing_bus ( hearing_state& state, const char* name ) {
+
+	if ( !name || !name [ 0 ] )
+		return MIXER_MASTER;
+
+	int32_t id = sound::rig_bus_id ( state.rig, name );
+
+	if ( id != RIG_NONE )
+		return id;
+
+	state.problem = stock::writer ( ).add ( "there is no bus named " ).add ( name ).add ( " in the mixer; it plays on the master bus" ).take ( );
+
+	return MIXER_MASTER;
+
+}
+
+int32_t play::hearing_frames ( const hearing_state& state, float seconds ) {
+
+	if ( !( seconds > 0.0f ) )
+		return 0;
+
+	return static_cast < int32_t > ( stock::min ( seconds, HEARING_FADE_MOST ) * static_cast < float > ( state.mixer.settings.sample_rate ) );
 
 }
 
@@ -174,7 +326,7 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 
 }
 
-bool play::hearing_cue ( hearing_state& state, const char* cue, float volume, float pitch ) {
+bool play::hearing_cue ( hearing_state& state, const char* cue, const char* bus, float volume, float pitch ) {
 
 	if ( !cue || !cue [ 0 ] || !state.mixer.started ( ) )
 		return false;
@@ -190,6 +342,7 @@ bool play::hearing_cue ( hearing_state& state, const char* cue, float volume, fl
 
 	how.volume = stock::clamp ( volume, 0.0f, 4.0f );
 	how.pitch = stock::clamp ( pitch, 0.05f, 8.0f );
+	how.bus = hearing_bus ( state, bus );
 
 	bool fine = state.mixer.play ( *source, how ).valid ( );
 
@@ -203,7 +356,41 @@ bool play::hearing_cue ( hearing_state& state, const char* cue, float volume, fl
 void play::hearing_output_cue ( void* listener, const char* cue, float volume, float pitch ) {
 
 	if ( listener )
-		hearing_cue ( *static_cast < hearing_state* > ( listener ), cue, volume, pitch );
+		hearing_cue ( *static_cast < hearing_state* > ( listener ), cue, nullptr, volume, pitch );
+
+}
+
+bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one ) {
+
+	if ( !state.mixer.started ( ) )
+		return false;
+
+	switch ( one.act ) {
+
+		case lathe::sound_act::PLAY:
+
+			return hearing_cue ( state, one.name, one.bus, one.value, one.pitch );
+
+		case lathe::sound_act::BUS_GAIN:
+
+			return one.bus && sound::rig_gain ( state.rig, one.bus, one.value, hearing_frames ( state, one.seconds ) );
+
+		case lathe::sound_act::BUS_MUTE:
+
+			return one.bus && sound::rig_mute ( state.rig, one.bus, one.value != 0.0f );
+
+		default:
+
+			return false;
+
+	}
+
+}
+
+void play::hearing_output_ask ( void* listener, const lathe::sound_request& one ) {
+
+	if ( listener )
+		hearing_ask ( *static_cast < hearing_state* > ( listener ), one );
 
 }
 
@@ -282,6 +469,13 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 	if ( !state.mixer.started ( ) )
 		return;
 
+	if ( --state.mixer_wait <= 0 ) {
+
+		state.mixer_wait = HEARING_MIXER_POLL;
+		hearing_mixer_check ( state );
+
+	}
+
 	hearing_listen ( in, state );
 
 	for ( hearing_voice& one : state.voices )
@@ -303,6 +497,7 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 				const uint8_t* cell = world::world_read ( in, one, in.types.sound_3d );
 				uint64_t key = world::scene_key ( in, one );
 				world::store_handle handle;
+				world::store_handle routed;
 				float values [ 4 ] = { };
 
 				if ( !cell || cell [ 25 ] == 0 )
@@ -310,9 +505,11 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 
 				stock::bytes_copy ( &handle, cell, 8 );
 				stock::bytes_copy ( values, cell + 8, 16 );
+				stock::bytes_copy ( &routed, cell + TYPES_SOUND_3D_BUS, 8 );
 
 				const char* named = world::store_text ( in.data, handle );
 				stock::text path = stock::text ( named ? named : "" );
+				int32_t route = hearing_bus ( state, world::store_text ( in.data, routed ) );
 				bool looping = cell [ 24 ] != 0;
 				world::placed_transform placed = drawing_place ( in, one );
 				const double source [ 3 ] = { placed.position.x, placed.position.y, placed.position.z };
@@ -372,7 +569,9 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 					how.pan = pan;
 					how.pitch = stock::clamp ( values [ 1 ], 0.05f, 8.0f );
 					how.looping = looping;
+					how.bus = route;
 					found->voice = state.mixer.play ( *source_clip, how );
+					found->route = route;
 
 					continue;
 
@@ -393,6 +592,9 @@ void play::hearing_update ( hearing_state& state, world::world& in ) {
 				state.mixer.set_volume ( found->voice, found->gain, HEARING_GLIDE );
 				state.mixer.set_pan ( found->voice, pan );
 				state.mixer.set_pitch ( found->voice, stock::clamp ( values [ 1 ], 0.05f, 8.0f ) );
+
+				if ( found->route != route && state.mixer.set_route ( found->voice, route ) )
+					found->route = route;
 
 			}
 

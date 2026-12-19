@@ -1552,6 +1552,9 @@
     <Filter Include="src\sound\mixing\command_queue">
       <UniqueIdentifier>{AA12B559-3108-425C-392B-E67660982229}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\mixing\desk">
+      <UniqueIdentifier>{7D4E4399-4672-E01B-26E7-31F59930FDA8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\mixing\levels">
       <UniqueIdentifier>{430B963D-996A-A3DA-86E7-254B7905E909}</UniqueIdentifier>
     </Filter>
@@ -1560,6 +1563,9 @@
     </Filter>
     <Filter Include="src\sound\mixing\resampler">
       <UniqueIdentifier>{ADD3AC6A-1B1C-FF01-64D0-942195BDE80E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\mixing\rig">
+      <UniqueIdentifier>{DE1F3F7F-5851-5B79-1334-0D63F6445C9D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\mixing\voice">
       <UniqueIdentifier>{3FE4EACB-59FB-EFF6-79E2-BFAA1DC59041}</UniqueIdentifier>
@@ -1878,6 +1884,9 @@
     </Filter>
     <Filter Include="src\tests\declarations_tests">
       <UniqueIdentifier>{8855D929-47C3-EE7B-55D4-6310BA7EEAB9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\desk_tests">
+      <UniqueIdentifier>{79D7C578-5CF9-DF4B-2698-9AF6A4F95B79}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\docking_tests">
       <UniqueIdentifier>{B0EE31AE-9F1E-6A56-1148-655E8FF488AC}</UniqueIdentifier>
@@ -3969,6 +3978,9 @@
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp">
       <Filter>src\sound\mixing\command_queue</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\mixing\desk\desk.cpp">
+      <Filter>src\sound\mixing\desk</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\mixing\levels\levels.cpp">
       <Filter>src\sound\mixing\levels</Filter>
     </ClCompile>
@@ -3977,6 +3989,9 @@
     </ClCompile>
     <ClCompile Include="src\sound\mixing\resampler\resampler.cpp">
       <Filter>src\sound\mixing\resampler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\mixing\rig\rig.cpp">
+      <Filter>src\sound\mixing\rig</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\mixing\voice\voice.cpp">
       <Filter>src\sound\mixing\voice</Filter>
@@ -4223,6 +4238,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\desk_tests\desk_tests.cpp">
+      <Filter>src\tests\desk_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp">
       <Filter>src\tests\docking_tests</Filter>
@@ -6380,6 +6398,9 @@
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h">
       <Filter>src\sound\mixing\command_queue</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\mixing\desk\desk.h">
+      <Filter>src\sound\mixing\desk</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\mixing\levels\levels.h">
       <Filter>src\sound\mixing\levels</Filter>
     </ClInclude>
@@ -6388,6 +6409,9 @@
     </ClInclude>
     <ClInclude Include="src\sound\mixing\resampler\resampler.h">
       <Filter>src\sound\mixing\resampler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\mixing\rig\rig.h">
+      <Filter>src\sound\mixing\rig</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\mixing\voice\voice.h">
       <Filter>src\sound\mixing\voice</Filter>
@@ -6667,6 +6691,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h">
       <Filter>src\tests\declarations_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\desk_tests\desk_tests.h">
+      <Filter>src\tests\desk_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\docking_tests\docking_tests.h">
       <Filter>src\tests\docking_tests</Filter>
