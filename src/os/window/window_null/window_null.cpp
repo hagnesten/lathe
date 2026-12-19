@@ -177,7 +177,72 @@ bool os::window_null_enter ( const window* on, int32_t index ) {
 
 }
 
+bool os::window_null_select_primary ( const char* words, uint32_t kinds ) {
+
+	return false;
+
+}
+
+bool os::window_null_paste_primary ( const char* kind, stock::text& out ) {
+
+	out = stock::text ( );
+
+	return false;
+
+}
+
+bool os::window_null_primary_kinds ( stock::list < stock::text >& out ) {
+
+	out.clear ( );
+
+	return false;
+
+}
+
+bool os::window_null_fetch ( int32_t order_kind, const char* kind, stock::text& out ) {
+
+	out = stock::text ( );
+
+	return false;
+
+}
+
 #elif defined ( __linux__ )
+
+bool os::window_null_select_primary ( const char* words, uint32_t kinds ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_PRIMARY_SELECT;
+	order.first = static_cast < int32_t > ( kinds );
+	order.words = stock::text ( words ? words : "" );
+
+	return wayland_null_push ( order );
+
+}
+
+bool os::window_null_paste_primary ( const char* kind, stock::text& out ) {
+
+	return window_null_fetch ( WAYLAND_NULL_PRIMARY_PASTE, kind, out );
+
+}
+
+bool os::window_null_primary_kinds ( stock::list < stock::text >& out ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	out.clear ( );
+
+	if ( !server )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+
+	out = server->primary.kinds;
+
+	return server->primary.ours || server->primary.socket >= 0;
+
+}
 
 bool os::window_null_output_add ( int32_t x, int32_t y, int32_t width, int32_t height, int32_t fraction, const char* name ) {
 
@@ -414,6 +479,12 @@ bool os::window_null_select_text ( const char* words, uint32_t kinds ) {
 
 bool os::window_null_paste_text ( const char* kind, stock::text& out ) {
 
+	return window_null_fetch ( WAYLAND_NULL_PASTE, kind, out );
+
+}
+
+bool os::window_null_fetch ( int32_t order_kind, const char* kind, stock::text& out ) {
+
 	int32_t files [ 2 ] = { -1, -1 };
 	wayland_null_order order;
 	stock::list < char > got;
@@ -423,7 +494,7 @@ bool os::window_null_paste_text ( const char* kind, stock::text& out ) {
 	if ( !wayland_null_now.server || linux_failed ( linux_call ( LINUX_CALL_PIPE2, files, LINUX_O_CLOEXEC ) ) )
 		return false;
 
-	order.kind = WAYLAND_NULL_PASTE;
+	order.kind = order_kind;
 	order.first = files [ 1 ];
 	order.words = stock::text ( kind ? kind : "" );
 

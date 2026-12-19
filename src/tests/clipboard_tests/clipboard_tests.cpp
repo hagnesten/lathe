@@ -115,9 +115,100 @@ void tests::x11_clipboard_copies_and_pastes_with_other_programs ( check& report 
 
 }
 
+void tests::wayland_primary_selection_is_shared_with_other_programs ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	os::window* opened = window_null_open ( "Lathe selection", false );
+
+	if ( report.expect ( opened != nullptr, "a window opens on the null compositor" ) ) {
+
+		stock::list < os::event > got;
+		stock::list < stock::text > texts;
+		stock::list < stock::text > kinds;
+		stock::text read;
+		stock::text pasted;
+		stock::text picked ( "picked \xC3\xA9t\xC3\xA9 words" );
+
+		os::window_null_key ( opened, os::key::A, true );
+		os::window_null_key ( opened, os::key::A, false );
+		window_null_events ( got, texts );
+		report.expect ( !os::clipboard_read_selection ( opened, read ) && read.empty ( ), "with nothing selected anywhere a middle click pastes nothing" );
+		report.expect ( os::clipboard_select ( opened, picked ), "selecting text in Lathe makes it the primary selection" );
+		os::window_null_settle ( );
+		report.expect ( os::window_null_primary_kinds ( kinds ) && kinds.count ( ) == 5 && kinds [ 0 ] == "text/plain;charset=utf-8" && kinds.has ( stock::text ( "STRING" ) ), "offered through zwp_primary_selection_v1 under each text name" );
+		report.expect ( os::window_null_paste_primary ( "text/plain;charset=utf-8", pasted ) && pasted == picked, "another program's middle click pastes it whole" );
+		report.expect ( os::window_null_paste_primary ( "STRING", pasted ) && pasted == "picked \xE9t\xE9 words", "or as Latin-1" );
+		report.expect ( os::clipboard_read_selection ( opened, read ) && read == picked, "Lathe's own middle click pastes it too" );
+		report.expect ( !os::window_null_selection_kinds ( kinds ), "and the clipboard is not touched by a selection" );
+		os::window_null_select_primary ( "chosen elsewhere \xE2\x9C\x93", 1u );
+		os::window_null_settle ( );
+		report.expect ( os::clipboard_read_selection ( opened, read ) && read == "chosen elsewhere \xE2\x9C\x93", "text selected in another program is what Lathe's middle click pastes" );
+		report.expect ( !os::clipboard_read ( opened, read ), "while the clipboard stays empty" );
+		os::window_null_select_primary ( "", 0u );
+		os::window_null_settle ( );
+		report.expect ( !os::clipboard_read_selection ( opened, read ), "a selection with no text in it pastes nothing" );
+		report.expect ( os::clipboard_select ( opened, stock::text ( "again" ) ) && os::window_null_settle ( ) && os::window_null_paste_primary ( "text/plain", pasted ) && pasted == "again", "selecting in Lathe again takes the selection back" );
+		os::window_close ( opened );
+
+	}
+
+	window_null_done ( report, folder );
+
+}
+
+void tests::x11_primary_selection_is_shared_with_other_programs ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 100 ) );
+	os::window_peer peer;
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	if ( !os::window_peer_start ( peer ) ) {
+
+		os::window_close ( opened );
+		report.skip ( "another program shares the PRIMARY selection only through an X server, and this window is not on one" );
+
+		return;
+
+	}
+
+	stock::text picked ( "picked \xC3\xA9t\xC3\xA9 words" );
+	stock::text long_pick;
+	stock::text read;
+	stock::text pasted;
+
+	clipboard_long_text ( long_pick, CLIPBOARD_TESTS_LONG );
+	peer.primary = true;
+	report.expect ( os::clipboard_select ( opened, picked ), "selecting text in Lathe owns PRIMARY" );
+	report.expect ( os::window_peer_paste ( peer, WINDOW_PEER_UTF8, pasted ) && pasted == picked, "another program's middle click pastes it as UTF-8" );
+	report.expect ( os::window_peer_paste ( peer, WINDOW_PEER_STRING, pasted ) && pasted == picked, "or as Latin-1" );
+	report.expect ( os::clipboard_read_selection ( opened, read ) && read == picked, "Lathe's own middle click pastes it" );
+	report.expect ( os::clipboard_select ( opened, long_pick ) && os::window_peer_paste ( peer, WINDOW_PEER_UTF8, pasted ) && pasted == long_pick, "a selection larger than one X request goes over in pieces" );
+	peer.primary = false;
+	report.expect ( !os::window_peer_paste ( peer, WINDOW_PEER_UTF8, pasted ), "and CLIPBOARD is left alone" );
+	peer.primary = true;
+	report.expect ( os::window_peer_copy ( peer, stock::text ( "chosen elsewhere \xE2\x9C\x93" ), WINDOW_PEER_UTF8 | WINDOW_PEER_STRING ), "another program selects text" );
+	report.expect ( os::clipboard_read_selection ( opened, read ) && read == "chosen elsewhere \xE2\x9C\x93", "and Lathe's middle click pastes it" );
+	report.expect ( !os::clipboard_read ( opened, read ) || read != "chosen elsewhere \xE2\x9C\x93", "without it reaching the clipboard" );
+	report.expect ( os::clipboard_select ( opened, stock::text ( "again" ) ) && os::window_peer_paste ( peer, WINDOW_PEER_UTF8, pasted ) && pasted == "again", "selecting in Lathe again takes PRIMARY back" );
+	os::window_peer_stop ( peer );
+	os::window_close ( opened );
+
+}
+
 void tests::clipboard_tests ( suite& into ) {
 
 	into.add ( "wayland_clipboard_copies_and_pastes_with_other_programs", wayland_clipboard_copies_and_pastes_with_other_programs );
 	into.add ( "x11_clipboard_copies_and_pastes_with_other_programs", x11_clipboard_copies_and_pastes_with_other_programs );
+	into.add ( "wayland_primary_selection_is_shared_with_other_programs", wayland_primary_selection_is_shared_with_other_programs );
+	into.add ( "x11_primary_selection_is_shared_with_other_programs", x11_primary_selection_is_shared_with_other_programs );
 
 }

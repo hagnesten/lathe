@@ -28,7 +28,7 @@
 #define WAYLAND_NULL_SELECT 7
 #define WAYLAND_NULL_PASTE 8
 #define WAYLAND_NULL_SCALE 9
-#define WAYLAND_NULL_GLOBALS 11
+#define WAYLAND_NULL_GLOBALS 12
 #define WAYLAND_NULL_OUTPUT_GLOBAL 5u
 #define WAYLAND_NULL_OUTPUT_FIRST 100u
 #define WAYLAND_NULL_VIEWPORTER 0x40u
@@ -41,6 +41,9 @@
 #define WAYLAND_NULL_OUTPUT 12
 #define WAYLAND_NULL_OUTPUT_GONE 13
 #define WAYLAND_NULL_ENTER 14
+#define WAYLAND_NULL_PRIMARY_SELECT 15
+#define WAYLAND_NULL_PRIMARY_PASTE 16
+#define WAYLAND_NULL_PRIMARY 0x800u
 
 namespace os {
 
@@ -155,6 +158,9 @@ namespace os {
 		stock::list < uint32_t > offers;
 		stock::list < wayland_null_bound > outputs;
 		uint32_t registry = 0;
+		uint32_t primary_device = 0;
+		stock::list < wayland_null_source > primary_sources;
+		stock::list < uint32_t > primary_offers;
 		stock::list < wayland_null_icon > icons;
 		uint32_t text_input = 0;
 		bool text_enabled = false;
@@ -201,6 +207,7 @@ namespace os {
 		stock::list < wayland_null_client > clients;
 		stock::list < wayland_null_order > orders;
 		wayland_null_selection selection;
+		wayland_null_selection primary;
 		int32_t fraction = 120;
 		int32_t output_scale = 1;
 		uint32_t hidden = 0;

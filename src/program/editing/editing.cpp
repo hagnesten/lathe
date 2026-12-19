@@ -357,6 +357,9 @@ void program::editing_button ( gui::pointer_state& pointer, editing_buttons& but
 	bool released = got.kind == os::event_kind::MOUSE_UP;
 	bool side = got.button == os::mouse_button::RIGHT || got.button == os::mouse_button::MIDDLE;
 
+	if ( got.button == os::mouse_button::MIDDLE && pressed )
+		pointer.middle = true;
+
 	if ( got.button == os::mouse_button::LEFT && pressed ) {
 
 		pointer.down = true;
@@ -1120,6 +1123,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		made.ui.clipboard.read = editing_clipboard_read;
 		made.ui.clipboard.write = editing_clipboard_write;
+		made.ui.clipboard.select = editing_clipboard_select;
+		made.ui.clipboard.selection = editing_clipboard_selection;
 		made.ui.clipboard.given = shown;
 		made.play.aloud = true;
 
@@ -1436,6 +1441,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			workshop::shell_frame ( made, static_cast < float > ( width ) / workshop::shell_scale ( made ), static_cast < float > ( height ) / workshop::shell_scale ( made ), seen );
 			pointer.wheel = 0.0f;
 			pointer.twice = false;
+			pointer.middle = false;
 			editing_settle ( pointer, buttons );
 			editing_chrome ( made, shown, quit );
 
@@ -1568,5 +1574,17 @@ bool program::editing_clipboard_read ( void* given, stock::text& out ) {
 bool program::editing_clipboard_write ( void* given, const stock::text& words ) {
 
 	return os::clipboard_write ( static_cast < os::window* > ( given ), words );
+
+}
+
+bool program::editing_clipboard_select ( void* given, const stock::text& words ) {
+
+	return os::clipboard_select ( static_cast < os::window* > ( given ), words );
+
+}
+
+bool program::editing_clipboard_selection ( void* given, stock::text& out ) {
+
+	return os::clipboard_read_selection ( static_cast < os::window* > ( given ), out );
 
 }

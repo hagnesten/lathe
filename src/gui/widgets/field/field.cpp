@@ -1,12 +1,14 @@
 #include "gui/widgets/field/field.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/essentials/basics/basics.h"
 
 bool gui::text_field ( context& ui, const char* key, const char* shown, stock::text& out, int32_t index ) {
 
 	int32_t at = nodes_add ( ui, node_kind::FIELD, key, index );
 	node& one = ui.nodes [ at ];
 	bool started = ui.pointer.down && !ui.was_down;
+	bool middle = ui.pointer.middle && one.hovered;
 	bool committed = false;
 
 	one.padding = ui.look ? ui.look->space : 8.0f;
@@ -30,6 +32,11 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 
 			field_edit ( ui );
 
+			if ( middle )
+				field_middle ( ui );
+
+			field_share ( ui );
+
 			if ( ui.keys.enter ) {
 
 				out = ui.editing;
@@ -40,12 +47,15 @@ bool gui::text_field ( context& ui, const char* key, const char* shown, stock::t
 
 		}
 
-	} else if ( started && one.hovered ) {
+	} else if ( ( started || middle ) && one.hovered ) {
 
 		ui.focus = one.id;
 		ui.editing = stock::text ( shown ? shown : "" );
 		ui.caret = ui.editing.size ( );
 		ui.anchor = -1;
+
+		if ( middle )
+			field_middle ( ui );
 
 	}
 
@@ -165,6 +175,40 @@ void gui::field_edit ( context& ui ) {
 
 	if ( anchor == caret )
 		anchor = -1;
+
+}
+
+void gui::field_middle ( context& ui ) {
+
+	stock::text picked;
+
+	if ( !ui.clipboard.selection || !ui.clipboard.selection ( ui.clipboard.given, picked ) )
+		return;
+
+	picked = field_one_line ( picked );
+
+	int32_t caret = stock::clamp ( ui.caret, 0, ui.editing.size ( ) );
+	stock::writer made;
+
+	made.add ( ui.editing.get ( ), caret ).add ( picked ).add ( ui.editing.get ( ) + caret, ui.editing.size ( ) - caret );
+	ui.editing = stock::text ( made.get ( ), made.size ( ) );
+	ui.caret = caret + picked.size ( );
+	ui.anchor = -1;
+
+}
+
+void gui::field_share ( context& ui ) {
+
+	if ( !field_has_selection ( ui ) || !ui.clipboard.select )
+		return;
+
+	stock::text picked = field_selected ( ui );
+
+	if ( picked == ui.clipboard.shared )
+		return;
+
+	ui.clipboard.shared = picked;
+	ui.clipboard.select ( ui.clipboard.given, picked );
 
 }
 

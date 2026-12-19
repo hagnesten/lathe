@@ -79,4 +79,12 @@ namespace os {
 
 	bool window_null_enter ( const window* on, int32_t index );
 
+	bool window_null_select_primary ( const char* words, uint32_t kinds );
+
+	bool window_null_paste_primary ( const char* kind, stock::text& out );
+
+	bool window_null_primary_kinds ( stock::list < stock::text >& out );
+
+	bool window_null_fetch ( int32_t order_kind, const char* kind, stock::text& out );
+
 }

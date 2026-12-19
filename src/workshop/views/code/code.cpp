@@ -378,8 +378,31 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 	if ( !ui.pointer.down )
 		made.code_selecting = false;
 
+	if ( ui.pointer.middle && over && ui.pointer.x >= left ) {
+
+		ui.focus = id;
+		made.code_suggesting = false;
+		writing_move ( doc, views_code_spot ( made, doc, left, y, ui.pointer.x, ui.pointer.y ), false );
+		views_code_middle ( made, doc );
+		doc.want_visual = -1;
+
+	}
+
 	if ( ui.focus == id )
 		views_code_keys ( made, doc, height );
+
+	if ( ui.focus == id && writing_selected ( doc ) && ui.clipboard.select ) {
+
+		stock::text picked = writing_selection ( doc );
+
+		if ( picked != ui.clipboard.shared ) {
+
+			ui.clipboard.shared = picked;
+			ui.clipboard.select ( ui.clipboard.given, picked );
+
+		}
+
+	}
 
 	if ( made.code_reveal ) {
 
@@ -1151,6 +1174,27 @@ void workshop::views_code_copy ( shell& made, text_document& doc, bool cut ) {
 
 	writing_end_typing ( doc );
 	writing_apply ( doc, text_spot { row, 0 }, to, stock::text ( ), false );
+
+}
+
+void workshop::views_code_middle ( shell& made, text_document& doc ) {
+
+	gui::context& ui = made.ui;
+	stock::text words;
+	stock::writer plain;
+
+	if ( !ui.clipboard.selection || !ui.clipboard.selection ( ui.clipboard.given, words ) )
+		return;
+
+	for ( int32_t i = 0; i < words.size ( ); i++ )
+		if ( words [ i ] != '\r' )
+			plain.letter ( words [ i ] );
+
+	if ( plain.size ( ) == 0 )
+		return;
+
+	writing_end_typing ( doc );
+	writing_insert ( doc, stock::text ( plain.get ( ), plain.size ( ) ), false );
 
 }
 

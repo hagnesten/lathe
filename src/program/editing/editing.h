@@ -110,4 +110,8 @@ namespace program {
 
 	bool editing_clipboard_write ( void* given, const stock::text& words );
 
+	bool editing_clipboard_select ( void* given, const stock::text& words );
+
+	bool editing_clipboard_selection ( void* given, stock::text& out );
+
 }

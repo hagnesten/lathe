@@ -373,6 +373,99 @@ bool tests::gui_clip_write ( void* given, const stock::text& words ) {
 
 }
 
+bool tests::gui_clip_select ( void* given, const stock::text& words ) {
+
+	gui_clip_bench& bench = *static_cast < gui_clip_bench* > ( given );
+
+	bench.shares++;
+	bench.shared = words;
+
+	return true;
+
+}
+
+bool tests::gui_clip_selection ( void* given, stock::text& out ) {
+
+	gui_clip_bench& bench = *static_cast < gui_clip_bench* > ( given );
+
+	out = bench.picked;
+
+	return !out.empty ( );
+
+}
+
+bool tests::gui_field_middle ( gui::context& ui, const gui::theme& look, const fonts::face* font, const char* shown, stock::text& out ) {
+
+	gui::pointer_state pointer;
+
+	pointer.x = 40.0f;
+	pointer.y = 14.0f;
+	pointer.inside = true;
+	pointer.middle = true;
+	ui.keys = gui::keyboard_state ( );
+	gui::nodes_begin ( ui, look, font, GUI_TEST_WIDTH, GUI_TEST_HEIGHT, pointer );
+
+	int32_t holder = gui::row ( ui, "holder" );
+
+	gui::size ( ui, holder, 200.0f, 0.0f );
+
+	bool committed = gui::text_field ( ui, "name", shown, out );
+
+	gui::end ( ui );
+	gui::nodes_end ( ui );
+
+	return committed;
+
+}
+
+void tests::gui_fields_share_their_selection_and_paste_it_on_a_middle_click ( check& report ) {
+
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::keyboard_state none;
+	gui::keyboard_state all;
+	gui::keyboard_state left;
+	gui::keyboard_state end;
+	gui::keyboard_state enter;
+	gui_clip_bench clip;
+	stock::text out;
+
+	fonts::pixel_font_open ( bytes, font );
+	all.chord = stock::text ( "Ctrl+A" );
+	left.left = true;
+	end.end = true;
+	enter.enter = true;
+	gui_field_frame ( ui, look, &font, true, false, none, "hello world", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "hello world", out );
+	gui_field_middle ( ui, look, &font, "hello world", out );
+	report.expect ( ui.focus != 0 && ui.editing == "hello world", "without a selection to paste, a middle click only puts the caret in the field" );
+	gui_field_keys ( ui, look, &font, enter, false, false, out );
+	ui.clipboard.select = gui_clip_select;
+	ui.clipboard.selection = gui_clip_selection;
+	ui.clipboard.given = &clip;
+	gui_field_frame ( ui, look, &font, true, true, none, "hello world", out );
+	gui_field_frame ( ui, look, &font, true, false, none, "hello world", out );
+	gui_field_keys ( ui, look, &font, all, false, true, out );
+	report.expect ( clip.shares == 1 && clip.shared == "hello world", "selecting text shares it as the selection other programs paste with a middle click" );
+	gui_field_keys ( ui, look, &font, none, false, false, out );
+	report.same ( clip.shares, 1, "a selection that stays the same is shared once" );
+	gui_field_keys ( ui, look, &font, left, true, false, out );
+	report.expect ( clip.shares == 2 && clip.shared == "hello worl", "and again as it changes" );
+	gui_field_keys ( ui, look, &font, end, false, false, out );
+	clip.picked = stock::text ( "picked\nwords" );
+	gui_field_middle ( ui, look, &font, "hello world", out );
+	report.expect ( ui.editing == "hello worldpicked words" && ui.caret == 23 && ui.anchor < 0, "a middle click pastes the shared selection at the caret, on one line" );
+	report.same ( clip.held, "", "the clipboard itself is left alone" );
+	gui_field_keys ( ui, look, &font, enter, false, false, out );
+	report.expect ( ui.focus == 0 && out == "hello worldpicked words", "enter commits it" );
+	clip.picked = stock::text ( "more" );
+	gui_field_middle ( ui, look, &font, "hello world", out );
+	report.expect ( ui.focus != 0 && ui.editing == "hello worldmore", "a middle click on a field without focus focuses it and pastes at its end" );
+
+}
+
 bool tests::gui_field_keys ( gui::context& ui, const gui::theme& look, const fonts::face* font, const gui::keyboard_state& keys, bool shift, bool control, stock::text& out ) {
 
 	gui::pointer_state pointer;
@@ -1368,6 +1461,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_paints_on_the_reference", gui_paints_on_the_reference );
 	into.add ( "gui_fields_edit_and_commit", gui_fields_edit_and_commit );
 	into.add ( "gui_fields_select_copy_cut_and_paste", gui_fields_select_copy_cut_and_paste );
+	into.add ( "gui_fields_share_their_selection_and_paste_it_on_a_middle_click", gui_fields_share_their_selection_and_paste_it_on_a_middle_click );
 	into.add ( "gui_fields_show_a_hint_while_empty", gui_fields_show_a_hint_while_empty );
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );

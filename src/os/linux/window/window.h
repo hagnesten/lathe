@@ -49,6 +49,8 @@ namespace os {
 
 	extern linux_clipboard linux_clipboard_now;
 
+	extern linux_clipboard linux_primary_now;
+
 	extern linux_windows linux_windows_now;
 
 	uint32_t linux_window_id ( const window* of );
@@ -63,7 +65,9 @@ namespace os {
 
 	void linux_window_event ( x11_link& link, const uint8_t* event );
 
-	bool linux_clipboard_keep ( const stock::text& words );
+	bool linux_clipboard_keep ( linux_clipboard& store, const stock::text& words );
+
+	void linux_selection_own ( const window* owner, linux_clipboard& store, uint32_t selection );
 
 	void linux_clipboard_answer ( x11_link& link, const uint8_t* event );
 

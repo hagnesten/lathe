@@ -84,6 +84,8 @@ namespace workshop {
 
 	void views_code_paste ( shell& made, text_document& doc );
 
+	void views_code_middle ( shell& made, text_document& doc );
+
 	void views_code_popup_box ( const shell& made, const text_document& doc, float* box );
 
 	void views_code_caliper ( const shell& made, graphics::canvas& paint, const float* box );

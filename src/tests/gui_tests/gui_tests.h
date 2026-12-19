@@ -36,12 +36,23 @@ namespace tests {
 		stock::text held;
 		int32_t reads = 0;
 		int32_t writes = 0;
+		stock::text shared;
+		int32_t shares = 0;
+		stock::text picked;
 
 	};
 
 	bool gui_clip_read ( void* given, stock::text& out );
 
 	bool gui_clip_write ( void* given, const stock::text& words );
+
+	bool gui_clip_select ( void* given, const stock::text& words );
+
+	bool gui_clip_selection ( void* given, stock::text& out );
+
+	bool gui_field_middle ( gui::context& ui, const gui::theme& look, const fonts::face* font, const char* shown, stock::text& out );
+
+	void gui_fields_share_their_selection_and_paste_it_on_a_middle_click ( check& report );
 
 	bool gui_field_keys ( gui::context& ui, const gui::theme& look, const fonts::face* font, const gui::keyboard_state& keys, bool shift, bool control, stock::text& out );
 

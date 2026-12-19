@@ -15,6 +15,10 @@ namespace os {
 
 	bool clipboard_write ( const window* owner, const stock::text& words );
 
+	bool clipboard_select ( const window* owner, const stock::text& words );
+
+	bool clipboard_read_selection ( const window* owner, stock::text& out );
+
 	bool clipboard_open ( const window* owner );
 
 	stock::text clipboard_from_wide ( const wchar_t* letters, int32_t amount );

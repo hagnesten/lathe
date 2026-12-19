@@ -13,6 +13,10 @@ namespace tests {
 
 	void x11_clipboard_copies_and_pastes_with_other_programs ( check& report );
 
+	void wayland_primary_selection_is_shared_with_other_programs ( check& report );
+
+	void x11_primary_selection_is_shared_with_other_programs ( check& report );
+
 	void clipboard_tests ( suite& into );
 
 }

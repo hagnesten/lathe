@@ -172,9 +172,12 @@ bool os::window_peer_copy ( window_peer& peer, const stock::text& words, uint32_
 	peer.words = words;
 	peer.offered = offered;
 	peer.answered.store ( 0 );
-	x11_selection_own ( *link, peer.window, link->clipboard );
 
-	if ( x11_selection_owner ( *link, link->clipboard ) != peer.window )
+	uint32_t selection = peer.primary ? X11_ATOM_PRIMARY : link->clipboard;
+
+	x11_selection_own ( *link, peer.window, selection );
+
+	if ( x11_selection_owner ( *link, selection ) != peer.window )
 		return false;
 
 	how.name = "lathe peer answers";
@@ -492,7 +495,7 @@ void os::window_peer_fetching ( void* given ) {
 	stock::list < uint8_t > got;
 	uint32_t kind = 0;
 
-	peer.fetched = x11_selection_convert ( link, peer.window, link.clipboard, peer.target, got, kind );
+	peer.fetched = x11_selection_convert ( link, peer.window, peer.primary ? X11_ATOM_PRIMARY : link.clipboard, peer.target, got, kind );
 
 	if ( kind == X11_ATOM_STRING )
 		x11_latin_to_utf8 ( got.data ( ), got.count ( ), peer.pasted );

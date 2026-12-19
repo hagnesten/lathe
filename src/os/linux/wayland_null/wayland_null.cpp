@@ -1,5 +1,6 @@
 #include "os/linux/wayland_null/wayland_null.h"
 #include "os/linux/wayland_null_outputs/wayland_null_outputs.h"
+#include "os/linux/wayland_null_primary/wayland_null_primary.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/process/environment/environment.h"
 #include "os/time/clock/clock.h"
@@ -186,6 +187,8 @@ void os::wayland_null_thread ( void* given ) {
 			if ( !server.selection.ours && server.selection.socket == socket )
 				wayland_null_select ( server, -1, 0, stock::list < stock::text > ( ), stock::text ( ), false );
 
+			wayland_null_primary_gone ( server, socket );
+
 		}
 
 		if ( waits [ 0 ].happened != 0 )
@@ -303,7 +306,7 @@ void os::wayland_null_object ( wayland_null_client& client, uint32_t id, wayland
 os::wayland_kind os::wayland_null_kind ( const wayland_null_client& client, uint32_t id ) {
 
 	if ( id >= WAYLAND_SERVER_FIRST )
-		return client.offers.has ( id ) ? wayland_kind::DATA_OFFER : wayland_kind::NONE;
+		return client.offers.has ( id ) ? wayland_kind::DATA_OFFER : client.primary_offers.has ( id ) ? wayland_kind::PRIMARY_OFFER : wayland_kind::NONE;
 
 	return id < static_cast < uint32_t > ( client.kinds.count ( ) ) ? static_cast < wayland_kind > ( client.kinds [ static_cast < int32_t > ( id ) ] ) : wayland_kind::NONE;
 
@@ -365,6 +368,14 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 	}
 
+	if ( kind == wayland_kind::PRIMARY_MANAGER || kind == wayland_kind::PRIMARY_DEVICE || kind == wayland_kind::PRIMARY_SOURCE || kind == wayland_kind::PRIMARY_OFFER ) {
+
+		wayland_null_primary_request ( server, client, kind, object, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::DISPLAY && opcode == 0 ) {
 
 		uint32_t callback = wayland_get ( body, size, at );
@@ -383,8 +394,8 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
 
 		uint32_t registry = wayland_get ( body, size, at );
-		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3", "zxdg_output_manager_v1" };
-		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 4u, 3u, 1u, 1u, 1u, 1u, 3u };
+		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3", "zxdg_output_manager_v1", "zwp_primary_selection_device_manager_v1" };
+		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 4u, 3u, 1u, 1u, 1u, 1u, 3u, 1u };
 
 		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
 		client.registry = registry;
@@ -631,7 +642,7 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id ) {
 
-	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER, wayland_kind::XDG_OUTPUTS };
+	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER, wayland_kind::XDG_OUTPUTS, wayland_kind::PRIMARY_MANAGER };
 
 	if ( name == WAYLAND_NULL_OUTPUT_GLOBAL || name >= WAYLAND_NULL_OUTPUT_FIRST ) {
 
@@ -1307,6 +1318,14 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 	if ( order.kind == WAYLAND_NULL_OUTPUT || order.kind == WAYLAND_NULL_OUTPUT_GONE || order.kind == WAYLAND_NULL_ENTER ) {
 
 		wayland_null_output_order ( server, order );
+
+		return;
+
+	}
+
+	if ( order.kind == WAYLAND_NULL_PRIMARY_SELECT || order.kind == WAYLAND_NULL_PRIMARY_PASTE ) {
+
+		wayland_null_primary_order ( server, order );
 
 		return;
 

@@ -115,46 +115,7 @@ void os::wayland_source_event ( wayland_link& link, uint32_t object, uint32_t op
 
 	if ( opcode == 1 ) {
 
-		int32_t kind = wayland_text_kind ( wayland_get_text ( body, size, at ) );
-
-		if ( link.in_files.empty ( ) )
-			return;
-
-		int32_t file = link.in_files [ 0 ];
-		stock::list < char > words;
-
-		link.in_files.remove ( 0 );
-
-		if ( object == link.source && kind >= 0 ) {
-
-			stock::spin_hold hold ( linux_clipboard_now.lock );
-
-			if ( linux_clipboard_now.held )
-				words.add ( linux_clipboard_now.block, static_cast < int32_t > ( linux_clipboard_now.size ) );
-
-		}
-
-		if ( kind == WAYLAND_TEXT_KINDS - 1 ) {
-
-			stock::list < char > narrow;
-
-			for ( int32_t i = 0; i < words.count ( ); ) {
-
-				uint32_t code = 0;
-
-				i += stock::utf8_read ( words.data ( ) + i, words.count ( ) - i, code );
-				narrow.push ( code <= 0xFFu ? static_cast < char > ( code ) : '?' );
-
-			}
-
-			words = stock::move ( narrow );
-
-		}
-
-		if ( !words.empty ( ) )
-			wayland_pipe_write ( file, words.data ( ), words.count ( ), WAYLAND_COPY_WAIT );
-
-		linux_call ( LINUX_CALL_CLOSE, file );
+		wayland_source_send ( link, linux_clipboard_now, object == link.source, wayland_text_kind ( wayland_get_text ( body, size, at ) ) );
 
 		return;
 
@@ -207,25 +168,76 @@ bool os::wayland_clipboard_held ( const wayland_link& link ) {
 
 }
 
+void os::wayland_source_send ( wayland_link& link, linux_clipboard& store, bool ours, int32_t kind ) {
+
+	if ( link.in_files.empty ( ) )
+		return;
+
+	int32_t file = link.in_files [ 0 ];
+	stock::list < char > words;
+
+	link.in_files.remove ( 0 );
+
+	if ( ours && kind >= 0 ) {
+
+		stock::spin_hold hold ( store.lock );
+
+		if ( store.held )
+			words.add ( store.block, static_cast < int32_t > ( store.size ) );
+
+	}
+
+	if ( kind == WAYLAND_TEXT_KINDS - 1 ) {
+
+		stock::list < char > narrow;
+
+		for ( int32_t i = 0; i < words.count ( ); ) {
+
+			uint32_t code = 0;
+
+			i += stock::utf8_read ( words.data ( ) + i, words.count ( ) - i, code );
+			narrow.push ( code <= 0xFFu ? static_cast < char > ( code ) : '?' );
+
+		}
+
+		words = stock::move ( narrow );
+
+	}
+
+	if ( !words.empty ( ) )
+		wayland_pipe_write ( file, words.data ( ), words.count ( ), WAYLAND_COPY_WAIT );
+
+	linux_call ( LINUX_CALL_CLOSE, file );
+
+}
+
 bool os::wayland_clipboard_read ( wayland_link& link, stock::text& out ) {
 
 	wayland_offer* offer = wayland_offer_of ( link, link.selection );
 
 	out = stock::text ( );
 
-	if ( !offer || offer->kinds == 0 || link.broken )
+	return offer && wayland_offer_take ( link, *offer, 1, out );
+
+}
+
+bool os::wayland_offer_take ( wayland_link& link, const wayland_offer& offer, uint32_t opcode, stock::text& out ) {
+
+	out = stock::text ( );
+
+	if ( offer.kinds == 0 || link.broken )
 		return false;
 
 	int32_t kind = 0;
 	int32_t files [ 2 ] = { -1, -1 };
 
-	while ( ( offer->kinds & ( 1u << kind ) ) == 0 )
+	while ( ( offer.kinds & ( 1u << kind ) ) == 0 )
 		kind++;
 
 	if ( linux_failed ( linux_call ( LINUX_CALL_PIPE2, files, LINUX_O_CLOEXEC ) ) )
 		return false;
 
-	int32_t at = wayland_begin ( link, offer->id, 1 );
+	int32_t at = wayland_begin ( link, offer.id, opcode );
 
 	wayland_put_text ( link.out, wayland_text_kinds [ kind ], stock::length ( wayland_text_kinds [ kind ] ) );
 	wayland_end ( link.out, at );

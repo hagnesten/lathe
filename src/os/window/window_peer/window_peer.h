@@ -20,6 +20,7 @@ namespace os {
 		uint32_t window = 0;
 		uint32_t offered = 0;
 		uint32_t target = 0;
+		bool primary = false;
 		bool fetched = false;
 		stock::text words;
 		stock::text pasted;

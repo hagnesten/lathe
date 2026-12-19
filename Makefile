@@ -271,7 +271,9 @@ SOURCES = \
 	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.cpp \
+	src/os/linux/wayland_null_primary/wayland_null_primary.cpp \
 	src/os/linux/wayland_outputs/wayland_outputs.cpp \
+	src/os/linux/wayland_primary/wayland_primary.cpp \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/wayland_text/wayland_text.cpp \
 	src/os/linux/x11/x11.cpp \
@@ -907,7 +909,9 @@ HEADERS = \
 	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.h \
+	src/os/linux/wayland_null_primary/wayland_null_primary.h \
 	src/os/linux/wayland_outputs/wayland_outputs.h \
+	src/os/linux/wayland_primary/wayland_primary.h \
 	src/os/linux/wayland_scale/wayland_scale.h \
 	src/os/linux/wayland_text/wayland_text.h \
 	src/os/linux/window/window.h \

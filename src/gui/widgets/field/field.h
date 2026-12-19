@@ -14,6 +14,10 @@ namespace gui {
 
 	void field_fresh ( context& ui, uint64_t id );
 
+	void field_middle ( context& ui );
+
+	void field_share ( context& ui );
+
 	bool field_has_selection ( const context& ui );
 
 	stock::text field_selected ( const context& ui );

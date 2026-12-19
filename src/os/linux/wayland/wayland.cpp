@@ -1,5 +1,6 @@
 #include "os/linux/wayland/wayland.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
+#include "os/linux/wayland_primary/wayland_primary.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/wayland_outputs/wayland_outputs.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
@@ -129,6 +130,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
 	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
 	wayland_clipboard_start ( link );
+	wayland_primary_start ( link );
 	wayland_text_start ( link );
 
 	if ( link.compositor == 0 || link.shm == 0 || link.wm == 0 ) {
@@ -739,6 +741,30 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 	if ( kind == wayland_kind::DATA_SOURCE ) {
 
 		wayland_source_event ( link, object, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::PRIMARY_DEVICE ) {
+
+		wayland_primary_device_event ( link, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::PRIMARY_OFFER ) {
+
+		wayland_primary_offer_event ( link, object, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::PRIMARY_SOURCE ) {
+
+		wayland_primary_source_event ( link, object, opcode, body, size );
 
 		return;
 

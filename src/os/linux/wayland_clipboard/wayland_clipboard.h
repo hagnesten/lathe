@@ -14,6 +14,8 @@
 
 namespace os {
 
+	struct linux_clipboard;
+
 	extern const char* const wayland_text_kinds [ WAYLAND_TEXT_KINDS ];
 
 	int32_t wayland_text_kind ( const stock::text& mime );
@@ -33,6 +35,10 @@ namespace os {
 	bool wayland_clipboard_held ( const wayland_link& link );
 
 	bool wayland_clipboard_read ( wayland_link& link, stock::text& out );
+
+	void wayland_source_send ( wayland_link& link, linux_clipboard& store, bool ours, int32_t kind );
+
+	bool wayland_offer_take ( wayland_link& link, const wayland_offer& offer, uint32_t opcode, stock::text& out );
 
 	bool wayland_clipboard_write ( wayland_link& link );
 

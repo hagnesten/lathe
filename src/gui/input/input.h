@@ -33,6 +33,7 @@ namespace gui {
 		bool control = false;
 		float wheel = 0.0f;
 		bool twice = false;
+		bool middle = false;
 		bool right = false;
 		bool alt = false;
 		bool shift = false;
@@ -49,7 +50,10 @@ namespace gui {
 
 		clipboard_read read = nullptr;
 		clipboard_write write = nullptr;
+		clipboard_write select = nullptr;
+		clipboard_read selection = nullptr;
 		void* given = nullptr;
+		stock::text shared;
 
 	};
 
