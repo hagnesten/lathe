@@ -619,20 +619,28 @@ void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
 		"struct counter_t { virtual int step ( int x ); int base = 1; };\n"
 		"namespace geo { int area ( const pair_t& p ); }\n"
 		"int lathe_twice ( int x );\n"
-		"extern int total_seen;\n";
+		"extern int total_seen;\n"
+		"struct left_b { virtual int lf ( ); int l = 1; };\n"
+		"struct right_b { virtual int rf ( ); int r = 2; };\n"
+		"struct mixed : left_b, right_b { int rf ( ) override; int m = 3; };\n"
+		"struct other : left_b, right_b { int rf ( ) override; int o = 4; };\n";
 	stock::writer theirs;
 	stock::writer ours;
 
 	theirs.add ( shared );
 	theirs.add ( "int pair_t::sum ( ) const { return a + b; }\n" );
 	theirs.add ( "int counter_t::step ( int x ) { total_seen += x; return x + base; }\n" );
-	theirs.add ( "int lathe_run ( int k );\n" );
+	theirs.add ( "int left_b::lf ( ) { return l; }\nint right_b::rf ( ) { return r; }\nint mixed::rf ( ) { return r * 10 + m; }\n" );
+	theirs.add ( "int lathe_run ( int k );\nint lathe_mixed ( );\n" );
 	theirs.add ( "extern \"C\" __declspec ( dllexport ) int mixed_run ( int k ) { pair_t p { k, 2 }; return lathe_twice ( p.sum ( ) ) + geo::area ( p ) + lathe_run ( k ) * 1000; }\n" );
+	theirs.add ( "extern \"C\" __declspec ( dllexport ) int mixed_bases ( ) { other y; right_b* q = &y; return lathe_mixed ( ) * 10 + q->rf ( ); }\n" );
 	ours.add ( shared );
 	ours.add ( "int total_seen = 0;\n" );
 	ours.add ( "int lathe_twice ( int x ) { return x * 2; }\n" );
 	ours.add ( "namespace geo { int area ( const pair_t& p ) { return p.a * p.b + p.sum ( ); } }\n" );
 	ours.add ( "int lathe_run ( int k ) { counter_t c; counter_t* p = &c; int s = p->step ( k ); return s + total_seen; }\n" );
+	ours.add ( "int other::rf ( ) { return r + o; }\n" );
+	ours.add ( "int lathe_mixed ( ) { mixed x; right_b* p = &x; return p->rf ( ) * 100 + x.rf ( ); }\n" );
 
 	stock::text source_path = stock::path_join ( root, "theirs.cpp" );
 	stock::text object_path = stock::path_join ( root, "theirs.obj" );
@@ -651,7 +659,9 @@ void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
 	settings.arguments.push ( object_path );
 	settings.arguments.push ( source_path );
 
-	if ( report.expect ( clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0, clang.error_text ( ).get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", made, report ) ) {
+	bool compiled = clang.start ( settings ) && clang.wait ( 120000000000ll ) && clang.exit_code ( ) == 0;
+
+	if ( report.expect ( compiled, stock::writer ( ).add ( "clang compiles the other half: " ).add ( clang.error_text ( ) ).take ( ).get ( ) ) && link_compile ( ours.get ( ), "ours.cpp", made, report ) ) {
 
 		stock::list < uint8_t > bytes;
 		stock::list < stock::text > paths;
@@ -665,7 +675,9 @@ void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
 		paths.push ( ours_path );
 		options.output = stock::text ( "mixed.dll" );
 
-		if ( report.expect ( code::link_files ( paths, options, image, problems ), link_problems_text ( problems ).get ( ) ) ) {
+		bool linked = code::link_files ( paths, options, image, problems );
+
+		if ( report.expect ( linked, stock::writer ( ).add ( "the two objects link: " ).add ( link_problems_text ( problems ) ).take ( ).get ( ) ) ) {
 
 			stock::text path = stock::path_join ( root, "mixed.dll" );
 
@@ -676,9 +688,12 @@ void tests::link_joins_clang_cpp_by_msvc_names ( check& report ) {
 			if ( report.expect ( library != nullptr, "a DLL linked from clang's C++ object and Lathe's loads" ) ) {
 
 				using one = int32_t ( * ) ( int32_t );
+				using none = int32_t ( * ) ( );
 				one run = reinterpret_cast < one > ( os::library_find ( library, "mixed_run" ) );
+				none bases = reinterpret_cast < none > ( os::library_find ( library, "mixed_bases" ) );
 
 				report.expect ( run && run ( 5 ) == 11031, "clang's code calls Lathe's functions in namespaces and by reference, Lathe's calls clang's member and virtual functions, and both share a global, all by their MSVC names" );
+				report.expect ( bases && bases ( ) == 23236, "an override of a second base's function takes this at that base, as MSVC has it, whichever compiler made the function or the table" );
 				os::library_close ( library );
 
 			}

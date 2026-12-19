@@ -779,6 +779,17 @@ int32_t code::calls_table_address ( translation& t, int32_t address, int32_t rec
 
 }
 
+int64_t code::calls_this_offset ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	if ( one.this_table < 0 || one.record < 0 )
+		return 0;
+
+	return t.records [ one.record ].table_offsets [ one.this_table ];
+
+}
+
 bool code::calls_has_vbases ( const translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
@@ -906,6 +917,9 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 		}
 
 	}
+
+	if ( member && owner >= 0 && t.functions [ function_index ].this_table >= 0 && lower_live ( t ) )
+		object = calls_table_address ( t, object, owner, t.functions [ function_index ].this_table );
 
 	return calls_emit ( t, type, member, object, -1, symbol, arguments, hidden, place );
 

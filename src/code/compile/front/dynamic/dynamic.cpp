@@ -1020,6 +1020,8 @@ int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, i
 
 		}
 
+		adjust -= calls_this_offset ( t, aimed );
+
 		ir_relocation moved;
 
 		moved.offset = ( e - first ) * 8;
@@ -1151,6 +1153,11 @@ int32_t code::dynamic_deleting ( translation& t, int32_t record_index ) {
 	made.place = t.records [ record_index ].place;
 	made.made = function_made::DELETING;
 	t.records [ record_index ].deleting = index;
+
+	int32_t table = -1;
+
+	if ( dynamic_destructor_slot ( t, record_index, table ) >= 0 )
+		t.functions [ index ].this_table = table;
 
 	return index;
 

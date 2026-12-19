@@ -235,6 +235,7 @@ namespace code {
 		uint8_t access = ENTITIES_PUBLIC;
 		int32_t target = -1;
 		int64_t adjust = 0;
+		int32_t this_table = -1;
 		bool requested = false;
 		bool emitted = false;
 		bool finished = false;

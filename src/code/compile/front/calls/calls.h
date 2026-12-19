@@ -32,6 +32,8 @@ namespace code {
 
 	bool calls_has_vbases ( const translation& t, int32_t function_index );
 
+	int64_t calls_this_offset ( const translation& t, int32_t function_index );
+
 	int32_t calls_pass ( translation& t, const operand& given, int32_t type, int32_t place );
 
 	int32_t calls_braced_rank ( translation& t, const operand& value, int32_t parameter );

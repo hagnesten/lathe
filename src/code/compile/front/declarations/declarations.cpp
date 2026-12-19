@@ -1529,7 +1529,7 @@ int32_t code::declarations_conversion ( translation& t, int32_t record_index, in
 	bool variadic = false;
 	bool explicit_given = false;
 
-	given.is_inline = qualified_scope < 0;
+	given.is_inline = false;
 	given.place = start;
 
 	for ( int32_t k = start; k < t.at; k++ ) {
@@ -1641,7 +1641,7 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 	int32_t inits_end = -1;
 	bool explicit_given = false;
 
-	given.is_inline = qualified_scope < 0;
+	given.is_inline = false;
 	given.place = start;
 
 	for ( int32_t k = start; k < t.at; k++ ) {
@@ -2247,7 +2247,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	uint32_t flags = 0;
 
-	if ( given.is_inline || record >= 0 )
+	if ( given.is_inline || given.is_constexpr || ( record >= 0 && scopes_templated ( t, record ) ) )
 		flags |= FUNCTION_INLINE;
 
 	if ( given.is_constexpr )
@@ -2470,6 +2470,10 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	made.body_first = t.at;
 	made.flags |= FUNCTION_DEFINED;
+
+	if ( record >= 0 && named.scope < 0 )
+		made.flags |= FUNCTION_INLINE;
+
 	made.parameter_names = named.parameter_names;
 	made.pack_first = named.pack_first;
 	made.pack_count = named.pack_count;

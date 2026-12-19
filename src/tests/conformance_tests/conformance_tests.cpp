@@ -1614,7 +1614,10 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 		"const char* text_ptr = \"x\";\n"
 		"struct vtop { int v; };\n"
 		"struct vmid : virtual vtop { int m; };\n"
-		"int use ( int k ) { C c; P p; arr < char, 16 > x; vmid v; return x.begin ( ) != nullptr; }\n";
+		"struct left_b { virtual int lf ( ) { return 1; } int l; };\n"
+		"struct right_b { virtual int rf ( ) { return 2; } int r; };\n"
+		"struct mixed : left_b, right_b { int rf ( ) override { return r; } };\n"
+		"int use ( int k ) { C c; P p; arr < char, 16 > x; vmid v; mixed mm; right_b* rb = &mm; return x.begin ( ) != nullptr && rb->rf ( ) == mm.rf ( ); }\n";
 	const char* more_names [ 18 ] = {
 		"??_7C@@6BA@@@", "??_7C@@6BB@@@", "?f@C@@UEAAXXZ", "?f@C@@WBA@EAAXXZ", "??_EC@@UEAAPEAXI@Z", "??_EC@@WBA@EAAPEAXI@Z", "??1C@@UEAA@XZ",
 		"?g@P@@MEAAHXZ", "?h@P@@EEAAHXZ", "?begin@?$arr@D$0BA@@@QEAAPEADXZ", "?j@deep@inner@outer@@2HA", "?with_holder@@YAX$$QEAUholder@@PEBU1@PEAPEAU1@@Z",
@@ -1631,6 +1634,13 @@ void tests::basic_link_names_match_msvc ( check& report ) {
 				missing.add ( name ).letter ( ' ' );
 
 		report.expect ( missing.empty ( ), missing.empty ( ) ? "thunks, tables for each base, access, nested namespaces, value arguments and every built-in type match MSVC too" : missing.get ( ) );
+
+		bool thunked = false;
+
+		for ( const code::ir_symbol& one : second.unit->module.symbols )
+			thunked = thunked || one.name.starts ( "?rf@mixed@@W" );
+
+		report.expect ( code::ir_symbol_find ( second.unit->module, "?rf@mixed@@UEAAHXZ", 18 ) >= 0 && !thunked, "an override of a second base's function takes this at that base and sits in its table without a thunk, as MSVC has it" );
 
 	}
 

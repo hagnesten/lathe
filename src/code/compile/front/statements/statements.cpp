@@ -91,6 +91,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 	}
 
+	if ( member && one.this_table >= 0 && one.record >= 0 )
+		t.emissions [ index ].this_value = lower_offset ( t, t.emissions [ index ].this_value, -t.records [ one.record ].table_offsets [ one.this_table ] );
+
 	if ( hidden_at >= 0 )
 		t.emissions [ index ].most_derived = ir_parameter ( t.module.functions [ ir ], hidden_at );
 

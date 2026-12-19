@@ -66,6 +66,8 @@ namespace code {
 
 	bool scopes_base_path ( const translation& t, int32_t derived, int32_t base, int32_t& vbase, int64_t& offset );
 
+	bool scopes_templated ( const translation& t, int32_t record_index );
+
 	bool scopes_is_base ( const translation& t, int32_t derived, int32_t base );
 
 	bool scopes_complete_offset ( const translation& t, int32_t record_index, int32_t inner, int64_t& offset );

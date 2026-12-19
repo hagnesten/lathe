@@ -531,6 +531,24 @@ bool code::scopes_base_path ( const translation& t, int32_t derived, int32_t bas
 
 }
 
+bool code::scopes_templated ( const translation& t, int32_t record_index ) {
+
+	for ( int32_t walk = t.records [ record_index ].members; walk > ENTITIES_GLOBAL_SCOPE; walk = t.scopes [ walk ].parent ) {
+
+		const code::scope& one = t.scopes [ walk ];
+
+		if ( one.kind == scope_kind::RECORD && one.entity >= 0 && ( t.records [ one.entity ].template_index >= 0 || t.records [ one.entity ].is_lambda ) )
+			return true;
+
+		if ( one.kind == scope_kind::PARAMETERS || one.kind == scope_kind::BLOCK || one.kind == scope_kind::BINDINGS )
+			return true;
+
+	}
+
+	return false;
+
+}
+
 bool code::scopes_is_base ( const translation& t, int32_t derived, int32_t base ) {
 
 	int32_t vbase = -1;
@@ -937,6 +955,9 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 				made.table_slots [ e ] = f;
 				made.table_adjusts [ e ] = made.table_offsets [ k ];
 				t.functions [ f ].flags |= FUNCTION_VIRTUAL;
+
+				if ( t.functions [ f ].this_table < 0 && !made.slots.has ( f ) && ( t.functions [ f ].flags & FUNCTION_DESTRUCTOR ) == 0 )
+					t.functions [ f ].this_table = k;
 
 			}
 
