@@ -70,7 +70,8 @@ namespace code {
 	enum class function_made : uint8_t {
 
 		WRITTEN,
-		DELETING
+		DELETING,
+		STATIC_DESTROY
 
 	};
 
@@ -198,6 +199,7 @@ namespace code {
 		int32_t inits_first = -1;
 		int32_t inits_end = -1;
 		function_made made = function_made::WRITTEN;
+		int32_t target = -1;
 		bool requested = false;
 		bool emitted = false;
 

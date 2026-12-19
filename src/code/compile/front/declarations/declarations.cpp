@@ -2348,42 +2348,50 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 }
 
+int32_t code::declarations_deduce ( translation& t, int32_t declared, bool constant ) {
+
+	if ( !read_mark ( t, "=" ) )
+		return declared;
+
+	int32_t start = t.at;
+	bool discard = t.discard;
+
+	t.discard = true;
+	t.at++;
+
+	operand sample = expressions_assignment ( t );
+
+	t.discard = discard;
+	t.at = start;
+
+	if ( expressions_is_bad ( sample ) || types_kind ( t.types, sample.type ) == type_kind::VOID )
+		return declared;
+
+	int32_t deduced = types_unqualified ( t.types, sample.type );
+
+	if ( types_kind ( t.types, deduced ) == type_kind::ARRAY )
+		deduced = types_pointer ( t.types, types_at ( t.types, deduced ).base );
+	else if ( types_kind ( t.types, deduced ) == type_kind::FUNCTION )
+		deduced = types_pointer ( t.types, deduced );
+
+	if ( types_is_const ( t.types, declared ) || constant )
+		deduced = types_qualified ( t.types, deduced, TYPES_CONST );
+
+	return deduced;
+
+}
+
 void code::declarations_global ( translation& t, const specifiers& given, declarator& named ) {
 
 	int32_t scope = named.scope >= 0 ? named.scope : t.current;
 	int32_t type = named.type;
 	type_kind kind = types_kind ( t.types, type );
 
-	if ( kind == type_kind::AUTO && read_mark ( t, "=" ) ) {
+	if ( kind == type_kind::AUTO ) {
 
-		int32_t start = t.at;
-		bool discard = t.discard;
-
-		t.discard = true;
-		t.at++;
-
-		operand sample = expressions_assignment ( t );
-
-		t.discard = discard;
-		t.at = start;
-
-		if ( !expressions_is_bad ( sample ) && types_kind ( t.types, sample.type ) != type_kind::VOID ) {
-
-			int32_t deduced = types_unqualified ( t.types, sample.type );
-
-			if ( types_kind ( t.types, deduced ) == type_kind::ARRAY )
-				deduced = types_pointer ( t.types, types_at ( t.types, deduced ).base );
-			else if ( types_kind ( t.types, deduced ) == type_kind::FUNCTION )
-				deduced = types_pointer ( t.types, deduced );
-
-			if ( types_is_const ( t.types, type ) || given.is_constexpr )
-				deduced = types_qualified ( t.types, deduced, TYPES_CONST );
-
-			type = deduced;
-			named.type = deduced;
-			kind = types_kind ( t.types, type );
-
-		}
+		type = declarations_deduce ( t, type, given.is_constexpr );
+		named.type = type;
+		kind = types_kind ( t.types, type );
 
 	}
 

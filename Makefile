@@ -61,6 +61,7 @@ SOURCES = \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/scopes/scopes.cpp \
 	src/code/compile/front/statements/statements.cpp \
+	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
@@ -600,6 +601,7 @@ HEADERS = \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/scopes/scopes.h \
 	src/code/compile/front/statements/statements.h \
+	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/translate/translate.h \
 	src/code/compile/front/types/types.h \

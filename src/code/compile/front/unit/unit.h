@@ -107,6 +107,7 @@ namespace code {
 		stock::list < cleanup_entry > temporaries;
 		stock::list < int32_t > break_depths;
 		stock::list < int32_t > continue_depths;
+		int32_t statics = 0;
 		bool has_arrays = false;
 
 	};

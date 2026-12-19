@@ -1027,6 +1027,51 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 
 		}
 
+		case ir_op::ATOMIC_CAS: {
+
+			int32_t made = select_vreg ( s, value );
+			machine_operand to = select_memory ( s, one.a, size );
+			int32_t expected = select_register ( s, one.b );
+			int32_t desired = select_register ( s, one.c );
+
+			select_emit ( s, machine_op::COPY, 8, machine_register ( MACHINE_RAX, 8 ), machine_register ( expected, 8 ) );
+
+			machine_instruction& exchange = select_emit ( s, machine_op::CMPXCHG, size, machine_register ( desired, size ), to );
+
+			exchange.reads = 1u << MACHINE_RAX;
+			exchange.clobbers = 1u << MACHINE_RAX;
+			select_emit ( s, machine_op::COPY, 8, machine_register ( made, 8 ), machine_register ( MACHINE_RAX, 8 ) );
+
+			return;
+
+		}
+
+		case ir_op::ATOMIC_SWAP:
+		case ir_op::ATOMIC_ADD: {
+
+			int32_t made = select_vreg ( s, value );
+			machine_operand to = select_memory ( s, one.a, size );
+			int32_t given = select_register ( s, one.b );
+
+			select_emit ( s, machine_op::COPY, 8, machine_register ( made, 8 ), machine_register ( given, 8 ) );
+			select_emit ( s, one.op == ir_op::ATOMIC_SWAP ? machine_op::XCHG : machine_op::XADD, size, machine_register ( made, size ), to );
+
+			return;
+
+		}
+
+		case ir_op::PAUSE:
+
+			select_emit ( s, machine_op::PAUSE, 8, machine_operand ( ), machine_operand ( ) );
+
+			return;
+
+		case ir_op::FENCE:
+
+			select_emit ( s, machine_op::MFENCE, 8, machine_operand ( ), machine_operand ( ) );
+
+			return;
+
 		case ir_op::TRAP:
 
 			s.terminator [ one.block ] = s.into->blocks [ s.current ].code.count ( );

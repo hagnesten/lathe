@@ -6,6 +6,16 @@
 
 namespace tests {
 
+	struct conform_race {
+
+		int32_t ( *run ) ( int32_t ) = nullptr;
+		int32_t argument = 0;
+		int32_t result = 0;
+
+	};
+
+	void conform_race_entry ( void* given );
+
 	bool conform_refused ( const char* letters, const char* message, int32_t line, int32_t column, check& report );
 
 	void stmt_goto_jumps_forward_and_back ( check& report );
@@ -41,6 +51,8 @@ namespace tests {
 	void class_static_members_live_once ( check& report );
 
 	void class_conv_functions_convert_objects ( check& report );
+
+	void stmt_static_locals_start_once ( check& report );
 
 	void conformance_tests ( suite& into );
 

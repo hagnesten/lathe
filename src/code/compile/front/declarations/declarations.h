@@ -100,6 +100,8 @@ namespace code {
 
 	int32_t declarations_function ( translation& t, const specifiers& given, declarator& named, int32_t record_index );
 
+	int32_t declarations_deduce ( translation& t, int32_t declared, bool constant );
+
 	void declarations_global ( translation& t, const specifiers& given, declarator& named );
 
 	void declarations_field ( translation& t, const specifiers& given, declarator& named, int32_t record_index );

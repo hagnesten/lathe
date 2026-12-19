@@ -668,6 +668,46 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 
 			return true;
 
+		case machine_op::CMPXCHG:
+		case machine_op::XADD: {
+
+			uint8_t opcode [ 2 ] = { 0x0F, static_cast < uint8_t > ( one.op == machine_op::CMPXCHG ? ( bytes ? 0xB0 : 0xB1 ) : ( bytes ? 0xC0 : 0xC1 ) ) };
+
+			if ( a.kind != machine_kind::REGISTER || b.kind != machine_kind::MEMORY || machine_is_float_register ( a.reg ) )
+				return false;
+
+			encode_byte ( out, 0xF0 );
+
+			return encode_form ( out, prefix, wide, opcode, 2, encode_number ( a.reg ), b, bytes, 0 );
+
+		}
+
+		case machine_op::XCHG: {
+
+			uint8_t opcode = bytes ? 0x86 : 0x87;
+
+			if ( a.kind != machine_kind::REGISTER || b.kind != machine_kind::MEMORY || machine_is_float_register ( a.reg ) )
+				return false;
+
+			return encode_form ( out, prefix, wide, &opcode, 1, encode_number ( a.reg ), b, bytes, 0 );
+
+		}
+
+		case machine_op::PAUSE:
+
+			encode_byte ( out, 0xF3 );
+			encode_byte ( out, 0x90 );
+
+			return true;
+
+		case machine_op::MFENCE:
+
+			encode_byte ( out, 0x0F );
+			encode_byte ( out, 0xAE );
+			encode_byte ( out, 0xF0 );
+
+			return true;
+
 		default:
 
 			return false;

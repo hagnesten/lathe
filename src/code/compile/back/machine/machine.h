@@ -120,7 +120,12 @@ namespace code {
 		REP_MOVSB,
 		REP_STOSB,
 		PROBE,
-		RAW
+		RAW,
+		CMPXCHG,
+		XADD,
+		XCHG,
+		PAUSE,
+		MFENCE
 
 	};
 

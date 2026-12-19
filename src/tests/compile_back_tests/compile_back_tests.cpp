@@ -120,7 +120,15 @@ void tests::encode_matches_the_intel_encodings ( check& report ) {
 		{ back_make ( ops::MOVAPS, 16, memory ( MACHINE_RSP, 32, 16 ), reg ( MACHINE_XMM6, 16 ) ), "0f 29 74 24 20" },
 		{ back_make ( ops::UD2, 8, none, none ), "0f 0b" },
 		{ back_make ( ops::MOV, 4, reg ( MACHINE_RAX, 4 ), back_index ( -1, MACHINE_RCX, 8, 0x100, 4 ) ), "8b 04 cd 00 01 00 00" },
-		{ back_make ( ops::XOR, 8, reg ( MACHINE_R9, 8 ), memory ( MACHINE_R12, 0x80, 8 ) ), "4d 33 8c 24 80 00 00 00" }
+		{ back_make ( ops::XOR, 8, reg ( MACHINE_R9, 8 ), memory ( MACHINE_R12, 0x80, 8 ) ), "4d 33 8c 24 80 00 00 00" },
+		{ back_make ( ops::CMPXCHG, 4, reg ( MACHINE_RDX, 4 ), memory ( MACHINE_RCX, 0, 4 ) ), "f0 0f b1 11" },
+		{ back_make ( ops::CMPXCHG, 8, reg ( MACHINE_R8, 8 ), memory ( MACHINE_RCX, 8, 8 ) ), "f0 4c 0f b1 41 08" },
+		{ back_make ( ops::CMPXCHG, 1, reg ( MACHINE_RSI, 1 ), memory ( MACHINE_RCX, 0, 1 ) ), "f0 40 0f b0 31" },
+		{ back_make ( ops::XADD, 4, reg ( MACHINE_RAX, 4 ), memory ( MACHINE_RCX, 0, 4 ) ), "f0 0f c1 01" },
+		{ back_make ( ops::XCHG, 8, reg ( MACHINE_RAX, 8 ), memory ( MACHINE_RCX, 0, 8 ) ), "48 87 01" },
+		{ back_make ( ops::XCHG, 2, reg ( MACHINE_RDX, 2 ), memory ( MACHINE_RBX, 0, 2 ) ), "66 87 13" },
+		{ back_make ( ops::PAUSE, 8, none, none ), "f3 90" },
+		{ back_make ( ops::MFENCE, 8, none, none ), "0f ae f0" }
 	};
 
 	int32_t passed = 0;

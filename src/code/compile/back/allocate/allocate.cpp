@@ -128,9 +128,18 @@ void code::allocate_access_of ( const machine_instruction& one, allocate_access&
 		case machine_op::TEST:
 		case machine_op::UCOMISS:
 		case machine_op::UCOMISD:
+		case machine_op::CMPXCHG:
 
 			source ( one.a );
 			source ( one.b );
+
+			break;
+
+		case machine_op::XADD:
+		case machine_op::XCHG:
+
+			source ( one.b );
+			target ( one.a, true );
 
 			break;
 

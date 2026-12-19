@@ -92,6 +92,11 @@ namespace code {
 		BRANCH,
 		RETURN,
 		TRAP,
+		ATOMIC_CAS,
+		ATOMIC_SWAP,
+		ATOMIC_ADD,
+		PAUSE,
+		FENCE,
 		COUNT
 
 	};

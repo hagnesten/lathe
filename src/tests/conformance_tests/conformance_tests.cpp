@@ -2,6 +2,7 @@
 #include "code/compile/front/translate/translate.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
+#include "os/threading/threads/threads.h"
 
 bool tests::conform_refused ( const char* letters, const char* message, int32_t line, int32_t column, check& report ) {
 
@@ -784,6 +785,122 @@ void tests::class_conv_functions_convert_objects ( check& report ) {
 
 }
 
+void tests::conform_race_entry ( void* given ) {
+
+	conform_race* race = static_cast < conform_race* > ( given );
+
+	race->result = race->run ( race->argument );
+
+}
+
+void tests::stmt_static_locals_start_once ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { if ( count < 32 ) log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"int seed ( int v ) { note ( v ); return v * 2; }\n"
+		"struct tracked { int v; tracked ( int k ) : v ( k ) { note ( 100 + k ); } ~tracked ( ) { note ( -v ); } };\n"
+		"int counter ( int k ) { static int calls = 0; calls += k; return calls; }\n"
+		"int dynamic ( int k ) { static int first = seed ( k ); return first; }\n"
+		"int object ( int k ) { static tracked one ( k ); return one.v; }\n"
+		"int table ( int k ) { static const int values [ 4 ] = { 3, 5, 7, 9 }; static constexpr int size = 4; int sized [ size ]; return values [ k ] + static_cast < int > ( sizeof ( sized ) ); }\n"
+		"inline int shared ( ) { static int n = 40; return ++n; }\n"
+		"int use_shared ( int k ) { return shared ( ); }\n"
+		"int many ( int k ) { int sum = 0; for ( int i = 0; i < 3; i++ ) { static int once = seed ( 50 ); sum += once; } { static int once = 7; sum += once; } return sum; }\n"
+		"int slow_seed ( int v ) { int total = 0; for ( int i = 0; i < 3000000; i++ ) total += i & 1; note ( v ); return total + v; }\n"
+		"int raced ( int k ) { static int value = slow_seed ( k ); return value; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+		using none = void ( * ) ( );
+
+		one_int counter = reinterpret_cast < one_int > ( back_function ( program, "counter(int)" ) );
+		one_int dynamic = reinterpret_cast < one_int > ( back_function ( program, "dynamic(int)" ) );
+		one_int object = reinterpret_cast < one_int > ( back_function ( program, "object(int)" ) );
+		one_int shared = reinterpret_cast < one_int > ( back_function ( program, "use_shared(int)" ) );
+		const int32_t built [ 1 ] = { 103 };
+		const int32_t first [ 1 ] = { 4 };
+		const int32_t seeded [ 1 ] = { 50 };
+		const int32_t destroyed [ 1 ] = { -3 };
+
+		counter ( 2 );
+		report.same ( counter ( 3 ), 5, "[stmt.dcl] a static local keeps its value between calls" );
+		conform_sequence ( program, "dynamic(int)", 4, first, 1, "the first call runs the initializer", report );
+		report.same ( dynamic ( 9 ), 8, "a static local set by a call is set the first time control passes and never again" );
+		conform_sequence ( program, "dynamic(int)", 9, nullptr, 0, "its initializer does not run a second time", report );
+		conform_sequence ( program, "object(int)", 3, built, 1, "a static local object is constructed the first time", report );
+		conform_sequence ( program, "object(int)", 8, nullptr, 0, "and only then", report );
+		report.same ( object ( 0 ), 3, "and keeps the first value" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "table(int)" ) ) ( 2 ), 23, "static const arrays and static constexpr sizes are constants" );
+		report.same ( shared ( 0 ) * 100 + shared ( 0 ), 4142, "a static local in an inline function counts on" );
+		conform_sequence ( program, "many(int)", 0, seeded, 1, "a static local in a loop starts once, and two in sibling blocks are separate objects", report );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "many(int)" ) ) ( 0 ), 307, "with their own values" );
+
+		int32_t exits = code::ir_symbol_find ( program.unit->module, "atexit", 6 );
+		bool shared_data = false;
+		bool guarded = false;
+		none destroyer = nullptr;
+
+		for ( int32_t s = 0; s < program.unit->module.symbols.count ( ); s++ ) {
+
+			const code::ir_symbol& one = program.unit->module.symbols [ s ];
+
+			shared_data = shared_data || ( one.name.find ( "shared()::n#" ) == 0 && one.shared );
+			guarded = guarded || ( one.name.find ( "object(int)::one#" ) == 0 && one.name.find ( "@guard" ) > 0 );
+
+			if ( one.name.find ( "(destroy static)" ) == 0 )
+				destroyer = reinterpret_cast < none > ( program.image.addresses [ s ] );
+
+		}
+
+		report.expect ( shared_data, "the static local of an inline function is one object shared across units" );
+		report.expect ( guarded, "a static local set at run time has a guard that starts it once across threads" );
+		report.expect ( exits >= 0 && !program.unit->module.symbols [ exits ].firm && program.unit->module.symbols [ exits ].fallback >= 0, "its destructor is registered with atexit, named weakly so a module without a C runtime links" );
+
+		if ( report.expect ( destroyer != nullptr, "the destructor function is made" ) ) {
+
+			reinterpret_cast < one_int > ( back_function ( program, "reset()" ) ) ( 0 );
+			destroyer ( );
+			report.same ( reinterpret_cast < one_int > ( back_function ( program, "at(int)" ) ) ( 0 ), destroyed [ 0 ], "and it destroys the static object" );
+
+		}
+
+		conform_race races [ 4 ];
+		os::thread threads [ 4 ];
+		bool started = true;
+
+		reinterpret_cast < one_int > ( back_function ( program, "reset()" ) ) ( 0 );
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+
+			races [ i ].run = reinterpret_cast < one_int > ( back_function ( program, "raced(int)" ) );
+			races [ i ].argument = i + 1;
+			started = threads [ i ].start ( conform_race_entry, &races [ i ] ) && started;
+
+		}
+
+		for ( int32_t i = 0; i < 4; i++ )
+			threads [ i ].join ( );
+
+		bool same = started;
+
+		for ( int32_t i = 1; i < 4; i++ )
+			same = same && races [ i ].result == races [ 0 ].result;
+
+		report.expect ( same && reinterpret_cast < one_int > ( back_function ( program, "length()" ) ) ( 0 ) == 1, "four threads racing into a slow static initializer run it once and all see its value" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -802,5 +919,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
 	into.add ( "class_static_members_live_once", class_static_members_live_once );
 	into.add ( "class_conv_functions_convert_objects", class_conv_functions_convert_objects );
+	into.add ( "stmt_static_locals_start_once", stmt_static_locals_start_once );
 
 }

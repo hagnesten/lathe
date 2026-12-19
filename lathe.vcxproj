@@ -55,6 +55,7 @@
     <ClCompile Include="src\code\compile\front\reader\reader.cpp" />
     <ClCompile Include="src\code\compile\front\scopes\scopes.cpp" />
     <ClCompile Include="src\code\compile\front\statements\statements.cpp" />
+    <ClCompile Include="src\code\compile\front\statics\statics.cpp" />
     <ClCompile Include="src\code\compile\front\templates\templates.cpp" />
     <ClCompile Include="src\code\compile\front\translate\translate.cpp" />
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
@@ -586,6 +587,7 @@
     <ClInclude Include="src\code\compile\front\reader\reader.h" />
     <ClInclude Include="src\code\compile\front\scopes\scopes.h" />
     <ClInclude Include="src\code\compile\front\statements\statements.h" />
+    <ClInclude Include="src\code\compile\front\statics\statics.h" />
     <ClInclude Include="src\code\compile\front\templates\templates.h" />
     <ClInclude Include="src\code\compile\front\translate\translate.h" />
     <ClInclude Include="src\code\compile\front\types\types.h" />

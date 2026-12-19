@@ -3,6 +3,7 @@
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/statements/statements.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/statics/statics.h"
 
 void code::translate_settings ( const unit_settings& settings, expand_settings& out ) {
 
@@ -72,6 +73,8 @@ void code::translate_drain ( translation& t ) {
 
 		if ( t.functions [ index ].made == function_made::DELETING )
 			dynamic_emit_deleting ( t, index );
+		else if ( t.functions [ index ].made == function_made::STATIC_DESTROY )
+			statics_emit_destroyer ( t, index );
 		else
 			statements_function ( t, index );
 

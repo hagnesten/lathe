@@ -10,6 +10,7 @@
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/statics/statics.h"
 
 int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t outer ) {
 
@@ -994,10 +995,9 @@ void code::statements_declaration ( translation& t ) {
 
 	}
 
-	if ( given.is_static && !given.is_constexpr ) {
+	if ( given.is_static && given.type != 0 && !given.is_typedef ) {
 
-		read_problem ( t, place, "static local variables are not supported; keep state in the world" );
-		read_skip_statement ( t );
+		statics_local ( t, given );
 
 		return;
 
