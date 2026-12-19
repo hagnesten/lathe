@@ -1918,6 +1918,9 @@
     <Filter Include="src\tests\hearing_tests">
       <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\hiding_tests">
+      <UniqueIdentifier>{8B201F60-3F2A-B86D-262D-356D7915BB39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\history_tests">
       <UniqueIdentifier>{510EA005-0724-88E5-5BBE-81596FBAF308}</UniqueIdentifier>
     </Filter>
@@ -1944,6 +1947,9 @@
     </Filter>
     <Filter Include="src\tests\keysyms_tests">
       <UniqueIdentifier>{96980E0E-785E-6391-1003-CA6C7860EE41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\layering_tests">
+      <UniqueIdentifier>{864E841E-997C-CC8F-B6AF-C7F9F4669DDF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\ldtk_tests">
       <UniqueIdentifier>{0E2F32A7-F10C-3F5E-83E7-29B1A8111174}</UniqueIdentifier>
@@ -2344,6 +2350,9 @@
     <Filter Include="src\workshop\handling">
       <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\hiding">
+      <UniqueIdentifier>{E002658D-7B02-66A2-0649-E34A14FC8C28}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\history">
       <UniqueIdentifier>{68098B25-55C4-E9B9-056D-92196C7DA00C}</UniqueIdentifier>
     </Filter>
@@ -2367,6 +2376,9 @@
     </Filter>
     <Filter Include="src\workshop\labeling">
       <UniqueIdentifier>{F8D78A2E-85E7-A0E4-D49C-65FB76C770E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\layering">
+      <UniqueIdentifier>{8A83035F-72ED-E35B-AA89-F18BC4CA77F5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\layers">
       <UniqueIdentifier>{05247820-57F5-3553-A6AA-1079483A973D}</UniqueIdentifier>
@@ -2499,6 +2511,9 @@
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\layers">
+      <UniqueIdentifier>{3F3B84BE-CD67-548E-2F98-0E3D23494AD5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\leaving">
       <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
@@ -4146,6 +4161,9 @@
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
       <Filter>src\tests\hearing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp">
+      <Filter>src\tests\hiding_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\history_tests\history_tests.cpp">
       <Filter>src\tests\history_tests</Filter>
     </ClCompile>
@@ -4172,6 +4190,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\layering_tests\layering_tests.cpp">
+      <Filter>src\tests\layering_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp">
       <Filter>src\tests\ldtk_tests</Filter>
@@ -4560,6 +4581,9 @@
     <ClCompile Include="src\workshop\handling\handling.cpp">
       <Filter>src\workshop\handling</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\hiding\hiding.cpp">
+      <Filter>src\workshop\hiding</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\history\history.cpp">
       <Filter>src\workshop\history</Filter>
     </ClCompile>
@@ -4583,6 +4607,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\labeling\labeling.cpp">
       <Filter>src\workshop\labeling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\layering\layering.cpp">
+      <Filter>src\workshop\layering</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\layers\layers.cpp">
       <Filter>src\workshop\layers</Filter>
@@ -4712,6 +4739,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\layers\layers.cpp">
+      <Filter>src\workshop\views\layers</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
       <Filter>src\workshop\views\leaving</Filter>
@@ -6473,6 +6503,9 @@
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
       <Filter>src\tests\hearing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\hiding_tests\hiding_tests.h">
+      <Filter>src\tests\hiding_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\history_tests\history_tests.h">
       <Filter>src\tests\history_tests</Filter>
     </ClInclude>
@@ -6499,6 +6532,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h">
       <Filter>src\tests\keysyms_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\layering_tests\layering_tests.h">
+      <Filter>src\tests\layering_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h">
       <Filter>src\tests\ldtk_tests</Filter>
@@ -6890,6 +6926,9 @@
     <ClInclude Include="src\workshop\handling\handling.h">
       <Filter>src\workshop\handling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\hiding\hiding.h">
+      <Filter>src\workshop\hiding</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\history\history.h">
       <Filter>src\workshop\history</Filter>
     </ClInclude>
@@ -6913,6 +6952,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\labeling\labeling.h">
       <Filter>src\workshop\labeling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\layering\layering.h">
+      <Filter>src\workshop\layering</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\layers\layers.h">
       <Filter>src\workshop\layers</Filter>
@@ -7042,6 +7084,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\layers\layers.h">
+      <Filter>src\workshop\views\layers</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\leaving\leaving.h">
       <Filter>src\workshop\views\leaving</Filter>

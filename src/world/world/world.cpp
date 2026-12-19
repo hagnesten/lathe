@@ -322,6 +322,12 @@ int32_t world::world_count ( const world& in ) {
 
 }
 
+bool world::world_shown ( const world& in, entity one ) {
+
+	return !in.shown || in.shown ( in.shown_given, in, one );
+
+}
+
 void world::world_release_handles ( world& in, int32_t type, uint8_t* cell ) {
 
 	const type_record* record = types_at ( in.types, type );

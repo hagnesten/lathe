@@ -409,7 +409,7 @@ void workshop::views_scene_band ( shell& made, const world::world& in, float x, 
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		if ( !one.valid ( ) || !made.doc || world::scene_of ( in, one ) != made.doc->scene )
+		if ( !one.valid ( ) || !made.doc || world::scene_of ( in, one ) != made.doc->scene || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
 		world::placed_transform placed = play::drawing_place ( in, one );
@@ -592,7 +592,7 @@ void workshop::views_scene_order ( const shell& made, const world::world& in, st
 
 		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene )
+		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || hiding_hidden ( made.hiding, in, one ) )
 			continue;
 
 		play::drawing_item item;
@@ -848,6 +848,9 @@ uint64_t workshop::views_scene_pick ( const shell& made, const world::world& in,
 	views_scene_order ( made, in, items );
 
 	for ( int32_t i = items.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( !hiding_pickable ( made.hiding, in, items [ i ].one ) )
+			continue;
 
 		int32_t special = views_bones_hit ( made, in, items [ i ].one, x, y, width, height, px, py );
 

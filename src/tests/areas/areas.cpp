@@ -53,6 +53,7 @@
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/hdr_tests/hdr_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
+#include "tests/hiding_tests/hiding_tests.h"
 #include "tests/history_tests/history_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
@@ -62,6 +63,7 @@
 #include "tests/keeping_tests/keeping_tests.h"
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/keysyms_tests/keysyms_tests.h"
+#include "tests/layering_tests/layering_tests.h"
 #include "tests/ldtk_tests/ldtk_tests.h"
 #include "tests/ledge_tests/ledge_tests.h"
 #include "tests/lighting_tests/lighting_tests.h"
@@ -222,6 +224,7 @@ void tests::areas_add ( suite& into ) {
 	gui_tests ( into );
 	hdr_tests ( into );
 	hearing_tests ( into );
+	hiding_tests ( into );
 	history_tests ( into );
 	image_files_tests ( into );
 	jobs_tests ( into );
@@ -231,6 +234,7 @@ void tests::areas_add ( suite& into ) {
 	keeping_tests ( into );
 	keying_tests ( into );
 	keysyms_tests ( into );
+	layering_tests ( into );
 	ldtk_tests ( into );
 	ledge_tests ( into );
 	lighting_tests ( into );

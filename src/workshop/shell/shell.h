@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/hiding/hiding.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
@@ -354,6 +355,7 @@ namespace workshop {
 		int64_t recover_mark = -1;
 		int32_t settings_page = 0;
 		float settings_room = 0.0f;
+		hiding_state hiding;
 		stock::text settings_browse;
 		bool check_off = false;
 		bool project_changed = false;

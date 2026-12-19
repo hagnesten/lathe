@@ -86,6 +86,9 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 				drawing_item item;
 
+				if ( !world::world_shown ( in, chunk.ids [ r ] ) )
+					continue;
+
 				item.one = chunk.ids [ r ];
 				item.placed = drawing_place ( in, item.one );
 				item.key = world::scene_key ( in, item.one );
@@ -712,7 +715,7 @@ void play::drawing_meshes_gather ( world::world& in, const stock::vector3d& orig
 
 			world::entity one = chunk.ids [ r ];
 
-			if ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) )
+			if ( !world::world_shown ( in, one ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) ) )
 				continue;
 
 			const uint8_t* cell = world::world_read ( in, one, in.types.mesh_3d );
@@ -766,6 +769,10 @@ void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& ori
 		for ( int32_t r = 0; r < chunk.count; r++ ) {
 
 			world::entity one = chunk.ids [ r ];
+
+			if ( !world::world_shown ( in, one ) )
+				continue;
+
 			const uint8_t* cell = world::world_read ( in, one, in.types.sprite_3d );
 			world::store_handle handle;
 			graphics::mesh_item item;
@@ -836,7 +843,7 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 			const uint8_t* cell = world::world_read ( in, one, in.types.particles_3d );
 			drawing_emitter made;
 
-			if ( !cell || cell [ 76 ] == 0 )
+			if ( !cell || cell [ 76 ] == 0 || !world::world_shown ( in, one ) )
 				continue;
 
 			world::store_handle handle;
@@ -990,6 +997,9 @@ void play::drawing_files_gather ( world::world& in, const stock::vector3d& origi
 			world::entity one = chunk.ids [ r ];
 			world::store_handle handle;
 			graphics::mesh_item item;
+
+			if ( !world::world_shown ( in, one ) )
+				continue;
 
 			stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.model_3d ), 8 );
 

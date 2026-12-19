@@ -535,6 +535,7 @@
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
+    <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
@@ -544,6 +545,7 @@
     <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp" />
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp" />
     <ClCompile Include="src\tests\keysyms_tests\keysyms_tests.cpp" />
+    <ClCompile Include="src\tests\layering_tests\layering_tests.cpp" />
     <ClCompile Include="src\tests\ldtk_tests\ldtk_tests.cpp" />
     <ClCompile Include="src\tests\ledge_tests\ledge_tests.cpp" />
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp" />
@@ -673,6 +675,7 @@
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
+    <ClCompile Include="src\workshop\hiding\hiding.cpp" />
     <ClCompile Include="src\workshop\history\history.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\imports\imports.cpp" />
@@ -681,6 +684,7 @@
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
     <ClCompile Include="src\workshop\labeling\labeling.cpp" />
+    <ClCompile Include="src\workshop\layering\layering.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
@@ -724,6 +728,7 @@
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\history\history.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
@@ -1312,6 +1317,7 @@
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
+    <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
@@ -1321,6 +1327,7 @@
     <ClInclude Include="src\tests\keeping_tests\keeping_tests.h" />
     <ClInclude Include="src\tests\keying_tests\keying_tests.h" />
     <ClInclude Include="src\tests\keysyms_tests\keysyms_tests.h" />
+    <ClInclude Include="src\tests\layering_tests\layering_tests.h" />
     <ClInclude Include="src\tests\ldtk_tests\ldtk_tests.h" />
     <ClInclude Include="src\tests\ledge_tests\ledge_tests.h" />
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h" />
@@ -1451,6 +1458,7 @@
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
+    <ClInclude Include="src\workshop\hiding\hiding.h" />
     <ClInclude Include="src\workshop\history\history.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\imports\imports.h" />
@@ -1459,6 +1467,7 @@
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
     <ClInclude Include="src\workshop\labeling\labeling.h" />
+    <ClInclude Include="src\workshop\layering\layering.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
@@ -1502,6 +1511,7 @@
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\history\history.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
+    <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />

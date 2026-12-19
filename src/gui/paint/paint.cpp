@@ -681,6 +681,60 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	}
 
+	if ( shape == glyph::EYE || shape == glyph::HIDDEN ) {
+
+		const float lid [ 7 ] [ 2 ] = { { 1.0f, 8.0f }, { 2.6f, 5.6f }, { 5.0f, 4.0f }, { 8.0f, 3.5f }, { 11.0f, 4.0f }, { 13.4f, 5.6f }, { 15.0f, 8.0f } };
+
+		for ( int32_t i = 0; i + 1 < 7; i++ ) {
+
+			graphics::canvas_line ( paint, x + lid [ i ] [ 0 ] * u, y + lid [ i ] [ 1 ] * u, x + lid [ i + 1 ] [ 0 ] * u, y + lid [ i + 1 ] [ 1 ] * u, line, ink );
+			graphics::canvas_line ( paint, x + lid [ i ] [ 0 ] * u, y + ( 16.0f - lid [ i ] [ 1 ] ) * u, x + lid [ i + 1 ] [ 0 ] * u, y + ( 16.0f - lid [ i + 1 ] [ 1 ] ) * u, line, ink );
+
+		}
+
+		graphics::canvas_frame ( paint, x + 5.75f * u, y + 5.75f * u, 4.5f * u, 4.5f * u, 2.25f * u, line, ink );
+
+		if ( shape == glyph::HIDDEN )
+			graphics::canvas_line ( paint, x + 2.0f * u, y + 14.0f * u, x + 14.0f * u, y + 2.0f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::LOCK ) {
+
+		graphics::canvas_frame ( paint, x + 3.0f * u, y + 7.0f * u, 10.0f * u, 7.5f * u, 1.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 5.0f * u, y + 7.0f * u, x + 5.0f * u, y + 4.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.0f * u, y + 7.0f * u, x + 11.0f * u, y + 4.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 5.0f * u, y + 4.5f * u, x + 6.5f * u, y + 2.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 6.5f * u, y + 2.0f * u, x + 9.5f * u, y + 2.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 9.5f * u, y + 2.0f * u, x + 11.0f * u, y + 4.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.0f * u, y + 9.75f * u, x + 8.0f * u, y + 11.75f * u, line, ink );
+
+		return;
+
+	}
+
+	if ( shape == glyph::LAYERS ) {
+
+		const float sheet [ 5 ] [ 2 ] = { { 1.5f, 5.0f }, { 8.0f, 1.5f }, { 14.5f, 5.0f }, { 8.0f, 8.5f }, { 1.5f, 5.0f } };
+
+		for ( int32_t i = 0; i + 1 < 5; i++ )
+			graphics::canvas_line ( paint, x + sheet [ i ] [ 0 ] * u, y + sheet [ i ] [ 1 ] * u, x + sheet [ i + 1 ] [ 0 ] * u, y + sheet [ i + 1 ] [ 1 ] * u, line, ink );
+
+		for ( int32_t below = 1; below <= 2; below++ ) {
+
+			float drop = 3.0f * static_cast < float > ( below ) * u;
+
+			graphics::canvas_line ( paint, x + 1.5f * u, y + 5.0f * u + drop, x + 8.0f * u, y + 8.5f * u + drop, line, ink );
+			graphics::canvas_line ( paint, x + 8.0f * u, y + 8.5f * u + drop, x + 14.5f * u, y + 5.0f * u + drop, line, ink );
+
+		}
+
+		return;
+
+	}
+
 	if ( shape == glyph::CHART ) {
 
 		graphics::canvas_line ( paint, x + 1.5f * u, y + 14.5f * u, x + 14.5f * u, y + 14.5f * u, line, ink );

@@ -173,7 +173,7 @@ uint64_t workshop::views_space_pick ( const shell& made, const world::world& in,
 		bool solid = false;
 		float hit = 0.0f;
 
-		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_space_counts ( in, one, solid ) )
+		if ( !one.valid ( ) || world::scene_of ( in, one ) != made.doc->scene || !views_space_counts ( in, one, solid ) || !hiding_pickable ( made.hiding, in, one ) )
 			continue;
 
 		if ( views_space_hit_box ( play::drawing_place ( in, one ), solid ? 0.0f : SPACE_GIZMO * 2.0f, from, toward, hit ) && hit < distance ) {
@@ -476,10 +476,14 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 
 		stock::vector3 ahead = { static_cast < float > ( made.orbit.pivot [ 0 ] - eye [ 0 ] ), static_cast < float > ( made.orbit.pivot [ 1 ] - eye [ 1 ] ), static_cast < float > ( made.orbit.pivot [ 2 ] - eye [ 2 ] ) };
 
+		open.shown = hiding_shown;
+		open.shown_given = &made.hiding;
 		play::drawing_light ( open, origin, view.light );
 		play::drawing_meshes_gather ( open, origin, view.items );
 		play::drawing_sprites_gather ( open, origin, ahead, view.items );
 		play::drawing_particles_gather ( open, origin, ahead, static_cast < double > ( os::clock_now ( ) ) * 1e-9, view.items );
+		open.shown = nullptr;
+		open.shown_given = nullptr;
 		views_space_gizmos ( *in, made.doc->scene, chosen, eye, gizmo, view.lines );
 
 		if ( chosen.valid ( ) ) {

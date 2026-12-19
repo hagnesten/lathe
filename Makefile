@@ -567,6 +567,7 @@ SOURCES = \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
+	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
@@ -576,6 +577,7 @@ SOURCES = \
 	src/tests/keeping_tests/keeping_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
+	src/tests/layering_tests/layering_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
@@ -705,6 +707,7 @@ SOURCES = \
 	src/workshop/finding/finding.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/handling/handling.cpp \
+	src/workshop/hiding/hiding.cpp \
 	src/workshop/history/history.cpp \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
@@ -713,6 +716,7 @@ SOURCES = \
 	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/labeling/labeling.cpp \
+	src/workshop/layering/layering.cpp \
 	src/workshop/layers/layers.cpp \
 	src/workshop/levels/levels.cpp \
 	src/workshop/listing/listing.cpp \
@@ -756,6 +760,7 @@ SOURCES = \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/inspector/inspector.cpp \
+	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
 	src/workshop/views/output/output.cpp \
@@ -1358,6 +1363,7 @@ HEADERS = \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
+	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
@@ -1367,6 +1373,7 @@ HEADERS = \
 	src/tests/keeping_tests/keeping_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
+	src/tests/layering_tests/layering_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
@@ -1497,6 +1504,7 @@ HEADERS = \
 	src/workshop/finding/finding.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/handling/handling.h \
+	src/workshop/hiding/hiding.h \
 	src/workshop/history/history.h \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
@@ -1505,6 +1513,7 @@ HEADERS = \
 	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
 	src/workshop/labeling/labeling.h \
+	src/workshop/layering/layering.h \
 	src/workshop/layers/layers.h \
 	src/workshop/levels/levels.h \
 	src/workshop/listing/listing.h \
@@ -1548,6 +1557,7 @@ HEADERS = \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
 	src/workshop/views/inspector/inspector.h \
+	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/new_scene/new_scene.h \
 	src/workshop/views/output/output.h \

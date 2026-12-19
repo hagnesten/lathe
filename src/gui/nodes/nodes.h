@@ -108,7 +108,11 @@ namespace gui {
 		ERROR,
 		INFO,
 		BRANCH,
-		CHART
+		CHART,
+		EYE,
+		HIDDEN,
+		LOCK,
+		LAYERS
 
 	};
 

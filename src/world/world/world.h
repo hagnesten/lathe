@@ -31,6 +31,10 @@ namespace world {
 
 	struct smoothing;
 
+	struct world;
+
+	typedef bool ( *entity_shown ) ( const void* given, const world& in, entity one );
+
 	struct world {
 
 		type_registry types;
@@ -44,6 +48,8 @@ namespace world {
 		store data;
 		uint64_t tick = 1;
 		const smoothing* smooth = nullptr;
+		entity_shown shown = nullptr;
+		const void* shown_given = nullptr;
 
 		world ( ) = default;
 
@@ -82,5 +88,7 @@ namespace world {
 	int32_t world_count ( const world& in );
 
 	void world_release_handles ( world& in, int32_t type, uint8_t* cell );
+
+	bool world_shown ( const world& in, entity one );
 
 }

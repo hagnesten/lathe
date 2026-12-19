@@ -43,6 +43,8 @@ namespace workshop {
 
 	typedef bool ( *code_builder ) ( void* given, bool fresh, stock::text& why );
 
+	struct hiding_state;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -127,6 +129,7 @@ namespace workshop {
 		void* opener_given = nullptr;
 		code_builder build = nullptr;
 		void* build_given = nullptr;
+		hiding_state* hiding = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

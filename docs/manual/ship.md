@@ -42,7 +42,7 @@ Every file it names sits beside it. A name with a folder in it is refused, so a 
 
 ## Running a shipped game
 
-A Lathe program that finds a `.game` file with its own name beside it is that game. `Kite.exe` with no arguments opens a window of the game's size and runs it at 60 ticks a second. The keyboard and gamepads go through the action file, F11 switches full screen, and closing the window quits.
+A Lathe program that finds a `.game` file with its own name beside it is that game. `Kite.exe` with no arguments opens a window of the game's size and runs it at the project's tick rate ([simulation.md](simulation.md#tick-rate)). The keyboard and gamepads go through the action file, F11 switches full screen, and closing the window quits.
 
 | Command | Does |
 | --- | --- |

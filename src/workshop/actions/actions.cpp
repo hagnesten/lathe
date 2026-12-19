@@ -19,6 +19,8 @@
 #include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
 #include "workshop/building/building.h"
+#include "workshop/hiding/hiding.h"
+#include "workshop/layering/layering.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
 #include "workshop/tiles/tiles.h"
@@ -719,6 +721,8 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	flattening_register ( registry );
 	editors_register ( registry );
 	building_register ( registry );
+	hiding_register ( registry );
+	layering_register ( registry );
 	pacing_register ( registry );
 	display_register ( registry );
 	tiles_register ( registry );

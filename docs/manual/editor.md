@@ -9,7 +9,7 @@ Lathe's editor (`src/workshop`): its window and views, the actions behind every 
 ```
 lathe --editor [--light | --dark]
 lathe --editor --scene level.scene [--light | --dark] [--module folder] [--actions file]
-lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoom percent] [--start] [--workspace 2D|Code|Profile] [--view hierarchy|scene|game|code|console|inspector|ship|content|shortcuts|profiler] [--menu name] [--ship] [--content folder] [--find words] [--audit] [--module folder --play-ticks N] [--profile N]
+lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoom percent] [--start] [--workspace 2D|Code|Profile] [--view hierarchy|scene|game|code|console|inspector|ship|content|shortcuts|profiler|layers] [--menu name] [--ship] [--content folder] [--find words] [--audit] [--module folder --play-ticks N] [--profile N]
 ```
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)); File > Open project and the recent projects switch projects later in the same window.
@@ -352,6 +352,45 @@ With several selected, the inspector edits them all. Its title says how many; it
 | `selection_component_add type=...` | Adds a component to every selected entity that lacks it, one step |
 | `selection_component_remove type=...` | Removes a component from every selected entity that has it, one step |
 
+### Hiding and locking
+
+![The campfire scene with the tent hidden and the crate locked: a closed eye on the Tent row, a lock on the Crate row, and no tent in the 3D scene view](../media/hiding.png)
+
+An entity can be hidden from the scene views or locked against picking (`src/workshop/hiding`). Neither changes the scene or the game: a hidden entity still plays, and nothing about either is a step to undo. Hiding a parent hides its children, and locking a parent locks them. A hidden entity is neither drawn nor picked in the 2D and 3D scene views; a locked one is drawn but clicks and drawn boxes pass through it, so what stands behind it can be picked. Both stay selectable from the hierarchy.
+
+Each hierarchy row has an eye and a lock at its right end, shown while the pointer is over the row and always on a row that is hidden or locked, drawn in the accent tone when on. A click on either toggles it for that entity.
+
+| Action | Does |
+| --- | --- |
+| `entity_hide [ids="@1 @2"] [hidden=true\|false]` | Hides the entities named, or the selected ones, or shows them again; with `hidden` left out it toggles. Edit > Hide, H |
+| `entity_lock [ids="@1 @2"] [locked=true\|false]` | Locks or unlocks them the same way. Edit > Lock, L |
+| `view_show_all` | Shows every hidden entity and [layer](#layers) again; locks stay. Edit > Show all, Shift+H |
+| `pick_filter components="mesh_3d shape_2d"` | Lets only entities with one of those components be picked in the scene views; none lets everything be picked again. A name that is not a component is refused |
+
+What is hidden, locked and filtered is kept per project in `view.lines` in the project's folder, beside the project file, so it is the same when the project opens again and is never part of a scene. The file holds a `lathe view 1` line, then a `hidden` line and a `locked` line of entity ids and a `pick` line of component names in quotes. The ids the editor makes are random 64-bit numbers, so one file serves every scene of the project. The picture is `lathe --editor --project <demo>/project/Kite.project --scene <demo>/project/campfire.scene --view scene --act "entity_hide ids=@1019 hidden=true" --act "entity_lock ids=@1020 locked=true" --act "selection_set ids=@1016" --shot docs/media/hiding.png --size 1920x1080`.
+
+### Layers
+
+![The Layers view beside the hierarchy: Scenery locked, Props hidden and Lighting as it is, with the tent, crate and lantern gone from the 3D scene view](../media/layers.png)
+
+A layer is a tag in the game's code, a component with no fields (`src/workshop/layering`):
+
+```cpp
+struct [[lathe::tag]] scenery {
+
+};
+```
+
+An entity is put in a layer by adding the tag in the inspector, like any component, and may be in several. The Layers view (`view_show view=layers`, opened beside the hierarchy) lists every tag the game's code registers, by its name without the namespace, with how many entities of the open scene have it. Each row has an eye and a lock that hide or lock all of those entities and their children in the scene views, as `entity_hide` and `entity_lock` do for one ([above](#hiding-and-locking)); a click on the name selects them.
+
+| Action | Does |
+| --- | --- |
+| `layer_hide layer=scenery [hidden=true\|false]` | Hides a layer in the scene views or shows it again; with `hidden` left out it toggles. Shift+H (`view_show_all`) shows hidden layers too |
+| `layer_lock layer=scenery [locked=true\|false]` | Locks or unlocks a layer the same way |
+| `layer_select layer=scenery` | Selects every entity of the open scene in the layer |
+
+`layer` takes the tag's name with or without its namespace (`scenery` or `game::scenery`); a name that is not a tag, or a component with fields, is refused. Hidden and locked layers are kept in `view.lines` with the rest, as `hidden_layers` and `locked_layers` lines of tag names. The picture puts the campfire's ground and stones in `scenery`, the tent, crate and lantern in `props` and the two lights in `lighting`, with `component_add id=@... type=game::scenery` and so on, then runs `layer_hide layer=props hidden=true`, `layer_lock layer=scenery locked=true` and `view_show view=layers` before `--shot docs/media/layers.png --size 1920x1080`.
+
 ### The Table view
 
 ![The Table view below the scene: the selected entities a row each, their positions in columns ready to edit](../media/table.png)
@@ -532,7 +571,7 @@ Because scenes save as they change, a crash can only lose code that was typed an
 
 ## Playing
 
-Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at 60 ticks a second. The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Read only, the inspector still shows colors with their swatches, gradients as bars and choices by name. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
+Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at the project's tick rate, 60 ticks a second unless Settings says otherwise ([simulation.md](simulation.md#tick-rate)). The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Read only, the inspector still shows colors with their swatches, gradients as bars and choices by name. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.
 
 With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go.
 
@@ -741,7 +780,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 
 | Action | Does |
 | --- | --- |
-| `play_start [paused=true]` | Copies the scene into a play world with the game's code. The editor's window runs it at 60 ticks a second unless paused; without a window, ticks run only when stepped |
+| `play_start [paused=true]` | Copies the scene into a play world with the game's code. The editor's window runs it at the project's tick rate unless paused; without a window, ticks run only when stepped |
 | `play_step [ticks=N]` | Runs N ticks, 1 to 36,000, and returns the world's hash |
 | `play_hold action=name [ticks=N] [x=1] [y=0]` | Holds one of the game's actions for the coming N ticks, as if a player pressed it; `x` and `y` aim a stick. A held button is pressed on its first tick. Needs an action file: the project's, or the editor's `--actions` |
 | `play_rewind tick=N` | Takes the game back to tick N, or forward again within what it has played, and pauses there; returns the world's hash |
