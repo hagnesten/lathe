@@ -22,6 +22,7 @@ namespace code {
 		bool is_friend = false;
 		bool is_virtual = false;
 		bool is_member = false;
+		bool is_thread_local = false;
 		bool defined_type = false;
 		int32_t place = 0;
 

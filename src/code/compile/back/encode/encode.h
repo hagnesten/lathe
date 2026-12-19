@@ -2,6 +2,9 @@
 
 #include "code/compile/back/machine/machine.h"
 
+#define ENCODE_RELATIVE 0
+#define ENCODE_SECTION_RELATIVE 1
+
 namespace code {
 
 	struct encode_fixup {
@@ -11,6 +14,7 @@ namespace code {
 		int32_t label = -1;
 		int64_t addend = 0;
 		bool short_jump = false;
+		uint8_t kind = 0;
 
 	};
 

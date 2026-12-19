@@ -9,6 +9,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/statics/statics.h"
 
 void code::declarations_unit ( translation& t ) {
 
@@ -336,7 +337,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		if ( word == KEYWORD_THREAD_LOCAL ) {
 
-			read_problem ( t, t.at, "thread_local is not supported: game code keeps its state in the world" );
+			out.is_thread_local = true;
 			t.at++;
 
 			continue;
@@ -2654,6 +2655,10 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 		t.module.symbols [ symbol ].local = internal;
 		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && !given.is_extern ) );
+
+		if ( given.is_thread_local )
+			t.module.symbols [ symbol ].kind = ir_symbol_kind::THREAD;
+
 		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
 		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
 		t.variables [ index ].symbol = symbol;
@@ -2720,6 +2725,9 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		return;
 
 	initialize_global ( t, symbol, type, named.place );
+
+	if ( given.is_thread_local )
+		statics_make_thread ( t, symbol );
 
 }
 

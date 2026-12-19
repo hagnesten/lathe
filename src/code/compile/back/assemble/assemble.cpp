@@ -530,6 +530,7 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 
 		made.offset = fixup.offset;
 		made.symbol = fixup.symbol;
+		made.kind = fixup.kind;
 
 	}
 

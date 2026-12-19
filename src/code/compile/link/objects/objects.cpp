@@ -131,7 +131,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 			continue;
 
 		bool comdat = one.shared && !one.local;
-		const char* name = function ? ".text$mn" : one.kind == ir_symbol_kind::READ_ONLY ? ".rdata" : one.kind == ir_symbol_kind::ZEROED ? ".bss" : ".data";
+		const char* name = !one.section.empty ( ) ? one.section.get ( ) : function ? ".text$mn" : one.kind == ir_symbol_kind::READ_ONLY ? ".rdata" : one.kind == ir_symbol_kind::ZEROED ? ".bss" : one.kind == ir_symbol_kind::THREAD ? ".tls$" : ".data";
 		uint32_t flags = function ? COFF_CODE | COFF_EXECUTE | COFF_READ : one.kind == ir_symbol_kind::READ_ONLY ? COFF_INITIALIZED | COFF_READ : one.kind == ir_symbol_kind::ZEROED ? COFF_UNINITIALIZED | COFF_READ | COFF_WRITE : COFF_INITIALIZED | COFF_READ | COFF_WRITE;
 		int32_t align = function ? 16 : one.align > 0 ? one.align : 1;
 		int32_t section = coff_add_section ( out, name, flags | ( comdat ? COFF_LINK_COMDAT : 0u ), align );
@@ -206,7 +206,7 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 				made.offset = static_cast < uint32_t > ( moved.offset );
 				made.symbol = symbol_of ( moved.symbol );
-				made.kind = COFF_AMD64_REL32;
+				made.kind = moved.kind == ENCODE_SECTION_RELATIVE ? COFF_AMD64_SECREL : COFF_AMD64_REL32;
 				out.sections [ section_of [ s ] - 1 ].relocations.push ( made );
 
 			}

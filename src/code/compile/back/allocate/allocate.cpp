@@ -143,6 +143,18 @@ void code::allocate_access_of ( const machine_instruction& one, allocate_access&
 
 			break;
 
+		case machine_op::GS_LOAD:
+
+			target ( one.a, false );
+
+			break;
+
+		case machine_op::ADD_SECREL:
+
+			target ( one.a, true );
+
+			break;
+
 		case machine_op::NEG:
 		case machine_op::NOT:
 

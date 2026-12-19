@@ -2,7 +2,14 @@
 #include "code/compile/front/translate/translate.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/strings/paths/paths.h"
 #include "os/threading/threads/threads.h"
+#include "os/files/folders/folders.h"
+#include "os/process/library/library.h"
+#include "tests/compile_link_tests/compile_link_tests.h"
+#include "code/compile/link/linker/linker.h"
+#include "code/compile/link/objects/objects.h"
+#include "os/process/spawn/spawn.h"
 
 bool tests::conform_refused ( const char* letters, const char* message, int32_t line, int32_t column, check& report ) {
 
@@ -785,6 +792,114 @@ void tests::class_conv_functions_convert_objects ( check& report ) {
 
 }
 
+bool tests::conform_dll ( const char* letters, conform_library& out, check& report ) {
+
+	if ( !link_windows ( report ) )
+		return false;
+
+	stock::list < code::coff_object > objects;
+
+	if ( !link_compile ( letters, "unit.cpp", objects.emplace ( ), report ) )
+		return false;
+
+	code::link_options options;
+	code::problems problems;
+	stock::list < uint8_t > image;
+
+	options.output = stock::text ( "conform.dll" );
+	options.entry = stock::text ( "conform_entry" );
+
+	if ( !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+		return false;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-conform", out.root ) == os::file_error::NONE, "a temporary folder" ) )
+		return false;
+
+	stock::text path = stock::path_join ( out.root, "conform.dll" );
+
+	if ( !report.expect ( link_write ( path, image ), "the DLL is written" ) )
+		return false;
+
+	out.library = os::library_open ( path.get ( ) );
+
+	return report.expect ( out.library != nullptr, "the system loads the DLL" );
+
+}
+
+bool tests::conform_program ( const char* letters, int32_t& exit_code, check& report ) {
+
+	if ( !link_windows ( report ) )
+		return false;
+
+	stock::list < code::coff_object > objects;
+
+	if ( !link_compile ( letters, "main.cpp", objects.emplace ( ), report ) )
+		return false;
+
+	code::objects_start ( objects.emplace ( ) );
+
+	code::link_options options;
+	code::problems problems;
+	stock::list < uint8_t > image;
+	code::link_known_import exit;
+
+	exit.dll = stock::text ( OBJECTS_EXIT_DLL );
+	exit.name = stock::text ( OBJECTS_EXIT_NAME );
+	options.kind = code::link_kind::EXECUTABLE;
+	options.entry = stock::text ( OBJECTS_START_SYMBOL );
+	options.output = stock::text ( "conform.exe" );
+	options.known.push ( exit );
+	exit.name = stock::text ( "CreateThread" );
+	options.known.push ( exit );
+	exit.name = stock::text ( "WaitForSingleObject" );
+	options.known.push ( exit );
+
+	if ( !report.expect ( code::link_image ( objects, options, image, problems ), link_problems_text ( problems ).get ( ) ) )
+		return false;
+
+	stock::text root;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-conform", root ) == os::file_error::NONE, "a temporary folder" ) )
+		return false;
+
+	stock::text path = stock::path_join ( root, "conform.exe" );
+	bool ran = false;
+
+	if ( report.expect ( link_write ( path, image ), "the program is written" ) ) {
+
+		os::process child;
+		os::spawn_settings settings;
+
+		settings.program = path;
+		ran = report.expect ( child.start ( settings ) && child.wait ( 30000000000ll ), "the program runs and ends" );
+		exit_code = ran ? child.exit_code ( ) : -1;
+
+	}
+
+	os::folder_remove_tree ( root );
+
+	return ran;
+
+}
+
+void tests::conform_dll_release ( conform_library& one ) {
+
+	if ( one.library )
+		os::library_close ( one.library );
+
+	if ( !one.root.empty ( ) )
+		os::folder_remove_tree ( one.root );
+
+	one.library = nullptr;
+
+}
+
+void* tests::conform_dll_find ( const conform_library& one, const char* name ) {
+
+	return one.library ? os::library_find ( one.library, name ) : nullptr;
+
+}
+
 void tests::conform_race_entry ( void* given ) {
 
 	conform_race* race = static_cast < conform_race* > ( given );
@@ -1248,6 +1363,51 @@ void tests::temp_template_template_parameters ( check& report ) {
 
 }
 
+void tests::basic_thread_local_has_one_copy_per_thread ( check& report ) {
+
+	const char* letters =
+		"thread_local int counter = 5;\n"
+		"thread_local int table [ 4 ] = { 1, 2, 3, 4 };\n"
+		"struct point { int x; int y; };\n"
+		"static thread_local point spot = { 7, 8 };\n"
+		"struct holder { static thread_local int shared; };\n"
+		"thread_local int holder::shared = 30;\n"
+		"extern \"C\" void* CreateThread ( void* security, unsigned long long stack, unsigned long ( *start ) ( void* ), void* parameter, unsigned flags, unsigned* id );\n"
+		"extern \"C\" unsigned WaitForSingleObject ( void* handle, unsigned milliseconds );\n"
+		"int bump ( int k ) { counter += k; holder::shared += 1; return counter * 100 + holder::shared; }\n"
+		"int local_count ( int k ) { thread_local int calls = 0; calls += 1; return calls * 100 + table [ k ] + spot.x; }\n"
+		"int other = 0;\n"
+		"unsigned long worker ( void* given ) { other = bump ( 3 ) * 1000 + local_count ( 1 ); return 0; }\n"
+		"int main ( ) { bump ( 1 ); local_count ( 0 ); int first = bump ( 2 ); int second = local_count ( 1 ); void* thread = CreateThread ( nullptr, 0, worker, nullptr, 0, nullptr ); WaitForSingleObject ( thread, 0xFFFFFFFFu ); int third = bump ( 0 ); return ( first == 832 ) + ( second == 209 ) * 2 + ( other == 831109 ) * 4 + ( third == 833 ) * 8; }\n";
+	int32_t exit_code = -1;
+
+	if ( conform_program ( letters, exit_code, report ) ) {
+
+		report.expect ( ( exit_code & 1 ) != 0, "[basic.stc.thread] a thread_local keeps its value between calls on one thread, static members too" );
+		report.expect ( ( exit_code & 2 ) != 0, "a thread_local local starts once per thread, and arrays and classes set by constants start with their values" );
+		report.expect ( ( exit_code & 4 ) != 0, "another thread starts from the initial values" );
+		report.expect ( ( exit_code & 8 ) != 0, "and leaves the first thread's copies alone" );
+
+	}
+
+	if ( link_windows ( report ) ) {
+
+		stock::list < code::coff_object > objects;
+		code::link_options options;
+		code::problems problems;
+		stock::list < uint8_t > image;
+
+		options.output = stock::text ( "conform.dll" );
+
+		if ( link_compile ( "thread_local int counter = 5;\nextern \"C\" __declspec ( dllexport ) int bump ( int k ) { return counter += k; }\n", "unit.cpp", objects.emplace ( ), report ) )
+			report.expect ( !code::link_image ( objects, options, image, problems ) && link_problems_text ( problems ).find ( "thread_local variables are not supported in a DLL yet" ) >= 0, "a DLL with thread_local variables is refused, since the system does not start them in a DLL loaded at run time" );
+
+	}
+
+	conform_refused ( "int seed ( ) { return 3; }\nint f ( ) { thread_local int x = seed ( ); return x; }\n", "a thread_local set at run time is not supported yet", 2, 30, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1277,5 +1437,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_compare_defaulted_and_rewritten", class_compare_defaulted_and_rewritten );
 	into.add ( "temp_concepts_constrain_templates", temp_concepts_constrain_templates );
 	into.add ( "temp_template_template_parameters", temp_template_template_parameters );
+	into.add ( "basic_thread_local_has_one_copy_per_thread", basic_thread_local_has_one_copy_per_thread );
 
 }

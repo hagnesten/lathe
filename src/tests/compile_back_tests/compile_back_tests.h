@@ -44,6 +44,8 @@ namespace tests {
 
 	code::machine_operand back_index ( int32_t base, int32_t index, uint8_t scale, int64_t displacement, uint8_t size );
 
+	code::machine_operand back_symbol_immediate ( int32_t symbol );
+
 	bool back_build ( const char* letters, back_program& out, check& report );
 
 	void back_release ( back_program& program );

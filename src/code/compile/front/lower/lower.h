@@ -18,6 +18,8 @@ namespace code {
 
 	int32_t lower_symbol ( translation& t, int32_t symbol );
 
+	int32_t lower_thread_address ( translation& t, int32_t symbol, int32_t index_symbol );
+
 	int32_t lower_slot ( translation& t, int64_t size, int32_t align );
 
 	int32_t lower_load ( translation& t, ir_type type, int32_t address );

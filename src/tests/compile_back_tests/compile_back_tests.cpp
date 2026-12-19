@@ -47,6 +47,16 @@ code::machine_operand tests::back_index ( int32_t base, int32_t index, uint8_t s
 
 }
 
+code::machine_operand tests::back_symbol_immediate ( int32_t symbol ) {
+
+	code::machine_operand made = code::machine_immediate ( 0, 4 );
+
+	made.symbol = symbol;
+
+	return made;
+
+}
+
 void tests::encode_matches_the_intel_encodings ( check& report ) {
 
 	using ops = code::machine_op;
@@ -128,6 +138,10 @@ void tests::encode_matches_the_intel_encodings ( check& report ) {
 		{ back_make ( ops::XCHG, 8, reg ( MACHINE_RAX, 8 ), memory ( MACHINE_RCX, 0, 8 ) ), "48 87 01" },
 		{ back_make ( ops::XCHG, 2, reg ( MACHINE_RDX, 2 ), memory ( MACHINE_RBX, 0, 2 ) ), "66 87 13" },
 		{ back_make ( ops::PAUSE, 8, none, none ), "f3 90" },
+		{ back_make ( ops::GS_LOAD, 8, reg ( MACHINE_RAX, 8 ), code::machine_immediate ( 0x58, 4 ) ), "65 48 8b 04 25 58 00 00 00" },
+		{ back_make ( ops::GS_LOAD, 8, reg ( MACHINE_R9, 8 ), code::machine_immediate ( 0x58, 4 ) ), "65 4c 8b 0c 25 58 00 00 00" },
+		{ back_make ( ops::ADD_SECREL, 8, reg ( MACHINE_RCX, 8 ), back_symbol_immediate ( 3 ) ), "48 81 c1 00 00 00 00" },
+		{ back_make ( ops::ADD_SECREL, 8, reg ( MACHINE_R10, 8 ), back_symbol_immediate ( 3 ) ), "49 81 c2 00 00 00 00" },
 		{ back_make ( ops::MFENCE, 8, none, none ), "0f ae f0" }
 	};
 

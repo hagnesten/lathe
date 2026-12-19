@@ -14,7 +14,22 @@ namespace tests {
 
 	};
 
+	struct conform_library {
+
+		void* library = nullptr;
+		stock::text root;
+
+	};
+
 	void conform_race_entry ( void* given );
+
+	bool conform_dll ( const char* letters, conform_library& out, check& report );
+
+	void conform_dll_release ( conform_library& one );
+
+	bool conform_program ( const char* letters, int32_t& exit_code, check& report );
+
+	void* conform_dll_find ( const conform_library& one, const char* name );
 
 	bool conform_refused ( const char* letters, const char* message, int32_t line, int32_t column, check& report );
 
@@ -73,6 +88,8 @@ namespace tests {
 	void temp_concepts_constrain_templates ( check& report );
 
 	void temp_template_template_parameters ( check& report );
+
+	void basic_thread_local_has_one_copy_per_thread ( check& report );
 
 	void conformance_tests ( suite& into );
 

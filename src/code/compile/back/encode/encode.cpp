@@ -708,6 +708,46 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 
 			return true;
 
+		case machine_op::GS_LOAD: {
+
+			if ( a.kind != machine_kind::REGISTER || machine_is_float_register ( a.reg ) || b.kind != machine_kind::IMMEDIATE )
+				return false;
+
+			int32_t number = encode_number ( a.reg );
+
+			encode_byte ( out, 0x65 );
+			encode_byte ( out, static_cast < uint8_t > ( 0x48 | ( number >= 8 ? 0x04 : 0x00 ) ) );
+			encode_byte ( out, 0x8B );
+			encode_byte ( out, static_cast < uint8_t > ( ( ( number & 7 ) << 3 ) | 0x04 ) );
+			encode_byte ( out, 0x25 );
+			encode_value ( out, b.value, 4 );
+
+			return true;
+
+		}
+
+		case machine_op::ADD_SECREL: {
+
+			if ( a.kind != machine_kind::REGISTER || machine_is_float_register ( a.reg ) || b.symbol < 0 )
+				return false;
+
+			int32_t number = encode_number ( a.reg );
+			encode_fixup fixup;
+
+			encode_byte ( out, static_cast < uint8_t > ( 0x48 | ( number >= 8 ? 0x01 : 0x00 ) ) );
+			encode_byte ( out, 0x81 );
+			encode_byte ( out, static_cast < uint8_t > ( 0xC0 | ( number & 7 ) ) );
+			fixup.offset = out.bytes.count ( );
+			fixup.symbol = b.symbol;
+			fixup.addend = 0;
+			fixup.kind = ENCODE_SECTION_RELATIVE;
+			out.fixups.push ( fixup );
+			encode_value ( out, 0, 4 );
+
+			return true;
+
+		}
+
 		default:
 
 			return false;

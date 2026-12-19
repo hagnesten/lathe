@@ -97,6 +97,7 @@ namespace code {
 		ATOMIC_ADD,
 		PAUSE,
 		FENCE,
+		THREAD_ADDRESS,
 		COUNT
 
 	};
@@ -106,7 +107,8 @@ namespace code {
 		FUNCTION,
 		DATA,
 		READ_ONLY,
-		ZEROED
+		ZEROED,
+		THREAD
 
 	};
 
@@ -160,6 +162,7 @@ namespace code {
 
 		stock::text name;
 		stock::text shown;
+		stock::text section;
 		ir_symbol_kind kind = ir_symbol_kind::FUNCTION;
 		bool defined = false;
 		bool exported = false;

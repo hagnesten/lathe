@@ -167,8 +167,30 @@ void code::statics_one ( translation& t, const specifiers& given, declarator& na
 	}
 
 	bool plain = !cleanup_needed ( t, type ) && initialize_constructors ( t, type ) < 0;
+	bool constant = plain && !read_mark ( t, "(" ) && ( has_initializer || !initialize_needs_code ( t, type ) ) && statics_constant ( t, symbol, type, named.place );
 
-	if ( plain && !read_mark ( t, "(" ) && ( has_initializer || !initialize_needs_code ( t, type ) ) && statics_constant ( t, symbol, type, named.place ) )
+	if ( given.is_thread_local ) {
+
+		if ( constant ) {
+
+			statics_make_thread ( t, symbol );
+
+			return;
+
+		}
+
+		read_problem ( t, named.place, "a thread_local set at run time is not supported yet; give it a constant value" );
+
+		if ( read_mark ( t, "=" ) )
+			t.at = read_element_end ( t, t.at, false );
+		else if ( read_mark ( t, "(" ) || read_mark ( t, "{" ) )
+			read_skip_balanced ( t );
+
+		return;
+
+	}
+
+	if ( constant )
 		return;
 
 	stock::writer again;
@@ -246,6 +268,85 @@ void code::statics_guarded ( translation& t, int32_t variable_index, int32_t sym
 	lower_store ( t, lower_symbol ( t, guard_symbol ), lower_constant ( t, ir_type::I32, STATICS_DONE ) );
 	lower_jump ( t, done );
 	lower_enter ( t, done );
+
+}
+
+int32_t code::statics_support_symbol ( translation& t, const char* name, ir_symbol_kind kind, const char* section, int64_t size, int32_t align ) {
+
+	int32_t symbol = ir_symbol_find ( t.module, name, stock::length ( name ) );
+
+	if ( symbol >= 0 )
+		return symbol;
+
+	symbol = ir_symbol_add ( t.module, name, stock::length ( name ), kind );
+
+	ir_symbol& made = t.module.symbols [ symbol ];
+
+	made.kind = kind;
+	made.defined = true;
+	made.shared = true;
+	made.firm = true;
+	made.size = size;
+	made.align = align;
+	made.bytes.fill ( static_cast < int32_t > ( size ), 0 );
+
+	if ( section )
+		made.section = stock::text ( section );
+
+	return symbol;
+
+}
+
+int32_t code::statics_thread_support ( translation& t ) {
+
+	int32_t index = statics_support_symbol ( t, STATICS_TLS_INDEX, ir_symbol_kind::DATA, nullptr, 4, 4 );
+	int32_t start = statics_support_symbol ( t, STATICS_TLS_START, ir_symbol_kind::THREAD, ".tls", 1, 1 );
+	int32_t end = statics_support_symbol ( t, STATICS_TLS_END, ir_symbol_kind::THREAD, ".tls$ZZZ", 1, 1 );
+	int32_t callbacks = statics_support_symbol ( t, STATICS_TLS_CALLBACKS, ir_symbol_kind::READ_ONLY, nullptr, 8, 8 );
+	int32_t directory = ir_symbol_find ( t.module, STATICS_TLS_USED, stock::length ( STATICS_TLS_USED ) );
+
+	if ( directory < 0 ) {
+
+		directory = statics_support_symbol ( t, STATICS_TLS_USED, ir_symbol_kind::READ_ONLY, nullptr, STATICS_TLS_DIRECTORY_SIZE, 8 );
+		t.module.symbols [ directory ].bytes [ STATICS_TLS_ALIGNMENT_BYTE ] = STATICS_TLS_ALIGN_16;
+
+		const int32_t targets [ 4 ] = { start, end, index, callbacks };
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+
+			ir_relocation moved;
+
+			moved.offset = i * 8;
+			moved.symbol = targets [ i ];
+			t.module.symbols [ directory ].relocations.push ( moved );
+
+		}
+
+	}
+
+	return index;
+
+}
+
+void code::statics_make_thread ( translation& t, int32_t symbol ) {
+
+	ir_symbol& one = t.module.symbols [ symbol ];
+	int64_t size = one.size > 0 ? one.size : 1;
+
+	one.kind = ir_symbol_kind::THREAD;
+
+	if ( one.bytes.count ( ) < size ) {
+
+		int32_t kept = one.bytes.count ( );
+
+		one.bytes.resize ( static_cast < int32_t > ( size ) );
+
+		for ( int32_t i = kept; i < size; i++ )
+			one.bytes [ i ] = 0;
+
+	}
+
+	statics_thread_support ( t );
 
 }
 

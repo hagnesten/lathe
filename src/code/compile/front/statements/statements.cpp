@@ -1028,7 +1028,7 @@ void code::statements_declaration ( translation& t ) {
 
 	}
 
-	if ( given.is_static && given.type != 0 && !given.is_typedef ) {
+	if ( ( given.is_static || given.is_thread_local ) && given.type != 0 && !given.is_typedef ) {
 
 		statics_local ( t, given );
 

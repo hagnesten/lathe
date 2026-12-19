@@ -14,6 +14,7 @@
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/statics/statics.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -2210,6 +2211,15 @@ code::operand code::expressions_variable ( translation& t, int32_t index, int32_
 		made.kind = operand_kind::ADDRESS;
 		made.lvalue = true;
 		made.type = one.type;
+
+		if ( one.symbol >= 0 && t.module.symbols [ one.symbol ].kind == ir_symbol_kind::THREAD ) {
+
+			made.value = lower_thread_address ( t, one.symbol, statics_thread_support ( t ) );
+
+			return made;
+
+		}
+
 		made.global = one.symbol;
 		made.value = lower_symbol ( t, one.symbol );
 

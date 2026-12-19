@@ -6,6 +6,14 @@
 #define STATICS_UNSTARTED 0
 #define STATICS_STARTING 1
 #define STATICS_DONE 2
+#define STATICS_TLS_INDEX "_tls_index"
+#define STATICS_TLS_START "_tls_start"
+#define STATICS_TLS_END "_tls_end"
+#define STATICS_TLS_USED "_tls_used"
+#define STATICS_TLS_CALLBACKS "__lathe_tls_callbacks"
+#define STATICS_TLS_DIRECTORY_SIZE 40
+#define STATICS_TLS_ALIGNMENT_BYTE 38
+#define STATICS_TLS_ALIGN_16 0x50
 
 namespace code {
 
@@ -26,5 +34,11 @@ namespace code {
 	void statics_emit_destroyer ( translation& t, int32_t function_index );
 
 	int32_t statics_nothing ( translation& t );
+
+	void statics_make_thread ( translation& t, int32_t symbol );
+
+	int32_t statics_thread_support ( translation& t );
+
+	int32_t statics_support_symbol ( translation& t, const char* name, ir_symbol_kind kind, const char* section, int64_t size, int32_t align );
 
 }

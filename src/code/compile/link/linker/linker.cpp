@@ -897,6 +897,17 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 	if ( s.errors > 0 || !layout_run ( s ) )
 		return false;
 
+	if ( s.options.kind == link_kind::DLL && s.directories [ LINK_DIRECTORY_TLS * 2 ] != 0 ) {
+
+		stock::writer said;
+
+		said.add ( "thread_local variables are not supported in a DLL yet: the system does not start them with their values in a DLL loaded at run time; keep them in the program" );
+		link_problem ( s, said );
+
+		return false;
+
+	}
+
 	image_write ( s, out );
 
 	return s.errors == 0;

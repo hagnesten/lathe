@@ -17,6 +17,17 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 
 	for ( int32_t s = 0; s < symbols; s++ ) {
 
+		if ( module.symbols [ s ].kind != ir_symbol_kind::THREAD )
+			continue;
+
+		why.add ( "thread_local variables need a linked image; " ).add ( module.symbols [ s ].name ).add ( " is one" );
+
+		return false;
+
+	}
+
+	for ( int32_t s = 0; s < symbols; s++ ) {
+
 		const ir_symbol& one = module.symbols [ s ];
 
 		if ( one.defined )

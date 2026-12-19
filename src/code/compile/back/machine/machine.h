@@ -47,6 +47,8 @@
 #define MACHINE_CC_GE 13
 #define MACHINE_CC_LE 14
 #define MACHINE_CC_G 15
+#define MACHINE_OP_COUNT 67
+#define MACHINE_THREAD_BLOCKS 0x58
 
 namespace code {
 
@@ -125,7 +127,9 @@ namespace code {
 		XADD,
 		XCHG,
 		PAUSE,
-		MFENCE
+		MFENCE,
+		GS_LOAD,
+		ADD_SECREL
 
 	};
 
