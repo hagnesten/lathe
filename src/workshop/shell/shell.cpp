@@ -2,6 +2,8 @@
 #include "animation/reaching/reaching.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/animation/animation.h"
+#include "workshop/views/profiler/profiler.h"
+#include "tools/profiler/marks/marks.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/game/game.h"
 #include "workshop/views/scene/scene.h"
@@ -66,6 +68,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.brush = &made.brush;
 	at.weights = &made.weights;
 	at.animation = &made.animation;
+	at.profiling = &made.profiling;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.code_file = &made.code_wanted;
@@ -97,6 +100,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 
 void workshop::shell_frame ( shell& made, float width, float height, const gui::pointer_state& pointer ) {
 
+	tools::mark_scope shelling ( "shell", tools::mark_group::EDITOR );
 	gui::context& ui = made.ui;
 
 	ui.icons = made.icons;
@@ -613,6 +617,8 @@ void workshop::shell_tabs_fit ( shell& made, int32_t group, int32_t strip, const
 
 void workshop::shell_view ( shell& made, int32_t view ) {
 
+	tools::mark_scope viewing ( dock_view_title ( view ), tools::mark_group::EDITOR );
+
 	if ( view == static_cast < int32_t > ( dock_view::HIERARCHY ) )
 		views_hierarchy ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::SCENE ) )
@@ -647,6 +653,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_animation ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::TABLE ) )
 		views_table ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::PROFILER ) )
+		views_profiler ( made );
 
 }
 
@@ -1024,7 +1032,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 
@@ -1082,6 +1090,7 @@ void workshop::shell_workspaces ( shell& made ) {
 		made.workspace_names.clear ( );
 		made.workspace_names.push ( stock::text ( "2D" ) );
 		made.workspace_names.push ( stock::text ( "Code" ) );
+		made.workspace_names.push ( stock::text ( "Profile" ) );
 		made.workspace_read_at = ui.frame;
 
 		if ( made.at && !made.at->workspaces.empty ( ) && os::folder_list ( made.at->workspaces, found ) == os::file_error::NONE ) {
@@ -1113,7 +1122,7 @@ void workshop::shell_workspaces ( shell& made ) {
 
 void workshop::shell_menu_names ( const shell& made, stock::list < stock::text >& out ) {
 
-	const char* order [ 8 ] = { "File", "Edit", "Entity", "Component", "Play", "Game", "Git", "Window" };
+	const char* order [ 9 ] = { "File", "Edit", "Entity", "Component", "Play", "Game", "Git", "Profile", "Window" };
 	stock::list < stock::text > found;
 
 	out.clear ( );
@@ -1151,7 +1160,9 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
 		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
 		{ "game_ship", gui::glyph::SHIP }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
-		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS },
+		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS }, { "scene_stats", gui::glyph::LIST },
+		{ "profiler_record", gui::glyph::RECORD }, { "profiler_pause", gui::glyph::PAUSE }, { "profiler_clear", gui::glyph::REMOVE }, { "profiler_save", gui::glyph::SAVE },
+		{ "profiler_open", gui::glyph::FOLDER }, { "profiler_pick", gui::glyph::CHART }, { "profiler_view", gui::glyph::ZOOM }, { "profiler_report", gui::glyph::TEXT_FILE },
 		{ "content_list", gui::glyph::LIST }, { "content_show", gui::glyph::CONTENT },
 		{ "scene_open", gui::glyph::SCENE }, { "workspace_use", gui::glyph::LIST }, { "workspace_save", gui::glyph::SAVE }, { "zoom_in", gui::glyph::ZOOM },
 		{ "zoom_out", gui::glyph::ZOOM_OUT }, { "zoom_reset", gui::glyph::SEARCH }, { "window_minimize", gui::glyph::MINIMIZE }, { "window_maximize", gui::glyph::MAXIMIZE },
@@ -2093,6 +2104,27 @@ void workshop::shell_play_ticks ( shell& made, int32_t ticks ) {
 		}
 
 	}
+
+}
+
+bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame ) {
+
+	bool was = made.profiling.capture.recording;
+
+	profiling_keep ( made.profiling, made.stats_shown || made.profiling.overlay_scene );
+
+	if ( !was || !made.profiling.capture.recording )
+		return false;
+
+	tools::profile_counts counts;
+	const world::world* in = shell_world ( made );
+
+	counts.draws = draws;
+	counts.triangles = triangles;
+	counts.gpu_frame = gpu_frame;
+	counts.entities = in ? world::world_count ( *in ) : 0;
+
+	return profiling_frame ( made.profiling, counts );
 
 }
 

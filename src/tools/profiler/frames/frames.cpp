@@ -253,7 +253,7 @@ bool tools::capture_frame ( profile_capture& into, const profile_counts& counts 
 	while ( os::clock_now ( ) <= end )
 		stock::cpu_rest ( );
 
-	mark_scope collecting ( "profiler", mark_group::EDITOR );
+	mark_scope collecting ( "profiler collecting", mark_group::EDITOR );
 	int64_t start = into.frame_start;
 	profile_frame& frame = capture_push ( into );
 

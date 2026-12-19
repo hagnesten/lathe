@@ -20,7 +20,7 @@ void workshop::pacing_register ( action_registry& registry ) {
 	made.arguments.push ( shown );
 	made.name = stock::text ( "game_stats" );
 	made.title = stock::text ( "Show stats" );
-	made.description = stock::text ( "Shows frames a second, the time a frame takes, the slowest frame lately and the entities in the world over the Game view." );
+	made.description = stock::text ( "Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities and costliest systems over the Game view." );
 	made.menu = stock::text ( "Play/Show stats" );
 	made.keywords = stock::text ( "fps frames per second frame time performance counter stats overlay" );
 	made.run = pacing_stats;
@@ -113,35 +113,6 @@ stock::text workshop::pacing_rate_name ( int32_t fps ) {
 		return stock::text ( "unlimited" );
 
 	return stock::text ( stock::writer ( ).number ( fps ).get ( ) );
-
-}
-
-void workshop::pacing_count ( frame_stats& stats, double now, double frame_seconds ) {
-
-	if ( stats.window_start < 0.0 ) {
-
-		stats.window_start = now;
-
-		return;
-
-	}
-
-	stats.frames++;
-	stats.spent += frame_seconds;
-	stats.longest = stock::max ( stats.longest, frame_seconds );
-
-	double passed = now - stats.window_start;
-
-	if ( passed < PACING_WINDOW )
-		return;
-
-	stats.fps = static_cast < float > ( static_cast < double > ( stats.frames ) / passed );
-	stats.ms = static_cast < float > ( stats.spent / static_cast < double > ( stats.frames ) * 1000.0 );
-	stats.worst_ms = static_cast < float > ( stats.longest * 1000.0 );
-	stats.window_start = now;
-	stats.frames = 0;
-	stats.spent = 0.0;
-	stats.longest = 0.0;
 
 }
 

@@ -91,6 +91,8 @@
 #include "tests/profiler_tests/profiler_tests.h"
 #include "tests/profiler_files_tests/profiler_files_tests.h"
 #include "tests/profiler_gpu_tests/profiler_gpu_tests.h"
+#include "tests/profiler_overlay_tests/profiler_overlay_tests.h"
+#include "tests/profiler_view_tests/profiler_view_tests.h"
 #include "tests/project_tests/project_tests.h"
 #include "tests/psd_tests/psd_tests.h"
 #include "tests/querying_tests/querying_tests.h"
@@ -238,6 +240,8 @@ void tests::areas_add ( suite& into ) {
 	profiler_tests ( into );
 	profiler_files_tests ( into );
 	profiler_gpu_tests ( into );
+	profiler_overlay_tests ( into );
+	profiler_view_tests ( into );
 	project_tests ( into );
 	psd_tests ( into );
 	querying_tests ( into );

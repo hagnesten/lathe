@@ -10,6 +10,7 @@
 #include "workshop/views/bones/bones.h"
 #include "workshop/views/weights/weights.h"
 #include "workshop/keyframes/keyframes.h"
+#include "workshop/overlaying/overlaying.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
 #include "gui/widgets/viewport/viewport.h"
@@ -479,6 +480,9 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 	views_palette_draw ( made, *in, paint, x, y, width, height );
 	views_weights_draw ( made, *in, paint, x, y, width, height );
+
+	if ( made.profiling.overlay_scene )
+		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
 
 }
 

@@ -5,7 +5,7 @@
 #include "gui/widgets/selectable/selectable.h"
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/floating/floating.h"
-#include "fonts/text/layout/layout.h"
+#include "workshop/overlaying/overlaying.h"
 #include "world/world/world.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -109,77 +109,8 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, static_cast < double > ( made.play.ticks ) / 60.0 );
 
 	if ( made.stats_shown )
-		views_game_stats ( made, *in, paint, fit_x + fit_width - GAME_STATS_MARGIN, fit_y + GAME_STATS_MARGIN );
+		overlaying_draw ( made, paint, fit_x + fit_width - OVERLAYING_MARGIN, fit_y + OVERLAYING_MARGIN );
 
 	graphics::canvas_clip_pop ( paint );
-
-}
-
-void workshop::views_game_stats_lines ( const shell& made, int32_t entities, stock::list < stock::text >& out ) {
-
-	stock::writer fps;
-	stock::writer ms;
-	stock::writer count;
-	stock::writer ticks;
-
-	out.clear ( );
-
-	if ( made.stats.fps > 0.0f )
-		fps.number ( static_cast < int64_t > ( stock::round ( made.stats.fps ) ) ).add ( " fps" );
-	else
-		fps.add ( "measuring fps" );
-
-	if ( made.frame_cap > 0 )
-		fps.add ( "  (cap " ).number ( made.frame_cap ).letter ( ')' );
-
-	ms.fixed ( made.stats.ms, 1 ).add ( " ms a frame, slowest " ).fixed ( made.stats.worst_ms, 1 ).add ( " ms" );
-	count.number ( entities ).add ( entities == 1 ? " entity" : " entities" );
-	ticks.add ( made.play.playing ? made.play.paused ? "paused at tick " : "tick " : "stopped, tick " ).number ( made.play.ticks ).add ( ", 60 a second" );
-	out.push ( stock::text ( fps.get ( ) ) );
-	out.push ( stock::text ( ms.get ( ) ) );
-	out.push ( stock::text ( count.get ( ) ) );
-	out.push ( stock::text ( ticks.get ( ) ) );
-
-}
-
-void workshop::views_game_stats ( const shell& made, const world::world& in, graphics::canvas& paint, float right, float y ) {
-
-	if ( !made.font )
-		return;
-
-	stock::list < stock::text > lines;
-	stock::list < fonts::text_layout > laid;
-	fonts::text_style style;
-	float widest = 0.0f;
-	float line = 0.0f;
-	const float shade [ 4 ] = { 0.09f, 0.1f, 0.13f, 0.88f };
-	const float edge [ 4 ] = { 1.0f, 1.0f, 1.0f, 0.14f };
-	const float bright [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
-	const float soft [ 4 ] = { 0.78f, 0.8f, 0.84f, 1.0f };
-
-	style.size = made.look.text;
-	views_game_stats_lines ( made, world::world_count ( in ), lines );
-
-	for ( const stock::text& one : lines ) {
-
-		fonts::text_layout made_line;
-
-		fonts::layout_text ( *made.font, one.get ( ), one.size ( ), style, made_line );
-		widest = stock::max ( widest, made_line.width );
-		line = stock::max ( line, made_line.line_height );
-		laid.push ( made_line );
-
-	}
-
-	float pad = made.look.space;
-	float box_w = stock::ceil ( widest ) + pad * 2.0f;
-	float box_h = line * static_cast < float > ( laid.count ( ) ) + pad * 2.0f;
-	float x = stock::round ( right - box_w );
-
-	graphics::canvas_rounded ( paint, x, y, box_w, box_h, made.look.radius, shade );
-	graphics::canvas_frame ( paint, x, y, box_w, box_h, made.look.radius, 1.0f, edge );
-
-	for ( int32_t i = 0; i < laid.count ( ); i++ )
-		graphics::canvas_text ( paint, *made.font, made.ui.face, made.look.text, laid [ i ], x + pad, y + pad + line * static_cast < float > ( i ), i == 0 ? bright : soft );
 
 }

@@ -58,6 +58,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | Navigation: meshes baked in tiles from the scene's static solids, paths over them with areas and links, agents that walk them, grid paths and flow fields | Working, tested |
 | 2D bones and sprites skinned to them with up to four weights a point, drawn the same on every system; bone chains rigged from layered art; a weight brush; two-bone and CCD reaching; clips with linear, step and bezier keys, picture swaps and events, played and faded by an animator on the tick; an Animation view with a dopesheet, a curve view, scrubbing, preview and recording keys from the scene view | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
+| A profiler: markers on every thread for each system, pass, file load and editor step, graphics card pass times on Vulkan and the reference renderer, memory by tag, a ring of recent frames saved and opened as captures, a Profiler view with a frame chart, timeline and marker table, and stats over the Game and Scene views | Working, tested |
 
 ## Build
 
@@ -129,3 +130,4 @@ lathe --version
 - [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [docs/manual/navigation.md](docs/manual/navigation.md): navigation meshes, agents that walk them, areas and links.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
+- [docs/manual/profiler.md](docs/manual/profiler.md): the profiler, its markers, graphics card timings, captures and stats overlays.

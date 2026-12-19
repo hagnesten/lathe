@@ -1831,8 +1831,14 @@
     <Filter Include="src\tests\profiler_gpu_tests">
       <UniqueIdentifier>{F6D86FAF-3A86-192D-2F6E-15BE06374A83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\profiler_overlay_tests">
+      <UniqueIdentifier>{3A227AE3-23CF-7DD5-DE9C-73C9ED88A678}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\profiler_tests">
       <UniqueIdentifier>{C0705244-7204-6414-2B3C-CD8293EF6D65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\profiler_view_tests">
+      <UniqueIdentifier>{47E4D0F1-C0F3-CD0A-9E04-73E983300339}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\project_tests">
       <UniqueIdentifier>{19877A92-0CB3-808A-5F81-D9523CCEACB0}</UniqueIdentifier>
@@ -2110,6 +2116,9 @@
     <Filter Include="src\workshop\opening">
       <UniqueIdentifier>{7E1C8D3A-7B2D-2038-B578-1EF0D48CBCA0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\overlaying">
+      <UniqueIdentifier>{24D803C2-B73C-C249-3EB8-011382FF4030}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\pacing">
       <UniqueIdentifier>{8DDE3109-39C8-D062-BC63-F8F3A398A162}</UniqueIdentifier>
     </Filter>
@@ -2121,6 +2130,9 @@
     </Filter>
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\profiling">
+      <UniqueIdentifier>{1DD9B568-2281-E203-EEAF-458CDDE4A34B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
@@ -2226,6 +2238,9 @@
     </Filter>
     <Filter Include="src\workshop\views\picker">
       <UniqueIdentifier>{AB6C8407-BF41-34C9-E088-44D92EEC0C75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\profiler">
+      <UniqueIdentifier>{1FF262B3-C413-76CD-65A2-EF863D461B7E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\references">
       <UniqueIdentifier>{B36D0C5F-CF60-2CBA-55AA-606AEBB44A15}</UniqueIdentifier>
@@ -3804,8 +3819,14 @@
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp">
       <Filter>src\tests\profiler_gpu_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\profiler_overlay_tests\profiler_overlay_tests.cpp">
+      <Filter>src\tests\profiler_overlay_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp">
       <Filter>src\tests\profiler_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\profiler_view_tests\profiler_view_tests.cpp">
+      <Filter>src\tests\profiler_view_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\project_tests\project_tests.cpp">
       <Filter>src\tests\project_tests</Filter>
@@ -4071,6 +4092,9 @@
     <ClCompile Include="src\workshop\opening\opening.cpp">
       <Filter>src\workshop\opening</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\overlaying\overlaying.cpp">
+      <Filter>src\workshop\overlaying</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\pacing\pacing.cpp">
       <Filter>src\workshop\pacing</Filter>
     </ClCompile>
@@ -4082,6 +4106,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\profiling\profiling.cpp">
+      <Filter>src\workshop\profiling</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
@@ -4184,6 +4211,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\picker\picker.cpp">
       <Filter>src\workshop\views\picker</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\profiler\profiler.cpp">
+      <Filter>src\workshop\views\profiler</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\references\references.cpp">
       <Filter>src\workshop\views\references</Filter>
@@ -5864,8 +5894,14 @@
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h">
       <Filter>src\tests\profiler_gpu_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\profiler_overlay_tests\profiler_overlay_tests.h">
+      <Filter>src\tests\profiler_overlay_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\profiler_tests\profiler_tests.h">
       <Filter>src\tests\profiler_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\profiler_view_tests\profiler_view_tests.h">
+      <Filter>src\tests\profiler_view_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\project_tests\project_tests.h">
       <Filter>src\tests\project_tests</Filter>
@@ -6134,6 +6170,9 @@
     <ClInclude Include="src\workshop\opening\opening.h">
       <Filter>src\workshop\opening</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\overlaying\overlaying.h">
+      <Filter>src\workshop\overlaying</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\pacing\pacing.h">
       <Filter>src\workshop\pacing</Filter>
     </ClInclude>
@@ -6145,6 +6184,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\profiling\profiling.h">
+      <Filter>src\workshop\profiling</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
@@ -6247,6 +6289,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\picker\picker.h">
       <Filter>src\workshop\views\picker</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\profiler\profiler.h">
+      <Filter>src\workshop\views\profiler</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\references\references.h">
       <Filter>src\workshop\views\references</Filter>

@@ -33,6 +33,8 @@ namespace workshop {
 
 	struct animation_state;
 
+	struct profiling_state;
+
 	struct action_registry;
 
 	typedef bool ( *scene_opener ) ( void* given, const char* path, stock::text& why );
@@ -85,6 +87,7 @@ namespace workshop {
 		tile_brush* brush = nullptr;
 		weight_brush* weights = nullptr;
 		animation_state* animation = nullptr;
+		profiling_state* profiling = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
 		stock::list < stock::text >* code_file = nullptr;

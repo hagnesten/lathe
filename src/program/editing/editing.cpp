@@ -18,6 +18,8 @@
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
+#include "gpu/timing/timing.h"
+#include "tools/profiler/marks/marks.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
 #include "code/live/session/session.h"
@@ -101,7 +103,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( search )
 			made->hub_search = stock::text ( search );
 		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), 0 ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
@@ -240,7 +242,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else {
 
@@ -597,6 +599,25 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 		chosen = stock::text ( ".." );
 
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "project_set field=" ).add ( field ).add ( " value=" ).add ( workshop::actions_quoted ( chosen ) ).get ( ) ).get ( ) );
+
+}
+
+void program::editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::list < stock::text > picked;
+	stock::text folder = state.at.game ? state.opened.folder : stock::text ( );
+
+	if ( !shown || !os::dialog_supported ( ) ) {
+
+		made.console_wants = stock::text ( "profiler_open file=" );
+		workshop::shell_show ( made, workshop::dock_view::CONSOLE );
+
+		return;
+
+	}
+
+	if ( os::dialog_pick ( shown, "Open a profile capture", folder, "Profile captures", "*.profile", false, picked ) && !picked.empty ( ) )
+		workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "profiler_open file=" ).add ( workshop::actions_quoted ( picked [ 0 ] ) ).get ( ) ).get ( ) );
 
 }
 
@@ -965,6 +986,7 @@ bool program::editing_fill ( graphics::canvas& paint, gpu::commands list, void* 
 
 void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
+	tools::mark_scope painting ( "paint", tools::mark_group::EDITOR );
 	float factor = workshop::shell_scale ( made );
 	const float scale [ 6 ] = { factor, 0.0f, 0.0f, factor, 0.0f, 0.0f };
 
@@ -999,7 +1021,110 @@ void program::editing_carry ( doing_state& state, workshop::shell& made, float w
 
 }
 
-int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry ) {
+void program::editing_profile_frames ( workshop::shell& made, int32_t width, int32_t height, int32_t frames ) {
+
+	gpu::device_options options;
+	gui::pointer_state away;
+	stock::text why;
+	graphics::canvas paint;
+	gpu::texture_desc wanted;
+	const float* clear = gui::style_color ( made.look, gui::tone::BACKGROUND );
+	bool paused = made.play.paused;
+
+	options.overlays_off = true;
+
+	gpu::device on = gpu::device_open ( options, why );
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		options.backend = gpu::backend_kind::REFERENCE;
+		on = gpu::device_open ( options, why );
+
+	}
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	wanted.width = width;
+	wanted.height = height;
+	wanted.uses = GPU_TEXTURE_COLOR_TARGET;
+	wanted.name = "profiled frame";
+
+	gpu::texture target = gpu::texture_make ( on, wanted );
+
+	if ( target.value == 0 || !graphics::canvas_start ( paint, on, gpu::format::RGBA8_UNORM ) ) {
+
+		gpu::texture_destroy ( on, target );
+		gpu::device_close ( on );
+
+		return;
+
+	}
+
+	made.play.paused = false;
+	workshop::shell_act ( made, stock::writer ( ).add ( "profiler_record frames=" ).number ( frames ).get ( ) );
+
+	for ( int32_t i = 0; i < frames + 2; i++ ) {
+
+		uint64_t ended = 0;
+		int64_t draws = 0;
+		int64_t triangles = 0;
+
+		gpu::frame_counts ( on, ended, draws, triangles );
+		workshop::shell_profile_frame ( made, draws, triangles, ended );
+
+		if ( made.play.playing )
+			workshop::shell_play_ticks ( made, 1 );
+
+		gpu::frame_begin ( on );
+		workshop::profiling_gpu ( made.profiling, on );
+		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+
+		gpu::commands list = gpu::commands_begin ( on );
+		gpu::pass_desc pass;
+
+		graphics::canvas_begin ( paint, width, height );
+		editing_paint ( made, paint );
+		graphics::canvas_upload ( paint, list );
+		pass.colors [ 0 ].target = gpu::texture_view ( on, target );
+
+		for ( int32_t c = 0; c < 4; c++ )
+			pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
+
+		pass.color_count = 1;
+		pass.width = width;
+		pass.height = height;
+		pass.name = "editor";
+
+		if ( gpu::pass_begin ( list, pass ) ) {
+
+			graphics::canvas_draw ( paint, list );
+			gpu::pass_end ( list );
+
+		}
+
+		gpu::commands_submit ( on, list );
+		gpu::frame_end ( on );
+
+	}
+
+	workshop::shell_act ( made, "profiler_pause" );
+	made.play.paused = paused;
+	graphics::canvas_stop ( paint );
+	gpu::texture_destroy ( on, target );
+	gpu::device_close ( on );
+
+	int32_t count = tools::capture_count ( made.profiling.capture );
+
+	if ( count > 3 )
+		workshop::shell_act ( made, stock::writer ( ).add ( "profiler_pick frame=" ).natural ( tools::capture_at ( made.profiling.capture, count - 3 )->number ).get ( ) );
+
+	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
+
+}
+
+int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry, int32_t profile ) {
 
 	gpu::device_options options;
 	stock::text why;
@@ -1030,6 +1155,9 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 	}
 
 	editing_carry ( state, made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, carry );
+
+	if ( profile > 0 )
+		editing_profile_frames ( made, width, height, profile );
 
 	if ( made.audit ) {
 
@@ -1222,9 +1350,21 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	while ( !quit ) {
 
+		uint64_t counted_frame = 0;
+		int64_t counted_draws = 0;
+		int64_t counted_triangles = 0;
+
+		gpu::frame_counts ( on, counted_frame, counted_draws, counted_triangles );
+		workshop::shell_profile_frame ( made, counted_draws, counted_triangles, counted_frame );
+
 		for ( const feed_step& step : feed )
 			if ( step.frame == drawn && step.kind != FEEDING_GRAB )
 				feeding_push ( shown, step, feed_x, feed_y );
+
+		bool pumping = tools::marks_on ( );
+
+		if ( pumping )
+			tools::marks_begin ( "window events", tools::mark_group::EDITOR );
 
 		os::window_pump ( );
 
@@ -1340,8 +1480,20 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		if ( pumping )
+			tools::marks_end ( );
+
 		if ( quit )
 			break;
+
+		if ( made.profiling.browsing ) {
+
+			made.profiling.browsing = false;
+
+			if ( feed.empty ( ) )
+				editing_profile_browse ( state, made, shown );
+
+		}
 
 		if ( made.import_asked ) {
 
@@ -1447,9 +1599,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
-		workshop::pacing_count ( made.stats, static_cast < double > ( now ) / 1.0e9, static_cast < double > ( now - previous ) / 1.0e9 );
 		previous = now;
 		gpu::frame_begin ( on );
+		workshop::profiling_gpu ( made.profiling, on );
 
 		gpu::texture image = gpu::surface_acquire ( on, screen );
 
@@ -1520,6 +1672,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			pass.color_count = 1;
 			pass.width = width;
 			pass.height = height;
+			pass.name = "editor";
 
 			if ( gpu::pass_begin ( list, pass ) ) {
 
@@ -1532,12 +1685,28 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		bool presenting = tools::marks_on ( );
+
+		if ( presenting )
+			tools::marks_begin ( "present", tools::mark_group::EDITOR );
+
 		gpu::frame_end ( on );
+
+		if ( presenting )
+			tools::marks_end ( );
 
 		if ( made.frame_cap > 0 && feed.empty ( ) ) {
 
+			bool resting = tools::marks_on ( );
+
+			if ( resting )
+				tools::marks_begin ( "wait for the frame cap", tools::mark_group::WAIT );
+
 			paced = workshop::pacing_next ( paced, os::clock_now ( ), made.frame_cap );
 			os::clock_rest_until ( paced );
+
+			if ( resting )
+				tools::marks_end ( );
 
 		} else {
 

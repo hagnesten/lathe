@@ -551,7 +551,9 @@ SOURCES = \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
+	src/tests/profiler_overlay_tests/profiler_overlay_tests.cpp \
 	src/tests/profiler_tests/profiler_tests.cpp \
+	src/tests/profiler_view_tests/profiler_view_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
@@ -640,10 +642,12 @@ SOURCES = \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/naming/naming.cpp \
 	src/workshop/opening/opening.cpp \
+	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/picking/picking.cpp \
 	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
+	src/workshop/profiling/profiling.cpp \
 	src/workshop/project/project.cpp \
 	src/workshop/querying/querying.cpp \
 	src/workshop/ramping/ramping.cpp \
@@ -678,6 +682,7 @@ SOURCES = \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/picker/picker.cpp \
+	src/workshop/views/profiler/profiler.cpp \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/settings/settings.cpp \
@@ -1255,7 +1260,9 @@ HEADERS = \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
+	src/tests/profiler_overlay_tests/profiler_overlay_tests.h \
 	src/tests/profiler_tests/profiler_tests.h \
+	src/tests/profiler_view_tests/profiler_view_tests.h \
 	src/tests/project_tests/project_tests.h \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/querying_tests/querying_tests.h \
@@ -1345,10 +1352,12 @@ HEADERS = \
 	src/workshop/mcp/mcp.h \
 	src/workshop/naming/naming.h \
 	src/workshop/opening/opening.h \
+	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/picking/picking.h \
 	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \
+	src/workshop/profiling/profiling.h \
 	src/workshop/project/project.h \
 	src/workshop/querying/querying.h \
 	src/workshop/ramping/ramping.h \
@@ -1383,6 +1392,7 @@ HEADERS = \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/picker/picker.h \
+	src/workshop/views/profiler/profiler.h \
 	src/workshop/views/references/references.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/settings/settings.h \

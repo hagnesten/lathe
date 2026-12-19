@@ -3,16 +3,10 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/views/game/game.h"
+#include "workshop/overlaying/overlaying.h"
 #include "fonts/builtin/pixel/pixel.h"
 
 void tests::pacing_counts_frames_and_keeps_time ( check& report ) {
-
-	workshop::frame_stats stats;
-
-	for ( int32_t i = 0; i <= 30; i++ )
-		workshop::pacing_count ( stats, static_cast < double > ( i ) / 60.0, i == 20 ? 0.05 : 1.0 / 60.0 );
-
-	report.expect ( stats.fps > 59.0f && stats.fps < 61.0f && stats.ms > 16.0f && stats.worst_ms > 49.0f, "half a second of frames gives the rate, the mean time and the slowest frame" );
 
 	int64_t second = 1000000000ll;
 
@@ -52,14 +46,23 @@ void tests::pacing_game_view_sets_stats_and_rate ( check& report ) {
 	shell_click ( made, gui::node_kind::SELECTABLE, "Stats" );
 	report.expect ( !made.stats_shown, "and clicking again hides them" );
 
-	made.stats.fps = 59.6f;
-	made.stats.ms = 16.7f;
-	made.stats.worst_ms = 21.3f;
-
 	stock::list < stock::text > lines;
+	tools::profile_capture& capture = made.profiling.capture;
 
-	workshop::views_game_stats_lines ( made, 12, lines );
-	report.expect ( lines.count ( ) == GAME_STATS_LINES && lines [ 0 ] == "60 fps  (cap 144)" && lines [ 1 ] == "16.7 ms a frame, slowest 21.3 ms" && lines [ 2 ] == "12 entities", "the stats read the rate, the frame times and the entities" );
+	tools::capture_reset ( capture, 60 );
+
+	for ( int32_t i = 0; i < 30; i++ ) {
+
+		tools::profile_frame& frame = tools::capture_push ( capture );
+
+		frame.number = static_cast < uint64_t > ( i + 1 );
+		frame.length = i == 20 ? 21300000 : 16483000;
+		frame.counts.entities = 12;
+
+	}
+
+	workshop::overlaying_lines ( made, lines );
+	report.expect ( lines.count ( ) >= 5 && lines [ 0 ] == "60 fps  (cap 144)  (stopped)" && lines [ 1 ] == "16.6 ms a frame, slowest 21.3 ms" && lines [ 4 ].starts ( "12 entities" ), "the stats read the rate, the frame times and the entities from the profiler's frames" );
 
 }
 

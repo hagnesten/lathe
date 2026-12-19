@@ -3,7 +3,7 @@
 
 const char* workshop::dock_view_title ( int32_t view ) {
 
-	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table" };
+	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table", "Profiler" };
 
 	return view >= 0 && view < DOCK_VIEWS ? titles [ view ] : "";
 
@@ -11,7 +11,7 @@ const char* workshop::dock_view_title ( int32_t view ) {
 
 const char* workshop::dock_view_key ( int32_t view ) {
 
-	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table" };
+	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table", "profiler" };
 
 	return view >= 0 && view < DOCK_VIEWS ? keys [ view ] : "";
 
@@ -154,7 +154,37 @@ void workshop::dock_workspace_code ( dock_layout& layout ) {
 
 }
 
+void workshop::dock_workspace_profile ( dock_layout& layout ) {
+
+	int32_t side [ 1 ] = { static_cast < int32_t > ( dock_view::HIERARCHY ) };
+	int32_t middle [ 2 ] = { static_cast < int32_t > ( dock_view::GAME ), static_cast < int32_t > ( dock_view::SCENE ) };
+	int32_t below [ 2 ] = { static_cast < int32_t > ( dock_view::PROFILER ), static_cast < int32_t > ( dock_view::CONSOLE ) };
+	int32_t inspector [ 1 ] = { static_cast < int32_t > ( dock_view::INSPECTOR ) };
+
+	layout = dock_layout ( );
+	layout.name = stock::text ( "Profile" );
+
+	int32_t left = dock_group ( layout, side, 1, 0 );
+	int32_t views = dock_group ( layout, middle, 2, 0 );
+	int32_t bottom = dock_group ( layout, below, 2, 0 );
+	int32_t right = dock_group ( layout, inspector, 1, 0 );
+	int32_t stacked = dock_split ( layout, false, true, 600.0f, views, bottom );
+	int32_t rest = dock_split ( layout, true, true, 340.0f, stacked, right );
+
+	layout.root = dock_split ( layout, true, false, 240.0f, left, rest );
+
+}
+
 bool workshop::dock_workspace_builtin ( const char* name, dock_layout& layout ) {
+
+	if ( name && stock::equal ( name, "Profile" ) ) {
+
+		dock_workspace_profile ( layout );
+
+		return true;
+
+	}
+
 
 	if ( name && stock::equal ( name, "2D" ) ) {
 
@@ -253,7 +283,7 @@ void workshop::dock_show ( dock_layout& layout, int32_t view ) {
 
 	}
 
-	bool below = view == static_cast < int32_t > ( dock_view::ERRORS ) || view == static_cast < int32_t > ( dock_view::OUTPUT ) || view == static_cast < int32_t > ( dock_view::REFERENCES ) || view == static_cast < int32_t > ( dock_view::HISTORY ) || view == static_cast < int32_t > ( dock_view::ANIMATION ) || view == static_cast < int32_t > ( dock_view::TABLE );
+	bool below = view == static_cast < int32_t > ( dock_view::ERRORS ) || view == static_cast < int32_t > ( dock_view::OUTPUT ) || view == static_cast < int32_t > ( dock_view::REFERENCES ) || view == static_cast < int32_t > ( dock_view::HISTORY ) || view == static_cast < int32_t > ( dock_view::ANIMATION ) || view == static_cast < int32_t > ( dock_view::TABLE ) || view == static_cast < int32_t > ( dock_view::PROFILER );
 	bool beside = below && ( dock_where ( layout, static_cast < int32_t > ( dock_view::ERRORS ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONSOLE ), group, index ) || dock_where ( layout, static_cast < int32_t > ( dock_view::CONTENT ), group, index ) );
 
 	if ( !beside && !dock_where ( layout, static_cast < int32_t > ( dock_view::SCENE ), group, index ) ) {

@@ -5,6 +5,7 @@
 #include "workshop/views/weights/weights.h"
 #include "workshop/naming/naming.h"
 #include "workshop/wayfinding/wayfinding.h"
+#include "workshop/overlaying/overlaying.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "world/lines/lines.h"
@@ -511,6 +512,9 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 	views_space_grid ( eye, made.dark, view.lines );
 	graphics::canvas_scene ( paint, view, x, y, width, height );
 
+	if ( made.profiling.overlay_scene )
+		overlaying_draw ( made, paint, x + width - OVERLAYING_MARGIN, y + made.look.control_height + made.look.space * 2.0f );
+
 }
 
 void workshop::views_space ( shell& made, float x, float y, float width, float height ) {
@@ -1014,6 +1018,9 @@ void workshop::views_space_modes ( shell& made, float x, float y ) {
 
 	if ( views_space_mode_button ( made, "3D", made.scene_3d ) )
 		made.scene_3d = true;
+
+	if ( views_space_tool_button ( made, "Stats", "scene_stats", gui::glyph::CHART, made.profiling.overlay_scene ) )
+		shell_act ( made, made.profiling.overlay_scene ? "scene_stats shown=off" : "scene_stats shown=on" );
 
 	if ( made.scene_3d ) {
 

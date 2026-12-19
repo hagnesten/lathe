@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 17
+#define DOCK_VIEWS 18
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
 #define DOCK_MOST 8192.0f
@@ -33,7 +33,8 @@ namespace workshop {
 		HISTORY,
 		SETTINGS,
 		ANIMATION,
-		TABLE
+		TABLE,
+		PROFILER
 
 	};
 
@@ -104,6 +105,8 @@ namespace workshop {
 	void dock_workspace_2d ( dock_layout& layout );
 
 	void dock_workspace_code ( dock_layout& layout );
+
+	void dock_workspace_profile ( dock_layout& layout );
 
 	bool dock_workspace_builtin ( const char* name, dock_layout& layout );
 

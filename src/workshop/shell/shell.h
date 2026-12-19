@@ -19,6 +19,7 @@
 #include "workshop/coloring/coloring.h"
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/profiling/profiling.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
@@ -397,7 +398,7 @@ namespace workshop {
 		int32_t code_popup_first = 0;
 		bool stats_shown = false;
 		int32_t frame_cap = 0;
-		frame_stats stats;
+		profiling_state profiling;
 		bool import_asked = false;
 		content::asset_database assets;
 		stock::text assets_seen;
@@ -507,6 +508,8 @@ namespace workshop {
 	void shell_play ( shell& made, bool on );
 
 	void shell_play_ticks ( shell& made, int32_t ticks );
+
+	bool shell_profile_frame ( shell& made, int64_t draws, int64_t triangles, uint64_t gpu_frame );
 
 	void shell_capture ( shell& made, bool on );
 

@@ -107,7 +107,8 @@ namespace gui {
 		PIN,
 		ERROR,
 		INFO,
-		BRANCH
+		BRANCH,
+		CHART
 
 	};
 

@@ -1,0 +1,135 @@
+#include "workshop/overlaying/overlaying.h"
+#include "workshop/profiling/profiling.h"
+#include "fonts/text/layout/layout.h"
+#include "stock/math/scalar/scalar.h"
+
+void workshop::overlaying_count ( stock::writer& out, double value ) {
+
+	if ( value >= 1.0e6 )
+		out.fixed ( value / 1.0e6, 2 ).add ( " M" );
+	else if ( value >= 1.0e4 )
+		out.fixed ( value / 1.0e3, 1 ).add ( " k" );
+	else
+		out.number ( static_cast < int64_t > ( stock::round ( value ) ) );
+
+}
+
+void workshop::overlaying_lines ( const shell& made, stock::list < stock::text >& out ) {
+
+	const profiling_state& state = made.profiling;
+	const tools::profile_capture& capture = state.capture;
+	int32_t last = tools::capture_count ( capture ) - 1;
+	tools::summary_frames seen;
+	stock::writer rate;
+	stock::writer times;
+	stock::writer ticking;
+	stock::writer drawing;
+	stock::writer holding;
+
+	out.clear ( );
+
+	if ( last < 0 ) {
+
+		out.push ( stock::text ( capture.recording ? "measuring frames" : state.paused ? "the profiler is paused" : "the profiler is off" ) );
+
+		return;
+
+	}
+
+	tools::summary_recent ( capture, last, PROFILING_OVERLAY_FRAMES, seen );
+	rate.number ( static_cast < int64_t > ( stock::round ( seen.fps ) ) ).add ( " fps" );
+
+	if ( made.frame_cap > 0 )
+		rate.add ( "  (cap " ).number ( made.frame_cap ).letter ( ')' );
+
+	if ( !capture.recording )
+		rate.add ( state.paused ? "  (paused)" : "  (stopped)" );
+
+	times.fixed ( seen.frame_ms, 1 ).add ( " ms a frame, slowest " ).fixed ( seen.slowest_ms, 1 ).add ( " ms" );
+
+	if ( seen.ticks > 0.0 ) {
+
+		ticking.add ( "tick " );
+		profiling_time ( ticking, static_cast < int64_t > ( seen.tick_ms * 1.0e6 ) );
+		ticking.add ( ", " ).fixed ( seen.ticks, seen.ticks == stock::round ( seen.ticks ) ? 0 : 1 ).add ( " a frame" );
+
+	} else {
+
+		ticking.add ( made.play.playing ? made.play.paused ? "no ticks: the game is paused" : "no ticks this frame" : "no ticks: the game is stopped" );
+
+	}
+
+	overlaying_count ( drawing, seen.draws );
+	drawing.add ( seen.draws == 1.0 ? " draw, " : " draws, " );
+	overlaying_count ( drawing, seen.triangles );
+	drawing.add ( " triangles" );
+
+	if ( seen.gpu_seen ) {
+
+		drawing.add ( ", graphics card " );
+		profiling_time ( drawing, static_cast < int64_t > ( seen.gpu_ms * 1.0e6 ) );
+
+	}
+
+	holding.number ( seen.entities ).add ( seen.entities == 1 ? " entity, " : " entities, " );
+	profiling_bytes ( holding, seen.memory );
+	out.push ( rate.take ( ) );
+	out.push ( times.take ( ) );
+	out.push ( ticking.take ( ) );
+	out.push ( drawing.take ( ) );
+	out.push ( holding.take ( ) );
+
+	for ( int32_t i = 0; i < seen.systems.count ( ) && i < OVERLAYING_SYSTEMS; i++ ) {
+
+		stock::writer system;
+
+		system.add ( tools::capture_name_text ( capture, seen.systems [ i ].name ) ).add ( "  " );
+		profiling_time ( system, seen.systems [ i ].total );
+		out.push ( system.take ( ) );
+
+	}
+
+}
+
+void workshop::overlaying_draw ( const shell& made, graphics::canvas& paint, float right, float y ) {
+
+	if ( !made.font )
+		return;
+
+	stock::list < stock::text > lines;
+	stock::list < fonts::text_layout > laid;
+	fonts::text_style style;
+	float widest = 0.0f;
+	float line = 0.0f;
+	const float shade [ 4 ] = { 0.09f, 0.1f, 0.13f, 0.88f };
+	const float edge [ 4 ] = { 1.0f, 1.0f, 1.0f, 0.14f };
+	const float bright [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const float soft [ 4 ] = { 0.78f, 0.8f, 0.84f, 1.0f };
+	const float system [ 4 ] = { 0.62f, 0.8f, 1.0f, 1.0f };
+
+	style.size = made.look.text;
+	overlaying_lines ( made, lines );
+
+	for ( const stock::text& one : lines ) {
+
+		fonts::text_layout made_line;
+
+		fonts::layout_text ( *made.font, one.get ( ), one.size ( ), style, made_line );
+		widest = stock::max ( widest, made_line.width );
+		line = stock::max ( line, made_line.line_height );
+		laid.push ( made_line );
+
+	}
+
+	float pad = made.look.space;
+	float box_w = stock::ceil ( widest ) + pad * 2.0f;
+	float box_h = line * static_cast < float > ( laid.count ( ) ) + pad * 2.0f;
+	float x = stock::round ( right - box_w );
+
+	graphics::canvas_rounded ( paint, x, y, box_w, box_h, made.look.radius, shade );
+	graphics::canvas_frame ( paint, x, y, box_w, box_h, made.look.radius, 1.0f, edge );
+
+	for ( int32_t i = 0; i < laid.count ( ); i++ )
+		graphics::canvas_text ( paint, *made.font, made.ui.face, made.look.text, laid [ i ], x + pad, y + pad + line * static_cast < float > ( i ), i == 0 ? bright : i >= 5 ? system : soft );
+
+}

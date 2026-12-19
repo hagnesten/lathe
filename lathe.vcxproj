@@ -519,7 +519,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
     <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp" />
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp" />
+    <ClCompile Include="src\tests\profiler_overlay_tests\profiler_overlay_tests.cpp" />
     <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp" />
+    <ClCompile Include="src\tests\profiler_view_tests\profiler_view_tests.cpp" />
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
@@ -608,10 +610,12 @@
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
+    <ClCompile Include="src\workshop\overlaying\overlaying.cpp" />
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\picking\picking.cpp" />
     <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
+    <ClCompile Include="src\workshop\profiling\profiling.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\querying\querying.cpp" />
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
@@ -646,6 +650,7 @@
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\picker\picker.cpp" />
+    <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\settings\settings.cpp" />
@@ -1207,7 +1212,9 @@
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
     <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h" />
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h" />
+    <ClInclude Include="src\tests\profiler_overlay_tests\profiler_overlay_tests.h" />
     <ClInclude Include="src\tests\profiler_tests\profiler_tests.h" />
+    <ClInclude Include="src\tests\profiler_view_tests\profiler_view_tests.h" />
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
@@ -1297,10 +1304,12 @@
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
+    <ClInclude Include="src\workshop\overlaying\overlaying.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
+    <ClInclude Include="src\workshop\profiling\profiling.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\querying\querying.h" />
     <ClInclude Include="src\workshop\ramping\ramping.h" />
@@ -1335,6 +1344,7 @@
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\picker\picker.h" />
+    <ClInclude Include="src\workshop\views\profiler\profiler.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\settings\settings.h" />
