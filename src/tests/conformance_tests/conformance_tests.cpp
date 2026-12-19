@@ -535,7 +535,11 @@ void tests::class_derived_holds_its_bases ( check& report ) {
 		"int implicit_order ( int k ) { { implicit_child y; } return k; }\n"
 		"struct empty_base { int f ( ) const { return 9; } };\n"
 		"struct with_empty : empty_base { int x = 1; };\n"
-		"int sizes ( int k ) { return sizeof ( both ) * 100 + sizeof ( with_empty ) * 10 + with_empty ( ).f ( ); }\n";
+		"struct other_empty { };\n"
+		"struct two_empty : empty_base, other_empty { int x = 2; };\n"
+		"struct empty_last : base, empty_base { };\n"
+		"int sizes ( int k ) { return sizeof ( both ) * 100 + sizeof ( with_empty ) * 10 + with_empty ( ).f ( ); }\n"
+		"int empties ( int k ) { two_empty v; empty_last w; char* start = reinterpret_cast < char* > ( &v ); char* last = reinterpret_cast < char* > ( &w ); return sizeof ( two_empty ) * 1000 + static_cast < int > ( reinterpret_cast < char* > ( static_cast < other_empty* > ( &v ) ) - start ) * 100 + static_cast < int > ( reinterpret_cast < char* > ( static_cast < empty_base* > ( &w ) ) - last ) * 10 + sizeof ( empty_last ); }\n";
 	back_program program;
 
 	if ( back_build ( letters, program, report ) ) {
@@ -547,6 +551,7 @@ void tests::class_derived_holds_its_bases ( check& report ) {
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "slices(int)" ) ) ( 0 ), 7007, "a base is copied out of a derived object" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "down(int)" ) ) ( 0 ), 9, "[expr.static.cast] static_cast goes back down to the derived class" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 1249, "bases are laid out first and an empty base takes no room, as clang and MSVC do" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "empties(int)" ) ) ( 0 ), 8144, "an empty base sits where the bases before it end, and a second empty base right after an empty one moves a byte on, as MSVC lays them out" );
 
 		const int32_t order [ 8 ] = { 1, 2, 3, 4, -4, -3, -2, -1 };
 		const int32_t implicit_order [ 6 ] = { 1, 2, 5, -5, -2, -1 };
@@ -659,6 +664,7 @@ void tests::class_virtual_calls_reach_every_base ( check& report ) {
 		"int dispatch ( int k ) { both v; v.b = k; return via_right ( v ) * 10000 + via_left ( &v ) * 100 + v.other ( ); }\n"
 		"int deeper ( int k ) { more m; right* p = &m; both* q = &m; return p->size ( ) * 10 + ( q->size ( ) == 5003 ); }\n"
 		"int first_plain ( int k ) { late x; right* p = &x; return p->size ( ) + x.size ( ) * 100; }\n"
+		"int late_order ( int k ) { late x; char* start = reinterpret_cast < char* > ( &x ); return static_cast < int > ( reinterpret_cast < char* > ( static_cast < plain* > ( &x ) ) - start ) * 100 + static_cast < int > ( reinterpret_cast < char* > ( static_cast < right* > ( &x ) ) - start ); }\n"
 		"int deletes ( int k ) { frees = 0; right* p = new both; int s = p->size ( ); delete p; return s * 10 + frees; }\n"
 		"int stack ( int k ) { { both v; } return k; }\n"
 		"int sizes ( int k ) { return sizeof ( both ) * 10000 + sizeof ( more ) * 100 + sizeof ( late ); }\n"
@@ -674,6 +680,7 @@ void tests::class_virtual_calls_reach_every_base ( check& report ) {
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "dispatch(int)" ) ) ( 4 ), 2041407, "[class.virtual] a function a second base declares reaches the derived overrider through that base, and its own functions still work" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deeper(int)" ) ) ( 0 ), 50031, "a class further down overrides it again, through either base" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "first_plain(int)" ) ) ( 0 ), 4949, "a first base without virtual functions leaves the table to the second" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "late_order(int)" ) ) ( 0 ), 1600, "which moves to the front and shares its table pointer with the class, as MSVC lays it out" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deletes(int)" ) ) ( 0 ), 2031, "[expr.delete] deleting through the second base frees the start of the whole object once" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 404024, "each base with virtual functions keeps its own table pointer" );
 		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_call(int)" ) ) ( 5 ), 208, "a global object gets both tables without code at load" );

@@ -145,6 +145,8 @@ namespace code {
 		bool user_constructor = false;
 		bool user_destructor = false;
 		bool user_copy = false;
+		bool leads_zero = false;
+		bool ends_zero = false;
 		stock::list < int32_t > fields;
 		stock::list < int32_t > bases;
 		stock::list < int64_t > base_offsets;
@@ -156,10 +158,13 @@ namespace code {
 		stock::list < int64_t > table_adjusts;
 		stock::list < int32_t > conversions;
 		int64_t vfptr = ENTITIES_NO_VFPTR;
+		int32_t primary = -1;
 		int32_t vtable = -1;
 		int32_t deleting = -1;
 		int64_t size = 0;
 		int32_t align = 1;
+		int64_t nv_size = 0;
+		int32_t nv_align = 1;
 		int32_t template_index = -1;
 		int32_t arguments_first = 0;
 		int32_t arguments_count = 0;

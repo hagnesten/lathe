@@ -521,17 +521,19 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 	stock::list < int32_t > slots;
 	int32_t primary = -1;
 
-	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
+	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ) && primary < 0; b++ ) {
 
 		int32_t base = t.records [ record_index ].bases [ b ];
 
-		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR || b != 0 )
+		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR )
 			continue;
 
-		primary = base;
+		primary = b;
 		slots = t.records [ base ].slots;
 
 	}
+
+	t.records [ record_index ].primary = primary;
 
 	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
 
@@ -554,7 +556,7 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 		if ( overrides )
 			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
-		else if ( scopes_overrides_later_base ( t, record_index, f ) )
+		else if ( scopes_overrides_other_base ( t, record_index, f ) )
 			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
 		else if ( t.functions [ f ].flags & FUNCTION_VIRTUAL )
 			slots.push ( f );
@@ -573,33 +575,34 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 	int64_t offset = 0;
 	int64_t size = 0;
 	int32_t align = 1;
+	bool own = scopes_virtuals ( t, record_index );
+	int32_t previous = -1;
 
-	if ( scopes_virtuals ( t, record_index ) ) {
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-		offset = 8;
-		align = 8;
+		for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
 
-	}
+			int32_t base = t.records [ record_index ].bases [ b ];
+			int32_t base_align = t.records [ base ].nv_align;
 
-	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
+			if ( ( t.records [ base ].vfptr != ENTITIES_NO_VFPTR ) != ( pass == 0 ) )
+				continue;
 
-		int32_t base = t.records [ record_index ].bases [ b ];
-		int32_t base_align = t.records [ base ].align;
+			if ( previous < 0 )
+				t.records [ record_index ].leads_zero = t.records [ base ].leads_zero;
+			else if ( t.records [ previous ].ends_zero && t.records [ base ].leads_zero )
+				offset++;
 
-		if ( base_align > align )
-			align = base_align;
+			if ( base_align > align )
+				align = base_align;
 
-		if ( scopes_empty ( t, base ) ) {
-
-			t.records [ record_index ].base_offsets [ b ] = 0;
-
-			continue;
+			offset = ( offset + base_align - 1 ) / base_align * base_align;
+			t.records [ record_index ].base_offsets [ b ] = offset;
+			offset += t.records [ base ].nv_size;
+			t.records [ record_index ].ends_zero = t.records [ base ].ends_zero;
+			previous = base;
 
 		}
-
-		offset = ( offset + base_align - 1 ) / base_align * base_align;
-		t.records [ record_index ].base_offsets [ b ] = offset;
-		offset += t.records [ base ].size;
 
 	}
 
@@ -609,6 +612,13 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 		int32_t type = t.fields [ index ].type;
 		int64_t field_size = scopes_size ( t, type );
 		int32_t field_align = scopes_align ( t, type );
+		int32_t element = types_unqualified ( t.types, type );
+
+		while ( types_kind ( t.types, element ) == type_kind::ARRAY )
+			element = types_unqualified ( t.types, types_at ( t.types, element ).base );
+
+		if ( types_is_record ( t.types, element ) && types_at ( t.types, element ).entity >= 0 )
+			t.records [ record_index ].ends_zero = t.records [ types_at ( t.types, element ).entity ].ends_zero;
 
 		if ( field_size < 0 ) {
 
@@ -647,10 +657,34 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 	if ( !t.records [ record_index ].is_union )
 		size = offset;
 
-	size = ( size + align - 1 ) / align * align;
+	if ( own ) {
 
-	if ( size == 0 )
+		int64_t shift = ( 8 + align - 1 ) / align * align;
+
+		for ( int32_t b = 0; b < t.records [ record_index ].base_offsets.count ( ); b++ )
+			t.records [ record_index ].base_offsets [ b ] += shift;
+
+		for ( int32_t index : t.records [ record_index ].fields )
+			t.fields [ index ].offset += shift;
+
+		size += shift;
+
+		if ( align < 8 )
+			align = 8;
+
+	}
+
+	size = ( size + align - 1 ) / align * align;
+	t.records [ record_index ].nv_size = size;
+	t.records [ record_index ].nv_align = align;
+
+	if ( size == 0 ) {
+
+		t.records [ record_index ].leads_zero = true;
+		t.records [ record_index ].ends_zero = true;
 		size = 1;
+
+	}
 
 	t.records [ record_index ].size = size;
 	t.records [ record_index ].align = align;
@@ -669,27 +703,20 @@ bool code::scopes_same_slot ( const translation& t, int32_t a, int32_t b ) {
 
 }
 
-bool code::scopes_overrides_later_base ( const translation& t, int32_t record_index, int32_t function_index ) {
+bool code::scopes_overrides_other_base ( const translation& t, int32_t record_index, int32_t function_index ) {
 
-	for ( int32_t b = 1; b < t.records [ record_index ].bases.count ( ); b++ ) {
+	const record& holder = t.records [ record_index ];
 
-		const record& base = t.records [ t.records [ record_index ].bases [ b ] ];
+	for ( int32_t b = 0; b < holder.bases.count ( ); b++ ) {
 
-		for ( int32_t one : base.slots )
-			if ( scopes_same_slot ( t, one, function_index ) )
-				return true;
+		const record& base = t.records [ holder.bases [ b ] ];
+
+		if ( b != holder.primary )
+			for ( int32_t one : base.slots )
+				if ( scopes_same_slot ( t, one, function_index ) )
+					return true;
 
 		for ( int32_t one : base.table_slots )
-			if ( scopes_same_slot ( t, one, function_index ) )
-				return true;
-
-	}
-
-	if ( !t.records [ record_index ].bases.empty ( ) ) {
-
-		const record& first = t.records [ t.records [ record_index ].bases [ 0 ] ];
-
-		for ( int32_t one : first.table_slots )
 			if ( scopes_same_slot ( t, one, function_index ) )
 				return true;
 
@@ -726,7 +753,7 @@ void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
 
 		const record base = t.records [ bases [ b ] ];
 
-		if ( base.vfptr != ENTITIES_NO_VFPTR && b != 0 )
+		if ( base.vfptr != ENTITIES_NO_VFPTR && b != t.records [ record_index ].primary )
 			scopes_add_table ( t, record_index, offsets [ b ] + base.vfptr, base.slots, none, 0, base.slots.count ( ) );
 
 		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ ) {

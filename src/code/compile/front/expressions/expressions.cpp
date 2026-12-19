@@ -3830,10 +3830,17 @@ code::operand code::expressions_closure ( translation& t, int32_t record_index, 
 	t.records [ record_index ].defining = false;
 	t.records [ record_index ].complete = true;
 
-	if ( t.records [ record_index ].size == 0 )
-		t.records [ record_index ].size = 1;
-
 	t.records [ record_index ].size = ( t.records [ record_index ].size + t.records [ record_index ].align - 1 ) / t.records [ record_index ].align * t.records [ record_index ].align;
+	t.records [ record_index ].nv_size = t.records [ record_index ].size;
+	t.records [ record_index ].nv_align = t.records [ record_index ].align;
+
+	if ( t.records [ record_index ].size == 0 ) {
+
+		t.records [ record_index ].size = 1;
+		t.records [ record_index ].leads_zero = true;
+		t.records [ record_index ].ends_zero = true;
+
+	}
 
 	operand closure = expressions_temporary ( t, t.records [ record_index ].type, place );
 

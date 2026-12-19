@@ -1172,7 +1172,7 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 			}
 
 			for ( int32_t i = 0; i < made.bases.count ( ); i++ )
-				initialize_zero ( t, initialize_at ( at, made.base_offsets [ i ] ), t.records [ made.bases [ i ] ].size );
+				initialize_zero ( t, initialize_at ( at, made.base_offsets [ i ] ), t.records [ made.bases [ i ] ].nv_size );
 
 			initialize_bases ( t, at, one.entity, place );
 
