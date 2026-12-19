@@ -466,6 +466,29 @@ bool code::convert_condition ( translation& t, const operand& given, int32_t pla
 	value = -1;
 	known = -1;
 
+	if ( kind == type_kind::RECORD && t.user_conversions == 0 && types_at ( t.types, types_unqualified ( t.types, from.type ) ).entity >= 0 ) {
+
+		int32_t chosen = convert_find_conversion ( t, types_at ( t.types, types_unqualified ( t.types, from.type ) ).entity, types_builtin ( type_kind::BOOL ), true );
+
+		if ( chosen >= 0 ) {
+
+			operand result = convert_call_conversion ( t, given, chosen, place );
+
+			if ( result.kind == operand_kind::NONE && result.type == 0 )
+				return false;
+
+			t.user_conversions++;
+
+			bool fine = convert_condition ( t, result, place, value, known );
+
+			t.user_conversions--;
+
+			return fine;
+
+		}
+
+	}
+
 	if ( from.kind == operand_kind::VALUE && from.condition ) {
 
 		value = from.value;
@@ -731,6 +754,29 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 	}
 
+	if ( from_kind == type_kind::RECORD && t.user_conversions == 0 && types_at ( t.types, source ).entity >= 0 ) {
+
+		int32_t chosen = convert_find_conversion ( t, types_at ( t.types, source ).entity, to, cast );
+
+		if ( chosen >= 0 ) {
+
+			operand result = convert_call_conversion ( t, given, chosen, place );
+
+			if ( result.kind == operand_kind::NONE && result.type == 0 )
+				return operand ( );
+
+			t.user_conversions++;
+
+			operand made = convert_to ( t, result, to, place, cast );
+
+			t.user_conversions--;
+
+			return made;
+
+		}
+
+	}
+
 	stock::writer message;
 
 	message.add ( "cannot convert " );
@@ -740,6 +786,66 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 	read_problem ( t, place, message );
 
 	return operand ( );
+
+}
+
+int32_t code::convert_find_conversion ( translation& t, int32_t record_index, int32_t to, bool allow_explicit ) {
+
+	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
+	int32_t best = -1;
+	int32_t best_rank = CONVERT_NONE;
+
+	convert_find_in ( t, record_index, target, allow_explicit, best, best_rank, 0 );
+
+	return best;
+
+}
+
+void code::convert_find_in ( translation& t, int32_t record_index, int32_t target, bool allow_explicit, int32_t& best, int32_t& best_rank, int32_t depth ) {
+
+	if ( depth > CONVERT_MOST_BASE_DEPTH )
+		return;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].conversions.count ( ); i++ ) {
+
+		int32_t one = t.records [ record_index ].conversions [ i ];
+
+		if ( ( t.functions [ one ].flags & FUNCTION_EXPLICIT ) && !allow_explicit )
+			continue;
+
+		operand made;
+
+		made.kind = operand_kind::VALUE;
+		made.type = types_unqualified ( t.types, types_referred ( t.types, types_at ( t.types, t.functions [ one ].type ).base ) );
+
+		int32_t rank = made.type == target ? CONVERT_EXACT : convert_standard_rank ( t, made, target );
+
+		if ( rank == CONVERT_NONE )
+			continue;
+
+		if ( best < 0 || rank < best_rank ) {
+
+			best = one;
+			best_rank = rank;
+
+		}
+
+	}
+
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
+		convert_find_in ( t, t.records [ record_index ].bases [ i ], target, allow_explicit, best, best_rank, depth + 1 );
+
+}
+
+code::operand code::convert_call_conversion ( translation& t, const operand& given, int32_t function_index, int32_t place ) {
+
+	operand object = convert_address ( t, given );
+	stock::list < operand > none;
+
+	if ( object.kind == operand_kind::NONE && object.type == 0 )
+		return operand ( );
+
+	return calls_function ( t, function_index, object.value, types_unqualified ( t.types, given.type ), none, place );
 
 }
 
@@ -769,6 +875,22 @@ bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool 
 }
 
 int32_t code::convert_rank ( translation& t, const operand& given, int32_t to ) {
+
+	int32_t rank = convert_standard_rank ( t, given, to );
+
+	if ( rank != CONVERT_NONE || given.kind == operand_kind::OVERLOADS || t.user_conversions > 0 )
+		return rank;
+
+	const type_entry& source = types_at ( t.types, types_unqualified ( t.types, given.type ) );
+
+	if ( source.kind != type_kind::RECORD || source.entity < 0 )
+		return rank;
+
+	return convert_find_conversion ( t, source.entity, to, false ) >= 0 ? CONVERT_USER : CONVERT_NONE;
+
+}
+
+int32_t code::convert_standard_rank ( translation& t, const operand& given, int32_t to ) {
 
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
 	const type_entry& target_entry = types_at ( t.types, target );

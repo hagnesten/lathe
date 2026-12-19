@@ -40,6 +40,8 @@ namespace tests {
 
 	void class_static_members_live_once ( check& report );
 
+	void class_conv_functions_convert_objects ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

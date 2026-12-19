@@ -170,6 +170,7 @@ namespace code {
 		bool pattern = false;
 		bool dynamic_declared = false;
 		bool soft = false;
+		int32_t user_conversions = 0;
 		int32_t split_at = -1;
 		int32_t instantiating = -1;
 		int32_t instantiated = -1;

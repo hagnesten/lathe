@@ -7,6 +7,7 @@
 #define CONVERT_STANDARD 2
 #define CONVERT_USER 3
 #define CONVERT_NONE -1
+#define CONVERT_MOST_BASE_DEPTH 64
 
 namespace code {
 
@@ -31,6 +32,14 @@ namespace code {
 	operand convert_to ( translation& t, const operand& from, int32_t to, int32_t place, bool cast );
 
 	int32_t convert_rank ( translation& t, const operand& from, int32_t to );
+
+	int32_t convert_standard_rank ( translation& t, const operand& from, int32_t to );
+
+	int32_t convert_find_conversion ( translation& t, int32_t record_index, int32_t to, bool allow_explicit );
+
+	void convert_find_in ( translation& t, int32_t record_index, int32_t target, bool allow_explicit, int32_t& best, int32_t& best_rank, int32_t depth );
+
+	operand convert_call_conversion ( translation& t, const operand& given, int32_t function_index, int32_t place );
 
 	bool convert_is_null ( const translation& t, const operand& from );
 

@@ -26,6 +26,7 @@
 #define FUNCTION_PURE 0x40000u
 #define FUNCTION_NOEXCEPT 0x80000u
 #define FUNCTION_IMPLICIT 0x100000u
+#define FUNCTION_CONVERSION 0x200000u
 #define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
 
@@ -145,6 +146,7 @@ namespace code {
 		stock::list < int32_t > bases;
 		stock::list < int64_t > base_offsets;
 		stock::list < int32_t > slots;
+		stock::list < int32_t > conversions;
 		int64_t vfptr = ENTITIES_NO_VFPTR;
 		int32_t vtable = -1;
 		int32_t deleting = -1;

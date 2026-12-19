@@ -402,6 +402,9 @@ code::operand code::expressions_binary ( translation& t, int32_t least ) {
 
 		}
 
+		left = expressions_converted ( t, left, place );
+		right = expressions_converted ( t, right, place );
+
 		if ( level == 8 || level == 9 )
 			left = expressions_compare ( t, mark, left, right, place );
 		else
@@ -1077,6 +1080,26 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 }
 
+code::operand code::expressions_converted ( translation& t, const operand& value, int32_t place ) {
+
+	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, value.type ) );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.user_conversions > 0 || expressions_is_bad ( value ) )
+		return value;
+
+	int32_t record_index = one.entity;
+	int32_t chosen = convert_find_conversion ( t, record_index, types_builtin ( type_kind::INT ), false );
+
+	if ( chosen < 0 )
+		chosen = convert_find_conversion ( t, record_index, types_pointer ( t.types, types_qualified ( t.types, types_builtin ( type_kind::VOID ), TYPES_CONST ) ), false );
+
+	if ( chosen < 0 )
+		return value;
+
+	return convert_call_conversion ( t, value, chosen, place );
+
+}
+
 code::operand code::expressions_unary_operation ( translation& t, uint32_t mark, const operand& given, int32_t place ) {
 
 	if ( types_is_record ( t.types, given.type ) ) {
@@ -1086,6 +1109,23 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 		if ( found )
 			return made;
+
+		if ( mark == mark_of ( "!" ) ) {
+
+			int32_t value = -1;
+			int32_t known = -1;
+
+			if ( !convert_condition ( t, given, place, value, known ) )
+				return expressions_bad ( );
+
+			return expressions_unary_operation ( t, mark, convert_from_condition ( t, value, known ), place );
+
+		}
+
+		operand converted = expressions_converted ( t, given, place );
+
+		if ( !types_is_record ( t.types, converted.type ) && !expressions_is_bad ( converted ) )
+			return expressions_unary_operation ( t, mark, converted, place );
 
 		read_problem ( t, place, "this class has no such operator" );
 

@@ -3,6 +3,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/declarations/declarations.h"
 
 int32_t code::qualify_pack_index ( const translation& t, int32_t symbol ) {
 
@@ -388,9 +389,17 @@ int32_t code::qualify_operator_name ( translation& t ) {
 
 	} else {
 
-		read_problem ( t, place, "conversion operators are not supported yet" );
+		int32_t type = declarations_conversion_type ( t );
 
-		return -1;
+		if ( type == 0 ) {
+
+			read_problem ( t, place, "expected an operator or a type after operator" );
+
+			return -1;
+
+		}
+
+		return declarations_conversion_name ( t, type );
 
 	}
 

@@ -741,6 +741,49 @@ void tests::class_static_members_live_once ( check& report ) {
 
 }
 
+void tests::class_conv_functions_convert_objects ( check& report ) {
+
+	const char* letters =
+		"struct meters { int v; meters ( int k ) : v ( k ) { } operator int ( ) const { return v; } explicit operator bool ( ) const { return v != 0; } };\n"
+		"struct handle { int* p; operator int* ( ) const { return p; } };\n"
+		"struct wrapper { double d; operator double ( ) const; };\n"
+		"wrapper::operator double ( ) const { return d * 2.0; }\n"
+		"struct derived_meters : meters { derived_meters ( ) : meters ( 9 ) { } };\n"
+		"int take ( int x ) { return x + 1; }\n"
+		"int implicit ( int k ) { meters m ( k ); int a = m; return a + take ( m ) * 10; }\n"
+		"int conditions ( int k ) { meters m ( k ); if ( m ) return 1; return m ? 2 : 3; }\n"
+		"int casts ( int k ) { meters m ( k ); bool b = static_cast < bool > ( m ); return b ? m.operator int ( ) * 2 : -1; }\n"
+		"int pointers ( int k ) { int value = k; handle h; h.p = &value; int* q = h; return *q; }\n"
+		"double outside ( double x ) { wrapper w; w.d = x; double y = w; return y; }\n"
+		"int inherited ( int k ) { derived_meters d; int a = d; return a; }\n"
+		"int logic ( int k ) { meters m ( k ); return !m ? 10 : ( m && k > 2 ) ? 20 : 30; }\n"
+		"int arithmetic ( int k ) { meters m ( k ); return m * 2 + ( m < 3 ? 100 : 0 ) - -m; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+		using one_double = double ( * ) ( double );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "implicit(int)" ) ) ( 4 ), 54, "[class.conv.fct] a conversion function converts an object where its type is needed, in initialization and in calls" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "conditions(int)" ) ) ( 5 ), 1, "an explicit operator bool works in if" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "conditions(int)" ) ) ( 0 ), 3, "and in ?:" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "casts(int)" ) ) ( 6 ), 12, "static_cast uses an explicit conversion, and x.operator int ( ) calls one by name" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "pointers(int)" ) ) ( 7 ), 7, "a conversion to a pointer" );
+		report.expect ( reinterpret_cast < one_double > ( back_function ( program, "outside(double)" ) ) ( 1.5 ) == 3.0, "a conversion function defined outside its class" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "inherited(int)" ) ) ( 0 ), 9, "a base's conversion function converts a derived object" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "logic(int)" ) ) ( 0 ), 10, "! and && convert by the explicit operator bool" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "logic(int)" ) ) ( 4 ), 20, "both ways" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "arithmetic(int)" ) ) ( 2 ), 106, "[over.built] built-in operators reach the value through an implicit conversion function" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "struct e { explicit operator int ( ) const { return 1; } };\nint f ( ) { e x; int a = x; return a; }\n", "cannot convert e to int", 2, 22, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -758,5 +801,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
 	into.add ( "class_static_members_live_once", class_static_members_live_once );
+	into.add ( "class_conv_functions_convert_objects", class_conv_functions_convert_objects );
 
 }

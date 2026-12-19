@@ -57,6 +57,8 @@ namespace code {
 
 	operand expressions_unary_operation ( translation& t, uint32_t mark, const operand& value, int32_t place );
 
+	operand expressions_converted ( translation& t, const operand& value, int32_t place );
+
 	bool expressions_store ( translation& t, int32_t address, int32_t type, const operand& value, int32_t place );
 
 	operand expressions_cast ( translation& t, int32_t type, const operand& value, int32_t place, int32_t how );
