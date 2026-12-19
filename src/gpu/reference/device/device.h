@@ -35,4 +35,6 @@ namespace gpu {
 
 	void reference_surfaces_present ( void* native, void* const* objects, const int32_t* indices, int32_t count );
 
+	bool reference_surface_metadata ( void* native, void* object, const hdr_metadata& given );
+
 }

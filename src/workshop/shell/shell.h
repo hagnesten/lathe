@@ -29,6 +29,7 @@
 #include "workshop/labeling/labeling.h"
 #include "content/database/database.h"
 #include "os/files/watching/watching.h"
+#include "os/window/monitor_hdr/monitor_hdr.h"
 
 #define SHELL_BAR_HEIGHT 36.0f
 #define SHELL_MENU_HEIGHT 28.0f
@@ -401,6 +402,10 @@ namespace workshop {
 		int32_t code_popup_first = 0;
 		bool stats_shown = false;
 		int32_t frame_cap = 0;
+		int32_t hdr_range = 0;
+		int32_t hdr_shown = 0;
+		bool hdr_known = false;
+		os::monitor_hdr hdr_facts;
 		profiling_state profiling;
 		bool import_asked = false;
 		content::asset_database assets;

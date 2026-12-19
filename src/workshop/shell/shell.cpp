@@ -77,6 +77,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.code_save = &made.code_save_wanted;
 	at.stats_shown = &made.stats_shown;
 	at.frame_cap = &made.frame_cap;
+	at.hdr_range = &made.hdr_range;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.content_search = &made.content_search;

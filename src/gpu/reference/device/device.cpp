@@ -186,3 +186,13 @@ void gpu::reference_surfaces_present ( void* native, void* const* objects, const
 	( void ) count;
 
 }
+
+bool gpu::reference_surface_metadata ( void* native, void* object, const hdr_metadata& given ) {
+
+	( void ) native;
+	( void ) object;
+	( void ) given;
+
+	return false;
+
+}

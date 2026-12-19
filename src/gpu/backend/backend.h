@@ -111,6 +111,7 @@ namespace gpu {
 		bool ( *timestamps_ready ) ( void* native, stock::text& why ) = nullptr;
 		bool ( *timestamp_write ) ( void* native, void* list, int32_t slot, int32_t index ) = nullptr;
 		bool ( *timestamps_read ) ( void* native, int32_t slot, int32_t count, uint64_t* into ) = nullptr;
+		bool ( *surface_metadata ) ( void* native, void* object, const hdr_metadata& given ) = nullptr;
 
 	};
 

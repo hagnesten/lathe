@@ -58,6 +58,7 @@ constinit const gpu::backend_calls gpu::reference_table = {
 	gpu::reference_surfaces_present,
 	gpu::reference_timestamps_ready,
 	gpu::reference_timestamp_write,
-	gpu::reference_timestamps_read
+	gpu::reference_timestamps_read,
+	gpu::reference_surface_metadata
 
 };

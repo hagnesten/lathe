@@ -19,6 +19,7 @@
 #include "workshop/editors/editors.h"
 #include "workshop/building/building.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/display/display.h"
 #include "workshop/tiles/tiles.h"
 #include "workshop/sheets/sheets.h"
 #include "workshop/layers/layers.h"
@@ -717,6 +718,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	editors_register ( registry );
 	building_register ( registry );
 	pacing_register ( registry );
+	display_register ( registry );
 	tiles_register ( registry );
 	sheets_register ( registry );
 	layers_register ( registry );

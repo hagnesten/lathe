@@ -79,7 +79,7 @@ bool gpu::vulkan_copies_build ( vulkan_device_state& state, vulkan_surface_objec
 	images.height = shown->height;
 	images.pixels = format::BGRA8_UNORM;
 	images.mode = present_mode::SYNC;
-	images.hdr = false;
+	images.range = color_range::STANDARD;
 
 	return true;
 
@@ -188,86 +188,49 @@ bool gpu::vulkan_chain_build ( vulkan_device_state& state, vulkan_surface_object
 
 	}
 
-	int32_t pick = 0;
-	int32_t best = -1;
-	format chosen = format::UNDEFINED;
-	bool hdr = false;
+	surface_offer offers [ 64 ];
+	color_range range = color_range::STANDARD;
+	bool colored = state.opened->instance_has.color_spaces;
 
 	for ( uint32_t i = 0; i < format_count; i++ ) {
 
-		int32_t score = -1;
-		format which = format::UNDEFINED;
+		offers [ i ] = vulkan_surface_offer ( formats [ i ] );
 
-		if ( surface.desc.hdr && formats [ i ].format == VULKAN_FORMAT_A2B10G10R10_UNORM && formats [ i ].color_space == VULKAN_COLOR_SPACE_HDR10_ST2084 ) {
-
-			score = 3;
-			which = format::RGB10A2_UNORM;
-
-		} else if ( formats [ i ].format == VULKAN_FORMAT_B8G8R8A8_UNORM && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
-
-			score = 2;
-			which = format::BGRA8_UNORM;
-
-		} else if ( formats [ i ].format == VULKAN_FORMAT_B8G8R8A8_SRGB && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
-
-			score = 1;
-			which = format::BGRA8_SRGB;
-
-		} else if ( formats [ i ].format == VULKAN_FORMAT_R8G8B8A8_SRGB && formats [ i ].color_space == VULKAN_COLOR_SPACE_SRGB ) {
-
-			score = 0;
-			which = format::RGBA8_SRGB;
-
-		}
-
-		if ( score > best ) {
-
-			best = score;
-			pick = static_cast < int32_t > ( i );
-			chosen = which;
-			hdr = score == 3;
-
-		}
+		if ( !colored && offers [ i ].space != color_space::SRGB )
+			offers [ i ].space = color_space::OTHER;
 
 	}
 
-	if ( best < 0 ) {
+	int32_t pick = surface_pick ( offers, static_cast < int32_t > ( format_count ), surface.desc.range, range );
 
-		reason = stock::text ( "the surface offers no 8-bit sRGB or HDR10 format" );
+	if ( pick < 0 ) {
+
+		reason = stock::text ( "the surface offers no 8-bit sRGB, HDR10 or scRGB format" );
 
 		return false;
 
 	}
 
-	auto offered = [ & ] ( uint32_t mode ) {
-
-		for ( uint32_t i = 0; i < mode_count; i++ )
-			if ( modes [ i ] == mode )
-				return true;
-
-		return false;
-
-	};
-
+	format chosen = offers [ pick ].pixels;
 	uint32_t mode = VULKAN_PRESENT_FIFO;
 	present_mode got = present_mode::SYNC;
 
-	if ( surface.desc.mode == present_mode::MAILBOX && offered ( VULKAN_PRESENT_MAILBOX ) ) {
+	if ( surface.desc.mode == present_mode::MAILBOX && vulkan_mode_offered ( modes, mode_count, VULKAN_PRESENT_MAILBOX ) ) {
 
 		mode = VULKAN_PRESENT_MAILBOX;
 		got = present_mode::MAILBOX;
 
-	} else if ( surface.desc.mode == present_mode::IMMEDIATE && offered ( VULKAN_PRESENT_IMMEDIATE ) ) {
+	} else if ( surface.desc.mode == present_mode::IMMEDIATE && vulkan_mode_offered ( modes, mode_count, VULKAN_PRESENT_IMMEDIATE ) ) {
 
 		mode = VULKAN_PRESENT_IMMEDIATE;
 		got = present_mode::IMMEDIATE;
 
-	} else if ( surface.desc.mode == present_mode::IMMEDIATE && offered ( VULKAN_PRESENT_MAILBOX ) ) {
+	} else if ( surface.desc.mode == present_mode::IMMEDIATE && vulkan_mode_offered ( modes, mode_count, VULKAN_PRESENT_MAILBOX ) ) {
 
 		mode = VULKAN_PRESENT_MAILBOX;
 		got = present_mode::MAILBOX;
 
-	} else if ( surface.desc.mode == present_mode::ADAPTIVE && offered ( VULKAN_PRESENT_FIFO_RELAXED ) ) {
+	} else if ( surface.desc.mode == present_mode::ADAPTIVE && vulkan_mode_offered ( modes, mode_count, VULKAN_PRESENT_FIFO_RELAXED ) ) {
 
 		mode = VULKAN_PRESENT_FIFO_RELAXED;
 		got = present_mode::ADAPTIVE;
@@ -345,8 +308,74 @@ bool gpu::vulkan_chain_build ( vulkan_device_state& state, vulkan_surface_object
 	images.height = static_cast < int32_t > ( surface.height );
 	images.pixels = chosen;
 	images.mode = got;
-	images.hdr = hdr;
+	images.range = range;
 	surface.turn = 0;
+	vulkan_metadata_apply ( state, surface );
+
+	return true;
+
+}
+
+gpu::surface_offer gpu::vulkan_surface_offer ( const vulkan_surface_format& given ) {
+
+	surface_offer made;
+
+	made.pixels = format::UNDEFINED;
+
+	for ( int32_t i = 1; i < static_cast < int32_t > ( format::COUNT ); i++ )
+		if ( vulkan_formats [ i ] == given.format )
+			made.pixels = static_cast < format > ( i );
+
+	made.space = given.color_space == VULKAN_COLOR_SPACE_SRGB ? color_space::SRGB : given.color_space == VULKAN_COLOR_SPACE_HDR10_ST2084 ? color_space::HDR10 : given.color_space == VULKAN_COLOR_SPACE_EXTENDED_SRGB_LINEAR ? color_space::EXTENDED_LINEAR : color_space::OTHER;
+
+	return made;
+
+}
+
+bool gpu::vulkan_mode_offered ( const uint32_t* modes, uint32_t count, uint32_t mode ) {
+
+	for ( uint32_t i = 0; i < count; i++ )
+		if ( modes [ i ] == mode )
+			return true;
+
+	return false;
+
+}
+
+bool gpu::vulkan_surface_metadata ( void* native, void* object, const hdr_metadata& given ) {
+
+	vulkan_device_state& state = *static_cast < vulkan_device_state* > ( native );
+	vulkan_surface_object& surface = *static_cast < vulkan_surface_object* > ( object );
+
+	surface.metadata = given;
+	surface.metadata_kept = true;
+
+	return vulkan_metadata_apply ( state, surface );
+
+}
+
+bool gpu::vulkan_metadata_apply ( vulkan_device_state& state, vulkan_surface_object& surface ) {
+
+	vulkan_calls& calls = state.opened->calls;
+
+	if ( !surface.metadata_kept || !surface.chain || surface.copied || !state.opened->hdr_metadata || !calls.set_hdr_metadata || surface.color_space == VULKAN_COLOR_SPACE_SRGB )
+		return false;
+
+	vulkan_hdr_metadata made;
+
+	made.red.x = surface.metadata.red [ 0 ];
+	made.red.y = surface.metadata.red [ 1 ];
+	made.green.x = surface.metadata.green [ 0 ];
+	made.green.y = surface.metadata.green [ 1 ];
+	made.blue.x = surface.metadata.blue [ 0 ];
+	made.blue.y = surface.metadata.blue [ 1 ];
+	made.white.x = surface.metadata.white [ 0 ];
+	made.white.y = surface.metadata.white [ 1 ];
+	made.luminance_most = surface.metadata.luminance_most;
+	made.luminance_least = surface.metadata.luminance_least;
+	made.content_light_most = surface.metadata.content_light_most;
+	made.frame_light_most = surface.metadata.frame_light_most;
+	calls.set_hdr_metadata ( calls.device, 1, &surface.chain, &made );
 
 	return true;
 

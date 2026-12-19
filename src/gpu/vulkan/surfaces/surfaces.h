@@ -30,4 +30,12 @@ namespace gpu {
 
 	void vulkan_surfaces_present ( void* native, void* const* objects, const int32_t* indices, int32_t count );
 
+	bool vulkan_surface_metadata ( void* native, void* object, const hdr_metadata& given );
+
+	bool vulkan_metadata_apply ( vulkan_device_state& state, vulkan_surface_object& surface );
+
+	surface_offer vulkan_surface_offer ( const vulkan_surface_format& given );
+
+	bool vulkan_mode_offered ( const uint32_t* modes, uint32_t count, uint32_t mode );
+
 }

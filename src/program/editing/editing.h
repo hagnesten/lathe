@@ -5,7 +5,9 @@
 #include "stock/strings/text/text.h"
 #include "stock/strings/writer/writer.h"
 #include "graphics/canvas/canvas.h"
+#include "graphics/encoding/encoding.h"
 #include "gpu/device/device.h"
+#include "gpu/surfaces/surfaces.h"
 #include "workshop/shell/shell.h"
 #include "program/doing/doing.h"
 #include "code/live/watch/watch.h"
@@ -41,6 +43,17 @@ namespace program {
 		bool pan_fresh = false;
 		bool pan_late = false;
 		bool right_late = false;
+
+	};
+
+	struct editing_hdr {
+
+		int32_t range = 0;
+		gpu::texture picture;
+		int32_t width = 0;
+		int32_t height = 0;
+		graphics::encoding_drawer encoder;
+		bool encoding = false;
 
 	};
 
@@ -84,9 +97,17 @@ namespace program {
 
 	int32_t editing_theme_read ( const stock::text& path );
 
-	void editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off );
+	void editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off, int32_t& hdr );
 
-	bool editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off );
+	bool editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off, int32_t hdr );
+
+	void editing_hdr_facts ( workshop::shell& made, const os::window* shown );
+
+	bool editing_hdr_surface ( gpu::device on, gpu::surface& screen, gpu::surface_desc wanted, workshop::shell& made, const os::window* shown, editing_hdr& kept, graphics::canvas& paint );
+
+	bool editing_hdr_frame ( gpu::device on, editing_hdr& kept, gpu::format into, int32_t width, int32_t height );
+
+	void editing_hdr_stop ( gpu::device on, editing_hdr& kept );
 
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
 

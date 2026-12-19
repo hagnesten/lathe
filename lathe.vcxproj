@@ -149,6 +149,7 @@
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
     <ClCompile Include="src\gpu\vulkan\timing\timing.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
+    <ClCompile Include="src\graphics\encoding\encoding.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
     <ClCompile Include="src\graphics\graph\graph.cpp" />
@@ -318,6 +319,7 @@
     <ClCompile Include="src\os\window\keymaps\keymaps.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp" />
+    <ClCompile Include="src\os\window\monitor_hdr\monitor_hdr.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
     <ClCompile Include="src\os\window\private_desk\private_desk.cpp" />
     <ClCompile Include="src\os\window\window\window.cpp" />
@@ -508,6 +510,7 @@
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
+    <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
@@ -635,6 +638,7 @@
     <ClCompile Include="src\workshop\coloring\coloring.cpp" />
     <ClCompile Include="src\workshop\committing\committing.cpp" />
     <ClCompile Include="src\workshop\configuring\configuring.cpp" />
+    <ClCompile Include="src\workshop\display\display.cpp" />
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
@@ -860,6 +864,7 @@
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
+    <ClInclude Include="src\graphics\encoding\encoding.h" />
     <ClInclude Include="src\graphics\fans\fans.h" />
     <ClInclude Include="src\graphics\glyphs\glyphs.h" />
     <ClInclude Include="src\graphics\graph\graph.h" />
@@ -1032,6 +1037,7 @@
     <ClInclude Include="src\os\window\keymaps\keymaps.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\keysyms\keysyms.h" />
+    <ClInclude Include="src\os\window\monitor_hdr\monitor_hdr.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
     <ClInclude Include="src\os\window\private_desk\private_desk.h" />
     <ClInclude Include="src\os\window\window\window.h" />
@@ -1044,6 +1050,7 @@
     <ClInclude Include="src\os\windows\clipboard\clipboard.h" />
     <ClInclude Include="src\os\windows\desktop\desktop.h" />
     <ClInclude Include="src\os\windows\dialogs\dialogs.h" />
+    <ClInclude Include="src\os\windows\dxgi\dxgi.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
     <ClInclude Include="src\os\windows\frame\frame.h" />
     <ClInclude Include="src\os\windows\ime\ime.h" />
@@ -1250,6 +1257,7 @@
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
+    <ClInclude Include="src\tests\hdr_tests\hdr_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
@@ -1378,6 +1386,7 @@
     <ClInclude Include="src\workshop\coloring\coloring.h" />
     <ClInclude Include="src\workshop\committing\committing.h" />
     <ClInclude Include="src\workshop\configuring\configuring.h" />
+    <ClInclude Include="src\workshop\display\display.h" />
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />

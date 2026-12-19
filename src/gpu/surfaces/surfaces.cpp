@@ -1,5 +1,6 @@
 #include "gpu/surfaces/surfaces.h"
 #include "gpu/device/device.h"
+#include "stock/essentials/basics/basics.h"
 
 gpu::surface gpu::surface_make ( device on, const surface_desc& desc ) {
 
@@ -185,5 +186,152 @@ const char* gpu::present_mode_name ( present_mode mode ) {
 	const char* names [ 4 ] = { "sync", "mailbox", "immediate", "adaptive" };
 
 	return names [ static_cast < int32_t > ( mode ) ];
+
+}
+
+gpu::color_range gpu::surface_range ( device on, surface which ) {
+
+	device_record* record = device_find ( on );
+	surface_record* found = record ? record->surfaces.find ( which.value ) : nullptr;
+
+	return found ? found->facts.range : color_range::STANDARD;
+
+}
+
+bool gpu::surface_metadata ( device on, surface which, const hdr_metadata& given ) {
+
+	device_record* record = device_find ( on );
+	surface_record* found = record ? record->surfaces.find ( which.value ) : nullptr;
+
+	if ( !found || found->facts.range == color_range::STANDARD || !record->calls->surface_metadata )
+		return false;
+
+	return record->calls->surface_metadata ( record->native, found->native, given );
+
+}
+
+gpu::color_range gpu::surface_offer_range ( const surface_offer& offer ) {
+
+	if ( offer.space == color_space::HDR10 && offer.pixels == format::RGB10A2_UNORM )
+		return color_range::HDR10;
+
+	if ( offer.space == color_space::EXTENDED_LINEAR && offer.pixels == format::RGBA16_FLOAT )
+		return color_range::EXTENDED;
+
+	return color_range::STANDARD;
+
+}
+
+int32_t gpu::surface_score ( const surface_offer& offer, color_range wanted ) {
+
+	color_range kind = surface_offer_range ( offer );
+
+	if ( kind != color_range::STANDARD )
+		return kind == wanted ? 20 : wanted != color_range::STANDARD ? 10 : -1;
+
+	if ( offer.space != color_space::SRGB )
+		return -1;
+
+	if ( offer.pixels == format::BGRA8_UNORM )
+		return 4;
+
+	if ( offer.pixels == format::BGRA8_SRGB )
+		return 3;
+
+	if ( offer.pixels == format::RGBA8_SRGB )
+		return 2;
+
+	return offer.pixels == format::RGBA8_UNORM ? 1 : -1;
+
+}
+
+int32_t gpu::surface_pick ( const surface_offer* offers, int32_t count, color_range wanted, color_range& got ) {
+
+	int32_t best = -1;
+	int32_t best_score = -1;
+
+	for ( int32_t i = 0; offers && i < count; i++ ) {
+
+		int32_t score = surface_score ( offers [ i ], wanted );
+
+		if ( score > best_score ) {
+
+			best = i;
+			best_score = score;
+
+		}
+
+	}
+
+	got = best >= 0 ? surface_offer_range ( offers [ best ] ) : color_range::STANDARD;
+
+	return best;
+
+}
+
+const char* gpu::color_range_name ( color_range range ) {
+
+	const char* names [ 3 ] = { "off", "hdr10", "scrgb" };
+	int32_t at = static_cast < int32_t > ( range );
+
+	return at >= 0 && at < 3 ? names [ at ] : "off";
+
+}
+
+bool gpu::color_range_parse ( const char* name, color_range& out ) {
+
+	for ( int32_t i = 0; name && i < static_cast < int32_t > ( color_range::COUNT ); i++ ) {
+
+		if ( stock::text ( name ) == color_range_name ( static_cast < color_range > ( i ) ) ) {
+
+			out = static_cast < color_range > ( i );
+
+			return true;
+
+		}
+
+	}
+
+	return false;
+
+}
+
+gpu::hdr_metadata gpu::hdr_metadata_for ( const os::monitor_hdr& display ) {
+
+	hdr_metadata made;
+	const float* corners [ 4 ] = { display.red, display.green, display.blue, display.white_point };
+	bool trusted = display.measured;
+
+	for ( int32_t i = 0; i < 4 && trusted; i++ )
+		trusted = corners [ i ] [ 0 ] > 0.0f && corners [ i ] [ 0 ] < 1.0f && corners [ i ] [ 1 ] > 0.0f && corners [ i ] [ 1 ] < 1.0f;
+
+	if ( trusted ) {
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+
+			made.red [ c ] = display.red [ c ];
+			made.green [ c ] = display.green [ c ];
+			made.blue [ c ] = display.blue [ c ];
+			made.white [ c ] = display.white_point [ c ];
+
+		}
+
+	}
+
+	if ( display.measured && display.most > 0.0f ) {
+
+		made.luminance_most = display.most;
+		made.content_light_most = display.most;
+		made.frame_light_most = stock::min ( made.frame_light_most, display.most );
+
+	}
+
+	if ( display.measured && display.least >= 0.0f && display.least < made.luminance_most )
+		made.luminance_least = display.least;
+
+	if ( display.measured && display.full_frame > 0.0f )
+		made.frame_light_most = stock::min ( display.full_frame, made.luminance_most );
+
+	return made;
 
 }

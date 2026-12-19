@@ -1,6 +1,8 @@
 #include "workshop/views/settings/settings.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/pacing/pacing.h"
+#include "workshop/display/display.h"
+#include "gpu/surfaces/surfaces.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
@@ -119,6 +121,23 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 
 	if ( gui::choice ( ui, "rate", pacing_rate_name ( made.frame_cap ).get ( ), options, picked ) && picked >= 0 && picked < PACING_RATES )
 		wanted = stock::text ( stock::writer ( ).add ( "game_frame_rate fps=" ).add ( options [ picked ] ).get ( ) );
+
+	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	gui::end ( ui );
+
+	stock::text hdr_note = display_hdr_said ( made.hdr_facts, made.hdr_known, made.hdr_range, made.hdr_shown );
+
+	views_settings_row ( made, "hdr row", "HDR", hdr_note.get ( ) );
+	options.clear ( );
+
+	for ( int32_t i = 0; i < DISPLAY_RANGES; i++ )
+		options.push ( stock::text ( display_range_word ( i ) ) );
+
+	at = ui.nodes.count ( );
+	picked = -1;
+
+	if ( gui::choice ( ui, "hdr", display_range_word ( made.hdr_range ), options, picked ) && picked >= 0 && picked < DISPLAY_RANGES )
+		wanted = stock::text ( stock::writer ( ).add ( "display_hdr range=" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( picked ) ) ).get ( ) );
 
 	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
 	gui::end ( ui );

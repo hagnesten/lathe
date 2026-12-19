@@ -100,6 +100,7 @@ namespace workshop {
 		bool* code_save = nullptr;
 		bool* stats_shown = nullptr;
 		int32_t* frame_cap = nullptr;
+		int32_t* hdr_range = nullptr;
 		stock::text studio;
 		bool ( *launch ) ( const stock::text& program, const stock::text& arguments, stock::text& why ) = nullptr;
 		stock::text workspaces;

@@ -46,6 +46,7 @@
 #include "tests/gradient_tests/gradient_tests.h"
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/gui_tests/gui_tests.h"
+#include "tests/hdr_tests/hdr_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
 #include "tests/history_tests/history_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
@@ -204,6 +205,7 @@ void tests::areas_add ( suite& into ) {
 	gradient_tests ( into );
 	graph_tests ( into );
 	gui_tests ( into );
+	hdr_tests ( into );
 	hearing_tests ( into );
 	history_tests ( into );
 	image_files_tests ( into );

@@ -37,6 +37,8 @@
 #include "gui/audit/audit.h"
 #include "os/window/cursors/cursors.h"
 #include "os/window/clipboard/clipboard.h"
+#include "os/window/monitor_hdr/monitor_hdr.h"
+#include "workshop/display/display.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -448,7 +450,7 @@ void program::editing_theme ( workshop::shell& made, const stock::list < stock::
 		made.theme_mode = editing_theme_file ( path ) ? editing_theme_read ( path ) : ARRANGING_THEME_SYSTEM;
 
 	if ( !shot && editing_theme_file ( path ) )
-		editing_view_read ( path, made.stats_shown, made.frame_cap, made.check_off );
+		editing_view_read ( path, made.stats_shown, made.frame_cap, made.check_off, made.hdr_range );
 
 	made.system_light = !shot && os::appearance_light ( );
 	workshop::shell_theme_apply ( made );
@@ -487,7 +489,7 @@ int32_t program::editing_theme_read ( const stock::text& path ) {
 
 }
 
-void program::editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off ) {
+void program::editing_view_read ( const stock::text& path, bool& stats, int32_t& cap, bool& checking_off, int32_t& hdr ) {
 
 	stock::list < uint8_t > bytes;
 
@@ -499,6 +501,11 @@ void program::editing_view_read ( const stock::text& path, bool& stats, int32_t&
 
 	stats = written.find ( "\nstats \"on\"" ) >= 0;
 	checking_off = written.find ( "\nchecking \"off\"" ) >= 0;
+	hdr = 0;
+
+	for ( int32_t i = 1; i < DISPLAY_RANGES; i++ )
+		if ( written.find ( stock::text ( stock::writer ( ).add ( "\nhdr \"" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( i ) ) ).letter ( '"' ).get ( ) ).get ( ) ) >= 0 )
+			hdr = i;
 
 	if ( at < 0 )
 		return;
@@ -515,7 +522,7 @@ void program::editing_view_read ( const stock::text& path, bool& stats, int32_t&
 
 }
 
-bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off ) {
+bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool stats, int32_t cap, bool checking_off, int32_t hdr ) {
 
 	const char* names [ 3 ] = { "system", "dark", "light" };
 	stock::writer lines;
@@ -524,6 +531,7 @@ bool program::editing_theme_keep ( const stock::text& path, int32_t mode, bool s
 	lines.add ( "lathe appearance 1\ntheme \"" ).add ( names [ stock::clamp ( mode, 0, 2 ) ] ).add ( "\"\n" );
 	lines.add ( "stats \"" ).add ( stats ? "on" : "off" ).add ( "\"\nframes " ).number ( cap ).letter ( '\n' );
 	lines.add ( "checking \"" ).add ( checking_off ? "off" : "on" ).add ( "\"\n" );
+	lines.add ( "hdr \"" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( stock::clamp ( hdr, 0, DISPLAY_RANGES - 1 ) ) ) ).add ( "\"\n" );
 
 	if ( !os::file_is_folder ( folder ) && os::folder_create ( folder ) != os::file_error::NONE )
 		return false;
@@ -1331,10 +1339,19 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	surface_wanted.window = native.handle;
 	surface_wanted.mode = gpu::present_mode::MAILBOX;
 
-	gpu::surface screen = gpu::surface_make ( on, surface_wanted );
+	gpu::surface screen;
 	graphics::canvas paint;
 	gui::pointer_state pointer;
-	bool quit = screen.value == 0 || !graphics::canvas_start ( paint, on, gpu::surface_format ( on, screen ) );
+	editing_hdr hdr;
+	int32_t hdr_kept = made.hdr_range;
+
+	if ( frames > 0 )
+		made.hdr_range = 0;
+
+	editing_hdr_facts ( made, shown );
+	hdr.range = -1;
+
+	bool quit = !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint );
 	os::pad_hub pads;
 	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
 	code::live_watch watch;
@@ -1415,6 +1432,18 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			} else if ( got.kind == os::event_kind::DPI_CHANGED || got.kind == os::event_kind::MONITOR_CHANGED ) {
 
 				made.dpi = got.scale > 0.0f ? got.scale : made.dpi;
+
+				if ( got.kind == os::event_kind::MONITOR_CHANGED ) {
+
+					editing_hdr_facts ( made, shown );
+					hdr.range = made.hdr_range != 0 ? -1 : hdr.range;
+
+				}
+
+			} else if ( got.kind == os::event_kind::MONITORS_CHANGED ) {
+
+				editing_hdr_facts ( made, shown );
+				hdr.range = made.hdr_range != 0 ? -1 : hdr.range;
 
 			} else if ( got.kind == os::event_kind::MOUSE_MOVED || got.kind == os::event_kind::MOUSE_DOWN || got.kind == os::event_kind::MOUSE_UP ) {
 
@@ -1633,6 +1662,10 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			workshop::networking_frame ( made.network, os::clock_now ( ), nullptr );
 
 		previous = now;
+
+		if ( hdr.range != made.hdr_range && !editing_hdr_surface ( on, screen, surface_wanted, made, shown, hdr, paint ) )
+			break;
+
 		gpu::frame_begin ( on );
 		workshop::profiling_gpu ( made.profiling, on );
 
@@ -1678,15 +1711,16 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			}
 
 			stock::text appearance;
-			bool changed = made.theme_mode != theme_kept || made.stats_shown != stats_kept || made.frame_cap != cap_kept || made.check_off != checking_kept;
+			bool changed = made.theme_mode != theme_kept || made.stats_shown != stats_kept || made.frame_cap != cap_kept || made.check_off != checking_kept || made.hdr_range != hdr_kept;
 
 			if ( changed && frames <= 0 && editing_theme_file ( appearance ) )
-				editing_theme_keep ( appearance, made.theme_mode, made.stats_shown, made.frame_cap, made.check_off );
+				editing_theme_keep ( appearance, made.theme_mode, made.stats_shown, made.frame_cap, made.check_off, made.hdr_range );
 
 			theme_kept = made.theme_mode;
 			stats_kept = made.stats_shown;
 			cap_kept = made.frame_cap;
 			checking_kept = made.check_off;
+			hdr_kept = made.hdr_range;
 
 			if ( made.cursor != cursor ) {
 
@@ -1694,10 +1728,13 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				os::window_set_cursor ( shown, cursor == SHELL_CURSOR_ACROSS ? os::cursor_shape::RESIZE_HORIZONTAL : cursor == SHELL_CURSOR_DOWN ? os::cursor_shape::RESIZE_VERTICAL : cursor == SHELL_CURSOR_TEXT ? os::cursor_shape::TEXT : os::cursor_shape::ARROW );
 
 			}
+			gpu::color_range range = gpu::surface_range ( on, screen );
+			bool encoded = range != gpu::color_range::STANDARD && editing_hdr_frame ( on, hdr, gpu::surface_format ( on, screen ), width, height );
+
 			graphics::canvas_begin ( paint, width, height );
 			editing_paint ( made, paint );
 			graphics::canvas_upload ( paint, list );
-			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
+			pass.colors [ 0 ].target = gpu::texture_view ( on, encoded ? hdr.picture : image );
 
 			for ( int32_t c = 0; c < 4; c++ )
 				pass.colors [ 0 ].clear.real [ c ] = clear [ c ];
@@ -1713,6 +1750,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				gpu::pass_end ( list );
 
 			}
+
+			if ( encoded )
+				graphics::encoding_draw ( hdr.encoder, list, hdr.picture, image, width, height, range, made.hdr_facts.white );
 
 			gpu::commands_submit ( on, list );
 
@@ -1798,6 +1838,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	os::pads_stop ( pads );
 	gpu::wait_idle ( on );
 	graphics::canvas_stop ( paint );
+	editing_hdr_stop ( on, hdr );
 
 	if ( screen.value )
 		gpu::surface_destroy ( on, screen );
@@ -1806,6 +1847,98 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	gpu::device_close ( on );
 
 	return 0;
+
+}
+
+void program::editing_hdr_facts ( workshop::shell& made, const os::window* shown ) {
+
+	stock::text why;
+
+	made.hdr_known = shown && os::monitor_hdr_read ( shown->monitor_id, made.hdr_facts, why );
+
+}
+
+bool program::editing_hdr_surface ( gpu::device on, gpu::surface& screen, gpu::surface_desc wanted, workshop::shell& made, const os::window* shown, editing_hdr& kept, graphics::canvas& paint ) {
+
+	if ( screen.value ) {
+
+		gpu::wait_idle ( on );
+		gpu::surface_destroy ( on, screen );
+		screen = gpu::surface ( );
+
+	}
+
+	wanted.range = static_cast < gpu::color_range > ( stock::clamp ( made.hdr_range, 0, DISPLAY_RANGES - 1 ) );
+	screen = gpu::surface_make ( on, wanted );
+	kept.range = made.hdr_range;
+
+	if ( !screen.value )
+		return false;
+
+	gpu::color_range got = gpu::surface_range ( on, screen );
+	gpu::format drawn = got != gpu::color_range::STANDARD ? gpu::format::BGRA8_UNORM : gpu::surface_format ( on, screen );
+
+	made.hdr_shown = static_cast < int32_t > ( got );
+
+	if ( got != gpu::color_range::STANDARD )
+		gpu::surface_metadata ( on, screen, gpu::hdr_metadata_for ( made.hdr_facts ) );
+
+	if ( paint.on.value && paint.format == drawn )
+		return true;
+
+	if ( paint.on.value ) {
+
+		gpu::wait_idle ( on );
+		graphics::canvas_stop ( paint );
+
+	}
+
+	return graphics::canvas_start ( paint, on, drawn );
+
+}
+
+bool program::editing_hdr_frame ( gpu::device on, editing_hdr& kept, gpu::format into, int32_t width, int32_t height ) {
+
+	if ( kept.encoding && kept.encoder.target != into ) {
+
+		gpu::wait_idle ( on );
+		graphics::encoding_end ( kept.encoder );
+		kept.encoding = false;
+
+	}
+
+	if ( !kept.encoding )
+		kept.encoding = graphics::encoding_begin ( kept.encoder, on, into );
+
+	if ( !kept.encoding )
+		return false;
+
+	if ( kept.picture.value && kept.width == width && kept.height == height )
+		return true;
+
+	gpu::texture_desc desc;
+
+	gpu::texture_destroy ( on, kept.picture );
+	desc.pixels = gpu::format::BGRA8_UNORM;
+	desc.width = width;
+	desc.height = height;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.name = "editor before hdr";
+	kept.picture = gpu::texture_make ( on, desc );
+	kept.width = kept.picture.value ? width : 0;
+	kept.height = kept.picture.value ? height : 0;
+
+	return kept.picture.value != 0;
+
+}
+
+void program::editing_hdr_stop ( gpu::device on, editing_hdr& kept ) {
+
+	if ( kept.encoding )
+		graphics::encoding_end ( kept.encoder );
+
+	gpu::texture_destroy ( on, kept.picture );
+	kept = editing_hdr ( );
 
 }
 

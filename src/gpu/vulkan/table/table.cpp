@@ -66,7 +66,8 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_surfaces_present,
 	gpu::vulkan_timestamps_ready,
 	gpu::vulkan_timestamp_write,
-	gpu::vulkan_timestamps_read
+	gpu::vulkan_timestamps_read,
+	gpu::vulkan_surface_metadata
 
 };
 

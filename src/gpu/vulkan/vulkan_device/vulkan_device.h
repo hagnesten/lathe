@@ -124,6 +124,8 @@ namespace gpu {
 		bool copied = false;
 		vulkan_buffer_object* readback = nullptr;
 		uint8_t* readback_bytes = nullptr;
+		hdr_metadata metadata;
+		bool metadata_kept = false;
 
 	};
 

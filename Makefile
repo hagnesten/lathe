@@ -155,6 +155,7 @@ SOURCES = \
 	src/gpu/vulkan/table/table.cpp \
 	src/gpu/vulkan/timing/timing.cpp \
 	src/graphics/canvas/canvas.cpp \
+	src/graphics/encoding/encoding.cpp \
 	src/graphics/fans/fans.cpp \
 	src/graphics/glyphs/glyphs.cpp \
 	src/graphics/graph/graph.cpp \
@@ -351,6 +352,7 @@ SOURCES = \
 	src/os/window/keymaps/keymaps.cpp \
 	src/os/window/keys/keys.cpp \
 	src/os/window/keysyms/keysyms.cpp \
+	src/os/window/monitor_hdr/monitor_hdr.cpp \
 	src/os/window/monitors/monitors.cpp \
 	src/os/window/private_desk/private_desk.cpp \
 	src/os/window/window/window.cpp \
@@ -540,6 +542,7 @@ SOURCES = \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
+	src/tests/hdr_tests/hdr_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
@@ -667,6 +670,7 @@ SOURCES = \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
 	src/workshop/configuring/configuring.cpp \
+	src/workshop/display/display.cpp \
 	src/workshop/docking/docking.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
@@ -892,6 +896,7 @@ HEADERS = \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
 	src/graphics/canvas/canvas.h \
+	src/graphics/encoding/encoding.h \
 	src/graphics/fans/fans.h \
 	src/graphics/glyphs/glyphs.h \
 	src/graphics/graph/graph.h \
@@ -1095,6 +1100,7 @@ HEADERS = \
 	src/os/window/keymaps/keymaps.h \
 	src/os/window/keys/keys.h \
 	src/os/window/keysyms/keysyms.h \
+	src/os/window/monitor_hdr/monitor_hdr.h \
 	src/os/window/monitors/monitors.h \
 	src/os/window/private_desk/private_desk.h \
 	src/os/window/window/window.h \
@@ -1297,6 +1303,7 @@ HEADERS = \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/gui_tests/gui_tests.h \
+	src/tests/hdr_tests/hdr_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
@@ -1425,6 +1432,7 @@ HEADERS = \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \
 	src/workshop/configuring/configuring.h \
+	src/workshop/display/display.h \
 	src/workshop/docking/docking.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \

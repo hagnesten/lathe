@@ -469,6 +469,9 @@
     <Filter Include="src\graphics\canvas">
       <UniqueIdentifier>{FE159A6C-7DA2-06E3-1C56-A574AE51095C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\encoding">
+      <UniqueIdentifier>{4B13880D-6B93-2761-8167-6298C7B66993}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\fans">
       <UniqueIdentifier>{CF6F7298-BCC6-605E-8C66-756CA1BF6F82}</UniqueIdentifier>
     </Filter>
@@ -1090,6 +1093,9 @@
     <Filter Include="src\os\window\keysyms">
       <UniqueIdentifier>{28B6EA8D-A149-FC97-3881-23AD73D2E4C8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\monitor_hdr">
+      <UniqueIdentifier>{5DE623A7-8DA3-5AFE-9721-733BFB872253}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\monitors">
       <UniqueIdentifier>{4DE4D38E-0329-C407-D516-AA4E344A6FDB}</UniqueIdentifier>
     </Filter>
@@ -1128,6 +1134,9 @@
     </Filter>
     <Filter Include="src\os\windows\dialogs">
       <UniqueIdentifier>{21684335-2D12-2849-9A03-836A40AC51A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\dxgi">
+      <UniqueIdentifier>{3420392F-7C8A-EFA8-6D8C-8964D0FCC564}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\files">
       <UniqueIdentifier>{F276ACEB-C640-6CA5-4157-A84D0EEFE02D}</UniqueIdentifier>
@@ -1831,6 +1840,9 @@
     <Filter Include="src\tests\gui_tests">
       <UniqueIdentifier>{BCCBF095-190C-8F2E-642D-A5F6BE187C89}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\hdr_tests">
+      <UniqueIdentifier>{1383B436-DE78-DB29-78E1-7FB89ABF70B6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\hearing_tests">
       <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
     </Filter>
@@ -2223,6 +2235,9 @@
     </Filter>
     <Filter Include="src\workshop\configuring">
       <UniqueIdentifier>{FBBC9BC2-0155-90CF-62DC-34E20BC60545}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\display">
+      <UniqueIdentifier>{C38D3143-DA2D-D4DA-49A5-1123AA246A8E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\docking">
       <UniqueIdentifier>{1E2E8DB1-B670-10A6-AB59-E4323F767C0F}</UniqueIdentifier>
@@ -2880,6 +2895,9 @@
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\encoding\encoding.cpp">
+      <Filter>src\graphics\encoding</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\fans\fans.cpp">
       <Filter>src\graphics\fans</Filter>
     </ClCompile>
@@ -3386,6 +3404,9 @@
     </ClCompile>
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp">
       <Filter>src\os\window\keysyms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\monitor_hdr\monitor_hdr.cpp">
+      <Filter>src\os\window\monitor_hdr</Filter>
     </ClCompile>
     <ClCompile Include="src\os\window\monitors\monitors.cpp">
       <Filter>src\os\window\monitors</Filter>
@@ -3957,6 +3978,9 @@
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp">
       <Filter>src\tests\gui_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\hdr_tests\hdr_tests.cpp">
+      <Filter>src\tests\hdr_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
       <Filter>src\tests\hearing_tests</Filter>
     </ClCompile>
@@ -4337,6 +4361,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\configuring\configuring.cpp">
       <Filter>src\workshop\configuring</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\display\display.cpp">
+      <Filter>src\workshop\display</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\docking\docking.cpp">
       <Filter>src\workshop\docking</Filter>
@@ -5009,6 +5036,9 @@
     <ClInclude Include="src\graphics\canvas\canvas.h">
       <Filter>src\graphics\canvas</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\encoding\encoding.h">
+      <Filter>src\graphics\encoding</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\fans\fans.h">
       <Filter>src\graphics\fans</Filter>
     </ClInclude>
@@ -5525,6 +5555,9 @@
     <ClInclude Include="src\os\window\keysyms\keysyms.h">
       <Filter>src\os\window\keysyms</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\monitor_hdr\monitor_hdr.h">
+      <Filter>src\os\window\monitor_hdr</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\monitors\monitors.h">
       <Filter>src\os\window\monitors</Filter>
     </ClInclude>
@@ -5560,6 +5593,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\dialogs\dialogs.h">
       <Filter>src\os\windows\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\dxgi\dxgi.h">
+      <Filter>src\os\windows\dxgi</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\files\files.h">
       <Filter>src\os\windows\files</Filter>
@@ -6179,6 +6215,9 @@
     <ClInclude Include="src\tests\gui_tests\gui_tests.h">
       <Filter>src\tests\gui_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\hdr_tests\hdr_tests.h">
+      <Filter>src\tests\hdr_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
       <Filter>src\tests\hearing_tests</Filter>
     </ClInclude>
@@ -6562,6 +6601,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\configuring\configuring.h">
       <Filter>src\workshop\configuring</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\display\display.h">
+      <Filter>src\workshop\display</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\docking\docking.h">
       <Filter>src\workshop\docking</Filter>
