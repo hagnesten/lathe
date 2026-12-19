@@ -527,6 +527,20 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 }
 
+void program::editing_recovery ( doing_state& state, workshop::shell& made ) {
+
+	made.recover_folder = state.at.game ? workshop::recovering_folder ( workshop::browsing_root ( *state.at.game ) ) : stock::text ( );
+	made.recover_mark = -1;
+	workshop::recovering_find ( made.recover_folder, made.recovered );
+
+	if ( made.recovered.empty ( ) )
+		return;
+
+	workshop::shell_show ( made, workshop::dock_view::CODE );
+	workshop::shell_say ( made, "found changes that were not saved when Lathe last closed; the Code view offers them back" );
+
+}
+
 void program::editing_built ( doing_state& state, workshop::shell& made ) {
 
 	if ( state.module_folder.empty ( ) && state.built.items.empty ( ) && !state.built_fine )
@@ -1052,6 +1066,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 	bool pads_on = frames <= 0 && made.play.controlled && os::pads_start ( pads );
 	code::live_watch watch;
 	bool watching = frames <= 0 && editing_watch ( state, watch );
+
+	editing_recovery ( state, made );
 	os::folder_watch assets_watch;
 	stock::text assets_root;
 	int64_t drawn = 0;
@@ -1259,6 +1275,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 				code::watch_stop ( watch );
 
 			watching = frames <= 0 && editing_watch ( state, watch );
+			editing_recovery ( state, made );
 
 			if ( frames <= 0 && !pads_on && made.play.controlled )
 				pads_on = os::pads_start ( pads );

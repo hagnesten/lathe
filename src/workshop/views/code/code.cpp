@@ -36,6 +36,9 @@ void workshop::views_code ( shell& made ) {
 	gui::grow ( ui, stack, 1.0f );
 	views_code_tabs ( made );
 
+	if ( !made.recovered.empty ( ) )
+		views_code_recovered ( made );
+
 	if ( made.code_active >= 0 && made.code_active < made.code_docs.count ( ) ) {
 
 		if ( made.code_finding )
@@ -822,7 +825,97 @@ void workshop::views_code_close ( shell& made, int32_t index ) {
 
 }
 
+void workshop::views_code_keep ( shell& made, int64_t now ) {
+
+	if ( made.recover_folder.empty ( ) || now - made.recover_at < RECOVERING_EVERY )
+		return;
+
+	int64_t mark = made.code_docs.count ( );
+
+	made.recover_at = now;
+
+	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
+		mark += ( writing_dirty ( made.code_docs [ i ] ) ? made.code_docs [ i ].version + 1 : 0 ) * ( i + 7 );
+
+	if ( mark == made.recover_mark )
+		return;
+
+	made.recover_mark = mark;
+
+	for ( const text_document& doc : made.code_docs ) {
+
+		if ( writing_dirty ( doc ) )
+			recovering_keep ( made.recover_folder, doc );
+		else
+			recovering_drop ( made.recover_folder, doc.path );
+
+	}
+
+}
+
+void workshop::views_code_recovered ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::writer said;
+	int32_t count = made.recovered.count ( );
+	int32_t bar = gui::row ( ui, "recovered", made.look.space, made.look.space_small );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	ui.nodes [ bar ].fill = gui::tone::BACKGROUND;
+	ui.nodes [ bar ].radius = made.look.radius;
+	ui.nodes [ bar ].outlined = true;
+	gui::icon ( ui, "mark", gui::glyph::WARNING, ICON_SIZE, gui::tone::WARNING );
+	said.number ( count ).add ( count == 1 ? " file has changes that were not saved when Lathe last closed: " : " files have changes that were not saved when Lathe last closed: " );
+
+	for ( int32_t i = 0; i < count; i++ )
+		said.add ( i == 0 ? "" : ", " ).add ( stock::path_name ( made.recovered [ i ].path ) );
+
+	int32_t words = gui::label ( ui, said.get ( ), gui::tone::TEXT );
+
+	gui::grow ( ui, words, 1.0f );
+	ui.nodes [ words ].cut_end = true;
+
+	bool restore = gui::button ( ui, "Restore" );
+	bool discard = gui::button ( ui, "Discard" );
+
+	gui::end ( ui );
+
+	if ( restore ) {
+
+		for ( const recovered_file& one : made.recovered ) {
+
+			views_code_open ( made, one.path, 0 );
+
+			for ( text_document& doc : made.code_docs ) {
+
+				if ( !( stock::path_normalize ( doc.path ) == stock::path_normalize ( one.path ) ) )
+					continue;
+
+				writing_select_all ( doc );
+				writing_insert ( doc, one.letters, false );
+				doc.caret = text_spot ( );
+				doc.anchor = doc.caret;
+
+			}
+
+		}
+
+		shell_say ( made, stock::text ( stock::writer ( ).add ( "restored " ).number ( count ).add ( count == 1 ? " file; save it to keep it" : " files; save them to keep them" ).get ( ) ).get ( ) );
+		made.recovered.clear ( );
+
+	} else if ( discard ) {
+
+		recovering_clear ( made.recover_folder );
+		made.recovered.clear ( );
+		shell_say ( made, "the unsaved changes from last time were dropped" );
+
+	}
+
+}
+
 void workshop::views_code_check ( shell& made ) {
+
+	views_code_keep ( made, os::clock_now ( ) );
 
 	code::problems live;
 
@@ -905,6 +998,7 @@ void workshop::views_code_drop ( shell& made, int32_t index ) {
 	if ( index < 0 || index >= made.code_docs.count ( ) )
 		return;
 
+	recovering_drop ( made.recover_folder, made.code_docs [ index ].path );
 	made.code_docs.remove ( index );
 	made.code_suggesting = false;
 	made.code_colors_doc = -1;

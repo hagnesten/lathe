@@ -352,6 +352,10 @@ Tests and shots never write it; `--recent file` points the editor at another one
 
 Closing a code file with changes, opening another project, or closing Lathe while code files have changes brings up Save changes? over the window, listing the files with changes. Save writes them and goes on; Don't save drops the changes and goes on; Cancel, or Esc, keeps everything open as it was. Enter is Save. Scenes need no asking: the editor saves the scene as it changes.
 
+### Recovering after a crash
+
+Because scenes save as they change, a crash can only lose code that was typed and not saved. So every two seconds, while a code file has changes that are not saved, the editor keeps a copy of its text in the game's `.lathe/recovery` folder (`src/workshop/recovering`), with a `.gitignore` beside it so Git leaves the folder out; saving the file, closing it, or choosing Don't save removes its copy. When a project opens and copies are there that differ from the files on disk, the Code view shows them above the editor, like Visual Studio's Document Recovery: Restore opens each file with the changes put back, not saved yet, and one undo takes a file back to what is on disk; Discard drops the copies. Copies that match the disk are removed quietly.
+
 ## Playing
 
 Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) writes the scene's world to its binary form and reads it into a new play world, registers the same modules there (the ones `--module` built), and runs it at 60 ticks a second. The hierarchy and inspector then show the play world, read only, and the status bar counts its ticks. Editing actions refuse while the game plays. Pause stops the ticks and offers Step, one tick at a time; Stop throws the play world away, so the scene, its steps and its saved state are exactly as they were before Play.

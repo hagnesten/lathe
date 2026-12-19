@@ -81,6 +81,7 @@
 #include "tests/psd_tests/psd_tests.h"
 #include "tests/raster_tests/raster_tests.h"
 #include "tests/reading_tests/reading_tests.h"
+#include "tests/recovering_tests/recovering_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/replays_tests/replays_tests.h"
@@ -203,6 +204,7 @@ void tests::areas_add ( suite& into ) {
 	psd_tests ( into );
 	raster_tests ( into );
 	reading_tests ( into );
+	recovering_tests ( into );
 	reflect_tokens_tests ( into );
 	registry_tests ( into );
 	replays_tests ( into );

@@ -281,6 +281,9 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.references_name = stock::text ( );
 	made.references_picked = -1;
 	made.changes = changes_state ( );
+	made.recover_folder = stock::text ( );
+	made.recovered.clear ( );
+	made.recover_mark = -1;
 	made.shipped = ship_report ( );
 	made.ship_folder = stock::text ( );
 	made.assets = content::asset_database ( );
@@ -368,6 +371,9 @@ void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
 	}
 
 	if ( !save ) {
+
+		for ( const text_document& doc : made.code_docs )
+			recovering_drop ( made.recover_folder, doc.path );
 
 		made.code_docs.clear ( );
 		made.code_active = -1;

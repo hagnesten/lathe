@@ -20,6 +20,7 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
+#include "workshop/recovering/recovering.h"
 #include "content/database/database.h"
 #include "os/files/watching/watching.h"
 
@@ -275,6 +276,10 @@ namespace workshop {
 		int32_t output_source = 0;
 		int32_t output_seen = -1;
 		int32_t history_seen = -1;
+		stock::text recover_folder;
+		stock::list < recovered_file > recovered;
+		int64_t recover_at = 0;
+		int64_t recover_mark = -1;
 		stock::text references_name;
 		stock::list < reference_hit > references;
 		int32_t references_picked = -1;

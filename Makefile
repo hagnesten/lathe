@@ -510,6 +510,7 @@ SOURCES = \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
+	src/tests/recovering_tests/recovering_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
@@ -576,6 +577,7 @@ SOURCES = \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
+	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
@@ -1127,6 +1129,7 @@ HEADERS = \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reading_tests/reading_tests.h \
+	src/tests/recovering_tests/recovering_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/replays_tests/replays_tests.h \
@@ -1194,6 +1197,7 @@ HEADERS = \
 	src/workshop/pacing/pacing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
+	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \
 	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \

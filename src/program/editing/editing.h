@@ -90,6 +90,8 @@ namespace program {
 
 	void editing_built ( doing_state& state, workshop::shell& made );
 
+	void editing_recovery ( doing_state& state, workshop::shell& made );
+
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
 
 	void editing_pick_project ( doing_state& state, workshop::shell& made, os::window* shown );

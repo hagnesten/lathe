@@ -1735,6 +1735,9 @@
     <Filter Include="src\tests\reading_tests">
       <UniqueIdentifier>{E3D71AF2-0B0E-DAE2-B724-379BDD46479F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\recovering_tests">
+      <UniqueIdentifier>{EC9A25DE-14D1-6E41-531F-04158BB80141}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
@@ -1938,6 +1941,9 @@
     </Filter>
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\recovering">
+      <UniqueIdentifier>{2B073FB1-AC65-E622-B823-A18417C6DE5D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\referencing">
       <UniqueIdentifier>{C5D731C2-83DF-2AC0-E3C9-9FA67A7FF0DE}</UniqueIdentifier>
@@ -3477,6 +3483,9 @@
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp">
       <Filter>src\tests\reading_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp">
+      <Filter>src\tests\recovering_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClCompile>
@@ -3674,6 +3683,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\recovering\recovering.cpp">
+      <Filter>src\workshop\recovering</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\referencing\referencing.cpp">
       <Filter>src\workshop\referencing</Filter>
@@ -5306,6 +5318,9 @@
     <ClInclude Include="src\tests\reading_tests\reading_tests.h">
       <Filter>src\tests\reading_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\recovering_tests\recovering_tests.h">
+      <Filter>src\tests\recovering_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClInclude>
@@ -5506,6 +5521,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\recovering\recovering.h">
+      <Filter>src\workshop\recovering</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\referencing\referencing.h">
       <Filter>src\workshop\referencing</Filter>

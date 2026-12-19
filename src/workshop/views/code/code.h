@@ -66,6 +66,10 @@ namespace workshop {
 
 	void views_code_check ( shell& made );
 
+	void views_code_keep ( shell& made, int64_t now );
+
+	void views_code_recovered ( shell& made );
+
 	void views_code_merge ( shell& made, const stock::text& path, const code::problems& live );
 
 	void views_code_colors ( shell& made );
