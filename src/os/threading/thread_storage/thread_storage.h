@@ -15,6 +15,8 @@ namespace os {
 		void* memory = nullptr;
 		void* worker = nullptr;
 		void* fiber = nullptr;
+		void* marks = nullptr;
+		uint32_t marks_generation = 0;
 		bool ending = false;
 
 	};

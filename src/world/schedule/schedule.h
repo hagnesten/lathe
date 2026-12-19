@@ -48,6 +48,8 @@ namespace world {
 		command_list* commands = nullptr;
 		const system_record* record = nullptr;
 		uint32_t position = 0;
+		const char* marked = nullptr;
+		uint32_t marked_in = 0;
 
 	};
 
@@ -73,6 +75,8 @@ namespace world {
 	bool schedule_order_phase ( schedule& of, int32_t phase_index );
 
 	bool schedule_run_phase ( schedule& of, world& in, phase which, jobs::pool* on );
+
+	bool schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on );
 
 	bool schedule_tick ( schedule& of, world& in, jobs::pool* on );
 

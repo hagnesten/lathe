@@ -7,6 +7,7 @@
 #include "world/binary/binary.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -153,6 +154,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 
 bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
+	tools::mark_scope ticking ( "tick", tools::mark_group::TICK );
 	uint8_t* step = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
 	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "input" ) );
 
@@ -403,6 +405,7 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	if ( !plan.built )
 		return;
 
+	tools::mark_scope drawing ( "game draw", tools::mark_group::CODE );
 	uint8_t* seen = world::resource_add ( in, world::types_find ( in.types, "view" ) );
 	lathe::view facts;
 	const float shift [ 6 ] = { 1.0f, 0.0f, 0.0f, 1.0f, x, y };

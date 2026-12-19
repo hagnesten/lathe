@@ -513,6 +513,7 @@
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
+    <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp" />
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
     <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
@@ -569,6 +570,9 @@
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
     <ClCompile Include="src\tests\xim_tests\xim_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
+    <ClCompile Include="src\tools\profiler\frames\frames.cpp" />
+    <ClCompile Include="src\tools\profiler\marks\marks.cpp" />
+    <ClCompile Include="src\tools\profiler\summary\summary.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
@@ -1186,6 +1190,7 @@
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
+    <ClInclude Include="src\tests\profiler_tests\profiler_tests.h" />
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
     <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
@@ -1242,6 +1247,9 @@
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
     <ClInclude Include="src\tests\xim_tests\xim_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
+    <ClInclude Include="src\tools\profiler\frames\frames.h" />
+    <ClInclude Include="src\tools\profiler\marks\marks.h" />
+    <ClInclude Include="src\tools\profiler\summary\summary.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />

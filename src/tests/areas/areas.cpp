@@ -88,6 +88,7 @@
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
 #include "tests/printing_tests/printing_tests.h"
+#include "tests/profiler_tests/profiler_tests.h"
 #include "tests/project_tests/project_tests.h"
 #include "tests/psd_tests/psd_tests.h"
 #include "tests/querying_tests/querying_tests.h"
@@ -232,6 +233,7 @@ void tests::areas_add ( suite& into ) {
 	png_tests ( into );
 	post_tests ( into );
 	printing_tests ( into );
+	profiler_tests ( into );
 	project_tests ( into );
 	psd_tests ( into );
 	querying_tests ( into );

@@ -47,6 +47,7 @@ namespace stock {
 		RENDER,
 		ASSETS,
 		EDITOR,
+		PROFILER,
 		COUNT
 
 	};

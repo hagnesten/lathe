@@ -1,5 +1,6 @@
 #include "world/schedule/schedule.h"
 #include "world/events/events.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/strings/writer/writer.h"
 
 const char* world::phase_name ( phase which ) {
@@ -173,6 +174,21 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 		return false;
 
 	const stock::list < int32_t >& order = of.order [ static_cast < int32_t > ( which ) ];
+	bool marked = order.count ( ) > 0 && tools::marks_on ( );
+
+	if ( marked )
+		tools::marks_begin ( phase_name ( which ), tools::mark_group::PHASE );
+
+	bool fine = schedule_run_order ( of, in, order, on );
+
+	if ( marked )
+		tools::marks_end ( );
+
+	return fine;
+
+}
+
+bool world::schedule_run_order ( schedule& of, world& in, const stock::list < int32_t >& order, jobs::pool* on ) {
 
 	in.tick++;
 	events_advance ( in );
@@ -252,7 +268,19 @@ void world::schedule_system_job ( void* given ) {
 
 	system_context* context = static_cast < system_context* > ( given );
 
-	if ( context->record && context->record->run )
+	if ( !context->record || !context->record->run )
+		return;
+
+	if ( !tools::marks_on ( ) ) {
+
 		context->record->run ( *context );
+
+		return;
+
+	}
+
+	tools::mark_scope marked ( tools::marks_name_cached ( context->record->name, context->marked, context->marked_in ), tools::mark_group::SYSTEM );
+
+	context->record->run ( *context );
 
 }

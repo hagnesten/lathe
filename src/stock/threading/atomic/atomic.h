@@ -79,6 +79,18 @@ namespace stock {
 
 		}
 
+		type load_acquire ( ) const {
+
+			return __atomic_load_n ( &held, __ATOMIC_ACQUIRE );
+
+		}
+
+		void store_release ( type value ) {
+
+			__atomic_store_n ( &held, value, __ATOMIC_RELEASE );
+
+		}
+
 	};
 
 	struct spin {

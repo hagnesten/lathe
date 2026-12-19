@@ -1807,6 +1807,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\profiler_tests">
+      <UniqueIdentifier>{C0705244-7204-6414-2B3C-CD8293EF6D65}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\project_tests">
       <UniqueIdentifier>{19877A92-0CB3-808A-5F81-D9523CCEACB0}</UniqueIdentifier>
     </Filter>
@@ -1974,6 +1977,21 @@
     </Filter>
     <Filter Include="src\tests\xml_tests">
       <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools">
+      <UniqueIdentifier>{473AA0FD-B1E2-8886-F9F7-66CDCC2D8B92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools\profiler">
+      <UniqueIdentifier>{9928DEFD-08B1-6BE7-6D0D-9DE0DE87A13B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools\profiler\frames">
+      <UniqueIdentifier>{2787FE06-024D-7D75-B50D-D968A96AADB5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools\profiler\marks">
+      <UniqueIdentifier>{A901C36B-8F31-D0F1-1FE8-3E740816CB23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools\profiler\summary">
+      <UniqueIdentifier>{EF755D11-67B6-E885-AFF7-94FD240F34D2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop">
       <UniqueIdentifier>{0813B812-E54D-9252-389F-B1C48A02C01F}</UniqueIdentifier>
@@ -3735,6 +3753,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp">
+      <Filter>src\tests\profiler_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\project_tests\project_tests.cpp">
       <Filter>src\tests\project_tests</Filter>
     </ClCompile>
@@ -3902,6 +3923,15 @@
     </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tools\profiler\frames\frames.cpp">
+      <Filter>src\tools\profiler\frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tools\profiler\marks\marks.cpp">
+      <Filter>src\tools\profiler\marks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tools\profiler\summary\summary.cpp">
+      <Filter>src\tools\profiler\summary</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\actions\actions.cpp">
       <Filter>src\workshop\actions</Filter>
@@ -5750,6 +5780,9 @@
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\profiler_tests\profiler_tests.h">
+      <Filter>src\tests\profiler_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\project_tests\project_tests.h">
       <Filter>src\tests\project_tests</Filter>
     </ClInclude>
@@ -5917,6 +5950,15 @@
     </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tools\profiler\frames\frames.h">
+      <Filter>src\tools\profiler\frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tools\profiler\marks\marks.h">
+      <Filter>src\tools\profiler\marks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tools\profiler\summary\summary.h">
+      <Filter>src\tools\profiler\summary</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\actions\actions.h">
       <Filter>src\workshop\actions</Filter>

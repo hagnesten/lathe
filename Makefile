@@ -545,6 +545,7 @@ SOURCES = \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
+	src/tests/profiler_tests/profiler_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
 	src/tests/querying_tests/querying_tests.cpp \
@@ -601,6 +602,9 @@ SOURCES = \
 	src/tests/writing_tests/writing_tests.cpp \
 	src/tests/xim_tests/xim_tests.cpp \
 	src/tests/xml_tests/xml_tests.cpp \
+	src/tools/profiler/frames/frames.cpp \
+	src/tools/profiler/marks/marks.cpp \
+	src/tools/profiler/summary/summary.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/browsing/browsing.cpp \
@@ -1236,6 +1240,7 @@ HEADERS = \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
 	src/tests/printing_tests/printing_tests.h \
+	src/tests/profiler_tests/profiler_tests.h \
 	src/tests/project_tests/project_tests.h \
 	src/tests/psd_tests/psd_tests.h \
 	src/tests/querying_tests/querying_tests.h \
@@ -1292,6 +1297,9 @@ HEADERS = \
 	src/tests/writing_tests/writing_tests.h \
 	src/tests/xim_tests/xim_tests.h \
 	src/tests/xml_tests/xml_tests.h \
+	src/tools/profiler/frames/frames.h \
+	src/tools/profiler/marks/marks.h \
+	src/tools/profiler/summary/summary.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
 	src/workshop/browsing/browsing.h \

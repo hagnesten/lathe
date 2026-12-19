@@ -544,7 +544,7 @@ int64_t stock::memory_bytes ( ) {
 
 const char* stock::memory_tag_name ( memory_tag tag ) {
 
-	const char* names [ static_cast < int32_t > ( memory_tag::COUNT ) ] = { "general", "list", "text", "map", "arena", "pool", "files", "jobs", "tests", "data", "math", "window", "input", "sound", "net", "gpu", "shade", "world", "code", "render", "assets", "editor" };
+	const char* names [ static_cast < int32_t > ( memory_tag::COUNT ) ] = { "general", "list", "text", "map", "arena", "pool", "files", "jobs", "tests", "data", "math", "window", "input", "sound", "net", "gpu", "shade", "world", "code", "render", "assets", "editor", "profiler" };
 
 	return names [ static_cast < int32_t > ( tag ) ];
 
