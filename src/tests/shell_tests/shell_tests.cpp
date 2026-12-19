@@ -1,6 +1,7 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/modules_tests/modules_tests.h"
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/hierarchy/hierarchy.h"
 #include "tests/build_tests/build_tests.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -2197,6 +2198,85 @@ int32_t tests::shell_rows_shown ( const workshop::shell& made ) {
 
 }
 
+void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t holder = workshop::journal_create ( bench.doc );
+	uint64_t first = workshop::journal_create ( bench.doc );
+	uint64_t second = workshop::journal_create ( bench.doc );
+	uint64_t third = workshop::journal_create ( bench.doc );
+
+	workshop::journal_move ( bench.doc, first, holder, 0 );
+	workshop::journal_move ( bench.doc, second, holder, 1 );
+	workshop::journal_move ( bench.doc, third, holder, 2 );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	auto box_of = [ & ] ( uint64_t id ) {
+
+		workshop::dock_box found;
+
+		for ( const workshop::row_place& place : made.rows )
+			if ( place.id == id )
+				found = place.box;
+
+		return found;
+
+	};
+
+	workshop::dock_box from = box_of ( third );
+	workshop::dock_box onto = box_of ( first );
+
+	shell_frame_point ( made, from.x + 30.0f, from.y + from.height * 0.5f, false );
+	shell_frame_point ( made, from.x + 30.0f, from.y + from.height * 0.5f, true );
+	shell_frame_point ( made, onto.x + 30.0f, onto.y + 2.0f, true );
+	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, true );
+	report.expect ( made.row_dragging.moving && workshop::views_hierarchy_edge ( made, made.rows [ 0 ], made.rows [ 0 ].box.y ) == 0, "a row is being dragged, and a top-level row has no edges to drop between" );
+	shell_frame_point ( made, onto.x + 32.0f, onto.y + 2.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	const world::world& in = *bench.doc.in;
+
+	auto listed = [ & ] ( ) {
+
+		stock::writer keys;
+		const world::entity* children = nullptr;
+		int32_t count = world::hierarchy_children ( in, workshop::journal_entity ( bench.doc, holder ), children );
+
+		for ( int32_t i = 0; i < count; i++ )
+			keys.add ( i > 0 ? " " : "" ).natural ( world::scene_key ( in, children [ i ] ) );
+
+		return stock::text ( keys.get ( ), keys.size ( ) );
+
+	};
+
+	stock::text wanted ( stock::writer ( ).natural ( third ).letter ( ' ' ).natural ( first ).letter ( ' ' ).natural ( second ).get ( ) );
+	stock::text before ( stock::writer ( ).natural ( first ).letter ( ' ' ).natural ( second ).letter ( ' ' ).natural ( third ).get ( ) );
+
+	report.expect ( listed ( ) == wanted.get ( ) && made.log.back ( ).starts ( "entity_reorder id=@" ), "dropping on a child's top edge puts the dragged one before it, through entity_reorder" );
+	workshop::actions_command ( registry, at, "edit_undo" );
+	report.expect ( listed ( ) == before.get ( ), "and undo puts it back, one step" );
+
+	stock::writer below;
+
+	below.add ( "entity_reorder id=@" ).natural ( first ).add ( " beside=@" ).natural ( third ).add ( " after=true" );
+	report.expect ( workshop::actions_command ( registry, at, below.get ( ) ).fine && listed ( ) == stock::text ( stock::writer ( ).natural ( second ).letter ( ' ' ).natural ( third ).letter ( ' ' ).natural ( first ).get ( ) ).get ( ), "after=true puts it after the sibling" );
+	report.expect ( !workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_reorder id=@" ).natural ( first ).add ( " beside=@" ).natural ( holder ).get ( ) ).get ( ) ).fine, "a top entity has no siblings to be put among" );
+
+}
+
 void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
 	journal_bench bench;
@@ -2504,6 +2584,7 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_moving_under_a_parent_keeps_the_place", shell_moving_under_a_parent_keeps_the_place );
 	into.add ( "shell_inspector_ends_a_drag_whose_field_goes_away", shell_inspector_ends_a_drag_whose_field_goes_away );
 	into.add ( "shell_hierarchy_searches_renames_and_drags", shell_hierarchy_searches_renames_and_drags );
+	into.add ( "shell_hierarchy_reorders_children_at_row_edges", shell_hierarchy_reorders_children_at_row_edges );
 	into.add ( "shell_audits_clean", shell_audits_clean );
 	into.add ( "shell_bar_tips_and_workspaces", shell_bar_tips_and_workspaces );
 

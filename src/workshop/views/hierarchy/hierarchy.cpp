@@ -154,8 +154,20 @@ void workshop::views_hierarchy_drag ( shell& made ) {
 		if ( !dock_box_hit ( place.box, ui.pointer.x, ui.pointer.y ) )
 			continue;
 
-		if ( place.id != moved )
+		if ( place.id == moved )
+			return;
+
+		int32_t edge = views_hierarchy_edge ( made, place, ui.pointer.y );
+
+		if ( edge == 0 ) {
+
 			shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( moved ).add ( " parent=@" ).natural ( place.id ).get ( ) ).get ( ) );
+
+			return;
+
+		}
+
+		shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_reorder id=@" ).natural ( moved ).add ( " beside=@" ).natural ( place.id ).add ( edge > 0 ? " after=true" : " after=false" ).get ( ) ).get ( ) );
 
 		return;
 
@@ -163,6 +175,20 @@ void workshop::views_hierarchy_drag ( shell& made ) {
 
 	if ( one.valid ( ) && world::hierarchy_parent ( in, one ).valid ( ) && dock_box_hit ( made.rows_box, ui.pointer.x, ui.pointer.y ) )
 		shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( moved ).get ( ) ).get ( ) );
+
+}
+
+int32_t workshop::views_hierarchy_edge ( const shell& made, const row_place& place, float y ) {
+
+	const world::world* in = shell_world ( made );
+	world::entity target = in ? world::scenes_find ( *in, place.id ) : world::entity ( );
+
+	if ( !target.valid ( ) || !world::hierarchy_parent ( *in, target ).valid ( ) )
+		return 0;
+
+	float edge = place.box.height * HIERARCHY_EDGE;
+
+	return y < place.box.y + edge ? -1 : y > place.box.y + place.box.height - edge ? 1 : 0;
 
 }
 

@@ -712,6 +712,7 @@
     <ClCompile Include="src\workshop\naming\naming.cpp" />
     <ClCompile Include="src\workshop\networking\networking.cpp" />
     <ClCompile Include="src\workshop\opening\opening.cpp" />
+    <ClCompile Include="src\workshop\ordering\ordering.cpp" />
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp" />
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\picking\picking.cpp" />
@@ -1522,6 +1523,7 @@
     <ClInclude Include="src\workshop\naming\naming.h" />
     <ClInclude Include="src\workshop\networking\networking.h" />
     <ClInclude Include="src\workshop\opening\opening.h" />
+    <ClInclude Include="src\workshop\ordering\ordering.h" />
     <ClInclude Include="src\workshop\overlaying\overlaying.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />

@@ -2464,6 +2464,9 @@
     <Filter Include="src\workshop\opening">
       <UniqueIdentifier>{7E1C8D3A-7B2D-2038-B578-1EF0D48CBCA0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\ordering">
+      <UniqueIdentifier>{5FFCCA37-80AD-46DB-EF19-5D20DCA9719F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\overlaying">
       <UniqueIdentifier>{24D803C2-B73C-C249-3EB8-011382FF4030}</UniqueIdentifier>
     </Filter>
@@ -4775,6 +4778,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\opening\opening.cpp">
       <Filter>src\workshop\opening</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\ordering\ordering.cpp">
+      <Filter>src\workshop\ordering</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\overlaying\overlaying.cpp">
       <Filter>src\workshop\overlaying</Filter>
@@ -7201,6 +7207,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\opening\opening.h">
       <Filter>src\workshop\opening</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\ordering\ordering.h">
+      <Filter>src\workshop\ordering</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\overlaying\overlaying.h">
       <Filter>src\workshop\overlaying</Filter>

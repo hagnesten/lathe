@@ -7,6 +7,8 @@
 #include "workshop/naming/naming.h"
 
 #define HIERARCHY_MARK_SIDE 20.0f
+#define HIERARCHY_EDGE 0.25f
+#define HIERARCHY_LINE 2.0f
 
 namespace workshop {
 
@@ -15,6 +17,8 @@ namespace workshop {
 	gui::glyph views_hierarchy_glyph ( const world::world& in, world::entity one );
 
 	void views_hierarchy_drag ( shell& made );
+
+	int32_t views_hierarchy_edge ( const shell& made, const row_place& place, float y );
 
 	void views_hierarchy_row ( shell& made, world::entity one, int32_t depth, bool tree );
 

@@ -92,6 +92,8 @@ namespace tests {
 
 	void shell_hierarchy_searches_renames_and_drags ( check& report );
 
+	void shell_hierarchy_reorders_children_at_row_edges ( check& report );
+
 	int32_t shell_audit_notes ( workshop::shell& made, float width, float height, stock::writer& said );
 
 	void shell_audits_clean ( check& report );

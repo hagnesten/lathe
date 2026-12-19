@@ -744,6 +744,7 @@ SOURCES = \
 	src/workshop/naming/naming.cpp \
 	src/workshop/networking/networking.cpp \
 	src/workshop/opening/opening.cpp \
+	src/workshop/ordering/ordering.cpp \
 	src/workshop/overlaying/overlaying.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/picking/picking.cpp \
@@ -1568,6 +1569,7 @@ HEADERS = \
 	src/workshop/naming/naming.h \
 	src/workshop/networking/networking.h \
 	src/workshop/opening/opening.h \
+	src/workshop/ordering/ordering.h \
 	src/workshop/overlaying/overlaying.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/picking/picking.h \
