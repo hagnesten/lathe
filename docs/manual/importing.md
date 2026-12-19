@@ -1,6 +1,10 @@
 # Importing 2D files
 
+![The editor after laying out a Tiled level, a knight from a Photoshop file and a walking hero from an Aseprite file, the hero's sprite sheet and flipbook in the inspector](../media/importing.png)
+
 Lathe reads the files of the common 2D tools itself, with its own readers: Aseprite sprites, Photoshop documents, Tiled maps and LDtk projects. They come into a game like any other file ([editor.md](editor.md#importing-files)): dragged onto the editor, picked with Import, or named to `content_import`, and each gets an asset file with a permanent id.
+
+The picture above is a new project with four files made for this page in its `art` folder, shown in the Content view, after `entity_create_map path=art/level.tmx pixels=20`, `entity_create_layers path=art/knight.psd pixels=40` and `entity_create_sheet path=art/hero.aseprite clip=walk pixels=20`, taken with `lathe --editor --project Meadow.project --act "..." --content art --shot importing.png --size 1920x1080 --reference`.
 
 ## Aseprite
 
