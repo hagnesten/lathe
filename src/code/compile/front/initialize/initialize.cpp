@@ -57,6 +57,35 @@ bool code::initialize_is_text ( translation& t, int32_t array, int32_t given ) {
 
 }
 
+void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR )
+		return;
+
+	if ( at.symbol < 0 ) {
+
+		calls_store_vfptr ( t, initialize_address ( t, at ), type );
+
+		return;
+
+	}
+
+	int32_t record_index = one.entity;
+	ir_relocation moved;
+
+	moved.offset = at.offset + t.records [ record_index ].vfptr;
+	moved.symbol = calls_vtable ( t, record_index );
+
+	for ( int32_t i = t.module.symbols [ at.symbol ].relocations.count ( ) - 1; i >= 0; i-- )
+		if ( t.module.symbols [ at.symbol ].relocations [ i ].offset == moved.offset )
+			t.module.symbols [ at.symbol ].relocations.remove ( i );
+
+	t.module.symbols [ at.symbol ].relocations.push ( moved );
+
+}
+
 int32_t code::initialize_constructors ( translation& t, int32_t type ) {
 
 	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
@@ -127,7 +156,7 @@ bool code::initialize_copy_nontrivial ( translation& t, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( t.records [ record_index ].user_copy )
+	if ( t.records [ record_index ].user_copy || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
 		return true;
 
 	if ( t.records [ record_index ].is_union )
@@ -211,6 +240,7 @@ void code::initialize_copy ( translation& t, int32_t to, const operand& from, in
 		if ( t.functions [ chosen ].flags & FUNCTION_DEFAULTED ) {
 
 			initialize_copy_fields ( t, to, source, record_index, place );
+			calls_store_vfptr ( t, to, plain );
 
 			return;
 
@@ -223,6 +253,7 @@ void code::initialize_copy ( translation& t, int32_t to, const operand& from, in
 	}
 
 	initialize_copy_fields ( t, to, source, record_index, place );
+	calls_store_vfptr ( t, to, plain );
 
 }
 
@@ -306,7 +337,7 @@ bool code::initialize_assign_nontrivial ( translation& t, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 )
+	if ( scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
 		return true;
 
 	if ( t.records [ record_index ].is_union )
@@ -377,14 +408,14 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	stock::list < int64_t > offsets;
 	stock::list < int32_t > types;
-	int64_t done = 0;
+	int64_t done = t.records [ one.entity ].vfptr != ENTITIES_NO_VFPTR ? 8 : 0;
 	int64_t size = t.records [ one.entity ].size;
 
 	initialize_parts ( t, one.entity, offsets, types );
 
 	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
 
-		if ( !initialize_assign_nontrivial ( t, types [ i ] ) )
+		if ( !initialize_assign_nontrivial ( t, types [ i ] ) || offsets [ i ] + scopes_size ( t, types [ i ] ) <= done )
 			continue;
 
 		if ( offsets [ i ] > done )
@@ -491,6 +522,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 		if ( arguments.empty ( ) ) {
 
 			initialize_bases ( t, at, record_index, place );
+			calls_store_vfptr ( t, address, plain );
 			initialize_fields ( t, at, record_index, 0, false, place );
 
 		} else {
@@ -498,6 +530,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 			operand source = convert_address ( t, arguments [ 0 ] );
 
 			lower_copy ( t, address, source.value, scopes_size ( t, plain ) );
+			calls_store_vfptr ( t, address, plain );
 
 		}
 
@@ -523,7 +556,7 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.user_constructor )
+	if ( made.user_constructor || made.vfptr != ENTITIES_NO_VFPTR )
 		return true;
 
 	for ( int32_t base : made.bases )
@@ -659,6 +692,7 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 	if ( one.kind == type_kind::RECORD ) {
 
 		initialize_bases ( t, at, one.entity, place );
+		initialize_vfptr ( t, at, type );
 		initialize_fields ( t, at, one.entity, 0, false, place );
 
 		return;
@@ -1106,6 +1140,8 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 			initialize_bases ( t, at, one.entity, place );
 
 		}
+
+		initialize_vfptr ( t, at, t.records [ one.entity ].type );
 
 		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < limit ) ) {
 

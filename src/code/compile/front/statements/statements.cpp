@@ -326,6 +326,8 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 		const record owner = t.records [ t.functions [ function_index ].record ];
 		int32_t self = t.emissions [ t.emit ].this_value;
 
+		calls_store_vfptr ( t, self, owner.type );
+
 		for ( int32_t b = 0; b < owner.bases.count ( ); b++ )
 			cleanup_push ( t, lower_offset ( t, self, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type );
 
@@ -446,6 +448,8 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 			read_problem ( t, places [ found ], "a base without constructors takes one value in ( )" );
 
 	}
+
+	calls_store_vfptr ( t, at.address, owner.type );
 
 	for ( int32_t i = 0; i < names.count ( ); i++ ) {
 
@@ -892,11 +896,24 @@ int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t 
 
 	int32_t referred = types_referred ( t.types, type );
 	int32_t address = -1;
+	int64_t offset = 0;
 
 	if ( expressions_is_bad ( value ) )
 		return -1;
 
-	if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
+	if ( value.kind == operand_kind::ADDRESS && ( value.lvalue || types_is_const ( t.types, referred ) || types_kind ( t.types, type ) == type_kind::RVALUE ) && convert_base_offset ( t, value.type, referred, false, offset ) ) {
+
+		if ( types_is_const ( t.types, value.type ) && !types_is_const ( t.types, referred ) ) {
+
+			read_problem ( t, place, "this reference would drop const" );
+
+			return -1;
+
+		}
+
+		address = lower_offset ( t, value.value, offset );
+
+	} else if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
 
 		if ( !value.lvalue && types_kind ( t.types, type ) == type_kind::REFERENCE && !types_is_const ( t.types, referred ) ) {
 

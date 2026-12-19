@@ -18,6 +18,10 @@ namespace code {
 
 	bool calls_by_address ( translation& t, int32_t type );
 
+	int32_t calls_vtable ( translation& t, int32_t record_index );
+
+	void calls_store_vfptr ( translation& t, int32_t address, int32_t type );
+
 	operand calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place );
 
 	operand calls_indirect ( translation& t, const operand& pointer, stock::list < operand >& arguments, int32_t place );

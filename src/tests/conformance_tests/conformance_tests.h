@@ -34,6 +34,8 @@ namespace tests {
 
 	void expr_conditional_reads_only_its_branch ( check& report );
 
+	void class_virtual_calls_reach_the_final_overrider ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

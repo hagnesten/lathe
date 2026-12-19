@@ -22,6 +22,9 @@
 #define FUNCTION_DESTRUCTOR 0x4000u
 #define FUNCTION_SPECIALIZED 0x8000u
 #define FUNCTION_EXPLICIT 0x10000u
+#define FUNCTION_VIRTUAL 0x20000u
+#define FUNCTION_PURE 0x40000u
+#define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
 
 namespace code {
@@ -132,6 +135,9 @@ namespace code {
 		stock::list < int32_t > fields;
 		stock::list < int32_t > bases;
 		stock::list < int64_t > base_offsets;
+		stock::list < int32_t > slots;
+		int64_t vfptr = ENTITIES_NO_VFPTR;
+		int32_t vtable = -1;
 		int64_t size = 0;
 		int32_t align = 1;
 		int32_t template_index = -1;

@@ -447,7 +447,7 @@ bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 
 bool code::scopes_empty ( const translation& t, int32_t record_index ) {
 
-	if ( !t.records [ record_index ].fields.empty ( ) )
+	if ( !t.records [ record_index ].fields.empty ( ) || t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
 		return false;
 
 	for ( int32_t base : t.records [ record_index ].bases )
@@ -496,11 +496,76 @@ int32_t code::scopes_field_deep ( const translation& t, int32_t record_index, in
 
 }
 
+bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
+
+	stock::list < int32_t > slots;
+	int32_t primary = -1;
+
+	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
+
+		int32_t base = t.records [ record_index ].bases [ b ];
+
+		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR )
+			continue;
+
+		if ( b != 0 ) {
+
+			read_problem ( t, t.records [ record_index ].place, "virtual functions in a base after the first are not supported yet" );
+
+			continue;
+
+		}
+
+		primary = base;
+		slots = t.records [ base ].slots;
+
+	}
+
+	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
+
+		if ( t.functions [ f ].record != record_index || ( t.functions [ f ].flags & FUNCTION_STATIC ) || ( t.functions [ f ].flags & FUNCTION_CONSTRUCTOR ) )
+			continue;
+
+		bool overrides = false;
+
+		for ( int32_t s = 0; s < slots.count ( ); s++ ) {
+
+			const function& old = t.functions [ slots [ s ] ];
+
+			if ( old.name != t.functions [ f ].name || old.type != t.functions [ f ].type || ( old.flags & FUNCTION_CONST ) != ( t.functions [ f ].flags & FUNCTION_CONST ) )
+				continue;
+
+			slots [ s ] = f;
+			overrides = true;
+
+		}
+
+		if ( overrides )
+			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
+		else if ( t.functions [ f ].flags & FUNCTION_VIRTUAL )
+			slots.push ( f );
+
+	}
+
+	t.records [ record_index ].slots = slots;
+	t.records [ record_index ].vfptr = slots.empty ( ) ? ENTITIES_NO_VFPTR : 0;
+
+	return primary < 0 && !slots.empty ( );
+
+}
+
 void code::scopes_layout ( translation& t, int32_t record_index ) {
 
 	int64_t offset = 0;
 	int64_t size = 0;
 	int32_t align = 1;
+
+	if ( scopes_virtuals ( t, record_index ) ) {
+
+		offset = 8;
+		align = 8;
+
+	}
 
 	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
 
@@ -618,7 +683,7 @@ bool code::scopes_plain ( const translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.user_constructor || made.user_destructor || made.user_copy || !made.bases.empty ( ) )
+	if ( made.user_constructor || made.user_destructor || made.user_copy || !made.bases.empty ( ) || made.vfptr != ENTITIES_NO_VFPTR )
 		return false;
 
 	for ( int32_t index : made.fields )

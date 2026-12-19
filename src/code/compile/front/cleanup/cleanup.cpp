@@ -121,6 +121,7 @@ void code::cleanup_destroy ( translation& t, int32_t address, int32_t type, int3
 
 		stock::list < operand > none;
 
+		t.direct = true;
 		calls_function ( t, destructor, address, plain, none, place );
 
 		return;

@@ -102,7 +102,7 @@ void code::declarations_one ( translation& t, bool member ) {
 		int32_t name = t.records [ record_index ].name;
 		int32_t start = t.at;
 
-		while ( read_is ( t, KEYWORD_EXPLICIT ) || read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) || read_is ( t, KEYWORD_INLINE ) )
+		while ( read_is ( t, KEYWORD_EXPLICIT ) || read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) || read_is ( t, KEYWORD_INLINE ) || read_is ( t, KEYWORD_VIRTUAL ) )
 			t.at++;
 
 		bool destructor = read_mark ( t, "~" ) && read_is ( t, name, 1 ) && read_mark ( t, "(", 2 );
@@ -311,7 +311,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		if ( word == KEYWORD_VIRTUAL ) {
 
-			read_problem ( t, t.at, "virtual functions are not supported yet" );
+			out.is_virtual = true;
 			t.at++;
 
 			continue;
@@ -1322,6 +1322,16 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 		if ( t.tokens [ k ].name == KEYWORD_EXPLICIT )
 			explicit_given = true;
 
+		if ( t.tokens [ k ].name == KEYWORD_VIRTUAL )
+			given.is_virtual = true;
+
+	}
+
+	if ( given.is_virtual && !destructor ) {
+
+		read_problem ( t, start, "a constructor cannot be virtual" );
+		given.is_virtual = false;
+
 	}
 
 	named.place = t.at;
@@ -1901,6 +1911,12 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.is_static && record >= 0 )
 		flags |= FUNCTION_STATIC;
 
+	if ( given.is_virtual && record >= 0 )
+		flags |= FUNCTION_VIRTUAL;
+
+	if ( given.is_virtual && record < 0 )
+		read_problem ( t, named.place, "only member functions can be virtual" );
+
 	if ( named.member_const )
 		flags |= FUNCTION_CONST;
 
@@ -2060,8 +2076,13 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 			t.functions [ index ].flags |= FUNCTION_DELETED;
 		else if ( read_take ( t, KEYWORD_DEFAULT ) )
 			t.functions [ index ].flags |= FUNCTION_DEFAULTED;
-		else
-			read_problem ( t, t.at, "only = delete and = default can follow a function here" );
+		else if ( read_peek ( t ).kind == token_kind::NUMBER && read_peek ( t ).size == 1 && read_peek ( t ).letters [ 0 ] == '0' && ( t.functions [ index ].flags & FUNCTION_VIRTUAL ) ) {
+
+			t.at++;
+			t.functions [ index ].flags |= FUNCTION_PURE;
+
+		} else
+			read_problem ( t, t.at, "only = delete, = default and = 0 on a virtual function can follow a function here" );
 
 		return index;
 

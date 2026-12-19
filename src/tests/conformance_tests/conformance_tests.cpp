@@ -580,6 +580,49 @@ void tests::expr_conditional_reads_only_its_branch ( check& report ) {
 
 }
 
+void tests::class_virtual_calls_reach_the_final_overrider ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"struct shape { virtual ~shape ( ) { note ( -1 ); } virtual int area ( ) const { return 0; } virtual int sides ( ) const = 0; int describe ( ) const { return area ( ) * 10 + sides ( ); } };\n"
+		"struct square : shape { int s; square ( int k ) : s ( k ) { } ~square ( ) { note ( -2 ); } int area ( ) const override { return s * s; } int sides ( ) const override { return 4; } };\n"
+		"struct tri : shape { int sides ( ) const { return 3; } };\n"
+		"struct big_square : square { big_square ( ) : square ( 10 ) { } int area ( ) const override { return square::area ( ) + 1; } };\n"
+		"int through ( const shape& s ) { return s.describe ( ); }\n"
+		"int via_pointer ( shape* p ) { return p->area ( ); }\n"
+		"int virtuals ( int k ) { square a ( 3 ); tri b; big_square c; return through ( a ) * 10000 + through ( b ) * 100 + via_pointer ( &c ); }\n"
+		"int dtors ( int k ) { { square a ( 2 ); } return k; }\n"
+		"int sizes ( int k ) { return sizeof ( shape ) * 100 + sizeof ( square ); }\n"
+		"struct counter_base { virtual int get ( ) const { return 1; } };\n"
+		"counter_base global_one;\n"
+		"int global_call ( int k ) { return global_one.get ( ) + k; }\n"
+		"int copied ( int k ) { square a ( 5 ); shape& r = a; square b = a; return b.area ( ) + r.area ( ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "virtuals(int)" ) ) ( 0 ), 940401, "[class.virtual] calls through a base reach the final overrider, also without the virtual keyword, and Base::f ( ) calls that one" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 816, "a class with virtual functions holds a table pointer first, as MSVC lays it out" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_call(int)" ) ) ( 5 ), 6, "a global object with virtual functions gets its table without code at load" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "copied(int)" ) ) ( 0 ), 50, "a copy keeps working virtual calls" );
+
+		const int32_t dtors [ 2 ] = { -2, -1 };
+
+		conform_sequence ( program, "dtors(int)", 0, dtors, 2, "a virtual destructor runs the derived destructor, then the base one", report );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -594,5 +637,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_copy_and_move_run_their_constructors", class_copy_and_move_run_their_constructors );
 	into.add ( "class_derived_holds_its_bases", class_derived_holds_its_bases );
 	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
+	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
 
 }

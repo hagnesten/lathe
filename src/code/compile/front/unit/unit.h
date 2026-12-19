@@ -165,6 +165,7 @@ namespace code {
 		bool discard = false;
 		bool stopped = false;
 		bool converting = false;
+		bool direct = false;
 		bool in_angle = false;
 		bool pattern = false;
 		int32_t split_at = -1;

@@ -681,7 +681,65 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 
 }
 
+int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
+
+	if ( t.records [ record_index ].vtable >= 0 )
+		return t.records [ record_index ].vtable;
+
+	stock::writer name;
+
+	scopes_write_type ( t, t.records [ record_index ].type, name );
+	name.add ( "::(vtable)" );
+
+	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+
+	if ( symbol < 0 )
+		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+
+	stock::list < int32_t > slots = t.records [ record_index ].slots;
+
+	t.records [ record_index ].vtable = symbol;
+	t.module.symbols [ symbol ].defined = true;
+	t.module.symbols [ symbol ].shared = true;
+	t.module.symbols [ symbol ].align = 8;
+	t.module.symbols [ symbol ].size = slots.count ( ) * 8;
+	t.module.symbols [ symbol ].bytes.fill ( slots.count ( ) * 8, 0 );
+
+	for ( int32_t s = 0; s < slots.count ( ); s++ ) {
+
+		if ( t.functions [ slots [ s ] ].flags & FUNCTION_PURE )
+			continue;
+
+		ir_relocation moved;
+
+		moved.offset = s * 8;
+		moved.symbol = calls_symbol ( t, slots [ s ] );
+		t.module.symbols [ symbol ].relocations.push ( moved );
+
+	}
+
+	return symbol;
+
+}
+
+void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR || address < 0 || !lower_live ( t ) )
+		return;
+
+	int32_t record_index = one.entity;
+
+	lower_store ( t, lower_offset ( t, address, t.records [ record_index ].vfptr ), lower_symbol ( t, calls_vtable ( t, record_index ) ) );
+
+}
+
 code::operand code::calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place ) {
+
+	bool direct = t.direct;
+
+	t.direct = false;
 
 	if ( t.functions [ function_index ].flags & FUNCTION_DELETED ) {
 
@@ -725,6 +783,17 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_base_offset ( t, holder.entity, owner, extra ) && extra != 0 )
 		object = lower_offset ( t, object, extra );
+
+	int32_t slot = owner >= 0 ? t.records [ owner ].slots.find ( function_index ) : -1;
+
+	if ( member && !direct && slot >= 0 && ( t.functions [ function_index ].flags & FUNCTION_VIRTUAL ) ) {
+
+		int32_t table = lower_load ( t, ir_type::I64, lower_offset ( t, object, t.records [ owner ].vfptr ) );
+		int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, table, static_cast < int64_t > ( slot ) * 8 ) );
+
+		return calls_emit ( t, type, member, object, target, -1, arguments, place );
+
+	}
 
 	return calls_emit ( t, type, member, object, -1, symbol, arguments, place );
 
@@ -782,6 +851,8 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 			}
 
 		}
+
+		t.direct = callee.condition;
 
 		return calls_function ( t, chosen, object, object_type, arguments, place );
 

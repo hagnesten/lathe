@@ -1606,6 +1606,7 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 			made.kind = operand_kind::OVERLOADS;
 			made.symbol = found.symbol;
 			made.type = types_builtin ( type_kind::VOID );
+			made.condition = found.qualified;
 
 			if ( found.has_arguments ) {
 
@@ -1620,8 +1621,10 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 				const emission& here = t.emissions [ t.emit ];
 				int32_t record_type = types_at ( t.types, here.this_type ).base;
+				int32_t inside = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
+				int64_t extra = 0;
 
-				if ( types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity == t.scopes [ owner ].entity ) {
+				if ( inside == t.scopes [ owner ].entity || ( inside >= 0 && scopes_base_offset ( t, inside, t.scopes [ owner ].entity, extra ) ) ) {
 
 					made.object = here.this_value;
 					made.object_type = record_type;

@@ -44,6 +44,8 @@ namespace code {
 
 	void scopes_layout ( translation& t, int32_t record_index );
 
+	bool scopes_virtuals ( translation& t, int32_t record_index );
+
 	bool scopes_empty ( const translation& t, int32_t record_index );
 
 	bool scopes_base_offset ( const translation& t, int32_t derived, int32_t base, int64_t& offset );
