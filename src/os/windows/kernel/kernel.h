@@ -60,6 +60,18 @@ namespace os {
 
 	};
 
+	struct win32_time_zone {
+
+		int32_t bias;
+		wchar_t standard_name [ 32 ];
+		uint16_t standard_date [ 8 ];
+		int32_t standard_bias;
+		wchar_t daylight_name [ 32 ];
+		uint16_t daylight_date [ 8 ];
+		int32_t daylight_bias;
+
+	};
+
 	struct win32_find_data {
 
 		uint32_t attributes;
@@ -131,6 +143,8 @@ extern "C" {
 	__declspec ( dllimport ) void __stdcall GetSystemInfo ( os::win32_system_info* info );
 
 	__declspec ( dllimport ) void __stdcall GetSystemTimePreciseAsFileTime ( os::win32_file_time* time );
+
+	__declspec ( dllimport ) uint32_t __stdcall GetTimeZoneInformation ( os::win32_time_zone* zone );
 
 	__declspec ( dllimport ) void __stdcall Sleep ( uint32_t milliseconds );
 

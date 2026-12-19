@@ -43,6 +43,11 @@
 #define SHELL_CAPTION_BUTTON 46.0f
 #define SHELL_CAPTION_GLYPH 10.0f
 #define SHELL_MIDDLE_LEAST 1.5f
+#define SHELL_RECENT_MENU 9
+#define SHELL_LEAVE_NONE 0
+#define SHELL_LEAVE_FILE 1
+#define SHELL_LEAVE_PROJECT 2
+#define SHELL_LEAVE_WINDOW 3
 
 namespace workshop {
 
@@ -255,6 +260,11 @@ namespace workshop {
 		stock::text hub_choice;
 		stock::text hub_folder;
 		stock::text hub_name;
+		stock::text hub_search;
+		stock::text hub_recent;
+		int64_t hub_offset = 0;
+		bool project_asked = false;
+		bool start_wanted = false;
 		const fonts::face* code_font = nullptr;
 		stock::list < text_document > code_docs;
 		int32_t code_active = -1;
@@ -278,7 +288,10 @@ namespace workshop {
 		float code_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		bool code_reveal = false;
 		bool code_find_focus = false;
-		int32_t code_closing = -1;
+		int32_t leaving = SHELL_LEAVE_NONE;
+		int32_t leaving_file = -1;
+		stock::text leaving_project;
+		bool window_closing = false;
 		uint64_t code_editor = 0;
 		int32_t code_popup_first = 0;
 		bool stats_shown = false;
@@ -357,6 +370,16 @@ namespace workshop {
 	void shell_rows ( shell& made );
 
 	void shell_status ( shell& made );
+
+	void shell_text_cursor ( shell& made );
+
+	bool shell_leave_project ( shell& made );
+
+	bool shell_unsaved ( const shell& made, int32_t only );
+
+	bool shell_ask_leave ( shell& made, int32_t what, int32_t file, const stock::text& project );
+
+	void shell_leave_answer ( shell& made, bool save, bool go );
 
 	void shell_status_part ( shell& made, const char* key, const char* words, gui::glyph shape );
 

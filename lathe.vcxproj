@@ -332,6 +332,7 @@
     <ClCompile Include="src\sound\mixing\resampler\resampler.cpp" />
     <ClCompile Include="src\sound\mixing\voice\voice.cpp" />
     <ClCompile Include="src\sound\sources\clip\clip.cpp" />
+    <ClCompile Include="src\stock\calendar\dates\dates.cpp" />
     <ClCompile Include="src\stock\codecs\adler\adler.cpp" />
     <ClCompile Include="src\stock\codecs\base64\base64.cpp" />
     <ClCompile Include="src\stock\codecs\crc\crc.cpp" />
@@ -526,6 +527,7 @@
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
     <ClCompile Include="src\workshop\views\ship\ship.cpp" />
@@ -882,6 +884,7 @@
     <ClInclude Include="src\sound\mixing\resampler\resampler.h" />
     <ClInclude Include="src\sound\mixing\voice\voice.h" />
     <ClInclude Include="src\sound\sources\clip\clip.h" />
+    <ClInclude Include="src\stock\calendar\dates\dates.h" />
     <ClInclude Include="src\stock\codecs\adler\adler.h" />
     <ClInclude Include="src\stock\codecs\base64\base64.h" />
     <ClInclude Include="src\stock\codecs\crc\crc.h" />
@@ -1088,6 +1091,7 @@
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
+    <ClInclude Include="src\workshop\views\leaving\leaving.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />
     <ClInclude Include="src\workshop\views\ship\ship.h" />

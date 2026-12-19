@@ -103,7 +103,8 @@ namespace gui {
 		RULER,
 		BRUSH,
 		ERASER,
-		BUCKET
+		BUCKET,
+		PIN
 
 	};
 

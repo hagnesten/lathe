@@ -53,6 +53,8 @@ namespace tests {
 
 	void arguments_split_like_windows ( check& report );
 
+	void dates_split_and_write ( check& report );
+
 	void stock_tests ( suite& into );
 
 }

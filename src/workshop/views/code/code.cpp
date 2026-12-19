@@ -801,18 +801,17 @@ void workshop::views_code_close ( shell& made, int32_t index ) {
 	if ( index < 0 || index >= made.code_docs.count ( ) )
 		return;
 
-	if ( writing_dirty ( made.code_docs [ index ] ) && made.code_closing != index ) {
+	if ( shell_ask_leave ( made, SHELL_LEAVE_FILE, index, stock::text ( ) ) )
+		views_code_drop ( made, index );
 
-		made.code_closing = index;
-		shell_say ( made, stock::text ( stock::writer ( ).add ( made.code_docs [ index ].name ).add ( " has changes that are not saved: Ctrl+S saves them, closing it again drops them" ).get ( ) ).get ( ) );
-		made.status_wrong = true;
+}
 
+void workshop::views_code_drop ( shell& made, int32_t index ) {
+
+	if ( index < 0 || index >= made.code_docs.count ( ) )
 		return;
 
-	}
-
 	made.code_docs.remove ( index );
-	made.code_closing = -1;
 	made.code_suggesting = false;
 	made.code_colors_doc = -1;
 

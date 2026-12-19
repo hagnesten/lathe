@@ -1183,6 +1183,12 @@
     <Filter Include="src\stock">
       <UniqueIdentifier>{E4814B69-F3B5-1435-CE51-8C8DE1CF6020}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\calendar">
+      <UniqueIdentifier>{E41A3367-590F-E30D-42EA-EA241BD371A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\calendar\dates">
+      <UniqueIdentifier>{808314D4-F9B3-4672-43AA-E8817DEDEB95}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs">
       <UniqueIdentifier>{00A3838A-E0C2-C295-AAA4-1BA5D3E0F066}</UniqueIdentifier>
     </Filter>
@@ -1836,6 +1842,9 @@
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\leaving">
+      <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\palette">
       <UniqueIdentifier>{568C4817-A899-65CF-D55D-20A9A20BC42F}</UniqueIdentifier>
@@ -2838,6 +2847,9 @@
     <ClCompile Include="src\sound\sources\clip\clip.cpp">
       <Filter>src\sound\sources\clip</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\calendar\dates\dates.cpp">
+      <Filter>src\stock\calendar\dates</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\adler\adler.cpp">
       <Filter>src\stock\codecs\adler</Filter>
     </ClCompile>
@@ -3419,6 +3431,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
+      <Filter>src\workshop\views\leaving</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\palette\palette.cpp">
       <Filter>src\workshop\views\palette</Filter>
@@ -4484,6 +4499,9 @@
     <ClInclude Include="src\sound\sources\clip\clip.h">
       <Filter>src\sound\sources\clip</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\calendar\dates\dates.h">
+      <Filter>src\stock\calendar\dates</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\adler\adler.h">
       <Filter>src\stock\codecs\adler</Filter>
     </ClInclude>
@@ -5101,6 +5119,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\leaving\leaving.h">
+      <Filter>src\workshop\views\leaving</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\palette\palette.h">
       <Filter>src\workshop\views\palette</Filter>

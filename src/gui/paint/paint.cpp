@@ -619,6 +619,18 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 	}
 
+	if ( shape == glyph::PIN ) {
+
+		graphics::canvas_frame ( paint, x + 5.0f * u, y + 1.5f * u, 6.0f * u, 5.5f * u, 1.0f * u, line, ink );
+		graphics::canvas_line ( paint, x + 3.0f * u, y + 8.5f * u, x + 13.0f * u, y + 8.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 5.0f * u, y + 7.0f * u, x + 3.0f * u, y + 8.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 11.0f * u, y + 7.0f * u, x + 13.0f * u, y + 8.5f * u, line, ink );
+		graphics::canvas_line ( paint, x + 8.0f * u, y + 8.5f * u, x + 8.0f * u, y + 14.5f * u, line, ink );
+
+		return;
+
+	}
+
 	if ( shape == glyph::SOURCE && graphics::canvas_picture_made ( paint, stock::text ( LOGOS_CPP_KEY ), logos_cpp_pixels, x, y, size, size ) )
 		return;
 

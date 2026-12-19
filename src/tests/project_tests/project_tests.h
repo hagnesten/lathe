@@ -15,6 +15,10 @@ namespace tests {
 
 	void project_hub_finds_and_remembers ( check& report );
 
+	void project_zone_write ( stock::list < uint8_t >& out, char version, int32_t wide );
+
+	void project_reads_time_zones ( check& report );
+
 	void project_tests ( suite& into );
 
 }

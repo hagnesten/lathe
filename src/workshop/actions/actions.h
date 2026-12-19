@@ -91,6 +91,10 @@ namespace workshop {
 		stock::text* content = nullptr;
 		bool* finding = nullptr;
 		bool* import_asked = nullptr;
+		bool* project_asked = nullptr;
+		stock::text* project_wanted = nullptr;
+		bool* start_wanted = nullptr;
+		stock::text recent;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
 		action_registry* registry = nullptr;

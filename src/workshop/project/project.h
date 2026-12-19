@@ -30,6 +30,8 @@ namespace workshop {
 
 	bool project_open ( const stock::text& path, project& out, stock::text& why );
 
+	bool project_locate ( const stock::text& path, stock::text& out, stock::text& why );
+
 	stock::text project_path ( const project& made, const stock::text& relative );
 
 }

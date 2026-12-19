@@ -235,6 +235,22 @@ void program::doing_close ( doing_state& state ) {
 
 }
 
+void program::doing_reset ( doing_state& state ) {
+
+	doing_close ( state );
+	state.plan = world::schedule ( );
+	state.doc = workshop::document ( );
+	state.file = stock::text ( );
+	state.scene = 0;
+	state.opened = workshop::project ( );
+	state.module_folder = stock::text ( );
+	state.launch = stock::text ( );
+	state.at.game = nullptr;
+	state.at.studio = stock::text ( );
+	state.at.selection.clear ( );
+
+}
+
 stock::text program::doing_line ( const stock::list < stock::text >& arguments, int32_t first ) {
 
 	stock::writer line;

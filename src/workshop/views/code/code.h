@@ -61,6 +61,8 @@ namespace workshop {
 
 	void views_code_close ( shell& made, int32_t index );
 
+	void views_code_drop ( shell& made, int32_t index );
+
 	void views_code_colors ( shell& made );
 
 	bool views_code_same_file ( const stock::text& a, const stock::text& b );

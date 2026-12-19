@@ -41,6 +41,8 @@ namespace program {
 
 	void doing_close ( doing_state& state );
 
+	void doing_reset ( doing_state& state );
+
 	stock::text doing_line ( const stock::list < stock::text >& arguments, int32_t first );
 
 	int32_t doing_run ( const stock::list < stock::text >& arguments );

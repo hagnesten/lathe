@@ -91,7 +91,13 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		workshop::shell_start ( *made, nullptr, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
 		editing_theme ( *made, arguments, shot != nullptr );
+		editing_recent ( state, *made, editing_recent_file ( arguments, !shot && option_number ( arguments, "--frames", 0 ) <= 0 ), false );
 		editing_start_page ( *made );
+
+		const char* search = shot ? option_value ( arguments, "--search" ) : nullptr;
+
+		if ( search )
+			made->hub_search = stock::text ( search );
 		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
 		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
@@ -126,6 +132,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		made->authoring_host = &state.live->host;
 		made->authoring_plan = &state.plan;
+		editing_recent ( state, *made, editing_recent_file ( arguments, !shot && option_number ( arguments, "--frames", 0 ) <= 0 ), !shot );
 
 		if ( shot && !scene && !state.at.game )
 			editing_demo ( state, *made );
@@ -190,7 +197,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( tool )
 			workshop::shell_act ( *made, stock::writer ( ).add ( "tool_" ).add ( tool ).get ( ) );
 
-		for ( int32_t i = 0; shot && i + 1 < arguments.count ( ); i++ )
+		bool scripted = shot || option_number ( arguments, "--frames", 0 ) > 0;
+
+		for ( int32_t i = 0; scripted && i + 1 < arguments.count ( ); i++ )
 			if ( arguments [ i ] == "--act" )
 				workshop::shell_act ( *made, arguments [ i + 1 ].get ( ) );
 
@@ -505,7 +514,10 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 		os::window_restore ( shown );
 	else if ( made.window_wanted == ARRANGING_WINDOW_MAXIMIZE )
 		os::window_maximize ( shown );
-	else if ( made.window_wanted == ARRANGING_WINDOW_CLOSE )
+	else if ( made.window_wanted == ARRANGING_WINDOW_CLOSE && workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) )
+		quit = true;
+
+	if ( made.window_closing )
 		quit = true;
 
 	made.window_wanted = 0;
@@ -513,20 +525,51 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 }
 
+void program::editing_recent ( doing_state& state, workshop::shell& made, const stock::text& recent, bool remember ) {
+
+	made.hub_recent = recent;
+	state.at.recent = recent;
+
+	if ( remember && !recent.empty ( ) && state.at.game )
+		workshop::hub_remember ( recent, state.opened.file );
+
+	workshop::hub_find ( recent, made.hub_entries );
+
+}
+
+stock::text program::editing_recent_file ( const stock::list < stock::text >& arguments, bool window ) {
+
+	const char* given = option_value ( arguments, "--recent" );
+	stock::text found;
+
+	if ( given )
+		return stock::text ( given );
+
+	if ( window && workshop::hub_recent_file ( found ) )
+		return found;
+
+	return stock::text ( );
+
+}
+
 void program::editing_start_page ( workshop::shell& made ) {
 
 	stock::text sdk;
-	stock::text recent;
 
 	made.hub = true;
-	code::build_sdk_folder ( sdk );
-	workshop::hub_recent_file ( recent );
-	workshop::hub_find ( stock::path_parent ( stock::path_parent ( sdk ) ), recent, made.hub_entries );
+	made.hub_search = stock::text ( );
+	made.hub_offset = os::calendar_offset ( );
+	made.menu = SHELL_MENU_NONE;
+	workshop::hub_find ( made.hub_recent, made.hub_entries );
 
-	if ( !workshop::starter_default_folder ( made.hub_folder ) )
+	if ( made.hub_folder.empty ( ) && !workshop::starter_default_folder ( made.hub_folder ) ) {
+
+		code::build_sdk_folder ( sdk );
 		made.hub_folder = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "projects" );
 
-	made.status = stock::text ( "Pick a project, or make a new one" );
+	}
+
+	made.status = stock::text ( made.at && made.at->game ? "Pick another project, or go back to the open one" : "Pick a project, or make a new one" );
 
 }
 
@@ -535,12 +578,56 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 	stock::list < stock::text > arguments;
 	stock::writer out;
 	stock::text chosen = made.hub_choice;
+	stock::text file;
+	stock::text problem;
+	workshop::project found;
 
 	made.hub_choice = stock::text ( );
+
+	if ( !workshop::project_locate ( chosen, file, problem ) || !workshop::project_open ( file, found, problem ) ) {
+
+		workshop::shell_say ( made, problem.get ( ) );
+		made.status_wrong = true;
+
+		return false;
+
+	}
+
+	if ( state.at.game && found.file == state.opened.file ) {
+
+		made.hub = false;
+		workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( found.name ).add ( " is open" ).get ( ) ).get ( ) );
+
+		return false;
+
+	}
+
+	if ( state.at.game || state.at.doc ) {
+
+		if ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_PROJECT, -1, found.file ) || !workshop::shell_leave_project ( made ) )
+			return false;
+
+		if ( !doing_save ( state, problem ) ) {
+
+			workshop::shell_say ( made, problem.get ( ) );
+			made.status_wrong = true;
+
+			return false;
+
+		}
+
+		doing_reset ( state );
+
+	}
+
 	arguments.push ( stock::text ( "lathe" ) );
 	arguments.push ( stock::text ( "--editor" ) );
 	arguments.push ( stock::text ( "--project" ) );
-	arguments.push ( chosen );
+	arguments.push ( found.file );
+
+	const fonts::face* font = made.font;
+	workshop::dock_layout kept = made.layout;
+	int32_t theme = made.theme_mode;
 
 	if ( !doing_project ( state, arguments, nullptr, "editor", out ) ) {
 
@@ -549,19 +636,20 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 		while ( end < out.size ( ) && out.get ( ) [ end ] != '\n' )
 			end++;
 
+		doing_reset ( state );
+		workshop::shell_start ( made, nullptr, state.registry, state.at, font, made.dark );
+		made.layout = kept;
+		made.theme_mode = theme;
+		editing_start_page ( made );
 		workshop::shell_say ( made, stock::text ( out.get ( ), end ).get ( ) );
-		doing_close ( state );
+		made.status_wrong = true;
 
 		return false;
 
 	}
 
-	const fonts::face* font = made.font;
 	stock::writer why;
 	stock::text actions = workshop::project_path ( state.opened, state.opened.actions );
-
-	workshop::dock_layout kept = made.layout;
-	int32_t theme = made.theme_mode;
 
 	if ( !state.at.shortcuts.empty ( ) )
 		workshop::keying_load ( state.registry, state.at.shortcuts );
@@ -581,6 +669,27 @@ bool program::editing_open_choice ( doing_state& state, workshop::shell& made ) 
 	workshop::shell_say ( made, stock::text ( stock::writer ( ).add ( "opened " ).add ( state.opened.name ).get ( ) ).get ( ) );
 
 	return true;
+
+}
+
+void program::editing_pick_project ( doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::list < stock::text > picked;
+	stock::text folder = state.at.game ? stock::path_parent ( workshop::browsing_root ( *state.at.game ) ) : made.hub_folder;
+
+	if ( !os::dialog_supported ( ) ) {
+
+		if ( !made.hub )
+			made.start_wanted = true;
+
+		workshop::shell_say ( made, "type a project's file or folder in the start page's search field and press Enter" );
+
+		return;
+
+	}
+
+	if ( shown && os::dialog_pick ( shown, "Open project", folder, "Lathe projects", "*.project", false, picked ) )
+		made.hub_choice = picked [ 0 ];
 
 }
 
@@ -950,7 +1059,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
-				quit = true;
+				if ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) )
+					quit = true;
 
 			} else if ( got.kind == os::event_kind::APPEARANCE_CHANGED ) {
 
@@ -1066,21 +1176,45 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		}
 
+		if ( made.project_asked ) {
+
+			made.project_asked = false;
+
+			if ( feed.empty ( ) )
+				editing_pick_project ( state, made, shown );
+
+		}
+
+		if ( made.start_wanted ) {
+
+			made.start_wanted = false;
+
+			if ( !made.hub ) {
+
+				if ( made.play.playing )
+					workshop::shell_play ( made, false );
+
+				workshop::shell_capture ( made, false );
+				editing_start_page ( made );
+
+			}
+
+		}
+
 		for ( ; zoom_wheel >= 1.0f; zoom_wheel -= 1.0f )
 			workshop::shell_act ( made, "zoom_in" );
 
 		for ( ; zoom_wheel <= -1.0f; zoom_wheel += 1.0f )
 			workshop::shell_act ( made, "zoom_out" );
 
-		if ( made.hub && !made.hub_choice.empty ( ) && editing_open_choice ( state, made ) ) {
+		if ( !made.hub_choice.empty ( ) && editing_open_choice ( state, made ) ) {
 
-			stock::text recent;
+			editing_recent ( state, made, made.hub_recent, true );
 
-			if ( frames <= 0 && workshop::hub_recent_file ( recent ) )
-				workshop::hub_remember ( recent, state.opened.file );
+			if ( watching )
+				code::watch_stop ( watch );
 
-			if ( frames <= 0 && !watching )
-				watching = editing_watch ( state, watch );
+			watching = frames <= 0 && editing_watch ( state, watch );
 
 			if ( frames <= 0 && !pads_on && made.play.controlled )
 				pads_on = os::pads_start ( pads );
@@ -1256,7 +1390,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	stock::text last;
 
-	if ( frames <= 0 && !made.hub && workshop::arranging_last_file ( last ) && !workshop::arranging_keep ( last, made.layout, why ) ) {
+	if ( frames <= 0 && ( !made.hub || made.doc ) && workshop::arranging_last_file ( last ) && !workshop::arranging_keep ( last, made.layout, why ) ) {
 
 		stock::writer said;
 

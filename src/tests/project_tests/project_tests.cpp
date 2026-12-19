@@ -9,6 +9,8 @@
 #include "ship/bundle/bundle.h"
 #include "workshop/starter/starter.h"
 #include "workshop/hub/hub.h"
+#include "os/time/clock/clock.h"
+#include "stock/calendar/dates/dates.h"
 #include "stock/memory/bytes/bytes.h"
 #include "world/scenes/scenes.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -268,43 +270,154 @@ void tests::project_hub_finds_and_remembers ( check& report ) {
 
 	}
 
-	stock::text samples = stock::path_join ( root, "samples/one/project" );
+	stock::text folder = stock::path_join ( root, "one/project" );
 	stock::text recent = stock::path_join ( root, "settings/recent.lines" );
+	stock::text one = stock::path_join ( folder, "one.project" );
 
-	os::folder_create ( stock::path_join ( root, "samples" ) );
-	os::folder_create ( stock::path_join ( root, "samples/one" ) );
-	os::folder_create ( samples );
-	build_write ( samples, "one.project", "lathe project 1\nname \"One\"\nscene \"one.scene\"\nmodule \"../module\"\n" );
+	os::folder_create ( stock::path_join ( root, "one" ) );
+	os::folder_create ( folder );
+	build_write ( folder, "one.project", "lathe project 1\nname \"One\"\nscene \"one.scene\"\nmodule \"../module\"\n" );
 	workshop::starter_make ( stock::path_join ( root, "mine" ), stock::text ( "Mine" ), path, why );
 
 	stock::list < workshop::hub_entry > found;
 
-	workshop::hub_find ( root, recent, found );
-	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "One" && found [ 0 ].sample, "the start page finds the sample projects" );
-	report.expect ( found.count ( ) == 1 && found [ 0 ].place == "samples/one", "a sample is shown by its folder under the samples" );
+	workshop::hub_find ( recent, found );
+	report.expect ( found.empty ( ), "with nothing opened yet the list is empty" );
 
-	report.expect ( workshop::hub_remember ( recent, path ), "opening a project remembers it" );
-	workshop::hub_find ( root, recent, found );
-	report.expect ( found.count ( ) == 2 && found [ 0 ].name == "Mine" && !found [ 0 ].sample && found [ 1 ].name == "One", "and lists it first after that" );
-	report.expect ( found.count ( ) == 2 && found [ 0 ].place == stock::path_parent ( stock::path_parent ( path ) ), "shown by the folder that holds the game" );
+	report.expect ( workshop::hub_remember_at ( recent, one, 1000 ) && workshop::hub_remember_at ( recent, path, 2000 ), "opening a project remembers it" );
+	workshop::hub_find ( recent, found );
+	report.expect ( found.count ( ) == 2 && found [ 0 ].name == "Mine" && found [ 1 ].name == "One", "the newest first" );
+	report.expect ( found.count ( ) == 2 && found [ 0 ].place == stock::path_parent ( stock::path_parent ( path ) ) && found [ 0 ].opened == 2000 && found [ 1 ].opened == 1000, "shown by the folder that holds the game, with when it was opened" );
 
-	workshop::hub_remember ( recent, stock::path_join ( samples, "one.project" ) );
-	workshop::hub_remember ( recent, path );
+	workshop::hub_remember_at ( recent, one, 3000 );
+	workshop::hub_remember_at ( recent, path, 4000 );
 
-	stock::list < stock::text > remembered;
-
-	workshop::hub_read_recent ( recent, remembered );
-	report.expect ( remembered.count ( ) == 2 && remembered [ 0 ] == path, "each project once, the newest first" );
-
-	for ( int32_t i = 0; i < 12; i++ )
-		workshop::hub_remember ( recent, stock::text ( stock::writer ( ).add ( "gone " ).number ( i ).get ( ) ) );
+	stock::list < workshop::hub_recent > remembered;
 
 	workshop::hub_read_recent ( recent, remembered );
-	report.expect ( remembered.count ( ) == HUB_RECENT_MOST, "it keeps the ten newest" );
+	report.expect ( remembered.count ( ) == 2 && remembered [ 0 ].path == path && remembered [ 0 ].opened == 4000, "each project once, the newest first" );
 
-	workshop::hub_find ( root, recent, found );
-	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "One", "projects that are gone are left out" );
+	report.expect ( workshop::hub_pin ( recent, one, true ), "a project can be pinned" );
+	workshop::hub_remember_at ( recent, path, 5000 );
+	workshop::hub_find ( recent, found );
+	report.expect ( found.count ( ) == 2 && found [ 0 ].name == "One" && found [ 0 ].pinned && !found [ 1 ].pinned, "and stays at the top while others are opened" );
+	workshop::hub_remember_at ( recent, one, 6000 );
+	workshop::hub_read_recent ( recent, remembered );
+	report.expect ( remembered.count ( ) == 2 && remembered [ 0 ].pinned && remembered [ 0 ].opened == 6000, "opening it again keeps the pin" );
+	report.expect ( !workshop::hub_pin ( recent, stock::path_join ( root, "nowhere.project" ), true ), "only a listed project can be pinned" );
+
+	report.expect ( workshop::hub_pin ( recent, one, false ) && workshop::hub_forget ( recent, one ), "a project can be unpinned and taken off the list" );
+	workshop::hub_find ( recent, found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "Mine", "leaving the others" );
+	report.expect ( !workshop::hub_forget ( recent, one ), "taking it off twice does nothing" );
+
+	workshop::hub_pin ( recent, path, true );
+
+	for ( int32_t i = 0; i < HUB_RECENT_MOST + 10; i++ )
+		workshop::hub_remember_at ( recent, stock::text ( stock::writer ( ).add ( "gone " ).number ( i ).get ( ) ), 10000 + i );
+
+	workshop::hub_read_recent ( recent, remembered );
+	report.expect ( remembered.count ( ) == HUB_RECENT_MOST + 1, "it keeps the newest thirty and every pinned one" );
+
+	workshop::hub_find ( recent, found );
+	report.expect ( found.count ( ) == 1 && found [ 0 ].name == "Mine" && found [ 0 ].pinned, "projects that are gone are left out" );
+
+	build_write ( stock::path_join ( root, "settings" ), "recent.lines", "lathe recent 1\nproject\nproject \"old.project\"\nfolder \"x\"\n" );
+	workshop::hub_read_recent ( recent, remembered );
+	report.expect ( remembered.count ( ) == 1 && remembered [ 0 ].path == "old.project" && remembered [ 0 ].opened == 0 && !remembered [ 0 ].pinned, "a line without a time reads as never, and broken lines are skipped" );
+
+	workshop::hub_entry kite;
+
+	kite.name = stock::text ( "Kite" );
+	kite.path = stock::text ( "C:/games/kite/project/kite.project" );
+	report.expect ( workshop::hub_matches ( kite, stock::text ( "kI" ) ) && workshop::hub_matches ( kite, stock::text ( "games/k" ) ) && workshop::hub_matches ( kite, stock::text ( ) ) && !workshop::hub_matches ( kite, stock::text ( "glean" ) ), "search matches the name or path, ignoring case" );
+
+	int64_t today = stock::dates_days ( 2026, 12, 18 ) * DATES_DAY_SECONDS * DATES_SECOND;
+	int64_t now = today + 15ll * 3600ll * DATES_SECOND;
+
+	report.expect ( workshop::hub_group ( now - DATES_SECOND, now, false ) == 1 && workshop::hub_group ( today, now, false ) == 1, "today" );
+	report.expect ( workshop::hub_group ( today - 1, now, false ) == 2 && workshop::hub_group ( today - HUB_DAY, now, false ) == 2, "yesterday" );
+	report.expect ( workshop::hub_group ( today - 3 * HUB_DAY, now, false ) == 3 && workshop::hub_group ( today - 20 * HUB_DAY, now, false ) == 4 && workshop::hub_group ( today - 90 * HUB_DAY, now, false ) == 5, "this week, this month and older" );
+	report.expect ( workshop::hub_group ( now, now, true ) == 0 && workshop::hub_group ( 0, now, false ) == 5, "pinned first, never opened last" );
+	report.expect ( stock::text ( workshop::hub_group_name ( 0 ) ) == "Pinned" && stock::text ( workshop::hub_group_name ( 2 ) ) == "Yesterday" && stock::text ( workshop::hub_group_name ( 9 ) ) == "Older", "groups have names" );
 	os::folder_remove_tree ( root );
+
+}
+
+void tests::project_zone_write ( stock::list < uint8_t >& out, char version, int32_t wide ) {
+
+	int64_t stamps [ 2 ] = { 1000, 2000 };
+	int32_t offsets [ 2 ] = { -18000, -14400 };
+	uint8_t counts [ 6 ] = { 0, 0, 0, 2, 2, 8 };
+	const char* letters = "EST\0EDT";
+
+	out.push ( 'T' );
+	out.push ( 'Z' );
+	out.push ( 'i' );
+	out.push ( 'f' );
+	out.push ( static_cast < uint8_t > ( version ) );
+
+	for ( int32_t i = 0; i < 15; i++ )
+		out.push ( 0 );
+
+	for ( uint8_t count : counts ) {
+
+		out.push ( 0 );
+		out.push ( 0 );
+		out.push ( 0 );
+		out.push ( count );
+
+	}
+
+	for ( int64_t stamp : stamps )
+		for ( int32_t b = wide - 1; b >= 0; b-- )
+			out.push ( static_cast < uint8_t > ( stamp >> ( b * 8 ) ) );
+
+	out.push ( 1 );
+	out.push ( 0 );
+
+	for ( int32_t t = 0; t < 2; t++ ) {
+
+		uint32_t value = static_cast < uint32_t > ( offsets [ t ] );
+
+		for ( int32_t b = 3; b >= 0; b-- )
+			out.push ( static_cast < uint8_t > ( value >> ( b * 8 ) ) );
+
+		out.push ( static_cast < uint8_t > ( t ) );
+		out.push ( static_cast < uint8_t > ( t * 4 ) );
+
+	}
+
+	for ( int32_t i = 0; i < 8; i++ )
+		out.push ( static_cast < uint8_t > ( letters [ i ] ) );
+
+}
+
+void tests::project_reads_time_zones ( check& report ) {
+
+	stock::list < uint8_t > first;
+	stock::list < uint8_t > second;
+
+	project_zone_write ( first, 0, 4 );
+	report.expect ( os::clock_zone_offset ( first.data ( ), first.count ( ), 500 ) == -18000, "before any change the standard offset holds" );
+	report.expect ( os::clock_zone_offset ( first.data ( ), first.count ( ), 1500 ) == -14400, "after a change its offset holds" );
+	report.expect ( os::clock_zone_offset ( first.data ( ), first.count ( ), 2500 ) == -18000, "until the next one" );
+
+	project_zone_write ( second, '2', 4 );
+
+	int32_t split = second.count ( );
+
+	project_zone_write ( second, '2', 8 );
+	report.expect ( split > 0 && second [ split ] == 'T', "the 64-bit part follows the 32-bit one" );
+	report.expect ( os::clock_zone_offset ( second.data ( ), second.count ( ), 1500 ) == -14400 && os::clock_zone_offset ( second.data ( ), second.count ( ), 2500 ) == -18000, "version 2 files are read from their 64-bit part" );
+
+	second.cut ( second.count ( ) - 3 );
+	report.expect ( os::clock_zone_offset ( second.data ( ), second.count ( ), 1500 ) == 0, "a cut file gives no offset" );
+	report.expect ( os::clock_zone_offset ( first.data ( ), 10, 1500 ) == 0 && os::clock_zone_offset ( nullptr, 0, 1500 ) == 0, "and so does a broken or missing one" );
+
+	int64_t here = os::calendar_offset ( );
+
+	report.expect ( here > -15ll * 3600ll * DATES_SECOND && here < 15ll * 3600ll * DATES_SECOND, "this machine's offset is within a day" );
 
 }
 
@@ -315,5 +428,6 @@ void tests::project_tests ( suite& into ) {
 	into.add ( "project_ships_from_the_editor", project_ships_from_the_editor );
 	into.add ( "project_starter_ships_and_plays", project_starter_ships_and_plays );
 	into.add ( "project_hub_finds_and_remembers", project_hub_finds_and_remembers );
+	into.add ( "project_reads_time_zones", project_reads_time_zones );
 
 }

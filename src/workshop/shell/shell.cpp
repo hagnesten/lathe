@@ -6,6 +6,7 @@
 #include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
+#include "workshop/views/leaving/leaving.h"
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/content/content.h"
 #include "workshop/views/shortcuts/shortcuts.h"
@@ -61,6 +62,9 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
 	at.import_asked = &made.import_asked;
+	at.project_asked = &made.project_asked;
+	at.project_wanted = &made.hub_choice;
+	at.start_wanted = &made.start_wanted;
 	made.scene_seen = doc ? doc->name : stock::text ( );
 	dock_workspace_2d ( made.layout );
 
@@ -119,6 +123,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 		int32_t bar = gui::row ( ui, "bar", made.look.space );
 
+		made.cursor = SHELL_CURSOR_ARROW;
 		made.caption_nodes.clear ( );
 		ui.nodes [ bar ].inset = made.own_frame ? 0.0f : made.look.space + made.look.space_small;
 		gui::size ( ui, bar, 0.0f, made.own_frame ? SHELL_MENU_HEIGHT : SHELL_BAR_HEIGHT );
@@ -148,9 +153,11 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 		gui::end ( ui );
 		views_start ( made );
 		shell_status ( made );
+		views_leaving ( made );
 		gui::nodes_end ( ui );
 		made.places.clear ( );
 		ui.keys = gui::keyboard_state ( );
+		shell_text_cursor ( made );
 
 		return;
 
@@ -194,6 +201,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
 	shell_finder ( made );
+	views_leaving ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );
 	gui::floating ( ui );
@@ -201,26 +209,168 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_places ( made );
 	shell_rows ( made );
 	ui.keys = gui::keyboard_state ( );
+	shell_text_cursor ( made );
 
-	if ( made.cursor == SHELL_CURSOR_ARROW && ui.pointer.inside ) {
+}
 
-		int32_t top = -1;
+bool workshop::shell_leave_project ( shell& made ) {
 
-		for ( int32_t i = 0; i < ui.nodes.count ( ); i++ ) {
+	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
+		if ( writing_dirty ( made.code_docs [ i ] ) && !views_code_save ( made, i ) )
+			return false;
 
-			const gui::node& one = ui.nodes [ i ];
+	if ( made.play.playing )
+		shell_play ( made, false );
 
-			if ( one.width > 0.0f && one.height > 0.0f && ui.pointer.x >= one.x && ui.pointer.x < one.x + one.width && ui.pointer.y >= one.y && ui.pointer.y < one.y + one.height && ui.pointer.x >= one.clip_x && ui.pointer.x < one.clip_right && ui.pointer.y >= one.clip_y && ui.pointer.y < one.clip_bottom )
-				top = i;
+	shell_capture ( made, false );
+	made.selected = 0;
+	made.renaming = 0;
+	made.context.open = false;
+	made.menu = SHELL_MENU_NONE;
+	made.finding = false;
+	made.finder_shown = false;
+	made.code_docs.clear ( );
+	made.code_active = -1;
+	made.code_colors.clear ( );
+	made.code_colors_doc = -1;
+	made.code_colors_version = -1;
+	made.code_index = suggestion_index ( );
+	made.code_indexed = false;
+	made.code_suggested.clear ( );
+	made.code_suggesting = false;
+	made.code_wanted.clear ( );
+	made.code_wanted_line.clear ( );
+	made.code_finding = false;
+	made.leaving = SHELL_LEAVE_NONE;
+	made.content_folder = stock::text ( );
+	made.content_listed = stock::text ( );
+	made.content_picked = stock::text ( );
+	made.content_entries.clear ( );
+	made.content_read_at = -1000000;
+	made.content_tree.clear ( );
+	made.content_opened.clear ( );
+	made.content_opened_to = stock::text ( );
+	made.content_tree_root = stock::text ( );
+	made.content_tree_at = -1000000;
+	made.content_search = stock::text ( );
+	made.hierarchy_search = stock::text ( );
+	made.folded.clear ( );
+	made.problems = code::problems ( );
+	made.problem_picked = -1;
+	made.shipped = ship_report ( );
+	made.ship_folder = stock::text ( );
+	made.assets = content::asset_database ( );
+	made.assets_seen = stock::text ( );
+	made.scene_seen = stock::text ( );
+	made.camera = scene_camera ( );
+	made.orbit = scene_orbit ( );
+	made.scene_mode_set = false;
+	made.modules.clear ( );
+	made.authoring_host = nullptr;
+	made.authoring_plan = nullptr;
+	made.doc = nullptr;
+	made.ui.focus = 0;
 
-		}
+	return true;
 
-		bool field = top >= 0 && ( ui.nodes [ top ].kind == gui::node_kind::FIELD || ( ui.nodes [ top ].parent != NODES_NONE && ui.nodes [ ui.nodes [ top ].parent ].kind == gui::node_kind::FIELD ) );
+}
 
-		if ( field )
-			made.cursor = SHELL_CURSOR_TEXT;
+bool workshop::shell_unsaved ( const shell& made, int32_t only ) {
+
+	for ( int32_t i = 0; i < made.code_docs.count ( ); i++ )
+		if ( ( only < 0 || only == i ) && writing_dirty ( made.code_docs [ i ] ) )
+			return true;
+
+	return false;
+
+}
+
+bool workshop::shell_ask_leave ( shell& made, int32_t what, int32_t file, const stock::text& project ) {
+
+	if ( !shell_unsaved ( made, what == SHELL_LEAVE_FILE ? file : -1 ) )
+		return true;
+
+	made.leaving = what;
+	made.leaving_file = file;
+	made.leaving_project = project;
+	made.menu = SHELL_MENU_NONE;
+	made.context.open = false;
+	made.finding = false;
+	made.code_suggesting = false;
+	made.ui.focus = 0;
+
+	return false;
+
+}
+
+void workshop::shell_leave_answer ( shell& made, bool save, bool go ) {
+
+	int32_t what = made.leaving;
+	int32_t file = made.leaving_file;
+	stock::text project = made.leaving_project;
+
+	made.leaving = SHELL_LEAVE_NONE;
+	made.leaving_file = -1;
+	made.leaving_project = stock::text ( );
+
+	if ( !go ) {
+
+		shell_say ( made, "nothing was closed" );
+
+		return;
 
 	}
+
+	for ( int32_t i = 0; save && i < made.code_docs.count ( ); i++ )
+		if ( ( what != SHELL_LEAVE_FILE || i == file ) && writing_dirty ( made.code_docs [ i ] ) && !views_code_save ( made, i ) )
+			return;
+
+	if ( what == SHELL_LEAVE_FILE ) {
+
+		views_code_drop ( made, file );
+
+		return;
+
+	}
+
+	if ( !save ) {
+
+		made.code_docs.clear ( );
+		made.code_active = -1;
+		made.code_colors_doc = -1;
+		made.code_suggesting = false;
+
+	}
+
+	if ( what == SHELL_LEAVE_PROJECT )
+		made.hub_choice = project;
+	else if ( what == SHELL_LEAVE_WINDOW )
+		made.window_closing = true;
+
+}
+
+void workshop::shell_text_cursor ( shell& made ) {
+
+	gui::context& ui = made.ui;
+
+	if ( made.cursor != SHELL_CURSOR_ARROW || !ui.pointer.inside )
+		return;
+
+	int32_t top = -1;
+
+	for ( int32_t i = 0; i < ui.nodes.count ( ); i++ ) {
+
+		const gui::node& one = ui.nodes [ i ];
+
+		if ( one.width > 0.0f && one.height > 0.0f && ui.pointer.x >= one.x && ui.pointer.x < one.x + one.width && ui.pointer.y >= one.y && ui.pointer.y < one.y + one.height && ui.pointer.x >= one.clip_x && ui.pointer.x < one.clip_right && ui.pointer.y >= one.clip_y && ui.pointer.y < one.clip_bottom )
+			top = i;
+
+	}
+
+	bool field = top >= 0 && ( ui.nodes [ top ].kind == gui::node_kind::FIELD || ( ui.nodes [ top ].parent != NODES_NONE && ui.nodes [ ui.nodes [ top ].parent ].kind == gui::node_kind::FIELD ) );
+
+	if ( field )
+		made.cursor = SHELL_CURSOR_TEXT;
 
 }
 
@@ -815,7 +965,7 @@ void workshop::shell_workspaces ( shell& made ) {
 
 void workshop::shell_menu_names ( const shell& made, stock::list < stock::text >& out ) {
 
-	const char* order [ 6 ] = { "Edit", "Entity", "Component", "Play", "Game", "Window" };
+	const char* order [ 7 ] = { "File", "Edit", "Entity", "Component", "Play", "Game", "Window" };
 	stock::list < stock::text > found;
 
 	out.clear ( );
@@ -969,6 +1119,31 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		entry.ready = ready;
 		entry.tip = one.description;
 		entry.shape = shell_action_glyph ( one.name, stock::text ( ) );
+		out.push ( entry );
+
+	}
+
+	if ( !( top == "File" ) )
+		return;
+
+	int32_t listed = 0;
+
+	for ( const hub_entry& one : made.hub_entries ) {
+
+		if ( listed >= SHELL_RECENT_MENU )
+			break;
+
+		if ( made.at->game && one.path == made.at->game->file )
+			continue;
+
+		menu_entry entry;
+
+		listed++;
+		entry.words = stock::text ( stock::writer ( ).number ( listed ).add ( "  " ).add ( one.name ).get ( ) );
+		entry.line = stock::text ( stock::writer ( ).add ( "project_open path=" ).add ( actions_quoted ( one.path ) ).get ( ) );
+		entry.tip = one.place.empty ( ) ? one.path : one.place;
+		entry.ready = true;
+		entry.shape = one.pinned ? gui::glyph::PIN : gui::glyph::GAME;
 		out.push ( entry );
 
 	}

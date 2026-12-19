@@ -4,6 +4,7 @@
 #include "stock/containers/sorting/sorting.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
+#include "stock/calendar/dates/dates.h"
 #include "os/process/arguments/arguments.h"
 
 tests::counted::counted ( int32_t* tally, int32_t held ) : alive ( tally ), value ( held ) {
@@ -541,6 +542,70 @@ void tests::arguments_split_like_windows ( check& report ) {
 
 }
 
+void tests::dates_split_and_write ( check& report ) {
+
+	stock::date_parts start = stock::dates_split ( 0 );
+
+	report.expect ( start.year == 1970 && start.month == 1 && start.day == 1 && start.hour == 0 && start.weekday == 4, "time zero is Thursday, January 1, 1970" );
+
+	stock::date_parts before = stock::dates_split ( -1 );
+
+	report.expect ( before.year == 1969 && before.month == 12 && before.day == 31 && before.hour == 23 && before.minute == 59 && before.second == 59 && before.weekday == 3, "a nanosecond before it is the last second of 1969" );
+
+	stock::date_parts leap = stock::dates_split ( stock::dates_days ( 2000, 2, 29 ) * DATES_DAY_SECONDS * DATES_SECOND );
+
+	report.expect ( leap.year == 2000 && leap.month == 2 && leap.day == 29 && leap.weekday == 2, "February 29, 2000 was a Tuesday" );
+	report.expect ( stock::dates_days ( 2001, 3, 1 ) - stock::dates_days ( 2001, 2, 28 ) == 1, "2001 has no February 29" );
+	report.expect ( stock::dates_days ( 2100, 3, 1 ) - stock::dates_days ( 2100, 2, 28 ) == 1, "nor does 2100" );
+	report.expect ( stock::dates_days ( 2400, 3, 1 ) - stock::dates_days ( 2400, 2, 28 ) == 2, "but 2400 does" );
+
+	stock::date_parts made;
+
+	made.year = 2026;
+	made.month = 12;
+	made.day = 18;
+	made.hour = 15;
+	made.minute = 41;
+	made.second = 7;
+
+	stock::date_parts back = stock::dates_split ( stock::dates_join ( made ) + 999999999ll );
+
+	report.expect ( back.year == 2026 && back.month == 12 && back.day == 18 && back.hour == 15 && back.minute == 41 && back.second == 7 && back.weekday == 5, "a date comes back as it went in, on a Friday" );
+
+	for ( int64_t day = -100000; day <= 100000; day += 97 ) {
+
+		stock::date_parts some = stock::dates_split ( day * DATES_DAY_SECONDS * DATES_SECOND );
+
+		if ( stock::dates_days ( some.year, some.month, some.day ) != day ) {
+
+			report.expect ( false, "every day counts back to itself" );
+
+			break;
+
+		}
+
+	}
+
+	stock::writer day;
+	stock::writer afternoon;
+	stock::writer night;
+	stock::writer noon;
+
+	stock::dates_write_day ( back, day );
+	stock::dates_write_time ( back, afternoon );
+	made.hour = 0;
+	made.minute = 5;
+	stock::dates_write_time ( made, night );
+	made.hour = 12;
+	made.minute = 0;
+	stock::dates_write_time ( made, noon );
+	report.same ( stock::text ( day.get ( ) ), "Dec 18, 2026", "days are written the American way" );
+	report.same ( stock::text ( afternoon.get ( ) ), "3:41 PM", "times on a twelve-hour clock" );
+	report.same ( stock::text ( night.get ( ) ), "12:05 AM", "just after midnight is 12 AM" );
+	report.same ( stock::text ( noon.get ( ) ), "12:00 PM", "and noon is 12 PM" );
+
+}
+
 void tests::stock_tests ( suite& into ) {
 
 	into.add ( "bytes_copy_fill_and_compare", bytes_copy_fill_and_compare );
@@ -558,5 +623,6 @@ void tests::stock_tests ( suite& into ) {
 	into.add ( "wide_text_round_trips", wide_text_round_trips );
 	into.add ( "writer_formats_numbers", writer_formats_numbers );
 	into.add ( "arguments_split_like_windows", arguments_split_like_windows );
+	into.add ( "dates_split_and_write", dates_split_and_write );
 
 }

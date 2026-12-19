@@ -1,6 +1,86 @@
 #include "os/time/clock/clock.h"
 #include "os/windows/kernel/kernel.h"
 #include "os/linux/kernel/kernel.h"
+#include "os/files/files/files.h"
+#include "stock/essentials/endian/endian.h"
+
+int64_t os::clock_zone_offset ( const uint8_t* bytes, int64_t size, int64_t seconds ) {
+
+	if ( !bytes || size < CLOCK_ZONE_HEADER || bytes [ 0 ] != 'T' || bytes [ 1 ] != 'Z' || bytes [ 2 ] != 'i' || bytes [ 3 ] != 'f' )
+		return 0;
+
+	int64_t at = 0;
+	int32_t wide = 4;
+
+	for ( int32_t round = 0; round < 2; round++ ) {
+
+		if ( at + CLOCK_ZONE_HEADER > size )
+			return 0;
+
+		const uint8_t* head = bytes + at;
+		int64_t utc_count = stock::read_be32 ( head + 20 );
+		int64_t standard_count = stock::read_be32 ( head + 24 );
+		int64_t leap_count = stock::read_be32 ( head + 28 );
+		int64_t times = stock::read_be32 ( head + 32 );
+		int64_t types = stock::read_be32 ( head + 36 );
+		int64_t letters = stock::read_be32 ( head + 40 );
+		int64_t body = at + CLOCK_ZONE_HEADER;
+		int64_t length = times * wide + times + types * 6 + letters + leap_count * ( wide + 4 ) + standard_count + utc_count;
+
+		if ( types <= 0 || body + length > size )
+			return 0;
+
+		if ( round == 0 && head [ 4 ] >= '2' ) {
+
+			at = body + length;
+			wide = 8;
+
+			continue;
+
+		}
+
+		const uint8_t* stamps = bytes + body;
+		const uint8_t* indexes = stamps + times * wide;
+		const uint8_t* infos = indexes + times;
+		int64_t chosen = -1;
+
+		for ( int64_t i = 0; i < times; i++ ) {
+
+			int64_t when = wide == 8 ? static_cast < int64_t > ( stock::read_be64 ( stamps + i * 8 ) ) : static_cast < int64_t > ( static_cast < int32_t > ( stock::read_be32 ( stamps + i * 4 ) ) );
+
+			if ( when <= seconds )
+				chosen = indexes [ i ];
+
+		}
+
+		if ( chosen < 0 ) {
+
+			chosen = 0;
+
+			for ( int64_t t = 0; t < types; t++ ) {
+
+				if ( infos [ t * 6 + 4 ] == 0 ) {
+
+					chosen = t;
+
+					break;
+
+				}
+
+			}
+
+		}
+
+		if ( chosen >= types )
+			return 0;
+
+		return static_cast < int32_t > ( stock::read_be32 ( infos + chosen * 6 ) );
+
+	}
+
+	return 0;
+
+}
 
 #if defined ( _WIN32 )
 
@@ -25,6 +105,20 @@ int64_t os::calendar_now ( ) {
 	int64_t ticks = static_cast < int64_t > ( ( static_cast < uint64_t > ( stamp.high ) << 32 ) | stamp.low );
 
 	return ( ticks - 116444736000000000ll ) * 100;
+
+}
+
+int64_t os::calendar_offset ( ) {
+
+	win32_time_zone zone = { };
+	uint32_t kind = GetTimeZoneInformation ( &zone );
+
+	if ( kind == CLOCK_ZONE_FAILED )
+		return 0;
+
+	int32_t minutes = zone.bias + ( kind == CLOCK_ZONE_DAYLIGHT ? zone.daylight_bias : kind == CLOCK_ZONE_STANDARD ? zone.standard_bias : 0 );
+
+	return -static_cast < int64_t > ( minutes ) * 60ll * 1000000000ll;
 
 }
 
@@ -91,6 +185,17 @@ int64_t os::clock_now ( ) {
 int64_t os::calendar_now ( ) {
 
 	return linux_clock_read ( LINUX_CLOCK_REALTIME );
+
+}
+
+int64_t os::calendar_offset ( ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( file_load ( stock::text ( "/etc/localtime" ), bytes ) != file_error::NONE )
+		return 0;
+
+	return clock_zone_offset ( bytes.data ( ), bytes.count ( ), calendar_now ( ) / 1000000000ll ) * 1000000000ll;
 
 }
 

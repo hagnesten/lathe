@@ -2,69 +2,35 @@
 #include "workshop/project/project.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "os/time/clock/clock.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
-void workshop::hub_find ( const stock::text& root, const stock::text& recent, stock::list < hub_entry >& out ) {
+void workshop::hub_find ( const stock::text& recent, stock::list < hub_entry >& out ) {
 
-	stock::list < stock::text > remembered;
+	stock::list < hub_recent > remembered;
 
 	out.clear ( );
 	hub_read_recent ( recent, remembered );
 
-	for ( const stock::text& path : remembered ) {
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-		project found;
-		stock::text why;
-
-		if ( !hub_has ( out, path ) && project_open ( path, found, why ) ) {
-
-			hub_entry made;
-
-			made.name = found.name;
-			made.path = found.file;
-			made.place = hub_place ( found.file, stock::text ( ) );
-			out.push ( made );
-
-		}
-
-	}
-
-	stock::text samples = stock::path_join ( root, "samples" );
-	stock::list < os::folder_entry > games;
-
-	if ( os::folder_list ( samples, games ) != os::file_error::NONE )
-		return;
-
-	os::folder_sort ( games );
-
-	for ( const os::folder_entry& game : games ) {
-
-		if ( !game.folder )
-			continue;
-
-		stock::text folder = stock::path_join ( stock::path_join ( samples, game.name ), "project" );
-		stock::list < os::folder_entry > files;
-
-		if ( os::folder_list ( folder, files ) != os::file_error::NONE )
-			continue;
-
-		for ( const os::folder_entry& file : files ) {
+		for ( const hub_recent& one : remembered ) {
 
 			project found;
 			stock::text why;
-			stock::text path = stock::path_join ( folder, file.name );
 
-			if ( file.folder || !file.name.ends ( ".project" ) || !project_open ( path, found, why ) || hub_has ( out, found.file ) )
+			if ( one.pinned != ( pass == 0 ) || hub_has ( out, one.path ) || !project_open ( one.path, found, why ) )
 				continue;
 
 			hub_entry made;
 
 			made.name = found.name;
 			made.path = found.file;
-			made.place = hub_place ( found.file, root );
-			made.sample = true;
+			made.place = hub_place ( found.file, stock::text ( ) );
+			made.opened = one.opened;
+			made.pinned = one.pinned;
 			out.push ( made );
 
 		}
@@ -92,7 +58,7 @@ stock::text workshop::hub_place ( const stock::text& project_file, const stock::
 
 }
 
-void workshop::hub_read_recent ( const stock::text& recent, stock::list < stock::text >& out ) {
+void workshop::hub_read_recent ( const stock::text& recent, stock::list < hub_recent >& out ) {
 
 	stock::list < uint8_t > bytes;
 	stock::lines_document document;
@@ -109,38 +75,54 @@ void workshop::hub_read_recent ( const stock::text& recent, stock::list < stock:
 
 		const stock::lines_token* token = stock::lines_token_at ( document, line, 1 );
 
-		if ( stock::lines_word_is ( document, line, 0, "project" ) && token && token->kind == stock::lines_kind::TEXT )
-			out.push ( stock::text ( stock::lines_letters ( document, token ), token->text_size ) );
+		if ( !stock::lines_word_is ( document, line, 0, "project" ) || !token || token->kind != stock::lines_kind::TEXT )
+			continue;
+
+		hub_recent made;
+
+		made.path = stock::text ( stock::lines_letters ( document, token ), token->text_size );
+
+		for ( int32_t i = 2; i < stock::lines_tokens ( document, line ); i++ ) {
+
+			const stock::lines_token* more = stock::lines_token_at ( document, line, i );
+
+			if ( more && more->kind == stock::lines_kind::NUMBER && more->whole )
+				made.opened = more->integer;
+			else if ( stock::lines_word_is ( document, line, i, "pinned" ) )
+				made.pinned = true;
+
+		}
+
+		out.push ( made );
 
 	}
 
 }
 
-bool workshop::hub_remember ( const stock::text& recent, const stock::text& project_path ) {
+bool workshop::hub_write_recent ( const stock::text& recent, const stock::list < hub_recent >& known ) {
 
-	stock::list < stock::text > known;
 	stock::lines_writer out;
+	int32_t kept = 0;
 
-	hub_read_recent ( recent, known );
 	stock::lines_word ( out, "lathe" );
 	stock::lines_word ( out, "recent" );
 	stock::lines_integer ( out, 1 );
 	stock::lines_end ( out );
-	stock::lines_word ( out, "project" );
-	stock::lines_text ( out, project_path.get ( ), project_path.size ( ) );
-	stock::lines_end ( out );
 
-	int32_t kept = 1;
+	for ( const hub_recent& one : known ) {
 
-	for ( const stock::text& one : known ) {
-
-		if ( one == project_path || kept >= HUB_RECENT_MOST )
+		if ( !one.pinned && kept >= HUB_RECENT_MOST )
 			continue;
 
 		stock::lines_word ( out, "project" );
-		stock::lines_text ( out, one.get ( ), one.size ( ) );
+		stock::lines_text ( out, one.path.get ( ), one.path.size ( ) );
+		stock::lines_integer ( out, one.opened );
+
+		if ( one.pinned )
+			stock::lines_word ( out, "pinned" );
+
 		stock::lines_end ( out );
-		kept++;
+		kept += one.pinned ? 0 : 1;
 
 	}
 
@@ -150,6 +132,73 @@ bool workshop::hub_remember ( const stock::text& recent, const stock::text& proj
 		return false;
 
 	return os::file_replace ( recent, out.out.get ( ), out.out.size ( ) ) == os::file_error::NONE;
+
+}
+
+bool workshop::hub_remember ( const stock::text& recent, const stock::text& project_path ) {
+
+	return hub_remember_at ( recent, project_path, os::calendar_now ( ) );
+
+}
+
+bool workshop::hub_remember_at ( const stock::text& recent, const stock::text& project_path, int64_t when ) {
+
+	stock::list < hub_recent > known;
+	stock::list < hub_recent > ordered;
+	hub_recent first;
+
+	hub_read_recent ( recent, known );
+	first.path = project_path;
+	first.opened = when;
+
+	for ( const hub_recent& one : known )
+		if ( one.path == project_path )
+			first.pinned = one.pinned;
+
+	ordered.push ( first );
+
+	for ( const hub_recent& one : known )
+		if ( !( one.path == project_path ) )
+			ordered.push ( one );
+
+	return hub_write_recent ( recent, ordered );
+
+}
+
+bool workshop::hub_pin ( const stock::text& recent, const stock::text& project_path, bool pinned ) {
+
+	stock::list < hub_recent > known;
+	bool found = false;
+
+	hub_read_recent ( recent, known );
+
+	for ( hub_recent& one : known ) {
+
+		if ( one.path == project_path ) {
+
+			one.pinned = pinned;
+			found = true;
+
+		}
+
+	}
+
+	return found && hub_write_recent ( recent, known );
+
+}
+
+bool workshop::hub_forget ( const stock::text& recent, const stock::text& project_path ) {
+
+	stock::list < hub_recent > known;
+	stock::list < hub_recent > kept;
+
+	hub_read_recent ( recent, known );
+
+	for ( const hub_recent& one : known )
+		if ( !( one.path == project_path ) )
+			kept.push ( one );
+
+	return kept.count ( ) != known.count ( ) && hub_write_recent ( recent, kept );
 
 }
 
@@ -173,5 +222,45 @@ bool workshop::hub_has ( const stock::list < hub_entry >& entries, const stock::
 			return true;
 
 	return false;
+
+}
+
+int32_t workshop::hub_group ( int64_t opened, int64_t now, bool pinned ) {
+
+	if ( pinned )
+		return 0;
+
+	if ( opened <= 0 )
+		return 5;
+
+	int64_t today = now - now % HUB_DAY;
+
+	if ( opened >= today )
+		return 1;
+
+	if ( opened >= today - HUB_DAY )
+		return 2;
+
+	if ( opened >= today - 7 * HUB_DAY )
+		return 3;
+
+	if ( opened >= today - 30 * HUB_DAY )
+		return 4;
+
+	return 5;
+
+}
+
+const char* workshop::hub_group_name ( int32_t group ) {
+
+	const char* names [ 6 ] = { "Pinned", "Today", "Yesterday", "This week", "This month", "Older" };
+
+	return group >= 0 && group < 6 ? names [ group ] : "Older";
+
+}
+
+bool workshop::hub_matches ( const hub_entry& entry, const stock::text& words ) {
+
+	return words.empty ( ) || stock::contains_folded ( entry.name.get ( ), words.get ( ) ) || stock::contains_folded ( entry.path.get ( ), words.get ( ) );
 
 }

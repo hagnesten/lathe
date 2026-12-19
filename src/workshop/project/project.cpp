@@ -2,6 +2,7 @@
 #include "ship/manifest/manifest.h"
 #include "code/build/driver/driver.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -168,6 +169,77 @@ bool workshop::project_open ( const stock::text& path, project& out, stock::text
 	out.folder = stock::path_parent ( out.file );
 
 	return true;
+
+}
+
+bool workshop::project_locate ( const stock::text& path, stock::text& out, stock::text& why ) {
+
+	if ( path.empty ( ) ) {
+
+		why = stock::text ( "give the project's file or folder" );
+
+		return false;
+
+	}
+
+	if ( !os::file_is_folder ( path ) ) {
+
+		if ( !path.ends ( PROJECT_EXTENSION ) ) {
+
+			why = stock::text ( stock::writer ( ).add ( stock::path_name ( path ) ).add ( " is not a " ).add ( PROJECT_EXTENSION ).add ( " file" ).get ( ) );
+
+			return false;
+
+		}
+
+		out = path;
+
+		return true;
+
+	}
+
+	stock::text places [ 2 ] = { path, stock::path_join ( path, "project" ) };
+
+	for ( const stock::text& place : places ) {
+
+		stock::list < os::folder_entry > entries;
+		stock::text found;
+		int32_t count = 0;
+
+		if ( os::folder_list ( place, entries ) != os::file_error::NONE )
+			continue;
+
+		for ( const os::folder_entry& one : entries ) {
+
+			if ( one.folder || !one.name.ends ( PROJECT_EXTENSION ) )
+				continue;
+
+			found = stock::path_join ( place, one.name );
+			count++;
+
+		}
+
+		if ( count == 1 ) {
+
+			out = found;
+
+			return true;
+
+		}
+
+		if ( count > 1 ) {
+
+			why = stock::text ( stock::writer ( ).add ( place ).add ( " holds more than one " ).add ( PROJECT_EXTENSION ).add ( " file; pick one" ).get ( ) );
+
+			return false;
+
+		}
+
+	}
+
+	why = stock::text ( stock::writer ( ).add ( "no " ).add ( PROJECT_EXTENSION ).add ( " file in " ).add ( path ).get ( ) );
+
+	return false;
 
 }
 

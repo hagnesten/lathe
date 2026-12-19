@@ -12,7 +12,7 @@ lathe --editor --scene level.scene [--light | --dark] [--module folder] [--actio
 lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoom percent] [--start] [--workspace 2D|Code] [--view hierarchy|scene|game|code|console|inspector|ship|content|shortcuts] [--menu name] [--ship] [--content folder] [--find words] [--audit] [--module folder --play-ticks N]
 ```
 
-`lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
+`lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)); File > Open project and the recent projects switch projects later in the same window.
 
 `--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe new games Sandbox` then `lathe --editor --project games/Sandbox/project/Sandbox.project --play-ticks 120 --shot docs/media/editor.png --size 1920x1080 --reference`. Commands in these pages that start `<samples>/` take one of Lathe's sample games, which are kept outside this repository. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
@@ -126,7 +126,7 @@ The picture above is `lathe --editor --project <samples>/glean/project/glean.pro
 
 ![The Window menu open over the scene view, every entry an action](../media/menus.png)
 
-The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order Edit, Entity, Component, Play, Game, Window, then any others. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
+The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order File, Edit, Entity, Component, Play, Game, Window, then any others; File also lists the recent projects. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
 Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
 
@@ -309,20 +309,44 @@ window 1280 720
 
 ### The start page
 
-![The start page: the sample projects on the left, a new project's name and folder on the right](../media/start.png)
+![The start page: recent projects grouped by when they were opened on the left, opening a project from disk and making a new one on the right](../media/start.png)
 
-Opened with nothing to edit, the editor shows the start page (`src/workshop/hub`, `src/workshop/views/start`) instead of the scene. On the left are the projects to open: the ones opened before, newest first, then every project under `samples`, each by its name and the folder that holds its game (a sample's below `samples`). A click opens it as `--project` would, builds its module, and the editor is ready to play. A project that cannot be read leaves the page up and says why in the status bar.
+Opened with nothing to edit, the editor shows the start page (`src/workshop/hub`, `src/workshop/views/start`) instead of the scene. On the left is Open recent: the projects opened before, each by its name, the folder that holds its game and when it was last opened, grouped as Pinned, Today, Yesterday, This week, This month and Older, in local time. A click opens it as `--project` would, builds its module, and the editor is ready to play. The pointer over a project shows a pin, which keeps it at the top under Pinned, and a remove button, which takes it off the list and leaves its files alone. The search field above the list keeps the projects whose name or path holds the words; Enter opens the first match, or, when the words are a `.project` file or a folder holding one, that project. A project that cannot be read leaves the page up and says why in the status bar.
 
-On the right, a name and Create make a new project from the 2D starter (`src/workshop/starter`) in the folder shown, `Documents/Lathe` in the user's home, and open it. The starter is a game folder with a project, a scene of a camera, a floor and a player, an action file with a `move` stick on WASD, the arrow keys, a pad's left stick and its d-pad, and a module whose one rule moves the player by `move` at its `game::player` speed. It plays and ships as it is. A name already taken, or one that is not a plain file name, is refused.
+On the right, Get started has Open a project, which opens the system's file dialog for a `.project` file, and, while a project is still open behind the page, Back to it. Below it, a name and Create make a new project from the 2D starter (`src/workshop/starter`) in the folder shown, `Documents/Lathe` in the user's home, and open it. The starter is a game folder with a project, a scene of a camera, a floor and a player, an action file with a `move` stick on WASD, the arrow keys, a pad's left stick and its d-pad, and a module whose one rule moves the player by `move` at its `game::player` speed. It plays and ships as it is. A name already taken, or one that is not a plain file name, is refused.
 
-The editor window remembers each project it opens, the newest 10, in `recent.lines` in Lathe's settings folder:
+### The File menu
+
+| Entry | Does |
+| --- | --- |
+| Open project (Ctrl+Shift+O) | Opens the system's file dialog for a `.project` file and opens it in this window. Where there is no system dialog, as on Linux, it shows the start page, whose search field takes a typed path |
+| Start page | Shows the start page; the open project stays open behind it, and Back to returns to it |
+| 1 Kite, 2 Glean, ... | The nine newest recent projects other than the open one; pinned ones carry the pin |
+
+Opening another project stops play, saves the scene, asks about code files with changes ([below](#saving-before-closing)), closes the project and opens the new one in the same window with the same workspace, theme and shortcuts. If the new one fails to build or load, the start page comes back and the status bar says why.
+
+| Action | Does |
+| --- | --- |
+| `project_open path=...` | Opens a `.project` file, or the one in a folder or its `project` folder, in the editor's window. The open project is refused |
+| `project_open_pick` | The file dialog, as File > Open project |
+| `start_page` | Shows the start page |
+| `project_recent` | Lists the recent projects, pinned first, one per line: path, name, opened time in nanoseconds since 1970 and `pinned` |
+| `project_pin path=... [pinned=false]` | Pins a recent project, or unpins it |
+| `project_forget path=...` | Takes a project off the recent list |
+
+These need the editor's window; the recent ones also need its recent file. The editor window remembers each project it opens in `recent.lines` in Lathe's settings folder: the newest 30 and every pinned one, with when each was opened:
 
 ```
 lathe recent 1
-project "C:/Users/me/Documents/Lathe/Spark/project/Spark.project"
+project "C:/Users/me/Documents/Lathe/Spark/project/Spark.project" 1797614460000000000 pinned
+project "C:/Users/me/Documents/Lathe/Kite/project/Kite.project" 1797528060000000000
 ```
 
-Tests and shots never write it. The picture above is `lathe --editor --start --shot docs/media/start.png --size 1920x1080 --reference`.
+Tests and shots never write it; `--recent file` points the editor at another one, which shots read and tests write. Local time comes from `GetTimeZoneInformation` on Windows and from `/etc/localtime`, read as a TZif file, on Linux (`src/os/time/clock`). The picture above is `lathe --editor --start --recent <file> --shot docs/media/start.png --size 1920x1080 --reference`.
+
+### Saving before closing
+
+Closing a code file with changes, opening another project, or closing Lathe while code files have changes brings up Save changes? over the window, listing the files with changes. Save writes them and goes on; Don't save drops the changes and goes on; Cancel, or Esc, keeps everything open as it was. Enter is Save. Scenes need no asking: the editor saves the scene as it changes.
 
 ## Playing
 
@@ -352,7 +376,7 @@ Game code is written in Visual Studio, as with other engines. Each build of a mo
 
 ### The code editor
 
-The Code view edits the game's code in Lathe itself. Double click a `.cpp` or `.h` in the Content view, in its folders or in its tiles, or click a problem in the Code view, and the file opens in a tab, at the problem's line. Each open file has a tab with its mark and a dot while it has changes that are not saved. The file in front fills its tab with the editor's color, so the tab joins the text under it; the others stay flat with dimmer names, and the close button shows on the front tab and on the tab under the pointer, with its room kept on the rest so tabs never shift. Closing a file with changes warns once, and closing it again drops them. Several `code_edit` calls in a row, from MCP or `--act`, open every file, the last in front. Over the text the pointer is the text cursor, as it is over every text field in the editor. Saving runs the same build as saving from another editor, so a game that is playing takes the change at once. Problems from the last build are underlined where they are, and their message shows under the pointer.
+The Code view edits the game's code in Lathe itself. Double click a `.cpp` or `.h` in the Content view, in its folders or in its tiles, or click a problem in the Code view, and the file opens in a tab, at the problem's line. Each open file has a tab with its mark and a dot while it has changes that are not saved. The file in front fills its tab with the editor's color, so the tab joins the text under it; the others stay flat with dimmer names, and the close button shows on the front tab and on the tab under the pointer, with its room kept on the rest so tabs never shift. Closing a file with changes asks whether to save them first ([Saving before closing](#saving-before-closing)). Several `code_edit` calls in a row, from MCP or `--act`, open every file, the last in front. Over the text the pointer is the text cursor, as it is over every text field in the editor. Saving runs the same build as saving from another editor, so a game that is playing takes the change at once. Problems from the last build are underlined where they are, and their message shows under the pointer.
 
 The editor colors code the way Visual Studio 2022 does, with the colors of its Dark and Light themes (`src/workshop/coloring`), over the Code view's own background. It reads the whole file, not one line at a time:
 

@@ -346,6 +346,7 @@ SOURCES = \
 	src/sound/mixing/resampler/resampler.cpp \
 	src/sound/mixing/voice/voice.cpp \
 	src/sound/sources/clip/clip.cpp \
+	src/stock/calendar/dates/dates.cpp \
 	src/stock/codecs/adler/adler.cpp \
 	src/stock/codecs/base64/base64.cpp \
 	src/stock/codecs/crc/crc.cpp \
@@ -540,6 +541,7 @@ SOURCES = \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/inspector/inspector.cpp \
+	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/scene/scene.cpp \
 	src/workshop/views/ship/ship.cpp \
@@ -896,6 +898,7 @@ HEADERS = \
 	src/sound/mixing/resampler/resampler.h \
 	src/sound/mixing/voice/voice.h \
 	src/sound/sources/clip/clip.h \
+	src/stock/calendar/dates/dates.h \
 	src/stock/codecs/adler/adler.h \
 	src/stock/codecs/base64/base64.h \
 	src/stock/codecs/crc/crc.h \
@@ -1102,6 +1105,7 @@ HEADERS = \
 	src/workshop/views/game/game.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/inspector/inspector.h \
+	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/scene/scene.h \
 	src/workshop/views/ship/ship.h \

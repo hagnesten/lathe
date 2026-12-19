@@ -41,15 +41,50 @@ void os::dialog_split_files ( const wchar_t* letters, int32_t size, stock::list 
 
 }
 
-#if defined ( _WIN32 )
+void os::dialog_filter ( const char* kind, const char* patterns, stock::list < wchar_t >& out ) {
+
+	bool given = kind && patterns && kind [ 0 ] && patterns [ 0 ];
+	const char* parts [ 4 ] = { kind, patterns, "All files", "*.*" };
+
+	out.clear ( );
+
+	for ( int32_t i = given ? 0 : 2; i < 4; i++ ) {
+
+		stock::text one ( parts [ i ] );
+		stock::list < wchar_t > wide;
+
+		stock::widen ( one.get ( ), one.size ( ), wide );
+		out.add ( wide.data ( ), wide.count ( ) );
+		out.push ( 0 );
+
+	}
+
+	out.push ( 0 );
+
+}
 
 bool os::dialog_open_files ( window* owner, const char* title, const stock::text& folder, stock::list < stock::text >& out ) {
+
+	return dialog_pick ( owner, title, folder, "Everything Lathe imports", "*.png;*.jpg;*.jpeg;*.tga;*.bmp;*.hdr;*.ase;*.aseprite;*.gltf;*.glb;*.obj;*.mtl;*.fbx;*.wav;*.ttf;*.otf;*.ttc", true, out );
+
+}
+
+#if defined ( _WIN32 )
+
+bool os::dialog_supported ( ) {
+
+	return true;
+
+}
+
+bool os::dialog_pick ( window* owner, const char* title, const stock::text& folder, const char* kind, const char* patterns, bool many, stock::list < stock::text >& out ) {
 
 	void* library = LoadLibraryW ( L"comdlg32.dll" );
 	int32_t ( __stdcall* open ) ( win32_open_file* ) = library ? reinterpret_cast < int32_t ( __stdcall* ) ( win32_open_file* ) > ( GetProcAddress ( library, "GetOpenFileNameW" ) ) : nullptr;
 	stock::list < wchar_t > letters;
 	stock::list < wchar_t > start;
 	stock::list < wchar_t > named;
+	stock::list < wchar_t > filter;
 	win32_open_file asked;
 
 	out.clear ( );
@@ -68,6 +103,7 @@ bool os::dialog_open_files ( window* owner, const char* title, const stock::text
 
 	stock::widen ( heading.get ( ), heading.size ( ), named );
 	named.push ( 0 );
+	dialog_filter ( kind, patterns, filter );
 
 	for ( int32_t i = 0; i < start.count ( ); i++ )
 		if ( start [ i ] == L'/' )
@@ -75,13 +111,13 @@ bool os::dialog_open_files ( window* owner, const char* title, const stock::text
 
 	asked.size = sizeof ( win32_open_file );
 	asked.owner = owner ? owner->handle : nullptr;
-	asked.filter = L"Everything Lathe imports\0*.png;*.jpg;*.jpeg;*.tga;*.bmp;*.hdr;*.ase;*.aseprite;*.gltf;*.glb;*.obj;*.mtl;*.fbx;*.wav;*.ttf;*.otf;*.ttc\0All files\0*.*\0";
+	asked.filter = filter.data ( );
 	asked.filter_index = 1;
 	asked.file = letters.data ( );
 	asked.file_most = static_cast < uint32_t > ( letters.count ( ) );
 	asked.folder = folder.empty ( ) ? nullptr : start.data ( );
 	asked.title = named.data ( );
-	asked.flags = WIN32_OFN_EXPLORER | WIN32_OFN_ALLOWMULTISELECT | WIN32_OFN_FILEMUSTEXIST | WIN32_OFN_PATHMUSTEXIST | WIN32_OFN_NOCHANGEDIR | WIN32_OFN_DONTADDTORECENT;
+	asked.flags = WIN32_OFN_EXPLORER | WIN32_OFN_FILEMUSTEXIST | WIN32_OFN_PATHMUSTEXIST | WIN32_OFN_NOCHANGEDIR | WIN32_OFN_DONTADDTORECENT | ( many ? WIN32_OFN_ALLOWMULTISELECT : 0u );
 
 	if ( !open ( &asked ) )
 		return false;
@@ -94,7 +130,13 @@ bool os::dialog_open_files ( window* owner, const char* title, const stock::text
 
 #elif defined ( __linux__ )
 
-bool os::dialog_open_files ( window* owner, const char* title, const stock::text& folder, stock::list < stock::text >& out ) {
+bool os::dialog_supported ( ) {
+
+	return false;
+
+}
+
+bool os::dialog_pick ( window* owner, const char* title, const stock::text& folder, const char* kind, const char* patterns, bool many, stock::list < stock::text >& out ) {
 
 	out.clear ( );
 

@@ -84,6 +84,12 @@ namespace program {
 
 	bool editing_open_choice ( doing_state& state, workshop::shell& made );
 
+	void editing_recent ( doing_state& state, workshop::shell& made, const stock::text& recent, bool remember );
+
+	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
+
+	void editing_pick_project ( doing_state& state, workshop::shell& made, os::window* shown );
+
 	bool editing_watch ( doing_state& state, code::live_watch& watch );
 
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );

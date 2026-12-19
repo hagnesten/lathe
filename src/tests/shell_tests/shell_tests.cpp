@@ -14,6 +14,10 @@
 #include "gui/audit/audit.h"
 #include "gui/widgets/tree/tree.h"
 #include "workshop/naming/naming.h"
+#include "workshop/views/start/start.h"
+#include "workshop/hub/hub.h"
+#include "os/time/clock/clock.h"
+#include "os/files/files/files.h"
 
 const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
 
@@ -1062,10 +1066,85 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 	report.expect ( made.ui.focus == 0, "Escape gives the keyboard back to the editor's shortcuts" );
 
 	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
-	report.expect ( made.code_docs.count ( ) == 1 && made.status_wrong, "closing a file with changes warns first" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.code_docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_FILE && shell_node ( made, gui::node_kind::TEXT, "Save changes?" ) && shell_node ( made, gui::node_kind::BUTTON, "Don't save" ), "closing a file with changes asks whether to save them first" );
+	shell_click ( made, gui::node_kind::BUTTON, "Cancel" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.code_docs.count ( ) == 1 && made.leaving == SHELL_LEAVE_NONE && workshop::writing_dirty ( made.code_docs [ 0 ] ) && !shell_node ( made, gui::node_kind::TEXT, "Save changes?" ), "Cancel keeps it open with its changes" );
 	shell_click ( made, gui::node_kind::BUTTON, "Close file" );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.code_docs.empty ( ) && made.code_active == -1, "and closing it again drops them" );
+	shell_click ( made, gui::node_kind::BUTTON, "Don't save" );
+	shell_frame_at ( made, nullptr, false );
+	os::file_load ( source, saved );
+	report.expect ( made.code_docs.empty ( ) && made.code_active == -1 && !stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).ends ( "li" ), "Don't save closes it and leaves the file as it was saved" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::shell_asks_to_save_before_leaving ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::list < uint8_t > saved;
+	fonts::face font;
+	stock::text root;
+	stock::text why;
+
+	if ( os::folder_temp_make ( "lathe-leaving", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	journal_bench bench;
+
+	build_write ( root, "one.cpp", "int one ( ) {\n}" );
+	build_write ( root, "two.h", "int two ( );" );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	workshop::text_document one;
+	workshop::text_document two;
+
+	workshop::writing_load ( one, stock::path_join ( root, "one.cpp" ), why );
+	workshop::writing_load ( two, stock::path_join ( root, "two.h" ), why );
+	made.code_docs.push ( one );
+	made.code_docs.push ( two );
+	made.code_active = 0;
+	report.expect ( workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving == SHELL_LEAVE_NONE, "with nothing changed Lathe closes without asking" );
+
+	made.code_docs [ 0 ].caret = workshop::text_spot { 1, 1 };
+	made.code_docs [ 0 ].anchor = made.code_docs [ 0 ].caret;
+	workshop::writing_insert ( made.code_docs [ 0 ], stock::text ( "\treturn 1;\n" ), false );
+	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) ) && made.leaving == SHELL_LEAVE_WINDOW && !made.window_closing, "with a changed file closing Lathe asks first" );
+
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "one.cpp" ) && !shell_node ( made, gui::node_kind::TEXT, "two.h" ), "listing only the files that changed" );
+
+	made.ui.keys.escape = true;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( made.leaving == SHELL_LEAVE_NONE && !made.window_closing, "Escape cancels" );
+
+	workshop::shell_ask_leave ( made, SHELL_LEAVE_WINDOW, -1, stock::text ( ) );
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Save" );
+	os::file_load ( stock::path_join ( root, "one.cpp" ), saved );
+	report.expect ( made.window_closing && !workshop::writing_dirty ( made.code_docs [ 0 ] ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ).find ( "return 1;" ) >= 0, "Save writes the files and lets Lathe close" );
+
+	made.window_closing = false;
+	workshop::writing_insert ( made.code_docs [ 1 ], stock::text ( "x" ), false );
+	report.expect ( !workshop::shell_ask_leave ( made, SHELL_LEAVE_PROJECT, -1, stock::text ( "other.project" ) ) && made.hub_choice.empty ( ), "opening another project with changes asks first too" );
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Don't save" );
+	os::file_load ( stock::path_join ( root, "two.h" ), saved );
+	report.expect ( made.hub_choice == "other.project" && made.code_docs.empty ( ) && stock::text ( reinterpret_cast < const char* > ( saved.data ( ) ), saved.count ( ) ) == "int two ( );", "Don't save drops the changes and goes on to the other project" );
 	os::folder_remove_tree ( root );
 
 }
@@ -1091,7 +1170,6 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 
 	one.name = stock::text ( "One" );
 	one.path = stock::text ( "C:/games/one/project/one.project" );
-	one.sample = true;
 	fonts::pixel_font_open ( bytes, font );
 	workshop::shell_start ( made, nullptr, registry, at, &font, true );
 	made.hub = true;
@@ -1100,12 +1178,12 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Open a project" ) && shell_node ( made, gui::node_kind::BUTTON, "Create" ) && !shell_node ( made, gui::node_kind::BUTTON, "Play" ), "with nothing open the editor shows its start page" );
 
-	shell_click ( made, gui::node_kind::SELECTABLE, "One   sample" );
+	shell_click ( made, gui::node_kind::TEXT, "One" );
 	report.expect ( made.hub_choice == one.path, "a click on a project picks it to open" );
 
 	made.hub_choice = stock::text ( );
 
-	gui::node name = *shell_node ( made, gui::node_kind::FIELD, nullptr );
+	gui::node name = *shell_hinted ( made, "Name" );
 
 	shell_frame_at ( made, &name, false );
 	shell_frame_at ( made, &name, true );
@@ -1150,7 +1228,7 @@ void tests::shell_start_page_makes_a_project_on_enter ( check& report ) {
 	made.hub_folder = root;
 	shell_frame_at ( made, nullptr, false );
 
-	gui::node name = *shell_node ( made, gui::node_kind::FIELD, nullptr );
+	gui::node name = *shell_hinted ( made, "Name" );
 
 	shell_frame_at ( made, &name, false );
 	shell_frame_at ( made, &name, true );
@@ -1171,6 +1249,217 @@ void tests::shell_start_page_makes_a_project_on_enter ( check& report ) {
 	made.ui.keys.escape = true;
 	shell_frame_at ( made, &name, false );
 	report.expect ( made.hub_choice.empty ( ) && made.ui.focus == 0, "Escape only lets go of the field" );
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::shell_start_page_groups_searches_and_pins ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	stock::text root;
+
+	if ( os::folder_temp_make ( "lathe-start-recent", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text recent = stock::path_join ( root, "recent.lines" );
+	stock::text kite = stock::path_join ( root, "kite/project/kite.project" );
+	stock::text glean = stock::path_join ( root, "glean/project/glean.project" );
+	int64_t now = os::calendar_now ( );
+
+	os::folder_create ( stock::path_join ( root, "kite" ) );
+	os::folder_create ( stock::path_join ( root, "kite/project" ) );
+	os::folder_create ( stock::path_join ( root, "glean" ) );
+	os::folder_create ( stock::path_join ( root, "glean/project" ) );
+	build_write ( stock::path_join ( root, "kite/project" ), "kite.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( root, "glean/project" ), "glean.project", "lathe project 1\nname \"Glean\"\nscene \"glean.scene\"\nmodule \"../module\"\n" );
+	workshop::hub_remember_at ( recent, glean, now - 40 * HUB_DAY );
+	workshop::hub_remember_at ( recent, kite, now );
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, nullptr, registry, at, &font, true );
+	at.recent = recent;
+	made.hub = true;
+	made.hub_recent = recent;
+	made.hub_offset = os::calendar_offset ( );
+	made.hub_folder = root;
+	workshop::hub_find ( recent, made.hub_entries );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Today" ) && shell_node ( made, gui::node_kind::TEXT, "Older" ) && !shell_node ( made, gui::node_kind::TEXT, "Pinned" ), "recent projects are grouped by when they were opened" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Kite" ) && shell_node ( made, gui::node_kind::TEXT, "Glean" ) && !shell_node ( made, gui::node_kind::BUTTON, "Pin" ), "each by its name, with no buttons until the pointer is over it" );
+
+	made.hub_search = stock::text ( "kit" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Kite" ) && !shell_node ( made, gui::node_kind::TEXT, "Glean" ), "searching leaves only the matches" );
+
+	made.hub_search = stock::text ( "nothing like it" );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No recent project matches" ) != nullptr, "and says so when none match" );
+
+	made.hub_search = stock::text ( "kit" );
+	workshop::views_start_enter ( made );
+	report.expect ( made.hub_choice == kite, "Enter opens the first match" );
+
+	made.hub_choice = stock::text ( );
+	made.hub_search = stock::path_join ( root, "glean" );
+	workshop::views_start_enter ( made );
+	report.expect ( made.hub_choice == glean, "or a project's folder typed in full" );
+
+	made.hub_choice = stock::text ( );
+	made.hub_search = stock::path_join ( root, "nowhere" );
+	workshop::views_start_enter ( made );
+	report.expect ( made.hub_choice.empty ( ) && made.status_wrong, "a path with no project is refused" );
+
+	made.hub_search = stock::text ( );
+	made.status_wrong = false;
+	shell_frame_at ( made, nullptr, false );
+
+	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "Kite" );
+
+	shell_frame_at ( made, &row, false );
+	shell_frame_at ( made, &row, false );
+	report.expect ( shell_node ( made, gui::node_kind::BUTTON, "Pin" ) && shell_node ( made, gui::node_kind::BUTTON, "Remove from list" ), "the pointer over a project shows its pin and remove buttons" );
+
+	shell_click ( made, gui::node_kind::BUTTON, "Pin" );
+
+	stock::list < workshop::hub_recent > kept;
+
+	workshop::hub_read_recent ( recent, kept );
+	report.expect ( kept.count ( ) == 2 && kept [ 0 ].path == kite && kept [ 0 ].pinned && made.hub_choice.empty ( ), "pinning keeps it in the recent file without opening it" );
+
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Pinned" ) && shell_node ( made, gui::node_kind::BUTTON, "Unpin" ), "it moves under Pinned, with its pin showing" );
+
+	row = *shell_node ( made, gui::node_kind::TEXT, "Glean" );
+	shell_frame_at ( made, &row, false );
+	shell_frame_at ( made, &row, false );
+	shell_click ( made, gui::node_kind::BUTTON, "Remove from list" );
+	workshop::hub_read_recent ( recent, kept );
+	report.expect ( kept.count ( ) == 1 && kept [ 0 ].path == kite && made.hub_entries.count ( ) == 1 && os::file_exists ( glean ), "removing takes it off the list and leaves its files" );
+
+	workshop::project open;
+	stock::text why;
+
+	workshop::project_open ( kite, open, why );
+	made.doc = &bench.doc;
+	at.game = &open;
+	shell_frame_at ( made, nullptr, false );
+	shell_click ( made, gui::node_kind::TEXT, "Back to Kite" );
+	report.expect ( !made.hub, "with a project still open the start page goes back to it" );
+	at.game = nullptr;
+	os::folder_remove_tree ( root );
+
+}
+
+void tests::shell_file_menu_opens_projects ( check& report ) {
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	stock::list < workshop::menu_entry > entries;
+	fonts::face font;
+	stock::text root;
+	stock::text why;
+
+	if ( os::folder_temp_make ( "lathe-file-menu", root ) != os::file_error::NONE ) {
+
+		report.expect ( false, "a temporary folder is made" );
+
+		return;
+
+	}
+
+	stock::text recent = stock::path_join ( root, "recent.lines" );
+	stock::text kite = stock::path_join ( root, "kite/project/kite.project" );
+	stock::text glean = stock::path_join ( root, "glean/project/glean.project" );
+	workshop::project open;
+
+	os::folder_create ( stock::path_join ( root, "kite" ) );
+	os::folder_create ( stock::path_join ( root, "kite/project" ) );
+	os::folder_create ( stock::path_join ( root, "glean" ) );
+	os::folder_create ( stock::path_join ( root, "glean/project" ) );
+	build_write ( stock::path_join ( root, "kite/project" ), "kite.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\n" );
+	build_write ( stock::path_join ( root, "glean/project" ), "glean.project", "lathe project 1\nname \"Glean\"\nscene \"glean.scene\"\nmodule \"../module\"\n" );
+	workshop::hub_remember_at ( recent, glean, 1000 );
+	workshop::hub_remember_at ( recent, kite, 2000 );
+	workshop::actions_builtin ( registry );
+
+	workshop::action_context bare;
+
+	bare.registry = &registry;
+	report.expect ( !workshop::actions_command ( registry, bare, "project_open_pick" ).fine && !workshop::actions_command ( registry, bare, "start_page" ).fine, "opening projects needs the editor's window" );
+	report.expect ( !workshop::actions_command ( registry, bare, "project_recent" ).fine, "and the recent list needs a recent file" );
+
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, nullptr, registry, at, &font, true );
+	workshop::project_open ( kite, open, why );
+	at.game = &open;
+	at.recent = recent;
+	made.hub_recent = recent;
+	workshop::hub_find ( recent, made.hub_entries );
+
+	stock::list < stock::text > names;
+
+	workshop::shell_menu_names ( made, names );
+	report.expect ( !names.empty ( ) && names [ 0 ] == "File", "File is the first menu" );
+
+	workshop::shell_menu_entries ( made, stock::text ( "File" ), entries );
+
+	bool pick = false;
+	bool start = false;
+	int32_t recents = 0;
+	stock::text line;
+
+	for ( const workshop::menu_entry& one : entries ) {
+
+		pick = pick || ( one.words == "Open project" && one.keys == "Ctrl+Shift+O" && one.ready );
+		start = start || one.words == "Start page";
+
+		if ( one.line.starts ( "project_open path=" ) ) {
+
+			recents++;
+			line = one.line;
+
+		}
+
+	}
+
+	report.expect ( pick && start, "it opens a project from disk and shows the start page" );
+	report.expect ( recents == 1 && line.find ( "glean.project" ) >= 0, "and lists recent projects other than the open one" );
+
+	workshop::shell_act ( made, line.get ( ) );
+	report.expect ( made.hub_choice == glean, "picking one asks the editor to switch to it" );
+
+	made.hub_choice = stock::text ( );
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "project_open path=" ).add ( workshop::actions_quoted ( kite ) ).get ( ) ).get ( ) );
+	report.expect ( made.hub_choice.empty ( ) && made.status.find ( "already open" ) >= 0, "the open project is not opened again" );
+
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "project_open path=" ).add ( workshop::actions_quoted ( stock::path_join ( root, "glean" ) ) ).get ( ) ).get ( ) );
+	report.expect ( made.hub_choice == glean, "a folder that holds a project opens it" );
+
+	made.hub_choice = stock::text ( );
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "project_open path=" ).add ( workshop::actions_quoted ( recent ) ).get ( ) ).get ( ) );
+	report.expect ( made.hub_choice.empty ( ) && made.status_wrong, "a file that is not a project is refused" );
+
+	workshop::shell_act ( made, "project_open_pick" );
+	workshop::shell_act ( made, "start_page" );
+	report.expect ( made.project_asked && made.start_wanted, "the dialog and the start page are asked of the editor" );
+
+	workshop::action_result listed = workshop::actions_command ( registry, at, "project_recent" );
+
+	report.expect ( listed.fine && listed.value.find ( "Kite" ) >= 0 && listed.value.find ( "Glean" ) >= 0 && listed.value.find ( "Kite" ) < listed.value.find ( "Glean" ), "the recent list can be read, newest first" );
+	at.game = nullptr;
 	os::folder_remove_tree ( root );
 
 }
@@ -1305,7 +1594,7 @@ void tests::shell_menus_run_actions ( check& report ) {
 	stock::list < stock::text > names;
 
 	workshop::shell_menu_names ( made, names );
-	report.expect ( names.count ( ) == 6 && names [ 0 ] == "Edit" && names [ 1 ] == "Entity" && names [ 3 ] == "Play" && names [ 5 ] == "Window", "the menus come from the actions' menu places, in a set order" );
+	report.expect ( names.count ( ) == 7 && names [ 0 ] == "File" && names [ 1 ] == "Edit" && names [ 2 ] == "Entity" && names [ 4 ] == "Play" && names [ 6 ] == "Window", "the menus come from the actions' menu places, in a set order" );
 
 	stock::list < workshop::menu_entry > entries;
 
@@ -1325,7 +1614,7 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	const gui::node* undo = shell_menu_item ( made, "Undo" );
 
-	if ( !report.expect ( made.menu == 0 && undo && undo->hint == "Ctrl+Z" && undo->selected, "pressing a menu's title opens it, each entry with its shortcut" ) )
+	if ( !report.expect ( made.menu == 1 && undo && undo->hint == "Ctrl+Z" && undo->selected, "pressing a menu's title opens it, each entry with its shortcut" ) )
 		return;
 
 	gui::node over = *undo;
@@ -1345,7 +1634,7 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
 	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
-	report.expect ( made.menu == 0 && shell_menu_item ( made, "Undo" ), "with a menu open, moving over another title opens that one" );
+	report.expect ( made.menu == 1 && shell_menu_item ( made, "Undo" ), "with a menu open, moving over another title opens that one" );
 
 	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, true );
 	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
@@ -1385,7 +1674,7 @@ void tests::shell_menus_run_actions ( check& report ) {
 	shell_click ( made, gui::node_kind::MENU_ITEM, "Hold action..." );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !made.play.playing && made.ui.focus == 0 && made.menu == 3, "a dim entry does nothing" );
+	report.expect ( !made.play.playing && made.ui.focus == 0 && made.menu == 4, "a dim entry does nothing" );
 
 	shell_frame_point ( made, 0.0f, 0.0f, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -2064,7 +2353,7 @@ void tests::shell_audits_clean ( check& report ) {
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		workshop::dock_workspace_code ( made.layout );
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
-		made.menu = 5;
+		made.menu = 6;
 		notes += shell_audit_notes ( made, sizes [ s ] [ 0 ], sizes [ s ] [ 1 ], said );
 		made.menu = SHELL_MENU_NONE;
 		made.finding = true;
@@ -2167,6 +2456,9 @@ void tests::shell_tests ( suite& into ) {
 	into.add ( "shell_code_tab_edits_code", shell_code_tab_edits_code );
 	into.add ( "shell_start_page_opens_and_makes_projects", shell_start_page_opens_and_makes_projects );
 	into.add ( "shell_start_page_makes_a_project_on_enter", shell_start_page_makes_a_project_on_enter );
+	into.add ( "shell_start_page_groups_searches_and_pins", shell_start_page_groups_searches_and_pins );
+	into.add ( "shell_file_menu_opens_projects", shell_file_menu_opens_projects );
+	into.add ( "shell_asks_to_save_before_leaving", shell_asks_to_save_before_leaving );
 	into.add ( "shell_docks_views_by_dragging_tabs", shell_docks_views_by_dragging_tabs );
 	into.add ( "shell_menus_run_actions", shell_menus_run_actions );
 	into.add ( "shell_ship_view_reports", shell_ship_view_reports );
