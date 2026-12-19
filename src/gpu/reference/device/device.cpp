@@ -75,6 +75,7 @@ void* gpu::reference_open ( const device_options& options, adapter& chosen, limi
 	feature.indirect_first_instance = true;
 	feature.wireframe = true;
 	feature.names = true;
+	feature.timestamps = true;
 
 	return stock::construct < reference_device > ( stock::allocate ( sizeof ( reference_device ), stock::memory_tag::GPU ) );
 

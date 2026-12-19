@@ -6,6 +6,7 @@
 #include "gpu/handles/handles.h"
 #include "gpu/resources/resources.h"
 #include "gpu/backend/backend.h"
+#include "gpu/timing/timing.h"
 
 #define GPU_ADAPTER_ANY ( -1 )
 #define GPU_DRAW_DATA_MOST 128
@@ -163,6 +164,9 @@ namespace gpu {
 		bool open = false;
 		bool in_pass = false;
 		pipeline bound;
+		int32_t timing_open [ GPU_TIMING_DEPTH ] = { };
+		int32_t timing_depth = 0;
+		bool pass_timed = false;
 
 	};
 
@@ -191,6 +195,7 @@ namespace gpu {
 		uint64_t frame = 0;
 		uint64_t last_submit = 0;
 		bool in_frame = false;
+		timing_state timing;
 
 	};
 

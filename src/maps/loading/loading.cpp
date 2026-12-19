@@ -3,6 +3,7 @@
 #include "maps/tiled/tmj/tmj.h"
 #include "maps/ldtk/ldtk.h"
 #include "os/files/files/files.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -24,6 +25,7 @@ bool maps::loading_is_tileset ( const stock::text& path ) {
 
 bool maps::loading_bytes ( const stock::text& path, stock::list < uint8_t >& out, stock::text& why ) {
 
+	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	int64_t size = 0;
 
 	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > MAP_FILE_MOST || os::file_load ( path, out ) != os::file_error::NONE ) {

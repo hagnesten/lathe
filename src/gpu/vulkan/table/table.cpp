@@ -7,6 +7,7 @@
 #include "gpu/vulkan/pipelines/pipelines.h"
 #include "gpu/vulkan/drawing/drawing.h"
 #include "gpu/vulkan/surfaces/surfaces.h"
+#include "gpu/vulkan/timing/timing.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
 
@@ -62,7 +63,10 @@ constinit const gpu::backend_calls gpu::vulkan_table = {
 	gpu::vulkan_surface_make,
 	gpu::vulkan_surface_drop,
 	gpu::vulkan_surface_acquire,
-	gpu::vulkan_surfaces_present
+	gpu::vulkan_surfaces_present,
+	gpu::vulkan_timestamps_ready,
+	gpu::vulkan_timestamp_write,
+	gpu::vulkan_timestamps_read
 
 };
 
@@ -98,6 +102,7 @@ void gpu::vulkan_device_close ( void* native ) {
 		return;
 
 	state->opened->calls.device_wait ( state->opened->calls.device );
+	vulkan_timestamps_close ( *state );
 	vulkan_pools_close ( *state );
 	vulkan_submit_close ( *state );
 	vulkan_memory_close ( *state );

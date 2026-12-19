@@ -4,6 +4,7 @@
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
+#include "os/time/clock/clock.h"
 
 gpu::reference_command& gpu::reference_record ( void* list, reference_step kind ) {
 
@@ -21,6 +22,7 @@ void* gpu::reference_commands_begin ( void* native, int32_t slot ) {
 	reference_device& device = *static_cast < reference_device* > ( native );
 	reference_list* made = stock::construct < reference_list > ( stock::allocate ( sizeof ( reference_list ), stock::memory_tag::GPU ) );
 
+	made->device = &device;
 	made->slot = slot;
 	device.lists [ slot ].push ( made );
 
@@ -276,6 +278,48 @@ void gpu::reference_label_end ( void* native, void* list ) {
 
 	( void ) native;
 	( void ) list;
+
+}
+
+bool gpu::reference_timestamps_ready ( void* native, stock::text& why ) {
+
+	( void ) native;
+
+	why = stock::text ( );
+
+	return true;
+
+}
+
+bool gpu::reference_timestamp_write ( void* native, void* list, int32_t slot, int32_t index ) {
+
+	reference_device& device = *static_cast < reference_device* > ( native );
+
+	if ( slot < 0 || slot >= GPU_FRAMES_IN_FLIGHT || index < 0 )
+		return false;
+
+	if ( device.stamps [ slot ].count ( ) <= index )
+		device.stamps [ slot ].resize ( index + 1 );
+
+	reference_command& step = reference_record ( list, reference_step::TIMESTAMP );
+
+	step.numbers [ 0 ] = slot;
+	step.numbers [ 1 ] = index;
+
+	return true;
+
+}
+
+bool gpu::reference_timestamps_read ( void* native, int32_t slot, int32_t count, uint64_t* into ) {
+
+	reference_device& device = *static_cast < reference_device* > ( native );
+
+	if ( slot < 0 || slot >= GPU_FRAMES_IN_FLIGHT || count < 0 || count > device.stamps [ slot ].count ( ) || !into )
+		return false;
+
+	stock::bytes_copy ( into, device.stamps [ slot ].data ( ), static_cast < int64_t > ( count ) * 8 );
+
+	return true;
 
 }
 
@@ -553,6 +597,13 @@ void gpu::reference_execute ( reference_list& list ) {
 			case reference_step::DISPATCH:
 
 				reference_dispatch_run ( state, static_cast < int32_t > ( step.numbers [ 0 ] ), static_cast < int32_t > ( step.numbers [ 1 ] ), static_cast < int32_t > ( step.numbers [ 2 ] ) );
+
+				break;
+
+			case reference_step::TIMESTAMP:
+
+				if ( list.device && step.numbers [ 0 ] >= 0 && step.numbers [ 0 ] < GPU_FRAMES_IN_FLIGHT && step.numbers [ 1 ] >= 0 && step.numbers [ 1 ] < list.device->stamps [ step.numbers [ 0 ] ].count ( ) )
+					list.device->stamps [ step.numbers [ 0 ] ] [ static_cast < int32_t > ( step.numbers [ 1 ] ) ] = static_cast < uint64_t > ( os::clock_now ( ) );
 
 				break;
 

@@ -1,5 +1,6 @@
 #include "gpu/vulkan/submit/submit.h"
 #include "gpu/vulkan/objects/objects.h"
+#include "gpu/vulkan/timing/timing.h"
 
 bool gpu::vulkan_submit_open ( vulkan_device_state& state ) {
 
@@ -152,6 +153,7 @@ void gpu::vulkan_slot_reset ( void* native, int32_t slot ) {
 	state.opened->calls.reset_command_pool ( state.opened->calls.device, used.pool, 0 );
 	used.used = 0;
 	state.current_slot = slot;
+	vulkan_timestamps_reset ( state, slot );
 
 }
 

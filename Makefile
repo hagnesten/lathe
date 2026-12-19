@@ -140,6 +140,7 @@ SOURCES = \
 	src/gpu/reference/table/table.cpp \
 	src/gpu/resources/resources.cpp \
 	src/gpu/surfaces/surfaces.cpp \
+	src/gpu/timing/timing.cpp \
 	src/gpu/vulkan/calls/calls.cpp \
 	src/gpu/vulkan/drawing/drawing.cpp \
 	src/gpu/vulkan/memory/memory.cpp \
@@ -149,6 +150,7 @@ SOURCES = \
 	src/gpu/vulkan/submit/submit.cpp \
 	src/gpu/vulkan/surfaces/surfaces.cpp \
 	src/gpu/vulkan/table/table.cpp \
+	src/gpu/vulkan/timing/timing.cpp \
 	src/graphics/canvas/canvas.cpp \
 	src/graphics/fans/fans.cpp \
 	src/graphics/glyphs/glyphs.cpp \
@@ -545,6 +547,7 @@ SOURCES = \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
+	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
 	src/tests/profiler_tests/profiler_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
@@ -815,6 +818,7 @@ HEADERS = \
 	src/gpu/reference/table/table.h \
 	src/gpu/resources/resources.h \
 	src/gpu/surfaces/surfaces.h \
+	src/gpu/timing/timing.h \
 	src/gpu/vulkan/calls/calls.h \
 	src/gpu/vulkan/drawing/drawing.h \
 	src/gpu/vulkan/memory/memory.h \
@@ -824,6 +828,7 @@ HEADERS = \
 	src/gpu/vulkan/submit/submit.h \
 	src/gpu/vulkan/surfaces/surfaces.h \
 	src/gpu/vulkan/table/table.h \
+	src/gpu/vulkan/timing/timing.h \
 	src/gpu/vulkan/vulkan_device/vulkan_device.h \
 	src/gpu/vulkan_api/vulkan_api.h \
 	src/graphics/canvas/canvas.h \
@@ -1240,6 +1245,7 @@ HEADERS = \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
 	src/tests/printing_tests/printing_tests.h \
+	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
 	src/tests/profiler_tests/profiler_tests.h \
 	src/tests/project_tests/project_tests.h \
 	src/tests/psd_tests/psd_tests.h \

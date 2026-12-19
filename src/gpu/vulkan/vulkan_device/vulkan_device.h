@@ -153,6 +153,7 @@ namespace gpu {
 		uint64_t gate = 0;
 		int32_t current_slot = 0;
 		pass_native pass;
+		vulkan_query_pool timestamps = nullptr;
 
 	};
 

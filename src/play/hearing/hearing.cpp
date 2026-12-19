@@ -6,6 +6,7 @@
 #include "world/lines/lines.h"
 #include "world/store/store.h"
 #include "os/files/files/files.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
 #include "stock/memory/allocator/allocator.h"
@@ -148,6 +149,7 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 	if ( path.empty ( ) || state.clips.count ( ) >= HEARING_CLIPS_MOST )
 		return nullptr;
 
+	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	hearing_clip made;
 	stock::list < uint8_t > bytes;
 	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || state.root.empty ( );

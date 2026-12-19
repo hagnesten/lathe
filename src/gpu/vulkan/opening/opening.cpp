@@ -567,6 +567,7 @@ gpu::vulkan_state* gpu::vulkan_open ( const device_options& options, adapter& ch
 	state->instance_has = got;
 	state->family = pick.family;
 	state->timestamp_bits = pick.timestamp_bits;
+	state->host_query_reset = chain.twelve.host_query_reset != 0;
 	state->properties = pick.properties;
 	state->memory = pick.memory;
 	state->swapchain = swapchain;

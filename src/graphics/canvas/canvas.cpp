@@ -1,5 +1,6 @@
 #include "graphics/canvas/canvas.h"
 #include "gpu/drawing/drawing.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
@@ -527,6 +528,7 @@ void graphics::canvas_transform_pop ( canvas& paint ) {
 
 bool graphics::canvas_upload ( canvas& paint, gpu::commands list ) {
 
+	tools::mark_scope marked ( "canvas upload", tools::mark_group::PASS );
 	bool letters = glyphs_upload ( paint.text, list );
 	bool pictures = pictures_upload ( paint.pictures, paint.on, list );
 	bool scenes = canvas_scenes_render ( paint, list );
@@ -641,6 +643,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	if ( paint.scenes.empty ( ) )
 		return true;
 
+	tools::mark_scope marked ( "3d scenes", tools::mark_group::PASS );
 	bool fine = meshes_fill ( paint.meshes, list );
 
 	paint.meshes.content_root = paint.content_root;
@@ -888,6 +891,7 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 	if ( paint.layers.empty ( ) || !paint.lights_ready )
 		return true;
 
+	tools::mark_scope marked ( "2d lights", tools::mark_group::PASS );
 	bool fine = sprites_prepare ( paint.glow ) && fans_prepare ( paint.fans );
 
 	for ( const light_layer& layer : paint.layers ) {
@@ -959,6 +963,7 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 bool graphics::canvas_draw ( canvas& paint, gpu::commands list ) {
 
+	tools::mark_scope marked ( "canvas draw", tools::mark_group::PASS );
 	bool fine = shapes_prepare ( paint.shapes ) && sprites_prepare ( paint.sprites ) && sprites_prepare ( paint.crisp ) && glyphs_prepare ( paint.text ) && ( !paint.lights_ready || sprites_prepare ( paint.multiply ) ) && ( !paint.skins_ready || ( fans_prepare ( paint.skins ) && fans_prepare ( paint.skins_crisp ) ) );
 
 	for ( const canvas_item& item : paint.items ) {

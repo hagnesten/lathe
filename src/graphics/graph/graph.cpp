@@ -1,5 +1,7 @@
 #include "graphics/graph/graph.h"
 #include "gpu/formats/formats.h"
+#include "gpu/timing/timing.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 
@@ -489,12 +491,27 @@ bool graphics::graph_record ( graph& frame, gpu::commands list ) {
 
 		}
 
+		bool marked = tools::marks_on ( );
+
+		if ( marked )
+			tools::marks_begin ( tools::marks_name ( pass.name.get ( ), pass.name.size ( ) ), tools::mark_group::PASS );
+
+		gpu::timing_begin ( list, pass.name.get ( ) );
+
 		if ( drawing ) {
 
 			targets.name = pass.name.get ( );
 
-			if ( !gpu::pass_begin ( list, targets ) )
+			if ( !gpu::pass_begin ( list, targets ) ) {
+
+				gpu::timing_end ( list );
+
+				if ( marked )
+					tools::marks_end ( );
+
 				return graph_fail ( frame, "a pass could not begin drawing", pass.name.get ( ), "" );
+
+			}
 
 		}
 
@@ -510,6 +527,11 @@ bool graphics::graph_record ( graph& frame, gpu::commands list ) {
 
 		if ( drawing )
 			gpu::pass_end ( list );
+
+		gpu::timing_end ( list );
+
+		if ( marked )
+			tools::marks_end ( );
 
 	}
 

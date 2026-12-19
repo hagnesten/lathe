@@ -409,6 +409,9 @@
     <Filter Include="src\gpu\surfaces">
       <UniqueIdentifier>{CE5F8F63-C5B9-0550-265E-CA262764157C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gpu\timing">
+      <UniqueIdentifier>{D0179D4B-D48D-6BA8-2258-C7BFD6D6F4F9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gpu\vulkan">
       <UniqueIdentifier>{94A2AFC9-C82D-E485-88E0-ECF4A4B9C779}</UniqueIdentifier>
     </Filter>
@@ -438,6 +441,9 @@
     </Filter>
     <Filter Include="src\gpu\vulkan\table">
       <UniqueIdentifier>{12972485-80AF-9DB6-6CF4-002129406411}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gpu\vulkan\timing">
+      <UniqueIdentifier>{064C7318-B98F-4E74-6F78-7A27A06AB6CF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gpu\vulkan\vulkan_device">
       <UniqueIdentifier>{68FABB3F-448B-48DD-7068-BA29400A1317}</UniqueIdentifier>
@@ -1807,6 +1813,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\profiler_gpu_tests">
+      <UniqueIdentifier>{F6D86FAF-3A86-192D-2F6E-15BE06374A83}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\profiler_tests">
       <UniqueIdentifier>{C0705244-7204-6414-2B3C-CD8293EF6D65}</UniqueIdentifier>
     </Filter>
@@ -2616,6 +2625,9 @@
     <ClCompile Include="src\gpu\surfaces\surfaces.cpp">
       <Filter>src\gpu\surfaces</Filter>
     </ClCompile>
+    <ClCompile Include="src\gpu\timing\timing.cpp">
+      <Filter>src\gpu\timing</Filter>
+    </ClCompile>
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp">
       <Filter>src\gpu\vulkan\calls</Filter>
     </ClCompile>
@@ -2642,6 +2654,9 @@
     </ClCompile>
     <ClCompile Include="src\gpu\vulkan\table\table.cpp">
       <Filter>src\gpu\vulkan\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gpu\vulkan\timing\timing.cpp">
+      <Filter>src\gpu\vulkan\timing</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\canvas\canvas.cpp">
       <Filter>src\graphics\canvas</Filter>
@@ -3753,6 +3768,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp">
+      <Filter>src\tests\profiler_gpu_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp">
       <Filter>src\tests\profiler_tests</Filter>
     </ClCompile>
@@ -4559,6 +4577,9 @@
     <ClInclude Include="src\gpu\surfaces\surfaces.h">
       <Filter>src\gpu\surfaces</Filter>
     </ClInclude>
+    <ClInclude Include="src\gpu\timing\timing.h">
+      <Filter>src\gpu\timing</Filter>
+    </ClInclude>
     <ClInclude Include="src\gpu\vulkan\calls\calls.h">
       <Filter>src\gpu\vulkan\calls</Filter>
     </ClInclude>
@@ -4585,6 +4606,9 @@
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\table\table.h">
       <Filter>src\gpu\vulkan\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gpu\vulkan\timing\timing.h">
+      <Filter>src\gpu\vulkan\timing</Filter>
     </ClInclude>
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h">
       <Filter>src\gpu\vulkan\vulkan_device</Filter>
@@ -5779,6 +5803,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h">
+      <Filter>src\tests\profiler_gpu_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\profiler_tests\profiler_tests.h">
       <Filter>src\tests\profiler_tests</Filter>

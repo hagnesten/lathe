@@ -47,6 +47,7 @@ namespace gpu {
 		vulkan_instance_wishes instance_has;
 		uint32_t family = 0;
 		uint32_t timestamp_bits = 0;
+		bool host_query_reset = false;
 		vulkan_queue queue = nullptr;
 		vulkan_physical_device_properties properties;
 		vulkan_memory_properties memory;

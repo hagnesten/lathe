@@ -1,6 +1,7 @@
 #include "graphics/post/post.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/drawing/drawing.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
@@ -397,6 +398,8 @@ bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipelin
 
 bool graphics::post_bloom ( post_drawer& drawer, gpu::commands list, gpu::texture light, int32_t width, int32_t height, post_chain& chain, const post_settings& settings ) {
 
+	tools::mark_scope marked ( "bloom", tools::mark_group::PASS );
+
 	if ( !post_chain_make ( drawer, chain, width, height ) )
 		return false;
 
@@ -454,6 +457,7 @@ void graphics::post_finish_knobs ( const post_settings& settings, float* out ) {
 
 bool graphics::post_finish ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture glow, gpu::texture picture, int32_t width, int32_t height, const post_settings& settings ) {
 
+	tools::mark_scope marked ( "post finish", tools::mark_group::PASS );
 	float knobs [ 16 ] = { };
 
 	post_finish_knobs ( settings, knobs );

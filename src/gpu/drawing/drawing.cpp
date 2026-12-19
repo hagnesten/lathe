@@ -68,6 +68,13 @@ bool gpu::pass_begin ( commands list, const pass_desc& desc ) {
 	if ( desc.color_count == 0 && !native.has_depth )
 		return false;
 
+	if ( record->timing.wanted && found->timing_depth == 0 ) {
+
+		timing_begin ( list, desc.name && desc.name [ 0 ] ? desc.name : "pass" );
+		found->pass_timed = true;
+
+	}
+
 	record->calls->pass_begin ( record->native, found->native, native );
 	found->in_pass = true;
 
@@ -85,6 +92,13 @@ void gpu::pass_end ( commands list ) {
 
 	record->calls->pass_end ( record->native, found->native );
 	found->in_pass = false;
+
+	if ( found->pass_timed ) {
+
+		found->pass_timed = false;
+		timing_end ( list );
+
+	}
 
 }
 
@@ -194,6 +208,7 @@ bool gpu::draw ( commands list, int32_t vertices, int32_t instances, int32_t fir
 		return false;
 
 	record->calls->draw ( record->native, found->native, vertices, instances, first_vertex, first_instance );
+	timing_draw ( *record, *found, vertices, instances );
 
 	return true;
 
@@ -208,6 +223,7 @@ bool gpu::draw_indexed ( commands list, int32_t indices, int32_t instances, int3
 		return false;
 
 	record->calls->draw_indexed ( record->native, found->native, indices, instances, first_index, vertex_offset, first_instance );
+	timing_draw ( *record, *found, indices, instances );
 
 	return true;
 
@@ -230,6 +246,8 @@ bool gpu::draw_indirect ( commands list, buffer from, int64_t offset, int32_t co
 		return false;
 
 	record->calls->draw_indirect ( record->native, found->native, data->native, offset, count, stride, indexed );
+
+	record->timing.draws += count;
 
 	return true;
 

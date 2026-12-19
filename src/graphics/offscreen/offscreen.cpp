@@ -55,6 +55,7 @@ bool graphics::offscreen_draw ( gpu::device on, int32_t width, int32_t height, c
 		pass.color_count = 1;
 		pass.width = width;
 		pass.height = height;
+		pass.name = "offscreen";
 		fine = fine && gpu::pass_begin ( list, pass ) && canvas_draw ( paint, list );
 		gpu::pass_end ( list );
 		region.width = width;

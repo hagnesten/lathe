@@ -19,6 +19,7 @@ void gpu::frame_begin ( device on ) {
 	if ( record->ended_frames [ slot ] != 0 )
 		record->calls->wait_for ( record->native, record->ended_values [ slot ], GPU_WAIT_FOREVER );
 
+	timing_settle ( *record, slot );
 	record->calls->slot_reset ( record->native, slot );
 
 	for ( upload_chunk& chunk : record->uploads [ slot ] )
@@ -51,6 +52,7 @@ void gpu::frame_end ( device on ) {
 	record->ended_frames [ slot ] = record->frame;
 	record->last_submit = record->ended_values [ slot ];
 	record->in_frame = false;
+	timing_counted ( *record );
 
 	stock::list < uint32_t > spent;
 

@@ -14,6 +14,7 @@ namespace gpu {
 
 		uint64_t submitted = 0;
 		stock::list < void* > lists [ GPU_FRAMES_IN_FLIGHT ];
+		stock::list < uint64_t > stamps [ GPU_FRAMES_IN_FLIGHT ];
 		memory_totals used;
 
 	};

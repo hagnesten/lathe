@@ -134,6 +134,7 @@
     <ClCompile Include="src\gpu\reference\table\table.cpp" />
     <ClCompile Include="src\gpu\resources\resources.cpp" />
     <ClCompile Include="src\gpu\surfaces\surfaces.cpp" />
+    <ClCompile Include="src\gpu\timing\timing.cpp" />
     <ClCompile Include="src\gpu\vulkan\calls\calls.cpp" />
     <ClCompile Include="src\gpu\vulkan\drawing\drawing.cpp" />
     <ClCompile Include="src\gpu\vulkan\memory\memory.cpp" />
@@ -143,6 +144,7 @@
     <ClCompile Include="src\gpu\vulkan\submit\submit.cpp" />
     <ClCompile Include="src\gpu\vulkan\surfaces\surfaces.cpp" />
     <ClCompile Include="src\gpu\vulkan\table\table.cpp" />
+    <ClCompile Include="src\gpu\vulkan\timing\timing.cpp" />
     <ClCompile Include="src\graphics\canvas\canvas.cpp" />
     <ClCompile Include="src\graphics\fans\fans.cpp" />
     <ClCompile Include="src\graphics\glyphs\glyphs.cpp" />
@@ -513,6 +515,7 @@
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
+    <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp" />
     <ClCompile Include="src\tests\profiler_tests\profiler_tests.cpp" />
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
@@ -783,6 +786,7 @@
     <ClInclude Include="src\gpu\reference\table\table.h" />
     <ClInclude Include="src\gpu\resources\resources.h" />
     <ClInclude Include="src\gpu\surfaces\surfaces.h" />
+    <ClInclude Include="src\gpu\timing\timing.h" />
     <ClInclude Include="src\gpu\vulkan\calls\calls.h" />
     <ClInclude Include="src\gpu\vulkan\drawing\drawing.h" />
     <ClInclude Include="src\gpu\vulkan\memory\memory.h" />
@@ -792,6 +796,7 @@
     <ClInclude Include="src\gpu\vulkan\submit\submit.h" />
     <ClInclude Include="src\gpu\vulkan\surfaces\surfaces.h" />
     <ClInclude Include="src\gpu\vulkan\table\table.h" />
+    <ClInclude Include="src\gpu\vulkan\timing\timing.h" />
     <ClInclude Include="src\gpu\vulkan\vulkan_device\vulkan_device.h" />
     <ClInclude Include="src\gpu\vulkan_api\vulkan_api.h" />
     <ClInclude Include="src\graphics\canvas\canvas.h" />
@@ -1190,6 +1195,7 @@
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
+    <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h" />
     <ClInclude Include="src\tests\profiler_tests\profiler_tests.h" />
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />

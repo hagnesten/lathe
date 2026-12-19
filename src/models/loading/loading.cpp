@@ -2,6 +2,7 @@
 #include "models/fbx/reading/reading.h"
 #include "models/gltf/gltf.h"
 #include "models/obj/obj.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -15,6 +16,7 @@ bool models::loading_known ( const stock::text& path ) {
 
 bool models::model_load ( const stock::text& path, model& out, stock::text& why ) {
 
+	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::text ending = stock::path_extension ( path );
 
 	if ( stock::equal_folded ( ending.get ( ), "obj" ) )

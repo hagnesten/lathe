@@ -24,7 +24,8 @@ namespace gpu {
 		DRAW,
 		DRAW_INDEXED,
 		DRAW_INDIRECT,
-		DISPATCH
+		DISPATCH,
+		TIMESTAMP
 
 	};
 
@@ -44,6 +45,7 @@ namespace gpu {
 
 	struct reference_list {
 
+		reference_device* device = nullptr;
 		int32_t slot = 0;
 		stock::list < reference_command > commands;
 		stock::list < pass_native > passes;
@@ -121,6 +123,12 @@ namespace gpu {
 	void reference_label_begin ( void* native, void* list, const char* name );
 
 	void reference_label_end ( void* native, void* list );
+
+	bool reference_timestamps_ready ( void* native, stock::text& why );
+
+	bool reference_timestamp_write ( void* native, void* list, int32_t slot, int32_t index );
+
+	bool reference_timestamps_read ( void* native, int32_t slot, int32_t count, uint64_t* into );
 
 	void reference_copy_texture_run ( const reference_command& step );
 

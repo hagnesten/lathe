@@ -4,6 +4,7 @@
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
 #include "os/files/files/files.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -245,6 +246,7 @@ int32_t graphics::pictures_slot ( picture_cache& cache, gpu::device on, picture_
 
 bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& width, int32_t& height, stock::list < uint8_t >& rgba ) {
 
+	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 	stock::list < uint8_t > bytes;
 	int64_t size = 0;
 	image::picture read;

@@ -108,6 +108,9 @@ namespace gpu {
 		void ( *surface_drop ) ( void* native, void* object ) = nullptr;
 		int32_t ( *surface_acquire ) ( void* native, void* object, surface_images& images, bool& remade ) = nullptr;
 		void ( *surfaces_present ) ( void* native, void* const* objects, const int32_t* indices, int32_t count ) = nullptr;
+		bool ( *timestamps_ready ) ( void* native, stock::text& why ) = nullptr;
+		bool ( *timestamp_write ) ( void* native, void* list, int32_t slot, int32_t index ) = nullptr;
+		bool ( *timestamps_read ) ( void* native, int32_t slot, int32_t count, uint64_t* into ) = nullptr;
 
 	};
 

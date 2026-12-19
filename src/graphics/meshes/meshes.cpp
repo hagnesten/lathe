@@ -2,6 +2,7 @@
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
+#include "tools/profiler/marks/marks.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/matrices/matrices.h"
@@ -572,6 +573,8 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 bool graphics::meshes_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count ) {
 
+	tools::mark_scope marked ( "sun shadow", tools::mark_group::PASS );
+
 	light.shadow_ready = false;
 
 	if ( !light.sun_shadows || count <= 0 || !drawer.shadow_pipeline.value )
@@ -681,6 +684,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 		if ( one.failed || one.uploaded )
 			continue;
 
+		tools::mark_scope loading ( tools::marks_text ( one.path ), tools::mark_group::LOAD );
 		bool rooted = one.path.find ( ":" ) >= 0 || one.path.starts ( "/" ) || drawer.content_root.empty ( );
 		stock::text full = rooted ? one.path : stock::path_join ( drawer.content_root, one.path );
 		models::model_image read;
@@ -850,6 +854,8 @@ void graphics::meshes_lamp_matrix ( const mesh_lamp& lamp, int32_t face, float* 
 }
 
 bool graphics::meshes_lamp_shadow_pass ( mesh_drawer& drawer, gpu::commands list, mesh_light& light, const mesh_item* items, int32_t count ) {
+
+	tools::mark_scope marked ( "lamp shadows", tools::mark_group::PASS );
 
 	light.lamp_shadows_ready = false;
 	meshes_lamp_tiles ( light );
@@ -1875,6 +1881,8 @@ bool graphics::meshes_sky_load ( mesh_drawer& drawer, gpu::commands list, const 
 
 	if ( path == drawer.sky_path )
 		return drawer.sky_picture.value != 0;
+
+	tools::mark_scope loading ( tools::marks_text ( path ), tools::mark_group::LOAD );
 
 	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
 	drawer.sky_picture = gpu::texture ( );
