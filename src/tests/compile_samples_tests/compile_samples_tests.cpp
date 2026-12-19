@@ -2,6 +2,7 @@
 #include "tests/build_tests/build_tests.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/project/project.h"
+#include "workshop/browsing/browsing.h"
 #include "code/build/driver/driver.h"
 #include "os/files/folders/folders.h"
 #include "os/process/machine/machine.h"
@@ -68,6 +69,7 @@ bool tests::samples_play ( const char* sample, code::build_compiler which, const
 	asked.width = game.width;
 	asked.height = game.height;
 	asked.compiler = which;
+	asked.content = workshop::browsing_root ( game );
 	asked.out = stock::path_join ( root, folder.get ( ) );
 	asked.build = stock::path_join ( root, folder.add ( "-objects" ).get ( ) );
 
@@ -152,8 +154,16 @@ void tests::samples_compare ( const char* sample, check& report ) {
 
 	samples_run clang;
 	samples_run lathe;
+	bool clang_played = samples_play ( sample, code::build_compiler::CLANG, tools, root, clang );
 
-	if ( report.expect ( samples_play ( sample, code::build_compiler::CLANG, tools, root, clang ), clang.problem.get ( ) ) && report.expect ( samples_play ( sample, code::build_compiler::LATHE, tools, root, lathe ), lathe.problem.get ( ) ) ) {
+	report.expect ( clang_played, clang.problem.empty ( ) ? "the clang build did not play, without saying why" : clang.problem.get ( ) );
+
+	bool lathe_played = clang_played && samples_play ( sample, code::build_compiler::LATHE, tools, root, lathe );
+
+	if ( clang_played )
+		report.expect ( lathe_played, lathe.problem.empty ( ) ? "the build by Lathe's compiler did not play, without saying why" : lathe.problem.get ( ) );
+
+	if ( clang_played && lathe_played ) {
 
 		int32_t first = -1;
 
@@ -207,7 +217,10 @@ void tests::projects_record_the_compiler_choice ( check& report ) {
 	made.module = stock::text ( "../module" );
 	made.compiler = code::build_compiler::LATHE;
 	workshop::project_write ( made, out );
-	report.expect ( workshop::project_read ( out.out.get ( ), out.out.size ( ), back, why ) && back.compiler == code::build_compiler::LATHE, why.empty ( ) ? "a project that builds with Lathe's compiler says so and reads back" : why.get ( ) );
+
+	bool read = workshop::project_read ( out.out.get ( ), out.out.size ( ), back, why );
+
+	report.expect ( read && back.compiler == code::build_compiler::LATHE, why.empty ( ) ? "a project that builds with Lathe's compiler says so and reads back" : why.get ( ) );
 	report.expect ( stock::text ( out.out.get ( ), out.out.size ( ) ).find ( "compiler lathe" ) >= 0, "as the line compiler lathe" );
 
 	const char* plain = "lathe project 1\nname \"Game\"\nscene \"a.scene\"\nmodule \"m\"\n";
