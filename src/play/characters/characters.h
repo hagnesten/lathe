@@ -13,6 +13,8 @@ namespace play {
 
 	void characters_tick ( world::world& in, float step );
 
+	void characters_remember ( world::world& in );
+
 	void characters_gather ( world::world& in, int32_t type, stock::list < world::entity >& out );
 
 	void characters_one ( world::world& in, world::entity one, float step, animation::animator_scratch& scratch, animation::animator_output& out );

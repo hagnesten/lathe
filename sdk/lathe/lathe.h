@@ -825,6 +825,7 @@ namespace lathe {
 	struct skeleton_3d {
 
 		buffer < uint8_t > pose;
+		buffer < uint8_t > before;
 		uint32_t joints = 0;
 		uint32_t weights = 0;
 		vector3 moved;

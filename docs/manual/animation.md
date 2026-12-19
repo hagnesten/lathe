@@ -305,6 +305,7 @@ A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`
 | `skeleton_3d` | Meaning |
 | --- | --- |
 | `pose` | the pose, 40 bytes a joint and 4 a morph weight ([above](#3d-clips)); written by the animator |
+| `before` | the pose at the end of the tick before, kept at the start of each tick |
 | `joints`, `weights` | how many joints and morph weights the pose holds |
 | `moved` | the root motion of the last tick, in the model's space |
 
@@ -321,6 +322,8 @@ A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`
 | `root_motion` | off | takes the root's travel out of the pose and moves the entity by it |
 | `keys`, `values` | none | up to 16 parameters for the machine, each a name's key and its value |
 | `state` | empty | the machine's state, written by the animator |
+
+When the game draws between two ticks ([simulation.md](simulation.md)), each character is drawn in the pose between `before` and `pose` by how far the frame is from the last tick to the next, every joint's place and size blended in a line and its turn by normalized linear interpolation, so characters move smoothly at any frame rate.
 
 Without a machine the animator plays `clip` like the 2D one: game code fades by setting `next`, and `next_time` and `faded` to 0; when the fade is done `next` becomes `clip`. Clips are found by name in the model's file and packed when it is first loaded.
 

@@ -53,6 +53,8 @@ namespace tests {
 
 	void animators_play_clips_on_the_tick ( check& report );
 
+	void poses_draw_between_ticks ( check& report );
+
 	void animators_fade_between_clips ( check& report );
 
 	void state_machines_take_transitions_over_ticks ( check& report );

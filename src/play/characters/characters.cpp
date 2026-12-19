@@ -1,4 +1,7 @@
 #include "play/characters/characters.h"
+#include "animation/skeletal/poses/poses.h"
+#include "world/links/smoothing/smoothing.h"
+#include "stock/math/scalar/scalar.h"
 #include "world/queries/queries.h"
 #include "world/events/events.h"
 #include "world/store/store.h"
@@ -17,10 +20,45 @@ void play::characters_tick ( world::world& in, float step ) {
 	animation::animator_scratch scratch;
 	animation::animator_output out;
 
+	characters_remember ( in );
 	characters_gather ( in, in.types.animator_3d, animators );
 
 	for ( world::entity one : animators )
 		characters_one ( in, one, step, scratch, out );
+
+}
+
+void play::characters_remember ( world::world& in ) {
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.skeleton_3d, world::query_access::WRITE );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			uint8_t* cell = world::world_write ( in, chunk.ids [ r ], in.types.skeleton_3d );
+			world::store_handle now;
+			world::store_handle before;
+
+			stock::bytes_copy ( &now, cell, 8 );
+			stock::bytes_copy ( &before, cell + 8, 8 );
+
+			const uint8_t* bytes = world::store_bytes ( in.data, now );
+			int32_t size = world::store_size ( in.data, now );
+
+			if ( !bytes || size <= 0 )
+				continue;
+
+			world::store_put ( in.data, before, bytes, size );
+			stock::bytes_copy ( cell + 8, &before, 8 );
+
+		}
+
+	}
 
 }
 
@@ -147,9 +185,9 @@ void play::characters_pose_write ( world::world& in, world::entity one, const an
 	stock::bytes_copy ( &handle, cell, 8 );
 	world::store_put ( in.data, handle, bytes.data ( ), bytes.count ( ) );
 	stock::bytes_copy ( cell, &handle, 8 );
-	stock::bytes_copy ( cell + 8, &joints, 4 );
-	stock::bytes_copy ( cell + 12, &weights, 4 );
-	stock::bytes_copy ( cell + 16, &moved, 12 );
+	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS, &joints, 4 );
+	stock::bytes_copy ( cell + TYPES_SKELETON_3D_JOINTS + 4, &weights, 4 );
+	stock::bytes_copy ( cell + TYPES_SKELETON_3D_MOVED, &moved, 12 );
 
 }
 
@@ -249,19 +287,29 @@ void play::characters_drawn ( const world::world& in, world::entity one, graphic
 
 	const uint8_t* cell = in.types.skeleton_3d >= 0 ? world::world_read ( in, one, in.types.skeleton_3d ) : nullptr;
 	world::store_handle handle;
+	world::store_handle earlier;
 	uint32_t joints = 0;
 	uint32_t weights = 0;
 	animation::pose posed;
+	animation::pose before;
 
 	if ( !cell )
 		return;
 
 	stock::bytes_copy ( &handle, cell, 8 );
-	stock::bytes_copy ( &joints, cell + 8, 4 );
-	stock::bytes_copy ( &weights, cell + 12, 4 );
+	stock::bytes_copy ( &earlier, cell + 8, 8 );
+	stock::bytes_copy ( &joints, cell + TYPES_SKELETON_3D_JOINTS, 4 );
+	stock::bytes_copy ( &weights, cell + TYPES_SKELETON_3D_JOINTS + 4, 4 );
 
 	if ( joints == 0 || !animation::skeletons_pose_read ( world::store_bytes ( in.data, handle ), world::store_size ( in.data, handle ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), posed ) )
 		return;
+
+	if ( in.smooth && in.smooth->blend < 1.0f && animation::skeletons_pose_read ( world::store_bytes ( in.data, earlier ), world::store_size ( in.data, earlier ), static_cast < int32_t > ( joints ), static_cast < int32_t > ( weights ), before ) ) {
+
+		animation::poses_blend ( before, posed, stock::clamp ( in.smooth->blend, 0.0f, 1.0f ), nullptr );
+		posed = stock::move ( before );
+
+	}
 
 	item.pose = stock::move ( posed.locals );
 	item.weights = stock::move ( posed.weights );

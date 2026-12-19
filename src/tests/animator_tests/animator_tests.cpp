@@ -12,6 +12,7 @@
 #include "world/events/events.h"
 #include "world/store/store.h"
 #include "world/snapshots/snapshots.h"
+#include "world/links/smoothing/smoothing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
@@ -209,7 +210,7 @@ uint64_t tests::animator_hash ( animator_stage& stage ) {
 	stock::bytes_copy ( &pose, skeleton, 8 );
 	stock::bytes_copy ( &run, animator + TYPES_ANIMATOR_3D_STATE, 8 );
 	bytes.add ( world::store_bytes ( stage.game.data, pose ), world::store_size ( stage.game.data, pose ) );
-	bytes.add ( skeleton + 8, TYPES_SKELETON_3D_SIZE - 8 );
+	bytes.add ( skeleton + TYPES_SKELETON_3D_JOINTS, TYPES_SKELETON_3D_SIZE - TYPES_SKELETON_3D_JOINTS );
 	bytes.add ( world::store_bytes ( stage.game.data, run ), world::store_size ( stage.game.data, run ) );
 	bytes.add ( animator + 24, TYPES_ANIMATOR_3D_STATE - 24 );
 	bytes.add ( world::world_read ( stage.game, stage.hero, stage.game.types.position ), 24 );
@@ -265,7 +266,7 @@ void tests::animators_play_clips_on_the_tick ( check& report ) {
 	const uint8_t* skeleton = world::world_read ( stage.game, stage.hero, stage.game.types.skeleton_3d );
 	uint32_t joints = 0;
 
-	stock::bytes_copy ( &joints, skeleton + 8, 4 );
+	stock::bytes_copy ( &joints, skeleton + TYPES_SKELETON_3D_JOINTS, 4 );
 	report.expect ( joints == static_cast < uint32_t > ( FIGURE_JOINTS + 1 ), "the skeleton says how many joints its pose holds" );
 	animator_ticks ( stage, 60 );
 	stock::bytes_copy ( &time, world::world_read ( stage.game, stage.hero, stage.game.types.animator_3d ) + 24, 4 );
@@ -284,6 +285,41 @@ void tests::animators_play_clips_on_the_tick ( check& report ) {
 
 	play::characters_drawn ( stage.game, stage.hero, drawn );
 	report.expect ( drawn.pose.count ( ) == posed.locals.count ( ) && animator_turn_gap ( drawn.pose [ FIGURE_THIGH_L ].rotation, posed.locals [ FIGURE_THIGH_L ].rotation ) == 0.0f, "the drawer takes the pose from the skeleton, so the graphics card bends the mesh to it" );
+	animator_stage_close ( stage );
+
+}
+
+void tests::poses_draw_between_ticks ( check& report ) {
+
+	animator_stage stage;
+
+	if ( !animator_stage_open ( report, stage, nullptr, "Walk" ) ) {
+
+		animator_stage_close ( stage );
+
+		return;
+
+	}
+
+	animation::pose before;
+	animation::pose now;
+	world::smoothing smooth;
+	graphics::mesh_item half;
+	graphics::mesh_item whole;
+
+	animator_ticks ( stage, 10 );
+	animator_pose ( stage, before );
+	animator_ticks ( stage, 1 );
+	animator_pose ( stage, now );
+	smooth.blend = 0.5f;
+	stage.game.smooth = &smooth;
+	play::characters_drawn ( stage.game, stage.hero, half );
+	stage.game.smooth = nullptr;
+	play::characters_drawn ( stage.game, stage.hero, whole );
+	animation::poses_blend ( before, now, 0.5f, nullptr );
+
+	report.expect ( half.pose.count ( ) == now.locals.count ( ) && animator_turn_gap ( half.pose [ FIGURE_THIGH_L ].rotation, before.locals [ FIGURE_THIGH_L ].rotation ) == 0.0f && animator_turn_gap ( half.pose [ FIGURE_THIGH_L ].rotation, now.locals [ FIGURE_THIGH_L ].rotation ) > 0.0f, "drawn half way between two ticks, a character's pose is half way from the last tick's to this one's" );
+	report.expect ( animator_turn_gap ( whole.pose [ FIGURE_THIGH_L ].rotation, now.locals [ FIGURE_THIGH_L ].rotation ) == 0.0f, "and drawn without smoothing it is this tick's" );
 	animator_stage_close ( stage );
 
 }
@@ -754,7 +790,7 @@ void tests::skeletal_types_match_the_sdk ( check& report ) {
 
 	}
 
-	report.expect ( __builtin_offsetof ( lathe::animator_3d, values ) == 112 && __builtin_offsetof ( lathe::animator_3d, state ) == TYPES_ANIMATOR_3D_STATE && __builtin_offsetof ( lathe::skeleton_3d, moved ) == 16 && __builtin_offsetof ( lathe::animation_event_3d, time ) == 16, "fields sit where the engine keeps them" );
+	report.expect ( __builtin_offsetof ( lathe::animator_3d, values ) == 112 && __builtin_offsetof ( lathe::animator_3d, state ) == TYPES_ANIMATOR_3D_STATE && __builtin_offsetof ( lathe::skeleton_3d, moved ) == TYPES_SKELETON_3D_MOVED && __builtin_offsetof ( lathe::skeleton_3d, joints ) == TYPES_SKELETON_3D_JOINTS && __builtin_offsetof ( lathe::animation_event_3d, time ) == 16, "fields sit where the engine keeps them" );
 
 	animation::animator_input input;
 
@@ -774,6 +810,7 @@ void tests::skeletal_types_match_the_sdk ( check& report ) {
 void tests::animator_tests ( suite& into ) {
 
 	into.add ( "animators_play_clips_on_the_tick", animators_play_clips_on_the_tick );
+	into.add ( "poses_draw_between_ticks", poses_draw_between_ticks );
 	into.add ( "animators_fade_between_clips", animators_fade_between_clips );
 	into.add ( "state_machines_take_transitions_over_ticks", state_machines_take_transitions_over_ticks );
 	into.add ( "state_machines_read_write_and_refuse", state_machines_read_write_and_refuse );

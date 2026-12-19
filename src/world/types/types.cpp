@@ -576,9 +576,10 @@ void world::types_builtin_skeletal ( type_registry& registry ) {
 	skeleton.size = TYPES_SKELETON_3D_SIZE;
 	skeleton.align = 8;
 	skeleton.fields.push ( field_make ( "pose", field_kind::BUFFER, 0 ) );
-	skeleton.fields.push ( field_make ( "joints", field_kind::UINT32, 8 ) );
-	skeleton.fields.push ( field_make ( "weights", field_kind::UINT32, 12 ) );
-	skeleton.fields.push ( field_make ( "moved", field_kind::RECORD, 16, 1, registry.vector3 ) );
+	skeleton.fields.push ( field_make ( "before", field_kind::BUFFER, 8 ) );
+	skeleton.fields.push ( field_make ( "joints", field_kind::UINT32, 16 ) );
+	skeleton.fields.push ( field_make ( "weights", field_kind::UINT32, 20 ) );
+	skeleton.fields.push ( field_make ( "moved", field_kind::RECORD, 24, 1, registry.vector3 ) );
 	skeleton.defaults.fill ( TYPES_SKELETON_3D_SIZE, 0 );
 	types_add ( registry, stock::move ( skeleton ), registry.skeleton_3d, why );
 

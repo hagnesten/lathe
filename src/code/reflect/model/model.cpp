@@ -852,11 +852,11 @@ void code::model_builtins_skeletal ( model& into ) {
 
 	const char* names [ 3 ] = { "skeleton_3d", "animator_3d", "animation_event_3d" };
 	const char* members [ 3 ] [ 14 ] = {
-		{ "pose", "joints", "weights", "moved", "", "", "", "", "", "", "", "", "", "" },
+		{ "pose", "before", "joints", "weights", "moved", "", "", "", "", "", "", "", "", "" },
 		{ "machine", "clip", "next", "time", "speed", "next_time", "fade", "faded", "loop", "playing", "root_motion", "keys", "values", "state" },
 		{ "who", "clip", "key", "time", "", "", "", "", "", "", "", "", "", "" }
 	};
-	const char* shapes [ 3 ] = { "xuuv", "tttfffffbbbKFx", "euuf" };
+	const char* shapes [ 3 ] = { "xxuuv", "tttfffffbbbKFx", "euuf" };
 
 	for ( int32_t t = 0; t < 3; t++ ) {
 
