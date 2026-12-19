@@ -320,6 +320,14 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 	}
 
+	if ( kind == wayland_kind::VIEWPORTER || kind == wayland_kind::VIEWPORT || kind == wayland_kind::FRACTIONS || kind == wayland_kind::FRACTION ) {
+
+		wayland_null_scale_request ( server, client, kind, object, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::DISPLAY && opcode == 0 ) {
 
 		uint32_t callback = wayland_get ( body, size, at );
@@ -338,12 +346,15 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
 
 		uint32_t registry = wayland_get ( body, size, at );
-		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager" };
-		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 4u, 1u, 2u, 5u, 2u, 3u };
+		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1" };
+		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 2u, 3u, 1u, 1u };
 
 		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
 
 		for ( uint32_t i = 0; i < WAYLAND_NULL_GLOBALS; i++ ) {
+
+			if ( ( server.hidden & ( 1u << i ) ) != 0 )
+				continue;
 
 			int32_t started = wayland_null_begin ( client, registry, 0 );
 
@@ -363,8 +374,10 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 		uint32_t name = wayland_get ( body, size, at );
 
 		wayland_get_text ( body, size, at );
-		wayland_get ( body, size, at );
-		wayland_null_bind ( client, name, wayland_get ( body, size, at ) );
+
+		uint32_t version = wayland_get ( body, size, at );
+
+		wayland_null_bind ( server, client, name, version, wayland_get ( body, size, at ) );
 
 		return;
 
@@ -453,7 +466,11 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 		} else if ( opcode == 6 ) {
 
-			wayland_null_commit ( client, *surface );
+			wayland_null_commit ( server, client, *surface );
+
+		} else if ( opcode == 8 ) {
+
+			surface->buffer_scale = static_cast < int32_t > ( wayland_get ( body, size, at ) );
 
 		} else if ( opcode == 0 ) {
 
@@ -568,9 +585,9 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 }
 
-void os::wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_t id ) {
+void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id ) {
 
-	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER };
+	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS };
 
 	if ( name < 1 || name > WAYLAND_NULL_GLOBALS )
 		return;
@@ -580,7 +597,11 @@ void os::wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_
 
 	wayland_null_object ( client, id, kind );
 
-	if ( kind == wayland_kind::SHM ) {
+	if ( kind == wayland_kind::COMPOSITOR ) {
+
+		client.compositor_version = version;
+
+	} else if ( kind == wayland_kind::SHM ) {
 
 		for ( uint32_t format = 0; format < 2; format++ ) {
 
@@ -598,6 +619,7 @@ void os::wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_
 
 	} else if ( kind == wayland_kind::OUTPUT ) {
 
+		client.outputs.push ( id );
 		started = wayland_null_begin ( client, id, 1 );
 		wayland_put ( client.out, 3 );
 		wayland_put ( client.out, WAYLAND_NULL_WIDTH );
@@ -605,7 +627,7 @@ void os::wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_
 		wayland_put ( client.out, 60000 );
 		wayland_end ( client.out, started );
 		started = wayland_null_begin ( client, id, 3 );
-		wayland_put ( client.out, 1 );
+		wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
 		wayland_end ( client.out, started );
 		started = wayland_null_begin ( client, id, 2 );
 		wayland_end ( client.out, started );
@@ -614,7 +636,25 @@ void os::wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_
 
 }
 
-void os::wayland_null_commit ( wayland_null_client& client, wayland_null_surface& surface ) {
+void os::wayland_null_commit ( wayland_null_server& server, wayland_null_client& client, wayland_null_surface& surface ) {
+
+	if ( !surface.entered && !client.outputs.empty ( ) ) {
+
+		int32_t told = wayland_null_begin ( client, surface.id, 0 );
+
+		surface.entered = true;
+		wayland_put ( client.out, client.outputs [ 0 ] );
+		wayland_end ( client.out, told );
+
+		if ( client.compositor_version >= 6 ) {
+
+			told = wayland_null_begin ( client, surface.id, 2 );
+			wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
+			wayland_end ( client.out, told );
+
+		}
+
+	}
 
 	if ( surface.toplevel != 0 && !surface.configured ) {
 
@@ -917,6 +957,100 @@ void os::wayland_null_receive ( wayland_null_server& server, const stock::text& 
 
 }
 
+void os::wayland_null_scale_request ( wayland_null_server& server, wayland_null_client& client, wayland_kind kind, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size ) {
+
+	int32_t at = 0;
+
+	if ( ( kind == wayland_kind::VIEWPORTER || kind == wayland_kind::FRACTIONS ) && opcode == 1 ) {
+
+		uint32_t id = wayland_get ( body, size, at );
+		wayland_null_surface* surface = wayland_null_surface_of ( client, wayland_get ( body, size, at ), wayland_kind::SURFACE );
+		bool viewing = kind == wayland_kind::VIEWPORTER;
+
+		wayland_null_object ( client, id, viewing ? wayland_kind::VIEWPORT : wayland_kind::FRACTION );
+
+		if ( !surface )
+			return;
+
+		if ( viewing ) {
+
+			surface->viewport = id;
+
+			return;
+
+		}
+
+		surface->fraction = id;
+
+		int32_t started = wayland_null_begin ( client, id, 0 );
+
+		wayland_put ( client.out, static_cast < uint32_t > ( server.fraction ) );
+		wayland_end ( client.out, started );
+
+		return;
+
+	}
+
+	wayland_null_surface* surface = wayland_null_surface_of ( client, object, kind );
+
+	if ( !surface )
+		return;
+
+	if ( kind == wayland_kind::VIEWPORT && opcode == 2 ) {
+
+		surface->destination_width = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+		surface->destination_height = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+
+	} else if ( kind == wayland_kind::VIEWPORT && opcode == 0 ) {
+
+		surface->viewport = 0;
+		surface->destination_width = 0;
+		surface->destination_height = 0;
+
+	} else if ( kind == wayland_kind::FRACTION && opcode == 0 ) {
+
+		surface->fraction = 0;
+
+	}
+
+}
+
+void os::wayland_null_scale_send ( wayland_null_server& server, wayland_null_client& client ) {
+
+	int32_t started = 0;
+
+	for ( uint32_t output : client.outputs ) {
+
+		started = wayland_null_begin ( client, output, 3 );
+		wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
+		wayland_end ( client.out, started );
+		started = wayland_null_begin ( client, output, 2 );
+		wayland_end ( client.out, started );
+
+	}
+
+	for ( const wayland_null_surface& surface : client.surfaces ) {
+
+		if ( surface.fraction != 0 ) {
+
+			started = wayland_null_begin ( client, surface.fraction, 0 );
+			wayland_put ( client.out, static_cast < uint32_t > ( server.fraction ) );
+			wayland_end ( client.out, started );
+
+		}
+
+		if ( surface.entered && client.compositor_version >= 6 ) {
+
+			started = wayland_null_begin ( client, surface.id, 2 );
+			wayland_put ( client.out, static_cast < uint32_t > ( server.output_scale ) );
+			wayland_end ( client.out, started );
+
+		}
+
+	}
+
+}
+
 os::wayland_null_client* os::wayland_null_client_of ( wayland_null_server& server, int32_t socket ) {
 
 	for ( wayland_null_client& one : server.clients )
@@ -946,6 +1080,18 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 	if ( order.kind == WAYLAND_NULL_PASTE ) {
 
 		wayland_null_receive ( server, order.words, order.first );
+
+		return;
+
+	}
+
+	if ( order.kind == WAYLAND_NULL_SCALE ) {
+
+		server.fraction = order.first;
+		server.output_scale = order.second;
+
+		for ( wayland_null_client& one : server.clients )
+			wayland_null_scale_send ( server, one );
 
 		return;
 
@@ -1138,7 +1284,7 @@ void os::wayland_null_drop ( wayland_null_client& client ) {
 os::wayland_null_surface* os::wayland_null_surface_of ( wayland_null_client& client, uint32_t id, wayland_kind kind ) {
 
 	for ( wayland_null_surface& one : client.surfaces )
-		if ( ( kind == wayland_kind::SURFACE && one.id == id ) || ( kind == wayland_kind::XDG_SURFACE && one.role == id ) || ( kind == wayland_kind::TOPLEVEL && one.toplevel == id ) )
+		if ( ( kind == wayland_kind::SURFACE && one.id == id ) || ( kind == wayland_kind::XDG_SURFACE && one.role == id ) || ( kind == wayland_kind::TOPLEVEL && one.toplevel == id ) || ( kind == wayland_kind::VIEWPORT && one.viewport == id ) || ( kind == wayland_kind::FRACTION && one.fraction == id ) )
 			return &one;
 
 	return nullptr;

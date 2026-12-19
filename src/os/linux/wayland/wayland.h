@@ -34,7 +34,7 @@
 #define WAYLAND_BUTTON_EXTRA 0x114u
 #define WAYLAND_OFF "LATHE_NO_WAYLAND"
 #define WAYLAND_APP "lathe"
-#define WAYLAND_COMPOSITOR_MOST 4u
+#define WAYLAND_COMPOSITOR_MOST 6u
 #define WAYLAND_SEAT_MOST 5u
 #define WAYLAND_OUTPUT_MOST 2u
 #define WAYLAND_SHAPES_DEFAULT 1u
@@ -72,7 +72,22 @@ namespace os {
 		DATA_MANAGER,
 		DATA_DEVICE,
 		DATA_SOURCE,
-		DATA_OFFER
+		DATA_OFFER,
+		VIEWPORTER,
+		VIEWPORT,
+		FRACTIONS,
+		FRACTION
+
+	};
+
+	struct wayland_output {
+
+		uint32_t id = 0;
+		uint32_t name = 0;
+		int32_t scale = 1;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t refresh = 0;
 
 	};
 
@@ -108,6 +123,16 @@ namespace os {
 		int32_t turn = 0;
 		stock::text title;
 		wayland_buffer buffers [ WAYLAND_VIEW_BUFFERS ];
+		uint32_t viewport = 0;
+		uint32_t fraction = 0;
+		int32_t preferred = 0;
+		int32_t buffer_hint = 0;
+		int32_t buffer_scale = 1;
+		int32_t logical_width = 0;
+		int32_t logical_height = 0;
+		int32_t destination_width = 0;
+		int32_t destination_height = 0;
+		stock::list < uint32_t > outputs;
 
 	};
 
@@ -137,8 +162,11 @@ namespace os {
 		uint32_t seat = 0;
 		uint32_t pointer = 0;
 		uint32_t keyboard = 0;
-		uint32_t output = 0;
 		uint32_t wm = 0;
+		uint32_t viewporter = 0;
+		uint32_t fractions = 0;
+		float scale_seen = 0.0f;
+		stock::list < wayland_output > outputs;
 		uint32_t shapes = 0;
 		uint32_t shape_device = 0;
 		uint32_t data_manager = 0;
@@ -150,10 +178,6 @@ namespace os {
 		uint32_t seat_abilities = 0;
 		uint32_t round = 0;
 		bool round_done = false;
-		int32_t output_width = 0;
-		int32_t output_height = 0;
-		int32_t output_scale = 1;
-		int32_t output_refresh = 0;
 		keymap keys;
 		uint32_t modifiers = 0;
 		int32_t repeat_rate = 25;
@@ -251,8 +275,6 @@ namespace os {
 	void wayland_buffer_drop ( wayland_link& link, wayland_buffer& buffer );
 
 	void wayland_pump ( wayland_link& link );
-
-	void wayland_monitor ( const wayland_link& link, monitor& out );
 
 	void wayland_apply_cursor ( wayland_link& link, window* on );
 

@@ -1,5 +1,6 @@
 #include "os/linux/wayland/wayland.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
+#include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/window/window.h"
 #include "os/window/keys/keys.h"
 #include "os/window/window_events/window_events.h"
@@ -118,7 +119,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	link.shm = wayland_bind ( link, "wl_shm", 1, wayland_kind::SHM, version );
 	link.wm = wayland_bind ( link, "xdg_wm_base", 1, wayland_kind::WM_BASE, version );
 	link.seat = wayland_bind ( link, "wl_seat", WAYLAND_SEAT_MOST, wayland_kind::SEAT, version );
-	link.output = wayland_bind ( link, "wl_output", WAYLAND_OUTPUT_MOST, wayland_kind::OUTPUT, version );
+	wayland_scale_start ( link );
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
 	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
 	wayland_clipboard_start ( link );
@@ -622,7 +623,45 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 		made.name = wayland_get ( body, size, at );
 		made.interface = wayland_get_text ( body, size, at );
 		made.version = wayland_get ( body, size, at );
+
+		if ( link.compositor != 0 && made.interface == "wl_output" ) {
+
+			wayland_output_bind ( link, made );
+			wayland_flush ( link );
+
+		}
+
 		link.globals.push ( stock::move ( made ) );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::REGISTRY && opcode == 1 ) {
+
+		uint32_t name = wayland_get ( body, size, at );
+
+		for ( int32_t i = link.globals.count ( ) - 1; i >= 0; i-- )
+			if ( link.globals [ i ].name == name )
+				link.globals.remove ( i );
+
+		wayland_output_gone ( link, name );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::SURFACE ) {
+
+		wayland_surface_event ( link, object, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::FRACTION ) {
+
+		wayland_fraction_event ( link, object, opcode, body, size );
 
 		return;
 
@@ -698,26 +737,7 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 
 	if ( kind == wayland_kind::OUTPUT ) {
 
-		if ( opcode == 1 ) {
-
-			uint32_t flags = wayland_get ( body, size, at );
-			int32_t width = static_cast < int32_t > ( wayland_get ( body, size, at ) );
-			int32_t height = static_cast < int32_t > ( wayland_get ( body, size, at ) );
-			int32_t refresh = static_cast < int32_t > ( wayland_get ( body, size, at ) );
-
-			if ( ( flags & 1u ) != 0 ) {
-
-				link.output_width = width;
-				link.output_height = height;
-				link.output_refresh = refresh;
-
-			}
-
-		} else if ( opcode == 3 ) {
-
-			link.output_scale = stock::max ( 1, static_cast < int32_t > ( wayland_get ( body, size, at ) ) );
-
-		}
+		wayland_output_event ( link, object, opcode, body, size );
 
 		return;
 
@@ -794,10 +814,12 @@ void os::wayland_pointer_event ( wayland_link& link, uint32_t opcode, const uint
 
 		link.pointer_serial = wayland_get ( body, size, at );
 		link.pointer_focus = wayland_get ( body, size, at );
-		link.pointer_x = static_cast < int32_t > ( wayland_get ( body, size, at ) ) >> 8;
-		link.pointer_y = static_cast < int32_t > ( wayland_get ( body, size, at ) ) >> 8;
 
 		window* entered = wayland_window_of ( link, link.pointer_focus );
+		float scale = entered ? entered->scale : 1.0f;
+
+		link.pointer_x = wayland_point ( wayland_get ( body, size, at ), scale );
+		link.pointer_y = wayland_point ( wayland_get ( body, size, at ), scale );
 
 		if ( entered ) {
 
@@ -829,8 +851,8 @@ void os::wayland_pointer_event ( wayland_link& link, uint32_t opcode, const uint
 	if ( opcode == 2 ) {
 
 		wayland_get ( body, size, at );
-		link.pointer_x = static_cast < int32_t > ( wayland_get ( body, size, at ) ) >> 8;
-		link.pointer_y = static_cast < int32_t > ( wayland_get ( body, size, at ) ) >> 8;
+		link.pointer_x = wayland_point ( wayland_get ( body, size, at ), on->scale );
+		link.pointer_y = wayland_point ( wayland_get ( body, size, at ), on->scale );
 		window_note_mouse_move ( on, link.pointer_x, link.pointer_y );
 
 	} else if ( opcode == 3 ) {
@@ -874,12 +896,13 @@ bool os::wayland_grab ( wayland_link& link, window* on ) {
 
 	int32_t x = link.pointer_x;
 	int32_t y = link.pointer_y;
+	int32_t edge = wayland_physical ( WAYLAND_EDGE, on->scale );
 	uint32_t edges = 0;
 
 	if ( on->resizable && !on->maximized && !on->fullscreen ) {
 
-		edges |= x < WAYLAND_EDGE ? WAYLAND_EDGE_LEFT : x >= on->width - WAYLAND_EDGE ? WAYLAND_EDGE_RIGHT : 0u;
-		edges |= y < WAYLAND_EDGE ? WAYLAND_EDGE_TOP : y >= on->height - WAYLAND_EDGE ? WAYLAND_EDGE_BOTTOM : 0u;
+		edges |= x < edge ? WAYLAND_EDGE_LEFT : x >= on->width - edge ? WAYLAND_EDGE_RIGHT : 0u;
+		edges |= y < edge ? WAYLAND_EDGE_TOP : y >= on->height - edge ? WAYLAND_EDGE_BOTTOM : 0u;
 
 	}
 
@@ -1110,8 +1133,15 @@ void os::wayland_role_event ( wayland_link& link, wayland_kind kind, uint32_t ob
 
 	bool maximized = ( view->states & WAYLAND_STATE_MAXIMIZED ) != 0;
 	bool filled = ( view->states & WAYLAND_STATE_FULLSCREEN ) != 0;
-	int32_t width = view->offered_width > 0 ? view->offered_width : on->width;
-	int32_t height = view->offered_height > 0 ? view->offered_height : on->height;
+
+	if ( view->offered_width > 0 )
+		view->logical_width = view->offered_width;
+
+	if ( view->offered_height > 0 )
+		view->logical_height = view->offered_height;
+
+	int32_t width = wayland_physical ( view->logical_width, on->scale );
+	int32_t height = wayland_physical ( view->logical_height, on->scale );
 
 	on->fullscreen = filled;
 
@@ -1159,6 +1189,8 @@ os::window* os::wayland_window_open ( wayland_link& link, const window_options& 
 
 	}
 
+	uint32_t dpi = wayland_dpi ( wayland_scale_guess ( link ) );
+
 	view->owner = made;
 	view->surface = wayland_new ( link, wayland_kind::SURFACE );
 	view->title = stock::text ( options.title ? options.title : "" );
@@ -1167,6 +1199,7 @@ os::window* os::wayland_window_open ( wayland_link& link, const window_options& 
 
 	wayland_put ( link.out, view->surface );
 	wayland_end ( link.out, at );
+	wayland_scale_view ( link, *view );
 	made->resizable = options.resizable;
 	made->decorated = options.decorated;
 	made->focusable = options.focusable;
@@ -1177,9 +1210,11 @@ os::window* os::wayland_window_open ( wayland_link& link, const window_options& 
 	made->y = y;
 	made->width = width;
 	made->height = height;
-	made->scale = 1.0f;
-	made->dpi = 96;
+	made->dpi = dpi;
+	made->scale = static_cast < float > ( dpi ) / WAYLAND_DPI_ONE;
 	made->monitor_id = LINUX_MONITOR_ID;
+	view->logical_width = wayland_logical ( width, made->scale );
+	view->logical_height = wayland_logical ( height, made->scale );
 	link.views.push ( view );
 	wayland_flush ( link );
 
@@ -1198,6 +1233,8 @@ void os::wayland_window_close ( wayland_link& link, window* closing ) {
 
 	for ( wayland_buffer& buffer : view->buffers )
 		wayland_buffer_drop ( link, buffer );
+
+	wayland_scale_drop ( link, *view );
 
 	int32_t at = wayland_begin ( link, view->surface, 0 );
 
@@ -1250,8 +1287,8 @@ void os::wayland_window_show ( wayland_link& link, window* shown ) {
 		for ( uint32_t opcode = 7; opcode <= 8; opcode++ ) {
 
 			at = wayland_begin ( link, view->toplevel, opcode );
-			wayland_put ( link.out, static_cast < uint32_t > ( shown->width ) );
-			wayland_put ( link.out, static_cast < uint32_t > ( shown->height ) );
+			wayland_put ( link.out, static_cast < uint32_t > ( view->logical_width ) );
+			wayland_put ( link.out, static_cast < uint32_t > ( view->logical_height ) );
 			wayland_end ( link.out, at );
 
 		}
@@ -1379,6 +1416,7 @@ bool os::wayland_window_present ( wayland_link& link, window* on, const uint32_t
 	wayland_put ( link.out, 0 );
 	wayland_put ( link.out, 0 );
 	wayland_end ( link.out, at );
+	wayland_scale_frame ( link, *view, width, height );
 	at = wayland_begin ( link, view->surface, link.compositor_version >= 4 ? 9u : 2u );
 	wayland_put ( link.out, 0 );
 	wayland_put ( link.out, 0 );
@@ -1488,23 +1526,6 @@ void os::wayland_pump ( wayland_link& link ) {
 		window_note_code_point ( on, typed );
 
 	link.repeat_next = stock::max ( now, link.repeat_next + 1000000000ll / link.repeat_rate );
-
-}
-
-void os::wayland_monitor ( const wayland_link& link, monitor& out ) {
-
-	int32_t scale = stock::max ( link.output_scale, 1 );
-
-	out = monitor ( );
-	out.id = LINUX_MONITOR_ID;
-	out.width = link.output_width > 0 ? link.output_width / scale : MONITORS_GUESS_WIDTH;
-	out.height = link.output_height > 0 ? link.output_height / scale : MONITORS_GUESS_HEIGHT;
-	out.work_width = out.width;
-	out.work_height = out.height;
-	out.scale = 1.0f;
-	out.refresh = static_cast < float > ( link.output_refresh ) / 1000.0f;
-	out.primary = true;
-	stock::bytes_copy ( out.name, "Wayland output", 15 );
 
 }
 

@@ -8,8 +8,22 @@
 #include "os/window/window_events/window_events.h"
 
 #define WINDOW_NULL_WHEEL_STEP 2560
+#define WINDOW_NULL_NO_VIEWPORTER 0x40u
+#define WINDOW_NULL_NO_FRACTIONS 0x80u
 
 namespace os {
+
+	struct window_null_look {
+
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t buffer_scale = 1;
+		int32_t destination_width = 0;
+		int32_t destination_height = 0;
+		bool viewed = false;
+		bool fractional = false;
+
+	};
 
 	bool window_null_start ( const stock::text& folder );
 
@@ -42,5 +56,11 @@ namespace os {
 	bool window_null_paste_text ( const char* kind, stock::text& out );
 
 	bool window_null_selection_kinds ( stock::list < stock::text >& out );
+
+	bool window_null_hide ( uint32_t globals );
+
+	bool window_null_scale ( int32_t fraction, int32_t output_scale );
+
+	bool window_null_view ( const window* on, window_null_look& out );
 
 }

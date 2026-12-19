@@ -110,6 +110,26 @@ bool os::window_null_selection_kinds ( stock::list < stock::text >& out ) {
 
 }
 
+bool os::window_null_hide ( uint32_t globals ) {
+
+	return false;
+
+}
+
+bool os::window_null_scale ( int32_t fraction, int32_t output_scale ) {
+
+	return false;
+
+}
+
+bool os::window_null_view ( const window* on, window_null_look& out ) {
+
+	out = window_null_look ( );
+
+	return false;
+
+}
+
 #elif defined ( __linux__ )
 
 bool os::window_null_start ( const stock::text& folder ) {
@@ -353,6 +373,62 @@ bool os::window_null_selection_kinds ( stock::list < stock::text >& out ) {
 	out = server->selection.kinds;
 
 	return server->selection.ours || server->selection.socket >= 0;
+
+}
+
+bool os::window_null_hide ( uint32_t globals ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	if ( !server )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+
+	server->hidden = globals;
+
+	return true;
+
+}
+
+bool os::window_null_scale ( int32_t fraction, int32_t output_scale ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_SCALE;
+	order.first = fraction;
+	order.second = output_scale;
+
+	return wayland_null_push ( order );
+
+}
+
+bool os::window_null_view ( const window* on, window_null_look& out ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	out = window_null_look ( );
+
+	if ( !server || id == 0 )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	wayland_null_client* client = wayland_null_owner ( *server, id );
+	wayland_null_surface* surface = client ? wayland_null_surface_of ( *client, id, wayland_kind::SURFACE ) : nullptr;
+
+	if ( !surface )
+		return false;
+
+	out.width = surface->width;
+	out.height = surface->height;
+	out.buffer_scale = surface->buffer_scale;
+	out.destination_width = surface->destination_width;
+	out.destination_height = surface->destination_height;
+	out.viewed = surface->viewport != 0;
+	out.fractional = surface->fraction != 0;
+
+	return true;
 
 }
 

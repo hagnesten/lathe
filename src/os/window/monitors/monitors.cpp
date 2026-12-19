@@ -1,6 +1,7 @@
 #include "os/window/monitors/monitors.h"
 #include "os/windows/window/window.h"
 #include "os/linux/window/window.h"
+#include "os/linux/wayland_scale/wayland_scale.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/essentials/basics/basics.h"
 

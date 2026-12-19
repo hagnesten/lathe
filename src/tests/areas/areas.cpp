@@ -111,6 +111,7 @@
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
+#include "tests/window_scale_tests/window_scale_tests.h"
 #include "tests/world_tests/world_tests.h"
 #include "tests/writing_tests/writing_tests.h"
 #include "tests/xml_tests/xml_tests.h"
@@ -229,6 +230,7 @@ void tests::areas_add ( suite& into ) {
 	wav_tests ( into );
 	window_tests ( into );
 	window_input_tests ( into );
+	window_scale_tests ( into );
 	world_tests ( into );
 	writing_tests ( into );
 	xml_tests ( into );

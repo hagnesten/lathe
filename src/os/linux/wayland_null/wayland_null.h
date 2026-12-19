@@ -27,7 +27,10 @@
 #define WAYLAND_NULL_WHEEL 6
 #define WAYLAND_NULL_SELECT 7
 #define WAYLAND_NULL_PASTE 8
-#define WAYLAND_NULL_GLOBALS 6
+#define WAYLAND_NULL_SCALE 9
+#define WAYLAND_NULL_GLOBALS 8
+#define WAYLAND_NULL_VIEWPORTER 0x40u
+#define WAYLAND_NULL_FRACTIONS 0x80u
 
 namespace os {
 
@@ -74,6 +77,12 @@ namespace os {
 		int32_t resizes = 0;
 		stock::list < uint32_t > pixels;
 		stock::text title;
+		uint32_t viewport = 0;
+		uint32_t fraction = 0;
+		int32_t buffer_scale = 1;
+		int32_t destination_width = 0;
+		int32_t destination_height = 0;
+		bool entered = false;
 
 	};
 
@@ -96,8 +105,10 @@ namespace os {
 		uint32_t modifiers = 0;
 		uint32_t data_device = 0;
 		uint32_t next_offer = WAYLAND_SERVER_FIRST;
+		uint32_t compositor_version = 0;
 		stock::list < wayland_null_source > sources;
 		stock::list < uint32_t > offers;
+		stock::list < uint32_t > outputs;
 
 	};
 
@@ -135,6 +146,9 @@ namespace os {
 		stock::list < wayland_null_client > clients;
 		stock::list < wayland_null_order > orders;
 		wayland_null_selection selection;
+		int32_t fraction = 120;
+		int32_t output_scale = 1;
+		uint32_t hidden = 0;
 		stock::atomic < int32_t > leaving;
 		stock::atomic < int64_t > asked;
 		stock::atomic < int64_t > done;
@@ -181,9 +195,13 @@ namespace os {
 
 	int32_t wayland_null_begin ( wayland_null_client& client, uint32_t object, uint32_t opcode );
 
-	void wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_t id );
+	void wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id );
 
-	void wayland_null_commit ( wayland_null_client& client, wayland_null_surface& surface );
+	void wayland_null_scale_request ( wayland_null_server& server, wayland_null_client& client, wayland_kind kind, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size );
+
+	void wayland_null_scale_send ( wayland_null_server& server, wayland_null_client& client );
+
+	void wayland_null_commit ( wayland_null_server& server, wayland_null_client& client, wayland_null_surface& surface );
 
 	void wayland_null_configure ( wayland_null_client& client, wayland_null_surface& surface, int32_t width, int32_t height, uint32_t states );
 

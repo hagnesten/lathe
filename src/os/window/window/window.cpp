@@ -5,6 +5,7 @@
 #include "os/linux/window/window.h"
 #include "os/linux/x11/x11.h"
 #include "os/linux/x11_selection/x11_selection.h"
+#include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/window/keys/keys.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
@@ -1570,7 +1571,7 @@ void os::window_resize ( window* resized, int32_t width, int32_t height ) {
 
 	if ( resized && linux_windows_now.wayland ) {
 
-		window_note_size ( resized, resized->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, stock::max ( width, 1 ), stock::max ( height, 1 ) );
+		wayland_window_size ( *linux_windows_now.wayland, resized, resized->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, width, height );
 
 		return;
 
@@ -1747,7 +1748,7 @@ bool os::window_fullscreen ( window* filled, uint64_t monitor_id ) {
 		filled->fullscreen = true;
 		wayland_window_state ( *linux_windows_now.wayland, filled, 11 );
 		window_note_move ( filled, target.x, target.y );
-		window_note_size ( filled, WINDOW_SIZE_RESTORED, target.width, target.height );
+		wayland_window_size ( *linux_windows_now.wayland, filled, WINDOW_SIZE_RESTORED, target.width, target.height );
 
 		return true;
 
@@ -1786,7 +1787,7 @@ void os::window_leave_fullscreen ( window* filled ) {
 		filled->fullscreen = false;
 		wayland_window_state ( *linux_windows_now.wayland, filled, 12 );
 		window_note_move ( filled, filled->saved_x, filled->saved_y );
-		window_note_size ( filled, WINDOW_SIZE_RESTORED, filled->saved_width, filled->saved_height );
+		wayland_window_size ( *linux_windows_now.wayland, filled, WINDOW_SIZE_RESTORED, filled->saved_width, filled->saved_height );
 
 		return;
 
