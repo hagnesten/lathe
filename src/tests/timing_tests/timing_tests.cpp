@@ -91,6 +91,14 @@ void tests::timing_settings_read_write_and_refuse ( check& report ) {
 	report.expect ( !play::timing_set ( set, stock::text ( "tick_rate" ), stock::text ( "0" ), why ) && set.rate == 64 && why.find ( "1 to 1000" ) >= 0, "a rate out of range is refused with the range, and nothing changes" );
 	report.expect ( !play::timing_set ( set, stock::text ( "catch_up" ), stock::text ( "many" ), why ) && set.catch_up == TIMING_CATCH_UP, "a word where a number belongs is refused" );
 	report.expect ( play::timing_set ( set, stock::text ( "speed" ), stock::text ( "0.25" ), why ) && set.speed == 0.25, "the speed takes a fraction" );
+	report.expect ( play::timing_set ( set, stock::text ( "smooth" ), stock::text ( "off" ), why ) && !set.smooth && !play::timing_set ( set, stock::text ( "smooth" ), stock::text ( "maybe" ), why ), "smooth drawing turns on and off, nothing else" );
+
+	stock::lines_writer rough;
+	stock::lines_document rough_read;
+	play::timing back;
+
+	play::timing_write ( set, rough );
+	report.expect ( stock::lines_read ( rough.out.get ( ), rough.out.size ( ), rough_read ) && play::timing_read ( rough_read, 0, back, why ) && !back.smooth, "and off is kept in the file" );
 
 }
 

@@ -1654,9 +1654,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( waiting >= interval )
 				waiting = 0;
 
+			play::play_blend ( made.play, frames > 0 ? interval : waiting, interval );
+
 		} else {
 
 			waiting = 0;
+			play::play_blend ( made.play, 0, 0 );
 
 		}
 

@@ -7,6 +7,7 @@
 #include "world/schedule/schedule.h"
 #include "world/snapshots/snapshots.h"
 #include "world/replays/replays.h"
+#include "world/links/smoothing/smoothing.h"
 #include "code/loader/host/host.h"
 #include "code/live/screen/screen.h"
 #include "graphics/canvas/canvas.h"
@@ -60,6 +61,7 @@ namespace play {
 		hearing_state hearing;
 		bool aloud = false;
 		timing time;
+		world::smoothing smooth;
 
 		play_state ( ) = default;
 
@@ -93,7 +95,11 @@ namespace play {
 
 	bool play_swap ( play_state& state, const stock::list < code::module_entry >& modules, stock::text& why );
 
-	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time );
+	void play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time, const world::smoothing* smooth );
+
+	void play_blend ( play_state& state, int64_t waited, int64_t interval );
+
+	double play_shown_time ( const play_state& state );
 
 	void play_stop ( play_state& state );
 

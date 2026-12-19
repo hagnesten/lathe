@@ -5,6 +5,8 @@
 #include "play/recording/recording.h"
 #include "code/live/session/session.h"
 #include "world/binary/binary.h"
+#include "world/links/smoothing/smoothing.h"
+#include "stock/math/scalar/scalar.h"
 #include "world/resources/resources.h"
 #include "input/maps/maps.h"
 #include "tools/profiler/marks/marks.h"
@@ -86,6 +88,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.ticks = fresh ? 0 : step.number;
 	state.problem = stock::text ( );
 	state.past = play_past ( );
+	state.smooth = world::smoothing ( );
 
 	if ( state.remembering ) {
 
@@ -169,6 +172,9 @@ bool play::play_run_tick ( play_state& state, const lathe::input* given ) {
 
 	if ( given && place )
 		stock::bytes_copy ( place, given, sizeof ( lathe::input ) );
+
+	if ( state.time.smooth )
+		world::smoothing_capture ( state.smooth, *state.in );
 
 	if ( !world::schedule_run_phase ( state.plan, *state.in, world::phase::INPUT, nullptr ) || !world::schedule_tick ( state.plan, *state.in, nullptr ) ) {
 
@@ -401,7 +407,7 @@ bool play::play_swap ( play_state& state, const stock::list < code::module_entry
 
 }
 
-void play::play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time ) {
+void play::play_draw ( world::world& in, world::schedule& plan, code::module_host& host, code::live_screen& screen, graphics::canvas& paint, float x, float y, float width, float height, double time, const world::smoothing* smooth ) {
 
 	if ( !plan.built )
 		return;
@@ -413,8 +419,9 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	facts.width = static_cast < int32_t > ( width );
 	facts.height = static_cast < int32_t > ( height );
-	facts.blend = 1.0f;
+	facts.blend = smooth ? smooth->blend : 1.0f;
 	facts.time = time;
+	in.smooth = smooth && smooth->blend < 1.0f ? smooth : nullptr;
 
 	if ( seen )
 		stock::bytes_copy ( seen, &facts, sizeof ( lathe::view ) );
@@ -425,6 +432,32 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
 	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
 	graphics::canvas_transform_pop ( paint );
+	in.smooth = nullptr;
+
+}
+
+void play::play_blend ( play_state& state, int64_t waited, int64_t interval ) {
+
+	if ( !state.time.smooth || !state.playing || state.paused || interval <= 0 || state.smooth.before.empty ( ) ) {
+
+		state.smooth.blend = 1.0f;
+
+		return;
+
+	}
+
+	state.smooth.blend = stock::clamp ( static_cast < float > ( static_cast < double > ( waited ) / static_cast < double > ( interval ) ), 0.0f, 1.0f );
+
+}
+
+double play::play_shown_time ( const play_state& state ) {
+
+	double ticks = static_cast < double > ( state.ticks );
+
+	if ( state.smooth.blend < 1.0f && state.ticks > 0 )
+		ticks += static_cast < double > ( state.smooth.blend ) - 1.0;
+
+	return ticks * timing_step ( state.time );
 
 }
 

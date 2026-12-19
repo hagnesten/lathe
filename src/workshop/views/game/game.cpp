@@ -106,7 +106,9 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	graphics::canvas_clip_push ( paint, fit_x, fit_y, fit_width, fit_height );
 	made.screen.font = made.game_font ? made.game_font : made.font;
 	made.screen.face = made.game_font && made.game_font != made.font ? GAME_FACE : SCREEN_FACE;
-	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, static_cast < double > ( made.play.ticks ) / 60.0 );
+	bool live = made.play.playing && in == made.play.in;
+
+	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, play::play_shown_time ( made.play ), live ? &made.play.smooth : nullptr );
 
 	if ( made.stats_shown )
 		overlaying_draw ( made, paint, fit_x + fit_width - OVERLAYING_MARGIN, fit_y + OVERLAYING_MARGIN );

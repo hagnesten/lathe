@@ -2089,6 +2089,9 @@
     <Filter Include="src\tests\skinning_tests">
       <UniqueIdentifier>{6F6BFA82-1E97-9C37-A2F1-5CC61340553C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\smoothing_tests">
+      <UniqueIdentifier>{60CCB3D2-EFEE-B6ED-9DB5-9EEBF38667B5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\snapshots_tests">
       <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
     </Filter>
@@ -2493,6 +2496,9 @@
     </Filter>
     <Filter Include="src\world\links\hierarchy">
       <UniqueIdentifier>{013FC2DD-4D0E-FFBC-4CCA-BC3307DC1118}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\links\smoothing">
+      <UniqueIdentifier>{4BEDA12C-869E-2AB9-8ED1-1262A7E13B36}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\links\transforms">
       <UniqueIdentifier>{A7743B26-6781-6EB0-473E-86818CBD9BCB}</UniqueIdentifier>
@@ -4233,6 +4239,9 @@
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp">
       <Filter>src\tests\skinning_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp">
+      <Filter>src\tests\smoothing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
       <Filter>src\tests\snapshots_tests</Filter>
     </ClCompile>
@@ -4616,6 +4625,9 @@
     </ClCompile>
     <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp">
       <Filter>src\world\links\hierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\links\smoothing\smoothing.cpp">
+      <Filter>src\world\links\smoothing</Filter>
     </ClCompile>
     <ClCompile Include="src\world\links\transforms\transforms.cpp">
       <Filter>src\world\links\transforms</Filter>
@@ -6476,6 +6488,9 @@
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h">
       <Filter>src\tests\skinning_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h">
+      <Filter>src\tests\smoothing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
       <Filter>src\tests\snapshots_tests</Filter>
     </ClInclude>
@@ -6862,6 +6877,9 @@
     </ClInclude>
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h">
       <Filter>src\world\links\hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\links\smoothing\smoothing.h">
+      <Filter>src\world\links\smoothing</Filter>
     </ClInclude>
     <ClInclude Include="src\world\links\transforms\transforms.h">
       <Filter>src\world\links\transforms</Filter>

@@ -20,7 +20,7 @@ bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth;
 
 }
 
@@ -66,6 +66,8 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 	stock::lines_integer ( out, with.catch_up );
 	stock::lines_word ( out, "speed" );
 	stock::lines_number ( out, with.speed );
+	stock::lines_word ( out, "smooth" );
+	stock::lines_integer ( out, with.smooth ? 1 : 0 );
 	stock::lines_end ( out );
 
 }
@@ -109,9 +111,13 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.speed = whole ? static_cast < double > ( value->integer ) : value->number;
 
+		} else if ( stock::lines_word_is ( document, line, at, "smooth" ) && whole && ( value->integer == 0 || value->integer == 1 ) ) {
+
+			out.smooth = value->integer == 1;
+
 		} else {
 
-			why = stock::text ( "simulation knows rate and catch_up as whole numbers, and speed" );
+			why = stock::text ( "simulation knows rate and catch_up as whole numbers, speed, and smooth as 0 or 1" );
 
 			return false;
 
@@ -125,7 +131,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth";
 
 }
 
@@ -135,6 +141,22 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 	int64_t whole = 0;
 	double real = 0.0;
 	bool counted = stock::scan_number ( value.get ( ), value.size ( ), whole ).fine;
+
+	if ( field == "smooth" ) {
+
+		if ( !( value == "on" ) && !( value == "off" ) ) {
+
+			why = stock::text ( "smooth is on or off" );
+
+			return false;
+
+		}
+
+		into.smooth = value == "on";
+
+		return true;
+
+	}
 
 	if ( field == "speed" ) {
 
@@ -164,7 +186,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up and speed" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed and smooth" );
 
 		return false;
 

@@ -625,6 +625,7 @@ SOURCES = \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/skinning_tests/skinning_tests.cpp \
+	src/tests/smoothing_tests/smoothing_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
 	src/tests/sockets_tests/sockets_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
@@ -753,6 +754,7 @@ SOURCES = \
 	src/world/events/events.cpp \
 	src/world/lines/lines.cpp \
 	src/world/links/hierarchy/hierarchy.cpp \
+	src/world/links/smoothing/smoothing.cpp \
 	src/world/links/transforms/transforms.cpp \
 	src/world/patterns/patterns.cpp \
 	src/world/queries/queries.cpp \
@@ -1388,6 +1390,7 @@ HEADERS = \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/skinning_tests/skinning_tests.h \
+	src/tests/smoothing_tests/smoothing_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
 	src/tests/sockets_tests/sockets_tests.h \
 	src/tests/solver_tests/solver_tests.h \
@@ -1517,6 +1520,7 @@ HEADERS = \
 	src/world/events/events.h \
 	src/world/lines/lines.h \
 	src/world/links/hierarchy/hierarchy.h \
+	src/world/links/smoothing/smoothing.h \
 	src/world/links/transforms/transforms.h \
 	src/world/patterns/patterns.h \
 	src/world/queries/queries.h \

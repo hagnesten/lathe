@@ -233,6 +233,8 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		if ( waiting >= interval )
 			waiting = 0;
 
+		play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
+
 		gpu::frame_begin ( on );
 
 		gpu::texture image = gpu::surface_acquire ( on, screen );

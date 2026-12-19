@@ -593,6 +593,7 @@
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
     <ClCompile Include="src\tests\skinning_tests\skinning_tests.cpp" />
+    <ClCompile Include="src\tests\smoothing_tests\smoothing_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
     <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
@@ -721,6 +722,7 @@
     <ClCompile Include="src\world\events\events.cpp" />
     <ClCompile Include="src\world\lines\lines.cpp" />
     <ClCompile Include="src\world\links\hierarchy\hierarchy.cpp" />
+    <ClCompile Include="src\world\links\smoothing\smoothing.cpp" />
     <ClCompile Include="src\world\links\transforms\transforms.cpp" />
     <ClCompile Include="src\world\patterns\patterns.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
@@ -1342,6 +1344,7 @@
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
     <ClInclude Include="src\tests\skinning_tests\skinning_tests.h" />
+    <ClInclude Include="src\tests\smoothing_tests\smoothing_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
     <ClInclude Include="src\tests\sockets_tests\sockets_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
@@ -1471,6 +1474,7 @@
     <ClInclude Include="src\world\events\events.h" />
     <ClInclude Include="src\world\lines\lines.h" />
     <ClInclude Include="src\world\links\hierarchy\hierarchy.h" />
+    <ClInclude Include="src\world\links\smoothing\smoothing.h" />
     <ClInclude Include="src\world\links\transforms\transforms.h" />
     <ClInclude Include="src\world\patterns\patterns.h" />
     <ClInclude Include="src\world\queries\queries.h" />

@@ -259,6 +259,12 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "tick rate row", "Tick rate", "Ticks a second, in the editor and shipped", stock::text ( rate.get ( ) ), "tick_rate", false, wanted );
 	views_settings_text ( made, "catch up row", "Catch-up", "Most ticks one late frame runs", stock::text ( catch_up.get ( ) ), "catch_up", false, wanted );
 	views_settings_text ( made, "speed row", "Speed", "Against the clock; 0.5 is slow motion", stock::text ( speed.get ( ) ), "speed", false, wanted );
+	views_settings_row ( made, "smooth row", "Smooth drawing", "Draw between the last two ticks" );
+
+	if ( gui::check ( ui, "smooth", game.time.smooth ) )
+		wanted = stock::text ( game.time.smooth ? "project_set field=smooth value=off" : "project_set field=smooth value=on" );
+
+	gui::end ( ui );
 
 	stock::text kept ( stock::writer ( ).add ( "Kept in " ).add ( game.file ).add ( ", with paths from its folder. A new scene or code folder is used when the project opens again, simulation settings from the next Play." ).get ( ) );
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;

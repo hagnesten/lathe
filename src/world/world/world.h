@@ -29,6 +29,8 @@ namespace world {
 
 	};
 
+	struct smoothing;
+
 	struct world {
 
 		type_registry types;
@@ -41,6 +43,7 @@ namespace world {
 		stock::table < int32_t, int32_t > event_index;
 		store data;
 		uint64_t tick = 1;
+		const smoothing* smooth = nullptr;
 
 		world ( ) = default;
 

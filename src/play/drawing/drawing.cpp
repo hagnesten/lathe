@@ -4,6 +4,7 @@
 #include "play/shadowing/shadowing.h"
 #include "animation/skins/skins.h"
 #include "world/links/hierarchy/hierarchy.h"
+#include "world/links/smoothing/smoothing.h"
 #include "world/resources/resources.h"
 #include "world/queries/queries.h"
 #include "world/store/store.h"
@@ -473,7 +474,7 @@ bool play::drawing_skin ( const world::world& in, world::entity one, const drawi
 
 world::placed_transform play::drawing_place ( const world::world& in, world::entity one ) {
 
-	return world::transforms_world ( in, one );
+	return in.smooth ? world::smoothing_place ( in, one ) : world::transforms_world ( in, one );
 
 }
 

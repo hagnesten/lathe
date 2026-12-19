@@ -12,7 +12,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 
 **Runtime**
 - A world of entities stored in 16 KB chunks, queried by systems that the scheduler spreads over a work-stealing job pool.
-- A fixed tick at the project's rate (60 a second by default, anything from 1 to 1000) that gives the same bits on Windows and Linux, in Debug and Release, so snapshots, replays and rewind are exact.
+- A fixed tick at the project's rate (60 a second by default, anything from 1 to 1000) that gives the same bits on Windows and Linux, in Debug and Release, so snapshots, replays and rewind are exact; frames draw between the last two ticks, so motion stays smooth at any rate.
 - Scenes with stable ids, several open at once, and patterns with overrides, nesting and variants.
 - Input actions with bindings, chords, holds, taps, dead zones, contexts and rebinding; keyboard, mouse and gamepads.
 - A sound mixer on WASAPI and on the PulseAudio protocol.
@@ -104,7 +104,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [live.md](docs/manual/live.md): changing game code while the game runs.
 - [build.md](docs/manual/build.md): building game code, Visual Studio, and the tools it needs.
 - [compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
-- [simulation.md](docs/manual/simulation.md): the tick rate, catching up and play speed.
+- [simulation.md](docs/manual/simulation.md): the tick rate, catching up, play speed and drawing between ticks.
 - [play.md](docs/manual/play.md): what the engine draws: shapes, sprites, tile maps, lights, solids, cameras and particles.
 - [physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [navigation.md](docs/manual/navigation.md): navigation meshes, agents, areas and links.
