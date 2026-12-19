@@ -68,6 +68,9 @@
 #define TYPES_IK_2D_SIZE 32
 #define TYPES_IK_TWO_BONE 0u
 #define TYPES_IK_CCD 1u
+#define TYPES_CLIP_2D_SIZE 32
+#define TYPES_ANIMATOR_2D_SIZE 40
+#define TYPES_ANIMATION_EVENT_2D_SIZE 24
 
 namespace world {
 
@@ -203,6 +206,9 @@ namespace world {
 		int32_t bone_2d = TYPES_NONE;
 		int32_t skin_2d = TYPES_NONE;
 		int32_t ik_2d = TYPES_NONE;
+		int32_t clip_2d = TYPES_NONE;
+		int32_t animator_2d = TYPES_NONE;
+		int32_t animation_event_2d = TYPES_NONE;
 
 	};
 

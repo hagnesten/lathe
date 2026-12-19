@@ -56,7 +56,7 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
 | Physics: rigid bodies and colliders in 3D and 2D on one deterministic solver, collision events, sleeping, joints and queries | Working, tested |
 | Navigation: meshes baked in tiles from the scene's static solids, paths over them with areas and links, agents that walk them, grid paths and flow fields | Working, tested |
-| 2D bones and sprites skinned to them with up to four weights a point, drawn the same on every system; bone chains rigged from layered art; a weight brush; two-bone and CCD reaching | Working, tested |
+| 2D bones and sprites skinned to them with up to four weights a point, drawn the same on every system; bone chains rigged from layered art; a weight brush; two-bone and CCD reaching; clips with linear, step and bezier keys, picture swaps and events, played and faded by an animator on the tick | Working, tested |
 | Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
 
 ## Build

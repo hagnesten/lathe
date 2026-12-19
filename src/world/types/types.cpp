@@ -416,6 +416,57 @@ void world::types_builtin_animation ( type_registry& registry ) {
 	types_put_float ( reach.defaults, 20, 1.0f );
 	types_add ( registry, stock::move ( reach ), registry.ik_2d, why );
 
+	type_record clip;
+
+	clip.name = stock::text ( "clip_2d" );
+	clip.clock = type_clock::TICK;
+	clip.size = TYPES_CLIP_2D_SIZE;
+	clip.align = 8;
+	clip.fields.push ( field_make ( "tracks", field_kind::BUFFER, 0 ) );
+	clip.fields.push ( field_make ( "names", field_kind::TEXT, 8 ) );
+	clip.fields.push ( field_make ( "length", field_kind::FLOAT32, 16 ) );
+	clip.fields.push ( field_make ( "rate", field_kind::FLOAT32, 20 ) );
+	clip.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 24 ) );
+	clip.defaults.fill ( TYPES_CLIP_2D_SIZE, 0 );
+	types_put_float ( clip.defaults, 16, 1.0f );
+	types_put_float ( clip.defaults, 20, 30.0f );
+	clip.defaults [ 24 ] = 1;
+	types_add ( registry, stock::move ( clip ), registry.clip_2d, why );
+
+	type_record animator;
+
+	animator.name = stock::text ( "animator_2d" );
+	animator.clock = type_clock::TICK;
+	animator.size = TYPES_ANIMATOR_2D_SIZE;
+	animator.align = 8;
+	animator.fields.push ( field_make ( "clip", field_kind::ENTITY, 0 ) );
+	animator.fields.push ( field_make ( "next", field_kind::ENTITY, 8 ) );
+	animator.fields.push ( field_make ( "time", field_kind::FLOAT32, 16 ) );
+	animator.fields.push ( field_make ( "speed", field_kind::FLOAT32, 20 ) );
+	animator.fields.push ( field_make ( "next_time", field_kind::FLOAT32, 24 ) );
+	animator.fields.push ( field_make ( "fade", field_kind::FLOAT32, 28 ) );
+	animator.fields.push ( field_make ( "faded", field_kind::FLOAT32, 32 ) );
+	animator.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 36 ) );
+	animator.defaults.fill ( TYPES_ANIMATOR_2D_SIZE, 0 );
+	types_put_float ( animator.defaults, 20, 1.0f );
+	types_put_float ( animator.defaults, 28, 0.25f );
+	animator.defaults [ 36 ] = 1;
+	types_add ( registry, stock::move ( animator ), registry.animator_2d, why );
+
+	type_record heard;
+
+	heard.name = stock::text ( "animation_event_2d" );
+	heard.role = type_role::EVENT;
+	heard.clock = type_clock::TICK;
+	heard.size = TYPES_ANIMATION_EVENT_2D_SIZE;
+	heard.align = 8;
+	heard.fields.push ( field_make ( "who", field_kind::ENTITY, 0 ) );
+	heard.fields.push ( field_make ( "clip", field_kind::ENTITY, 8 ) );
+	heard.fields.push ( field_make ( "key", field_kind::UINT32, 16 ) );
+	heard.fields.push ( field_make ( "time", field_kind::FLOAT32, 20 ) );
+	heard.defaults.fill ( TYPES_ANIMATION_EVENT_2D_SIZE, 0 );
+	types_add ( registry, stock::move ( heard ), registry.animation_event_2d, why );
+
 }
 
 void world::types_builtin_navigation ( type_registry& registry ) {

@@ -22,6 +22,12 @@
     <Filter Include="src\animation\channels">
       <UniqueIdentifier>{292D0C91-8F75-27FF-F3CA-CBDC36EDE9D0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\clips">
+      <UniqueIdentifier>{ACECA83F-67D2-98C8-43DD-780377C05A15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\posing">
+      <UniqueIdentifier>{555D1628-EF90-A8FF-9BF8-3BA5CA339CE5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\reaching">
       <UniqueIdentifier>{9F10528C-EBD4-A617-EC49-4EF4373BE3D2}</UniqueIdentifier>
     </Filter>
@@ -1537,6 +1543,9 @@
     <Filter Include="src\tests\clipboard_tests">
       <UniqueIdentifier>{47C3320A-A2F0-EEF0-E15E-67FB25177CE1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\clips_tests">
+      <UniqueIdentifier>{84CC3202-DC6B-159B-D218-CE210C4773E0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
     </Filter>
@@ -2177,6 +2186,12 @@
     </ClCompile>
     <ClCompile Include="src\animation\channels\channels.cpp">
       <Filter>src\animation\channels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\clips\clips.cpp">
+      <Filter>src\animation\clips</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\posing\posing.cpp">
+      <Filter>src\animation\posing</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\reaching\reaching.cpp">
       <Filter>src\animation\reaching</Filter>
@@ -3357,6 +3372,9 @@
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp">
       <Filter>src\tests\clipboard_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\clips_tests\clips_tests.cpp">
+      <Filter>src\tests\clips_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
     </ClCompile>
@@ -3985,6 +4003,12 @@
     </ClInclude>
     <ClInclude Include="src\animation\channels\channels.h">
       <Filter>src\animation\channels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\clips\clips.h">
+      <Filter>src\animation\clips</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\posing\posing.h">
+      <Filter>src\animation\posing</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\reaching\reaching.h">
       <Filter>src\animation\reaching</Filter>
@@ -5263,6 +5287,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h">
       <Filter>src\tests\clipboard_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\clips_tests\clips_tests.h">
+      <Filter>src\tests\clips_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>

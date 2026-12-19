@@ -30,6 +30,8 @@
     <ClCompile Include="src\animation\affine\affine.cpp" />
     <ClCompile Include="src\animation\bones\bones.cpp" />
     <ClCompile Include="src\animation\channels\channels.cpp" />
+    <ClCompile Include="src\animation\clips\clips.cpp" />
+    <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
@@ -423,6 +425,7 @@
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp" />
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
+    <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp" />
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
@@ -634,6 +637,8 @@
     <ClInclude Include="src\animation\affine\affine.h" />
     <ClInclude Include="src\animation\bones\bones.h" />
     <ClInclude Include="src\animation\channels\channels.h" />
+    <ClInclude Include="src\animation\clips\clips.h" />
+    <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
@@ -1060,6 +1065,7 @@
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />
     <ClInclude Include="src\tests\capture_tests\capture_tests.h" />
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
+    <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h" />
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />

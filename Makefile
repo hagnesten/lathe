@@ -36,6 +36,8 @@ SOURCES = \
 	src/animation/affine/affine.cpp \
 	src/animation/bones/bones.cpp \
 	src/animation/channels/channels.cpp \
+	src/animation/clips/clips.cpp \
+	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skins/skins.cpp \
@@ -447,6 +449,7 @@ SOURCES = \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
+	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
@@ -658,6 +661,8 @@ HEADERS = \
 	src/animation/affine/affine.h \
 	src/animation/bones/bones.h \
 	src/animation/channels/channels.h \
+	src/animation/clips/clips.h \
+	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
 	src/animation/skins/skins.h \
@@ -1094,6 +1099,7 @@ HEADERS = \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
+	src/tests/clips_tests/clips_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \

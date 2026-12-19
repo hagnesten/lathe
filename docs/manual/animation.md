@@ -1,6 +1,6 @@
 # 2D animation
 
-Skeletal animation for 2D characters (`src/animation`): bones, sprites bent by them, bones that reach for targets, rigs made from layered art, and the editor actions and brush that make, bind and weigh them.
+Skeletal animation for 2D characters (`src/animation`): bones, sprites bent by them, bones that reach for targets, clips of keys played by an animator with fades and events, rigs made from layered art, and the editor actions and brush that make, bind and weigh them.
 
 ## Bones
 
@@ -80,6 +80,63 @@ Goals are gathered every tick and sorted by `order` and stable id, so the result
 | `ik_create id=@bone [kind=two_bone\|ccd] [chain=2] [target=@id]` | Adds an `ik_2d` to the bone. Without a target it makes an entity named after the bone with ` target` at the bone's tip, under the entity holding the chain so it does not move with it, and selects it. Component and Add IK in the menu. One step |
 
 The scene view draws a thin line from a reaching bone's tip to its target, with a ring at the target.
+
+## Clips
+
+A clip is an entity with a `clip_2d`: keys for the bones and sprites of one character, kept in the scene like any other component, so clips save, undo, play, rewind and replay with everything else.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `tracks` | empty | the clip's tracks and keys, below |
+| `names` | empty | text with one name a line: the paths of the entities the tracks move, the pictures picture keys show and the names of events |
+| `length` | 1 | seconds, more than 0 and at most 3600 |
+| `rate` | 30 | frames a second, 1 to 240; keys made in the editor snap to frames |
+| `loop` | on | whether time wraps at the end or holds there |
+
+A track moves one channel of one entity. Its target is a line of `names`: a path of entity names from the animated entity down, separated by `/`, such as `Skeleton/Torso/Arm L`, each step the first child with that name; or the animated entity itself. Because tracks find their entities by name, a clip plays on any character whose parts are named the same, copies and patterns included.
+
+| Channel | Moves | Keys |
+| --- | --- | --- |
+| `x`, `y` | `position` (or `position_2d`) | blend |
+| `angle` | `rotation_2d`, in radians | blend |
+| `scale_x`, `scale_y` | `scale` (or `scale_2d`) | blend |
+| `picture` | the `sprite_2d`'s picture, so a slot can show another part of the art, as an attachment does in Spine; the value is a line of `names`, -1 for none | always step |
+| `alpha` | the `sprite_2d`'s color alpha | blend |
+| `frame` | the `sprite_2d`'s sheet cell | always step |
+| `event` | nothing: it sends an event (below); the value is the event name's line | always step |
+
+`tracks` is one buffer, little-endian: a 32-bit count of tracks, then for each track its target (the line, or 4294967295 for the animated entity), its channel (0 x, 1 y, 2 angle, 3 scale_x, 4 scale_y, 5 picture, 6 alpha, 7 frame, 8 event) and its count of keys, then that many keys of 28 bytes: the time in seconds and the value as 32-bit floats, the curve (0 linear, 1 step, 2 bezier) and four floats for the bezier handles.
+
+A key's curve says how the value goes on to the next key. Linear goes in a straight line; step holds until the next key; bezier follows a cubic curve from the key to the next one with two handles, each written as how far along the way to the next key (0 to 1) and how far along the change of value, as CSS's cubic-bezier is. The curve is solved by halving the span 24 times, so every system gets the same bits. Before its first key a track holds the first value, after its last the last.
+
+A clip is checked whenever it is read. A count past 1,024 tracks or 65,536 keys, a track or key cut off, a target or name past the end of `names`, an unknown channel or curve, a key not later than the one before it, a value or handle that is not a number, a bezier handle outside its span, bytes after the last key, or a length or rate out of range make it refuse with the reason, such as `track 0 claims 40 keys but the bytes end after 2 of them`, and an animator playing it does nothing.
+
+## Animators
+
+An `animator_2d` on a character's top entity plays its clips.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `clip` | none | the clip playing |
+| `next` | none | a clip to fade into |
+| `time` | 0 | seconds into `clip` |
+| `speed` | 1 | clip seconds a second; negative plays backward |
+| `next_time` | 0 | seconds into `next` |
+| `fade` | 0.25 | seconds the fade into `next` takes |
+| `faded` | 0 | seconds of the fade gone by |
+| `playing` | on | off keeps the times where they are; the pose is still applied |
+
+On every fixed tick the built-in system `lathe_animate`, after flipbooks and 3D clips, takes the animators in stable-id order and for each:
+
+1. Moves `time` on by the tick's step times `speed`, sending the events it passes, and wraps it or holds it at the ends. With a `next`, moves `next_time` on the same way and adds the step to `faded`.
+2. Samples every track of the clip at `time` and writes the value to its entity's channel. During a fade each channel is blended from the clip to `next` by `faded` over `fade`; stepped channels switch half way. A channel only one of the two clips moves blends toward the bone's rest pose, or the value the entity has when it is not a bone.
+3. When the fade is done, `next` becomes `clip` with its time, and `next` is cleared.
+
+Then the reaching goals are solved ([above](#reaching-for-targets)), so IK works on the animated pose. Game code starts a fade by setting `next`, and `faded` and `next_time` to 0.
+
+## Events
+
+An event key in a clip sends an `animation_event_2d` when the animator's time passes it: `who`, the animator's entity; `clip`, the clip; `key`, the 32-bit FNV-1a hash of the event's name; and `time`, where it sits in the clip. Going forward, the events from the time before the tick up to (not including) the time after it are sent, so an event at 0 is heard on the first tick; a loop sends the events on both sides of its end, and a clip that does not loop sends one at its very end once. Game systems read them like collision events.
 
 ## Characters from layered art
 
