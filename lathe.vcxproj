@@ -514,6 +514,7 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
     <ClCompile Include="src\tests\project_tests\project_tests.cpp" />
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp" />
+    <ClCompile Include="src\tests\querying_tests\querying_tests.cpp" />
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
@@ -585,6 +586,7 @@
     <ClCompile Include="src\workshop\keeping\keeping.cpp" />
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
+    <ClCompile Include="src\workshop\labeling\labeling.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
@@ -597,6 +599,7 @@
     <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
+    <ClCompile Include="src\workshop\querying\querying.cpp" />
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
@@ -1181,6 +1184,7 @@
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
     <ClInclude Include="src\tests\project_tests\project_tests.h" />
     <ClInclude Include="src\tests\psd_tests\psd_tests.h" />
+    <ClInclude Include="src\tests\querying_tests\querying_tests.h" />
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
@@ -1253,6 +1257,7 @@
     <ClInclude Include="src\workshop\keeping\keeping.h" />
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
+    <ClInclude Include="src\workshop\labeling\labeling.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
@@ -1265,6 +1270,7 @@
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
+    <ClInclude Include="src\workshop\querying\querying.h" />
     <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />

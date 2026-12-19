@@ -107,7 +107,7 @@ The Content view (`src/workshop/views/content`) shows the open project's game fo
 | Double click a Tiled map or an LDtk project | Lays its layers, objects and levels out as entities through `entity_create_map` ([importing.md](importing.md#tile-maps-from-tiled-and-ldtk)) |
 | Click a folder in the path above | Goes back up to it; the last part of the path is the folder shown |
 | Click a folder in the tree | Shows it; a click on its arrow folds its subfolders away or opens them |
-| Type in Search | Keeps the entries whose names hold the words, whatever their case |
+| Type in Search | Searches every folder of the game ([below](#searching-labels-and-saved-searches)) |
 
 The view reads its folder and the tree again every 60 frames, so files made outside the editor appear; the tree goes 12 folders deep and lists up to 512 (`browsing_tree`). It never leaves the game's folder. The actions:
 
@@ -118,6 +118,31 @@ The view reads its folder and the tree again every 60 frames, so files made outs
 | `scene_open path=file.scene` | Saves the open scene and opens another in its place. It works in the editor and over `lathe --mcp`, refuses the scene already open, a file it cannot read and anything not ending in `.scene`, and leaves the open scene as it was when the new one does not load. Shipping ships whichever scene is open |
 
 A folder is named from the game's folder (`folder=module/rules`) or in full. Either way it must stay inside the game's folder: `..` may step back up within it but not out of it.
+
+### Searching, labels and saved searches
+
+![The Content view searching for label:fruit: a saved search above the folders, the labeled picture found in art, and its labels below the tiles](../media/searching.png)
+
+What is typed in Search looks through every folder of the game, not only the one shown (`src/workshop/querying`), and each tile found carries its place in the game's folder as its tip. Each word typed must be in a file's place, in any case; these narrow it further:
+
+| Typed | Keeps |
+| --- | --- |
+| `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model or map, one or many (`pictures` works too). Given twice, either kind |
+| `label:fruit`, or `l:fruit` | Files that have that label, in any case. Given twice, files with both |
+| `in:here` | Only the folder shown, as before searching |
+
+Something else with a colon, such as a kind that does not exist, is said to be wrong rather than finding nothing. A file is labeled in the line below the tiles: pick it, type its labels in Labels, split by spaces or commas, and press Enter; clearing the field takes them away. Labels are kept in `labels.lines` beside the project file, by each file's place in the game's folder. The pin beside Search saves what is typed as a saved search, listed above the folders with the query as its tip; a click on one searches for it again. Saved searches are kept in `searches.lines` beside the project file.
+
+| Action | Does |
+| --- | --- |
+| `content_label path=... [labels="a b"]` | Sets a file's labels; none takes them away. The file must be in the game's folder |
+| `content_labels [path=...]` | Lists every label with how many files have it, a tab between, or one file's labels |
+| `content_search_save name=... query=... [replace=false]` | Saves a search; a name already kept is written over only with `replace=true` |
+| `content_search_forget name=...` | Takes a saved search off the list |
+| `content_searches` | Lists the saved searches, name and query split by a tab |
+| `content_search [query=...] [name=...]` | Searches the Content view for a query, or a saved search by name; an empty query shows the folder again. Needs the editor's window |
+
+The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act "content_label path=art/apple.png labels=\"fruit red\"" --act "content_search_save name=Fruit query=label:fruit replace=true" --act "content_search name=Fruit" --shot docs/media/searching.png --size 1920x1080 --reference`.
 
 ### Placing files in the scene
 

@@ -97,6 +97,7 @@ namespace workshop {
 		stock::text workspaces;
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;
+		stock::text* content_search = nullptr;
 		bool* finding = nullptr;
 		find_target* reference = nullptr;
 		stock::list < play_kept >* kept = nullptr;

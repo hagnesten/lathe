@@ -546,6 +546,7 @@ SOURCES = \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
 	src/tests/psd_tests/psd_tests.cpp \
+	src/tests/querying_tests/querying_tests.cpp \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
@@ -617,6 +618,7 @@ SOURCES = \
 	src/workshop/keeping/keeping.cpp \
 	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
+	src/workshop/labeling/labeling.cpp \
 	src/workshop/layers/layers.cpp \
 	src/workshop/levels/levels.cpp \
 	src/workshop/listing/listing.cpp \
@@ -629,6 +631,7 @@ SOURCES = \
 	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
+	src/workshop/querying/querying.cpp \
 	src/workshop/ramping/ramping.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
@@ -1231,6 +1234,7 @@ HEADERS = \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/project_tests/project_tests.h \
 	src/tests/psd_tests/psd_tests.h \
+	src/tests/querying_tests/querying_tests.h \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
@@ -1303,6 +1307,7 @@ HEADERS = \
 	src/workshop/keeping/keeping.h \
 	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
+	src/workshop/labeling/labeling.h \
 	src/workshop/layers/layers.h \
 	src/workshop/levels/levels.h \
 	src/workshop/listing/listing.h \
@@ -1315,6 +1320,7 @@ HEADERS = \
 	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
+	src/workshop/querying/querying.h \
 	src/workshop/ramping/ramping.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \

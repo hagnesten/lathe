@@ -1810,6 +1810,9 @@
     <Filter Include="src\tests\psd_tests">
       <UniqueIdentifier>{76012678-45D7-E9B0-FF20-221280807B64}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\querying_tests">
+      <UniqueIdentifier>{26873FD5-1B93-E54A-504E-BD7D39633A33}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\raster_tests">
       <UniqueIdentifier>{81A15C37-EB0B-8679-799E-71155244A2AD}</UniqueIdentifier>
     </Filter>
@@ -2029,6 +2032,9 @@
     <Filter Include="src\workshop\keying">
       <UniqueIdentifier>{20E0655F-28B8-6B6D-F9AD-EE9240F84583}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\labeling">
+      <UniqueIdentifier>{F8D78A2E-85E7-A0E4-D49C-65FB76C770E6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\layers">
       <UniqueIdentifier>{05247820-57F5-3553-A6AA-1079483A973D}</UniqueIdentifier>
     </Filter>
@@ -2064,6 +2070,9 @@
     </Filter>
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\querying">
+      <UniqueIdentifier>{703446D5-91BE-CE88-D4B5-6A0A8C38E246}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\ramping">
       <UniqueIdentifier>{444D3AF8-C1C2-8406-33F6-4BBCC4752348}</UniqueIdentifier>
@@ -3720,6 +3729,9 @@
     <ClCompile Include="src\tests\psd_tests\psd_tests.cpp">
       <Filter>src\tests\psd_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\querying_tests\querying_tests.cpp">
+      <Filter>src\tests\querying_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp">
       <Filter>src\tests\raster_tests</Filter>
     </ClCompile>
@@ -3933,6 +3945,9 @@
     <ClCompile Include="src\workshop\keying\keying.cpp">
       <Filter>src\workshop\keying</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\labeling\labeling.cpp">
+      <Filter>src\workshop\labeling</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\layers\layers.cpp">
       <Filter>src\workshop\layers</Filter>
     </ClCompile>
@@ -3968,6 +3983,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\querying\querying.cpp">
+      <Filter>src\workshop\querying</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\ramping\ramping.cpp">
       <Filter>src\workshop\ramping</Filter>
@@ -5717,6 +5735,9 @@
     <ClInclude Include="src\tests\psd_tests\psd_tests.h">
       <Filter>src\tests\psd_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\querying_tests\querying_tests.h">
+      <Filter>src\tests\querying_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\raster_tests\raster_tests.h">
       <Filter>src\tests\raster_tests</Filter>
     </ClInclude>
@@ -5933,6 +5954,9 @@
     <ClInclude Include="src\workshop\keying\keying.h">
       <Filter>src\workshop\keying</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\labeling\labeling.h">
+      <Filter>src\workshop\labeling</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\layers\layers.h">
       <Filter>src\workshop\layers</Filter>
     </ClInclude>
@@ -5968,6 +5992,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\querying\querying.h">
+      <Filter>src\workshop\querying</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\ramping\ramping.h">
       <Filter>src\workshop\ramping</Filter>

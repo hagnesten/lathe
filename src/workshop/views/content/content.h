@@ -10,6 +10,8 @@
 #define CONTENT_SEARCH_WIDTH 200.0f
 #define CONTENT_TREE_WIDTH 200.0f
 #define CONTENT_DETAILS 26.0f
+#define CONTENT_LABELS_WIDTH 220.0f
+#define CONTENT_SAVED_KEYS 100000
 
 namespace workshop {
 
@@ -19,7 +21,7 @@ namespace workshop {
 
 	stock::text views_content_folders ( shell& made );
 
-	void views_content_details ( shell& made );
+	void views_content_details ( shell& made, bool searching, int32_t found );
 
 	stock::text views_content_opener ( const stock::text& path );
 

@@ -24,6 +24,7 @@
 #include "workshop/recovering/recovering.h"
 #include "workshop/picking/picking.h"
 #include "workshop/ramping/ramping.h"
+#include "workshop/labeling/labeling.h"
 #include "content/database/database.h"
 #include "os/files/watching/watching.h"
 
@@ -257,6 +258,13 @@ namespace workshop {
 		stock::text content_tree_root;
 		int32_t content_tree_at = -1000000;
 		stock::text content_search;
+		stock::list < listing_entry > content_everything;
+		stock::text content_everything_root;
+		int32_t content_everything_at = -1000000;
+		stock::list < file_labels > content_labels;
+		stock::list < saved_search > content_saved;
+		int32_t content_labels_at = -1000000;
+		stock::text content_log_last;
 		bool scrubbing = false;
 		color_picking picking;
 		ramp_editing ramping;

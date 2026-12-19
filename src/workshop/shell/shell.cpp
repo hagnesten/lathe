@@ -73,6 +73,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.frame_cap = &made.frame_cap;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
+	at.content_search = &made.content_search;
 	at.finding = &made.finding;
 	at.reference = &made.reference;
 	at.kept = &made.kept;
