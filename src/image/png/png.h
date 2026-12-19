@@ -6,6 +6,7 @@
 
 #define PNG_SIGNATURE_BYTES 8
 #define PNG_CHUNK_MOST 0x7FFFFFFF
+#define PNG_PACK_FAST 4000000
 
 namespace image {
 
@@ -22,6 +23,7 @@ namespace image {
 		bool keyed = false;
 		uint16_t key [ 3 ] = { 0, 0, 0 };
 		bool linear = false;
+		bool palette_alpha = false;
 
 	};
 
@@ -39,9 +41,17 @@ namespace image {
 
 	void png_put ( const png_header& header, const uint8_t* row, int32_t index, picture& into, int32_t x, int32_t y );
 
+	status png_take ( png_header& header, const uint8_t* name, const uint8_t* body, uint32_t length );
+
+	status png_unpack ( const png_header& header, const stock::list < uint8_t >& packed, int32_t width, int32_t height, picture& into );
+
 	status png_read ( const uint8_t* data, int64_t size, picture& into );
 
 	void png_chunk ( stock::list < uint8_t >& out, const char* name, const uint8_t* data, int64_t size );
+
+	void png_filter ( const uint8_t* first, int64_t stride, int32_t width, int32_t height, int32_t step, bool wide, stock::list < uint8_t >& raw );
+
+	bool png_pack ( const stock::list < uint8_t >& raw, stock::list < uint8_t >& packed );
 
 	bool png_write ( const picture& from, stock::list < uint8_t >& into );
 

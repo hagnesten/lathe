@@ -580,6 +580,9 @@
     <Filter Include="src\image">
       <UniqueIdentifier>{3D25764E-B55C-F7A7-7B2C-5CD8A47C2208}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\apng">
+      <UniqueIdentifier>{F5A00442-9D2E-9BC5-4F04-A5CAA973B959}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\arrange">
       <UniqueIdentifier>{6EB6ABFE-A9F7-B0B1-61AF-AA647795EF29}</UniqueIdentifier>
     </Filter>
@@ -1174,6 +1177,9 @@
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\recording">
+      <UniqueIdentifier>{0433B0F4-9651-51AF-A6DB-63BAD5EEDEF0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\reflecting">
       <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
     </Filter>
@@ -1563,6 +1569,9 @@
     </Filter>
     <Filter Include="src\tests\actions_tests">
       <UniqueIdentifier>{2E542898-ABEB-8AF6-0D01-C9C8D60D20B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\apng_tests">
+      <UniqueIdentifier>{53794204-3C5B-A5E7-9586-FA0FE79D1391}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\areas">
       <UniqueIdentifier>{92978E55-5A6A-26DC-0631-5C0AE726FF4D}</UniqueIdentifier>
@@ -2832,6 +2841,9 @@
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp">
       <Filter>src\gui\widgets\viewport</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\apng\apng.cpp">
+      <Filter>src\image\apng</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
     </ClCompile>
@@ -3276,6 +3288,9 @@
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\recording\recording.cpp">
+      <Filter>src\program\recording</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <Filter>src\program\reflecting</Filter>
     </ClCompile>
@@ -3560,6 +3575,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp">
       <Filter>src\tests\actions_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\apng_tests\apng_tests.cpp">
+      <Filter>src\tests\apng_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\areas\areas.cpp">
       <Filter>src\tests\areas</Filter>
@@ -4832,6 +4850,9 @@
     <ClInclude Include="src\gui\widgets\viewport\viewport.h">
       <Filter>src\gui\widgets\viewport</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\apng\apng.h">
+      <Filter>src\image\apng</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
     </ClInclude>
@@ -5327,6 +5348,9 @@
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\recording\recording.h">
+      <Filter>src\program\recording</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\reflecting\reflecting.h">
       <Filter>src\program\reflecting</Filter>
     </ClInclude>
@@ -5650,6 +5674,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\actions_tests\actions_tests.h">
       <Filter>src\tests\actions_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\apng_tests\apng_tests.h">
+      <Filter>src\tests\apng_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\areas\areas.h">
       <Filter>src\tests\areas</Filter>

@@ -190,6 +190,7 @@ SOURCES = \
 	src/gui/widgets/tile/tile.cpp \
 	src/gui/widgets/tree/tree.cpp \
 	src/gui/widgets/viewport/viewport.cpp \
+	src/image/apng/apng.cpp \
 	src/image/arrange/arrange.cpp \
 	src/image/aseprite/reading/reading.cpp \
 	src/image/aseprite/sheet/sheet.cpp \
@@ -364,6 +365,7 @@ SOURCES = \
 	src/program/entry/entry.cpp \
 	src/program/feeding/feeding.cpp \
 	src/program/measure/measure.cpp \
+	src/program/recording/recording.cpp \
 	src/program/reflecting/reflecting.cpp \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
@@ -459,6 +461,7 @@ SOURCES = \
 	src/stock/strings/utf/utf.cpp \
 	src/stock/strings/writer/writer.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
+	src/tests/apng_tests/apng_tests.cpp \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
 	src/tests/aseprite_tests/aseprite_tests.cpp \
@@ -884,6 +887,7 @@ HEADERS = \
 	src/gui/widgets/tile/tile.h \
 	src/gui/widgets/tree/tree.h \
 	src/gui/widgets/viewport/viewport.h \
+	src/image/apng/apng.h \
 	src/image/arrange/arrange.h \
 	src/image/aseprite/reading/reading.h \
 	src/image/aseprite/sheet/sheet.h \
@@ -1064,6 +1068,7 @@ HEADERS = \
 	src/program/entry/entry.h \
 	src/program/feeding/feeding.h \
 	src/program/measure/measure.h \
+	src/program/recording/recording.h \
 	src/program/reflecting/reflecting.h \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
@@ -1172,6 +1177,7 @@ HEADERS = \
 	src/stock/strings/writer/writer.h \
 	src/stock/threading/atomic/atomic.h \
 	src/tests/actions_tests/actions_tests.h \
+	src/tests/apng_tests/apng_tests.h \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
 	src/tests/aseprite_tests/aseprite_tests.h \

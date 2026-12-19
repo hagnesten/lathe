@@ -544,6 +544,16 @@ While the game plays, each component's header in the inspector has a pin in plac
 
 While the game plays, its play world keeps a snapshot every 30 ticks and the input of every tick. The timeline in the bar spans every tick that can be reached; dragging it pauses the game and takes it to that tick by restoring the snapshot at or before it and running the recorded ticks up to it, so the world there is the same, hash for hash, as when it was first played. The hierarchy, inspector and game view show it. The timeline can go forward again as far as the game has played; Resume or Step from an earlier tick plays on with fresh input and replaces what came after it. Up to 36,000 ticks (ten minutes) are kept; when that fills, the older half is dropped. A shipped game keeps no history.
 
+### Recording a clip
+
+![Thirty-six balls falling through lit pegs into bins, recorded from the editor as an animated PNG](../media/clip-plinko.png)
+
+`lathe --editor --project <file> --scene <file> --view game --record clip.png --size 1600x900` plays the scene from its first tick without a window and writes what the editor shows as an animated PNG: one frame every `--record-every` ticks (2 by default, 30 frames a second) for `--record-ticks` ticks (120 by default, two seconds). `--view`, `--select`, `--act`, `--workspace` and `--light` set the editor up as they do for `--shot`, `--play-ticks` plays that many ticks before the first frame, and `--reference` draws on the processor instead of Vulkan. The clip loops forever; browsers show it moving, and viewers that do not know animated PNG show its first frame. It never reads or writes the settings folder.
+
+Each frame stores only the box that changed since the one before, and the pixels in that box that stayed the same are stored clear and drawn over the frame before, so a clip where a few things move stays small. A frame equal to the one before makes the one before last longer instead. `--record-tolerance n` (8 by default, 0 to keep every value exactly) counts a pixel as unchanged while its red, green and blue differ from what the clip already shows by at most n of 255 together; the comparison is with what is shown, not with the frame before, so small changes never add up to more than n. The clip above is 60 frames at 1600 by 900 in 1.5 MB.
+
+The writer and a reader that takes every blend and dispose mode of the format are in `src/image/apng`.
+
 ### Changing code while it plays
 
 With a module, the editor's window watches the module's folder. Save a file there and the module is built in the background ([live.md](live.md)); when the build is fine, the authored world takes the new code with every entity and value kept, and so does the play world if the game is playing, so the game goes on from the same tick with the new rules. The status bar says how long the build took. Rewind starts again from the swap, since older marks hold the old code's layouts. A change that does not build leaves the old code running, puts the first problem in the status bar and lists every problem in the Code tab.

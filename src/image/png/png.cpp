@@ -133,6 +133,95 @@ void image::png_put ( const png_header& header, const uint8_t* row, int32_t inde
 
 }
 
+image::status image::png_take ( png_header& header, const uint8_t* name, const uint8_t* body, uint32_t length ) {
+
+	if ( stock::bytes_equal ( name, "IHDR", 4 ) ) {
+
+		if ( length != 13 || body [ 10 ] != 0 || body [ 11 ] != 0 || body [ 12 ] > 1 )
+			return status::BAD_HEADER;
+
+		header.width = static_cast < int32_t > ( png_load32 ( body ) );
+		header.height = static_cast < int32_t > ( png_load32 ( body + 4 ) );
+		header.depth = body [ 8 ];
+		header.color = body [ 9 ];
+		header.interlace = body [ 12 ];
+
+		bool allowed = false;
+		int32_t d = header.depth;
+
+		switch ( header.color ) {
+
+			case 0: allowed = d == 1 || d == 2 || d == 4 || d == 8 || d == 16; header.channels = 1; break;
+			case 2: allowed = d == 8 || d == 16; header.channels = 3; break;
+			case 3: allowed = d == 1 || d == 2 || d == 4 || d == 8; header.channels = 1; break;
+			case 4: allowed = d == 8 || d == 16; header.channels = 2; break;
+			case 6: allowed = d == 8 || d == 16; header.channels = 4; break;
+			default: break;
+
+		}
+
+		if ( !allowed || header.width <= 0 || header.height <= 0 ) {
+
+			header.channels = 0;
+
+			return status::BAD_HEADER;
+
+		}
+
+		if ( !size_allowed ( header.width, header.height ) )
+			return status::TOO_LARGE;
+
+	} else if ( stock::bytes_equal ( name, "PLTE", 4 ) ) {
+
+		if ( length % 3 != 0 || length / 3 > 256 )
+			return status::BAD_DATA;
+
+		header.palette_count = static_cast < int32_t > ( length / 3 );
+
+		for ( int32_t i = 0; i < header.palette_count; i++ ) {
+
+			for ( int32_t c = 0; c < 3; c++ )
+				header.palette [ i ] [ c ] = body [ i * 3 + c ];
+
+			header.palette [ i ] [ 3 ] = 255;
+
+		}
+
+	} else if ( stock::bytes_equal ( name, "tRNS", 4 ) ) {
+
+		if ( header.color == 3 ) {
+
+			for ( uint32_t i = 0; i < length && i < 256; i++ ) {
+
+				header.palette [ i ] [ 3 ] = body [ i ];
+				header.palette_alpha = header.palette_alpha || body [ i ] != 255;
+
+			}
+
+		} else if ( header.color == 0 && length >= 2 ) {
+
+			header.keyed = true;
+			header.key [ 0 ] = static_cast < uint16_t > ( body [ 0 ] << 8 | body [ 1 ] );
+
+		} else if ( header.color == 2 && length >= 6 ) {
+
+			header.keyed = true;
+
+			for ( int32_t c = 0; c < 3; c++ )
+				header.key [ c ] = static_cast < uint16_t > ( body [ c * 2 ] << 8 | body [ c * 2 + 1 ] );
+
+		}
+
+	} else if ( stock::bytes_equal ( name, "gAMA", 4 ) ) {
+
+		header.linear = length == 4 && png_load32 ( body ) == 100000;
+
+	}
+
+	return status::OK;
+
+}
+
 image::status image::png_read ( const uint8_t* data, int64_t size, picture& into ) {
 
 	if ( !png_is ( data, size ) )
@@ -140,9 +229,7 @@ image::status image::png_read ( const uint8_t* data, int64_t size, picture& into
 
 	png_header header;
 	stock::list < uint8_t > packed;
-	bool started = false;
 	bool ended = false;
-	bool palette_alpha = false;
 	int64_t at = PNG_SIGNATURE_BYTES;
 
 	while ( at + 12 <= size ) {
@@ -157,91 +244,16 @@ image::status image::png_read ( const uint8_t* data, int64_t size, picture& into
 		if ( stock::crc32 ( name, static_cast < int64_t > ( length ) + 4 ) != png_load32 ( body + length ) )
 			return status::BAD_CHECKSUM;
 
-		auto named = [ & ] ( const char* wanted ) { return stock::bytes_equal ( name, wanted, 4 ); };
+		status taken = png_take ( header, name, body, length );
 
-		if ( named ( "IHDR" ) ) {
+		if ( taken != status::OK )
+			return taken;
 
-			if ( length != 13 || body [ 10 ] != 0 || body [ 11 ] != 0 || body [ 12 ] > 1 )
-				return status::BAD_HEADER;
-
-			header.width = static_cast < int32_t > ( png_load32 ( body ) );
-			header.height = static_cast < int32_t > ( png_load32 ( body + 4 ) );
-			header.depth = body [ 8 ];
-			header.color = body [ 9 ];
-			header.interlace = body [ 12 ];
-
-			bool allowed = false;
-			int32_t d = header.depth;
-
-			switch ( header.color ) {
-
-				case 0: allowed = d == 1 || d == 2 || d == 4 || d == 8 || d == 16; header.channels = 1; break;
-				case 2: allowed = d == 8 || d == 16; header.channels = 3; break;
-				case 3: allowed = d == 1 || d == 2 || d == 4 || d == 8; header.channels = 1; break;
-				case 4: allowed = d == 8 || d == 16; header.channels = 2; break;
-				case 6: allowed = d == 8 || d == 16; header.channels = 4; break;
-				default: break;
-
-			}
-
-			if ( !allowed || header.width <= 0 || header.height <= 0 )
-				return status::BAD_HEADER;
-
-			if ( !size_allowed ( header.width, header.height ) )
-				return status::TOO_LARGE;
-
-			started = true;
-
-		} else if ( named ( "PLTE" ) ) {
-
-			if ( length % 3 != 0 || length / 3 > 256 )
-				return status::BAD_DATA;
-
-			header.palette_count = static_cast < int32_t > ( length / 3 );
-
-			for ( int32_t i = 0; i < header.palette_count; i++ ) {
-
-				for ( int32_t c = 0; c < 3; c++ )
-					header.palette [ i ] [ c ] = body [ i * 3 + c ];
-
-				header.palette [ i ] [ 3 ] = 255;
-
-			}
-
-		} else if ( named ( "tRNS" ) ) {
-
-			if ( header.color == 3 ) {
-
-				for ( uint32_t i = 0; i < length && i < 256; i++ ) {
-
-					header.palette [ i ] [ 3 ] = body [ i ];
-					palette_alpha = palette_alpha || body [ i ] != 255;
-
-				}
-
-			} else if ( header.color == 0 && length >= 2 ) {
-
-				header.keyed = true;
-				header.key [ 0 ] = static_cast < uint16_t > ( body [ 0 ] << 8 | body [ 1 ] );
-
-			} else if ( header.color == 2 && length >= 6 ) {
-
-				header.keyed = true;
-
-				for ( int32_t c = 0; c < 3; c++ )
-					header.key [ c ] = static_cast < uint16_t > ( body [ c * 2 ] << 8 | body [ c * 2 + 1 ] );
-
-			}
-
-		} else if ( named ( "gAMA" ) ) {
-
-			header.linear = length == 4 && png_load32 ( body ) == 100000;
-
-		} else if ( named ( "IDAT" ) ) {
+		if ( stock::bytes_equal ( name, "IDAT", 4 ) ) {
 
 			packed.add ( body, static_cast < int32_t > ( length ) );
 
-		} else if ( named ( "IEND" ) ) {
+		} else if ( stock::bytes_equal ( name, "IEND", 4 ) ) {
 
 			ended = true;
 
@@ -253,21 +265,30 @@ image::status image::png_read ( const uint8_t* data, int64_t size, picture& into
 
 	}
 
-	if ( !started )
+	if ( header.channels == 0 )
 		return status::BAD_HEADER;
 
 	if ( !ended || packed.empty ( ) || ( header.color == 3 && header.palette_count == 0 ) )
 		return status::TRUNCATED;
 
+	return png_unpack ( header, packed, header.width, header.height, into );
+
+}
+
+image::status image::png_unpack ( const png_header& header, const stock::list < uint8_t >& packed, int32_t width, int32_t height, picture& into ) {
+
 	stock::list < uint8_t > raw;
+
+	if ( width <= 0 || height <= 0 || header.channels == 0 )
+		return status::BAD_HEADER;
 
 	if ( stock::inflate_zlib ( packed.data ( ), packed.count ( ), raw ) != stock::inflate_error::NONE )
 		return status::BAD_DATA;
 
-	int32_t out_channels = header.color == 3 ? ( palette_alpha ? 4 : 3 ) : header.channels + ( header.keyed ? 1 : 0 );
+	int32_t out_channels = header.color == 3 ? ( header.palette_alpha ? 4 : 3 ) : header.channels + ( header.keyed ? 1 : 0 );
 	sample kind = header.depth == 16 && header.color != 3 ? sample::BITS16 : sample::BITS8;
 
-	if ( !into.create ( header.width, header.height, layout_make ( out_channels, kind ) ) )
+	if ( !into.create ( width, height, layout_make ( out_channels, kind ) ) )
 		return status::NO_MEMORY;
 
 	into.srgb = !header.linear;
@@ -284,8 +305,8 @@ image::status image::png_read ( const uint8_t* data, int64_t size, picture& into
 
 	for ( int32_t p = 0; p < pass_count; p++ ) {
 
-		int32_t pass_width = ( header.width - order [ p ] [ 0 ] + order [ p ] [ 2 ] - 1 ) / order [ p ] [ 2 ];
-		int32_t pass_height = ( header.height - order [ p ] [ 1 ] + order [ p ] [ 3 ] - 1 ) / order [ p ] [ 3 ];
+		int32_t pass_width = ( width - order [ p ] [ 0 ] + order [ p ] [ 2 ] - 1 ) / order [ p ] [ 2 ];
+		int32_t pass_height = ( height - order [ p ] [ 1 ] + order [ p ] [ 3 ] - 1 ) / order [ p ] [ 3 ];
 
 		if ( pass_width <= 0 || pass_height <= 0 )
 			continue;
@@ -334,33 +355,24 @@ void image::png_chunk ( stock::list < uint8_t >& out, const char* name, const ui
 
 }
 
-bool image::png_write ( const picture& from, stock::list < uint8_t >& into ) {
+void image::png_filter ( const uint8_t* first, int64_t stride, int32_t width, int32_t height, int32_t step, bool wide, stock::list < uint8_t >& raw ) {
 
-	into.clear ( );
-
-	if ( from.empty ( ) || layout_sample ( from.form ) == sample::FLOAT32 )
-		return false;
-
-	int32_t channels = from.channels ( );
-	bool wide = layout_sample ( from.form ) == sample::BITS16;
-	int32_t step = from.pixel_bytes ( );
-	int64_t row_bytes = static_cast < int64_t > ( from.width ) * step;
-	const uint8_t colors [ 5 ] = { 0, 0, 4, 2, 6 };
-	stock::list < uint8_t > raw;
+	int64_t row_bytes = static_cast < int64_t > ( width ) * step;
 	stock::list < uint8_t > plain;
 	stock::list < uint8_t > previous;
 	stock::list < uint8_t > trial;
 	stock::list < uint8_t > best;
 
+	raw.clear ( );
 	plain.fill ( static_cast < int32_t > ( row_bytes ), 0 );
 	previous.fill ( static_cast < int32_t > ( row_bytes ), 0 );
 	trial.fill ( static_cast < int32_t > ( row_bytes ), 0 );
 	best.fill ( static_cast < int32_t > ( row_bytes ), 0 );
-	raw.reserve ( static_cast < int32_t > ( ( row_bytes + 1 ) * from.height ) );
+	raw.reserve ( static_cast < int32_t > ( ( row_bytes + 1 ) * height ) );
 
-	for ( int32_t y = 0; y < from.height; y++ ) {
+	for ( int32_t y = 0; y < height; y++ ) {
 
-		const uint8_t* source = from.row ( y );
+		const uint8_t* source = first + static_cast < int64_t > ( y ) * stride;
 
 		for ( int64_t i = 0; i < row_bytes; i++ )
 			plain [ static_cast < int32_t > ( i ) ] = wide ? source [ i ^ 1 ] : source [ i ];
@@ -402,9 +414,30 @@ bool image::png_write ( const picture& from, stock::list < uint8_t >& into ) {
 
 	}
 
+}
+
+bool image::png_pack ( const stock::list < uint8_t >& raw, stock::list < uint8_t >& packed ) {
+
+	return stock::deflate_zlib ( raw.data ( ), raw.count ( ), packed, raw.count ( ) > PNG_PACK_FAST ? stock::deflate_level::FAST : stock::deflate_level::THOROUGH );
+
+}
+
+bool image::png_write ( const picture& from, stock::list < uint8_t >& into ) {
+
+	into.clear ( );
+
+	if ( from.empty ( ) || layout_sample ( from.form ) == sample::FLOAT32 )
+		return false;
+
+	int32_t channels = from.channels ( );
+	bool wide = layout_sample ( from.form ) == sample::BITS16;
+	const uint8_t colors [ 5 ] = { 0, 0, 4, 2, 6 };
+	stock::list < uint8_t > raw;
 	stock::list < uint8_t > packed;
 
-	if ( !stock::deflate_zlib ( raw.data ( ), raw.count ( ), packed, raw.count ( ) > 4000000 ? stock::deflate_level::FAST : stock::deflate_level::THOROUGH ) )
+	png_filter ( from.row ( 0 ), from.row_bytes ( ), from.width, from.height, from.pixel_bytes ( ), wide, raw );
+
+	if ( !png_pack ( raw, packed ) )
 		return false;
 
 	const uint8_t signature [ PNG_SIGNATURE_BYTES ] = { 137, 80, 78, 71, 13, 10, 26, 10 };

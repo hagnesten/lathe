@@ -1,6 +1,7 @@
 #include "program/editing/editing.h"
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
+#include "program/recording/recording.h"
 #include "gui/paint/paint.h"
 #include "graphics/offscreen/offscreen.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -55,7 +56,8 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 	fonts::face code_face;
 	workshop::shell* made = stock::create < workshop::shell > ( stock::memory_tag::EDITOR );
 	const char* scene = option_value ( arguments, "--scene" );
-	const char* shot = option_value ( arguments, "--shot" );
+	const char* record = option_value ( arguments, "--record" );
+	const char* shot = record ? record : option_value ( arguments, "--shot" );
 	int32_t width = CAPTURE_WIDTH;
 	int32_t height = CAPTURE_HEIGHT;
 	int32_t result = 1;
@@ -72,7 +74,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 	if ( !fonts::pixel_font_open ( pixel_bytes, pixel ) || !capture_size ( option_value ( arguments, "--size" ), width, height ) ) {
 
-		out.add ( "usage: lathe --editor [--project file] [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference]\n" );
+		out.add ( "usage: lathe --editor [--project file] [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH --reference] [--record file.png --record-ticks n --record-every n]\n" );
 		os::console_write ( out.get ( ), out.size ( ) );
 		stock::destroy ( made );
 
@@ -144,11 +146,11 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		int32_t ahead = option_number ( arguments, "--play-ticks", 0 );
 
-		if ( shot && ahead > 0 ) {
+		if ( shot && ( ahead > 0 || record ) ) {
 
 			workshop::shell_play ( *made, true );
 			workshop::shell_play_ticks ( *made, ahead );
-			made->play.paused = true;
+			made->play.paused = !record;
 
 		}
 
@@ -242,7 +244,16 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+		recording_plan plan;
+
+		plan.path = record;
+		plan.width = width;
+		plan.height = height;
+		plan.ticks = option_number ( arguments, "--record-ticks", RECORDING_TICKS );
+		plan.every = option_number ( arguments, "--record-every", RECORDING_EVERY );
+		plan.tolerance = option_number ( arguments, "--record-tolerance", RECORDING_TOLERANCE );
+		plan.reference = option_given ( arguments, "--reference" );
+		result = record ? recording_run ( *made, plan ) : shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ), static_cast < int32_t > ( stock::clamp < int64_t > ( option_number ( arguments, "--profile", 0 ), 0, FRAMES_RING_MOST ) ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else {
 
