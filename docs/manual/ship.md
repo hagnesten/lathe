@@ -9,7 +9,9 @@ lathe ship --project samples/ember/project/ember.project [--out folder]
 lathe ship Ember --scene ember.scene --module samples/ember/module --actions samples/ember/live/ember.actions [--out folder] [--window 1920x1080]
 ```
 
-With a project ([workshop.md](editor.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
+With a project ([workshop.md](editor.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part.
+
+The folder gets every file the scene names that Lathe reads as an asset, at the same path under the game's folder: models with the files they need (a `.gltf`'s buffers, an `.obj`'s `.mtl` files and maps), and the pictures, sounds and fonts any field names, like a sprite's or tile map's picture. A model the scene names that is missing stops the ship; any other missing file is left out, as the editor shows nothing for it. Files only game code names are not found this way. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
 
 ## The Ship view
 
