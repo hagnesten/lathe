@@ -547,6 +547,7 @@ SOURCES = \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
+	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
 	src/tests/profiler_tests/profiler_tests.cpp \
 	src/tests/project_tests/project_tests.cpp \
@@ -607,6 +608,7 @@ SOURCES = \
 	src/tests/xml_tests/xml_tests.cpp \
 	src/tools/profiler/frames/frames.cpp \
 	src/tools/profiler/marks/marks.cpp \
+	src/tools/profiler/saving/saving.cpp \
 	src/tools/profiler/summary/summary.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
@@ -1245,6 +1247,7 @@ HEADERS = \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
 	src/tests/printing_tests/printing_tests.h \
+	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
 	src/tests/profiler_tests/profiler_tests.h \
 	src/tests/project_tests/project_tests.h \
@@ -1305,6 +1308,7 @@ HEADERS = \
 	src/tests/xml_tests/xml_tests.h \
 	src/tools/profiler/frames/frames.h \
 	src/tools/profiler/marks/marks.h \
+	src/tools/profiler/saving/saving.h \
 	src/tools/profiler/summary/summary.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \

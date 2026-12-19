@@ -1813,6 +1813,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\profiler_files_tests">
+      <UniqueIdentifier>{0D6B9D81-249C-FFD5-FA46-A1D7941C7231}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\profiler_gpu_tests">
       <UniqueIdentifier>{F6D86FAF-3A86-192D-2F6E-15BE06374A83}</UniqueIdentifier>
     </Filter>
@@ -1998,6 +2001,9 @@
     </Filter>
     <Filter Include="src\tools\profiler\marks">
       <UniqueIdentifier>{A901C36B-8F31-D0F1-1FE8-3E740816CB23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tools\profiler\saving">
+      <UniqueIdentifier>{80217FCF-0A5A-0865-1084-0966F6A6FCBD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tools\profiler\summary">
       <UniqueIdentifier>{EF755D11-67B6-E885-AFF7-94FD240F34D2}</UniqueIdentifier>
@@ -3768,6 +3774,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp">
+      <Filter>src\tests\profiler_files_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp">
       <Filter>src\tests\profiler_gpu_tests</Filter>
     </ClCompile>
@@ -3947,6 +3956,9 @@
     </ClCompile>
     <ClCompile Include="src\tools\profiler\marks\marks.cpp">
       <Filter>src\tools\profiler\marks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tools\profiler\saving\saving.cpp">
+      <Filter>src\tools\profiler\saving</Filter>
     </ClCompile>
     <ClCompile Include="src\tools\profiler\summary\summary.cpp">
       <Filter>src\tools\profiler\summary</Filter>
@@ -5804,6 +5816,9 @@
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h">
+      <Filter>src\tests\profiler_files_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h">
       <Filter>src\tests\profiler_gpu_tests</Filter>
     </ClInclude>
@@ -5983,6 +5998,9 @@
     </ClInclude>
     <ClInclude Include="src\tools\profiler\marks\marks.h">
       <Filter>src\tools\profiler\marks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tools\profiler\saving\saving.h">
+      <Filter>src\tools\profiler\saving</Filter>
     </ClInclude>
     <ClInclude Include="src\tools\profiler\summary\summary.h">
       <Filter>src\tools\profiler\summary</Filter>
