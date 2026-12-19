@@ -245,6 +245,9 @@ bool workshop::playing_start ( action_context& at, const action_values& given, a
 
 	const char* paused = given.get ( "paused" );
 
+	if ( at.kept )
+		at.kept->clear ( );
+
 	at.play->paused = paused && stock::text ( paused ) == "true";
 	at.playing = true;
 	out.message = stock::text ( at.play->paused ? "playing a copy of the scene, paused at tick 0" : "playing a copy of the scene" );
@@ -255,9 +258,17 @@ bool workshop::playing_start ( action_context& at, const action_values& given, a
 
 bool workshop::playing_stop ( action_context& at, const action_values& given, action_result& out ) {
 
+	int32_t kept = 0;
+
+	if ( at.kept && at.doc && at.play->in )
+		kept = keeping_apply ( *at.doc, *at.play->in, *at.kept, at.actor.get ( ) );
+
+	if ( at.kept )
+		at.kept->clear ( );
+
 	play::play_stop ( *at.play );
 	at.playing = false;
-	out.message = stock::text ( "stopped; the scene is as it was" );
+	out.message = kept > 0 ? stock::text ( stock::writer ( ).add ( "stopped; kept " ).number ( kept ).add ( kept == 1 ? " component from play, one undoable step" : " components from play, one undoable step" ).get ( ) ) : stock::text ( "stopped; the scene is as it was" );
 
 	return true;
 

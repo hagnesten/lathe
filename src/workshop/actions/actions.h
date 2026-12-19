@@ -13,6 +13,7 @@
 #include "workshop/versioning/versioning.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/targeting/targeting.h"
+#include "workshop/keeping/keeping.h"
 #include "world/links/transforms/transforms.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
@@ -98,6 +99,7 @@ namespace workshop {
 		stock::text* content = nullptr;
 		bool* finding = nullptr;
 		find_target* reference = nullptr;
+		stock::list < play_kept >* kept = nullptr;
 		bool* import_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

@@ -117,7 +117,13 @@ void workshop::views_inspector ( shell& made ) {
 		if ( removing )
 			pending = stock::text ( stock::writer ( ).add ( "component_remove id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
 
-		bool on_remove = remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered;
+		bool kept = made.play.playing && keeping_find ( made.kept, made.selected, record.name.get ( ) ) >= 0;
+		int32_t pin = ui.nodes.count ( );
+
+		if ( made.play.playing && shell_icon_tool ( made, kept ? "Kept after play" : "Keep after play", "play_keep", gui::glyph::PIN, kept ? gui::tone::ACCENT : gui::tone::NONE ) )
+			pending = stock::text ( stock::writer ( ).add ( "play_keep id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
+
+		bool on_remove = ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered ) || ( pin < ui.nodes.count ( ) && ui.nodes [ pin ].hovered );
 
 		gui::end ( ui );
 

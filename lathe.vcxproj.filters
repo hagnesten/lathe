@@ -1672,6 +1672,9 @@
     <Filter Include="src\tests\json_tests">
       <UniqueIdentifier>{F11A76B1-2EFF-3591-A83B-99BC5777B758}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\keeping_tests">
+      <UniqueIdentifier>{6F4EB2FC-AA7E-8C81-6D94-C1111529EB31}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\keying_tests">
       <UniqueIdentifier>{1C62C678-D70B-DF17-3C4B-285A948036F4}</UniqueIdentifier>
     </Filter>
@@ -1986,6 +1989,9 @@
     </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\keeping">
+      <UniqueIdentifier>{09226B10-11B0-6B07-A52E-E6D3C5E10380}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\keyframes">
       <UniqueIdentifier>{3EE9235E-A5F4-31AA-F785-6492EDA92DD3}</UniqueIdentifier>
@@ -3537,6 +3543,9 @@
     <ClCompile Include="src\tests\json_tests\json_tests.cpp">
       <Filter>src\tests\json_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\keeping_tests\keeping_tests.cpp">
+      <Filter>src\tests\keeping_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\keying_tests\keying_tests.cpp">
       <Filter>src\tests\keying_tests</Filter>
     </ClCompile>
@@ -3845,6 +3854,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\keeping\keeping.cpp">
+      <Filter>src\workshop\keeping</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp">
       <Filter>src\workshop\keyframes</Filter>
@@ -5489,6 +5501,9 @@
     <ClInclude Include="src\tests\json_tests\json_tests.h">
       <Filter>src\tests\json_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\keeping_tests\keeping_tests.h">
+      <Filter>src\tests\keeping_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\keying_tests\keying_tests.h">
       <Filter>src\tests\keying_tests</Filter>
     </ClInclude>
@@ -5800,6 +5815,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\keeping\keeping.h">
+      <Filter>src\workshop\keeping</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\keyframes\keyframes.h">
       <Filter>src\workshop\keyframes</Filter>

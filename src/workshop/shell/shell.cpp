@@ -72,6 +72,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
 	at.reference = &made.reference;
+	at.kept = &made.kept;
 	at.import_asked = &made.import_asked;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;

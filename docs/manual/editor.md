@@ -428,6 +428,12 @@ Play (`src/play`, the same code a shipped game runs on, see [ship.md](ship.md)) 
 
 With `--actions file`, Play also reads the game's action file ([input.md](input.md)). A click in the game view while playing gives it the keyboard and gamepads, and an accent frame around the view shows it has them; each tick the actions are sampled from the devices and written to the play world's `input` resource before the input phase runs, as in the game itself. Esc, a click outside the view, or Stop gives the keys back to the editor, and everything held is let go.
 
+### Keeping changes made in play
+
+![Playing, with a keep pin on each component's header in the inspector and Position's pinned in the accent tone](../media/keep.png)
+
+While the game plays, each component's header in the inspector has a pin in place of its remove button. Clicking it runs `play_keep id=@... type=...`, which marks that component to keep; the pin turns the accent color, and a second click, or `keep=false`, stops keeping it. When play stops, every kept component is copied from the play world into the scene as it is at that moment, all of them as one "Keep play changes" step that undo takes back, and the status bar says how many were kept. A component whose entity is gone from the play world, or that did not change, is left as it was. Playing again starts with nothing kept. The picture is `lathe --editor --act "play_start" --act "play_keep id=@... type=position" --shot docs/media/keep.png --size 1920x1080 --reference`.
+
 ### Rewind
 
 While the game plays, its play world keeps a snapshot every 30 ticks and the input of every tick. The timeline in the bar spans every tick that can be reached; dragging it pauses the game and takes it to that tick by restoring the snapshot at or before it and running the recorded ticks up to it, so the world there is the same, hash for hash, as when it was first played. The hierarchy, inspector and game view show it. The timeline can go forward again as far as the game has played; Resume or Step from an earlier tick plays on with fresh input and replaces what came after it. Up to 36,000 ticks (ten minutes) are kept; when that fills, the older half is dropped. A shipped game keeps no history.

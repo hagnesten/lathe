@@ -49,6 +49,7 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/jpeg_tests/jpeg_tests.h"
 #include "tests/json_tests/json_tests.h"
+#include "tests/keeping_tests/keeping_tests.h"
 #include "tests/keying_tests/keying_tests.h"
 #include "tests/keysyms_tests/keysyms_tests.h"
 #include "tests/ldtk_tests/ldtk_tests.h"
@@ -184,6 +185,7 @@ void tests::areas_add ( suite& into ) {
 	journal_tests ( into );
 	jpeg_tests ( into );
 	json_tests ( into );
+	keeping_tests ( into );
 	keying_tests ( into );
 	keysyms_tests ( into );
 	ldtk_tests ( into );

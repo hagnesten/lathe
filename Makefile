@@ -497,6 +497,7 @@ SOURCES = \
 	src/tests/journal_tests/journal_tests.cpp \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
 	src/tests/json_tests/json_tests.cpp \
+	src/tests/keeping_tests/keeping_tests.cpp \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
@@ -600,6 +601,7 @@ SOURCES = \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
 	src/workshop/journal/journal.cpp \
+	src/workshop/keeping/keeping.cpp \
 	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/layers/layers.cpp \
@@ -1164,6 +1166,7 @@ HEADERS = \
 	src/tests/journal_tests/journal_tests.h \
 	src/tests/jpeg_tests/jpeg_tests.h \
 	src/tests/json_tests/json_tests.h \
+	src/tests/keeping_tests/keeping_tests.h \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \
@@ -1268,6 +1271,7 @@ HEADERS = \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
 	src/workshop/journal/journal.h \
+	src/workshop/keeping/keeping.h \
 	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
 	src/workshop/layers/layers.h \

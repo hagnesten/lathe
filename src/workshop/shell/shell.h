@@ -250,6 +250,7 @@ namespace workshop {
 		context_menu context;
 		bool finding = false;
 		find_target reference;
+		stock::list < play_kept > kept;
 		bool finder_shown = false;
 		stock::text finder_typed;
 		stock::list < stock::text > finder_files;
