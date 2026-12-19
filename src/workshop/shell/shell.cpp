@@ -5,6 +5,8 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/game/game.h"
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/space/space.h"
+#include "content/kinds/kinds.h"
 #include "workshop/views/console/console.h"
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
@@ -213,6 +215,8 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 
 	made.rows_building.clear ( );
 	made.rows_panel = -1;
+	made.scene_drop.seen = false;
+	made.tree_drop.seen = false;
 
 	shell_drag ( made );
 	shell_bar ( made );
@@ -234,6 +238,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	views_leaving ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );
+	shell_carry ( made );
 	gui::floating ( ui );
 	gui::nodes_end ( ui );
 	shell_places ( made );
@@ -1538,6 +1543,113 @@ void workshop::shell_finder ( shell& made ) {
 	}
 
 	shell_finder_pick ( made, hits [ picked ] );
+
+}
+
+void workshop::shell_carry ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	file_carry& carry = made.carrying;
+
+	if ( carry.path.empty ( ) )
+		return;
+
+	if ( ui.keys.escape ) {
+
+		carry = file_carry ( );
+
+		return;
+
+	}
+
+	float px = ui.pointer.x;
+	float py = ui.pointer.y;
+
+	if ( !ui.pointer.down ) {
+
+		if ( carry.moving )
+			shell_carry_drop ( made, px, py );
+
+		made.carrying = file_carry ( );
+
+		return;
+
+	}
+
+	if ( !carry.moving && stock::abs ( px - carry.from_x ) + stock::abs ( py - carry.from_y ) > SHELL_CARRY_START )
+		carry.moving = true;
+
+	if ( !carry.moving )
+		return;
+
+	bool over_scene = made.scene_drop.seen && gui::input_hits ( ui.pointer, made.scene_drop.x, made.scene_drop.y, made.scene_drop.width, made.scene_drop.height );
+	bool over_tree = made.tree_drop.seen && gui::input_hits ( ui.pointer, made.tree_drop.x, made.tree_drop.y, made.tree_drop.width, made.tree_drop.height );
+	content::asset_kind kind = content::kinds_of ( carry.path );
+	gui::glyph shape = kind == content::asset_kind::PICTURE ? gui::glyph::PICTURE : kind == content::asset_kind::SOUND ? gui::glyph::SOUND : kind == content::asset_kind::MODEL ? gui::glyph::BOX : gui::glyph::FILE;
+	int32_t ghost = gui::overlay ( ui, "carrying", px + SHELL_CARRY_OFFSET, py + SHELL_CARRY_OFFSET, 0.0f, 0.0f, gui::tone::RAISED );
+
+	ui.nodes [ ghost ].padding = made.look.space_small;
+	ui.nodes [ ghost ].gap = made.look.space_small;
+	ui.nodes [ ghost ].outlined = true;
+	gui::with_icon ( ui, gui::label ( ui, stock::path_name ( carry.path ).get ( ) ), shape );
+	gui::label ( ui, over_scene ? "Drop to place it here" : over_tree ? "Drop to place it at the middle of the scene" : "Drag onto the scene or the hierarchy", gui::tone::TEXT_DIM );
+	gui::end ( ui );
+
+}
+
+bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
+
+	const drop_area& scene = made.scene_drop;
+	const drop_area& tree = made.tree_drop;
+	gui::pointer_state at = made.ui.pointer;
+	stock::writer line;
+
+	line.add ( "entity_place path=" ).add ( actions_quoted ( made.carrying.path ) );
+
+	if ( scene.seen && gui::input_hits ( at, scene.x, scene.y, scene.width, scene.height ) ) {
+
+		if ( made.scene_3d ) {
+
+			double from [ 3 ] = { };
+			float toward [ 3 ] = { };
+
+			views_space_ray ( made.orbit, scene.x, scene.y, scene.width, scene.height, px, py, from, toward );
+
+			bool ground = toward [ 1 ] < -SHELL_CARRY_LEVEL;
+			double reach = ground ? -from [ 1 ] / static_cast < double > ( toward [ 1 ] ) : SHELL_CARRY_REACH;
+			double where [ 3 ] = { };
+
+			for ( int32_t i = 0; i < 3; i++ )
+				where [ i ] = stock::round ( ( from [ i ] + static_cast < double > ( toward [ i ] ) * reach ) * 1000.0 ) / 1000.0;
+
+			if ( ground )
+				where [ 1 ] = 0.0;
+
+			line.add ( " x=" ).real ( where [ 0 ] ).add ( " y=" ).real ( where [ 1 ] ).add ( " z=" ).real ( where [ 2 ] ).add ( " space=3d" );
+
+		} else {
+
+			double wx = 0.0;
+			double wy = 0.0;
+
+			views_scene_to_world ( made.camera, scene.x, scene.y, scene.width, scene.height, px, py, wx, wy );
+			line.add ( " x=" ).real ( stock::round ( wx * 1000.0 ) / 1000.0 ).add ( " y=" ).real ( stock::round ( wy * 1000.0 ) / 1000.0 ).add ( " space=2d" );
+
+		}
+
+	} else if ( tree.seen && gui::input_hits ( at, tree.x, tree.y, tree.width, tree.height ) ) {
+
+		line.add ( made.scene_3d ? " space=3d" : " space=2d" );
+
+	} else {
+
+		return false;
+
+	}
+
+	shell_act ( made, line.get ( ) );
+
+	return true;
 
 }
 

@@ -58,7 +58,9 @@ namespace program {
 
 	void editing_paint ( workshop::shell& made, graphics::canvas& paint );
 
-	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference );
+	int32_t editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry );
+
+	void editing_carry ( doing_state& state, workshop::shell& made, float width, float height, const char* carry );
 
 	int32_t editing_window ( doing_state& state, workshop::shell& made, int32_t frames, const char* feed_path );
 

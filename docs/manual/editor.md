@@ -119,6 +119,21 @@ The view reads its folder and the tree again every 60 frames, so files made outs
 
 A folder is named from the game's folder (`folder=module/rules`) or in full. Either way it must stay inside the game's folder: `..` may step back up within it but not out of it.
 
+### Placing files in the scene
+
+![Dragging a picture from the Content view onto the scene view, the carried file's name and where it will land beside the pointer](../media/placing.png)
+
+A picture, model or sound can be dragged from the Content view's tiles onto the scene view or the hierarchy. While it is carried, its name follows the pointer with where it will go: over the scene view it lands at the point under the pointer, in 2D on the scene's plane and in 3D on the ground where the pointer's line meets it, or ten units out when it does not; over the hierarchy it lands at the middle of the scene. Letting go anywhere else, or pressing Escape, places nothing. The drop runs `entity_place`, one step, and selects what it made:
+
+| File | Becomes |
+| --- | --- |
+| A picture, in 2D | A `sprite_2d` showing it, flat in the scene |
+| A picture, in 3D | An upright `sprite_3d` card one meter high, as Entity > Create sprite from picture makes it |
+| A model | A `model_3d` drawing it, as `entity_create_model` makes it |
+| A sound | A `sound_3d` playing it from that place |
+
+Each is named after the file. `entity_place path=... [x= y= z=] [space=2d|3d] [parent=@...]` does the same from the console or an MCP client; the path is the file's place in the game's folder, or its whole path inside it. Anything else, or a file outside the game's folder, is refused. The picture is `lathe --editor --project <Orchard>/project/Orchard.project --content art --carry art/apple.png --shot docs/media/placing.png --size 1920x1080 --reference`, where `--carry` shows a file carried over the middle of the scene view, for shots.
+
 ### Importing files
 
 Files come into the game in three ways, all through the `content_import` action:

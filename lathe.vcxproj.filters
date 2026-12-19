@@ -1789,6 +1789,9 @@
     <Filter Include="src\tests\picture_tests">
       <UniqueIdentifier>{C51BC709-97CC-0E9F-AD80-DC4B5DF9D08C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\placing_tests">
+      <UniqueIdentifier>{911F9AAF-3E5F-3F86-EC18-536F03E5E9DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\playing_tests">
       <UniqueIdentifier>{C8EC059A-CB71-E237-654B-5695F6FCC0F2}</UniqueIdentifier>
     </Filter>
@@ -2049,6 +2052,9 @@
     </Filter>
     <Filter Include="src\workshop\picking">
       <UniqueIdentifier>{03ED7414-4FB0-8230-FF5C-DC916EC5A435}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\placing">
+      <UniqueIdentifier>{2C583D90-1F7F-3EFE-F753-FE870F4C0D68}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
@@ -3690,6 +3696,9 @@
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp">
       <Filter>src\tests\picture_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\placing_tests\placing_tests.cpp">
+      <Filter>src\tests\placing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp">
       <Filter>src\tests\playing_tests</Filter>
     </ClCompile>
@@ -3944,6 +3953,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\picking\picking.cpp">
       <Filter>src\workshop\picking</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\placing\placing.cpp">
+      <Filter>src\workshop\placing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
@@ -5678,6 +5690,9 @@
     <ClInclude Include="src\tests\picture_tests\picture_tests.h">
       <Filter>src\tests\picture_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\placing_tests\placing_tests.h">
+      <Filter>src\tests\placing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\playing_tests\playing_tests.h">
       <Filter>src\tests\playing_tests</Filter>
     </ClInclude>
@@ -5935,6 +5950,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\picking\picking.h">
       <Filter>src\workshop\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\placing\placing.h">
+      <Filter>src\workshop\placing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>

@@ -24,6 +24,18 @@ void workshop::views_hierarchy ( shell& made ) {
 	made.rows_panel = side;
 	views_hierarchy_drag ( made );
 
+	const gui::node* spot = gui::nodes_before ( ui, ui.nodes [ side ].id );
+
+	if ( spot ) {
+
+		made.tree_drop.seen = true;
+		made.tree_drop.x = spot->x;
+		made.tree_drop.y = spot->y;
+		made.tree_drop.width = spot->width;
+		made.tree_drop.height = spot->height;
+
+	}
+
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
 

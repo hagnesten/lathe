@@ -507,6 +507,7 @@
     <ClCompile Include="src\tests\physics_tests\physics_tests.cpp" />
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
+    <ClCompile Include="src\tests\placing_tests\placing_tests.cpp" />
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
@@ -592,6 +593,7 @@
     <ClCompile Include="src\workshop\opening\opening.cpp" />
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\picking\picking.cpp" />
+    <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\ramping\ramping.cpp" />
@@ -1171,6 +1173,7 @@
     <ClInclude Include="src\tests\physics_tests\physics_tests.h" />
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
+    <ClInclude Include="src\tests\placing_tests\placing_tests.h" />
     <ClInclude Include="src\tests\playing_tests\playing_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />
@@ -1257,6 +1260,7 @@
     <ClInclude Include="src\workshop\opening\opening.h" />
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\picking\picking.h" />
+    <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\ramping\ramping.h" />

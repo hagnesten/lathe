@@ -42,6 +42,11 @@ void workshop::views_scene ( shell& made ) {
 
 	gui::node area = *before;
 
+	made.scene_drop.seen = true;
+	made.scene_drop.x = area.x;
+	made.scene_drop.y = area.y;
+	made.scene_drop.width = area.width;
+	made.scene_drop.height = area.height;
 	views_space_modes ( made, area.x, area.y );
 
 	if ( made.scene_3d ) {

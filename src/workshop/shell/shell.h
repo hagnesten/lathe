@@ -44,6 +44,10 @@
 #define SHELL_CURSOR_ACROSS 1
 #define SHELL_CURSOR_DOWN 2
 #define SHELL_CURSOR_TEXT 3
+#define SHELL_CARRY_START 5.0f
+#define SHELL_CARRY_OFFSET 14.0f
+#define SHELL_CARRY_REACH 10.0
+#define SHELL_CARRY_LEVEL 0.0001f
 #define SHELL_MENU_NONE -1
 #define SHELL_FINDER_WIDTH 640.0f
 #define SHELL_WORKSPACES_READ 120
@@ -91,6 +95,25 @@ namespace workshop {
 		uint64_t id = 0;
 		int32_t node = 0;
 		dock_box box;
+
+	};
+
+	struct file_carry {
+
+		stock::text path;
+		float from_x = 0.0f;
+		float from_y = 0.0f;
+		bool moving = false;
+
+	};
+
+	struct drop_area {
+
+		bool seen = false;
+		float x = 0.0f;
+		float y = 0.0f;
+		float width = 0.0f;
+		float height = 0.0f;
 
 	};
 
@@ -251,6 +274,9 @@ namespace workshop {
 		bool finding = false;
 		find_target reference;
 		stock::list < play_kept > kept;
+		file_carry carrying;
+		drop_area scene_drop;
+		drop_area tree_drop;
 		stock::list < float > tab_needs;
 		stock::list < int64_t > tab_views;
 		stock::list < uint8_t > tab_compact;
@@ -369,6 +395,10 @@ namespace workshop {
 	void shell_drag ( shell& made );
 
 	void shell_drop_marks ( shell& made );
+
+	void shell_carry ( shell& made );
+
+	bool shell_carry_drop ( shell& made, float px, float py );
 
 	bool shell_place_at ( const shell& made, float x, float y, dock_place& out );
 

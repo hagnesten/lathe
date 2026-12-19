@@ -101,7 +101,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( search )
 			made->hub_search = stock::text ( search );
 		editing_arrange ( state, *made, nullptr, !shot && option_number ( arguments, "--frames", 0 ) <= 0, out );
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else if ( doing_project ( state, arguments, scene, "editor", out ) ) {
 
@@ -240,7 +240,7 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 
 		}
 
-		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
+		result = shot ? editing_shot ( state, *made, shot, width, height, option_given ( arguments, "--reference" ), option_value ( arguments, "--carry" ) ) : editing_window ( state, *made, option_number ( arguments, "--frames", 0 ), option_value ( arguments, "--feed" ) );
 
 	} else {
 
@@ -977,7 +977,29 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
 }
 
-int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference ) {
+void program::editing_carry ( doing_state& state, workshop::shell& made, float width, float height, const char* carry ) {
+
+	if ( !carry || !state.at.game || !made.scene_drop.seen || !made.tree_drop.seen )
+		return;
+
+	gui::pointer_state held;
+
+	held.inside = true;
+	held.down = true;
+	held.x = made.tree_drop.x + made.look.space;
+	held.y = made.tree_drop.y + made.tree_drop.height - made.look.space;
+	workshop::shell_frame ( made, width, height, held );
+	made.carrying = workshop::file_carry ( );
+	made.carrying.path = stock::path_join ( workshop::browsing_root ( *state.at.game ), stock::text ( carry ) );
+	made.carrying.moving = true;
+	held.x = made.scene_drop.x + made.scene_drop.width * 0.5f;
+	held.y = made.scene_drop.y + made.scene_drop.height * 0.5f;
+	workshop::shell_frame ( made, width, height, held );
+	workshop::shell_frame ( made, width, height, held );
+
+}
+
+int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const char* path, int32_t width, int32_t height, bool reference, const char* carry ) {
 
 	gpu::device_options options;
 	stock::text why;
@@ -1006,6 +1028,8 @@ int32_t program::editing_shot ( doing_state& state, workshop::shell& made, const
 		workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 
 	}
+
+	editing_carry ( state, made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, carry );
 
 	if ( made.audit ) {
 

@@ -539,6 +539,7 @@ SOURCES = \
 	src/tests/physics_tests/physics_tests.cpp \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
+	src/tests/placing_tests/placing_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
@@ -624,6 +625,7 @@ SOURCES = \
 	src/workshop/opening/opening.cpp \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/picking/picking.cpp \
+	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
 	src/workshop/ramping/ramping.cpp \
@@ -1221,6 +1223,7 @@ HEADERS = \
 	src/tests/physics_tests/physics_tests.h \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \
+	src/tests/placing_tests/placing_tests.h \
 	src/tests/playing_tests/playing_tests.h \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
@@ -1307,6 +1310,7 @@ HEADERS = \
 	src/workshop/opening/opening.h \
 	src/workshop/pacing/pacing.h \
 	src/workshop/picking/picking.h \
+	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
 	src/workshop/ramping/ramping.h \

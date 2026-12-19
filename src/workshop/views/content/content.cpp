@@ -125,6 +125,15 @@ void workshop::views_content ( shell& made ) {
 		if ( done == TILE_PICKED )
 			made.content_picked = one.path;
 
+		if ( ui.pointer.down && !ui.was_down && ui.nodes [ place ].hovered && one.kind != listing_kind::FOLDER ) {
+
+			made.carrying = file_carry ( );
+			made.carrying.path = one.path;
+			made.carrying.from_x = ui.pointer.x;
+			made.carrying.from_y = ui.pointer.y;
+
+		}
+
 		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || !views_content_opener ( one.path ).empty ( ) ) )
 			opened = one.path;
 
