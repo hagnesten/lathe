@@ -1585,6 +1585,9 @@
     <Filter Include="src\tests\docking_tests">
       <UniqueIdentifier>{B0EE31AE-9F1E-6A56-1148-655E8FF488AC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\dopesheet_tests">
+      <UniqueIdentifier>{3330465B-7EED-F767-8B3E-F69CFF6AF6F1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\drawing_tests">
       <UniqueIdentifier>{A1C1EF8D-FCAC-0AB9-084B-E7D8A4BF4F9E}</UniqueIdentifier>
     </Filter>
@@ -1984,6 +1987,9 @@
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\keyframes">
+      <UniqueIdentifier>{3EE9235E-A5F4-31AA-F785-6492EDA92DD3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\keying">
       <UniqueIdentifier>{20E0655F-28B8-6B6D-F9AD-EE9240F84583}</UniqueIdentifier>
     </Filter>
@@ -2061,6 +2067,9 @@
     </Filter>
     <Filter Include="src\workshop\views">
       <UniqueIdentifier>{978DBA11-93B2-EBD3-1EF9-72989DFFDEEB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\animation">
+      <UniqueIdentifier>{6B1E0095-07F0-14D9-C2F6-19FE2FA2B3C5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\bones">
       <UniqueIdentifier>{2436D9C3-E56D-9F47-8185-316C14F8A4AD}</UniqueIdentifier>
@@ -3441,6 +3450,9 @@
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp">
       <Filter>src\tests\docking_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp">
+      <Filter>src\tests\dopesheet_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp">
       <Filter>src\tests\drawing_tests</Filter>
     </ClCompile>
@@ -3834,6 +3846,9 @@
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\keyframes\keyframes.cpp">
+      <Filter>src\workshop\keyframes</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\keying\keying.cpp">
       <Filter>src\workshop\keying</Filter>
     </ClCompile>
@@ -3908,6 +3923,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\animation\animation.cpp">
+      <Filter>src\workshop\views\animation</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\bones\bones.cpp">
       <Filter>src\workshop\views\bones</Filter>
@@ -5384,6 +5402,9 @@
     <ClInclude Include="src\tests\docking_tests\docking_tests.h">
       <Filter>src\tests\docking_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h">
+      <Filter>src\tests\dopesheet_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h">
       <Filter>src\tests\drawing_tests</Filter>
     </ClInclude>
@@ -5780,6 +5801,9 @@
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\keyframes\keyframes.h">
+      <Filter>src\workshop\keyframes</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\keying\keying.h">
       <Filter>src\workshop\keying</Filter>
     </ClInclude>
@@ -5854,6 +5878,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\animation\animation.h">
+      <Filter>src\workshop\views\animation</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\bones\bones.h">
       <Filter>src\workshop\views\bones</Filter>

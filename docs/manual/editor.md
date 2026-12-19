@@ -204,7 +204,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 
 | Action | Does |
 | --- | --- |
-| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References and History open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes`, `history` and `settings` |
+| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References, History and Animation open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes`, `history`, `settings` and `animation` ([animation.md](animation.md#the-animation-view)) |
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D and Code are built in, others are saved ones |

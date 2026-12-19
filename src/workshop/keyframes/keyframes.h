@@ -1,0 +1,100 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "workshop/actions/actions.h"
+#include "animation/clips/clips.h"
+
+#define KEYFRAMES_NAME "Clip"
+#define KEYFRAMES_DRAG_NONE 0
+#define KEYFRAMES_DRAG_SCRUB 1
+#define KEYFRAMES_DRAG_KEYS 2
+#define KEYFRAMES_DRAG_VALUE 3
+#define KEYFRAMES_DRAG_HANDLE 4
+#define KEYFRAMES_SCALE 240.0f
+
+namespace workshop {
+
+	struct key_pick {
+
+		int32_t track = -1;
+		float time = 0.0f;
+
+	};
+
+	struct animation_state {
+
+		uint64_t clip = 0;
+		float time = 0.0f;
+		bool playing = false;
+		bool recording = false;
+		bool curves = false;
+		stock::list < key_pick > picked;
+		int32_t curve_track = -1;
+		float scale = KEYFRAMES_SCALE;
+		float offset = 0.0f;
+		int32_t drag = KEYFRAMES_DRAG_NONE;
+		float drag_x = 0.0f;
+		float drag_y = 0.0f;
+		float drag_time = 0.0f;
+		int32_t drag_row = -1;
+		int32_t drag_key = -1;
+		int32_t drag_handle = -1;
+		stock::text drag_before;
+		stock::list < float > drag_times;
+		bool posed = false;
+		double clock = 0.0;
+		float rows_scroll = 0.0f;
+
+	};
+
+	void keyframes_register ( action_registry& registry );
+
+	world::entity keyframes_animator ( const world::world& in, world::entity clip );
+
+	world::entity keyframes_clip ( action_context& at, const action_values& given, uint64_t& id, world::entity& animator, animation::clip_data& data, action_result& out );
+
+	bool keyframes_store ( action_context& at, uint64_t id, const animation::clip_data& data, const char* title );
+
+	bool keyframes_channels ( const char* names, stock::list < uint32_t >& out );
+
+	bool keyframes_curve ( const char* name, uint32_t& out );
+
+	const char* keyframes_curve_name ( uint32_t curve );
+
+	bool keyframes_target ( action_context& at, const action_values& given, world::entity animator, animation::clip_data& data, uint32_t& target, action_result& out );
+
+	void keyframes_pose ( action_context& at );
+
+	bool keyframes_clip_create ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_edit ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_time ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_play ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_record ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_curves ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_key ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_key_set ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_key_delete ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_keys_move ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_curve_set ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_event ( action_context& at, const action_values& given, action_result& out );
+
+	bool keyframes_capture ( action_context& at, uint64_t id, const uint32_t* channels, int32_t count, stock::text& why );
+
+	bool keyframes_times ( const char* list, stock::list < float >& out );
+
+	bool keyframes_matches ( const animation::clip_data& data, const animation::clip_track& track, int32_t target, int32_t channel );
+
+}

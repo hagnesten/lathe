@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "code/live/screen/screen.h"
 #include "code/reflect/problems/problems.h"
@@ -202,6 +203,7 @@ namespace workshop {
 		handle_choice handles;
 		tile_brush brush;
 		weight_brush weights;
+		animation_state animation;
 		handle_drag handling;
 		handle_part handle_hot = handle_part::NONE;
 		bool was_orbiting = false;

@@ -468,6 +468,7 @@ SOURCES = \
 	src/tests/content_tests/content_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
+	src/tests/dopesheet_tests/dopesheet_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
 	src/tests/drop_tests/drop_tests.cpp \
@@ -599,6 +600,7 @@ SOURCES = \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
 	src/workshop/journal/journal.cpp \
+	src/workshop/keyframes/keyframes.cpp \
 	src/workshop/keying/keying.cpp \
 	src/workshop/layers/layers.cpp \
 	src/workshop/levels/levels.cpp \
@@ -624,6 +626,7 @@ SOURCES = \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/versioning/versioning.cpp \
+	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/bones/bones.cpp \
 	src/workshop/views/changes/changes.cpp \
 	src/workshop/views/code/code.cpp \
@@ -1132,6 +1135,7 @@ HEADERS = \
 	src/tests/content_tests/content_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/docking_tests/docking_tests.h \
+	src/tests/dopesheet_tests/dopesheet_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
 	src/tests/drop_tests/drop_tests.h \
@@ -1264,6 +1268,7 @@ HEADERS = \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
 	src/workshop/journal/journal.h \
+	src/workshop/keyframes/keyframes.h \
 	src/workshop/keying/keying.h \
 	src/workshop/layers/layers.h \
 	src/workshop/levels/levels.h \
@@ -1289,6 +1294,7 @@ HEADERS = \
 	src/workshop/targeting/targeting.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/versioning/versioning.h \
+	src/workshop/views/animation/animation.h \
 	src/workshop/views/bones/bones.h \
 	src/workshop/views/changes/changes.h \
 	src/workshop/views/code/code.h \

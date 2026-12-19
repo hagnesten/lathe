@@ -1,6 +1,7 @@
 #include "workshop/shell/shell.h"
 #include "animation/reaching/reaching.h"
 #include "workshop/views/hierarchy/hierarchy.h"
+#include "workshop/views/animation/animation.h"
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/game/game.h"
 #include "workshop/views/scene/scene.h"
@@ -59,6 +60,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.handles = &made.handles;
 	at.brush = &made.brush;
 	at.weights = &made.weights;
+	at.animation = &made.animation;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.code_file = &made.code_wanted;
@@ -563,6 +565,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_history ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::SETTINGS ) )
 		views_settings ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::ANIMATION ) )
+		views_animation ( made );
 
 }
 
@@ -940,7 +944,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 

@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "graphics/canvas/canvas.h"
 #include "animation/skins/skins.h"
+#include "play/drawing/drawing.h"
 #include "workshop/shell/shell.h"
 
 #define BONES_VIEW_WIDTH_LEAST 4.0f
@@ -14,6 +15,8 @@
 namespace workshop {
 
 	bool views_bones_entity ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, bool over );
+
+	void views_bones_overlay ( const shell& made, const world::world& in, const stock::list < play::drawing_item >& items, graphics::canvas& paint, float x, float y, float width, float height );
 
 	void views_bones_bone ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height, const float* color, float thickness );
 

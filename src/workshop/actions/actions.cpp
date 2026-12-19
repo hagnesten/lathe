@@ -21,6 +21,7 @@
 #include "workshop/rigging/rigging.h"
 #include "workshop/weighting/weighting.h"
 #include "workshop/skeletons/skeletons.h"
+#include "workshop/keyframes/keyframes.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -710,6 +711,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	rigging_register ( registry );
 	skeletons_register ( registry );
 	weighting_register ( registry );
+	keyframes_register ( registry );
 
 }
 

@@ -7,7 +7,9 @@
 #include "workshop/views/space/space.h"
 #include "workshop/views/bones/bones.h"
 #include "workshop/views/weights/weights.h"
+#include "workshop/keyframes/keyframes.h"
 #include "animation/bones/bones.h"
+#include "animation/channels/channels.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
@@ -274,9 +276,32 @@ void workshop::views_scene_move ( shell& made, float x, float y, float width, fl
 		world::entity moved = world::scenes_find ( *in, made.drag.id );
 
 		const char* done = made.drag.mode == SCENE_TURN ? "turned " : made.drag.mode == SCENE_SIZE ? "sized " : "moved ";
+		stock::text unkeyed;
 
-		if ( made.drag.moved && journal_end ( *made.doc ) && moved.valid ( ) )
+		if ( made.drag.moved && made.animation.recording && made.at ) {
+
+			const uint32_t place [ 2 ] = { CHANNELS_X, CHANNELS_Y };
+			const uint32_t turn [ 1 ] = { CHANNELS_ANGLE };
+			const uint32_t size [ 2 ] = { CHANNELS_SCALE_X, CHANNELS_SCALE_Y };
+			const uint32_t* channels = made.drag.mode == SCENE_TURN ? turn : made.drag.mode == SCENE_SIZE ? size : place;
+
+			if ( !keyframes_capture ( *made.at, made.drag.id, channels, made.drag.mode == SCENE_TURN ? 1 : 2, unkeyed ) && unkeyed.empty ( ) )
+				unkeyed = stock::text ( "the clip could not be read" );
+
+		}
+
+		bool ended = made.drag.moved && journal_end ( *made.doc );
+
+		if ( ended && moved.valid ( ) && !unkeyed.empty ( ) ) {
+
+			made.status = stock::text ( stock::writer ( ).add ( done ).add ( naming_title ( *in, moved ) ).add ( ", but no key was written: " ).add ( unkeyed ).get ( ) );
+			made.status_wrong = true;
+
+		} else if ( ended && moved.valid ( ) ) {
+
 			shell_say ( made, stock::text ( stock::writer ( ).add ( done ).add ( naming_title ( *in, moved ) ).get ( ) ).get ( ) );
+
+		}
 
 		made.drag = scene_drag ( );
 
@@ -307,6 +332,8 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 			chosen = item.one;
 
 	}
+
+	views_bones_overlay ( made, *in, items, paint, x, y, width, height );
 
 	if ( chosen.valid ( ) ) {
 

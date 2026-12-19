@@ -1,6 +1,6 @@
 # 2D animation
 
-Skeletal animation for 2D characters (`src/animation`): bones, sprites bent by them, bones that reach for targets, clips of keys played by an animator with fades and events, rigs made from layered art, and the editor actions and brush that make, bind and weigh them.
+Skeletal animation for 2D characters (`src/animation`): bones, sprites bent by them, bones that reach for targets, clips of keys played by an animator with fades and events, rigs made from layered art, the Animation view where clips are keyed, recorded and shaped, and the editor actions and brush that make, bind and weigh rigs.
 
 ## Bones
 
@@ -137,6 +137,47 @@ Then the reaching goals are solved ([above](#reaching-for-targets)), so IK works
 ## Events
 
 An event key in a clip sends an `animation_event_2d` when the animator's time passes it: `who`, the animator's entity; `clip`, the clip; `key`, the 32-bit FNV-1a hash of the event's name; and `time`, where it sits in the clip. Going forward, the events from the time before the tick up to (not including) the time after it are sent, so an event at 0 is heard on the first tick; a loop sends the events on both sides of its end, and a clip that does not loop sends one at its very end once. Game systems read them like collision events.
+
+## The Animation view
+
+![The Animation view under the scene: a knight rigged from a Photoshop file, its Wave clip's keys per bone in the dopesheet and the forearm's angle in the curve view](../media/animation.png)
+
+Window and Show view Animation, or `view_show view=animation`, shows the Animation view (`src/workshop/views/animation`), a tab beside the Content view and the Console in the 2D workspace. It edits one clip at a time: the one `animation_edit` picked, under the entity whose `animator_2d` plays it.
+
+The bar holds, from the left: a list of the clips under the animated entity (or under the selected entity's), which runs `animation_edit`; New clip (a page), which runs `animation_clip_create` for the animated entity or the selected one; Play, Record and Key (a plus), which run `animation_play`, `animation_record` and `animation_key` on the selected entity; and the playhead's time with its frame and the clip's frames. While keys are picked it also offers Linear, Step and Bezier, which set their curves, and Delete keys; each is one step for every picked key. Curves (a ruler, at the right) shows the curve view through `animation_curves`. The rows scroll with the wheel when they do not fit.
+
+Below is the dopesheet. On the left is a row for each entity the clip moves, named after it, with a row under it for each of its channels, and Events at the bottom when the clip has any. On the right is the ruler, numbered in frames, and each key as a mark on its row: a diamond for a linear key, a square for a step and a dot for a bezier, in the accent tone when picked. An entity's row shows a mark wherever any of its channels has a key. The playhead runs down over everything, red while recording.
+
+| Do | Does |
+| --- | --- |
+| Click or drag on the ruler or an empty part of the rows | Moves the playhead, snapped to frames, posing the scene as it goes; letting go runs `animation_time` once |
+| Click a key | Picks it, Shift adds to the picked keys; a mark on an entity's row picks its keys on every channel at that frame |
+| Drag picked keys | Moves them along their row by whole frames; letting go runs `animation_keys_move`, one step |
+| Double click a row | Keys its channels at that frame with the values the clip has there, through `animation_key_set`, one step |
+| Click a channel's name | Shows it in the curve view; an entity's name selects the entity |
+
+The curve view, under the dopesheet, draws the shown channel's value across the clip, its keys as marks and each bezier key's handles as small squares joined to the keys they shape. Dragging a key up or down changes its value and dragging a handle reshapes its curve; letting go runs `animation_key_set` or `animation_curve`, so each drag is one step.
+
+Moving the playhead, editing keys and playing the clip pose the scene as the clip has it at the playhead, then solve the reaching goals; posing is not a step, and stopping leaves the pose. Play plays the clip in the scene at the editor's frame rate, looping or stopping at its end, without playing the game.
+
+While Record is on, moving, turning or sizing an entity in the scene view also writes keys at the playhead for the channels the drag changed: `x` and `y`, `angle`, or `scale_x` and `scale_y`. The keys are in the same step as the drag, so one undo takes both back. An entity that is not under the animated entity, or that a path cannot find because it or one of its parents has no name or shares its name with a sibling, still moves, and the status bar says why no key was written.
+
+| Action | Does |
+| --- | --- |
+| `animation_clip_create id=@entity [name=Clip] [length=1] [rate=30] [loop=true]` | Makes a clip under the entity and gives the entity an `animator_2d` that plays it when it has none. Entity and Animation clip in the menu. One step |
+| `animation_edit id=@clip` | Shows the clip in the Animation view with the playhead at its start. Needs the editor's window |
+| `animation_time time=` | Moves the playhead, snapped to frames, and poses the scene. Needs the editor's window; not a step |
+| `animation_play [playing]` | Plays or pauses the clip in the scene. Play and Play clip in the menu. Needs the editor's window |
+| `animation_record [recording]` | Starts or stops recording. Edit and Record keys in the menu. Needs the editor's window |
+| `animation_curves [shown] [target=@entity] [channel]` | Shows or hides the curve view, of one entity's channel when given. Needs the editor's window |
+| `animation_key id=@entity [clip=@clip] [channels=all] [time]` | Keys the entity's channels as they are now: `all` is its place, turn and size; `place`, `turn` and `size` are each of those, or name channels such as `angle alpha picture`. The clip and time are the Animation view's when left out. Shortcut K, Edit and Key in the menu. One step |
+| `animation_key_set id=@clip target=@entity channel= time= value= [curve]` | Writes one key with a value: a number, or a picture's path or an event's name. A key already at that frame keeps its curve unless one is given. One step |
+| `animation_key_delete id=@clip times="..." [target=@entity] [channel]` | Deletes the keys at those times, of one entity or channel when given. A track left with no keys goes. One step |
+| `animation_keys_move id=@clip times="..." by= [target=@entity] [channel]` | Moves those keys later or earlier, snapped to frames. A key that would land on another, or past either end of the clip, is refused. One step |
+| `animation_curve id=@clip times="..." curve= [target=@entity] [channel] [handles="0.333 0 0.667 1"]` | Sets the keys' curves and bezier handles. One step |
+| `animation_event id=@clip time= name=` | Puts an event on a frame. One step |
+
+The picture above is a new project (`lathe new`) with `art/knight.psd`, a ten-layer knight drawn by a script for this page, after `entity_create_layers path=art/knight.psd pixels=42`, `rig_create`, `animation_clip_create name=Wave length=1.2`, five keys on each of five bones with `animation_key_set`, bezier curves on the arm and forearm and a `wave` event, all over MCP, then `lathe --editor --project Knight.project --act "view_move view=animation to=scene side=bottom" --act "animation_edit id=@<Wave>" --act "animation_time time=0.4" --act "animation_curves shown=true target=@<Forearm L> channel=angle" --select "Forearm L" --shot animation.png --size 1920x1080 --reference`. The knight's forearm sprite is selected, so the scene view's bar shows the weight brush's tools and the inspector its `skin_2d`.
 
 ## Characters from layered art
 

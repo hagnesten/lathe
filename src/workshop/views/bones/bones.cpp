@@ -62,11 +62,38 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 
 	}
 
-	if ( bone ) {
+	if ( bone && chosen ) {
 
+		views_bones_bone ( made, in, one, paint, x, y, width, height, accent, 2.0f );
+
+		float ox = 0.0f;
+		float oy = 0.0f;
+		float tx = 0.0f;
+		float ty = 0.0f;
+
+		views_bones_screen ( made, in, one, x, y, width, height, ox, oy, tx, ty );
+		views_bones_label ( made, in, one, paint, stock::max ( ox, tx ), ( oy + ty ) * 0.5f );
+
+	}
+
+	return true;
+
+}
+
+void workshop::views_bones_overlay ( const shell& made, const world::world& in, const stock::list < play::drawing_item >& items, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
+	const float* accent = gui::style_color ( made.look, gui::tone::ACCENT );
+
+	for ( const play::drawing_item& item : items ) {
+
+		world::entity one = item.one;
 		animation::reach_goal goal;
 
-		if ( !over && animation::reaching_read ( in, one, goal ) ) {
+		if ( !animation::bones_is ( in, one ) )
+			continue;
+
+		if ( animation::reaching_read ( in, one, goal ) ) {
 
 			world::placed_transform aimed = world::transforms_world ( in, goal.target );
 			float faint [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], 0.7f };
@@ -88,23 +115,9 @@ bool workshop::views_bones_entity ( const shell& made, const world::world& in, w
 
 		}
 
-		views_bones_bone ( made, in, one, paint, x, y, width, height, chosen ? accent : dim, chosen ? 2.0f : 1.5f );
-
-		if ( chosen ) {
-
-			float ox = 0.0f;
-			float oy = 0.0f;
-			float tx = 0.0f;
-			float ty = 0.0f;
-
-			views_bones_screen ( made, in, one, x, y, width, height, ox, oy, tx, ty );
-			views_bones_label ( made, in, one, paint, stock::max ( ox, tx ), ( oy + ty ) * 0.5f );
-
-		}
+		views_bones_bone ( made, in, one, paint, x, y, width, height, dim, 1.5f );
 
 	}
-
-	return true;
 
 }
 

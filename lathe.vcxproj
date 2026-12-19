@@ -439,6 +439,7 @@
     <ClCompile Include="src\tests\content_tests\content_tests.cpp" />
     <ClCompile Include="src\tests\declarations_tests\declarations_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
+    <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
     <ClCompile Include="src\tests\drop_tests\drop_tests.cpp" />
@@ -570,6 +571,7 @@
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\imports\imports.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
+    <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
     <ClCompile Include="src\workshop\keying\keying.cpp" />
     <ClCompile Include="src\workshop\layers\layers.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
@@ -595,6 +597,7 @@
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
+    <ClCompile Include="src\workshop\views\animation\animation.cpp" />
     <ClCompile Include="src\workshop\views\bones\bones.cpp" />
     <ClCompile Include="src\workshop\views\changes\changes.cpp" />
     <ClCompile Include="src\workshop\views\code\code.cpp" />
@@ -1088,6 +1091,7 @@
     <ClInclude Include="src\tests\content_tests\content_tests.h" />
     <ClInclude Include="src\tests\declarations_tests\declarations_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
+    <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
     <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
     <ClInclude Include="src\tests\drop_tests\drop_tests.h" />
@@ -1220,6 +1224,7 @@
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\imports\imports.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
+    <ClInclude Include="src\workshop\keyframes\keyframes.h" />
     <ClInclude Include="src\workshop\keying\keying.h" />
     <ClInclude Include="src\workshop\layers\layers.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
@@ -1245,6 +1250,7 @@
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
+    <ClInclude Include="src\workshop\views\animation\animation.h" />
     <ClInclude Include="src\workshop\views\bones\bones.h" />
     <ClInclude Include="src\workshop\views\changes\changes.h" />
     <ClInclude Include="src\workshop\views\code\code.h" />
