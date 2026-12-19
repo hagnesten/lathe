@@ -2,6 +2,7 @@
 #include "tests/models_tests/models_tests.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
 
 int32_t tests::figure_accessor ( figure_gltf& into, const void* bytes, int32_t size, int32_t component, int32_t count, const char* type ) {
 
@@ -177,6 +178,325 @@ void tests::figure_arm ( const char* material, stock::list < uint8_t >& file ) {
 	rest.add ( "\"scenes\": [ { \"nodes\": [ 0, 1 ] } ], \"skins\": [ { \"name\": \"Rig\", \"joints\": [ 1, 2, 3 ], \"inverseBindMatrices\": " ).number ( bound ).add ( " } ], " );
 	rest.add ( "\"animations\": [ { \"name\": \"Bend\", \"samplers\": [ { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( turned ).add ( " } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 2, \"path\": \"rotation\" } } ] }, " );
 	rest.add ( "{ \"name\": \"Flex\", \"samplers\": [ { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( flexed ).add ( " } ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": 0, \"path\": \"weights\" } } ] } ]" );
+	figure_finish ( made, rest.get ( ), file );
+
+}
+
+void tests::figure_joints ( figure_body& out ) {
+
+	const char* fingers [ 5 ] = { "Thumb", "Index", "Middle", "Ring", "Little" };
+	const char* names [ 4 ] = { "Shoulder", "Arm", "Forearm", "Hand" };
+	const char* legs [ 4 ] = { "Thigh", "Shin", "Foot", "Toe" };
+	const float leg_offsets [ 4 ] [ 3 ] = { { 0.1f, -0.05f, 0.0f }, { 0.0f, -0.42f, 0.0f }, { 0.0f, -0.42f, 0.0f }, { 0.0f, -0.06f, 0.12f } };
+	const float arm_offsets [ 4 ] [ 3 ] = { { 0.05f, 0.1f, 0.0f }, { 0.12f, 0.0f, 0.0f }, { 0.28f, 0.0f, 0.0f }, { 0.25f, 0.0f, 0.0f } };
+	const char* trunk [ 7 ] = { "Root", "Hips", "Spine", "Chest", "Upper Chest", "Neck", "Head" };
+	const float trunk_offsets [ 7 ] [ 3 ] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, FIGURE_HIP_HEIGHT, 0.0f }, { 0.0f, 0.1f, 0.0f }, { 0.0f, 0.15f, 0.0f }, { 0.0f, 0.15f, 0.0f }, { 0.0f, 0.15f, 0.0f }, { 0.0f, 0.1f, 0.0f } };
+	int32_t at = 0;
+
+	auto place = [ & ] ( const char* name, int32_t parent, float x, float y, float z ) {
+
+		out.names [ at ] = stock::text ( name );
+		out.parents [ at ] = parent;
+		out.offsets [ at ] [ 0 ] = x;
+		out.offsets [ at ] [ 1 ] = y;
+		out.offsets [ at ] [ 2 ] = z;
+		at++;
+
+	};
+
+	for ( int32_t t = 0; t < 7; t++ )
+		place ( trunk [ t ], t - 1, trunk_offsets [ t ] [ 0 ], trunk_offsets [ t ] [ 1 ], trunk_offsets [ t ] [ 2 ] );
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		float mirror = side == 0 ? 1.0f : -1.0f;
+		const char* letter = side == 0 ? " L" : " R";
+		int32_t first = at;
+
+		for ( int32_t a = 0; a < 4; a++ )
+			place ( stock::writer ( ).add ( names [ a ] ).add ( letter ).get ( ), a == 0 ? 4 : first + a - 1, arm_offsets [ a ] [ 0 ] * mirror, arm_offsets [ a ] [ 1 ], arm_offsets [ a ] [ 2 ] );
+
+		for ( int32_t f = 0; f < 5; f++ )
+			for ( int32_t s = 0; s < 3; s++ )
+				place ( stock::writer ( ).add ( fingers [ f ] ).letter ( ' ' ).number ( s + 1 ).add ( letter ).get ( ), s == 0 ? first + 3 : at - 1, ( s == 0 ? 0.06f : 0.03f ) * mirror, 0.0f, s == 0 ? -0.04f + static_cast < float > ( f ) * 0.02f : 0.0f );
+
+	}
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		float mirror = side == 0 ? 1.0f : -1.0f;
+		int32_t first = at;
+
+		for ( int32_t l = 0; l < 4; l++ )
+			place ( stock::writer ( ).add ( legs [ l ] ).add ( side == 0 ? " L" : " R" ).get ( ), l == 0 ? FIGURE_HIPS : first + l - 1, leg_offsets [ l ] [ 0 ] * mirror, leg_offsets [ l ] [ 1 ], leg_offsets [ l ] [ 2 ] );
+
+	}
+
+	place ( "Jaw", FIGURE_HEAD, 0.0f, 0.03f, 0.06f );
+	place ( "Eye L", FIGURE_HEAD, 0.03f, 0.08f, 0.08f );
+	place ( "Eye R", FIGURE_HEAD, -0.03f, 0.08f, 0.08f );
+	place ( "Arm Twist L", FIGURE_ARM_L, 0.14f, 0.0f, 0.0f );
+	place ( "Arm Twist R", FIGURE_ARM_R, -0.14f, 0.0f, 0.0f );
+	place ( "Thigh Twist L", FIGURE_THIGH_L, 0.0f, -0.21f, 0.0f );
+	place ( "Thigh Twist R", FIGURE_THIGH_R, 0.0f, -0.21f, 0.0f );
+
+	for ( int32_t j = 0; j < FIGURE_JOINTS; j++ )
+		for ( int32_t a = 0; a < 3; a++ )
+			out.worlds [ j ] [ a ] = out.offsets [ j ] [ a ] + ( out.parents [ j ] >= 0 ? out.worlds [ out.parents [ j ] ] [ a ] : 0.0f );
+
+}
+
+void tests::figure_box ( const float* center, float half, uint8_t joint, figure_body& into ) {
+
+	for ( int32_t axis = 0; axis < 3; axis++ ) {
+
+		for ( int32_t side = 0; side < 2; side++ ) {
+
+			float facing = side == 0 ? 1.0f : -1.0f;
+			int32_t across = ( axis + 1 ) % 3;
+			int32_t up = ( axis + 2 ) % 3;
+			uint16_t base = static_cast < uint16_t > ( into.positions.count ( ) / 3 );
+			const float corners [ 4 ] [ 2 ] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+
+			for ( int32_t c = 0; c < 4; c++ ) {
+
+				float point [ 3 ] = { center [ 0 ], center [ 1 ], center [ 2 ] };
+				float normal [ 3 ] = { 0.0f, 0.0f, 0.0f };
+				const uint8_t bones [ 4 ] = { joint, 0, 0, 0 };
+				const float held [ 4 ] = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+				point [ axis ] += facing * half;
+				point [ across ] += corners [ c ] [ 0 ] * half;
+				point [ up ] += corners [ c ] [ 1 ] * half;
+				normal [ axis ] = facing;
+				into.positions.add ( point, 3 );
+				into.normals.add ( normal, 3 );
+				into.joints.add ( bones, 4 );
+				into.weights.add ( held, 4 );
+
+			}
+
+			const uint16_t order [ 6 ] = { 0, 1, 2, 0, 2, 3 };
+
+			for ( uint16_t corner : order )
+				into.indices.push ( static_cast < uint16_t > ( base + corner ) );
+
+		}
+
+	}
+
+}
+
+void tests::figure_turn ( float x, float y, float z, float angle, float* out ) {
+
+	float sine = stock::sin ( angle * 0.5f );
+
+	out [ 0 ] = x * sine;
+	out [ 1 ] = y * sine;
+	out [ 2 ] = z * sine;
+	out [ 3 ] = stock::cos ( angle * 0.5f );
+
+}
+
+void tests::figure_clip ( figure_gltf& made, figure_body& body, const char* name, float length, float forward, float side, float swing, stock::writer& animations ) {
+
+	int32_t keys = static_cast < int32_t > ( length * FIGURE_KEYS_A_SECOND + 0.5f ) + 1;
+	const int32_t limbs [ 6 ] = { FIGURE_THIGH_L, FIGURE_THIGH_R, FIGURE_SHIN_L, FIGURE_SHIN_R, FIGURE_ARM_L, FIGURE_ARM_R };
+	stock::list < float > times;
+	stock::list < float > moves;
+	stock::list < float > turns [ 6 ];
+	bool sideways = side != 0.0f;
+
+	for ( int32_t k = 0; k < keys; k++ ) {
+
+		float time = stock::min ( static_cast < float > ( k ) / static_cast < float > ( FIGURE_KEYS_A_SECOND ), length );
+		float phase = time / length;
+		float wave = stock::sin ( stock::pi_float * 2.0f * phase );
+		float bend = ( 1.0f - stock::cos ( stock::pi_float * 2.0f * phase ) ) * 0.5f;
+		float angles [ 6 ] = { swing * wave, -swing * wave, -swing * bend, -swing * ( 1.0f - bend ), -0.75f * swing * wave, 0.75f * swing * wave };
+
+		times.push ( time );
+		moves.push ( side * time );
+		moves.push ( FIGURE_HIP_HEIGHT + 0.02f * stock::cos ( stock::pi_float * 4.0f * phase ) );
+		moves.push ( forward * time );
+
+		for ( int32_t l = 0; l < 6; l++ ) {
+
+			float value [ 4 ] = { };
+
+			figure_turn ( sideways && l < 2 ? 0.0f : 1.0f, 0.0f, sideways && l < 2 ? 1.0f : 0.0f, angles [ l ], value );
+			turns [ l ].add ( value, 4 );
+
+		}
+
+	}
+
+	int32_t timed = figure_accessor ( made, times.data ( ), times.count ( ) * 4, FIGURE_FLOAT, keys, "SCALAR" );
+	int32_t moved = figure_accessor ( made, moves.data ( ), moves.count ( ) * 4, FIGURE_FLOAT, keys, "VEC3" );
+
+	animations.add ( "{ \"name\": \"" ).add ( name ).add ( "\", \"samplers\": [ { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( moved ).add ( " }" );
+
+	for ( int32_t l = 0; l < 6; l++ ) {
+
+		int32_t turned = figure_accessor ( made, turns [ l ].data ( ), turns [ l ].count ( ) * 4, FIGURE_FLOAT, keys, "VEC4" );
+
+		animations.add ( ", { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( turned ).add ( " }" );
+
+	}
+
+	animations.add ( " ], \"channels\": [ { \"sampler\": 0, \"target\": { \"node\": " ).number ( FIGURE_HIPS ).add ( ", \"path\": \"translation\" } }" );
+
+	for ( int32_t l = 0; l < 6; l++ )
+		animations.add ( ", { \"sampler\": " ).number ( l + 1 ).add ( ", \"target\": { \"node\": " ).number ( limbs [ l ] ).add ( ", \"path\": \"rotation\" } }" );
+
+	animations.add ( " ] }" );
+
+}
+
+void tests::figure_pose_clip ( figure_gltf& made, const char* name, const int32_t* joints, const float* turns, int32_t count, stock::writer& animations ) {
+
+	const float times [ 2 ] = { 0.0f, 1.0f };
+	int32_t timed = figure_accessor ( made, times, 8, FIGURE_FLOAT, 2, "SCALAR" );
+
+	animations.add ( "{ \"name\": \"" ).add ( name ).add ( "\", \"samplers\": [ " );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+
+		float both [ 8 ] = { };
+
+		stock::bytes_copy ( both, turns + i * 4, 16 );
+		stock::bytes_copy ( both + 4, turns + i * 4, 16 );
+
+		int32_t turned = figure_accessor ( made, both, 32, FIGURE_FLOAT, 2, "VEC4" );
+
+		animations.add ( i > 0 ? ", " : "" ).add ( "{ \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( turned ).add ( " }" );
+
+	}
+
+	animations.add ( " ], \"channels\": [ " );
+
+	for ( int32_t i = 0; i < count; i++ )
+		animations.add ( i > 0 ? ", " : "" ).add ( "{ \"sampler\": " ).number ( i ).add ( ", \"target\": { \"node\": " ).number ( joints [ i ] ).add ( ", \"path\": \"rotation\" } }" );
+
+	animations.add ( " ] }" );
+
+}
+
+void tests::figure_falling_clip ( figure_gltf& made, stock::writer& animations ) {
+
+	const float times [ 2 ] = { 0.0f, 1.0f };
+	const float moves [ 6 ] = { 0.0f, FIGURE_HIP_HEIGHT, 0.0f, 0.0f, 0.25f, -0.6f };
+	float turns [ 8 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	figure_turn ( 1.0f, 0.0f, 0.0f, -1.5f, turns + 4 );
+
+	int32_t timed = figure_accessor ( made, times, 8, FIGURE_FLOAT, 2, "SCALAR" );
+	int32_t moved = figure_accessor ( made, moves, 24, FIGURE_FLOAT, 2, "VEC3" );
+	int32_t turned = figure_accessor ( made, turns, 32, FIGURE_FLOAT, 2, "VEC4" );
+
+	animations.add ( "{ \"name\": \"Die\", \"samplers\": [ { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( moved ).add ( " }, { \"input\": " ).number ( timed ).add ( ", \"output\": " ).number ( turned ).add ( " } ], " );
+	animations.add ( "\"channels\": [ { \"sampler\": 0, \"target\": { \"node\": " ).number ( FIGURE_HIPS ).add ( ", \"path\": \"translation\" } }, { \"sampler\": 1, \"target\": { \"node\": " ).number ( FIGURE_HIPS ).add ( ", \"path\": \"rotation\" } } ] }" );
+
+}
+
+void tests::figure_humanoid ( stock::list < uint8_t >& file ) {
+
+	figure_body body;
+	figure_gltf made;
+	stock::list < float > binds;
+
+	figure_joints ( body );
+
+	for ( int32_t j = 0; j < FIGURE_JOINTS; j++ ) {
+
+		float center [ 3 ] = { body.worlds [ j ] [ 0 ], body.worlds [ j ] [ 1 ], body.worlds [ j ] [ 2 ] };
+		bool small = body.names [ j ].find ( "Eye" ) >= 0 || body.names [ j ].find ( " 1 " ) >= 0 || body.names [ j ].find ( " 2 " ) >= 0 || body.names [ j ].find ( " 3 " ) >= 0;
+
+		for ( int32_t c = 0; c < FIGURE_JOINTS; c++ ) {
+
+			if ( body.parents [ c ] != j )
+				continue;
+
+			for ( int32_t a = 0; a < 3; a++ )
+				center [ a ] += body.offsets [ c ] [ a ] * 0.5f;
+
+			break;
+
+		}
+
+		figure_box ( center, small ? 0.012f : 0.04f, static_cast < uint8_t > ( j ), body );
+
+		const float inverse [ 16 ] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -body.worlds [ j ] [ 0 ], -body.worlds [ j ] [ 1 ], -body.worlds [ j ] [ 2 ], 1.0f };
+
+		binds.add ( inverse, 16 );
+
+	}
+
+	int32_t count = body.positions.count ( ) / 3;
+	int32_t moved = figure_accessor ( made, body.positions.data ( ), body.positions.count ( ) * 4, FIGURE_FLOAT, count, "VEC3" );
+	int32_t facing = figure_accessor ( made, body.normals.data ( ), body.normals.count ( ) * 4, FIGURE_FLOAT, count, "VEC3" );
+	int32_t picked = figure_accessor ( made, body.joints.data ( ), body.joints.count ( ), FIGURE_UNSIGNED_BYTE, count, "VEC4" );
+	int32_t held = figure_accessor ( made, body.weights.data ( ), body.weights.count ( ) * 4, FIGURE_FLOAT, count, "VEC4" );
+	int32_t listed = figure_accessor ( made, body.indices.data ( ), body.indices.count ( ) * 2, FIGURE_UNSIGNED_SHORT, body.indices.count ( ), "SCALAR" );
+	int32_t bound = figure_accessor ( made, binds.data ( ), binds.count ( ) * 4, FIGURE_FLOAT, FIGURE_JOINTS, "MAT4" );
+	stock::writer animations;
+	float aims [ 16 ] = { };
+	const int32_t aimed [ 4 ] = { FIGURE_SPINE, FIGURE_CHEST, FIGURE_ARM_L, FIGURE_ARM_R };
+
+	figure_clip ( made, body, "Idle", 2.0f, 0.0f, 0.0f, 0.02f, animations );
+	animations.add ( ", " );
+	figure_clip ( made, body, "Walk", FIGURE_WALK_LENGTH, FIGURE_WALK_SPEED, 0.0f, 0.4f, animations );
+	animations.add ( ", " );
+	figure_clip ( made, body, "Run", FIGURE_RUN_LENGTH, FIGURE_RUN_SPEED, 0.0f, 0.65f, animations );
+	animations.add ( ", " );
+	figure_clip ( made, body, "Strafe Left", 1.0f, 0.0f, -1.0f, 0.3f, animations );
+	animations.add ( ", " );
+	figure_clip ( made, body, "Strafe Right", 1.0f, 0.0f, 1.0f, 0.3f, animations );
+	animations.add ( ", " );
+	figure_clip ( made, body, "Back", 1.0f, -FIGURE_WALK_SPEED, 0.0f, 0.4f, animations );
+	animations.add ( ", " );
+	figure_turn ( 0.0f, 1.0f, 0.0f, 0.4f, aims );
+	figure_turn ( 0.0f, 1.0f, 0.0f, 0.4f, aims + 4 );
+	figure_turn ( 0.0f, 0.0f, 1.0f, 0.6f, aims + 8 );
+	figure_turn ( 0.0f, 0.0f, 1.0f, -0.6f, aims + 12 );
+	figure_pose_clip ( made, "Aim", aimed, aims, 4, animations );
+	animations.add ( ", " );
+	figure_falling_clip ( made, animations );
+
+	stock::writer rest;
+
+	rest.add ( "\"materials\": [ { \"pbrMetallicRoughness\": { \"baseColorFactor\": [ 0.8, 0.7, 0.6, 1 ], \"metallicFactor\": 0 } } ], " );
+	rest.add ( "\"meshes\": [ { \"primitives\": [ { \"attributes\": { \"POSITION\": " ).number ( moved ).add ( ", \"NORMAL\": " ).number ( facing ).add ( ", \"JOINTS_0\": " ).number ( picked ).add ( ", \"WEIGHTS_0\": " ).number ( held );
+	rest.add ( " }, \"indices\": " ).number ( listed ).add ( ", \"material\": 0 } ] } ], \"nodes\": [ " );
+
+	for ( int32_t j = 0; j < FIGURE_JOINTS; j++ ) {
+
+		bool first = true;
+
+		rest.add ( j > 0 ? ", " : "" ).add ( "{ \"name\": \"" ).add ( body.names [ j ] ).add ( "\", \"translation\": [ " );
+		rest.real ( body.offsets [ j ] [ 0 ] ).add ( ", " ).real ( body.offsets [ j ] [ 1 ] ).add ( ", " ).real ( body.offsets [ j ] [ 2 ] ).add ( " ]" );
+
+		for ( int32_t c = 0; c < FIGURE_JOINTS; c++ ) {
+
+			if ( body.parents [ c ] != j )
+				continue;
+
+			rest.add ( first ? ", \"children\": [ " : ", " ).number ( c );
+			first = false;
+
+		}
+
+		rest.add ( first ? " }" : " ] }" );
+
+	}
+
+	rest.add ( ", { \"name\": \"Body\", \"mesh\": 0, \"skin\": 0 } ], \"scenes\": [ { \"nodes\": [ 0, " ).number ( FIGURE_JOINTS ).add ( " ] } ], " );
+	rest.add ( "\"skins\": [ { \"name\": \"Body\", \"joints\": [ " );
+
+	for ( int32_t j = 0; j < FIGURE_JOINTS; j++ )
+		rest.add ( j > 0 ? ", " : "" ).number ( j );
+
+	rest.add ( " ], \"inverseBindMatrices\": " ).number ( bound ).add ( " } ], \"animations\": [ " ).add ( animations.get ( ) ).add ( " ]" );
 	figure_finish ( made, rest.get ( ), file );
 
 }

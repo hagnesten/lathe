@@ -37,14 +37,29 @@
     <Filter Include="src\animation\skeletal">
       <UniqueIdentifier>{0093206B-FC1F-874E-030E-8714F4B82B81}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\animators">
+      <UniqueIdentifier>{2D440D3E-3188-7A1A-C9F7-4B456B3BCC45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skeletal\machines">
+      <UniqueIdentifier>{EDA89CEE-28F4-BF71-2DD7-3D4D3458889C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\packing">
       <UniqueIdentifier>{406FF190-DDC7-C1E9-6A80-AE582B70B4DB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skeletal\poses">
+      <UniqueIdentifier>{A951A91E-DB72-1C5A-9557-E250214CD3FB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\animation\skeletal\sampling">
       <UniqueIdentifier>{82D69290-588C-2C93-D1B3-5D8F9C686A82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\shelf">
+      <UniqueIdentifier>{0AAB2FD1-36B9-64C2-3C1A-B0D7BF5B7647}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\skeletons">
       <UniqueIdentifier>{E16E5A64-B92E-ADEF-9FCD-0570227BFE04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\animation\skeletal\spaces">
+      <UniqueIdentifier>{F6927442-EF2E-C91B-D392-EAAC722D1C36}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\animation\skins">
       <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
@@ -1234,6 +1249,9 @@
     <Filter Include="src\play\bodies">
       <UniqueIdentifier>{4669E987-1394-7D5D-0E2B-3A779BEA507A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\characters">
+      <UniqueIdentifier>{A44A5C61-BC78-D60C-2B81-A6501BA229C3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
@@ -1695,6 +1713,9 @@
     </Filter>
     <Filter Include="src\tests\actions_tests">
       <UniqueIdentifier>{2E542898-ABEB-8AF6-0D01-C9C8D60D20B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\animator_tests">
+      <UniqueIdentifier>{712CFC36-F3E2-C939-E37E-498DC340A043}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\apng_tests">
       <UniqueIdentifier>{53794204-3C5B-A5E7-9586-FA0FE79D1391}</UniqueIdentifier>
@@ -2562,14 +2583,29 @@
     <ClCompile Include="src\animation\rigs\rigs.cpp">
       <Filter>src\animation\rigs</Filter>
     </ClCompile>
+    <ClCompile Include="src\animation\skeletal\animators\animators.cpp">
+      <Filter>src\animation\skeletal\animators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\machines\machines.cpp">
+      <Filter>src\animation\skeletal\machines</Filter>
+    </ClCompile>
     <ClCompile Include="src\animation\skeletal\packing\packing.cpp">
       <Filter>src\animation\skeletal\packing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\poses\poses.cpp">
+      <Filter>src\animation\skeletal\poses</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp">
       <Filter>src\animation\skeletal\sampling</Filter>
     </ClCompile>
+    <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp">
+      <Filter>src\animation\skeletal\shelf</Filter>
+    </ClCompile>
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp">
       <Filter>src\animation\skeletal\skeletons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp">
+      <Filter>src\animation\skeletal\spaces</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skins\skins.cpp">
       <Filter>src\animation\skins</Filter>
@@ -3492,6 +3528,9 @@
     <ClCompile Include="src\play\bodies\bodies.cpp">
       <Filter>src\play\bodies</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\characters\characters.cpp">
+      <Filter>src\play\characters</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
@@ -3845,6 +3884,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp">
       <Filter>src\tests\actions_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\animator_tests\animator_tests.cpp">
+      <Filter>src\tests\animator_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\apng_tests\apng_tests.cpp">
       <Filter>src\tests\apng_tests</Filter>
@@ -4694,14 +4736,29 @@
     <ClInclude Include="src\animation\rigs\rigs.h">
       <Filter>src\animation\rigs</Filter>
     </ClInclude>
+    <ClInclude Include="src\animation\skeletal\animators\animators.h">
+      <Filter>src\animation\skeletal\animators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\machines\machines.h">
+      <Filter>src\animation\skeletal\machines</Filter>
+    </ClInclude>
     <ClInclude Include="src\animation\skeletal\packing\packing.h">
       <Filter>src\animation\skeletal\packing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\poses\poses.h">
+      <Filter>src\animation\skeletal\poses</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\sampling\sampling.h">
       <Filter>src\animation\skeletal\sampling</Filter>
     </ClInclude>
+    <ClInclude Include="src\animation\skeletal\shelf\shelf.h">
+      <Filter>src\animation\skeletal\shelf</Filter>
+    </ClInclude>
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h">
       <Filter>src\animation\skeletal\skeletons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\spaces\spaces.h">
+      <Filter>src\animation\skeletal\spaces</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skins\skins.h">
       <Filter>src\animation\skins</Filter>
@@ -5702,6 +5759,9 @@
     <ClInclude Include="src\play\bodies\bodies.h">
       <Filter>src\play\bodies</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\characters\characters.h">
+      <Filter>src\play\characters</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
     </ClInclude>
@@ -6094,6 +6154,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\actions_tests\actions_tests.h">
       <Filter>src\tests\actions_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\animator_tests\animator_tests.h">
+      <Filter>src\tests\animator_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\apng_tests\apng_tests.h">
       <Filter>src\tests\apng_tests</Filter>

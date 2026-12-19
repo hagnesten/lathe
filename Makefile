@@ -40,9 +40,14 @@ SOURCES = \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
+	src/animation/skeletal/animators/animators.cpp \
+	src/animation/skeletal/machines/machines.cpp \
 	src/animation/skeletal/packing/packing.cpp \
+	src/animation/skeletal/poses/poses.cpp \
 	src/animation/skeletal/sampling/sampling.cpp \
+	src/animation/skeletal/shelf/shelf.cpp \
 	src/animation/skeletal/skeletons/skeletons.cpp \
+	src/animation/skeletal/spaces/spaces.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
@@ -376,6 +381,7 @@ SOURCES = \
 	src/physics/geometry/shapes/shapes.cpp \
 	src/play/animating/animating.cpp \
 	src/play/bodies/bodies.cpp \
+	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/navigating/navigating.cpp \
@@ -494,6 +500,7 @@ SOURCES = \
 	src/stock/strings/utf/utf.cpp \
 	src/stock/strings/writer/writer.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
+	src/tests/animator_tests/animator_tests.cpp \
 	src/tests/apng_tests/apng_tests.cpp \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
@@ -778,9 +785,14 @@ HEADERS = \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
+	src/animation/skeletal/animators/animators.h \
+	src/animation/skeletal/machines/machines.h \
 	src/animation/skeletal/packing/packing.h \
+	src/animation/skeletal/poses/poses.h \
 	src/animation/skeletal/sampling/sampling.h \
+	src/animation/skeletal/shelf/shelf.h \
 	src/animation/skeletal/skeletons/skeletons.h \
+	src/animation/skeletal/spaces/spaces.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
@@ -1128,6 +1140,7 @@ HEADERS = \
 	src/physics/geometry/shapes/shapes.h \
 	src/play/animating/animating.h \
 	src/play/bodies/bodies.h \
+	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
 	src/play/hearing/hearing.h \
 	src/play/navigating/navigating.h \
@@ -1259,6 +1272,7 @@ HEADERS = \
 	src/stock/strings/writer/writer.h \
 	src/stock/threading/atomic/atomic.h \
 	src/tests/actions_tests/actions_tests.h \
+	src/tests/animator_tests/animator_tests.h \
 	src/tests/apng_tests/apng_tests.h \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \

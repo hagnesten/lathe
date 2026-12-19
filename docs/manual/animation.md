@@ -297,3 +297,113 @@ Clips are packed for playing. Each channel is packed on its own, within a stated
 3. Each kept value is stored as a 16-bit step of the channel's range when that step is under an eighth of the error, and as a 32-bit float otherwise. A rotation's four parts are always stored as 16-bit steps between -1 and 1 and made unit length again when read.
 
 Packed rotations blend between keys by normalized linear interpolation, which is far cheaper than spherical interpolation; the packing measures every choice against the clip's true curve, so the result stays within the error. A two second clip of 60 joints moving every channel at 30 keys a second packs from 251,760 bytes to 95,894, sampled 4,000 times and at every key within 0.25 mm and 0.0006 radians.
+
+## 3D animators
+
+A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`. On every fixed tick the built-in system `lathe_animate`, after the 2D animators, takes the 3D animators in stable-id order, poses each from its clips and writes the pose into its `skeleton_3d`; the drawer bends the model to that pose. Poses, times, fades and the state of each machine are plain bytes in the scene, so characters save, undo, rewind and replay with everything else, and the same inputs give the same bits on Windows and Linux, in debug and release builds.
+
+| `skeleton_3d` | Meaning |
+| --- | --- |
+| `pose` | the pose, 40 bytes a joint and 4 a morph weight ([above](#3d-clips)); written by the animator |
+| `joints`, `weights` | how many joints and morph weights the pose holds |
+| `moved` | the root motion of the last tick, in the model's space |
+
+| `animator_3d` | Default | Meaning |
+| --- | --- | --- |
+| `machine` | empty | a state machine file in the game's folder, below; empty plays `clip` |
+| `clip` | empty | without a machine, the clip playing; empty plays the model's first |
+| `next` | empty | without a machine, a clip to fade into |
+| `time`, `next_time` | 0 | seconds into `clip` and `next` |
+| `speed` | 1 | clip seconds a second, for the whole animator |
+| `fade`, `faded` | 0.25, 0 | seconds a fade into `next` takes, and how far it has gone |
+| `loop` | on | without a machine, whether `clip` wraps or holds at its ends |
+| `playing` | on | off keeps every time where it is; the pose is still written |
+| `root_motion` | off | takes the root's travel out of the pose and moves the entity by it |
+| `keys`, `values` | none | up to 16 parameters for the machine, each a name's key and its value |
+| `state` | empty | the machine's state, written by the animator |
+
+Without a machine the animator plays `clip` like the 2D one: game code fades by setting `next`, and `next_time` and `faded` to 0; when the fade is done `next` becomes `clip`. Clips are found by name in the model's file and packed when it is first loaded.
+
+Game code sets a machine's parameters by name, through the SDK:
+
+```
+struct [[lathe::component]] runner {
+
+	float top_speed = 4.0f;
+
+};
+
+[[lathe::system ( tick )]]
+void runners_move ( lathe::query < lathe::animator_3d&, const runner& > runners, const lathe::input& keys );
+
+void game::runners_move ( lathe::query < lathe::animator_3d&, const runner& > runners, const lathe::input& keys ) {
+
+	for ( auto [ animator, one ] : runners ) {
+
+		animator.set ( "speed", keys.move.y * one.top_speed );
+
+		if ( keys.buttons & 1u )
+			animator.fire ( "jump" );
+
+	}
+
+}
+```
+
+## State machines
+
+A state machine is a JSON file in the game's folder, such as `hero.machine`, named by `animator_3d.machine` and shared by every character that names it. It holds parameters, layers of states and transitions, and events:
+
+```
+{
+	"parameters": [ { "name": "speed", "value": 0 }, { "name": "jump", "kind": "trigger" } ],
+	"root": "Hips",
+	"layers": [ {
+		"name": "Base",
+		"start": "Idle",
+		"states": [
+			{ "name": "Idle", "clip": "Idle" },
+			{ "name": "Move", "x": "speed", "points": [ { "clip": "Walk", "x": 1.4 }, { "clip": "Run", "x": 4 } ] },
+			{ "name": "Jump", "clip": "Jump", "loop": false }
+		],
+		"transitions": [
+			{ "from": "Idle", "to": "Move", "when": [ { "parameter": "speed", "test": "above", "value": 0.1 } ], "blend": 0.25 },
+			{ "from": "any", "to": "Jump", "when": [ { "parameter": "jump", "test": "set" } ], "blend": 0.1 },
+			{ "from": "Jump", "to": "Idle", "exit": 0.9, "blend": 0.2 }
+		]
+	} ],
+	"events": [ { "clip": "Walk", "time": 0.5, "name": "step" } ]
+}
+```
+
+| Part | Meaning |
+| --- | --- |
+| Parameter | a `name`, a `kind` (`number`, the default, or `trigger`) and a starting `value`; 16 at most |
+| `root` | the joint whose travel is root motion; without it, the model's topmost skinned joint, or the joint below it when it is the only one and the clips never move the joint above |
+| Layer | a `name`, a `start` state, `states` and `transitions`; layers after the first also take a `mask`, `additive`, `weight` and `weight_parameter` (below); 8 at most |
+| State | a `name` and a `clip`, or `points` of a blend space with its parameters `x` and `y`; `speed` (1), `speed_parameter` that multiplies it, and `loop` (on); 64 a layer |
+| Transition | `from` a state or `any`, `to` a state, conditions in `when`, an `exit` time, a `blend` in seconds (0.2) and `sync` |
+| Condition | a `parameter`, a `test` (`above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` for not zero, `unset` for zero) and a `value`; 8 a transition |
+| Event | a `clip`, a `time` in seconds and a `name` |
+
+Each state keeps a phase from 0 to 1 through its clips: on every tick it moves on by the step times the animator's `speed`, the state's `speed` and its speed parameter, over the state's length, and wraps or holds at 1. At the start of a tick each layer looks through its transitions in order and takes the first that leaves its state (a transition from `any` never goes to the state it is in) whose conditions all hold and, when it has an `exit`, whose state has reached that phase. A transition with neither conditions nor an exit is never taken. Taking it uses up the triggers its conditions name, setting them back to 0, and starts a fade of `blend` seconds from the old state, which keeps playing, to the new one, which starts at phase 0, or at the old state's phase with `sync`. A transition taken during a fade fades from the state it interrupts.
+
+A machine that cannot be read, such as one naming a state, parameter or test it does not have, or with a blend below zero or a number that is not one, is refused with the reason, for example `a transition in layer Base goes from Idle to Gone, and the layer has no such state`, and its characters keep their last pose. A changed machine file starts its characters over in their start states.
+
+## Blend spaces
+
+A state with more than one point blends clips by its parameters. With only `x` the points lie on a line: between two neighbors the weights go linearly from one to the other, and past either end the end point plays alone. With `x` and `y` they lie on a plane and are weighed by gradient bands: each point's weight is the least, over every other point, of one minus how far the parameters have gone from it toward that other point, clamped to 0 to 1, and the weights are scaled to add up to one. On a point its clip plays alone; in the middle of four points around it each weighs a quarter.
+
+All the clips of a state share one phase, and the state's length is the mean of their lengths, by weight, each over its point's `speed`. So clips that start on the same foot stay in step whatever the blend: a walk of one second and a run of 0.6 seconds blended half and half both take 0.8 seconds a cycle, and both feet pass under the hips together half way through it.
+
+## Layers, masks and additive layers
+
+The first layer poses the whole character. Each later layer is blended over it by its `weight`, times its `weight_parameter` when it has one, from 0 to 1. A `mask` lists joints: the layer then moves only them and every joint below them, so an upper-body layer masked to the spine aims or reloads while the first layer's legs keep running. An `additive` layer adds each of its clips' change from the skeleton's rest pose, turns multiplied in and moves added, scaled by its weight, so an aim pose turns whatever the character is doing.
+
+## Root motion
+
+With `root_motion` on, each tick the root joint's travel through the first layer's clips, the change of its place from the time before the tick to the time after it (across the loop when the clip wrapped), weighted like the clips, is taken in the model's space, kept level, turned and sized by the entity's `rotation` and `scale`, and added to its `position`. The root is then put back over the entity's origin, keeping its height, so the pose does not run away from the entity. A one second walk that carries the hips 1.4 m forward moves its entity 2.1 m in a second and a half.
+
+## Animation events
+
+A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip.

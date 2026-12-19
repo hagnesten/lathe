@@ -1,5 +1,6 @@
 #include "program/editing/editing.h"
 #include "program/commands/commands.h"
+#include "animation/skeletal/shelf/shelf.h"
 #include "program/capture/capture.h"
 #include "program/recording/recording.h"
 #include "gui/paint/paint.h"
@@ -920,6 +921,8 @@ void program::editing_assets ( workshop::shell& made, graphics::canvas& paint, o
 
 	for ( const stock::text& one : reload ) {
 
+		animation::shelf_forget ( one.get ( ) );
+
 		if ( graphics::canvas_reload ( paint, one ) <= 0 )
 			continue;
 
@@ -1029,6 +1032,8 @@ void program::editing_paint ( workshop::shell& made, graphics::canvas& paint ) {
 
 	if ( made.at && made.at->game && !made.at->game->file.empty ( ) && paint.content_root.empty ( ) )
 		paint.content_root = workshop::browsing_root ( *made.at->game );
+
+	animation::shelf_root ( paint.content_root );
 
 	graphics::canvas_transform_push ( paint, scale );
 	gui::paint_all ( made.ui, paint );

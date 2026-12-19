@@ -822,6 +822,95 @@ namespace lathe {
 
 	}
 
+	struct skeleton_3d {
+
+		buffer < uint8_t > pose;
+		uint32_t joints = 0;
+		uint32_t weights = 0;
+		vector3 moved;
+		uint32_t spare = 0;
+
+	};
+
+	struct animator_3d {
+
+		text machine;
+		text clip;
+		text next;
+		float time = 0.0f;
+		float speed = 1.0f;
+		float next_time = 0.0f;
+		float fade = 0.25f;
+		float faded = 0.0f;
+		bool loop = true;
+		bool playing = true;
+		bool root_motion = false;
+		bool spare = false;
+		uint32_t keys [ 16 ] = { };
+		float values [ 16 ] = { };
+		buffer < uint8_t > state;
+
+		void set ( const char* name, float value ) {
+
+			uint32_t key = event_key ( name );
+
+			for ( int32_t i = 0; i < 16; i++ ) {
+
+				if ( keys [ i ] == key ) {
+
+					values [ i ] = value;
+
+					return;
+
+				}
+
+			}
+
+			for ( int32_t i = 0; i < 16; i++ ) {
+
+				if ( keys [ i ] == 0 ) {
+
+					keys [ i ] = key;
+					values [ i ] = value;
+
+					return;
+
+				}
+
+			}
+
+		}
+
+		float get ( const char* name, float fallback = 0.0f ) const {
+
+			uint32_t key = event_key ( name );
+
+			for ( int32_t i = 0; i < 16; i++ )
+				if ( keys [ i ] == key )
+					return values [ i ];
+
+			return fallback;
+
+		}
+
+		void fire ( const char* name ) {
+
+			set ( name, 1.0f );
+
+		}
+
+	};
+
+	struct animation_event_3d {
+
+		entity who;
+		uint32_t clip = 0;
+		uint32_t key = 0;
+		float time = 0.0f;
+		uint32_t spare = 0;
+
+	};
+
 	struct net_entity {
 
 		uint32_t id = 0;

@@ -367,6 +367,7 @@ void world::types_builtin ( type_registry& registry ) {
 	types_builtin_navigation ( registry );
 	types_builtin_animation ( registry );
 	types_builtin_network ( registry );
+	types_builtin_skeletal ( registry );
 
 }
 
@@ -562,6 +563,65 @@ void world::types_builtin_animation ( type_registry& registry ) {
 	heard.fields.push ( field_make ( "time", field_kind::FLOAT32, 20 ) );
 	heard.defaults.fill ( TYPES_ANIMATION_EVENT_2D_SIZE, 0 );
 	types_add ( registry, stock::move ( heard ), registry.animation_event_2d, why );
+
+}
+
+void world::types_builtin_skeletal ( type_registry& registry ) {
+
+	stock::text why;
+	type_record skeleton;
+
+	skeleton.name = stock::text ( "skeleton_3d" );
+	skeleton.clock = type_clock::TICK;
+	skeleton.size = TYPES_SKELETON_3D_SIZE;
+	skeleton.align = 8;
+	skeleton.fields.push ( field_make ( "pose", field_kind::BUFFER, 0 ) );
+	skeleton.fields.push ( field_make ( "joints", field_kind::UINT32, 8 ) );
+	skeleton.fields.push ( field_make ( "weights", field_kind::UINT32, 12 ) );
+	skeleton.fields.push ( field_make ( "moved", field_kind::RECORD, 16, 1, registry.vector3 ) );
+	skeleton.defaults.fill ( TYPES_SKELETON_3D_SIZE, 0 );
+	types_add ( registry, stock::move ( skeleton ), registry.skeleton_3d, why );
+
+	type_record animator;
+
+	animator.name = stock::text ( "animator_3d" );
+	animator.clock = type_clock::TICK;
+	animator.size = TYPES_ANIMATOR_3D_SIZE;
+	animator.align = 8;
+	animator.fields.push ( field_make ( "machine", field_kind::TEXT, 0 ) );
+	animator.fields.push ( field_make ( "clip", field_kind::TEXT, 8 ) );
+	animator.fields.push ( field_make ( "next", field_kind::TEXT, 16 ) );
+	animator.fields.push ( field_make ( "time", field_kind::FLOAT32, 24 ) );
+	animator.fields.push ( field_make ( "speed", field_kind::FLOAT32, 28 ) );
+	animator.fields.push ( field_make ( "next_time", field_kind::FLOAT32, 32 ) );
+	animator.fields.push ( field_make ( "fade", field_kind::FLOAT32, 36 ) );
+	animator.fields.push ( field_make ( "faded", field_kind::FLOAT32, 40 ) );
+	animator.fields.push ( field_make ( "loop", field_kind::BOOLEAN, 44 ) );
+	animator.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 45 ) );
+	animator.fields.push ( field_make ( "root_motion", field_kind::BOOLEAN, 46 ) );
+	animator.fields.push ( field_make ( "keys", field_kind::UINT32, 48, TYPES_ANIMATOR_3D_KEYS ) );
+	animator.fields.push ( field_make ( "values", field_kind::FLOAT32, 48 + TYPES_ANIMATOR_3D_KEYS * 4, TYPES_ANIMATOR_3D_KEYS ) );
+	animator.fields.push ( field_make ( "state", field_kind::BUFFER, TYPES_ANIMATOR_3D_STATE ) );
+	animator.defaults.fill ( TYPES_ANIMATOR_3D_SIZE, 0 );
+	types_put_float ( animator.defaults, 28, 1.0f );
+	types_put_float ( animator.defaults, 36, 0.25f );
+	animator.defaults [ 44 ] = 1;
+	animator.defaults [ 45 ] = 1;
+	types_add ( registry, stock::move ( animator ), registry.animator_3d, why );
+
+	type_record heard;
+
+	heard.name = stock::text ( "animation_event_3d" );
+	heard.role = type_role::EVENT;
+	heard.clock = type_clock::TICK;
+	heard.size = TYPES_ANIMATION_EVENT_3D_SIZE;
+	heard.align = 8;
+	heard.fields.push ( field_make ( "who", field_kind::ENTITY, 0 ) );
+	heard.fields.push ( field_make ( "clip", field_kind::UINT32, 8 ) );
+	heard.fields.push ( field_make ( "key", field_kind::UINT32, 12 ) );
+	heard.fields.push ( field_make ( "time", field_kind::FLOAT32, 16 ) );
+	heard.defaults.fill ( TYPES_ANIMATION_EVENT_3D_SIZE, 0 );
+	types_add ( registry, stock::move ( heard ), registry.animation_event_3d, why );
 
 }
 

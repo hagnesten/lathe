@@ -844,6 +844,45 @@ void code::model_builtins ( model& into ) {
 	model_builtins_navigation ( into );
 	model_builtins_animation ( into );
 	model_builtins_network ( into );
+	model_builtins_skeletal ( into );
+
+}
+
+void code::model_builtins_skeletal ( model& into ) {
+
+	const char* names [ 3 ] = { "skeleton_3d", "animator_3d", "animation_event_3d" };
+	const char* members [ 3 ] [ 14 ] = {
+		{ "pose", "joints", "weights", "moved", "", "", "", "", "", "", "", "", "", "" },
+		{ "machine", "clip", "next", "time", "speed", "next_time", "fade", "faded", "loop", "playing", "root_motion", "keys", "values", "state" },
+		{ "who", "clip", "key", "time", "", "", "", "", "", "", "", "", "", "" }
+	};
+	const char* shapes [ 3 ] = { "xuuv", "tttfffffbbbKFx", "euuf" };
+
+	for ( int32_t t = 0; t < 3; t++ ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
+		made.register_name = stock::text ( names [ t ] );
+		made.role = t == 2 ? model_role::EVENT : model_role::COMPONENT;
+		made.builtin = true;
+
+		for ( int32_t f = 0; f < 14 && members [ t ] [ f ] [ 0 ]; f++ ) {
+
+			model_field field;
+			char kind = shapes [ t ] [ f ];
+
+			field.name = stock::text ( members [ t ] [ f ] );
+			field.kind = kind == 'f' || kind == 'F' ? model_kind::FLOAT32 : kind == 'u' || kind == 'K' ? model_kind::UINT32 : kind == 'b' ? model_kind::BOOLEAN : kind == 't' ? model_kind::TEXT : kind == 'x' ? model_kind::BUFFER : kind == 'e' ? model_kind::ENTITY : model_kind::RECORD;
+			field.count = kind == 'K' || kind == 'F' ? MODEL_ANIMATOR_KEYS : 1;
+			field.record = kind == 'v' ? 1 : MODEL_NONE;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
+
+	}
 
 }
 

@@ -1,0 +1,389 @@
+#include "animation/skeletal/shelf/shelf.h"
+#include "models/loading/loading.h"
+#include "os/files/files/files.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/paths/paths.h"
+#include "stock/strings/writer/writer.h"
+
+constinit animation::shelf_hold animation::shelf_now;
+
+void animation::shelf_open ( const stock::text& root ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+
+	shelf_drop ( );
+	shelf_root_keep ( root );
+	shelf_get ( );
+
+}
+
+void animation::shelf_close ( ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+
+	shelf_drop ( );
+
+}
+
+bool animation::shelf_root_keep ( const stock::text& root ) {
+
+	if ( root.size ( ) >= SHELF_ROOT_MOST )
+		return false;
+
+	bool same = root.size ( ) == shelf_now.root_size;
+
+	for ( int32_t i = 0; same && i < root.size ( ); i++ )
+		same = shelf_now.root [ i ] == root.get ( ) [ i ];
+
+	for ( int32_t i = 0; !same && i < root.size ( ); i++ )
+		shelf_now.root [ i ] = root.get ( ) [ i ];
+
+	shelf_now.root [ root.size ( ) ] = 0;
+	shelf_now.root_size = root.size ( );
+
+	return !same;
+
+}
+
+void animation::shelf_root ( const stock::text& root ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+
+	if ( shelf_root_keep ( root ) )
+		shelf_drop ( );
+
+}
+
+void animation::shelf_drop ( ) {
+
+	if ( !shelf_now.open )
+		return;
+
+	for ( shelf_model* one : shelf_now.open->models ) {
+
+		stock::destruct ( one );
+		stock::release ( one );
+
+	}
+
+	for ( shelf_machine* one : shelf_now.open->machines ) {
+
+		stock::destruct ( one );
+		stock::release ( one );
+
+	}
+
+	stock::destruct ( shelf_now.open );
+	stock::release ( shelf_now.open );
+	shelf_now.open = nullptr;
+
+}
+
+animation::shelf& animation::shelf_get ( ) {
+
+	if ( !shelf_now.open ) {
+
+		shelf_now.open = stock::construct < shelf > ( stock::allocate ( sizeof ( shelf ), stock::memory_tag::ASSETS ) );
+		shelf_now.open->root = stock::text ( shelf_now.root, shelf_now.root_size );
+
+	}
+
+	return *shelf_now.open;
+
+}
+
+stock::text animation::shelf_full ( const char* path ) {
+
+	stock::text given = stock::text ( path ? path : "" );
+	const stock::text& root = shelf_get ( ).root;
+	bool rooted = given.find ( ":" ) >= 0 || given.starts ( "/" ) || root.empty ( );
+
+	return stock::path_normalize ( rooted ? given : stock::path_join ( root, given ) );
+
+}
+
+const animation::shelf_model* animation::shelf_model_find ( const char* path ) {
+
+	if ( !path || !path [ 0 ] )
+		return nullptr;
+
+	stock::spin_hold held ( shelf_now.guard );
+	shelf& kept = shelf_get ( );
+
+	for ( const shelf_model* one : kept.models )
+		if ( one->path == path )
+			return one;
+
+	if ( kept.models.count ( ) >= SHELF_MODELS_MOST )
+		return nullptr;
+
+	shelf_model* made = stock::construct < shelf_model > ( stock::allocate ( sizeof ( shelf_model ), stock::memory_tag::ASSETS ) );
+
+	made->path = stock::text ( path );
+	made->full = shelf_full ( path );
+	made->failed = !shelf_model_load ( *made );
+	kept.models.push ( made );
+
+	return made;
+
+}
+
+bool animation::shelf_model_load ( shelf_model& made ) {
+
+	models::model data;
+
+	if ( !models::model_load ( made.full, data, made.problem ) )
+		return false;
+
+	if ( !skeletons_make ( data, made.bones, made.problem ) )
+		return false;
+
+	const packing_limits& limits = shelf_get ( ).limits;
+
+	made.clips = data.clips;
+	made.skins = data.skins;
+	made.packed.clear ( );
+
+	for ( const models::model_clip& clip : made.clips ) {
+
+		packed_clip packed;
+
+		packing_pack ( clip, limits, packed );
+		made.packed.push ( stock::move ( packed ) );
+
+	}
+
+	made.rest_worlds.clear ( );
+
+	for ( const models::model_node& node : data.nodes )
+		made.rest_worlds.push ( node.rest_world );
+
+	shelf_sizes ( data, made );
+	made.motion_root = shelf_motion_root ( made );
+
+	return true;
+
+}
+
+int32_t animation::shelf_motion_root ( const shelf_model& made ) {
+
+	int32_t joint = made.bones.root;
+
+	for ( int32_t step = 0; joint >= 0 && step < SKELETONS_DEPTH_MOST && !shelf_moves ( made, joint ); step++ ) {
+
+		int32_t only = -1;
+		int32_t children = 0;
+
+		for ( int32_t skinned : made.bones.skinned ) {
+
+			if ( made.bones.joints [ skinned ].parent == joint ) {
+
+				only = skinned;
+				children++;
+
+			}
+
+		}
+
+		if ( children != 1 )
+			return joint;
+
+		joint = only;
+
+	}
+
+	return joint;
+
+}
+
+bool animation::shelf_moves ( const shelf_model& made, int32_t joint ) {
+
+	for ( const models::model_clip& clip : made.clips )
+		for ( const models::model_channel& channel : clip.channels )
+			if ( channel.node == joint && channel.path == MODEL_MOVE )
+				return true;
+
+	return false;
+
+}
+
+void animation::shelf_sizes ( const models::model& from, shelf_model& made ) {
+
+	made.sizes.clear ( );
+
+	for ( int32_t joint : made.bones.skinned ) {
+
+		shelf_bone one;
+
+		one.joint = joint;
+
+		for ( int32_t i = 0; one.child < 0 && i < made.bones.joints.count ( ); i++ )
+			if ( made.bones.joints [ i ].parent == joint )
+				one.child = i;
+
+		made.sizes.push ( one );
+
+	}
+
+	for ( int32_t v = 0; v < from.binds.count ( ); v++ ) {
+
+		const models::model_bind& bind = from.binds [ v ];
+
+		if ( bind.skin < 0 || bind.skin >= from.skins.count ( ) )
+			continue;
+
+		const models::model_skin& skin = from.skins [ bind.skin ];
+
+		for ( int32_t k = 0; k < MODEL_INFLUENCES; k++ ) {
+
+			if ( bind.weights [ k ] < SHELF_LEAN || bind.joints [ k ] < 0 || bind.joints [ k ] >= skin.joints.count ( ) )
+				continue;
+
+			int32_t joint = skin.joints [ bind.joints [ k ] ];
+			stock::matrix4 inverse = bind.joints [ k ] < skin.inverse_binds.count ( ) ? skin.inverse_binds [ bind.joints [ k ] ] : stock::matrix4 ( );
+			stock::vector3 local = stock::transform_point ( inverse, { bind.position [ 0 ], bind.position [ 1 ], bind.position [ 2 ] } );
+
+			for ( shelf_bone& one : made.sizes ) {
+
+				if ( one.joint != joint )
+					continue;
+
+				one.low = one.points == 0 ? local : stock::min ( one.low, local );
+				one.high = one.points == 0 ? local : stock::max ( one.high, local );
+				one.points++;
+
+			}
+
+		}
+
+	}
+
+}
+
+const animation::shelf_machine* animation::shelf_machine_find ( const char* path ) {
+
+	if ( !path || !path [ 0 ] )
+		return nullptr;
+
+	stock::spin_hold held ( shelf_now.guard );
+	shelf& kept = shelf_get ( );
+
+	for ( const shelf_machine* one : kept.machines )
+		if ( one->path == path )
+			return one;
+
+	if ( kept.machines.count ( ) >= SHELF_MACHINES_MOST )
+		return nullptr;
+
+	shelf_machine* made = stock::construct < shelf_machine > ( stock::allocate ( sizeof ( shelf_machine ), stock::memory_tag::ASSETS ) );
+	stock::list < uint8_t > bytes;
+
+	made->path = stock::text ( path );
+	made->full = shelf_full ( path );
+
+	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
+
+		made->failed = true;
+		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( made->full ).get ( ) );
+
+	} else {
+
+		made->failed = !machines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made->made, made->problem );
+
+	}
+
+	kept.machines.push ( made );
+
+	return made;
+
+}
+
+bool animation::shelf_machine_save ( const char* path, const machine& made, stock::text& why ) {
+
+	stock::text written;
+	stock::text full = shelf_full ( path );
+
+	machines_write ( made, written );
+
+	if ( os::file_replace ( full, reinterpret_cast < const uint8_t* > ( written.get ( ) ), written.size ( ) ) != os::file_error::NONE ) {
+
+		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( full ).get ( ) );
+
+		return false;
+
+	}
+
+	shelf_forget ( path );
+
+	return true;
+
+}
+
+void animation::shelf_forget ( const char* path ) {
+
+	stock::spin_hold held ( shelf_now.guard );
+
+	if ( !shelf_now.open )
+		return;
+
+	shelf& kept = shelf_get ( );
+	stock::text full = shelf_full ( path );
+	int32_t at = 0;
+
+	for ( int32_t i = 0; i < kept.models.count ( ); i++ ) {
+
+		if ( kept.models [ i ]->full == full || kept.models [ i ]->path == path ) {
+
+			stock::destruct ( kept.models [ i ] );
+			stock::release ( kept.models [ i ] );
+
+			continue;
+
+		}
+
+		kept.models [ at++ ] = kept.models [ i ];
+
+	}
+
+	kept.models.cut ( at );
+	at = 0;
+
+	for ( int32_t i = 0; i < kept.machines.count ( ); i++ ) {
+
+		if ( kept.machines [ i ]->full == full || kept.machines [ i ]->path == path ) {
+
+			stock::destruct ( kept.machines [ i ] );
+			stock::release ( kept.machines [ i ] );
+
+			continue;
+
+		}
+
+		kept.machines [ at++ ] = kept.machines [ i ];
+
+	}
+
+	kept.machines.cut ( at );
+
+}
+
+int32_t animation::shelf_clip_find ( const shelf_model& in, const char* name ) {
+
+	for ( int32_t i = 0; name && i < in.clips.count ( ); i++ )
+		if ( in.clips [ i ].name == name )
+			return i;
+
+	return -1;
+
+}
+
+int32_t animation::shelf_track_find ( const packed_clip& in, int32_t node, int32_t path ) {
+
+	for ( int32_t i = 0; i < in.tracks.count ( ); i++ )
+		if ( in.tracks [ i ].node == node && in.tracks [ i ].path == path && in.tracks [ i ].keys > 0 )
+			return i;
+
+	return -1;
+
+}

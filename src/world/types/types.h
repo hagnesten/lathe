@@ -81,6 +81,11 @@
 #define TYPES_CLIP_2D_SIZE 32
 #define TYPES_ANIMATOR_2D_SIZE 40
 #define TYPES_ANIMATION_EVENT_2D_SIZE 24
+#define TYPES_SKELETON_3D_SIZE 32
+#define TYPES_ANIMATOR_3D_SIZE 184
+#define TYPES_ANIMATOR_3D_KEYS 16
+#define TYPES_ANIMATOR_3D_STATE 176
+#define TYPES_ANIMATION_EVENT_3D_SIZE 24
 #define TYPES_NET_ENTITY_SIZE 16
 #define TYPES_NET_INPUT_SIZE 24
 #define TYPES_NETWORK_SIZE 32
@@ -243,6 +248,9 @@ namespace world {
 		int32_t net_input = TYPES_NONE;
 		int32_t network = TYPES_NONE;
 		int32_t net_peer = TYPES_NONE;
+		int32_t skeleton_3d = TYPES_NONE;
+		int32_t animator_3d = TYPES_NONE;
+		int32_t animation_event_3d = TYPES_NONE;
 
 	};
 
@@ -281,6 +289,8 @@ namespace world {
 	void types_builtin_navigation ( type_registry& registry );
 
 	void types_builtin_animation ( type_registry& registry );
+
+	void types_builtin_skeletal ( type_registry& registry );
 
 	void types_builtin_network ( type_registry& registry );
 

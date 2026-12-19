@@ -10,6 +10,7 @@
 #define MODEL_SKIN_BONES 8
 #define MODEL_GRADIENT 6
 #define MODEL_GRADIENT_KEYS 8
+#define MODEL_ANIMATOR_KEYS 16
 
 namespace code {
 
@@ -156,6 +157,8 @@ namespace code {
 	void model_builtins_animation ( model& into );
 
 	void model_builtins_network ( model& into );
+
+	void model_builtins_skeletal ( model& into );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 

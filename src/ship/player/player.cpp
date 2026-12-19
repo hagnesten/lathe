@@ -1,4 +1,5 @@
 #include "ship/player/player.h"
+#include "animation/skeletal/shelf/shelf.h"
 #include "world/snapshots/snapshots.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
@@ -134,6 +135,7 @@ uint64_t ship::player_hash ( const player_state& state ) {
 void ship::player_draw ( player_state& state, graphics::canvas& paint, float width, float height, double time ) {
 
 	paint.content_root = state.folder;
+	animation::shelf_root ( state.folder );
 
 	if ( state.play.in )
 		play::play_draw ( *state.play.in, state.play.plan, state.play.host, state.screen, paint, 0.0f, 0.0f, width, height, time, &state.play.smooth );

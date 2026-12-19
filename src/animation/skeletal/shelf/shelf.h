@@ -1,0 +1,110 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/threading/atomic/atomic.h"
+#include "stock/math/vectors/vectors.h"
+#include "models/model/model.h"
+#include "animation/skeletal/skeletons/skeletons.h"
+#include "animation/skeletal/packing/packing.h"
+#include "animation/skeletal/machines/machines.h"
+
+#define SHELF_MODELS_MOST 256
+#define SHELF_MACHINES_MOST 256
+#define SHELF_LEAN 0.5f
+#define SHELF_ROOT_MOST 2048
+
+namespace animation {
+
+	struct shelf_bone {
+
+		int32_t joint = -1;
+		int32_t child = -1;
+		stock::vector3 low;
+		stock::vector3 high;
+		int32_t points = 0;
+
+	};
+
+	struct shelf_model {
+
+		stock::text path;
+		stock::text full;
+		bool failed = false;
+		stock::text problem;
+		skeleton bones;
+		stock::list < models::model_clip > clips;
+		stock::list < packed_clip > packed;
+		stock::list < models::model_skin > skins;
+		stock::list < shelf_bone > sizes;
+		stock::list < stock::matrix4 > rest_worlds;
+		int32_t motion_root = -1;
+
+	};
+
+	struct shelf_machine {
+
+		stock::text path;
+		stock::text full;
+		bool failed = false;
+		stock::text problem;
+		machine made;
+
+	};
+
+	struct shelf {
+
+		stock::text root;
+		packing_limits limits;
+		stock::list < shelf_model* > models;
+		stock::list < shelf_machine* > machines;
+
+	};
+
+	struct shelf_hold {
+
+		shelf* open = nullptr;
+		stock::spin guard;
+		char root [ SHELF_ROOT_MOST ] = { };
+		int32_t root_size = 0;
+
+	};
+
+	extern shelf_hold shelf_now;
+
+	void shelf_open ( const stock::text& root );
+
+	void shelf_close ( );
+
+	void shelf_drop ( );
+
+	bool shelf_root_keep ( const stock::text& root );
+
+	void shelf_root ( const stock::text& root );
+
+	shelf& shelf_get ( );
+
+	stock::text shelf_full ( const char* path );
+
+	const shelf_model* shelf_model_find ( const char* path );
+
+	bool shelf_model_load ( shelf_model& made );
+
+	void shelf_sizes ( const models::model& from, shelf_model& made );
+
+	int32_t shelf_motion_root ( const shelf_model& made );
+
+	bool shelf_moves ( const shelf_model& made, int32_t joint );
+
+	const shelf_machine* shelf_machine_find ( const char* path );
+
+	bool shelf_machine_save ( const char* path, const machine& made, stock::text& why );
+
+	void shelf_forget ( const char* path );
+
+	int32_t shelf_clip_find ( const shelf_model& in, const char* name );
+
+	int32_t shelf_track_find ( const packed_clip& in, int32_t node, int32_t path );
+
+}

@@ -1,0 +1,123 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "stock/math/vectors/vectors.h"
+#include "animation/skeletal/skeletons/skeletons.h"
+#include "animation/skeletal/machines/machines.h"
+#include "animation/skeletal/shelf/shelf.h"
+
+#define ANIMATORS_KEYS 16
+#define ANIMATORS_HEAD_BYTES 16
+#define ANIMATORS_LAYER_BYTES 32
+#define ANIMATORS_HEARD_MOST 64
+#define ANIMATORS_SHORTEST 0.0001f
+
+namespace animation {
+
+	struct animator_layer {
+
+		int32_t state = 0;
+		float phase = 0.0f;
+		int32_t previous = MACHINES_NONE;
+		float previous_phase = 0.0f;
+		float faded = 0.0f;
+		float blend = 0.0f;
+		float weight = 1.0f;
+		uint32_t spare = 0;
+
+	};
+
+	struct animator_run {
+
+		uint64_t stamp = 0;
+		stock::list < animator_layer > layers;
+
+	};
+
+	struct animator_input {
+
+		stock::text clip;
+		stock::text next;
+		float time = 0.0f;
+		float speed = 1.0f;
+		float next_time = 0.0f;
+		float fade = 0.25f;
+		float faded = 0.0f;
+		bool loop = true;
+		bool playing = true;
+		bool root_motion = false;
+		uint32_t keys [ ANIMATORS_KEYS ] = { };
+		float values [ ANIMATORS_KEYS ] = { };
+
+	};
+
+	struct animator_heard {
+
+		uint32_t clip = 0;
+		uint32_t key = 0;
+		float time = 0.0f;
+
+	};
+
+	struct animator_output {
+
+		pose posed;
+		stock::vector3 moved;
+		stock::list < animator_heard > heard;
+
+	};
+
+	struct animator_scratch {
+
+		pose sample;
+		pose start;
+		pose state;
+		pose fading;
+		pose layer;
+		stock::list < float > mask;
+		stock::list < uint8_t > bytes;
+		float weights [ MACHINES_POINTS_MOST ] = { };
+
+	};
+
+	bool animators_run_read ( const uint8_t* bytes, int32_t size, animator_run& out );
+
+	void animators_run_write ( const animator_run& from, stock::list < uint8_t >& out );
+
+	float animators_value ( const animator_input& input, const machine& made, int32_t parameter );
+
+	void animators_value_set ( animator_input& input, uint32_t key, float value );
+
+	void animators_reset ( const machine& made, animator_run& run );
+
+	int32_t animators_clip ( const shelf_model& model, const char* name );
+
+	void animators_weights ( const machine_state& state, const machine& made, const animator_input& input, float* out );
+
+	float animators_length ( const shelf_model& model, const machine_state& state, const float* weights );
+
+	void animators_sample ( const shelf_model& model, int32_t clip, float time, pose& into );
+
+	void animators_state_pose ( const shelf_model& model, const machine_state& state, const float* weights, float phase, bool additive, animator_scratch& scratch, pose& out );
+
+	bool animators_transition ( const machine& made, const machine_layer& layer, animator_input& input, animator_layer& run );
+
+	void animators_advance ( const shelf_model& model, const machine& made, const machine_layer& layer, int32_t state, const animator_input& input, float step, float& phase, bool& wrapped, float& length );
+
+	int32_t animators_root ( const shelf_model& model, const machine* made );
+
+	stock::vector3 animators_root_at ( const shelf_model& model, int32_t clip, int32_t root, float time );
+
+	stock::vector3 animators_root_moved ( const shelf_model& model, int32_t clip, int32_t root, float from, float to, bool wrapped );
+
+	void animators_root_take ( const shelf_model& model, int32_t root, pose& posed, stock::vector3& moved );
+
+	void animators_hear ( const machine& made, const stock::text& clip, float from, float to, bool wrapped, float length, stock::list < animator_heard >& out );
+
+	void animators_step_machine ( const shelf_model& model, const machine& made, animator_input& input, animator_run& run, float step, animator_scratch& scratch, animator_output& out );
+
+	void animators_step_plain ( const shelf_model& model, animator_input& input, float step, animator_scratch& scratch, animator_output& out );
+
+}
