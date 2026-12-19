@@ -2452,6 +2452,17 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 }
 
+int32_t code::declarations_constant_type ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return types_array ( t.types, declarations_constant_type ( t, one.base ), one.length );
+
+	return types_qualified ( t.types, type, TYPES_CONST );
+
+}
+
 int32_t code::declarations_deduce ( translation& t, int32_t declared, bool constant ) {
 
 	if ( !read_mark ( t, "=" ) )
@@ -2496,6 +2507,11 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 		type = declarations_deduce ( t, type, given.is_constexpr );
 		named.type = type;
 		kind = types_kind ( t.types, type );
+
+	} else if ( given.is_constexpr && kind != type_kind::REFERENCE && kind != type_kind::RVALUE ) {
+
+		type = declarations_constant_type ( t, type );
+		named.type = type;
 
 	}
 

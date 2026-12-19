@@ -73,6 +73,9 @@
     <Filter Include="src\code\compile\front\closures">
       <UniqueIdentifier>{F44954F5-C83C-452E-C0EA-03C541E55E40}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\constants">
+      <UniqueIdentifier>{A509EC72-094F-CDC7-FDD0-D7C7743C51D4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\convert">
       <UniqueIdentifier>{2498485E-FC6F-4277-CFA2-502E50A9494E}</UniqueIdentifier>
     </Filter>
@@ -162,6 +165,9 @@
     </Filter>
     <Filter Include="src\code\compile\middle">
       <UniqueIdentifier>{869AD2D5-60A4-BC50-ABA2-EC23F2440BAD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\middle\evaluate">
+      <UniqueIdentifier>{AB879820-F4CE-39F8-0B4D-1D5F02B875D8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\middle\ir">
       <UniqueIdentifier>{3D977A7C-BFE1-6B4E-197C-EB41DC7429A0}</UniqueIdentifier>
@@ -2028,6 +2034,9 @@
     <ClCompile Include="src\code\compile\front\closures\closures.cpp">
       <Filter>src\code\compile\front\closures</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\constants\constants.cpp">
+      <Filter>src\code\compile\front\constants</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\convert\convert.cpp">
       <Filter>src\code\compile\front\convert</Filter>
     </ClCompile>
@@ -2105,6 +2114,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp">
+      <Filter>src\code\compile\middle\evaluate</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp">
       <Filter>src\code\compile\middle\ir</Filter>
@@ -3665,6 +3677,9 @@
     <ClInclude Include="src\code\compile\front\closures\closures.h">
       <Filter>src\code\compile\front\closures</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\constants\constants.h">
+      <Filter>src\code\compile\front\constants</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\convert\convert.h">
       <Filter>src\code\compile\front\convert</Filter>
     </ClInclude>
@@ -3748,6 +3763,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h">
+      <Filter>src\code\compile\middle\evaluate</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\ir\ir.h">
       <Filter>src\code\compile\middle\ir</Filter>

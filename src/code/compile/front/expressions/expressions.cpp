@@ -62,6 +62,7 @@ bool code::expressions_constant ( translation& t, operand& out ) {
 	int32_t place = t.at;
 	bool discard = t.discard;
 
+	t.evaluated_why = stock::text ( );
 	t.discard = true;
 	out = expressions_conditional ( t );
 	t.discard = discard;
@@ -69,8 +70,18 @@ bool code::expressions_constant ( translation& t, operand& out ) {
 	if ( out.kind == operand_kind::CONSTANT && out.global < 0 && ( types_is_integer ( t.types, out.type ) || types_kind ( t.types, out.type ) == type_kind::ENUM ) )
 		return true;
 
-	if ( !expressions_is_bad ( out ) )
-		read_problem ( t, place, "expected an integer constant" );
+	if ( !expressions_is_bad ( out ) ) {
+
+		stock::writer message;
+
+		message.add ( "expected an integer constant" );
+
+		if ( !t.evaluated_why.empty ( ) )
+			message.add ( "; evaluating the call " ).add ( t.evaluated_why );
+
+		read_problem ( t, place, message );
+
+	}
 
 	return false;
 

@@ -1,0 +1,67 @@
+#pragma once
+
+#include "code/compile/middle/ir/ir.h"
+
+#define EVALUATE_MOST_STEPS 50000000ll
+#define EVALUATE_MOST_DEPTH 400
+#define EVALUATE_MOST_BYTES 67108864ll
+#define EVALUATE_UNREADABLE -3
+
+namespace code {
+
+	typedef bool ( *evaluate_prepare ) ( void* context, int32_t symbol );
+
+	struct evaluate_value {
+
+		int64_t bits = 0;
+		int32_t region = -1;
+		int32_t function = -1;
+
+	};
+
+	struct evaluate_region {
+
+		stock::list < uint8_t > bytes;
+		stock::list < int64_t > tag_offsets;
+		stock::list < int32_t > tag_regions;
+		bool writable = true;
+
+	};
+
+	struct evaluate_state {
+
+		ir_module* module = nullptr;
+		evaluate_prepare prepare = nullptr;
+		void* context = nullptr;
+		stock::list < evaluate_region > regions;
+		stock::list < int32_t > symbol_regions;
+		int64_t steps = 0;
+		int64_t bytes = 0;
+		int32_t depth = 0;
+		stock::writer why;
+
+	};
+
+	bool evaluate_call ( evaluate_state& s, int32_t symbol, const evaluate_value* arguments, int32_t count, evaluate_value& result );
+
+	bool evaluate_function ( evaluate_state& s, int32_t function_index, const evaluate_value* arguments, int32_t count, evaluate_value& result );
+
+	int32_t evaluate_region_add ( evaluate_state& s, int64_t size, bool writable );
+
+	bool evaluate_symbol ( evaluate_state& s, int32_t symbol, evaluate_value& out );
+
+	bool evaluate_load ( evaluate_state& s, const evaluate_value& address, ir_type type, evaluate_value& out );
+
+	bool evaluate_store ( evaluate_state& s, const evaluate_value& address, ir_type type, const evaluate_value& value );
+
+	bool evaluate_copy ( evaluate_state& s, const evaluate_value& to, const evaluate_value& from, int64_t size, bool zero );
+
+	bool evaluate_reach ( evaluate_state& s, const evaluate_value& address, int64_t size, bool writing );
+
+	bool evaluate_arithmetic ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, const evaluate_value& b, evaluate_value& out );
+
+	bool evaluate_convert ( evaluate_state& s, const ir_instruction& one, ir_type operand, const evaluate_value& a, evaluate_value& out );
+
+	bool evaluate_fail ( evaluate_state& s, const char* message );
+
+}

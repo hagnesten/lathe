@@ -360,6 +360,7 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	t.at = t.functions [ function_index ].body_first;
 	statements_block ( t );
 	statements_end ( t );
+	t.functions [ function_index ].finished = true;
 	t.emit = previous;
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
 

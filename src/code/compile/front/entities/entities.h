@@ -207,6 +207,7 @@ namespace code {
 		int32_t target = -1;
 		bool requested = false;
 		bool emitted = false;
+		bool finished = false;
 
 	};
 

@@ -10,6 +10,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/constants/constants.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -778,6 +779,11 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
+	operand folded;
+
+	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) && !member && constants_call ( t, function_index, arguments, place, folded ) )
+		return folded;
+
 	int32_t symbol = calls_symbol ( t, function_index );
 	int32_t owner = t.functions [ function_index ].record;
 	const type_entry& holder = types_at ( t.types, object_type );
@@ -998,6 +1004,11 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::FUNCTION );
 
 	}
+
+	while ( t.symbol_functions.count ( ) <= symbol )
+		t.symbol_functions.push ( -1 );
+
+	t.symbol_functions [ symbol ] = function_index;
 
 	ir_symbol& made = t.module.symbols [ symbol ];
 

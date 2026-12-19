@@ -1047,6 +1047,53 @@ void tests::expr_lambda_generic_calls_deduce ( check& report ) {
 
 }
 
+void tests::expr_const_constexpr_calls_run_at_compile_time ( check& report ) {
+
+	const char* letters =
+		"constexpr int fact ( int n ) { return n <= 1 ? 1 : n * fact ( n - 1 ); }\n"
+		"constexpr int fib ( int n ) { int a = 0; int b = 1; for ( int i = 0; i < n; i++ ) { int c = a + b; a = b; b = c; } return a; }\n"
+		"constexpr int sum_table ( ) { int values [ 5 ] = { 1, 2, 3, 4, 5 }; int total = 0; for ( int v : values ) total += v; return total; }\n"
+		"struct pair { int a; int b; };\n"
+		"constexpr int add_pair ( int x ) { pair p { x, x * 2 }; return p.a + p.b; }\n"
+		"constexpr double half ( double x ) { return x * 0.5; }\n"
+		"constexpr bool is_even ( unsigned v ) { return ( v & 1u ) == 0; }\n"
+		"constexpr int table [ 3 ] = { 10, 20, 30 };\n"
+		"constexpr int pick ( int i ) { return table [ i ]; }\n"
+		"constexpr int through ( const int* p, int n ) { int s = 0; for ( int i = 0; i < n; i++ ) s += p [ i ]; return s; }\n"
+		"constexpr int pointers ( ) { int local [ 4 ] = { 4, 3, 2, 1 }; return through ( local, 4 ) + through ( table, 3 ); }\n"
+		"static_assert ( fact ( 5 ) == 120, \"fact\" );\n"
+		"static_assert ( fib ( 10 ) == 55 );\n"
+		"int sized ( int k ) { int a [ fact ( 4 ) ]; char b [ sum_table ( ) ]; return static_cast < int > ( sizeof ( a ) / sizeof ( int ) ) * 100 + static_cast < int > ( sizeof ( b ) ); }\n"
+		"template < int N > int get ( ) { return N; }\n"
+		"int templated ( int k ) { return get < add_pair ( 7 ) > ( ) + get < pick ( 2 ) > ( ) + get < pointers ( ) > ( ) * 1000; }\n"
+		"double folded ( double x ) { constexpr double h = half ( 3.0 ); return h + x; }\n"
+		"int even ( int k ) { return is_even ( 10u ) * 10 + is_even ( 7u ); }\n"
+		"int runtime ( int k ) { return fact ( k ); }\n"
+		"constexpr int global_value = fact ( 6 ) + fib ( 5 );\n"
+		"int global_read ( int k ) { return global_value; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+		using one_double = double ( * ) ( double );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sized(int)" ) ) ( 0 ), 2415, "[expr.const] calls to constexpr functions with loops, recursion, arrays and range for are constants usable as array sizes and in static_assert" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "templated(int)" ) ) ( 0 ), 70051, "and as template arguments, with aggregates, constexpr globals and pointers into local and global arrays" );
+		report.expect ( reinterpret_cast < one_double > ( back_function ( program, "folded(double)" ) ) ( 2.0 ) == 3.5, "floating constexpr functions run with the same bits as the generated code" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "even(int)" ) ) ( 0 ), 10, "bool results" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "runtime(int)" ) ) ( 6 ), 720, "the same function still runs at run time with a value known only then" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_read(int)" ) ) ( 0 ), 725, "a global set by constexpr calls is data written at compile time" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "constexpr int bad ( int n ) { return 10 / n; }\nstatic_assert ( bad ( 0 ) == 1 );\n", "expected an integer constant; evaluating the call divides by zero", 2, 17, report );
+	conform_refused ( "int counter = 0;\nconstexpr int bump ( ) { return counter + 1; }\nstatic_assert ( bump ( ) == 1 );\n", "reads a global that is not a constant", 3, 17, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1070,5 +1117,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "temp_alias_variable_and_derived_templates", temp_alias_variable_and_derived_templates );
 	into.add ( "expr_lambda_captures_this", expr_lambda_captures_this );
 	into.add ( "expr_lambda_generic_calls_deduce", expr_lambda_generic_calls_deduce );
+	into.add ( "expr_const_constexpr_calls_run_at_compile_time", expr_const_constexpr_calls_run_at_compile_time );
 
 }

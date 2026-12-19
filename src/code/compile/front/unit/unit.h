@@ -176,6 +176,8 @@ namespace code {
 		stock::list < pack_index > packs;
 		stock::list < int32_t > pack_variables;
 		stock::list < generic_lambda > generics;
+		stock::list < int32_t > symbol_functions;
+		stock::text evaluated_why;
 		stock::list < switch_state > switches;
 		int32_t errors = 0;
 		int32_t quiet = 0;

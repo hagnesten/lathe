@@ -62,6 +62,8 @@ namespace tests {
 
 	void expr_lambda_generic_calls_deduce ( check& report );
 
+	void expr_const_constexpr_calls_run_at_compile_time ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

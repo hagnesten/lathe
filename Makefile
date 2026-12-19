@@ -49,6 +49,7 @@ SOURCES = \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
+	src/code/compile/front/constants/constants.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/declarations.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
@@ -75,6 +76,7 @@ SOURCES = \
 	src/code/compile/link/memory/memory.cpp \
 	src/code/compile/link/objects/objects.cpp \
 	src/code/compile/link/system/system.cpp \
+	src/code/compile/middle/evaluate/evaluate.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
 	src/code/compile/middle/ssa/ssa.cpp \
@@ -606,6 +608,7 @@ HEADERS = \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \
+	src/code/compile/front/constants/constants.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/declarations.h \
 	src/code/compile/front/dynamic/dynamic.h \
@@ -634,6 +637,7 @@ HEADERS = \
 	src/code/compile/link/memory/memory.h \
 	src/code/compile/link/objects/objects.h \
 	src/code/compile/link/system/system.h \
+	src/code/compile/middle/evaluate/evaluate.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/optimize/optimize.h \
 	src/code/compile/middle/ssa/ssa.h \
