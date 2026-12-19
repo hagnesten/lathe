@@ -465,6 +465,7 @@ SOURCES = \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
+	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
@@ -560,6 +561,7 @@ SOURCES = \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/handling/handling.cpp \
+	src/workshop/history/history.cpp \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
 	src/workshop/journal/journal.cpp \
@@ -589,6 +591,7 @@ SOURCES = \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
+	src/workshop/views/history/history.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/leaving/leaving.cpp \
 	src/workshop/views/output/output.cpp \
@@ -1079,6 +1082,7 @@ HEADERS = \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
+	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/journal_tests/journal_tests.h \
@@ -1175,6 +1179,7 @@ HEADERS = \
 	src/workshop/emblem/emblem.h \
 	src/workshop/finding/finding.h \
 	src/workshop/handling/handling.h \
+	src/workshop/history/history.h \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
 	src/workshop/journal/journal.h \
@@ -1204,6 +1209,7 @@ HEADERS = \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/hierarchy/hierarchy.h \
+	src/workshop/views/history/history.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/leaving/leaving.h \
 	src/workshop/views/output/output.h \

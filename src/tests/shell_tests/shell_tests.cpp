@@ -1678,11 +1678,11 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	shell_frame_point ( made, 0.0f, 0.0f, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	shell_click ( made, gui::node_kind::SELECTABLE, "Window" );
+	shell_click ( made, gui::node_kind::SELECTABLE, "Game" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	shell_click ( made, gui::node_kind::MENU_ITEM, "Move view..." );
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Edit code..." );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.ui.focus != 0 && made.ui.editing == "view_move ", "an entry that needs more is written into the console's command line to finish" );
+	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && made.ui.focus != 0 && made.ui.editing == "code_edit ", "an entry that needs more is written into the console's command line to finish" );
 
 	made.ui.keys.escape = true;
 	shell_frame_point ( made, 0.0f, 0.0f, false );

@@ -1600,6 +1600,9 @@
     <Filter Include="src\tests\hearing_tests">
       <UniqueIdentifier>{D6E8C9D5-8711-9854-9CBD-181B2F077155}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\history_tests">
+      <UniqueIdentifier>{510EA005-0724-88E5-5BBE-81596FBAF308}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
     </Filter>
@@ -1891,6 +1894,9 @@
     <Filter Include="src\workshop\handling">
       <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\history">
+      <UniqueIdentifier>{68098B25-55C4-E9B9-056D-92196C7DA00C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\hub">
       <UniqueIdentifier>{7AB6DE79-71E9-1BF7-AF4D-2424C473B8CF}</UniqueIdentifier>
     </Filter>
@@ -1980,6 +1986,9 @@
     </Filter>
     <Filter Include="src\workshop\views\hierarchy">
       <UniqueIdentifier>{12CE156A-6FD6-7578-92C9-5A8266D1EA7A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\history">
+      <UniqueIdentifier>{7EB070A8-4314-EC97-4834-59B20F9ADC51}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\inspector">
       <UniqueIdentifier>{E09F67DA-03EB-3512-4088-F1206891A2ED}</UniqueIdentifier>
@@ -3333,6 +3342,9 @@
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp">
       <Filter>src\tests\hearing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\history_tests\history_tests.cpp">
+      <Filter>src\tests\history_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
     </ClCompile>
@@ -3618,6 +3630,9 @@
     <ClCompile Include="src\workshop\handling\handling.cpp">
       <Filter>src\workshop\handling</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\history\history.cpp">
+      <Filter>src\workshop\history</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\hub\hub.cpp">
       <Filter>src\workshop\hub</Filter>
     </ClCompile>
@@ -3704,6 +3719,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp">
       <Filter>src\workshop\views\hierarchy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\history\history.cpp">
+      <Filter>src\workshop\views\history</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp">
       <Filter>src\workshop\views\inspector</Filter>
@@ -5153,6 +5171,9 @@
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h">
       <Filter>src\tests\hearing_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\history_tests\history_tests.h">
+      <Filter>src\tests\history_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>
     </ClInclude>
@@ -5441,6 +5462,9 @@
     <ClInclude Include="src\workshop\handling\handling.h">
       <Filter>src\workshop\handling</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\history\history.h">
+      <Filter>src\workshop\history</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\hub\hub.h">
       <Filter>src\workshop\hub</Filter>
     </ClInclude>
@@ -5527,6 +5551,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h">
       <Filter>src\workshop\views\hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\history\history.h">
+      <Filter>src\workshop\views\history</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\inspector\inspector.h">
       <Filter>src\workshop\views\inspector</Filter>

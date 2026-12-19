@@ -156,7 +156,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 
 | Action | Does |
 | --- | --- |
-| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output and References open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references` and `changes` |
+| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References and History open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes` and `history` |
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D and Code are built in, others are saved ones |
@@ -503,6 +503,15 @@ Each change is an operation holding the entity's id, the component's name, and t
 `journal_undo` and `journal_redo` move through the steps. `journal_saved` marks the saved point; `journal_dirty` is true whenever the document is elsewhere. A new change after undoing past the saved point drops the redo steps and the saved state can no longer be reached, so the document stays dirty until it is saved again.
 
 A change that cannot be made (an unknown entity, type or field, a value of the wrong kind) is refused with the reason in `doc.problem`, and leaves the document exactly as it was.
+
+### The History view
+
+The History view (`src/workshop/views/history`, Window > Show view: History) lists the scene's history as Unity's Undo History and Unreal's Undo History do: the scene as it was opened, then every step with its number, title and who did it (an editor user, an MCP client or a command). The current step is marked, steps that were undone are dimmed with a redo mark until something new replaces them, and the step the scene on disk matches carries the save mark. A click on any row undoes or redoes as many steps as it takes to get there, through `edit_history`, so it is one action in the log. It refuses while the game plays.
+
+| Action | Does |
+| --- | --- |
+| `edit_history step=2` | Goes to a step: 0 is the scene as it was opened, the count of steps the newest |
+| `edit_history_list` | Lists the history, one step per line with its number, title and who did it; `*` marks the current step and `saved` the saved one |
 
 ## Actions
 

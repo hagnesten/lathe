@@ -5,6 +5,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/imports/imports.h"
 #include "workshop/committing/committing.h"
+#include "workshop/history/history.h"
 #include "workshop/finding/finding.h"
 #include "workshop/opening/opening.h"
 #include "workshop/keying/keying.h"
@@ -689,6 +690,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	browsing_register ( registry );
 	imports_register ( registry );
 	committing_register ( registry );
+	history_register ( registry );
 	finding_register ( registry );
 	opening_register ( registry );
 	keying_register ( registry );

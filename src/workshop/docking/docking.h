@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 13
+#define DOCK_VIEWS 14
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
 #define DOCK_MOST 8192.0f
@@ -29,7 +29,8 @@ namespace workshop {
 		ERRORS,
 		OUTPUT,
 		REFERENCES,
-		CHANGES
+		CHANGES,
+		HISTORY
 
 	};
 

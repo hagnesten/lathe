@@ -11,6 +11,7 @@
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
 #include "workshop/views/changes/changes.h"
+#include "workshop/views/history/history.h"
 #include "workshop/views/ship/ship.h"
 #include "workshop/views/content/content.h"
 #include "workshop/views/shortcuts/shortcuts.h"
@@ -540,6 +541,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_references ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::CHANGES ) )
 		views_changes ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::HISTORY ) )
+		views_history ( made );
 
 }
 
@@ -917,7 +920,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 

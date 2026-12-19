@@ -38,6 +38,7 @@
 #include "tests/graph_tests/graph_tests.h"
 #include "tests/gui_tests/gui_tests.h"
 #include "tests/hearing_tests/hearing_tests.h"
+#include "tests/history_tests/history_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/journal_tests/journal_tests.h"
@@ -159,6 +160,7 @@ void tests::areas_add ( suite& into ) {
 	graph_tests ( into );
 	gui_tests ( into );
 	hearing_tests ( into );
+	history_tests ( into );
 	image_files_tests ( into );
 	jobs_tests ( into );
 	journal_tests ( into );
