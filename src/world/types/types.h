@@ -116,6 +116,7 @@ namespace world {
 		int32_t record = TYPES_NONE;
 		stock::text was;
 		stock::list < stock::text > names;
+		bool color = false;
 
 	};
 
@@ -240,5 +241,9 @@ namespace world {
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 
 	field_record field_make ( const char* name, field_kind kind, int32_t offset, int32_t count = 1, int32_t record = TYPES_NONE );
+
+	field_record field_color ( const char* name, int32_t offset, int32_t record );
+
+	bool field_names_color ( const char* name );
 
 }

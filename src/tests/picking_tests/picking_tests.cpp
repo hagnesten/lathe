@@ -5,6 +5,7 @@
 #include "workshop/views/picker/picker.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
 
 void tests::picking_turns_shades_into_colors_and_hex ( check& report ) {
 
@@ -210,9 +211,68 @@ void tests::picking_opens_under_a_color_and_sets_it ( check& report ) {
 
 }
 
+void tests::picking_marks_every_color_field ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+
+	const char* colored [ 11 ] = { "shape_2d", "sprite_2d", "tile_map_2d", "light_2d", "camera_2d", "mesh_3d", "light_3d", "camera_3d", "sky_3d", "sprite_3d", "particles_3d" };
+	int32_t colors = 0;
+	int32_t others = 0;
+
+	for ( int32_t t = 0; t < 11; t++ ) {
+
+		const world::type_record* type = world::types_at ( bench.game.types, world::types_find ( bench.game.types, colored [ t ] ) );
+
+		for ( int32_t f = 0; type && f < type->fields.count ( ); f++ ) {
+
+			bool four = type->fields [ f ].kind == world::field_kind::RECORD && type->fields [ f ].record == bench.game.types.vector4;
+
+			colors += four && type->fields [ f ].color ? 1 : 0;
+			others += four != type->fields [ f ].color ? 1 : 0;
+
+		}
+
+	}
+
+	report.expect ( colors == 14 && others == 0, stock::text ( stock::writer ( ).add ( "every built-in color, and nothing else, is marked a color: " ).number ( colors ).add ( " marked, " ).number ( others ).add ( " wrong" ).get ( ) ).get ( ) );
+	report.expect ( world::field_names_color ( "color" ) && world::field_names_color ( "glow_color" ) && !world::field_names_color ( "colors" ) && !world::field_names_color ( "start" ) && !world::field_names_color ( nullptr ), "a game's vector4 is a color when it is named color or ends in _color" );
+
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t one = workshop::journal_create ( bench.doc );
+
+	workshop::journal_add ( bench.doc, one, "particles_3d" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.selected = one;
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	int32_t swatches = 0;
+
+	for ( const gui::node& node : made.ui.nodes )
+		swatches += node.kind == gui::node_kind::SWATCH ? 1 : 0;
+
+	report.expect ( swatches == 2, "particles show a swatch for their start and end colors, each opening the picker" );
+
+	shell_click ( made, gui::node_kind::SWATCH, nullptr );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( picking_part ( made, PICKER_SQUARE, 0 ) && made.picking.key.find ( "particles_3d.start" ) >= 0, made.picking.key.get ( ) );
+
+}
+
 void tests::picking_tests ( suite& into ) {
 
 	into.add ( "picking_turns_shades_into_colors_and_hex", picking_turns_shades_into_colors_and_hex );
 	into.add ( "picking_opens_under_a_color_and_sets_it", picking_opens_under_a_color_and_sets_it );
+	into.add ( "picking_marks_every_color_field", picking_marks_every_color_field );
 
 }

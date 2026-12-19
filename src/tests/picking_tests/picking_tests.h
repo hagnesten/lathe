@@ -9,6 +9,8 @@ namespace tests {
 
 	void picking_opens_under_a_color_and_sets_it ( check& report );
 
+	void picking_marks_every_color_field ( check& report );
+
 	const gui::node* picking_part ( const workshop::shell& made, float width, int32_t skip );
 
 	const gui::node* picking_hex_field ( const workshop::shell& made );

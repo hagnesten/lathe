@@ -510,7 +510,7 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	tiles.align = 8;
 	tiles.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
 	tiles.fields.push ( field_make ( "cells", field_kind::BUFFER, 8 ) );
-	tiles.fields.push ( field_make ( "color", field_kind::RECORD, 16, 1, registry.vector4 ) );
+	tiles.fields.push ( field_color ( "color", 16, registry.vector4 ) );
 	tiles.fields.push ( field_make ( "cell", field_kind::RECORD, 32, 1, registry.vector2 ) );
 	tiles.fields.push ( field_make ( "columns", field_kind::UINT32, 40 ) );
 	tiles.fields.push ( field_make ( "rows", field_kind::UINT32, 44 ) );
@@ -541,7 +541,7 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	lights.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
 	lights.fields.back ( ).names.push ( stock::text ( "point" ) );
 	lights.fields.back ( ).names.push ( stock::text ( "global" ) );
-	lights.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	lights.fields.push ( field_color ( "color", 4, registry.vector4 ) );
 	lights.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 20 ) );
 	lights.fields.push ( field_make ( "radius", field_kind::FLOAT32, 24 ) );
 	lights.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 28 ) );
@@ -697,7 +697,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	type_record shape_2d = add ( "shape_2d", type_clock::TICK, 20, 4, registry.shape_2d );
 
 	shape_2d.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
-	shape_2d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	shape_2d.fields.push ( field_color ( "color", 4, registry.vector4 ) );
 	shape_2d.defaults.fill ( 20, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ )
@@ -708,7 +708,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	type_record camera_2d = add ( "camera_2d", type_clock::TICK, TYPES_CAMERA_2D_SIZE, 4, registry.camera_2d );
 
 	camera_2d.fields.push ( field_make ( "height", field_kind::FLOAT32, 0 ) );
-	camera_2d.fields.push ( field_make ( "background", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	camera_2d.fields.push ( field_color ( "background", 4, registry.vector4 ) );
 	camera_2d.fields.push ( field_make ( "pixels", field_kind::FLOAT32, 20 ) );
 	camera_2d.defaults.fill ( TYPES_CAMERA_2D_SIZE, 0 );
 	types_put_float ( camera_2d.defaults, 0, 10.0f );
@@ -728,7 +728,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	for ( const char* shape : shapes )
 		mesh_3d.fields.back ( ).names.push ( stock::text ( shape ) );
 
-	mesh_3d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	mesh_3d.fields.push ( field_color ( "color", 4, registry.vector4 ) );
 	mesh_3d.fields.push ( field_make ( "metal", field_kind::FLOAT32, 20 ) );
 	mesh_3d.fields.push ( field_make ( "rough", field_kind::FLOAT32, 24 ) );
 	mesh_3d.defaults.fill ( 28, 0 );
@@ -745,7 +745,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	camera_3d.fields.push ( field_make ( "field_y", field_kind::FLOAT32, 0 ) );
 	camera_3d.fields.push ( field_make ( "near", field_kind::FLOAT32, 4 ) );
 	camera_3d.fields.push ( field_make ( "far", field_kind::FLOAT32, 8 ) );
-	camera_3d.fields.push ( field_make ( "background", field_kind::RECORD, 12, 1, registry.vector4 ) );
+	camera_3d.fields.push ( field_color ( "background", 12, registry.vector4 ) );
 	camera_3d.defaults.fill ( 28, 0 );
 	types_put_float ( camera_3d.defaults, 0, 60.0f );
 	types_put_float ( camera_3d.defaults, 4, 0.1f );
@@ -763,7 +763,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	light_3d.fields.back ( ).names.push ( stock::text ( "sun" ) );
 	light_3d.fields.back ( ).names.push ( stock::text ( "point" ) );
 	light_3d.fields.back ( ).names.push ( stock::text ( "spot" ) );
-	light_3d.fields.push ( field_make ( "color", field_kind::RECORD, 4, 1, registry.vector4 ) );
+	light_3d.fields.push ( field_color ( "color", 4, registry.vector4 ) );
 	light_3d.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 20 ) );
 	light_3d.fields.push ( field_make ( "range", field_kind::FLOAT32, 24 ) );
 	light_3d.fields.push ( field_make ( "cone", field_kind::FLOAT32, 28 ) );
@@ -828,9 +828,9 @@ void world::types_builtin_components ( type_registry& registry ) {
 	const float horizon [ 4 ] = { 0.65f, 0.74f, 0.85f, 1.0f };
 	const float ground [ 4 ] = { 0.25f, 0.23f, 0.21f, 1.0f };
 
-	sky_3d.fields.push ( field_make ( "top", field_kind::RECORD, 0, 1, registry.vector4 ) );
-	sky_3d.fields.push ( field_make ( "horizon", field_kind::RECORD, 16, 1, registry.vector4 ) );
-	sky_3d.fields.push ( field_make ( "ground", field_kind::RECORD, 32, 1, registry.vector4 ) );
+	sky_3d.fields.push ( field_color ( "top", 0, registry.vector4 ) );
+	sky_3d.fields.push ( field_color ( "horizon", 16, registry.vector4 ) );
+	sky_3d.fields.push ( field_color ( "ground", 32, registry.vector4 ) );
 	sky_3d.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 48 ) );
 	sky_3d.fields.push ( field_make ( "sun_size", field_kind::FLOAT32, 52 ) );
 	sky_3d.fields.push ( field_make ( "light", field_kind::FLOAT32, 56 ) );
@@ -854,7 +854,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	type_record sprite_3d = add ( "sprite_3d", type_clock::TICK, TYPES_SPRITE_3D_SIZE, 8, registry.sprite_3d );
 
 	sprite_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
-	sprite_3d.fields.push ( field_make ( "color", field_kind::RECORD, 8, 1, registry.vector4 ) );
+	sprite_3d.fields.push ( field_color ( "color", 8, registry.vector4 ) );
 	sprite_3d.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
 	sprite_3d.fields.push ( field_make ( "pivot", field_kind::RECORD, 32, 1, registry.vector2 ) );
 	sprite_3d.fields.push ( field_make ( "facing", field_kind::UINT32, 40 ) );
@@ -898,8 +898,8 @@ void world::types_builtin_components ( type_registry& registry ) {
 	uint32_t most = 500;
 
 	particles_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
-	particles_3d.fields.push ( field_make ( "start", field_kind::RECORD, 8, 1, registry.vector4 ) );
-	particles_3d.fields.push ( field_make ( "end", field_kind::RECORD, 24, 1, registry.vector4 ) );
+	particles_3d.fields.push ( field_color ( "start", 8, registry.vector4 ) );
+	particles_3d.fields.push ( field_color ( "end", 24, registry.vector4 ) );
 	particles_3d.fields.push ( field_make ( "size_start", field_kind::FLOAT32, 40 ) );
 	particles_3d.fields.push ( field_make ( "size_end", field_kind::FLOAT32, 44 ) );
 	particles_3d.fields.push ( field_make ( "rate", field_kind::FLOAT32, 48 ) );
@@ -937,7 +937,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	uint32_t single = 1;
 
 	sprite_2d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
-	sprite_2d.fields.push ( field_make ( "color", field_kind::RECORD, 8, 1, registry.vector4 ) );
+	sprite_2d.fields.push ( field_color ( "color", 8, registry.vector4 ) );
 	sprite_2d.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
 	sprite_2d.fields.push ( field_make ( "pivot", field_kind::RECORD, 32, 1, registry.vector2 ) );
 	sprite_2d.fields.push ( field_make ( "frame", field_kind::UINT32, 40 ) );
@@ -1150,5 +1150,23 @@ world::field_record world::field_make ( const char* name, field_kind kind, int32
 	made.record = record;
 
 	return made;
+
+}
+
+world::field_record world::field_color ( const char* name, int32_t offset, int32_t record ) {
+
+	field_record made = field_make ( name, field_kind::RECORD, offset, 1, record );
+
+	made.color = true;
+
+	return made;
+
+}
+
+bool world::field_names_color ( const char* name ) {
+
+	stock::text named ( name ? name : "" );
+
+	return named == "color" || named.ends ( "_color" );
 
 }

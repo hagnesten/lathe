@@ -184,7 +184,7 @@ void workshop::views_inspector ( shell& made ) {
 
 			} else if ( style == INSPECTOR_NUMBERS ) {
 
-				views_inspector_numbers ( made, key.get ( ), field.name == "color", parts, whole, pending );
+				views_inspector_numbers ( made, key.get ( ), field.color, parts, whole, pending );
 
 			} else if ( style == INSPECTOR_NAMED ) {
 
@@ -213,7 +213,7 @@ void workshop::views_inspector ( shell& made ) {
 
 			gui::end ( ui );
 
-			if ( style == INSPECTOR_NUMBERS && field.name == "color" && parts.count ( ) == 4 && !made.play.playing && made.picking.open && made.picking.key == views_inspector_picking ( made, key.get ( ) ) )
+			if ( style == INSPECTOR_NUMBERS && field.color && parts.count ( ) == 4 && !made.play.playing && made.picking.open && made.picking.key == views_inspector_picking ( made, key.get ( ) ) )
 				views_inspector_picker ( made, key.get ( ), parts, pending );
 
 			if ( committed && !( edited == shown ) )
