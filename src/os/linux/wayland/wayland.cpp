@@ -128,7 +128,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	wayland_outputs_start ( link );
 	wayland_icon_start ( link );
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
-	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
+	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, link.data_version );
 	wayland_clipboard_start ( link );
 	wayland_primary_start ( link );
 	wayland_text_start ( link );

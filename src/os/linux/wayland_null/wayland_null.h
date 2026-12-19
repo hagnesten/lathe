@@ -44,6 +44,10 @@
 #define WAYLAND_NULL_PRIMARY_SELECT 15
 #define WAYLAND_NULL_PRIMARY_PASTE 16
 #define WAYLAND_NULL_PRIMARY 0x800u
+#define WAYLAND_NULL_DRAG 17
+#define WAYLAND_NULL_DRAG_MOVE 18
+#define WAYLAND_NULL_DRAG_DROP 19
+#define WAYLAND_NULL_DRAG_LEAVE 20
 
 namespace os {
 
@@ -194,6 +198,23 @@ namespace os {
 
 	};
 
+	struct wayland_null_drag {
+
+		int32_t socket = -1;
+		uint32_t offer = 0;
+		uint32_t surface = 0;
+		uint32_t source_actions = 0;
+		stock::text words;
+		stock::text accepted;
+		bool answered = false;
+		uint32_t actions = 0;
+		uint32_t action = 0;
+		int32_t receives = 0;
+		bool finished = false;
+		bool gone = false;
+
+	};
+
 	struct wayland_null_server {
 
 		int32_t listener = -1;
@@ -208,6 +229,7 @@ namespace os {
 		stock::list < wayland_null_order > orders;
 		wayland_null_selection selection;
 		wayland_null_selection primary;
+		wayland_null_drag drag;
 		int32_t fraction = 120;
 		int32_t output_scale = 1;
 		uint32_t hidden = 0;

@@ -22,6 +22,19 @@ namespace os {
 		uint32_t target = 0;
 		bool primary = false;
 		bool fetched = false;
+		uint32_t drag_to = 0;
+		int32_t drag_x = 0;
+		int32_t drag_y = 0;
+		int32_t drag_types = 1;
+		bool drag_drop = true;
+		bool drag_status = false;
+		bool drag_accepted = false;
+		uint32_t drag_action = 0;
+		bool drag_finished = false;
+		bool drag_success = false;
+		uint32_t drag_done_action = 0;
+		uint32_t drag_copy = 0;
+		int32_t drag_asked = 0;
 		stock::text words;
 		stock::text pasted;
 		thread worker;
@@ -56,6 +69,14 @@ namespace os {
 	bool window_peer_monitor_drop ( window_peer& peer, const char* name );
 
 	bool window_peer_work_area ( window_peer& peer, const int32_t* area );
+
+	bool window_peer_drag ( window_peer& peer, const window* to, int32_t x, int32_t y, const stock::text& uris, int32_t types, bool drop );
+
+	bool window_peer_drag_wait ( window_peer& peer );
+
+	void window_peer_dragging ( void* given );
+
+	bool window_peer_hear ( window_peer& peer, uint32_t type, uint32_t uris, uint8_t* event );
 
 	void window_peer_join ( window_peer& peer );
 

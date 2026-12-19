@@ -12,8 +12,28 @@
 #define WINDOW_NULL_NO_FRACTIONS 0x80u
 #define WINDOW_NULL_NO_ICONS 0x100u
 #define WINDOW_NULL_NO_XDG_OUTPUTS 0x400u
+#define WINDOW_NULL_DRAG_MOVE 18
+#define WINDOW_NULL_DROP 19
+#define WINDOW_NULL_DRAG_LEAVE 20
+#define WINDOW_NULL_URIS 0x1u
+#define WINDOW_NULL_TEXT 0x2u
+#define WINDOW_NULL_KDE_URIS 0x4u
+#define WINDOW_NULL_COPY 0x1u
+#define WINDOW_NULL_MOVE 0x2u
 
 namespace os {
+
+	struct window_null_dragged {
+
+		stock::text accepted;
+		bool answered = false;
+		uint32_t actions = 0;
+		uint32_t action = 0;
+		int32_t receives = 0;
+		bool finished = false;
+		bool gone = false;
+
+	};
 
 	struct window_null_look {
 
@@ -86,5 +106,11 @@ namespace os {
 	bool window_null_primary_kinds ( stock::list < stock::text >& out );
 
 	bool window_null_fetch ( int32_t order_kind, const char* kind, stock::text& out );
+
+	bool window_null_drag ( const window* on, int32_t x, int32_t y, const char* uris, uint32_t kinds, uint32_t actions );
+
+	bool window_null_drag_step ( const window* on, int32_t kind, int32_t x, int32_t y );
+
+	bool window_null_drag_state ( window_null_dragged& out );
 
 }

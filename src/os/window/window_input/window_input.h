@@ -76,6 +76,8 @@ namespace os {
 
 	void window_note_files ( window* on, void* drop );
 
+	void window_note_paths ( window* on, int32_t x, int32_t y, const stock::list < stock::text >& paths );
+
 	void window_release_input ( window* on );
 
 	void window_apply_capture ( window* on );

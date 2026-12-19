@@ -207,6 +207,23 @@ namespace os {
 		bool randr_probed = false;
 		uint32_t net_workarea = 0;
 		uint32_t net_desktop = 0;
+		uint32_t xdnd_aware = 0;
+		uint32_t xdnd_enter = 0;
+		uint32_t xdnd_position = 0;
+		uint32_t xdnd_status = 0;
+		uint32_t xdnd_leave = 0;
+		uint32_t xdnd_drop = 0;
+		uint32_t xdnd_finished = 0;
+		uint32_t xdnd_selection = 0;
+		uint32_t xdnd_types = 0;
+		uint32_t xdnd_copy = 0;
+		uint32_t uri_list = 0;
+		uint32_t drag_source = 0;
+		uint32_t drag_target = 0;
+		uint32_t drag_version = 0;
+		bool drag_files = false;
+		int32_t drag_x = 0;
+		int32_t drag_y = 0;
 
 	};
 

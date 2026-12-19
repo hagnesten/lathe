@@ -3,6 +3,7 @@
 #include "os/linux/window/window.h"
 #include "os/linux/x11_selection/x11_selection.h"
 #include "os/linux/x11_randr/x11_randr.h"
+#include "os/linux/x11_drop/x11_drop.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -84,6 +85,28 @@ bool os::window_peer_monitor_drop ( window_peer& peer, const char* name ) {
 }
 
 bool os::window_peer_work_area ( window_peer& peer, const int32_t* area ) {
+
+	return false;
+
+}
+
+bool os::window_peer_drag ( window_peer& peer, const window* to, int32_t x, int32_t y, const stock::text& uris, int32_t types, bool drop ) {
+
+	return false;
+
+}
+
+bool os::window_peer_drag_wait ( window_peer& peer ) {
+
+	return false;
+
+}
+
+void os::window_peer_dragging ( void* given ) {
+
+}
+
+bool os::window_peer_hear ( window_peer& peer, uint32_t type, uint32_t uris, uint8_t* event ) {
 
 	return false;
 
@@ -439,6 +462,168 @@ bool os::window_peer_work_area ( window_peer& peer, const int32_t* area ) {
 	}
 
 	return x11_flush ( *link );
+
+}
+
+bool os::window_peer_drag ( window_peer& peer, const window* to, int32_t x, int32_t y, const stock::text& uris, int32_t types, bool drop ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	thread_settings how;
+
+	if ( !link || !to )
+		return false;
+
+	window_peer_join ( peer );
+	peer.words = uris;
+	peer.drag_to = linux_window_id ( to );
+	peer.drag_x = x;
+	peer.drag_y = y;
+	peer.drag_types = types;
+	peer.drag_drop = drop;
+	peer.drag_status = false;
+	peer.drag_accepted = false;
+	peer.drag_action = 0;
+	peer.drag_finished = false;
+	peer.drag_success = false;
+	peer.drag_done_action = 0;
+	peer.drag_asked = 0;
+	peer.drag_copy = x11_atom ( *link, "XdndActionCopy" );
+	peer.finished.store ( 0 );
+	how.name = "lathe peer drags";
+
+	return peer.worker.start ( window_peer_dragging, &peer, how );
+
+}
+
+bool os::window_peer_drag_wait ( window_peer& peer ) {
+
+	int64_t until = clock_now ( ) + WINDOW_PEER_WAIT;
+
+	while ( peer.finished.load ( ) == 0 && clock_now ( ) < until ) {
+
+		window_pump ( );
+		clock_rest ( 1000000 );
+
+	}
+
+	window_pump ( );
+	peer.worker.join ( );
+
+	return peer.finished.load ( ) != 0;
+
+}
+
+void os::window_peer_dragging ( void* given ) {
+
+	window_peer& peer = *static_cast < window_peer* > ( given );
+	x11_link& link = *static_cast < x11_link* > ( peer.link );
+	uint32_t uris = x11_atom ( link, "text/uri-list" );
+	uint32_t enter = x11_atom ( link, "XdndEnter" );
+	uint32_t types [ 4 ] = { };
+	uint8_t heard [ X11_EVENT_SIZE ] = { };
+	int32_t count = 0;
+
+	if ( peer.drag_types <= 0 ) {
+
+		types [ count++ ] = link.plain_utf8;
+
+	} else if ( peer.drag_types == 1 ) {
+
+		types [ count++ ] = uris;
+
+	} else {
+
+		types [ count++ ] = link.utf8;
+		types [ count++ ] = link.plain;
+		types [ count++ ] = link.text;
+		types [ count++ ] = uris;
+		x11_change_property ( link, peer.window, x11_atom ( link, "XdndTypeList" ), X11_ATOM_ATOM, 32, types, count );
+
+	}
+
+	x11_selection_own ( link, peer.window, x11_atom ( link, "XdndSelection" ) );
+
+	uint32_t opened [ 5 ] = { peer.window, ( X11_DROP_VERSION << 24 ) | ( count > 3 ? X11_DROP_MORE_TYPES : 0u ), types [ 0 ], count > 1 ? types [ 1 ] : 0u, count > 2 ? types [ 2 ] : 0u };
+	uint32_t moved [ 5 ] = { peer.window, 0, ( static_cast < uint32_t > ( peer.drag_x ) << 16 ) | ( static_cast < uint32_t > ( peer.drag_y ) & 0xFFFFu ), 0, peer.drag_copy };
+	uint32_t ended [ 5 ] = { peer.window, 0, 0, 0, 0 };
+
+	x11_drop_message ( link, peer.drag_to, enter, opened );
+	x11_drop_message ( link, peer.drag_to, x11_atom ( link, "XdndPosition" ), moved );
+
+	if ( window_peer_hear ( peer, x11_atom ( link, "XdndStatus" ), uris, heard ) ) {
+
+		peer.drag_status = true;
+		peer.drag_accepted = ( x11_read32 ( heard + 16 ) & X11_DROP_ACCEPT ) != 0;
+		peer.drag_action = x11_read32 ( heard + 28 );
+
+	}
+
+	if ( peer.drag_drop ) {
+
+		x11_drop_message ( link, peer.drag_to, x11_atom ( link, "XdndDrop" ), ended );
+
+		if ( window_peer_hear ( peer, x11_atom ( link, "XdndFinished" ), uris, heard ) ) {
+
+			peer.drag_finished = true;
+			peer.drag_success = ( x11_read32 ( heard + 16 ) & X11_DROP_ACCEPT ) != 0;
+			peer.drag_done_action = x11_read32 ( heard + 20 );
+
+		}
+
+	} else {
+
+		x11_drop_message ( link, peer.drag_to, x11_atom ( link, "XdndLeave" ), ended );
+
+	}
+
+	peer.finished.store ( 1 );
+
+}
+
+bool os::window_peer_hear ( window_peer& peer, uint32_t type, uint32_t uris, uint8_t* event ) {
+
+	x11_link& link = *static_cast < x11_link* > ( peer.link );
+	int64_t until = clock_now ( ) + WINDOW_PEER_WAIT;
+
+	while ( clock_now ( ) < until && !link.broken ) {
+
+		x11_read ( link, WINDOW_PEER_TICK );
+
+		while ( x11_next_event ( link, event ) ) {
+
+			uint8_t code = event [ 0 ] & 0x7Fu;
+
+			if ( code == X11_CLIENT_MESSAGE && x11_read32 ( event + 8 ) == type )
+				return true;
+
+			if ( code != X11_SELECTION_REQUEST )
+				continue;
+
+			uint8_t notice [ X11_EVENT_SIZE ] = { };
+			uint32_t requestor = x11_read32 ( event + 12 );
+			uint32_t target = x11_read32 ( event + 20 );
+			uint32_t property = x11_read32 ( event + 24 ) != 0 ? x11_read32 ( event + 24 ) : target;
+
+			if ( target == uris )
+				x11_change_property ( link, requestor, property, uris, 8, peer.words.get ( ), peer.words.size ( ) );
+			else
+				property = 0;
+
+			notice [ 0 ] = X11_SELECTION_NOTIFY;
+			stock::bytes_copy ( notice + 4, event + 4, 4 );
+			stock::bytes_copy ( notice + 8, event + 12, 4 );
+			stock::bytes_copy ( notice + 12, event + 16, 4 );
+			stock::bytes_copy ( notice + 16, event + 20, 4 );
+			stock::bytes_copy ( notice + 20, &property, 4 );
+			x11_send_event ( link, requestor, notice );
+			x11_flush ( link );
+			peer.drag_asked++;
+
+		}
+
+	}
+
+	return false;
 
 }
 

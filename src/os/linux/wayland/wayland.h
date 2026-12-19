@@ -225,6 +225,12 @@ namespace os {
 		uint32_t selection = 0;
 		uint32_t input_serial = 0;
 		stock::list < wayland_offer > offers;
+		uint32_t data_version = 0;
+		uint32_t drop_offer = 0;
+		uint32_t drop_surface = 0;
+		uint32_t drop_serial = 0;
+		int32_t drop_x = 0;
+		int32_t drop_y = 0;
 		uint32_t primary_manager = 0;
 		uint32_t primary_device = 0;
 		uint32_t primary_source = 0;

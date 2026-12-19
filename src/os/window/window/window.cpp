@@ -6,6 +6,7 @@
 #include "os/linux/x11/x11.h"
 #include "os/linux/x11_selection/x11_selection.h"
 #include "os/linux/x11_randr/x11_randr.h"
+#include "os/linux/x11_drop/x11_drop.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/window/keys/keys.h"
@@ -1259,6 +1260,7 @@ bool os::window_system_begin ( ) {
 	link->net_desktop = x11_atom ( *link, "_NET_CURRENT_DESKTOP" );
 	x11_watch ( *link, link->screen.root, X11_EVENT_PROPERTY );
 	x11_randr_watch ( *link );
+	x11_drop_start ( *link );
 	events_begin ( );
 
 	return true;
@@ -1463,6 +1465,7 @@ os::window* os::window_open ( const window_options& options ) {
 	x11_put32 ( link.out, 1 );
 	x11_put32 ( link.out, mask );
 	x11_change_property ( link, id, link.protocols, X11_ATOM_ATOM, 32, &link.delete_window, 1 );
+	x11_drop_aware ( link, id );
 	linux_window_hints ( link, made, x, y, width, height, options.activate && options.focusable );
 	system->open.push ( made );
 	window_set_title ( made, options.title );
@@ -2246,6 +2249,9 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 		return;
 
 	}
+
+	if ( code == X11_CLIENT_MESSAGE && x11_drop_event ( link, event ) )
+		return;
 
 	if ( x11_randr_event ( link, event ) ) {
 

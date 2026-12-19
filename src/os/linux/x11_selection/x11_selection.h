@@ -24,6 +24,8 @@ namespace os {
 
 	bool x11_selection_convert ( x11_link& link, uint32_t window, uint32_t selection, uint32_t target, stock::list < uint8_t >& out, uint32_t& kind );
 
+	bool x11_selection_convert_at ( x11_link& link, uint32_t window, uint32_t selection, uint32_t target, uint32_t time, stock::list < uint8_t >& out, uint32_t& kind );
+
 	bool x11_property_take ( x11_link& link, uint32_t window, uint32_t property, stock::list < uint8_t >& value, uint32_t& kind );
 
 	bool x11_property_wait ( x11_link& link, uint32_t window, uint32_t property, uint8_t state, int64_t nanoseconds );

@@ -1,5 +1,7 @@
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
+#include "os/linux/wayland_drop/wayland_drop.h"
 #include "os/linux/window/window.h"
+#include "os/window/drop_paths/drop_paths.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/memory/bytes/bytes.h"
@@ -51,27 +53,9 @@ void os::wayland_device_event ( wayland_link& link, uint32_t opcode, const uint8
 
 	}
 
-	if ( opcode == 1 ) {
+	if ( opcode >= 1 && opcode <= 4 ) {
 
-		for ( int32_t i = 0; i < 4; i++ )
-			wayland_get ( body, size, at );
-
-		wayland_offer* dragged = wayland_offer_of ( link, wayland_get ( body, size, at ) );
-
-		if ( dragged )
-			dragged->dragged = true;
-
-		return;
-
-	}
-
-	if ( opcode == 2 || opcode == 4 ) {
-
-		for ( int32_t i = link.offers.count ( ) - 1; i >= 0; i-- )
-			if ( link.offers [ i ].dragged )
-				wayland_offer_drop ( link, link.offers [ i ].id );
-
-		wayland_flush ( link );
+		wayland_drop_event ( link, opcode, body, size );
 
 		return;
 
@@ -99,13 +83,31 @@ void os::wayland_offer_event ( wayland_link& link, uint32_t object, uint32_t opc
 	int32_t at = 0;
 	wayland_offer* offer = wayland_offer_of ( link, object );
 
-	if ( !offer || opcode != 0 )
+	if ( !offer )
 		return;
 
-	int32_t kind = wayland_text_kind ( wayland_get_text ( body, size, at ) );
+	if ( opcode == 1 || opcode == 2 ) {
+
+		uint32_t value = wayland_get ( body, size, at );
+
+		offer->actions = opcode == 1 ? value : offer->actions;
+		offer->action = opcode == 2 ? value : offer->action;
+
+		return;
+
+	}
+
+	if ( opcode != 0 )
+		return;
+
+	stock::text mime = wayland_get_text ( body, size, at );
+	int32_t kind = wayland_text_kind ( mime );
 
 	if ( kind >= 0 )
 		offer->kinds |= 1u << kind;
+
+	if ( mime == DROP_PATHS_KIND )
+		offer->files = true;
 
 }
 

@@ -1,6 +1,7 @@
 #include "os/linux/wayland_null/wayland_null.h"
 #include "os/linux/wayland_null_outputs/wayland_null_outputs.h"
 #include "os/linux/wayland_null_primary/wayland_null_primary.h"
+#include "os/linux/wayland_null_drag/wayland_null_drag.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/process/environment/environment.h"
 #include "os/time/clock/clock.h"
@@ -990,6 +991,9 @@ void os::wayland_null_data ( wayland_null_server& server, wayland_null_client& c
 
 	int32_t at = 0;
 
+	if ( kind == wayland_kind::DATA_OFFER && wayland_null_drag_request ( server, client, object, opcode, body, size ) )
+		return;
+
 	if ( kind == wayland_kind::DATA_MANAGER ) {
 
 		uint32_t id = wayland_get ( body, size, at );
@@ -1326,6 +1330,14 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 	if ( order.kind == WAYLAND_NULL_PRIMARY_SELECT || order.kind == WAYLAND_NULL_PRIMARY_PASTE ) {
 
 		wayland_null_primary_order ( server, order );
+
+		return;
+
+	}
+
+	if ( order.kind >= WAYLAND_NULL_DRAG && order.kind <= WAYLAND_NULL_DRAG_LEAVE ) {
+
+		wayland_null_drag_order ( server, order );
 
 		return;
 

@@ -269,8 +269,10 @@ SOURCES = \
 	src/os/linux/sound/sound.cpp \
 	src/os/linux/wayland/wayland.cpp \
 	src/os/linux/wayland_clipboard/wayland_clipboard.cpp \
+	src/os/linux/wayland_drop/wayland_drop.cpp \
 	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
+	src/os/linux/wayland_null_drag/wayland_null_drag.cpp \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.cpp \
 	src/os/linux/wayland_null_primary/wayland_null_primary.cpp \
 	src/os/linux/wayland_outputs/wayland_outputs.cpp \
@@ -278,6 +280,7 @@ SOURCES = \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/wayland_text/wayland_text.cpp \
 	src/os/linux/x11/x11.cpp \
+	src/os/linux/x11_drop/x11_drop.cpp \
 	src/os/linux/x11_randr/x11_randr.cpp \
 	src/os/linux/x11_selection/x11_selection.cpp \
 	src/os/memory/pages/pages.cpp \
@@ -305,6 +308,7 @@ SOURCES = \
 	src/os/window/compose/compose.cpp \
 	src/os/window/cursors/cursors.cpp \
 	src/os/window/dialogs/dialogs.cpp \
+	src/os/window/drop_paths/drop_paths.cpp \
 	src/os/window/keymaps/keymaps.cpp \
 	src/os/window/keys/keys.cpp \
 	src/os/window/keysyms/keysyms.cpp \
@@ -466,6 +470,7 @@ SOURCES = \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
+	src/tests/drop_tests/drop_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
@@ -912,8 +917,10 @@ HEADERS = \
 	src/os/linux/threads/threads.h \
 	src/os/linux/wayland/wayland.h \
 	src/os/linux/wayland_clipboard/wayland_clipboard.h \
+	src/os/linux/wayland_drop/wayland_drop.h \
 	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
+	src/os/linux/wayland_null_drag/wayland_null_drag.h \
 	src/os/linux/wayland_null_outputs/wayland_null_outputs.h \
 	src/os/linux/wayland_null_primary/wayland_null_primary.h \
 	src/os/linux/wayland_outputs/wayland_outputs.h \
@@ -922,6 +929,7 @@ HEADERS = \
 	src/os/linux/wayland_text/wayland_text.h \
 	src/os/linux/window/window.h \
 	src/os/linux/x11/x11.h \
+	src/os/linux/x11_drop/x11_drop.h \
 	src/os/linux/x11_randr/x11_randr.h \
 	src/os/linux/x11_selection/x11_selection.h \
 	src/os/memory/pages/pages.h \
@@ -949,6 +957,7 @@ HEADERS = \
 	src/os/window/compose/compose.h \
 	src/os/window/cursors/cursors.h \
 	src/os/window/dialogs/dialogs.h \
+	src/os/window/drop_paths/drop_paths.h \
 	src/os/window/keymaps/keymaps.h \
 	src/os/window/keys/keys.h \
 	src/os/window/keysyms/keysyms.h \
@@ -1123,6 +1132,7 @@ HEADERS = \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
+	src/tests/drop_tests/drop_tests.h \
 	src/tests/editing_tests/editing_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \

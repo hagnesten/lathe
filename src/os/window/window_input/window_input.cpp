@@ -193,6 +193,24 @@ void os::window_note_motion ( window* on, int32_t delta_x, int32_t delta_y ) {
 
 }
 
+void os::window_note_paths ( window* on, int32_t x, int32_t y, const stock::list < stock::text >& paths ) {
+
+	if ( !on || paths.empty ( ) )
+		return;
+
+	event made = event_make ( on, event_kind::FILES_DROPPED );
+
+	made.x = x;
+	made.y = y;
+
+	for ( const stock::text& one : paths )
+		event_keep ( made, one.get ( ), one.size ( ) );
+
+	if ( made.count > 0 )
+		event_push ( made );
+
+}
+
 void os::window_release_input ( window* on ) {
 
 	for ( int32_t i = 1; i < static_cast < int32_t > ( key::COUNT ); i++ )

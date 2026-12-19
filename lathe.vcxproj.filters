@@ -943,6 +943,9 @@
     <Filter Include="src\os\window\dialogs">
       <UniqueIdentifier>{522AD6FB-133B-9FDD-B181-4DACCE1BF976}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\drop_paths">
+      <UniqueIdentifier>{1FBF714E-D6DC-E1B3-830A-352636B8E379}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\keymaps">
       <UniqueIdentifier>{12365FA4-3E2D-A78A-8FB7-C9B450C08CBE}</UniqueIdentifier>
     </Filter>
@@ -1587,6 +1590,9 @@
     </Filter>
     <Filter Include="src\tests\driver_tests">
       <UniqueIdentifier>{0B445768-31AE-54A3-5BC5-ABB220C22E8B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\drop_tests">
+      <UniqueIdentifier>{EFDB0870-B3D6-DA39-F886-5933D30C4F63}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\editing_tests">
       <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
@@ -2946,6 +2952,9 @@
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp">
       <Filter>src\os\window\dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\drop_paths\drop_paths.cpp">
+      <Filter>src\os\window\drop_paths</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\keymaps\keymaps.cpp">
       <Filter>src\os\window\keymaps</Filter>
     </ClCompile>
@@ -3431,6 +3440,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp">
       <Filter>src\tests\driver_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\drop_tests\drop_tests.cpp">
+      <Filter>src\tests\drop_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
       <Filter>src\tests\editing_tests</Filter>
@@ -4805,6 +4817,9 @@
     <ClInclude Include="src\os\window\dialogs\dialogs.h">
       <Filter>src\os\window\dialogs</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\drop_paths\drop_paths.h">
+      <Filter>src\os\window\drop_paths</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\keymaps\keymaps.h">
       <Filter>src\os\window\keymaps</Filter>
     </ClInclude>
@@ -5362,6 +5377,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\driver_tests\driver_tests.h">
       <Filter>src\tests\driver_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\drop_tests\drop_tests.h">
+      <Filter>src\tests\drop_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\editing_tests\editing_tests.h">
       <Filter>src\tests\editing_tests</Filter>

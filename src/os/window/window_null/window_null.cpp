@@ -207,7 +207,80 @@ bool os::window_null_fetch ( int32_t order_kind, const char* kind, stock::text& 
 
 }
 
+bool os::window_null_drag ( const window* on, int32_t x, int32_t y, const char* uris, uint32_t kinds, uint32_t actions ) {
+
+	return false;
+
+}
+
+bool os::window_null_drag_step ( const window* on, int32_t kind, int32_t x, int32_t y ) {
+
+	return false;
+
+}
+
+bool os::window_null_drag_state ( window_null_dragged& out ) {
+
+	out = window_null_dragged ( );
+
+	return false;
+
+}
+
 #elif defined ( __linux__ )
+
+bool os::window_null_drag ( const window* on, int32_t x, int32_t y, const char* uris, uint32_t kinds, uint32_t actions ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_DRAG;
+	order.surface = window_null_surface ( on );
+	order.first = x;
+	order.second = y;
+	order.fourth = static_cast < int32_t > ( kinds );
+	order.fifth = static_cast < int32_t > ( actions );
+	order.words = stock::text ( uris ? uris : "" );
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_drag_step ( const window* on, int32_t kind, int32_t x, int32_t y ) {
+
+	wayland_null_order order;
+
+	order.kind = kind;
+	order.surface = window_null_surface ( on );
+	order.first = x;
+	order.second = y;
+
+	return order.surface != 0 && kind > WAYLAND_NULL_DRAG && kind <= WAYLAND_NULL_DRAG_LEAVE && wayland_null_push ( order );
+
+}
+
+bool os::window_null_drag_state ( window_null_dragged& out ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	out = window_null_dragged ( );
+
+	if ( !server )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	const wayland_null_drag& drag = server->drag;
+
+	out.accepted = drag.accepted;
+	out.answered = drag.answered;
+	out.actions = drag.actions;
+	out.action = drag.action;
+	out.receives = drag.receives;
+	out.finished = drag.finished;
+	out.gone = drag.gone;
+
+	return drag.offer != 0;
+
+}
 
 bool os::window_null_select_primary ( const char* words, uint32_t kinds ) {
 

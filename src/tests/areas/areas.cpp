@@ -23,6 +23,7 @@
 #include "tests/docking_tests/docking_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/driver_tests/driver_tests.h"
+#include "tests/drop_tests/drop_tests.h"
 #include "tests/editing_tests/editing_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/fbx_tests/fbx_tests.h"
@@ -155,6 +156,7 @@ void tests::areas_add ( suite& into ) {
 	docking_tests ( into );
 	drawing_tests ( into );
 	driver_tests ( into );
+	drop_tests ( into );
 	editing_tests ( into );
 	evdev_tests ( into );
 	fbx_tests ( into );

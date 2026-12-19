@@ -54,6 +54,12 @@ bool os::x11_selection_fetch ( x11_link& link, uint32_t window, uint32_t selecti
 
 bool os::x11_selection_convert ( x11_link& link, uint32_t window, uint32_t selection, uint32_t target, stock::list < uint8_t >& out, uint32_t& kind ) {
 
+	return x11_selection_convert_at ( link, window, selection, target, 0, out, kind );
+
+}
+
+bool os::x11_selection_convert_at ( x11_link& link, uint32_t window, uint32_t selection, uint32_t target, uint32_t time, stock::list < uint8_t >& out, uint32_t& kind ) {
+
 	uint8_t notice [ X11_EVENT_SIZE ] = { };
 
 	out.clear ( );
@@ -63,7 +69,7 @@ bool os::x11_selection_convert ( x11_link& link, uint32_t window, uint32_t selec
 	x11_put32 ( link.out, selection );
 	x11_put32 ( link.out, target );
 	x11_put32 ( link.out, link.pasted );
-	x11_put32 ( link.out, 0 );
+	x11_put32 ( link.out, time );
 
 	if ( !x11_take_event ( link, X11_SELECTION_NOTIFY, window, notice, X11_SELECTION_WAIT ) || x11_read32 ( notice + 20 ) == 0 )
 		return false;
