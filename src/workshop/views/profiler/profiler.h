@@ -91,6 +91,8 @@ namespace workshop {
 
 	void views_profiler_memory ( const shell& made, const tools::profile_frame& frame, const profiler_box& box, const profiler_lane_box& lane, graphics::canvas& paint );
 
+	stock::text views_profiler_network ( const tools::profile_counts& counts );
+
 	void views_profiler_bar_shape ( const shell& made, graphics::canvas& paint, const profiler_box& box, float top, double start, double length, const char* name, const float* fill, bool picked, bool lit );
 
 	const float* views_profiler_color ( uint8_t group );

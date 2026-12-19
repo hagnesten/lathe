@@ -48,6 +48,11 @@ namespace tools {
 		int64_t sent = 0;
 		int64_t received = 0;
 		uint64_t gpu_frame = 0;
+		int32_t links = 0;
+		int32_t rtt = 0;
+		int32_t loss = 0;
+		int32_t snapshot = 0;
+		int32_t corrections = 0;
 
 	};
 

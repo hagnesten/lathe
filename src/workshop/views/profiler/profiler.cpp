@@ -774,7 +774,25 @@ void workshop::views_profiler_lane ( const shell& made, const tools::profile_fra
 
 	}
 
-	views_profiler_words ( made, paint, capture.network_note.get ( ), box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
+	if ( frame.counts.links <= 0 ) {
+
+		views_profiler_words ( made, paint, capture.network_note.get ( ), box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
+
+		return;
+
+	}
+
+	views_profiler_words ( made, paint, views_profiler_network ( frame.counts ).get ( ), box.left + made.look.space, words_y, dim, box.right - box.left - made.look.space );
+
+}
+
+stock::text workshop::views_profiler_network ( const tools::profile_counts& counts ) {
+
+	stock::writer said;
+
+	said.number ( counts.links ).add ( counts.links == 1 ? " client, round trip " : " clients, round trip " ).fixed ( static_cast < double > ( counts.rtt ) / 1000.0, 1 ).add ( " ms, loss " ).fixed ( static_cast < double > ( counts.loss ) / 100.0, 1 ).add ( "%, out " ).bytes ( counts.sent ).add ( ", in " ).bytes ( counts.received ).add ( ", snapshot " ).bytes ( counts.snapshot ).add ( ", " ).number ( counts.corrections ).add ( counts.corrections == 1 ? " correction" : " corrections" );
+
+	return said.take ( );
 
 }
 

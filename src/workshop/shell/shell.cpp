@@ -2136,6 +2136,7 @@ bool workshop::shell_profile_frame ( shell& made, int64_t draws, int64_t triangl
 	counts.triangles = triangles;
 	counts.gpu_frame = gpu_frame;
 	counts.entities = in ? world::world_count ( *in ) : 0;
+	networking_counts ( made.network, counts );
 
 	return profiling_frame ( made.profiling, counts );
 

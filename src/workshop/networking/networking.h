@@ -7,6 +7,7 @@
 #include "play/session/session.h"
 #include "net/sessions/server_side/server_side.h"
 #include "net/sessions/client_side/client_side.h"
+#include "tools/profiler/frames/frames.h"
 
 #define NETWORKING_CLIENTS_MOST 4
 #define NETWORKING_TICKS_MOST 36000
@@ -38,6 +39,8 @@ namespace workshop {
 		int64_t now = 0;
 		int64_t next = 0;
 		int64_t ticks = 0;
+		int64_t counted_sent = 0;
+		int64_t counted_received = 0;
 
 		network_play ( ) = default;
 
@@ -66,5 +69,7 @@ namespace workshop {
 	void networking_end ( network_play& of );
 
 	stock::text networking_report ( const network_play& of );
+
+	void networking_counts ( network_play& of, tools::profile_counts& into );
 
 }

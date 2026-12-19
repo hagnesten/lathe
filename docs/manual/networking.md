@@ -163,6 +163,8 @@ A listen server, where one player hosts and plays in the same program, is a serv
 
 `play_network` starts the open scene as a server and one to four clients inside the editor, each with its own world built from the scene and the game code, joined over an in-process network with the delay, jitter and loss given (`clients`, `delay` and `jitter` in milliseconds, `loss` from 0 to 1, `seed`). The game runs at its tick rate while the editor is open. `play_network_step ticks=n` runs it for that many server ticks and reports, for each client, the round trip, the loss, the bytes a second each way, the last snapshot's size and the number of corrections; `play_network_stop` ends it. All three are actions, so they are menu items under Play, MCP tools and commands.
 
+While a networked game plays and the profiler records, each frame keeps the network's numbers and the profiler's network lane shows them for the picked frame: how many clients are in, their average round trip and loss, the bytes the server sent and received since the frame before, the size of its last snapshot and the clients' corrections. Saved profiles keep them.
+
 ## Network simulation
 
 Every connection can run through a simulator that sits between the transport and the socket and acts on what is sent:

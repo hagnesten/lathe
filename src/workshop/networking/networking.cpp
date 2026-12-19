@@ -160,6 +160,8 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.conditions = conditions;
 	of.now = 1000000000ll;
 	of.ticks = 0;
+	of.counted_sent = 0;
+	of.counted_received = 0;
 
 	if ( !play::play_open ( *of.served, bytes.data ( ), bytes.count ( ), modules, true ) ) {
 
@@ -288,6 +290,50 @@ void workshop::networking_end ( network_play& of ) {
 	of.hub = nullptr;
 	of.running = false;
 	of.next = 0;
+
+}
+
+void workshop::networking_counts ( network_play& of, tools::profile_counts& into ) {
+
+	if ( !of.running || !of.server )
+		return;
+
+	int64_t sent = 0;
+	int64_t received = 0;
+	double rtt = 0.0;
+	double loss = 0.0;
+	int32_t measured = 0;
+
+	for ( const net::link& one : of.server->link.links ) {
+
+		sent += one.counters.sent_bytes + one.counters.sent_packets * PACKETS_WIRE_OVERHEAD;
+		received += one.counters.received_bytes + one.counters.received_packets * PACKETS_WIRE_OVERHEAD;
+
+	}
+
+	for ( network_guest* guest : of.guests ) {
+
+		const net::link* server = net::endpoint_link ( guest->session.link, 0 );
+
+		into.corrections += static_cast < int32_t > ( guest->session.corrections );
+
+		if ( !server || server->state != net::link_state::CONNECTED )
+			continue;
+
+		rtt += static_cast < double > ( net::rtt_value ( server->rtt ) );
+		loss += server->rtt.loss;
+		measured++;
+
+	}
+
+	into.links = net::server_side_clients ( *of.server );
+	into.sent += sent - of.counted_sent;
+	into.received += received - of.counted_received;
+	into.rtt = measured > 0 ? static_cast < int32_t > ( rtt / measured / 1000.0 ) : 0;
+	into.loss = measured > 0 ? static_cast < int32_t > ( loss / measured * 10000.0 ) : 0;
+	into.snapshot = of.server->last_snapshot;
+	of.counted_sent = sent;
+	of.counted_received = received;
 
 }
 

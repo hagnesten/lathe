@@ -22,6 +22,8 @@ namespace tests {
 
 	void editor_plays_a_server_and_clients_in_process ( check& report );
 
+	void profiler_counts_the_networked_game ( check& report );
+
 	void sessions_tests ( suite& into );
 
 }

@@ -2,6 +2,8 @@
 #include "tests/prediction_tests/prediction_tests.h"
 #include "program/dedicated/dedicated.h"
 #include "workshop/networking/networking.h"
+#include "workshop/views/profiler/profiler.h"
+#include "tools/profiler/saving/saving.h"
 #include "world/resources/resources.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/bytes/bytes.h"
@@ -183,7 +185,71 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 
 }
 
+void tests::profiler_counts_the_networked_game ( check& report ) {
+
+	world::world authored;
+	workshop::network_play playing;
+	stock::list < code::module_entry > modules;
+	net::sim_settings conditions;
+	stock::text why;
+
+	world::world_start ( authored );
+
+	const int32_t types [ 3 ] = { authored.types.position, authored.types.rotation, authored.types.net_entity };
+
+	for ( int32_t i = 0; i < 20; i++ )
+		world::world_create_with ( authored, types, 3 );
+
+	conditions.delay = 40000000ll;
+	conditions.loss = 0.05f;
+	conditions.seed = 12;
+
+	if ( !report.expect ( workshop::networking_begin ( playing, authored, modules, 2, conditions, why ), why.get ( ) ) )
+		return;
+
+	tools::profile_counts first;
+	tools::profile_counts second;
+
+	for ( int32_t t = 0; t < 120; t++ )
+		workshop::networking_tick ( playing, nullptr );
+
+	workshop::networking_counts ( playing, first );
+
+	for ( int32_t t = 0; t < 60; t++ )
+		workshop::networking_tick ( playing, nullptr );
+
+	workshop::networking_counts ( playing, second );
+
+	stock::text line = workshop::views_profiler_network ( second );
+
+	report.expect ( second.links == 2 && second.sent > 0 && second.received > 0 && second.sent < first.sent, stock::text ( stock::writer ( ).add ( "a frame counts the bytes sent and received since the frame before: " ).add ( line ).get ( ) ).get ( ) );
+	report.expect ( second.rtt > 60000 && second.rtt < 200000 && second.snapshot > 0, stock::text ( stock::writer ( ).add ( "with the clients' round trip about twice the 40 ms delay, in microseconds, and the last snapshot's size: " ).number ( second.rtt ).add ( " us, " ).number ( second.snapshot ).add ( " bytes" ).get ( ) ).get ( ) );
+	report.expect ( line.starts ( "2 clients, round trip " ) && line.find ( "snapshot" ) > 0, "and the network lane says so" );
+
+	tools::profile_capture capture;
+	tools::profile_capture read;
+	stock::list < uint8_t > bytes;
+
+	if ( report.expect ( tools::capture_start ( capture, 4 ), "a profile capture starts" ) ) {
+
+		tools::capture_frame ( capture, second );
+		tools::capture_frame ( capture, second );
+		tools::saving_write ( capture, bytes );
+		tools::capture_stop ( capture );
+
+		const tools::profile_frame* back = tools::saving_read ( bytes.data ( ), bytes.count ( ), read, why ) && tools::capture_count ( read ) > 0 ? tools::capture_at ( read, 0 ) : nullptr;
+
+		report.expect ( back && back->counts.links == 2 && back->counts.rtt == second.rtt && back->counts.loss == second.loss && back->counts.snapshot == second.snapshot && back->counts.corrections == second.corrections, why.empty ( ) ? "and a saved profile keeps them" : why.get ( ) );
+
+	}
+
+	workshop::networking_end ( playing );
+
+}
+
 void tests::sessions_tests ( suite& into ) {
+
+	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );
 
 	into.add ( "listen_server_plays_a_local_and_a_remote_client", listen_server_plays_a_local_and_a_remote_client );
 	into.add ( "serve_reads_its_address_options", serve_reads_its_address_options );
