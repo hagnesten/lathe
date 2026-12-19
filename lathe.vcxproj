@@ -543,6 +543,7 @@
     <ClCompile Include="src\tests\stock_tests\stock_tests.cpp" />
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
+    <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\templating_tests\templating_tests.cpp" />
@@ -1203,6 +1204,7 @@
     <ClInclude Include="src\tests\stock_tests\stock_tests.h" />
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
+    <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\templating_tests\templating_tests.h" />

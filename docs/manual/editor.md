@@ -192,7 +192,7 @@ Typing narrows the list, Enter picks the first and a click picks any; the pick i
 
 ![The Code workspace: the scene with the Code and Game tabs above the console, the hierarchy and inspector at the sides](../media/docking.png)
 
-The views (`src/workshop/docking`) are arranged as a tree: each split holds two parts side by side or stacked, and each leaf is a group of tabs showing one view at a time. One side of a split keeps its size in pixels and the other takes the rest; neither is made smaller than 120 pixels.
+The views (`src/workshop/docking`) are arranged as a tree: each split holds two parts side by side or stacked, and each leaf is a group of tabs showing one view at a time. One side of a split keeps its size in pixels and the other takes the rest; neither is made smaller than 120 pixels. When a group's tabs do not fit across it with their names, the tabs not shown shrink to their icons, each name kept as the icon's tip, and the shown tab keeps its name; given room again, the names come back. A name is never cut short.
 
 | Do | Does |
 | --- | --- |

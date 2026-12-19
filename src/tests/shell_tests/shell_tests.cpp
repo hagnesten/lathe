@@ -385,6 +385,13 @@ void tests::shell_click ( workshop::shell& made, gui::node_kind kind, const char
 	gui::node target = *found;
 
 	shell_frame_at ( made, &target, false );
+	found = shell_node ( made, kind, words );
+
+	if ( !found )
+		return;
+
+	target = *found;
+	shell_frame_at ( made, &target, false );
 	shell_frame_at ( made, &target, true );
 	shell_frame_at ( made, &target, false );
 

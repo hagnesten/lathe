@@ -1897,6 +1897,9 @@
     <Filter Include="src\tests\suite">
       <UniqueIdentifier>{9341764C-AA07-B936-F38A-244C24D8E437}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tabbing_tests">
+      <UniqueIdentifier>{56DCCF64-3C92-7229-4E39-B1F4E05FF965}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tables_text_tests">
       <UniqueIdentifier>{50EF2D41-DD0C-324B-5FA2-C550ECFC0911}</UniqueIdentifier>
     </Filter>
@@ -3785,6 +3788,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\suite\suite.cpp">
       <Filter>src\tests\suite</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp">
+      <Filter>src\tests\tabbing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp">
       <Filter>src\tests\tables_text_tests</Filter>
@@ -5761,6 +5767,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\suite\suite.h">
       <Filter>src\tests\suite</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h">
+      <Filter>src\tests\tabbing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h">
       <Filter>src\tests\tables_text_tests</Filter>

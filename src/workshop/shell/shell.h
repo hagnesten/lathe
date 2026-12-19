@@ -251,6 +251,9 @@ namespace workshop {
 		bool finding = false;
 		find_target reference;
 		stock::list < play_kept > kept;
+		stock::list < float > tab_needs;
+		stock::list < int64_t > tab_views;
+		stock::list < uint8_t > tab_compact;
 		bool scene_asked = false;
 		bool scene_shown = false;
 		int32_t scene_template = 0;
@@ -356,6 +359,8 @@ namespace workshop {
 	int32_t shell_dock ( shell& made, int32_t part, int32_t depth );
 
 	int32_t shell_group ( shell& made, int32_t group );
+
+	void shell_tabs_fit ( shell& made, int32_t group, int32_t strip, const stock::list < int32_t >& tabs, const stock::list < int32_t >& views, int32_t shown );
 
 	bool shell_drop_fine ( const shell& made, int32_t group, dock_side side );
 

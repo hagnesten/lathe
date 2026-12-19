@@ -501,12 +501,15 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 	if ( started && before && gui::nodes_hit ( ui.pointer, *before ) )
 		made.marked = group;
 
-	gui::row ( ui, "tabs", made.look.space_small );
+	int32_t strip = gui::row ( ui, "tabs", made.look.space_small );
+	stock::list < int32_t > tabs;
 
 	for ( int32_t view : views ) {
 
 		stock::writer title;
 		int32_t at = ui.nodes.count ( );
+
+		tabs.push ( at );
 
 		title.add ( dock_view_title ( view ) );
 
@@ -529,11 +532,73 @@ int32_t workshop::shell_group ( shell& made, int32_t group ) {
 
 	}
 
+	shell_tabs_fit ( made, group, strip, tabs, views, shown );
 	gui::end ( ui );
 	shell_view ( made, shown );
 	gui::end ( ui );
 
 	return box;
+
+}
+
+void workshop::shell_tabs_fit ( shell& made, int32_t group, int32_t strip, const stock::list < int32_t >& tabs, const stock::list < int32_t >& views, int32_t shown ) {
+
+	gui::context& ui = made.ui;
+	int64_t signature = 0;
+
+	while ( made.tab_needs.count ( ) <= group ) {
+
+		made.tab_needs.push ( 0.0f );
+		made.tab_views.push ( 0 );
+		made.tab_compact.push ( 0 );
+
+	}
+
+	for ( int32_t view : views )
+		signature = signature * 31 + view + 1;
+
+	if ( made.tab_views [ group ] != signature ) {
+
+		made.tab_views [ group ] = signature;
+		made.tab_needs [ group ] = 0.0f;
+		made.tab_compact [ group ] = 0;
+
+	}
+
+	const gui::node* row = gui::nodes_before ( ui, ui.nodes [ strip ].id );
+
+	if ( !made.tab_compact [ group ] && row ) {
+
+		float needed = 0.0f;
+		bool known = true;
+
+		for ( int32_t i = 0; i < tabs.count ( ) && known; i++ ) {
+
+			const gui::node* before = gui::nodes_before ( ui, ui.nodes [ tabs [ i ] ].id );
+
+			known = before != nullptr && !before->icon_only;
+			needed += known ? before->measured_width + ( i > 0 ? ui.nodes [ strip ].gap : 0.0f ) : 0.0f;
+
+		}
+
+		if ( known )
+			made.tab_needs [ group ] = needed;
+
+	}
+
+	bool compact = row && made.tab_needs [ group ] > row->width + 0.5f;
+
+	made.tab_compact [ group ] = compact ? 1 : 0;
+
+	for ( int32_t i = 0; compact && i < tabs.count ( ); i++ ) {
+
+		if ( views [ i ] == shown )
+			continue;
+
+		gui::icon_only ( ui, tabs [ i ] );
+		ui.nodes [ tabs [ i ] ].tip = ui.nodes [ tabs [ i ] ].words;
+
+	}
 
 }
 

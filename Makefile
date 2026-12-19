@@ -572,6 +572,7 @@ SOURCES = \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/suite/suite.cpp \
+	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/templating_tests/templating_tests.cpp \
@@ -1247,6 +1248,7 @@ HEADERS = \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \
 	src/tests/suite/suite.h \
+	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/templating_tests/templating_tests.h \
