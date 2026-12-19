@@ -254,6 +254,15 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 	workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, "undo", hits );
 	report.expect ( !hits.empty ( ) && hits [ 0 ].kind == FINDING_ACTION && hits [ 0 ].words == "Undo" && hits [ 0 ].detail == "action  Ctrl+Z" && hits [ 0 ].line == "edit_undo", "and actions by name, title or keyword, with their shortcuts" );
 
+	workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, "tick rate", hits );
+
+	bool setting = false;
+
+	for ( const workshop::find_hit& hit : hits )
+		setting = setting || ( hit.words == "Tick rate" && hit.detail == "setting  Project" && hit.line == "settings_show page=project" );
+
+	report.expect ( setting, "and settings, which open the Settings view at their page" );
+
 	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( workshop::shell_shortcut ( made, "Ctrl+K" ) && made.finding, "Ctrl+K opens the finder, through finder_open" );

@@ -11,6 +11,8 @@
 #define FINDING_ENTITY 1
 #define FINDING_FILE 2
 #define FINDING_PICK_MOST 64
+#define FINDING_SETTINGS 16
+#define FINDING_EDITOR_SETTINGS 5
 
 namespace workshop {
 
@@ -36,6 +38,8 @@ namespace workshop {
 	void finding_search_for ( const world::world* in, uint32_t scene, const stock::list < stock::text >& files, const find_target& target, const char* query, stock::list < find_hit >& out );
 
 	void finding_files ( const stock::text& root, stock::list < stock::text >& out );
+
+	void finding_settings ( const char* query, bool project, stock::list < find_hit >& out );
 
 	void finding_search ( const action_registry& registry, const action_context& at, const world::world* in, uint32_t scene, const stock::text& root, const stock::list < stock::text >& files, const char* query, stock::list < find_hit >& out );
 

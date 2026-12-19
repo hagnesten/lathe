@@ -215,6 +215,33 @@ void workshop::finding_files ( const stock::text& root, stock::list < stock::tex
 
 }
 
+void workshop::finding_settings ( const char* query, bool project, stock::list < find_hit >& out ) {
+
+	const char* names [ FINDING_SETTINGS ] = { "Theme", "Interface size", "Frame rate", "Stats", "Check code while typing", "Game name", "Scene", "Code folder", "Controls", "Window size", "Compiler", "Tick rate", "Catch-up", "Speed", "Smooth drawing", "Systems" };
+	const char* words [ FINDING_SETTINGS ] = { "dark light colors appearance", "zoom scale ui", "fps cap vsync", "overlay counters", "syntax errors live", "title", "first scene start", "module source", "actions input keys bindings", "resolution width height", "clang lathe cc", "ticks per second hz rate fixed step", "catch up slow frames", "time scale slow motion", "interpolate blend between ticks", "every off rate per system" };
+
+	for ( int32_t i = 0; i < FINDING_SETTINGS && out.count ( ) < FINDING_MOST; i++ ) {
+
+		bool editor = i < FINDING_EDITOR_SETTINGS;
+		stock::writer haystack;
+
+		haystack.add ( names [ i ] ).letter ( ' ' ).add ( words [ i ] ).add ( " setting settings" );
+
+		if ( ( !editor && !project ) || !stock::contains_folded ( haystack.get ( ), query ) )
+			continue;
+
+		find_hit hit;
+
+		hit.kind = FINDING_ACTION;
+		hit.words = stock::text ( names [ i ] );
+		hit.detail = stock::text ( editor ? "setting  Editor" : "setting  Project" );
+		hit.line = stock::text ( editor ? "settings_show page=editor" : "settings_show page=project" );
+		out.push ( hit );
+
+	}
+
+}
+
 void workshop::finding_search ( const action_registry& registry, const action_context& at, const world::world* in, uint32_t scene, const stock::text& root, const stock::list < stock::text >& files, const char* query, stock::list < find_hit >& out ) {
 
 	out.clear ( );
@@ -259,6 +286,8 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 		out.push ( hit );
 
 	}
+
+	finding_settings ( query, at.game != nullptr, out );
 
 	if ( in ) {
 
