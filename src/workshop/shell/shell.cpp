@@ -1885,6 +1885,12 @@ void workshop::shell_status ( shell& made ) {
 
 	}
 
+	if ( made.code_building )
+		shell_status_part ( made, "building", "Building game code", gui::glyph::CODE );
+
+	if ( made.changes.job_kind != VERSIONING_JOB_NONE )
+		shell_status_part ( made, "git", stock::text ( stock::writer ( ).add ( "Git: " ).add ( made.changes.doing.empty ( ) ? stock::text ( "working" ) : made.changes.doing ).get ( ) ).get ( ), gui::glyph::BRANCH );
+
 	if ( stock::abs ( made.zoom - 1.0f ) > 0.001f )
 		shell_status_part ( made, "zoom", stock::text ( stock::writer ( ).number ( stock::round_to_int64 ( static_cast < double > ( made.zoom ) * 100.0 ) ).letter ( '%' ).get ( ) ).get ( ), gui::glyph::ZOOM );
 

@@ -223,6 +223,13 @@ void tests::shell_buttons_run_actions ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "1 step" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "Not saved" ) != nullptr, "the status bar counts the steps and says the scene is not saved" );
 
+	made.code_building = true;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Building game code" ) != nullptr, "and shows a build of the game's code while it runs in the background" );
+	made.code_building = false;
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Building game code" ) == nullptr, "until it is done" );
+
 }
 
 void tests::shell_inspector_edits_values ( check& report ) {
