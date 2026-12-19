@@ -808,6 +808,18 @@
     <Filter Include="src\net">
       <UniqueIdentifier>{8045C12D-7340-CF8F-7C96-0EED5FF0523F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\prediction">
+      <UniqueIdentifier>{3BBB78CF-5A00-B1DE-F7F1-EE449F177919}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\prediction\inputs">
+      <UniqueIdentifier>{C0C1779D-64FB-6F3C-5CDE-5DFA445DF52D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\prediction\interpolator">
+      <UniqueIdentifier>{B5D096F4-0122-D8B9-CB4D-36806EC3800A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\prediction\rewinding">
+      <UniqueIdentifier>{322B9F7B-C9E4-ADC9-E286-F8DA31652EAA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\replication">
       <UniqueIdentifier>{34D60F4B-E794-C29A-BCA1-302749685D63}</UniqueIdentifier>
     </Filter>
@@ -831,6 +843,18 @@
     </Filter>
     <Filter Include="src\net\replication\states">
       <UniqueIdentifier>{C3150640-5A5A-C198-720A-830C714A2DFF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions">
+      <UniqueIdentifier>{34622532-3BCB-9F28-9803-F9C823071E23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions\client_side">
+      <UniqueIdentifier>{7AEFEE61-3C66-75DD-25FA-26FB2B4188C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions\server_side">
+      <UniqueIdentifier>{4BD4CF04-3C01-4B85-D8C3-5614FE29832C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\sessions\ticking">
+      <UniqueIdentifier>{5FF82E97-409B-1319-8A05-FF5125955491}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\simulation">
       <UniqueIdentifier>{CA21A43A-ED0B-CE99-1CA3-B580D5E96EA3}</UniqueIdentifier>
@@ -1938,6 +1962,9 @@
     </Filter>
     <Filter Include="src\tests\post_tests">
       <UniqueIdentifier>{54CB2BA5-145D-EDF2-74FE-1D32767CF261}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\prediction_tests">
+      <UniqueIdentifier>{0B8A186C-A676-6C81-60D2-6D74F6023B65}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
@@ -3126,6 +3153,15 @@
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\prediction\inputs\inputs.cpp">
+      <Filter>src\net\prediction\inputs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\prediction\interpolator\interpolator.cpp">
+      <Filter>src\net\prediction\interpolator</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\prediction\rewinding\rewinding.cpp">
+      <Filter>src\net\prediction\rewinding</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\replication\catalog\catalog.cpp">
       <Filter>src\net\replication\catalog</Filter>
     </ClCompile>
@@ -3143,6 +3179,15 @@
     </ClCompile>
     <ClCompile Include="src\net\replication\states\states.cpp">
       <Filter>src\net\replication\states</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\sessions\client_side\client_side.cpp">
+      <Filter>src\net\sessions\client_side</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\sessions\server_side\server_side.cpp">
+      <Filter>src\net\sessions\server_side</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\sessions\ticking\ticking.cpp">
+      <Filter>src\net\sessions\ticking</Filter>
     </ClCompile>
     <ClCompile Include="src\net\simulation\simulator\simulator.cpp">
       <Filter>src\net\simulation\simulator</Filter>
@@ -4031,6 +4076,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\post_tests\post_tests.cpp">
       <Filter>src\tests\post_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp">
+      <Filter>src\tests\prediction_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
@@ -5228,6 +5276,15 @@
     <ClInclude Include="src\navigation\meshes\queries\queries.h">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\prediction\inputs\inputs.h">
+      <Filter>src\net\prediction\inputs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\prediction\interpolator\interpolator.h">
+      <Filter>src\net\prediction\interpolator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\prediction\rewinding\rewinding.h">
+      <Filter>src\net\prediction\rewinding</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\replication\catalog\catalog.h">
       <Filter>src\net\replication\catalog</Filter>
     </ClInclude>
@@ -5248,6 +5305,15 @@
     </ClInclude>
     <ClInclude Include="src\net\replication\states\states.h">
       <Filter>src\net\replication\states</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\client_side\client_side.h">
+      <Filter>src\net\sessions\client_side</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\server_side\server_side.h">
+      <Filter>src\net\sessions\server_side</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\sessions\ticking\ticking.h">
+      <Filter>src\net\sessions\ticking</Filter>
     </ClInclude>
     <ClInclude Include="src\net\simulation\simulator\simulator.h">
       <Filter>src\net\simulation\simulator</Filter>
@@ -6220,6 +6286,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\post_tests\post_tests.h">
       <Filter>src\tests\post_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\prediction_tests\prediction_tests.h">
+      <Filter>src\tests\prediction_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>

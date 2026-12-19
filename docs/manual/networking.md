@@ -113,6 +113,38 @@ struct [[lathe::event ( to_clients, unreliable )]] hit_marker {
 
 A `to_server` event emitted on a client arrives on the server the same way it was emitted, read with `lathe::events`; an `int32_t sender` field is filled with the slot of the client that sent it, whatever the client wrote there. A `to_clients` event emitted on the server goes to every client, or only to the slot in an `int32_t target` field when that is 0 or more. Events are reliable and ordered unless marked `unreliable`. Entity fields are turned into the other side's entities; text and buffer fields are not carried.
 
+## Playing over the network
+
+The server runs the world at the rate in its `tick` resource (`lathe::tick.step`) and tells each client that rate when it joins, together with the client's slot and a fingerprint of the replicated types; a client built from other game code is turned away with that reason. Times on the wire are ticks, with fractions of a tick where it matters.
+
+When a client joins or leaves, the server's world gets a `lathe::net_peer` event (`slot`, `joined`), which is where game code makes or removes that player's entity. Give the entity `net_entity` with `owner` set to the slot, and `net_input`.
+
+The `network` resource tells game code where it runs: `role` is `NETWORK_SERVER` or `NETWORK_CLIENT` (`NETWORK_OFFLINE` when not networked), `slot` is the client's own slot, `server_tick` the newest tick heard from the server, and on clients `rtt` and `delay` (seconds) and `corrections`.
+
+### Input
+
+Each tick the client samples its input into a command for that tick and sends the server its newest commands, the last four repeated, so a lost packet costs nothing. A command holds the `net_input` fields, the fraction of the tick at which its button went down, and the moment (tick and fraction) of the world the player was looking at. The server applies each client's command at the command's own tick by writing it into the `net_input` of every entity that client owns, then runs the tick. A command that has not arrived in time is replaced by the previous one with its presses cleared.
+
+The client runs a little ahead of the server so its commands arrive before they are needed: the server reports how early they arrive, and the client ticks slightly faster or slower to keep them two ticks early. If it falls far out of step it jumps back in.
+
+### Prediction
+
+The client runs the game's systems on its own world every tick, so its own entity moves the moment the player presses a key. It keeps the replicated state of its entity after each tick. When a snapshot arrives, the server's state of that entity is compared with the state the client had at the same tick; if they differ by more than a few millimeters, the client puts its entity back to the server's state and runs the ticks since then again with the commands it kept, without sending events a second time, and keeps only the result for its own entity. The move this makes is drawn smoothly away over a few ticks; a move of more than a meter snaps.
+
+### Interpolation
+
+Other entities are drawn between the two snapshots around a moment about two snapshots behind the newest one, so they move smoothly through late and lost packets. Positions are blended straight and rotations by the shortest way. The tick itself always uses the newest state.
+
+### Lag compensation
+
+The server keeps a quarter of a second of the poses of every replicated entity that has a `collider_3d`. A ray cast in game code on behalf of a player,
+
+```cpp
+rays.cast_3d_seen_by ( shooter, eye, aim, 100.0f, found );
+```
+
+first puts those entities back where that player saw them when they fired (the tick and fraction carried by the command, blended between the two kept ticks around it), casts, and puts them back. The shooter itself is never moved. A player whose view is older than the kept history is held to the oldest pose kept, so a shot at where a target no longer is misses. On a client, or offline, the call is an ordinary ray cast at the present.
+
 ## Network simulation
 
 Every connection can run through a simulator that sits between the transport and the socket and acts on what is sent:

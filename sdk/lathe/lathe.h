@@ -859,6 +859,13 @@ namespace lathe {
 
 	};
 
+	struct net_peer {
+
+		int32_t slot = -1;
+		bool joined = false;
+
+	};
+
 	struct hit {
 
 		entity what;
@@ -974,6 +981,7 @@ namespace lathe {
 		float ( *cosine ) ( float value ) = nullptr;
 		float ( *arc_tangent ) ( float y, float x ) = nullptr;
 		bool ( *ray_cast ) ( context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
+		bool ( *ray_cast_seen ) ( context* at, const entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
 
 	};
 
@@ -1414,6 +1422,18 @@ namespace lathe {
 			const float toward [ 3 ] = { direction.x, direction.y, direction.z };
 
 			return at->calls->ray_cast && at->calls->ray_cast ( at, false, start, toward, distance, layers, &ignore, &out );
+
+		}
+
+		bool cast_3d_seen_by ( entity seer, vector3 from, vector3 direction, float distance, hit& out, uint32_t layers = 0xFFFFFFFFu, entity ignore = entity ( ) ) const {
+
+			const float start [ 3 ] = { from.x, from.y, from.z };
+			const float toward [ 3 ] = { direction.x, direction.y, direction.z };
+
+			if ( !at->calls->ray_cast_seen )
+				return cast_3d ( from, direction, distance, out, layers, ignore.valid ( ) ? ignore : seer );
+
+			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, &out );
 
 		}
 

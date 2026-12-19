@@ -42,6 +42,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.cosine = module_cosine;
 	host.calls.arc_tangent = module_arc_tangent;
 	host.calls.ray_cast = module_ray_cast;
+	host.calls.ray_cast_seen = module_ray_cast_seen;
 
 }
 
@@ -446,6 +447,34 @@ bool code::module_ray_cast ( lathe::context* at, bool flat, const float* from, c
 		stock::bytes_copy ( &skip, ignore, 8 );
 
 	return output->ray ( *bridge->system->in, flat, from, direction, distance, layers, skip, *out );
+
+}
+
+bool code::module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, lathe::hit* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+	module_output* output = module_output_of ( at );
+	world::entity who;
+	world::entity skip;
+
+	if ( !out || !from || !direction || !bridge || !bridge->system || !bridge->system->in || !output )
+		return false;
+
+	*out = lathe::hit ( );
+
+	if ( seer )
+		stock::bytes_copy ( &who, seer, 8 );
+
+	if ( ignore )
+		stock::bytes_copy ( &skip, ignore, 8 );
+
+	if ( output->ray_seen )
+		return output->ray_seen ( output->rewinder, *bridge->system->in, who, from, direction, distance, layers, skip, *out );
+
+	if ( !output->ray )
+		return false;
+
+	return output->ray ( *bridge->system->in, false, from, direction, distance, layers, skip.valid ( ) ? skip : who, *out );
 
 }
 

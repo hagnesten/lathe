@@ -891,22 +891,22 @@ void code::model_builtins_animation ( model& into ) {
 
 void code::model_builtins_network ( model& into ) {
 
-	const char* names [ 3 ] = { "net_entity", "net_input", "network" };
-	const char* members [ 3 ] [ 7 ] = {
+	const char* names [ 4 ] = { "net_entity", "net_input", "network", "net_peer" };
+	const char* members [ 4 ] [ 7 ] = {
 		{ "id", "owner", "priority", "distance", "", "", "" },
 		{ "move", "look", "buttons", "pressed", "", "", "" },
-		{ "slot", "role", "server_tick", "rtt", "delay", "clients", "corrections" }
+		{ "slot", "role", "server_tick", "rtt", "delay", "clients", "corrections" },
+		{ "slot", "joined", "", "", "", "", "" }
 	};
-	const char* shapes [ 3 ] = { "uiff", "wwuu", "iulffiu" };
+	const char* shapes [ 4 ] = { "uiff", "wwuu", "iulffiu", "ib" };
 
-	for ( int32_t t = 0; t < 3; t++ ) {
+	for ( int32_t t = 0; t < 4; t++ ) {
 
 		model_type made;
 
 		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
 		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 2 ? model_role::RESOURCE : model_role::COMPONENT;
-		made.frame = t == 2;
+		made.role = t == 2 ? model_role::RESOURCE : t == 3 ? model_role::EVENT : model_role::COMPONENT;
 		made.replicated = t == 0;
 		made.builtin = true;
 
@@ -916,7 +916,7 @@ void code::model_builtins_network ( model& into ) {
 			char letter = shapes [ t ] [ f ];
 
 			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'l' ? model_kind::INT64 : model_kind::RECORD;
+			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'l' ? model_kind::INT64 : letter == 'b' ? model_kind::BOOLEAN : model_kind::RECORD;
 			field.record = letter == 'w' ? 0 : MODEL_NONE;
 			made.fields.push ( stock::move ( field ) );
 

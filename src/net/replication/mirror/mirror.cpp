@@ -138,7 +138,7 @@ bool net::mirror_snapshot ( mirror& of, world::world& in, const uint8_t* bytes, 
 
 		mirror_keep ( *known, number, one.state );
 
-		if ( known->spawned && of.apply && number > known->applied ) {
+		if ( known->spawned && of.apply && number > known->applied && ( of.slot < 0 || known->owner != of.slot ) ) {
 
 			state_write ( in, of.catalog, known->local, one.state, of.ids );
 			known->applied = number;

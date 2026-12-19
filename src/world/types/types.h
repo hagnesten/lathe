@@ -84,6 +84,7 @@
 #define TYPES_NET_ENTITY_SIZE 16
 #define TYPES_NET_INPUT_SIZE 24
 #define TYPES_NETWORK_SIZE 32
+#define TYPES_NET_PEER_SIZE 8
 #define TYPES_REPLICATE_FOLLOW 0u
 #define TYPES_REPLICATE_ON 1u
 #define TYPES_REPLICATE_OFF 2u
@@ -241,6 +242,7 @@ namespace world {
 		int32_t net_entity = TYPES_NONE;
 		int32_t net_input = TYPES_NONE;
 		int32_t network = TYPES_NONE;
+		int32_t net_peer = TYPES_NONE;
 
 	};
 

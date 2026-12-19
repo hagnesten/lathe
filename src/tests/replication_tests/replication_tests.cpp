@@ -2,6 +2,7 @@
 #include "tests/generator_tests/generator_tests.h"
 #include "net/replication/messages/messages.h"
 #include "code/reflect/emit/emit.h"
+#include "sdk/lathe/lathe.h"
 #include "world/queries/queries.h"
 #include "world/events/events.h"
 #include "world/store/store.h"
@@ -278,6 +279,7 @@ void tests::catalog_lists_replicated_types_in_name_order ( check& report ) {
 	report.expect ( rotation >= 0 && one.types [ rotation ].fields.count ( ) == 1 && one.types [ rotation ].fields [ 0 ].codec == net::net_codec::ROTATION, "rotation is one quaternion sent as its smallest three" );
 	report.expect ( tag >= 0 && one.types [ tag ].fields.count ( ) == 2, "net_entity sends its id and owner, not its priority or reach" );
 	report.expect ( net::catalog_of ( one, a.types.mesh_3d ) == CATALOG_NONE, "a drawing component is not replicated" );
+	report.expect ( sizeof ( lathe::net_entity ) == TYPES_NET_ENTITY_SIZE && sizeof ( lathe::net_input ) == TYPES_NET_INPUT_SIZE && sizeof ( lathe::network ) == TYPES_NETWORK_SIZE && sizeof ( lathe::net_peer ) == TYPES_NET_PEER_SIZE && sizeof ( lathe::net_input ) == sizeof ( lathe::input ), "the SDK's networking types match the engine's, and a player's input is laid out like the local input" );
 
 	world::type_record health;
 	stock::text why;

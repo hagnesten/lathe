@@ -1,0 +1,706 @@
+#include "net/sessions/client_side/client_side.h"
+#include "net/sessions/ticking/ticking.h"
+#include "net/replication/messages/messages.h"
+#include "world/resources/resources.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+
+bool net::client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why ) {
+
+	of.in = &in;
+	of.plan = &plan;
+	of.settings = settings;
+	of.open = false;
+	of.welcomed = false;
+
+	if ( hub ) {
+
+		if ( !endpoint_open_hub ( of.link, settings.link, *hub ) ) {
+
+			why = stock::text ( "the in-process network is full" );
+
+			return false;
+
+		}
+
+	} else {
+
+		os::socket_error failed = os::socket_error::NONE;
+		os::net_address here = os::address_is_loopback ( server ) ? os::address_loopback ( server.family, 0 ) : os::address_every ( server.family, 0 );
+
+		if ( !endpoint_open_socket ( of.link, settings.link, here, failed ) ) {
+
+			why = stock::text ( os::socket_error_name ( failed ) );
+
+			return false;
+
+		}
+
+	}
+
+	if ( settings.simulate )
+		endpoint_simulate ( of.link, settings.conditions );
+
+	if ( !endpoint_connect ( of.link, server, now ) ) {
+
+		why = stock::text ( "the server address cannot be used" );
+
+		return false;
+
+	}
+
+	mirror_start ( of.replicas, in );
+	of.events = remote_box ( );
+	of.events.catalog = &of.replicas.catalog;
+	of.events.ids = &of.replicas.ids;
+	of.events.flow = TYPES_FLOW_TO_SERVER;
+	remote_add ( plan, &of.events );
+	inputs_start ( of.commands );
+	of.history.clear ( );
+	of.history.resize ( CLIENT_SIDE_PREDICTED );
+	of.open = true;
+
+	return true;
+
+}
+
+int32_t net::client_side_update ( client_side& of, int64_t now, const uint8_t* local ) {
+
+	if ( !of.open )
+		return 0;
+
+	client_side_listen ( of, now );
+
+	if ( !of.welcomed || !endpoint_connected ( of.link, 0 ) ) {
+
+		endpoint_update ( of.link, now );
+
+		return 0;
+
+	}
+
+	double rate = 1.0;
+
+	if ( of.slack_known && of.slack < of.settings.lead )
+		rate = 0.95;
+	else if ( of.slack_known && of.slack > of.settings.lead + 2 )
+		rate = 1.05;
+
+	int64_t step_ns = static_cast < int64_t > ( of.step * 1.0e9 * rate );
+	int32_t ran = 0;
+
+	if ( step_ns < 1 )
+		step_ns = 1;
+
+	if ( of.next_at == 0 )
+		of.next_at = now;
+
+	while ( now >= of.next_at && ran < CLIENT_SIDE_TICKS_MOST ) {
+
+		if ( !client_side_tick ( of, local, 0 ) )
+			break;
+
+		of.next_at += step_ns;
+		ran++;
+
+	}
+
+	if ( now - of.next_at > step_ns * CLIENT_SIDE_TICKS_MOST )
+		of.next_at = now;
+
+	if ( ran > 0 ) {
+
+		of.scratch.clear ( );
+		inputs_write ( of.scratch, of.replicas.newest, of.replicas.bits, of.commands, of.tick, of.settings.repeat );
+		endpoint_send ( of.link, 0, channel::UNRELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+
+	}
+
+	for ( const remote_out& one : of.events.out ) {
+
+		of.scratch.clear ( );
+		remote_write ( one, of.scratch );
+		endpoint_send ( of.link, 0, one.unreliable ? channel::UNRELIABLE : channel::RELIABLE, of.scratch.bytes.data ( ), of.scratch.bytes.count ( ) );
+
+	}
+
+	of.events.out.clear ( );
+	endpoint_update ( of.link, now );
+
+	return ran;
+
+}
+
+void net::client_side_listen ( client_side& of, int64_t now ) {
+
+	endpoint_update ( of.link, now );
+
+	for ( const link_event& happened : of.link.events )
+		if ( happened.kind == link_event_kind::ENDED && of.problem.empty ( ) )
+			of.problem = stock::text ( link_end_name ( happened.why ) );
+
+	of.link.events.clear ( );
+
+	delivered got;
+
+	while ( endpoint_receive ( of.link, 0, got ) )
+		client_side_message ( of, got.bytes, now );
+
+}
+
+void net::client_side_message ( client_side& of, const stock::list < uint8_t >& bytes, int64_t now ) {
+
+	if ( bytes.empty ( ) )
+		return;
+
+	stock::pack_reader reader ( bytes.data ( ), bytes.count ( ) );
+
+	if ( bytes [ 0 ] == MESSAGES_WELCOME ) {
+
+		reader.u8 ( );
+
+		uint64_t hash = reader.u64 ( );
+		double step = reader.f64 ( );
+		uint64_t tick = reader.varint ( );
+		uint64_t slot = reader.varint ( );
+		uint64_t every = reader.varint ( );
+
+		if ( reader.failed || !( step > 0.0 ) || step > 10.0 || slot > 0xFFFF || every == 0 || every > 1000 )
+			return;
+
+		if ( hash != of.replicas.catalog.hash ) {
+
+			of.refused = true;
+			of.problem = stock::text ( "the server runs other game code: its replicated types differ from this build's" );
+			endpoint_disconnect ( of.link, 0, now );
+
+			return;
+
+		}
+
+		of.step = step;
+		of.slot = static_cast < int32_t > ( slot );
+		of.snapshot_every = static_cast < int32_t > ( every );
+		of.replicas.slot = of.slot;
+
+		const link* server = endpoint_link ( of.link, 0 );
+		int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( step * 1.0e9 ) + 0.5 ) : 0;
+
+		of.tick = static_cast < int64_t > ( tick ) + ahead + of.settings.lead;
+		of.snapshot_tick = static_cast < int64_t > ( tick );
+		of.view_time = static_cast < double > ( tick ) - of.settings.delay * every;
+		of.welcomed = true;
+		of.next_at = now;
+
+		uint8_t* cell = of.in->types.tick >= 0 ? world::resource_add ( *of.in, of.in->types.tick ) : nullptr;
+
+		if ( cell )
+			stock::bytes_copy ( cell, &step, 8 );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_EVENT ) {
+
+		remote_read ( reader, *of.in, of.replicas.catalog, of.replicas.ids, TYPES_FLOW_TO_CLIENTS, -1 );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_SPAWN ) {
+
+		if ( !mirror_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) ) )
+			return;
+
+		uint64_t net = 0;
+
+		reader.u8 ( );
+		net = reader.varint ( );
+
+		mirrored* known = reader.failed ? nullptr : mirror_find ( of.replicas, static_cast < uint32_t > ( net ), false );
+
+		if ( known && known->owner != of.slot && of.in->types.net_input >= 0 && world::world_has ( *of.in, known->local, of.in->types.net_input ) )
+			stock::bytes_zero ( world::world_write ( *of.in, known->local, of.in->types.net_input ), INPUTS_BYTES );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_DESPAWN ) {
+
+		reader.u8 ( );
+
+		uint64_t net = reader.varint ( );
+
+		if ( !reader.failed && net <= 0xFFFFFFFFull )
+			interpolator_forget ( of.poses, static_cast < uint32_t > ( net ) );
+
+		mirror_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) );
+
+		return;
+
+	}
+
+	if ( bytes [ 0 ] == MESSAGES_SNAPSHOT ) {
+
+		uint32_t before = of.replicas.newest;
+		int64_t taken = of.replicas.snapshots;
+
+		if ( mirror_take ( of.replicas, *of.in, bytes.data ( ), bytes.count ( ) ) && of.replicas.snapshots > taken && of.replicas.newest != before )
+			client_side_snapshot ( of );
+
+	}
+
+}
+
+void net::client_side_snapshot ( client_side& of ) {
+
+	int64_t tick = of.replicas.server_tick;
+
+	of.snapshot_tick = tick;
+	of.snapshot_age = 0;
+	of.slack = static_cast < int64_t > ( of.replicas.input_ack ) - tick;
+	of.slack_known = of.replicas.input_ack > 0;
+
+	world::entity owned = client_side_owned ( of );
+
+	for ( const decoded& one : of.replicas.scratch ) {
+
+		if ( owned.valid ( ) && one.net == of.owned_net ) {
+
+			client_side_reconcile ( of, tick, one.state );
+
+			continue;
+
+		}
+
+		pose_sample pose;
+
+		if ( !interpolator_pose ( of.replicas.catalog, of.in->types, one.state, pose ) )
+			continue;
+
+		pose.tick = tick;
+
+		const int32_t* row = of.poses.index.find ( one.net );
+
+		if ( row && !of.poses.entities [ *row ].samples.empty ( ) ) {
+
+			pose_sample hold = of.poses.entities [ *row ].samples.back ( );
+
+			if ( hold.tick < tick - of.snapshot_every ) {
+
+				hold.tick = tick - of.snapshot_every;
+				interpolator_feed ( of.poses, one.net, hold );
+
+			}
+
+		}
+
+		interpolator_feed ( of.poses, one.net, pose );
+
+	}
+
+	const link* server = endpoint_link ( of.link, 0 );
+	int64_t ahead = server ? static_cast < int64_t > ( static_cast < double > ( rtt_value ( server->rtt ) ) / ( of.step * 1.0e9 ) + 0.5 ) : 0;
+	int64_t wanted = tick + ahead + of.settings.lead + 1;
+	bool lost = of.slack_known ? of.slack < -CLIENT_SIDE_RESYNC || of.slack > CLIENT_SIDE_RESYNC * 2 : of.tick < wanted - 2 || of.tick > wanted + CLIENT_SIDE_RESYNC * 2;
+
+	if ( lost ) {
+
+		of.tick = wanted;
+		of.resyncs++;
+
+		for ( predicted& one : of.history )
+			one.tick = -1;
+
+	}
+
+}
+
+bool net::client_side_tick ( client_side& of, const uint8_t* local, uint16_t fraction ) {
+
+	of.tick++;
+
+	input_command command;
+
+	command.tick = of.tick;
+	command.fraction = fraction;
+
+	if ( local )
+		stock::bytes_copy ( command.bytes, local, INPUTS_BYTES );
+
+	double view = of.view_time < 0.0 ? 0.0 : of.view_time;
+
+	command.view_tick = static_cast < int64_t > ( view );
+	command.view_fraction = inputs_fraction_of ( view - static_cast < double > ( command.view_tick ) );
+	inputs_put ( of.commands, command );
+
+	world::entity owned = client_side_owned ( of );
+
+	if ( owned.valid ( ) && of.in->types.net_input >= 0 && world::world_has ( *of.in, owned, of.in->types.net_input ) )
+		stock::bytes_copy ( world::world_write ( *of.in, owned, of.in->types.net_input ), command.bytes, INPUTS_BYTES );
+
+	network_facts facts;
+	const link* server = endpoint_link ( of.link, 0 );
+
+	facts.slot = of.slot;
+	facts.role = TYPES_NET_CLIENT;
+	facts.server_tick = of.snapshot_tick;
+	facts.rtt = server ? static_cast < float > ( static_cast < double > ( rtt_value ( server->rtt ) ) / 1.0e9 ) : 0.0f;
+	facts.delay = static_cast < float > ( of.settings.delay * of.snapshot_every * of.step );
+	facts.corrections = static_cast < uint32_t > ( of.corrections );
+	ticking_network ( *of.in, facts );
+
+	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick ) ) {
+
+		of.problem = of.plan->problem;
+
+		return false;
+
+	}
+
+	if ( owned.valid ( ) && world::entities_alive ( of.in->entities, owned ) ) {
+
+		predicted& kept = of.history [ static_cast < int32_t > ( of.tick % CLIENT_SIDE_PREDICTED ) ];
+
+		kept.tick = of.tick;
+		state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, kept.state );
+
+	}
+
+	of.snapshot_age++;
+
+	double target = static_cast < double > ( of.snapshot_tick + of.snapshot_age ) - of.settings.delay * of.snapshot_every;
+
+	of.view_time += 1.0;
+
+	if ( stock::abs ( of.view_time - target ) > 4.0 * of.snapshot_every )
+		of.view_time = target;
+	else
+		of.view_time += ( target - of.view_time ) * 0.1;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		of.offset [ i ] *= of.settings.settle;
+
+	return true;
+
+}
+
+void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth ) {
+
+	world::entity owned = of.owned;
+
+	if ( !owned.valid ( ) || !world::entities_alive ( of.in->entities, owned ) || tick <= 0 )
+		return;
+
+	predicted& kept = of.history [ static_cast < int32_t > ( tick % CLIENT_SIDE_PREDICTED ) ];
+
+	if ( kept.tick == tick && client_side_close_enough ( of, kept.state, truth ) )
+		return;
+
+	if ( tick >= of.tick ) {
+
+		state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
+		kept.tick = tick;
+		kept.state = truth;
+
+		return;
+
+	}
+
+	double before [ 3 ] = { };
+	double after [ 3 ] = { };
+
+	client_side_place ( *of.in, owned, before );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		before [ i ] += of.offset [ i ];
+
+	world::snapshot saved;
+
+	world::snapshot_take ( *of.in, saved );
+	state_write ( *of.in, of.replicas.catalog, owned, truth, of.replicas.ids );
+	kept.tick = tick;
+	kept.state = truth;
+	of.events.muted = true;
+
+	for ( int64_t t = tick + 1; t <= of.tick; t++ ) {
+
+		const input_command* command = inputs_at ( of.commands, t );
+
+		if ( of.in->types.net_input >= 0 && world::world_has ( *of.in, owned, of.in->types.net_input ) ) {
+
+			uint8_t* cell = world::world_write ( *of.in, owned, of.in->types.net_input );
+
+			if ( command )
+				stock::bytes_copy ( cell, command->bytes, INPUTS_BYTES );
+			else
+				stock::bytes_zero ( cell, INPUTS_BYTES );
+
+		}
+
+		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t ) )
+			break;
+
+		predicted& again = of.history [ static_cast < int32_t > ( t % CLIENT_SIDE_PREDICTED ) ];
+
+		again.tick = t;
+		state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, again.state );
+
+	}
+
+	of.events.muted = false;
+
+	entity_state result;
+
+	state_read ( *of.in, of.replicas.catalog, owned, of.replicas.ids, result );
+	world::snapshot_restore ( *of.in, saved );
+	state_write ( *of.in, of.replicas.catalog, owned, result, of.replicas.ids );
+	client_side_place ( *of.in, owned, after );
+
+	double size = 0.0;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		of.offset [ i ] = before [ i ] - after [ i ];
+		size += of.offset [ i ] * of.offset [ i ];
+
+	}
+
+	size = stock::sqrt ( size );
+	of.correction_last = size;
+	of.corrections++;
+
+	if ( size > of.correction_most )
+		of.correction_most = size;
+
+	if ( size > static_cast < double > ( of.settings.snap ) ) {
+
+		for ( int32_t i = 0; i < 3; i++ )
+			of.offset [ i ] = 0.0;
+
+		of.snaps++;
+
+	}
+
+}
+
+bool net::client_side_close_enough ( const client_side& of, const entity_state& a, const entity_state& b ) {
+
+	if ( a.types.count ( ) != b.types.count ( ) || a.values.count ( ) != b.values.count ( ) )
+		return false;
+
+	for ( int32_t i = 0; i < a.types.count ( ); i++ )
+		if ( a.types [ i ] != b.types [ i ] )
+			return false;
+
+	int32_t value = 0;
+
+	for ( uint16_t at : a.types ) {
+
+		for ( const net_field& field : of.replicas.catalog.types [ at ].fields ) {
+
+			int64_t x = a.values [ value ];
+			int64_t y = b.values [ value ];
+
+			value++;
+
+			if ( x == y )
+				continue;
+
+			if ( field.codec == net_codec::QUANTIZED ) {
+
+				double quanta = field.step > 0.0 ? of.settings.close / field.step : 0.0;
+
+				if ( stock::abs ( static_cast < double > ( x - y ) ) > ( quanta > 2.0 ? quanta : 2.0 ) )
+					return false;
+
+				continue;
+
+			}
+
+			if ( field.codec == net_codec::RAW32 ) {
+
+				float p = 0.0f;
+				float q = 0.0f;
+				uint32_t bits_p = static_cast < uint32_t > ( x );
+				uint32_t bits_q = static_cast < uint32_t > ( y );
+
+				stock::bytes_copy ( &p, &bits_p, 4 );
+				stock::bytes_copy ( &q, &bits_q, 4 );
+
+				if ( !( stock::abs ( p - q ) <= static_cast < float > ( of.settings.close ) * stock::max ( 1.0f, stock::abs ( p ) ) ) )
+					return false;
+
+				continue;
+
+			}
+
+			if ( field.codec == net_codec::RAW64 ) {
+
+				double p = 0.0;
+				double q = 0.0;
+
+				stock::bytes_copy ( &p, &x, 8 );
+				stock::bytes_copy ( &q, &y, 8 );
+
+				if ( !( stock::abs ( p - q ) <= of.settings.close * stock::max ( 1.0, stock::abs ( p ) ) ) )
+					return false;
+
+				continue;
+
+			}
+
+			if ( field.codec == net_codec::ROTATION ) {
+
+				float p [ 4 ] = { };
+				float q [ 4 ] = { };
+				double dot = 0.0;
+
+				state_rotation_unpack ( x, p );
+				state_rotation_unpack ( y, q );
+
+				for ( int32_t k = 0; k < 4; k++ )
+					dot += static_cast < double > ( p [ k ] ) * static_cast < double > ( q [ k ] );
+
+				if ( stock::abs ( dot ) < 1.0 - of.settings.close * of.settings.close )
+					return false;
+
+				continue;
+
+			}
+
+			return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+world::entity net::client_side_owned ( client_side& of ) {
+
+	if ( of.slot < 0 )
+		return world::entity ( );
+
+	if ( of.owned.valid ( ) && world::entities_alive ( of.in->entities, of.owned ) && net::ids_net ( of.replicas.ids, of.owned ) == of.owned_net )
+		return of.owned;
+
+	of.owned = world::entity ( );
+	of.owned_net = 0;
+
+	for ( const mirrored& one : of.replicas.entities ) {
+
+		if ( one.net != 0 && one.spawned && one.owner == of.slot ) {
+
+			of.owned = one.local;
+			of.owned_net = one.net;
+
+			break;
+
+		}
+
+	}
+
+	return of.owned;
+
+}
+
+void net::client_side_view_begin ( client_side& of, double part ) {
+
+	of.drawn.clear ( );
+
+	if ( !of.welcomed || of.in->types.position < 0 )
+		return;
+
+	double time = of.view_time + part;
+
+	for ( const mirrored& one : of.replicas.entities ) {
+
+		if ( one.net == 0 || !one.spawned || !world::entities_alive ( of.in->entities, one.local ) )
+			continue;
+
+		bool mine = one.owner == of.slot && of.slot >= 0;
+		pose_sample pose;
+
+		if ( !mine && !interpolator_sample ( of.poses, one.net, time, pose ) )
+			continue;
+
+		uint8_t* cell = world::world_has ( *of.in, one.local, of.in->types.position ) ? world::world_write ( *of.in, one.local, of.in->types.position ) : nullptr;
+
+		if ( !cell )
+			continue;
+
+		rewind_saved kept;
+
+		kept.who = one.local;
+		stock::bytes_copy ( kept.place, cell, 24 );
+
+		if ( mine ) {
+
+			double place [ 3 ] = { };
+
+			stock::bytes_copy ( place, cell, 24 );
+
+			for ( int32_t i = 0; i < 3; i++ )
+				place [ i ] += of.offset [ i ];
+
+			stock::bytes_copy ( cell, place, 24 );
+			of.drawn.push ( kept );
+
+			continue;
+
+		}
+
+		if ( pose.has_place )
+			stock::bytes_copy ( cell, pose.place, 24 );
+
+		uint8_t* spin = pose.has_turn && of.in->types.rotation >= 0 && world::world_has ( *of.in, one.local, of.in->types.rotation ) ? world::world_write ( *of.in, one.local, of.in->types.rotation ) : nullptr;
+
+		if ( spin ) {
+
+			kept.has_turn = true;
+			stock::bytes_copy ( kept.turn, spin, 16 );
+			stock::bytes_copy ( spin, pose.turn, 16 );
+
+		}
+
+		of.drawn.push ( kept );
+
+	}
+
+}
+
+void net::client_side_view_end ( client_side& of ) {
+
+	rewind_restore ( *of.in, of.drawn );
+	of.drawn.clear ( );
+
+}
+
+void net::client_side_close ( client_side& of, int64_t now ) {
+
+	if ( !of.open )
+		return;
+
+	endpoint_close ( of.link, now );
+	of.open = false;
+
+}
+
+bool net::client_side_place ( const world::world& in, world::entity which, double* out ) {
+
+	const uint8_t* cell = in.types.position >= 0 ? world::world_read ( in, which, in.types.position ) : nullptr;
+
+	if ( !cell )
+		return false;
+
+	stock::bytes_copy ( out, cell, 24 );
+
+	return true;
+
+}

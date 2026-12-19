@@ -1,0 +1,213 @@
+#include "net/prediction/rewinding/rewinding.h"
+#include "play/bodies/bodies.h"
+#include "world/queries/queries.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+
+void net::rewind_start ( rewind_history& of, int32_t ticks ) {
+
+	of = rewind_history ( );
+	of.frames.resize ( stock::clamp ( ticks, 2, REWINDING_TICKS_MOST ) );
+
+}
+
+void net::rewind_record ( rewind_history& of, world::world& in, int64_t tick ) {
+
+	if ( of.frames.empty ( ) || in.types.collider_3d < 0 || in.types.net_entity < 0 || in.types.position < 0 )
+		return;
+
+	rewind_frame& frame = of.frames [ static_cast < int32_t > ( tick % of.frames.count ( ) ) ];
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	frame.tick = tick;
+	frame.poses.clear ( );
+	world::query_add ( all, in.types.collider_3d, world::query_access::READ );
+	world::query_add ( all, in.types.net_entity, world::query_access::READ );
+	world::query_add ( all, in.types.position, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			rewind_pose pose;
+			const uint8_t* turn = in.types.rotation >= 0 ? world::world_read ( in, chunk.ids [ r ], in.types.rotation ) : nullptr;
+
+			pose.who = chunk.ids [ r ];
+			stock::bytes_copy ( pose.place, static_cast < const uint8_t* > ( chunk.arrays [ 2 ] ) + static_cast < int64_t > ( r ) * 24, 24 );
+
+			if ( turn ) {
+
+				stock::bytes_copy ( pose.turn, turn, 16 );
+				pose.has_turn = true;
+
+			}
+
+			frame.poses.push ( pose );
+
+		}
+
+	}
+
+	if ( tick > of.newest )
+		of.newest = tick;
+
+}
+
+const net::rewind_frame* net::rewind_frame_at ( const rewind_history& of, int64_t tick ) {
+
+	if ( of.frames.empty ( ) || tick < 0 )
+		return nullptr;
+
+	const rewind_frame& frame = of.frames [ static_cast < int32_t > ( tick % of.frames.count ( ) ) ];
+
+	return frame.tick == tick ? &frame : nullptr;
+
+}
+
+int64_t net::rewind_oldest ( const rewind_history& of ) {
+
+	int64_t oldest = of.newest;
+
+	while ( oldest > 0 && rewind_frame_at ( of, oldest - 1 ) )
+		oldest--;
+
+	return oldest;
+
+}
+
+int32_t net::rewind_apply ( rewind_history& of, world::world& in, int64_t tick, double fraction, world::entity keep, stock::list < rewind_saved >& saved ) {
+
+	saved.clear ( );
+
+	if ( of.newest < 0 )
+		return 0;
+
+	int64_t oldest = rewind_oldest ( of );
+
+	if ( tick < oldest ) {
+
+		tick = oldest;
+		fraction = 0.0;
+		of.clamped++;
+
+	}
+
+	if ( tick >= of.newest ) {
+
+		tick = of.newest;
+		fraction = 0.0;
+
+	}
+
+	const rewind_frame* first = rewind_frame_at ( of, tick );
+	const rewind_frame* second = fraction > 0.0 ? rewind_frame_at ( of, tick + 1 ) : nullptr;
+
+	if ( !first )
+		return 0;
+
+	int32_t moved = 0;
+
+	for ( const rewind_pose& pose : first->poses ) {
+
+		if ( pose.who == keep || !world::entities_alive ( in.entities, pose.who ) )
+			continue;
+
+		const rewind_pose* later = nullptr;
+
+		for ( int32_t i = 0; second && i < second->poses.count ( ) && !later; i++ )
+			if ( second->poses [ i ].who == pose.who )
+				later = &second->poses [ i ];
+
+		double place [ 3 ] = { pose.place [ 0 ], pose.place [ 1 ], pose.place [ 2 ] };
+		float turn [ 4 ] = { pose.turn [ 0 ], pose.turn [ 1 ], pose.turn [ 2 ], pose.turn [ 3 ] };
+
+		if ( later ) {
+
+			double dot = 0.0;
+			double size = 0.0;
+			double mixed [ 4 ] = { };
+
+			for ( int32_t k = 0; k < 3; k++ )
+				place [ k ] = pose.place [ k ] + ( later->place [ k ] - pose.place [ k ] ) * fraction;
+
+			for ( int32_t k = 0; k < 4; k++ )
+				dot += static_cast < double > ( pose.turn [ k ] ) * static_cast < double > ( later->turn [ k ] );
+
+			for ( int32_t k = 0; k < 4; k++ ) {
+
+				mixed [ k ] = static_cast < double > ( pose.turn [ k ] ) + ( static_cast < double > ( later->turn [ k ] ) * ( dot < 0.0 ? -1.0 : 1.0 ) - static_cast < double > ( pose.turn [ k ] ) ) * fraction;
+				size += mixed [ k ] * mixed [ k ];
+
+			}
+
+			size = size > 0.0 ? stock::sqrt ( size ) : 1.0;
+
+			for ( int32_t k = 0; k < 4; k++ )
+				turn [ k ] = static_cast < float > ( mixed [ k ] / size );
+
+		}
+
+		uint8_t* cell = world::world_write ( in, pose.who, in.types.position );
+
+		if ( !cell )
+			continue;
+
+		rewind_saved kept;
+
+		kept.who = pose.who;
+		stock::bytes_copy ( kept.place, cell, 24 );
+		stock::bytes_copy ( cell, place, 24 );
+
+		uint8_t* spin = pose.has_turn && in.types.rotation >= 0 ? world::world_write ( in, pose.who, in.types.rotation ) : nullptr;
+
+		if ( spin ) {
+
+			kept.has_turn = true;
+			stock::bytes_copy ( kept.turn, spin, 16 );
+			stock::bytes_copy ( spin, turn, 16 );
+
+		}
+
+		saved.push ( kept );
+		moved++;
+
+	}
+
+	return moved;
+
+}
+
+void net::rewind_restore ( world::world& in, const stock::list < rewind_saved >& saved ) {
+
+	for ( const rewind_saved& kept : saved ) {
+
+		uint8_t* cell = world::world_write ( in, kept.who, in.types.position );
+
+		if ( cell )
+			stock::bytes_copy ( cell, kept.place, 24 );
+
+		uint8_t* spin = kept.has_turn ? world::world_write ( in, kept.who, in.types.rotation ) : nullptr;
+
+		if ( spin )
+			stock::bytes_copy ( spin, kept.turn, 16 );
+
+	}
+
+}
+
+bool net::rewind_cast ( rewind_history& of, world::world& in, int64_t tick, double fraction, world::entity shooter, const float* from, const float* direction, float distance, uint32_t layers, lathe::hit& out ) {
+
+	stock::list < rewind_saved > saved;
+
+	of.casts++;
+	rewind_apply ( of, in, tick, fraction, shooter, saved );
+
+	bool hit = play::bodies_ray ( in, false, from, direction, distance, layers, shooter, out );
+
+	rewind_restore ( in, saved );
+
+	return hit;
+
+}

@@ -46,6 +46,7 @@ namespace net {
 		int64_t server_tick = 0;
 		uint32_t input_ack = 0;
 		bool apply = true;
+		int32_t slot = -1;
 		int64_t snapshots = 0;
 		int64_t broken = 0;
 		int64_t spawns = 0;

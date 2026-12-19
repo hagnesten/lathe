@@ -1,0 +1,115 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "world/world/world.h"
+#include "world/schedule/schedule.h"
+#include "world/snapshots/snapshots.h"
+#include "jobs/pool/pool.h"
+#include "net/transport/endpoint/endpoint.h"
+#include "net/replication/mirror/mirror.h"
+#include "net/replication/remote/remote.h"
+#include "net/prediction/inputs/inputs.h"
+#include "net/prediction/interpolator/interpolator.h"
+#include "net/prediction/rewinding/rewinding.h"
+
+#define CLIENT_SIDE_PREDICTED 128
+#define CLIENT_SIDE_RESYNC 16
+#define CLIENT_SIDE_TICKS_MOST 4
+
+namespace net {
+
+	struct client_settings {
+
+		link_settings link;
+		sim_settings conditions;
+		bool simulate = false;
+		double delay = 2.0;
+		int32_t repeat = 4;
+		int32_t lead = 2;
+		float snap = 1.0f;
+		float settle = 0.8f;
+		double close = 0.002;
+
+	};
+
+	struct predicted {
+
+		int64_t tick = -1;
+		entity_state state;
+
+	};
+
+	struct client_side {
+
+		world::world* in = nullptr;
+		world::schedule* plan = nullptr;
+		jobs::pool* jobs = nullptr;
+		endpoint link;
+		mirror replicas;
+		interpolator poses;
+		remote_box events;
+		input_ring commands;
+		stock::list < predicted > history;
+		client_settings settings;
+		bool open = false;
+		bool welcomed = false;
+		bool refused = false;
+		int32_t slot = -1;
+		double step = 0.0;
+		int32_t snapshot_every = 1;
+		int64_t tick = 0;
+		int64_t next_at = 0;
+		double view_time = 0.0;
+		int64_t snapshot_tick = 0;
+		int32_t snapshot_age = 0;
+		int64_t slack = 0;
+		bool slack_known = false;
+		uint32_t owned_net = 0;
+		world::entity owned;
+		double offset [ 3 ] = { };
+		stock::list < rewind_saved > drawn;
+		int64_t corrections = 0;
+		int64_t snaps = 0;
+		int64_t resyncs = 0;
+		double correction_most = 0.0;
+		double correction_last = 0.0;
+		stock::pack_writer scratch;
+		stock::text problem;
+
+		client_side ( ) = default;
+
+		client_side ( const client_side& ) = delete;
+
+		client_side& operator = ( const client_side& ) = delete;
+
+	};
+
+	bool client_side_open ( client_side& of, world::world& in, world::schedule& plan, const client_settings& settings, const os::net_address& server, wire_hub* hub, int64_t now, stock::text& why );
+
+	int32_t client_side_update ( client_side& of, int64_t now, const uint8_t* local );
+
+	void client_side_listen ( client_side& of, int64_t now );
+
+	void client_side_message ( client_side& of, const stock::list < uint8_t >& bytes, int64_t now );
+
+	void client_side_snapshot ( client_side& of );
+
+	bool client_side_tick ( client_side& of, const uint8_t* local, uint16_t fraction );
+
+	void client_side_reconcile ( client_side& of, int64_t tick, const entity_state& truth );
+
+	bool client_side_close_enough ( const client_side& of, const entity_state& a, const entity_state& b );
+
+	world::entity client_side_owned ( client_side& of );
+
+	void client_side_view_begin ( client_side& of, double part );
+
+	void client_side_view_end ( client_side& of );
+
+	void client_side_close ( client_side& of, int64_t now );
+
+	bool client_side_place ( const world::world& in, world::entity which, double* out );
+
+}

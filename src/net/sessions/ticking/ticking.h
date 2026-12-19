@@ -1,0 +1,30 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "world/world/world.h"
+#include "world/schedule/schedule.h"
+#include "jobs/pool/pool.h"
+
+namespace net {
+
+	struct network_facts {
+
+		int32_t slot = -1;
+		uint32_t role = TYPES_NET_OFFLINE;
+		int64_t server_tick = 0;
+		float rtt = 0.0f;
+		float delay = 0.0f;
+		int32_t clients = 0;
+		uint32_t corrections = 0;
+
+	};
+
+	double ticking_step ( const world::world& in );
+
+	bool ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number );
+
+	void ticking_network ( world::world& in, const network_facts& facts );
+
+	void ticking_peer ( world::world& in, int32_t slot, bool joined );
+
+}

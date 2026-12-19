@@ -250,12 +250,18 @@ SOURCES = \
 	src/navigation/finding/paths/paths.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
+	src/net/prediction/inputs/inputs.cpp \
+	src/net/prediction/interpolator/interpolator.cpp \
+	src/net/prediction/rewinding/rewinding.cpp \
 	src/net/replication/catalog/catalog.cpp \
 	src/net/replication/mirror/mirror.cpp \
 	src/net/replication/publisher/publisher.cpp \
 	src/net/replication/remote/remote.cpp \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
+	src/net/sessions/client_side/client_side.cpp \
+	src/net/sessions/server_side/server_side.cpp \
+	src/net/sessions/ticking/ticking.cpp \
 	src/net/simulation/simulator/simulator.cpp \
 	src/net/transport/acks/acks.cpp \
 	src/net/transport/channels/channels.cpp \
@@ -578,6 +584,7 @@ SOURCES = \
 	src/tests/playing_tests/playing_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
+	src/tests/prediction_tests/prediction_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
@@ -978,6 +985,9 @@ HEADERS = \
 	src/navigation/finding/paths/paths.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
+	src/net/prediction/inputs/inputs.h \
+	src/net/prediction/interpolator/interpolator.h \
+	src/net/prediction/rewinding/rewinding.h \
 	src/net/replication/catalog/catalog.h \
 	src/net/replication/messages/messages.h \
 	src/net/replication/mirror/mirror.h \
@@ -985,6 +995,9 @@ HEADERS = \
 	src/net/replication/remote/remote.h \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
+	src/net/sessions/client_side/client_side.h \
+	src/net/sessions/server_side/server_side.h \
+	src/net/sessions/ticking/ticking.h \
 	src/net/simulation/simulator/simulator.h \
 	src/net/transport/acks/acks.h \
 	src/net/transport/channels/channels.h \
@@ -1324,6 +1337,7 @@ HEADERS = \
 	src/tests/playing_tests/playing_tests.h \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
+	src/tests/prediction_tests/prediction_tests.h \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \

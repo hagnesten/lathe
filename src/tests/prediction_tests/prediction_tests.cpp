@@ -1,0 +1,703 @@
+#include "tests/prediction_tests/prediction_tests.h"
+#include "tests/transport_tests/transport_tests.h"
+#include "net/replication/messages/messages.h"
+#include "net/sessions/ticking/ticking.h"
+#include "play/bodies/bodies.h"
+#include "world/queries/queries.h"
+#include "world/resources/resources.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+#include "os/process/console/console.h"
+
+void tests::prediction_types ( world::world& in ) {
+
+	stock::text why;
+	int32_t id = TYPES_NONE;
+	world::type_record runner;
+	world::type_record target;
+	world::type_record tally;
+
+	runner.name = stock::text ( "test::runner" );
+	runner.size = 12;
+	runner.align = 4;
+	runner.replicated = true;
+	runner.fields.push ( world::field_make ( "velocity", world::field_kind::RECORD, 0, 1, in.types.vector3 ) );
+	world::types_add ( in.types, runner, id, why );
+	target.name = stock::text ( "test::target" );
+	target.size = 8;
+	target.align = 4;
+	target.fields.push ( world::field_make ( "speed", world::field_kind::FLOAT32, 0 ) );
+	target.fields.push ( world::field_make ( "span", world::field_kind::FLOAT32, 4 ) );
+	world::types_add ( in.types, target, id, why );
+	tally.name = stock::text ( "test::tally" );
+	tally.role = world::type_role::RESOURCE;
+	tally.size = 12;
+	tally.align = 4;
+	tally.fields.push ( world::field_make ( "shots", world::field_kind::INT32, 0 ) );
+	tally.fields.push ( world::field_make ( "hits", world::field_kind::INT32, 4 ) );
+	tally.fields.push ( world::field_make ( "plain", world::field_kind::INT32, 8 ) );
+	world::types_add ( in.types, tally, id, why );
+
+}
+
+void tests::prediction_move ( world::system_context& context ) {
+
+	world::world& in = *context.in;
+	int32_t runner = world::types_find ( in.types, "test::runner" );
+	double step = net::ticking_step ( in );
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	if ( runner < 0 || !( step > 0.0 ) )
+		return;
+
+	world::query_add ( all, in.types.net_input, world::query_access::READ );
+	world::query_add ( all, in.types.position, world::query_access::WRITE );
+	world::query_add ( all, runner, world::query_access::WRITE );
+
+	float blend = stock::min ( 1.0f, PREDICTION_ACCELERATION * static_cast < float > ( step ) );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			const uint8_t* input = static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * TYPES_NET_INPUT_SIZE;
+			double* place = reinterpret_cast < double* > ( static_cast < uint8_t* > ( chunk.arrays [ 1 ] ) + static_cast < int64_t > ( r ) * 24 );
+			float* velocity = reinterpret_cast < float* > ( static_cast < uint8_t* > ( chunk.arrays [ 2 ] ) + static_cast < int64_t > ( r ) * 12 );
+			float move [ 2 ] = { };
+
+			stock::bytes_copy ( move, input, 8 );
+
+			float wish [ 3 ] = { move [ 0 ] * PREDICTION_SPEED, 0.0f, move [ 1 ] * PREDICTION_SPEED };
+
+			for ( int32_t k = 0; k < 3; k++ ) {
+
+				velocity [ k ] += ( wish [ k ] - velocity [ k ] ) * blend;
+				place [ k ] += static_cast < double > ( velocity [ k ] ) * step;
+
+			}
+
+		}
+
+	}
+
+}
+
+void tests::prediction_targets ( world::system_context& context ) {
+
+	world::world& in = *context.in;
+	int32_t target = world::types_find ( in.types, "test::target" );
+	double step = net::ticking_step ( in );
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	if ( target < 0 || !( step > 0.0 ) )
+		return;
+
+	world::query_add ( all, target, world::query_access::WRITE );
+	world::query_add ( all, in.types.position, world::query_access::WRITE );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			float* facts = reinterpret_cast < float* > ( static_cast < uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * 8 );
+			double* place = reinterpret_cast < double* > ( static_cast < uint8_t* > ( chunk.arrays [ 1 ] ) + static_cast < int64_t > ( r ) * 24 );
+
+			place [ 0 ] += static_cast < double > ( facts [ 0 ] ) * step;
+
+			if ( ( place [ 0 ] > facts [ 1 ] && facts [ 0 ] > 0.0f ) || ( place [ 0 ] < -facts [ 1 ] && facts [ 0 ] < 0.0f ) )
+				facts [ 0 ] = -facts [ 0 ];
+
+		}
+
+	}
+
+}
+
+void tests::prediction_fire ( world::system_context& context ) {
+
+	world::world& in = *context.in;
+	net::server_side* authority = static_cast < net::server_side* > ( context.record->given );
+	int32_t tally = world::types_find ( in.types, "test::tally" );
+	int32_t target = world::types_find ( in.types, "test::target" );
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+	stock::list < world::entity > shooters;
+
+	if ( !authority || tally < 0 )
+		return;
+
+	world::query_add ( all, in.types.net_input, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			uint32_t pressed = 0;
+
+			stock::bytes_copy ( &pressed, static_cast < const uint8_t* > ( chunk.arrays [ 0 ] ) + static_cast < int64_t > ( r ) * TYPES_NET_INPUT_SIZE + 20, 4 );
+
+			if ( ( pressed & 1u ) != 0 )
+				shooters.push ( chunk.ids [ r ] );
+
+		}
+
+	}
+
+	for ( world::entity shooter : shooters ) {
+
+		const uint8_t* input = world::world_read ( in, shooter, in.types.net_input );
+		double place [ 3 ] = { };
+		float look [ 2 ] = { };
+
+		stock::bytes_copy ( place, world::world_read ( in, shooter, in.types.position ), 24 );
+		stock::bytes_copy ( look, input + 8, 8 );
+
+		const float from [ 3 ] = { static_cast < float > ( place [ 0 ] ), static_cast < float > ( place [ 1 ] ) + 1.0f, static_cast < float > ( place [ 2 ] ) };
+		const float toward [ 3 ] = { look [ 0 ], 0.0f, look [ 1 ] };
+		lathe::hit seen;
+		lathe::hit now_hit;
+		bool hit = net::server_side_ray ( *authority, shooter, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), seen );
+		bool plain = play::bodies_ray ( in, false, from, toward, 100.0f, 0xFFFFFFFFu, shooter, now_hit );
+		world::entity what;
+		world::entity plain_what;
+
+		stock::bytes_copy ( &what, &seen.what, 8 );
+		stock::bytes_copy ( &plain_what, &now_hit.what, 8 );
+
+		int32_t* counts = reinterpret_cast < int32_t* > ( world::resource_add ( in, tally ) );
+
+		counts [ 0 ]++;
+		counts [ 1 ] += hit && world::world_has ( in, what, target ) ? 1 : 0;
+		counts [ 2 ] += plain && world::world_has ( in, plain_what, target ) ? 1 : 0;
+
+	}
+
+}
+
+bool tests::prediction_open ( prediction_bench& bench, const net::sim_settings* rough, double delay ) {
+
+	world::world_start ( bench.server );
+	world::world_start ( bench.client );
+	prediction_types ( bench.server );
+	prediction_types ( bench.client );
+	bench.runner = world::types_find ( bench.server.types, "test::runner" );
+	bench.target = world::types_find ( bench.server.types, "test::target" );
+	bench.tally = world::types_find ( bench.server.types, "test::tally" );
+
+	double step = 1.0 / PREDICTION_RATE;
+
+	stock::bytes_copy ( world::resource_add ( bench.server, bench.server.types.tick ), &step, 8 );
+	bench.step = 1000000000ll / PREDICTION_RATE;
+
+	const char* names [ 3 ] = { "test_move", "test_targets", "test_fire" };
+	const world::system_run runs [ 3 ] = { prediction_move, prediction_targets, prediction_fire };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		world::system_record made;
+
+		made.name = stock::text ( names [ i ] );
+		made.run = runs [ i ];
+		made.given = i == 2 ? &bench.authority : nullptr;
+		made.module = -1;
+		world::schedule_add ( bench.server_plan, made );
+
+		if ( i == 0 )
+			world::schedule_add ( bench.client_plan, made );
+
+	}
+
+	net::server_settings serving;
+	net::client_settings joining;
+	stock::text why;
+
+	serving.link.seed = 501;
+	joining.link.seed = 502;
+	joining.delay = delay;
+
+	if ( rough ) {
+
+		serving.simulate = true;
+		serving.conditions = *rough;
+		joining.simulate = true;
+		joining.conditions = *rough;
+		joining.conditions.seed = rough->seed + 99;
+
+	}
+
+	if ( !net::server_side_open ( bench.authority, bench.server, bench.server_plan, serving, nullptr, &bench.hub, why ) )
+		return false;
+
+	if ( !net::client_side_open ( bench.player, bench.client, bench.client_plan, joining, net::endpoint_address ( bench.authority.link ), &bench.hub, bench.now, why ) )
+		return false;
+
+	prediction_input idle;
+
+	for ( int32_t i = 0; i < PREDICTION_RATE * 3 && !bench.player.welcomed; i++ )
+		prediction_step ( bench, idle );
+
+	if ( !bench.player.welcomed )
+		return false;
+
+	const int32_t types [ 5 ] = { bench.server.types.position, bench.server.types.rotation, bench.server.types.net_entity, bench.server.types.net_input, bench.runner };
+	int32_t owner = bench.player.slot;
+
+	bench.avatar = world::world_create_with ( bench.server, types, 5 );
+	stock::bytes_copy ( world::world_write ( bench.server, bench.avatar, bench.server.types.net_entity ) + 4, &owner, 4 );
+
+	for ( int32_t i = 0; i < PREDICTION_RATE * 3 && !net::client_side_owned ( bench.player ).valid ( ); i++ )
+		prediction_step ( bench, idle );
+
+	return net::client_side_owned ( bench.player ).valid ( );
+
+}
+
+void tests::prediction_step ( prediction_bench& bench, const prediction_input& given ) {
+
+	uint8_t bytes [ INPUTS_BYTES ] = { };
+
+	stock::bytes_copy ( bytes, given.move, 8 );
+	stock::bytes_copy ( bytes + 8, given.look, 8 );
+	stock::bytes_copy ( bytes + 16, &given.buttons, 4 );
+	stock::bytes_copy ( bytes + 20, &given.pressed, 4 );
+	net::server_side_tick ( bench.authority, bench.now );
+
+	if ( bench.avatar.valid ( ) ) {
+
+		while ( bench.positions.count ( ) <= bench.authority.tick )
+			bench.positions.push ( stock::list < double > ( ) );
+
+		double place [ 3 ] = { };
+
+		prediction_place ( bench.server, bench.avatar, place );
+		bench.positions [ static_cast < int32_t > ( bench.authority.tick ) ].clear ( );
+		bench.positions [ static_cast < int32_t > ( bench.authority.tick ) ].add ( place, 3 );
+
+	}
+
+	net::client_side_update ( bench.player, bench.now, bytes );
+	bench.now += bench.step;
+
+}
+
+world::entity tests::prediction_target ( prediction_bench& bench, double x, double z, float speed, float span ) {
+
+	const int32_t types [ 5 ] = { bench.server.types.position, bench.server.types.rotation, bench.server.types.net_entity, bench.server.types.collider_3d, bench.target };
+	world::entity made = world::world_create_with ( bench.server, types, 5 );
+	const double place [ 3 ] = { x, 0.0, z };
+	const float size [ 3 ] = { 1.0f, 2.0f, 1.0f };
+	const float center [ 3 ] = { 0.0f, 1.0f, 0.0f };
+	const float facts [ 2 ] = { speed, span };
+	uint8_t* box = world::world_write ( bench.server, made, bench.server.types.collider_3d );
+
+	stock::bytes_copy ( box + 4, size, 12 );
+	stock::bytes_copy ( box + 24, center, 12 );
+	stock::bytes_copy ( world::world_write ( bench.server, made, bench.server.types.position ), place, 24 );
+	stock::bytes_copy ( world::world_write ( bench.server, made, bench.target ), facts, 8 );
+
+	return made;
+
+}
+
+bool tests::prediction_place ( const world::world& in, world::entity which, double* out ) {
+
+	const uint8_t* cell = which.valid ( ) ? world::world_read ( in, which, in.types.position ) : nullptr;
+
+	if ( cell )
+		stock::bytes_copy ( out, cell, 24 );
+
+	return cell != nullptr;
+
+}
+
+void tests::prediction_tally ( const prediction_bench& bench, int32_t& shots, int32_t& hits, int32_t& plain ) {
+
+	const uint8_t* cell = world::resource_read ( bench.server, bench.tally );
+	int32_t counts [ 3 ] = { };
+
+	if ( cell )
+		stock::bytes_copy ( counts, cell, 12 );
+
+	shots = counts [ 0 ];
+	hits = counts [ 1 ];
+	plain = counts [ 2 ];
+
+}
+
+void tests::inputs_carry_repeats_and_views ( check& report ) {
+
+	net::input_ring ring;
+	stock::pack_writer out;
+
+	net::inputs_start ( ring );
+
+	for ( int64_t t = 100; t < 110; t++ ) {
+
+		net::input_command one;
+
+		one.tick = t;
+		one.bytes [ 0 ] = static_cast < uint8_t > ( t );
+		one.fraction = static_cast < uint16_t > ( t * 100 );
+		one.view_tick = t - 7;
+		one.view_fraction = 0x8000;
+
+		if ( t != 107 )
+			net::inputs_put ( ring, one );
+
+	}
+
+	net::inputs_write ( out, 55, 0xF0F0F0F0u, ring, 109, 4 );
+
+	stock::pack_reader in ( out.bytes.data ( ), out.bytes.count ( ) );
+	net::input_message read;
+
+	report.expect ( net::inputs_read ( in, read ), "an input message reads back" );
+	report.expect ( read.snapshot == 55 && read.snapshot_bits == 0xF0F0F0F0u, "with the snapshot acknowledgment riding along" );
+	report.expect ( read.commands.count ( ) == 3 && read.commands [ 0 ].tick == 109 && read.commands [ 2 ].tick == 106, "the newest command and the ones before it, minus the one never made" );
+	report.expect ( read.commands [ 0 ].bytes [ 0 ] == 109 && read.commands [ 0 ].fraction == 10900 && read.commands [ 0 ].view_tick == 102 && net::inputs_fraction ( read.commands [ 0 ].view_fraction ) == 0.5, "each with its input, its fraction of the tick and the moment the player was looking at" );
+	report.expect ( !net::inputs_at ( ring, 107 ) && net::inputs_at ( ring, 108 ) && !net::inputs_at ( ring, 108 + INPUTS_RING ), "the ring answers only for the ticks it holds" );
+
+	out.bytes [ 1 ] = 0xFF;
+	out.bytes [ 2 ] = 0xFF;
+	out.bytes [ 3 ] = 0xFF;
+	out.bytes [ 4 ] = 0xFF;
+	out.bytes [ 5 ] = 0xFF;
+	out.bytes [ 6 ] = 0x7F;
+
+	stock::pack_reader broken ( out.bytes.data ( ), out.bytes.count ( ) );
+
+	report.expect ( !net::inputs_read ( broken, read ), "a damaged message is refused" );
+
+}
+
+void tests::predicted_player_tracks_the_server ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+
+	rough.delay = 100000000ll;
+	rough.jitter = 10000000ll;
+	rough.loss = 0.02f;
+	rough.seed = 404;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a predicting client connect through 100 ms each way" ) )
+		return;
+
+	prediction_input given;
+	double worst_steady = 0.0;
+	int64_t steady_corrections = 0;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 6; t++ ) {
+
+		given.move [ 0 ] = t < PREDICTION_RATE * 2 ? 0.0f : t < PREDICTION_RATE * 4 ? 0.7f : -0.7f;
+		given.move [ 1 ] = 1.0f;
+
+		int64_t before = bench.player.corrections;
+
+		prediction_step ( bench, given );
+
+		bool steady = ( t > PREDICTION_RATE && t < PREDICTION_RATE * 2 - 10 ) || ( t > PREDICTION_RATE * 2 + 40 && t < PREDICTION_RATE * 4 - 10 );
+
+		if ( steady && bench.player.corrections > before ) {
+
+			steady_corrections++;
+			worst_steady = stock::max ( worst_steady, bench.player.correction_last );
+
+		}
+
+	}
+
+	double moved [ 3 ] = { };
+
+	prediction_place ( bench.server, bench.avatar, moved );
+
+	given = prediction_input ( );
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
+		prediction_step ( bench, given );
+
+	double server [ 3 ] = { };
+	double client [ 3 ] = { };
+	double apart = 0.0;
+
+	prediction_place ( bench.server, bench.avatar, server );
+	prediction_place ( bench.client, net::client_side_owned ( bench.player ), client );
+
+	for ( int32_t k = 0; k < 3; k++ )
+		apart += ( server [ k ] - client [ k ] ) * ( server [ k ] - client [ k ] );
+
+	apart = stock::sqrt ( apart );
+
+	stock::writer note;
+
+	note.add ( "  100 ms each way, 10 ms jitter, 2% loss: the predicted player ends " ).fixed ( apart * 1000.0, 3 ).add ( " mm from the server's; " ).number ( steady_corrections ).add ( " corrections while running steadily, the largest " ).fixed ( worst_steady * 100.0, 2 ).add ( " cm; " ).number ( bench.player.corrections ).add ( " in all; inputs arrive " ).number ( bench.player.slack ).add ( " ticks early\n" );
+	os::console_write ( note.get ( ), note.size ( ) );
+	report.expect ( moved [ 2 ] > 20.0, stock::text ( stock::writer ( ).add ( "the player ran forward " ).fixed ( moved [ 2 ], 2 ).add ( " m; client tick " ).number ( bench.player.tick ).add ( " server tick " ).number ( bench.authority.tick ).add ( " problem " ).add ( bench.player.problem ).add ( " / " ).add ( bench.authority.problem ).add ( " applied " ).number ( bench.authority.seats [ 0 ].applied ).add ( " missing " ).number ( bench.authority.seats [ 0 ].missing ).add ( " newest " ).number ( bench.authority.seats [ 0 ].newest ).add ( " resyncs " ).number ( bench.player.resyncs ).add ( " snapshot tick " ).number ( bench.player.snapshot_tick ).add ( " ack " ).number ( bench.player.replicas.input_ack ).add ( " snaps " ).number ( bench.player.replicas.snapshots ).get ( ) ).get ( ) );
+	report.expect ( apart < 0.005, stock::text ( stock::writer ( ).add ( "and the predicted player ends within 5 mm of the server's: " ).fixed ( apart * 1000.0, 3 ).add ( " mm" ).get ( ) ).get ( ) );
+	report.expect ( worst_steady <= 0.05, stock::text ( stock::writer ( ).add ( "no correction larger than 5 cm while running steadily: " ).number ( steady_corrections ).add ( " corrections, the largest " ).fixed ( worst_steady * 100.0, 2 ).add ( " cm" ).get ( ) ).get ( ) );
+	report.expect ( bench.player.slack_known && bench.player.slack >= 0, stock::text ( stock::writer ( ).add ( "the client runs ahead so its input reaches the server in time: " ).number ( bench.player.slack ).add ( " ticks early" ).get ( ) ).get ( ) );
+	report.same ( bench.player.snaps, 0, "and never had to snap" );
+
+}
+
+void tests::interpolation_draws_others_at_a_delay ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+
+	rough.delay = 40000000ll;
+	rough.jitter = 5000000ll;
+	rough.seed = 505;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a client connect" ) )
+		return;
+
+	world::entity mover = prediction_target ( bench, 0.0, 10.0, 4.0f, 1000.0f );
+	stock::list < double > path;
+	prediction_input idle;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ ) {
+
+		prediction_step ( bench, idle );
+
+		double place [ 3 ] = { };
+
+		prediction_place ( bench.server, mover, place );
+
+		while ( path.count ( ) <= bench.authority.tick )
+			path.push ( 0.0 );
+
+		path [ static_cast < int32_t > ( bench.authority.tick ) ] = place [ 0 ];
+
+	}
+
+	uint32_t net = net::ids_net ( bench.authority.replicas.ids, mover );
+	world::entity there = net::ids_local ( bench.player.replicas.ids, net );
+	double worst = 0.0;
+	int32_t looks = 0;
+
+	for ( int32_t k = 0; k < 8; k++ ) {
+
+		double part = k / 8.0;
+		double time = bench.player.view_time + part;
+
+		net::client_side_view_begin ( bench.player, part );
+
+		double drawn [ 3 ] = { };
+
+		prediction_place ( bench.client, there, drawn );
+		net::client_side_view_end ( bench.player );
+
+		int32_t low = static_cast < int32_t > ( time );
+
+		if ( low + 1 >= path.count ( ) || low < 1 )
+			continue;
+
+		double wanted = path [ low ] + ( path [ low + 1 ] - path [ low ] ) * ( time - low );
+
+		worst = stock::max ( worst, stock::abs ( drawn [ 0 ] - wanted ) );
+		looks++;
+
+	}
+
+	double behind = static_cast < double > ( bench.authority.tick ) - bench.player.view_time;
+
+	report.expect ( looks == 8 && worst < 0.002, stock::text ( stock::writer ( ).add ( "between ticks the other entity is drawn where the server had it at that moment, within 2 mm: " ).fixed ( worst * 1000.0, 3 ).add ( " mm" ).get ( ) ).get ( ) );
+	report.expect ( behind > 2.0 && behind < 12.0, stock::text ( stock::writer ( ).add ( "about two snapshots plus the trip behind the server: " ).fixed ( behind, 1 ).add ( " ticks" ).get ( ) ).get ( ) );
+
+	double tick_place [ 3 ] = { };
+
+	prediction_place ( bench.client, there, tick_place );
+	report.expect ( stock::abs ( tick_place [ 0 ] - path [ static_cast < int32_t > ( bench.player.replicas.server_tick ) ] ) < 0.001, "and after drawing it is back at the newest state the tick uses" );
+
+}
+
+void tests::lag_compensation_lands_the_hit_the_client_saw ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+
+	rough.delay = 100000000ll;
+	rough.jitter = 10000000ll;
+	rough.loss = 0.02f;
+	rough.seed = 606;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a client connect through 100 ms each way" ) )
+		return;
+
+	world::entity runner = prediction_target ( bench, -6.0, 12.0, 8.0f, 6.0f );
+	prediction_input idle;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
+		prediction_step ( bench, idle );
+
+	uint32_t net = net::ids_net ( bench.authority.replicas.ids, runner );
+	int32_t fired = 0;
+
+	for ( int32_t round = 0; round < 5; round++ ) {
+
+		for ( int32_t t = 0; t < 20; t++ )
+			prediction_step ( bench, idle );
+
+		net::pose_sample seen;
+		double self [ 3 ] = { };
+
+		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
+			continue;
+
+		prediction_place ( bench.client, net::client_side_owned ( bench.player ), self );
+
+		double dx = seen.place [ 0 ] - self [ 0 ];
+		double dz = seen.place [ 2 ] - self [ 2 ];
+		double length = stock::sqrt ( dx * dx + dz * dz );
+		prediction_input shot;
+
+		shot.look [ 0 ] = static_cast < float > ( dx / length );
+		shot.look [ 1 ] = static_cast < float > ( dz / length );
+		shot.buttons = 1;
+		shot.pressed = 1;
+		prediction_step ( bench, shot );
+		fired++;
+
+	}
+
+	for ( int32_t t = 0; t < PREDICTION_RATE; t++ )
+		prediction_step ( bench, idle );
+
+	int32_t shots = 0;
+	int32_t hits = 0;
+	int32_t plain = 0;
+
+	prediction_tally ( bench, shots, hits, plain );
+	stock::writer note;
+
+	note.add ( "  a target running 8 m/s, 100 ms each way: " ).number ( hits ).add ( " of " ).number ( fired ).add ( " shots hit with rewinding, " ).number ( plain ).add ( " would have without\n" );
+	os::console_write ( note.get ( ), note.size ( ) );
+	report.same ( shots, fired, "every shot the client fired reached the server" );
+	report.same ( hits, fired, "and each hit the target where the client saw it" );
+	report.expect ( plain < fired, stock::text ( stock::writer ( ).add ( "where a ray at the server's present would have missed " ).number ( fired - plain ).add ( " of them" ).get ( ) ).get ( ) );
+
+}
+
+void tests::lag_compensation_refuses_views_older_than_the_history ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+
+	rough.delay = 30000000ll;
+	rough.seed = 707;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 30.0 ), "a client drawing others 30 snapshots late connects" ) )
+		return;
+
+	world::entity runner = prediction_target ( bench, -6.0, 12.0, 8.0f, 6.0f );
+	prediction_input idle;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
+		prediction_step ( bench, idle );
+
+	uint32_t net = net::ids_net ( bench.authority.replicas.ids, runner );
+	int32_t fired = 0;
+
+	for ( int32_t round = 0; round < 5; round++ ) {
+
+		for ( int32_t t = 0; t < 20; t++ )
+			prediction_step ( bench, idle );
+
+		net::pose_sample seen;
+		double self [ 3 ] = { };
+
+		if ( !net::interpolator_sample ( bench.player.poses, net, bench.player.view_time, seen ) )
+			continue;
+
+		prediction_place ( bench.client, net::client_side_owned ( bench.player ), self );
+
+		double dx = seen.place [ 0 ] - self [ 0 ];
+		double dz = seen.place [ 2 ] - self [ 2 ];
+		double length = stock::sqrt ( dx * dx + dz * dz );
+		prediction_input shot;
+
+		shot.look [ 0 ] = static_cast < float > ( dx / length );
+		shot.look [ 1 ] = static_cast < float > ( dz / length );
+		shot.buttons = 1;
+		shot.pressed = 1;
+		prediction_step ( bench, shot );
+		fired++;
+
+	}
+
+	for ( int32_t t = 0; t < PREDICTION_RATE; t++ )
+		prediction_step ( bench, idle );
+
+	int32_t shots = 0;
+	int32_t hits = 0;
+	int32_t plain = 0;
+
+	prediction_tally ( bench, shots, hits, plain );
+	report.expect ( shots == fired && fired == 5, "the five shots reached the server" );
+	report.same ( hits, 0, "but a view older than the 250 ms history is not rewound to, so shots at where the target no longer is miss" );
+	report.expect ( bench.authority.history.clamped >= fired, "each one was held to the oldest moment kept" );
+
+}
+
+void tests::client_refuses_a_server_with_other_game_code ( check& report ) {
+
+	prediction_bench bench;
+	stock::text why;
+	world::type_record extra;
+	int32_t id = TYPES_NONE;
+
+	world::world_start ( bench.server );
+	world::world_start ( bench.client );
+
+	double step = 1.0 / PREDICTION_RATE;
+
+	stock::bytes_copy ( world::resource_add ( bench.server, bench.server.types.tick ), &step, 8 );
+	extra.name = stock::text ( "test::only_here" );
+	extra.size = 4;
+	extra.align = 4;
+	extra.replicated = true;
+	extra.fields.push ( world::field_make ( "value", world::field_kind::INT32, 0 ) );
+	world::types_add ( bench.server.types, extra, id, why );
+
+	net::server_settings serving;
+	net::client_settings joining;
+
+	report.expect ( net::server_side_open ( bench.authority, bench.server, bench.server_plan, serving, nullptr, &bench.hub, why ), "the server opens" );
+	report.expect ( net::client_side_open ( bench.player, bench.client, bench.client_plan, joining, net::endpoint_address ( bench.authority.link ), &bench.hub, bench.now, why ), "the client asks to join" );
+
+	for ( int32_t i = 0; i < 40; i++ ) {
+
+		net::server_side_tick ( bench.authority, bench.now );
+		net::client_side_update ( bench.player, bench.now, nullptr );
+		bench.now += 15625000ll;
+
+	}
+
+	report.expect ( bench.player.refused && !bench.player.welcomed && bench.player.problem.find ( "other game code" ) >= 0, "a client whose replicated types differ is told why and joins nothing" );
+
+	world::world empty;
+	world::schedule nothing;
+	net::server_side unready;
+
+	world::world_start ( empty );
+	report.expect ( !net::server_side_open ( unready, empty, nothing, serving, nullptr, &bench.hub, why ) && why.find ( "tick" ) >= 0, "a server will not start without a tick rate to run at" );
+
+}
+
+void tests::prediction_tests ( suite& into ) {
+
+	into.add ( "inputs_carry_repeats_and_views", inputs_carry_repeats_and_views );
+	into.add ( "predicted_player_tracks_the_server", predicted_player_tracks_the_server );
+	into.add ( "interpolation_draws_others_at_a_delay", interpolation_draws_others_at_a_delay );
+	into.add ( "lag_compensation_lands_the_hit_the_client_saw", lag_compensation_lands_the_hit_the_client_saw );
+	into.add ( "lag_compensation_refuses_views_older_than_the_history", lag_compensation_refuses_views_older_than_the_history );
+	into.add ( "client_refuses_a_server_with_other_game_code", client_refuses_a_server_with_other_game_code );
+
+}

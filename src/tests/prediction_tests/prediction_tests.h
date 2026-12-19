@@ -1,0 +1,73 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "net/sessions/server_side/server_side.h"
+#include "net/sessions/client_side/client_side.h"
+
+#define PREDICTION_RATE 64
+#define PREDICTION_SPEED 5.0f
+#define PREDICTION_ACCELERATION 10.0f
+
+namespace tests {
+
+	struct prediction_input {
+
+		float move [ 2 ] = { };
+		float look [ 2 ] = { };
+		uint32_t buttons = 0;
+		uint32_t pressed = 0;
+
+	};
+
+	struct prediction_bench {
+
+		net::wire_hub hub;
+		world::world server;
+		world::world client;
+		world::schedule server_plan;
+		world::schedule client_plan;
+		net::server_side authority;
+		net::client_side player;
+		int64_t now = 1000000000ll;
+		int64_t step = 0;
+		int32_t runner = TYPES_NONE;
+		int32_t target = TYPES_NONE;
+		int32_t tally = TYPES_NONE;
+		world::entity avatar;
+		stock::list < stock::list < double > > positions;
+
+	};
+
+	void prediction_types ( world::world& in );
+
+	void prediction_move ( world::system_context& context );
+
+	void prediction_targets ( world::system_context& context );
+
+	void prediction_fire ( world::system_context& context );
+
+	bool prediction_open ( prediction_bench& bench, const net::sim_settings* rough, double delay );
+
+	void prediction_step ( prediction_bench& bench, const prediction_input& given );
+
+	world::entity prediction_target ( prediction_bench& bench, double x, double z, float speed, float span );
+
+	bool prediction_place ( const world::world& in, world::entity which, double* out );
+
+	void prediction_tally ( const prediction_bench& bench, int32_t& shots, int32_t& hits, int32_t& plain );
+
+	void inputs_carry_repeats_and_views ( check& report );
+
+	void predicted_player_tracks_the_server ( check& report );
+
+	void interpolation_draws_others_at_a_delay ( check& report );
+
+	void lag_compensation_lands_the_hit_the_client_saw ( check& report );
+
+	void lag_compensation_refuses_views_older_than_the_history ( check& report );
+
+	void client_refuses_a_server_with_other_game_code ( check& report );
+
+	void prediction_tests ( suite& into );
+
+}

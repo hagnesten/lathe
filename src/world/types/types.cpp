@@ -408,7 +408,6 @@ void world::types_builtin_network ( type_registry& registry ) {
 
 	network.name = stock::text ( "network" );
 	network.role = type_role::RESOURCE;
-	network.clock = type_clock::FRAME;
 	network.size = TYPES_NETWORK_SIZE;
 	network.align = 8;
 	network.fields.push ( field_make ( "slot", field_kind::INT32, 0 ) );
@@ -424,6 +423,16 @@ void world::types_builtin_network ( type_registry& registry ) {
 	network.defaults [ 2 ] = 0xFF;
 	network.defaults [ 3 ] = 0xFF;
 	types_add ( registry, stock::move ( network ), registry.network, why );
+
+	type_record peer;
+
+	peer.name = stock::text ( "net_peer" );
+	peer.role = type_role::EVENT;
+	peer.size = TYPES_NET_PEER_SIZE;
+	peer.align = 4;
+	peer.fields.push ( field_make ( "slot", field_kind::INT32, 0 ) );
+	peer.fields.push ( field_make ( "joined", field_kind::BOOLEAN, 4 ) );
+	types_add ( registry, stock::move ( peer ), registry.net_peer, why );
 
 	const int32_t moving [ 6 ] = { registry.position, registry.rotation, registry.scale, registry.position_2d, registry.rotation_2d, registry.scale_2d };
 	const float steps [ 6 ] = { 0.001f, 0.0f, 0.0f, 0.001f, 0.0001f, 0.0f };
