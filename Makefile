@@ -126,6 +126,7 @@ SOURCES = \
 	src/content/importing/importing.cpp \
 	src/content/kinds/kinds.cpp \
 	src/content/sidecars/sidecars.cpp \
+	src/content/turned/turned.cpp \
 	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
 	src/fonts/file/cff/cff.cpp \
@@ -179,6 +180,7 @@ SOURCES = \
 	src/graphics/slices/slices.cpp \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
+	src/graphics/turning/turning.cpp \
 	src/gui/audit/audit.cpp \
 	src/gui/game/focus/focus.cpp \
 	src/gui/game/sheet/sheet.cpp \
@@ -221,6 +223,7 @@ SOURCES = \
 	src/image/decoding/decoding.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/jpeg/jpeg.cpp \
+	src/image/palette/palette.cpp \
 	src/image/picture/picture.cpp \
 	src/image/png/png.cpp \
 	src/image/psd/pixels/pixels.cpp \
@@ -698,6 +701,7 @@ SOURCES = \
 	src/tests/timing_tests/timing_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
+	src/tests/turned_tests/turned_tests.cpp \
 	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
@@ -778,6 +782,7 @@ SOURCES = \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
+	src/workshop/turning/turning.cpp \
 	src/workshop/tutoring/tutoring.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/views/animation/animation.cpp \
@@ -811,6 +816,7 @@ SOURCES = \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
 	src/workshop/views/table/table.cpp \
+	src/workshop/views/turned/turned.cpp \
 	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
@@ -934,6 +940,7 @@ HEADERS = \
 	src/content/importing/importing.h \
 	src/content/kinds/kinds.h \
 	src/content/sidecars/sidecars.h \
+	src/content/turned/turned.h \
 	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
 	src/fonts/file/cff/cff.h \
@@ -992,6 +999,7 @@ HEADERS = \
 	src/graphics/slices/slices.h \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
+	src/graphics/turning/turning.h \
 	src/gui/audit/audit.h \
 	src/gui/game/focus/focus.h \
 	src/gui/game/sheet/sheet.h \
@@ -1036,6 +1044,7 @@ HEADERS = \
 	src/image/hdr/hdr.h \
 	src/image/jpeg/jpeg.h \
 	src/image/output/output.h \
+	src/image/palette/palette.h \
 	src/image/picture/picture.h \
 	src/image/png/png.h \
 	src/image/psd/pixels/pixels.h \
@@ -1531,6 +1540,7 @@ HEADERS = \
 	src/tests/timing_tests/timing_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
+	src/tests/turned_tests/turned_tests.h \
 	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
@@ -1612,6 +1622,7 @@ HEADERS = \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
+	src/workshop/turning/turning.h \
 	src/workshop/tutoring/tutoring.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/views/animation/animation.h \
@@ -1645,6 +1656,7 @@ HEADERS = \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
 	src/workshop/views/table/table.h \
+	src/workshop/views/turned/turned.h \
 	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/wayfinding/wayfinding.h \

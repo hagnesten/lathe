@@ -127,6 +127,16 @@ constinit const char* const graphics::mesh_shader_source =
 	"\t\tfloat3 b = cross ( n, t ) * ( from.tangent.w < 0 ? -1.0 : 1.0 );\n"
 	"\t\tn = normalize ( t * ( bump.x * from.finish.z ) + b * ( bump.y * from.finish.z ) + n * bump.z );\n"
 	"\t}\n"
+	"\tfloat4 output = mesh_lamps [ 34u ];\n"
+	"\tif ( output.x > 0.5 ) {\n"
+	"\t\tif ( output.x < 1.5 )\n"
+	"\t\t\treturn float4 ( base.rgb + from.glow.rgb * sample ( mesh_glow, mesh_picture_filter, from.uv ).rgb, base.a );\n"
+	"\t\tif ( output.x < 2.5 )\n"
+	"\t\t\treturn float4 ( n * 0.5 + 0.5, base.a );\n"
+	"\t\tfloat4 axis = mesh_lamps [ 35u ];\n"
+	"\t\tfloat depth = ( dot ( from.world, axis.xyz ) - axis.w ) * output.y;\n"
+	"\t\treturn float4 ( depth, depth, depth, base.a );\n"
+	"\t}\n"
 	"\tfloat lit = max ( dot ( n, toward ), 0.0 );\n"
 	"\tfloat unshaded = 1.0;\n"
 	"\tfloat4 setup = mesh_lamps [ 16u ];\n"
@@ -504,6 +514,11 @@ void graphics::meshes_light_head ( const mesh_light& light, int32_t shadow_size,
 		out [ i ] = 0.0f;
 
 	out [ MESH_LIGHT_SETUP * 4 + 3 ] = light.lamp_shadows_ready && light.lamp_tiles > 0 ? 1.0f : 0.0f;
+	out [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( light.output );
+	out [ MESH_LIGHT_OUTPUT * 4 + 1 ] = light.output_scale;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		out [ ( MESH_LIGHT_OUTPUT + 1 ) * 4 + i ] = light.output_axis [ i ];
 
 	if ( light.sky ) {
 

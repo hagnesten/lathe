@@ -23,7 +23,12 @@
 #define MESH_LIGHT_CASCADE_KNOBS 17
 #define MESH_LIGHT_SH 24
 #define MESH_LIGHT_PANORAMA 33
+#define MESH_LIGHT_OUTPUT 34
 #define MESH_LIGHT_LAMPS_AT 36
+#define MESH_OUTPUT_LIT 0
+#define MESH_OUTPUT_ALBEDO 1
+#define MESH_OUTPUT_NORMAL 2
+#define MESH_OUTPUT_DEPTH 3
 #define MESH_SKY_SIDE 4096
 #define MESH_SKY_SH_SIDE 256
 #define MESH_SKY_BRIGHTEST 60000.0f
@@ -178,6 +183,9 @@ namespace graphics {
 		stock::text sky_picture;
 		mesh_lamp lamps [ MESH_LAMPS_MOST ];
 		int32_t lamp_count = 0;
+		int32_t output = MESH_OUTPUT_LIT;
+		float output_axis [ 4 ] = { 0.0f, 0.0f, -1.0f, 0.0f };
+		float output_scale = 1.0f;
 
 	};
 

@@ -9,6 +9,7 @@
 #include "workshop/bookmarking/bookmarking.h"
 #include "workshop/presetting/presetting.h"
 #include "workshop/tutoring/tutoring.h"
+#include "workshop/turning/turning.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
@@ -365,6 +366,7 @@ namespace workshop {
 		bookmark_set bookmarks;
 		presetting_state presets;
 		tutoring_state tutoring;
+		turning_state turning;
 		stock::text state_typed;
 		stock::text settings_browse;
 		bool check_off = false;

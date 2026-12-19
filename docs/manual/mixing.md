@@ -1,6 +1,6 @@
 # Mixing 2D and 3D
 
-Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, 2D art standing in a 3D scene as lit paper, holding 3D bodies to a plane, and 2D bodies that leave their plane for 3D and come back.
+Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, 2D art standing in a 3D scene as lit paper, holding 3D bodies to a plane, 2D bodies that leave their plane for 3D and come back, and 3D models turned into 2D sprite sheets.
 
 ## Flatten
 
@@ -185,3 +185,52 @@ void game::knock ( lathe::query < lathe::handover_2d&, const crate& > crates, co
 ```
 
 `<samples>/room/plane.scene` is the scene in the clip, recorded with `lathe --editor --scene <samples>/room/plane.scene --view scene --record docs/media/clip-handover.png --record-ticks 210 --record-every 3 --size 1600x900`. The crate comes back at the ground's depth, not the depth it left at: once it is back in the flattened view it stands on the ground, and the [depth rule](#depth) puts it there.
+
+## Turned sprites
+
+A turned sheet draws a 3D model and its clips into 2D sprite sheets: a picture of colors, a picture of normals for 2D lights and a picture of depth, at a pixel size, frame rate and palette you choose, from as many view angles as you like. The sheet is a `.turned` file in the game's folder that keeps the settings and stays linked to its model; the pictures are written beside it and named after it, so `art/hero.turned` gives `art/hero.png`, `art/hero_normal.png` and `art/hero_depth.png`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `model` | | A `.gltf`, `.glb`, `.obj` or `.fbx` file in the game's folder |
+| `clips` | every clip | The model's clips to turn, by name, in this order. A model with no clips is turned at rest |
+| `angles` | 0 | View angles about the up axis, in degrees: 0 looks at the model's front (its +Z side), 90 at its +X side |
+| `pitch` | 0 | How far the view looks down at the model, in degrees, from -89 to 89 |
+| `rate` | 12 | Frames a second taken from each clip |
+| `cell` | 32 | The width and height of one frame, in pixels, from 4 to 512 |
+| `light` | lit | `lit`: lit by a sun from the upper left, in front of the model, over a soft ambient. `flat`: the materials' own colors and glow, unlit, for sprites that 2D lights light through their normals |
+| `palette` | none | Colors every pixel is held to: a picture whose opaque pixels are the colors, or a list such as `#1a1c2c #5d275d #b13e53`; up to 256 |
+| `outline` | none | A color such as `#000000` drawn one pixel round the model in each frame |
+
+### The sheet
+
+The sheet has one row per clip and angle, the clips in order and each clip's angles in order, and one column per frame. A clip L seconds long gives L times `rate` frames, rounded up, frame k taken k / `rate` seconds in, so a looping clip does not repeat its first frame at the end; a sheet is as wide as its longest clip, and shorter rows end in empty cells. A sheet is at most 8192 pixels a side.
+
+The view is straight on, with no perspective, and every frame from every angle shares one scale and one place: the model's origin lands on the same pixel in every cell, in the middle across and on a whole pixel down, so the sprite's pivot never moves from frame to frame or angle to angle. The scale is the largest at which the whole model, in every frame of every clip from every angle, fits in a cell with a pixel to spare on each side. The `.turned` file keeps what the turn found: the cells across and down, the pixels a meter, the pivot as a sprite's `pivot` takes it, the depth range and each row's clip, angle and frame count.
+
+Each frame is drawn by the same renderer as the 3D scene, with no smoothing, so every pixel is the model or clear and pixel art keeps hard edges.
+
+- **Color.** The lit or flat colors. With a `palette`, each pixel becomes the nearest palette color, by distance in red, green and blue weighted 3, 4 and 2, a tie going to the earlier color; a palette picture gives its opaque colors in reading order, each once. The `outline` is the pixels next to the model, above, below or beside it in the same cell, and is held to the palette as well.
+- **Normals.** The way each pixel faces, as the view sees it: red from left (0) to right (255), green from down (0) to up (255), blue from flat on the screen to facing out of it, the layout `sprite_2d.normals` takes ([play.md](play.md#normals)). Clear pixels are clear; outline pixels face straight out.
+- **Depth.** Gray from 0 at the nearest point of the whole sheet to 255 at the farthest, along the view. The `.turned` file keeps the range in meters from the model's origin, positive away from the viewer, so a pixel of gray g lies near + g / 255 × (far - near) meters behind the origin.
+
+### Using a sheet
+
+A `sprite_2d` with the color picture as `picture`, the normals as `normals`, the sheet's cells as `columns` and `rows`, a `size` of `cell` divided by the pixels a meter (so it is as big as the model) and the sheet's `pivot`, and a `flipbook` with `first` at the row times `columns`, `count` the row's frames and `rate` the sheet's, plays one clip from one angle. Entity, Use turned sprites (`turned_use id=@... path=art/hero.turned row=0`) sets all of it as one step. Game code changes the row to change clip or angle by setting `first` and `count`.
+
+### Staying linked
+
+The `.turned` file keeps a hash of the model file and the files it reads beside it (a `.gltf`'s buffers and textures), of the palette picture, and of its own settings, as they were at the last turn. When any of them changes, or one of the pictures is missing, the sheet is out of date: the Turned Sprites view says so and why, and `turned_check` reports it. `turned_update path=art/hero.turned` turns a sheet again; with no path it turns every sheet in the game that is out of date, and only those. Saving a model does not turn its sheets by itself, since a turn takes a moment; turn them when you are ready.
+
+### The Turned Sprites view
+
+Window, Turned Sprites (`view_show view=turned`) opens a tab with a field for each setting, Browse buttons for the sheet, the model and the palette picture, and Turn, Turn again and Use on selected. Name a new sheet's file to start one, or an existing one to load its settings. Below, the view says whether the sheet is up to date, lists its rows, and shows its color, normals or depth at a whole-number zoom with the chosen row marked; Use on selected plays that row. With On the processor checked, turns are drawn on the processor's reference renderer, which gives the same bits on every machine; otherwise on the graphics card.
+
+| Action | Does |
+| --- | --- |
+| `turned_make path=... model=... clips=... angles=... pitch=... rate=... cell=... light=... palette=... outline=... processor=...` | Writes the `.turned` file with these settings and turns it |
+| `turned_update path=... processor=...` | Turns a sheet again; with no path, every sheet that is out of date |
+| `turned_check path=...` | Says whether a sheet, or every sheet, is up to date, and what changed |
+| `turned_use id=@... path=... row=...` | Shows a sheet's row on an entity, as above |
+
+The test `turned_cube_gives_fixed_pixels_on_the_reference` turns a cube made by the test at 16 pixels from two angles on the reference renderer and fixes the hashes of its three pictures; `turned_palette_is_honored_exactly` checks that every pixel of a bent arm's frames is a palette color or clear; `turned_changes_mark_the_sheet_stale` changes the model, a clip and a picture and finds the sheet out of date each time.

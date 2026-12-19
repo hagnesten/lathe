@@ -26,6 +26,7 @@
 #include "workshop/presetting/presetting.h"
 #include "workshop/tutoring/tutoring.h"
 #include "workshop/ordering/ordering.h"
+#include "workshop/turning/turning.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/interfacing/interfacing.h"
 #include "workshop/display/display.h"
@@ -739,6 +740,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	presetting_register ( registry );
 	tutoring_register ( registry );
 	ordering_register ( registry );
+	turning_register ( registry );
 	pacing_register ( registry );
 	interfacing_register ( registry );
 	display_register ( registry );

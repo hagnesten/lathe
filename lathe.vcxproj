@@ -120,6 +120,7 @@
     <ClCompile Include="src\content\importing\importing.cpp" />
     <ClCompile Include="src\content\kinds\kinds.cpp" />
     <ClCompile Include="src\content\sidecars\sidecars.cpp" />
+    <ClCompile Include="src\content\turned\turned.cpp" />
     <ClCompile Include="src\fonts\builtin\icons\icons.cpp" />
     <ClCompile Include="src\fonts\builtin\pixel\pixel.cpp" />
     <ClCompile Include="src\fonts\file\cff\cff.cpp" />
@@ -173,6 +174,7 @@
     <ClCompile Include="src\graphics\slices\slices.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
+    <ClCompile Include="src\graphics\turning\turning.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
     <ClCompile Include="src\gui\game\focus\focus.cpp" />
     <ClCompile Include="src\gui\game\sheet\sheet.cpp" />
@@ -215,6 +217,7 @@
     <ClCompile Include="src\image\decoding\decoding.cpp" />
     <ClCompile Include="src\image\hdr\hdr.cpp" />
     <ClCompile Include="src\image\jpeg\jpeg.cpp" />
+    <ClCompile Include="src\image\palette\palette.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
     <ClCompile Include="src\image\png\png.cpp" />
     <ClCompile Include="src\image\psd\pixels\pixels.cpp" />
@@ -666,6 +669,7 @@
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp" />
     <ClCompile Include="src\tests\transport_tests\transport_tests.cpp" />
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp" />
+    <ClCompile Include="src\tests\turned_tests\turned_tests.cpp" />
     <ClCompile Include="src\tests\tutoring_tests\tutoring_tests.cpp" />
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
@@ -746,6 +750,7 @@
     <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\templating\templating.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
+    <ClCompile Include="src\workshop\turning\turning.cpp" />
     <ClCompile Include="src\workshop\tutoring\tutoring.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\views\animation\animation.cpp" />
@@ -779,6 +784,7 @@
     <ClCompile Include="src\workshop\views\start\start.cpp" />
     <ClCompile Include="src\workshop\views\states\states.cpp" />
     <ClCompile Include="src\workshop\views\table\table.cpp" />
+    <ClCompile Include="src\workshop\views\turned\turned.cpp" />
     <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
@@ -902,6 +908,7 @@
     <ClInclude Include="src\content\importing\importing.h" />
     <ClInclude Include="src\content\kinds\kinds.h" />
     <ClInclude Include="src\content\sidecars\sidecars.h" />
+    <ClInclude Include="src\content\turned\turned.h" />
     <ClInclude Include="src\fonts\builtin\icons\icons.h" />
     <ClInclude Include="src\fonts\builtin\pixel\pixel.h" />
     <ClInclude Include="src\fonts\file\cff\cff.h" />
@@ -960,6 +967,7 @@
     <ClInclude Include="src\graphics\slices\slices.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
+    <ClInclude Include="src\graphics\turning\turning.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
     <ClInclude Include="src\gui\game\focus\focus.h" />
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
@@ -1004,6 +1012,7 @@
     <ClInclude Include="src\image\hdr\hdr.h" />
     <ClInclude Include="src\image\jpeg\jpeg.h" />
     <ClInclude Include="src\image\output\output.h" />
+    <ClInclude Include="src\image\palette\palette.h" />
     <ClInclude Include="src\image\picture\picture.h" />
     <ClInclude Include="src\image\png\png.h" />
     <ClInclude Include="src\image\psd\pixels\pixels.h" />
@@ -1485,6 +1494,7 @@
     <ClInclude Include="src\tests\timing_tests\timing_tests.h" />
     <ClInclude Include="src\tests\transport_tests\transport_tests.h" />
     <ClInclude Include="src\tests\trial_tests\trial_tests.h" />
+    <ClInclude Include="src\tests\turned_tests\turned_tests.h" />
     <ClInclude Include="src\tests\tutoring_tests\tutoring_tests.h" />
     <ClInclude Include="src\tests\typing_tests\typing_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
@@ -1566,6 +1576,7 @@
     <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\templating\templating.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
+    <ClInclude Include="src\workshop\turning\turning.h" />
     <ClInclude Include="src\workshop\tutoring\tutoring.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\views\animation\animation.h" />
@@ -1599,6 +1610,7 @@
     <ClInclude Include="src\workshop\views\start\start.h" />
     <ClInclude Include="src\workshop\views\states\states.h" />
     <ClInclude Include="src\workshop\views\table\table.h" />
+    <ClInclude Include="src\workshop\views\turned\turned.h" />
     <ClInclude Include="src\workshop\views\tutorial\tutorial.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
