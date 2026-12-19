@@ -40,6 +40,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - C++ written against `sdk/lathe/lathe.h`, built by clang and lld into modules that Lathe loads with its own loader. Lathe's own C++ compiler is under way ([compiler.md](docs/manual/compiler.md)).
 - Saving a file, or pressing Build (Ctrl+Shift+B), rebuilds the module in the background and swaps it in at a tick boundary with the world kept; a tick that goes wrong rolls back.
 - A Visual Studio solution with each build; F5 debugs the game inside the editor.
+- Menus and heads-up displays built every frame from the editor's own widgets, their clicks pressing input actions for the tick.
 
 **Editor**
 - Docked tab views and saved workspaces, 2D and 3D scene views with handles, a game view, and a timeline that rewinds play.
@@ -120,6 +121,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [navigation.md](docs/manual/navigation.md): navigation meshes, agents, areas and links.
 - [animation.md](docs/manual/animation.md): 2D bones, skinned sprites, rigs, reaching, clips and the Animation view.
 - [input.md](docs/manual/input.md): input actions, bindings and the action file.
+- [interface.md](docs/manual/interface.md): menus and heads-up displays built from the editor's widgets.
 - [importing.md](docs/manual/importing.md): Aseprite, Photoshop, Tiled and LDtk files.
 - [networking.md](docs/manual/networking.md): addresses, sockets and what is built of the network layer.
 - [profiler.md](docs/manual/profiler.md): markers, graphics card timings, captures and stats overlays.

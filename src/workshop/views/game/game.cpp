@@ -134,6 +134,14 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	made.screen.font = made.game_font ? made.game_font : made.font;
 	made.screen.face = made.game_font && made.game_font != made.font ? GAME_FACE : SCREEN_FACE;
 	bool live = made.play.playing && in == made.play.in;
+	gui::stage& stage = made.play.stage;
+	const gui::pointer_state& seen = made.ui.pointer;
+
+	stage.pointer = seen;
+	stage.pointer.x = seen.x - fit_x;
+	stage.pointer.y = seen.y - fit_y;
+	stage.pointer.inside = seen.inside && seen.x >= fit_x && seen.y >= fit_y && seen.x < fit_x + fit_width && seen.y < fit_y + fit_height && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
+	made.screen.stage = &stage;
 
 	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, play::play_shown_time ( made.play ), live ? &made.play.smooth : nullptr );
 

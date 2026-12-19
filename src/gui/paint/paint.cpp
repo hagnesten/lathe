@@ -212,8 +212,18 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::PICTURE ) {
 
-		if ( !graphics::canvas_picture ( paint, one.words, one.x, one.y, one.width, one.height ) )
+		if ( one.rooted ? !paint_rooted ( one, paint ) : !graphics::canvas_picture ( paint, one.words, one.x, one.y, one.width, one.height ) )
 			paint_glyph ( ui, one, one.tinted ? one.color : style_color ( look, one.ink ), paint );
+
+	} else if ( one.kind == node_kind::PROGRESS ) {
+
+		float corner = stock::min ( look.radius, stock::floor ( one.height * 0.5f ) );
+		float filled = stock::round ( stock::clamp ( one.amount, 0.0f, 1.0f ) * one.width );
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, corner, style_color ( look, tone::CONTROL ) );
+
+		if ( filled > 0.0f )
+			graphics::canvas_rounded ( paint, one.x, one.y, filled, one.height, stock::min ( corner, stock::floor ( filled * 0.5f ) ), style_color ( look, tone::ACCENT ) );
 
 	} else if ( one.kind == node_kind::GRIP ) {
 
@@ -304,6 +314,17 @@ void gui::paint_words ( const context& ui, const node& one, const stock::text& w
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
 	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x + lead, y, style_color ( *ui.look, ink ) );
 	graphics::canvas_clip_pop ( paint );
+
+}
+
+bool gui::paint_rooted ( const node& one, graphics::canvas& paint ) {
+
+	const float center [ 2 ] = { one.x + one.width * 0.5f, one.y + one.height * 0.5f };
+	const float size [ 2 ] = { one.width, one.height };
+	const float window [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	return !one.words.empty ( ) && graphics::canvas_game_picture ( paint, one.words, center, size, 0.0f, window, one.tinted ? one.color : white, false, false, true );
 
 }
 

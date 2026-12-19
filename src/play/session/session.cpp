@@ -95,6 +95,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.problem = stock::text ( );
 	state.past = play_past ( );
 	state.smooth = world::smoothing ( );
+	state.stage.pressed.clear ( );
 
 	if ( state.remembering ) {
 
@@ -141,6 +142,7 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		input::device_frame idle;
 
 		input::actions_sample ( state.controls, state.player, now ? *now : idle );
+		play_apply_presses ( state );
 		play_apply_holds ( state );
 		input::actions_fill ( state.controls, state.player, given );
 
@@ -153,6 +155,8 @@ bool play::play_tick ( play_state& state, const input::device_frame* now ) {
 		given.event_count = 0;
 
 	}
+
+	state.stage.pressed.clear ( );
 
 	if ( !play_run_tick ( state, &given ) )
 		return false;
@@ -333,6 +337,18 @@ bool play::play_hold_action ( play_state& state, const char* name, int32_t ticks
 
 }
 
+void play::play_apply_presses ( play_state& state ) {
+
+	stock::list < stock::text > pressed;
+	stock::text why;
+
+	gui::stage_take ( state.stage, pressed );
+
+	for ( const stock::text& name : pressed )
+		play_hold_action ( state, name.get ( ), 1, 1.0f, 0.0f, why );
+
+}
+
 void play::play_apply_holds ( play_state& state ) {
 
 	for ( int32_t h = 0; h < state.holds.count ( ); h++ ) {
@@ -440,9 +456,21 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 
 	screen.paint = &paint;
 	code::screen_output ( screen, host.output );
+
+	if ( screen.stage )
+		gui::stage_begin ( *screen.stage, screen.font, screen.face, width, height );
+
 	graphics::canvas_transform_push ( paint, shift );
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );
 	world::schedule_run_phase ( plan, in, world::phase::DRAW, nullptr );
+
+	if ( screen.stage ) {
+
+		gui::stage_end ( *screen.stage );
+		gui::stage_paint ( *screen.stage, paint );
+
+	}
+
 	graphics::canvas_transform_pop ( paint );
 	in.smooth = nullptr;
 

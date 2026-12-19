@@ -544,6 +544,12 @@
     <Filter Include="src\gui\audit">
       <UniqueIdentifier>{7D9D5FC9-4380-560A-0D8C-03D77D69C5C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game">
+      <UniqueIdentifier>{B4B17427-05CE-20FB-A2F5-B4630F2F6330}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\game\stage">
+      <UniqueIdentifier>{78D7F584-D5EE-6141-FBD3-301485DA749C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\input">
       <UniqueIdentifier>{134ADDE3-FEB4-5D9C-019C-D40F6C4721BC}</UniqueIdentifier>
     </Filter>
@@ -597,6 +603,9 @@
     </Filter>
     <Filter Include="src\gui\widgets\number">
       <UniqueIdentifier>{8E58A0CE-07D1-23F9-A390-4E0E955B3D7A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\widgets\progress">
+      <UniqueIdentifier>{61BF4E34-BD86-E847-0160-E95FAAD35ADE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\widgets\scroller">
       <UniqueIdentifier>{EE650DDD-8702-74D6-0574-1A4DB74D882D}</UniqueIdentifier>
@@ -1288,6 +1297,9 @@
     <Filter Include="src\play\hitting">
       <UniqueIdentifier>{69E8B93E-2659-13D4-4EFF-96D045F3D256}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\interface">
+      <UniqueIdentifier>{06C0F4EC-360C-5C10-F686-D031EBFAD0DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\navigating">
       <UniqueIdentifier>{F7C5E17F-4066-476E-CB69-5CAB22F5B375}</UniqueIdentifier>
     </Filter>
@@ -1935,6 +1947,9 @@
     </Filter>
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\interface_tests">
+      <UniqueIdentifier>{26EB61A7-BE29-95D0-1D5D-399509FEEF5E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
@@ -3117,6 +3132,9 @@
     <ClCompile Include="src\gui\audit\audit.cpp">
       <Filter>src\gui\audit</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\stage\stage.cpp">
+      <Filter>src\gui\game\stage</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\input\input.cpp">
       <Filter>src\gui\input</Filter>
     </ClCompile>
@@ -3167,6 +3185,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\widgets\number\number.cpp">
       <Filter>src\gui\widgets\number</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\widgets\progress\progress.cpp">
+      <Filter>src\gui\widgets\progress</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp">
       <Filter>src\gui\widgets\scroller</Filter>
@@ -3680,6 +3701,9 @@
     </ClCompile>
     <ClCompile Include="src\play\hitting\hitting.cpp">
       <Filter>src\play\hitting</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\interface\interface.cpp">
+      <Filter>src\play\interface</Filter>
     </ClCompile>
     <ClCompile Include="src\play\navigating\navigating.cpp">
       <Filter>src\play\navigating</Filter>
@@ -4220,6 +4244,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
+      <Filter>src\tests\interface_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
@@ -5405,6 +5432,9 @@
     <ClInclude Include="src\gui\audit\audit.h">
       <Filter>src\gui\audit</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\stage\stage.h">
+      <Filter>src\gui\game\stage</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\input\input.h">
       <Filter>src\gui\input</Filter>
     </ClInclude>
@@ -5455,6 +5485,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\widgets\number\number.h">
       <Filter>src\gui\widgets\number</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\widgets\progress\progress.h">
+      <Filter>src\gui\widgets\progress</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\widgets\scroller\scroller.h">
       <Filter>src\gui\widgets\scroller</Filter>
@@ -6025,6 +6058,9 @@
     </ClInclude>
     <ClInclude Include="src\play\hitting\hitting.h">
       <Filter>src\play\hitting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\interface\interface.h">
+      <Filter>src\play\interface</Filter>
     </ClInclude>
     <ClInclude Include="src\play\navigating\navigating.h">
       <Filter>src\play\navigating</Filter>
@@ -6604,6 +6640,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\interface_tests\interface_tests.h">
+      <Filter>src\tests\interface_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>

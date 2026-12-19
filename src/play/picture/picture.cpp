@@ -42,6 +42,7 @@ bool play::play_picture ( play_state& state, int32_t width, int32_t height, stoc
 
 	job.play = &state;
 	job.screen.font = &font;
+	job.screen.stage = &state.stage;
 	job.width = static_cast < float > ( width );
 	job.height = static_cast < float > ( height );
 

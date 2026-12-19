@@ -8,6 +8,6 @@
 
 namespace gui {
 
-	int32_t scroller ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f );
+	int32_t scroller ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f, int32_t index = 0 );
 
 }

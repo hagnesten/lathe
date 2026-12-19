@@ -14,6 +14,10 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.picture = screen_picture;
 	out.lights = screen_lights;
 	out.mesh = screen_mesh;
+	out.stage = screen.stage;
+	out.ui_add = screen.stage ? gui::stage_output_add : nullptr;
+	out.ui_set = screen.stage ? gui::stage_output_set : nullptr;
+	out.ui_press = screen.stage ? gui::stage_output_press : nullptr;
 
 }
 

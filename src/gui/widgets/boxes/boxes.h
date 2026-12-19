@@ -5,13 +5,13 @@
 
 namespace gui {
 
-	int32_t row ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f );
+	int32_t row ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f, int32_t index = 0 );
 
-	int32_t column ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f );
+	int32_t column ( context& ui, const char* key, float gap = 0.0f, float padding = 0.0f, int32_t index = 0 );
 
-	int32_t panel ( context& ui, const char* key, tone fill, float gap = 0.0f, float padding = 0.0f );
+	int32_t panel ( context& ui, const char* key, tone fill, float gap = 0.0f, float padding = 0.0f, int32_t index = 0 );
 
-	int32_t grid ( context& ui, const char* key, float cell_width, float cell_height, float gap );
+	int32_t grid ( context& ui, const char* key, float cell_width, float cell_height, float gap, int32_t index = 0 );
 
 	int32_t overlay ( context& ui, const char* key, float x, float y, float width, float height, tone fill );
 
@@ -25,6 +25,6 @@ namespace gui {
 
 	void align ( context& ui, int32_t at, node_align how );
 
-	int32_t space ( context& ui, const char* key, float weight );
+	int32_t space ( context& ui, const char* key, float weight, int32_t index = 0 );
 
 }

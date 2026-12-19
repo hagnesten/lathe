@@ -25,6 +25,8 @@ namespace gui {
 
 	void paint_glyph ( const context& ui, const node& one, const float* ink, graphics::canvas& paint );
 
+	bool paint_rooted ( const node& one, graphics::canvas& paint );
+
 	void paint_icon ( const context& ui, glyph shape, float x, float y, float size, const float* ink, graphics::canvas& paint );
 
 	void paint_hexagon ( graphics::canvas& paint, float cx, float cy, float radius, const float* ink );

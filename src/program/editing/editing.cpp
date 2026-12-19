@@ -24,6 +24,7 @@
 #include "tools/profiler/marks/marks.h"
 #include "os/devices/pads/pad_hub/pad_hub.h"
 #include "input/devices/devices.h"
+#include "play/interface/interface.h"
 #include "code/live/session/session.h"
 #include "workshop/hub/hub.h"
 #include "workshop/starter/starter.h"
@@ -1426,8 +1427,12 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( !feed.empty ( ) && !got.fed && feeding_input ( got ) )
 				continue;
 
-			if ( made.captured && made.play.playing )
+			if ( made.captured && made.play.playing ) {
+
 				input::stamps_note ( made.held.changes, got );
+				play::interface_key ( made.play.stage, got );
+
+			}
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 

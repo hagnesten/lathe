@@ -14,6 +14,7 @@
 #include "gpu/drawing/drawing.h"
 #include "gpu/surfaces/surfaces.h"
 #include "input/devices/devices.h"
+#include "play/interface/interface.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -177,6 +178,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		while ( os::event_next ( got ) ) {
 
 			input::stamps_note ( held.changes, got );
+			play::interface_event ( state.play.stage, got );
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
@@ -253,7 +255,9 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			gpu::pass_desc pass;
 
 			graphics::canvas_begin ( paint, width, height );
+			state.play.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
 			ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), static_cast < double > ( now - began ) / 1e9 );
+			play::interface_settle ( state.play.stage );
 			graphics::canvas_upload ( paint, list );
 			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
 			pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;

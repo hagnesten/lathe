@@ -136,6 +136,7 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 
 	paint.content_root = state.folder;
 	animation::shelf_root ( state.folder );
+	state.screen.stage = &state.play.stage;
 
 	if ( state.play.in )
 		play::play_draw ( *state.play.in, state.play.plan, state.play.host, state.screen, paint, 0.0f, 0.0f, width, height, time, &state.play.smooth );

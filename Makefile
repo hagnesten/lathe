@@ -179,6 +179,7 @@ SOURCES = \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/gui/audit/audit.cpp \
+	src/gui/game/stage/stage.cpp \
 	src/gui/input/input.cpp \
 	src/gui/layout/layout.cpp \
 	src/gui/logos/logos.cpp \
@@ -196,6 +197,7 @@ SOURCES = \
 	src/gui/widgets/label/label.cpp \
 	src/gui/widgets/menu/menu.cpp \
 	src/gui/widgets/number/number.cpp \
+	src/gui/widgets/progress/progress.cpp \
 	src/gui/widgets/scroller/scroller.cpp \
 	src/gui/widgets/selectable/selectable.cpp \
 	src/gui/widgets/slider/slider.cpp \
@@ -393,6 +395,7 @@ SOURCES = \
 	src/play/flattening/silhouettes/silhouettes.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
+	src/play/interface/interface.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
@@ -573,6 +576,7 @@ SOURCES = \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
+	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/journal_tests/journal_tests.cpp \
 	src/tests/jpeg_tests/jpeg_tests.cpp \
@@ -969,6 +973,7 @@ HEADERS = \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/gui/audit/audit.h \
+	src/gui/game/stage/stage.h \
 	src/gui/input/input.h \
 	src/gui/layout/layout.h \
 	src/gui/logos/logos.h \
@@ -986,6 +991,7 @@ HEADERS = \
 	src/gui/widgets/label/label.h \
 	src/gui/widgets/menu/menu.h \
 	src/gui/widgets/number/number.h \
+	src/gui/widgets/progress/progress.h \
 	src/gui/widgets/scroller/scroller.h \
 	src/gui/widgets/selectable/selectable.h \
 	src/gui/widgets/slider/slider.h \
@@ -1190,6 +1196,7 @@ HEADERS = \
 	src/play/flattening/silhouettes/silhouettes.h \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
+	src/play/interface/interface.h \
 	src/play/navigating/navigating.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
@@ -1383,6 +1390,7 @@ HEADERS = \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
+	src/tests/interface_tests/interface_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/journal_tests/journal_tests.h \
 	src/tests/jpeg_tests/jpeg_tests.h \

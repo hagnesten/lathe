@@ -458,6 +458,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when != model_phase::DRAW )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " paints, so it runs in the draw phase", nullptr );
 
+				} else if ( kind.name == "lathe::ui" ) {
+
+					given.kind = parameter_kind::UI;
+
+					if ( made.when != model_phase::FRAME && made.when != model_phase::DRAW )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " builds an interface, so it runs in the frame or draw phase", nullptr );
+
 				} else if ( kind.name == "lathe::sounds" ) {
 
 					given.kind = parameter_kind::SOUNDS;

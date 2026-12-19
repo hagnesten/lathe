@@ -173,6 +173,7 @@
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
+    <ClCompile Include="src\gui\game\stage\stage.cpp" />
     <ClCompile Include="src\gui\input\input.cpp" />
     <ClCompile Include="src\gui\layout\layout.cpp" />
     <ClCompile Include="src\gui\logos\logos.cpp" />
@@ -190,6 +191,7 @@
     <ClCompile Include="src\gui\widgets\label\label.cpp" />
     <ClCompile Include="src\gui\widgets\menu\menu.cpp" />
     <ClCompile Include="src\gui\widgets\number\number.cpp" />
+    <ClCompile Include="src\gui\widgets\progress\progress.cpp" />
     <ClCompile Include="src\gui\widgets\scroller\scroller.cpp" />
     <ClCompile Include="src\gui\widgets\selectable\selectable.cpp" />
     <ClCompile Include="src\gui\widgets\slider\slider.cpp" />
@@ -361,6 +363,7 @@
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
+    <ClCompile Include="src\play\interface\interface.cpp" />
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
@@ -541,6 +544,7 @@
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
+    <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\journal_tests\journal_tests.cpp" />
     <ClCompile Include="src\tests\jpeg_tests\jpeg_tests.cpp" />
@@ -937,6 +941,7 @@
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
+    <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\input\input.h" />
     <ClInclude Include="src\gui\layout\layout.h" />
     <ClInclude Include="src\gui\logos\logos.h" />
@@ -954,6 +959,7 @@
     <ClInclude Include="src\gui\widgets\label\label.h" />
     <ClInclude Include="src\gui\widgets\menu\menu.h" />
     <ClInclude Include="src\gui\widgets\number\number.h" />
+    <ClInclude Include="src\gui\widgets\progress\progress.h" />
     <ClInclude Include="src\gui\widgets\scroller\scroller.h" />
     <ClInclude Include="src\gui\widgets\selectable\selectable.h" />
     <ClInclude Include="src\gui\widgets\slider\slider.h" />
@@ -1144,6 +1150,7 @@
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
+    <ClInclude Include="src\play\interface\interface.h" />
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
@@ -1337,6 +1344,7 @@
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
+    <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\journal_tests\journal_tests.h" />
     <ClInclude Include="src\tests\jpeg_tests\jpeg_tests.h" />

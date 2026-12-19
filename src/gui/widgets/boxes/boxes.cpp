@@ -1,8 +1,8 @@
 #include "gui/widgets/boxes/boxes.h"
 
-int32_t gui::row ( context& ui, const char* key, float gap, float padding ) {
+int32_t gui::row ( context& ui, const char* key, float gap, float padding, int32_t index ) {
 
-	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, index );
 
 	ui.nodes [ at ].axis = node_axis::ROW;
 	ui.nodes [ at ].gap = gap;
@@ -13,9 +13,9 @@ int32_t gui::row ( context& ui, const char* key, float gap, float padding ) {
 
 }
 
-int32_t gui::column ( context& ui, const char* key, float gap, float padding ) {
+int32_t gui::column ( context& ui, const char* key, float gap, float padding, int32_t index ) {
 
-	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, index );
 
 	ui.nodes [ at ].axis = node_axis::COLUMN;
 	ui.nodes [ at ].gap = gap;
@@ -26,9 +26,9 @@ int32_t gui::column ( context& ui, const char* key, float gap, float padding ) {
 
 }
 
-int32_t gui::panel ( context& ui, const char* key, tone fill, float gap, float padding ) {
+int32_t gui::panel ( context& ui, const char* key, tone fill, float gap, float padding, int32_t index ) {
 
-	int32_t at = column ( ui, key, gap, padding );
+	int32_t at = column ( ui, key, gap, padding, index );
 
 	ui.nodes [ at ].fill = fill;
 	ui.nodes [ at ].radius = ui.look ? ui.look->radius : 0.0f;
@@ -37,9 +37,9 @@ int32_t gui::panel ( context& ui, const char* key, tone fill, float gap, float p
 
 }
 
-int32_t gui::grid ( context& ui, const char* key, float cell_width, float cell_height, float gap ) {
+int32_t gui::grid ( context& ui, const char* key, float cell_width, float cell_height, float gap, int32_t index ) {
 
-	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, index );
 	node& one = ui.nodes [ at ];
 	const node* before = nodes_before ( ui, one.id );
 
@@ -102,9 +102,9 @@ void gui::align ( context& ui, int32_t at, node_align how ) {
 
 }
 
-int32_t gui::space ( context& ui, const char* key, float weight ) {
+int32_t gui::space ( context& ui, const char* key, float weight, int32_t index ) {
 
-	int32_t at = nodes_add ( ui, node_kind::BOX, key, 0 );
+	int32_t at = nodes_add ( ui, node_kind::BOX, key, index );
 
 	ui.nodes [ at ].grow = weight;
 

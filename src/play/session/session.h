@@ -11,6 +11,7 @@
 #include "code/loader/host/host.h"
 #include "code/live/screen/screen.h"
 #include "graphics/canvas/canvas.h"
+#include "gui/game/stage/stage.h"
 #include "input/actions/actions.h"
 #include "input/devices/devices.h"
 #include "play/hearing/hearing.h"
@@ -62,6 +63,7 @@ namespace play {
 		bool aloud = false;
 		timing time;
 		world::smoothing smooth;
+		gui::stage stage;
 
 		play_state ( ) = default;
 
@@ -84,6 +86,8 @@ namespace play {
 	bool play_hold_action ( play_state& state, const char* name, int32_t ticks, float x, float y, stock::text& why );
 
 	void play_apply_holds ( play_state& state );
+
+	void play_apply_presses ( play_state& state );
 
 	bool play_run_tick ( play_state& state, const lathe::input* given );
 

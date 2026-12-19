@@ -46,6 +46,18 @@ gui::theme gui::style_light ( ) {
 
 }
 
+gui::theme gui::style_game ( ) {
+
+	theme made = style_dark ( );
+
+	style_set ( made, tone::PANEL, 0.118f, 0.122f, 0.137f, 0.92f );
+	made.text = 16.0f;
+	made.control_height = 32.0f;
+
+	return made;
+
+}
+
 const float* gui::style_color ( const theme& look, tone which ) {
 
 	int32_t at = static_cast < int32_t > ( which );

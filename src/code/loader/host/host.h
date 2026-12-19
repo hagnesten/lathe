@@ -73,6 +73,10 @@ namespace code {
 		bool ( *ray_seen ) ( void* rewinder, world::world& in, world::entity seer, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, float moment, lathe::hit& out ) = nullptr;
 		void ( *lights ) ( void* given, const float* ambient, const graphics::flat_light* lights, int32_t count, const float* points, int32_t point_count, float width, float height ) = nullptr;
 		void ( *mesh ) ( void* given, const module_mesh& one ) = nullptr;
+		void* stage = nullptr;
+		bool ( *ui_add ) ( void* stage, const lathe::ui_item& item, lathe::ui_result& out ) = nullptr;
+		void ( *ui_set ) ( void* stage, lathe::ui_property what, const float* values, int32_t count ) = nullptr;
+		bool ( *ui_press ) ( void* stage, const char* action ) = nullptr;
 
 	};
 
@@ -151,6 +155,12 @@ namespace code {
 	void module_draw_pop ( lathe::context* at );
 
 	void module_sound_play ( lathe::context* at, const char* cue, float volume, float pitch );
+
+	bool module_ui_add ( lathe::context* at, const lathe::ui_item* item, lathe::ui_result* out );
+
+	void module_ui_set ( lathe::context* at, lathe::ui_property what, const float* values, int32_t count );
+
+	bool module_ui_press ( lathe::context* at, const char* action );
 
 	float module_sine ( float value );
 

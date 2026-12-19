@@ -58,6 +58,7 @@
 #include "tests/hiding_tests/hiding_tests.h"
 #include "tests/history_tests/history_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
+#include "tests/interface_tests/interface_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/jpeg_tests/jpeg_tests.h"
@@ -234,6 +235,7 @@ void tests::areas_add ( suite& into ) {
 	hiding_tests ( into );
 	history_tests ( into );
 	image_files_tests ( into );
+	interface_tests ( into );
 	jobs_tests ( into );
 	journal_tests ( into );
 	jpeg_tests ( into );

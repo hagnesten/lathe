@@ -1,9 +1,9 @@
 #include "gui/widgets/scroller/scroller.h"
 #include "gui/widgets/boxes/boxes.h"
 
-int32_t gui::scroller ( context& ui, const char* key, float gap, float padding ) {
+int32_t gui::scroller ( context& ui, const char* key, float gap, float padding, int32_t index ) {
 
-	int32_t at = column ( ui, key, gap, padding );
+	int32_t at = column ( ui, key, gap, padding, index );
 	node& one = ui.nodes [ at ];
 	const node* before = nodes_before ( ui, one.id );
 

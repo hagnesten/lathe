@@ -4,6 +4,7 @@
 #include "graphics/canvas/canvas.h"
 #include "fonts/file/face/face.h"
 #include "code/loader/host/host.h"
+#include "gui/game/stage/stage.h"
 
 #define SCREEN_FACE 1u
 
@@ -14,6 +15,7 @@ namespace code {
 		graphics::canvas* paint = nullptr;
 		const fonts::face* font = nullptr;
 		uint32_t face = SCREEN_FACE;
+		gui::stage* stage = nullptr;
 
 	};
 

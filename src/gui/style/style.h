@@ -42,6 +42,8 @@ namespace gui {
 
 	theme style_light ( );
 
+	theme style_game ( );
+
 	const float* style_color ( const theme& look, tone which );
 
 	void style_set ( theme& look, tone which, float r, float g, float b, float a );

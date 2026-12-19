@@ -1097,6 +1097,71 @@ namespace lathe {
 
 	};
 
+	enum class ui_kind : int32_t {
+
+		END,
+		PANEL,
+		ROW,
+		COLUMN,
+		GRID,
+		SCROLLER,
+		SPACE,
+		LABEL,
+		BUTTON,
+		CHECK,
+		SLIDER,
+		FIELD,
+		PICTURE,
+		PROGRESS
+
+	};
+
+	enum class ui_property : int32_t {
+
+		SIZE,
+		GROW,
+		ALIGN,
+		GAP,
+		PADDING
+
+	};
+
+	enum class ui_align : int32_t {
+
+		START,
+		CENTER,
+		END,
+		STRETCH
+
+	};
+
+	struct ui_item {
+
+		ui_kind kind = ui_kind::LABEL;
+		int32_t index = 0;
+		const char* key = nullptr;
+		const char* words = nullptr;
+		float value = 0.0f;
+		float least = 0.0f;
+		float most = 1.0f;
+		float width = 0.0f;
+		float height = 0.0f;
+		char* edit = nullptr;
+		int32_t edit_size = 0;
+
+	};
+
+	struct ui_result {
+
+		bool clicked = false;
+		bool changed = false;
+		bool hovered = false;
+		bool pressed = false;
+		bool focused = false;
+		float value = 0.0f;
+
+	};
+
 	struct engine;
 
 	struct context {
@@ -1196,6 +1261,9 @@ namespace lathe {
 		float ( *arc_tangent ) ( float y, float x ) = nullptr;
 		bool ( *ray_cast ) ( context* at, bool flat, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, hit* out ) = nullptr;
 		bool ( *ray_cast_seen ) ( context* at, const entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const entity* ignore, float moment, hit* out ) = nullptr;
+		bool ( *ui_add ) ( context* at, const ui_item* item, ui_result* out ) = nullptr;
+		void ( *ui_set ) ( context* at, ui_property what, const float* values, int32_t count ) = nullptr;
+		bool ( *ui_press ) ( context* at, const char* action ) = nullptr;
 
 	};
 
@@ -1648,6 +1716,234 @@ namespace lathe {
 				return cast_3d ( from, direction, distance, out, layers, ignore.valid ( ) ? ignore : seer );
 
 			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, moment, &out );
+
+		}
+
+	};
+
+	struct ui {
+
+		context* at = nullptr;
+
+		bool add ( const ui_item& item, ui_result* out = nullptr ) const {
+
+			ui_result ignored;
+
+			return at->calls->ui_add && at->calls->ui_add ( at, &item, out ? out : &ignored );
+
+		}
+
+		void open ( ui_kind kind, const char* key, int32_t index = 0, float width = 0.0f, float height = 0.0f ) const {
+
+			ui_item made;
+
+			made.kind = kind;
+			made.key = key;
+			made.index = index;
+			made.width = width;
+			made.height = height;
+			add ( made );
+
+		}
+
+		void panel ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::PANEL, key, index );
+
+		}
+
+		void row ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::ROW, key, index );
+
+		}
+
+		void column ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::COLUMN, key, index );
+
+		}
+
+		void grid ( const char* key, float cell_width, float cell_height, int32_t index = 0 ) const {
+
+			open ( ui_kind::GRID, key, index, cell_width, cell_height );
+
+		}
+
+		void scroller ( const char* key, int32_t index = 0 ) const {
+
+			open ( ui_kind::SCROLLER, key, index );
+
+		}
+
+		void end ( ) const {
+
+			open ( ui_kind::END, nullptr );
+
+		}
+
+		void space ( float weight = 1.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::SPACE;
+			made.key = "space";
+			made.index = index;
+			made.value = weight;
+			add ( made );
+
+		}
+
+		void label ( const char* words, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::LABEL;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+			add ( made );
+
+		}
+
+		bool button ( const char* words, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::BUTTON;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+
+			return add ( made, &got ) && got.clicked;
+
+		}
+
+		bool check ( const char* words, bool& value, int32_t index = 0, const char* key = nullptr ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::CHECK;
+			made.key = key;
+			made.words = words;
+			made.index = index;
+			made.value = value ? 1.0f : 0.0f;
+
+			if ( !add ( made, &got ) || !got.changed )
+				return false;
+
+			value = got.value != 0.0f;
+
+			return true;
+
+		}
+
+		bool slider ( const char* key, float& value, float least, float most, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::SLIDER;
+			made.key = key;
+			made.index = index;
+			made.value = value;
+			made.least = least;
+			made.most = most;
+
+			if ( !add ( made, &got ) || !got.changed )
+				return false;
+
+			value = got.value;
+
+			return true;
+
+		}
+
+		bool field ( const char* key, char* text, int32_t size, int32_t index = 0 ) const {
+
+			ui_item made;
+			ui_result got;
+
+			made.kind = ui_kind::FIELD;
+			made.key = key;
+			made.index = index;
+			made.edit = text;
+			made.edit_size = size;
+
+			return add ( made, &got ) && got.changed;
+
+		}
+
+		void picture ( const char* path, float width, float height, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::PICTURE;
+			made.key = path;
+			made.words = path;
+			made.index = index;
+			made.width = width;
+			made.height = height;
+			add ( made );
+
+		}
+
+		void progress ( const char* key, float amount, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::PROGRESS;
+			made.key = key;
+			made.index = index;
+			made.value = amount;
+			add ( made );
+
+		}
+
+		void set ( ui_property what, float a, float b = 0.0f ) const {
+
+			const float values [ 2 ] = { a, b };
+
+			if ( at->calls->ui_set )
+				at->calls->ui_set ( at, what, values, 2 );
+
+		}
+
+		void size ( float width, float height ) const {
+
+			set ( ui_property::SIZE, width, height );
+
+		}
+
+		void grow ( float weight = 1.0f ) const {
+
+			set ( ui_property::GROW, weight );
+
+		}
+
+		void align ( ui_align how ) const {
+
+			set ( ui_property::ALIGN, static_cast < float > ( static_cast < int32_t > ( how ) ) );
+
+		}
+
+		void gap ( float amount ) const {
+
+			set ( ui_property::GAP, amount );
+
+		}
+
+		void padding ( float amount ) const {
+
+			set ( ui_property::PADDING, amount );
+
+		}
+
+		bool press ( const char* action ) const {
+
+			return at->calls->ui_press && at->calls->ui_press ( at, action );
 
 		}
 

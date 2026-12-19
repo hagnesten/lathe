@@ -43,6 +43,9 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.arc_tangent = module_arc_tangent;
 	host.calls.ray_cast = module_ray_cast;
 	host.calls.ray_cast_seen = module_ray_cast_seen;
+	host.calls.ui_add = module_ui_add;
+	host.calls.ui_set = module_ui_set;
+	host.calls.ui_press = module_ui_press;
 
 }
 
@@ -484,6 +487,36 @@ void code::module_sound_play ( lathe::context* at, const char* cue, float volume
 
 	if ( out && out->sound && cue )
 		out->sound ( out->listener ? out->listener : out->given, cue, volume, pitch );
+
+}
+
+bool code::module_ui_add ( lathe::context* at, const lathe::ui_item* item, lathe::ui_result* out ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( !out )
+		return false;
+
+	*out = lathe::ui_result ( );
+
+	return item && output && output->ui_add && output->ui_add ( output->stage, *item, *out );
+
+}
+
+void code::module_ui_set ( lathe::context* at, lathe::ui_property what, const float* values, int32_t count ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( output && output->ui_set && values )
+		output->ui_set ( output->stage, what, values, count );
+
+}
+
+bool code::module_ui_press ( lathe::context* at, const char* action ) {
+
+	module_output* output = module_output_of ( at );
+
+	return action && output && output->ui_press && output->ui_press ( output->stage, action );
 
 }
 
