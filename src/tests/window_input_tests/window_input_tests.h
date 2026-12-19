@@ -1,7 +1,11 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "tests/typing_tests/typing_tests.h"
 #include "os/window/window/window.h"
+
+#define WINDOW_INPUT_TESTS_FORCE_POSITION 0x0020u
+#define WINDOW_INPUT_TESTS_EXCLUDE 0x0080u
 
 namespace tests {
 
@@ -28,6 +32,10 @@ namespace tests {
 	void losing_focus_releases_held_keys ( check& report );
 
 	void cursors_are_made_from_pixels_and_chosen_per_window ( check& report );
+
+	typing_seen window_input_typing ( const os::window* on );
+
+	void windows_input_method_composes_and_commits_through_imm ( check& report );
 
 	void window_input_tests ( suite& into );
 

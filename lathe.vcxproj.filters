@@ -1027,6 +1027,9 @@
     <Filter Include="src\os\windows\frame">
       <UniqueIdentifier>{558CB64E-1F58-8560-E44C-9638CF4EB799}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\windows\ime">
+      <UniqueIdentifier>{A172C5F4-2B40-D742-21B3-859B939ED195}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows\kernel">
       <UniqueIdentifier>{24F70EAC-34E0-3199-9E8F-DB3D40A406CE}</UniqueIdentifier>
     </Filter>
@@ -5194,6 +5197,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\frame\frame.h">
       <Filter>src\os\windows\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\ime\ime.h">
+      <Filter>src\os\windows\ime</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\kernel\kernel.h">
       <Filter>src\os\windows\kernel</Filter>

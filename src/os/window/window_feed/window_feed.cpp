@@ -1,7 +1,149 @@
 #include "os/window/window_feed/window_feed.h"
 #include "os/windows/window/window.h"
+#include "os/windows/ime/ime.h"
+#include "stock/strings/utf/utf.h"
+#include "stock/strings/text/text.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/containers/list/list.h"
+#include "stock/essentials/basics/basics.h"
+
+constinit os::window_feed_ime os::window_feed_ime_now;
+
+int32_t os::window_feed_units ( const char* letters, int32_t points ) {
+
+	int32_t size = letters ? stock::length ( letters ) : 0;
+	int32_t units = 0;
+
+	for ( int32_t at = 0, seen = 0; at < size && seen < points; seen++ ) {
+
+		uint32_t code = 0;
+
+		at += stock::utf8_read ( letters + at, size - at, code );
+		units += code >= 0x10000u ? 2 : 1;
+
+	}
+
+	return units;
+
+}
 
 #if defined ( _WIN32 )
+
+bool os::window_feed_composition_start ( window* to ) {
+
+	if ( !to )
+		return false;
+
+	SendMessageW ( to->handle, WIN32_WM_IME_STARTCOMPOSITION, 0, 0 );
+
+	return true;
+
+}
+
+bool os::window_feed_composition_end ( window* to ) {
+
+	if ( !to )
+		return false;
+
+	SendMessageW ( to->handle, WIN32_WM_IME_ENDCOMPOSITION, 0, 0 );
+
+	return true;
+
+}
+
+bool os::window_feed_composition ( window* to, const char* building, int32_t caret, const char* result ) {
+
+	if ( !to )
+		return false;
+
+	void* context = ImmGetContext ( to->handle );
+
+	if ( !context )
+		return false;
+
+	ImmReleaseContext ( to->handle, context );
+
+	stock::list < wchar_t > shown;
+	stock::list < wchar_t > chosen;
+	window_feed_ime& held = window_feed_ime_now;
+
+	stock::widen ( building ? building : "", building ? stock::length ( building ) : 0, shown );
+	stock::widen ( result ? result : "", result ? stock::length ( result ) : 0, chosen );
+	held = window_feed_ime ( );
+
+	for ( int32_t i = 0; i < shown.count ( ) && shown [ i ] != 0 && held.building_size < WINDOW_FEED_IME_UNITS; i++ )
+		held.building [ held.building_size++ ] = static_cast < uint16_t > ( shown [ i ] );
+
+	for ( int32_t i = 0; i < chosen.count ( ) && chosen [ i ] != 0 && held.result_size < WINDOW_FEED_IME_UNITS; i++ )
+		held.result [ held.result_size++ ] = static_cast < uint16_t > ( chosen [ i ] );
+
+	held.cursor = window_feed_units ( building, caret );
+
+	uint32_t flags = ( building ? WIN32_GCS_COMPSTR | WIN32_GCS_CURSORPOS : 0u ) | ( result ? WIN32_GCS_RESULTSTR : 0u );
+	uintptr_t last = held.result_size > 0 ? held.result [ held.result_size - 1 ] : held.building_size > 0 ? held.building [ held.building_size - 1 ] : 0u;
+	window_ime_read kept = window_ime_now.read;
+
+	window_ime_now.read = window_feed_ime_read;
+	SendMessageW ( to->handle, WIN32_WM_IME_COMPOSITION, last, static_cast < intptr_t > ( flags ) );
+	window_ime_now.read = kept;
+	held = window_feed_ime ( );
+
+	return true;
+
+}
+
+int32_t os::window_feed_ime_read ( void* context, uint32_t which, void* out, uint32_t size ) {
+
+	const window_feed_ime& held = window_feed_ime_now;
+
+	if ( which == WIN32_GCS_CURSORPOS )
+		return held.cursor;
+
+	const uint16_t* units = which == WIN32_GCS_COMPSTR ? held.building : which == WIN32_GCS_RESULTSTR ? held.result : nullptr;
+	int32_t bytes = which == WIN32_GCS_COMPSTR ? held.building_size * 2 : which == WIN32_GCS_RESULTSTR ? held.result_size * 2 : 0;
+
+	if ( !units || !out || size == 0 )
+		return bytes;
+
+	int32_t copied = stock::min ( bytes, static_cast < int32_t > ( size ) );
+
+	stock::bytes_copy ( out, units, copied );
+
+	return copied;
+
+}
+
+bool os::window_ime_place_read ( const window* on, window_ime_place& out ) {
+
+	out = window_ime_place ( );
+
+	if ( !on )
+		return false;
+
+	void* context = ImmGetContext ( on->handle );
+
+	if ( !context )
+		return false;
+
+	win32_composition_form composition = { };
+	win32_candidate_form candidate = { };
+	bool fine = ImmGetCompositionWindow ( context, &composition ) && ImmGetCandidateWindow ( context, 0, &candidate );
+
+	out.x = composition.current.x;
+	out.y = composition.current.y;
+	out.style = composition.style;
+	out.area [ 0 ] = candidate.area.left;
+	out.area [ 1 ] = candidate.area.top;
+	out.area [ 2 ] = candidate.area.right;
+	out.area [ 3 ] = candidate.area.bottom;
+	out.below_x = candidate.current.x;
+	out.below_y = candidate.current.y;
+	out.candidate_style = candidate.style;
+	ImmReleaseContext ( on->handle, context );
+
+	return fine;
+
+}
 
 void os::window_feed_close ( window* to ) {
 
@@ -110,6 +252,38 @@ void os::window_feed_wheel ( window* to, float steps, int32_t x, int32_t y ) {
 }
 
 #elif defined ( __linux__ )
+
+bool os::window_feed_composition_start ( window* to ) {
+
+	return false;
+
+}
+
+bool os::window_feed_composition_end ( window* to ) {
+
+	return false;
+
+}
+
+bool os::window_feed_composition ( window* to, const char* building, int32_t caret, const char* result ) {
+
+	return false;
+
+}
+
+int32_t os::window_feed_ime_read ( void* context, uint32_t which, void* out, uint32_t size ) {
+
+	return 0;
+
+}
+
+bool os::window_ime_place_read ( const window* on, window_ime_place& out ) {
+
+	out = window_ime_place ( );
+
+	return false;
+
+}
 
 void os::window_feed_close ( window* to ) {
 

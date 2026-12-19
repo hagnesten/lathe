@@ -10,6 +10,16 @@ namespace os {
 
 	struct window;
 
+	typedef int32_t ( *window_ime_read ) ( void* context, uint32_t which, void* out, uint32_t size );
+
+	struct window_ime_source {
+
+		window_ime_read read = nullptr;
+
+	};
+
+	extern window_ime_source window_ime_now;
+
 	struct window_input {
 
 		bool keys [ static_cast < int32_t > ( key::COUNT ) ] = { };
@@ -89,5 +99,9 @@ namespace os {
 	uint32_t window_modifiers_now ( const window* on );
 
 	stock::text window_composition_text ( void* context, uint32_t which );
+
+	int32_t window_ime_read_system ( void* context, uint32_t which, void* out, uint32_t size );
+
+	int32_t window_ime_read_now ( void* context, uint32_t which, void* out, uint32_t size );
 
 }

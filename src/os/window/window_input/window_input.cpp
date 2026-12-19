@@ -9,6 +9,8 @@
 #include "stock/strings/utf/utf.h"
 #include "stock/containers/list/list.h"
 
+constinit os::window_ime_source os::window_ime_now;
+
 bool os::key_down ( const window* on, key which ) {
 
 	if ( !on || which <= key::NONE || which >= key::COUNT )
@@ -510,9 +512,21 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 
 }
 
+int32_t os::window_ime_read_system ( void* context, uint32_t which, void* out, uint32_t size ) {
+
+	return ImmGetCompositionStringW ( context, which, out, size );
+
+}
+
+int32_t os::window_ime_read_now ( void* context, uint32_t which, void* out, uint32_t size ) {
+
+	return window_ime_now.read ? window_ime_now.read ( context, which, out, size ) : window_ime_read_system ( context, which, out, size );
+
+}
+
 stock::text os::window_composition_text ( void* context, uint32_t which ) {
 
-	int32_t bytes = ImmGetCompositionStringW ( context, which, nullptr, 0 );
+	int32_t bytes = window_ime_read_now ( context, which, nullptr, 0 );
 
 	if ( bytes <= 0 )
 		return stock::text ( );
@@ -520,7 +534,7 @@ stock::text os::window_composition_text ( void* context, uint32_t which ) {
 	stock::list < wchar_t > wide;
 
 	wide.resize ( bytes / 2 + 1 );
-	bytes = ImmGetCompositionStringW ( context, which, wide.data ( ), static_cast < uint32_t > ( bytes ) );
+	bytes = window_ime_read_now ( context, which, wide.data ( ), static_cast < uint32_t > ( bytes ) );
 
 	return stock::narrow ( wide.data ( ), bytes > 0 ? bytes / 2 : 0 );
 
@@ -563,7 +577,7 @@ void os::window_note_composition ( window* on, intptr_t flags ) {
 
 		if ( asked & WIN32_GCS_CURSORPOS ) {
 
-			int32_t units = ImmGetCompositionStringW ( context, WIN32_GCS_CURSORPOS, nullptr, 0 ) & 0xFFFF;
+			int32_t units = window_ime_read_now ( context, WIN32_GCS_CURSORPOS, nullptr, 0 ) & 0xFFFF;
 			stock::list < wchar_t > wide;
 
 			stock::widen ( shown.get ( ), shown.size ( ), wide );
@@ -839,6 +853,18 @@ bool os::window_input_message ( window* on, uint32_t message, uintptr_t wparam, 
 	result = 0;
 
 	return false;
+
+}
+
+int32_t os::window_ime_read_system ( void* context, uint32_t which, void* out, uint32_t size ) {
+
+	return 0;
+
+}
+
+int32_t os::window_ime_read_now ( void* context, uint32_t which, void* out, uint32_t size ) {
+
+	return window_ime_now.read ? window_ime_now.read ( context, which, out, size ) : 0;
 
 }
 

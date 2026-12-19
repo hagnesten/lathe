@@ -368,7 +368,78 @@ void tests::cursors_are_made_from_pixels_and_chosen_per_window ( check& report )
 
 }
 
+tests::typing_seen tests::window_input_typing ( const os::window* on ) {
+
+	typing_seen seen;
+	os::event got;
+
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) )
+		if ( got.from == on )
+			typing_take ( got, seen );
+
+	return seen;
+
+}
+
+void tests::windows_input_method_composes_and_commits_through_imm ( check& report ) {
+
+#if defined ( _WIN32 )
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	os::window_ime_place place;
+	typing_seen seen;
+
+	window_input_typing ( opened );
+	os::window_text_area ( opened, 40, 50, 2, 18 );
+	report.expect ( os::window_ime_place_read ( opened, place ) && place.x == 40 && place.y == 50 && place.style == WINDOW_INPUT_TESTS_FORCE_POSITION, "window_text_area puts the input method's composition at the caret" );
+	report.expect ( place.candidate_style == WINDOW_INPUT_TESTS_EXCLUDE && place.area [ 0 ] == 40 && place.area [ 1 ] == 50 && place.area [ 2 ] == 42 && place.area [ 3 ] == 68 && place.below_x == 40 && place.below_y == 68, "and keeps its candidate list below the caret, off the line being typed" );
+	report.expect ( os::window_feed_composition_start ( opened ), "an input method starts a composition" );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.started == 1 && seen.updated == 0 && seen.typed.empty ( ), "which is one composition started event and no text" );
+	report.expect ( os::window_feed_composition ( opened, "\xE3\x81\x8B", 1, nullptr ), "an input method sends WM_IME_COMPOSITION for text it is building" );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.updated == 1 && seen.preedit == "\xE3\x81\x8B" && seen.caret == 1 && seen.typed.empty ( ), "the window reads the UTF-16 composition string and caret, as ImmGetCompositionStringW gives them, into a composition with the caret after it, and types nothing" );
+	os::window_feed_composition ( opened, "\xE3\x81\x8B\xE3\x82\x93", 2, nullptr );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.updated == 1 && seen.preedit == "\xE3\x81\x8B\xE3\x82\x93" && seen.caret == 2, "the composition grows" );
+	os::window_feed_composition ( opened, "\xE6\xBC\xA2\xF0\x9F\x98\x80\xE5\xAD\x97", 2, nullptr );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.updated == 1 && seen.preedit == "\xE6\xBC\xA2\xF0\x9F\x98\x80\xE5\xAD\x97" && seen.caret == 2, "a caret after an emoji counts it as one character, not two UTF-16 units" );
+	os::window_feed_composition ( opened, nullptr, 0, "\xE6\xBC\xA2\xE5\xAD\x97\xF0\x9F\x98\x80" );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.committed == 1 && seen.commit == "\xE6\xBC\xA2\xE5\xAD\x97\xF0\x9F\x98\x80" && seen.typed == seen.commit && seen.updated == 0, "the chosen text is committed and typed once, the emoji whole" );
+	os::window_feed_composition ( opened, "\xE3\x81\xAB", 1, "\xE6\x97\xA5\xE6\x9C\xAC" );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.committed == 1 && seen.commit == "\xE6\x97\xA5\xE6\x9C\xAC" && seen.typed == seen.commit && seen.updated == 1 && seen.preedit == "\xE3\x81\xAB", "a commit and the next text being built can come in one message" );
+	report.expect ( os::window_feed_composition_end ( opened ), "the input method ends the composition" );
+	seen = window_input_typing ( opened );
+	report.expect ( seen.ended == 1 && seen.typed.empty ( ), "which is one composition ended event" );
+	os::window_text_input ( opened, false );
+	report.expect ( !os::window_feed_composition ( opened, "x", 1, nullptr ) && window_input_typing ( opened ).updated == 0, "with text input off the window has no input context, so nothing composes" );
+	os::window_text_input ( opened, true );
+	report.expect ( os::window_feed_composition ( opened, "y", 1, nullptr ) && window_input_typing ( opened ).preedit == "y", "turned on again it composes" );
+	os::window_close ( opened );
+
+#else
+
+	report.skip ( "IMM input contexts are Windows'; Linux input methods are proven through zwp_text_input_v3 and XIM" );
+
+#endif
+
+}
+
 void tests::window_input_tests ( suite& into ) {
+
+	into.add ( "windows_input_method_composes_and_commits_through_imm", windows_input_method_composes_and_commits_through_imm );
 
 	into.add ( "keys_map_scan_codes_both_ways", keys_map_scan_codes_both_ways );
 	into.add ( "key_messages_become_key_events_with_repeats", key_messages_become_key_events_with_repeats );
