@@ -75,7 +75,7 @@ The tests `subtick_events_land_in_their_ticks`, `play_ticks_fill_sub_tick_events
 
 Every system, the engine's and the game's, can run every tick, once every few ticks, or not at all. A strategy game might plan its units' routes every 10 ticks while physics runs every tick; a game that does its own movement can turn the engine's physics off and write its own.
 
-The Project page of the Settings view lists every system the game will run, the engine's (`lathe_physics`, `lathe_navigation`, `lathe_animate`, `lathe_draw_shapes`, `lathe_draw_meshes`, `lathe_hear`) and the game code's, each with the phase it runs in, how many ticks apart it runs, and whether it is on. The same is one action:
+The Project page of the Settings view lists every system the game will run, the engine's (`lathe_physics`, `lathe_flatten`, `lathe_navigation`, `lathe_animate`, `lathe_draw_shapes`, `lathe_draw_meshes`, `lathe_hear`) and the game code's, each with the phase it runs in, how many ticks apart it runs, and whether it is on. The same is one action:
 
 | Do | Action |
 | --- | --- |

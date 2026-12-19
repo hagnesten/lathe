@@ -25,6 +25,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 
 **Simulation**
 - One deterministic solver for 2D and 3D rigid bodies, colliders, joints, collision events, sleeping and queries.
+- Flatten: a 3D scene played as 2D along the camera, its collision made from the scene's outline and made again when the view turns.
 - Navigation meshes baked in tiles, paths over them with areas and links, agents that walk them, grid paths and flow fields.
 - 2D bones with skinned sprites, rigs made from layered Photoshop art, two-bone and CCD reaching, and clips played by an animator.
 
@@ -107,6 +108,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [simulation.md](docs/manual/simulation.md): the tick rate, catching up, play speed, drawing between ticks, and running each system at its own rate or turning it off.
 - [play.md](docs/manual/play.md): what the engine draws: shapes, sprites, tile maps, lights, solids, cameras and particles.
 - [physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
+- [mixing.md](docs/manual/mixing.md): 2D and 3D together: playing a 3D scene as 2D with Flatten.
 - [navigation.md](docs/manual/navigation.md): navigation meshes, agents, areas and links.
 - [animation.md](docs/manual/animation.md): 2D bones, skinned sprites, rigs, reaching, clips and the Animation view.
 - [input.md](docs/manual/input.md): input actions, bindings and the action file.

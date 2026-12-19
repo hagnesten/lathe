@@ -39,6 +39,7 @@
 #include "tests/feeding_tests/feeding_tests.h"
 #include "tests/files_tests/files_tests.h"
 #include "tests/finding_tests/finding_tests.h"
+#include "tests/flatten_tests/flatten_tests.h"
 #include "tests/font_file_tests/font_file_tests.h"
 #include "tests/font_finding_tests/font_finding_tests.h"
 #include "tests/generator_tests/generator_tests.h"
@@ -207,6 +208,7 @@ void tests::areas_add ( suite& into ) {
 	feeding_tests ( into );
 	files_tests ( into );
 	finding_tests ( into );
+	flatten_tests ( into );
 	font_file_tests ( into );
 	font_finding_tests ( into );
 	generator_tests ( into );

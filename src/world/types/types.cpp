@@ -380,6 +380,43 @@ void world::types_builtin ( type_registry& registry ) {
 	types_builtin_animation ( registry );
 	types_builtin_network ( registry );
 	types_builtin_skeletal ( registry );
+	types_builtin_mixing ( registry );
+
+}
+
+void world::types_builtin_mixing ( type_registry& registry ) {
+
+	stock::text why;
+	type_record flatten;
+	uint32_t everything = 0xFFFFFFFFu;
+
+	flatten.name = stock::text ( "flatten_3d" );
+	flatten.size = TYPES_FLATTEN_3D_SIZE;
+	flatten.align = 8;
+	flatten.fields.push ( field_make ( "turn", field_kind::FLOAT32, 0 ) );
+	flatten.fields.push ( field_make ( "step", field_kind::FLOAT32, 4 ) );
+	flatten.fields.push ( field_make ( "layers", field_kind::UINT32, 8 ) );
+	flatten.fields.push ( field_make ( "meshes", field_kind::BOOLEAN, 12 ) );
+	flatten.fields.push ( field_make ( "height", field_kind::FLOAT32, 16 ) );
+	flatten.fields.push ( field_make ( "ease", field_kind::FLOAT32, 20 ) );
+	flatten.fields.push ( field_make ( "follow", field_kind::ENTITY, 24 ) );
+	flatten.fields.push ( field_make ( "distance", field_kind::FLOAT32, 32 ) );
+	flatten.fields.push ( field_make ( "request", field_kind::INT32, 36 ) );
+	flatten.fields.push ( field_make ( "turning", field_kind::FLOAT32, 40 ) );
+	flatten.fields.push ( field_make ( "from", field_kind::FLOAT32, 44 ) );
+	flatten.fields.push ( field_make ( "right", field_kind::RECORD, 48, 1, registry.vector3 ) );
+	flatten.fields.push ( field_make ( "toward", field_kind::RECORD, 60, 1, registry.vector3 ) );
+	flatten.fields.push ( field_make ( "contacts", field_kind::BUFFER, 72 ) );
+	flatten.defaults.fill ( TYPES_FLATTEN_3D_SIZE, 0 );
+	types_put_float ( flatten.defaults, 4, 90.0f );
+	stock::bytes_copy ( flatten.defaults.data ( ) + 8, &everything, 4 );
+	flatten.defaults [ 12 ] = 1;
+	types_put_float ( flatten.defaults, 16, 10.0f );
+	types_put_float ( flatten.defaults, 20, 0.3f );
+	types_put_float ( flatten.defaults, 32, 50.0f );
+	types_put_float ( flatten.defaults, 48, 1.0f );
+	types_put_float ( flatten.defaults, 68, 1.0f );
+	types_add ( registry, stock::move ( flatten ), registry.flatten_3d, why );
 
 }
 

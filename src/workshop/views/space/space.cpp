@@ -8,6 +8,7 @@
 #include "workshop/overlaying/overlaying.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/flattening/flatten/flatten.h"
 #include "world/lines/lines.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -50,17 +51,22 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 void workshop::views_space_collider ( const world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
 	const float green [ 4 ] = { 0.36f, 0.86f, 0.46f, 0.95f };
+	const float amber [ 4 ] = { 0.98f, 0.72f, 0.26f, 0.95f };
 	stock::list < stock::vector3d > outline;
 
-	if ( !play::bodies_collider_lines ( in, one, outline ) )
-		return;
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
 
-	for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : play::flatten_lines ( in, one, outline ) ) )
+			continue;
 
-		const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
-		const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
+		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
 
-		views_space_line ( out, eye, from, to, green );
+			const double from [ 3 ] = { outline [ i ].x, outline [ i ].y, outline [ i ].z };
+			const double to [ 3 ] = { outline [ i + 1 ].x, outline [ i + 1 ].y, outline [ i + 1 ].z };
+
+			views_space_line ( out, eye, from, to, pass == 0 ? green : amber );
+
+		}
 
 	}
 

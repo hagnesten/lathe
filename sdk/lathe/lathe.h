@@ -658,6 +658,25 @@ namespace lathe {
 
 	};
 
+	struct flatten_3d {
+
+		float turn = 0.0f;
+		float step = 90.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		bool meshes = true;
+		float height = 10.0f;
+		float ease = 0.3f;
+		entity follow;
+		float distance = 50.0f;
+		int32_t request = 0;
+		float turning = 0.0f;
+		float from = 0.0f;
+		vector3 right = { 1.0f, 0.0f, 0.0f };
+		vector3 toward = { 0.0f, 0.0f, 1.0f };
+		buffer < uint8_t > contacts;
+
+	};
+
 	enum nav_mesh_3d_from : uint32_t {
 
 		NAV_MESH_3D_SCENE = 0,

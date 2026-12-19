@@ -24,6 +24,7 @@ namespace play {
 		float far = 1000.0f;
 		float background [ 4 ] = { 0.09f, 0.1f, 0.12f, 1.0f };
 		graphics::post_settings post;
+		float flat = 0.0f;
 
 	};
 

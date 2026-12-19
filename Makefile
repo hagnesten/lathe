@@ -388,6 +388,8 @@ SOURCES = \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
+	src/play/flattening/flatten/flatten.cpp \
+	src/play/flattening/silhouettes/silhouettes.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
 	src/play/navigating/navigating.cpp \
@@ -486,6 +488,7 @@ SOURCES = \
 	src/stock/math/hyperbolic/hyperbolic.cpp \
 	src/stock/math/inverse_trigonometry/inverse_trigonometry.cpp \
 	src/stock/math/matrices/matrices.cpp \
+	src/stock/math/polygons/polygons.cpp \
 	src/stock/math/positions/positions.cpp \
 	src/stock/math/quaternions/quaternions.cpp \
 	src/stock/math/roots/roots.cpp \
@@ -550,6 +553,7 @@ SOURCES = \
 	src/tests/figure_tools/figure_tools.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
@@ -699,6 +703,7 @@ SOURCES = \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
 	src/workshop/finding/finding.cpp \
+	src/workshop/flattening/flattening.cpp \
 	src/workshop/handling/handling.cpp \
 	src/workshop/history/history.cpp \
 	src/workshop/hub/hub.cpp \
@@ -1161,6 +1166,8 @@ HEADERS = \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
+	src/play/flattening/flatten/flatten.h \
+	src/play/flattening/silhouettes/silhouettes.h \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
 	src/play/navigating/navigating.h \
@@ -1271,6 +1278,7 @@ HEADERS = \
 	src/stock/math/hyperbolic/hyperbolic.h \
 	src/stock/math/inverse_trigonometry/inverse_trigonometry.h \
 	src/stock/math/matrices/matrices.h \
+	src/stock/math/polygons/polygons.h \
 	src/stock/math/positions/positions.h \
 	src/stock/math/quaternions/quaternions.h \
 	src/stock/math/roots/roots.h \
@@ -1336,6 +1344,7 @@ HEADERS = \
 	src/tests/figure_tools/figure_tools.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/generator_tests/generator_tests.h \
@@ -1486,6 +1495,7 @@ HEADERS = \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
 	src/workshop/finding/finding.h \
+	src/workshop/flattening/flattening.h \
 	src/workshop/handling/handling.h \
 	src/workshop/history/history.h \
 	src/workshop/hub/hub.h \

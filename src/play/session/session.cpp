@@ -1,6 +1,7 @@
 #include "play/session/session.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/flattening/flatten/flatten.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
 #include "code/live/session/session.h"
@@ -60,6 +61,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.sound = hearing_output_cue;
 	hearing_start ( state.hearing, state.aloud );
 	bodies_add ( state.plan, &state.in->types );
+	flatten_add ( state.plan, &state.in->types );
 	navigating_add ( state.plan, &state.in->types );
 	state.host.output.ray = bodies_ray;
 	timing_apply ( state.time, state.plan );

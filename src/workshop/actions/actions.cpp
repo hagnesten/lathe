@@ -16,6 +16,7 @@
 #include "workshop/opening/opening.h"
 #include "workshop/keying/keying.h"
 #include "workshop/making/making.h"
+#include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
 #include "workshop/building/building.h"
 #include "workshop/pacing/pacing.h"
@@ -715,6 +716,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	opening_register ( registry );
 	keying_register ( registry );
 	making_register ( registry );
+	flattening_register ( registry );
 	editors_register ( registry );
 	building_register ( registry );
 	pacing_register ( registry );

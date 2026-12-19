@@ -1270,6 +1270,15 @@
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\flattening">
+      <UniqueIdentifier>{40AF328A-5625-9618-CCD2-FE34AFC85B9E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\flattening\flatten">
+      <UniqueIdentifier>{EF392900-9157-A510-4B0A-DF31271F51D7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\flattening\silhouettes">
+      <UniqueIdentifier>{8FF3A743-3B56-D166-8234-43E4BE458F3B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\hearing">
       <UniqueIdentifier>{033B5809-93E2-5470-7E70-C8E6F55077E8}</UniqueIdentifier>
     </Filter>
@@ -1654,6 +1663,9 @@
     <Filter Include="src\stock\math\matrices">
       <UniqueIdentifier>{9C8E3D27-94A7-0295-AFBD-3B979A71A8E8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\math\polygons">
+      <UniqueIdentifier>{C0707FC4-CD54-F260-68C7-628E0699E2BC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\math\positions">
       <UniqueIdentifier>{F01105BF-2AF0-0192-63F6-7217154D4095}</UniqueIdentifier>
     </Filter>
@@ -1863,6 +1875,9 @@
     </Filter>
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\flatten_tests">
+      <UniqueIdentifier>{7712B3E6-C9CE-98FF-57C9-1186A228A495}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\font_file_tests">
       <UniqueIdentifier>{6DAC3A44-579A-189F-EBA1-F3981178B72E}</UniqueIdentifier>
@@ -2322,6 +2337,9 @@
     </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\flattening">
+      <UniqueIdentifier>{EAB0D5B2-F6B6-B50B-7016-D130E7E278E9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\handling">
       <UniqueIdentifier>{1BEE0929-57EC-260E-AA8C-B67FA77A5510}</UniqueIdentifier>
@@ -3591,6 +3609,12 @@
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\flattening\flatten\flatten.cpp">
+      <Filter>src\play\flattening\flatten</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp">
+      <Filter>src\play\flattening\silhouettes</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\hearing\hearing.cpp">
       <Filter>src\play\hearing</Filter>
     </ClCompile>
@@ -3885,6 +3909,9 @@
     <ClCompile Include="src\stock\math\matrices\matrices.cpp">
       <Filter>src\stock\math\matrices</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\math\polygons\polygons.cpp">
+      <Filter>src\stock\math\polygons</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\math\positions\positions.cpp">
       <Filter>src\stock\math\positions</Filter>
     </ClCompile>
@@ -4076,6 +4103,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
+      <Filter>src\tests\flatten_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp">
       <Filter>src\tests\font_file_tests</Filter>
@@ -4523,6 +4553,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\flattening\flattening.cpp">
+      <Filter>src\workshop\flattening</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\handling\handling.cpp">
       <Filter>src\workshop\handling</Filter>
@@ -5864,6 +5897,12 @@
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\flattening\flatten\flatten.h">
+      <Filter>src\play\flattening\flatten</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h">
+      <Filter>src\play\flattening\silhouettes</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\hearing\hearing.h">
       <Filter>src\play\hearing</Filter>
     </ClInclude>
@@ -6194,6 +6233,9 @@
     <ClInclude Include="src\stock\math\matrices\matrices.h">
       <Filter>src\stock\math\matrices</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\math\polygons\polygons.h">
+      <Filter>src\stock\math\polygons</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\math\positions\positions.h">
       <Filter>src\stock\math\positions</Filter>
     </ClInclude>
@@ -6388,6 +6430,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\flatten_tests\flatten_tests.h">
+      <Filter>src\tests\flatten_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h">
       <Filter>src\tests\font_file_tests</Filter>
@@ -6838,6 +6883,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\flattening\flattening.h">
+      <Filter>src\workshop\flattening</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\handling\handling.h">
       <Filter>src\workshop\handling</Filter>

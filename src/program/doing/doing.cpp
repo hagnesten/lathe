@@ -3,6 +3,7 @@
 #include "world/lines/lines.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
+#include "play/flattening/flatten/flatten.h"
 #include "play/navigating/navigating.h"
 #include "code/build/projects/projects.h"
 #include "os/files/files/files.h"
@@ -31,6 +32,7 @@ bool program::doing_open ( doing_state& state, const char* file, const char* mod
 	code::live_start ( *state.live, *state.game, state.plan );
 	play::drawing_add ( state.plan, &state.live->host.output );
 	play::bodies_add ( state.plan, &state.game->types );
+	play::flatten_add ( state.plan, &state.game->types );
 	play::navigating_add ( state.plan, &state.game->types );
 	state.live->host.output.ray = play::bodies_ray;
 

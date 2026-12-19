@@ -3,6 +3,7 @@
 #include "play/characters/characters.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
+#include "play/flattening/flatten/flatten.h"
 #include "animation/skins/skins.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/smoothing/smoothing.h"
@@ -626,6 +627,8 @@ bool play::drawing_find_eye ( world::world& in, drawing_eye& out ) {
 			if ( in.types.post_3d >= 0 && world::world_has ( in, one, in.types.post_3d ) )
 				drawing_post_read ( world::world_read ( in, one, in.types.post_3d ), out.post );
 
+			out.flat = 0.0f;
+			flatten_lens ( in, one, out.flat );
 			best = key;
 			any = true;
 
@@ -663,7 +666,9 @@ void play::drawing_eye_matrix ( const drawing_eye& eye, float aspect, float* vie
 	stock::vector3 forward = stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } );
 	stock::vector3 up = stock::rotate ( eye.turn, { 0.0f, 1.0f, 0.0f } );
 	stock::matrix4 look = stock::look_at ( { 0.0f, 0.0f, 0.0f }, forward, up );
-	stock::matrix4 lens = stock::perspective ( eye.field_y * stock::pi_float / 180.0f, aspect > 0.0f ? aspect : 1.0f, eye.near, eye.far );
+	float wide = aspect > 0.0f ? aspect : 1.0f;
+	float half = eye.flat * 0.5f;
+	stock::matrix4 lens = eye.flat > 0.0f ? stock::orthographic ( -half * wide, half * wide, -half, half, eye.near, eye.far ) : stock::perspective ( eye.field_y * stock::pi_float / 180.0f, wide, eye.near, eye.far );
 	stock::matrix4 both = lens * look;
 
 	stock::bytes_copy ( view_projection, &both, 64 );

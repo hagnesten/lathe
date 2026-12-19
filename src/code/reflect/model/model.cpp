@@ -467,7 +467,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				} else if ( kind.name == "lathe::rays" ) {
 
-					const char* touched [ 14 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings" };
+					const char* touched [ 16 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings", "lathe::flatten_3d", "lathe::mesh_3d" };
 
 					given.kind = parameter_kind::RAYS;
 
@@ -845,6 +845,7 @@ void code::model_builtins ( model& into ) {
 	model_builtins_animation ( into );
 	model_builtins_network ( into );
 	model_builtins_skeletal ( into );
+	model_builtins_mixing ( into );
 
 }
 
@@ -887,6 +888,32 @@ void code::model_builtins_skeletal ( model& into ) {
 		into.types.push ( stock::move ( made ) );
 
 	}
+
+}
+
+void code::model_builtins_mixing ( model& into ) {
+
+	const char* members [ 14 ] = { "turn", "step", "layers", "meshes", "height", "ease", "follow", "distance", "request", "turning", "from", "right", "toward", "contacts" };
+	const char* shape = "ffubffefiffvvx";
+	model_type made;
+
+	made.name = stock::text ( "lathe::flatten_3d" );
+	made.register_name = stock::text ( "flatten_3d" );
+	made.builtin = true;
+
+	for ( int32_t f = 0; f < 14; f++ ) {
+
+		model_field field;
+		char letter = shape [ f ];
+
+		field.name = stock::text ( members [ f ] );
+		field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : letter == 'x' ? model_kind::BUFFER : model_kind::RECORD;
+		field.record = letter == 'v' ? 1 : MODEL_NONE;
+		made.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( made ) );
 
 }
 

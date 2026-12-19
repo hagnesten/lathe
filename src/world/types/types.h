@@ -107,6 +107,7 @@
 #define TYPES_FLOW_NONE 0u
 #define TYPES_FLOW_TO_SERVER 1u
 #define TYPES_FLOW_TO_CLIENTS 2u
+#define TYPES_FLATTEN_3D_SIZE 80
 #define TYPES_NET_OFFLINE 0u
 #define TYPES_NET_SERVER 1u
 #define TYPES_NET_CLIENT 2u
@@ -267,6 +268,7 @@ namespace world {
 		int32_t feet_3d = TYPES_NONE;
 		int32_t ragdoll_3d = TYPES_NONE;
 		int32_t hit_3d = TYPES_NONE;
+		int32_t flatten_3d = TYPES_NONE;
 
 	};
 
@@ -309,6 +311,8 @@ namespace world {
 	void types_builtin_skeletal ( type_registry& registry );
 
 	void types_builtin_network ( type_registry& registry );
+
+	void types_builtin_mixing ( type_registry& registry );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 

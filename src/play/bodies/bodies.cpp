@@ -1,6 +1,7 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/tiling/tiling.h"
+#include "play/flattening/flatten/flatten.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -328,6 +329,10 @@ bool play::bodies_build ( world::world& in, bool flat, physics::space& space, st
 		return false;
 
 	bodies_gather ( in, body_type, collider_type, owners );
+
+	if ( flat )
+		flatten_leave_out ( in, owners );
+
 	bodies_settings ( in, flat, settings );
 	physics::space_start ( space, settings );
 
@@ -373,6 +378,9 @@ bool play::bodies_ray ( world::world& in, bool flat, const float* from, const fl
 	float length = stock::length ( toward );
 
 	out = lathe::hit ( );
+
+	if ( flat && flatten_find ( in ).valid ( ) )
+		return flatten_ray ( in, from, direction, distance, layers, ignore, out );
 
 	if ( !( length > 0.0f ) || !( distance > 0.0f ) || !bodies_build ( in, flat, space, owners, resting ) )
 		return false;
