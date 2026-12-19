@@ -60,6 +60,8 @@ Add to `request` from game code, or use `flatten_turn`. On the next tick with no
 
 The driven camera faces the view: its rotation is the turn about the up axis. With `follow` set it stands `distance` meters back along `toward` from the followed entity, at its height. With `height` above 0 the camera draws straight on, `height` meters top to bottom and as wide as the window, so solids at every depth line up on the screen as they line up for collisions; its `near` and `far` still clip, measured from the camera, so choose `distance` to keep the whole level between them.
 
+![A hero lands on a ledge, the view swings a quarter turn about it, and it still stands on the ledge, now seen from its end](../media/clip-flatten.png)
+
 ### In game code
 
 ```cpp
@@ -101,7 +103,7 @@ void game::steer ( lathe::query < lathe::rigid_body_2d&, const hero& > heroes, l
 
 Select the entity with the `flatten_3d` and the scene view draws the flattened collision in amber, in the plane through the entity it follows (or 50 meters in front of a camera that follows nothing), next to the green outlines of colliders. Entity, Turn flattened view (`flatten_turn by=1 id=@...`) turns the view by one step, or by `by` steps, -1 for the other way: in the editor it changes `turn` and the camera's rotation and place as one step that undo takes back; while playing it adds to `request`, so the game turns on its next tick. `id` may be left out to use the selected entity, or the scene's first `flatten_3d`. The inspector shows the step, the layers mask and the other fields like any component's.
 
-`<samples>/room/flatten.scene` is the scene in the pictures. The picture above is `lathe --editor --scene <samples>/room/flatten.scene --select Camera --view scene --shot docs/media/flatten.png --size 1920x1080 --reference`.
+`<samples>/room/flatten.scene` is the scene in the pictures. The picture above is `lathe --editor --scene <samples>/room/flatten.scene --select Camera --view scene --shot docs/media/flatten.png --size 1920x1080 --reference`, and the clip is `lathe --editor --scene <samples>/room/flatten.scene --view game --record docs/media/clip-flatten.png --record-ticks 150 --record-every 3 --size 1600x900`.
 
 ### Cost
 
