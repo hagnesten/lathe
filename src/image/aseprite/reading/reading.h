@@ -116,6 +116,8 @@ namespace image {
 	struct aseprite_frame {
 
 		int32_t duration = 100;
+		int32_t first_cel = 0;
+		int32_t cel_count = 0;
 
 	};
 

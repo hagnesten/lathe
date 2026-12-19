@@ -222,6 +222,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 		aseprite_frame made;
 
 		made.duration = stock::read_le16 ( bytes + at + 8 );
+		made.first_cel = out.cels.count ( );
 		out.frames.push ( made );
 		run.frame = f;
 
@@ -264,6 +265,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 
 		}
 
+		out.frames.back ( ).cel_count = out.cels.count ( ) - out.frames.back ( ).first_cel;
 		at = frame_end;
 
 	}
@@ -907,11 +909,16 @@ const image::aseprite_cel* image::aseprite_cel_at ( const aseprite_file& file, i
 
 		const aseprite_cel* found = nullptr;
 
-		for ( const aseprite_cel& one : file.cels ) {
+		if ( frame < 0 || frame >= file.frames.count ( ) )
+			return nullptr;
 
-			if ( one.layer == layer && one.frame == frame ) {
+		const aseprite_frame& holder = file.frames [ frame ];
 
-				found = &one;
+		for ( int32_t i = holder.first_cel; i < holder.first_cel + holder.cel_count && i < file.cels.count ( ); i++ ) {
+
+			if ( file.cels [ i ].layer == layer ) {
+
+				found = &file.cels [ i ];
 
 				break;
 
