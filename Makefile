@@ -292,6 +292,8 @@ SOURCES = \
 	src/os/linux/x11_xim/x11_xim.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
+	src/os/network/addresses/addresses.cpp \
+	src/os/network/sockets/sockets.cpp \
 	src/os/process/arguments/arguments.cpp \
 	src/os/process/console/console.cpp \
 	src/os/process/control/control.cpp \
@@ -580,6 +582,7 @@ SOURCES = \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/skeleton_tests/skeleton_tests.cpp \
 	src/tests/snapshots_tests/snapshots_tests.cpp \
+	src/tests/sockets_tests/sockets_tests.cpp \
 	src/tests/solver_tests/solver_tests.cpp \
 	src/tests/sound_links_tests/sound_links_tests.cpp \
 	src/tests/sound_tests/sound_tests.cpp \
@@ -963,6 +966,7 @@ HEADERS = \
 	src/os/linux/pads/pads.h \
 	src/os/linux/pulse/pulse.h \
 	src/os/linux/pulse_null/pulse_null.h \
+	src/os/linux/sockets/sockets.h \
 	src/os/linux/sound/sound.h \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \
@@ -988,6 +992,8 @@ HEADERS = \
 	src/os/linux/x11_xim/x11_xim.h \
 	src/os/memory/pages/pages.h \
 	src/os/memory/runnable/runnable.h \
+	src/os/network/addresses/addresses.h \
+	src/os/network/sockets/sockets.h \
 	src/os/process/arguments/arguments.h \
 	src/os/process/console/console.h \
 	src/os/process/control/control.h \
@@ -1289,6 +1295,7 @@ HEADERS = \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/skeleton_tests/skeleton_tests.h \
 	src/tests/snapshots_tests/snapshots_tests.h \
+	src/tests/sockets_tests/sockets_tests.h \
 	src/tests/solver_tests/solver_tests.h \
 	src/tests/sound_links_tests/sound_links_tests.h \
 	src/tests/sound_tests/sound_tests.h \

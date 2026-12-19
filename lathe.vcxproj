@@ -259,6 +259,8 @@
     <ClCompile Include="src\os\files\watching\watching.cpp" />
     <ClCompile Include="src\os\memory\pages\pages.cpp" />
     <ClCompile Include="src\os\memory\runnable\runnable.cpp" />
+    <ClCompile Include="src\os\network\addresses\addresses.cpp" />
+    <ClCompile Include="src\os\network\sockets\sockets.cpp" />
     <ClCompile Include="src\os\process\arguments\arguments.cpp" />
     <ClCompile Include="src\os\process\console\console.cpp" />
     <ClCompile Include="src\os\process\control\control.cpp" />
@@ -548,6 +550,7 @@
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\skeleton_tests\skeleton_tests.cpp" />
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp" />
+    <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp" />
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp" />
     <ClCompile Include="src\tests\sound_links_tests\sound_links_tests.cpp" />
     <ClCompile Include="src\tests\sound_tests\sound_tests.cpp" />
@@ -926,6 +929,8 @@
     <ClInclude Include="src\os\files\watching\watching.h" />
     <ClInclude Include="src\os\memory\pages\pages.h" />
     <ClInclude Include="src\os\memory\runnable\runnable.h" />
+    <ClInclude Include="src\os\network\addresses\addresses.h" />
+    <ClInclude Include="src\os\network\sockets\sockets.h" />
     <ClInclude Include="src\os\process\arguments\arguments.h" />
     <ClInclude Include="src\os\process\console\console.h" />
     <ClInclude Include="src\os\process\control\control.h" />
@@ -973,6 +978,7 @@
     <ClInclude Include="src\os\windows\machine\machine.h" />
     <ClInclude Include="src\os\windows\present\present.h" />
     <ClInclude Include="src\os\windows\runnable\runnable.h" />
+    <ClInclude Include="src\os\windows\sockets\sockets.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
     <ClInclude Include="src\os\windows\station\station.h" />
@@ -1241,6 +1247,7 @@
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\skeleton_tests\skeleton_tests.h" />
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h" />
+    <ClInclude Include="src\tests\sockets_tests\sockets_tests.h" />
     <ClInclude Include="src\tests\solver_tests\solver_tests.h" />
     <ClInclude Include="src\tests\sound_links_tests\sound_links_tests.h" />
     <ClInclude Include="src\tests\sound_tests\sound_tests.h" />

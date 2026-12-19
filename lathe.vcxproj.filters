@@ -868,6 +868,15 @@
     <Filter Include="src\os\memory\runnable">
       <UniqueIdentifier>{92F195C3-7E03-0185-7C7D-C2BE9B157DAD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\network">
+      <UniqueIdentifier>{D55A78B5-1D0E-03AB-4FB9-F87D27A44D06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\network\addresses">
+      <UniqueIdentifier>{908F128F-3F6D-1225-D5B7-3FF7B465B96B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\network\sockets">
+      <UniqueIdentifier>{1EB5C909-7DB1-C242-7548-BF50061BC0C6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\process">
       <UniqueIdentifier>{7E8788BD-E2AA-4CB6-743F-6D803F75F641}</UniqueIdentifier>
     </Filter>
@@ -1029,6 +1038,9 @@
     </Filter>
     <Filter Include="src\os\windows\runnable">
       <UniqueIdentifier>{786BB281-EFD1-5796-6640-F580B1D622AF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\sockets">
+      <UniqueIdentifier>{9C416446-BE43-5C04-BF63-B195658D4CBB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\sound">
       <UniqueIdentifier>{A110EBE7-697B-16B0-C6C3-67C56CDCDC3A}</UniqueIdentifier>
@@ -1917,6 +1929,9 @@
     </Filter>
     <Filter Include="src\tests\snapshots_tests">
       <UniqueIdentifier>{EFA2346D-CC3F-A12F-E2F6-1914749CB1B5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\sockets_tests">
+      <UniqueIdentifier>{5FBCB629-B574-B9A6-B791-A5C4CD555FF2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\solver_tests">
       <UniqueIdentifier>{F8BC6B5C-DC9A-425D-8106-C9DD20865012}</UniqueIdentifier>
@@ -3039,6 +3054,12 @@
     <ClCompile Include="src\os\memory\runnable\runnable.cpp">
       <Filter>src\os\memory\runnable</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\network\addresses\addresses.cpp">
+      <Filter>src\os\network\addresses</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\network\sockets\sockets.cpp">
+      <Filter>src\os\network\sockets</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\process\arguments\arguments.cpp">
       <Filter>src\os\process\arguments</Filter>
     </ClCompile>
@@ -3905,6 +3926,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\snapshots_tests\snapshots_tests.cpp">
       <Filter>src\tests\snapshots_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\sockets_tests\sockets_tests.cpp">
+      <Filter>src\tests\sockets_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\solver_tests\solver_tests.cpp">
       <Filter>src\tests\solver_tests</Filter>
@@ -5036,6 +5060,12 @@
     <ClInclude Include="src\os\memory\runnable\runnable.h">
       <Filter>src\os\memory\runnable</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\network\addresses\addresses.h">
+      <Filter>src\os\network\addresses</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\network\sockets\sockets.h">
+      <Filter>src\os\network\sockets</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\process\arguments\arguments.h">
       <Filter>src\os\process\arguments</Filter>
     </ClInclude>
@@ -5176,6 +5206,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\runnable\runnable.h">
       <Filter>src\os\windows\runnable</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\sockets\sockets.h">
+      <Filter>src\os\windows\sockets</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\sound\sound.h">
       <Filter>src\os\windows\sound</Filter>
@@ -5980,6 +6013,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\snapshots_tests\snapshots_tests.h">
       <Filter>src\tests\snapshots_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\sockets_tests\sockets_tests.h">
+      <Filter>src\tests\sockets_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\solver_tests\solver_tests.h">
       <Filter>src\tests\solver_tests</Filter>
