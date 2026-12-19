@@ -647,6 +647,36 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 			bool same = types_unqualified ( t.types, from_base ) == types_unqualified ( t.types, to_base );
 			bool to_void = types_kind ( t.types, to_base ) == type_kind::VOID;
 
+			int64_t offset = 0;
+
+			if ( !same && adds_const && convert_base_offset ( t, from_base, to_base, cast, offset ) ) {
+
+				operand made = from;
+
+				made.type = target;
+
+				if ( offset == 0 )
+					return made;
+
+				if ( made.kind == operand_kind::CONSTANT ) {
+
+					made.number += offset;
+
+					return made;
+
+				}
+
+				int32_t pointer = convert_materialize ( t, from );
+				int32_t moved = lower_add ( t, ir_op::ADD, ir_type::I64, pointer, lower_constant ( t, ir_type::I64, offset ) );
+				int32_t present = lower_add ( t, ir_op::NE, ir_type::B, pointer, lower_constant ( t, ir_type::I64, 0 ) );
+
+				made.kind = operand_kind::VALUE;
+				made.value = lower_add ( t, ir_op::SELECT, ir_type::I64, present, moved, lower_constant ( t, ir_type::I64, 0 ) );
+
+				return made;
+
+			}
+
 			if ( cast || ( ( same || to_void ) && adds_const ) ) {
 
 				operand made = from;
@@ -711,6 +741,31 @@ code::operand code::convert_to ( translation& t, const operand& given, int32_t t
 
 }
 
+bool code::convert_base_offset ( translation& t, int32_t from, int32_t to, bool both_ways, int64_t& offset ) {
+
+	const type_entry& source = types_at ( t.types, from );
+	const type_entry& target = types_at ( t.types, to );
+
+	offset = 0;
+
+	if ( source.kind != type_kind::RECORD || target.kind != type_kind::RECORD || source.entity < 0 || target.entity < 0 || source.entity == target.entity )
+		return false;
+
+	if ( scopes_base_offset ( t, source.entity, target.entity, offset ) )
+		return true;
+
+	if ( both_ways && scopes_base_offset ( t, target.entity, source.entity, offset ) ) {
+
+		offset = -offset;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
 int32_t code::convert_rank ( translation& t, const operand& given, int32_t to ) {
 
 	int32_t target = types_unqualified ( t.types, types_referred ( t.types, to ) );
@@ -752,6 +807,11 @@ int32_t code::convert_rank ( translation& t, const operand& given, int32_t to ) 
 			return CONVERT_EXACT;
 
 		if ( types_kind ( t.types, to_base ) == type_kind::VOID )
+			return CONVERT_STANDARD;
+
+		int64_t offset = 0;
+
+		if ( convert_base_offset ( t, from_base, to_base, false, offset ) )
 			return CONVERT_STANDARD;
 
 		return CONVERT_NONE;

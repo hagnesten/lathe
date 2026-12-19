@@ -30,6 +30,10 @@ namespace tests {
 
 	void class_copy_and_move_run_their_constructors ( check& report );
 
+	void class_derived_holds_its_bases ( check& report );
+
+	void expr_conditional_reads_only_its_branch ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

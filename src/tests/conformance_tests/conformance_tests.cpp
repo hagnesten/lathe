@@ -500,6 +500,86 @@ void tests::class_copy_and_move_run_their_constructors ( check& report ) {
 
 }
 
+void tests::class_derived_holds_its_bases ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"struct base { int a = 1; int get ( ) const { return a * 10; } int twice ( ) const { return get ( ) * 2; } };\n"
+		"struct other { int b = 2; int more ( ) const { return b + 100; } };\n"
+		"struct both : base, other { int c = 3; int sum ( ) const { return a + b + c + get ( ) + more ( ); } };\n"
+		"int take_base ( const base& x ) { return x.a; }\n"
+		"int take_other ( const other* p ) { return p ? p->b : -1; }\n"
+		"int value_slice ( base x ) { return x.a * 1000; }\n"
+		"int inherits ( int k ) { both v; v.a = 4; v.b = 5; return v.sum ( ) + take_base ( v ) * 1000 + take_other ( &v ) * 10000 + v.twice ( ) * 100000; }\n"
+		"int null_other ( int k ) { both* p = nullptr; return take_other ( p ); }\n"
+		"int slices ( int k ) { both v; v.a = 7; base b = v; return b.a + value_slice ( v ); }\n"
+		"int down ( int k ) { both v; v.c = 9; other* p = &v; return static_cast < both* > ( p )->c; }\n"
+		"struct tracer { int id; tracer ( int i ) : id ( i ) { note ( i ); } ~tracer ( ) { note ( -id ); } };\n"
+		"struct parent { tracer p; parent ( ) : p ( 1 ) { note ( 2 ); } ~parent ( ) { note ( -2 ); } };\n"
+		"struct child : parent { tracer c; child ( ) : parent ( ), c ( 3 ) { note ( 4 ); } ~child ( ) { note ( -4 ); } };\n"
+		"struct implicit_child : parent { tracer d { 5 }; };\n"
+		"int order ( int k ) { { child x; } return k; }\n"
+		"int implicit_order ( int k ) { { implicit_child y; } return k; }\n"
+		"struct empty_base { int f ( ) const { return 9; } };\n"
+		"struct with_empty : empty_base { int x = 1; };\n"
+		"int sizes ( int k ) { return sizeof ( both ) * 100 + sizeof ( with_empty ) * 10 + with_empty ( ).f ( ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "inherits(int)" ) ) ( 0 ), 8054157, "[class.derived] members of both bases are found and called through the derived class, which converts to either base" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "null_other(int)" ) ) ( 0 ), -1, "[conv.ptr] a null pointer stays null when it converts to a base that is not first" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "slices(int)" ) ) ( 0 ), 7007, "a base is copied out of a derived object" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "down(int)" ) ) ( 0 ), 9, "[expr.static.cast] static_cast goes back down to the derived class" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 1249, "bases are laid out first and an empty base takes no room, as clang and MSVC do" );
+
+		const int32_t order [ 8 ] = { 1, 2, 3, 4, -4, -3, -2, -1 };
+		const int32_t implicit_order [ 6 ] = { 1, 2, 5, -5, -2, -1 };
+
+		conform_sequence ( program, "order(int)", 0, order, 8, "[class.base.init] bases are built before members and destroyed after them", report );
+		conform_sequence ( program, "implicit_order(int)", 0, implicit_order, 6, "and so are they by a class without constructors of its own", report );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct a { };\nstruct b : virtual a { };\n", "virtual base classes are not supported yet", 2, 12, report );
+
+}
+
+void tests::expr_conditional_reads_only_its_branch ( check& report ) {
+
+	const char* letters =
+		"struct holder { int value = 5; };\n"
+		"int field ( const holder* p ) { return p ? p->value : -1; }\n"
+		"int deref ( const int* p ) { return p ? *p : -2; }\n"
+		"int other_side ( const int* p ) { return !p ? -3 : *p + 1; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using from_holder = int32_t ( * ) ( const void* );
+		using from_int = int32_t ( * ) ( const int32_t* );
+		int32_t seven = 7;
+		int32_t box = 5;
+
+		report.same ( reinterpret_cast < from_holder > ( back_function ( program, "field(const holder*)" ) ) ( nullptr ), -1, "[expr.cond] p ? p->value : -1 does not read through a null p" );
+		report.same ( reinterpret_cast < from_holder > ( back_function ( program, "field(const holder*)" ) ) ( &box ), 5, "and reads it when p is set" );
+		report.same ( reinterpret_cast < from_int > ( back_function ( program, "deref(const int*)" ) ) ( nullptr ), -2, "the same for *p" );
+		report.same ( reinterpret_cast < from_int > ( back_function ( program, "other_side(const int*)" ) ) ( &seven ), 8, "and for a load in the second branch" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -512,5 +592,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_ctor_builds_objects", class_ctor_builds_objects );
 	into.add ( "class_dtor_runs_in_reverse_order", class_dtor_runs_in_reverse_order );
 	into.add ( "class_copy_and_move_run_their_constructors", class_copy_and_move_run_their_constructors );
+	into.add ( "class_derived_holds_its_bases", class_derived_holds_its_bases );
+	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
 
 }

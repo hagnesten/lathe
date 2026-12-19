@@ -326,6 +326,9 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 		const record owner = t.records [ t.functions [ function_index ].record ];
 		int32_t self = t.emissions [ t.emit ].this_value;
 
+		for ( int32_t b = 0; b < owner.bases.count ( ); b++ )
+			cleanup_push ( t, lower_offset ( t, self, owner.base_offsets [ b ] ), t.records [ owner.bases [ b ] ].type );
+
 		for ( int32_t index : owner.fields )
 			cleanup_push ( t, lower_offset ( t, self, t.fields [ index ].offset ), t.fields [ index ].type );
 
@@ -399,11 +402,60 @@ void code::statements_construct ( translation& t, int32_t function_index ) {
 
 	}
 
+	for ( int32_t b = 0; b < owner.bases.count ( ); b++ ) {
+
+		int32_t base_type = t.records [ owner.bases [ b ] ].type;
+		init_place inner = initialize_at ( at, owner.base_offsets [ b ] );
+		int32_t found = -1;
+
+		for ( int32_t i = 0; i < names.count ( ) && found < 0; i++ )
+			if ( names [ i ] == t.records [ owner.bases [ b ] ].name )
+				found = i;
+
+		if ( found < 0 ) {
+
+			if ( initialize_needs_code ( t, base_type ) )
+				initialize_default ( t, inner, base_type, one.place );
+
+			continue;
+
+		}
+
+		t.at = starts [ found ];
+
+		if ( read_mark ( t, "{" ) ) {
+
+			initialize_list ( t, inner, base_type, true, places [ found ] );
+
+			continue;
+
+		}
+
+		stock::list < operand > arguments;
+
+		if ( !expressions_arguments ( t, arguments ) )
+			continue;
+
+		if ( initialize_constructors ( t, base_type ) >= 0 )
+			initialize_construct ( t, initialize_address ( t, inner ), base_type, arguments, false, places [ found ] );
+		else if ( arguments.empty ( ) )
+			initialize_value ( t, inner, base_type, places [ found ] );
+		else if ( arguments.count ( ) == 1 )
+			initialize_from ( t, inner, base_type, arguments [ 0 ], places [ found ] );
+		else
+			read_problem ( t, places [ found ], "a base without constructors takes one value in ( )" );
+
+	}
+
 	for ( int32_t i = 0; i < names.count ( ); i++ ) {
 
 		stock::writer message;
+		bool base = false;
 
-		if ( scopes_field ( t, one.record, names [ i ] ) < 0 ) {
+		for ( int32_t b : owner.bases )
+			base = base || t.records [ b ].name == names [ i ];
+
+		if ( !base && scopes_field ( t, one.record, names [ i ] ) < 0 ) {
 
 			message.add ( names_letters ( t.names, names [ i ] ) ).add ( " is not a member of " );
 			scopes_write_type ( t, owner.type, message );

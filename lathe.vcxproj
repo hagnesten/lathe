@@ -27,13 +27,6 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\lathe.props" />
   <ItemGroup>
-    <ClCompile Include="samples\ember\arena\arena.cpp" />
-    <ClCompile Include="samples\ember\game\game.cpp" />
-    <ClCompile Include="samples\ember\live\live.cpp" />
-    <ClCompile Include="samples\ember\paint\paint.cpp" />
-    <ClCompile Include="samples\ember\pilot\pilot.cpp" />
-    <ClCompile Include="samples\ember\replay\replay.cpp" />
-    <ClCompile Include="samples\ember\sounds\sounds.cpp" />
     <ClCompile Include="src\code\build\depends\depends.cpp" />
     <ClCompile Include="src\code\build\diagnostics\diagnostics.cpp" />
     <ClCompile Include="src\code\build\driver\driver.cpp" />
@@ -540,13 +533,6 @@
     <ClCompile Include="src\world\world\world.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="samples\ember\arena\arena.h" />
-    <ClInclude Include="samples\ember\game\game.h" />
-    <ClInclude Include="samples\ember\live\live.h" />
-    <ClInclude Include="samples\ember\paint\paint.h" />
-    <ClInclude Include="samples\ember\pilot\pilot.h" />
-    <ClInclude Include="samples\ember\replay\replay.h" />
-    <ClInclude Include="samples\ember\sounds\sounds.h" />
     <ClInclude Include="sdk\lathe\lathe.h" />
     <ClInclude Include="src\code\build\depends\depends.h" />
     <ClInclude Include="src\code\build\diagnostics\diagnostics.h" />

@@ -67,6 +67,8 @@ namespace code {
 
 	void declarations_record_body ( translation& t, int32_t record_index );
 
+	bool declarations_bases ( translation& t, int32_t record_index );
+
 	void declarations_member ( translation& t, int32_t record_index );
 
 	int32_t declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, int32_t start );

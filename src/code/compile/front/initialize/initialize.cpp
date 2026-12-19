@@ -133,6 +133,10 @@ bool code::initialize_copy_nontrivial ( translation& t, int32_t type ) {
 	if ( t.records [ record_index ].is_union )
 		return false;
 
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
+		if ( initialize_copy_nontrivial ( t, t.records [ t.records [ record_index ].bases [ i ] ].type ) )
+			return true;
+
 	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ )
 		if ( initialize_copy_nontrivial ( t, t.fields [ t.records [ record_index ].fields [ i ] ].type ) )
 			return true;
@@ -222,32 +226,71 @@ void code::initialize_copy ( translation& t, int32_t to, const operand& from, in
 
 }
 
-void code::initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
+void code::initialize_parts ( translation& t, int32_t record_index, stock::list < int64_t >& offsets, stock::list < int32_t >& types ) {
 
-	const record owner = t.records [ record_index ];
-	int64_t done = 0;
+	offsets.clear ( );
+	types.clear ( );
 
-	for ( int32_t index : owner.fields ) {
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
 
-		const field member = t.fields [ index ];
-
-		if ( !initialize_copy_nontrivial ( t, member.type ) )
+		if ( scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
 			continue;
 
-		if ( member.offset > done )
-			lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), member.offset - done );
-
-		operand part = source;
-
-		part.type = member.type;
-		part.value = lower_offset ( t, source.value, member.offset );
-		initialize_copy ( t, lower_offset ( t, to, member.offset ), part, member.type, place );
-		done = member.offset + scopes_size ( t, member.type );
+		offsets.push ( t.records [ record_index ].base_offsets [ i ] );
+		types.push ( t.records [ t.records [ record_index ].bases [ i ] ].type );
 
 	}
 
-	if ( owner.size > done )
-		lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), owner.size - done );
+	for ( int32_t index : t.records [ record_index ].fields ) {
+
+		offsets.push ( t.fields [ index ].offset );
+		types.push ( t.fields [ index ].type );
+
+	}
+
+}
+
+void code::initialize_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place ) {
+
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
+
+		int32_t base = t.records [ record_index ].bases [ i ];
+
+		if ( initialize_needs_code ( t, t.records [ base ].type ) )
+			initialize_default ( t, initialize_at ( at, t.records [ record_index ].base_offsets [ i ] ), t.records [ base ].type, place );
+
+	}
+
+}
+
+void code::initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
+
+	stock::list < int64_t > offsets;
+	stock::list < int32_t > types;
+	int64_t done = 0;
+	int64_t size = t.records [ record_index ].size;
+
+	initialize_parts ( t, record_index, offsets, types );
+
+	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
+
+		if ( !initialize_copy_nontrivial ( t, types [ i ] ) )
+			continue;
+
+		if ( offsets [ i ] > done )
+			lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), offsets [ i ] - done );
+
+		operand part = source;
+
+		part.type = types [ i ];
+		part.value = lower_offset ( t, source.value, offsets [ i ] );
+		initialize_copy ( t, lower_offset ( t, to, offsets [ i ] ), part, types [ i ], place );
+		done = offsets [ i ] + scopes_size ( t, types [ i ] );
+
+	}
+
+	if ( size > done )
+		lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), size - done );
 
 }
 
@@ -263,11 +306,15 @@ bool code::initialize_assign_nontrivial ( translation& t, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 )
+	if ( scopes_head ( t, t.records [ record_index ].members, names_intern ( t.names, "operator=" ) ) >= 0 )
 		return true;
 
 	if ( t.records [ record_index ].is_union )
 		return false;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
+		if ( initialize_assign_nontrivial ( t, t.records [ t.records [ record_index ].bases [ i ] ].type ) )
+			return true;
 
 	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ )
 		if ( initialize_assign_nontrivial ( t, t.fields [ t.records [ record_index ].fields [ i ] ].type ) )
@@ -316,7 +363,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	if ( scopes_find_here ( t, t.records [ one.entity ].members, names_intern ( t.names, "operator=" ) ) >= 0 ) {
+	if ( scopes_head ( t, t.records [ one.entity ].members, names_intern ( t.names, "operator=" ) ) >= 0 ) {
 
 		operand pair [ 2 ] = { target, source };
 		bool found = false;
@@ -328,33 +375,35 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	const record owner = t.records [ one.entity ];
+	stock::list < int64_t > offsets;
+	stock::list < int32_t > types;
 	int64_t done = 0;
+	int64_t size = t.records [ one.entity ].size;
 
-	for ( int32_t index : owner.fields ) {
+	initialize_parts ( t, one.entity, offsets, types );
 
-		const field member = t.fields [ index ];
+	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
 
-		if ( !initialize_assign_nontrivial ( t, member.type ) )
+		if ( !initialize_assign_nontrivial ( t, types [ i ] ) )
 			continue;
 
-		if ( member.offset > done )
-			lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), member.offset - done );
+		if ( offsets [ i ] > done )
+			lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), offsets [ i ] - done );
 
 		operand left = target;
 		operand right = source;
 
-		left.type = member.type;
-		left.value = lower_offset ( t, target.value, member.offset );
-		right.type = member.type;
-		right.value = lower_offset ( t, source.value, member.offset );
-		initialize_assign ( t, left, right, member.type, place );
-		done = member.offset + scopes_size ( t, member.type );
+		left.type = types [ i ];
+		left.value = lower_offset ( t, target.value, offsets [ i ] );
+		right.type = types [ i ];
+		right.value = lower_offset ( t, source.value, offsets [ i ] );
+		initialize_assign ( t, left, right, types [ i ], place );
+		done = offsets [ i ] + scopes_size ( t, types [ i ] );
 
 	}
 
-	if ( owner.size > done )
-		lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), owner.size - done );
+	if ( size > done )
+		lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), size - done );
 
 }
 
@@ -441,6 +490,7 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 
 		if ( arguments.empty ( ) ) {
 
+			initialize_bases ( t, at, record_index, place );
 			initialize_fields ( t, at, record_index, 0, false, place );
 
 		} else {
@@ -475,6 +525,10 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 
 	if ( made.user_constructor )
 		return true;
+
+	for ( int32_t base : made.bases )
+		if ( initialize_needs_code ( t, t.records [ base ].type ) )
+			return true;
 
 	for ( int32_t index : made.fields )
 		if ( t.fields [ index ].init_first >= 0 || initialize_needs_code ( t, t.fields [ index ].type ) )
@@ -604,6 +658,7 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 	if ( one.kind == type_kind::RECORD ) {
 
+		initialize_bases ( t, at, one.entity, place );
 		initialize_fields ( t, at, one.entity, 0, false, place );
 
 		return;
@@ -765,6 +820,20 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 	}
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+	int64_t slice = 0;
+
+	if ( one.kind == type_kind::RECORD && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, type, false, slice ) ) {
+
+		operand part = value;
+
+		part.value = lower_offset ( t, value.value, slice );
+		part.type = types_unqualified ( t.types, type );
+		part.lvalue = true;
+		initialize_copy ( t, initialize_address ( t, at ), part, type, place );
+
+		return;
+
+	}
 
 	if ( one.kind == type_kind::RECORD && ( value.kind == operand_kind::ADDRESS || value.kind == operand_kind::VALUE ) && convert_same_unqualified ( t, value.type, type ) ) {
 
@@ -1018,6 +1087,25 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 		const record& made = t.records [ one.entity ];
 		stock::list < int32_t > fields = made.fields;
 		int32_t limit = made.is_union ? 1 : fields.count ( );
+
+		if ( !made.bases.empty ( ) ) {
+
+			if ( !( braced && read_mark ( t, "}" ) ) ) {
+
+				read_problem ( t, t.at, "braces with values for a class with base classes are not supported yet; give it a constructor" );
+				t.in_angle = angle;
+				read_leave ( t );
+
+				return false;
+
+			}
+
+			for ( int32_t i = 0; i < made.bases.count ( ); i++ )
+				initialize_zero ( t, initialize_at ( at, made.base_offsets [ i ] ), t.records [ made.bases [ i ] ].size );
+
+			initialize_bases ( t, at, one.entity, place );
+
+		}
 
 		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < limit ) ) {
 

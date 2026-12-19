@@ -22,6 +22,10 @@ bool code::cleanup_needed ( translation& t, int32_t type ) {
 	if ( t.records [ record_index ].is_union )
 		return false;
 
+	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
+		if ( cleanup_needed ( t, t.records [ t.records [ record_index ].bases [ i ] ].type ) )
+			return true;
+
 	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ )
 		if ( cleanup_needed ( t, t.fields [ t.records [ record_index ].fields [ i ] ].type ) )
 			return true;
@@ -58,6 +62,10 @@ void code::cleanup_fields ( translation& t, int32_t address, int32_t record_inde
 			cleanup_destroy ( t, lower_offset ( t, address, member.offset ), member.type, place );
 
 	}
+
+	for ( int32_t i = owner.bases.count ( ) - 1; i >= 0; i-- )
+		if ( cleanup_needed ( t, t.records [ owner.bases [ i ] ].type ) )
+			cleanup_destroy ( t, lower_offset ( t, address, owner.base_offsets [ i ] ), t.records [ owner.bases [ i ] ].type, place );
 
 }
 

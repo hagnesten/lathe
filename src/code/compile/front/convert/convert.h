@@ -48,4 +48,6 @@ namespace code {
 
 	bool convert_same_unqualified ( translation& t, int32_t a, int32_t b );
 
+	bool convert_base_offset ( translation& t, int32_t from, int32_t to, bool both_ways, int64_t& offset );
+
 }

@@ -44,6 +44,12 @@ namespace code {
 
 	void scopes_layout ( translation& t, int32_t record_index );
 
+	bool scopes_empty ( const translation& t, int32_t record_index );
+
+	bool scopes_base_offset ( const translation& t, int32_t derived, int32_t base, int64_t& offset );
+
+	int32_t scopes_field_deep ( const translation& t, int32_t record_index, int32_t name );
+
 	int32_t scopes_field ( const translation& t, int32_t record_index, int32_t name );
 
 	bool scopes_trivial_return ( const translation& t, int32_t type );

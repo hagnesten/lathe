@@ -130,6 +130,8 @@ namespace code {
 		bool user_destructor = false;
 		bool user_copy = false;
 		stock::list < int32_t > fields;
+		stock::list < int32_t > bases;
+		stock::list < int64_t > base_offsets;
 		int64_t size = 0;
 		int32_t align = 1;
 		int32_t template_index = -1;

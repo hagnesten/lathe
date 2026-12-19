@@ -56,6 +56,10 @@ namespace code {
 
 	void initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place );
 
+	void initialize_parts ( translation& t, int32_t record_index, stock::list < int64_t >& offsets, stock::list < int32_t >& types );
+
+	void initialize_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place );
+
 	bool initialize_assign_nontrivial ( translation& t, int32_t type );
 
 	void initialize_assign ( translation& t, const operand& to, const operand& from, int32_t type, int32_t place );

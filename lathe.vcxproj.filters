@@ -1,33 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="samples">
-      <UniqueIdentifier>{2D8B460E-07C2-8FFC-4707-22171B54F284}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember">
-      <UniqueIdentifier>{54B7007B-3DF7-3DA6-DAC4-9559DEAD8856}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\arena">
-      <UniqueIdentifier>{5AA42543-E574-2828-1D94-7BD13B6203F4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\game">
-      <UniqueIdentifier>{23CC5321-8547-3EC7-DA5D-9649E3F53C1F}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\live">
-      <UniqueIdentifier>{9951A5A0-60D4-D49D-7387-A8B695DAAB5A}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\paint">
-      <UniqueIdentifier>{5D590DC2-D858-E1FF-D654-101C380DABF4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\pilot">
-      <UniqueIdentifier>{DEEE0357-F084-B204-0198-1DC4C4BFFE78}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\replay">
-      <UniqueIdentifier>{0F76414A-A9A6-DCF3-65E0-B3701A978AD5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="samples\ember\sounds">
-      <UniqueIdentifier>{F92FC852-2027-9F3C-C031-6CEF4FA8CFEE}</UniqueIdentifier>
-    </Filter>
     <Filter Include="sdk">
       <UniqueIdentifier>{F7A46B94-E049-408B-5FBE-3DF440280CA3}</UniqueIdentifier>
     </Filter>
@@ -1881,27 +1854,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="samples\ember\arena\arena.cpp">
-      <Filter>samples\ember\arena</Filter>
-    </ClCompile>
-    <ClCompile Include="samples\ember\game\game.cpp">
-      <Filter>samples\ember\game</Filter>
-    </ClCompile>
-    <ClCompile Include="samples\ember\live\live.cpp">
-      <Filter>samples\ember\live</Filter>
-    </ClCompile>
-    <ClCompile Include="samples\ember\paint\paint.cpp">
-      <Filter>samples\ember\paint</Filter>
-    </ClCompile>
-    <ClCompile Include="samples\ember\pilot\pilot.cpp">
-      <Filter>samples\ember\pilot</Filter>
-    </ClCompile>
-    <ClCompile Include="samples\ember\replay\replay.cpp">
-      <Filter>samples\ember\replay</Filter>
-    </ClCompile>
-    <ClCompile Include="samples\ember\sounds\sounds.cpp">
-      <Filter>samples\ember\sounds</Filter>
-    </ClCompile>
     <ClCompile Include="src\code\build\depends\depends.cpp">
       <Filter>src\code\build\depends</Filter>
     </ClCompile>
@@ -3416,27 +3368,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="samples\ember\arena\arena.h">
-      <Filter>samples\ember\arena</Filter>
-    </ClInclude>
-    <ClInclude Include="samples\ember\game\game.h">
-      <Filter>samples\ember\game</Filter>
-    </ClInclude>
-    <ClInclude Include="samples\ember\live\live.h">
-      <Filter>samples\ember\live</Filter>
-    </ClInclude>
-    <ClInclude Include="samples\ember\paint\paint.h">
-      <Filter>samples\ember\paint</Filter>
-    </ClInclude>
-    <ClInclude Include="samples\ember\pilot\pilot.h">
-      <Filter>samples\ember\pilot</Filter>
-    </ClInclude>
-    <ClInclude Include="samples\ember\replay\replay.h">
-      <Filter>samples\ember\replay</Filter>
-    </ClInclude>
-    <ClInclude Include="samples\ember\sounds\sounds.h">
-      <Filter>samples\ember\sounds</Filter>
-    </ClInclude>
     <ClInclude Include="sdk\lathe\lathe.h">
       <Filter>sdk\lathe</Filter>
     </ClInclude>

@@ -255,8 +255,15 @@ code::operand code::expressions_conditional ( translation& t ) {
 
 	}
 
-	operand yes_value = convert_value ( t, yes );
 	operand no_value = convert_value ( t, no );
+	int32_t no_here = lower_here ( t );
+
+	lower_enter ( t, yes_end );
+
+	operand yes_value = convert_value ( t, yes );
+
+	yes_end = lower_here ( t );
+	lower_enter ( t, no_here );
 
 	if ( types_is_arithmetic ( t.types, yes_value.type ) && types_is_arithmetic ( t.types, no_value.type ) )
 		result_type = convert_common ( t, yes_value.type, no_value.type );
@@ -1635,8 +1642,11 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 				return self;
 
 			operand object = expressions_dereference ( t, self, found.place );
+			int32_t here = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
+			int32_t owner = t.fields [ t.symbols [ found.symbol ].entity ].record;
+			int64_t extra = 0;
 
-			if ( types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity != t.fields [ t.symbols [ found.symbol ].entity ].record ) {
+			if ( here != owner && !( here >= 0 && owner >= 0 && scopes_base_offset ( t, here, owner, extra ) ) ) {
 
 				read_problem ( t, found.place, "this field belongs to another class" );
 
@@ -2006,20 +2016,26 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 code::operand code::expressions_field ( translation& t, const operand& object, int32_t field_index, int32_t place ) {
 
-	const field& one = t.fields [ field_index ];
+	const field one = t.fields [ field_index ];
 	operand made;
 	uint8_t qualifiers = types_at ( t.types, object.type ).qualifiers;
+	const type_entry& holder = types_at ( t.types, object.type );
+	int64_t offset = one.offset;
+	int64_t extra = 0;
+
+	if ( holder.kind == type_kind::RECORD && holder.entity >= 0 && one.record >= 0 && holder.entity != one.record && scopes_base_offset ( t, holder.entity, one.record, extra ) )
+		offset += extra;
 
 	made.kind = operand_kind::ADDRESS;
 	made.lvalue = object.lvalue;
 	made.type = types_qualified ( t.types, one.type, qualifiers );
-	made.value = lower_offset ( t, object.value, one.offset );
+	made.value = lower_offset ( t, object.value, offset );
 	made.place = place;
 
 	if ( object.global >= 0 ) {
 
 		made.global = object.global;
-		made.number = object.number + one.offset;
+		made.number = object.number + offset;
 
 	}
 
@@ -2975,7 +2991,7 @@ code::operand code::expressions_overloaded ( translation& t, uint32_t mark, cons
 
 		operand object = operands [ 0 ].kind == operand_kind::ADDRESS ? operands [ 0 ] : convert_address ( t, operands [ 0 ] );
 		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
-		int32_t member = scopes_find_here ( t, t.records [ record_index ].members, name );
+		int32_t member = mark == mark_of ( "=" ) ? scopes_head ( t, t.records [ record_index ].members, name ) : scopes_find_here ( t, t.records [ record_index ].members, name );
 
 		if ( member >= 0 && ( t.symbols [ member ].kind == symbol_kind::FUNCTION || t.symbols [ member ].kind == symbol_kind::TEMPLATE ) ) {
 

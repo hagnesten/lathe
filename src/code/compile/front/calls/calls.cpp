@@ -106,6 +106,20 @@ int32_t code::calls_reference_rank ( translation& t, const operand& value, int32
 	if ( value.kind == operand_kind::OVERLOADS )
 		return CONVERT_NONE;
 
+	int64_t offset = 0;
+
+	if ( !same && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) ) {
+
+		if ( reference.kind == type_kind::REFERENCE && !referred_const && !value.lvalue )
+			return CONVERT_NONE;
+
+		if ( types_is_const ( t.types, value.type ) && !referred_const )
+			return CONVERT_NONE;
+
+		return CONVERT_STANDARD;
+
+	}
+
 	if ( reference.kind == type_kind::REFERENCE ) {
 
 		if ( same && value.kind == operand_kind::ADDRESS && value.lvalue )
@@ -171,7 +185,8 @@ bool code::calls_viable ( translation& t, int32_t function_index, const operand&
 
 		}
 
-		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : calls_converting_rank ( t, arguments [ i ], parameter ) ) : convert_rank ( t, arguments [ i ], parameter );
+		int64_t offset = 0;
+		int32_t rank = types_is_reference ( t.types, parameter ) ? calls_reference_rank ( t, arguments [ i ], parameter ) : types_is_record ( t.types, parameter ) ? ( convert_same_unqualified ( t, arguments [ i ].type, parameter ) ? CONVERT_EXACT : convert_base_offset ( t, arguments [ i ].type, parameter, false, offset ) ? CONVERT_STANDARD : calls_converting_rank ( t, arguments [ i ], parameter ) ) : convert_rank ( t, arguments [ i ], parameter );
 
 		if ( rank < 0 )
 			return false;
@@ -501,6 +516,15 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 	}
 
 	int32_t wanted = types_is_reference ( t.types, type ) ? types_at ( t.types, type ).base : type;
+	int64_t slice = 0;
+
+	if ( !types_is_reference ( t.types, type ) && types_is_record ( t.types, wanted ) && value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, wanted, false, slice ) ) {
+
+		value.value = lower_offset ( t, value.value, slice );
+		value.type = types_qualified ( t.types, types_unqualified ( t.types, wanted ), types_at ( t.types, value.type ).qualifiers );
+		value.lvalue = true;
+
+	}
 
 	if ( types_is_record ( t.types, wanted ) && !convert_same_unqualified ( t, value.type, wanted ) && initialize_constructors ( t, wanted ) >= 0 ) {
 
@@ -519,9 +543,13 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 	if ( types_is_reference ( t.types, type ) ) {
 
 		int32_t referred = types_at ( t.types, type ).base;
+		int64_t offset = 0;
 
 		if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) )
 			return value.value;
+
+		if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) )
+			return lower_offset ( t, value.value, offset );
 
 		if ( types_is_record ( t.types, referred ) ) {
 
@@ -691,6 +719,12 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	}
 
 	int32_t symbol = calls_symbol ( t, function_index );
+	int32_t owner = t.functions [ function_index ].record;
+	const type_entry& holder = types_at ( t.types, object_type );
+	int64_t extra = 0;
+
+	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_base_offset ( t, holder.entity, owner, extra ) && extra != 0 )
+		object = lower_offset ( t, object, extra );
 
 	return calls_emit ( t, type, member, object, -1, symbol, arguments, place );
 
@@ -737,8 +771,10 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 		if ( calls_is_member ( t, chosen ) && object < 0 && t.emit >= 0 && t.emissions [ t.emit ].this_value >= 0 && t.emissions [ t.emit ].closure_record < 0 ) {
 
 			int32_t record_type = types_at ( t.types, t.emissions [ t.emit ].this_type ).base;
+			int32_t here = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
+			int64_t extra = 0;
 
-			if ( types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity == t.functions [ chosen ].record ) {
+			if ( here == t.functions [ chosen ].record || ( here >= 0 && t.functions [ chosen ].record >= 0 && scopes_base_offset ( t, here, t.functions [ chosen ].record, extra ) ) ) {
 
 				object = t.emissions [ t.emit ].this_value;
 				object_type = record_type;

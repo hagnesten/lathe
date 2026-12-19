@@ -1078,18 +1078,77 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	if ( !defining )
 		return t.records [ index ].type;
 
-	if ( read_mark ( t, ":" ) ) {
-
-		read_problem ( t, t.at, "base classes are not supported yet" );
-
+	if ( read_take_mark ( t, ":" ) && !declarations_bases ( t, index ) )
 		return 0;
-
-	}
 
 	given.defined_type = true;
 	declarations_record_body ( t, index );
 
 	return t.records [ index ].type;
+
+}
+
+bool code::declarations_bases ( translation& t, int32_t record_index ) {
+
+	for ( ;; ) {
+
+		int32_t place = t.at;
+		bool is_virtual = false;
+
+		while ( read_is ( t, KEYWORD_PUBLIC ) || read_is ( t, KEYWORD_PROTECTED ) || read_is ( t, KEYWORD_PRIVATE ) || read_is ( t, KEYWORD_VIRTUAL ) ) {
+
+			is_virtual = is_virtual || read_is ( t, KEYWORD_VIRTUAL );
+			t.at++;
+
+		}
+
+		int32_t type = 0;
+		int32_t named = t.at;
+
+		if ( !qualify_type ( t, type ) || type == 0 ) {
+
+			read_problem ( t, named, "expected the name of a base class" );
+
+			return false;
+
+		}
+
+		if ( is_virtual ) {
+
+			read_problem ( t, place, "virtual base classes are not supported yet" );
+
+			return false;
+
+		}
+
+		if ( !types_is_record ( t.types, type ) || !scopes_complete ( t, type, named ) ) {
+
+			if ( !types_is_record ( t.types, type ) )
+				read_problem ( t, named, "a base must be a class" );
+
+			return false;
+
+		}
+
+		int32_t base = types_at ( t.types, types_unqualified ( t.types, type ) ).entity;
+
+		if ( base == record_index || t.records [ record_index ].bases.has ( base ) ) {
+
+			read_problem ( t, named, "a class cannot be its own base or name the same base twice" );
+
+			return false;
+
+		}
+
+		t.records [ record_index ].bases.push ( base );
+		t.records [ record_index ].base_offsets.push ( 0 );
+		t.scopes [ t.records [ record_index ].members ].used.push ( t.records [ base ].members );
+		read_take_mark ( t, "..." );
+
+		if ( !read_take_mark ( t, "," ) )
+			return true;
+
+	}
 
 }
 

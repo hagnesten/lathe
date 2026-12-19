@@ -445,11 +445,84 @@ bool code::scopes_complete ( translation& t, int32_t type, int32_t place ) {
 
 }
 
+bool code::scopes_empty ( const translation& t, int32_t record_index ) {
+
+	if ( !t.records [ record_index ].fields.empty ( ) )
+		return false;
+
+	for ( int32_t base : t.records [ record_index ].bases )
+		if ( !scopes_empty ( t, base ) )
+			return false;
+
+	return true;
+
+}
+
+bool code::scopes_base_offset ( const translation& t, int32_t derived, int32_t base, int64_t& offset ) {
+
+	if ( derived == base ) {
+
+		offset = 0;
+
+		return true;
+
+	}
+
+	for ( int32_t i = 0; i < t.records [ derived ].bases.count ( ); i++ ) {
+
+		int64_t inner = 0;
+
+		if ( !scopes_base_offset ( t, t.records [ derived ].bases [ i ], base, inner ) )
+			continue;
+
+		offset = t.records [ derived ].base_offsets [ i ] + inner;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+int32_t code::scopes_field_deep ( const translation& t, int32_t record_index, int32_t name ) {
+
+	int32_t found = scopes_field ( t, record_index, name );
+
+	for ( int32_t i = 0; found < 0 && i < t.records [ record_index ].bases.count ( ); i++ )
+		found = scopes_field_deep ( t, t.records [ record_index ].bases [ i ], name );
+
+	return found;
+
+}
+
 void code::scopes_layout ( translation& t, int32_t record_index ) {
 
 	int64_t offset = 0;
 	int64_t size = 0;
 	int32_t align = 1;
+
+	for ( int32_t b = 0; b < t.records [ record_index ].bases.count ( ); b++ ) {
+
+		int32_t base = t.records [ record_index ].bases [ b ];
+		int32_t base_align = t.records [ base ].align;
+
+		if ( base_align > align )
+			align = base_align;
+
+		if ( scopes_empty ( t, base ) ) {
+
+			t.records [ record_index ].base_offsets [ b ] = 0;
+
+			continue;
+
+		}
+
+		offset = ( offset + base_align - 1 ) / base_align * base_align;
+		t.records [ record_index ].base_offsets [ b ] = offset;
+		offset += t.records [ base ].size;
+
+	}
 
 	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ ) {
 
@@ -545,7 +618,7 @@ bool code::scopes_plain ( const translation& t, int32_t type ) {
 
 	const record& made = t.records [ one.entity ];
 
-	if ( made.user_constructor || made.user_destructor || made.user_copy )
+	if ( made.user_constructor || made.user_destructor || made.user_copy || !made.bases.empty ( ) )
 		return false;
 
 	for ( int32_t index : made.fields )
