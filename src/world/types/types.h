@@ -110,6 +110,7 @@
 #define TYPES_FLATTEN_3D_SIZE 80
 #define TYPES_PLANE_3D_SIZE 28
 #define TYPES_HANDOVER_2D_SIZE 40
+#define TYPES_FLAT_3D_SIZE 24
 #define TYPES_NET_OFFLINE 0u
 #define TYPES_NET_SERVER 1u
 #define TYPES_NET_CLIENT 2u
@@ -273,6 +274,7 @@ namespace world {
 		int32_t flatten_3d = TYPES_NONE;
 		int32_t plane_3d = TYPES_NONE;
 		int32_t handover_2d = TYPES_NONE;
+		int32_t flat_3d = TYPES_NONE;
 
 	};
 

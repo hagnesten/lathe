@@ -532,6 +532,9 @@
     <Filter Include="src\graphics\skinning">
       <UniqueIdentifier>{8136F0FC-AA47-17DA-89CF-72AA2943D866}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\slices">
+      <UniqueIdentifier>{F8FE4DFD-C4F2-39A7-3B1A-0598DDE2E954}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\solids">
       <UniqueIdentifier>{EB26CAED-0D23-3834-6DB0-23E91A91F1E0}</UniqueIdentifier>
     </Filter>
@@ -1282,6 +1285,9 @@
     <Filter Include="src\play\flattening">
       <UniqueIdentifier>{40AF328A-5625-9618-CCD2-FE34AFC85B9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\flattening\flats">
+      <UniqueIdentifier>{6BB7B74D-4BBC-A5BE-A60F-7815079BFC23}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\flattening\flatten">
       <UniqueIdentifier>{EF392900-9157-A510-4B0A-DF31271F51D7}</UniqueIdentifier>
     </Filter>
@@ -1896,6 +1902,9 @@
     </Filter>
     <Filter Include="src\tests\finding_tests">
       <UniqueIdentifier>{11F2630A-08E7-3D90-A352-DB38895742DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\flats_tests">
+      <UniqueIdentifier>{51644085-1A67-DA89-C18D-52EF02C9EA23}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\flatten_tests">
       <UniqueIdentifier>{7712B3E6-C9CE-98FF-57C9-1186A228A495}</UniqueIdentifier>
@@ -3132,6 +3141,9 @@
     <ClCompile Include="src\graphics\skinning\skinning.cpp">
       <Filter>src\graphics\skinning</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\slices\slices.cpp">
+      <Filter>src\graphics\slices</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\solids\solids.cpp">
       <Filter>src\graphics\solids</Filter>
     </ClCompile>
@@ -3696,6 +3708,9 @@
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\flattening\flats\flats.cpp">
+      <Filter>src\play\flattening\flats</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp">
       <Filter>src\play\flattening\flatten</Filter>
     </ClCompile>
@@ -4202,6 +4217,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp">
       <Filter>src\tests\finding_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\flats_tests\flats_tests.cpp">
+      <Filter>src\tests\flats_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp">
       <Filter>src\tests\flatten_tests</Filter>
@@ -5441,6 +5459,9 @@
     <ClInclude Include="src\graphics\skinning\skinning.h">
       <Filter>src\graphics\skinning</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\slices\slices.h">
+      <Filter>src\graphics\slices</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\solids\solids.h">
       <Filter>src\graphics\solids</Filter>
     </ClInclude>
@@ -6062,6 +6083,9 @@
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\flattening\flats\flats.h">
+      <Filter>src\play\flattening\flats</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\flattening\flatten\flatten.h">
       <Filter>src\play\flattening\flatten</Filter>
     </ClInclude>
@@ -6607,6 +6631,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\finding_tests\finding_tests.h">
       <Filter>src\tests\finding_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\flats_tests\flats_tests.h">
+      <Filter>src\tests\flats_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h">
       <Filter>src\tests\flatten_tests</Filter>

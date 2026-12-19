@@ -452,6 +452,23 @@ void world::types_builtin_mixing ( type_registry& registry ) {
 	types_put_float ( handover.defaults, 24, 1.0f );
 	types_add ( registry, stock::move ( handover ), registry.handover_2d, why );
 
+	type_record flat;
+	uint32_t slices = 8;
+
+	flat.name = stock::text ( "flat_3d" );
+	flat.size = TYPES_FLAT_3D_SIZE;
+	flat.align = 8;
+	flat.fields.push ( field_make ( "thickness", field_kind::FLOAT32, 0 ) );
+	flat.fields.push ( field_make ( "layers", field_kind::UINT32, 4 ) );
+	flat.fields.push ( field_asset ( "relief", 8, TYPES_ASSET_PICTURE ) );
+	flat.fields.push ( field_make ( "cutout", field_kind::FLOAT32, 16 ) );
+	flat.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 20 ) );
+	flat.defaults.fill ( TYPES_FLAT_3D_SIZE, 0 );
+	stock::bytes_copy ( flat.defaults.data ( ) + 4, &slices, 4 );
+	types_put_float ( flat.defaults, 16, 0.5f );
+	flat.defaults [ 20 ] = 1;
+	types_add ( registry, stock::move ( flat ), registry.flat_3d, why );
+
 }
 
 void world::types_builtin_network ( type_registry& registry ) {

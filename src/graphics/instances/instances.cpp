@@ -8,6 +8,7 @@ uint8_t* graphics::instances_take ( gpu::device on, instance_memory& memory, int
 
 	if ( frame != memory.frame ) {
 
+		instances_release ( on, memory );
 		memory.frame = frame;
 		memory.used = 0;
 
@@ -25,7 +26,12 @@ uint8_t* graphics::instances_take ( gpu::device on, instance_memory& memory, int
 		desc.uses = memory.uses;
 		desc.memory = gpu::memory_kind::UPLOAD;
 		desc.name = memory.name;
-		gpu::buffer_destroy ( on, memory.buffer );
+
+		if ( memory.buffer.value && memory.retired_count < INSTANCES_RETIRED )
+			memory.retired [ memory.retired_count++ ] = memory.buffer;
+		else
+			gpu::buffer_destroy ( on, memory.buffer );
+
 		memory.buffer = gpu::buffer_make ( on, desc );
 		memory.capacity = memory.buffer.value ? desc.size : 0;
 		memory.used = 0;
@@ -44,8 +50,18 @@ uint8_t* graphics::instances_take ( gpu::device on, instance_memory& memory, int
 
 }
 
+void graphics::instances_release ( gpu::device on, instance_memory& memory ) {
+
+	for ( int32_t i = 0; i < memory.retired_count; i++ )
+		gpu::buffer_destroy ( on, memory.retired [ i ] );
+
+	memory.retired_count = 0;
+
+}
+
 void graphics::instances_drop ( gpu::device on, instance_memory& memory ) {
 
+	instances_release ( on, memory );
 	gpu::buffer_destroy ( on, memory.buffer );
 	memory = instance_memory ( );
 

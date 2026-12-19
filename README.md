@@ -28,6 +28,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 - A frame graph and Lathe's own shader language, compiled to SPIR-V.
 - Physically based solids, models from glTF, GLB, OBJ and FBX, cascaded sun shadows, shadows from point and spot lights, filmic tone mapping, bloom and vignette, and particles with color gradients.
 - A 2D canvas: shapes, gradients, text, sprites, flipbooks, tile maps, and 2D lights that cast shadows.
+- Flats: sprites and tile maps standing in a 3D scene as lit paper, with thickness, relief from a height map and shadows both ways.
 
 **Simulation**
 - One deterministic solver for 2D and 3D rigid bodies, colliders, joints, collision events, sleeping and queries.
@@ -117,7 +118,7 @@ This makes `build/release/linux/lathe`. It calls no C library function; the syst
 - [simulation.md](docs/manual/simulation.md): the tick rate, catching up, play speed, drawing between ticks, and running each system at its own rate or turning it off.
 - [play.md](docs/manual/play.md): what the engine draws: shapes, sprites, tile maps, lights, solids, cameras and particles.
 - [physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
-- [mixing.md](docs/manual/mixing.md): 2D and 3D together: playing a 3D scene as 2D with Flatten, and plane physics.
+- [mixing.md](docs/manual/mixing.md): 2D and 3D together: playing a 3D scene as 2D with Flatten, flats, and plane physics.
 - [navigation.md](docs/manual/navigation.md): navigation meshes, agents, areas and links.
 - [animation.md](docs/manual/animation.md): 2D bones, skinned sprites, rigs, reaching, clips and the Animation view.
 - [input.md](docs/manual/input.md): input actions, bindings and the action file.

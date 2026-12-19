@@ -60,6 +60,50 @@ void workshop::flattening_register ( action_registry& registry ) {
 	made.run = flattening_leave;
 	actions_register ( registry, made, why );
 
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with a sprite_2d or a tile_map_2d, as @id", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "thickness", argument_kind::NUMBER, "Its paper thickness in meters; 0 for a card", false, "0" ) );
+	made.arguments [ 1 ].least = 0.0;
+	made.arguments [ 1 ].most = 10.0;
+	made.name = stock::text ( "flat_make" );
+	made.title = stock::text ( "Make a flat" );
+	made.description = stock::text ( "Gives a sprite or a tile map a flat_3d, so it is drawn in the 3D scene where its entity stands: lit by the same lights, casting and taking shadows and hidden by what stands in front of it, as thick as asked. It is one step." );
+	made.menu = stock::text ( "Entity/Make a flat" );
+	made.keywords = stock::text ( "flat 2d art 3d card paper sprite tile map plane relief thickness diorama" );
+	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	made.journaled = true;
+	made.run = flattening_flat;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::flattening_flat ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const world::world& in = *at.doc->in;
+	bool art = one.valid ( ) && ( ( in.types.sprite_2d >= 0 && world::world_has ( in, one, in.types.sprite_2d ) ) || ( in.types.tile_map_2d >= 0 && world::world_has ( in, one, in.types.tile_map_2d ) ) );
+
+	if ( !art ) {
+
+		out.message = stock::text ( "flat_make needs an entity with a sprite_2d or a tile_map_2d" );
+
+		return false;
+
+	}
+
+	stock::writer thick;
+
+	thick.real ( playing_real ( given.get ( "thickness" ) ) );
+
+	if ( !journal_set ( *at.doc, id, "flat_3d.thickness", thick.get ( ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "it is drawn in the 3D scene now, " ).add ( thick.get ( ) ).add ( " m thick" ).get ( ) );
+
+	return true;
+
 }
 
 bool workshop::flattening_hold ( action_context& at, const action_values& given, action_result& out ) {

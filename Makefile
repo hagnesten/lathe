@@ -176,6 +176,7 @@ SOURCES = \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/skinning/skinning.cpp \
+	src/graphics/slices/slices.cpp \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/gui/audit/audit.cpp \
@@ -390,6 +391,7 @@ SOURCES = \
 	src/play/bodies/bodies.cpp \
 	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
+	src/play/flattening/flats/flats.cpp \
 	src/play/flattening/flatten/flatten.cpp \
 	src/play/flattening/handover/handover.cpp \
 	src/play/flattening/silhouettes/silhouettes.cpp \
@@ -559,6 +561,7 @@ SOURCES = \
 	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
+	src/tests/flats_tests/flats_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
 	src/tests/font_finding_tests/font_finding_tests.cpp \
@@ -973,6 +976,7 @@ HEADERS = \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shapes/shapes.h \
 	src/graphics/skinning/skinning.h \
+	src/graphics/slices/slices.h \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/gui/audit/audit.h \
@@ -1194,6 +1198,7 @@ HEADERS = \
 	src/play/bodies/bodies.h \
 	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
+	src/play/flattening/flats/flats.h \
 	src/play/flattening/flatten/flatten.h \
 	src/play/flattening/handover/handover.h \
 	src/play/flattening/silhouettes/silhouettes.h \
@@ -1376,6 +1381,7 @@ HEADERS = \
 	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
+	src/tests/flats_tests/flats_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
 	src/tests/font_finding_tests/font_finding_tests.h \

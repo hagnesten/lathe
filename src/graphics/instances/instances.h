@@ -4,6 +4,7 @@
 #include "gpu/resources/resources.h"
 
 #define INSTANCES_FIRST_BYTES 65536
+#define INSTANCES_RETIRED 8
 
 namespace graphics {
 
@@ -16,10 +17,14 @@ namespace graphics {
 		const char* name = "instances";
 		uint32_t uses = GPU_BUFFER_VERTEX;
 		int64_t alignment = 1;
+		gpu::buffer retired [ INSTANCES_RETIRED ];
+		int32_t retired_count = 0;
 
 	};
 
 	uint8_t* instances_take ( gpu::device on, instance_memory& memory, int64_t bytes, int64_t& offset );
+
+	void instances_release ( gpu::device on, instance_memory& memory );
 
 	void instances_drop ( gpu::device on, instance_memory& memory );
 

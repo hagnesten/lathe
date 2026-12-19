@@ -1,4 +1,5 @@
 #include "graphics/meshes/meshes.h"
+#include "graphics/slices/slices.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
@@ -693,6 +694,20 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 			continue;
 
 		tools::mark_scope loading ( tools::marks_text ( one.path ), tools::mark_group::LOAD );
+		slice_spec sliced;
+
+		if ( slices_spec ( one.path, sliced ) ) {
+
+			image::picture cut;
+
+			one.texture = slices_make ( drawer.content_root, sliced, cut, one.problem ) ? meshes_picture_plain ( drawer, list, cut ) : gpu::texture ( );
+			one.uploaded = one.texture.value != 0;
+			one.failed = !one.uploaded;
+
+			continue;
+
+		}
+
 		bool rooted = one.path.find ( ":" ) >= 0 || one.path.starts ( "/" ) || drawer.content_root.empty ( );
 		stock::text full = rooted ? one.path : stock::path_join ( drawer.content_root, one.path );
 		models::model_image read;
@@ -1551,7 +1566,18 @@ gpu::texture graphics::meshes_picture ( mesh_drawer& drawer, gpu::commands list,
 
 	bool fine = image::png_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::tga_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK || image::bmp_read ( image.bytes.data ( ), image.bytes.count ( ), read ) == image::status::OK;
 
-	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) || plain.width > MESH_PICTURE_SIDE || plain.height > MESH_PICTURE_SIDE )
+	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+		return made;
+
+	return meshes_picture_plain ( drawer, list, plain );
+
+}
+
+gpu::texture graphics::meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain ) {
+
+	gpu::texture made;
+
+	if ( plain.empty ( ) || plain.width > MESH_PICTURE_SIDE || plain.height > MESH_PICTURE_SIDE )
 		return made;
 
 	stock::list < image::picture > levels;

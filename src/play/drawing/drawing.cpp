@@ -4,6 +4,7 @@
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
 #include "play/flattening/flatten/flatten.h"
+#include "play/flattening/flats/flats.h"
 #include "animation/skins/skins.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/links/smoothing/smoothing.h"
@@ -86,7 +87,7 @@ void play::drawing_shapes ( world::system_context& context ) {
 
 				drawing_item item;
 
-				if ( !world::world_shown ( in, chunk.ids [ r ] ) )
+				if ( !world::world_shown ( in, chunk.ids [ r ] ) || ( k > 0 && in.types.flat_3d >= 0 && world::world_has ( in, chunk.ids [ r ], in.types.flat_3d ) ) )
 					continue;
 
 				item.one = chunk.ids [ r ];
@@ -754,6 +755,8 @@ void play::drawing_item_place ( world::world& in, world::entity one, const stock
 }
 
 void play::drawing_sprites_gather ( world::world& in, const stock::vector3d& origin, const stock::vector3& forward, stock::list < graphics::mesh_item >& out ) {
+
+	flats_gather ( in, origin, out );
 
 	if ( in.types.sprite_3d < 0 )
 		return;

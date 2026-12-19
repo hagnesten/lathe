@@ -170,6 +170,7 @@
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
+    <ClCompile Include="src\graphics\slices\slices.cpp" />
     <ClCompile Include="src\graphics\solids\solids.cpp" />
     <ClCompile Include="src\graphics\sprites\sprites.cpp" />
     <ClCompile Include="src\gui\audit\audit.cpp" />
@@ -358,6 +359,7 @@
     <ClCompile Include="src\play\bodies\bodies.cpp" />
     <ClCompile Include="src\play\characters\characters.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
+    <ClCompile Include="src\play\flattening\flats\flats.cpp" />
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
     <ClCompile Include="src\play\flattening\handover\handover.cpp" />
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp" />
@@ -527,6 +529,7 @@
     <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
+    <ClCompile Include="src\tests\flats_tests\flats_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
     <ClCompile Include="src\tests\font_file_tests\font_file_tests.cpp" />
     <ClCompile Include="src\tests\font_finding_tests\font_finding_tests.cpp" />
@@ -941,6 +944,7 @@
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
+    <ClInclude Include="src\graphics\slices\slices.h" />
     <ClInclude Include="src\graphics\solids\solids.h" />
     <ClInclude Include="src\graphics\sprites\sprites.h" />
     <ClInclude Include="src\gui\audit\audit.h" />
@@ -1148,6 +1152,7 @@
     <ClInclude Include="src\play\bodies\bodies.h" />
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
+    <ClInclude Include="src\play\flattening\flats\flats.h" />
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
     <ClInclude Include="src\play\flattening\handover\handover.h" />
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h" />
@@ -1330,6 +1335,7 @@
     <ClInclude Include="src\tests\figures_tests\figures_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
+    <ClInclude Include="src\tests\flats_tests\flats_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
     <ClInclude Include="src\tests\font_file_tests\font_file_tests.h" />
     <ClInclude Include="src\tests\font_finding_tests\font_finding_tests.h" />

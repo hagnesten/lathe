@@ -1,6 +1,6 @@
 # Mixing 2D and 3D
 
-Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, holding 3D bodies to a plane, and 2D bodies that leave their plane for 3D and come back.
+Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, 2D art standing in a 3D scene as lit paper, holding 3D bodies to a plane, and 2D bodies that leave their plane for 3D and come back.
 
 ## Flatten
 
@@ -108,6 +108,30 @@ Select the entity with the `flatten_3d` and the scene view draws the flattened c
 ### Cost
 
 The shapes are made again on every tick from the components, like all physics, so a solid added, moved or removed by game code counts on the next tick. A level of 500 blocks at scattered depths with 10 bodies in the view takes about 1.2 ms a tick on one core of a Ryzen 7 5800X in a release build, turns included (`flatten_large_level_steps_within_budget` holds the median tick under 8 ms).
+
+## Flats
+
+![The Game view of a paper diorama: a brick house wall with raised bricks and paper edges, hills, a tree, a fence and a pond made of 2D art, standing among a cube and a ball, lit by the sun and casting shadows](../media/flats.png)
+
+A `flat_3d` puts an entity's 2D art, its `sprite_2d` or its `tile_map_2d`, into the 3D scene where the entity stands: the art lies in the entity's own x and y, facing its +Z, turned and sized with it. It is lit by the same sun, lamps and sky as the solids, casts shadows in the shape of its pictures and takes shadows from everything else, and the depth buffer sorts it with solids, so a cube in front hides it and it hides a cube behind it. Both sides show. The 2D canvas no longer draws art that has a `flat_3d`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `thickness` | 0 | How thick the art is, in meters. 0 draws thin cards; above 0 the art becomes paper or card stock with edges you can see |
+| `layers` | 8 | How many slices make the thickness or the relief, from 2 to 32 |
+| `relief` | empty | A height map: a grayscale picture laid out like the art (the same sheet of cells for a tile map). With it, the art rises toward its front by up to `thickness` where the map is bright |
+| `cutout` | 0.5 | Parts of the pictures less opaque than this are cut away, in the view and in shadows |
+| `shadows` | on | Whether it casts shadows |
+
+A tile map becomes one card per painted tile, cut from its sheet by the tile's number and flipped and turned as the tile is in 2D; a sprite becomes one card of its `frame`, `size`, `pivot` and flips, so a `flipbook` animates it as it does in 2D. A card's cut of a sheet is named `<picture>#flat=<cell>,<columns>,<rows>,<slice>,<slices>[,<height map>]` and is cut once and kept like any picture.
+
+With `thickness`, the art is drawn as `layers` slices spread from half the thickness behind its plane to half in front, the inner ones a shade darker, so the edges of a cut-out shape follow its outline exactly and read as paper; a tile map also gets four edge cards per tile, so a wall of tiles seen from the side is solid. With a `relief` map, slice k of n keeps only the parts of the picture whose height is above k / n, so bright parts stand forward of dark ones: bricks above their mortar, a window set into its frame. Slices are cards, so at grazing angles thick art shows its layers; keep `thickness` to a few centimeters or raise `layers`.
+
+Entity, Make a flat (`flat_make id=@... thickness=0.02`) gives a sprite or tile map a `flat_3d` as one step.
+
+The tests `flats_draw_in_depth_order_lit_and_shadowed` and `flats_thickness_shows_edge_on` draw flats on the reference renderer and check its pixels: a cube in front hides a flat, a flat hides a cube behind it, a flat casts its shadow on the ground and takes a cube's shadow, and a thick flat seen edge on shows its edge where a thin one is a line.
+
+The picture above is `<samples>/paper/project/flats.scene`, whose art is drawn by a script; it is `lathe --editor --scene project/flats.scene --view game --shot docs/media/flats.png --size 1920x1080`, run in `<samples>/paper` so the scene finds its `art` folder.
 
 ## Plane physics
 

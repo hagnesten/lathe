@@ -365,6 +365,8 @@ namespace graphics {
 
 	gpu::texture meshes_picture ( mesh_drawer& drawer, gpu::commands list, const models::model_image& image );
 
+	gpu::texture meshes_picture_plain ( mesh_drawer& drawer, gpu::commands list, const image::picture& plain );
+
 	void meshes_lamp_write ( const mesh_lamp& lamp, float* out );
 
 	void meshes_light_head ( const mesh_light& light, int32_t shadow_size, float* out );

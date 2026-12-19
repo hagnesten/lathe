@@ -699,6 +699,16 @@ namespace lathe {
 
 	};
 
+	struct flat_3d {
+
+		float thickness = 0.0f;
+		uint32_t layers = 8;
+		text relief;
+		float cutout = 0.5f;
+		bool shadows = true;
+
+	};
+
 	enum nav_mesh_3d_from : uint32_t {
 
 		NAV_MESH_3D_SCENE = 0,

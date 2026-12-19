@@ -900,15 +900,16 @@ void code::model_builtins_skeletal ( model& into ) {
 
 void code::model_builtins_mixing ( model& into ) {
 
-	const char* names [ 3 ] = { "flatten_3d", "plane_3d", "handover_2d" };
-	const char* members [ 3 ] [ 14 ] = {
+	const char* names [ 4 ] = { "flatten_3d", "plane_3d", "handover_2d", "flat_3d" };
+	const char* members [ 4 ] [ 14 ] = {
 		{ "turn", "step", "layers", "meshes", "height", "ease", "follow", "distance", "request", "turning", "from", "right", "toward", "contacts" },
 		{ "across", "up", "spin", "", "", "", "", "", "", "", "", "", "", "" },
-		{ "leave", "reach", "back", "free", "away", "flattened", "side", "normal", "depth", "", "", "", "", "" }
+		{ "leave", "reach", "back", "free", "away", "flattened", "side", "normal", "depth", "", "", "", "", "" },
+		{ "thickness", "layers", "relief", "cutout", "shadows", "", "", "", "", "", "", "", "", "" }
 	};
-	const char* shapes [ 3 ] = { "ffubffefiffvvx", "vvb", "ffbbbbfvd" };
+	const char* shapes [ 4 ] = { "ffubffefiffvvx", "vvb", "ffbbbbfvd", "futfb" };
 
-	for ( int32_t t = 0; t < 3; t++ ) {
+	for ( int32_t t = 0; t < 4; t++ ) {
 
 		model_type made;
 
@@ -922,7 +923,7 @@ void code::model_builtins_mixing ( model& into ) {
 			char letter = shapes [ t ] [ f ];
 
 			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'd' ? model_kind::FLOAT64 : letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : letter == 'x' ? model_kind::BUFFER : model_kind::RECORD;
+			field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'd' ? model_kind::FLOAT64 : letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : letter == 'x' ? model_kind::BUFFER : letter == 't' ? model_kind::TEXT : model_kind::RECORD;
 			field.record = letter == 'v' ? 1 : MODEL_NONE;
 			made.fields.push ( stock::move ( field ) );
 
