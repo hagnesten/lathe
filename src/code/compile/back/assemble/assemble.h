@@ -7,6 +7,8 @@
 #define ASSEMBLE_PAGE 4096
 #define ASSEMBLE_COOKIE_SYMBOL "__security_cookie"
 #define ASSEMBLE_MOST_PASSES 32
+#define ASSEMBLE_UNWIND_VERSION 1
+#define ASSEMBLE_EXCEPTION_HANDLER 1
 
 namespace code {
 
@@ -23,8 +25,12 @@ namespace code {
 		stock::list < uint8_t > bytes;
 		stock::list < assembled_relocation > relocations;
 		stock::list < uint8_t > unwind;
+		stock::list < int32_t > landing;
 		int32_t prologue = 0;
 		int64_t frame = 0;
+		int64_t exception_offset = -1;
+		int32_t handler = -1;
+		int32_t handler_at = -1;
 
 	};
 
@@ -51,8 +57,12 @@ namespace code {
 
 	bool assemble_epilogue ( encode_output& out, const assemble_frame& frame, int32_t fail_label );
 
-	bool assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why );
+	bool assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why );
 
 	void assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prologue, stock::list < uint8_t >& out );
+
+	void assemble_push32 ( stock::list < uint8_t >& out, uint32_t value );
+
+	void assemble_handler ( assembled_function& out, int32_t handler );
 
 }

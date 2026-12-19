@@ -386,6 +386,7 @@ void code::select_call ( select_state& s, int32_t value ) {
 	call.condition = ( one.flags & IR_DIRECT ) ? 1 : 0;
 	call.reads = reads;
 	call.clobbers = MACHINE_VOLATILE_MASK;
+	call.unwind = ( one.flags & IR_INVOKE ) ? s.first_block [ static_cast < int32_t > ( one.extra ) ] : -1;
 	s.into->calls = true;
 
 	int32_t outgoing = 32 + 8 * ( one.count > 4 ? one.count - 4 : 0 );
@@ -1094,7 +1095,7 @@ void code::select_instruction ( select_state& s, int32_t value ) {
 		case ir_op::TRAP:
 
 			s.terminator [ one.block ] = s.into->blocks [ s.current ].code.count ( );
-			select_emit ( s, machine_op::UD2, 8, machine_operand ( ), machine_operand ( ) );
+			select_emit ( s, machine_op::UD2, 8, one.number > 0 ? machine_immediate ( one.number - 1, 4 ) : machine_operand ( ), machine_operand ( ) );
 
 			return;
 
@@ -1240,9 +1241,15 @@ void code::select_phis ( select_state& s ) {
 
 				machine_block& last = s.into->blocks [ s.last_block [ pred ] ];
 
-				for ( machine_instruction& one : last.code )
+				for ( machine_instruction& one : last.code ) {
+
 					if ( ( one.op == machine_op::JCC || one.op == machine_op::JMP ) && one.target == s.first_block [ b ] )
 						one.target = holder;
+
+					if ( one.op == machine_op::CALL && one.unwind == s.first_block [ b ] )
+						one.unwind = holder;
+
+				}
 
 				continue;
 
@@ -1296,6 +1303,8 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		s.slot_of [ v ] = out.slots.count ( ) - 1;
 
 	}
+
+	out.exception_slot = from.exception_slot >= 0 ? s.slot_of [ from.exception_slot ] : -1;
 
 	stock::list < int32_t > order;
 

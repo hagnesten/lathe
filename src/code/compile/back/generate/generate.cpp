@@ -41,7 +41,12 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 
 	out.symbol = from.symbol;
 
-	return assemble_function ( machine, cookie_symbol, out.code, why );
+	if ( !assemble_function ( machine, cookie_symbol, out.code, why ) )
+		return false;
+
+	assemble_handler ( out.code, from.handler );
+
+	return true;
 
 }
 

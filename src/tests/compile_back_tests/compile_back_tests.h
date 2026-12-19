@@ -70,6 +70,12 @@ namespace tests {
 
 	void generated_code_guards_stack_arrays ( check& report );
 
+	uint32_t back_word ( const stock::list < uint8_t >& bytes, int32_t at );
+
+	void assemble_maps_calls_to_landing_pads ( check& report );
+
+	void generated_code_fails_fast ( check& report );
+
 	void compile_back_tests ( suite& into );
 
 }

@@ -200,9 +200,15 @@ void code::allocate_successors ( const machine_function& from, int32_t block, st
 
 	const machine_block& one = from.blocks [ block ];
 
-	for ( const machine_instruction& instruction : one.code )
+	for ( const machine_instruction& instruction : one.code ) {
+
 		if ( ( instruction.op == machine_op::JCC || instruction.op == machine_op::JMP ) && !out.has ( instruction.target ) )
 			out.push ( instruction.target );
+
+		if ( instruction.op == machine_op::CALL && instruction.unwind >= 0 && !out.has ( instruction.unwind ) )
+			out.push ( instruction.unwind );
+
+	}
 
 	if ( one.code.empty ( ) )
 		return;

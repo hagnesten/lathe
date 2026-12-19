@@ -129,6 +129,7 @@ void tests::encode_matches_the_intel_encodings ( check& report ) {
 		{ back_make ( ops::NOT, 4, reg ( MACHINE_RCX, 4 ), none ), "f7 d1" },
 		{ back_make ( ops::MOVAPS, 16, memory ( MACHINE_RSP, 32, 16 ), reg ( MACHINE_XMM6, 16 ) ), "0f 29 74 24 20" },
 		{ back_make ( ops::UD2, 8, none, none ), "0f 0b" },
+		{ back_make ( ops::UD2, 8, code::machine_immediate ( 7, 4 ), none ), "b9 07 00 00 00 cd 29" },
 		{ back_make ( ops::MOV, 4, reg ( MACHINE_RAX, 4 ), back_index ( -1, MACHINE_RCX, 8, 0x100, 4 ) ), "8b 04 cd 00 01 00 00" },
 		{ back_make ( ops::XOR, 8, reg ( MACHINE_R9, 8 ), memory ( MACHINE_R12, 0x80, 8 ) ), "4d 33 8c 24 80 00 00 00" },
 		{ back_make ( ops::CMPXCHG, 4, reg ( MACHINE_RDX, 4 ), memory ( MACHINE_RCX, 0, 4 ) ), "f0 0f b1 11" },
@@ -623,6 +624,151 @@ void tests::generated_code_guards_stack_arrays ( check& report ) {
 
 }
 
+uint32_t tests::back_word ( const stock::list < uint8_t >& bytes, int32_t at ) {
+
+	if ( at < 0 || at + 4 > bytes.count ( ) )
+		return 0xFFFFFFFFu;
+
+	return static_cast < uint32_t > ( bytes [ at ] ) | ( static_cast < uint32_t > ( bytes [ at + 1 ] ) << 8 ) | ( static_cast < uint32_t > ( bytes [ at + 2 ] ) << 16 ) | ( static_cast < uint32_t > ( bytes [ at + 3 ] ) << 24 );
+
+}
+
+void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
+
+	code::ir_module module;
+	int32_t self = code::ir_symbol_add ( module, "guarded", 7, code::ir_symbol_kind::FUNCTION );
+	int32_t callee = code::ir_symbol_add ( module, "may_throw", 9, code::ir_symbol_kind::FUNCTION );
+	int32_t handler = code::ir_symbol_add ( module, "frame_handler", 13, code::ir_symbol_kind::FUNCTION );
+	code::ir_function& made = module.functions.emplace ( );
+
+	module.symbols [ self ].defined = true;
+	module.symbols [ self ].function = 0;
+	made.symbol = self;
+	made.result = code::ir_type::I32;
+	made.parameters.push ( code::ir_type::I32 );
+	made.entry = code::ir_block_add ( made );
+
+	int32_t first = code::ir_block_add ( made );
+	int32_t second = code::ir_block_add ( made );
+	int32_t pad = code::ir_block_add ( made );
+
+	code::ir_block_enter ( made, made.entry );
+
+	int32_t given = code::ir_parameter ( made, 0 );
+	int32_t kept = code::ir_slot ( made, 4, 4 );
+	int32_t caught = code::ir_slot ( made, 8, 8 );
+
+	made.values [ caught ].flags |= IR_VOLATILE;
+	made.exception_slot = caught;
+	made.handler = handler;
+	code::ir_store ( made, kept, given );
+
+	int32_t call = code::ir_call ( made, code::ir_type::I32, -1, callee, &given, 1 );
+
+	made.values [ call ].flags |= IR_INVOKE;
+	made.values [ call ].extra = pad;
+	code::ir_jump ( made, first );
+	code::ir_block_enter ( made, first );
+
+	int32_t more = code::ir_add ( made, code::ir_op::ADD, code::ir_type::I32, call, code::ir_constant ( made, code::ir_type::I32, 1 ) );
+
+	code::ir_store ( made, kept, more );
+
+	int32_t again = code::ir_call ( made, code::ir_type::I32, -1, callee, &more, 1 );
+
+	made.values [ again ].flags |= IR_INVOKE;
+	made.values [ again ].extra = pad;
+	code::ir_jump ( made, second );
+	code::ir_block_enter ( made, second );
+	code::ir_return ( made, again );
+	code::ir_block_enter ( made, pad );
+
+	int32_t seen = code::ir_load ( made, code::ir_type::I32, kept );
+
+	code::ir_load ( made, code::ir_type::I64, caught );
+	code::ir_return ( made, code::ir_add ( made, code::ir_op::ADD, code::ir_type::I32, seen, code::ir_constant ( made, code::ir_type::I32, 100 ) ) );
+
+	int32_t next [ 2 ];
+	int32_t count = 0;
+
+	code::ir_successors ( made, made.entry, next, count );
+	report.expect ( count == 2 && next [ 0 ] == first && next [ 1 ] == pad, "a call that may throw ends its block, which leads both to the code after it and to its landing pad" );
+
+	code::generated_function out;
+	stock::writer why;
+
+	if ( !report.expect ( code::generate_function ( module, 0, -1, out, why ), why.empty ( ) ? "the function generates" : stock::text ( why.get ( ), why.size ( ) ).get ( ) ) )
+		return;
+
+	const code::ir_function& done = module.functions [ 0 ];
+	bool kept_slot = done.values [ caught ].op == code::ir_op::SLOT;
+	int32_t phis = 0;
+
+	for ( int32_t at : done.blocks [ pad ].code )
+		phis += done.values [ at ].op == code::ir_op::PHI ? 1 : 0;
+
+	report.expect ( kept_slot && phis == 1, "the slot the handler writes stays in memory, and a local changed between the two calls meets at the landing pad as a phi" );
+
+	const code::assembled_function& built = out.code;
+	bool calls = built.landing.count ( ) == 4;
+	bool pads = calls;
+
+	for ( int32_t i = 0; calls && i < 4; i += 2 ) {
+
+		int32_t back = built.landing [ i ];
+
+		calls = back >= 5 && back <= built.bytes.count ( ) && built.bytes [ back - 5 ] == 0xE8;
+		pads = pads && built.landing [ i + 1 ] > 0 && built.landing [ i + 1 ] < built.bytes.count ( ) && built.landing [ i + 1 ] != back;
+
+	}
+
+	report.expect ( calls, "each call that may throw is found by the address it returns to" );
+	report.expect ( pads && built.landing [ 1 ] != built.landing [ 3 ], "and leads to its own copies of the phi before the shared landing pad" );
+
+	int32_t codes = built.unwind.count ( ) > 2 ? built.unwind [ 2 ] : 0;
+	int32_t at = 4 + ( ( codes + 1 ) / 2 ) * 4;
+	bool header = built.unwind.count ( ) > 0 && built.unwind [ 0 ] == ( ASSEMBLE_UNWIND_VERSION | ( ASSEMBLE_EXCEPTION_HANDLER << 3 ) ) && built.handler == handler && built.handler_at == at;
+	bool data = back_word ( built.unwind, at + 4 ) == static_cast < uint32_t > ( built.exception_offset ) && back_word ( built.unwind, at + 8 ) == 2;
+
+	for ( int32_t i = 0; data && i < 4; i++ )
+		data = back_word ( built.unwind, at + 12 + i * 4 ) == static_cast < uint32_t > ( built.landing [ i ] );
+
+	report.expect ( header, "the unwind information names a language handler after its unwind codes" );
+	report.expect ( data && built.exception_offset >= 0, "the handler's data holds the frame offset the handler writes the exception to and each return address with its landing pad" );
+
+	code::generated_function quiet;
+
+	code::assemble_handler ( quiet.code, handler );
+	report.expect ( quiet.code.unwind.empty ( ) && quiet.code.handler < 0, "a function without landing pads gets no handler" );
+
+}
+
+void tests::generated_code_fails_fast ( check& report ) {
+
+	const char* letters =
+		"#if __has_builtin ( __fastfail )\n"
+		"void stop ( int x ) {\n\tif ( x > 3 )\n\t\t__fastfail ( 7 );\n}\n"
+		"#endif\n";
+	code::translation* unit = stock::create < code::translation > ( );
+	code::problems problems;
+	code::unit_settings settings;
+	code::generated_unit made;
+	stock::writer why;
+	bool translated = code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, *unit, problems );
+	bool generated = translated && code::generate_unit ( unit->module, made, why );
+	bool found = false;
+	const uint8_t wanted [ 7 ] = { 0xB9, 0x07, 0x00, 0x00, 0x00, 0xCD, 0x29 };
+
+	for ( const code::generated_function& one : made.functions )
+		for ( int32_t i = 0; i + 7 <= one.code.bytes.count ( ) && !found; i++ )
+			found = stock::bytes_equal ( one.code.bytes.data ( ) + i, wanted, 7 );
+
+	report.expect ( generated && made.functions.count ( ) == 1, "__has_builtin knows __fastfail and the function compiles" );
+	report.expect ( found, "__fastfail ( 7 ) ends the process at once with int 0x29 and its code in ecx" );
+	stock::destroy ( unit );
+
+}
+
 void tests::compile_back_tests ( suite& into ) {
 
 	into.add ( "encode_matches_the_intel_encodings", encode_matches_the_intel_encodings );
@@ -634,5 +780,7 @@ void tests::compile_back_tests ( suite& into ) {
 	into.add ( "generated_code_keeps_values_across_calls_and_spills", generated_code_keeps_values_across_calls_and_spills );
 	into.add ( "generated_code_keeps_floats_and_saved_registers_across_calls", generated_code_keeps_floats_and_saved_registers_across_calls );
 	into.add ( "generated_code_guards_stack_arrays", generated_code_guards_stack_arrays );
+	into.add ( "assemble_maps_calls_to_landing_pads", assemble_maps_calls_to_landing_pads );
+	into.add ( "generated_code_fails_fast", generated_code_fails_fast );
 
 }

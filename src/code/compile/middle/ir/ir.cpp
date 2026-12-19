@@ -368,6 +368,20 @@ void code::ir_return ( ir_function& into, int32_t value ) {
 
 }
 
+int32_t code::ir_invoke_pad ( const ir_function& from, int32_t block ) {
+
+	const ir_block& one = from.blocks [ block ];
+	int32_t count = one.code.count ( );
+
+	if ( count < 2 || from.values [ one.code [ count - 1 ] ].op != ir_op::JUMP )
+		return -1;
+
+	const ir_instruction& call = from.values [ one.code [ count - 2 ] ];
+
+	return call.op == ir_op::CALL && ( call.flags & IR_INVOKE ) ? static_cast < int32_t > ( call.extra ) : -1;
+
+}
+
 void code::ir_successors ( const ir_function& from, int32_t block, int32_t* out, int32_t& count ) {
 
 	count = 0;
@@ -382,6 +396,11 @@ void code::ir_successors ( const ir_function& from, int32_t block, int32_t* out,
 	if ( last.op == ir_op::JUMP ) {
 
 		out [ count++ ] = static_cast < int32_t > ( last.number );
+
+		int32_t pad = ir_invoke_pad ( from, block );
+
+		if ( pad >= 0 && pad != last.number )
+			out [ count++ ] = pad;
 
 	} else if ( last.op == ir_op::BRANCH ) {
 
@@ -543,6 +562,9 @@ void code::ir_write_function ( const ir_module& module, const ir_function& from,
 				}
 
 				out.add ( " )" );
+
+				if ( one.flags & IR_INVOKE )
+					out.add ( " unwind b" ).number ( one.extra );
 
 			} else {
 

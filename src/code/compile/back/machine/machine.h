@@ -155,6 +155,7 @@ namespace code {
 		machine_operand a;
 		machine_operand b;
 		int32_t target = -1;
+		int32_t unwind = -1;
 		int32_t line = 0;
 		uint32_t clobbers = 0;
 		uint32_t reads = 0;
@@ -189,6 +190,7 @@ namespace code {
 		int32_t spills = 0;
 		bool guarded = false;
 		int32_t cookie_slot = -1;
+		int32_t exception_slot = -1;
 
 	};
 

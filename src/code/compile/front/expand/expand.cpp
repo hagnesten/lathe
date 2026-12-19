@@ -2045,7 +2045,7 @@ code::constant_state code::expand_zero_value ( void* context, const char* name, 
 
 bool code::expand_known_builtin ( const char* letters, int32_t size ) {
 
-	const char* known [ 12 ] = { "__builtin_sqrtf", "__builtin_sqrt", "__builtin_offsetof", "__builtin_mul_overflow", "__builtin_add_overflow", "__builtin_sub_overflow", "__builtin_expect", "__builtin_unreachable", "__builtin_trap", "__builtin_bit_cast", "__is_trivially_copyable", "__is_trivially_destructible" };
+	const char* known [ 13 ] = { "__builtin_sqrtf", "__builtin_sqrt", "__builtin_offsetof", "__builtin_mul_overflow", "__builtin_add_overflow", "__builtin_sub_overflow", "__builtin_expect", "__builtin_unreachable", "__builtin_trap", "__builtin_bit_cast", "__is_trivially_copyable", "__is_trivially_destructible", "__fastfail" };
 
 	for ( const char* one : known )
 		if ( stock::length ( one ) == size && stock::bytes_equal ( one, letters, size ) )

@@ -1996,6 +1996,7 @@ code::operand code::expressions_primary ( translation& t ) {
 			case KEYWORD_ADD_OVERFLOW:
 			case KEYWORD_SUB_OVERFLOW:
 			case KEYWORD_BIT_CAST:
+			case KEYWORD_FASTFAIL:
 
 				return expressions_builtin ( t );
 
@@ -3484,6 +3485,25 @@ code::operand code::expressions_builtin ( translation& t ) {
 		case KEYWORD_TRAP: {
 
 			lower_add ( t, ir_op::TRAP, ir_type::NONE );
+			made.type = types_builtin ( type_kind::VOID );
+
+			break;
+
+		}
+
+		case KEYWORD_FASTFAIL: {
+
+			operand code;
+
+			if ( !expressions_constant ( t, code ) )
+				break;
+
+			int32_t trap = lower_add ( t, ir_op::TRAP, ir_type::NONE );
+			ir_function* into = lower_function ( t );
+
+			if ( into && trap >= 0 )
+				into->values [ trap ].number = static_cast < int64_t > ( static_cast < uint32_t > ( code.number ) ) + 1;
+
 			made.type = types_builtin ( type_kind::VOID );
 
 			break;

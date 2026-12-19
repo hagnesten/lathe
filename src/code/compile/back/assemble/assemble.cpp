@@ -291,7 +291,7 @@ bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, 
 
 }
 
-bool code::assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why ) {
+bool code::assemble_body ( machine_function& from, const assemble_frame& frame, const stock::list < uint8_t >& short_jumps, encode_output& out, stock::list < int32_t >& block_offsets, stock::list < int32_t >& jump_fixups, stock::list < int32_t >& landing, int32_t& prologue, stock::list < uint8_t >& codes, stock::writer& why ) {
 
 	int32_t blocks = from.blocks.count ( );
 	int32_t fail_label = blocks;
@@ -302,6 +302,7 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 	out.fixups.clear ( );
 	block_offsets.fill ( blocks + 1, 0 );
 	jump_fixups.clear ( );
+	landing.clear ( );
 	next.fill ( blocks, -1 );
 
 	for ( int32_t b = blocks - 1, following = -1; b >= 0; b-- ) {
@@ -363,6 +364,13 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 				why.add ( "cannot encode " ).add ( machine_op_name ( one.op ) );
 
 				return false;
+
+			}
+
+			if ( one.op == machine_op::CALL && one.unwind >= 0 && one.unwind < blocks ) {
+
+				landing.push ( out.bytes.count ( ) );
+				landing.push ( one.unwind );
 
 			}
 
@@ -436,7 +444,7 @@ void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prolo
 	int32_t count = slots.count ( ) / 2;
 
 	out.clear ( );
-	out.push ( 1 );
+	out.push ( ASSEMBLE_UNWIND_VERSION );
 	out.push ( static_cast < uint8_t > ( prologue ) );
 	out.push ( static_cast < uint8_t > ( count ) );
 	out.push ( 0 );
@@ -451,6 +459,30 @@ void code::assemble_unwind ( const stock::list < uint8_t >& codes, int32_t prolo
 
 }
 
+void code::assemble_push32 ( stock::list < uint8_t >& out, uint32_t value ) {
+
+	for ( int32_t k = 0; k < 4; k++ )
+		out.push ( static_cast < uint8_t > ( ( value >> ( k * 8 ) ) & 0xFF ) );
+
+}
+
+void code::assemble_handler ( assembled_function& out, int32_t handler ) {
+
+	if ( handler < 0 || out.landing.empty ( ) || out.exception_offset < 0 || out.unwind.empty ( ) )
+		return;
+
+	out.unwind [ 0 ] = static_cast < uint8_t > ( ASSEMBLE_UNWIND_VERSION | ( ASSEMBLE_EXCEPTION_HANDLER << 3 ) );
+	out.handler = handler;
+	out.handler_at = out.unwind.count ( );
+	assemble_push32 ( out.unwind, 0 );
+	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.exception_offset ) );
+	assemble_push32 ( out.unwind, static_cast < uint32_t > ( out.landing.count ( ) / 2 ) );
+
+	for ( int32_t one : out.landing )
+		assemble_push32 ( out.unwind, static_cast < uint32_t > ( one ) );
+
+}
+
 bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, assembled_function& out, stock::writer& why ) {
 
 	assemble_frame frame;
@@ -458,6 +490,7 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 	encode_output encoded;
 	stock::list < int32_t > offsets;
 	stock::list < int32_t > jump_fixups;
+	stock::list < int32_t > landing;
 	stock::list < uint8_t > codes;
 	int32_t prologue = 0;
 	int32_t jumps = 0;
@@ -473,7 +506,7 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 
 	for ( int32_t pass = 0; ; pass++ ) {
 
-		if ( !assemble_body ( from, frame, short_jumps, encoded, offsets, jump_fixups, prologue, codes, why ) )
+		if ( !assemble_body ( from, frame, short_jumps, encoded, offsets, jump_fixups, landing, prologue, codes, why ) )
 			return false;
 
 		bool changed = false;
@@ -537,6 +570,16 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 	out.bytes = stock::move ( encoded.bytes );
 	out.prologue = prologue;
 	out.frame = frame.size;
+	out.landing.clear ( );
+	out.exception_offset = from.exception_slot >= 0 && from.exception_slot < from.slots.count ( ) ? from.slots [ from.exception_slot ].offset : -1;
+
+	for ( int32_t i = 0; i + 1 < landing.count ( ); i += 2 ) {
+
+		out.landing.push ( landing [ i ] );
+		out.landing.push ( offsets [ landing [ i + 1 ] ] );
+
+	}
+
 	assemble_unwind ( codes, prologue, out.unwind );
 
 	return true;

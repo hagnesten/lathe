@@ -649,6 +649,20 @@ bool code::encode_one ( encode_output& out, const machine_instruction& one, bool
 
 		case machine_op::UD2:
 
+			if ( a.kind == machine_kind::IMMEDIATE ) {
+
+				encode_byte ( out, 0xB9 );
+
+				for ( int32_t k = 0; k < 4; k++ )
+					encode_byte ( out, static_cast < uint8_t > ( ( static_cast < uint64_t > ( a.value ) >> ( k * 8 ) ) & 0xFF ) );
+
+				encode_byte ( out, 0xCD );
+				encode_byte ( out, 0x29 );
+
+				return true;
+
+			}
+
 			encode_byte ( out, 0x0F );
 			encode_byte ( out, 0x0B );
 

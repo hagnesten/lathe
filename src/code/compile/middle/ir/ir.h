@@ -9,6 +9,7 @@
 #define IR_DIRECT 0x01
 #define IR_VOLATILE 0x02
 #define IR_TAIL 0x04
+#define IR_INVOKE 0x08
 #define IR_MOST_VALUES 16777216
 #define IR_RELOCATION_ADDRESS 0
 #define IR_RELOCATION_IMAGE 1
@@ -148,6 +149,8 @@ namespace code {
 		int32_t current = -1;
 		int32_t entry = 0;
 		int32_t line = 0;
+		int32_t exception_slot = -1;
+		int32_t handler = -1;
 		bool guarded = false;
 
 	};
@@ -257,6 +260,8 @@ namespace code {
 	void ir_branch ( ir_function& into, int32_t condition, int32_t yes, int32_t no );
 
 	void ir_return ( ir_function& into, int32_t value );
+
+	int32_t ir_invoke_pad ( const ir_function& from, int32_t block );
 
 	void ir_successors ( const ir_function& from, int32_t block, int32_t* out, int32_t& count );
 

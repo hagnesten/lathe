@@ -19,7 +19,7 @@ namespace code {
 
 	void objects_start ( coff_object& out );
 
-	void objects_unwind_sections ( coff_object& out, int32_t function_section, int32_t function_symbol, int64_t code_size, const stock::list < uint8_t >& unwind, bool comdat );
+	void objects_unwind_sections ( coff_object& out, int32_t function_section, int32_t function_symbol, int64_t code_size, const stock::list < uint8_t >& unwind, bool comdat, int32_t handler_at = -1, int32_t handler_symbol = -1 );
 
 	int32_t objects_section_symbol ( coff_object& out, int32_t section );
 

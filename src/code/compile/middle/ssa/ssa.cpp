@@ -583,7 +583,7 @@ void code::ssa_promote ( ir_function& into ) {
 
 	for ( int32_t v = 0; v < into.values.count ( ); v++ ) {
 
-		if ( into.values [ v ].op != ir_op::SLOT || escapes [ v ] )
+		if ( into.values [ v ].op != ir_op::SLOT || escapes [ v ] || ( into.values [ v ].flags & IR_VOLATILE ) )
 			continue;
 
 		slot_index [ v ] = slots++;
