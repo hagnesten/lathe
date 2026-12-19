@@ -49,6 +49,12 @@ namespace workshop {
 
 	struct shelving_state;
 
+	struct scene_camera;
+
+	struct scene_orbit;
+
+	struct bookmark_set;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -137,6 +143,9 @@ namespace workshop {
 		void* build_given = nullptr;
 		hiding_state* hiding = nullptr;
 		shelving_state* shelving = nullptr;
+		scene_camera* flat_camera = nullptr;
+		scene_orbit* orbit = nullptr;
+		bookmark_set* bookmarks = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

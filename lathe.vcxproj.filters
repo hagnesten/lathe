@@ -1777,6 +1777,9 @@
     <Filter Include="src\tests\bodies_tests">
       <UniqueIdentifier>{D10147B7-593E-163D-459C-E0D335FAEEBB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\bookmarking_tests">
+      <UniqueIdentifier>{C911C4F7-FA9B-D9AC-0CBD-43150BE0390E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\breach_tests">
       <UniqueIdentifier>{42C69B43-073B-852C-F867-8B7761D6588D}</UniqueIdentifier>
     </Filter>
@@ -2322,6 +2325,9 @@
     </Filter>
     <Filter Include="src\workshop\arranging">
       <UniqueIdentifier>{44BF300A-FCE4-593B-09D8-C16853D82460}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\bookmarking">
+      <UniqueIdentifier>{A45D6D9D-63D9-5556-EB95-FC6713DD459B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\browsing">
       <UniqueIdentifier>{5868E3E8-3F27-9F51-3C6E-C24BE88A3629}</UniqueIdentifier>
@@ -4056,6 +4062,9 @@
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp">
       <Filter>src\tests\bodies_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\bookmarking_tests\bookmarking_tests.cpp">
+      <Filter>src\tests\bookmarking_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp">
       <Filter>src\tests\breach_tests</Filter>
     </ClCompile>
@@ -4592,6 +4601,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\arranging\arranging.cpp">
       <Filter>src\workshop\arranging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp">
+      <Filter>src\workshop\bookmarking</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\browsing\browsing.cpp">
       <Filter>src\workshop\browsing</Filter>
@@ -6434,6 +6446,9 @@
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h">
       <Filter>src\tests\bodies_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\bookmarking_tests\bookmarking_tests.h">
+      <Filter>src\tests\bookmarking_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\breach_tests\breach_tests.h">
       <Filter>src\tests\breach_tests</Filter>
     </ClInclude>
@@ -6970,6 +6985,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\arranging\arranging.h">
       <Filter>src\workshop\arranging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\bookmarking\bookmarking.h">
+      <Filter>src\workshop\bookmarking</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\browsing\browsing.h">
       <Filter>src\workshop\browsing</Filter>

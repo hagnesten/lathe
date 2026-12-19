@@ -459,6 +459,16 @@ Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as o
 
 The pictures above are `lathe --editor --scene <samples>/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference` and the same with `--select Crate --tool move --shot docs/media/handles.png`; `--select` picks an entity by name and `--tool` a handle tool, for shots.
 
+### View bookmarks
+
+Ctrl and a digit keep where both scene views look as a bookmark of the open scene: the 2D view's middle and zoom, and the 3D view's pivot, turn, tilt and distance (`src/workshop/bookmarking`). The digit alone goes back there, in both views at once, from anywhere in the editor but a text field. Each scene keeps ten, 0 to 9, in the project's `.lathe/bookmarks/<scene>.lines`, so they are there when the scene opens again. A digit that an action's own shortcut uses runs that action instead.
+
+| Action | Does |
+| --- | --- |
+| `view_bookmark_set slot=1` | Keeps the views as bookmark 1, replacing what it held. Ctrl+1 |
+| `view_bookmark_go slot=1` | Moves both views to bookmark 1; an empty bookmark is refused. 1 |
+| `view_bookmarks` | Lists the scene's bookmarks, one per line |
+
 ## Projects
 
 ```

@@ -520,6 +520,7 @@ SOURCES = \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
+	src/tests/bookmarking_tests/bookmarking_tests.cpp \
 	src/tests/breach_tests/breach_tests.cpp \
 	src/tests/budget_tests/budget_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
@@ -699,6 +700,7 @@ SOURCES = \
 	src/tools/profiler/summary/summary.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
+	src/workshop/bookmarking/bookmarking.cpp \
 	src/workshop/browsing/browsing.cpp \
 	src/workshop/building/building.cpp \
 	src/workshop/choosing/choosing.cpp \
@@ -1328,6 +1330,7 @@ HEADERS = \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
+	src/tests/bookmarking_tests/bookmarking_tests.h \
 	src/tests/breach_tests/breach_tests.h \
 	src/tests/budget_tests/budget_tests.h \
 	src/tests/build_tests/build_tests.h \
@@ -1507,6 +1510,7 @@ HEADERS = \
 	src/tools/profiler/summary/summary.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \
+	src/workshop/bookmarking/bookmarking.h \
 	src/workshop/browsing/browsing.h \
 	src/workshop/brushes/brushes.h \
 	src/workshop/building/building.h \

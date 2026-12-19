@@ -488,6 +488,7 @@
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
+    <ClCompile Include="src\tests\bookmarking_tests\bookmarking_tests.cpp" />
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp" />
     <ClCompile Include="src\tests\budget_tests\budget_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
@@ -667,6 +668,7 @@
     <ClCompile Include="src\tools\profiler\summary\summary.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
+    <ClCompile Include="src\workshop\bookmarking\bookmarking.cpp" />
     <ClCompile Include="src\workshop\browsing\browsing.cpp" />
     <ClCompile Include="src\workshop\building\building.cpp" />
     <ClCompile Include="src\workshop\choosing\choosing.cpp" />
@@ -1282,6 +1284,7 @@
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
+    <ClInclude Include="src\tests\bookmarking_tests\bookmarking_tests.h" />
     <ClInclude Include="src\tests\breach_tests\breach_tests.h" />
     <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
@@ -1461,6 +1464,7 @@
     <ClInclude Include="src\tools\profiler\summary\summary.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />
+    <ClInclude Include="src\workshop\bookmarking\bookmarking.h" />
     <ClInclude Include="src\workshop\browsing\browsing.h" />
     <ClInclude Include="src\workshop\brushes\brushes.h" />
     <ClInclude Include="src\workshop\building\building.h" />

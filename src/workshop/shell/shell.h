@@ -6,6 +6,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/shelving/shelving.h"
+#include "workshop/bookmarking/bookmarking.h"
 #include "workshop/keyframes/keyframes.h"
 #include "play/session/session.h"
 #include "workshop/networking/networking.h"
@@ -359,6 +360,7 @@ namespace workshop {
 		float settings_room = 0.0f;
 		hiding_state hiding;
 		shelving_state shelving;
+		bookmark_set bookmarks;
 		stock::text state_typed;
 		stock::text settings_browse;
 		bool check_off = false;
