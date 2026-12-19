@@ -584,6 +584,54 @@ void program::editing_chrome ( workshop::shell& made, os::window* shown, bool& q
 
 }
 
+void program::editing_turned_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text field = made.turning.browse;
+	stock::list < stock::text > picked;
+	stock::text relative;
+
+	made.turning.browse = stock::text ( );
+
+	if ( !state.at.game )
+		return;
+
+	if ( !os::dialog_supported ( ) ) {
+
+		workshop::shell_say ( made, "type the path in the field; there is no file dialog here" );
+
+		return;
+
+	}
+
+	bool sheet = field == "sheet";
+	bool model = field == "model";
+	const char* title = sheet ? "Pick a turned sheet" : model ? "Pick a model" : "Pick a palette picture";
+	const char* kinds = sheet ? "Turned sheets" : model ? "Models" : "Pictures";
+	const char* pattern = sheet ? "*.turned" : model ? "*.gltf;*.glb;*.obj;*.fbx" : "*.png;*.bmp;*.tga";
+	stock::text root = stock::path_normalize ( workshop::browsing_root ( *state.at.game ) );
+
+	if ( !shown || !os::dialog_pick ( shown, title, root, kinds, pattern, false, picked ) )
+		return;
+
+	stock::text chosen = stock::path_normalize ( picked [ 0 ] );
+
+	if ( !stock::path_relative_to ( chosen, root, relative ) ) {
+
+		workshop::shell_say ( made, "pick a file inside the game's folder" );
+
+		return;
+
+	}
+
+	if ( sheet )
+		made.turning.path = relative;
+	else if ( model )
+		made.turning.model = relative;
+	else
+		made.turning.palette = relative;
+
+}
+
 void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.settings_browse;
@@ -1587,6 +1635,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 		if ( !made.settings_browse.empty ( ) && feed.empty ( ) )
 			editing_settings_browse ( state, made, shown );
+
+		if ( !made.turning.browse.empty ( ) && feed.empty ( ) )
+			editing_turned_browse ( state, made, shown );
 
 		if ( made.project_changed ) {
 

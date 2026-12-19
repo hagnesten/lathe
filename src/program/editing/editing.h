@@ -117,6 +117,8 @@ namespace program {
 
 	void editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
+	void editing_turned_browse ( doing_state& state, workshop::shell& made, os::window* shown );
+
 	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
 	void editing_project_reload ( doing_state& state );
