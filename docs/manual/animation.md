@@ -266,3 +266,34 @@ Entities showing the same model in the same pose share one set of matrices in a 
 A glTF mesh's `targets` are read as morph targets: for each target, a move for every point (`POSITION`) and, when given, a change to every normal (`NORMAL`). The node keeps one weight a target, from the node's `weights`, else the mesh's, else zero, and the targets' names from the mesh's `extras.targetNames` when the file has them. A clip channel whose path is `weights` moves them, with step, linear or cubic spline keys; a mesh with more than 256 targets, or a weights channel on a node without targets, is refused.
 
 When any weight of a drawn model is not zero, its points are written for the frame with each target's moves added, times its weight, and the normals made whole again; a skinned mesh's targets are added before it is bent, in the space it was modeled in. The weights come from the clip playing, or from the drawn item's own list when a system sets one (all the model's weights, node by node in file order).
+
+## 3D clips
+
+A glTF file's `animations` and an FBX file's animation stacks (takes) are the model's clips, each with its name and length. A clip is a list of channels; each moves one node's translation, rotation or scale, or one mesh node's morph weights, with keys of one kind:
+
+| Keys | Between two keys |
+| --- | --- |
+| Step | holds the first key's value |
+| Linear | a straight line; rotations go along the sphere (spherical linear interpolation), the short way round |
+| Cubic spline | the cubic Hermite curve through the two values with the out tangent of the first and the in tangent of the second, both times the gap between the keys; rotations are made unit length again |
+
+Before its first key a channel holds the first value, after its last the last. FBX curves are sampled at the file's frame rate into linear or stepped channels when read.
+
+A model's skeleton is all its nodes: each joint has its name, its parent and its rest place, rotation and scale, and the joints are ordered parents first. Nodes nested more than 64 deep, or that loop, make the skeleton refuse. A pose is a place, rotation and scale for every joint and a value for every morph weight; kept in a scene it is 40 bytes a joint (three, four and three 32-bit floats) followed by 4 bytes a weight.
+
+## Packing clips
+
+Clips are packed for playing. Each channel is packed on its own, within a stated error:
+
+| Channel | Error |
+| --- | --- |
+| Translation | 0.5 mm (0.0005 units) |
+| Rotation | 0.001 radians |
+| Scale | 0.0005 |
+| Morph weights | 0.002 |
+
+1. Cubic spline channels, and linear rotations, are sampled at each key and then halved again and again (up to ten times between two keys) until a straight line between neighboring samples is within a quarter of the error of the curve at the quarter, half and three quarter points. Step and linear channels keep their keys.
+2. Keys a straight line between their neighbors gives back within half the error are dropped, checked at every dropped key and half way between them; a stepped channel keeps only the keys where its value changes; a channel that never leaves its first value within the error keeps one key.
+3. Each kept value is stored as a 16-bit step of the channel's range when that step is under an eighth of the error, and as a 32-bit float otherwise. A rotation's four parts are always stored as 16-bit steps between -1 and 1 and made unit length again when read.
+
+Packed rotations blend between keys by normalized linear interpolation, which is far cheaper than spherical interpolation; the packing measures every choice against the clip's true curve, so the result stays within the error. A two second clip of 60 joints moving every channel at 30 keys a second packs from 251,760 bytes to 95,894, sampled 4,000 times and at every key within 0.25 mm and 0.0006 radians.

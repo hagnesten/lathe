@@ -40,6 +40,9 @@ SOURCES = \
 	src/animation/posing/posing.cpp \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
+	src/animation/skeletal/packing/packing.cpp \
+	src/animation/skeletal/sampling/sampling.cpp \
+	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
@@ -557,6 +560,7 @@ SOURCES = \
 	src/tests/models_tests/models_tests.cpp \
 	src/tests/modules_tests/modules_tests.cpp \
 	src/tests/monitors_tests/monitors_tests.cpp \
+	src/tests/motion_tests/motion_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
@@ -755,6 +759,9 @@ HEADERS = \
 	src/animation/posing/posing.h \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
+	src/animation/skeletal/packing/packing.h \
+	src/animation/skeletal/sampling/sampling.h \
+	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
@@ -1299,6 +1306,7 @@ HEADERS = \
 	src/tests/models_tests/models_tests.h \
 	src/tests/modules_tests/modules_tests.h \
 	src/tests/monitors_tests/monitors_tests.h \
+	src/tests/motion_tests/motion_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \

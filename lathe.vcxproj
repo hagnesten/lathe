@@ -34,6 +34,9 @@
     <ClCompile Include="src\animation\posing\posing.cpp" />
     <ClCompile Include="src\animation\reaching\reaching.cpp" />
     <ClCompile Include="src\animation\rigs\rigs.cpp" />
+    <ClCompile Include="src\animation\skeletal\packing\packing.cpp" />
+    <ClCompile Include="src\animation\skeletal\sampling\sampling.cpp" />
+    <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
@@ -525,6 +528,7 @@
     <ClCompile Include="src\tests\models_tests\models_tests.cpp" />
     <ClCompile Include="src\tests\modules_tests\modules_tests.cpp" />
     <ClCompile Include="src\tests\monitors_tests\monitors_tests.cpp" />
+    <ClCompile Include="src\tests\motion_tests\motion_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
@@ -723,6 +727,9 @@
     <ClInclude Include="src\animation\posing\posing.h" />
     <ClInclude Include="src\animation\reaching\reaching.h" />
     <ClInclude Include="src\animation\rigs\rigs.h" />
+    <ClInclude Include="src\animation\skeletal\packing\packing.h" />
+    <ClInclude Include="src\animation\skeletal\sampling\sampling.h" />
+    <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
@@ -1252,6 +1259,7 @@
     <ClInclude Include="src\tests\models_tests\models_tests.h" />
     <ClInclude Include="src\tests\modules_tests\modules_tests.h" />
     <ClInclude Include="src\tests\monitors_tests\monitors_tests.h" />
+    <ClInclude Include="src\tests\motion_tests\motion_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
