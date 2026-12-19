@@ -11,6 +11,7 @@
 #define MODEL_GRADIENT 6
 #define MODEL_GRADIENT_KEYS 8
 #define MODEL_ANIMATOR_KEYS 16
+#define MODEL_IK_LINKS 8
 
 namespace code {
 

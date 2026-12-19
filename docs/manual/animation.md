@@ -407,6 +407,44 @@ The first layer poses the whole character. Each later layer is blended over it b
 
 With `root_motion` on, each tick the root joint's travel through the first layer's clips, the change of its place from the time before the tick to the time after it (across the loop when the clip wrapped), weighted like the clips, is taken in the model's space, kept level, turned and sized by the entity's `rotation` and `scale`, and added to its `position`. The root is then put back over the entity's origin, keeping its height, so the pose does not run away from the entity. A one second walk that carries the hips 1.4 m forward moves its entity 2.1 m in a second and a half.
 
+## Reaching, aiming and looking in 3D
+
+An `ik_3d` on an entity under a character (its child in the hierarchy) bends the character's pose after the animators have posed it, on the same tick, so hands stay on a weapon and a gun points where the player aims whatever the clips do.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `kind` | `two_bone` | `two_bone` bends a limb, the joint, its parent and its parent's parent, like a hand, forearm and upper arm; `aim` turns a chain of joints so an axis of the joint points at the target; `look` turns the joint alone |
+| `joint` | empty | the joint's name in the model |
+| `target` | none | the entity reached for: its place, plus `offset` turned and sized with it; with none, `offset` is a place in the world |
+| `offset` | 0, 0, 0 | |
+| `pole` | 0, 0, 0 | for `two_bone`, the way the middle joint bends, in the character's space (an elbow back is 0, 0, -1); zero keeps the bend the pose has |
+| `axis` | 0, 0, 1 | for `aim` and `look`, the direction in the joint's space that should point at the target, such as a gun's barrel |
+| `weight` | 1 | how much of the solution is used, 0 to 1 |
+| `chain` | 1 | for `aim`, how many joints from this one up share the turn, 1 to 8 |
+| `weights` | 1 each | for `aim`, each link's share of the turn, from the joint up |
+| `limit` | 0 | for `aim` and `look`, the most the axis turns away from where the pose points it, in radians; 0 for no limit |
+| `order` | 0 | goals with lower orders are solved first; equal orders go by stable id |
+
+The two-bone solver keeps both segments their lengths and finds the middle joint by the law of cosines: it lies on the side of the line from the top joint to the target that the pole points to. A target out of reach straightens the limb toward it, and one too close folds it as far as the segments allow. The end joint keeps the turn it had in the world, so a hand keeps its grip and a foot its angle.
+
+The aim solver goes from the top of the chain down to the joint, turning each link by its share of the turn that would point the axis at the target from where the joint is now, and repeats nine times, so a gun held in the left hand with shares of 0.4, 0.2 and 0.2 for the hand, forearm and arm and 0.3 each for the upper chest and chest points within a thousandth of a radian of its target with the spine turning with it. A link with a share of 0 does not turn.
+
+## Feet on the ground
+
+A `feet_3d` on a character stands its feet on the ground under them each tick, after the goals above:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `left`, `right` | empty | the names of the foot joints |
+| `height` | 0 | how far the ankle is above the sole; 0 takes the foot's height in the rest pose |
+| `above`, `reach` | 0.5, 0.6 | the ray under each foot starts this far above the ankle and ends this far below it |
+| `layers` | all | the physics layers the rays hit |
+| `weight` | 1 | how much of the placement is used |
+| `pole` | 0, 0, 1 | the way the knees bend, in the character's space |
+| `hips` | on | lowers the hips when a foot has to reach down |
+
+Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
+
 ## Animation events
 
 A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip.

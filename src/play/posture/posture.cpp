@@ -1,0 +1,283 @@
+#include "play/posture/posture.h"
+#include "play/characters/characters.h"
+#include "play/bodies/bodies.h"
+#include "world/queries/queries.h"
+#include "world/store/store.h"
+#include "world/lines/lines.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "physics/dynamics/queries/queries.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/math/quaternions/quaternions.h"
+
+void play::posture_tick ( world::world& in ) {
+
+	posture_reach ( in );
+	posture_feet ( in );
+
+}
+
+void play::posture_goals ( world::world& in, stock::list < posture_goal >& out ) {
+
+	out.clear ( );
+
+	if ( in.types.ik_3d < 0 || in.types.skeleton_3d < 0 )
+		return;
+
+	world::query all;
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	world::query_add ( all, in.types.ik_3d, world::query_access::READ );
+
+	while ( world::query_next ( in, all, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			posture_goal made;
+
+			made.holder = chunk.ids [ r ];
+			made.character = world::hierarchy_parent ( in, made.holder );
+
+			if ( !made.character.valid ( ) || !world::world_has ( in, made.character, in.types.skeleton_3d ) )
+				continue;
+
+			stock::bytes_copy ( &made.order, world::world_read ( in, made.holder, in.types.ik_3d ) + TYPES_IK_3D_ORDER, 4 );
+			made.key = world::scene_key ( in, made.holder );
+			out.push ( made );
+
+		}
+
+	}
+
+	stock::sort_stable ( out, [ ] ( const posture_goal& a, const posture_goal& b ) {
+
+		return a.order != b.order ? a.order < b.order : a.key < b.key;
+
+	} );
+
+}
+
+bool play::posture_goal_read ( const world::world& in, world::entity holder, const animation::shelf_model& model, const world::placed_transform& body, animation::limb_goal& out ) {
+
+	const uint8_t* cell = world::world_read ( in, holder, in.types.ik_3d );
+	world::entity target;
+	stock::vector3 offset;
+
+	if ( !cell )
+		return false;
+
+	out = animation::limb_goal ( );
+	stock::bytes_copy ( &out.kind, cell, 4 );
+	out.joint = posture_joint ( in, cell, 8, model.bones );
+	stock::bytes_copy ( &target, cell + 16, 8 );
+	stock::bytes_copy ( &offset, cell + 24, 12 );
+	stock::bytes_copy ( &out.pole, cell + 36, 12 );
+	stock::bytes_copy ( &out.axis, cell + 48, 12 );
+	stock::bytes_copy ( &out.weight, cell + 60, 4 );
+	stock::bytes_copy ( &out.chain, cell + 64, 4 );
+	stock::bytes_copy ( out.weights, cell + 68, LIMBS_CHAIN_MOST * 4 );
+	stock::bytes_copy ( &out.limit, cell + 68 + LIMBS_CHAIN_MOST * 4, 4 );
+	target = world::world_link ( in, target );
+
+	stock::vector3d point = { static_cast < double > ( offset.x ), static_cast < double > ( offset.y ), static_cast < double > ( offset.z ) };
+
+	if ( target.valid ( ) && world::entities_alive ( in.entities, target ) ) {
+
+		world::placed_transform aimed = world::transforms_world ( in, target );
+		stock::vector3 turned = stock::rotate ( aimed.rotation, offset * aimed.scale );
+
+		point = { aimed.position.x + static_cast < double > ( turned.x ), aimed.position.y + static_cast < double > ( turned.y ), aimed.position.z + static_cast < double > ( turned.z ) };
+
+	}
+
+	out.target = posture_to_model ( body, point );
+
+	return out.joint >= 0 && out.kind <= LIMBS_LOOK;
+
+}
+
+void play::posture_reach ( world::world& in ) {
+
+	stock::list < posture_goal > goals;
+	animation::pose posed;
+
+	posture_goals ( in, goals );
+
+	for ( const posture_goal& goal : goals ) {
+
+		const animation::shelf_model* model = characters_model ( in, goal.character );
+		animation::limb_goal limb;
+
+		if ( !model || model->failed )
+			continue;
+
+		world::placed_transform body = world::transforms_world ( in, goal.character );
+
+		if ( !characters_pose_read ( in, goal.character, model->bones, posed ) || !posture_goal_read ( in, goal.holder, *model, body, limb ) )
+			continue;
+
+		if ( !animation::limbs_solve ( model->bones, posed, limb ) )
+			continue;
+
+		stock::vector3 moved;
+
+		stock::bytes_copy ( &moved, world::world_read ( in, goal.character, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, 12 );
+		characters_pose_write ( in, goal.character, posed, moved );
+
+	}
+
+}
+
+void play::posture_feet ( world::world& in ) {
+
+	if ( in.types.feet_3d < 0 || in.types.skeleton_3d < 0 )
+		return;
+
+	stock::list < world::entity > walkers;
+
+	characters_gather ( in, in.types.feet_3d, walkers );
+
+	if ( walkers.empty ( ) )
+		return;
+
+	physics::space space;
+	stock::list < world::entity > owners;
+	stock::list < uint8_t > resting;
+	animation::pose posed;
+
+	bodies_build ( in, false, space, owners, resting );
+
+	for ( world::entity one : walkers ) {
+
+		const animation::shelf_model* model = characters_model ( in, one );
+
+		if ( !model || model->failed || !characters_pose_read ( in, one, model->bones, posed ) )
+			continue;
+
+		const uint8_t* cell = world::world_read ( in, one, in.types.feet_3d );
+		world::placed_transform body = world::transforms_world ( in, one );
+		const int32_t feet [ 2 ] = { posture_joint ( in, cell, 0, model->bones ), posture_joint ( in, cell, 8, model->bones ) };
+		stock::vector3 wanted [ 2 ];
+		float drops [ 2 ] = { 0.0f, 0.0f };
+		bool found [ 2 ] = { false, false };
+		float weight = 1.0f;
+		stock::vector3 pole;
+
+		stock::bytes_copy ( &weight, cell + 32, 4 );
+		stock::bytes_copy ( &pole, cell + 36, 12 );
+
+		for ( int32_t f = 0; f < 2; f++ )
+			found [ f ] = feet [ f ] >= 0 && posture_foot ( in, space, owners, one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
+
+		if ( !found [ 0 ] && !found [ 1 ] )
+			continue;
+
+		float lower = stock::min ( 0.0f, stock::min ( found [ 0 ] ? drops [ 0 ] : 0.0f, found [ 1 ] ? drops [ 1 ] : 0.0f ) ) * stock::clamp ( weight, 0.0f, 1.0f );
+		int32_t hips = model->motion_root;
+
+		if ( cell [ 48 ] && hips >= 0 && lower < 0.0f ) {
+
+			stock::list < stock::transform > places;
+			int32_t parent = model->bones.joints [ hips ].parent;
+
+			animation::skeletons_places ( model->bones, posed, places );
+
+			stock::quaternion above = parent >= 0 ? places [ parent ].rotation : stock::quaternion ( );
+
+			posed.locals [ hips ].position = posed.locals [ hips ].position + stock::rotate ( stock::conjugate ( above ), { 0.0f, lower, 0.0f } );
+
+		}
+
+		for ( int32_t f = 0; f < 2; f++ )
+			if ( found [ f ] )
+				animation::limbs_two_bone ( model->bones, posed, feet [ f ], wanted [ f ], pole, stock::clamp ( weight, 0.0f, 1.0f ) );
+
+		stock::vector3 moved;
+
+		stock::bytes_copy ( &moved, world::world_read ( in, one, in.types.skeleton_3d ) + TYPES_SKELETON_3D_MOVED, 12 );
+		characters_pose_write ( in, one, posed, moved );
+
+	}
+
+}
+
+bool play::posture_foot ( world::world& in, physics::space& space, const stock::list < world::entity >& owners, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
+
+	stock::list < stock::transform > places;
+	float height = 0.0f;
+	float above = 0.5f;
+	float reach = 0.6f;
+	uint32_t layers = 0xFFFFFFFFu;
+
+	stock::bytes_copy ( &height, cell + 16, 4 );
+	stock::bytes_copy ( &above, cell + 20, 4 );
+	stock::bytes_copy ( &reach, cell + 24, 4 );
+	stock::bytes_copy ( &layers, cell + 28, 4 );
+	animation::skeletons_places ( model.bones, posed, places );
+
+	if ( !( height > 0.0f ) && foot < model.rest_worlds.count ( ) )
+		height = model.rest_worlds [ foot ].columns [ 3 ].y;
+
+	stock::vector3 here = places [ foot ].position;
+	stock::vector3d placed = posture_to_world ( body, here );
+	stock::vector3 up = stock::rotate ( body.rotation, { 0.0f, 1.0f, 0.0f } );
+	stock::vector3 start = stock::vector3 { static_cast < float > ( placed.x ), static_cast < float > ( placed.y ), static_cast < float > ( placed.z ) } + up * above;
+	stock::vector3 end = stock::vector3 { static_cast < float > ( placed.x ), static_cast < float > ( placed.y ), static_cast < float > ( placed.z ) } - up * reach;
+	physics::query_filter filter;
+	physics::query_hit hit;
+
+	filter.layers = layers;
+
+	for ( int32_t i = 0; i < owners.count ( ) && filter.skip == SPACE_NONE; i++ )
+		if ( owners [ i ] == character )
+			filter.skip = i;
+
+	if ( !physics::queries_ray ( space, start, end, filter, hit ) || !hit.hit )
+		return false;
+
+	stock::vector3 ground = posture_to_model ( body, { static_cast < double > ( hit.point.x ), static_cast < double > ( hit.point.y ), static_cast < double > ( hit.point.z ) } );
+
+	wanted = here;
+	wanted.y = ground.y + height;
+	drop = wanted.y - here.y;
+
+	return true;
+
+}
+
+stock::vector3 play::posture_to_model ( const world::placed_transform& body, stock::vector3d point ) {
+
+	stock::vector3 apart = { static_cast < float > ( point.x - body.position.x ), static_cast < float > ( point.y - body.position.y ), static_cast < float > ( point.z - body.position.z ) };
+	stock::vector3 turned = stock::rotate ( stock::conjugate ( stock::normalize ( body.rotation ) ), apart );
+
+	return {
+
+		stock::abs ( body.scale.x ) > POSTURE_SHORTEST ? turned.x / body.scale.x : turned.x,
+		stock::abs ( body.scale.y ) > POSTURE_SHORTEST ? turned.y / body.scale.y : turned.y,
+		stock::abs ( body.scale.z ) > POSTURE_SHORTEST ? turned.z / body.scale.z : turned.z
+
+	};
+
+}
+
+stock::vector3d play::posture_to_world ( const world::placed_transform& body, stock::vector3 point ) {
+
+	stock::vector3 turned = stock::rotate ( stock::normalize ( body.rotation ), point * body.scale );
+
+	return { body.position.x + static_cast < double > ( turned.x ), body.position.y + static_cast < double > ( turned.y ), body.position.z + static_cast < double > ( turned.z ) };
+
+}
+
+int32_t play::posture_joint ( const world::world& in, const uint8_t* cell, int32_t offset, const animation::skeleton& bones ) {
+
+	world::store_handle handle;
+
+	stock::bytes_copy ( &handle, cell + offset, 8 );
+
+	const char* name = world::store_text ( in.data, handle );
+
+	return name && name [ 0 ] ? animation::skeletons_find ( bones, name ) : -1;
+
+}

@@ -760,15 +760,17 @@ void tests::skeletal_types_match_the_sdk ( check& report ) {
 	lathe::skeleton_3d skeleton;
 	lathe::animator_3d animator;
 	lathe::animation_event_3d heard;
+	lathe::ik_3d reach;
+	lathe::feet_3d feet;
 
 	world::world_start ( game );
 	code::model_builtins ( mirror );
 
-	const int32_t types [ 3 ] = { game.types.skeleton_3d, game.types.animator_3d, game.types.animation_event_3d };
-	const void* looks [ 3 ] = { &skeleton, &animator, &heard };
-	const int32_t sizes [ 3 ] = { static_cast < int32_t > ( sizeof ( skeleton ) ), static_cast < int32_t > ( sizeof ( animator ) ), static_cast < int32_t > ( sizeof ( heard ) ) };
+	const int32_t types [ 5 ] = { game.types.skeleton_3d, game.types.animator_3d, game.types.animation_event_3d, game.types.ik_3d, game.types.feet_3d };
+	const void* looks [ 5 ] = { &skeleton, &animator, &heard, &reach, &feet };
+	const int32_t sizes [ 5 ] = { static_cast < int32_t > ( sizeof ( skeleton ) ), static_cast < int32_t > ( sizeof ( animator ) ), static_cast < int32_t > ( sizeof ( heard ) ), static_cast < int32_t > ( sizeof ( reach ) ), static_cast < int32_t > ( sizeof ( feet ) ) };
 
-	for ( int32_t t = 0; t < 3; t++ ) {
+	for ( int32_t t = 0; t < 5; t++ ) {
 
 		const world::type_record* record = world::types_at ( game.types, types [ t ] );
 		bool same = record && record->size == sizes [ t ];
@@ -790,7 +792,7 @@ void tests::skeletal_types_match_the_sdk ( check& report ) {
 
 	}
 
-	report.expect ( __builtin_offsetof ( lathe::animator_3d, values ) == 112 && __builtin_offsetof ( lathe::animator_3d, state ) == TYPES_ANIMATOR_3D_STATE && __builtin_offsetof ( lathe::skeleton_3d, moved ) == TYPES_SKELETON_3D_MOVED && __builtin_offsetof ( lathe::skeleton_3d, joints ) == TYPES_SKELETON_3D_JOINTS && __builtin_offsetof ( lathe::animation_event_3d, time ) == 16, "fields sit where the engine keeps them" );
+	report.expect ( __builtin_offsetof ( lathe::animator_3d, values ) == 112 && __builtin_offsetof ( lathe::animator_3d, state ) == TYPES_ANIMATOR_3D_STATE && __builtin_offsetof ( lathe::skeleton_3d, moved ) == TYPES_SKELETON_3D_MOVED && __builtin_offsetof ( lathe::skeleton_3d, joints ) == TYPES_SKELETON_3D_JOINTS && __builtin_offsetof ( lathe::animation_event_3d, time ) == 16 && __builtin_offsetof ( lathe::ik_3d, order ) == TYPES_IK_3D_ORDER && __builtin_offsetof ( lathe::ik_3d, joint ) == 8 && __builtin_offsetof ( lathe::feet_3d, hips ) == 48, "fields sit where the engine keeps them" );
 
 	animation::animator_input input;
 

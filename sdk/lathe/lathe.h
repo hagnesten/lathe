@@ -912,6 +912,47 @@ namespace lathe {
 
 	};
 
+	enum ik_3d_kind : uint32_t {
+
+		IK_3D_TWO_BONE = 0,
+		IK_3D_AIM = 1,
+		IK_3D_LOOK = 2
+
+	};
+
+	struct ik_3d {
+
+		uint32_t kind = IK_3D_TWO_BONE;
+		uint32_t spare = 0;
+		text joint;
+		entity target;
+		vector3 offset;
+		vector3 pole;
+		vector3 axis = { 0.0f, 0.0f, 1.0f };
+		float weight = 1.0f;
+		uint32_t chain = 1;
+		float weights [ 8 ] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+		float limit = 0.0f;
+		int32_t order = 0;
+		uint32_t padding = 0;
+
+	};
+
+	struct feet_3d {
+
+		text left;
+		text right;
+		float height = 0.0f;
+		float above = 0.5f;
+		float reach = 0.6f;
+		uint32_t layers = 0xFFFFFFFFu;
+		float weight = 1.0f;
+		vector3 pole = { 0.0f, 0.0f, 1.0f };
+		bool hips = true;
+		bool spare [ 7 ] = { };
+
+	};
+
 	struct net_entity {
 
 		uint32_t id = 0;

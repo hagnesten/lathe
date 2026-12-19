@@ -624,6 +624,62 @@ void world::types_builtin_skeletal ( type_registry& registry ) {
 	heard.defaults.fill ( TYPES_ANIMATION_EVENT_3D_SIZE, 0 );
 	types_add ( registry, stock::move ( heard ), registry.animation_event_3d, why );
 
+	type_record reach;
+	uint32_t one_link = 1;
+
+	reach.name = stock::text ( "ik_3d" );
+	reach.clock = type_clock::TICK;
+	reach.size = TYPES_IK_3D_SIZE;
+	reach.align = 8;
+	reach.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
+	reach.fields.back ( ).names.push ( stock::text ( "two_bone" ) );
+	reach.fields.back ( ).names.push ( stock::text ( "aim" ) );
+	reach.fields.back ( ).names.push ( stock::text ( "look" ) );
+	reach.fields.push ( field_make ( "joint", field_kind::TEXT, 8 ) );
+	reach.fields.push ( field_make ( "target", field_kind::ENTITY, 16 ) );
+	reach.fields.push ( field_make ( "offset", field_kind::RECORD, 24, 1, registry.vector3 ) );
+	reach.fields.push ( field_make ( "pole", field_kind::RECORD, 36, 1, registry.vector3 ) );
+	reach.fields.push ( field_make ( "axis", field_kind::RECORD, 48, 1, registry.vector3 ) );
+	reach.fields.push ( field_make ( "weight", field_kind::FLOAT32, 60 ) );
+	reach.fields.push ( field_make ( "chain", field_kind::UINT32, 64 ) );
+	reach.fields.push ( field_make ( "weights", field_kind::FLOAT32, 68, TYPES_IK_3D_LINKS ) );
+	reach.fields.push ( field_make ( "limit", field_kind::FLOAT32, 68 + TYPES_IK_3D_LINKS * 4 ) );
+	reach.fields.push ( field_make ( "order", field_kind::INT32, TYPES_IK_3D_ORDER ) );
+	reach.defaults.fill ( TYPES_IK_3D_SIZE, 0 );
+	types_put_float ( reach.defaults, 56, 1.0f );
+	types_put_float ( reach.defaults, 60, 1.0f );
+	stock::bytes_copy ( reach.defaults.data ( ) + 64, &one_link, 4 );
+
+	for ( int32_t i = 0; i < TYPES_IK_3D_LINKS; i++ )
+		types_put_float ( reach.defaults, 68 + i * 4, 1.0f );
+
+	types_add ( registry, stock::move ( reach ), registry.ik_3d, why );
+
+	type_record feet;
+	uint32_t every = 0xFFFFFFFFu;
+
+	feet.name = stock::text ( "feet_3d" );
+	feet.clock = type_clock::TICK;
+	feet.size = TYPES_FEET_3D_SIZE;
+	feet.align = 8;
+	feet.fields.push ( field_make ( "left", field_kind::TEXT, 0 ) );
+	feet.fields.push ( field_make ( "right", field_kind::TEXT, 8 ) );
+	feet.fields.push ( field_make ( "height", field_kind::FLOAT32, 16 ) );
+	feet.fields.push ( field_make ( "above", field_kind::FLOAT32, 20 ) );
+	feet.fields.push ( field_make ( "reach", field_kind::FLOAT32, 24 ) );
+	feet.fields.push ( field_make ( "layers", field_kind::UINT32, 28 ) );
+	feet.fields.push ( field_make ( "weight", field_kind::FLOAT32, 32 ) );
+	feet.fields.push ( field_make ( "pole", field_kind::RECORD, 36, 1, registry.vector3 ) );
+	feet.fields.push ( field_make ( "hips", field_kind::BOOLEAN, 48 ) );
+	feet.defaults.fill ( TYPES_FEET_3D_SIZE, 0 );
+	types_put_float ( feet.defaults, 20, 0.5f );
+	types_put_float ( feet.defaults, 24, 0.6f );
+	stock::bytes_copy ( feet.defaults.data ( ) + 28, &every, 4 );
+	types_put_float ( feet.defaults, 32, 1.0f );
+	types_put_float ( feet.defaults, 44, 1.0f );
+	feet.defaults [ 48 ] = 1;
+	types_add ( registry, stock::move ( feet ), registry.feet_3d, why );
+
 }
 
 void world::types_builtin_navigation ( type_registry& registry ) {

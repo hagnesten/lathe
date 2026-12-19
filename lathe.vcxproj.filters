@@ -40,6 +40,9 @@
     <Filter Include="src\animation\skeletal\animators">
       <UniqueIdentifier>{2D440D3E-3188-7A1A-C9F7-4B456B3BCC45}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\limbs">
+      <UniqueIdentifier>{3DAF4434-031B-4AF7-ACE0-7693B90CF923}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\machines">
       <UniqueIdentifier>{EDA89CEE-28F4-BF71-2DD7-3D4D3458889C}</UniqueIdentifier>
     </Filter>
@@ -1264,6 +1267,9 @@
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\posture">
+      <UniqueIdentifier>{FCBC6438-5C09-6375-C89C-4C59F2004FF4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
     </Filter>
@@ -1905,6 +1911,9 @@
     </Filter>
     <Filter Include="src\tests\lighting_tests">
       <UniqueIdentifier>{8729F0F3-224A-AFC9-70BD-22414E16AAE0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\limbs_tests">
+      <UniqueIdentifier>{13F031A5-E4E7-BB06-D238-2B73528A7AA2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\lines_tests">
       <UniqueIdentifier>{96F2E463-79AC-B5FD-F3A9-4E5CC75C06F9}</UniqueIdentifier>
@@ -2585,6 +2594,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\animators\animators.cpp">
       <Filter>src\animation\skeletal\animators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\limbs\limbs.cpp">
+      <Filter>src\animation\skeletal\limbs</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\machines\machines.cpp">
       <Filter>src\animation\skeletal\machines</Filter>
@@ -3543,6 +3555,9 @@
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\posture\posture.cpp">
+      <Filter>src\play\posture</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
     </ClCompile>
@@ -4076,6 +4091,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\lighting_tests\lighting_tests.cpp">
       <Filter>src\tests\lighting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\limbs_tests\limbs_tests.cpp">
+      <Filter>src\tests\limbs_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp">
       <Filter>src\tests\lines_tests</Filter>
@@ -4738,6 +4756,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\animators\animators.h">
       <Filter>src\animation\skeletal\animators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\limbs\limbs.h">
+      <Filter>src\animation\skeletal\limbs</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\machines\machines.h">
       <Filter>src\animation\skeletal\machines</Filter>
@@ -5774,6 +5795,9 @@
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\posture\posture.h">
+      <Filter>src\play\posture</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
     </ClInclude>
@@ -6346,6 +6370,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\lighting_tests\lighting_tests.h">
       <Filter>src\tests\lighting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\limbs_tests\limbs_tests.h">
+      <Filter>src\tests\limbs_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\lines_tests\lines_tests.h">
       <Filter>src\tests\lines_tests</Filter>

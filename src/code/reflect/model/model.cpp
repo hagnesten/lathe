@@ -850,15 +850,17 @@ void code::model_builtins ( model& into ) {
 
 void code::model_builtins_skeletal ( model& into ) {
 
-	const char* names [ 3 ] = { "skeleton_3d", "animator_3d", "animation_event_3d" };
-	const char* members [ 3 ] [ 14 ] = {
+	const char* names [ 5 ] = { "skeleton_3d", "animator_3d", "animation_event_3d", "ik_3d", "feet_3d" };
+	const char* members [ 5 ] [ 14 ] = {
 		{ "pose", "before", "joints", "weights", "moved", "", "", "", "", "", "", "", "", "" },
 		{ "machine", "clip", "next", "time", "speed", "next_time", "fade", "faded", "loop", "playing", "root_motion", "keys", "values", "state" },
-		{ "who", "clip", "key", "time", "", "", "", "", "", "", "", "", "", "" }
+		{ "who", "clip", "key", "time", "", "", "", "", "", "", "", "", "", "" },
+		{ "kind", "joint", "target", "offset", "pole", "axis", "weight", "chain", "weights", "limit", "order", "", "", "" },
+		{ "left", "right", "height", "above", "reach", "layers", "weight", "pole", "hips", "", "", "", "", "" }
 	};
-	const char* shapes [ 3 ] = { "xxuuv", "tttfffffbbbKFx", "euuf" };
+	const char* shapes [ 5 ] = { "xxuuv", "tttfffffbbbKFx", "euuf", "utevvvfuWfi", "ttffffufvb" };
 
-	for ( int32_t t = 0; t < 3; t++ ) {
+	for ( int32_t t = 0; t < 5; t++ ) {
 
 		model_type made;
 
@@ -873,8 +875,8 @@ void code::model_builtins_skeletal ( model& into ) {
 			char kind = shapes [ t ] [ f ];
 
 			field.name = stock::text ( members [ t ] [ f ] );
-			field.kind = kind == 'f' || kind == 'F' ? model_kind::FLOAT32 : kind == 'u' || kind == 'K' ? model_kind::UINT32 : kind == 'b' ? model_kind::BOOLEAN : kind == 't' ? model_kind::TEXT : kind == 'x' ? model_kind::BUFFER : kind == 'e' ? model_kind::ENTITY : model_kind::RECORD;
-			field.count = kind == 'K' || kind == 'F' ? MODEL_ANIMATOR_KEYS : 1;
+			field.kind = kind == 'f' || kind == 'F' || kind == 'W' ? model_kind::FLOAT32 : kind == 'u' || kind == 'K' ? model_kind::UINT32 : kind == 'i' ? model_kind::INT32 : kind == 'b' ? model_kind::BOOLEAN : kind == 't' ? model_kind::TEXT : kind == 'x' ? model_kind::BUFFER : kind == 'e' ? model_kind::ENTITY : model_kind::RECORD;
+			field.count = kind == 'K' || kind == 'F' ? MODEL_ANIMATOR_KEYS : kind == 'W' ? MODEL_IK_LINKS : 1;
 			field.record = kind == 'v' ? 1 : MODEL_NONE;
 			made.fields.push ( stock::move ( field ) );
 

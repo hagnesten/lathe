@@ -41,6 +41,7 @@ SOURCES = \
 	src/animation/reaching/reaching.cpp \
 	src/animation/rigs/rigs.cpp \
 	src/animation/skeletal/animators/animators.cpp \
+	src/animation/skeletal/limbs/limbs.cpp \
 	src/animation/skeletal/machines/machines.cpp \
 	src/animation/skeletal/packing/packing.cpp \
 	src/animation/skeletal/poses/poses.cpp \
@@ -386,6 +387,7 @@ SOURCES = \
 	src/play/hearing/hearing.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/picture/picture.cpp \
+	src/play/posture/posture.cpp \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
@@ -564,6 +566,7 @@ SOURCES = \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
+	src/tests/limbs_tests/limbs_tests.cpp \
 	src/tests/lines_tests/lines_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
@@ -786,6 +789,7 @@ HEADERS = \
 	src/animation/reaching/reaching.h \
 	src/animation/rigs/rigs.h \
 	src/animation/skeletal/animators/animators.h \
+	src/animation/skeletal/limbs/limbs.h \
 	src/animation/skeletal/machines/machines.h \
 	src/animation/skeletal/packing/packing.h \
 	src/animation/skeletal/poses/poses.h \
@@ -1145,6 +1149,7 @@ HEADERS = \
 	src/play/hearing/hearing.h \
 	src/play/navigating/navigating.h \
 	src/play/picture/picture.h \
+	src/play/posture/posture.h \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
@@ -1336,6 +1341,7 @@ HEADERS = \
 	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
+	src/tests/limbs_tests/limbs_tests.h \
 	src/tests/lines_tests/lines_tests.h \
 	src/tests/links_tests/links_tests.h \
 	src/tests/live_tests/live_tests.h \
