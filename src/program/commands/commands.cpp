@@ -15,6 +15,7 @@
 #include "program/creating/creating.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
+#include "tests/second_program/second_program.h"
 #include "code/build/tools/tools.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -63,6 +64,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--spawn-test" )
 		return tests::spawn_helper ( arguments );
+
+	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "--second-program" )
+		return tests::second_program ( arguments );
 
 	stock::text beside = running_beside ( );
 

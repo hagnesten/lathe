@@ -2,6 +2,8 @@
 #include "os/windows/window/window.h"
 #include "os/windows/frame/frame.h"
 #include "os/windows/present/present.h"
+#include "os/windows/clipboard/clipboard.h"
+#include "os/window/clipboard/clipboard.h"
 #include "os/linux/window/window.h"
 #include "os/linux/x11/x11.h"
 #include "os/linux/x11_selection/x11_selection.h"
@@ -363,6 +365,8 @@ void os::window_close ( window* closing ) {
 
 	if ( GetCapture ( ) == closing->handle )
 		ReleaseCapture ( );
+
+	clipboard_closing ( closing );
 
 	if ( closing->handle ) {
 
@@ -1019,6 +1023,11 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 
 	}
 
+	intptr_t rendered = 0;
+
+	if ( clipboard_message ( handle, message, wparam, rendered ) )
+		return rendered;
+
 	window* on = window_from_handle ( handle );
 
 	if ( !on )
@@ -1109,6 +1118,13 @@ intptr_t __stdcall os::window_procedure ( void* handle, uint32_t message, uintpt
 			event_push ( event_make ( on, event_kind::APPEARANCE_CHANGED ) );
 
 			break;
+
+		case WIN32_WM_CLIPBOARDUPDATE:
+
+			if ( on->clipboard_watched )
+				event_push ( event_make ( on, event_kind::CLIPBOARD_CHANGED ) );
+
+			return 0;
 
 		case WIN32_WM_NCCALCSIZE:
 
@@ -2305,6 +2321,17 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 	if ( code == X11_CLIENT_MESSAGE && linux_windows_now.xim && x11_xim_event ( link, *linux_windows_now.xim, event ) )
 		return;
+
+	if ( x11_fixes_event ( link, event ) ) {
+
+		window* owner = window_from_handle ( reinterpret_cast < void* > ( static_cast < uintptr_t > ( x11_read32 ( event + 4 ) ) ) );
+
+		if ( owner && owner->clipboard_watched && x11_read32 ( event + 12 ) == link.clipboard )
+			event_push ( event_make ( owner, event_kind::CLIPBOARD_CHANGED ) );
+
+		return;
+
+	}
 
 	if ( x11_randr_event ( link, event ) ) {
 

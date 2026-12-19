@@ -6,6 +6,61 @@
 
 #if defined ( __linux__ )
 
+bool os::x11_fixes_start ( x11_link& link ) {
+
+	stock::list < uint8_t > reply;
+	int32_t size = stock::length ( X11_FIXES_NAME );
+
+	if ( link.fixes_probed )
+		return link.fixes_major != 0;
+
+	link.fixes_probed = true;
+
+	uint32_t sequence = x11_begin ( link, X11_QUERY_EXTENSION, 0, 2 + ( size + 3 ) / 4 );
+
+	x11_put16 ( link.out, static_cast < uint32_t > ( size ) );
+	x11_put16 ( link.out, 0 );
+	x11_put_bytes ( link.out, X11_FIXES_NAME, size );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 || reply [ 8 ] == 0 )
+		return false;
+
+	uint8_t major = reply [ 9 ];
+	uint8_t event = reply [ 10 ];
+
+	sequence = x11_begin ( link, major, X11_FIXES_QUERY_VERSION, 3 );
+	x11_put32 ( link.out, 5 );
+	x11_put32 ( link.out, 0 );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 || x11_read32 ( reply.data ( ) + 8 ) < 1 )
+		return false;
+
+	link.fixes_major = major;
+	link.fixes_event = event;
+
+	return true;
+
+}
+
+void os::x11_fixes_watch ( x11_link& link, uint32_t window, uint32_t selection, bool watching ) {
+
+	if ( window == 0 || selection == 0 || !x11_fixes_start ( link ) )
+		return;
+
+	x11_begin ( link, link.fixes_major, X11_FIXES_SELECT_SELECTION_INPUT, 4 );
+	x11_put32 ( link.out, window );
+	x11_put32 ( link.out, selection );
+	x11_put32 ( link.out, watching ? X11_FIXES_SELECTION_MASK : 0u );
+	x11_selection_owner ( link, selection );
+
+}
+
+bool os::x11_fixes_event ( const x11_link& link, const uint8_t* event ) {
+
+	return link.fixes_major != 0 && link.fixes_event != 0 && ( event [ 0 ] & 0x7Fu ) == link.fixes_event;
+
+}
+
 uint32_t os::x11_selection_owner ( x11_link& link, uint32_t selection ) {
 
 	stock::list < uint8_t > reply;

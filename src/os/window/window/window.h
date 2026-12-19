@@ -71,6 +71,7 @@ namespace os {
 		bool fullscreen = false;
 		bool sizing = false;
 		bool ready = false;
+		bool clipboard_watched = false;
 		int32_t saved_x = 0;
 		int32_t saved_y = 0;
 		int32_t saved_width = 0;

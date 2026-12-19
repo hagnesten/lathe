@@ -154,7 +154,7 @@ void os::event_texts ( const event& of, stock::list < stock::text >& out ) {
 
 const char* os::event_kind_name ( event_kind kind ) {
 
-	const char* names [ static_cast < int32_t > ( event_kind::COUNT ) ] = { "none", "close requested", "resized", "moved", "focus gained", "focus lost", "minimized", "maximized", "restored", "dpi changed", "monitors changed", "monitor changed","key down", "key up", "text", "composition started", "composition updated", "composition committed", "composition ended", "mouse moved", "mouse motion", "mouse down", "mouse up", "mouse wheel", "mouse entered", "mouse left", "files dropped", "appearance changed" };
+	const char* names [ static_cast < int32_t > ( event_kind::COUNT ) ] = { "none", "close requested", "resized", "moved", "focus gained", "focus lost", "minimized", "maximized", "restored", "dpi changed", "monitors changed", "monitor changed","key down", "key up", "text", "composition started", "composition updated", "composition committed", "composition ended", "mouse moved", "mouse motion", "mouse down", "mouse up", "mouse wheel", "mouse entered", "mouse left", "files dropped", "appearance changed", "clipboard changed" };
 
 	if ( kind < event_kind::NONE || kind >= event_kind::COUNT )
 		return "none";

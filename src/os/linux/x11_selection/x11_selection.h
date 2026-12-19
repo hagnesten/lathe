@@ -13,8 +13,18 @@
 #define X11_PASTE_MOST 67108864ll
 #define X11_INCR_CHUNK 65536ll
 #define X11_TRANSFER_SPAN 5000000000ll
+#define X11_FIXES_NAME "XFIXES"
+#define X11_FIXES_QUERY_VERSION 0
+#define X11_FIXES_SELECT_SELECTION_INPUT 2
+#define X11_FIXES_SELECTION_MASK 7u
 
 namespace os {
+
+	bool x11_fixes_start ( x11_link& link );
+
+	void x11_fixes_watch ( x11_link& link, uint32_t window, uint32_t selection, bool watching );
+
+	bool x11_fixes_event ( const x11_link& link, const uint8_t* event );
 
 	uint32_t x11_selection_owner ( x11_link& link, uint32_t selection );
 

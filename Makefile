@@ -315,12 +315,14 @@ SOURCES = \
 	src/os/window/compose/compose.cpp \
 	src/os/window/compose_file/compose_file.cpp \
 	src/os/window/cursors/cursors.cpp \
+	src/os/window/desk_peer/desk_peer.cpp \
 	src/os/window/dialogs/dialogs.cpp \
 	src/os/window/drop_paths/drop_paths.cpp \
 	src/os/window/keymaps/keymaps.cpp \
 	src/os/window/keys/keys.cpp \
 	src/os/window/keysyms/keysyms.cpp \
 	src/os/window/monitors/monitors.cpp \
+	src/os/window/private_desk/private_desk.cpp \
 	src/os/window/window/window.cpp \
 	src/os/window/window_events/window_events.cpp \
 	src/os/window/window_feed/window_feed.cpp \
@@ -565,6 +567,7 @@ SOURCES = \
 	src/tests/scene_tests/scene_tests.cpp \
 	src/tests/scenes_tests/scenes_tests.cpp \
 	src/tests/schedule_tests/schedule_tests.cpp \
+	src/tests/second_program/second_program.cpp \
 	src/tests/shade_checker_tests/shade_checker_tests.cpp \
 	src/tests/shade_gpu_tests/shade_gpu_tests.cpp \
 	src/tests/shade_parser_tests/shade_parser_tests.cpp \
@@ -1003,12 +1006,14 @@ HEADERS = \
 	src/os/window/compose/compose.h \
 	src/os/window/compose_file/compose_file.h \
 	src/os/window/cursors/cursors.h \
+	src/os/window/desk_peer/desk_peer.h \
 	src/os/window/dialogs/dialogs.h \
 	src/os/window/drop_paths/drop_paths.h \
 	src/os/window/keymaps/keymaps.h \
 	src/os/window/keys/keys.h \
 	src/os/window/keysyms/keysyms.h \
 	src/os/window/monitors/monitors.h \
+	src/os/window/private_desk/private_desk.h \
 	src/os/window/window/window.h \
 	src/os/window/window_events/window_events.h \
 	src/os/window/window_feed/window_feed.h \
@@ -1266,6 +1271,7 @@ HEADERS = \
 	src/tests/scene_tests/scene_tests.h \
 	src/tests/scenes_tests/scenes_tests.h \
 	src/tests/schedule_tests/schedule_tests.h \
+	src/tests/second_program/second_program.h \
 	src/tests/shade_checker_tests/shade_checker_tests.h \
 	src/tests/shade_gpu_tests/shade_gpu_tests.h \
 	src/tests/shade_parser_tests/shade_parser_tests.h \

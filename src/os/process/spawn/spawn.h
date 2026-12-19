@@ -29,6 +29,7 @@ namespace os {
 		spawn_environment environment_mode = spawn_environment::INHERIT;
 		stock::list < stock::text > environment;
 		stock::text input;
+		stock::text desktop;
 
 	};
 

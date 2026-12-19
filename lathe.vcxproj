@@ -282,12 +282,14 @@
     <ClCompile Include="src\os\window\compose\compose.cpp" />
     <ClCompile Include="src\os\window\compose_file\compose_file.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
+    <ClCompile Include="src\os\window\desk_peer\desk_peer.cpp" />
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp" />
     <ClCompile Include="src\os\window\drop_paths\drop_paths.cpp" />
     <ClCompile Include="src\os\window\keymaps\keymaps.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
+    <ClCompile Include="src\os\window\private_desk\private_desk.cpp" />
     <ClCompile Include="src\os\window\window\window.cpp" />
     <ClCompile Include="src\os\window\window_events\window_events.cpp" />
     <ClCompile Include="src\os\window\window_feed\window_feed.cpp" />
@@ -533,6 +535,7 @@
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
     <ClCompile Include="src\tests\scenes_tests\scenes_tests.cpp" />
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp" />
+    <ClCompile Include="src\tests\second_program\second_program.cpp" />
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp" />
     <ClCompile Include="src\tests\shade_gpu_tests\shade_gpu_tests.cpp" />
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
@@ -941,12 +944,14 @@
     <ClInclude Include="src\os\window\compose\compose.h" />
     <ClInclude Include="src\os\window\compose_file\compose_file.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
+    <ClInclude Include="src\os\window\desk_peer\desk_peer.h" />
     <ClInclude Include="src\os\window\dialogs\dialogs.h" />
     <ClInclude Include="src\os\window\drop_paths\drop_paths.h" />
     <ClInclude Include="src\os\window\keymaps\keymaps.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\keysyms\keysyms.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />
+    <ClInclude Include="src\os\window\private_desk\private_desk.h" />
     <ClInclude Include="src\os\window\window\window.h" />
     <ClInclude Include="src\os\window\window_events\window_events.h" />
     <ClInclude Include="src\os\window\window_feed\window_feed.h" />
@@ -954,6 +959,7 @@
     <ClInclude Include="src\os\window\window_null\window_null.h" />
     <ClInclude Include="src\os\window\window_peer\window_peer.h" />
     <ClInclude Include="src\os\window\window_xim_peer\window_xim_peer.h" />
+    <ClInclude Include="src\os\windows\clipboard\clipboard.h" />
     <ClInclude Include="src\os\windows\desktop\desktop.h" />
     <ClInclude Include="src\os\windows\dialogs\dialogs.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
@@ -964,6 +970,7 @@
     <ClInclude Include="src\os\windows\runnable\runnable.h" />
     <ClInclude Include="src\os\windows\sound\sound.h" />
     <ClInclude Include="src\os\windows\spawn\spawn.h" />
+    <ClInclude Include="src\os\windows\station\station.h" />
     <ClInclude Include="src\os\windows\threads\threads.h" />
     <ClInclude Include="src\os\windows\window\window.h" />
     <ClInclude Include="src\physics\collision\casting\casting.h" />
@@ -1216,6 +1223,7 @@
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />
     <ClInclude Include="src\tests\scenes_tests\scenes_tests.h" />
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h" />
+    <ClInclude Include="src\tests\second_program\second_program.h" />
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h" />
     <ClInclude Include="src\tests\shade_gpu_tests\shade_gpu_tests.h" />
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />

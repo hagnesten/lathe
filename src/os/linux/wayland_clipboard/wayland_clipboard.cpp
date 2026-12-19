@@ -2,6 +2,7 @@
 #include "os/linux/wayland_drop/wayland_drop.h"
 #include "os/linux/window/window.h"
 #include "os/window/drop_paths/drop_paths.h"
+#include "os/window/clipboard/clipboard.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/memory/bytes/bytes.h"
@@ -68,6 +69,7 @@ void os::wayland_device_event ( wayland_link& link, uint32_t opcode, const uint8
 	uint32_t before = link.selection;
 
 	link.selection = offer;
+	clipboard_changed_all ( );
 
 	if ( before != 0 && before != offer ) {
 

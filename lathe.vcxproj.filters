@@ -955,6 +955,9 @@
     <Filter Include="src\os\window\cursors">
       <UniqueIdentifier>{E27A9C98-FDA1-A5F0-888F-323ED90587E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\desk_peer">
+      <UniqueIdentifier>{FA7B657C-8A98-1143-3EF2-7C72AF4BF147}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\dialogs">
       <UniqueIdentifier>{522AD6FB-133B-9FDD-B181-4DACCE1BF976}</UniqueIdentifier>
     </Filter>
@@ -972,6 +975,9 @@
     </Filter>
     <Filter Include="src\os\window\monitors">
       <UniqueIdentifier>{4DE4D38E-0329-C407-D516-AA4E344A6FDB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\window\private_desk">
+      <UniqueIdentifier>{02599336-493E-2D89-BE98-3D2B08B0BF82}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\window\window">
       <UniqueIdentifier>{35489392-8405-AC47-5C35-CD87F4736115}</UniqueIdentifier>
@@ -996,6 +1002,9 @@
     </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\clipboard">
+      <UniqueIdentifier>{3A5C4839-A696-5CD9-48C2-E1560FDE31C0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\desktop">
       <UniqueIdentifier>{21AC9FB9-8553-BF39-5FA5-C509E4E1D695}</UniqueIdentifier>
@@ -1026,6 +1035,9 @@
     </Filter>
     <Filter Include="src\os\windows\spawn">
       <UniqueIdentifier>{0F426044-B18A-B718-30E0-199AC5D10243}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\windows\station">
+      <UniqueIdentifier>{3F4EC6F5-93B3-F70F-80E3-3651AD6BBB15}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\windows\threads">
       <UniqueIdentifier>{6D5E9234-FD1A-DA09-802E-514C1BE3520B}</UniqueIdentifier>
@@ -1866,6 +1878,9 @@
     </Filter>
     <Filter Include="src\tests\schedule_tests">
       <UniqueIdentifier>{2E97B2F8-66C6-6FA8-120C-3A96A1169363}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\second_program">
+      <UniqueIdentifier>{DA06BC19-8A22-C6D0-209D-9E9DC60A0EDB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\shade_checker_tests">
       <UniqueIdentifier>{8A25CE20-FF39-B0B9-3BEB-1A3FD6FB0511}</UniqueIdentifier>
@@ -3078,6 +3093,9 @@
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
       <Filter>src\os\window\cursors</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\desk_peer\desk_peer.cpp">
+      <Filter>src\os\window\desk_peer</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp">
       <Filter>src\os\window\dialogs</Filter>
     </ClCompile>
@@ -3095,6 +3113,9 @@
     </ClCompile>
     <ClCompile Include="src\os\window\monitors\monitors.cpp">
       <Filter>src\os\window\monitors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\window\private_desk\private_desk.cpp">
+      <Filter>src\os\window\private_desk</Filter>
     </ClCompile>
     <ClCompile Include="src\os\window\window\window.cpp">
       <Filter>src\os\window\window</Filter>
@@ -3830,6 +3851,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\schedule_tests\schedule_tests.cpp">
       <Filter>src\tests\schedule_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\second_program\second_program.cpp">
+      <Filter>src\tests\second_program</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shade_checker_tests\shade_checker_tests.cpp">
       <Filter>src\tests\shade_checker_tests</Filter>
@@ -5051,6 +5075,9 @@
     <ClInclude Include="src\os\window\cursors\cursors.h">
       <Filter>src\os\window\cursors</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\desk_peer\desk_peer.h">
+      <Filter>src\os\window\desk_peer</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\dialogs\dialogs.h">
       <Filter>src\os\window\dialogs</Filter>
     </ClInclude>
@@ -5068,6 +5095,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\monitors\monitors.h">
       <Filter>src\os\window\monitors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\private_desk\private_desk.h">
+      <Filter>src\os\window\private_desk</Filter>
     </ClInclude>
     <ClInclude Include="src\os\window\window\window.h">
       <Filter>src\os\window\window</Filter>
@@ -5089,6 +5119,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\window_xim_peer\window_xim_peer.h">
       <Filter>src\os\window\window_xim_peer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\clipboard\clipboard.h">
+      <Filter>src\os\windows\clipboard</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\desktop\desktop.h">
       <Filter>src\os\windows\desktop</Filter>
@@ -5119,6 +5152,9 @@
     </ClInclude>
     <ClInclude Include="src\os\windows\spawn\spawn.h">
       <Filter>src\os\windows\spawn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\windows\station\station.h">
+      <Filter>src\os\windows\station</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\threads\threads.h">
       <Filter>src\os\windows\threads</Filter>
@@ -5875,6 +5911,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\schedule_tests\schedule_tests.h">
       <Filter>src\tests\schedule_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\second_program\second_program.h">
+      <Filter>src\tests\second_program</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shade_checker_tests\shade_checker_tests.h">
       <Filter>src\tests\shade_checker_tests</Filter>

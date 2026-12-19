@@ -464,6 +464,7 @@ bool os::process::start ( const spawn_settings& settings, spawn_hub* hub ) {
 	stock::list < wchar_t > wide_line;
 	stock::list < wchar_t > wide_program;
 	stock::list < wchar_t > wide_folder;
+	stock::list < wchar_t > wide_desktop;
 	stock::list < wchar_t > block;
 
 	fine = fine && spawn_command_line ( settings.program, settings.arguments, line );
@@ -474,6 +475,7 @@ bool os::process::start ( const spawn_settings& settings, spawn_hub* hub ) {
 		stock::widen ( line.data ( ), line.count ( ), wide_line );
 		stock::widen ( settings.program.get ( ), settings.program.size ( ), wide_program );
 		stock::widen ( settings.folder.get ( ), settings.folder.size ( ), wide_folder );
+		stock::widen ( settings.desktop.get ( ), settings.desktop.size ( ), wide_desktop );
 		spawn_backslashes ( wide_program );
 		spawn_backslashes ( wide_folder );
 		fine = wide_line.count ( ) < 32767;
@@ -504,6 +506,7 @@ bool os::process::start ( const spawn_settings& settings, spawn_hub* hub ) {
 			startup.output = ends [ 1 ];
 			startup.error = ends [ 2 ];
 			startup.attributes = attributes;
+			startup.desktop = settings.desktop.empty ( ) ? nullptr : wide_desktop.data ( );
 
 			uint32_t flags = WIN32_CREATE_SUSPENDED | WIN32_CREATE_NO_WINDOW | WIN32_CREATE_UNICODE_ENVIRONMENT | WIN32_EXTENDED_STARTUP_INFO;
 

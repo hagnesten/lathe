@@ -205,6 +205,9 @@ namespace os {
 		uint8_t randr_event = 0;
 		uint32_t randr_minor = 0;
 		bool randr_probed = false;
+		uint8_t fixes_major = 0;
+		uint8_t fixes_event = 0;
+		bool fixes_probed = false;
 		uint32_t net_workarea = 0;
 		uint32_t net_desktop = 0;
 		uint32_t xdnd_aware = 0;
