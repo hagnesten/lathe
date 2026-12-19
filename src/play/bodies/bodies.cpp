@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
+#include "play/flattening/handover/handover.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -29,7 +30,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 9 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d };
+		const int32_t reads [ 12 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d };
 		const int32_t writes [ 9 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d };
 
 		for ( int32_t type : reads )
@@ -283,6 +284,17 @@ void play::bodies_define ( const world::world& in, world::entity one, int32_t bo
 	if ( rigid [ tail + 6 ] != 0 )
 		out.locks |= BODIES_TURN_X | BODIES_TURN_Y | BODIES_TURN_Z;
 
+	stock::vector3 normal;
+	bool spin = true;
+
+	if ( flat || !handover_plane ( in, one, normal, spin ) )
+		return;
+
+	out.plane = normal;
+
+	if ( !spin )
+		out.locks |= BODIES_TURN_X | BODIES_TURN_Y | BODIES_TURN_Z;
+
 }
 
 void play::bodies_step ( world::world& in, float step, bool flat ) {
@@ -333,6 +345,7 @@ bool play::bodies_build ( world::world& in, bool flat, physics::space& space, st
 	if ( flat )
 		flatten_leave_out ( in, owners );
 
+	handover_leave_out ( in, owners, flat );
 	bodies_settings ( in, flat, settings );
 	physics::space_start ( space, settings );
 
@@ -590,6 +603,24 @@ void play::bodies_write_back ( world::world& in, world::entity one, const physic
 	world::entity above = world::hierarchy_parent ( in, one );
 	stock::vector3d position = stock::precise ( moved.place.position );
 	stock::quaternion rotation = moved.place.rotation;
+	stock::vector3 normal;
+	bool spin = true;
+
+	if ( !flat && handover_plane ( in, one, normal, spin ) ) {
+
+		stock::vector3d before = drawing_place ( in, one ).position;
+		const uint8_t* held = above.valid ( ) ? nullptr : world::world_read ( in, one, in.types.position );
+
+		if ( held )
+			stock::bytes_copy ( &before, held, 24 );
+
+		double shift = ( before.x - position.x ) * normal.x + ( before.y - position.y ) * normal.y + ( before.z - position.z ) * normal.z;
+
+		position.x += normal.x * shift;
+		position.y += normal.y * shift;
+		position.z += normal.z * shift;
+
+	}
 
 	if ( above.valid ( ) ) {
 

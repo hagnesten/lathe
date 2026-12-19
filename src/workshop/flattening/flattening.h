@@ -15,4 +15,8 @@ namespace workshop {
 
 	bool flattening_turn_stopped ( action_context& at, world::entity level, int32_t steps, action_result& out );
 
+	bool flattening_hold ( action_context& at, const action_values& given, action_result& out );
+
+	bool flattening_leave ( action_context& at, const action_values& given, action_result& out );
+
 }

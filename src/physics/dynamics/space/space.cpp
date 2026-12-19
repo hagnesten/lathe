@@ -65,6 +65,7 @@ int32_t physics::space_add_body ( space& into, const body_definition& made ) {
 	one.sleep_time = made.sleep_time;
 	one.has_shape = made.has_shape;
 	one.locks = made.locks;
+	one.plane = made.plane;
 	one.collider = made.collider;
 	one.linear_damping = made.linear_damping;
 	one.angular_damping = made.angular_damping;
@@ -203,7 +204,7 @@ void physics::space_impulse ( space& in, int32_t index, stock::vector3 impulse, 
 
 	motion state = bodies_motion ( *one );
 
-	one->velocity = one->velocity + state.inverse_mass * impulse;
+	one->velocity = one->velocity + bodies_held ( state, state.inverse_mass * impulse );
 	one->angular_velocity = one->angular_velocity + state.inverse_inertia * stock::cross ( point - one->center, impulse );
 	space_wake ( in, index );
 
@@ -854,7 +855,7 @@ void physics::space_integrate ( space& in, float step ) {
 		float angular_keep = 1.0f / ( 1.0f + step * owner.angular_damping );
 		stock::vector3 pull = owner.force + gravity * ( owner.mass * owner.gravity_scale );
 
-		one.velocity = one.velocity * linear_keep + one.inverse_mass * pull * step;
+		one.velocity = one.velocity * linear_keep + bodies_held ( one, one.inverse_mass * pull * step );
 		one.angular_velocity = one.angular_velocity * angular_keep + one.inverse_inertia * owner.torque * step;
 
 		float speed = stock::length ( one.velocity );

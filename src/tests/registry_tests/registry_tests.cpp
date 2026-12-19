@@ -124,7 +124,7 @@ void tests::registry_describes_tools_for_mcp ( check& report ) {
 
 	}
 
-	report.expect ( parsed && count == registry.actions.count ( ) && count == 166, "every action is a tool in one JSON list" );
+	report.expect ( parsed && count == registry.actions.count ( ) && count == 168, "every action is a tool in one JSON list" );
 
 	if ( !report.expect ( field_set >= 0, "field_set is the tool lathe_field_set" ) )
 		return;

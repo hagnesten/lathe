@@ -1,4 +1,5 @@
 #include "play/flattening/flatten/flatten.h"
+#include "play/flattening/handover/handover.h"
 #include "play/bodies/bodies.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
@@ -268,7 +269,7 @@ void play::flatten_bodies ( const world::world& in, stock::list < world::entity 
 
 		while ( world::query_next ( const_cast < world::world& > ( in ), all, walk, chunk ) )
 			for ( int32_t r = 0; r < chunk.count; r++ )
-				if ( flatten_lives_flat ( in, chunk.ids [ r ] ) )
+				if ( flatten_lives_flat ( in, chunk.ids [ r ] ) && !handover_free ( in, chunk.ids [ r ] ) )
 					found.push ( chunk.ids [ r ] );
 
 	}

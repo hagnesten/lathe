@@ -677,6 +677,28 @@ namespace lathe {
 
 	};
 
+	struct plane_3d {
+
+		vector3 across = { 1.0f, 0.0f, 0.0f };
+		vector3 up = { 0.0f, 1.0f, 0.0f };
+		bool spin = true;
+
+	};
+
+	struct handover_2d {
+
+		float leave = 0.0f;
+		float reach = 0.1f;
+		bool back = true;
+		bool free = false;
+		bool away = false;
+		bool flattened = false;
+		float side = 0.0f;
+		vector3 normal = { 0.0f, 0.0f, 1.0f };
+		double depth = 0.0;
+
+	};
+
 	enum nav_mesh_3d_from : uint32_t {
 
 		NAV_MESH_3D_SCENE = 0,

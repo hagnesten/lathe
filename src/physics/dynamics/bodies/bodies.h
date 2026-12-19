@@ -45,6 +45,7 @@ namespace physics {
 		bool has_shape = true;
 		shape collider;
 		uint64_t key = 0;
+		stock::vector3 plane;
 
 	};
 
@@ -76,6 +77,7 @@ namespace physics {
 		int32_t proxy = TREE_NONE;
 		bounds box;
 		int32_t motion = BODIES_FIXED;
+		stock::vector3 plane;
 
 	};
 
@@ -88,6 +90,7 @@ namespace physics {
 		stock::vector3 inverse_mass;
 		stock::matrix3 inverse_inertia;
 		int32_t body = -1;
+		stock::vector3 plane;
 
 	};
 
@@ -104,6 +107,10 @@ namespace physics {
 	stock::vector3 bodies_angular_free ( uint32_t locks );
 
 	stock::vector3 bodies_point_velocity ( const motion& one, stock::vector3 offset );
+
+	stock::vector3 bodies_held ( const motion& one, stock::vector3 change );
+
+	stock::matrix3 bodies_outer ( stock::vector3 axis );
 
 	void bodies_apply ( motion& a, motion& b, stock::vector3 offset_a, stock::vector3 offset_b, stock::vector3 linear, stock::vector3 angular );
 

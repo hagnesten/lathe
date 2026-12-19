@@ -98,6 +98,38 @@ physics::motion physics::bodies_motion ( const body& one ) {
 
 	}
 
+	if ( stock::length_squared ( one.plane ) > 0.0f ) {
+
+		stock::matrix3 spin = bodies_outer ( one.plane );
+
+		made.plane = one.plane;
+		made.velocity = made.velocity - one.plane * stock::dot ( one.plane, made.velocity );
+		made.angular_velocity = one.plane * stock::dot ( one.plane, made.angular_velocity );
+		made.inverse_inertia = spin * made.inverse_inertia * spin;
+
+	}
+
+	return made;
+
+}
+
+stock::vector3 physics::bodies_held ( const motion& one, stock::vector3 change ) {
+
+	if ( !( stock::length_squared ( one.plane ) > 0.0f ) )
+		return change;
+
+	return change - one.plane * stock::dot ( one.plane, change );
+
+}
+
+stock::matrix3 physics::bodies_outer ( stock::vector3 axis ) {
+
+	stock::matrix3 made;
+
+	made.columns [ 0 ] = axis * axis.x;
+	made.columns [ 1 ] = axis * axis.y;
+	made.columns [ 2 ] = axis * axis.z;
+
 	return made;
 
 }
@@ -110,9 +142,9 @@ stock::vector3 physics::bodies_point_velocity ( const motion& one, stock::vector
 
 void physics::bodies_apply ( motion& a, motion& b, stock::vector3 offset_a, stock::vector3 offset_b, stock::vector3 linear, stock::vector3 angular ) {
 
-	a.velocity = a.velocity - a.inverse_mass * linear;
+	a.velocity = a.velocity - bodies_held ( a, a.inverse_mass * linear );
 	a.angular_velocity = a.angular_velocity - a.inverse_inertia * ( stock::cross ( offset_a, linear ) + angular );
-	b.velocity = b.velocity + b.inverse_mass * linear;
+	b.velocity = b.velocity + bodies_held ( b, b.inverse_mass * linear );
 	b.angular_velocity = b.angular_velocity + b.inverse_inertia * ( stock::cross ( offset_b, linear ) + angular );
 
 }

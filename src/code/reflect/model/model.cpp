@@ -467,7 +467,7 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				} else if ( kind.name == "lathe::rays" ) {
 
-					const char* touched [ 16 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings", "lathe::flatten_3d", "lathe::mesh_3d" };
+					const char* touched [ 18 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings", "lathe::flatten_3d", "lathe::mesh_3d", "lathe::plane_3d", "lathe::handover_2d" };
 
 					given.kind = parameter_kind::RAYS;
 
@@ -893,27 +893,37 @@ void code::model_builtins_skeletal ( model& into ) {
 
 void code::model_builtins_mixing ( model& into ) {
 
-	const char* members [ 14 ] = { "turn", "step", "layers", "meshes", "height", "ease", "follow", "distance", "request", "turning", "from", "right", "toward", "contacts" };
-	const char* shape = "ffubffefiffvvx";
-	model_type made;
+	const char* names [ 3 ] = { "flatten_3d", "plane_3d", "handover_2d" };
+	const char* members [ 3 ] [ 14 ] = {
+		{ "turn", "step", "layers", "meshes", "height", "ease", "follow", "distance", "request", "turning", "from", "right", "toward", "contacts" },
+		{ "across", "up", "spin", "", "", "", "", "", "", "", "", "", "", "" },
+		{ "leave", "reach", "back", "free", "away", "flattened", "side", "normal", "depth", "", "", "", "", "" }
+	};
+	const char* shapes [ 3 ] = { "ffubffefiffvvx", "vvb", "ffbbbbfvd" };
 
-	made.name = stock::text ( "lathe::flatten_3d" );
-	made.register_name = stock::text ( "flatten_3d" );
-	made.builtin = true;
+	for ( int32_t t = 0; t < 3; t++ ) {
 
-	for ( int32_t f = 0; f < 14; f++ ) {
+		model_type made;
 
-		model_field field;
-		char letter = shape [ f ];
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
+		made.register_name = stock::text ( names [ t ] );
+		made.builtin = true;
 
-		field.name = stock::text ( members [ f ] );
-		field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : letter == 'x' ? model_kind::BUFFER : model_kind::RECORD;
-		field.record = letter == 'v' ? 1 : MODEL_NONE;
-		made.fields.push ( stock::move ( field ) );
+		for ( int32_t f = 0; f < 14 && members [ t ] [ f ] [ 0 ]; f++ ) {
+
+			model_field field;
+			char letter = shapes [ t ] [ f ];
+
+			field.name = stock::text ( members [ t ] [ f ] );
+			field.kind = letter == 'f' ? model_kind::FLOAT32 : letter == 'd' ? model_kind::FLOAT64 : letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'b' ? model_kind::BOOLEAN : letter == 'e' ? model_kind::ENTITY : letter == 'x' ? model_kind::BUFFER : model_kind::RECORD;
+			field.record = letter == 'v' ? 1 : MODEL_NONE;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
 
 	}
-
-	into.types.push ( stock::move ( made ) );
 
 }
 

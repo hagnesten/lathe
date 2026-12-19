@@ -389,6 +389,7 @@ SOURCES = \
 	src/play/characters/characters.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/flattening/flatten/flatten.cpp \
+	src/play/flattening/handover/handover.cpp \
 	src/play/flattening/silhouettes/silhouettes.cpp \
 	src/play/hearing/hearing.cpp \
 	src/play/hitting/hitting.cpp \
@@ -613,6 +614,7 @@ SOURCES = \
 	src/tests/picking_tests/picking_tests.cpp \
 	src/tests/picture_tests/picture_tests.cpp \
 	src/tests/placing_tests/placing_tests.cpp \
+	src/tests/plane_tests/plane_tests.cpp \
 	src/tests/playing_tests/playing_tests.cpp \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
@@ -1178,6 +1180,7 @@ HEADERS = \
 	src/play/characters/characters.h \
 	src/play/drawing/drawing.h \
 	src/play/flattening/flatten/flatten.h \
+	src/play/flattening/handover/handover.h \
 	src/play/flattening/silhouettes/silhouettes.h \
 	src/play/hearing/hearing.h \
 	src/play/hitting/hitting.h \
@@ -1415,6 +1418,7 @@ HEADERS = \
 	src/tests/picking_tests/picking_tests.h \
 	src/tests/picture_tests/picture_tests.h \
 	src/tests/placing_tests/placing_tests.h \
+	src/tests/plane_tests/plane_tests.h \
 	src/tests/playing_tests/playing_tests.h \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \

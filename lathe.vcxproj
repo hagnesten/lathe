@@ -357,6 +357,7 @@
     <ClCompile Include="src\play\characters\characters.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp" />
+    <ClCompile Include="src\play\flattening\handover\handover.cpp" />
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp" />
     <ClCompile Include="src\play\hearing\hearing.cpp" />
     <ClCompile Include="src\play\hitting\hitting.cpp" />
@@ -581,6 +582,7 @@
     <ClCompile Include="src\tests\picking_tests\picking_tests.cpp" />
     <ClCompile Include="src\tests\picture_tests\picture_tests.cpp" />
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp" />
+    <ClCompile Include="src\tests\plane_tests\plane_tests.cpp" />
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp" />
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
@@ -1132,6 +1134,7 @@
     <ClInclude Include="src\play\characters\characters.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\flattening\flatten\flatten.h" />
+    <ClInclude Include="src\play\flattening\handover\handover.h" />
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h" />
     <ClInclude Include="src\play\hearing\hearing.h" />
     <ClInclude Include="src\play\hitting\hitting.h" />
@@ -1369,6 +1372,7 @@
     <ClInclude Include="src\tests\picking_tests\picking_tests.h" />
     <ClInclude Include="src\tests\picture_tests\picture_tests.h" />
     <ClInclude Include="src\tests\placing_tests\placing_tests.h" />
+    <ClInclude Include="src\tests\plane_tests\plane_tests.h" />
     <ClInclude Include="src\tests\playing_tests\playing_tests.h" />
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />

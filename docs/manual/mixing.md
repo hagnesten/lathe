@@ -1,6 +1,6 @@
 # Mixing 2D and 3D
 
-Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game.
+Every Lathe scene is a 3D space, and 2D content lives in it on planes ([play.md](play.md)). This page covers the features that cross between the two: playing a 3D scene as a 2D game, holding 3D bodies to a plane, and 2D bodies that leave their plane for 3D and come back.
 
 ## Flatten
 
@@ -108,3 +108,56 @@ Select the entity with the `flatten_3d` and the scene view draws the flattened c
 ### Cost
 
 The shapes are made again on every tick from the components, like all physics, so a solid added, moved or removed by game code counts on the next tick. A level of 500 blocks at scattered depths with 10 bodies in the view takes about 1.2 ms a tick on one core of a Ryzen 7 5800X in a release build, turns included (`flatten_large_level_steps_within_budget` holds the median tick under 8 ms).
+
+## Plane physics
+
+![The scene view during play: a blue crate thrown out of the flattened view flies back to a wall, bounces and returns to its plane, while an orange ball held to a turned plane rolls along it](../media/clip-handover.png)
+
+Two components let bodies move between 2D and 3D on the one solver.
+
+### Holding a 3D body to a plane
+
+A `plane_3d` on an entity with a `rigid_body_3d` keeps it on a plane: it moves only across the plane, never along its normal, and with `spin` on it turns only about that normal, like a 2D body; with `spin` off it never turns.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `across` | +X | The plane's first axis |
+| `up` | +Y | The plane's second axis; the normal is `across` crossed with `up` |
+| `spin` | on | Whether the body may turn about the normal |
+
+The plane runs through wherever the body is, at any angle, so a body pushed partly out of it by a slope or another body stays at its depth, and collisions, pushes and gravity act only across it. The solver takes the motion along the normal out of every change it makes to the body (impulses, gravity, contacts), and the body's place along the normal is kept exactly from tick to tick. The test `plane_holds_a_body_on_a_turned_plane` pushes a ball partly out of a plane turned 30 degrees and finds it at the same depth to a billionth of a meter two seconds later.
+
+Entity, Hold to a plane (`plane_hold id=@... facing=z`) gives the body a `plane_3d` facing a world axis (`x`, `y` or `z`), or the flattened view (`view`), as one step.
+
+### 2D bodies that leave their plane
+
+A `handover_2d` on a 2D body lets it leave its plane as a 3D body and come back. Its plane is the 2D world's z = 0, or, in a flattened view, the view's plane at the body's depth.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `leave` | 0 | A speed out of the plane, in meters a second. Set it to send the body out on the next tick; above 0 is toward the camera, or +z |
+| `reach` | 0.1 | How near the plane counts as back on it |
+| `back` | on | Whether it comes back when it returns to the plane |
+| `free` | off | Whether it is a 3D body now; written by the engine |
+| `away`, `flattened`, `side`, `normal`, `depth` | | Where its plane is and where it is from it; written by the engine |
+
+On the tick it leaves, the engine system `lathe_handover`, which runs before `lathe_physics`, gives it a `rigid_body_3d` with the 2D body's kind, mass, damping and gravity scale, moving with the same speed across and up the plane plus `leave` along the normal and spinning at the same rate about the normal, and a `collider_3d` of its shape if it has none: a box as deep as it is wide, a ball for a circle, a capsule for a capsule. A body in the z = 0 world swaps its `position_2d` and `rotation_2d` for a `position` and `rotation`; a body in a flattened view keeps its place. From then on it is a 3D body among the others, and the 2D worlds leave it alone.
+
+Once it has been farther than `reach` from its plane, it comes back as soon as it crosses the plane or is within `reach` of it: it is set on the plane, its speed across and up the plane and its spin about the normal become its 2D speed and spin, and anything along the normal is dropped. Its turn in the plane comes from where its up side points. The test `plane_handover_keeps_speed_and_spin_out_and_back` checks both handovers bit for bit.
+
+While playing, Play, Leave the plane (`handover_leave id=@... speed=4`) sends a body out, as game code does by setting `leave`.
+
+```cpp
+[[lathe::system ( tick )]]
+void knock ( lathe::query < lathe::handover_2d&, const crate& > crates, const lathe::input& keys );
+
+void game::knock ( lathe::query < lathe::handover_2d&, const crate& > crates, const lathe::input& keys ) {
+
+	for ( auto [ handing, which ] : crates )
+		if ( ( keys.pressed & 8u ) && !handing.free )
+			handing.leave = -6.0f;
+
+}
+```
+
+`<samples>/room/plane.scene` is the scene in the clip, recorded with `lathe --editor --scene <samples>/room/plane.scene --view scene --record docs/media/clip-handover.png --record-ticks 210 --record-every 3 --size 1600x900`. The crate comes back at the ground's depth, not the depth it left at: once it is back in the flattened view it stands on the ground, and the [depth rule](#depth) puts it there.

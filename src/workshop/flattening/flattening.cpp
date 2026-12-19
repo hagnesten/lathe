@@ -1,6 +1,7 @@
 #include "workshop/flattening/flattening.h"
 #include "workshop/playing/playing.h"
 #include "play/flattening/flatten/flatten.h"
+#include "play/flattening/handover/handover.h"
 #include "world/lines/lines.h"
 #include "world/scenes/scenes.h"
 #include "world/links/transforms/transforms.h"
@@ -27,6 +28,138 @@ void workshop::flattening_register ( action_registry& registry ) {
 	made.journaled = true;
 	made.run = flattening_turn;
 	actions_register ( registry, made, why );
+
+	action_argument facing = actions_argument ( "facing", argument_kind::CHOICE, "The plane's normal: x, y or z for a world axis, view for the flattened view's normal", false, "z" );
+	const char* ways [ 4 ] = { "x", "y", "z", "view" };
+
+	for ( const char* one : ways )
+		facing.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The 3D body to hold to a plane, as @id", true, nullptr ) );
+	made.arguments.push ( facing );
+	made.name = stock::text ( "plane_hold" );
+	made.title = stock::text ( "Hold to a plane" );
+	made.description = stock::text ( "Gives a 3D body a plane_3d, so it moves only across a plane and turns only about the plane's normal: a world axis's plane through where it stands, or the flattened view's. It is one step." );
+	made.menu = stock::text ( "Entity/Hold to a plane" );
+	made.keywords = stock::text ( "plane lock axis constrain 2d 3d physics body flat side" );
+	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
+	made.run = flattening_hold;
+	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The 2D body that leaves its plane, as @id", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "Its speed out of the plane in meters a second; above 0 toward the camera or +z, below 0 away", false, "4" ) );
+	made.name = stock::text ( "handover_leave" );
+	made.title = stock::text ( "Leave the plane" );
+	made.description = stock::text ( "While playing, sends a 2D body out of its plane: on the next tick it becomes a 3D body with the same speed across the plane, this speed out of it and the same spin, and comes back to 2D when it crosses the plane again." );
+	made.menu = stock::text ( "Play/Leave the plane" );
+	made.keywords = stock::text ( "handover throw knock out 2d 3d plane leave flatten" );
+	made.needs = ACTION_NEEDS_PLAYING;
+	made.journaled = false;
+	made.run = flattening_leave;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::flattening_hold ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const world::world& in = *at.doc->in;
+	stock::text facing ( given.get ( "facing" ) ? given.get ( "facing" ) : "z" );
+	stock::vector3 across = { 1.0f, 0.0f, 0.0f };
+	stock::vector3 up = { 0.0f, 1.0f, 0.0f };
+
+	if ( !one.valid ( ) || !( in.types.rigid_body_3d >= 0 && world::world_has ( in, one, in.types.rigid_body_3d ) ) ) {
+
+		out.message = stock::text ( "plane_hold needs an entity with a rigid_body_3d" );
+
+		return false;
+
+	}
+
+	if ( facing == "x" ) {
+
+		across = { 0.0f, 0.0f, -1.0f };
+
+	} else if ( facing == "y" ) {
+
+		up = { 0.0f, 0.0f, -1.0f };
+
+	} else if ( facing == "view" ) {
+
+		lathe::flatten_3d settings;
+
+		if ( !play::flatten_read ( in, play::flatten_find ( in ), settings ) ) {
+
+			out.message = stock::text ( "there is no flatten_3d whose view the plane could face" );
+
+			return false;
+
+		}
+
+		play::flat_view view = play::silhouettes_view ( settings.turn );
+
+		across = view.right;
+
+	}
+
+	stock::writer first;
+	stock::writer second;
+
+	first.real ( across.x ).letter ( ' ' ).real ( across.y ).letter ( ' ' ).real ( across.z );
+	second.real ( up.x ).letter ( ' ' ).real ( up.y ).letter ( ' ' ).real ( up.z );
+
+	if ( !journal_set ( *at.doc, id, "plane_3d.across", first.get ( ) ) || !journal_set ( *at.doc, id, "plane_3d.up", second.get ( ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "held it to the plane facing " ).add ( facing ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::flattening_leave ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world& in = *at.play->in;
+	world::entity one = world::scenes_find ( in, actions_id ( given.get ( "id" ) ) );
+	lathe::handover_2d state;
+	float speed = static_cast < float > ( playing_real ( given.get ( "speed" ) ) );
+
+	if ( !one.valid ( ) || !( in.types.rigid_body_2d >= 0 && world::world_has ( in, one, in.types.rigid_body_2d ) ) ) {
+
+		out.message = stock::text ( "handover_leave needs a 2D body in the play world" );
+
+		return false;
+
+	}
+
+	if ( !world::world_has ( in, one, in.types.handover_2d ) ) {
+
+		uint8_t* cell = world::world_add ( in, one, in.types.handover_2d );
+
+		if ( cell )
+			stock::bytes_copy ( cell, &state, sizeof ( state ) );
+
+	}
+
+	play::handover_read ( in, one, state );
+
+	if ( state.free ) {
+
+		out.message = stock::text ( "it is out of its plane already" );
+
+		return false;
+
+	}
+
+	state.leave = speed;
+	play::handover_write ( in, one, state );
+	out.message = stock::text ( stock::writer ( ).add ( "it leaves its plane on the next tick at " ).real ( speed ).add ( " m/s" ).get ( ) );
+
+	return true;
 
 }
 

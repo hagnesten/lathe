@@ -418,6 +418,40 @@ void world::types_builtin_mixing ( type_registry& registry ) {
 	types_put_float ( flatten.defaults, 68, 1.0f );
 	types_add ( registry, stock::move ( flatten ), registry.flatten_3d, why );
 
+	type_record plane;
+
+	plane.name = stock::text ( "plane_3d" );
+	plane.size = TYPES_PLANE_3D_SIZE;
+	plane.align = 4;
+	plane.fields.push ( field_make ( "across", field_kind::RECORD, 0, 1, registry.vector3 ) );
+	plane.fields.push ( field_make ( "up", field_kind::RECORD, 12, 1, registry.vector3 ) );
+	plane.fields.push ( field_make ( "spin", field_kind::BOOLEAN, 24 ) );
+	plane.defaults.fill ( TYPES_PLANE_3D_SIZE, 0 );
+	types_put_float ( plane.defaults, 0, 1.0f );
+	types_put_float ( plane.defaults, 16, 1.0f );
+	plane.defaults [ 24 ] = 1;
+	types_add ( registry, stock::move ( plane ), registry.plane_3d, why );
+
+	type_record handover;
+
+	handover.name = stock::text ( "handover_2d" );
+	handover.size = TYPES_HANDOVER_2D_SIZE;
+	handover.align = 8;
+	handover.fields.push ( field_make ( "leave", field_kind::FLOAT32, 0 ) );
+	handover.fields.push ( field_make ( "reach", field_kind::FLOAT32, 4 ) );
+	handover.fields.push ( field_make ( "back", field_kind::BOOLEAN, 8 ) );
+	handover.fields.push ( field_make ( "free", field_kind::BOOLEAN, 9 ) );
+	handover.fields.push ( field_make ( "away", field_kind::BOOLEAN, 10 ) );
+	handover.fields.push ( field_make ( "flattened", field_kind::BOOLEAN, 11 ) );
+	handover.fields.push ( field_make ( "side", field_kind::FLOAT32, 12 ) );
+	handover.fields.push ( field_make ( "normal", field_kind::RECORD, 16, 1, registry.vector3 ) );
+	handover.fields.push ( field_make ( "depth", field_kind::FLOAT64, 32 ) );
+	handover.defaults.fill ( TYPES_HANDOVER_2D_SIZE, 0 );
+	types_put_float ( handover.defaults, 4, 0.1f );
+	handover.defaults [ 8 ] = 1;
+	types_put_float ( handover.defaults, 24, 1.0f );
+	types_add ( registry, stock::move ( handover ), registry.handover_2d, why );
+
 }
 
 void world::types_builtin_network ( type_registry& registry ) {

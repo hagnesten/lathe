@@ -24,8 +24,8 @@ void physics::contacts_prepare ( const contact& from, int32_t index, const body&
 
 	for ( int32_t d = 0; d < 3; d++ ) {
 
-		out.push_a [ d ] = first.inverse_mass * out.directions [ d ];
-		out.push_b [ d ] = second.inverse_mass * out.directions [ d ];
+		out.push_a [ d ] = bodies_held ( first, first.inverse_mass * out.directions [ d ] );
+		out.push_b [ d ] = bodies_held ( second, second.inverse_mass * out.directions [ d ] );
 
 	}
 

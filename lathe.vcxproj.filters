@@ -1276,6 +1276,9 @@
     <Filter Include="src\play\flattening\flatten">
       <UniqueIdentifier>{EF392900-9157-A510-4B0A-DF31271F51D7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\flattening\handover">
+      <UniqueIdentifier>{12974121-5DAF-E68A-A4F7-13BF432140EC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\flattening\silhouettes">
       <UniqueIdentifier>{8FF3A743-3B56-D166-8234-43E4BE458F3B}</UniqueIdentifier>
     </Filter>
@@ -2055,6 +2058,9 @@
     </Filter>
     <Filter Include="src\tests\placing_tests">
       <UniqueIdentifier>{911F9AAF-3E5F-3F86-EC18-536F03E5E9DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\plane_tests">
+      <UniqueIdentifier>{A7CBFFA6-A765-FEC6-B2DD-BAB253E9FAD6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\playing_tests">
       <UniqueIdentifier>{C8EC059A-CB71-E237-654B-5695F6FCC0F2}</UniqueIdentifier>
@@ -3645,6 +3651,9 @@
     <ClCompile Include="src\play\flattening\flatten\flatten.cpp">
       <Filter>src\play\flattening\flatten</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\flattening\handover\handover.cpp">
+      <Filter>src\play\flattening\handover</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\flattening\silhouettes\silhouettes.cpp">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClCompile>
@@ -4316,6 +4325,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\placing_tests\placing_tests.cpp">
       <Filter>src\tests\placing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\plane_tests\plane_tests.cpp">
+      <Filter>src\tests\plane_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\playing_tests\playing_tests.cpp">
       <Filter>src\tests\playing_tests</Filter>
@@ -5966,6 +5978,9 @@
     <ClInclude Include="src\play\flattening\flatten\flatten.h">
       <Filter>src\play\flattening\flatten</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\flattening\handover\handover.h">
+      <Filter>src\play\flattening\handover</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\flattening\silhouettes\silhouettes.h">
       <Filter>src\play\flattening\silhouettes</Filter>
     </ClInclude>
@@ -6676,6 +6691,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\placing_tests\placing_tests.h">
       <Filter>src\tests\placing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\plane_tests\plane_tests.h">
+      <Filter>src\tests\plane_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\playing_tests\playing_tests.h">
       <Filter>src\tests\playing_tests</Filter>
