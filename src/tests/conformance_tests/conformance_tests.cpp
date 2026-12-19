@@ -1149,6 +1149,38 @@ void tests::cpp_embed_and_using_enum ( check& report ) {
 
 }
 
+void tests::class_compare_defaulted_and_rewritten ( check& report ) {
+
+	const char* letters =
+		"struct point { int x; int y; bool operator== ( const point& ) const = default; };\n"
+		"struct box { point corner; float size [ 2 ]; bool operator== ( const box& ) const = default; };\n"
+		"struct version { int major; int minor; int operator<=> ( const version& other ) const { return major != other.major ? major - other.major : minor - other.minor; } };\n"
+		"int equal ( int k ) { point a { 1, k }; point b { 1, 2 }; return ( a == b ) * 10 + ( a != b ); }\n"
+		"int boxes ( int k ) { box a { { 1, 2 }, { 1.5f, 2.5f } }; box b = a; b.size [ 1 ] = static_cast < float > ( k ) + 0.5f; return ( a == b ) * 10 + ( a != b ); }\n"
+		"int ordered ( int k ) { version a { 1, k }; version b { 1, 5 }; return ( a < b ) * 1000 + ( a <= b ) * 100 + ( a > b ) * 10 + ( a >= b ); }\n"
+		"int spaceship ( int k ) { return ( k <=> 3 ) + 1; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		one_int equal = reinterpret_cast < one_int > ( back_function ( program, "equal(int)" ) );
+		one_int boxes = reinterpret_cast < one_int > ( back_function ( program, "boxes(int)" ) );
+		one_int ordered = reinterpret_cast < one_int > ( back_function ( program, "ordered(int)" ) );
+		one_int spaceship = reinterpret_cast < one_int > ( back_function ( program, "spaceship(int)" ) );
+
+		report.same ( equal ( 2 ) * 100 + equal ( 3 ), 1001, "[class.eq] a defaulted == compares the members in order, and != is rewritten as !( a == b )" );
+		report.same ( boxes ( 2 ) * 100 + boxes ( 1 ), 1001, "a defaulted == compares member classes with their own == and arrays element by element" );
+		report.same ( ordered ( 3 ) * 10000 + ordered ( 5 ), 11000101, "[over.match.oper] < > <= >= are rewritten through a user operator<=> compared with 0" );
+		report.same ( spaceship ( 5 ) * 100 + spaceship ( 3 ) * 10 + spaceship ( 1 ), 210, "the built-in <=> on numbers gives -1, 0 or 1" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1175,5 +1207,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "expr_const_constexpr_calls_run_at_compile_time", expr_const_constexpr_calls_run_at_compile_time );
 	into.add ( "dcl_init_designated_members", dcl_init_designated_members );
 	into.add ( "cpp_embed_and_using_enum", cpp_embed_and_using_enum );
+	into.add ( "class_compare_defaulted_and_rewritten", class_compare_defaulted_and_rewritten );
 
 }

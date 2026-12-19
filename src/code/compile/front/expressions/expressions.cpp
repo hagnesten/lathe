@@ -12,6 +12,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/comparisons/comparisons.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -352,9 +353,10 @@ int32_t code::expressions_precedence ( const translation& t, uint32_t& mark ) {
 	if ( piece_mark ( one, "&" ) ) return 7;
 	if ( piece_mark ( one, "==" ) || piece_mark ( one, "!=" ) ) return 8;
 	if ( piece_mark ( one, "<" ) || piece_mark ( one, ">" ) || piece_mark ( one, "<=" ) || piece_mark ( one, ">=" ) ) return 9;
-	if ( piece_mark ( one, "<<" ) || piece_mark ( one, ">>" ) ) return 10;
-	if ( piece_mark ( one, "+" ) || piece_mark ( one, "-" ) ) return 11;
-	if ( piece_mark ( one, "*" ) || piece_mark ( one, "/" ) || piece_mark ( one, "%" ) ) return 12;
+	if ( piece_mark ( one, "<=>" ) ) return 10;
+	if ( piece_mark ( one, "<<" ) || piece_mark ( one, ">>" ) ) return 11;
+	if ( piece_mark ( one, "+" ) || piece_mark ( one, "-" ) ) return 12;
+	if ( piece_mark ( one, "*" ) || piece_mark ( one, "/" ) || piece_mark ( one, "%" ) ) return 13;
 
 	return -1;
 
@@ -432,6 +434,19 @@ code::operand code::expressions_combine ( translation& t, uint32_t mark, const o
 
 	operand left = expressions_converted ( t, given_left, place );
 	operand right = expressions_converted ( t, given_right, place );
+
+	if ( mark == mark_of ( "<=>" ) ) {
+
+		operand greater = expressions_compare ( t, mark_of ( ">" ), left, right, place );
+		operand less = expressions_compare ( t, mark_of ( "<" ), left, right, place );
+
+		if ( expressions_is_bad ( greater ) || expressions_is_bad ( less ) )
+			return expressions_bad ( );
+
+		return expressions_arithmetic ( t, mark_of ( "-" ), greater, less, place );
+
+	}
+
 	bool compare = mark == mark_of ( "==" ) || mark == mark_of ( "!=" ) || mark == mark_of ( "<" ) || mark == mark_of ( ">" ) || mark == mark_of ( "<=" ) || mark == mark_of ( ">=" );
 
 	return compare ? expressions_compare ( t, mark, left, right, place ) : expressions_arithmetic ( t, mark, left, right, place );
@@ -3546,7 +3561,7 @@ code::operand code::expressions_overloaded ( translation& t, uint32_t mark, cons
 	int32_t free = scopes_find ( t, t.current, name );
 
 	if ( free < 0 || ( t.symbols [ free ].kind != symbol_kind::FUNCTION && t.symbols [ free ].kind != symbol_kind::TEMPLATE ) )
-		return expressions_bad ( );
+		return count == 2 ? comparisons_rewritten ( t, mark, operands, place, found ) : expressions_bad ( );
 
 	operand callee;
 

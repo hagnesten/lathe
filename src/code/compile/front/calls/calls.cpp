@@ -11,6 +11,7 @@
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/constants/constants.h"
+#include "code/compile/front/comparisons/comparisons.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -783,6 +784,17 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) && !member && constants_call ( t, function_index, arguments, place, folded ) )
 		return folded;
+
+	if ( member && arguments.count ( ) == 1 && comparisons_is_defaulted_equal ( t, function_index ) ) {
+
+		operand other = convert_address ( t, arguments [ 0 ] );
+
+		if ( expressions_is_bad ( other ) )
+			return other;
+
+		return comparisons_default_equal ( t, t.functions [ function_index ].record, object, other.value, place );
+
+	}
 
 	int32_t symbol = calls_symbol ( t, function_index );
 	int32_t owner = t.functions [ function_index ].record;

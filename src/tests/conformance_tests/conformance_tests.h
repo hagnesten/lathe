@@ -68,6 +68,8 @@ namespace tests {
 
 	void cpp_embed_and_using_enum ( check& report );
 
+	void class_compare_defaulted_and_rewritten ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }
