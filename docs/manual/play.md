@@ -119,11 +119,11 @@ See-through things are drawn after everything solid, farthest first, without wri
 
 ### Sound in 3D
 
-A `sound_3d` plays a WAV file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).
+A `sound_3d` plays a WAV or Ogg Vorbis file from where its entity stands, heard from the 3D camera with the smallest stable id (from the origin facing -Z when there is none).
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `clip` | empty | a WAV file in the game's folder: 16 or 24-bit or float, any rate (the mixer resamples it), with its loop points if it has a `smpl` chunk |
+| `clip` | empty | a WAV or Ogg Vorbis file in the game's folder: WAV in 16 or 24-bit or float with its loop points if it has a `smpl` chunk, Ogg Vorbis decoded by Lathe's own decoder ([below](#ogg-vorbis)); any rate, which the mixer resamples |
 | `volume` | 1 | how loud, before distance |
 | `pitch` | 1 | playback speed, so 2 is an octave up |
 | `near` | 1 | within this many meters it plays at full volume |
@@ -134,6 +134,10 @@ A `sound_3d` plays a WAV file from where its entity stands, heard from the 3D ca
 Past `near`, a sound falls off as one over distance, as real sounds do, and over the last fifth of the way to `far` it fades the rest of the way to nothing, so it never cuts off with a click. It is panned by how far to the camera's right or left it is, at equal power, so it keeps its loudness as it crosses the middle. Volume and pan glide over a few milliseconds each frame, so moving sounds do not crackle. A sound that does not loop plays once; set `playing` off and on to play it again. The engine system `lathe_hear` keeps this up to date in the draw phase, so sound never changes what happens on the tick.
 
 Game code plays one-off sounds with `sounds.play ( "coin" )`, which plays `sounds/coin.wav` from the game's folder, centered and not placed in the world. Every sound goes through Lathe's own mixer (`src/sound`), 64 real voices out of 256 with the quietest made silent first, into the system's sound device at its own rate and channels. The editor plays sound only while you play the game in its own window; the self-tests and fed runs never open the sound device.
+
+### Ogg Vorbis
+
+Lathe reads Ogg Vorbis itself (`src/sound/formats/ogg`, `src/sound/formats/vorbis`), as the Vorbis I specification lays it out: the Ogg pages, each checked by its CRC and left out when it is damaged; the three headers; codebooks with their Huffman trees and lookup tables; floor 0 and floor 1 curves; residues of types 0, 1 and 2; channel coupling; and the inverse MDCT, done as a quarter-size complex FFT, with the window slopes and overlap between long and short blocks. A file decodes whole when it loads, to the last frame its final page counts, so the mixer plays it like a WAV. Anything that takes a sound file takes an `.ogg`: a `sound_3d`'s `clip`, `sounds.play`, importing and the Content view. A file that is cut short plays what is there; a damaged header is refused with a reason.
 
 On Windows the sound device is the preferred output in the sound settings. On Linux Lathe talks to PulseAudio or PipeWire (through PipeWire's PulseAudio socket) itself: the server named in `PULSE_SERVER` if that is set, otherwise the one in `$XDG_RUNTIME_DIR/pulse/native`, and the output follows the server's default sink when it changes. With no sound server running, it plays straight to the first ALSA device in `/dev/snd`.
 

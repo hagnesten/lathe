@@ -29,7 +29,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `tick`, `input` | The built-in resources: the step and tick number, and the sampled input |
 | `view` | The built-in frame resource: the window's width and height, the blend between the last two ticks, and the time. Frame state, so tick systems cannot read it |
 | `draw` | Painting, for draw systems: `shape`, `rectangle` (with an optional corner radius), `frame`, `circle`, `glow`, `line`, `text` (returns the width it took), `push` and `pop` of a 2D affine transform |
-| `sounds` | `play ( cue, volume, pitch )`: plays `sounds/<cue>.wav` from the game's folder once, centered, or the file itself when the cue has an extension (`"music/theme.wav"`); see [play.md](play.md#sound-in-3d). Sound is output only and never feeds back into tick state |
+| `sounds` | `play ( cue, volume, pitch )`: plays `sounds/<cue>.wav` from the game's folder once, centered, or the file itself when the cue has an extension (`"music/theme.ogg"`); see [play.md](play.md#sound-in-3d). Sound is output only and never feeds back into tick state |
 | `sqrt`, `abs`, `min`, `max`, `clamp`, `sin`, `cos`, `atan2` | Math. `sqrt` is the processor's exact instruction; `sin`, `cos` and `atan2` are the engine's own functions, so a module gets the same bits as the engine on every system |
 | `text`, `buffer < type >` | Handles into the world's store |
 | `query < parts... >` | A system's view of the entities holding its parts; `const type&` reads, `type&` writes |

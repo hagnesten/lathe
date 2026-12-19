@@ -65,7 +65,7 @@ void os::dialog_filter ( const char* kind, const char* patterns, stock::list < w
 
 bool os::dialog_open_files ( window* owner, const char* title, const stock::text& folder, stock::list < stock::text >& out ) {
 
-	return dialog_pick ( owner, title, folder, "Everything Lathe imports", "*.png;*.jpg;*.jpeg;*.tga;*.bmp;*.hdr;*.ase;*.aseprite;*.psd;*.psb;*.tmx;*.tmj;*.tsx;*.tsj;*.ldtk;*.ldtkl;*.gltf;*.glb;*.obj;*.mtl;*.fbx;*.wav;*.ttf;*.otf;*.ttc", true, out );
+	return dialog_pick ( owner, title, folder, "Everything Lathe imports", "*.png;*.jpg;*.jpeg;*.tga;*.bmp;*.hdr;*.ase;*.aseprite;*.psd;*.psb;*.tmx;*.tmj;*.tsx;*.tsj;*.ldtk;*.ldtkl;*.gltf;*.glb;*.obj;*.mtl;*.fbx;*.wav;*.ogg;*.ttf;*.otf;*.ttc", true, out );
 
 }
 

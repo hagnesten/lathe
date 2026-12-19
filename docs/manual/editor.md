@@ -96,7 +96,7 @@ Files come into the game in three ways, all through the `content_import` action:
 
 A folder comes in whole with its subfolders, leaving out names that start with a dot. A name already taken gets a number (`hero 2.png`). A file already in the folder is not copied again. A folder is never imported into itself. Files Lathe has no reader for, like `notes.txt`, are copied as they are.
 
-Every picture (PNG, JPEG, TGA, BMP, HDR, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, OBJ, FBX), sound (WAV), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
+Every picture (PNG, JPEG, TGA, BMP, HDR, and Aseprite and Photoshop as [importing.md](importing.md) tells), model (glTF, GLB, OBJ, FBX), sound (WAV, Ogg Vorbis), font (TTF, OTF, TTC) and map (Tiled's TMX, TMJ, TSX and TSJ, LDtk's LDTK and LDTKL) gets an asset file beside it, with `.asset` added to its name:
 
 ```
 lathe asset 1

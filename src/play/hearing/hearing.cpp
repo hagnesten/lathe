@@ -1,6 +1,6 @@
 #include "play/hearing/hearing.h"
 #include "play/drawing/drawing.h"
-#include "sound/formats/wav/wav.h"
+#include "sound/formats/reading/reading.h"
 #include "world/queries/queries.h"
 #include "world/scenes/scenes.h"
 #include "world/lines/lines.h"
@@ -152,17 +152,17 @@ const sound::clip* play::hearing_clip_of ( hearing_state& state, const stock::te
 	stock::list < uint8_t > bytes;
 	bool rooted = path.find ( ":" ) >= 0 || path.starts ( "/" ) || state.root.empty ( );
 	stock::text full = rooted ? path : stock::path_join ( state.root, path );
-	sound::wav_facts facts;
+	stock::text why;
 
 	made.path = path;
 	made.clip = stock::create < sound::clip > ( stock::memory_tag::SOUND );
-	made.failed = os::file_load ( full, bytes ) != os::file_error::NONE || sound::wav_read ( bytes.data ( ), bytes.count ( ), *made.clip, facts ) != sound::wav_status::OK;
+	made.failed = os::file_load ( full, bytes ) != os::file_error::NONE || !sound::reading_clip ( bytes.data ( ), bytes.count ( ), *made.clip, why );
 
 	if ( made.failed ) {
 
 		stock::destroy ( made.clip );
 		made.clip = nullptr;
-		state.problem = stock::text ( stock::writer ( ).add ( "the sound " ).add ( path ).add ( " cannot be read as WAV" ).get ( ) );
+		state.problem = stock::text ( stock::writer ( ).add ( "the sound " ).add ( path ).add ( " cannot be read: " ).add ( why.empty ( ) ? "the file is missing" : why.get ( ) ).get ( ) );
 
 	}
 

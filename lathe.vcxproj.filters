@@ -1213,6 +1213,36 @@
     <Filter Include="src\sound\formats">
       <UniqueIdentifier>{EEFA6BBA-E5CE-2114-7250-3DB07F7A48F3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\formats\ogg">
+      <UniqueIdentifier>{51F6F2EE-8D4F-FE5A-D29B-88BC35675975}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\reading">
+      <UniqueIdentifier>{999F8D54-2029-70B4-2E33-16BB2932F2E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis">
+      <UniqueIdentifier>{8E017D94-DDE3-3EFD-0A77-5AA4EBC3E876}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\bits">
+      <UniqueIdentifier>{4C43E8F3-D271-44FF-D984-87286CFA4B9A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\books">
+      <UniqueIdentifier>{5D0EEF74-5E6D-04D0-9D0A-B6CC67A21562}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\decoding">
+      <UniqueIdentifier>{B4BF9381-DDF4-F2C3-05D7-3069ADA5D23C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\floors">
+      <UniqueIdentifier>{FC64A810-B2E2-8462-A12A-98C6ADD8A05B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\residues">
+      <UniqueIdentifier>{3E2F7CEE-7846-CE98-0E73-1CDCE9AC4362}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\setup">
+      <UniqueIdentifier>{297E5553-370D-EBA1-2AC0-380AD8F5BA1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\formats\vorbis\transform">
+      <UniqueIdentifier>{01E10D4B-75BE-1864-BC15-5CF74D5FB67A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\formats\wav">
       <UniqueIdentifier>{0749D5AD-AB42-C3E3-3142-74E0E2253C77}</UniqueIdentifier>
     </Filter>
@@ -1791,6 +1821,12 @@
     </Filter>
     <Filter Include="src\tests\tiling_tests">
       <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\vorbis_data">
+      <UniqueIdentifier>{6EC0CB01-2618-9B38-58CA-40B7F3152964}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\vorbis_tests">
+      <UniqueIdentifier>{4EF319CB-813A-7815-A0B0-A144789146D4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\wav_tests">
       <UniqueIdentifier>{93BD5AE5-B32F-E8B0-E26E-F24CAD0311B5}</UniqueIdentifier>
@@ -2985,6 +3021,33 @@
     <ClCompile Include="src\sound\effects\limiter\limiter.cpp">
       <Filter>src\sound\effects\limiter</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\formats\ogg\ogg.cpp">
+      <Filter>src\sound\formats\ogg</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\reading\reading.cpp">
+      <Filter>src\sound\formats\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\bits\bits.cpp">
+      <Filter>src\sound\formats\vorbis\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\books\books.cpp">
+      <Filter>src\sound\formats\vorbis\books</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\decoding\decoding.cpp">
+      <Filter>src\sound\formats\vorbis\decoding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\floors\floors.cpp">
+      <Filter>src\sound\formats\vorbis\floors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\residues\residues.cpp">
+      <Filter>src\sound\formats\vorbis\residues</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\setup\setup.cpp">
+      <Filter>src\sound\formats\vorbis\setup</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\formats\vorbis\transform\transform.cpp">
+      <Filter>src\sound\formats\vorbis\transform</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\formats\wav\wav.cpp">
       <Filter>src\sound\formats\wav</Filter>
     </ClCompile>
@@ -3488,6 +3551,12 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp">
+      <Filter>src\tests\vorbis_data</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp">
+      <Filter>src\tests\vorbis_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp">
       <Filter>src\tests\wav_tests</Filter>
@@ -4736,6 +4805,33 @@
     <ClInclude Include="src\sound\effects\limiter\limiter.h">
       <Filter>src\sound\effects\limiter</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\formats\ogg\ogg.h">
+      <Filter>src\sound\formats\ogg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\reading\reading.h">
+      <Filter>src\sound\formats\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\bits\bits.h">
+      <Filter>src\sound\formats\vorbis\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\books\books.h">
+      <Filter>src\sound\formats\vorbis\books</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\decoding\decoding.h">
+      <Filter>src\sound\formats\vorbis\decoding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\floors\floors.h">
+      <Filter>src\sound\formats\vorbis\floors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\residues\residues.h">
+      <Filter>src\sound\formats\vorbis\residues</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\setup\setup.h">
+      <Filter>src\sound\formats\vorbis\setup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\formats\vorbis\transform\transform.h">
+      <Filter>src\sound\formats\vorbis\transform</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\formats\wav\wav.h">
       <Filter>src\sound\formats\wav</Filter>
     </ClInclude>
@@ -5272,6 +5368,12 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vorbis_data\vorbis_data.h">
+      <Filter>src\tests\vorbis_data</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h">
+      <Filter>src\tests\vorbis_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\wav_tests\wav_tests.h">
       <Filter>src\tests\wav_tests</Filter>
