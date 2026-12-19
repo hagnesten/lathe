@@ -247,6 +247,7 @@ namespace workshop {
 		dock_box rows_box;
 		context_menu context;
 		bool finding = false;
+		find_target reference;
 		bool finder_shown = false;
 		stock::text finder_typed;
 		stock::list < stock::text > finder_files;
@@ -402,6 +403,8 @@ namespace workshop {
 	void shell_finder ( shell& made );
 
 	void shell_finder_pick ( shell& made, const find_hit& hit );
+
+	void shell_reference_pick ( shell& made, const find_hit& hit );
 
 	void shell_row_marks ( shell& made );
 

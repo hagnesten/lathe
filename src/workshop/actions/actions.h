@@ -12,6 +12,7 @@
 #include "workshop/brushes/brushes.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/referencing/referencing.h"
+#include "workshop/targeting/targeting.h"
 #include "world/links/transforms/transforms.h"
 
 #define ACTION_NEEDS_DOCUMENT 0x01u
@@ -93,6 +94,7 @@ namespace workshop {
 		ship_report* shipped = nullptr;
 		stock::text* content = nullptr;
 		bool* finding = nullptr;
+		find_target* reference = nullptr;
 		bool* import_asked = nullptr;
 		bool* project_asked = nullptr;
 		stock::text* project_wanted = nullptr;

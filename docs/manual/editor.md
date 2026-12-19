@@ -173,6 +173,21 @@ Pressing a title opens its menu and pressing it again closes it; while one is op
 
 Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --find co --shot docs/media/finder.png --size 1920x1080 --reference`; `--find` opens it with words typed.
 
+### Picking what a field points at
+
+![The finder picking an entity for a child's parent: None and the other entities, the field's pick button beside it in the inspector](../media/reference.png)
+
+A field that points at an entity, and a text field that names a file of a known kind, have a pick button (a magnifier) beside them in the inspector. A link field shows the name of the entity it points at, or None, and its `@id` when clicked to type. The pick button runs `field_pick id=@... field=type.field`, which opens the finder to pick for that field alone, saying what it picks for above the field to type in:
+
+| Field | The finder lists |
+| --- | --- |
+| A link to an entity, such as Parent's Entity or a navigation agent's Mesh | None, then the scene's other entities, not the one the field belongs to |
+| A picture, such as a sprite's, a tile map's, the sky's or particles' Picture | None, then the game's pictures: PNG, JPEG, TGA, BMP, HDR, Aseprite and Photoshop files |
+| A model (`model_3d.path`) | None, then the game's glTF, OBJ and FBX models |
+| A sound (`sound_3d.clip`) | None, then the game's WAV and Ogg Vorbis sounds |
+
+Typing narrows the list, Enter picks the first and a click picks any; the pick is one undoable `field_set` step. None clears a link, or empties a file. Escape or a click outside closes the finder without picking, and Ctrl+K opens the plain finder again. A game's own text field gets the same button when it is named `picture`, `model`, `sound`, `font` or `map`, or ends in one after an underscore, such as `hit_sound`. `field_pick` refuses a field that holds neither a link nor a file, and is not an undo step. The picture is `lathe --editor --act "field_pick id=@... field=parent.entity" --shot docs/media/reference.png --size 1920x1080 --reference`.
+
 ## Views and workspaces
 
 ![The Code workspace: the scene with the Code and Game tabs above the console, the hierarchy and inspector at the sides](../media/docking.png)

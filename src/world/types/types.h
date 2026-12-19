@@ -6,6 +6,12 @@
 #include "stock/strings/text/text.h"
 
 #define TYPES_NONE -1
+#define TYPES_ASSET_NONE 0
+#define TYPES_ASSET_PICTURE 1
+#define TYPES_ASSET_MODEL 2
+#define TYPES_ASSET_SOUND 3
+#define TYPES_ASSET_FONT 4
+#define TYPES_ASSET_MAP 5
 #define TYPES_ALIGN_MOST 64
 #define TYPES_SIZE_MOST 8192
 #define TYPES_LIGHT_3D_SIZE 40
@@ -127,6 +133,7 @@ namespace world {
 		stock::text was;
 		stock::list < stock::text > names;
 		bool color = false;
+		int32_t asset = TYPES_ASSET_NONE;
 
 	};
 
@@ -260,5 +267,9 @@ namespace world {
 	field_record field_color ( const char* name, int32_t offset, int32_t record );
 
 	bool field_names_color ( const char* name );
+
+	field_record field_asset ( const char* name, int32_t offset, int32_t asset );
+
+	int32_t field_names_asset ( const char* name );
 
 }

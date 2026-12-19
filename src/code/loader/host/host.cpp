@@ -126,6 +126,7 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 
 		made.was = stock::text ( field.was ? field.was : "" );
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
+		made.asset = made.kind == world::field_kind::TEXT ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
 		record.fields.push ( stock::move ( made ) );
 
 	}

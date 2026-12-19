@@ -69,6 +69,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
 	at.finding = &made.finding;
+	at.reference = &made.reference;
 	at.import_asked = &made.import_asked;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
@@ -199,6 +200,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	if ( made.finding && made.finder_shown && ( ui.keys.escape || ( started && !gui::nodes_over_block ( ui ) ) ) ) {
 
 		made.finding = false;
+		made.reference.active = false;
 		made.finder_shown = false;
 		ui.focus = 0;
 
@@ -250,6 +252,7 @@ bool workshop::shell_leave_project ( shell& made ) {
 	made.context.open = false;
 	made.menu = SHELL_MENU_NONE;
 	made.finding = false;
+	made.reference.active = false;
 	made.finder_shown = false;
 	made.code_docs.clear ( );
 	made.code_active = -1;
@@ -341,6 +344,7 @@ bool workshop::shell_ask_leave ( shell& made, int32_t what, int32_t file, const 
 	made.menu = SHELL_MENU_NONE;
 	made.context.open = false;
 	made.finding = false;
+	made.reference.active = false;
 	made.code_suggesting = false;
 	made.ui.focus = 0;
 
@@ -1383,11 +1387,20 @@ void workshop::shell_finder ( shell& made ) {
 	ui.nodes [ box ].gap = made.look.space_small;
 	gui::blocking ( ui, box );
 
+	bool picking = made.reference.active;
+	stock::text hint ( "Find actions, entities and files" );
+
+	if ( picking )
+		hint = stock::text ( stock::writer ( ).add ( "Pick " ).add ( made.reference.kind == TARGETING_ENTITY ? "an entity" : stock::text ( stock::writer ( ).add ( "a " ).add ( targeting_asset_name ( made.reference.asset ) ).get ( ) ).get ( ) ).add ( " for " ).add ( made.reference.title ).get ( ) );
+
+	if ( picking )
+		gui::label ( ui, hint.get ( ), gui::tone::TEXT_DIM );
+
 	int32_t field = ui.nodes.count ( );
 	stock::text typed;
 	bool committed = gui::text_field ( ui, "find", made.finder_typed.get ( ), typed );
 
-	gui::field_hint ( ui, field, "Find actions, entities and files" );
+	gui::field_hint ( ui, field, picking ? "Type to narrow" : hint.get ( ) );
 
 	if ( opening ) {
 
@@ -1413,10 +1426,13 @@ void workshop::shell_finder ( shell& made ) {
 	if ( made.selected )
 		here.selection.push ( made.selected );
 
-	finding_search ( *made.registry, here, in, made.doc ? made.doc->scene : 0, made.finder_root, made.finder_files, query.get ( ), hits );
+	if ( picking )
+		finding_search_for ( in, made.doc ? made.doc->scene : 0, made.finder_files, made.reference, query.get ( ), hits );
+	else
+		finding_search ( *made.registry, here, in, made.doc ? made.doc->scene : 0, made.finder_root, made.finder_files, query.get ( ), hits );
 
 	int32_t picked = entered && !hits.empty ( ) && hits [ 0 ].ready ? 0 : -1;
-	float top = ui.nodes [ box ].place_y + made.look.space * 2.0f + made.look.control_height + made.look.space_small;
+	float top = ui.nodes [ box ].place_y + made.look.space * 2.0f + made.look.control_height + made.look.space_small + ( picking ? made.look.control_height + made.look.space_small : 0.0f );
 	bool scrolls = false;
 	int32_t list = gui::scroller ( ui, "hits" );
 
@@ -1439,7 +1455,32 @@ void workshop::shell_finder ( shell& made ) {
 	made.finding = false;
 	made.finder_shown = false;
 	ui.focus = 0;
+
+	if ( picking ) {
+
+		shell_reference_pick ( made, hits [ picked ] );
+
+		return;
+
+	}
+
 	shell_finder_pick ( made, hits [ picked ] );
+
+}
+
+void workshop::shell_reference_pick ( shell& made, const find_hit& hit ) {
+
+	find_target target = made.reference;
+	stock::text values;
+
+	made.reference.active = false;
+
+	if ( target.kind == TARGETING_ENTITY )
+		values = hit.id ? stock::text ( stock::writer ( ).letter ( '@' ).natural ( hit.id ).get ( ) ) : stock::text ( "none" );
+	else
+		values = targeting_text_value ( hit.line );
+
+	shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( target.entity ).add ( " field=" ).add ( target.field ).add ( " values=" ).add ( actions_quoted ( values ) ).get ( ) ).get ( ) );
 
 }
 

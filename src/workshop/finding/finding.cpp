@@ -3,6 +3,7 @@
 #include "world/scenes/scenes.h"
 #include "world/lines/lines.h"
 #include "os/files/folders/folders.h"
+#include "content/kinds/kinds.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
@@ -22,6 +23,28 @@ void workshop::finding_register ( action_registry& registry ) {
 	made.run = finding_open;
 	actions_register ( registry, made, why );
 
+	action_definition pick;
+	action_argument id;
+	action_argument field;
+
+	pick.journaled = false;
+	pick.needs = ACTION_NEEDS_WINDOW | ACTION_NEEDS_DOCUMENT;
+	pick.name = stock::text ( "field_pick" );
+	pick.title = stock::text ( "Pick for field" );
+	pick.description = stock::text ( "Opens the finder to pick what a field points at: an entity for a link, or a file of the right kind for a picture, model, sound, font or map." );
+	pick.keywords = stock::text ( "reference link object picker choose target" );
+	id.name = stock::text ( "id" );
+	id.kind = argument_kind::ENTITY;
+	id.tip = stock::text ( "the entity whose field it fills" );
+	id.required = true;
+	field.name = stock::text ( "field" );
+	field.tip = stock::text ( "the field, as type.field" );
+	field.required = true;
+	pick.arguments.push ( id );
+	pick.arguments.push ( field );
+	pick.run = finding_pick;
+	actions_register ( registry, pick, why );
+
 }
 
 bool workshop::finding_open ( action_context& at, const action_values& given, action_result& out ) {
@@ -34,10 +57,138 @@ bool workshop::finding_open ( action_context& at, const action_values& given, ac
 
 	}
 
+	if ( at.reference )
+		at.reference->active = false;
+
 	*at.finding = true;
 	out.message = stock::text ( "finding" );
 
 	return true;
+
+}
+
+bool workshop::finding_pick ( action_context& at, const action_values& given, action_result& out ) {
+
+	if ( !at.finding || !at.reference || !at.doc || !at.doc->in ) {
+
+		out.message = stock::text ( "there is no finder here" );
+
+		return false;
+
+	}
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	stock::text whole ( given.get ( "field" ) ? given.get ( "field" ) : "" );
+	int32_t dot = whole.find ( "." );
+	int32_t type = dot > 0 ? world::types_find ( in.types, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
+	const world::type_record* record = world::types_at ( in.types, type );
+	const world::field_record* found = nullptr;
+
+	for ( int32_t i = 0; record && i < record->fields.count ( ); i++ )
+		if ( record->fields [ i ].name == whole.part ( dot + 1, whole.size ( ) - dot - 1 ) )
+			found = &record->fields [ i ];
+
+	if ( !world::scenes_find ( in, id ).valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	if ( !found ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "there is no field " ).add ( whole ).get ( ) );
+
+		return false;
+
+	}
+
+	bool link = found->kind == world::field_kind::ENTITY && found->count == 1;
+	bool file = found->kind == world::field_kind::TEXT && found->count == 1 && found->asset != TYPES_ASSET_NONE;
+
+	if ( !link && !file ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( whole ).add ( " holds neither a link nor a file to pick" ).get ( ) );
+
+		return false;
+
+	}
+
+	find_target& target = *at.reference;
+
+	target.active = true;
+	target.entity = id;
+	target.field = whole;
+	target.title = stock::text ( stock::writer ( ).add ( naming_label ( record->name.get ( ) ) ).add ( " " ).add ( naming_label ( found->name.get ( ) ) ).get ( ) );
+	target.kind = link ? TARGETING_ENTITY : TARGETING_FILE;
+	target.asset = link ? TYPES_ASSET_NONE : found->asset;
+	*at.finding = true;
+	out.message = stock::text ( stock::writer ( ).add ( "picking " ).add ( link ? "an entity" : targeting_asset_name ( target.asset ) ).add ( " for " ).add ( whole ).get ( ) );
+
+	return true;
+
+}
+
+void workshop::finding_search_for ( const world::world* in, uint32_t scene, const stock::list < stock::text >& files, const find_target& target, const char* query, stock::list < find_hit >& out ) {
+
+	const char* typed = query ? query : "";
+	find_hit none;
+
+	out.clear ( );
+	none.kind = target.kind == TARGETING_ENTITY ? FINDING_ENTITY : FINDING_FILE;
+	none.words = stock::text ( "None" );
+	none.detail = stock::text ( target.kind == TARGETING_ENTITY ? "clears the link" : "clears the file" );
+
+	if ( stock::contains_folded ( "None", typed ) )
+		out.push ( none );
+
+	if ( target.kind == TARGETING_ENTITY ) {
+
+		for ( int32_t index = 0; in && index < in->entities.slots.count ( ) && out.count ( ) < FINDING_PICK_MOST; index++ ) {
+
+			world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
+
+			if ( !one.valid ( ) || world::scene_of ( *in, one ) != scene || world::scene_key ( *in, one ) == target.entity )
+				continue;
+
+			stock::text title = naming_title ( *in, one );
+
+			if ( !stock::contains_folded ( title.get ( ), typed ) )
+				continue;
+
+			find_hit hit;
+
+			hit.kind = FINDING_ENTITY;
+			hit.words = title;
+			hit.id = world::scene_key ( *in, one );
+			hit.detail = stock::text ( stock::writer ( ).add ( "entity  @" ).natural ( hit.id ).get ( ) );
+			out.push ( hit );
+
+		}
+
+		return;
+
+	}
+
+	for ( const stock::text& file : files ) {
+
+		if ( out.count ( ) >= FINDING_PICK_MOST )
+			return;
+
+		if ( static_cast < int32_t > ( content::kinds_of ( file ) ) != target.asset || !stock::contains_folded ( file.get ( ), typed ) )
+			continue;
+
+		find_hit hit;
+
+		hit.kind = FINDING_FILE;
+		hit.words = stock::path_name ( file );
+		hit.detail = stock::text ( stock::writer ( ).add ( targeting_asset_name ( target.asset ) ).add ( "  " ).add ( file ).get ( ) );
+		hit.line = file;
+		out.push ( hit );
+
+	}
 
 }
 

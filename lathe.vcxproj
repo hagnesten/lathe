@@ -539,6 +539,7 @@
     <ClCompile Include="src\tests\store_tests\store_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
+    <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
     <ClCompile Include="src\tests\text_tests\text_tests.cpp" />
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
@@ -591,6 +592,7 @@
     <ClCompile Include="src\workshop\skeletons\skeletons.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
     <ClCompile Include="src\workshop\suggesting\suggesting.cpp" />
+    <ClCompile Include="src\workshop\targeting\targeting.cpp" />
     <ClCompile Include="src\workshop\tiles\tiles.cpp" />
     <ClCompile Include="src\workshop\versioning\versioning.cpp" />
     <ClCompile Include="src\workshop\views\bones\bones.cpp" />
@@ -1186,6 +1188,7 @@
     <ClInclude Include="src\tests\store_tests\store_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
+    <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />
     <ClInclude Include="src\tests\text_tests\text_tests.h" />
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
@@ -1239,6 +1242,7 @@
     <ClInclude Include="src\workshop\skeletons\skeletons.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />
     <ClInclude Include="src\workshop\suggesting\suggesting.h" />
+    <ClInclude Include="src\workshop\targeting\targeting.h" />
     <ClInclude Include="src\workshop\tiles\tiles.h" />
     <ClInclude Include="src\workshop\versioning\versioning.h" />
     <ClInclude Include="src\workshop\views\bones\bones.h" />

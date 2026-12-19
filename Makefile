@@ -568,6 +568,7 @@ SOURCES = \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
+	src/tests/targeting_tests/targeting_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
@@ -620,6 +621,7 @@ SOURCES = \
 	src/workshop/skeletons/skeletons.cpp \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
+	src/workshop/targeting/targeting.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/views/bones/bones.cpp \
@@ -1230,6 +1232,7 @@ HEADERS = \
 	src/tests/store_tests/store_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
+	src/tests/targeting_tests/targeting_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
@@ -1283,6 +1286,7 @@ HEADERS = \
 	src/workshop/skeletons/skeletons.h \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
+	src/workshop/targeting/targeting.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/views/bones/bones.h \

@@ -10,6 +10,7 @@
 #define FINDING_ACTION 0
 #define FINDING_ENTITY 1
 #define FINDING_FILE 2
+#define FINDING_PICK_MOST 64
 
 namespace workshop {
 
@@ -29,6 +30,10 @@ namespace workshop {
 	void finding_register ( action_registry& registry );
 
 	bool finding_open ( action_context& at, const action_values& given, action_result& out );
+
+	bool finding_pick ( action_context& at, const action_values& given, action_result& out );
+
+	void finding_search_for ( const world::world* in, uint32_t scene, const stock::list < stock::text >& files, const find_target& target, const char* query, stock::list < find_hit >& out );
 
 	void finding_files ( const stock::text& root, stock::list < stock::text >& out );
 

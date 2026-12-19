@@ -223,6 +223,28 @@ void workshop::views_inspector ( shell& made ) {
 				committed = gui::text_field ( ui, key.get ( ), shown.get ( ), edited );
 				gui::grow ( ui, place, 1.0f );
 
+				if ( field.kind == world::field_kind::ENTITY && field.count == 1 && !ui.nodes [ place ].focused ) {
+
+					world::entity linked = shown.starts ( "@" ) ? world::scenes_find ( in, actions_id ( shown.get ( ) ) ) : world::entity ( );
+
+					ui.nodes [ place ].words = linked.valid ( ) ? naming_title ( in, linked ) : stock::text ( "None" );
+
+				}
+
+				bool pickable = field.count == 1 && ( field.kind == world::field_kind::ENTITY || ( field.kind == world::field_kind::TEXT && field.asset != TYPES_ASSET_NONE ) );
+
+				int32_t pick = ui.nodes.count ( );
+
+				if ( pickable && shell_icon_tool ( made, "Pick", "field_pick", gui::glyph::SEARCH, gui::tone::NONE ) )
+					pending = stock::text ( stock::writer ( ).add ( "field_pick id=@" ).natural ( made.selected ).add ( " field=" ).add ( key.get ( ) ).get ( ) );
+
+				if ( pickable ) {
+
+					ui.nodes [ pick ].want_width = made.look.control_height;
+					ui.nodes [ pick ].want_height = made.look.control_height;
+
+				}
+
 			}
 
 			gui::end ( ui );

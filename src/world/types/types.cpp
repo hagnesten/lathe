@@ -594,7 +594,7 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	tiles.clock = type_clock::TICK;
 	tiles.size = TYPES_TILE_MAP_2D_SIZE;
 	tiles.align = 8;
-	tiles.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	tiles.fields.push ( field_asset ( "picture", 0, TYPES_ASSET_PICTURE ) );
 	tiles.fields.push ( field_make ( "cells", field_kind::BUFFER, 8 ) );
 	tiles.fields.push ( field_color ( "color", 16, registry.vector4 ) );
 	tiles.fields.push ( field_make ( "cell", field_kind::RECORD, 32, 1, registry.vector2 ) );
@@ -869,7 +869,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	type_record model_3d = add ( "model_3d", type_clock::TICK, 8, 8, registry.model_3d );
 
-	model_3d.fields.push ( field_make ( "path", field_kind::TEXT, 0 ) );
+	model_3d.fields.push ( field_asset ( "path", 0, TYPES_ASSET_MODEL ) );
 	types_add ( registry, stock::move ( model_3d ), registry.model_3d, why );
 
 	type_record animation_3d = add ( "animation_3d", type_clock::TICK, 24, 8, registry.animation_3d );
@@ -921,7 +921,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sky_3d.fields.push ( field_make ( "sun_size", field_kind::FLOAT32, 52 ) );
 	sky_3d.fields.push ( field_make ( "light", field_kind::FLOAT32, 56 ) );
 	sky_3d.fields.push ( field_make ( "turn", field_kind::FLOAT32, 60 ) );
-	sky_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 64 ) );
+	sky_3d.fields.push ( field_asset ( "picture", 64, TYPES_ASSET_PICTURE ) );
 	sky_3d.defaults.fill ( TYPES_SKY_3D_SIZE, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ ) {
@@ -939,7 +939,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	type_record sprite_3d = add ( "sprite_3d", type_clock::TICK, TYPES_SPRITE_3D_SIZE, 8, registry.sprite_3d );
 
-	sprite_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	sprite_3d.fields.push ( field_asset ( "picture", 0, TYPES_ASSET_PICTURE ) );
 	sprite_3d.fields.push ( field_color ( "color", 8, registry.vector4 ) );
 	sprite_3d.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
 	sprite_3d.fields.push ( field_make ( "pivot", field_kind::RECORD, 32, 1, registry.vector2 ) );
@@ -963,7 +963,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 
 	type_record sound_3d = add ( "sound_3d", type_clock::TICK, TYPES_SOUND_3D_SIZE, 8, registry.sound_3d );
 
-	sound_3d.fields.push ( field_make ( "clip", field_kind::TEXT, 0 ) );
+	sound_3d.fields.push ( field_asset ( "clip", 0, TYPES_ASSET_SOUND ) );
 	sound_3d.fields.push ( field_make ( "volume", field_kind::FLOAT32, 8 ) );
 	sound_3d.fields.push ( field_make ( "pitch", field_kind::FLOAT32, 12 ) );
 	sound_3d.fields.push ( field_make ( "near", field_kind::FLOAT32, 16 ) );
@@ -983,7 +983,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	uint32_t adding = TYPES_PARTICLES_ADD;
 	uint32_t most = 500;
 
-	particles_3d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	particles_3d.fields.push ( field_asset ( "picture", 0, TYPES_ASSET_PICTURE ) );
 	particles_3d.fields.push ( field_color ( "start", 8, registry.vector4 ) );
 	particles_3d.fields.push ( field_color ( "end", 24, registry.vector4 ) );
 	particles_3d.fields.push ( field_make ( "size_start", field_kind::FLOAT32, 40 ) );
@@ -1023,7 +1023,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	type_record sprite_2d = add ( "sprite_2d", type_clock::TICK, TYPES_SPRITE_2D_SIZE, 8, registry.sprite_2d );
 	uint32_t single = 1;
 
-	sprite_2d.fields.push ( field_make ( "picture", field_kind::TEXT, 0 ) );
+	sprite_2d.fields.push ( field_asset ( "picture", 0, TYPES_ASSET_PICTURE ) );
 	sprite_2d.fields.push ( field_color ( "color", 8, registry.vector4 ) );
 	sprite_2d.fields.push ( field_make ( "size", field_kind::RECORD, 24, 1, registry.vector2 ) );
 	sprite_2d.fields.push ( field_make ( "pivot", field_kind::RECORD, 32, 1, registry.vector2 ) );
@@ -1247,6 +1247,35 @@ world::field_record world::field_color ( const char* name, int32_t offset, int32
 	made.color = true;
 
 	return made;
+
+}
+
+world::field_record world::field_asset ( const char* name, int32_t offset, int32_t asset ) {
+
+	field_record made = field_make ( name, field_kind::TEXT, offset );
+
+	made.asset = asset;
+
+	return made;
+
+}
+
+int32_t world::field_names_asset ( const char* name ) {
+
+	stock::text named ( name ? name : "" );
+	const char* words [ 5 ] = { "picture", "model", "sound", "font", "map" };
+	const int32_t kinds [ 5 ] = { TYPES_ASSET_PICTURE, TYPES_ASSET_MODEL, TYPES_ASSET_SOUND, TYPES_ASSET_FONT, TYPES_ASSET_MAP };
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		stock::text tail ( stock::writer ( ).letter ( '_' ).add ( words [ i ] ).get ( ) );
+
+		if ( named == words [ i ] || named.ends ( tail.get ( ) ) )
+			return kinds [ i ];
+
+	}
+
+	return TYPES_ASSET_NONE;
 
 }
 
