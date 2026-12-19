@@ -95,6 +95,7 @@ SOURCES = \
 	src/content/importing/importing.cpp \
 	src/content/kinds/kinds.cpp \
 	src/content/sidecars/sidecars.cpp \
+	src/fonts/builtin/icons/icons.cpp \
 	src/fonts/builtin/pixel/pixel.cpp \
 	src/fonts/file/cff/cff.cpp \
 	src/fonts/file/cmap/cmap.cpp \
@@ -214,6 +215,7 @@ SOURCES = \
 	src/os/devices/sound_links/pulse_packets/pulse_packets.cpp \
 	src/os/files/files/files.cpp \
 	src/os/files/folders/folders.cpp \
+	src/os/files/font_folders/font_folders.cpp \
 	src/os/files/mapping/mapping.cpp \
 	src/os/files/reading/reading.cpp \
 	src/os/files/watching/watching.cpp \
@@ -399,6 +401,7 @@ SOURCES = \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/font_file_tests/font_file_tests.cpp \
+	src/tests/font_finding_tests/font_finding_tests.cpp \
 	src/tests/generator_tests/generator_tests.cpp \
 	src/tests/glean_tests/glean_tests.cpp \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.cpp \
@@ -610,6 +613,7 @@ HEADERS = \
 	src/content/importing/importing.h \
 	src/content/kinds/kinds.h \
 	src/content/sidecars/sidecars.h \
+	src/fonts/builtin/icons/icons.h \
 	src/fonts/builtin/pixel/pixel.h \
 	src/fonts/file/cff/cff.h \
 	src/fonts/file/cmap/cmap.h \
@@ -736,6 +740,7 @@ HEADERS = \
 	src/os/devices/sound_links/pulse_packets/pulse_packets.h \
 	src/os/files/files/files.h \
 	src/os/files/folders/folders.h \
+	src/os/files/font_folders/font_folders.h \
 	src/os/files/mapping/mapping.h \
 	src/os/files/reading/reading.h \
 	src/os/files/watching/watching.h \
@@ -937,6 +942,7 @@ HEADERS = \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/font_file_tests/font_file_tests.h \
+	src/tests/font_finding_tests/font_finding_tests.h \
 	src/tests/generator_tests/generator_tests.h \
 	src/tests/glean_tests/glean_tests.h \
 	src/tests/gpu_drawing_tests/gpu_drawing_tests.h \
