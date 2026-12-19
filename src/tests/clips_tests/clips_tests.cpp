@@ -1,10 +1,13 @@
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/skeleton_tests/skeleton_tests.h"
 #include "tests/reaching_tests/reaching_tests.h"
+#include "tests/generator_tests/generator_tests.h"
 #include "animation/bones/bones.h"
 #include "animation/channels/channels.h"
 #include "animation/posing/posing.h"
 #include "play/animating/animating.h"
+#include "code/reflect/model/model.h"
+#include "sdk/lathe/lathe.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
@@ -508,6 +511,100 @@ void tests::clips_animation_is_the_same_everywhere ( check& report ) {
 
 }
 
+void tests::clips_types_match_the_sdk ( check& report ) {
+
+	world::world game;
+	code::model mirror;
+	lathe::object_2d object;
+	lathe::bone_2d bone;
+	lathe::skin_2d skin;
+	lathe::ik_2d reach;
+	lathe::clip_2d clip;
+	lathe::animator_2d animator;
+	lathe::animation_event_2d heard;
+
+	world::world_start ( game );
+	code::model_builtins ( mirror );
+
+	const int32_t types [ 7 ] = { game.types.object_2d, game.types.bone_2d, game.types.skin_2d, game.types.ik_2d, game.types.clip_2d, game.types.animator_2d, game.types.animation_event_2d };
+	const void* looks [ 7 ] = { &object, &bone, &skin, &reach, &clip, &animator, &heard };
+	const int32_t sizes [ 7 ] = { static_cast < int32_t > ( sizeof ( object ) ), static_cast < int32_t > ( sizeof ( bone ) ), static_cast < int32_t > ( sizeof ( skin ) ), static_cast < int32_t > ( sizeof ( reach ) ), static_cast < int32_t > ( sizeof ( clip ) ), static_cast < int32_t > ( sizeof ( animator ) ), static_cast < int32_t > ( sizeof ( heard ) ) };
+
+	for ( int32_t t = 0; t < 7; t++ ) {
+
+		const world::type_record* record = world::types_at ( game.types, types [ t ] );
+		bool same = record && record->size == sizes [ t ];
+		int32_t found = record ? code::model_find_type ( mirror, stock::text ( stock::writer ( ).add ( "lathe::" ).add ( record->name ).get ( ) ), stock::text ( ) ) : MODEL_NONE;
+		bool mirrored = found >= 0 && mirror.types [ found ].builtin && mirror.types [ found ].fields.count ( ) == record->fields.count ( );
+
+		for ( int32_t f = 0; same && f < record->fields.count ( ); f++ ) {
+
+			const world::field_record& field = record->fields [ f ];
+			int32_t bytes = world::field_bytes ( game.types, field );
+
+			same = field.kind == world::field_kind::ENTITY || field.kind == world::field_kind::TEXT || field.kind == world::field_kind::BUFFER || stock::bytes_equal ( record->defaults.data ( ) + field.offset, static_cast < const uint8_t* > ( looks [ t ] ) + field.offset, bytes );
+			mirrored = mirrored && mirror.types [ found ].fields [ f ].name == field.name && mirror.types [ found ].fields [ f ].count == field.count;
+
+		}
+
+		report.expect ( same, stock::writer ( ).add ( record ? record->name.get ( ) : "a type" ).add ( " has the SDK's size and defaults" ).get ( ) );
+		report.expect ( mirrored, stock::writer ( ).add ( record ? record->name.get ( ) : "a type" ).add ( " is in the reflection mirror with its fields" ).get ( ) );
+
+	}
+
+	report.expect ( __builtin_offsetof ( lathe::skin_2d, columns ) == 80 && __builtin_offsetof ( lathe::ik_2d, flip ) == 28 && __builtin_offsetof ( lathe::clip_2d, loop ) == 24 && __builtin_offsetof ( lathe::animator_2d, playing ) == 36 && __builtin_offsetof ( lathe::object_2d, shape ) == 32, "fields sit where the engine keeps them" );
+	report.expect ( lathe::event_key ( "foobar" ) == animation::posing_key ( "foobar" ) && lathe::event_key ( "step" ) == animation::posing_key ( "step" ), "game code's event keys are the engine's" );
+
+}
+
+void tests::clips_game_code_drives_animators ( check& report ) {
+
+	code::model made;
+	code::problems problems;
+	const char* header =
+		"#pragma once\n"
+		"#include \"lathe.h\"\n"
+		"namespace game {\n"
+		"struct [[lathe::component]] hero { lathe::entity idle; lathe::entity walk; };\n"
+		"}\n";
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void hero_walks ( lathe::query < lathe::animator_2d&, const hero& > heroes, const lathe::input& keys ) { }\n"
+		"[[lathe::system ( after_tick )]]\n"
+		"void hero_steps ( lathe::events < lathe::animation_event_2d > heard, lathe::query < const lathe::bone_2d&, lathe::ik_2d& > reaching ) { }\n"
+		"}\n";
+
+	if ( !report.expect ( generator_build ( header, code, made, problems ) && problems.errors == 0 && made.systems.count ( ) == 2, "systems may take animators, bones, IK and animation events" ) )
+		return;
+
+	int32_t animators = code::model_find_type ( made, stock::text ( "lathe::animator_2d" ), stock::text ( ) );
+	int32_t events = code::model_find_type ( made, stock::text ( "lathe::animation_event_2d" ), stock::text ( ) );
+	int32_t bones = code::model_find_type ( made, stock::text ( "lathe::bone_2d" ), stock::text ( ) );
+	int32_t reaching = code::model_find_type ( made, stock::text ( "lathe::ik_2d" ), stock::text ( ) );
+	const code::model_system& walks = made.systems [ 0 ];
+	const code::model_system& steps = made.systems [ 1 ];
+	bool writes_animators = false;
+	bool reads_bones = false;
+	bool writes_reaching = false;
+
+	for ( const code::model_term& term : walks.parameters [ 0 ].terms )
+		writes_animators = writes_animators || ( term.type == animators && term.write );
+
+	for ( const code::model_term& term : steps.parameters [ 1 ].terms ) {
+
+		reads_bones = reads_bones || ( term.type == bones && !term.write );
+		writes_reaching = writes_reaching || ( term.type == reaching && term.write );
+
+	}
+
+	report.expect ( animators >= 0 && writes_animators, "a query writes animators" );
+	report.expect ( events >= 0 && steps.parameters [ 0 ].kind == code::parameter_kind::EVENTS && steps.parameters [ 0 ].type == events, "animation events are read like any event" );
+	report.expect ( reads_bones && writes_reaching, "and bones and reaching goals are queried as written" );
+
+}
+
 void tests::clips_tests ( suite& into ) {
 
 	into.add ( "clips_sample_linear_step_and_bezier_exactly", clips_sample_linear_step_and_bezier_exactly );
@@ -516,5 +613,7 @@ void tests::clips_tests ( suite& into ) {
 	into.add ( "clips_animator_plays_blends_and_swaps", clips_animator_plays_blends_and_swaps );
 	into.add ( "clips_animator_sends_events_on_frames", clips_animator_sends_events_on_frames );
 	into.add ( "clips_animation_is_the_same_everywhere", clips_animation_is_the_same_everywhere );
+	into.add ( "clips_types_match_the_sdk", clips_types_match_the_sdk );
+	into.add ( "clips_game_code_drives_animators", clips_game_code_drives_animators );
 
 }

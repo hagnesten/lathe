@@ -132,11 +132,41 @@ On every fixed tick the built-in system `lathe_animate`, after flipbooks and 3D 
 2. Samples every track of the clip at `time` and writes the value to its entity's channel. During a fade each channel is blended from the clip to `next` by `faded` over `fade`; stepped channels switch half way. A channel only one of the two clips moves blends toward the bone's rest pose, or the value the entity has when it is not a bone.
 3. When the fade is done, `next` becomes `clip` with its time, and `next` is cleared.
 
-Then the reaching goals are solved ([above](#reaching-for-targets)), so IK works on the animated pose. Game code starts a fade by setting `next`, and `faded` and `next_time` to 0.
+Then the reaching goals are solved ([above](#reaching-for-targets)), so IK works on the animated pose. Game code starts a fade by setting `next`, and `faded` and `next_time` to 0. A component of the game's own can hold the clips it switches between, set in the inspector:
+
+```
+struct [[lathe::component]] hero {
+
+	lathe::entity idle;
+	lathe::entity walk;
+
+};
+
+[[lathe::system ( tick )]]
+void hero_walks ( lathe::query < lathe::animator_2d&, const hero& > heroes, const lathe::input& keys );
+
+void game::hero_walks ( lathe::query < lathe::animator_2d&, const hero& > heroes, const lathe::input& keys ) {
+
+	for ( auto [ animator, clips ] : heroes ) {
+
+		lathe::entity wanted = keys.move.x != 0.0f ? clips.walk : clips.idle;
+
+		if ( !( animator.clip == wanted ) && !( animator.next == wanted ) ) {
+
+			animator.next = wanted;
+			animator.next_time = 0.0f;
+			animator.faded = 0.0f;
+
+		}
+
+	}
+
+}
+```
 
 ## Events
 
-An event key in a clip sends an `animation_event_2d` when the animator's time passes it: `who`, the animator's entity; `clip`, the clip; `key`, the 32-bit FNV-1a hash of the event's name; and `time`, where it sits in the clip. Going forward, the events from the time before the tick up to (not including) the time after it are sent, so an event at 0 is heard on the first tick; a loop sends the events on both sides of its end, and a clip that does not loop sends one at its very end once. Game systems read them like collision events.
+An event key in a clip sends an `animation_event_2d` when the animator's time passes it: `who`, the animator's entity; `clip`, the clip; `key`, the 32-bit FNV-1a hash of the event's name; and `time`, where it sits in the clip. Going forward, the events from the time before the tick up to (not including) the time after it are sent, so an event at 0 is heard on the first tick; a loop sends the events on both sides of its end, and a clip that does not loop sends one at its very end once. Game systems read them like collision events; `lathe::event_key ( "step" )` gives the key to compare. Game code names every component on this page through `sdk/lathe/lathe.h` ([scripting.md](scripting.md)).
 
 ## The Animation view
 

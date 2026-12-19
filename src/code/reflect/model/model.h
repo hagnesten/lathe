@@ -7,6 +7,7 @@
 #include "code/reflect/declarations/declarations.h"
 
 #define MODEL_NONE -1
+#define MODEL_SKIN_BONES 8
 #define MODEL_GRADIENT 6
 #define MODEL_GRADIENT_KEYS 8
 
@@ -146,6 +147,8 @@ namespace code {
 	void model_builtins_physics ( model& into );
 
 	void model_builtins_navigation ( model& into );
+
+	void model_builtins_animation ( model& into );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 

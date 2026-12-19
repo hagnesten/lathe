@@ -799,6 +799,49 @@ void code::model_builtins ( model& into ) {
 
 	model_builtins_physics ( into );
 	model_builtins_navigation ( into );
+	model_builtins_animation ( into );
+
+}
+
+void code::model_builtins_animation ( model& into ) {
+
+	const char* names [ 7 ] = { "object_2d", "bone_2d", "skin_2d", "ik_2d", "clip_2d", "animator_2d", "animation_event_2d" };
+	const char* members [ 7 ] [ 8 ] = {
+		{ "kind", "properties", "points", "size", "shape", "", "", "" },
+		{ "length", "rest_position", "rest_angle", "rest_scale", "", "", "", "" },
+		{ "bones", "weights", "binds", "columns", "rows", "", "", "" },
+		{ "target", "kind", "chain", "iterations", "weight", "order", "flip", "" },
+		{ "tracks", "names", "length", "rate", "loop", "", "", "" },
+		{ "clip", "next", "time", "speed", "next_time", "fade", "faded", "playing" },
+		{ "who", "clip", "key", "time", "", "", "", "" }
+	};
+	const char* shapes [ 7 ] = { "ttxvu", "fvfv", "Exxuu", "euuufib", "xtffb", "eefffffb", "eeuf" };
+
+	for ( int32_t t = 0; t < 7; t++ ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
+		made.register_name = stock::text ( names [ t ] );
+		made.role = t == 6 ? model_role::EVENT : model_role::COMPONENT;
+		made.builtin = true;
+
+		for ( int32_t f = 0; f < 8 && members [ t ] [ f ] [ 0 ]; f++ ) {
+
+			model_field field;
+			char kind = shapes [ t ] [ f ];
+
+			field.name = stock::text ( members [ t ] [ f ] );
+			field.kind = kind == 'f' ? model_kind::FLOAT32 : kind == 'i' ? model_kind::INT32 : kind == 'u' ? model_kind::UINT32 : kind == 'b' ? model_kind::BOOLEAN : kind == 't' ? model_kind::TEXT : kind == 'x' ? model_kind::BUFFER : kind == 'e' || kind == 'E' ? model_kind::ENTITY : model_kind::RECORD;
+			field.count = kind == 'E' ? MODEL_SKIN_BONES : 1;
+			field.record = kind == 'v' ? 0 : MODEL_NONE;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
+
+	}
 
 }
 

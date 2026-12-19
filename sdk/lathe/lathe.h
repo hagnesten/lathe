@@ -704,6 +704,115 @@ namespace lathe {
 
 	};
 
+	enum object_2d_shape : uint32_t {
+
+		OBJECT_2D_RECTANGLE = 0,
+		OBJECT_2D_ELLIPSE = 1,
+		OBJECT_2D_POINT = 2,
+		OBJECT_2D_POLYGON = 3,
+		OBJECT_2D_POLYLINE = 4,
+		OBJECT_2D_TILE = 5,
+		OBJECT_2D_TEXT = 6
+
+	};
+
+	struct object_2d {
+
+		text kind;
+		text properties;
+		buffer < vector2 > points;
+		vector2 size;
+		uint32_t shape = OBJECT_2D_RECTANGLE;
+		uint32_t spare = 0;
+
+	};
+
+	struct bone_2d {
+
+		float length = 1.0f;
+		vector2 rest_position;
+		float rest_angle = 0.0f;
+		vector2 rest_scale = { 1.0f, 1.0f };
+
+	};
+
+	struct skin_2d {
+
+		entity bones [ 8 ];
+		buffer < uint8_t > weights;
+		buffer < uint8_t > binds;
+		uint32_t columns = 1;
+		uint32_t rows = 1;
+
+	};
+
+	enum ik_2d_kind : uint32_t {
+
+		IK_2D_TWO_BONE = 0,
+		IK_2D_CCD = 1
+
+	};
+
+	struct ik_2d {
+
+		entity target;
+		uint32_t kind = IK_2D_TWO_BONE;
+		uint32_t chain = 2;
+		uint32_t iterations = 10;
+		float weight = 1.0f;
+		int32_t order = 0;
+		bool flip = false;
+
+	};
+
+	struct clip_2d {
+
+		buffer < uint8_t > tracks;
+		text names;
+		float length = 1.0f;
+		float rate = 30.0f;
+		bool loop = true;
+		uint32_t spare = 0;
+
+	};
+
+	struct animator_2d {
+
+		entity clip;
+		entity next;
+		float time = 0.0f;
+		float speed = 1.0f;
+		float next_time = 0.0f;
+		float fade = 0.25f;
+		float faded = 0.0f;
+		bool playing = true;
+
+	};
+
+	struct animation_event_2d {
+
+		entity who;
+		entity clip;
+		uint32_t key = 0;
+		float time = 0.0f;
+
+	};
+
+	constexpr uint32_t event_key ( const char* name ) {
+
+		uint32_t hash = 2166136261u;
+
+		for ( int32_t i = 0; name && name [ i ]; i++ ) {
+
+			hash ^= static_cast < uint8_t > ( name [ i ] );
+			hash *= 16777619u;
+
+		}
+
+		return hash;
+
+	}
+
 	struct hit {
 
 		entity what;

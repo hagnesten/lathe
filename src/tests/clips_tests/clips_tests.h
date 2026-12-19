@@ -28,6 +28,10 @@ namespace tests {
 
 	void clips_animation_is_the_same_everywhere ( check& report );
 
+	void clips_types_match_the_sdk ( check& report );
+
+	void clips_game_code_drives_animators ( check& report );
+
 	void clips_tests ( suite& into );
 
 }
