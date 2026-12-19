@@ -248,6 +248,7 @@
     <ClCompile Include="src\os\window\clipboard\clipboard.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp" />
+    <ClCompile Include="src\os\window\keymaps\keymaps.cpp" />
     <ClCompile Include="src\os\window\keys\keys.cpp" />
     <ClCompile Include="src\os\window\keysyms\keysyms.cpp" />
     <ClCompile Include="src\os\window\monitors\monitors.cpp" />
@@ -778,6 +779,7 @@
     <ClInclude Include="src\os\window\clipboard\clipboard.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\dialogs\dialogs.h" />
+    <ClInclude Include="src\os\window\keymaps\keymaps.h" />
     <ClInclude Include="src\os\window\keys\keys.h" />
     <ClInclude Include="src\os\window\keysyms\keysyms.h" />
     <ClInclude Include="src\os\window\monitors\monitors.h" />

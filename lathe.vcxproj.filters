@@ -838,6 +838,9 @@
     <Filter Include="src\os\window\dialogs">
       <UniqueIdentifier>{522AD6FB-133B-9FDD-B181-4DACCE1BF976}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\keymaps">
+      <UniqueIdentifier>{12365FA4-3E2D-A78A-8FB7-C9B450C08CBE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\keys">
       <UniqueIdentifier>{E9954AAE-5987-0A4D-B265-461A5670D89F}</UniqueIdentifier>
     </Filter>
@@ -2562,6 +2565,9 @@
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp">
       <Filter>src\os\window\dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\keymaps\keymaps.cpp">
+      <Filter>src\os\window\keymaps</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\keys\keys.cpp">
       <Filter>src\os\window\keys</Filter>
     </ClCompile>
@@ -4147,6 +4153,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\dialogs\dialogs.h">
       <Filter>src\os\window\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\keymaps\keymaps.h">
+      <Filter>src\os\window\keymaps</Filter>
     </ClInclude>
     <ClInclude Include="src\os\window\keys\keys.h">
       <Filter>src\os\window\keys</Filter>

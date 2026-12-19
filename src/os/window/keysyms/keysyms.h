@@ -11,8 +11,23 @@
 #define KEYSYMS_UNICODE 0x01000000u
 #define KEYSYMS_KEYPAD_FIRST 0xFF80u
 #define KEYSYMS_KEYPAD_LAST 0xFFBDu
+#define KEYSYMS_NAMES 244
+#define KEYSYMS_NONE_LEFT 0xFFFFFFu
 
 namespace os {
+
+	struct keysym_name {
+
+		const char* name = nullptr;
+		uint32_t value = 0;
+
+	};
+
+	extern const keysym_name keysym_names [ KEYSYMS_NAMES ];
+
+	uint32_t keysym_named ( const char* name, int32_t size );
+
+	bool keysym_hex ( const char* letters, int32_t size, uint32_t& out );
 
 	bool keysym_keypad ( uint32_t keysym );
 

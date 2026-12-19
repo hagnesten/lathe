@@ -263,6 +263,7 @@ SOURCES = \
 	src/os/window/clipboard/clipboard.cpp \
 	src/os/window/cursors/cursors.cpp \
 	src/os/window/dialogs/dialogs.cpp \
+	src/os/window/keymaps/keymaps.cpp \
 	src/os/window/keys/keys.cpp \
 	src/os/window/keysyms/keysyms.cpp \
 	src/os/window/monitors/monitors.cpp \
@@ -804,6 +805,7 @@ HEADERS = \
 	src/os/window/clipboard/clipboard.h \
 	src/os/window/cursors/cursors.h \
 	src/os/window/dialogs/dialogs.h \
+	src/os/window/keymaps/keymaps.h \
 	src/os/window/keys/keys.h \
 	src/os/window/keysyms/keysyms.h \
 	src/os/window/monitors/monitors.h \
