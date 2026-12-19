@@ -48,6 +48,14 @@ namespace code {
 
 	bool scopes_virtuals ( translation& t, int32_t record_index );
 
+	bool scopes_same_slot ( const translation& t, int32_t a, int32_t b );
+
+	bool scopes_overrides_later_base ( const translation& t, int32_t record_index, int32_t function_index );
+
+	void scopes_add_table ( translation& t, int32_t record_index, int64_t offset, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end );
+
+	void scopes_secondary_tables ( translation& t, int32_t record_index );
+
 	bool scopes_empty ( const translation& t, int32_t record_index );
 
 	bool scopes_base_offset ( const translation& t, int32_t derived, int32_t base, int64_t& offset );

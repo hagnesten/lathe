@@ -2484,10 +2484,11 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		if ( read_name ( t ) < 0 || !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
 			return expressions_bad ( );
 
-		int32_t slot = dynamic_destructor_slot ( t, record_index );
+		int64_t table = 0;
+		int32_t slot = dynamic_destructor_slot ( t, record_index, table );
 
 		if ( slot >= 0 && lower_live ( t ) )
-			dynamic_call_deleting ( t, base.value, record_index, slot, 0 );
+			dynamic_call_deleting ( t, base.value, table, slot, 0 );
 		else
 			cleanup_destroy ( t, base.value, record_type, name_place );
 

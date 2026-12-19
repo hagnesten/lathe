@@ -730,12 +730,16 @@ void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
 
 	const type_entry& one = types_at ( t.types, type );
 
-	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR || address < 0 || !lower_live ( t ) )
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || address < 0 || !lower_live ( t ) )
 		return;
 
 	int32_t record_index = one.entity;
 
-	lower_store ( t, lower_offset ( t, address, t.records [ record_index ].vfptr ), lower_symbol ( t, calls_vtable ( t, record_index ) ) );
+	if ( t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
+		lower_store ( t, lower_offset ( t, address, t.records [ record_index ].vfptr ), lower_symbol ( t, calls_vtable ( t, record_index ) ) );
+
+	for ( int32_t k = 0; k < t.records [ record_index ].table_offsets.count ( ); k++ )
+		lower_store ( t, lower_offset ( t, address, t.records [ record_index ].table_offsets [ k ] ), lower_symbol ( t, dynamic_secondary_vtable ( t, record_index, k ) ) );
 
 }
 
@@ -825,6 +829,32 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 		}
 
 		return calls_emit ( t, type, member, object, target, -1, arguments, place );
+
+	}
+
+	if ( member && !direct && slot < 0 && owner >= 0 && ( t.functions [ function_index ].flags & FUNCTION_VIRTUAL ) && lower_live ( t ) ) {
+
+		const record& holder_record = t.records [ owner ];
+
+		for ( int32_t k = 0; k < holder_record.table_offsets.count ( ); k++ ) {
+
+			int32_t first = holder_record.table_firsts [ k ];
+			int32_t end = k + 1 < holder_record.table_firsts.count ( ) ? holder_record.table_firsts [ k + 1 ] : holder_record.table_slots.count ( );
+
+			for ( int32_t e = first; e < end; e++ ) {
+
+				if ( holder_record.table_slots [ e ] != function_index )
+					continue;
+
+				int32_t moved = lower_offset ( t, object, holder_record.table_offsets [ k ] );
+				int32_t table = lower_load ( t, ir_type::I64, moved );
+				int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, table, static_cast < int64_t > ( e - first ) * 8 ) );
+
+				return calls_emit ( t, type, member, moved, target, -1, arguments, place );
+
+			}
+
+		}
 
 	}
 

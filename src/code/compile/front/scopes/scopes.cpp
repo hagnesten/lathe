@@ -525,16 +525,8 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 		int32_t base = t.records [ record_index ].bases [ b ];
 
-		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR )
+		if ( t.records [ base ].vfptr == ENTITIES_NO_VFPTR || b != 0 )
 			continue;
-
-		if ( b != 0 ) {
-
-			read_problem ( t, t.records [ record_index ].place, "virtual functions in a base after the first are not supported yet" );
-
-			continue;
-
-		}
 
 		primary = base;
 		slots = t.records [ base ].slots;
@@ -561,6 +553,8 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 		}
 
 		if ( overrides )
+			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
+		else if ( scopes_overrides_later_base ( t, record_index, f ) )
 			t.functions [ f ].flags |= FUNCTION_VIRTUAL;
 		else if ( t.functions [ f ].flags & FUNCTION_VIRTUAL )
 			slots.push ( f );
@@ -662,6 +656,125 @@ void code::scopes_layout ( translation& t, int32_t record_index ) {
 	t.records [ record_index ].align = align;
 	t.records [ record_index ].complete = true;
 	t.records [ record_index ].defining = false;
+	scopes_secondary_tables ( t, record_index );
+
+}
+
+bool code::scopes_same_slot ( const translation& t, int32_t a, int32_t b ) {
+
+	const function& one = t.functions [ a ];
+	const function& other = t.functions [ b ];
+
+	return one.name == other.name && one.type == other.type && ( one.flags & FUNCTION_CONST ) == ( other.flags & FUNCTION_CONST );
+
+}
+
+bool code::scopes_overrides_later_base ( const translation& t, int32_t record_index, int32_t function_index ) {
+
+	for ( int32_t b = 1; b < t.records [ record_index ].bases.count ( ); b++ ) {
+
+		const record& base = t.records [ t.records [ record_index ].bases [ b ] ];
+
+		for ( int32_t one : base.slots )
+			if ( scopes_same_slot ( t, one, function_index ) )
+				return true;
+
+		for ( int32_t one : base.table_slots )
+			if ( scopes_same_slot ( t, one, function_index ) )
+				return true;
+
+	}
+
+	if ( !t.records [ record_index ].bases.empty ( ) ) {
+
+		const record& first = t.records [ t.records [ record_index ].bases [ 0 ] ];
+
+		for ( int32_t one : first.table_slots )
+			if ( scopes_same_slot ( t, one, function_index ) )
+				return true;
+
+	}
+
+	return false;
+
+}
+
+void code::scopes_add_table ( translation& t, int32_t record_index, int64_t offset, const stock::list < int32_t >& slots, const stock::list < int64_t >& adjusts, int32_t first, int32_t end ) {
+
+	record& made = t.records [ record_index ];
+
+	made.table_offsets.push ( offset );
+	made.table_firsts.push ( made.table_slots.count ( ) );
+	made.table_symbols.push ( -1 );
+
+	for ( int32_t i = first; i < end; i++ ) {
+
+		made.table_slots.push ( slots [ i ] );
+		made.table_adjusts.push ( adjusts.empty ( ) ? 0 : adjusts [ i ] );
+
+	}
+
+}
+
+void code::scopes_secondary_tables ( translation& t, int32_t record_index ) {
+
+	stock::list < int32_t > bases = t.records [ record_index ].bases;
+	stock::list < int64_t > offsets = t.records [ record_index ].base_offsets;
+	stock::list < int64_t > none;
+
+	for ( int32_t b = 0; b < bases.count ( ); b++ ) {
+
+		const record base = t.records [ bases [ b ] ];
+
+		if ( base.vfptr != ENTITIES_NO_VFPTR && b != 0 )
+			scopes_add_table ( t, record_index, offsets [ b ] + base.vfptr, base.slots, none, 0, base.slots.count ( ) );
+
+		for ( int32_t k = 0; k < base.table_offsets.count ( ); k++ ) {
+
+			int32_t end = k + 1 < base.table_firsts.count ( ) ? base.table_firsts [ k + 1 ] : base.table_slots.count ( );
+
+			scopes_add_table ( t, record_index, offsets [ b ] + base.table_offsets [ k ], base.table_slots, base.table_adjusts, base.table_firsts [ k ], end );
+
+		}
+
+	}
+
+	if ( t.records [ record_index ].table_slots.empty ( ) )
+		return;
+
+	stock::list < int32_t > own;
+
+	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
+
+		const function& one = t.functions [ f ];
+
+		if ( one.record == record_index && ( one.flags & ( FUNCTION_STATIC | FUNCTION_CONSTRUCTOR ) ) == 0 && one.made == function_made::WRITTEN )
+			own.push ( f );
+
+	}
+
+	record& made = t.records [ record_index ];
+
+	for ( int32_t k = 0; k < made.table_offsets.count ( ); k++ ) {
+
+		int32_t end = k + 1 < made.table_firsts.count ( ) ? made.table_firsts [ k + 1 ] : made.table_slots.count ( );
+
+		for ( int32_t e = made.table_firsts [ k ]; e < end; e++ ) {
+
+			for ( int32_t f : own ) {
+
+				if ( !scopes_same_slot ( t, f, made.table_slots [ e ] ) )
+					continue;
+
+				made.table_slots [ e ] = f;
+				made.table_adjusts [ e ] = made.table_offsets [ k ];
+				t.functions [ f ].flags |= FUNCTION_VIRTUAL;
+
+			}
+
+		}
+
+	}
 
 }
 

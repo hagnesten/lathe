@@ -8,6 +8,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/dynamic/dynamic.h"
 #include "stock/memory/bytes/bytes.h"
 
 code::init_place code::initialize_at ( const init_place& base, int64_t offset ) {
@@ -61,7 +62,7 @@ void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type
 
 	const type_entry& one = types_at ( t.types, type );
 
-	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR )
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || ( t.records [ one.entity ].vfptr == ENTITIES_NO_VFPTR && t.records [ one.entity ].table_offsets.empty ( ) ) )
 		return;
 
 	if ( at.symbol < 0 ) {
@@ -73,16 +74,27 @@ void code::initialize_vfptr ( translation& t, const init_place& at, int32_t type
 	}
 
 	int32_t record_index = one.entity;
+
+	if ( t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
+		initialize_relocate ( t, at.symbol, at.offset + t.records [ record_index ].vfptr, calls_vtable ( t, record_index ) );
+
+	for ( int32_t k = 0; k < t.records [ record_index ].table_offsets.count ( ); k++ )
+		initialize_relocate ( t, at.symbol, at.offset + t.records [ record_index ].table_offsets [ k ], dynamic_secondary_vtable ( t, record_index, k ) );
+
+}
+
+void code::initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target ) {
+
 	ir_relocation moved;
 
-	moved.offset = at.offset + t.records [ record_index ].vfptr;
-	moved.symbol = calls_vtable ( t, record_index );
+	moved.offset = offset;
+	moved.symbol = target;
 
-	for ( int32_t i = t.module.symbols [ at.symbol ].relocations.count ( ) - 1; i >= 0; i-- )
-		if ( t.module.symbols [ at.symbol ].relocations [ i ].offset == moved.offset )
-			t.module.symbols [ at.symbol ].relocations.remove ( i );
+	for ( int32_t i = t.module.symbols [ symbol ].relocations.count ( ) - 1; i >= 0; i-- )
+		if ( t.module.symbols [ symbol ].relocations [ i ].offset == moved.offset )
+			t.module.symbols [ symbol ].relocations.remove ( i );
 
-	t.module.symbols [ at.symbol ].relocations.push ( moved );
+	t.module.symbols [ symbol ].relocations.push ( moved );
 
 }
 

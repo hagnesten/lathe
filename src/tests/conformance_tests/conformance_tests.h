@@ -61,6 +61,8 @@ namespace tests {
 
 	void class_virtual_calls_reach_the_final_overrider ( check& report );
 
+	void class_virtual_calls_reach_every_base ( check& report );
+
 	void expr_new_and_delete_build_and_free_objects ( check& report );
 
 	void class_static_members_live_once ( check& report );

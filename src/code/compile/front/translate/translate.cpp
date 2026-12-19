@@ -75,6 +75,8 @@ void code::translate_drain ( translation& t ) {
 			dynamic_emit_deleting ( t, index );
 		else if ( t.functions [ index ].made == function_made::STATIC_DESTROY )
 			statics_emit_destroyer ( t, index );
+		else if ( t.functions [ index ].made == function_made::THUNK )
+			dynamic_emit_thunk ( t, index );
 		else
 			statements_function ( t, index );
 

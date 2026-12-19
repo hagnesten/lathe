@@ -72,7 +72,8 @@ namespace code {
 
 		WRITTEN,
 		DELETING,
-		STATIC_DESTROY
+		STATIC_DESTROY,
+		THUNK
 
 	};
 
@@ -148,6 +149,11 @@ namespace code {
 		stock::list < int32_t > bases;
 		stock::list < int64_t > base_offsets;
 		stock::list < int32_t > slots;
+		stock::list < int64_t > table_offsets;
+		stock::list < int32_t > table_firsts;
+		stock::list < int32_t > table_symbols;
+		stock::list < int32_t > table_slots;
+		stock::list < int64_t > table_adjusts;
 		stock::list < int32_t > conversions;
 		int64_t vfptr = ENTITIES_NO_VFPTR;
 		int32_t vtable = -1;
@@ -205,6 +211,7 @@ namespace code {
 		int32_t pack_name = -1;
 		function_made made = function_made::WRITTEN;
 		int32_t target = -1;
+		int64_t adjust = 0;
 		bool requested = false;
 		bool emitted = false;
 		bool finished = false;

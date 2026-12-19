@@ -50,6 +50,8 @@ namespace code {
 
 	void initialize_vfptr ( translation& t, const init_place& at, int32_t type );
 
+	void initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target );
+
 	bool initialize_construct ( translation& t, int32_t address, int32_t type, stock::list < operand >& arguments, bool copying, int32_t place );
 
 	bool initialize_braced_arguments ( translation& t, stock::list < operand >& out );

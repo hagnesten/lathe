@@ -635,6 +635,62 @@ void tests::class_virtual_calls_reach_the_final_overrider ( check& report ) {
 
 }
 
+void tests::class_virtual_calls_reach_every_base ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"char heap [ 256 ];\n"
+		"int frees = 0;\n"
+		"void* operator new ( unsigned long long size ) { return heap; }\n"
+		"void operator delete ( void* p ) noexcept { frees += p == heap ? 1 : 100; }\n"
+		"struct left { int l = 1; virtual ~left ( ) { note ( -1 ); } virtual int name ( ) const { return 1; } };\n"
+		"struct right { int r = 2; virtual ~right ( ) { note ( -2 ); } virtual int size ( ) const { return r; } virtual int other ( ) const { return 7; } };\n"
+		"struct both : left, right { int b = 3; ~both ( ) { note ( -3 ); } int name ( ) const override { return 10 + b; } int size ( ) const override { return r * 100 + b; } };\n"
+		"struct more : both { int size ( ) const override { return 5000 + b; } };\n"
+		"struct plain { int p = 9; };\n"
+		"struct late : plain, right { int size ( ) const override { return 40 + p; } };\n"
+		"int via_right ( const right& x ) { return x.size ( ); }\n"
+		"int via_left ( const left* p ) { return p->name ( ); }\n"
+		"int dispatch ( int k ) { both v; v.b = k; return via_right ( v ) * 10000 + via_left ( &v ) * 100 + v.other ( ); }\n"
+		"int deeper ( int k ) { more m; right* p = &m; both* q = &m; return p->size ( ) * 10 + ( q->size ( ) == 5003 ); }\n"
+		"int first_plain ( int k ) { late x; right* p = &x; return p->size ( ) + x.size ( ) * 100; }\n"
+		"int deletes ( int k ) { frees = 0; right* p = new both; int s = p->size ( ); delete p; return s * 10 + frees; }\n"
+		"int stack ( int k ) { { both v; } return k; }\n"
+		"int sizes ( int k ) { return sizeof ( both ) * 10000 + sizeof ( more ) * 100 + sizeof ( late ); }\n"
+		"both global_both;\n"
+		"int global_call ( int k ) { right& r = global_both; return r.size ( ) + k; }\n"
+		"int copied ( int k ) { both a; a.b = 8; both c = a; right& r = c; return r.size ( ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "dispatch(int)" ) ) ( 4 ), 2041407, "[class.virtual] a function a second base declares reaches the derived overrider through that base, and its own functions still work" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deeper(int)" ) ) ( 0 ), 50031, "a class further down overrides it again, through either base" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "first_plain(int)" ) ) ( 0 ), 4949, "a first base without virtual functions leaves the table to the second" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deletes(int)" ) ) ( 0 ), 2031, "[expr.delete] deleting through the second base frees the start of the whole object once" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sizes(int)" ) ) ( 0 ), 404024, "each base with virtual functions keeps its own table pointer" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "global_call(int)" ) ) ( 5 ), 208, "a global object gets both tables without code at load" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "copied(int)" ) ) ( 0 ), 208, "a copy keeps the second table" );
+
+		const int32_t destroyed [ 3 ] = { -3, -2, -1 };
+
+		conform_sequence ( program, "deletes(int)", 0, destroyed, 3, "and runs every destructor, derived first", report );
+		conform_sequence ( program, "stack(int)", 0, destroyed, 3, "an object on the stack runs them in the same order", report );
+
+	}
+
+	back_release ( program );
+	conform_refused ( "struct a { int x; };\nstruct s { virtual int f ( ) = 0; };\nstruct d : a, s { };\nvoid g ( ) { d* p = new d; }\n", "new cannot make a d: it has pure virtual functions", 4, 25, report );
+
+}
+
 void tests::expr_new_and_delete_build_and_free_objects ( check& report ) {
 
 	const char* letters =
@@ -1423,6 +1479,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_derived_holds_its_bases", class_derived_holds_its_bases );
 	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
+	into.add ( "class_virtual_calls_reach_every_base", class_virtual_calls_reach_every_base );
 	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
 	into.add ( "class_static_members_live_once", class_static_members_live_once );
 	into.add ( "class_conv_functions_convert_objects", class_conv_functions_convert_objects );

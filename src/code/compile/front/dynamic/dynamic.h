@@ -53,11 +53,19 @@ namespace code {
 
 	void dynamic_release_from ( translation& t, int32_t record_index, bool array, bool global, int32_t pointer, int32_t size, int32_t align, bool soft, int32_t place );
 
-	int32_t dynamic_destructor_slot ( translation& t, int32_t record_index );
+	int32_t dynamic_destructor_slot ( translation& t, int32_t record_index, int64_t& table );
 
-	int32_t dynamic_call_deleting ( translation& t, int32_t address, int32_t record_index, int32_t slot, int32_t flags );
+	int32_t dynamic_call_deleting ( translation& t, int32_t address, int64_t table_offset, int32_t slot, int32_t flags );
 
 	int32_t dynamic_deleting ( translation& t, int32_t record_index );
+
+	int32_t dynamic_table_end ( const record& holder, int32_t k );
+
+	int32_t dynamic_secondary_vtable ( translation& t, int32_t record_index, int32_t k );
+
+	int32_t dynamic_thunk ( translation& t, int32_t target, int64_t adjust );
+
+	void dynamic_emit_thunk ( translation& t, int32_t function_index );
 
 	void dynamic_free_if ( translation& t, int32_t flags, int32_t record_index, bool array, int32_t pointer, int32_t size, int32_t align, int32_t place );
 

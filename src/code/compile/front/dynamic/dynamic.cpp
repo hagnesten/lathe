@@ -133,6 +133,10 @@ bool code::dynamic_abstract ( const translation& t, int32_t record_index ) {
 		if ( t.functions [ one ].flags & FUNCTION_PURE )
 			return true;
 
+	for ( int32_t one : t.records [ record_index ].table_slots )
+		if ( t.functions [ one ].flags & FUNCTION_PURE )
+			return true;
+
 	return false;
 
 }
@@ -902,11 +906,12 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 
 	} else {
 
-		int32_t slot = record_index >= 0 ? dynamic_destructor_slot ( t, record_index ) : -1;
+		int64_t table = 0;
+		int32_t slot = record_index >= 0 ? dynamic_destructor_slot ( t, record_index, table ) : -1;
 
 		if ( slot >= 0 ) {
 
-			int32_t whole = dynamic_call_deleting ( t, address, record_index, slot, global ? 0 : DYNAMIC_DELETE_MEMORY );
+			int32_t whole = dynamic_call_deleting ( t, address, table, slot, global ? 0 : DYNAMIC_DELETE_MEMORY );
 
 			if ( global )
 				dynamic_release ( t, -1, false, true, whole, -1, align, place );
@@ -927,25 +932,190 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 
 }
 
-int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index ) {
+int32_t code::dynamic_destructor_slot ( translation& t, int32_t record_index, int64_t& table ) {
 
-	const stock::list < int32_t >& slots = t.records [ record_index ].slots;
+	const record& holder = t.records [ record_index ];
 
-	for ( int32_t s = 0; s < slots.count ( ); s++ )
-		if ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR )
+	table = holder.vfptr;
+
+	for ( int32_t s = 0; s < holder.slots.count ( ); s++ )
+		if ( t.functions [ holder.slots [ s ] ].flags & FUNCTION_DESTRUCTOR )
 			return s;
+
+	for ( int32_t k = 0; k < holder.table_offsets.count ( ); k++ ) {
+
+		table = holder.table_offsets [ k ];
+
+		for ( int32_t e = holder.table_firsts [ k ]; e < dynamic_table_end ( holder, k ); e++ )
+			if ( t.functions [ holder.table_slots [ e ] ].flags & FUNCTION_DESTRUCTOR )
+				return e - holder.table_firsts [ k ];
+
+	}
 
 	return -1;
 
 }
 
-int32_t code::dynamic_call_deleting ( translation& t, int32_t address, int32_t record_index, int32_t slot, int32_t flags ) {
+int32_t code::dynamic_call_deleting ( translation& t, int32_t address, int64_t table_offset, int32_t slot, int32_t flags ) {
 
-	int32_t table = lower_load ( t, ir_type::I64, lower_offset ( t, address, t.records [ record_index ].vfptr ) );
+	int32_t moved = lower_offset ( t, address, table_offset );
+	int32_t table = lower_load ( t, ir_type::I64, moved );
 	int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, table, static_cast < int64_t > ( slot ) * 8 ) );
-	int32_t values [ 2 ] = { address, lower_constant ( t, ir_type::I32, flags ) };
+	int32_t values [ 2 ] = { moved, lower_constant ( t, ir_type::I32, flags ) };
 
 	return lower_call ( t, ir_type::I64, target, -1, values, 2 );
+
+}
+
+int32_t code::dynamic_table_end ( const record& holder, int32_t k ) {
+
+	return k + 1 < holder.table_firsts.count ( ) ? holder.table_firsts [ k + 1 ] : holder.table_slots.count ( );
+
+}
+
+int32_t code::dynamic_secondary_vtable ( translation& t, int32_t record_index, int32_t k ) {
+
+	if ( t.records [ record_index ].table_symbols [ k ] >= 0 )
+		return t.records [ record_index ].table_symbols [ k ];
+
+	stock::writer name;
+
+	scopes_write_type ( t, t.records [ record_index ].type, name );
+	name.add ( "::(vtable at " ).number ( t.records [ record_index ].table_offsets [ k ] ).letter ( ')' );
+
+	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+
+	if ( symbol < 0 )
+		symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::READ_ONLY );
+
+	int32_t first = t.records [ record_index ].table_firsts [ k ];
+	int32_t end = dynamic_table_end ( t.records [ record_index ], k );
+	int64_t offset = t.records [ record_index ].table_offsets [ k ];
+	stock::list < int32_t > entries = t.records [ record_index ].table_slots;
+	stock::list < int64_t > adjusts = t.records [ record_index ].table_adjusts;
+
+	t.records [ record_index ].table_symbols [ k ] = symbol;
+	t.module.symbols [ symbol ].defined = true;
+	t.module.symbols [ symbol ].shared = true;
+	t.module.symbols [ symbol ].align = 8;
+	t.module.symbols [ symbol ].size = ( end - first ) * 8;
+	t.module.symbols [ symbol ].bytes.fill ( ( end - first ) * 8, 0 );
+
+	for ( int32_t e = first; e < end; e++ ) {
+
+		int32_t aimed = entries [ e ];
+		int64_t adjust = adjusts [ e ];
+
+		if ( t.functions [ aimed ].flags & FUNCTION_PURE )
+			continue;
+
+		if ( t.functions [ aimed ].flags & FUNCTION_DESTRUCTOR ) {
+
+			aimed = dynamic_deleting ( t, record_index );
+			adjust = offset;
+
+		}
+
+		ir_relocation moved;
+
+		moved.offset = ( e - first ) * 8;
+		moved.symbol = adjust != 0 ? dynamic_thunk ( t, aimed, adjust ) : calls_symbol ( t, aimed );
+		t.module.symbols [ symbol ].relocations.push ( moved );
+
+	}
+
+	return symbol;
+
+}
+
+int32_t code::dynamic_thunk ( translation& t, int32_t target, int64_t adjust ) {
+
+	stock::writer name;
+
+	calls_mangle ( t, target, name );
+	name.add ( "(this-" ).number ( adjust ).letter ( ')' );
+
+	int32_t symbol = ir_symbol_find ( t.module, name.get ( ), name.size ( ) );
+
+	if ( symbol >= 0 )
+		return symbol;
+
+	calls_symbol ( t, target );
+
+	int32_t index = t.functions.count ( );
+	int32_t aimed_name = t.functions [ target ].name;
+	int32_t aimed_scope = t.functions [ target ].scope;
+	int32_t aimed_context = t.functions [ target ].context;
+	int32_t aimed_record = t.functions [ target ].record;
+	int32_t aimed_type = t.functions [ target ].type;
+	int32_t aimed_place = t.functions [ target ].place;
+	uint32_t aimed_flags = t.functions [ target ].flags;
+	function& made = t.functions.emplace ( );
+
+	made.name = aimed_name;
+	made.scope = aimed_scope;
+	made.context = aimed_context;
+	made.record = aimed_record;
+	made.type = aimed_type;
+	made.flags = FUNCTION_INLINE | ( aimed_flags & ( FUNCTION_INTERNAL | FUNCTION_CONST ) );
+	made.place = aimed_place;
+	made.made = function_made::THUNK;
+	made.target = target;
+	made.adjust = adjust;
+	symbol = ir_symbol_add ( t.module, name.get ( ), name.size ( ), ir_symbol_kind::FUNCTION );
+
+	while ( t.symbol_functions.count ( ) <= symbol )
+		t.symbol_functions.push ( -1 );
+
+	t.symbol_functions [ symbol ] = index;
+
+	ir_symbol& one = t.module.symbols [ symbol ];
+
+	one.local = ( aimed_flags & FUNCTION_INTERNAL ) != 0;
+	one.shared = !one.local;
+	one.firm = true;
+	one.file = t.tokens [ aimed_place ].file;
+	one.line = t.tokens [ aimed_place ].line;
+	t.functions [ index ].symbol = symbol;
+	calls_request ( t, index );
+
+	return symbol;
+
+}
+
+void code::dynamic_emit_thunk ( translation& t, int32_t function_index ) {
+
+	stock::list < pack_index > packs;
+	int32_t at = 0;
+	int32_t current = 0;
+	bool pattern = false;
+	bool angle = false;
+	int32_t split = -1;
+	bool discard = false;
+	int32_t previous = t.emit;
+
+	templates_save ( t, packs, at, current, pattern, angle, split, discard );
+	t.discard = false;
+	t.pattern = false;
+	t.functions [ function_index ].emitted = true;
+	statements_begin ( t, function_index, -1 );
+
+	int32_t ir = t.emissions [ t.emit ].ir;
+	int32_t count = t.module.functions [ ir ].parameters.count ( );
+	ir_type result = t.module.functions [ ir ].result;
+	stock::list < int32_t > values;
+
+	for ( int32_t i = 0; i < count; i++ )
+		values.push ( ir_parameter ( t.module.functions [ ir ], i ) );
+
+	values [ 0 ] = lower_offset ( t, values [ 0 ], -t.functions [ function_index ].adjust );
+
+	int32_t called = lower_call ( t, result, -1, calls_symbol ( t, t.functions [ function_index ].target ), values.data ( ), count );
+
+	lower_return ( t, result == ir_type::NONE ? -1 : called );
+	statements_end ( t );
+	t.emit = previous;
+	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
 
 }
 
