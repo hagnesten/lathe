@@ -164,8 +164,12 @@
     <ClCompile Include="src\gui\widgets\tree\tree.cpp" />
     <ClCompile Include="src\gui\widgets\viewport\viewport.cpp" />
     <ClCompile Include="src\image\arrange\arrange.cpp" />
+    <ClCompile Include="src\image\aseprite\reading\reading.cpp" />
+    <ClCompile Include="src\image\aseprite\sheet\sheet.cpp" />
+    <ClCompile Include="src\image\blending\blending.cpp" />
     <ClCompile Include="src\image\bmp\bmp.cpp" />
     <ClCompile Include="src\image\convert\convert.cpp" />
+    <ClCompile Include="src\image\decoding\decoding.cpp" />
     <ClCompile Include="src\image\hdr\hdr.cpp" />
     <ClCompile Include="src\image\jpeg\jpeg.cpp" />
     <ClCompile Include="src\image\picture\picture.cpp" />
@@ -375,6 +379,7 @@
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
     <ClCompile Include="src\tests\areas\areas.cpp" />
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp" />
+    <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp" />
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp" />
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
@@ -509,6 +514,7 @@
     <ClCompile Include="src\workshop\pacing\pacing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
+    <ClCompile Include="src\workshop\sheets\sheets.cpp" />
     <ClCompile Include="src\workshop\shell\shell.cpp" />
     <ClCompile Include="src\workshop\shipping\shipping.cpp" />
     <ClCompile Include="src\workshop\starter\starter.cpp" />
@@ -693,9 +699,13 @@
     <ClInclude Include="src\gui\widgets\tree\tree.h" />
     <ClInclude Include="src\gui\widgets\viewport\viewport.h" />
     <ClInclude Include="src\image\arrange\arrange.h" />
+    <ClInclude Include="src\image\aseprite\reading\reading.h" />
+    <ClInclude Include="src\image\aseprite\sheet\sheet.h" />
+    <ClInclude Include="src\image\blending\blending.h" />
     <ClInclude Include="src\image\bmp\bmp.h" />
     <ClInclude Include="src\image\convert\convert.h" />
     <ClInclude Include="src\image\curves\curves.h" />
+    <ClInclude Include="src\image\decoding\decoding.h" />
     <ClInclude Include="src\image\hdr\hdr.h" />
     <ClInclude Include="src\image\jpeg\jpeg.h" />
     <ClInclude Include="src\image\output\output.h" />
@@ -930,6 +940,7 @@
     <ClInclude Include="src\tests\actions_tests\actions_tests.h" />
     <ClInclude Include="src\tests\areas\areas.h" />
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h" />
+    <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h" />
     <ClInclude Include="src\tests\assets_tests\assets_tests.h" />
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
@@ -1065,6 +1076,7 @@
     <ClInclude Include="src\workshop\pacing\pacing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
+    <ClInclude Include="src\workshop\sheets\sheets.h" />
     <ClInclude Include="src\workshop\shell\shell.h" />
     <ClInclude Include="src\workshop\shipping\shipping.h" />
     <ClInclude Include="src\workshop\starter\starter.h" />

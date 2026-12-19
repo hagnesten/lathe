@@ -75,7 +75,7 @@ bool os::dialog_open_files ( window* owner, const char* title, const stock::text
 
 	asked.size = sizeof ( win32_open_file );
 	asked.owner = owner ? owner->handle : nullptr;
-	asked.filter = L"Everything Lathe imports\0*.png;*.jpg;*.jpeg;*.tga;*.bmp;*.hdr;*.gltf;*.glb;*.obj;*.mtl;*.fbx;*.wav;*.ttf;*.otf;*.ttc\0All files\0*.*\0";
+	asked.filter = L"Everything Lathe imports\0*.png;*.jpg;*.jpeg;*.tga;*.bmp;*.hdr;*.ase;*.aseprite;*.gltf;*.glb;*.obj;*.mtl;*.fbx;*.wav;*.ttf;*.otf;*.ttc\0All files\0*.*\0";
 	asked.filter_index = 1;
 	asked.file = letters.data ( );
 	asked.file_most = static_cast < uint32_t > ( letters.count ( ) );

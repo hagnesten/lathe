@@ -4,10 +4,7 @@
 #include "workshop/listing/listing.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
-#include "image/png/png.h"
-#include "image/jpeg/jpeg.h"
-#include "image/tga/tga.h"
-#include "image/bmp/bmp.h"
+#include "image/decoding/decoding.h"
 #include "sdk/lathe/lathe.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -203,7 +200,13 @@ bool workshop::making_sprite ( action_context& at, const action_values& given, a
 
 	}
 
-	bool readable = os::file_load ( stock::path_join ( root, relative ), bytes ) == os::file_error::NONE && ( image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK );
+	stock::text file;
+	stock::text part;
+	stock::text why;
+
+	image::decoding_split ( relative, file, part );
+
+	bool readable = os::file_load ( stock::path_join ( root, file ), bytes ) == os::file_error::NONE && image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why );
 
 	if ( !readable || read.height <= 0 ) {
 

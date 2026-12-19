@@ -3,6 +3,7 @@
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
 #include "content/kinds/kinds.h"
+#include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
@@ -160,8 +161,12 @@ void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::tex
 		if ( !value || value->kind != stock::lines_kind::TEXT || value->text_size <= 0 )
 			continue;
 
-		stock::text path ( stock::lines_letters ( read, value ), value->text_size );
+		stock::text named ( stock::lines_letters ( read, value ), value->text_size );
+		stock::text path;
+		stock::text part;
 		bool model = stock::lines_word_is ( read, line, 1, BUNDLE_MODEL_FIELD );
+
+		image::decoding_split ( named, path, part );
 
 		if ( !model && content::kinds_of ( path ) == content::asset_kind::NONE )
 			continue;

@@ -1,16 +1,22 @@
 #include "content/kinds/kinds.h"
+#include "image/decoding/decoding.h"
 #include "stock/strings/paths/paths.h"
 
 content::asset_kind content::kinds_of ( const stock::text& path ) {
 
-	const char* endings [ 15 ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "gltf", "glb", "obj", "fbx", "wav", "ttf", "otf", "ttc", "asset" };
-	asset_kind kinds [ 15 ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::NONE };
-	stock::text ending = stock::path_extension ( path );
+	const char* endings [ KINDS_ENDINGS ] = { "png", "jpg", "jpeg", "tga", "bmp", "hdr", "ase", "aseprite", "gltf", "glb", "obj", "fbx", "wav", "ttf", "otf", "ttc", "asset" };
+	asset_kind kinds [ KINDS_ENDINGS ] = { asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::PICTURE, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::MODEL, asset_kind::SOUND, asset_kind::FONT, asset_kind::FONT, asset_kind::FONT, asset_kind::NONE };
+	stock::text file;
+	stock::text part;
+
+	image::decoding_split ( path, file, part );
+
+	stock::text ending = stock::path_extension ( file );
 
 	if ( ending.empty ( ) )
 		return asset_kind::NONE;
 
-	for ( int32_t i = 0; i < 15; i++ )
+	for ( int32_t i = 0; i < KINDS_ENDINGS; i++ )
 		if ( stock::equal_folded ( ending.get ( ), endings [ i ] ) )
 			return kinds [ i ];
 

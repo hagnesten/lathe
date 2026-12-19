@@ -5,6 +5,7 @@
 #include "stock/strings/text/text.h"
 
 #define LISTING_KINDS 13
+#define LISTING_ENDINGS 22
 
 namespace workshop {
 

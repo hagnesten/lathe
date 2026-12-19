@@ -517,6 +517,18 @@
     <Filter Include="src\image\arrange">
       <UniqueIdentifier>{6EB6ABFE-A9F7-B0B1-61AF-AA647795EF29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\aseprite">
+      <UniqueIdentifier>{B1F98FB2-8B59-D31B-0685-0E740BB7AFA1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\aseprite\reading">
+      <UniqueIdentifier>{F64A6F04-D446-F2FE-1038-B5601F918FE1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\aseprite\sheet">
+      <UniqueIdentifier>{2110E479-EF1C-90C4-0B62-5DD30803186C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blending">
+      <UniqueIdentifier>{1DF4217F-3F22-A155-D0CF-15449D17FEBB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\bmp">
       <UniqueIdentifier>{78180CA8-1918-E3C0-292F-43B1B62826CD}</UniqueIdentifier>
     </Filter>
@@ -525,6 +537,9 @@
     </Filter>
     <Filter Include="src\image\curves">
       <UniqueIdentifier>{66708FD9-4121-7AD6-E74E-635A7595BA29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\decoding">
+      <UniqueIdentifier>{6D5B0B59-50E3-F488-F918-32C81F3B0467}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\hdr">
       <UniqueIdentifier>{BD032F3F-C505-EC65-EF48-B57DDF75DD65}</UniqueIdentifier>
@@ -1372,6 +1387,9 @@
     <Filter Include="src\tests\arranging_tests">
       <UniqueIdentifier>{F7BED6C4-E8BE-0E03-A641-4E7919D5C131}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\aseprite_tests">
+      <UniqueIdentifier>{44F42915-5008-5EE6-56EB-53404E3EAA00}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\assets_tests">
       <UniqueIdentifier>{9F10E8C6-10D4-7055-947C-A6647F891C8F}</UniqueIdentifier>
     </Filter>
@@ -1779,6 +1797,9 @@
     </Filter>
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\sheets">
+      <UniqueIdentifier>{A8C7E3FF-1A92-C6E5-191C-E3D7AE1BF821}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\shell">
       <UniqueIdentifier>{5CC69F68-E42C-C556-84F4-E6C6935FA846}</UniqueIdentifier>
@@ -2313,11 +2334,23 @@
     <ClCompile Include="src\image\arrange\arrange.cpp">
       <Filter>src\image\arrange</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\aseprite\reading\reading.cpp">
+      <Filter>src\image\aseprite\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\aseprite\sheet\sheet.cpp">
+      <Filter>src\image\aseprite\sheet</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blending\blending.cpp">
+      <Filter>src\image\blending</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\bmp\bmp.cpp">
       <Filter>src\image\bmp</Filter>
     </ClCompile>
     <ClCompile Include="src\image\convert\convert.cpp">
       <Filter>src\image\convert</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\decoding\decoding.cpp">
+      <Filter>src\image\decoding</Filter>
     </ClCompile>
     <ClCompile Include="src\image\hdr\hdr.cpp">
       <Filter>src\image\hdr</Filter>
@@ -2946,6 +2979,9 @@
     <ClCompile Include="src\tests\arranging_tests\arranging_tests.cpp">
       <Filter>src\tests\arranging_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\aseprite_tests\aseprite_tests.cpp">
+      <Filter>src\tests\aseprite_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\assets_tests\assets_tests.cpp">
       <Filter>src\tests\assets_tests</Filter>
     </ClCompile>
@@ -3347,6 +3383,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\sheets\sheets.cpp">
+      <Filter>src\workshop\sheets</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\shell\shell.cpp">
       <Filter>src\workshop\shell</Filter>
@@ -3896,6 +3935,15 @@
     <ClInclude Include="src\image\arrange\arrange.h">
       <Filter>src\image\arrange</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\aseprite\reading\reading.h">
+      <Filter>src\image\aseprite\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\aseprite\sheet\sheet.h">
+      <Filter>src\image\aseprite\sheet</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blending\blending.h">
+      <Filter>src\image\blending</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\bmp\bmp.h">
       <Filter>src\image\bmp</Filter>
     </ClInclude>
@@ -3904,6 +3952,9 @@
     </ClInclude>
     <ClInclude Include="src\image\curves\curves.h">
       <Filter>src\image\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\decoding\decoding.h">
+      <Filter>src\image\decoding</Filter>
     </ClInclude>
     <ClInclude Include="src\image\hdr\hdr.h">
       <Filter>src\image\hdr</Filter>
@@ -4607,6 +4658,9 @@
     <ClInclude Include="src\tests\arranging_tests\arranging_tests.h">
       <Filter>src\tests\arranging_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\aseprite_tests\aseprite_tests.h">
+      <Filter>src\tests\aseprite_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\assets_tests\assets_tests.h">
       <Filter>src\tests\assets_tests</Filter>
     </ClInclude>
@@ -5011,6 +5065,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\sheets\sheets.h">
+      <Filter>src\workshop\sheets</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\shell\shell.h">
       <Filter>src\workshop\shell</Filter>

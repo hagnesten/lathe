@@ -1,0 +1,47 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "image/picture/picture.h"
+
+#define DECODING_MARK '#'
+#define DECODING_GRID_MOST 4096
+
+namespace image {
+
+	enum class decoding_kind : uint8_t {
+
+		UNKNOWN,
+		PNG,
+		JPEG,
+		BMP,
+		HDR,
+		ASEPRITE,
+		PSD
+
+	};
+
+	struct decoding_part {
+
+		stock::text key;
+		stock::text value;
+
+	};
+
+	decoding_kind decoding_sniff ( const uint8_t* bytes, int64_t size );
+
+	bool decoding_split ( const stock::text& path, stock::text& file, stock::text& part );
+
+	bool decoding_part_read ( const char* part, decoding_part& out, stock::text& why );
+
+	bool decoding_read ( const uint8_t* bytes, int64_t size, const char* part, picture& out, stock::text& why );
+
+	bool decoding_aseprite ( const uint8_t* bytes, int64_t size, const decoding_part& part, picture& out, stock::text& why );
+
+	bool decoding_plain ( const uint8_t* bytes, int64_t size, picture& out, stock::text& why );
+
+	bool decoding_numbers ( const char* letters, int32_t* out, int32_t most, int32_t& count );
+
+	bool decoding_grid ( const picture& from, const char* value, picture& out, stock::text& why );
+
+}

@@ -170,8 +170,12 @@ SOURCES = \
 	src/gui/widgets/tree/tree.cpp \
 	src/gui/widgets/viewport/viewport.cpp \
 	src/image/arrange/arrange.cpp \
+	src/image/aseprite/reading/reading.cpp \
+	src/image/aseprite/sheet/sheet.cpp \
+	src/image/blending/blending.cpp \
 	src/image/bmp/bmp.cpp \
 	src/image/convert/convert.cpp \
+	src/image/decoding/decoding.cpp \
 	src/image/hdr/hdr.cpp \
 	src/image/jpeg/jpeg.cpp \
 	src/image/picture/picture.cpp \
@@ -389,6 +393,7 @@ SOURCES = \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/areas/areas.cpp \
 	src/tests/arranging_tests/arranging_tests.cpp \
+	src/tests/aseprite_tests/aseprite_tests.cpp \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
@@ -523,6 +528,7 @@ SOURCES = \
 	src/workshop/pacing/pacing.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
+	src/workshop/sheets/sheets.cpp \
 	src/workshop/shell/shell.cpp \
 	src/workshop/shipping/shipping.cpp \
 	src/workshop/starter/starter.cpp \
@@ -707,9 +713,13 @@ HEADERS = \
 	src/gui/widgets/tree/tree.h \
 	src/gui/widgets/viewport/viewport.h \
 	src/image/arrange/arrange.h \
+	src/image/aseprite/reading/reading.h \
+	src/image/aseprite/sheet/sheet.h \
+	src/image/blending/blending.h \
 	src/image/bmp/bmp.h \
 	src/image/convert/convert.h \
 	src/image/curves/curves.h \
+	src/image/decoding/decoding.h \
 	src/image/hdr/hdr.h \
 	src/image/jpeg/jpeg.h \
 	src/image/output/output.h \
@@ -944,6 +954,7 @@ HEADERS = \
 	src/tests/actions_tests/actions_tests.h \
 	src/tests/areas/areas.h \
 	src/tests/arranging_tests/arranging_tests.h \
+	src/tests/aseprite_tests/aseprite_tests.h \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
@@ -1079,6 +1090,7 @@ HEADERS = \
 	src/workshop/pacing/pacing.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
+	src/workshop/sheets/sheets.h \
 	src/workshop/shell/shell.h \
 	src/workshop/shipping/shipping.h \
 	src/workshop/starter/starter.h \

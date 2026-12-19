@@ -1,9 +1,6 @@
 #include "graphics/pictures/pictures.h"
 #include "gpu/frames/frames.h"
-#include "image/png/png.h"
-#include "image/jpeg/jpeg.h"
-#include "image/tga/tga.h"
-#include "image/bmp/bmp.h"
+#include "image/decoding/decoding.h"
 #include "image/convert/convert.h"
 #include "image/resize/resize.h"
 #include "os/files/files/files.h"
@@ -180,15 +177,19 @@ int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const 
 
 		bool full = slot.path.starts ( "full:" );
 		stock::text key = full ? slot.path.part ( 5, slot.path.size ( ) - 5 ) : slot.path;
+		stock::text file;
+		stock::text part;
 
-		if ( !( stock::path_normalize ( key ) == wanted ) )
+		image::decoding_split ( key, file, part );
+
+		if ( !( stock::path_normalize ( key ) == wanted ) && !( stock::path_normalize ( file ) == wanted ) )
 			continue;
 
 		int32_t width = 0;
 		int32_t height = 0;
 		stock::list < uint8_t > pixels;
 
-		if ( !pictures_load ( wanted, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels ) )
+		if ( !pictures_load ( key, full ? PICTURES_FULL_SIDE : PICTURES_SIDE, width, height, pixels ) )
 			continue;
 
 		if ( width != slot.width || height != slot.height || !slot.texture.value ) {
@@ -248,13 +249,19 @@ bool graphics::pictures_load ( const stock::text& path, int32_t side, int32_t& w
 	int64_t size = 0;
 	image::picture read;
 	image::picture plain;
+	stock::text file;
+	stock::text part;
+	stock::text why;
 
-	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || os::file_load ( path, bytes ) != os::file_error::NONE )
+	if ( !os::file_exists ( path ) )
+		image::decoding_split ( path, file, part );
+	else
+		file = path;
+
+	if ( os::file_size ( file, size ) != os::file_error::NONE || size <= 0 || size > PICTURES_FILE_MOST || os::file_load ( file, bytes ) != os::file_error::NONE )
 		return false;
 
-	bool fine = image::png_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::jpeg_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::tga_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK || image::bmp_read ( bytes.data ( ), bytes.count ( ), read ) == image::status::OK;
-
-	if ( !fine || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
+	if ( !image::decoding_read ( bytes.data ( ), bytes.count ( ), part.get ( ), read, why ) || read.empty ( ) || !image::convert ( read, image::layout::RGBA8, plain ) )
 		return false;
 
 	width = plain.width;

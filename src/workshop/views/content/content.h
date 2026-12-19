@@ -21,6 +21,8 @@ namespace workshop {
 
 	void views_content_details ( shell& made );
 
+	stock::text views_content_opener ( const stock::text& path );
+
 	gui::glyph views_content_glyph ( listing_kind kind );
 
 	bool views_content_mark ( const stock::text& path, listing_kind kind, gui::glyph& shape, float* color );

@@ -125,7 +125,7 @@ void workshop::views_content ( shell& made ) {
 		if ( done == TILE_PICKED )
 			made.content_picked = one.path;
 
-		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE || one.kind == listing_kind::MODEL ) )
+		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || !views_content_opener ( one.path ).empty ( ) ) )
 			opened = one.path;
 
 	}
@@ -148,11 +148,30 @@ void workshop::views_content ( shell& made ) {
 		return;
 
 	stock::writer line;
+	stock::text action = views_content_opener ( opened );
 
-	listing_kind kind = listing_kind_of ( opened, false );
-
-	line.add ( opened.ends ( ".scene" ) ? "scene_open path=" : kind == listing_kind::CODE ? "code_edit file=" : kind == listing_kind::MODEL ? "entity_create_model path=" : "content_show folder=" ).add ( actions_quoted ( opened ) );
+	line.add ( action.empty ( ) ? "content_show folder=" : action.get ( ) ).add ( actions_quoted ( opened ) );
 	shell_act ( made, line.get ( ) );
+
+}
+
+stock::text workshop::views_content_opener ( const stock::text& path ) {
+
+	listing_kind kind = listing_kind_of ( path, false );
+
+	if ( path.ends ( ".scene" ) )
+		return stock::text ( "scene_open path=" );
+
+	if ( kind == listing_kind::CODE )
+		return stock::text ( "code_edit file=" );
+
+	if ( kind == listing_kind::MODEL )
+		return stock::text ( "entity_create_model path=" );
+
+	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) )
+		return stock::text ( "entity_create_sheet path=" );
+
+	return stock::text ( );
 
 }
 
@@ -249,7 +268,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 		}
 
-		if ( twice && !one.folder && ( one.kind == listing_kind::SCENE || one.kind == listing_kind::CODE || one.kind == listing_kind::MODEL ) )
+		if ( twice && !one.folder && !views_content_opener ( one.path ).empty ( ) )
 			opened = one.path;
 
 		if ( done == TREE_FOLDED && one.folder ) {
