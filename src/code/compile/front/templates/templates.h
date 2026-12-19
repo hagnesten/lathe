@@ -12,6 +12,8 @@ namespace code {
 
 	bool templates_parameter_list ( translation& t, int32_t scope, stock::list < template_parameter >& out );
 
+	int32_t templates_placeholder ( translation& t );
+
 	int32_t templates_value_type ( translation& t, int32_t primary, int32_t index, const stock::list < template_argument >& so_far, int32_t given );
 
 	bool templates_arguments ( translation& t, int32_t template_index, stock::list < template_argument >& out );

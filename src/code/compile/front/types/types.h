@@ -53,7 +53,8 @@ namespace code {
 		TYPE,
 		VALUE,
 		PACK,
-		VALUE_PARAM
+		VALUE_PARAM,
+		TEMPLATE
 
 	};
 

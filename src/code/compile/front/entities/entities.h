@@ -214,6 +214,7 @@ namespace code {
 	struct template_parameter {
 
 		bool is_type = true;
+		bool is_template = false;
 		bool pack = false;
 		int32_t name = -1;
 		int32_t value_type = 0;

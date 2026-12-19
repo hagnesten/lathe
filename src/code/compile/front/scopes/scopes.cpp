@@ -191,6 +191,24 @@ void code::scopes_write_name ( const translation& t, int32_t from, stock::writer
 
 }
 
+void code::scopes_write_template ( const translation& t, int32_t template_index, stock::writer& out ) {
+
+	if ( template_index < 0 || template_index >= t.templates.count ( ) )
+		return;
+
+	int32_t owner = t.templates [ template_index ].scope;
+
+	if ( owner > 0 ) {
+
+		scopes_write_name ( t, owner, out );
+		out.add ( "::" );
+
+	}
+
+	out.add ( names_letters ( t.names, t.templates [ template_index ].name ) );
+
+}
+
 void code::scopes_write_arguments ( const translation& t, const template_argument* arguments, int32_t count, stock::writer& out ) {
 
 	for ( int32_t i = 0; i < count; i++ ) {
@@ -206,6 +224,8 @@ void code::scopes_write_arguments ( const translation& t, const template_argumen
 			out.number ( one.value );
 		else if ( one.kind == argument_kind::VALUE_PARAM )
 			out.letter ( '$' ).number ( one.value );
+		else if ( one.kind == argument_kind::TEMPLATE )
+			scopes_write_template ( t, static_cast < int32_t > ( one.value ), out );
 		else
 			scopes_write_arguments ( t, t.types.arguments.data ( ) + one.first, one.count, out );
 

@@ -1219,6 +1219,35 @@ void tests::temp_concepts_constrain_templates ( check& report ) {
 
 }
 
+void tests::temp_template_template_parameters ( check& report ) {
+
+	const char* letters =
+		"template < class T > struct box { T value; T get ( ) const { return value; } };\n"
+		"template < class T > struct pair_of { T a; T b; T get ( ) const { return a + b; } };\n"
+		"template < template < class > class C, class T > struct holder { C < T > inner; T read ( ) const { return inner.get ( ); } };\n"
+		"template < template < class > class C = box > struct defaulted { C < int > inner; };\n"
+		"template < template < class > class C > int use_template ( int k ) { C < int > made { }; return sizeof ( made ); }\n"
+		"int holders ( int k ) { holder < box, int > h; h.inner.value = k; holder < pair_of, int > p; p.inner.a = k; p.inner.b = 1; return h.read ( ) * 100 + p.read ( ); }\n"
+		"int defaults ( int k ) { defaulted < > d; d.inner.value = k; return d.inner.get ( ); }\n"
+		"int functions ( int k ) { return use_template < box > ( k ) * 10 + use_template < pair_of > ( k ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "holders(int)" ) ) ( 3 ), 304, "[temp.arg.template] a template template parameter names the class template given as its argument" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "defaults(int)" ) ) ( 9 ), 9, "a template template parameter takes a default" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "functions(int)" ) ) ( 0 ), 48, "function templates take template template arguments given explicitly" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "template < template < class > class C > struct h { };\nh < int > x;\n", "template argument 1 must be a template", 2, 3, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1247,5 +1276,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "cpp_embed_and_using_enum", cpp_embed_and_using_enum );
 	into.add ( "class_compare_defaulted_and_rewritten", class_compare_defaulted_and_rewritten );
 	into.add ( "temp_concepts_constrain_templates", temp_concepts_constrain_templates );
+	into.add ( "temp_template_template_parameters", temp_template_template_parameters );
 
 }

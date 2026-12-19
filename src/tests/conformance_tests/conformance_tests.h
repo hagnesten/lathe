@@ -72,6 +72,8 @@ namespace tests {
 
 	void temp_concepts_constrain_templates ( check& report );
 
+	void temp_template_template_parameters ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

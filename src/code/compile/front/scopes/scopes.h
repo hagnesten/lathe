@@ -32,6 +32,8 @@ namespace code {
 
 	void scopes_write_type ( const translation& t, int32_t type, stock::writer& out );
 
+	void scopes_write_template ( const translation& t, int32_t template_index, stock::writer& out );
+
 	void scopes_write_arguments ( const translation& t, const template_argument* arguments, int32_t count, stock::writer& out );
 
 	stock::text scopes_type_text ( const translation& t, int32_t type );
