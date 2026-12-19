@@ -479,6 +479,7 @@
     <ClCompile Include="src\tests\binary_tests\binary_tests.cpp" />
     <ClCompile Include="src\tests\bodies_tests\bodies_tests.cpp" />
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp" />
+    <ClCompile Include="src\tests\budget_tests\budget_tests.cpp" />
     <ClCompile Include="src\tests\build_tests\build_tests.cpp" />
     <ClCompile Include="src\tests\building_tests\building_tests.cpp" />
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp" />
@@ -1241,6 +1242,7 @@
     <ClInclude Include="src\tests\binary_tests\binary_tests.h" />
     <ClInclude Include="src\tests\bodies_tests\bodies_tests.h" />
     <ClInclude Include="src\tests\breach_tests\breach_tests.h" />
+    <ClInclude Include="src\tests\budget_tests\budget_tests.h" />
     <ClInclude Include="src\tests\build_tests\build_tests.h" />
     <ClInclude Include="src\tests\building_tests\building_tests.h" />
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h" />

@@ -90,6 +90,8 @@ struct [[lathe::component]] mover {
 `component ( replicated )` sends every field but those marked `replicated ( off )`; a plain component sends only the fields marked `replicated`. `step ( x )` rounds a floating-point field, or every number in a record, to multiples of `x`; without it floats are sent bit for bit. `position` and `position_2d` are sent to the millimeter, `rotation` as its three smallest parts at 15 bits each (about a ten-thousandth of a radian), and `rotation_2d` to a ten-thousandth of a radian. Text and buffer fields go only with the spawn.
 
 Each snapshot holds, for each entity that changed, only the fields that differ from the last state that client acknowledged, so a still scene costs a few bytes of header and nothing else. Positions and other numbers are sent as the difference from that state. A client that misses snapshots keeps acknowledging what it has; the server keeps encoding against the newest state the client is known to hold, and sends whole states once that is more than 48 snapshots old. When everything does not fit a snapshot's share of the connection's budget, entities wait their turn by priority: each waiting snapshot adds the entity's `priority`, times eight for the client's own entities and more the nearer the entity is, so far and unimportant ones are still sent every few snapshots. An entity farther than its `distance` from the client's own entity is taken away from that client and sent again when it comes back in reach, both by reliable messages.
+A server with 64 clients, each near the others, and 1000 replicated entities of which 250 move, at 64 ticks a second with a relevance distance of 50 m, takes about 3 ms a tick on a Ryzen 7 5800X in a release build and sends each client about 49 KB a second (`server_keeps_its_budget_with_64_clients_and_1000_entities` holds the median tick under 4 ms and the traffic under 55 KB a second a client).
+
 ## Network events
 
 Events become remote calls when they say which way they go:
@@ -111,13 +113,13 @@ struct [[lathe::event ( to_clients, unreliable )]] hit_marker {
 };
 ```
 
-A `to_server` event emitted on a client arrives on the server the same way it was emitted, read with `lathe::events`; an `int32_t sender` field is filled with the slot of the client that sent it, whatever the client wrote there. A `to_clients` event emitted on the server goes to every client, or only to the slot in an `int32_t target` field when that is 0 or more. Events are reliable and ordered unless marked `unreliable`. Entity fields are turned into the other side's entities; text and buffer fields are not carried.
+A `to_server` event emitted on a client arrives on the server the same way it was emitted, read with `lathe::events` by systems in the `tick` phase; an `int32_t sender` field is filled with the slot of the client that sent it, whatever the client wrote there. A `to_clients` event emitted on the server goes to every client, or only to the slot in an `int32_t target` field when that is 0 or more. Events are reliable and ordered unless marked `unreliable`. Entity fields are turned into the other side's entities; text and buffer fields are not carried.
 
 ## Playing over the network
 
 The server runs the world at the rate in its `tick` resource (`lathe::tick.step`) and tells each client that rate when it joins, together with the client's slot and a fingerprint of the replicated types; a client built from other game code is turned away with that reason. Times on the wire are ticks, with fractions of a tick where it matters.
 
-When a client joins or leaves, the server's world gets a `lathe::net_peer` event (`slot`, `joined`), which is where game code makes or removes that player's entity. Give the entity `net_entity` with `owner` set to the slot, and `net_input`.
+When a client joins or leaves, the server's world gets a `lathe::net_peer` event (`slot`, `joined`), seen by systems in the `tick` phase, which is where game code makes or removes that player's entity. Give the entity `net_entity` with `owner` set to the slot, and `net_input`.
 
 The `network` resource tells game code where it runs: `role` is `NETWORK_SERVER` or `NETWORK_CLIENT` (`NETWORK_OFFLINE` when not networked), `slot` is the client's own slot, `server_tick` the newest tick heard from the server, and on clients `rtt` and `delay` (seconds) and `corrections`.
 

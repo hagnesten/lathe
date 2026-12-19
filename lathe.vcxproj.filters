@@ -1747,6 +1747,9 @@
     <Filter Include="src\tests\breach_tests">
       <UniqueIdentifier>{42C69B43-073B-852C-F867-8B7761D6588D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\budget_tests">
+      <UniqueIdentifier>{98BE7122-36B8-3B45-67B9-BBA73C967CCB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\build_tests">
       <UniqueIdentifier>{7439CE1D-47C4-8F34-1A9B-C9013E498335}</UniqueIdentifier>
     </Filter>
@@ -3929,6 +3932,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\breach_tests\breach_tests.cpp">
       <Filter>src\tests\breach_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\budget_tests\budget_tests.cpp">
+      <Filter>src\tests\budget_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\build_tests\build_tests.cpp">
       <Filter>src\tests\build_tests</Filter>
@@ -6211,6 +6217,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\breach_tests\breach_tests.h">
       <Filter>src\tests\breach_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\budget_tests\budget_tests.h">
+      <Filter>src\tests\budget_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\build_tests\build_tests.h">
       <Filter>src\tests\build_tests</Filter>
