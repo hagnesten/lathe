@@ -860,10 +860,27 @@ bool program::editing_watch ( doing_state& state, code::live_watch& watch ) {
 
 	code::toolset tools;
 
+	state.at.build = nullptr;
+	state.at.build_given = nullptr;
+
 	if ( !state.live || state.live->modules.empty ( ) || state.module_folder.empty ( ) || !code::tools_find ( code::tool_places_here ( nullptr ), tools ) )
 		return false;
 
-	return code::watch_start ( watch, tools, state.live->modules [ 0 ]->request, state.module_folder );
+	if ( !code::watch_start ( watch, tools, state.live->modules [ 0 ]->request, state.module_folder ) )
+		return false;
+
+	state.at.build = editing_build;
+	state.at.build_given = &watch;
+
+	return true;
+
+}
+
+bool program::editing_build ( void* given, bool fresh, stock::text& why ) {
+
+	code::watch_force ( *static_cast < code::live_watch* > ( given ), fresh );
+
+	return true;
 
 }
 
@@ -1584,6 +1601,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( watching )
 			editing_swap ( state, made, watch );
 
+		made.code_building = watching && code::watch_building ( watch );
+
 		if ( frames <= 0 )
 			editing_assets ( made, paint, assets_watch, assets_root );
 
@@ -1770,6 +1789,8 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 
 	}
 
+	state.at.build = nullptr;
+	state.at.build_given = nullptr;
 	code::watch_stop ( watch );
 	os::pads_stop ( pads );
 	gpu::wait_idle ( on );

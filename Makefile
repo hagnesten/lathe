@@ -481,6 +481,7 @@ SOURCES = \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
+	src/tests/building_tests/building_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
@@ -637,6 +638,7 @@ SOURCES = \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
 	src/workshop/browsing/browsing.cpp \
+	src/workshop/building/building.cpp \
 	src/workshop/choosing/choosing.cpp \
 	src/workshop/coloring/coloring.cpp \
 	src/workshop/committing/committing.cpp \
@@ -1210,6 +1212,7 @@ HEADERS = \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
 	src/tests/build_tests/build_tests.h \
+	src/tests/building_tests/building_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
 	src/tests/choosing_tests/choosing_tests.h \
@@ -1367,6 +1370,7 @@ HEADERS = \
 	src/workshop/arranging/arranging.h \
 	src/workshop/browsing/browsing.h \
 	src/workshop/brushes/brushes.h \
+	src/workshop/building/building.h \
 	src/workshop/choosing/choosing.h \
 	src/workshop/coloring/coloring.h \
 	src/workshop/committing/committing.h \

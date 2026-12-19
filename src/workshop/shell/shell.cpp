@@ -982,6 +982,9 @@ void workshop::shell_bar ( shell& made ) {
 	gui::grow ( ui, gui::column ( ui, "space" ), 1.0f );
 	gui::end ( ui );
 
+	if ( made.at && made.at->game && made.at->build && shell_tool ( made, made.code_building ? "Building" : "Build", "game_build", gui::glyph::CODE, gui::tone::NONE ) )
+		shell_act ( made, "game_build" );
+
 	if ( !made.play.playing && made.at && made.at->game && shell_tool ( made, "Ship", "game_ship", gui::glyph::SHIP, gui::tone::NONE ) ) {
 
 		shell_show ( made, dock_view::SHIP );
@@ -1159,7 +1162,7 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "tool_turn", gui::glyph::TURN }, { "tool_size", gui::glyph::SIZE }, { "view_frame", gui::glyph::ZOOM }, { "play_start", gui::glyph::PLAY },
 		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
 		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
-		{ "game_ship", gui::glyph::SHIP }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
+		{ "game_ship", gui::glyph::SHIP }, { "game_build", gui::glyph::CODE }, { "game_rebuild", gui::glyph::CODE }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
 		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS }, { "scene_stats", gui::glyph::LIST },
 		{ "profiler_record", gui::glyph::RECORD }, { "profiler_pause", gui::glyph::PAUSE }, { "profiler_clear", gui::glyph::REMOVE }, { "profiler_save", gui::glyph::SAVE },
 		{ "profiler_open", gui::glyph::FOLDER }, { "profiler_pick", gui::glyph::CHART }, { "profiler_view", gui::glyph::ZOOM }, { "profiler_report", gui::glyph::TEXT_FILE },

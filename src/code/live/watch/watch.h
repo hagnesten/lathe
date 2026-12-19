@@ -24,6 +24,9 @@ namespace code {
 		bool ready = false;
 		bool held = false;
 		bool fine = false;
+		bool forced = false;
+		bool fresh = false;
+		bool building = false;
 		stock::text library;
 		problems report;
 		int32_t builds = 0;
@@ -46,6 +49,10 @@ namespace code {
 	bool watch_take ( live_watch& watch, bool& fine, stock::text& library, problems& report, int64_t& took );
 
 	void watch_done ( live_watch& watch );
+
+	void watch_force ( live_watch& watch, bool fresh );
+
+	bool watch_building ( live_watch& watch );
 
 	uint64_t watch_signature ( const stock::text& folder );
 

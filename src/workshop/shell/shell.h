@@ -372,6 +372,7 @@ namespace workshop {
 		int32_t code_active = -1;
 		suggestion_index code_index;
 		bool code_indexed = false;
+		bool code_building = false;
 		stock::list < suggestion > code_suggested;
 		suggestion_ask code_ask;
 		int32_t code_pick = 0;

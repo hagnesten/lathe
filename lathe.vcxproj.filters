@@ -1639,6 +1639,9 @@
     <Filter Include="src\tests\build_tests">
       <UniqueIdentifier>{7439CE1D-47C4-8F34-1A9B-C9013E498335}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\building_tests">
+      <UniqueIdentifier>{83E1C5AB-99A5-9C90-BF7D-6E6AE62C04E6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\canvas_tests">
       <UniqueIdentifier>{56F4DBF1-383A-65E9-D95B-492D645215C0}</UniqueIdentifier>
     </Filter>
@@ -2118,6 +2121,9 @@
     </Filter>
     <Filter Include="src\workshop\brushes">
       <UniqueIdentifier>{56103CE1-27FC-A6D9-B11F-DB4A3E73D237}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\building">
+      <UniqueIdentifier>{5AD9D315-2DD6-79E2-0103-DA751F4E5987}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\choosing">
       <UniqueIdentifier>{2CBAFD3A-17B4-6B35-82FE-7798C9B84D15}</UniqueIdentifier>
@@ -3684,6 +3690,9 @@
     <ClCompile Include="src\tests\build_tests\build_tests.cpp">
       <Filter>src\tests\build_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\building_tests\building_tests.cpp">
+      <Filter>src\tests\building_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\canvas_tests\canvas_tests.cpp">
       <Filter>src\tests\canvas_tests</Filter>
     </ClCompile>
@@ -4151,6 +4160,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\browsing\browsing.cpp">
       <Filter>src\workshop\browsing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\building\building.cpp">
+      <Filter>src\workshop\building</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\choosing\choosing.cpp">
       <Filter>src\workshop\choosing</Filter>
@@ -5822,6 +5834,9 @@
     <ClInclude Include="src\tests\build_tests\build_tests.h">
       <Filter>src\tests\build_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\building_tests\building_tests.h">
+      <Filter>src\tests\building_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\canvas_tests\canvas_tests.h">
       <Filter>src\tests\canvas_tests</Filter>
     </ClInclude>
@@ -6292,6 +6307,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\brushes\brushes.h">
       <Filter>src\workshop\brushes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\building\building.h">
+      <Filter>src\workshop\building</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\choosing\choosing.h">
       <Filter>src\workshop\choosing</Filter>

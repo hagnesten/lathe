@@ -351,6 +351,11 @@ void tests::driver_builds_only_what_changed ( check& report ) {
 	build_write ( root, "game/game.h", "#pragma once\n#include \"lathe.h\"\nnamespace game {\nstruct [[lathe::component]] mover { float speed = 4; int32_t lane = 0; float grip = 1; };\nstruct [[lathe::resource]] score { int64_t points = 0; };\nstruct [[lathe::event]] bumped { int32_t by = 1; };\n}\n" );
 	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 2 && made.linked, "a changed header compiles both the file that includes it and the generated code" );
 
+	asked.fresh = true;
+	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 2 && made.reused == 0 && made.linked, "a fresh build compiles and links everything again, though nothing changed" );
+	asked.fresh = false;
+	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 0 && !made.linked, "and the next plain build finds it all up to date" );
+
 	asked.optimize = true;
 	report.expect ( code::build_module ( tools, asked, made ) && made.compiled == 2, "changed options compile everything again" );
 	report.expect ( made.log.find ( "-O2" ) >= 0 && made.log.find ( os::system_now ( ) == os::system_kind::WINDOWS ? "/opt:ref" : "--gc-sections" ) >= 0, "and the commands are kept in the log" );

@@ -108,6 +108,8 @@ namespace program {
 
 	bool editing_watch ( doing_state& state, code::live_watch& watch );
 
+	bool editing_build ( void* given, bool fresh, stock::text& why );
+
 	void editing_swap ( doing_state& state, workshop::shell& made, code::live_watch& watch );
 
 	void editing_assets ( workshop::shell& made, graphics::canvas& paint, os::folder_watch& watch, stock::text& root );

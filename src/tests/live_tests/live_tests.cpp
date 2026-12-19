@@ -374,6 +374,62 @@ void tests::live_watch_builds_changes_in_the_background ( check& report ) {
 
 }
 
+bool tests::live_take ( code::live_watch& watch, bool& fine, stock::text& library ) {
+
+	code::problems problems;
+	int64_t took = 0;
+
+	for ( int32_t i = 0; i < 300; i++ ) {
+
+		if ( code::watch_take ( watch, fine, library, problems, took ) )
+			return true;
+
+		os::clock_rest ( 50000000ll );
+
+	}
+
+	return false;
+
+}
+
+void tests::live_watch_builds_when_asked ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::live_session live;
+	live_bench bench;
+
+	if ( !live_begin ( "live_watch_builds_when_asked", bench, game, plan, live, report ) )
+		return;
+
+	stock::text folder = stock::path_join ( bench.root, "game" );
+	code::live_watch watch;
+	bool fine = false;
+	stock::text library;
+	code::problems problems;
+	int64_t took = 0;
+
+	report.expect ( code::watch_start ( watch, bench.tools, bench.asked, folder ), "the watcher starts" );
+	os::clock_rest ( 3 * WATCH_PAUSE );
+	report.expect ( !code::watch_take ( watch, fine, library, problems, took ) && !code::watch_building ( watch ), "while no file changes, nothing is built" );
+
+	code::watch_force ( watch, false );
+	report.expect ( code::watch_building ( watch ), "asking for a build shows as building at once" );
+	report.expect ( live_take ( watch, fine, library ) && fine && !library.empty ( ), "asked, it builds although no file changed, and hands the library over" );
+	code::watch_done ( watch );
+
+	code::watch_force ( watch, true );
+	report.expect ( live_take ( watch, fine, library ) && fine && !library.empty ( ), "a fresh build of every file is handed over the same way" );
+	code::watch_done ( watch );
+	report.same ( watch.builds, 2, "two builds ran, one for each ask" );
+	report.expect ( !code::watch_building ( watch ), "and nothing is building afterward" );
+
+	code::watch_stop ( watch );
+	code::live_stop ( live );
+	os::folder_remove_tree ( bench.root );
+
+}
+
 void tests::live_tests ( suite& into ) {
 
 	into.add ( "live_swaps_code_and_keeps_state", live_swaps_code_and_keeps_state );
@@ -382,5 +438,6 @@ void tests::live_tests ( suite& into ) {
 	into.add ( "live_keeps_running_code_when_a_build_fails", live_keeps_running_code_when_a_build_fails );
 	into.add ( "live_refuses_a_swap_that_cannot_schedule", live_refuses_a_swap_that_cannot_schedule );
 	into.add ( "live_watch_builds_changes_in_the_background", live_watch_builds_changes_in_the_background );
+	into.add ( "live_watch_builds_when_asked", live_watch_builds_when_asked );
 
 }

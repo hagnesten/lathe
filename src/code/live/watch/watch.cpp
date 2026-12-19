@@ -20,6 +20,9 @@ bool code::watch_start ( live_watch& watch, const toolset& tools, const build_re
 	watch.stop = false;
 	watch.ready = false;
 	watch.held = false;
+	watch.forced = false;
+	watch.fresh = false;
+	watch.building = false;
 
 	os::thread_settings how;
 
@@ -75,6 +78,24 @@ void code::watch_done ( live_watch& watch ) {
 
 }
 
+void code::watch_force ( live_watch& watch, bool fresh ) {
+
+	os::lock_hold hold ( watch.guard );
+
+	watch.forced = true;
+	watch.fresh = watch.fresh || fresh;
+	watch.wake.wake_all ( );
+
+}
+
+bool code::watch_building ( live_watch& watch ) {
+
+	os::lock_hold hold ( watch.guard );
+
+	return watch.building || watch.forced;
+
+}
+
 uint64_t code::watch_signature ( const stock::text& folder ) {
 
 	stock::list < os::folder_entry > found;
@@ -102,11 +123,14 @@ void code::watch_loop ( void* given ) {
 
 	while ( true ) {
 
+		bool forced = false;
+		bool fresh = false;
+
 		{
 
 			os::lock_hold hold ( watch.guard );
 
-			if ( !watch.stop )
+			if ( !watch.stop && ( !watch.forced || watch.ready || watch.held ) )
 				watch.wake.wait ( watch.guard, WATCH_PAUSE );
 
 			if ( watch.stop )
@@ -115,14 +139,19 @@ void code::watch_loop ( void* given ) {
 			if ( watch.ready || watch.held )
 				continue;
 
+			forced = watch.forced;
+			fresh = watch.fresh;
+			watch.forced = false;
+			watch.fresh = false;
+
 		}
 
 		uint64_t now = watch_signature ( watch.folder );
 
-		if ( now == watch.seen )
+		if ( !forced && now == watch.seen )
 			continue;
 
-		if ( now != watch.pending ) {
+		if ( !forced && now != watch.pending ) {
 
 			watch.pending = now;
 
@@ -131,10 +160,23 @@ void code::watch_loop ( void* given ) {
 		}
 
 		watch.seen = now;
+		watch.pending = now;
 
+		{
+
+			os::lock_hold hold ( watch.guard );
+
+			watch.building = true;
+
+		}
+
+		build_request asked = watch.asked;
 		build_result made;
 		int64_t began = os::clock_now ( );
-		bool fine = build_module ( watch.tools, watch.asked, made );
+
+		asked.fresh = fresh;
+
+		bool fine = build_module ( watch.tools, asked, made );
 
 		os::lock_hold hold ( watch.guard );
 
@@ -143,6 +185,7 @@ void code::watch_loop ( void* given ) {
 		watch.report = made.report;
 		watch.took = os::clock_now ( ) - began;
 		watch.builds++;
+		watch.building = false;
 		watch.ready = true;
 
 	}

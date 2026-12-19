@@ -2,6 +2,7 @@
 
 #include "tests/suite/suite.h"
 #include "code/live/session/session.h"
+#include "code/live/watch/watch.h"
 
 namespace tests {
 
@@ -39,6 +40,10 @@ namespace tests {
 	void live_refuses_a_swap_that_cannot_schedule ( check& report );
 
 	void live_watch_builds_changes_in_the_background ( check& report );
+
+	bool live_take ( code::live_watch& watch, bool& fine, stock::text& library );
+
+	void live_watch_builds_when_asked ( check& report );
 
 	void live_tests ( suite& into );
 

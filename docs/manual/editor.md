@@ -558,6 +558,8 @@ The writer and a reader that takes every blend and dispose mode of the format ar
 
 With a module, the editor's window watches the module's folder. Save a file there and the module is built in the background ([live.md](live.md)); when the build is fine, the authored world takes the new code with every entity and value kept, and so does the play world if the game is playing, so the game goes on from the same tick with the new rules. The status bar says how long the build took. Rewind starts again from the swap, since older marks hold the old code's layouts. A change that does not build leaves the old code running, puts the first problem in the status bar and lists every problem in the Code tab.
 
+Build in the bar, Game > Build or Ctrl+Shift+B (`game_build`) builds at once without waiting for a save, compiling only what changed; Game > Rebuild all (`game_rebuild`) compiles every file again and links anew, ignoring what earlier builds kept. Both run on the same background thread as a save, so the editor and the game keep running, the button reads Building until the build is handed over, and the new code swaps in as above. Play never waits for a build: the code is built when the project opens and after every change.
+
 ### Code in Visual Studio
 
 Game code is written in Visual Studio, as with other engines. Each build of a module writes a solution beside its Visual Studio project ([build.md](build.md#your-own-editor-and-debugger)): building it in Visual Studio runs `lathe build`, and F5 starts the editor on the project under Visual Studio's debugger, so breakpoints in the module stop the game as it plays.

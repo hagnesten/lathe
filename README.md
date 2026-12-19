@@ -30,7 +30,7 @@ Early. Windows has the whole engine and editor. Linux builds, passes the same se
 
 **Game code**
 - C++ written against `sdk/lathe/lathe.h`, built by clang and lld into modules that Lathe loads with its own loader. Lathe's own C++ compiler is under way ([compiler.md](docs/manual/compiler.md)).
-- Saving a file rebuilds the module in the background and swaps it in at a tick boundary with the world kept; a tick that goes wrong rolls back.
+- Saving a file, or pressing Build (Ctrl+Shift+B), rebuilds the module in the background and swaps it in at a tick boundary with the world kept; a tick that goes wrong rolls back.
 - A Visual Studio solution with each build; F5 debugs the game inside the editor.
 
 **Editor**
@@ -66,7 +66,7 @@ Navigation: six agents cross a courtyard on the baked navigation mesh, one of th
 <img src="docs/media/table.png" width="49%" alt="Three entities selected and edited together in the inspector, with the Table view below">
 </p>
 <p>
-<img src="docs/media/gradient.png" width="49%" alt="A particle gradient being edited in the inspector, one key picked with its color picker open">
+<img src="docs/media/scene-campfire.png" width="49%" alt="The 3D scene view on a campfire scene: move handles on the selected tent, the camera's frustum, and the tent's components in the inspector">
 <img src="docs/media/profiler.png" width="49%" alt="The Profiler view: a frame chart, a timeline of thread, graphics card, loading, memory and network lanes, and a marker table">
 </p>
 

@@ -39,6 +39,8 @@ namespace workshop {
 
 	typedef bool ( *scene_opener ) ( void* given, const char* path, stock::text& why );
 
+	typedef bool ( *code_builder ) ( void* given, bool fresh, stock::text& why );
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -118,6 +120,8 @@ namespace workshop {
 		bool* project_changed = nullptr;
 		scene_opener opener = nullptr;
 		void* opener_given = nullptr;
+		code_builder build = nullptr;
+		void* build_given = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

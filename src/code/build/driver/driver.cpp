@@ -105,7 +105,7 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 
 		bool known = os::file_load ( unit.depends, bytes ) == os::file_error::NONE && depends_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), inputs );
 
-		if ( known && build_up_to_date ( unit.object, unit.stamp, unit.command, inputs ) ) {
+		if ( known && !asked.fresh && build_up_to_date ( unit.object, unit.stamp, unit.command, inputs ) ) {
 
 			stock::list < uint8_t > kept;
 
@@ -218,7 +218,7 @@ bool code::build_module ( const toolset& tools, const build_request& given, buil
 	uint64_t command = build_arguments_hash ( tools.lld, arguments );
 	stock::text stamp ( stock::writer ( ).add ( out.library ).add ( ".stamp" ).get ( ) );
 
-	if ( build_up_to_date ( out.library, stamp, command, inputs ) ) {
+	if ( !asked.fresh && build_up_to_date ( out.library, stamp, command, inputs ) ) {
 
 		out.fine = true;
 
@@ -296,7 +296,7 @@ bool code::build_module_inhouse ( const build_request& asked, const stock::list 
 	uint64_t command = build_arguments_hash ( stock::text ( INHOUSE_LINKER ), arguments );
 	stock::text stamp ( stock::writer ( ).add ( out.library ).add ( ".stamp" ).get ( ) );
 
-	if ( build_up_to_date ( out.library, stamp, command, inputs ) ) {
+	if ( !asked.fresh && build_up_to_date ( out.library, stamp, command, inputs ) ) {
 
 		out.fine = true;
 

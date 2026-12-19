@@ -23,6 +23,7 @@ namespace code {
 		stock::text launch;
 		bool optimize = false;
 		bool debug_info = true;
+		bool fresh = false;
 		build_compiler compiler = build_compiler::CLANG;
 
 	};
