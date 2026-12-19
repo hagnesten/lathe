@@ -1,0 +1,53 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "graphics/canvas/canvas.h"
+#include "animation/skeletal/machines/machines.h"
+#include "workshop/shell/shell.h"
+
+#define MACHINE_BOX_WIDTH 150.0f
+#define MACHINE_BOX_HEIGHT 40.0f
+#define MACHINE_MARGIN 24.0f
+#define MACHINE_GAP 48.0f
+#define MACHINE_SIDE 240.0f
+#define MACHINE_HEAD 9.0f
+#define MACHINE_PICK 6.0f
+#define MACHINE_TWIN 5.0f
+#define MACHINE_SNAP 10.0f
+#define MACHINE_DRAG_START 4.0f
+#define MACHINE_MARK 3.0f
+#define MACHINE_STATE_REMOVE 1000
+#define MACHINE_TRANSITION_REMOVE 1001
+
+namespace workshop {
+
+	void views_machine ( shell& made );
+
+	void views_machine_follow ( shell& made );
+
+	const animation::machine* views_machine_load ( const shell& made );
+
+	stock::text views_machine_target ( const shell& made, const animation::machine& shown );
+
+	uint64_t views_machine_character ( const shell& made );
+
+	void views_machine_bar ( shell& made, const animation::machine* shown, stock::text& wanted );
+
+	void views_machine_side ( shell& made, const animation::machine& shown, stock::text& wanted );
+
+	void views_machine_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
+
+	void views_machine_box ( const shell& made, const animation::machine_layer& layer, int32_t state, float x, float y, float& left, float& top );
+
+	bool views_machine_ends ( const shell& made, const animation::machine_layer& layer, const animation::machine_transition& one, float x, float y, float* out );
+
+	int32_t views_machine_state_at ( const shell& made, const animation::machine_layer& layer, float x, float y, float px, float py );
+
+	int32_t views_machine_transition_at ( const shell& made, const animation::machine_layer& layer, float x, float y, float px, float py );
+
+	void views_machine_arrow ( graphics::canvas& paint, const float* ends, float width, const float* color );
+
+	void views_machine_input ( shell& made, float x, float y, float width, float height );
+
+}

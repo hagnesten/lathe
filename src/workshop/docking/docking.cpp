@@ -3,7 +3,7 @@
 
 const char* workshop::dock_view_title ( int32_t view ) {
 
-	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table", "Profiler", "Layers", "States" };
+	const char* titles [ DOCK_VIEWS ] = { "Hierarchy", "Scene", "Game", "Code", "Console", "Inspector", "Ship", "Content", "Shortcuts", "Error List", "Output", "References", "Git Changes", "History", "Settings", "Animation", "Table", "Profiler", "Layers", "States", "State Machine" };
 
 	return view >= 0 && view < DOCK_VIEWS ? titles [ view ] : "";
 
@@ -11,7 +11,7 @@ const char* workshop::dock_view_title ( int32_t view ) {
 
 const char* workshop::dock_view_key ( int32_t view ) {
 
-	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table", "profiler", "layers", "states" };
+	const char* keys [ DOCK_VIEWS ] = { "hierarchy", "scene", "game", "code", "console", "inspector", "ship", "content", "shortcuts", "errors", "output", "references", "changes", "history", "settings", "animation", "table", "profiler", "layers", "states", "machine" };
 
 	return view >= 0 && view < DOCK_VIEWS ? keys [ view ] : "";
 

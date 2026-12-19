@@ -23,6 +23,7 @@
 #include "workshop/suggesting/suggesting.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/profiling/profiling.h"
+#include "workshop/machining/machining.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
@@ -414,6 +415,7 @@ namespace workshop {
 		bool hdr_known = false;
 		os::monitor_hdr hdr_facts;
 		profiling_state profiling;
+		machine_sheet machine;
 		bool import_asked = false;
 		content::asset_database assets;
 		stock::text assets_seen;

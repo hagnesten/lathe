@@ -1,0 +1,31 @@
+#pragma once
+
+#include "tests/suite/suite.h"
+#include "tests/figures_tests/figures_tests.h"
+#include "workshop/shell/shell.h"
+#include "animation/skeletal/machines/machines.h"
+
+#define MACHINING_TEST_WIDTH 1920.0f
+#define MACHINING_TEST_HEIGHT 1080.0f
+
+namespace tests {
+
+	stock::text machining_file ( const figures_bench& made );
+
+	const animation::machine* machining_kept ( );
+
+	void machining_pointer ( workshop::shell& made, float x, float y, bool down, bool shift );
+
+	const gui::node* machining_view ( const workshop::shell& made );
+
+	void machine_actions_edit_the_file_and_undo ( check& report );
+
+	void machine_actions_refuse_what_would_break_it ( check& report );
+
+	void state_machine_view_moves_and_connects_states ( check& report );
+
+	void animation_view_shows_3d_clips_and_scrubs ( check& report );
+
+	void machining_tests ( suite& into );
+
+}

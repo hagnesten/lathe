@@ -46,6 +46,14 @@ namespace workshop {
 		bool posed = false;
 		double clock = 0.0;
 		float rows_scroll = 0.0f;
+		uint64_t figure = 0;
+		stock::text figure_clip;
+		stock::text figure_state;
+		float figure_time = 0.0f;
+		bool figure_playing = false;
+		bool figure_scrubbing = false;
+		float figure_scroll = 0.0f;
+		double figure_clock = 0.0;
 
 	};
 

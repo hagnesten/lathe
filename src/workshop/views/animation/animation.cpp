@@ -1,6 +1,7 @@
 #include "workshop/views/animation/animation.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
+#include "workshop/views/motion/motion.h"
 #include "workshop/keyframes/keyframes.h"
 #include "workshop/journal/journal.h"
 #include "workshop/naming/naming.h"
@@ -1110,6 +1111,15 @@ void workshop::views_animation ( shell& made ) {
 	world::entity animator;
 	animation::clip_data data;
 	bool loaded = !made.play.playing && views_animation_load ( made, clip, animator, data );
+
+	if ( !loaded && views_motion_wanted ( made ) ) {
+
+		views_motion ( made );
+
+		return;
+
+	}
+
 	int32_t box = gui::panel ( ui, "animation", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 
 	gui::grow ( ui, box, 1.0f );

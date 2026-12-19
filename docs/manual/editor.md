@@ -246,7 +246,7 @@ Arranging is done by actions, so `view_move`, `view_show`, `view_close` and the 
 
 | Action | Does |
 | --- | --- |
-| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References, History, Animation, Table and Profiler open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes`, `history`, `settings`, `animation` ([animation.md](animation.md#the-animation-view)), `table` ([below](#the-table-view)) and `profiler` ([profiler.md](profiler.md)) |
+| `view_show view=console` | Picks a view's tab, or opens a closed view as a tab beside the scene view; the Error List, Output, References, History, Animation, Table and Profiler open beside the Console instead. The views are `hierarchy`, `scene`, `game`, `code`, `console`, `inspector`, `ship`, `content`, `shortcuts`, `errors`, `output`, `references`, `changes`, `history`, `settings`, `animation` ([animation.md](animation.md#the-animation-view)), `table` ([below](#the-table-view)), `profiler` ([profiler.md](profiler.md)), `layers`, `states` and `machine`, the State Machine view ([animation.md](animation.md#the-state-machine-view)) |
 | `view_close view=inspector` | Closes a view. The last open view stays open |
 | `view_move view=game to=scene side=right` | Docks a view into the group holding another: `side=middle` (the default) as a tab, `left`, `right`, `top` or `bottom` beside it |
 | `workspace_use name=Code` | Arranges the views as a workspace: 2D, Code and Profile (the game and scene over the Profiler, [profiler.md](profiler.md)) are built in, others are saved ones |
@@ -736,8 +736,9 @@ Every change the editor makes to a document goes through the journal (`src/works
 | `journal_set ( doc, id, "health.amount", "2.5" )` | Sets a field, adding its component if needed. Values are written as in scene files: numbers, `true`, quoted text, `@id` links |
 | `journal_add ( doc, id, "label" )`, `journal_remove ( doc, id, "label" )` | Adds a component with its defaults, or removes one |
 | `journal_move ( doc, id, parent, order )` | Moves an entity under another, or to the top with parent 0; moving an entity under itself or its own child is refused |
+| `journal_file ( doc, path, before, after, write, title )` | Writes a file of the game's, such as a state machine, through the given writer and keeps its text before and after |
 
-Each change is an operation holding the entity's id, the component's name, and the component or whole entity before and after, written as scene lines. Undoing applies the before lines, redoing the after lines, so links, texts and buffers come back exactly, and hierarchy lists are rebuilt.
+Each change is an operation holding the entity's id, the component's name, and the component or whole entity before and after, written as scene lines. Undoing applies the before lines, redoing the after lines, so links, texts and buffers come back exactly, and hierarchy lists are rebuilt. A file change writes the file's whole text back instead, byte for byte, through the writer it was made with.
 
 `journal_begin ( doc, title, actor )` and `journal_end ( doc )` group changes into one step: a drag that sets a field a hundred times is one step with one operation, the first value before and the last after. Outside a group, each change is a step of its own, titled after what it did. `journal_cancel ( doc )` undoes an open group and records nothing.
 

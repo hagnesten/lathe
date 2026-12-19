@@ -587,6 +587,7 @@ SOURCES = \
 	src/tests/lines_tests/lines_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
+	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/math_functions_tests/math_functions_tests.cpp \
 	src/tests/math_references/math_references.cpp \
 	src/tests/math_scalar_tests/math_scalar_tests.cpp \
@@ -726,6 +727,7 @@ SOURCES = \
 	src/workshop/layers/layers.cpp \
 	src/workshop/levels/levels.cpp \
 	src/workshop/listing/listing.cpp \
+	src/workshop/machining/machining.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/naming/naming.cpp \
@@ -769,6 +771,8 @@ SOURCES = \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/layers/layers.cpp \
 	src/workshop/views/leaving/leaving.cpp \
+	src/workshop/views/machine/machine.cpp \
+	src/workshop/views/motion/motion.cpp \
 	src/workshop/views/new_scene/new_scene.cpp \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
@@ -1391,6 +1395,7 @@ HEADERS = \
 	src/tests/lines_tests/lines_tests.h \
 	src/tests/links_tests/links_tests.h \
 	src/tests/live_tests/live_tests.h \
+	src/tests/machining_tests/machining_tests.h \
 	src/tests/math_functions_tests/math_functions_tests.h \
 	src/tests/math_references/math_references.h \
 	src/tests/math_scalar_tests/math_scalar_tests.h \
@@ -1531,6 +1536,7 @@ HEADERS = \
 	src/workshop/layers/layers.h \
 	src/workshop/levels/levels.h \
 	src/workshop/listing/listing.h \
+	src/workshop/machining/machining.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
 	src/workshop/naming/naming.h \
@@ -1574,6 +1580,8 @@ HEADERS = \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/layers/layers.h \
 	src/workshop/views/leaving/leaving.h \
+	src/workshop/views/machine/machine.h \
+	src/workshop/views/motion/motion.h \
 	src/workshop/views/new_scene/new_scene.h \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \

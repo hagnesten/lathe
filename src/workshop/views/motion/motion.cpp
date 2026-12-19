@@ -1,0 +1,466 @@
+#include "workshop/views/motion/motion.h"
+#include "workshop/views/animation/animation.h"
+#include "workshop/views/scene/scene.h"
+#include "workshop/views/space/space.h"
+#include "workshop/figures/figures.h"
+#include "workshop/naming/naming.h"
+#include "play/characters/characters.h"
+#include "animation/skeletal/animators/animators.h"
+#include "animation/skeletal/sampling/sampling.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/viewport/viewport.h"
+#include "gui/input/input.h"
+#include "world/lines/lines.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+world::entity workshop::views_motion_figure ( const shell& made ) {
+
+	if ( !made.doc || !made.doc->in )
+		return world::entity ( );
+
+	const world::world& in = *made.doc->in;
+	const uint64_t ids [ 2 ] = { made.selected, made.animation.figure };
+
+	for ( uint64_t id : ids ) {
+
+		world::entity one = id ? world::scenes_find ( in, id ) : world::entity ( );
+
+		if ( one.valid ( ) && in.types.skeleton_3d >= 0 && world::world_has ( in, one, in.types.skeleton_3d ) && world::world_has ( in, one, in.types.model_3d ) )
+			return one;
+
+	}
+
+	return world::entity ( );
+
+}
+
+bool workshop::views_motion_wanted ( const shell& made ) {
+
+	return !made.play.playing && !views_animation_owner ( made ).valid ( ) && views_motion_figure ( made ).valid ( );
+
+}
+
+float workshop::views_motion_length ( const shell& made, world::entity one, const animation::shelf_model& model ) {
+
+	const animation_state& state = made.animation;
+	uint64_t key = world::scene_key ( *made.doc->in, one );
+	const char* clip = state.figure == key ? state.figure_clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
+	int32_t found = animation::shelf_clip_find ( model, clip );
+
+	if ( found >= 0 )
+		return stock::max ( model.clips [ found ].length, 0.001f );
+
+	const animation::shelf_machine* kept = state.figure == key && !state.figure_state.empty ( ) ? animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) ) : nullptr;
+
+	if ( !kept || kept->failed || kept->made.layers.empty ( ) )
+		return 1.0f;
+
+	int32_t picked = animation::machines_state_find ( kept->made.layers [ 0 ], state.figure_state.get ( ) );
+	animation::animator_input input;
+	float weights [ MACHINES_POINTS_MOST ] = { };
+
+	if ( picked < 0 )
+		return 1.0f;
+
+	animation::animators_weights ( kept->made.layers [ 0 ].states [ picked ], kept->made, input, weights );
+
+	return stock::max ( animation::animators_length ( model, kept->made.layers [ 0 ].states [ picked ], weights ), 0.001f );
+
+}
+
+void workshop::views_motion_rows ( const shell& made, world::entity one, const animation::shelf_model& model, stock::list < motion_row >& out ) {
+
+	const animation_state& state = made.animation;
+	uint64_t key = world::scene_key ( *made.doc->in, one );
+	const char* clip = state.figure == key ? state.figure_clip.get ( ) : model.clips.empty ( ) ? "" : model.clips [ 0 ].name.get ( );
+	int32_t found = animation::shelf_clip_find ( model, clip );
+	float length = views_motion_length ( made, one, model );
+
+	out.clear ( );
+
+	if ( found >= 0 ) {
+
+		for ( const models::model_channel& channel : model.clips [ found ].channels ) {
+
+			int32_t row = -1;
+
+			for ( int32_t r = 0; r < out.count ( ) && row < 0; r++ )
+				if ( out [ r ].joint == channel.node )
+					row = r;
+
+			if ( row < 0 ) {
+
+				motion_row made_row;
+
+				made_row.joint = channel.node;
+				made_row.label = channel.node >= 0 && channel.node < model.bones.joints.count ( ) ? model.bones.joints [ channel.node ].name : stock::text ( "?" );
+				out.push ( stock::move ( made_row ) );
+				row = out.count ( ) - 1;
+
+			}
+
+			for ( float time : channel.times )
+				out [ row ].times.push ( time );
+
+		}
+
+	} else if ( state.figure == key && !state.figure_state.empty ( ) ) {
+
+		const animation::shelf_machine* kept = animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) );
+		int32_t picked = kept && !kept->failed && !kept->made.layers.empty ( ) ? animation::machines_state_find ( kept->made.layers [ 0 ], state.figure_state.get ( ) ) : -1;
+
+		if ( picked < 0 )
+			return;
+
+		const animation::machine_state& chosen = kept->made.layers [ 0 ].states [ picked ];
+		animation::animator_input input;
+		float weights [ MACHINES_POINTS_MOST ] = { };
+
+		animation::animators_weights ( chosen, kept->made, input, weights );
+
+		for ( int32_t p = 0; p < chosen.points.count ( ); p++ ) {
+
+			int32_t each = animation::shelf_clip_find ( model, chosen.points [ p ].clip.get ( ) );
+			motion_row made_row;
+
+			made_row.joint = p;
+			made_row.label = stock::text ( stock::writer ( ).add ( chosen.points [ p ].clip ).letter ( ' ' ).number ( static_cast < int64_t > ( stock::round ( weights [ p ] * 100.0f ) ) ).letter ( '%' ).get ( ) );
+
+			for ( int32_t c = 0; each >= 0 && c < model.clips [ each ].channels.count ( ); c++ )
+				for ( float time : model.clips [ each ].channels [ c ].times )
+					made_row.times.push ( time / stock::max ( model.clips [ each ].length, 0.001f ) * length );
+
+			out.push ( stock::move ( made_row ) );
+
+		}
+
+	}
+
+	for ( motion_row& row : out ) {
+
+		stock::sort_stable ( row.times, [ ] ( float a, float b ) {
+
+			return a < b;
+
+		} );
+
+		int32_t kept = 0;
+
+		for ( int32_t i = 0; i < row.times.count ( ); i++ )
+			if ( kept == 0 || row.times [ i ] - row.times [ kept - 1 ] > 0.0001f )
+				row.times [ kept++ ] = row.times [ i ];
+
+		row.times.cut ( kept );
+
+	}
+
+	if ( found >= 0 ) {
+
+		stock::sort_stable ( out, [ ] ( const motion_row& a, const motion_row& b ) {
+
+			return a.joint < b.joint;
+
+		} );
+
+	}
+
+}
+
+workshop::motion_box workshop::views_motion_box ( const shell& made, float x, float y, float width, float height, float length ) {
+
+	motion_box box;
+
+	box.x = x;
+	box.y = y;
+	box.width = width;
+	box.height = height;
+	box.time_left = x + stock::min ( MOTION_NAMES, width * 0.3f ) + made.look.space;
+	box.time_right = stock::max ( box.time_left + 1.0f, x + width - made.look.space_large );
+	box.rows_top = y + MOTION_RULER;
+	box.rows_bottom = y + height;
+	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f );
+
+	return box;
+
+}
+
+float workshop::views_motion_x ( const motion_box& box, float time ) {
+
+	return box.time_left + time * box.scale;
+
+}
+
+void workshop::views_motion ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	world::entity one = views_motion_figure ( made );
+	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *made.doc->in, one ) : nullptr;
+	int32_t box = gui::panel ( ui, "animation", gui::tone::PANEL, made.look.space_small, made.look.space_small );
+	stock::text wanted;
+
+	gui::grow ( ui, box, 1.0f );
+	views_motion_play ( made );
+
+	if ( model && !model->failed )
+		views_motion_bar ( made, one, *model, wanted );
+
+	int32_t at = gui::viewport ( ui, "motion sheet", views_motion_draw, &made );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ at ].id );
+
+	gui::grow ( ui, at, 1.0f );
+	gui::end ( ui );
+
+	if ( before )
+		views_motion_input ( made, before->x, before->y, before->width, before->height );
+
+	if ( !wanted.empty ( ) )
+		shell_act ( made, wanted.get ( ) );
+
+}
+
+void workshop::views_motion_bar ( shell& made, world::entity one, const animation::shelf_model& model, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const animation_state& state = made.animation;
+	uint64_t key = world::scene_key ( *made.doc->in, one );
+	bool mine = state.figure == key;
+	int32_t bar = gui::row ( ui, "motion bar", made.look.space_small );
+	stock::list < stock::text > names;
+	stock::list < stock::text > lines;
+	int32_t chosen = 0;
+	const animation::shelf_machine* kept = animation::shelf_machine_find ( figures_machine ( *made.doc->in, one ) );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	gui::label ( ui, naming_title ( *made.doc->in, one ).get ( ), gui::tone::TEXT_DIM );
+
+	for ( const models::model_clip& clip : model.clips ) {
+
+		if ( mine && state.figure_state.empty ( ) && clip.name == state.figure_clip )
+			chosen = names.count ( );
+
+		names.push ( clip.name );
+		lines.push ( stock::text ( stock::writer ( ).add ( " clip=\"" ).add ( clip.name ).letter ( '"' ).get ( ) ) );
+
+	}
+
+	for ( int32_t s = 0; kept && !kept->failed && !kept->made.layers.empty ( ) && s < kept->made.layers [ 0 ].states.count ( ); s++ ) {
+
+		const stock::text& named = kept->made.layers [ 0 ].states [ s ].name;
+
+		if ( mine && named == state.figure_state )
+			chosen = names.count ( );
+
+		names.push ( stock::text ( stock::writer ( ).add ( "State " ).add ( named ).get ( ) ) );
+		lines.push ( stock::text ( stock::writer ( ).add ( " state=\"" ).add ( named ).letter ( '"' ).get ( ) ) );
+
+	}
+
+	if ( !names.empty ( ) && gui::choice ( ui, "motion clip", names [ chosen ].get ( ), names, chosen ) && chosen >= 0 && chosen < lines.count ( ) )
+		wanted = stock::text ( stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( lines [ chosen ] ).add ( " time=0" ).get ( ) );
+
+	bool playing = mine && state.figure_playing;
+
+	if ( views_space_tool_button ( made, playing ? "Pause" : "Play", "animation_edit_3d", playing ? gui::glyph::PAUSE : gui::glyph::PLAY, playing ) )
+		wanted = stock::text ( stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( playing ? " playing=false" : " playing=true" ).get ( ) );
+
+	stock::writer when;
+
+	when.fixed ( mine ? state.figure_time : 0.0f, 2 ).add ( " s / " ).fixed ( views_motion_length ( made, one, model ), 2 ).add ( " s" );
+	gui::label ( ui, when.get ( ), gui::tone::TEXT_DIM, 1 );
+	gui::space ( ui, "motion gap", 1.0f );
+
+	if ( views_space_tool_button ( made, "Rest pose", "animation_preview_3d", gui::glyph::UNDO, false ) )
+		wanted = stock::text ( stock::writer ( ).add ( "animation_preview_3d id=@" ).natural ( key ).get ( ) );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_motion_play ( shell& made ) {
+
+	animation_state& state = made.animation;
+	double now = made.ui.pointer.time;
+	double step = now > state.figure_clock && state.figure_clock > 0.0 ? stock::min ( now - state.figure_clock, MOTION_STEP_MOST ) : 1.0 / 60.0;
+
+	state.figure_clock = now;
+
+	if ( !state.figure_playing )
+		return;
+
+	world::entity one = made.doc && made.doc->in && state.figure ? world::scenes_find ( *made.doc->in, state.figure ) : world::entity ( );
+	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *made.doc->in, one ) : nullptr;
+
+	if ( made.play.playing || !model || model->failed ) {
+
+		state.figure_playing = false;
+
+		return;
+
+	}
+
+	state.figure_time = stock::wrap ( state.figure_time + static_cast < float > ( step ), 0.0f, views_motion_length ( made, one, *model ) );
+	views_motion_pose ( made, one, *model );
+
+}
+
+void workshop::views_motion_pose ( shell& made, world::entity one, const animation::shelf_model& model ) {
+
+	animation::pose posed;
+	stock::text why;
+	world::world& in = *made.doc->in;
+	const animation_state& state = made.animation;
+
+	if ( figures_preview_pose ( model, figures_machine ( in, one ), state.figure_clip.get ( ), state.figure_state.get ( ), state.figure_time, posed, why ) )
+		play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
+
+}
+
+void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
+
+	shell& made = *static_cast < shell* > ( given );
+	const float* text = gui::style_color ( made.look, gui::tone::TEXT );
+	const float* dim = gui::style_color ( made.look, gui::tone::TEXT_DIM );
+	const float* line = gui::style_color ( made.look, gui::tone::BORDER );
+	world::entity one = views_motion_figure ( made );
+	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *made.doc->in, one ) : nullptr;
+
+	graphics::canvas_rectangle ( paint, x, y, width, height, gui::style_color ( made.look, gui::tone::PANEL ) );
+
+	if ( !model || model->failed ) {
+
+		views_scene_words ( made, paint, model ? model->problem.get ( ) : "Select an animated character to see its clips", x + made.look.space_large, y + made.look.space_large, dim );
+
+		return;
+
+	}
+
+	const animation_state& state = made.animation;
+	bool mine = state.figure == world::scene_key ( *made.doc->in, one );
+	float length = views_motion_length ( made, one, *model );
+	motion_box box = views_motion_box ( made, x, y, width, height, length );
+	stock::list < motion_row > rows;
+	const float steps [ 9 ] = { 0.05f, 0.1f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f, 10.0f, 30.0f };
+	float label = steps [ 8 ];
+
+	views_motion_rows ( made, one, *model, rows );
+
+	for ( int32_t i = 8; i >= 0; i-- )
+		if ( steps [ i ] * box.scale >= MOTION_LABEL_GAP )
+			label = steps [ i ];
+
+	graphics::canvas_clip_push ( paint, x, y, width, height );
+	graphics::canvas_rectangle ( paint, x, y, width, MOTION_RULER, gui::style_color ( made.look, gui::tone::RAISED ) );
+	graphics::canvas_rectangle ( paint, x, y + MOTION_RULER - 1.0f, width, 1.0f, line );
+
+	for ( int32_t i = 0; static_cast < float > ( i ) * label <= length + 0.0001f; i++ ) {
+
+		float at = stock::round ( views_motion_x ( box, static_cast < float > ( i ) * label ) );
+		stock::writer words;
+
+		words.real ( static_cast < float > ( i ) * label );
+		graphics::canvas_rectangle ( paint, at, y + MOTION_RULER - 8.0f, 1.0f, 7.0f, dim );
+		graphics::canvas_rectangle ( paint, at, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, line );
+		views_scene_words ( made, paint, words.get ( ), at + 3.0f, y + 3.0f, dim );
+
+	}
+
+	graphics::canvas_clip_push ( paint, x, box.rows_top, width, box.rows_bottom - box.rows_top );
+
+	for ( int32_t r = 0; r < rows.count ( ); r++ ) {
+
+		float top = box.rows_top + static_cast < float > ( r ) * MOTION_ROW - state.figure_scroll;
+		float middle = top + MOTION_ROW * 0.5f;
+
+		if ( top > box.rows_bottom )
+			break;
+
+		if ( top + MOTION_ROW < box.rows_top )
+			continue;
+
+		if ( r % 2 == 1 )
+			graphics::canvas_rectangle ( paint, x, top, width, MOTION_ROW, gui::style_color ( made.look, gui::tone::RAISED ) );
+
+		views_scene_words ( made, paint, rows [ r ].label.get ( ), x + made.look.space, stock::round ( middle - made.look.text * 0.5f ), text );
+
+		for ( float time : rows [ r ].times )
+			views_animation_key ( paint, views_motion_x ( box, time ), middle, CLIPS_LINEAR, dim );
+
+	}
+
+	graphics::canvas_clip_pop ( paint );
+
+	if ( rows.empty ( ) )
+		views_scene_words ( made, paint, "At rest: pick a clip or a state above", x + made.look.space_large, box.rows_top + made.look.space_large, dim );
+
+	float head = stock::round ( views_motion_x ( box, mine ? state.figure_time : 0.0f ) );
+	const float* mark = gui::style_color ( made.look, gui::tone::ACCENT );
+
+	graphics::canvas_rectangle ( paint, head - 0.5f, y, 2.0f, height, mark );
+	graphics::canvas_rectangle ( paint, head - 5.0f, y + 2.0f, 11.0f, MOTION_RULER - 8.0f, mark );
+	graphics::canvas_clip_pop ( paint );
+
+}
+
+void workshop::views_motion_input ( shell& made, float x, float y, float width, float height ) {
+
+	gui::context& ui = made.ui;
+	animation_state& state = made.animation;
+	world::entity one = views_motion_figure ( made );
+	const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *made.doc->in, one ) : nullptr;
+
+	if ( made.play.playing || !model || model->failed ) {
+
+		state.figure_scrubbing = false;
+
+		return;
+
+	}
+
+	uint64_t key = world::scene_key ( *made.doc->in, one );
+	float length = views_motion_length ( made, one, *model );
+	motion_box box = views_motion_box ( made, x, y, width, height, length );
+	bool over = gui::input_hits ( ui.pointer, x, y, width, height ) && !gui::nodes_over_block ( ui );
+	bool started = ui.pointer.down && !ui.was_down;
+	stock::list < motion_row > rows;
+
+	views_motion_rows ( made, one, *model, rows );
+
+	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
+
+		state.figure_scroll -= ui.pointer.wheel * MOTION_ROW * 2.0f;
+		ui.wheel_used = true;
+
+	}
+
+	state.figure_scroll = stock::clamp ( state.figure_scroll, 0.0f, stock::max ( 0.0f, static_cast < float > ( rows.count ( ) ) * MOTION_ROW - ( box.rows_bottom - box.rows_top ) ) );
+
+	if ( state.figure_scrubbing && !ui.pointer.down ) {
+
+		state.figure_scrubbing = false;
+		shell_act ( made, stock::writer ( ).add ( "animation_edit_3d id=@" ).natural ( key ).add ( " time=" ).real ( state.figure_time ).get ( ) );
+
+		return;
+
+	}
+
+	if ( !state.figure_scrubbing && !( over && started && ui.pointer.x >= box.time_left - MOTION_KEY ) )
+		return;
+
+	if ( state.figure != key ) {
+
+		state.figure = key;
+		state.figure_clip = model->clips.empty ( ) ? stock::text ( ) : model->clips [ 0 ].name;
+		state.figure_state = stock::text ( );
+
+	}
+
+	state.figure_scrubbing = true;
+	state.figure_playing = false;
+	state.figure_time = stock::clamp ( ( ui.pointer.x - box.time_left ) / box.scale, 0.0f, length );
+	views_motion_pose ( made, one, *model );
+
+}

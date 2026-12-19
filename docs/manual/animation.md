@@ -501,3 +501,45 @@ void game::shots_hit ( lathe::events < shot_landed > shots, lathe::emit < lathe:
 ## Animation events
 
 A machine's events fire when the strongest clip of a layer's state passes them while playing forward: the times from before the tick up to, not including, the time after it, and on both sides of the end when the clip loops, so an event at 0 is heard on a state's first tick. Each sends an `animation_event_3d`: `who`, the animator's entity; `clip`, the key of the clip's name; `key`, the key of the event's name (`lathe::event_key ( "step" )`); and `time`, where it sits in the clip.
+
+## Characters in the editor
+
+These actions set a 3D character up; each runs from the Component menu, the console and the MCP server like every other action:
+
+| Action | What it does |
+| --- | --- |
+| `character_create id=@N machine= clip=` | Gives an entity with a skinned model a `skeleton_3d` and an `animator_3d`, driven by a machine or playing a clip. One step |
+| `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
+| `machine_create path= id=@N` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
+| `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
+| `animation_preview_3d id=@N clip= state= time=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither. It is not a step |
+
+Selecting a character in the scene view draws its skeleton over the model: a line from each skinned joint to its parent, in the accent color, posed as the character is.
+
+When the selection is an animated character and no 2D clip is open, the Animation view shows its 3D clips: a ruler in seconds, a row for each joint the clip moves with a mark at each of its keys, and the playhead. For a state, each of its clips is a row, named with the share its blend space gives it at the parameters' starting values, and its keys are spread over the state's length. The bar picks a clip or a state, plays it in place and puts the character back at rest. Clicking or dragging along the rows moves the playhead and poses the character in the scene view as it goes; letting go runs `animation_edit_3d` with the time.
+
+## The State Machine view
+
+The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`) shows a machine one layer at a time, the selected character's own when it has one. Each state is a box naming its clips, the one the layer starts in marked with a bar on its left; Any state sits on the left, and each transition is an arrow. Dragging a box moves it on a 10 pixel grid; Shift+dragging from a box, or dragging from Any state, to another box adds a transition; clicking an arrow selects it; dragging the empty graph moves it. The side lists the parameters, whose starting values can be typed, and the selected state (its name, clips and speed, Start here, Preview on the selected character, Remove) or transition (its conditions, blend and exit, Keep in step, Remove). The bar picks the layer and adds states, parameters and layers.
+
+Every change runs an action that rewrites the machine file and is one undo step. Undo and redo write the file back byte for byte, and characters using it read the new file on their next tick:
+
+| Action | What it changes |
+| --- | --- |
+| `machine_state_add path= layer= name= clip= x= y=` | Adds a state playing one clip |
+| `machine_state_set path= layer= state= name= clip= x= y= speed= speed_parameter= loop= blend_x= blend_y=` | Renames, moves or retimes a state, gives it one clip, or sets the parameters its blend space reads; what is left out stays |
+| `machine_state_remove path= layer= state=` | Removes a state and the transitions to and from it; a layer keeps one |
+| `machine_start path= layer= state=` | Makes the layer start in a state |
+| `machine_point_add path= layer= state= clip= x= y= speed=` | Adds a clip at a point of the state's blend space |
+| `machine_point_remove path= layer= state= index=` | Removes a point; a state keeps one |
+| `machine_transition_add path= layer= from= to= when= blend= exit= sync=` | Adds a transition, from a state or `any` |
+| `machine_transition_set path= layer= index= when= blend= exit= sync=` | Changes a transition; `when=none` makes it always go |
+| `machine_transition_remove path= layer= index=` | Removes a transition |
+| `machine_parameter_add path= name= kind= value=` | Adds a number or a trigger |
+| `machine_parameter_set path= name= rename= value=` | Renames a parameter or sets its starting value |
+| `machine_parameter_remove path= name=` | Removes a parameter nothing reads |
+| `machine_layer_add path= name= clip= mask= additive= weight= weight_parameter=` | Adds a layer with one state |
+| `machine_layer_set path= layer= name= mask= additive= weight= weight_parameter=` | Changes a layer; `mask=all` moves every joint |
+| `machine_layer_remove path= layer=` | Removes a layer; a machine keeps one |
+
+Conditions are written as parameter, test and value, separated by commas: `speed above 2, jump set`. The tests are `above`, `below`, `at_least`, `at_most`, `equal`, `not_equal`, `set` and `unset`, and a condition with only a parameter is `set`. An action that would leave the machine broken, such as removing a parameter a condition still reads, naming a state the layer does not have, or a test it does not know, is refused and changes nothing.

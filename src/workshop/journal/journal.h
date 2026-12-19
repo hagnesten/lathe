@@ -10,12 +10,16 @@
 
 namespace workshop {
 
+	typedef bool ( *journal_writer ) ( const stock::text& path, const stock::text& text, stock::text& why );
+
 	struct journal_op {
 
 		uint64_t id = 0;
 		stock::text type;
 		stock::text before;
 		stock::text after;
+		stock::text file;
+		journal_writer write = nullptr;
 
 	};
 
@@ -65,6 +69,8 @@ namespace workshop {
 	bool journal_remove ( document& doc, uint64_t id, const char* type_name );
 
 	bool journal_move ( document& doc, uint64_t id, uint64_t parent, int32_t order );
+
+	bool journal_file ( document& doc, const char* path, const stock::text& before, const stock::text& after, journal_writer write, const char* title );
 
 	bool journal_undo ( document& doc );
 

@@ -72,6 +72,7 @@
 #include "tests/lines_tests/lines_tests.h"
 #include "tests/links_tests/links_tests.h"
 #include "tests/live_tests/live_tests.h"
+#include "tests/machining_tests/machining_tests.h"
 #include "tests/math_functions_tests/math_functions_tests.h"
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
@@ -246,6 +247,7 @@ void tests::areas_add ( suite& into ) {
 	lines_tests ( into );
 	links_tests ( into );
 	live_tests ( into );
+	machining_tests ( into );
 	math_functions_tests ( into );
 	math_scalar_tests ( into );
 	math_space_tests ( into );

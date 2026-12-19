@@ -555,6 +555,7 @@
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
+    <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp" />
     <ClCompile Include="src\tests\math_references\math_references.cpp" />
     <ClCompile Include="src\tests\math_scalar_tests\math_scalar_tests.cpp" />
@@ -694,6 +695,7 @@
     <ClCompile Include="src\workshop\layers\layers.cpp" />
     <ClCompile Include="src\workshop\levels\levels.cpp" />
     <ClCompile Include="src\workshop\listing\listing.cpp" />
+    <ClCompile Include="src\workshop\machining\machining.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\naming\naming.cpp" />
@@ -737,6 +739,8 @@
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workshop\views\layers\layers.cpp" />
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp" />
+    <ClCompile Include="src\workshop\views\machine\machine.cpp" />
+    <ClCompile Include="src\workshop\views\motion\motion.cpp" />
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp" />
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
@@ -1345,6 +1349,7 @@
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
+    <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h" />
     <ClInclude Include="src\tests\math_references\math_references.h" />
     <ClInclude Include="src\tests\math_scalar_tests\math_scalar_tests.h" />
@@ -1485,6 +1490,7 @@
     <ClInclude Include="src\workshop\layers\layers.h" />
     <ClInclude Include="src\workshop\levels\levels.h" />
     <ClInclude Include="src\workshop\listing\listing.h" />
+    <ClInclude Include="src\workshop\machining\machining.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\naming\naming.h" />
@@ -1528,6 +1534,8 @@
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
     <ClInclude Include="src\workshop\views\layers\layers.h" />
     <ClInclude Include="src\workshop\views\leaving\leaving.h" />
+    <ClInclude Include="src\workshop\views\machine\machine.h" />
+    <ClInclude Include="src\workshop\views\motion\motion.h" />
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h" />
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />

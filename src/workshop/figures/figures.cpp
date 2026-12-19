@@ -1,6 +1,7 @@
 #include "workshop/figures/figures.h"
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
+#include "workshop/keyframes/keyframes.h"
 #include "play/characters/characters.h"
 #include "animation/skeletal/animators/animators.h"
 #include "animation/skeletal/sampling/sampling.h"
@@ -74,6 +75,115 @@ void workshop::figures_register ( action_registry& registry ) {
 	made.keywords = stock::text ( "preview pose clip state scrub animation 3d skeleton" );
 	made.run = figures_preview;
 	actions_register ( registry, made, why );
+
+	made.needs = ACTION_NEEDS_WINDOW;
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The character, as @id", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "clip", argument_kind::TEXT, "A clip of its model to show; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "state", argument_kind::TEXT, "Or a state of its machine's first layer; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "time", argument_kind::NUMBER, "Where the playhead goes, in seconds; kept when left out", false, "" ) );
+	made.arguments.push ( actions_argument ( "playing", argument_kind::TRUTH, "true plays it in place, false pauses it; kept when left out", false, "" ) );
+	made.name = stock::text ( "animation_edit_3d" );
+	made.title = stock::text ( "Show 3D clips" );
+	made.description = stock::text ( "Shows a character's clips in the Animation view at a clip or a state, a time, playing or paused, and poses it there while the game is stopped." );
+	made.keywords = stock::text ( "animation view 3d clip state playhead scrub play pause character" );
+	made.run = figures_edit;
+	actions_register ( registry, made, why );
+
+}
+
+const char* workshop::figures_machine ( const world::world& in, world::entity one ) {
+
+	if ( in.types.animator_3d < 0 || !world::world_has ( in, one, in.types.animator_3d ) )
+		return nullptr;
+
+	world::store_handle handle;
+
+	stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.animator_3d ), 8 );
+
+	return world::store_text ( in.data, handle );
+
+}
+
+bool workshop::figures_edit ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = at.doc ? journal_entity ( *at.doc, id ) : world::entity ( );
+	const char* clip = given.get ( "clip" );
+	const char* state = given.get ( "state" );
+	const char* playing = given.get ( "playing" );
+
+	if ( !at.animation || !one.valid ( ) ) {
+
+		out.message = stock::text ( at.animation ? "there is no entity with that id in the document" : "there is no Animation view here" );
+
+		return false;
+
+	}
+
+	world::world& in = *at.doc->in;
+	const animation::shelf_model* model = figures_model ( in, one, out );
+
+	if ( !model )
+		return false;
+
+	if ( !world::world_has ( in, one, in.types.skeleton_3d ) ) {
+
+		out.message = stock::text ( "the entity has no skeleton_3d to pose; run character_create first" );
+
+		return false;
+
+	}
+
+	animation_state shown = *at.animation;
+	animation::pose posed;
+
+	if ( shown.figure != id ) {
+
+		shown.figure = id;
+		shown.figure_clip = model->clips.empty ( ) ? stock::text ( ) : model->clips [ 0 ].name;
+		shown.figure_state = stock::text ( );
+		shown.figure_time = 0.0f;
+		shown.figure_playing = false;
+
+	}
+
+	if ( clip && clip [ 0 ] ) {
+
+		shown.figure_clip = stock::text ( clip );
+		shown.figure_state = stock::text ( );
+
+	}
+
+	if ( state && state [ 0 ] ) {
+
+		shown.figure_state = stock::text ( state );
+		shown.figure_clip = stock::text ( );
+
+	}
+
+	if ( given.get ( "time" ) && given.get ( "time" ) [ 0 ] )
+		shown.figure_time = stock::max ( 0.0f, static_cast < float > ( rigging_number ( given, "time", 0.0 ) ) );
+
+	if ( playing && playing [ 0 ] )
+		shown.figure_playing = stock::equal ( playing, "true" );
+
+	if ( !figures_preview_pose ( *model, figures_machine ( in, one ), shown.figure_clip.get ( ), shown.figure_state.get ( ), shown.figure_time, posed, out.message ) )
+		return false;
+
+	play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
+	at.animation->figure = shown.figure;
+	at.animation->figure_clip = shown.figure_clip;
+	at.animation->figure_state = shown.figure_state;
+	at.animation->figure_time = shown.figure_time;
+	at.animation->figure_playing = shown.figure_playing;
+
+	if ( at.layout )
+		dock_show ( *at.layout, static_cast < int32_t > ( dock_view::ANIMATION ) );
+
+	out.message = stock::text ( stock::writer ( ).add ( shown.figure_state.empty ( ) ? "clip " : "state " ).add ( shown.figure_state.empty ( ) ? shown.figure_clip : shown.figure_state ).add ( " at " ).fixed ( shown.figure_time, 2 ).add ( shown.figure_playing ? " s, playing" : " s" ).get ( ) );
+
+	return true;
 
 }
 
@@ -321,16 +431,11 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 
 	}
 
-	if ( world::world_has ( in, one, in.types.animator_3d ) ) {
+	machine = figures_machine ( in, one );
 
-		world::store_handle handle;
+	float time = static_cast < float > ( rigging_number ( given, "time", 0.0 ) );
 
-		stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.animator_3d ), 8 );
-		machine = world::store_text ( in.data, handle );
-
-	}
-
-	if ( !figures_preview_pose ( *model, machine, given.get ( "clip" ), given.get ( "state" ), static_cast < float > ( rigging_number ( given, "time", 0.0 ) ), posed, why ) ) {
+	if ( !figures_preview_pose ( *model, machine, given.get ( "clip" ), given.get ( "state" ), time, posed, why ) ) {
 
 		out.message = why;
 
@@ -339,6 +444,17 @@ bool workshop::figures_preview ( action_context& at, const action_values& given,
 	}
 
 	play::characters_pose_write ( in, one, posed, { 0.0f, 0.0f, 0.0f } );
+
+	if ( at.animation ) {
+
+		at.animation->figure = id;
+		at.animation->figure_clip = stock::text ( given.get ( "clip" ) ? given.get ( "clip" ) : "" );
+		at.animation->figure_state = stock::text ( given.get ( "state" ) ? given.get ( "state" ) : "" );
+		at.animation->figure_time = time;
+		at.animation->figure_playing = false;
+
+	}
+
 	out.message = stock::text ( "posed" );
 
 	return true;

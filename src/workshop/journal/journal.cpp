@@ -282,6 +282,35 @@ bool workshop::journal_move ( document& doc, uint64_t id, uint64_t parent, int32
 
 }
 
+bool workshop::journal_file ( document& doc, const char* path, const stock::text& before, const stock::text& after, journal_writer write, const char* title ) {
+
+	journal_op op;
+	bool own = !doc.open;
+	stock::text why;
+
+	op.file = stock::text ( path ? path : "" );
+	op.before = before;
+	op.after = after;
+	op.write = write;
+
+	if ( !write || op.file.empty ( ) )
+		return journal_fail ( doc, "a file change needs a path and a way to write it" );
+
+	if ( !write ( op.file, after, why ) )
+		return journal_fail ( doc, why.get ( ) );
+
+	if ( own )
+		journal_begin ( doc, title, "" );
+
+	doc.pending.ops.push ( stock::move ( op ) );
+
+	if ( own )
+		journal_end ( doc );
+
+	return true;
+
+}
+
 bool workshop::journal_undo ( document& doc ) {
 
 	if ( doc.open || doc.at <= 0 )
@@ -315,6 +344,14 @@ bool workshop::journal_redo ( document& doc ) {
 }
 
 bool workshop::journal_apply ( document& doc, const journal_op& op, bool forward ) {
+
+	if ( op.write ) {
+
+		stock::text failed;
+
+		return op.write ( op.file, forward ? op.after : op.before, failed ) ? true : journal_fail ( doc, failed.get ( ) );
+
+	}
 
 	world::world& in = *doc.in;
 	const stock::text& text = forward ? op.after : op.before;

@@ -35,6 +35,8 @@ namespace workshop {
 
 	struct profiling_state;
 
+	struct machine_sheet;
+
 	struct network_play;
 
 	struct action_registry;
@@ -96,6 +98,7 @@ namespace workshop {
 		weight_brush* weights = nullptr;
 		animation_state* animation = nullptr;
 		profiling_state* profiling = nullptr;
+		machine_sheet* machine = nullptr;
 		network_play* network = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;

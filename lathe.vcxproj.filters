@@ -1978,6 +1978,9 @@
     <Filter Include="src\tests\live_tests">
       <UniqueIdentifier>{5061EC58-FD60-6077-80FF-DC22ECF21152}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\machining_tests">
+      <UniqueIdentifier>{9EE81B93-C699-CA7F-DB64-661260F4F7A2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\math_functions_tests">
       <UniqueIdentifier>{FF321881-299A-C974-2CD6-9C88D295804D}</UniqueIdentifier>
     </Filter>
@@ -2407,6 +2410,9 @@
     <Filter Include="src\workshop\listing">
       <UniqueIdentifier>{19CC15F5-FFB3-9862-12FA-550EAFA2B87C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\machining">
+      <UniqueIdentifier>{04C311C5-9FB2-0167-66C9-150CA674A6D1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\making">
       <UniqueIdentifier>{2E1D1A4D-1AAE-B4A6-363F-8BAA8A13BD3A}</UniqueIdentifier>
     </Filter>
@@ -2538,6 +2544,12 @@
     </Filter>
     <Filter Include="src\workshop\views\leaving">
       <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\machine">
+      <UniqueIdentifier>{97F8D30F-3BA5-9866-9255-7EF4AC314555}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\motion">
+      <UniqueIdentifier>{998D947A-15A6-2FC0-3ECF-BB82C685222C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\new_scene">
       <UniqueIdentifier>{46D666F4-3508-2867-4829-4A71AB8F3A4E}</UniqueIdentifier>
@@ -4245,6 +4257,9 @@
     <ClCompile Include="src\tests\live_tests\live_tests.cpp">
       <Filter>src\tests\live_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\machining_tests\machining_tests.cpp">
+      <Filter>src\tests\machining_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\math_functions_tests\math_functions_tests.cpp">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClCompile>
@@ -4662,6 +4677,9 @@
     <ClCompile Include="src\workshop\listing\listing.cpp">
       <Filter>src\workshop\listing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\machining\machining.cpp">
+      <Filter>src\workshop\machining</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\making\making.cpp">
       <Filter>src\workshop\making</Filter>
     </ClCompile>
@@ -4790,6 +4808,12 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\machine\machine.cpp">
+      <Filter>src\workshop\views\machine</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\motion\motion.cpp">
+      <Filter>src\workshop\views\motion</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp">
       <Filter>src\workshop\views\new_scene</Filter>
@@ -6611,6 +6635,9 @@
     <ClInclude Include="src\tests\live_tests\live_tests.h">
       <Filter>src\tests\live_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\machining_tests\machining_tests.h">
+      <Filter>src\tests\machining_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\math_functions_tests\math_functions_tests.h">
       <Filter>src\tests\math_functions_tests</Filter>
     </ClInclude>
@@ -7031,6 +7058,9 @@
     <ClInclude Include="src\workshop\listing\listing.h">
       <Filter>src\workshop\listing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\machining\machining.h">
+      <Filter>src\workshop\machining</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\making\making.h">
       <Filter>src\workshop\making</Filter>
     </ClInclude>
@@ -7159,6 +7189,12 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\leaving\leaving.h">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\machine\machine.h">
+      <Filter>src\workshop\views\machine</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\motion\motion.h">
+      <Filter>src\workshop\views\motion</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\new_scene\new_scene.h">
       <Filter>src\workshop\views\new_scene</Filter>

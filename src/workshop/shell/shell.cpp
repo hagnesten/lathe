@@ -18,6 +18,7 @@
 #include "workshop/views/table/table.h"
 #include "workshop/views/layers/layers.h"
 #include "workshop/views/states/states.h"
+#include "workshop/views/machine/machine.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
@@ -72,6 +73,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.weights = &made.weights;
 	at.animation = &made.animation;
 	at.profiling = &made.profiling;
+	at.machine = &made.machine;
 	at.window_wanted = &made.window_wanted;
 	at.theme = &made.theme_mode;
 	at.code_file = &made.code_wanted;
@@ -670,6 +672,8 @@ void workshop::shell_view ( shell& made, int32_t view ) {
 		views_layers ( made );
 	else if ( view == static_cast < int32_t > ( dock_view::STATES ) )
 		views_states ( made );
+	else if ( view == static_cast < int32_t > ( dock_view::MACHINE ) )
+		views_machine ( made );
 
 }
 
@@ -1050,7 +1054,7 @@ float workshop::shell_list_height ( const shell& made, float top, int32_t rows, 
 
 gui::glyph workshop::shell_view_glyph ( int32_t view ) {
 
-	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE };
+	const gui::glyph shapes [ DOCK_VIEWS ] = { gui::glyph::HIERARCHY, gui::glyph::SCENE, gui::glyph::GAME, gui::glyph::CODE, gui::glyph::CONSOLE, gui::glyph::INSPECTOR, gui::glyph::SHIP, gui::glyph::CONTENT, gui::glyph::KEYS, gui::glyph::ERROR, gui::glyph::TEXT_FILE, gui::glyph::SEARCH, gui::glyph::BRANCH, gui::glyph::UNDO, gui::glyph::SETTINGS, gui::glyph::REPLAY, gui::glyph::LIST, gui::glyph::CHART, gui::glyph::LAYERS, gui::glyph::SAVE, gui::glyph::BRANCH };
 
 	return view >= 0 && view < DOCK_VIEWS ? shapes [ view ] : gui::glyph::FILE;
 
