@@ -408,6 +408,7 @@ namespace workshop {
 		int32_t code_popup_first = 0;
 		bool stats_shown = false;
 		int32_t frame_cap = 0;
+		int32_t game_shape = 0;
 		int32_t hdr_range = 0;
 		int32_t hdr_shown = 0;
 		bool hdr_known = false;

@@ -30,11 +30,80 @@ void workshop::pacing_register ( action_registry& registry ) {
 	made.arguments.push ( rate );
 	made.name = stock::text ( "game_frame_rate" );
 	made.title = stock::text ( "Frame rate" );
-	made.description = stock::text ( "Caps how many frames a second the editor draws, which also spares the processor and the graphics card; the game's own ticks stay at 60 a second." );
+	made.description = stock::text ( "Caps how many frames a second the editor draws, which also spares the processor and the graphics card; the game's own ticks stay at the project's tick rate." );
 	made.menu = stock::text ( "Play/Frame rate" );
 	made.keywords = stock::text ( "fps cap limit frame rate vsync smooth power" );
 	made.run = pacing_rate;
 	actions_register ( registry, made, why );
+
+	action_argument aspect = actions_argument ( "aspect", argument_kind::CHOICE, "project keeps the project's window shape; free fills the view", true, nullptr );
+
+	for ( int32_t i = 0; i < PACING_SHAPES; i++ )
+		aspect.choices.push ( stock::text ( pacing_shape_name ( i ) ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( aspect );
+	made.name = stock::text ( "game_aspect" );
+	made.title = stock::text ( "Game view aspect" );
+	made.description = stock::text ( "Shapes the Game view like a screen the game may run on: the project's window, the whole view, or a common aspect such as 16:9, 4:3, 21:9 or a 9:16 phone held upright." );
+	made.menu = stock::text ( "Play/Aspect" );
+	made.keywords = stock::text ( "aspect ratio resolution screen size phone portrait widescreen preview" );
+	made.run = pacing_shape;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::pacing_shape ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* wanted = given.get ( "aspect" );
+	int32_t found = -1;
+
+	for ( int32_t i = 0; wanted && i < PACING_SHAPES; i++ )
+		if ( stock::text ( pacing_shape_name ( i ) ) == wanted )
+			found = i;
+
+	if ( !at.game_shape || found < 0 ) {
+
+		out.message = stock::text ( at.game_shape ? "the aspect is project, free, 16:9, 16:10, 4:3, 21:9, 9:16 or 1:1" : "there is no Game view here" );
+
+		return false;
+
+	}
+
+	*at.game_shape = found;
+	out.message = stock::text ( stock::writer ( ).add ( "the Game view is shaped " ).add ( pacing_shape_title ( found ) ).get ( ) );
+
+	return true;
+
+}
+
+const char* workshop::pacing_shape_name ( int32_t index ) {
+
+	const char* names [ PACING_SHAPES ] = { "project", "free", "16:9", "16:10", "4:3", "21:9", "9:16", "1:1" };
+
+	return index >= 0 && index < PACING_SHAPES ? names [ index ] : names [ 0 ];
+
+}
+
+const char* workshop::pacing_shape_title ( int32_t index ) {
+
+	const char* titles [ PACING_SHAPES ] = { "Project window", "Free", "16:9", "16:10", "4:3", "21:9", "9:16 phone", "1:1" };
+
+	return index >= 0 && index < PACING_SHAPES ? titles [ index ] : titles [ 0 ];
+
+}
+
+float workshop::pacing_shape_aspect ( int32_t index, const project* game, float width, float height ) {
+
+	const float ratios [ PACING_SHAPES ] = { 0.0f, 0.0f, 16.0f / 9.0f, 16.0f / 10.0f, 4.0f / 3.0f, 21.0f / 9.0f, 9.0f / 16.0f, 1.0f };
+
+	if ( index == 1 && width > 0.0f && height > 0.0f )
+		return width / height;
+
+	if ( index > 1 && index < PACING_SHAPES )
+		return ratios [ index ];
+
+	return game && game->width > 0 && game->height > 0 ? static_cast < float > ( game->width ) / static_cast < float > ( game->height ) : 16.0f / 9.0f;
 
 }
 

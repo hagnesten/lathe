@@ -6,6 +6,7 @@
 #include "workshop/actions/actions.h"
 
 #define PACING_RATES 6
+#define PACING_SHAPES 8
 
 namespace workshop {
 
@@ -22,5 +23,13 @@ namespace workshop {
 	stock::text pacing_rate_name ( int32_t fps );
 
 	int64_t pacing_next ( int64_t paced, int64_t now, int32_t fps );
+
+	bool pacing_shape ( action_context& at, const action_values& given, action_result& out );
+
+	const char* pacing_shape_name ( int32_t index );
+
+	const char* pacing_shape_title ( int32_t index );
+
+	float pacing_shape_aspect ( int32_t index, const project* game, float width, float height );
 
 }

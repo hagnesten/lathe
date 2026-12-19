@@ -8,6 +8,8 @@ namespace tests {
 
 	void pacing_game_view_sets_stats_and_rate ( check& report );
 
+	void pacing_game_view_takes_aspect_presets ( check& report );
+
 	void pacing_tests ( suite& into );
 
 }

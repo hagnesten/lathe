@@ -79,6 +79,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.code_save = &made.code_save_wanted;
 	at.stats_shown = &made.stats_shown;
 	at.frame_cap = &made.frame_cap;
+	at.game_shape = &made.game_shape;
 	at.hdr_range = &made.hdr_range;
 	at.shipped = &made.shipped;
 	at.content = &made.content_folder;
@@ -1176,7 +1177,7 @@ gui::glyph workshop::shell_action_glyph ( const stock::text& name, const stock::
 		{ "tool_turn", gui::glyph::TURN }, { "tool_size", gui::glyph::SIZE }, { "view_frame", gui::glyph::ZOOM }, { "play_start", gui::glyph::PLAY },
 		{ "play_stop", gui::glyph::STOP }, { "play_pause", gui::glyph::PAUSE }, { "play_step", gui::glyph::STEP }, { "play_record", gui::glyph::RECORD },
 		{ "play_record_save", gui::glyph::SAVE }, { "play_replay", gui::glyph::REPLAY }, { "play_rewind", gui::glyph::REPLAY }, { "play_picture", gui::glyph::PICTURE },
-		{ "game_ship", gui::glyph::SHIP }, { "game_build", gui::glyph::CODE }, { "game_rebuild", gui::glyph::CODE }, { "entity_hide", gui::glyph::HIDDEN }, { "entity_lock", gui::glyph::LOCK }, { "view_show_all", gui::glyph::EYE }, { "layer_hide", gui::glyph::HIDDEN }, { "layer_lock", gui::glyph::LOCK }, { "layer_select", gui::glyph::LAYERS }, { "state_save", gui::glyph::SAVE }, { "state_restore", gui::glyph::UNDO }, { "state_compare", gui::glyph::SEARCH }, { "state_delete", gui::glyph::REMOVE }, { "state_list", gui::glyph::LIST }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
+		{ "game_ship", gui::glyph::SHIP }, { "game_build", gui::glyph::CODE }, { "game_rebuild", gui::glyph::CODE }, { "entity_hide", gui::glyph::HIDDEN }, { "entity_lock", gui::glyph::LOCK }, { "view_show_all", gui::glyph::EYE }, { "layer_hide", gui::glyph::HIDDEN }, { "layer_lock", gui::glyph::LOCK }, { "layer_select", gui::glyph::LAYERS }, { "state_save", gui::glyph::SAVE }, { "state_restore", gui::glyph::UNDO }, { "state_compare", gui::glyph::SEARCH }, { "state_delete", gui::glyph::REMOVE }, { "state_list", gui::glyph::LIST }, { "game_aspect", gui::glyph::GAME }, { "code_open", gui::glyph::CODE }, { "code_edit", gui::glyph::SOURCE }, { "code_save", gui::glyph::SAVE },
 		{ "game_stats", gui::glyph::LIST }, { "game_frame_rate", gui::glyph::SETTINGS }, { "scene_stats", gui::glyph::LIST },
 		{ "profiler_record", gui::glyph::RECORD }, { "profiler_pause", gui::glyph::PAUSE }, { "profiler_clear", gui::glyph::REMOVE }, { "profiler_save", gui::glyph::SAVE },
 		{ "profiler_open", gui::glyph::FOLDER }, { "profiler_pick", gui::glyph::CHART }, { "profiler_view", gui::glyph::ZOOM }, { "profiler_report", gui::glyph::TEXT_FILE },

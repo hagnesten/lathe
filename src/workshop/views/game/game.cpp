@@ -6,6 +6,7 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/floating/floating.h"
 #include "workshop/overlaying/overlaying.h"
+#include "workshop/pacing/pacing.h"
 #include "world/world/world.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -49,6 +50,18 @@ void workshop::views_game_bar ( shell& made ) {
 
 	}
 
+	stock::list < stock::text > shapes;
+	int32_t shaped = -1;
+
+	for ( int32_t i = 0; i < PACING_SHAPES; i++ )
+		shapes.push ( stock::text ( pacing_shape_title ( i ) ) );
+
+	int32_t shape = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "aspect", pacing_shape_title ( made.game_shape ), shapes, shaped ) && shaped >= 0 && shaped < PACING_SHAPES )
+		shell_act ( made, stock::text ( stock::writer ( ).add ( "game_aspect aspect=" ).add ( pacing_shape_name ( shaped ) ).get ( ) ).get ( ) );
+
+	gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
 	gui::space ( ui, "middle", 1.0f );
 
 	int32_t ticked = ui.nodes.count ( );
@@ -72,6 +85,29 @@ void workshop::views_game_bar ( shell& made ) {
 
 }
 
+void workshop::views_game_fit ( const shell& made, float x, float y, float width, float height, float* out ) {
+
+	const workshop::project* game = made.at ? made.at->game : nullptr;
+	float aspect = pacing_shape_aspect ( made.game_shape, game, width, height );
+	float fit_width = width;
+	float fit_height = aspect > 0.0f ? width / aspect : height;
+
+	if ( fit_height > height ) {
+
+		fit_height = height;
+		fit_width = height * aspect;
+
+	}
+
+	fit_width = stock::round ( fit_width );
+	fit_height = stock::round ( fit_height );
+	out [ 0 ] = stock::round ( x + ( width - fit_width ) * 0.5f );
+	out [ 1 ] = stock::round ( y + ( height - fit_height ) * 0.5f );
+	out [ 2 ] = fit_width;
+	out [ 3 ] = fit_height;
+
+}
+
 void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
@@ -83,23 +119,14 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	if ( !in || !plan || !host )
 		return;
 
-	const workshop::project* game = made.at ? made.at->game : nullptr;
-	float aspect = game && game->height > 0 ? static_cast < float > ( game->width ) / static_cast < float > ( game->height ) : GAME_ASPECT;
-	float fit_width = width;
-	float fit_height = width / aspect;
+	float fit [ 4 ] = { };
 
-	if ( fit_height > height ) {
+	views_game_fit ( made, x, y, width, height, fit );
 
-		fit_height = height;
-		fit_width = height * aspect;
-
-	}
-
-	fit_width = stock::round ( fit_width );
-	fit_height = stock::round ( fit_height );
-
-	float fit_x = stock::round ( x + ( width - fit_width ) * 0.5f );
-	float fit_y = stock::round ( y + ( height - fit_height ) * 0.5f );
+	float fit_x = fit [ 0 ];
+	float fit_y = fit [ 1 ];
+	float fit_width = fit [ 2 ];
+	float fit_height = fit [ 3 ];
 	const float black [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 	graphics::canvas_rectangle ( paint, fit_x, fit_y, fit_width, fit_height, black );

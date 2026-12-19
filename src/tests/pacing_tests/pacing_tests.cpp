@@ -66,9 +66,53 @@ void tests::pacing_game_view_sets_stats_and_rate ( check& report ) {
 
 }
 
+void tests::pacing_game_view_takes_aspect_presets ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+	workshop::project game;
+	float fit [ 4 ] = { };
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	game.width = 1280;
+	game.height = 720;
+	at.game = &game;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+
+	workshop::views_game_fit ( made, 0.0f, 0.0f, 1600.0f, 1000.0f, fit );
+	report.expect ( fit [ 2 ] == 1600.0f && fit [ 3 ] == 900.0f && fit [ 1 ] == 50.0f, "by default the Game view keeps the project's window shape, centered" );
+
+	report.expect ( workshop::actions_command ( registry, at, "game_aspect aspect=4:3" ).fine && made.game_shape == 4, "game_aspect picks a preset" );
+	workshop::views_game_fit ( made, 0.0f, 0.0f, 1600.0f, 1000.0f, fit );
+	report.expect ( fit [ 2 ] == 1333.0f && fit [ 3 ] == 1000.0f, "4:3 fits the height" );
+
+	workshop::actions_command ( registry, at, "game_aspect aspect=9:16" );
+	workshop::views_game_fit ( made, 0.0f, 0.0f, 1600.0f, 1000.0f, fit );
+	report.expect ( fit [ 2 ] == 563.0f && fit [ 3 ] == 1000.0f && fit [ 0 ] == 519.0f, "a phone held upright is tall and narrow" );
+
+	workshop::actions_command ( registry, at, "game_aspect aspect=free" );
+	workshop::views_game_fit ( made, 10.0f, 20.0f, 1600.0f, 1000.0f, fit );
+	report.expect ( fit [ 0 ] == 10.0f && fit [ 1 ] == 20.0f && fit [ 2 ] == 1600.0f && fit [ 3 ] == 1000.0f, "free fills the whole view" );
+	report.expect ( !workshop::actions_command ( registry, at, "game_aspect aspect=5:4" ).fine && made.game_shape == 1, "an aspect not offered is refused" );
+
+	workshop::shell_show ( made, workshop::dock_view::GAME );
+	shell_frame_at ( made, nullptr, false );
+	shell_frame_at ( made, nullptr, false );
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Free" ) != nullptr, "the Game view's bar shows the aspect" );
+
+}
+
 void tests::pacing_tests ( suite& into ) {
 
 	into.add ( "pacing_counts_frames_and_keeps_time", pacing_counts_frames_and_keeps_time );
 	into.add ( "pacing_game_view_sets_stats_and_rate", pacing_game_view_sets_stats_and_rate );
+	into.add ( "pacing_game_view_takes_aspect_presets", pacing_game_view_takes_aspect_presets );
 
 }

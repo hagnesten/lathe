@@ -703,19 +703,25 @@ Each button runs an action, so the same works over MCP; there each action runs G
 
 ## The Game view
 
+![The Game view shaped as a phone held upright, the campfire scene between dark bars, with Aspect set to 9:16 phone in its bar](../media/game-aspect.png)
+
 The bar over the Game view shows the game's size, and its settings for while it runs:
 
 | Setting | Does |
 | --- | --- |
+| Aspect | The shape the game is drawn in: Project window (the project's width and height, the default), Free (the whole view), or 16:9, 16:10, 4:3, 21:9, 9:16 phone and 1:1, centered with dark bars around, so a game can be checked on screens it may run on. Not kept between runs |
 | Stats | Shows the profiler's frames a second, frame and tick times, draw calls, triangles, entities, memory and costliest systems in the game's top right corner, starting the profiler when it is not recording ([profiler.md](profiler.md#statistics-overlays)); the Scene view's Stats button does the same over the scene |
-| Frame rate | Unlimited, 30, 60, 120, 144 or 240 frames a second. A cap spares the processor and the graphics card; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. The game's own ticks stay at 60 a second either way |
+| Frame rate | Unlimited, 30, 60, 120, 144 or 240 frames a second. A cap spares the processor and the graphics card; the editor waits for each frame's turn on a high resolution timer, so the frames come evenly. The game's own ticks stay at the project's tick rate either way |
 
-Both are kept with the theme in `%APPDATA%\Lathe\appearance.lines` and come back the next time.
+Stats and the frame rate are kept with the theme in `%APPDATA%\Lathe\appearance.lines` and come back the next time.
 
 | Action | Does |
 | --- | --- |
 | `game_stats [shown=on\|off]` | Shows or hides the stats; switches them over without `shown` |
 | `game_frame_rate fps=unlimited\|30\|60\|120\|144\|240` | Caps the frames a second |
+| `game_aspect aspect=project\|free\|16:9\|16:10\|4:3\|21:9\|9:16\|1:1` | Shapes the Game view. Play > Aspect |
+
+The picture is `lathe --editor --project <demo>/project/Kite.project --scene <demo>/project/campfire.scene --view game --act "game_aspect aspect=9:16" --play-ticks 90 --shot docs/media/game-aspect.png --size 1920x1080`.
 
 A change is saved to the scene file after each frame that made one. With no scene the editor starts an untitled scene in memory; `--shot` fills it with a few entities and draws one frame without a window, for pictures and the spacing audit.
 

@@ -16,4 +16,6 @@ namespace workshop {
 
 	void views_game_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 
+	void views_game_fit ( const shell& made, float x, float y, float width, float height, float* out );
+
 }
