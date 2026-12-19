@@ -70,7 +70,7 @@ bool code::templates_expansion ( translation& t, int32_t start, int32_t end, int
 
 		int32_t found = scopes_find ( t, t.current, one.name );
 
-		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::PACK && qualify_pack_index ( t, found ) < 0 ) {
+		if ( found >= 0 && ( t.symbols [ found ].kind == symbol_kind::PACK || t.symbols [ found ].kind == symbol_kind::PARAMETER_PACK ) && qualify_pack_index ( t, found ) < 0 ) {
 
 			pack = found;
 			length = t.symbols [ found ].count;
@@ -957,7 +957,67 @@ int32_t code::templates_instantiate ( translation& t, int32_t template_index, co
 
 }
 
-bool code::templates_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type ) {
+int32_t code::templates_pack_of ( translation& t, int32_t type ) {
+
+	for ( int32_t step = 0; step < 64 && type > 0; step++ ) {
+
+		const type_entry& one = types_at ( t.types, type );
+
+		if ( one.kind == type_kind::PARAM )
+			return one.variadic ? one.entity : -1;
+
+		if ( one.kind != type_kind::POINTER && one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE && one.kind != type_kind::ARRAY )
+			return -1;
+
+		type = types_unqualified ( t.types, one.base );
+
+	}
+
+	return -1;
+
+}
+
+bool code::templates_deduce_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
+
+	if ( !types_is_dependent ( t.types, pattern ) || argument.kind == operand_kind::OVERLOADS || argument.kind == operand_kind::BRACED )
+		return true;
+
+	int32_t actual = argument.type;
+
+	if ( types_is_reference ( t.types, pattern ) ) {
+
+		int32_t inner = types_at ( t.types, pattern ).base;
+
+		if ( types_kind ( t.types, pattern ) == type_kind::RVALUE && types_kind ( t.types, inner ) == type_kind::PARAM && types_at ( t.types, inner ).qualifiers == 0 && argument.lvalue )
+			actual = types_reference ( t.types, actual );
+
+		uint8_t stripped = types_at ( t.types, inner ).qualifiers;
+
+		if ( stripped != 0 && !types_is_reference ( t.types, actual ) )
+			actual = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( types_at ( t.types, actual ).qualifiers & ~stripped ) );
+
+		pattern = types_unqualified ( t.types, inner );
+
+	} else {
+
+		const type_entry& given = types_at ( t.types, actual );
+
+		if ( given.kind == type_kind::ARRAY )
+			actual = types_pointer ( t.types, given.base );
+		else if ( given.kind == type_kind::FUNCTION )
+			actual = types_pointer ( t.types, actual );
+		else
+			actual = types_unqualified ( t.types, actual );
+
+		pattern = types_unqualified ( t.types, pattern );
+
+	}
+
+	return templates_deduce ( t, pattern, actual, bound, known );
+
+}
+
+bool code::templates_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position ) {
 
 	stock::list < pack_index > packs;
 	int32_t at = 0;
@@ -978,6 +1038,7 @@ bool code::templates_function_pattern ( translation& t, int32_t template_index, 
 	bool fine = declarations_specifiers ( t, given ) && declarations_declarator ( t, given.type, named, false );
 
 	type = named.type;
+	pack_position = named.pack_first;
 	templates_restore ( t, packs, at, current, pattern, angle, split, discard );
 
 	return fine && types_kind ( t.types, type ) == type_kind::FUNCTION;
@@ -1038,55 +1099,60 @@ int32_t code::templates_function ( translation& t, int32_t template_index, const
 	if ( !complete && arguments ) {
 
 		int32_t type = 0;
+		int32_t pack_position = -1;
 
-		if ( !templates_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type ) )
+		if ( !templates_function_pattern ( t, template_index, bound.data ( ), known.data ( ), type, pack_position ) )
 			return -1;
 
 		const type_entry function_type = types_at ( t.types, type );
 
 		for ( int32_t i = 0; i < function_type.count && i < count; i++ ) {
 
-			int32_t pattern = t.types.lists [ function_type.first + i ];
+			if ( i == pack_position )
+				break;
 
-			if ( !types_is_dependent ( t.types, pattern ) )
-				continue;
+			if ( !templates_deduce_argument ( t, t.types.lists [ function_type.first + i ], arguments [ i ], bound, known ) )
+				return -1;
 
-			int32_t actual = arguments [ i ].type;
+		}
 
-			if ( arguments [ i ].kind == operand_kind::OVERLOADS || arguments [ i ].kind == operand_kind::BRACED )
-				continue;
+		if ( pack_position >= 0 && pack_position < function_type.count ) {
 
-			if ( types_is_reference ( t.types, pattern ) ) {
+			int32_t pattern = t.types.lists [ function_type.first + pack_position ];
+			int32_t pack = templates_pack_of ( t, pattern );
 
-				int32_t inner = types_at ( t.types, pattern ).base;
+			if ( pack >= 0 && pack < wanted && !known [ pack ] ) {
 
-				if ( types_kind ( t.types, pattern ) == type_kind::RVALUE && types_kind ( t.types, inner ) == type_kind::PARAM && types_at ( t.types, inner ).qualifiers == 0 && arguments [ i ].lvalue )
-					actual = types_reference ( t.types, actual );
+				stock::list < template_argument > elements;
 
-				uint8_t stripped = types_at ( t.types, inner ).qualifiers;
+				for ( int32_t j = pack_position; j < count; j++ ) {
 
-				if ( stripped != 0 && !types_is_reference ( t.types, actual ) )
-					actual = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( types_at ( t.types, actual ).qualifiers & ~stripped ) );
+					stock::list < template_argument > local = bound;
+					stock::list < uint8_t > local_known = known;
 
-				pattern = types_unqualified ( t.types, inner );
+					if ( !templates_deduce_argument ( t, pattern, arguments [ j ], local, local_known ) || !local_known [ pack ] )
+						return -1;
 
-			} else {
+					for ( int32_t i = 0; i < wanted; i++ ) {
 
-				const type_entry& given = types_at ( t.types, actual );
+						if ( i == pack || known [ i ] || !local_known [ i ] )
+							continue;
 
-				if ( given.kind == type_kind::ARRAY )
-					actual = types_pointer ( t.types, given.base );
-				else if ( given.kind == type_kind::FUNCTION )
-					actual = types_pointer ( t.types, actual );
-				else
-					actual = types_unqualified ( t.types, actual );
+						bound [ i ] = local [ i ];
+						known [ i ] = 1;
 
-				pattern = types_unqualified ( t.types, pattern );
+					}
+
+					elements.push ( local [ pack ] );
+
+				}
+
+				bound [ pack ].kind = argument_kind::PACK;
+				bound [ pack ].first = types_store_arguments ( t.types, elements.data ( ), elements.count ( ) );
+				bound [ pack ].count = elements.count ( );
+				known [ pack ] = 1;
 
 			}
-
-			if ( !templates_deduce ( t, pattern, actual, bound, known ) )
-				return -1;
 
 		}
 
@@ -1178,10 +1244,15 @@ int32_t code::templates_function_instance ( translation& t, int32_t template_ind
 	t.instantiating_count = count;
 	t.instantiated = -1;
 
+	int32_t emit = t.emit;
+
+	t.emit = -1;
+
 	if ( read_enter ( t ) )
 		declarations_one ( t, t.templates [ template_index ].record >= 0 );
 
 	read_leave ( t );
+	t.emit = emit;
 
 	int32_t made = t.instantiated;
 
@@ -1538,8 +1609,10 @@ void code::templates_declaration ( translation& t ) {
 
 		int32_t old_type = 0;
 		int32_t new_type = 0;
+		int32_t old_pack = -1;
+		int32_t new_pack = -1;
 
-		if ( !templates_function_pattern ( t, other.entity, nullptr, nullptr, old_type ) || !templates_function_pattern ( t, index, nullptr, nullptr, new_type ) || old_type != new_type )
+		if ( !templates_function_pattern ( t, other.entity, nullptr, nullptr, old_type, old_pack ) || !templates_function_pattern ( t, index, nullptr, nullptr, new_type, new_pack ) || old_type != new_type )
 			continue;
 
 		before.first = t.templates [ index ].first;

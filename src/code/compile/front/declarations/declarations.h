@@ -43,6 +43,9 @@ namespace code {
 		bool defaulted = false;
 		bool has_body = false;
 		bool pack_parameter = false;
+		int32_t pack_first = -1;
+		int32_t pack_count = 0;
+		int32_t pack_name = -1;
 		int32_t template_index = -1;
 		bool has_arguments = false;
 		stock::list < template_argument > arguments;
@@ -57,6 +60,10 @@ namespace code {
 	bool declarations_specifiers ( translation& t, specifiers& out );
 
 	bool declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract );
+
+	int32_t declarations_parameter_type ( translation& t, int32_t type );
+
+	bool declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types );
 
 	void declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic );
 

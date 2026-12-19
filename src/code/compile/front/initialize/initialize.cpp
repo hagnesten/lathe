@@ -119,17 +119,36 @@ bool code::initialize_braced_arguments ( translation& t, stock::list < operand >
 
 		} else {
 
-			operand one = expressions_assignment ( t );
+			int32_t start = t.at;
+			int32_t end = read_element_end ( t, start, false );
 
-			if ( expressions_is_bad ( one ) ) {
+			if ( end > start + 1 && piece_mark ( t.tokens [ end - 1 ], "..." ) ) {
 
-				t.in_angle = angle;
+				if ( !expressions_expand ( t, start, end, out ) ) {
 
-				return false;
+					t.in_angle = angle;
+
+					return false;
+
+				}
+
+				t.at = end;
+
+			} else {
+
+				operand one = expressions_assignment ( t );
+
+				if ( expressions_is_bad ( one ) ) {
+
+					t.in_angle = angle;
+
+					return false;
+
+				}
+
+				out.push ( one );
 
 			}
-
-			out.push ( one );
 
 		}
 

@@ -901,6 +901,62 @@ void tests::stmt_static_locals_start_once ( check& report ) {
 
 }
 
+void tests::temp_variadic_packs_expand_and_fold ( check& report ) {
+
+	const char* letters =
+		"template < class... Ts > int count ( Ts... values ) { return sizeof... ( values ); }\n"
+		"template < class... Ts > int sum ( Ts... values ) { return ( values + ... + 0 ); }\n"
+		"template < class... Ts > int product ( Ts... values ) { return ( ... * values ); }\n"
+		"template < class... Ts > bool all ( Ts... values ) { return ( values && ... ); }\n"
+		"template < class... Ts > bool any ( Ts... values ) { return ( ... || values ); }\n"
+		"int log [ 16 ];\n"
+		"int count_log = 0;\n"
+		"int note ( int v ) { log [ count_log++ ] = v; return v; }\n"
+		"template < class... Ts > void each ( Ts... values ) { ( note ( values ), ... ); }\n"
+		"int add3 ( int a, int b, int c ) { return a * 100 + b * 10 + c; }\n"
+		"template < class... Ts > int forward_all ( Ts... values ) { return add3 ( values... ); }\n"
+		"template < class... Ts > int doubled ( Ts... values ) { return add3 ( ( values * 2 )... ); }\n"
+		"template < class T, class... Rest > int first_and ( T head, Rest... rest ) { return head * 1000 + count ( rest... ); }\n"
+		"template < class... Ts > int by_reference ( Ts&... values ) { ( ( values += 1 ), ... ); return 0; }\n"
+		"struct point { int x; int y; point ( int a, int b ) : x ( a ), y ( b ) { } };\n"
+		"template < class... Ts > int make ( Ts... values ) { point p { values... }; return p.x * 10 + p.y; }\n"
+		"template < int... Ns > int sum_constants ( ) { return ( Ns + ... ); }\n"
+		"int counts ( int k ) { return count ( ) * 100 + count ( 1, 2.0, 'c' ) * 10 + count ( k ); }\n"
+		"int sums ( int k ) { return sum ( 1, 2, 3, k ) + sum ( ); }\n"
+		"int products ( int k ) { return product ( 2, 3, k ); }\n"
+		"int logic ( int k ) { return all ( true, k > 0, 1 ) * 10 + any ( false, k > 10 ) + all ( ) * 100 + any ( ) * 1000; }\n"
+		"int order ( int k ) { count_log = 0; each ( 3, 1, 2 ); return log [ 0 ] * 100 + log [ 1 ] * 10 + log [ 2 ]; }\n"
+		"int expand ( int k ) { return forward_all ( 1, 2, k ) * 1000 + doubled ( 1, 2, 3 ); }\n"
+		"int heads ( int k ) { return first_and ( 7, 1, 2 ); }\n"
+		"int refs ( int k ) { int a = 1; int b = 2; by_reference ( a, b ); return a * 10 + b; }\n"
+		"int braces ( int k ) { return make ( 4, 5 ); }\n"
+		"int constants ( int k ) { return sum_constants < 1, 2, 3 > ( ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "counts(int)" ) ) ( 9 ), 31, "[temp.variadic] a function parameter pack takes any number of arguments, none included, and sizeof... counts them" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "sums(int)" ) ) ( 4 ), 10, "[expr.prim.fold] a binary right fold with a value, also over an empty pack" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "products(int)" ) ) ( 5 ), 30, "a unary left fold" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "logic(int)" ) ) ( 1 ), 110, "&& and || folds short-circuit and give true and false over an empty pack" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "order(int)" ) ) ( 0 ), 312, "a comma fold runs its operands left to right" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "expand(int)" ) ) ( 3 ), 123246, "a pack expands into a call's arguments, as a pattern too" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "heads(int)" ) ) ( 0 ), 7002, "a pack after ordinary parameters takes the rest of the arguments" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "refs(int)" ) ) ( 0 ), 23, "a pack of references changes the caller's variables" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "braces(int)" ) ) ( 0 ), 45, "a pack expands into braces" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "constants(int)" ) ) ( 0 ), 6, "a fold over a pack of constants" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "template < class... Ts > int bad ( Ts... values ) { return values; }\nint use ( ) { return bad ( 1 ); }\n", "the parameter pack values must be expanded with ...", 1, 60, report );
+	conform_refused ( "template < class... Ts > int none ( Ts... values ) { return ( values + ... ); }\nint use ( ) { return none ( ); }\n", "a fold over an empty pack needs a value", 1, 72, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -920,5 +976,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_static_members_live_once", class_static_members_live_once );
 	into.add ( "class_conv_functions_convert_objects", class_conv_functions_convert_objects );
 	into.add ( "stmt_static_locals_start_once", stmt_static_locals_start_once );
+	into.add ( "temp_variadic_packs_expand_and_fold", temp_variadic_packs_expand_and_fold );
 
 }

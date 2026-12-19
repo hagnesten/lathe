@@ -81,13 +81,16 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	t.current = scope;
 	t.emissions [ index ].closure_scope = scope;
 
+	int32_t pack_start = t.pack_variables.count ( );
+
 	for ( int32_t i = 0; i < type.count; i++ ) {
 
 		int32_t name = i < one.parameter_names.count ( ) ? one.parameter_names [ i ] : -1;
 		int32_t parameter_type = t.types.lists [ type.first + i ];
 		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
+		bool in_pack = one.pack_name >= 0 && i >= one.pack_first && i < one.pack_first + one.pack_count;
 
-		if ( name < 0 )
+		if ( name < 0 && !in_pack )
 			continue;
 
 		int32_t variable_index = t.variables.count ( );
@@ -136,10 +139,27 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 		}
 
+		if ( in_pack ) {
+
+			t.pack_variables.push ( variable_index );
+
+			continue;
+
+		}
+
 		int32_t declared = scopes_declare ( t, scope, name, symbol_kind::VARIABLE );
 
 		t.symbols [ declared ].entity = variable_index;
 		t.symbols [ declared ].type = parameter_type;
+
+	}
+
+	if ( one.pack_name >= 0 ) {
+
+		int32_t declared = scopes_declare ( t, scope, one.pack_name, symbol_kind::PARAMETER_PACK );
+
+		t.symbols [ declared ].first = pack_start;
+		t.symbols [ declared ].count = t.pack_variables.count ( ) - pack_start;
 
 	}
 

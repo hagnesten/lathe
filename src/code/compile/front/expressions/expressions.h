@@ -21,6 +21,16 @@ namespace code {
 
 	operand expressions_binary ( translation& t, int32_t least );
 
+	operand expressions_combine ( translation& t, uint32_t mark, const operand& left, const operand& right, int32_t place );
+
+	bool expressions_fold_operator ( const translation& t, int32_t at );
+
+	operand expressions_fold_operand ( translation& t, int32_t first, int32_t end, int32_t pack, int32_t index );
+
+	operand expressions_fold ( translation& t, int32_t open, int32_t dots, int32_t close );
+
+	operand expressions_fold_logical ( translation& t, bool is_and, const stock::list < int32_t >& firsts, const stock::list < int32_t >& ends, const stock::list < int32_t >& indexes, int32_t pack, int32_t place );
+
 	int32_t expressions_precedence ( const translation& t, uint32_t& mark );
 
 	operand expressions_unary ( translation& t );
@@ -90,6 +100,8 @@ namespace code {
 	operand expressions_wide_string ( translation& t, literal_encoding encoding, int32_t place );
 
 	bool expressions_arguments ( translation& t, stock::list < operand >& out );
+
+	bool expressions_expand ( translation& t, int32_t start, int32_t end, stock::list < operand >& out );
 
 	operand expressions_bad ( );
 

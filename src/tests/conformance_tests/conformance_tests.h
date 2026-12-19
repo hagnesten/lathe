@@ -54,6 +54,8 @@ namespace tests {
 
 	void stmt_static_locals_start_once ( check& report );
 
+	void temp_variadic_packs_expand_and_fold ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

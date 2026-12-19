@@ -24,6 +24,17 @@ bool code::qualify_symbol_value ( translation& t, int32_t index, resolved& out )
 	out.type = one.type;
 	out.value = one.value;
 
+	if ( one.kind == symbol_kind::PARAMETER_PACK ) {
+
+		int32_t element = qualify_pack_index ( t, index );
+
+		if ( element >= 0 && element < one.count )
+			out.pack_element = element;
+
+		return true;
+
+	}
+
 	if ( one.kind != symbol_kind::PACK )
 		return true;
 

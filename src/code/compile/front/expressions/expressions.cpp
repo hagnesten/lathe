@@ -390,31 +390,362 @@ code::operand code::expressions_binary ( translation& t, int32_t least ) {
 
 		}
 
-		operand pair [ 2 ] = { left, right };
-		bool found = false;
-		operand overloaded = expressions_overloaded ( t, mark, pair, 2, place, found );
-
-		if ( found ) {
-
-			left = overloaded;
-
-			continue;
-
-		}
-
-		left = expressions_converted ( t, left, place );
-		right = expressions_converted ( t, right, place );
-
-		if ( level == 8 || level == 9 )
-			left = expressions_compare ( t, mark, left, right, place );
-		else
-			left = expressions_arithmetic ( t, mark, left, right, place );
+		left = expressions_combine ( t, mark, left, right, place );
 
 	}
 
 	read_leave ( t );
 
 	return left;
+
+}
+
+code::operand code::expressions_combine ( translation& t, uint32_t mark, const operand& given_left, const operand& given_right, int32_t place ) {
+
+	if ( expressions_is_bad ( given_left ) || expressions_is_bad ( given_right ) )
+		return expressions_bad ( );
+
+	operand pair [ 2 ] = { given_left, given_right };
+	bool found = false;
+	operand overloaded = expressions_overloaded ( t, mark, pair, 2, place, found );
+
+	if ( found )
+		return overloaded;
+
+	const char* assignments [ 11 ] = { "=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=" };
+
+	for ( const char* one : assignments )
+		if ( mark == mark_of ( one ) )
+			return expressions_assign ( t, mark, given_left, given_right, place );
+
+	operand left = expressions_converted ( t, given_left, place );
+	operand right = expressions_converted ( t, given_right, place );
+	bool compare = mark == mark_of ( "==" ) || mark == mark_of ( "!=" ) || mark == mark_of ( "<" ) || mark == mark_of ( ">" ) || mark == mark_of ( "<=" ) || mark == mark_of ( ">=" );
+
+	return compare ? expressions_compare ( t, mark, left, right, place ) : expressions_arithmetic ( t, mark, left, right, place );
+
+}
+
+bool code::expressions_fold_operator ( const translation& t, int32_t at ) {
+
+	if ( at < 0 || at >= t.token_count || t.tokens [ at ].kind != token_kind::MARK )
+		return false;
+
+	const char* marks [ 32 ] = { "+", "-", "*", "/", "%", "^", "&", "|", "=", "<", ">", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "^=", "&=", "|=", "<<=", ">>=", "==", "!=", "<=", ">=", "&&", "||", ",", ".*", "->*" };
+
+	for ( const char* one : marks )
+		if ( piece_mark ( t.tokens [ at ], one ) )
+			return true;
+
+	return false;
+
+}
+
+code::operand code::expressions_fold_operand ( translation& t, int32_t first, int32_t end, int32_t pack, int32_t index ) {
+
+	if ( index >= 0 ) {
+
+		pack_index made;
+
+		made.symbol = pack;
+		made.index = index;
+		t.packs.push ( made );
+
+	}
+
+	t.at = first;
+
+	operand value = expressions_unary ( t );
+
+	if ( index >= 0 )
+		t.packs.pop ( );
+
+	if ( !expressions_is_bad ( value ) && t.at != end ) {
+
+		read_problem ( t, t.at, "a fold expression's operand must end at its operator; put ( ) around it" );
+
+		return expressions_bad ( );
+
+	}
+
+	return value;
+
+}
+
+code::operand code::expressions_fold ( translation& t, int32_t open, int32_t dots, int32_t close ) {
+
+	int32_t pattern_first = 0;
+	int32_t pattern_end = 0;
+	int32_t init_first = -1;
+	int32_t init_end = -1;
+	int32_t pack = -1;
+	int32_t length = 0;
+	bool from_left = false;
+	uint32_t mark = 0;
+
+	if ( dots == open + 1 ) {
+
+		from_left = true;
+		mark = t.tokens [ dots + 1 ].mark;
+		pattern_first = dots + 2;
+		pattern_end = close;
+
+	} else if ( dots + 1 == close ) {
+
+		mark = t.tokens [ dots - 1 ].mark;
+		pattern_first = open + 1;
+		pattern_end = dots - 1;
+
+	} else {
+
+		mark = t.tokens [ dots - 1 ].mark;
+
+		if ( !expressions_fold_operator ( t, dots + 1 ) || t.tokens [ dots + 1 ].mark != mark ) {
+
+			read_problem ( t, dots + 1, "both operators of a fold expression must be the same" );
+			t.at = close + 1;
+
+			return expressions_bad ( );
+
+		}
+
+		if ( templates_expansion ( t, open + 1, dots, pack, length ) ) {
+
+			pattern_first = open + 1;
+			pattern_end = dots - 1;
+			init_first = dots + 2;
+			init_end = close;
+
+		} else {
+
+			from_left = true;
+			pattern_first = dots + 2;
+			pattern_end = close;
+			init_first = open + 1;
+			init_end = dots - 1;
+
+		}
+
+	}
+
+	if ( mark == mark_of ( ".*" ) || mark == mark_of ( "->*" ) ) {
+
+		read_problem ( t, dots, "folds over .* and ->* are not supported yet" );
+		t.at = close + 1;
+
+		return expressions_bad ( );
+
+	}
+
+	if ( !templates_expansion ( t, pattern_first, pattern_end + 1, pack, length ) ) {
+
+		read_problem ( t, pattern_first, "a fold expression needs a parameter pack in its pattern" );
+		t.at = close + 1;
+
+		return expressions_bad ( );
+
+	}
+
+	stock::list < int32_t > firsts;
+	stock::list < int32_t > ends;
+	stock::list < int32_t > indexes;
+
+	if ( init_first >= 0 && from_left ) {
+
+		firsts.push ( init_first );
+		ends.push ( init_end );
+		indexes.push ( -1 );
+
+	}
+
+	for ( int32_t k = 0; k < length; k++ ) {
+
+		firsts.push ( pattern_first );
+		ends.push ( pattern_end );
+		indexes.push ( k );
+
+	}
+
+	if ( init_first >= 0 && !from_left ) {
+
+		firsts.push ( init_first );
+		ends.push ( init_end );
+		indexes.push ( -1 );
+
+	}
+
+	bool angle = t.in_angle;
+	operand result;
+
+	t.in_angle = false;
+
+	if ( firsts.empty ( ) ) {
+
+		if ( mark == mark_of ( "&&" ) || mark == mark_of ( "||" ) )
+			result = convert_bool ( mark == mark_of ( "&&" ) );
+		else if ( mark == mark_of ( "," ) )
+			result.type = types_builtin ( type_kind::VOID );
+		else
+			read_problem ( t, dots, "a fold over an empty pack needs a value: write ( pack op ... op value )" );
+
+	} else if ( mark == mark_of ( "&&" ) || mark == mark_of ( "||" ) ) {
+
+		result = expressions_fold_logical ( t, mark == mark_of ( "&&" ), firsts, ends, indexes, pack, dots );
+
+	} else if ( mark == mark_of ( "," ) ) {
+
+		for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
+
+			result = expressions_fold_operand ( t, firsts [ k ], ends [ k ], pack, indexes [ k ] );
+
+			if ( expressions_is_bad ( result ) )
+				break;
+
+		}
+
+	} else {
+
+		stock::list < operand > values;
+
+		for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
+
+			operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], pack, indexes [ k ] );
+
+			if ( expressions_is_bad ( one ) ) {
+
+				values.clear ( );
+
+				break;
+
+			}
+
+			values.push ( one );
+
+		}
+
+		if ( !values.empty ( ) ) {
+
+			if ( from_left ) {
+
+				result = values [ 0 ];
+
+				for ( int32_t k = 1; k < values.count ( ) && !expressions_is_bad ( result ); k++ )
+					result = expressions_combine ( t, mark, result, values [ k ], dots );
+
+			} else {
+
+				result = values.back ( );
+
+				for ( int32_t k = values.count ( ) - 2; k >= 0 && !expressions_is_bad ( result ); k-- )
+					result = expressions_combine ( t, mark, values [ k ], result, dots );
+
+			}
+
+		}
+
+	}
+
+	t.in_angle = angle;
+	t.at = close + 1;
+
+	return result;
+
+}
+
+code::operand code::expressions_fold_logical ( translation& t, bool is_and, const stock::list < int32_t >& firsts, const stock::list < int32_t >& ends, const stock::list < int32_t >& indexes, int32_t pack, int32_t place ) {
+
+	stock::list < int32_t > blocks;
+	stock::list < int32_t > values;
+	bool live = lower_live ( t );
+	int32_t done = live ? lower_block ( t ) : -1;
+	int32_t decided = -1;
+
+	for ( int32_t k = 0; k < firsts.count ( ); k++ ) {
+
+		operand one = expressions_fold_operand ( t, firsts [ k ], ends [ k ], pack, indexes [ k ] );
+		int32_t value = -1;
+		int32_t known = -1;
+
+		if ( expressions_is_bad ( one ) || !convert_condition ( t, one, place, value, known ) )
+			return expressions_bad ( );
+
+		bool last = k + 1 == firsts.count ( );
+
+		if ( known >= 0 && ( last || ( is_and ? known == 0 : known != 0 ) ) ) {
+
+			decided = known;
+
+			break;
+
+		}
+
+		if ( known >= 0 )
+			continue;
+
+		if ( !live )
+			continue;
+
+		if ( last ) {
+
+			blocks.push ( lower_here ( t ) );
+			values.push ( value );
+
+			break;
+
+		}
+
+		int32_t next = lower_block ( t );
+
+		blocks.push ( lower_here ( t ) );
+		values.push ( lower_constant ( t, ir_type::B, is_and ? 0 : 1 ) );
+
+		if ( is_and )
+			lower_branch ( t, value, next, done );
+		else
+			lower_branch ( t, value, done, next );
+
+		lower_enter ( t, next );
+
+	}
+
+	if ( !live ) {
+
+		if ( decided >= 0 )
+			return convert_bool ( decided != 0 );
+
+		operand made;
+
+		made.kind = operand_kind::VALUE;
+		made.type = types_builtin ( type_kind::BOOL );
+
+		return made;
+
+	}
+
+	if ( decided >= 0 ) {
+
+		blocks.push ( lower_here ( t ) );
+		values.push ( lower_constant ( t, ir_type::B, decided ) );
+
+	}
+
+	if ( blocks.empty ( ) )
+		return convert_bool ( decided != 0 );
+
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+
+	operand made;
+
+	made.kind = operand_kind::VALUE;
+	made.type = types_builtin ( type_kind::BOOL );
+	made.condition = true;
+	made.value = lower_phi ( t, ir_type::B );
+
+	for ( int32_t k = 0; k < blocks.count ( ); k++ )
+		lower_phi_add ( t, made.value, blocks [ k ], values [ k ] );
+
+	return made;
 
 }
 
@@ -1463,19 +1794,36 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 
 		}
 
+		int32_t start = t.at;
+		int32_t end = read_element_end ( t, start, false );
+
+		if ( end > start + 1 && piece_mark ( t.tokens [ end - 1 ], "..." ) ) {
+
+			if ( !expressions_expand ( t, start, end, out ) ) {
+
+				t.in_angle = angle;
+
+				return false;
+
+			}
+
+			t.at = end;
+
+			if ( read_take_mark ( t, "," ) )
+				continue;
+
+			bool fine = read_expect ( t, ")" );
+
+			t.in_angle = angle;
+
+			return fine;
+
+		}
+
 		operand one = expressions_assignment ( t );
 
 		if ( expressions_is_bad ( one ) ) {
 
-			t.in_angle = angle;
-
-			return false;
-
-		}
-
-		if ( read_mark ( t, "..." ) ) {
-
-			read_problem ( t, t.at, "pack expansions in calls are not supported yet" );
 			t.in_angle = angle;
 
 			return false;
@@ -1497,6 +1845,51 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 
 }
 
+bool code::expressions_expand ( translation& t, int32_t start, int32_t end, stock::list < operand >& out ) {
+
+	int32_t pack = -1;
+	int32_t length = 0;
+
+	if ( !templates_expansion ( t, start, end, pack, length ) ) {
+
+		read_problem ( t, start, "... must follow a pattern that names a parameter pack" );
+
+		return false;
+
+	}
+
+	for ( int32_t k = 0; k < length; k++ ) {
+
+		pack_index index;
+
+		index.symbol = pack;
+		index.index = k;
+		t.packs.push ( index );
+		t.at = start;
+
+		operand one = expressions_assignment ( t );
+
+		t.packs.pop ( );
+
+		if ( expressions_is_bad ( one ) )
+			return false;
+
+		if ( t.at != end - 1 ) {
+
+			read_problem ( t, t.at, "expected ... after the pattern" );
+
+			return false;
+
+		}
+
+		out.push ( one );
+
+	}
+
+	return true;
+
+}
+
 code::operand code::expressions_primary ( translation& t ) {
 
 	int32_t place = t.at;
@@ -1514,6 +1907,20 @@ code::operand code::expressions_primary ( translation& t ) {
 	if ( piece_mark ( one, "(" ) ) {
 
 		bool angle = t.in_angle;
+		int32_t close = read_close_of ( t, t.at );
+
+		for ( int32_t i = t.at + 1, depth = 0; i < close; i++ ) {
+
+			const piece& inside = t.tokens [ i ];
+
+			if ( piece_mark ( inside, "(" ) || piece_mark ( inside, "[" ) || piece_mark ( inside, "{" ) )
+				depth++;
+			else if ( piece_mark ( inside, ")" ) || piece_mark ( inside, "]" ) || piece_mark ( inside, "}" ) )
+				depth--;
+			else if ( depth == 0 && piece_mark ( inside, "..." ) && ( ( i == t.at + 1 && expressions_fold_operator ( t, i + 1 ) ) || ( i > t.at + 1 && expressions_fold_operator ( t, i - 1 ) ) ) )
+				return expressions_fold ( t, t.at, i, close );
+
+		}
 
 		t.at++;
 		t.in_angle = false;
@@ -1722,7 +2129,11 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 
 			return made;
 
-		case symbol_kind::PACK: {
+		case symbol_kind::PACK:
+		case symbol_kind::PARAMETER_PACK: {
+
+			if ( found.kind == symbol_kind::PARAMETER_PACK && found.pack_element >= 0 )
+				return expressions_variable ( t, t.pack_variables [ t.symbols [ found.symbol ].first + found.pack_element ], found.place );
 
 			stock::writer message;
 
@@ -2785,7 +3196,7 @@ code::operand code::expressions_sizeof ( translation& t ) {
 
 		read_expect ( t, ")" );
 
-		if ( found < 0 || t.symbols [ found ].kind != symbol_kind::PACK ) {
+		if ( found < 0 || ( t.symbols [ found ].kind != symbol_kind::PACK && t.symbols [ found ].kind != symbol_kind::PARAMETER_PACK ) ) {
 
 			if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::PARAM )
 				return convert_constant ( types_builtin ( type_kind::ULLONG ), 0 );

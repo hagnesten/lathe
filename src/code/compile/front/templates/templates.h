@@ -42,7 +42,11 @@ namespace code {
 
 	int32_t templates_function_instance ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );
 
-	bool templates_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type );
+	int32_t templates_pack_of ( translation& t, int32_t type );
+
+	bool templates_deduce_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
+
+	bool templates_function_pattern ( translation& t, int32_t template_index, const template_argument* known, const uint8_t* is_known, int32_t& type, int32_t& pack_position );
 
 	int32_t templates_specialize_record ( translation& t, int32_t template_index, const stock::list < template_argument >& raw, int32_t place );
 

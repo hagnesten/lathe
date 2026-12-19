@@ -157,6 +157,7 @@ namespace code {
 		int32_t emit = -1;
 		stock::list < int32_t > queue;
 		stock::list < pack_index > packs;
+		stock::list < int32_t > pack_variables;
 		stock::list < switch_state > switches;
 		int32_t errors = 0;
 		int32_t quiet = 0;

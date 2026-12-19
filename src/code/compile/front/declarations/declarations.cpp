@@ -872,6 +872,85 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 }
 
+int32_t code::declarations_parameter_type ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return types_pointer ( t.types, one.base );
+
+	if ( one.kind == type_kind::FUNCTION )
+		return types_pointer ( t.types, type );
+
+	if ( one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE )
+		return types_unqualified ( t.types, type );
+
+	return type;
+
+}
+
+bool code::declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types ) {
+
+	int32_t place = t.at;
+	int32_t end = read_element_end ( t, place, true );
+	bool dots = false;
+
+	for ( int32_t i = place; i < end && !dots; i++ ) {
+
+		if ( piece_mark ( t.tokens [ i ], "=" ) )
+			break;
+
+		dots = piece_mark ( t.tokens [ i ], "..." );
+
+	}
+
+	int32_t pack = -1;
+	int32_t length = 0;
+
+	if ( !dots || !templates_expansion ( t, place, end + 1, pack, length ) )
+		return false;
+
+	out.pack_first = types.count ( );
+	out.pack_count = length;
+	out.pack_name = end > place && t.tokens [ end - 1 ].kind == token_kind::NAME && t.tokens [ end - 1 ].name >= KEYWORD_FINAL ? t.tokens [ end - 1 ].name : -1;
+
+	for ( int32_t k = 0; k < length; k++ ) {
+
+		specifiers element_given;
+		declarator element;
+		pack_index index;
+
+		index.symbol = pack;
+		index.index = k;
+		t.packs.push ( index );
+		t.at = place;
+
+		bool fine = declarations_specifiers ( t, element_given ) && element_given.type != 0 && declarations_declarator ( t, element_given.type, element, true );
+
+		t.packs.pop ( );
+
+		if ( !fine ) {
+
+			read_problem ( t, place, "this parameter pack does not expand to parameter types" );
+			t.at = end;
+
+			return true;
+
+		}
+
+		types.push ( declarations_parameter_type ( t, element.type ) );
+		out.parameter_names.push ( -1 );
+		out.defaults_first.push ( -1 );
+		out.defaults_end.push ( -1 );
+
+	}
+
+	t.at = end;
+
+	return true;
+
+}
+
 void code::declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic ) {
 
 	t.at++;
@@ -904,6 +983,20 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		specifiers given;
 		int32_t place = t.at;
 
+		if ( !t.pattern && out.pack_first < 0 && declarations_pack_parameter ( t, out, types ) ) {
+
+			if ( read_failed ( t ) )
+				return;
+
+			if ( read_take_mark ( t, "," ) )
+				continue;
+
+			read_expect ( t, ")" );
+
+			return;
+
+		}
+
 		if ( !declarations_specifiers ( t, given ) || given.type == 0 ) {
 
 			read_problem ( t, place, "expected a parameter type" );
@@ -918,8 +1011,13 @@ void code::declarations_parameters ( translation& t, declarator& out, stock::lis
 		if ( !declarations_declarator ( t, given.type, named, true ) )
 			return;
 
-		if ( named.pack_parameter && !t.pattern )
-			read_problem ( t, place, "function parameter packs are not supported yet" );
+		if ( named.pack_parameter && out.pack_first < 0 ) {
+
+			out.pack_first = types.count ( );
+			out.pack_count = 1;
+			out.pack_name = named.name;
+
+		}
 
 		int32_t type = named.type;
 		const type_entry& one = types_at ( t.types, type );
@@ -2243,6 +2341,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 		made.parameter_names = named.parameter_names;
 		made.defaults_first = named.defaults_first;
 		made.defaults_end = named.defaults_end;
+		made.pack_first = named.pack_first;
+		made.pack_count = named.pack_count;
+		made.pack_name = named.pack_name;
 
 		if ( instantiating ) {
 
@@ -2329,6 +2430,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	made.body_first = t.at;
 	made.flags |= FUNCTION_DEFINED;
 	made.parameter_names = named.parameter_names;
+	made.pack_first = named.pack_first;
+	made.pack_count = named.pack_count;
+	made.pack_name = named.pack_name;
 	made.place = named.place;
 
 	if ( !instantiating )

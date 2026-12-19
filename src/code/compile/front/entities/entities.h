@@ -43,7 +43,8 @@ namespace code {
 		FIELD,
 		TEMPLATE,
 		VALUE,
-		PACK
+		PACK,
+		PARAMETER_PACK
 
 	};
 
@@ -198,6 +199,9 @@ namespace code {
 		int32_t closure = -1;
 		int32_t inits_first = -1;
 		int32_t inits_end = -1;
+		int32_t pack_first = -1;
+		int32_t pack_count = 0;
+		int32_t pack_name = -1;
 		function_made made = function_made::WRITTEN;
 		int32_t target = -1;
 		bool requested = false;
