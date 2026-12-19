@@ -198,12 +198,16 @@ bool tests::back_build ( const char* letters, back_program& out, check& report )
 
 	}
 
-	if ( !report.expect ( code::generate_unit ( out.unit->module, out.made, why ), why.empty ( ) ? "the code generates" : stock::text ( why.get ( ), why.size ( ) ).get ( ) ) )
+	bool generated = code::generate_unit ( out.unit->module, out.made, why );
+
+	if ( !report.expect ( generated, why.empty ( ) ? "the code generates" : stock::text ( why.get ( ), why.size ( ) ).get ( ) ) )
 		return false;
 
 	why.clear ( );
 
-	if ( !report.expect ( code::memory_load ( out.unit->module, out.made, nullptr, 0, out.image, why ), why.empty ( ) ? "the code loads" : stock::text ( why.get ( ), why.size ( ) ).get ( ) ) )
+	bool loaded = code::memory_load ( out.unit->module, out.made, nullptr, 0, out.image, why );
+
+	if ( !report.expect ( loaded, why.empty ( ) ? "the code loads" : stock::text ( why.get ( ), why.size ( ) ).get ( ) ) )
 		return false;
 
 	out.fine = true;

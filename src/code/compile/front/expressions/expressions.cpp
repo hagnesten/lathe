@@ -10,6 +10,7 @@
 #include "code/compile/front/statements/statements.h"
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/dynamic/dynamic.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -1172,6 +1173,14 @@ code::operand code::expressions_unary ( translation& t ) {
 
 	if ( one.kind == token_kind::MARK ) {
 
+		if ( piece_mark ( one, "::" ) && ( read_is ( t, KEYWORD_NEW, 1 ) || read_is ( t, KEYWORD_DELETE, 1 ) ) ) {
+
+			t.at++;
+
+			return read_is ( t, KEYWORD_NEW ) ? dynamic_new ( t, true, place ) : dynamic_delete ( t, true, place );
+
+		}
+
 		if ( piece_mark ( one, "++" ) || piece_mark ( one, "--" ) ) {
 
 			t.at++;
@@ -1249,14 +1258,11 @@ code::operand code::expressions_unary ( translation& t ) {
 		if ( one.name == KEYWORD_SIZEOF || one.name == KEYWORD_ALIGNOF )
 			return expressions_sizeof ( t );
 
-		if ( one.name == KEYWORD_NEW || one.name == KEYWORD_DELETE ) {
+		if ( one.name == KEYWORD_NEW )
+			return dynamic_new ( t, false, place );
 
-			read_problem ( t, place, "new and delete are not supported: game code keeps its data in the world" );
-			read_skip_statement ( t );
-
-			return expressions_bad ( );
-
-		}
+		if ( one.name == KEYWORD_DELETE )
+			return dynamic_delete ( t, false, place );
 
 		if ( one.name == KEYWORD_CO_AWAIT ) {
 
@@ -1939,7 +1945,12 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		if ( read_name ( t ) < 0 || !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
 			return expressions_bad ( );
 
-		cleanup_destroy ( t, base.value, record_type, name_place );
+		int32_t slot = dynamic_destructor_slot ( t, record_index );
+
+		if ( slot >= 0 && lower_live ( t ) )
+			dynamic_call_deleting ( t, base.value, record_index, slot, 0 );
+		else
+			cleanup_destroy ( t, base.value, record_type, name_place );
 
 		operand done;
 

@@ -2,6 +2,7 @@
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
+#include "code/compile/front/dynamic/dynamic.h"
 
 int32_t code::qualify_pack_index ( const translation& t, int32_t symbol ) {
 
@@ -374,9 +375,16 @@ int32_t code::qualify_operator_name ( translation& t ) {
 
 	} else if ( read_is ( t, KEYWORD_NEW ) || read_is ( t, KEYWORD_DELETE ) ) {
 
-		read_problem ( t, place, "operator new and operator delete are not supported yet" );
+		spelled.add ( read_is ( t, KEYWORD_NEW ) ? " new" : " delete" );
+		t.at++;
+		dynamic_implicit ( t );
 
-		return -1;
+		if ( read_mark ( t, "[" ) && read_mark ( t, "]", 1 ) ) {
+
+			spelled.add ( "[]" );
+			t.at += 2;
+
+		}
 
 	} else {
 

@@ -76,6 +76,9 @@
     <Filter Include="src\code\compile\front\declarations">
       <UniqueIdentifier>{97D1C0B4-164A-C88C-1F77-38CF16566493}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\dynamic">
+      <UniqueIdentifier>{858A557D-4A57-BDA3-9765-636EB5A5876D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\entities">
       <UniqueIdentifier>{29688237-A1C8-0772-5E2E-2BB51A8EDE08}</UniqueIdentifier>
     </Filter>
@@ -1947,6 +1950,9 @@
     <ClCompile Include="src\code\compile\front\declarations\declarations.cpp">
       <Filter>src\code\compile\front\declarations</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp">
+      <Filter>src\code\compile\front\dynamic</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\expand\expand.cpp">
       <Filter>src\code\compile\front\expand</Filter>
     </ClCompile>
@@ -3502,6 +3508,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\declarations.h">
       <Filter>src\code\compile\front\declarations</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\dynamic\dynamic.h">
+      <Filter>src\code\compile\front\dynamic</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\entities\entities.h">
       <Filter>src\code\compile\front\entities</Filter>

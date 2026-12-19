@@ -523,7 +523,7 @@ bool code::scopes_virtuals ( translation& t, int32_t record_index ) {
 
 	for ( int32_t f = 0; f < t.functions.count ( ); f++ ) {
 
-		if ( t.functions [ f ].record != record_index || ( t.functions [ f ].flags & FUNCTION_STATIC ) || ( t.functions [ f ].flags & FUNCTION_CONSTRUCTOR ) )
+		if ( t.functions [ f ].record != record_index || ( t.functions [ f ].flags & FUNCTION_STATIC ) || ( t.functions [ f ].flags & FUNCTION_CONSTRUCTOR ) || t.functions [ f ].made != function_made::WRITTEN )
 			continue;
 
 		bool overrides = false;

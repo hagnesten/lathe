@@ -170,8 +170,18 @@ void code::objects_from_unit ( const ir_module& module, const generated_unit& co
 
 		if ( mine [ s ] < 0 ) {
 
-			mine [ s ] = coff_add_symbol ( out, module.symbols [ s ].name, COFF_UNDEFINED, 0, COFF_STORAGE_EXTERNAL );
-			out.symbols [ mine [ s ] ].type = module.symbols [ s ].kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
+			const ir_symbol& one = module.symbols [ s ];
+			bool weak = !one.firm && one.fallback >= 0 && mine [ one.fallback ] >= 0;
+
+			mine [ s ] = coff_add_symbol ( out, one.name, COFF_UNDEFINED, 0, weak ? COFF_STORAGE_WEAK_EXTERNAL : COFF_STORAGE_EXTERNAL );
+			out.symbols [ mine [ s ] ].type = one.kind == ir_symbol_kind::FUNCTION ? COFF_TYPE_FUNCTION : 0;
+
+			if ( weak ) {
+
+				out.symbols [ mine [ s ] ].fallback = mine [ one.fallback ];
+				out.symbols [ mine [ s ] ].search = COFF_WEAK_LIBRARY;
+
+			}
 
 		}
 

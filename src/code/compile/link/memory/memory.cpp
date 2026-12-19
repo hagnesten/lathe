@@ -36,6 +36,15 @@ bool code::memory_load ( const ir_module& module, const generated_unit& code, co
 
 	}
 
+	for ( int32_t s = 0; s < symbols; s++ ) {
+
+		const ir_symbol& one = module.symbols [ s ];
+
+		if ( !one.defined && !one.firm && outside [ s ] == 0 && one.fallback >= 0 && one.fallback < symbols && offsets [ one.fallback ] >= 0 )
+			offsets [ s ] = offsets [ one.fallback ];
+
+	}
+
 	for ( const generated_function& one : code.functions ) {
 
 		for ( const assembled_relocation& moved : one.code.relocations ) {

@@ -617,9 +617,88 @@ void tests::class_virtual_calls_reach_the_final_overrider ( check& report ) {
 
 		conform_sequence ( program, "dtors(int)", 0, dtors, 2, "a virtual destructor runs the derived destructor, then the base one", report );
 
+		int32_t freed = code::ir_symbol_find ( program.unit->module, "operator delete(void*)", 22 );
+
+		report.expect ( freed >= 0 && !program.unit->module.symbols [ freed ].firm && program.unit->module.symbols [ freed ].fallback >= 0, "the deleting destructor names operator delete weakly, so a module that never deletes links without one" );
+
 	}
 
 	back_release ( program );
+
+}
+
+void tests::expr_new_and_delete_build_and_free_objects ( check& report ) {
+
+	const char* letters =
+		"char heap [ 8192 ];\n"
+		"unsigned long long used = 0;\n"
+		"unsigned long long last_size = 0;\n"
+		"int frees = 0;\n"
+		"int log [ 64 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { if ( count < 64 ) log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"void* take ( unsigned long long size ) { void* p = heap + used; used += ( size + 15 ) / 16 * 16; last_size = size; return p; }\n"
+		"void* operator new ( unsigned long long size ) { return take ( size ); }\n"
+		"void* operator new[] ( unsigned long long size ) { return take ( size ); }\n"
+		"void operator delete ( void* p ) noexcept { frees++; }\n"
+		"void operator delete[] ( void* p ) noexcept { frees += 10; }\n"
+		"inline void* operator new ( unsigned long long, void* where ) noexcept { return where; }\n"
+		"struct item { int v; item ( ) : v ( 7 ) { note ( 1 ); } item ( int k ) : v ( k ) { note ( k ); } ~item ( ) { note ( -v ); } };\n"
+		"struct base { virtual ~base ( ) { note ( -100 ); } virtual int get ( ) const { return 1; } };\n"
+		"struct derived : base { item inner; derived ( ) : inner ( 50 ) { } ~derived ( ) { note ( -200 ); } int get ( ) const override { return 2; } };\n"
+		"struct pooled { int a; static void* operator new ( unsigned long long size ) { note ( 900 ); return heap + 4096; } void operator delete ( void* p ) { note ( 901 ); } };\n"
+		"struct refusing { int a; void* operator new ( unsigned long long size ) noexcept { return nullptr; } refusing ( ) : a ( 1 ) { note ( 77 ); } };\n"
+		"int scalars ( int k ) { int f = frees; int* p = new int ( k ); int* q = new int ( ); int r = *p * 10 + *q; delete p; delete q; return r * 100 + frees - f; }\n"
+		"int objects ( int k ) { item* a = new item ( k ); item* b = new item; int sum = a->v + b->v; delete a; delete b; return sum; }\n"
+		"int arrays ( int k ) { int f = frees; item* many = new item [ 3 ]; int size = static_cast < int > ( last_size ); int stored = static_cast < int > ( reinterpret_cast < unsigned long long* > ( many ) [ -1 ] ); delete [ ] many; return size * 100 + stored * 10 + ( frees - f ) / 10; }\n"
+		"int numbers ( int k ) { int f = frees; int* zeros = new int [ k ] ( ); int size = static_cast < int > ( last_size ); int* listed = new int [ k ] { 4, 5 }; int sum = 0; for ( int i = 0; i < k; i++ ) sum += zeros [ i ] + listed [ i ]; delete [ ] zeros; delete [ ] listed; return sum * 1000 + size * 10 + ( frees - f ) / 10; }\n"
+		"int built ( int k ) { item* row = new item [ k ]; int sum = 0; for ( int i = 0; i < k; i++ ) sum += row [ i ].v; delete [ ] row; return sum; }\n"
+		"int virtuals ( int k ) { int f = frees; base* p = new derived; int g = p->get ( ); delete p; return g * 10 + frees - f; }\n"
+		"int pools ( int k ) { int f = frees; pooled* x = new pooled; int at_pool = reinterpret_cast < char* > ( x ) == heap + 4096; delete x; pooled* y = ::new pooled; ::delete y; return at_pool * 10 + frees - f; }\n"
+		"int refused ( int k ) { refusing* r = new refusing; return r == nullptr ? 1 : 0; }\n"
+		"int placed ( int k ) { int f = frees; char buffer [ 64 ]; item* i = new ( buffer ) item ( 9 ); int same = reinterpret_cast < char* > ( i ) == buffer; i->~item ( ); base* b = new ( buffer ) derived; b->~base ( ); return same + ( frees - f ) * 10; }\n"
+		"int deduced ( int k ) { auto p = new auto ( 2.5 ); int r = static_cast < int > ( *p * 2.0 ); delete p; return r; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "scalars(int)" ) ) ( 6 ), 6002, "[expr.new] new int ( k ) sets the value, new int ( ) sets zero, and delete calls operator delete for each" );
+
+		const int32_t objects [ 4 ] = { 5, 1, -5, -7 };
+		const int32_t arrays [ 6 ] = { 1, 1, 1, -7, -7, -7 };
+		const int32_t virtuals [ 4 ] = { 50, -200, -50, -100 };
+		const int32_t pools [ 2 ] = { 900, 901 };
+		const int32_t placed [ 6 ] = { 9, -9, 50, -200, -50, -100 };
+
+		conform_sequence ( program, "objects(int)", 5, objects, 4, "new runs the constructor the initializer picks and delete runs the destructor", report );
+		conform_sequence ( program, "arrays(int)", 0, arrays, 6, "new [ ] builds each element in order and delete [ ] destroys them last first", report );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "arrays(int)" ) ) ( 0 ), 2031, "an array of a class with a destructor carries its length in 8 bytes before the first element, and delete [ ] uses operator delete [ ]" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "numbers(int)" ) ) ( 4 ), 9162, "new int [ n ] ( ) zeroes n values, { 4, 5 } sets the first two and zeroes the rest, with no length stored" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "built(int)" ) ) ( 5 ), 35, "a length known only at run time builds every element" );
+		conform_sequence ( program, "virtuals(int)", 0, virtuals, 4, "[expr.delete] deleting through a base with a virtual destructor destroys the whole derived object", report );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "virtuals(int)" ) ) ( 0 ), 21, "and frees it once through the deleting destructor in the table" );
+		conform_sequence ( program, "pools(int)", 0, pools, 2, "[class.free] a class's own operator new and delete are used, and ::new and ::delete skip them", report );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "pools(int)" ) ) ( 0 ), 11, "the class's operator new chose the address" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "refused(int)" ) ) ( 0 ), 1, "a noexcept operator new that returns null skips the constructor and new gives null" );
+		conform_sequence ( program, "refused(int)", 0, nullptr, 0, "the constructor does not run", report );
+		conform_sequence ( program, "placed(int)", 0, placed, 6, "placement new builds in the given storage and an explicit virtual destructor call destroys without freeing", report );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "placed(int)" ) ) ( 0 ), 1, "placement new returns the storage it was given" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "deduced(int)" ) ) ( 0 ), 5, "new auto ( 2.5 ) makes a double" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "int* global = new int;\n", "new runs code, so it can only be used inside a function", 1, 15, report );
+	conform_refused ( "struct shape { virtual int area ( ) = 0; };\nvoid g ( ) { shape* p = new shape; }\n", "new cannot make a shape: it has pure virtual functions", 2, 29, report );
+	conform_refused ( "void g ( void* p ) { delete p; }\n", "delete cannot run a destructor through void*", 1, 29, report );
+	conform_refused ( "void g ( ) { int* p = new int [ -1 ]; }\n", "the length of an array made by new is negative", 1, 27, report );
+	conform_refused ( "void g ( int k ) { delete k; }\n", "delete needs a pointer", 1, 27, report );
 
 }
 
@@ -638,5 +717,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "class_derived_holds_its_bases", class_derived_holds_its_bases );
 	into.add ( "expr_conditional_reads_only_its_branch", expr_conditional_reads_only_its_branch );
 	into.add ( "class_virtual_calls_reach_the_final_overrider", class_virtual_calls_reach_the_final_overrider );
+	into.add ( "expr_new_and_delete_build_and_free_objects", expr_new_and_delete_build_and_free_objects );
 
 }

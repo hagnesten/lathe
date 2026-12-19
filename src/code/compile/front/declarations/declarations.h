@@ -37,6 +37,7 @@ namespace code {
 		stock::list < int32_t > defaults_first;
 		stock::list < int32_t > defaults_end;
 		bool member_const = false;
+		bool no_throw = false;
 		bool deleted = false;
 		bool defaulted = false;
 		bool has_body = false;

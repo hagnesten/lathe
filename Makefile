@@ -50,6 +50,7 @@ SOURCES = \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/declarations.cpp \
+	src/code/compile/front/dynamic/dynamic.cpp \
 	src/code/compile/front/expand/expand.cpp \
 	src/code/compile/front/expressions/expressions.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
@@ -578,6 +579,7 @@ HEADERS = \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/declarations.h \
+	src/code/compile/front/dynamic/dynamic.h \
 	src/code/compile/front/entities/entities.h \
 	src/code/compile/front/expand/expand.h \
 	src/code/compile/front/expressions/expressions.h \

@@ -2,6 +2,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/statements/statements.h"
+#include "code/compile/front/dynamic/dynamic.h"
 
 void code::translate_settings ( const unit_settings& settings, expand_settings& out ) {
 
@@ -66,10 +67,13 @@ void code::translate_drain ( translation& t ) {
 
 		int32_t index = t.queue [ i ];
 
-		if ( t.functions [ index ].emitted || t.functions [ index ].body_first < 0 )
+		if ( t.functions [ index ].emitted || ( t.functions [ index ].body_first < 0 && t.functions [ index ].made == function_made::WRITTEN ) )
 			continue;
 
-		statements_function ( t, index );
+		if ( t.functions [ index ].made == function_made::DELETING )
+			dynamic_emit_deleting ( t, index );
+		else
+			statements_function ( t, index );
 
 	}
 

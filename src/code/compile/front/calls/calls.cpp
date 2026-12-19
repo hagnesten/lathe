@@ -8,6 +8,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/dynamic/dynamic.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -713,7 +714,7 @@ int32_t code::calls_vtable ( translation& t, int32_t record_index ) {
 		ir_relocation moved;
 
 		moved.offset = s * 8;
-		moved.symbol = calls_symbol ( t, slots [ s ] );
+		moved.symbol = calls_symbol ( t, ( t.functions [ slots [ s ] ].flags & FUNCTION_DESTRUCTOR ) ? dynamic_deleting ( t, record_index ) : slots [ s ] );
 		t.module.symbols [ symbol ].relocations.push ( moved );
 
 	}
@@ -790,6 +791,19 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 		int32_t table = lower_load ( t, ir_type::I64, lower_offset ( t, object, t.records [ owner ].vfptr ) );
 		int32_t target = lower_load ( t, ir_type::I64, lower_offset ( t, table, static_cast < int64_t > ( slot ) * 8 ) );
+
+		if ( t.functions [ function_index ].flags & FUNCTION_DESTRUCTOR ) {
+
+			int32_t values [ 2 ] = { object, lower_constant ( t, ir_type::I32, 0 ) };
+			operand made;
+
+			lower_call ( t, ir_type::I64, target, -1, values, 2 );
+			made.type = types_builtin ( type_kind::VOID );
+			made.place = place;
+
+			return made;
+
+		}
 
 		return calls_emit ( t, type, member, object, target, -1, arguments, place );
 
@@ -952,8 +966,14 @@ void code::calls_mangle ( translation& t, int32_t function_index, stock::writer&
 
 int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 
-	if ( t.functions [ function_index ].symbol >= 0 )
+	if ( t.functions [ function_index ].symbol >= 0 ) {
+
+		if ( !t.soft )
+			t.module.symbols [ t.functions [ function_index ].symbol ].firm = true;
+
 		return t.functions [ function_index ].symbol;
+
+	}
 
 	stock::writer name;
 
@@ -975,12 +995,13 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 
 	made.local = ( one.flags & ( FUNCTION_INTERNAL | FUNCTION_LAMBDA ) ) != 0;
 	made.shared = ( one.flags & FUNCTION_INLINE ) != 0 && !made.local;
+	made.firm = made.firm || !t.soft;
 	made.exported = ( one.flags & FUNCTION_EXPORT ) != 0;
 	made.file = t.tokens [ one.place ].file;
 	made.line = t.tokens [ one.place ].line;
 	t.functions [ function_index ].symbol = symbol;
 
-	if ( t.functions [ function_index ].body_first >= 0 )
+	if ( t.functions [ function_index ].body_first >= 0 || t.functions [ function_index ].made != function_made::WRITTEN )
 		calls_request ( t, function_index );
 
 	return symbol;
@@ -991,7 +1012,7 @@ void code::calls_request ( translation& t, int32_t function_index ) {
 
 	function& one = t.functions [ function_index ];
 
-	if ( one.requested || one.body_first < 0 || ( one.flags & FUNCTION_LAMBDA ) )
+	if ( one.requested || ( one.body_first < 0 && one.made == function_made::WRITTEN ) || ( one.flags & FUNCTION_LAMBDA ) )
 		return;
 
 	one.requested = true;

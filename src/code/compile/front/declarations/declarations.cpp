@@ -7,6 +7,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/dynamic/dynamic.h"
 
 void code::declarations_unit ( translation& t ) {
 
@@ -787,8 +788,13 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 
 				if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
 
+					bool no_throw = !( read_mark ( t, "(" ) && read_is ( t, KEYWORD_FALSE, 1 ) && read_mark ( t, ")", 2 ) );
+
 					if ( read_mark ( t, "(" ) )
 						read_skip_balanced ( t );
+
+					if ( record )
+						out.no_throw = no_throw;
 
 					continue;
 
@@ -797,6 +803,10 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 				if ( read_is ( t, KEYWORD_THROW ) && read_mark ( t, "(", 1 ) ) {
 
 					t.at++;
+
+					if ( record )
+						out.no_throw = read_mark ( t, ")", 1 );
+
 					read_skip_balanced ( t );
 
 					continue;
@@ -1908,8 +1918,11 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && scopes_internal ( t, record >= 0 ? t.records [ record ].scope : named.scope >= 0 ? named.scope : t.current ) ) )
 		flags |= FUNCTION_INTERNAL;
 
-	if ( given.is_static && record >= 0 )
+	if ( ( given.is_static || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
 		flags |= FUNCTION_STATIC;
+
+	if ( named.no_throw )
+		flags |= FUNCTION_NOEXCEPT;
 
 	if ( given.is_virtual && record >= 0 )
 		flags |= FUNCTION_VIRTUAL;
@@ -2047,7 +2060,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		function& made = t.functions [ index ];
 
-		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_NO_BUILTIN | FUNCTION_INLINE );
+		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
+		made.flags &= ~FUNCTION_IMPLICIT;
 
 		if ( ( made.flags & FUNCTION_EXTERN_C ) != ( flags & FUNCTION_EXTERN_C ) && named.scope < 0 && !specializing )
 			read_problem ( t, named.place, "this declaration's linkage differs from the first one" );

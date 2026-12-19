@@ -24,6 +24,8 @@
 #define FUNCTION_EXPLICIT 0x10000u
 #define FUNCTION_VIRTUAL 0x20000u
 #define FUNCTION_PURE 0x40000u
+#define FUNCTION_NOEXCEPT 0x80000u
+#define FUNCTION_IMPLICIT 0x100000u
 #define ENTITIES_NO_VFPTR -1
 #define ENTITIES_GLOBAL_SCOPE 0
 
@@ -61,6 +63,13 @@ namespace code {
 		GLOBAL,
 		PARAMETER,
 		CAPTURE
+
+	};
+
+	enum class function_made : uint8_t {
+
+		WRITTEN,
+		DELETING
 
 	};
 
@@ -138,6 +147,7 @@ namespace code {
 		stock::list < int32_t > slots;
 		int64_t vfptr = ENTITIES_NO_VFPTR;
 		int32_t vtable = -1;
+		int32_t deleting = -1;
 		int64_t size = 0;
 		int32_t align = 1;
 		int32_t template_index = -1;
@@ -185,6 +195,7 @@ namespace code {
 		int32_t closure = -1;
 		int32_t inits_first = -1;
 		int32_t inits_end = -1;
+		function_made made = function_made::WRITTEN;
 		bool requested = false;
 		bool emitted = false;
 

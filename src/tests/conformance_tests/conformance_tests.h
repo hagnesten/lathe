@@ -36,6 +36,8 @@ namespace tests {
 
 	void class_virtual_calls_reach_the_final_overrider ( check& report );
 
+	void expr_new_and_delete_build_and_free_objects ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

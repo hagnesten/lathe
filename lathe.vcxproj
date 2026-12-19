@@ -44,6 +44,7 @@
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp" />
     <ClCompile Include="src\code\compile\front\convert\convert.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\declarations.cpp" />
+    <ClCompile Include="src\code\compile\front\dynamic\dynamic.cpp" />
     <ClCompile Include="src\code\compile\front\expand\expand.cpp" />
     <ClCompile Include="src\code\compile\front\expressions\expressions.cpp" />
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
@@ -564,6 +565,7 @@
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h" />
     <ClInclude Include="src\code\compile\front\convert\convert.h" />
     <ClInclude Include="src\code\compile\front\declarations\declarations.h" />
+    <ClInclude Include="src\code\compile\front\dynamic\dynamic.h" />
     <ClInclude Include="src\code\compile\front\entities\entities.h" />
     <ClInclude Include="src\code\compile\front\expand\expand.h" />
     <ClInclude Include="src\code\compile\front\expressions\expressions.h" />

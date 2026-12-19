@@ -316,6 +316,8 @@ code::operand code::convert_arithmetic ( translation& t, const operand& from, in
 
 	}
 
+	made.condition = false;
+
 	bool from_float = types_is_floating ( t.types, from.type );
 	bool to_float = types_is_floating ( t.types, target );
 	bool from_signed = types_is_signed ( t.types, from.type );
