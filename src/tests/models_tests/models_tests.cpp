@@ -1009,6 +1009,8 @@ void tests::models_place_and_ship_from_files ( check& report ) {
 
 	ship::ship_scene_files ( stock::text ( "lathe scene 1\n@1 entity\n@1 model_3d.path \"art/crate.glb\"\n@2 entity\n@2 model_3d.path \"art/crate.glb\"\n@2 name.value \"x\"\n" ), named );
 	report.expect ( named.count ( ) == 1 && named [ 0 ] == "art/crate.glb", "shipping lists each model a scene names once" );
+	ship::ship_scene_files ( stock::text ( "lathe scene 1\n@1 entity\n@1 sprite_2d.picture \"art/hero.png\"\n@1 name.value \"hero.png\"\n@2 entity\n@2 sound_source.clip \"sounds/jump.wav\"\n@2 name.value \"Jumper\"\n@3 tile_map_2d.picture \"art/hero.png\"\n" ), named );
+	report.expect ( named.count ( ) == 3 && named [ 0 ] == "art/hero.png" && named [ 1 ] == "hero.png" && named [ 2 ] == "sounds/jump.wav", "and every picture, sound or font any field names, each once, but no plain text" );
 
 	image::picture tall;
 	stock::list < uint8_t > png;

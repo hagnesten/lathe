@@ -2,6 +2,7 @@
 #include "ship/player/player.h"
 #include "code/build/driver/driver.h"
 #include "models/loading/loading.h"
+#include "content/kinds/kinds.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/subsystem/subsystem.h"
@@ -154,15 +155,16 @@ void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::tex
 
 	for ( int32_t line = 0; line < stock::lines_count ( read ); line++ ) {
 
-		if ( !stock::lines_word_is ( read, line, 1, BUNDLE_MODEL_FIELD ) )
-			continue;
-
 		const stock::lines_token* value = stock::lines_token_at ( read, line, 2 );
 
 		if ( !value || value->kind != stock::lines_kind::TEXT || value->text_size <= 0 )
 			continue;
 
 		stock::text path ( stock::lines_letters ( read, value ), value->text_size );
+		bool model = stock::lines_word_is ( read, line, 1, BUNDLE_MODEL_FIELD );
+
+		if ( !model && content::kinds_of ( path ) == content::asset_kind::NONE )
+			continue;
 
 		if ( out.find ( path ) < 0 )
 			out.push ( path );
@@ -179,15 +181,23 @@ bool ship::ship_files ( const ship_request& asked, const stock::text& scene, shi
 
 	for ( const stock::text& relative : named ) {
 
+		bool model = content::kinds_of ( relative ) == content::asset_kind::MODEL;
+
 		if ( relative.find ( ".." ) >= 0 || relative.find ( ":" ) >= 0 || relative.starts ( "/" ) || asked.content.empty ( ) )
-			return ship_fail ( result, "a model must be a file inside the game's folder: ", relative );
+			return ship_fail ( result, model ? "a model must be a file inside the game's folder: " : "a file the scene names must be inside the game's folder: ", relative );
 
 		stock::text from = stock::path_join ( asked.content, relative );
 		stock::text to = stock::path_join ( asked.out, relative );
 		stock::text folder = stock::path_parent ( to );
 
-		if ( !os::file_exists ( from ) )
+		if ( !os::file_exists ( from ) ) {
+
+			if ( !model )
+				continue;
+
 			return ship_fail ( result, "the scene names a model that is not there: ", from );
+
+		}
 
 		if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
 			return ship_fail ( result, "cannot make the folder ", folder );

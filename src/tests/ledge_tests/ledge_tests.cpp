@@ -3,7 +3,9 @@
 #include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/project/project.h"
+#include "workshop/browsing/browsing.h"
 #include "world/resources/resources.h"
+#include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -56,6 +58,7 @@ void tests::ledge_ships_runs_and_jumps ( check& report ) {
 	asked.height = game.height;
 	asked.out = stock::path_join ( root, "Ledge" );
 	asked.build = stock::path_join ( root, "objects" );
+	asked.content = workshop::browsing_root ( game );
 
 	ship::ship_result made;
 
@@ -66,6 +69,8 @@ void tests::ledge_ships_runs_and_jumps ( check& report ) {
 		return;
 
 	}
+
+	report.expect ( os::file_exists ( stock::path_join ( asked.out, "art/tiles.png" ) ) && os::file_exists ( stock::path_join ( asked.out, "art/hero.png" ) ) && os::file_exists ( stock::path_join ( asked.out, "art/coin.png" ) ), "the shipped Ledge carries the pictures its sprites and tile map name" );
 
 	{
 
