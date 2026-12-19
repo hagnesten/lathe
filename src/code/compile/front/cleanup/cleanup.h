@@ -1,0 +1,35 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+#define CLEANUP_LOOP_ELEMENTS 8
+
+namespace code {
+
+	bool cleanup_needed ( translation& t, int32_t type );
+
+	int32_t cleanup_destructor ( translation& t, int32_t record_index );
+
+	void cleanup_destroy ( translation& t, int32_t address, int32_t type, int32_t place );
+
+	void cleanup_fields ( translation& t, int32_t address, int32_t record_index, int32_t place );
+
+	void cleanup_push ( translation& t, int32_t address, int32_t type );
+
+	void cleanup_temporary ( translation& t, int32_t address, int32_t type );
+
+	bool cleanup_release ( translation& t, int32_t address );
+
+	int32_t cleanup_mark ( const translation& t );
+
+	void cleanup_flush ( translation& t, int32_t mark, int32_t place );
+
+	int32_t cleanup_depth ( const translation& t );
+
+	void cleanup_unwind ( translation& t, int32_t depth, int32_t place );
+
+	void cleanup_unwind_list ( translation& t, const stock::list < cleanup_entry >& live, int32_t keep, int32_t place );
+
+	void cleanup_leave_scope ( translation& t, int32_t scope, bool pop, int32_t place );
+
+}

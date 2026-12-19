@@ -57,12 +57,29 @@ namespace code {
 
 	};
 
+	struct cleanup_entry {
+
+		int32_t address = -1;
+		int32_t type = 0;
+		int32_t scope = -1;
+
+	};
+
 	struct label_entry {
 
 		int32_t name = -1;
 		int32_t block = -1;
 		int32_t place = 0;
 		bool defined = false;
+		stock::list < cleanup_entry > live;
+
+	};
+
+	struct pending_goto {
+
+		int32_t name = -1;
+		int32_t block = -1;
+		stock::list < cleanup_entry > live;
 
 	};
 
@@ -85,6 +102,11 @@ namespace code {
 		int32_t returns = 0;
 		stock::list < int32_t > captured;
 		stock::list < label_entry > labels;
+		stock::list < pending_goto > gotos;
+		stock::list < cleanup_entry > cleanups;
+		stock::list < cleanup_entry > temporaries;
+		stock::list < int32_t > break_depths;
+		stock::list < int32_t > continue_depths;
 		bool has_arrays = false;
 
 	};

@@ -15,6 +15,12 @@ namespace code {
 
 	int32_t statements_label ( translation& t, int32_t name, int32_t place, bool defining );
 
+	void statements_goto ( translation& t, int32_t name, int32_t place );
+
+	int32_t statements_shared_depth ( const stock::list < cleanup_entry >& a, const stock::list < cleanup_entry >& b );
+
+	void statements_leave ( translation& t, int32_t value, int32_t mark, int32_t skip, int32_t place );
+
 	void statements_lambda ( translation& t, int32_t function_index, int32_t record_index, stock::list < int32_t >& captures, int32_t capture_default );
 
 	void statements_block ( translation& t );
@@ -58,6 +64,8 @@ namespace code {
 	void statements_return ( translation& t );
 
 	void statements_loop_body ( translation& t, int32_t exit, int32_t step );
+
+	void statements_loop_body_at ( translation& t, int32_t exit, int32_t step, int32_t break_depth, int32_t continue_depth );
 
 	void statements_declare_from ( translation& t, int32_t declaration, const operand& value );
 

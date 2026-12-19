@@ -361,6 +361,94 @@ void tests::class_ctor_builds_objects ( check& report ) {
 
 }
 
+bool tests::conform_sequence ( const back_program& program, const char* function, int32_t argument, const int32_t* wanted, int32_t count, const char* what, check& report ) {
+
+	using one_int = int32_t ( * ) ( int32_t );
+	using none = int32_t ( * ) ( );
+
+	one_int run = reinterpret_cast < one_int > ( back_function ( program, function ) );
+	none reset = reinterpret_cast < none > ( back_function ( program, "reset()" ) );
+	none length = reinterpret_cast < none > ( back_function ( program, "length()" ) );
+	one_int at = reinterpret_cast < one_int > ( back_function ( program, "at(int)" ) );
+
+	if ( !run || !reset || !length || !at )
+		return report.expect ( false, "the test functions are found" );
+
+	reset ( );
+	run ( argument );
+
+	stock::writer seen;
+	bool same = length ( ) == count;
+
+	for ( int32_t i = 0; i < length ( ); i++ ) {
+
+		seen.number ( at ( i ) ).letter ( ' ' );
+		same = same && i < count && at ( i ) == wanted [ i ];
+
+	}
+
+	return report.expect ( same, stock::writer ( ).add ( what ).add ( "; the order was " ).add ( seen.get ( ), seen.size ( ) ).get ( ) );
+
+}
+
+void tests::class_dtor_runs_in_reverse_order ( check& report ) {
+
+	const char* letters =
+		"int log [ 32 ];\n"
+		"int count = 0;\n"
+		"void note ( int v ) { log [ count++ ] = v; }\n"
+		"int reset ( ) { count = 0; return 0; }\n"
+		"int length ( ) { return count; }\n"
+		"int at ( int i ) { return log [ i ]; }\n"
+		"struct tracer { int id; tracer ( int i ) : id ( i ) { note ( i ); } ~tracer ( ) { note ( -id ); } };\n"
+		"struct pair_of { tracer a; tracer b; pair_of ( ) : a ( 10 ), b ( 20 ) { } };\n"
+		"struct outer { tracer inner { 30 }; ~outer ( ) { note ( 31 ); } };\n"
+		"int scopes ( int k ) { { tracer a ( 1 ); tracer b ( 2 ); } { tracer c ( 3 ); } return k; }\n"
+		"int returns ( int k ) { tracer a ( 1 ); if ( k > 0 ) { tracer b ( 2 ); return 5; } tracer c ( 3 ); return 7; }\n"
+		"int loops ( int k ) { for ( int i = 0; i < 3; i++ ) { tracer t ( i + 1 ); if ( i == 1 ) continue; if ( i == 2 ) break; } return k; }\n"
+		"int members ( int k ) { { pair_of p; } { outer o; } return k; }\n"
+		"int temps ( int k ) { int v = tracer ( 5 ).id + k; note ( v ); return v; }\n"
+		"tracer make ( int i ) { return tracer ( i ); }\n"
+		"int returned ( int k ) { { tracer x = make ( 8 ); note ( 100 ); } return k; }\n"
+		"int gotos ( int k ) { int n = 0; again: { tracer a ( 9 ); n++; if ( n < 2 ) goto again; } return k; }\n"
+		"int arrays ( int k ) { { tracer many [ 2 ] = { 1, 2 }; } return k; }\n"
+		"int explicit_call ( int k ) { tracer a ( 6 ); a.~tracer ( ); note ( 0 ); return k; }\n"
+		"void take ( tracer t ) { note ( t.id * 10 ); }\n"
+		"int passed ( int k ) { take ( tracer ( 4 ) ); note ( 1 ); return k; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		const int32_t scopes [ 6 ] = { 1, 2, -2, -1, 3, -3 };
+		const int32_t returns_early [ 4 ] = { 1, 2, -2, -1 };
+		const int32_t returns_late [ 4 ] = { 1, 3, -3, -1 };
+		const int32_t loops [ 6 ] = { 1, -1, 2, -2, 3, -3 };
+		const int32_t members [ 7 ] = { 10, 20, -20, -10, 30, 31, -30 };
+		const int32_t temps [ 3 ] = { 5, -5, 7 };
+		const int32_t returned [ 3 ] = { 8, 100, -8 };
+		const int32_t gotos [ 4 ] = { 9, -9, 9, -9 };
+		const int32_t arrays [ 4 ] = { 1, 2, -2, -1 };
+		const int32_t explicit_call [ 4 ] = { 6, -6, 0, -6 };
+		const int32_t passed [ 4 ] = { 4, 40, -4, 1 };
+
+		conform_sequence ( program, "scopes(int)", 0, scopes, 6, "[class.dtor] objects are destroyed at the end of their block, last built first", report );
+		conform_sequence ( program, "returns(int)", 1, returns_early, 4, "[stmt.jump] return destroys every object built so far", report );
+		conform_sequence ( program, "returns(int)", 0, returns_late, 4, "and only those", report );
+		conform_sequence ( program, "loops(int)", 0, loops, 6, "continue and break destroy the loop body's objects", report );
+		conform_sequence ( program, "members(int)", 0, members, 7, "members are destroyed after the destructor's body, in reverse order", report );
+		conform_sequence ( program, "temps(int)", 2, temps, 3, "[class.temporary] a temporary lives to the end of its full expression", report );
+		conform_sequence ( program, "returned(int)", 0, returned, 3, "a returned object is not destroyed twice", report );
+		conform_sequence ( program, "gotos(int)", 0, gotos, 4, "goto out of a block destroys what it leaves", report );
+		conform_sequence ( program, "arrays(int)", 0, arrays, 4, "array elements are destroyed last first", report );
+		conform_sequence ( program, "explicit_call(int)", 0, explicit_call, 4, "a destructor can be called by name", report );
+		conform_sequence ( program, "passed(int)", 0, passed, 4, "a parameter is destroyed by the function that takes it, as on Windows", report );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -371,5 +459,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "stmt_conditions_declare_and_start", stmt_conditions_declare_and_start );
 	into.add ( "over_postfix_increment_takes_an_int", over_postfix_increment_takes_an_int );
 	into.add ( "class_ctor_builds_objects", class_ctor_builds_objects );
+	into.add ( "class_dtor_runs_in_reverse_order", class_dtor_runs_in_reverse_order );
 
 }

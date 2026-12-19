@@ -7,6 +7,7 @@
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/cleanup/cleanup.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -423,6 +424,7 @@ code::operand code::calls_braced ( translation& t, const operand& value, int32_t
 	t.at = static_cast < int32_t > ( value.number );
 	initialize_braced ( t, at, plain, place );
 	t.at = back;
+	cleanup_temporary ( t, at.address, plain );
 	made.kind = operand_kind::ADDRESS;
 	made.type = plain;
 	made.value = at.address;
@@ -503,6 +505,9 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 		int64_t size = scopes_size ( t, type );
 		ir_type abi = calls_abi_type ( t, type );
 
+		if ( !value.lvalue )
+			cleanup_release ( t, source.value );
+
 		if ( size == 1 || size == 2 || size == 4 || size == 8 )
 			return lower_load ( t, abi, source.value );
 
@@ -569,6 +574,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		made.kind = operand_kind::ADDRESS;
 		made.type = types_unqualified ( t.types, result );
 		made.value = sret;
+		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
 
@@ -580,6 +586,7 @@ code::operand code::calls_emit ( translation& t, int32_t function_type, bool mem
 		made.type = types_unqualified ( t.types, result );
 		made.value = lower_slot ( t, scopes_size ( t, result ), scopes_align ( t, result ) );
 		lower_store ( t, made.value, call );
+		cleanup_temporary ( t, made.value, made.type );
 
 		return made;
 

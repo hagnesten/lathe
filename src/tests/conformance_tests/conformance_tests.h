@@ -24,6 +24,10 @@ namespace tests {
 
 	void class_ctor_builds_objects ( check& report );
 
+	bool conform_sequence ( const back_program& program, const char* function, int32_t argument, const int32_t* wanted, int32_t count, const char* what, check& report );
+
+	void class_dtor_runs_in_reverse_order ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

@@ -9,6 +9,7 @@
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/expressions/expressions.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/cleanup/cleanup.h"
 
 int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t outer ) {
 
@@ -122,6 +123,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 			}
 
+			cleanup_push ( t, t.variables [ variable_index ].address, parameter_type );
+
 		} else {
 
 			int64_t size = scopes_size ( t, parameter_type );
@@ -140,6 +143,75 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	}
 
 	return index;
+
+}
+
+void code::statements_leave ( translation& t, int32_t value, int32_t mark, int32_t skip, int32_t place ) {
+
+	cleanup_flush ( t, mark, place );
+
+	if ( t.emit >= 0 && lower_open ( t ) ) {
+
+		stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
+
+		for ( int32_t i = live.count ( ) - 1; i >= 0; i-- )
+			if ( live [ i ].address != skip )
+				cleanup_destroy ( t, live [ i ].address, live [ i ].type, place );
+
+	}
+
+	lower_return ( t, value );
+
+}
+
+int32_t code::statements_shared_depth ( const stock::list < cleanup_entry >& a, const stock::list < cleanup_entry >& b ) {
+
+	int32_t depth = 0;
+
+	while ( depth < a.count ( ) && depth < b.count ( ) && a [ depth ].address == b [ depth ].address )
+		depth++;
+
+	return depth;
+
+}
+
+void code::statements_goto ( translation& t, int32_t name, int32_t place ) {
+
+	int32_t block = statements_label ( t, name, place, false );
+
+	if ( t.emit < 0 || block < 0 )
+		return;
+
+	for ( const label_entry& one : t.emissions [ t.emit ].labels ) {
+
+		if ( one.name != name || !one.defined )
+			continue;
+
+		stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
+
+		cleanup_unwind_list ( t, live, statements_shared_depth ( live, one.live ), place );
+		lower_jump ( t, block );
+
+		return;
+
+	}
+
+	if ( t.emissions [ t.emit ].cleanups.empty ( ) ) {
+
+		lower_jump ( t, block );
+
+		return;
+
+	}
+
+	int32_t trampoline = lower_block ( t );
+	pending_goto made;
+
+	made.name = name;
+	made.block = trampoline;
+	made.live = t.emissions [ t.emit ].cleanups;
+	t.emissions [ t.emit ].gotos.push ( made );
+	lower_jump ( t, trampoline );
 
 }
 
@@ -197,6 +269,9 @@ void code::statements_end ( translation& t ) {
 
 	}
 
+	if ( lower_open ( t ) )
+		cleanup_unwind ( t, 0, t.at );
+
 	emission& here = t.emissions [ t.emit ];
 	ir_function& made = t.module.functions [ here.ir ];
 
@@ -245,6 +320,16 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 	if ( t.functions [ function_index ].flags & FUNCTION_CONSTRUCTOR )
 		statements_construct ( t, function_index );
+
+	if ( ( t.functions [ function_index ].flags & FUNCTION_DESTRUCTOR ) && t.functions [ function_index ].record >= 0 && !t.records [ t.functions [ function_index ].record ].is_union ) {
+
+		const record owner = t.records [ t.functions [ function_index ].record ];
+		int32_t self = t.emissions [ t.emit ].this_value;
+
+		for ( int32_t index : owner.fields )
+			cleanup_push ( t, lower_offset ( t, self, t.fields [ index ].offset ), t.fields [ index ].type );
+
+	}
 
 	t.at = t.functions [ function_index ].body_first;
 	statements_block ( t );
@@ -463,6 +548,7 @@ void code::statements_block ( translation& t ) {
 
 	}
 
+	cleanup_leave_scope ( t, t.current, true, t.at );
 	read_expect ( t, "}" );
 	t.current = saved;
 
@@ -526,10 +612,19 @@ void code::statements_one ( translation& t ) {
 
 		t.at++;
 
-		if ( is_break ? here.breaks.empty ( ) : here.continues.empty ( ) )
+		if ( is_break ? here.breaks.empty ( ) : here.continues.empty ( ) ) {
+
 			read_problem ( t, place, is_break ? "break is not inside a loop or a switch" : "continue is not inside a loop" );
-		else
-			lower_jump ( t, is_break ? here.breaks.back ( ) : here.continues.back ( ) );
+
+		} else {
+
+			int32_t target = is_break ? here.breaks.back ( ) : here.continues.back ( );
+			int32_t depth = is_break ? here.break_depths.back ( ) : here.continue_depths.back ( );
+
+			cleanup_unwind ( t, depth, place );
+			lower_jump ( t, target );
+
+		}
 
 		read_expect ( t, ";" );
 
@@ -547,7 +642,7 @@ void code::statements_one ( translation& t ) {
 
 		} else {
 
-			lower_jump ( t, statements_label ( t, name, target, false ) );
+			statements_goto ( t, name, target );
 			read_expect ( t, ";" );
 
 		}
@@ -571,7 +666,27 @@ void code::statements_one ( translation& t ) {
 
 		t.at += 2;
 		lower_jump ( t, block );
+
+		for ( int32_t i = 0; t.emit >= 0 && i < t.emissions [ t.emit ].gotos.count ( ); i++ ) {
+
+			if ( t.emissions [ t.emit ].gotos [ i ].name != one.name )
+				continue;
+
+			pending_goto waiting = t.emissions [ t.emit ].gotos [ i ];
+
+			t.emissions [ t.emit ].gotos.remove ( i-- );
+			lower_enter ( t, waiting.block );
+			cleanup_unwind_list ( t, waiting.live, statements_shared_depth ( waiting.live, t.emissions [ t.emit ].cleanups ), place );
+			lower_jump ( t, block );
+
+		}
+
 		lower_enter ( t, block );
+
+		if ( t.emit >= 0 )
+			for ( label_entry& made : t.emissions [ t.emit ].labels )
+				if ( made.name == one.name )
+					made.live = t.emissions [ t.emit ].cleanups;
 
 	} else if ( statements_starts_declaration ( t ) ) {
 
@@ -579,10 +694,13 @@ void code::statements_one ( translation& t ) {
 
 	} else {
 
+		int32_t mark = cleanup_mark ( t );
 		operand value = expressions_parse ( t );
 
 		if ( expressions_is_bad ( value ) || !read_expect ( t, ";" ) )
 			read_skip_statement ( t );
+
+		cleanup_flush ( t, mark, place );
 
 	}
 
@@ -700,6 +818,9 @@ int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, con
 
 		}
 
+		cleanup_release ( t, value.value );
+		cleanup_push ( t, value.value, type );
+
 		return index;
 
 	}
@@ -709,6 +830,7 @@ int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, con
 
 	at.address = t.variables [ index ].address;
 	initialize_from ( t, at, type, value, place );
+	cleanup_push ( t, t.variables [ index ].address, type );
 
 	return index;
 
@@ -741,6 +863,9 @@ int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t 
 		}
 
 		address = value.value;
+
+		if ( !value.lvalue && cleanup_release ( t, address ) )
+			cleanup_push ( t, address, referred );
 
 	} else {
 
@@ -861,8 +986,12 @@ void code::statements_declaration ( translation& t ) {
 		} else {
 
 			int32_t made = -1;
+			int32_t mark = cleanup_mark ( t );
+			bool fine = statements_variable ( t, named, made );
 
-			if ( !statements_variable ( t, named, made ) ) {
+			cleanup_flush ( t, mark, named.place );
+
+			if ( !fine ) {
 
 				read_skip_statement ( t );
 
@@ -1004,6 +1133,7 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 
 	made = statements_local ( t, named.name, type, named.place );
 	initialize_local ( t, t.variables [ made ].address, type, named.place );
+	cleanup_push ( t, t.variables [ made ].address, type );
 
 	return true;
 
@@ -1381,12 +1511,17 @@ bool code::statements_condition ( translation& t, int32_t& value, int32_t& known
 	if ( !read_expect ( t, "(" ) )
 		return false;
 
+	int32_t mark = cleanup_mark ( t );
 	operand condition = statements_condition_value ( t, true );
 
 	if ( !read_expect ( t, ")" ) || expressions_is_bad ( condition ) )
 		return false;
 
-	return convert_condition ( t, condition, place, value, known );
+	bool fine = convert_condition ( t, condition, place, value, known );
+
+	cleanup_flush ( t, mark, place );
+
+	return fine;
 
 }
 
@@ -1433,6 +1568,9 @@ void code::statements_if ( translation& t ) {
 
 		}
 
+		if ( t.current != saved )
+			cleanup_leave_scope ( t, t.current, true, t.at );
+
 		t.current = saved;
 
 		return;
@@ -1454,6 +1592,10 @@ void code::statements_if ( translation& t ) {
 
 	lower_jump ( t, done );
 	lower_enter ( t, done );
+
+	if ( t.current != saved )
+		cleanup_leave_scope ( t, t.current, true, t.at );
+
 	t.current = saved;
 
 }
@@ -1468,11 +1610,31 @@ void code::statements_loop_body ( translation& t, int32_t exit, int32_t step ) {
 
 	}
 
+	int32_t depth = cleanup_depth ( t );
+
+	statements_loop_body_at ( t, exit, step, depth, depth );
+
+}
+
+void code::statements_loop_body_at ( translation& t, int32_t exit, int32_t step, int32_t break_depth, int32_t continue_depth ) {
+
+	if ( t.emit < 0 ) {
+
+		statements_one ( t );
+
+		return;
+
+	}
+
 	t.emissions [ t.emit ].breaks.push ( exit );
 	t.emissions [ t.emit ].continues.push ( step );
+	t.emissions [ t.emit ].break_depths.push ( break_depth );
+	t.emissions [ t.emit ].continue_depths.push ( continue_depth );
 	statements_one ( t );
 	t.emissions [ t.emit ].breaks.pop ( );
 	t.emissions [ t.emit ].continues.pop ( );
+	t.emissions [ t.emit ].break_depths.pop ( );
+	t.emissions [ t.emit ].continue_depths.pop ( );
 
 }
 
@@ -1490,6 +1652,7 @@ void code::statements_while ( translation& t ) {
 	int32_t value = -1;
 	int32_t known = -1;
 	int32_t saved = t.current;
+	int32_t before = cleanup_depth ( t );
 
 	if ( !statements_condition ( t, value, known ) ) {
 
@@ -1509,10 +1672,18 @@ void code::statements_while ( translation& t ) {
 
 	t.discard = discard || known == 0;
 	lower_enter ( t, body );
-	statements_loop_body ( t, exit, head );
+	statements_loop_body_at ( t, exit, head, cleanup_depth ( t ), before );
+
+	if ( t.current != saved )
+		cleanup_leave_scope ( t, t.current, false, t.at );
+
 	lower_jump ( t, head );
 	t.discard = discard;
 	lower_enter ( t, exit );
+
+	if ( t.current != saved )
+		cleanup_leave_scope ( t, t.current, true, t.at );
+
 	t.current = saved;
 
 }
@@ -1608,6 +1779,7 @@ void code::statements_for ( translation& t ) {
 	if ( colon >= 0 ) {
 
 		statements_range_for ( t, open + 1, colon, close );
+		cleanup_leave_scope ( t, t.current, true, t.at );
 		t.current = saved;
 
 		return;
@@ -1682,6 +1854,7 @@ void code::statements_for ( translation& t ) {
 	lower_jump ( t, head );
 	t.discard = discard;
 	lower_enter ( t, exit );
+	cleanup_leave_scope ( t, t.current, true, t.at );
 	t.current = saved;
 
 }
@@ -1899,6 +2072,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 	int32_t saved = t.current;
 	int32_t after = t.at;
+	int32_t before = cleanup_depth ( t );
 
 	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
 
@@ -1908,7 +2082,8 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 		statements_declare_from ( t, declaration, element );
 
 	t.at = after;
-	statements_loop_body ( t, exit, step );
+	statements_loop_body_at ( t, exit, step, before, before );
+	cleanup_leave_scope ( t, t.current, true, t.at );
 	t.current = saved;
 	lower_jump ( t, step );
 	lower_enter ( t, step );
@@ -1963,13 +2138,21 @@ void code::statements_switch ( translation& t ) {
 	lower_jump ( t, dispatch );
 	lower_enter ( t, lower_block ( t ) );
 
-	if ( t.emit >= 0 )
+	if ( t.emit >= 0 ) {
+
 		t.emissions [ t.emit ].breaks.push ( exit );
+		t.emissions [ t.emit ].break_depths.push ( cleanup_depth ( t ) );
+
+	}
 
 	statements_one ( t );
 
-	if ( t.emit >= 0 )
+	if ( t.emit >= 0 ) {
+
 		t.emissions [ t.emit ].breaks.pop ( );
+		t.emissions [ t.emit ].break_depths.pop ( );
+
+	}
 
 	lower_jump ( t, exit );
 	lower_enter ( t, dispatch );
@@ -2008,6 +2191,10 @@ void code::statements_switch ( translation& t ) {
 	}
 
 	lower_enter ( t, exit );
+
+	if ( t.current != saved )
+		cleanup_leave_scope ( t, t.current, true, t.at );
+
 	t.current = saved;
 
 }
@@ -2091,6 +2278,7 @@ void code::statements_return ( translation& t ) {
 	}
 
 	int32_t index = t.emit;
+	int32_t mark = cleanup_mark ( t );
 
 	if ( read_take_mark ( t, ";" ) ) {
 
@@ -2104,7 +2292,7 @@ void code::statements_return ( translation& t ) {
 		if ( types_kind ( t.types, t.emissions [ index ].result_type ) != type_kind::VOID )
 			read_problem ( t, place, "this function must return a value" );
 
-		lower_return ( t, -1 );
+		statements_leave ( t, -1, mark, -1, place );
 
 		return;
 
@@ -2176,7 +2364,7 @@ void code::statements_return ( translation& t ) {
 		if ( types_kind ( t.types, value.type ) != type_kind::VOID )
 			read_problem ( t, place, "a void function cannot return a value" );
 
-		lower_return ( t, -1 );
+		statements_leave ( t, -1, mark, -1, place );
 
 		return;
 
@@ -2192,7 +2380,7 @@ void code::statements_return ( translation& t ) {
 
 		}
 
-		lower_return ( t, value.value );
+		statements_leave ( t, value.value, mark, -1, place );
 
 		return;
 
@@ -2230,16 +2418,18 @@ void code::statements_return ( translation& t ) {
 
 		operand source = convert_address ( t, value );
 
+		cleanup_release ( t, source.value );
+
 		if ( t.emissions [ index ].memory_result ) {
 
 			lower_copy ( t, t.emissions [ index ].sret, source.value, scopes_size ( t, result ) );
-			lower_return ( t, t.emissions [ index ].sret );
+			statements_leave ( t, t.emissions [ index ].sret, mark, source.value, place );
 
 			return;
 
 		}
 
-		lower_return ( t, lower_load ( t, calls_abi_type ( t, result ), source.value ) );
+		statements_leave ( t, lower_load ( t, calls_abi_type ( t, result ), source.value ), mark, source.value, place );
 
 		return;
 
@@ -2248,6 +2438,6 @@ void code::statements_return ( translation& t ) {
 	operand converted = convert_to ( t, value, result, place, false );
 
 	if ( !expressions_is_bad ( converted ) )
-		lower_return ( t, convert_materialize ( t, converted ) );
+		statements_leave ( t, convert_materialize ( t, converted ), mark, -1, place );
 
 }

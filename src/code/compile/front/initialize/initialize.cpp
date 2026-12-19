@@ -7,6 +7,7 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "stock/memory/bytes/bytes.h"
 
 code::init_place code::initialize_at ( const init_place& base, int64_t offset ) {
@@ -130,6 +131,9 @@ bool code::initialize_construct ( translation& t, int32_t address, int32_t type,
 	if ( arguments.count ( ) == 1 && arguments [ 0 ].kind != operand_kind::BRACED && convert_same_unqualified ( t, arguments [ 0 ].type, plain ) && ( !t.records [ record_index ].user_copy || !arguments [ 0 ].lvalue ) ) {
 
 		operand source = convert_address ( t, arguments [ 0 ] );
+
+		if ( !arguments [ 0 ].lvalue )
+			cleanup_release ( t, source.value );
 
 		lower_copy ( t, address, source.value, scopes_size ( t, plain ) );
 
@@ -523,6 +527,9 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 	}
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( one.kind == type_kind::RECORD && value.kind == operand_kind::ADDRESS && !value.lvalue && convert_same_unqualified ( t, value.type, type ) && !t.records [ one.entity ].user_constructor )
+		cleanup_release ( t, value.value );
 
 	if ( one.kind == type_kind::RECORD && t.records [ one.entity ].user_constructor ) {
 

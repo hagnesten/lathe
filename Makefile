@@ -54,6 +54,7 @@ SOURCES = \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
 	src/code/compile/front/calls/calls.cpp \
+	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/declarations.cpp \
 	src/code/compile/front/expand/expand.cpp \
@@ -575,6 +576,7 @@ HEADERS = \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
 	src/code/compile/front/calls/calls.h \
+	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/declarations.h \
 	src/code/compile/front/entities/entities.h \

@@ -9,6 +9,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/statements/statements.h"
 #include "code/compile/front/literals/literals.h"
+#include "code/compile/front/cleanup/cleanup.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -1917,9 +1918,20 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		name = qualify_operator_name ( t );
 	else if ( read_mark ( t, "~" ) ) {
 
-		read_problem ( t, t.at, "destructor calls are not supported" );
+		t.at++;
 
-		return expressions_bad ( );
+		if ( read_name ( t ) < 0 || !read_expect ( t, "(" ) || !read_expect ( t, ")" ) )
+			return expressions_bad ( );
+
+		cleanup_destroy ( t, base.value, record_type, name_place );
+
+		operand done;
+
+		done.kind = operand_kind::VALUE;
+		done.type = types_builtin ( type_kind::VOID );
+		done.place = place;
+
+		return done;
 
 	} else
 		name = read_name ( t );
@@ -2247,6 +2259,7 @@ code::operand code::expressions_temporary ( translation& t, int32_t type, int32_
 	made.type = types_unqualified ( t.types, type );
 	made.value = lower_slot ( t, size, scopes_align ( t, type ) );
 	made.place = place;
+	cleanup_temporary ( t, made.value, made.type );
 
 	return made;
 

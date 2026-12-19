@@ -1,0 +1,238 @@
+#include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/declarations/declarations.h"
+
+bool code::cleanup_needed ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, type ) );
+
+	if ( one.kind == type_kind::ARRAY )
+		return cleanup_needed ( t, one.base );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 )
+		return false;
+
+	int32_t record_index = one.entity;
+
+	if ( t.records [ record_index ].user_destructor )
+		return true;
+
+	if ( t.records [ record_index ].is_union )
+		return false;
+
+	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ )
+		if ( cleanup_needed ( t, t.fields [ t.records [ record_index ].fields [ i ] ].type ) )
+			return true;
+
+	return false;
+
+}
+
+int32_t code::cleanup_destructor ( translation& t, int32_t record_index ) {
+
+	int32_t name = names_intern ( t.names, DECLARATIONS_DESTRUCTOR );
+	int32_t found = scopes_find_here ( t, t.records [ record_index ].members, name );
+
+	for ( int32_t walk = found; walk >= 0; walk = t.symbols [ walk ].next )
+		if ( t.symbols [ walk ].name == name && t.symbols [ walk ].kind == symbol_kind::FUNCTION )
+			return t.symbols [ walk ].entity;
+
+	return -1;
+
+}
+
+void code::cleanup_fields ( translation& t, int32_t address, int32_t record_index, int32_t place ) {
+
+	const record owner = t.records [ record_index ];
+
+	if ( owner.is_union )
+		return;
+
+	for ( int32_t i = owner.fields.count ( ) - 1; i >= 0; i-- ) {
+
+		const field member = t.fields [ owner.fields [ i ] ];
+
+		if ( cleanup_needed ( t, member.type ) )
+			cleanup_destroy ( t, lower_offset ( t, address, member.offset ), member.type, place );
+
+	}
+
+}
+
+void code::cleanup_destroy ( translation& t, int32_t address, int32_t type, int32_t place ) {
+
+	if ( address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
+		return;
+
+	int32_t plain = types_unqualified ( t.types, type );
+	const type_entry one = types_at ( t.types, plain );
+
+	if ( one.kind == type_kind::ARRAY ) {
+
+		int64_t size = scopes_size ( t, one.base );
+
+		if ( one.length <= CLEANUP_LOOP_ELEMENTS ) {
+
+			for ( int64_t i = one.length - 1; i >= 0; i-- )
+				cleanup_destroy ( t, lower_offset ( t, address, i * size ), one.base, place );
+
+			return;
+
+		}
+
+		int32_t counter = lower_slot ( t, 8, 8 );
+		int32_t head = lower_block ( t );
+		int32_t body = lower_block ( t );
+		int32_t done = lower_block ( t );
+
+		lower_store ( t, counter, lower_constant ( t, ir_type::I64, one.length ) );
+		lower_jump ( t, head );
+		lower_enter ( t, head );
+		lower_branch ( t, lower_add ( t, ir_op::NE, ir_type::B, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 0 ) ), body, done );
+		lower_enter ( t, body );
+
+		int32_t index = lower_add ( t, ir_op::SUB, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 1 ) );
+
+		lower_store ( t, counter, index );
+		cleanup_destroy ( t, lower_add ( t, ir_op::ADD, ir_type::I64, address, lower_add ( t, ir_op::MUL, ir_type::I64, index, lower_constant ( t, ir_type::I64, size ) ) ), one.base, place );
+		lower_jump ( t, head );
+		lower_enter ( t, done );
+
+		return;
+
+	}
+
+	if ( one.kind != type_kind::RECORD )
+		return;
+
+	int32_t destructor = t.records [ one.entity ].user_destructor ? cleanup_destructor ( t, one.entity ) : -1;
+
+	if ( destructor >= 0 && ( t.functions [ destructor ].flags & FUNCTION_DEFAULTED ) == 0 ) {
+
+		stock::list < operand > none;
+
+		calls_function ( t, destructor, address, plain, none, place );
+
+		return;
+
+	}
+
+	cleanup_fields ( t, address, one.entity, place );
+
+}
+
+void code::cleanup_push ( translation& t, int32_t address, int32_t type ) {
+
+	if ( t.emit < 0 || address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
+		return;
+
+	cleanup_entry& made = t.emissions [ t.emit ].cleanups.emplace ( );
+
+	made.address = address;
+	made.type = type;
+	made.scope = t.current;
+
+}
+
+void code::cleanup_temporary ( translation& t, int32_t address, int32_t type ) {
+
+	if ( t.emit < 0 || address < 0 || !lower_live ( t ) || !cleanup_needed ( t, type ) )
+		return;
+
+	cleanup_entry& made = t.emissions [ t.emit ].temporaries.emplace ( );
+
+	made.address = address;
+	made.type = type;
+
+}
+
+bool code::cleanup_release ( translation& t, int32_t address ) {
+
+	if ( t.emit < 0 || address < 0 )
+		return false;
+
+	stock::list < cleanup_entry >& waiting = t.emissions [ t.emit ].temporaries;
+
+	for ( int32_t i = waiting.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( waiting [ i ].address != address )
+			continue;
+
+		waiting.remove ( i );
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+int32_t code::cleanup_mark ( const translation& t ) {
+
+	return t.emit >= 0 ? t.emissions [ t.emit ].temporaries.count ( ) : 0;
+
+}
+
+void code::cleanup_flush ( translation& t, int32_t mark, int32_t place ) {
+
+	if ( t.emit < 0 )
+		return;
+
+	while ( t.emissions [ t.emit ].temporaries.count ( ) > mark ) {
+
+		cleanup_entry one = t.emissions [ t.emit ].temporaries.back ( );
+
+		t.emissions [ t.emit ].temporaries.pop ( );
+
+		if ( lower_open ( t ) )
+			cleanup_destroy ( t, one.address, one.type, place );
+
+	}
+
+}
+
+int32_t code::cleanup_depth ( const translation& t ) {
+
+	return t.emit >= 0 ? t.emissions [ t.emit ].cleanups.count ( ) : 0;
+
+}
+
+void code::cleanup_unwind ( translation& t, int32_t depth, int32_t place ) {
+
+	if ( t.emit < 0 || !lower_open ( t ) )
+		return;
+
+	stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
+
+	cleanup_unwind_list ( t, live, depth, place );
+
+}
+
+void code::cleanup_unwind_list ( translation& t, const stock::list < cleanup_entry >& live, int32_t keep, int32_t place ) {
+
+	for ( int32_t i = live.count ( ) - 1; i >= keep && i >= 0; i-- )
+		cleanup_destroy ( t, live [ i ].address, live [ i ].type, place );
+
+}
+
+void code::cleanup_leave_scope ( translation& t, int32_t scope, bool pop, int32_t place ) {
+
+	if ( t.emit < 0 )
+		return;
+
+	stock::list < cleanup_entry > live = t.emissions [ t.emit ].cleanups;
+	int32_t keep = live.count ( );
+
+	while ( keep > 0 && live [ keep - 1 ].scope == scope )
+		keep--;
+
+	if ( lower_open ( t ) )
+		cleanup_unwind_list ( t, live, keep, place );
+
+	if ( pop )
+		t.emissions [ t.emit ].cleanups.cut ( keep );
+
+}
