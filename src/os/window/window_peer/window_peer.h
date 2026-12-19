@@ -1,0 +1,47 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/threading/atomic/atomic.h"
+#include "stock/strings/text/text.h"
+#include "os/threading/threads/threads.h"
+
+#define WINDOW_PEER_WAIT 5000000000ll
+#define WINDOW_PEER_TICK 10000000ll
+#define WINDOW_PEER_UTF8 0x1u
+#define WINDOW_PEER_STRING 0x2u
+
+namespace os {
+
+	struct window_peer {
+
+		void* link = nullptr;
+		uint32_t window = 0;
+		uint32_t offered = 0;
+		uint32_t target = 0;
+		bool fetched = false;
+		stock::text words;
+		stock::text pasted;
+		thread worker;
+		stock::atomic < int32_t > leaving;
+		stock::atomic < int32_t > finished;
+		stock::atomic < int32_t > answered;
+
+	};
+
+	bool window_peer_start ( window_peer& peer );
+
+	void window_peer_stop ( window_peer& peer );
+
+	bool window_peer_copy ( window_peer& peer, const stock::text& words, uint32_t offered );
+
+	bool window_peer_paste ( window_peer& peer, uint32_t offered, stock::text& out );
+
+	bool window_peer_offers_text ( window_peer& peer );
+
+	void window_peer_join ( window_peer& peer );
+
+	void window_peer_answering ( void* given );
+
+	void window_peer_fetching ( void* given );
+
+}

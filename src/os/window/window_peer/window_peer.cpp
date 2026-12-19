@@ -1,0 +1,258 @@
+#include "os/window/window_peer/window_peer.h"
+#include "os/window/window/window.h"
+#include "os/linux/window/window.h"
+#include "os/linux/x11_selection/x11_selection.h"
+#include "os/time/clock/clock.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+
+#if defined ( _WIN32 )
+
+bool os::window_peer_start ( window_peer& peer ) {
+
+	return false;
+
+}
+
+void os::window_peer_stop ( window_peer& peer ) {
+
+}
+
+bool os::window_peer_copy ( window_peer& peer, const stock::text& words, uint32_t offered ) {
+
+	return false;
+
+}
+
+bool os::window_peer_paste ( window_peer& peer, uint32_t offered, stock::text& out ) {
+
+	out = stock::text ( );
+
+	return false;
+
+}
+
+bool os::window_peer_offers_text ( window_peer& peer ) {
+
+	return false;
+
+}
+
+void os::window_peer_join ( window_peer& peer ) {
+
+}
+
+void os::window_peer_answering ( void* given ) {
+
+}
+
+void os::window_peer_fetching ( void* given ) {
+
+}
+
+#elif defined ( __linux__ )
+
+bool os::window_peer_start ( window_peer& peer ) {
+
+	stock::text why;
+
+	if ( peer.link || !linux_windows_now.link || !x11_available ( ) )
+		return false;
+
+	x11_link* link = stock::construct < x11_link > ( stock::allocate ( sizeof ( x11_link ), stock::memory_tag::WINDOW ) );
+
+	if ( !x11_connect ( *link, why ) ) {
+
+		stock::destruct ( link );
+		stock::release ( link );
+
+		return false;
+
+	}
+
+	peer.link = link;
+	peer.window = x11_new_id ( *link );
+	x11_begin ( *link, X11_CREATE_WINDOW, 0, 9 );
+	x11_put32 ( link->out, peer.window );
+	x11_put32 ( link->out, link->screen.root );
+	x11_put16 ( link->out, 0 );
+	x11_put16 ( link->out, 0 );
+	x11_put16 ( link->out, 1 );
+	x11_put16 ( link->out, 1 );
+	x11_put16 ( link->out, 0 );
+	x11_put16 ( link->out, 2 );
+	x11_put32 ( link->out, 0 );
+	x11_put32 ( link->out, X11_WINDOW_EVENT_MASK );
+	x11_put32 ( link->out, X11_EVENT_PROPERTY );
+
+	return x11_flush ( *link );
+
+}
+
+void os::window_peer_stop ( window_peer& peer ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+
+	window_peer_join ( peer );
+
+	if ( !link )
+		return;
+
+	x11_begin ( *link, X11_DESTROY_WINDOW, 0, 2 );
+	x11_put32 ( link->out, peer.window );
+	x11_flush ( *link );
+	x11_disconnect ( *link );
+	stock::destruct ( link );
+	stock::release ( link );
+	peer.link = nullptr;
+	peer.window = 0;
+
+}
+
+bool os::window_peer_copy ( window_peer& peer, const stock::text& words, uint32_t offered ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	thread_settings how;
+
+	if ( !link )
+		return false;
+
+	window_peer_join ( peer );
+	peer.words = words;
+	peer.offered = offered;
+	peer.answered.store ( 0 );
+	x11_selection_own ( *link, peer.window, link->clipboard );
+
+	if ( x11_selection_owner ( *link, link->clipboard ) != peer.window )
+		return false;
+
+	how.name = "lathe peer answers";
+
+	return peer.worker.start ( window_peer_answering, &peer, how );
+
+}
+
+bool os::window_peer_paste ( window_peer& peer, uint32_t offered, stock::text& out ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	thread_settings how;
+
+	out = stock::text ( );
+
+	if ( !link )
+		return false;
+
+	window_peer_join ( peer );
+	peer.target = offered == WINDOW_PEER_STRING ? X11_ATOM_STRING : offered == WINDOW_PEER_UTF8 ? link->utf8 : link->targets;
+	peer.fetched = false;
+	peer.pasted = stock::text ( );
+	peer.finished.store ( 0 );
+	how.name = "lathe peer pastes";
+
+	if ( !peer.worker.start ( window_peer_fetching, &peer, how ) )
+		return false;
+
+	int64_t until = clock_now ( ) + WINDOW_PEER_WAIT;
+
+	while ( peer.finished.load ( ) == 0 && clock_now ( ) < until ) {
+
+		window_pump ( );
+		clock_rest ( 1000000 );
+
+	}
+
+	peer.worker.join ( );
+	out = peer.pasted;
+
+	return peer.fetched;
+
+}
+
+bool os::window_peer_offers_text ( window_peer& peer ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	stock::text atoms;
+	bool wide = false;
+	bool narrow = false;
+
+	if ( !link || !window_peer_paste ( peer, 0, atoms ) )
+		return false;
+
+	for ( int32_t i = 0; i + 4 <= atoms.size ( ); i += 4 ) {
+
+		uint32_t atom = x11_read32 ( reinterpret_cast < const uint8_t* > ( atoms.get ( ) ) + i );
+
+		wide = wide || atom == link->utf8;
+		narrow = narrow || atom == X11_ATOM_STRING;
+
+	}
+
+	return wide && narrow;
+
+}
+
+void os::window_peer_join ( window_peer& peer ) {
+
+	if ( !peer.worker.started ( ) )
+		return;
+
+	peer.leaving.store ( 1 );
+	peer.worker.join ( );
+	peer.leaving.store ( 0 );
+
+}
+
+void os::window_peer_answering ( void* given ) {
+
+	window_peer& peer = *static_cast < window_peer* > ( given );
+	x11_link& link = *static_cast < x11_link* > ( peer.link );
+	uint8_t event [ X11_EVENT_SIZE ];
+
+	while ( peer.leaving.load ( ) == 0 && !link.broken ) {
+
+		x11_read ( link, WINDOW_PEER_TICK );
+
+		while ( x11_next_event ( link, event ) ) {
+
+			if ( ( event [ 0 ] & 0x7Fu ) == X11_PROPERTY_NOTIFY ) {
+
+				x11_selection_step ( link, event );
+
+				continue;
+
+			}
+
+			if ( ( event [ 0 ] & 0x7Fu ) != X11_SELECTION_REQUEST )
+				continue;
+
+			uint32_t target = x11_read32 ( event + 20 );
+			bool given_out = target == link.targets || ( target == link.utf8 && ( peer.offered & WINDOW_PEER_UTF8 ) != 0 ) || ( target == X11_ATOM_STRING && ( peer.offered & WINDOW_PEER_STRING ) != 0 );
+
+			x11_selection_answer ( link, event, given_out ? peer.words.get ( ) : nullptr, given_out ? peer.words.size ( ) : 0 );
+			peer.answered.add ( 1 );
+
+		}
+
+	}
+
+}
+
+void os::window_peer_fetching ( void* given ) {
+
+	window_peer& peer = *static_cast < window_peer* > ( given );
+	x11_link& link = *static_cast < x11_link* > ( peer.link );
+	stock::list < uint8_t > got;
+	uint32_t kind = 0;
+
+	peer.fetched = x11_selection_convert ( link, peer.window, link.clipboard, peer.target, got, kind );
+
+	if ( kind == X11_ATOM_STRING )
+		x11_latin_to_utf8 ( got.data ( ), got.count ( ), peer.pasted );
+	else
+		peer.pasted = stock::text ( reinterpret_cast < const char* > ( got.data ( ) ), got.count ( ) );
+
+	peer.finished.store ( 1 );
+
+}
+
+#endif

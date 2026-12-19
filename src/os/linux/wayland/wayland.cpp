@@ -1,4 +1,5 @@
 #include "os/linux/wayland/wayland.h"
+#include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/linux/window/window.h"
 #include "os/window/keys/keys.h"
 #include "os/window/window_events/window_events.h"
@@ -119,6 +120,8 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	link.seat = wayland_bind ( link, "wl_seat", WAYLAND_SEAT_MOST, wayland_kind::SEAT, version );
 	link.output = wayland_bind ( link, "wl_output", WAYLAND_OUTPUT_MOST, wayland_kind::OUTPUT, version );
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
+	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
+	wayland_clipboard_start ( link );
 
 	if ( link.compositor == 0 || link.shm == 0 || link.wm == 0 ) {
 
@@ -289,6 +292,16 @@ uint32_t os::wayland_new ( wayland_link& link, wayland_kind kind ) {
 }
 
 os::wayland_kind os::wayland_kind_of ( const wayland_link& link, uint32_t id ) {
+
+	if ( id >= WAYLAND_SERVER_FIRST ) {
+
+		for ( const wayland_offer& one : link.offers )
+			if ( one.id == id )
+				return wayland_kind::DATA_OFFER;
+
+		return wayland_kind::NONE;
+
+	}
 
 	return id < static_cast < uint32_t > ( link.kinds.count ( ) ) ? static_cast < wayland_kind > ( link.kinds [ static_cast < int32_t > ( id ) ] ) : wayland_kind::NONE;
 
@@ -659,6 +672,30 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 
 	}
 
+	if ( kind == wayland_kind::DATA_DEVICE ) {
+
+		wayland_device_event ( link, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::DATA_OFFER ) {
+
+		wayland_offer_event ( link, object, opcode, body, size );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::DATA_SOURCE ) {
+
+		wayland_source_event ( link, object, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::OUTPUT ) {
 
 		if ( opcode == 1 ) {
@@ -799,6 +836,7 @@ void os::wayland_pointer_event ( wayland_link& link, uint32_t opcode, const uint
 	} else if ( opcode == 3 ) {
 
 		link.pointer_serial = wayland_get ( body, size, at );
+		link.input_serial = link.pointer_serial;
 		wayland_get ( body, size, at );
 
 		uint32_t button = wayland_get ( body, size, at );
@@ -897,9 +935,11 @@ void os::wayland_keyboard_event ( wayland_link& link, uint32_t opcode, const uin
 
 	if ( opcode == 1 || opcode == 2 ) {
 
-		wayland_get ( body, size, at );
-
+		uint32_t serial = wayland_get ( body, size, at );
 		uint32_t surface = wayland_get ( body, size, at );
+
+		if ( opcode == 1 )
+			link.input_serial = serial;
 		window* on = wayland_window_of ( link, surface );
 
 		link.repeat_code = 0;
@@ -914,7 +954,7 @@ void os::wayland_keyboard_event ( wayland_link& link, uint32_t opcode, const uin
 
 	if ( opcode == 3 ) {
 
-		wayland_get ( body, size, at );
+		link.input_serial = wayland_get ( body, size, at );
 		wayland_get ( body, size, at );
 
 		uint32_t code = wayland_get ( body, size, at );

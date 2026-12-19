@@ -25,8 +25,18 @@
 #define WAYLAND_NULL_POINT 4
 #define WAYLAND_NULL_BUTTON 5
 #define WAYLAND_NULL_WHEEL 6
+#define WAYLAND_NULL_SELECT 7
+#define WAYLAND_NULL_PASTE 8
+#define WAYLAND_NULL_GLOBALS 6
 
 namespace os {
+
+	struct wayland_null_source {
+
+		uint32_t id = 0;
+		stock::list < stock::text > kinds;
+
+	};
 
 	struct wayland_null_pool {
 
@@ -84,6 +94,10 @@ namespace os {
 		uint32_t pointer_focus = 0;
 		uint32_t serial = 1;
 		uint32_t modifiers = 0;
+		uint32_t data_device = 0;
+		uint32_t next_offer = WAYLAND_SERVER_FIRST;
+		stock::list < wayland_null_source > sources;
+		stock::list < uint32_t > offers;
 
 	};
 
@@ -94,6 +108,17 @@ namespace os {
 		int32_t first = 0;
 		int32_t second = 0;
 		int32_t third = 0;
+		stock::text words;
+
+	};
+
+	struct wayland_null_selection {
+
+		int32_t socket = -1;
+		uint32_t source = 0;
+		bool ours = false;
+		stock::list < stock::text > kinds;
+		stock::text words;
 
 	};
 
@@ -109,6 +134,7 @@ namespace os {
 		stock::spin lock;
 		stock::list < wayland_null_client > clients;
 		stock::list < wayland_null_order > orders;
+		wayland_null_selection selection;
 		stock::atomic < int32_t > leaving;
 		stock::atomic < int64_t > asked;
 		stock::atomic < int64_t > done;
@@ -135,9 +161,19 @@ namespace os {
 
 	void wayland_null_accept ( wayland_null_server& server );
 
-	bool wayland_null_read ( wayland_null_client& client );
+	bool wayland_null_read ( wayland_null_server& server, wayland_null_client& client );
 
-	void wayland_null_request ( wayland_null_client& client, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size );
+	void wayland_null_request ( wayland_null_server& server, wayland_null_client& client, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size );
+
+	void wayland_null_data ( wayland_null_server& server, wayland_null_client& client, wayland_kind kind, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size );
+
+	void wayland_null_select ( wayland_null_server& server, int32_t socket, uint32_t source, const stock::list < stock::text >& kinds, const stock::text& words, bool ours );
+
+	void wayland_null_offer_send ( wayland_null_server& server, wayland_null_client& client );
+
+	void wayland_null_receive ( wayland_null_server& server, const stock::text& kind, int32_t file );
+
+	wayland_null_client* wayland_null_client_of ( wayland_null_server& server, int32_t socket );
 
 	void wayland_null_object ( wayland_null_client& client, uint32_t id, wayland_kind kind );
 

@@ -58,7 +58,7 @@ namespace os {
 
 	void linux_clipboard_answer ( x11_link& link, const uint8_t* event );
 
-	void linux_clipboard_lost ( const uint8_t* event );
+	void linux_clipboard_lost ( x11_link& link, const uint8_t* event );
 
 	bool linux_frame_put ( x11_link& link, linux_frame& frame, const uint32_t* pixels, int32_t width, int32_t height );
 

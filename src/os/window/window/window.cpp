@@ -4,6 +4,7 @@
 #include "os/windows/present/present.h"
 #include "os/linux/window/window.h"
 #include "os/linux/x11/x11.h"
+#include "os/linux/x11_selection/x11_selection.h"
 #include "os/window/keys/keys.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
@@ -2157,11 +2158,14 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 	if ( code == X11_SELECTION_CLEAR ) {
 
-		linux_clipboard_lost ( event );
+		linux_clipboard_lost ( link, event );
 
 		return;
 
 	}
+
+	if ( code == X11_PROPERTY_NOTIFY && x11_selection_step ( link, event ) )
+		return;
 
 	if ( link.shm_event != 0 && code == link.shm_event ) {
 

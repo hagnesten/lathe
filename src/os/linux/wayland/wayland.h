@@ -44,6 +44,8 @@
 #define WAYLAND_EDGE_LEFT 4u
 #define WAYLAND_EDGE_RIGHT 8u
 #define WAYLAND_SHAPES 13
+#define WAYLAND_SERVER_FIRST 0xFF000000u
+#define WAYLAND_DATA_MOST 3u
 
 namespace os {
 
@@ -66,7 +68,19 @@ namespace os {
 		XDG_SURFACE,
 		TOPLEVEL,
 		SHAPES,
-		SHAPE_DEVICE
+		SHAPE_DEVICE,
+		DATA_MANAGER,
+		DATA_DEVICE,
+		DATA_SOURCE,
+		DATA_OFFER
+
+	};
+
+	struct wayland_offer {
+
+		uint32_t id = 0;
+		uint32_t kinds = 0;
+		bool dragged = false;
 
 	};
 
@@ -127,6 +141,12 @@ namespace os {
 		uint32_t wm = 0;
 		uint32_t shapes = 0;
 		uint32_t shape_device = 0;
+		uint32_t data_manager = 0;
+		uint32_t data_device = 0;
+		uint32_t source = 0;
+		uint32_t selection = 0;
+		uint32_t input_serial = 0;
+		stock::list < wayland_offer > offers;
 		uint32_t seat_abilities = 0;
 		uint32_t round = 0;
 		bool round_done = false;

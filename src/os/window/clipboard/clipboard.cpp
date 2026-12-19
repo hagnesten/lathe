@@ -2,6 +2,8 @@
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
 #include "os/linux/window/window.h"
+#include "os/linux/wayland_clipboard/wayland_clipboard.h"
+#include "os/linux/x11_selection/x11_selection.h"
 #include "os/time/clock/clock.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
@@ -154,8 +156,12 @@ bool os::clipboard_open ( const window* owner ) {
 bool os::clipboard_read ( const window* owner, stock::text& out ) {
 
 	x11_link* link = linux_windows_now.link;
+	wayland_link* wayland = linux_windows_now.wayland;
 
 	out = stock::text ( );
+
+	if ( wayland && !wayland_clipboard_held ( *wayland ) )
+		return wayland_clipboard_read ( *wayland, out );
 
 	if ( link && owner && link->clipboard != 0 ) {
 
@@ -186,11 +192,17 @@ void os::linux_clipboard_answer ( x11_link& link, const uint8_t* event ) {
 
 }
 
-void os::linux_clipboard_lost ( const uint8_t* event ) {
+void os::linux_clipboard_lost ( x11_link& link, const uint8_t* event ) {
+
+	uint32_t window = x11_read32 ( event + 8 );
+	uint32_t selection = x11_read32 ( event + 12 );
+
+	if ( selection != link.clipboard || x11_selection_owner ( link, selection ) == window )
+		return;
 
 	stock::spin_hold hold ( linux_clipboard_now.lock );
 
-	if ( x11_read32 ( event + 8 ) == linux_clipboard_now.owner )
+	if ( window == linux_clipboard_now.owner )
 		linux_clipboard_now.owner = 0;
 
 }
@@ -199,6 +211,14 @@ bool os::clipboard_write ( const window* owner, const stock::text& words ) {
 
 	if ( !linux_clipboard_keep ( words ) )
 		return false;
+
+	if ( linux_windows_now.wayland ) {
+
+		wayland_clipboard_write ( *linux_windows_now.wayland );
+
+		return true;
+
+	}
 
 	x11_link* link = linux_windows_now.link;
 

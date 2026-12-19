@@ -256,8 +256,10 @@ SOURCES = \
 	src/os/linux/pulse_null/pulse_null.cpp \
 	src/os/linux/sound/sound.cpp \
 	src/os/linux/wayland/wayland.cpp \
+	src/os/linux/wayland_clipboard/wayland_clipboard.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
 	src/os/linux/x11/x11.cpp \
+	src/os/linux/x11_selection/x11_selection.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
 	src/os/process/arguments/arguments.cpp \
@@ -291,6 +293,7 @@ SOURCES = \
 	src/os/window/window_feed/window_feed.cpp \
 	src/os/window/window_input/window_input.cpp \
 	src/os/window/window_null/window_null.cpp \
+	src/os/window/window_peer/window_peer.cpp \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
 	src/physics/collision/tree/tree.cpp \
@@ -417,6 +420,7 @@ SOURCES = \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
+	src/tests/clipboard_tests/clipboard_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
@@ -834,9 +838,11 @@ HEADERS = \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \
 	src/os/linux/wayland/wayland.h \
+	src/os/linux/wayland_clipboard/wayland_clipboard.h \
 	src/os/linux/wayland_null/wayland_null.h \
 	src/os/linux/window/window.h \
 	src/os/linux/x11/x11.h \
+	src/os/linux/x11_selection/x11_selection.h \
 	src/os/memory/pages/pages.h \
 	src/os/memory/runnable/runnable.h \
 	src/os/process/arguments/arguments.h \
@@ -870,6 +876,7 @@ HEADERS = \
 	src/os/window/window_feed/window_feed.h \
 	src/os/window/window_input/window_input.h \
 	src/os/window/window_null/window_null.h \
+	src/os/window/window_peer/window_peer.h \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
 	src/physics/collision/tree/tree.h \
@@ -1009,6 +1016,7 @@ HEADERS = \
 	src/tests/build_tests/build_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
+	src/tests/clipboard_tests/clipboard_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
 	src/tests/compile_front_tests/compile_front_tests.h \

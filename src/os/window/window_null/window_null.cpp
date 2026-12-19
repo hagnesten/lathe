@@ -1,6 +1,7 @@
 #include "os/window/window_null/window_null.h"
 #include "os/linux/window/window.h"
 #include "os/linux/wayland_null/wayland_null.h"
+#include "os/linux/wayland_clipboard/wayland_clipboard.h"
 
 #if defined ( _WIN32 )
 
@@ -84,6 +85,28 @@ bool os::window_null_grabs ( const window* on, int32_t& moves, int32_t& resizes 
 uint32_t os::window_null_surface ( const window* on ) {
 
 	return 0;
+
+}
+
+bool os::window_null_select_text ( const char* words, uint32_t kinds ) {
+
+	return false;
+
+}
+
+bool os::window_null_paste_text ( const char* kind, stock::text& out ) {
+
+	out = stock::text ( );
+
+	return false;
+
+}
+
+bool os::window_null_selection_kinds ( stock::list < stock::text >& out ) {
+
+	out.clear ( );
+
+	return false;
 
 }
 
@@ -268,6 +291,68 @@ bool os::window_null_grabs ( const window* on, int32_t& moves, int32_t& resizes 
 	resizes = surface->resizes;
 
 	return true;
+
+}
+
+bool os::window_null_select_text ( const char* words, uint32_t kinds ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_SELECT;
+	order.first = static_cast < int32_t > ( kinds );
+	order.words = stock::text ( words ? words : "" );
+
+	return wayland_null_push ( order );
+
+}
+
+bool os::window_null_paste_text ( const char* kind, stock::text& out ) {
+
+	int32_t files [ 2 ] = { -1, -1 };
+	wayland_null_order order;
+	stock::list < char > got;
+
+	out = stock::text ( );
+
+	if ( !wayland_null_now.server || linux_failed ( linux_call ( LINUX_CALL_PIPE2, files, LINUX_O_CLOEXEC ) ) )
+		return false;
+
+	order.kind = WAYLAND_NULL_PASTE;
+	order.first = files [ 1 ];
+	order.words = stock::text ( kind ? kind : "" );
+
+	if ( !wayland_null_push ( order ) ) {
+
+		linux_call ( LINUX_CALL_CLOSE, files [ 0 ] );
+		linux_call ( LINUX_CALL_CLOSE, files [ 1 ] );
+
+		return false;
+
+	}
+
+	bool fine = window_null_settle ( ) && wayland_pipe_read ( files [ 0 ], WAYLAND_PASTE_WAIT, WAYLAND_PASTE_MOST, got );
+
+	linux_call ( LINUX_CALL_CLOSE, files [ 0 ] );
+	out = stock::text ( got.data ( ), got.count ( ) );
+
+	return fine && !got.empty ( );
+
+}
+
+bool os::window_null_selection_kinds ( stock::list < stock::text >& out ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	out.clear ( );
+
+	if ( !server )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+
+	out = server->selection.kinds;
+
+	return server->selection.ours || server->selection.socket >= 0;
 
 }
 

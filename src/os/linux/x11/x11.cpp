@@ -308,6 +308,8 @@ bool os::x11_connect ( x11_link& link, stock::text& why ) {
 	link.text = x11_atom ( link, "TEXT" );
 	link.incremental = x11_atom ( link, "INCR" );
 	link.pasted = x11_atom ( link, "LATHE_PASTED" );
+	link.plain = x11_atom ( link, "text/plain" );
+	link.plain_utf8 = x11_atom ( link, "text/plain;charset=utf-8" );
 	link.gc = x11_new_id ( link );
 	x11_begin ( link, X11_CREATE_GC, 0, 4 );
 	x11_put32 ( link.out, link.gc );
@@ -660,107 +662,6 @@ void os::x11_send_event ( x11_link& link, uint32_t window, const uint8_t* event 
 
 }
 
-uint32_t os::x11_selection_owner ( x11_link& link, uint32_t selection ) {
-
-	stock::list < uint8_t > reply;
-	uint32_t sequence = x11_begin ( link, X11_GET_SELECTION_OWNER, 0, 2 );
-
-	x11_put32 ( link.out, selection );
-
-	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 12 )
-		return 0;
-
-	return x11_read32 ( reply.data ( ) + 8 );
-
-}
-
-void os::x11_selection_own ( x11_link& link, uint32_t window, uint32_t selection ) {
-
-	x11_begin ( link, X11_SET_SELECTION_OWNER, 0, 4 );
-	x11_put32 ( link.out, window );
-	x11_put32 ( link.out, selection );
-	x11_put32 ( link.out, 0 );
-	x11_flush ( link );
-
-}
-
-bool os::x11_selection_fetch ( x11_link& link, uint32_t window, uint32_t selection, stock::text& out ) {
-
-	uint8_t notice [ X11_EVENT_SIZE ] = { };
-	stock::list < uint8_t > reply;
-
-	out = stock::text ( );
-	x11_begin ( link, X11_CONVERT_SELECTION, 0, 6 );
-	x11_put32 ( link.out, window );
-	x11_put32 ( link.out, selection );
-	x11_put32 ( link.out, link.utf8 );
-	x11_put32 ( link.out, link.pasted );
-	x11_put32 ( link.out, 0 );
-
-	if ( !x11_take_event ( link, X11_SELECTION_NOTIFY, window, notice, X11_SELECTION_WAIT ) || x11_read32 ( notice + 20 ) == 0 )
-		return false;
-
-	uint32_t sequence = x11_begin ( link, X11_GET_PROPERTY, 1, 6 );
-
-	x11_put32 ( link.out, window );
-	x11_put32 ( link.out, link.pasted );
-	x11_put32 ( link.out, 0 );
-	x11_put32 ( link.out, 0 );
-	x11_put32 ( link.out, 0x100000u );
-
-	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 || reply [ 1 ] != 8 )
-		return false;
-
-	uint32_t kind = x11_read32 ( reply.data ( ) + 8 );
-	int64_t bytes = x11_read32 ( reply.data ( ) + 16 );
-
-	if ( kind == link.incremental || ( kind != link.utf8 && kind != X11_ATOM_STRING && kind != link.text ) || bytes > reply.count ( ) - 32 )
-		return false;
-
-	out = stock::text ( reinterpret_cast < const char* > ( reply.data ( ) + 32 ), static_cast < int32_t > ( bytes ) );
-
-	return true;
-
-}
-
-void os::x11_selection_answer ( x11_link& link, const uint8_t* request, const char* letters, int64_t size ) {
-
-	uint8_t notice [ X11_EVENT_SIZE ] = { };
-	uint32_t requestor = x11_read32 ( request + 12 );
-	uint32_t selection = x11_read32 ( request + 16 );
-	uint32_t target = x11_read32 ( request + 20 );
-	uint32_t property = x11_read32 ( request + 24 );
-
-	if ( property == 0 )
-		property = target;
-
-	if ( target == link.targets ) {
-
-		uint32_t offered [ 4 ] = { link.targets, link.utf8, X11_ATOM_STRING, link.text };
-
-		x11_change_property ( link, requestor, property, X11_ATOM_ATOM, 32, offered, 4 );
-
-	} else if ( letters && ( target == link.utf8 || target == link.text || target == X11_ATOM_STRING ) && size + X11_PROPERTY_HEAD <= link.request_most ) {
-
-		x11_change_property ( link, requestor, property, target == X11_ATOM_STRING ? X11_ATOM_STRING : link.utf8, 8, letters, static_cast < int32_t > ( size ) );
-
-	} else {
-
-		property = 0;
-
-	}
-
-	notice [ 0 ] = X11_SELECTION_NOTIFY;
-	stock::bytes_copy ( notice + 4, request + 4, 4 );
-	stock::bytes_copy ( notice + 8, request + 12, 4 );
-	stock::bytes_copy ( notice + 12, &selection, 4 );
-	stock::bytes_copy ( notice + 16, &target, 4 );
-	stock::bytes_copy ( notice + 20, &property, 4 );
-	x11_send_event ( link, requestor, notice );
-	x11_flush ( link );
-
-}
-
 void os::x11_disconnect ( x11_link& link ) {
 
 	if ( link.socket >= 0 )
@@ -877,12 +778,10 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 	wait.file = link.socket;
 	wait.wanted = 0x001;
 
-	if ( linux_call ( LINUX_CALL_PPOLL, &wait, 1, nanoseconds < 0 ? nullptr : &span, nullptr, 8 ) <= 0 )
-		return true;
-
+	bool ready = linux_call ( LINUX_CALL_PPOLL, &wait, 1, nanoseconds < 0 ? nullptr : &span, nullptr, 8 ) > 0;
 	uint8_t room [ X11_READ_ROOM ];
 
-	for ( ;; ) {
+	while ( ready ) {
 
 		int64_t got = linux_call ( LINUX_CALL_READ, link.socket, room, X11_READ_ROOM );
 

@@ -37,4 +37,10 @@ namespace os {
 
 	uint32_t window_null_surface ( const window* on );
 
+	bool window_null_select_text ( const char* words, uint32_t kinds );
+
+	bool window_null_paste_text ( const char* kind, stock::text& out );
+
+	bool window_null_selection_kinds ( stock::list < stock::text >& out );
+
 }

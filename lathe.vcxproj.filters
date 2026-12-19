@@ -928,6 +928,9 @@
     <Filter Include="src\os\window\window_null">
       <UniqueIdentifier>{299C47B8-9D5B-B806-FE8A-4FC806953C15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\window_peer">
+      <UniqueIdentifier>{2D34F941-8837-E10B-212B-FC374AB76312}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
     </Filter>
@@ -1464,6 +1467,9 @@
     </Filter>
     <Filter Include="src\tests\capture_tests">
       <UniqueIdentifier>{B27C5A1C-243B-0009-964B-980A8BCD1F80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\clipboard_tests">
+      <UniqueIdentifier>{47C3320A-A2F0-EEF0-E15E-67FB25177CE1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
@@ -2763,6 +2769,9 @@
     <ClCompile Include="src\os\window\window_null\window_null.cpp">
       <Filter>src\os\window\window_null</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\window_peer\window_peer.cpp">
+      <Filter>src\os\window\window_peer</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
@@ -3143,6 +3152,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\capture_tests\capture_tests.cpp">
       <Filter>src\tests\capture_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp">
+      <Filter>src\tests\clipboard_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
@@ -4457,6 +4469,9 @@
     <ClInclude Include="src\os\window\window_null\window_null.h">
       <Filter>src\os\window\window_null</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\window_peer\window_peer.h">
+      <Filter>src\os\window\window_peer</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\windows\desktop\desktop.h">
       <Filter>src\os\windows\desktop</Filter>
     </ClInclude>
@@ -4909,6 +4924,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\capture_tests\capture_tests.h">
       <Filter>src\tests\capture_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h">
+      <Filter>src\tests\clipboard_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>

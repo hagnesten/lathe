@@ -139,6 +139,17 @@ namespace os {
 
 	};
 
+	struct x11_transfer {
+
+		uint32_t requestor = 0;
+		uint32_t property = 0;
+		uint32_t kind = 0;
+		int64_t at = 0;
+		int64_t until = 0;
+		stock::list < char > words;
+
+	};
+
 	struct x11_link {
 
 		int32_t socket = -1;
@@ -171,6 +182,9 @@ namespace os {
 		uint32_t text = 0;
 		uint32_t incremental = 0;
 		uint32_t pasted = 0;
+		uint32_t plain = 0;
+		uint32_t plain_utf8 = 0;
+		stock::list < x11_transfer > transfers;
 		uint32_t gc = 0;
 		uint32_t cursor_font = 0;
 		uint32_t cursors [ X11_CURSOR_GLYPHS ] = { };
@@ -262,14 +276,6 @@ namespace os {
 	bool x11_take_event ( x11_link& link, uint8_t code, uint32_t window, uint8_t* event, int64_t nanoseconds );
 
 	void x11_send_event ( x11_link& link, uint32_t window, const uint8_t* event );
-
-	uint32_t x11_selection_owner ( x11_link& link, uint32_t selection );
-
-	void x11_selection_own ( x11_link& link, uint32_t window, uint32_t selection );
-
-	bool x11_selection_fetch ( x11_link& link, uint32_t window, uint32_t selection, stock::text& out );
-
-	void x11_selection_answer ( x11_link& link, const uint8_t* request, const char* letters, int64_t size );
 
 	bool x11_keymap ( x11_link& link );
 
