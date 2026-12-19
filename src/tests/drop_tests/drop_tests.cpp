@@ -3,7 +3,11 @@
 #include "os/window/drop_paths/drop_paths.h"
 #include "os/window/window_null/window_null.h"
 #include "os/window/window_peer/window_peer.h"
+#include "os/process/spawn/spawn.h"
+#include "os/time/clock/clock.h"
+#include "tests/second_program/second_program.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/writer/writer.h"
 
 tests::drop_seen tests::drop_events ( const os::window* on, bool settle ) {
 
@@ -172,9 +176,92 @@ void tests::x11_files_dropped_from_another_program ( check& report ) {
 
 }
 
+tests::drop_seen tests::drop_wait ( const os::window* on, int32_t wanted ) {
+
+	drop_seen seen;
+	int64_t until = os::clock_now ( ) + DROP_TESTS_WAIT;
+
+	while ( seen.drops < wanted && os::clock_now ( ) < until ) {
+
+		drop_seen more = drop_events ( on, false );
+
+		if ( more.drops > 0 ) {
+
+			more.drops += seen.drops;
+			seen = more;
+
+		}
+
+		if ( seen.drops < wanted )
+			os::clock_rest ( SECOND_PROGRAM_TICK );
+
+	}
+
+	return seen;
+
+}
+
+bool tests::drop_from_another_program ( const os::window* to, int32_t x, int32_t y, bool wide, const char* const* paths, int32_t count ) {
+
+	os::spawn_settings settings = second_settings ( "drop", stock::text ( ) );
+	uintptr_t handle = reinterpret_cast < uintptr_t > ( os::window_native_handle ( to ).handle );
+	stock::text output;
+	uint32_t id = 0;
+
+	settings.arguments.push ( stock::text ( stock::writer ( ).natural ( handle ).get ( ) ) );
+	settings.arguments.push ( stock::text ( stock::writer ( ).number ( x ).get ( ) ) );
+	settings.arguments.push ( stock::text ( stock::writer ( ).number ( y ).get ( ) ) );
+	settings.arguments.push ( stock::text ( wide ? "wide" : "ansi" ) );
+
+	for ( int32_t i = 0; i < count; i++ )
+		settings.arguments.push ( stock::text ( paths [ i ] ) );
+
+	return second_run ( settings, output, id );
+
+}
+
+void tests::windows_files_dropped_from_another_program ( check& report ) {
+
+#if defined ( _WIN32 )
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 100 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	const char* named [ 2 ] = { "C:\\lathe drop\\rock \xC3\xA9t\xC3\xA9.png", "C:\\lathe drop\\\xE6\xBC\xA2\xE5\xAD\x97 trees \xF0\x9F\x8C\xB2" };
+	const char* older [ 1 ] = { "C:\\lathe drop\\old program.txt" };
+	drop_seen seen;
+
+	drop_events ( opened, false );
+	report.expect ( drop_from_another_program ( opened, 30, 20, true, named, 2 ), "another program drops two files on the window with WM_DROPFILES" );
+	seen = drop_wait ( opened, 1 );
+	report.same ( seen.drops, 1, "the drop is one files dropped event" );
+	report.expect ( seen.x == 30 && seen.y == 20, "at the point the drop gave, in the window's pixels" );
+	report.expect ( seen.paths.count ( ) == 2 && seen.paths [ 0 ] == named [ 0 ] && seen.paths [ 1 ] == named [ 1 ], "carrying each path whole as UTF-8, accents, kanji and an emoji included" );
+	report.expect ( drop_from_another_program ( opened, 5, 6, false, older, 1 ), "an older program drops a list of ANSI paths" );
+	seen = drop_wait ( opened, 1 );
+	report.expect ( seen.drops == 1 && seen.x == 5 && seen.y == 6 && seen.paths.count ( ) == 1 && seen.paths [ 0 ] == older [ 0 ], "and the window reads that list too" );
+	report.expect ( drop_from_another_program ( opened, 5, 6, true, named, 0 ), "a program drops an empty list" );
+	os::clock_rest ( SECOND_PROGRAM_TICK * 25 );
+	report.same ( drop_events ( opened, false ).drops, 0, "which drops nothing" );
+	os::window_close ( opened );
+
+#else
+
+	report.skip ( "WM_DROPFILES is Windows'; Linux drops are proven by the X11 and Wayland tests" );
+
+#endif
+
+}
+
 void tests::drop_tests ( suite& into ) {
 
 	into.add ( "drop_paths_come_from_uri_lists", drop_paths_come_from_uri_lists );
+	into.add ( "windows_files_dropped_from_another_program", windows_files_dropped_from_another_program );
 	into.add ( "wayland_files_dropped_from_another_program", wayland_files_dropped_from_another_program );
 	into.add ( "x11_files_dropped_from_another_program", x11_files_dropped_from_another_program );
 
