@@ -10,6 +10,7 @@
 #define WINDOW_NULL_WHEEL_STEP 2560
 #define WINDOW_NULL_NO_VIEWPORTER 0x40u
 #define WINDOW_NULL_NO_FRACTIONS 0x80u
+#define WINDOW_NULL_NO_ICONS 0x100u
 
 namespace os {
 
@@ -62,5 +63,7 @@ namespace os {
 	bool window_null_scale ( int32_t fraction, int32_t output_scale );
 
 	bool window_null_view ( const window* on, window_null_look& out );
+
+	bool window_null_icon ( const window* on, stock::list < uint32_t >& pixels, int32_t& size );
 
 }

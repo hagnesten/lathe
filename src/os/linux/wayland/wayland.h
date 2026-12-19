@@ -46,6 +46,7 @@
 #define WAYLAND_SHAPES 13
 #define WAYLAND_SERVER_FIRST 0xFF000000u
 #define WAYLAND_DATA_MOST 3u
+#define WAYLAND_ICON_SIZES 2
 
 namespace os {
 
@@ -76,7 +77,9 @@ namespace os {
 		VIEWPORTER,
 		VIEWPORT,
 		FRACTIONS,
-		FRACTION
+		FRACTION,
+		ICONS,
+		ICON
 
 	};
 
@@ -133,6 +136,10 @@ namespace os {
 		int32_t destination_width = 0;
 		int32_t destination_height = 0;
 		stock::list < uint32_t > outputs;
+		uint32_t icon = 0;
+		int32_t icon_sizes [ WAYLAND_ICON_SIZES ] = { };
+		wayland_buffer icon_buffers [ WAYLAND_ICON_SIZES ];
+		stock::list < uint32_t > icon_pixels;
 
 	};
 
@@ -165,6 +172,7 @@ namespace os {
 		uint32_t wm = 0;
 		uint32_t viewporter = 0;
 		uint32_t fractions = 0;
+		uint32_t icons = 0;
 		float scale_seen = 0.0f;
 		stock::list < wayland_output > outputs;
 		uint32_t shapes = 0;
@@ -270,7 +278,7 @@ namespace os {
 
 	bool wayland_window_present ( wayland_link& link, window* on, const uint32_t* pixels, int32_t width, int32_t height );
 
-	bool wayland_buffer_make ( wayland_link& link, wayland_buffer& buffer, int32_t width, int32_t height );
+	bool wayland_buffer_make ( wayland_link& link, wayland_buffer& buffer, int32_t width, int32_t height, uint32_t format );
 
 	void wayland_buffer_drop ( wayland_link& link, wayland_buffer& buffer );
 

@@ -38,6 +38,14 @@ bool os::window_peer_offers_text ( window_peer& peer ) {
 
 }
 
+bool os::window_peer_icon ( window_peer& peer, const window* on, stock::list < uint32_t >& out ) {
+
+	out.clear ( );
+
+	return false;
+
+}
+
 void os::window_peer_join ( window_peer& peer ) {
 
 }
@@ -188,6 +196,30 @@ bool os::window_peer_offers_text ( window_peer& peer ) {
 	}
 
 	return wide && narrow;
+
+}
+
+bool os::window_peer_icon ( window_peer& peer, const window* on, stock::list < uint32_t >& out ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	stock::list < uint8_t > value;
+
+	out.clear ( );
+
+	if ( !link || !on )
+		return false;
+
+	window_peer_join ( peer );
+
+	uint32_t name = x11_atom ( *link, "_NET_WM_ICON" );
+
+	if ( name == 0 || !x11_get_property ( *link, linux_window_id ( on ), name, X11_ATOM_CARDINAL, value ) )
+		return false;
+
+	for ( int32_t i = 0; i + 4 <= value.count ( ); i += 4 )
+		out.push ( x11_read32 ( value.data ( ) + i ) );
+
+	return !out.empty ( );
 
 }
 

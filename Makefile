@@ -259,6 +259,7 @@ SOURCES = \
 	src/os/linux/sound/sound.cpp \
 	src/os/linux/wayland/wayland.cpp \
 	src/os/linux/wayland_clipboard/wayland_clipboard.cpp \
+	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/x11/x11.cpp \
@@ -530,6 +531,7 @@ SOURCES = \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
+	src/tests/window_icon_tests/window_icon_tests.cpp \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
 	src/tests/window_tests/window_tests.cpp \
@@ -845,6 +847,7 @@ HEADERS = \
 	src/os/linux/threads/threads.h \
 	src/os/linux/wayland/wayland.h \
 	src/os/linux/wayland_clipboard/wayland_clipboard.h \
+	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
 	src/os/linux/wayland_scale/wayland_scale.h \
 	src/os/linux/window/window.h \
@@ -1130,6 +1133,7 @@ HEADERS = \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/wav_tests/wav_tests.h \
+	src/tests/window_icon_tests/window_icon_tests.h \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_scale_tests/window_scale_tests.h \
 	src/tests/window_tests/window_tests.h \

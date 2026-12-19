@@ -6,6 +6,7 @@
 #include "os/linux/x11/x11.h"
 #include "os/linux/x11_selection/x11_selection.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
+#include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/window/keys/keys.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
@@ -1898,6 +1899,9 @@ void* os::window_icon_make ( const uint32_t* pixels, int32_t size ) {
 }
 
 bool os::window_set_icon ( window* on, const uint32_t* big, int32_t big_size, const uint32_t* small, int32_t small_size ) {
+
+	if ( on && linux_windows_now.wayland )
+		return wayland_icon_set ( *linux_windows_now.wayland, on, big, big_size, small, small_size );
 
 	if ( !on || !big || big_size <= 0 || !linux_windows_now.link )
 		return false;

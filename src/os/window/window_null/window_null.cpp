@@ -130,6 +130,15 @@ bool os::window_null_view ( const window* on, window_null_look& out ) {
 
 }
 
+bool os::window_null_icon ( const window* on, stock::list < uint32_t >& pixels, int32_t& size ) {
+
+	pixels.clear ( );
+	size = 0;
+
+	return false;
+
+}
+
 #elif defined ( __linux__ )
 
 bool os::window_null_start ( const stock::text& folder ) {
@@ -427,6 +436,31 @@ bool os::window_null_view ( const window* on, window_null_look& out ) {
 	out.destination_height = surface->destination_height;
 	out.viewed = surface->viewport != 0;
 	out.fractional = surface->fraction != 0;
+
+	return true;
+
+}
+
+bool os::window_null_icon ( const window* on, stock::list < uint32_t >& pixels, int32_t& size ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	pixels.clear ( );
+	size = 0;
+
+	if ( !server || id == 0 )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	wayland_null_client* client = wayland_null_owner ( *server, id );
+	wayland_null_surface* surface = client ? wayland_null_surface_of ( *client, id, wayland_kind::SURFACE ) : nullptr;
+
+	if ( !surface || surface->icon_size <= 0 )
+		return false;
+
+	pixels = surface->icon;
+	size = surface->icon_size;
 
 	return true;
 

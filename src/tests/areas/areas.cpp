@@ -110,6 +110,7 @@
 #include "tests/tiling_tests/tiling_tests.h"
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/window_tests/window_tests.h"
+#include "tests/window_icon_tests/window_icon_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_scale_tests/window_scale_tests.h"
 #include "tests/world_tests/world_tests.h"
@@ -229,6 +230,7 @@ void tests::areas_add ( suite& into ) {
 	tiling_tests ( into );
 	wav_tests ( into );
 	window_tests ( into );
+	window_icon_tests ( into );
 	window_input_tests ( into );
 	window_scale_tests ( into );
 	world_tests ( into );

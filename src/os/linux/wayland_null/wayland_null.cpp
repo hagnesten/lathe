@@ -328,6 +328,14 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 	}
 
+	if ( kind == wayland_kind::ICONS || kind == wayland_kind::ICON ) {
+
+		wayland_null_icon_request ( client, kind, object, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::DISPLAY && opcode == 0 ) {
 
 		uint32_t callback = wayland_get ( body, size, at );
@@ -346,8 +354,8 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
 
 		uint32_t registry = wayland_get ( body, size, at );
-		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1" };
-		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 2u, 3u, 1u, 1u };
+		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1" };
+		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 2u, 3u, 1u, 1u, 1u };
 
 		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
 
@@ -561,6 +569,9 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 			surface->toplevel = 0;
 			surface->configured = false;
+			surface->icon.clear ( );
+			surface->icon_size = 0;
+			surface->icon_waiting = false;
 
 		} else if ( opcode == 2 ) {
 
@@ -587,7 +598,7 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id ) {
 
-	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS };
+	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS };
 
 	if ( name < 1 || name > WAYLAND_NULL_GLOBALS )
 		return;
@@ -600,6 +611,19 @@ void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& c
 	if ( kind == wayland_kind::COMPOSITOR ) {
 
 		client.compositor_version = version;
+
+	} else if ( kind == wayland_kind::ICONS ) {
+
+		for ( uint32_t size = 32; size >= 16; size /= 2 ) {
+
+			started = wayland_null_begin ( client, id, 0 );
+			wayland_put ( client.out, size );
+			wayland_end ( client.out, started );
+
+		}
+
+		started = wayland_null_begin ( client, id, 1 );
+		wayland_end ( client.out, started );
 
 	} else if ( kind == wayland_kind::SHM ) {
 
@@ -663,6 +687,14 @@ void os::wayland_null_commit ( wayland_null_server& server, wayland_null_client&
 
 	}
 
+	if ( surface.icon_waiting ) {
+
+		surface.icon_waiting = false;
+		surface.icon = surface.icon_next;
+		surface.icon_size = surface.icon_next_size;
+
+	}
+
 	if ( !surface.attached )
 		return;
 
@@ -678,11 +710,29 @@ void os::wayland_null_commit ( wayland_null_server& server, wayland_null_client&
 
 	}
 
+	int32_t width = 0;
+	int32_t height = 0;
+
+	if ( !wayland_null_buffer_read ( client, surface.pending, surface.pixels, width, height ) )
+		return;
+
+	surface.width = width;
+	surface.height = height;
+	surface.commits++;
+
+	int32_t started = wayland_null_begin ( client, surface.pending, 0 );
+
+	wayland_end ( client.out, started );
+
+}
+
+bool os::wayland_null_buffer_read ( const wayland_null_client& client, uint32_t id, stock::list < uint32_t >& out, int32_t& width, int32_t& height ) {
+
 	const wayland_null_buffer* buffer = nullptr;
 	const wayland_null_pool* pool = nullptr;
 
 	for ( const wayland_null_buffer& one : client.buffers )
-		if ( one.id == surface.pending )
+		if ( one.id == id )
 			buffer = &one;
 
 	for ( const wayland_null_pool& one : client.pools )
@@ -690,22 +740,89 @@ void os::wayland_null_commit ( wayland_null_server& server, wayland_null_client&
 			pool = &one;
 
 	if ( !buffer || !pool || !pool->bytes || buffer->width <= 0 || buffer->height <= 0 || buffer->stride < buffer->width * 4 )
-		return;
+		return false;
 
 	if ( static_cast < int64_t > ( buffer->offset ) + static_cast < int64_t > ( buffer->stride ) * buffer->height > pool->size )
-		return;
+		return false;
 
-	surface.width = buffer->width;
-	surface.height = buffer->height;
-	surface.pixels.resize ( buffer->width * buffer->height );
-	surface.commits++;
+	width = buffer->width;
+	height = buffer->height;
+	out.resize ( buffer->width * buffer->height );
 
 	for ( int32_t y = 0; y < buffer->height; y++ )
-		stock::bytes_copy ( surface.pixels.data ( ) + static_cast < int64_t > ( y ) * buffer->width, pool->bytes + buffer->offset + static_cast < int64_t > ( y ) * buffer->stride, static_cast < int64_t > ( buffer->width ) * 4 );
+		stock::bytes_copy ( out.data ( ) + static_cast < int64_t > ( y ) * buffer->width, pool->bytes + buffer->offset + static_cast < int64_t > ( y ) * buffer->stride, static_cast < int64_t > ( buffer->width ) * 4 );
 
-	int32_t started = wayland_null_begin ( client, buffer->id, 0 );
+	return true;
 
-	wayland_end ( client.out, started );
+}
+
+void os::wayland_null_icon_request ( wayland_null_client& client, wayland_kind kind, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size ) {
+
+	int32_t at = 0;
+
+	if ( kind == wayland_kind::ICONS && opcode == 1 ) {
+
+		wayland_null_icon made;
+
+		made.id = wayland_get ( body, size, at );
+		wayland_null_object ( client, made.id, wayland_kind::ICON );
+		client.icons.push ( stock::move ( made ) );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::ICONS && opcode == 2 ) {
+
+		wayland_null_surface* surface = wayland_null_surface_of ( client, wayland_get ( body, size, at ), wayland_kind::TOPLEVEL );
+		uint32_t icon = wayland_get ( body, size, at );
+
+		if ( !surface )
+			return;
+
+		surface->icon_waiting = true;
+		surface->icon_next.clear ( );
+		surface->icon_next_size = 0;
+
+		for ( const wayland_null_icon& one : client.icons ) {
+
+			if ( one.id != icon )
+				continue;
+
+			for ( uint32_t buffer : one.buffers ) {
+
+				stock::list < uint32_t > pixels;
+				int32_t width = 0;
+				int32_t height = 0;
+
+				if ( wayland_null_buffer_read ( client, buffer, pixels, width, height ) && width == height && width > surface->icon_next_size ) {
+
+					surface->icon_next = stock::move ( pixels );
+					surface->icon_next_size = width;
+
+				}
+
+			}
+
+		}
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < client.icons.count ( ); i++ ) {
+
+		if ( client.icons [ i ].id != object )
+			continue;
+
+		if ( opcode == 2 )
+			client.icons [ i ].buffers.push ( wayland_get ( body, size, at ) );
+		else if ( opcode == 0 )
+			client.icons.remove ( i );
+
+		return;
+
+	}
 
 }
 

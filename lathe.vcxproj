@@ -511,6 +511,7 @@
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
+    <ClCompile Include="src\tests\window_icon_tests\window_icon_tests.cpp" />
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
@@ -1106,6 +1107,7 @@
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />
+    <ClInclude Include="src\tests\window_icon_tests\window_icon_tests.h" />
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />

@@ -1,6 +1,7 @@
 #include "os/linux/wayland/wayland.h"
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
+#include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/linux/window/window.h"
 #include "os/window/keys/keys.h"
 #include "os/window/window_events/window_events.h"
@@ -120,6 +121,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	link.wm = wayland_bind ( link, "xdg_wm_base", 1, wayland_kind::WM_BASE, version );
 	link.seat = wayland_bind ( link, "wl_seat", WAYLAND_SEAT_MOST, wayland_kind::SEAT, version );
 	wayland_scale_start ( link );
+	wayland_icon_start ( link );
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
 	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
 	wayland_clipboard_start ( link );
@@ -1295,6 +1297,7 @@ void os::wayland_window_show ( wayland_link& link, window* shown ) {
 
 	}
 
+	wayland_icon_apply ( link, *view );
 	at = wayland_begin ( link, view->surface, 6 );
 	wayland_end ( link.out, at );
 	shown->visible = true;
@@ -1308,6 +1311,8 @@ void os::wayland_window_hide ( wayland_link& link, window* hidden ) {
 
 	if ( !view || view->toplevel == 0 )
 		return;
+
+	wayland_icon_drop ( link, *view );
 
 	int32_t at = wayland_begin ( link, view->toplevel, 0 );
 
@@ -1405,7 +1410,7 @@ bool os::wayland_window_present ( wayland_link& link, window* on, const uint32_t
 	if ( !free )
 		return true;
 
-	if ( ( free->width != width || free->height != height ) && !wayland_buffer_make ( link, *free, width, height ) )
+	if ( ( free->width != width || free->height != height ) && !wayland_buffer_make ( link, *free, width, height, WAYLAND_FORMAT_XRGB ) )
 		return false;
 
 	stock::bytes_copy ( free->bytes, pixels, static_cast < int64_t > ( width ) * height * 4 );
@@ -1432,7 +1437,7 @@ bool os::wayland_window_present ( wayland_link& link, window* on, const uint32_t
 
 }
 
-bool os::wayland_buffer_make ( wayland_link& link, wayland_buffer& buffer, int32_t width, int32_t height ) {
+bool os::wayland_buffer_make ( wayland_link& link, wayland_buffer& buffer, int32_t width, int32_t height, uint32_t format ) {
 
 	wayland_buffer_drop ( link, buffer );
 
@@ -1477,7 +1482,7 @@ bool os::wayland_buffer_make ( wayland_link& link, wayland_buffer& buffer, int32
 	wayland_put ( link.out, static_cast < uint32_t > ( width ) );
 	wayland_put ( link.out, static_cast < uint32_t > ( height ) );
 	wayland_put ( link.out, static_cast < uint32_t > ( width * 4 ) );
-	wayland_put ( link.out, WAYLAND_FORMAT_XRGB );
+	wayland_put ( link.out, format );
 	wayland_end ( link.out, at );
 	at = wayland_begin ( link, pool, 1 );
 	wayland_end ( link.out, at );

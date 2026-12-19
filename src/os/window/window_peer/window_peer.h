@@ -3,7 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/threading/atomic/atomic.h"
 #include "stock/strings/text/text.h"
+#include "stock/containers/list/list.h"
 #include "os/threading/threads/threads.h"
+#include "os/window/window/window.h"
 
 #define WINDOW_PEER_WAIT 5000000000ll
 #define WINDOW_PEER_TICK 10000000ll
@@ -37,6 +39,8 @@ namespace os {
 	bool window_peer_paste ( window_peer& peer, uint32_t offered, stock::text& out );
 
 	bool window_peer_offers_text ( window_peer& peer );
+
+	bool window_peer_icon ( window_peer& peer, const window* on, stock::list < uint32_t >& out );
 
 	void window_peer_join ( window_peer& peer );
 
