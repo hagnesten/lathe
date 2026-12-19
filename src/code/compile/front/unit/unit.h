@@ -99,6 +99,9 @@ namespace code {
 		int32_t closure_record = -1;
 		int32_t closure_scope = -1;
 		int32_t capture_default = 0;
+		int64_t this_field = -1;
+		int32_t outer_this_type = 0;
+		bool copies_this = false;
 		int32_t returns = 0;
 		stock::list < int32_t > captured;
 		stock::list < label_entry > labels;
@@ -109,6 +112,20 @@ namespace code {
 		stock::list < int32_t > continue_depths;
 		int32_t statics = 0;
 		bool has_arrays = false;
+
+	};
+
+	struct generic_lambda {
+
+		int32_t record = -1;
+		int32_t parameters = -1;
+		int32_t body = -1;
+		int32_t context = -1;
+		int32_t result = 0;
+		int32_t place = 0;
+		stock::list < int32_t > captures;
+		stock::list < int32_t > keys;
+		stock::list < int32_t > instances;
 
 	};
 
@@ -158,6 +175,7 @@ namespace code {
 		stock::list < int32_t > queue;
 		stock::list < pack_index > packs;
 		stock::list < int32_t > pack_variables;
+		stock::list < generic_lambda > generics;
 		stock::list < switch_state > switches;
 		int32_t errors = 0;
 		int32_t quiet = 0;

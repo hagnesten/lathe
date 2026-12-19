@@ -11,6 +11,7 @@
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/closures/closures.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/memory/bytes/bytes.h"
 
@@ -2069,17 +2070,18 @@ code::operand code::expressions_resolved ( translation& t, resolved& found ) {
 			}
 
 			int32_t owner = t.symbols [ found.symbol ].scope;
+			int32_t this_value = -1;
+			int32_t this_type = 0;
 
-			if ( owner >= 0 && t.scopes [ owner ].kind == scope_kind::RECORD && t.emit >= 0 && t.emissions [ t.emit ].this_value >= 0 ) {
+			if ( owner >= 0 && t.scopes [ owner ].kind == scope_kind::RECORD && t.emit >= 0 && t.emissions [ t.emit ].closure_record != t.scopes [ owner ].entity && expressions_current_this ( t, found.place, this_value, this_type ) ) {
 
-				const emission& here = t.emissions [ t.emit ];
-				int32_t record_type = types_at ( t.types, here.this_type ).base;
+				int32_t record_type = types_at ( t.types, this_type ).base;
 				int32_t inside = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
 				int64_t extra = 0;
 
 				if ( inside == t.scopes [ owner ].entity || ( inside >= 0 && scopes_base_offset ( t, inside, t.scopes [ owner ].entity, extra ) ) ) {
 
-					made.object = here.this_value;
+					made.object = this_value;
 					made.object_type = record_type;
 
 				}
@@ -2318,11 +2320,59 @@ int32_t code::expressions_closure_field ( translation& t, int32_t record_index, 
 
 }
 
+bool code::expressions_current_this ( translation& t, int32_t place, int32_t& value, int32_t& type ) {
+
+	value = -1;
+	type = 0;
+
+	if ( t.emit < 0 )
+		return false;
+
+	if ( t.emissions [ t.emit ].closure_record < 0 ) {
+
+		value = t.emissions [ t.emit ].this_value;
+		type = t.emissions [ t.emit ].this_type;
+
+		return value >= 0;
+
+	}
+
+	if ( t.emissions [ t.emit ].this_field < 0 ) {
+
+		const emission& here = t.emissions [ t.emit ];
+
+		if ( here.outer < 0 || here.capture_default == 0 || t.emissions [ here.outer ].this_value < 0 || t.emissions [ here.outer ].closure_record >= 0 )
+			return false;
+
+		int32_t outer_type = t.emissions [ here.outer ].this_type;
+		int32_t field_index = expressions_closure_field ( t, here.closure_record, names_intern ( t.names, "(this)" ), outer_type, place );
+
+		t.emissions [ t.emit ].this_field = t.fields [ field_index ].offset;
+		t.emissions [ t.emit ].outer_this_type = outer_type;
+		t.emissions [ t.emit ].captured.push ( -1 );
+		t.emissions [ t.emit ].captured.push ( field_index );
+		t.emissions [ t.emit ].captured.push ( 0 );
+
+	}
+
+	const emission& now = t.emissions [ t.emit ];
+	int32_t address = lower_offset ( t, now.this_value, now.this_field );
+
+	value = now.copies_this ? address : lower_load ( t, ir_type::I64, address );
+	type = now.outer_this_type;
+
+	return true;
+
+}
+
 code::operand code::expressions_this ( translation& t, int32_t place ) {
 
-	if ( t.emit < 0 || t.emissions [ t.emit ].this_value < 0 || t.emissions [ t.emit ].closure_record >= 0 ) {
+	int32_t value = -1;
+	int32_t type = 0;
 
-		read_problem ( t, place, "this is used outside a member function" );
+	if ( !expressions_current_this ( t, place, value, type ) ) {
+
+		read_problem ( t, place, t.emit >= 0 && t.emissions [ t.emit ].closure_record >= 0 ? "the lambda does not capture this; write [ this ], [ *this ], [ & ] or [ = ]" : "this is used outside a member function" );
 
 		return expressions_bad ( );
 
@@ -2331,8 +2381,8 @@ code::operand code::expressions_this ( translation& t, int32_t place ) {
 	operand made;
 
 	made.kind = operand_kind::VALUE;
-	made.type = t.emissions [ t.emit ].this_type;
-	made.value = t.emissions [ t.emit ].this_value;
+	made.type = type;
+	made.value = value;
 	made.place = place;
 
 	return made;
@@ -3516,6 +3566,8 @@ code::operand code::expressions_lambda ( translation& t ) {
 	}
 
 	int32_t capture_default = 0;
+	int32_t this_capture = 0;
+	int32_t this_place = -1;
 	stock::list < int32_t > explicit_captures;
 	int32_t close = read_close_of ( t, t.at );
 
@@ -3533,10 +3585,11 @@ code::operand code::expressions_lambda ( translation& t ) {
 			capture_default = 2;
 			t.at++;
 
-		} else if ( read_is ( t, KEYWORD_THIS ) ) {
+		} else if ( read_is ( t, KEYWORD_THIS ) || ( read_mark ( t, "*" ) && read_is ( t, KEYWORD_THIS, 1 ) ) ) {
 
-			read_problem ( t, t.at, "capturing this is not supported yet" );
-			t.at++;
+			this_capture = read_mark ( t, "*" ) ? 2 : 1;
+			this_place = t.at;
+			t.at += this_capture;
 
 		} else {
 
@@ -3579,6 +3632,7 @@ code::operand code::expressions_lambda ( translation& t ) {
 	declarator named;
 	stock::list < int32_t > parameters;
 	bool variadic = false;
+	int32_t parameters_at = t.at;
 
 	if ( read_mark ( t, "(" ) )
 		declarations_parameters ( t, named, parameters, variadic );
@@ -3617,16 +3671,36 @@ code::operand code::expressions_lambda ( translation& t ) {
 
 	}
 
-	for ( int32_t i = 0; i < parameters.count ( ); i++ ) {
+	bool generic = false;
 
-		if ( types_kind ( t.types, parameters [ i ] ) == type_kind::AUTO ) {
+	for ( int32_t i = 0; i < parameters.count ( ); i++ )
+		generic = generic || closures_has_auto ( t, parameters [ i ] );
 
-			read_problem ( t, place, "lambdas with auto parameters are not supported yet" );
-			read_skip_balanced ( t );
+	if ( generic ) {
 
-			return expressions_bad ( );
+		bool needs_this = false;
+		int32_t body = t.at;
+		int32_t body_end = read_close_of ( t, t.at );
+
+		closures_precapture ( t, body + 1, body_end, capture_default, explicit_captures, needs_this );
+
+		if ( needs_this && this_capture == 0 && capture_default != 0 ) {
+
+			int32_t outer_this = -1;
+			int32_t outer_type = 0;
+
+			if ( expressions_current_this ( t, place, outer_this, outer_type ) ) {
+
+				this_capture = 1;
+				this_place = place;
+
+			}
 
 		}
+
+		t.at = body_end + 1;
+
+		return expressions_closure ( t, record_index, -1, explicit_captures, this_capture, this_place, capture_default, place, parameters_at, body, result );
 
 	}
 
@@ -3651,7 +3725,34 @@ code::operand code::expressions_lambda ( translation& t ) {
 	t.symbols [ declared ].entity = index;
 	t.symbols [ declared ].type = t.functions [ index ].type;
 
+	return expressions_closure ( t, record_index, index, explicit_captures, this_capture, this_place, capture_default, place, parameters_at, -1, result );
+
+}
+
+code::operand code::expressions_closure ( translation& t, int32_t record_index, int32_t function_index, const stock::list < int32_t >& explicit_captures, int32_t this_capture, int32_t this_place, int32_t capture_default, int32_t place, int32_t parameters_at, int32_t body, int32_t result ) {
+
 	stock::list < int32_t > captures;
+
+	if ( this_capture != 0 ) {
+
+		int32_t outer_this = -1;
+		int32_t outer_type = 0;
+
+		if ( !expressions_current_this ( t, this_place, outer_this, outer_type ) ) {
+
+			read_problem ( t, this_place, "this can only be captured inside a member function" );
+
+		} else {
+
+			int32_t field_type = this_capture == 2 ? types_unqualified ( t.types, types_at ( t.types, outer_type ).base ) : outer_type;
+
+			captures.push ( -1 );
+			captures.push ( expressions_closure_field ( t, record_index, names_intern ( t.names, "(this)" ), field_type, this_place ) );
+			captures.push ( this_capture );
+
+		}
+
+	}
 
 	for ( int32_t i = 0; i < explicit_captures.count ( ); i += 3 ) {
 
@@ -3667,7 +3768,25 @@ code::operand code::expressions_lambda ( translation& t ) {
 
 	}
 
-	statements_lambda ( t, index, record_index, captures, capture_default );
+	if ( function_index >= 0 ) {
+
+		statements_lambda ( t, function_index, record_index, captures, capture_default );
+
+	} else {
+
+		int32_t generic = t.generics.count ( );
+		generic_lambda& made = t.generics.emplace ( );
+
+		made.record = record_index;
+		made.parameters = parameters_at;
+		made.body = body;
+		made.context = t.current;
+		made.result = result;
+		made.place = place;
+		made.captures = captures;
+		t.records [ record_index ].generic = generic;
+
+	}
 
 	t.records [ record_index ].defining = false;
 	t.records [ record_index ].complete = true;
@@ -3680,6 +3799,36 @@ code::operand code::expressions_lambda ( translation& t ) {
 	operand closure = expressions_temporary ( t, t.records [ record_index ].type, place );
 
 	for ( int32_t i = 0; i < captures.count ( ); i += 3 ) {
+
+		if ( captures [ i ] < 0 ) {
+
+			int32_t outer_this = -1;
+			int32_t outer_type = 0;
+			const field slot = t.fields [ captures [ i + 1 ] ];
+			int32_t address = lower_offset ( t, closure.value, slot.offset );
+
+			if ( !expressions_current_this ( t, place, outer_this, outer_type ) )
+				continue;
+
+			if ( captures [ i + 2 ] == 2 ) {
+
+				operand object;
+
+				object.kind = operand_kind::ADDRESS;
+				object.lvalue = true;
+				object.type = slot.type;
+				object.value = outer_this;
+				initialize_copy ( t, address, object, slot.type, place );
+
+			} else {
+
+				lower_store ( t, address, outer_this );
+
+			}
+
+			continue;
+
+		}
 
 		operand outer = expressions_variable ( t, captures [ i ], place );
 		const field& slot = t.fields [ captures [ i + 1 ] ];

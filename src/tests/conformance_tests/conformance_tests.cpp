@@ -994,6 +994,59 @@ void tests::temp_alias_variable_and_derived_templates ( check& report ) {
 
 }
 
+void tests::expr_lambda_captures_this ( check& report ) {
+
+	const char* letters =
+		"struct counter { int total = 0; int step = 2; void add ( int v ) { total += v; }\n"
+		"\tint run ( int k ) { auto by_this = [ this ] ( int v ) { add ( v * step ); return total; }; by_this ( k ); auto by_ref = [ & ] ( ) { total += 100; }; by_ref ( ); auto copy = [ *this ] ( ) { return total + step; }; total = 1; return copy ( ) * 1000 + total; }\n"
+		"\tint implicit ( int k ) { auto f = [ = ] ( ) { return this->total + step; }; return f ( ); } };\n"
+		"int use ( int k ) { counter c; return c.run ( k ); }\n"
+		"int use_implicit ( int k ) { counter c; c.total = k; return c.implicit ( 0 ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "use(int)" ) ) ( 3 ), 108001, "[expr.prim.lambda.capture] [ this ] reaches members and member functions, [ & ] captures this by reference and [ *this ] copies the object when the lambda is made" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "use_implicit(int)" ) ) ( 5 ), 7, "[ = ] captures this when the body uses a member" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "struct s { int x; int f ( ) { auto g = [ ] ( ) { return x; }; return g ( ); } };\nint use ( ) { s v; return v.f ( ); }\n", "the lambda does not capture this", 1, 57, report );
+
+}
+
+void tests::expr_lambda_generic_calls_deduce ( check& report ) {
+
+	const char* letters =
+		"template < class F > int apply ( F f, int v ) { return f ( v ) + f ( 1 ); }\n"
+		"struct scaler { int factor = 3; int run ( int k ) { auto g = [ & ] ( auto x ) { return x * factor; }; return g ( k ); } };\n"
+		"int generic ( int k ) { auto twice = [ ] ( auto x ) { return x + x; }; return twice ( k ) * 10 + static_cast < int > ( twice ( 1.5 ) ); }\n"
+		"int captured ( int k ) { int base = 100; auto add = [ = ] ( auto x ) { return base + x; }; auto bump = [ & ] ( auto& x ) { x += base; }; int v = 1; bump ( v ); return add ( k ) + v; }\n"
+		"int passed ( int k ) { int offset = k; return apply ( [ & ] ( auto x ) { return x + offset; }, 10 ); }\n"
+		"int two ( int k ) { auto pick = [ ] ( auto a, auto b ) { return a > b ? a : b; }; return pick ( k, 7 ) + static_cast < int > ( pick ( 2.5, 1.0 ) * 2.0 ); }\n"
+		"int members ( int k ) { scaler s; return s.run ( k ); }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "generic(int)" ) ) ( 4 ), 83, "[expr.prim.lambda.closure] a generic lambda makes one call operator for each set of argument types" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "captured(int)" ) ) ( 5 ), 206, "generic lambdas capture by [ = ] and [ & ], and auto& binds to the caller's variable" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "passed(int)" ) ) ( 2 ), 15, "a generic lambda passed to a template is called there with its captures" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "two(int)" ) ) ( 9 ), 14, "each auto parameter is deduced on its own" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "members(int)" ) ) ( 4 ), 12, "a generic lambda reaches members through a captured this" );
+
+	}
+
+	back_release ( program );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1015,5 +1068,7 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "stmt_static_locals_start_once", stmt_static_locals_start_once );
 	into.add ( "temp_variadic_packs_expand_and_fold", temp_variadic_packs_expand_and_fold );
 	into.add ( "temp_alias_variable_and_derived_templates", temp_alias_variable_and_derived_templates );
+	into.add ( "expr_lambda_captures_this", expr_lambda_captures_this );
+	into.add ( "expr_lambda_generic_calls_deduce", expr_lambda_generic_calls_deduce );
 
 }

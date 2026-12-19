@@ -569,6 +569,18 @@ void code::statements_lambda ( translation& t, int32_t function_index, int32_t r
 
 	for ( int32_t i = 0; i < captures.count ( ); i += 3 ) {
 
+		if ( captures [ i ] < 0 ) {
+
+			const field slot = t.fields [ captures [ i + 1 ] ];
+
+			t.emissions [ index ].this_field = slot.offset;
+			t.emissions [ index ].copies_this = captures [ i + 2 ] == 2;
+			t.emissions [ index ].outer_this_type = captures [ i + 2 ] == 2 ? types_pointer ( t.types, slot.type ) : slot.type;
+
+			continue;
+
+		}
+
 		const variable outer = t.variables [ captures [ i ] ];
 		bool by_reference = captures [ i + 2 ] != 0;
 		int32_t referred = types_referred ( t.types, outer.type );

@@ -159,6 +159,7 @@ namespace code {
 		int32_t arguments_count = 0;
 		int32_t bindings = -1;
 		int32_t call_operator = -1;
+		int32_t generic = -1;
 		int32_t place = 0;
 
 	};

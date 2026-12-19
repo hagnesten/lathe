@@ -9,6 +9,7 @@
 #include "code/compile/front/declarations/declarations.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/closures/closures.h"
 
 bool code::calls_is_member ( const translation& t, int32_t function_index ) {
 
@@ -851,15 +852,18 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 		int32_t object = callee.object;
 		int32_t object_type = callee.object_type;
 
-		if ( calls_is_member ( t, chosen ) && object < 0 && t.emit >= 0 && t.emissions [ t.emit ].this_value >= 0 && t.emissions [ t.emit ].closure_record < 0 ) {
+		int32_t this_value = -1;
+		int32_t this_type = 0;
 
-			int32_t record_type = types_at ( t.types, t.emissions [ t.emit ].this_type ).base;
+		if ( calls_is_member ( t, chosen ) && object < 0 && t.emit >= 0 && t.emissions [ t.emit ].closure_record != t.functions [ chosen ].record && expressions_current_this ( t, place, this_value, this_type ) ) {
+
+			int32_t record_type = types_at ( t.types, this_type ).base;
 			int32_t here = types_at ( t.types, types_unqualified ( t.types, record_type ) ).entity;
 			int64_t extra = 0;
 
 			if ( here == t.functions [ chosen ].record || ( here >= 0 && t.functions [ chosen ].record >= 0 && scopes_base_offset ( t, here, t.functions [ chosen ].record, extra ) ) ) {
 
-				object = t.emissions [ t.emit ].this_value;
+				object = this_value;
 				object_type = record_type;
 
 			}
@@ -875,6 +879,10 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 	if ( callee.kind == operand_kind::ADDRESS && types_is_record ( t.types, callee.type ) ) {
 
 		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, callee.type ) ).entity;
+
+		if ( t.records [ record_index ].generic >= 0 )
+			return closures_call ( t, callee, arguments, place );
+
 		int32_t found = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator()" ) );
 
 		if ( found < 0 ) {

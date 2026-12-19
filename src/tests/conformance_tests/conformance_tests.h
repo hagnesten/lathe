@@ -58,6 +58,10 @@ namespace tests {
 
 	void temp_alias_variable_and_derived_templates ( check& report );
 
+	void expr_lambda_captures_this ( check& report );
+
+	void expr_lambda_generic_calls_deduce ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

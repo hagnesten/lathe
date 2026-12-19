@@ -70,6 +70,9 @@
     <Filter Include="src\code\compile\front\cleanup">
       <UniqueIdentifier>{9B1AB59C-5F5D-E087-7829-274A8D0C28B8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\closures">
+      <UniqueIdentifier>{F44954F5-C83C-452E-C0EA-03C541E55E40}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\convert">
       <UniqueIdentifier>{2498485E-FC6F-4277-CFA2-502E50A9494E}</UniqueIdentifier>
     </Filter>
@@ -1998,6 +2001,9 @@
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp">
       <Filter>src\code\compile\front\cleanup</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\closures\closures.cpp">
+      <Filter>src\code\compile\front\closures</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\convert\convert.cpp">
       <Filter>src\code\compile\front\convert</Filter>
     </ClCompile>
@@ -3601,6 +3607,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h">
       <Filter>src\code\compile\front\cleanup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\closures\closures.h">
+      <Filter>src\code\compile\front\closures</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\convert\convert.h">
       <Filter>src\code\compile\front\convert</Filter>

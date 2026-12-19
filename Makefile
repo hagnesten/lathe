@@ -48,6 +48,7 @@ SOURCES = \
 	src/code/compile/command/command.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
+	src/code/compile/front/closures/closures.cpp \
 	src/code/compile/front/convert/convert.cpp \
 	src/code/compile/front/declarations/declarations.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
@@ -594,6 +595,7 @@ HEADERS = \
 	src/code/compile/command/command.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/cleanup/cleanup.h \
+	src/code/compile/front/closures/closures.h \
 	src/code/compile/front/convert/convert.h \
 	src/code/compile/front/declarations/declarations.h \
 	src/code/compile/front/dynamic/dynamic.h \
