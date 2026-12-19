@@ -1122,7 +1122,24 @@ namespace lathe {
 		GROW,
 		ALIGN,
 		GAP,
-		PADDING
+		PADDING,
+		ANCHOR,
+		STRETCH,
+		BLEED
+
+	};
+
+	enum class ui_anchor : int32_t {
+
+		TOP_LEFT,
+		TOP,
+		TOP_RIGHT,
+		LEFT,
+		CENTER,
+		RIGHT,
+		BOTTOM_LEFT,
+		BOTTOM,
+		BOTTOM_RIGHT
 
 	};
 
@@ -1902,12 +1919,52 @@ namespace lathe {
 
 		}
 
-		void set ( ui_property what, float a, float b = 0.0f ) const {
+		void set ( ui_property what, float a, float b = 0.0f, float c = 0.0f, float d = 0.0f ) const {
 
-			const float values [ 2 ] = { a, b };
+			const float values [ 4 ] = { a, b, c, d };
 
 			if ( at->calls->ui_set )
-				at->calls->ui_set ( at, what, values, 2 );
+				at->calls->ui_set ( at, what, values, 4 );
+
+		}
+
+		void anchor ( ui_anchor where, float dx = 0.0f, float dy = 0.0f ) const {
+
+			int32_t place = static_cast < int32_t > ( where );
+
+			if ( place >= 0 && place < 9 )
+				set ( ui_property::ANCHOR, static_cast < float > ( place % 3 ) * 0.5f, static_cast < float > ( place / 3 ) * 0.5f, dx, dy );
+
+		}
+
+		void anchor_at ( float x, float y, float dx = 0.0f, float dy = 0.0f ) const {
+
+			set ( ui_property::ANCHOR, x, y, dx, dy );
+
+		}
+
+		void stretch ( bool across = true, bool down = false ) const {
+
+			set ( ui_property::STRETCH, across ? 1.0f : 0.0f, down ? 1.0f : 0.0f );
+
+		}
+
+		void bleed ( ) const {
+
+			set ( ui_property::BLEED, 1.0f );
+
+		}
+
+		void columns ( const char* key, int32_t count, float cell_height = 0.0f, int32_t index = 0 ) const {
+
+			ui_item made;
+
+			made.kind = ui_kind::GRID;
+			made.key = key;
+			made.index = index;
+			made.value = static_cast < float > ( count );
+			made.height = cell_height;
+			add ( made );
 
 		}
 

@@ -86,6 +86,18 @@ namespace tests {
 
 	void interface_run_frame ( world::world& game, world::schedule& plan, gui::stage& stage, const fonts::face& font, float x, float y, bool down );
 
+	void interface_layout_frame ( interface_bench& bench, float width, float height );
+
+	int32_t interface_child ( const gui::stage& on, int32_t parent, int32_t nth );
+
+	bool interface_layout_found ( const gui::stage& on, int32_t* out );
+
+	void interface_layout_anchors_at_every_size ( check& report );
+
+	void interface_layout_scales_from_a_reference_size ( check& report );
+
+	void interface_layout_grids_split_the_width ( check& report );
+
 	void interface_stage_builds_every_widget ( check& report );
 
 	void interface_stage_clicks_checks_slides_and_types ( check& report );

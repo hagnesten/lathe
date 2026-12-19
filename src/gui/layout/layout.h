@@ -15,6 +15,14 @@ namespace gui {
 
 	int32_t layout_columns ( const node& one, float width );
 
+	float layout_cell_width ( const node& one, float width );
+
+	float layout_cell_height ( const node& one, float width );
+
+	bool layout_apart ( const node& one );
+
+	void layout_anchor ( context& ui, int32_t at, float x, float y, float width, float height );
+
 	void layout_text ( const context& ui, const char* words, float size, float& width, float& height );
 
 	float layout_snap ( float value );

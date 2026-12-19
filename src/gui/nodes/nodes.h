@@ -212,6 +212,15 @@ namespace gui {
 		bool left_inset = false;
 		bool top_rounded = false;
 		bool rooted = false;
+		bool anchored = false;
+		float anchor_x = 0.0f;
+		float anchor_y = 0.0f;
+		float anchor_dx = 0.0f;
+		float anchor_dy = 0.0f;
+		bool stretch_x = false;
+		bool stretch_y = false;
+		bool bleed = false;
+		int32_t columns = 0;
 
 	};
 

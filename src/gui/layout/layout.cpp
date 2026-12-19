@@ -19,7 +19,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 		const node& inner = ui.nodes [ child ];
 
-		if ( inner.placed )
+		if ( layout_apart ( inner ) )
 			continue;
 
 		float along = one.axis == node_axis::ROW ? inner.measured_width : inner.measured_height;
@@ -39,11 +39,12 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 	if ( one.wraps ) {
 
-		int32_t columns = layout_columns ( one, one.last_width > 0.0f ? one.last_width : ui.width );
+		float known = one.last_width > 0.0f ? one.last_width : ui.width;
+		int32_t columns = layout_columns ( one, known );
 		int32_t rows = ( children + columns - 1 ) / columns;
 
-		content_width = one.cell_width;
-		content_height = rows > 0 ? static_cast < float > ( rows ) * one.cell_height + static_cast < float > ( rows - 1 ) * one.gap : 0.0f;
+		content_width = one.columns > 0 ? 0.0f : one.cell_width;
+		content_height = rows > 0 ? static_cast < float > ( rows ) * layout_cell_height ( one, known ) + static_cast < float > ( rows - 1 ) * one.gap : 0.0f;
 
 	}
 
@@ -127,7 +128,7 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 		const node& inner = ui.nodes [ child ];
 
-		if ( inner.placed )
+		if ( layout_apart ( inner ) )
 			continue;
 
 		used += row ? inner.measured_width : inner.measured_height;
@@ -169,6 +170,8 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 	if ( one.wraps ) {
 
 		int32_t columns = layout_columns ( one, one.width );
+		float cell_width = layout_cell_width ( one, one.width );
+		float cell_height = layout_cell_height ( one, one.width );
 		int32_t index = 0;
 
 		for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next ) {
@@ -180,6 +183,14 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 			inner.clip_right = clip_right;
 			inner.clip_bottom = clip_bottom;
 
+			if ( inner.anchored ) {
+
+				layout_anchor ( ui, child, inner_x, inner_y, inner_width, inner_height );
+
+				continue;
+
+			}
+
 			if ( inner.placed ) {
 
 				layout_arrange ( ui, child, inner.place_x, inner.place_y, inner.measured_width, inner.measured_height );
@@ -188,10 +199,10 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 			}
 
-			float cell_x = inner_x + static_cast < float > ( index % columns ) * ( one.cell_width + one.gap );
-			float cell_y = place + static_cast < float > ( index / columns ) * ( one.cell_height + one.gap );
+			float cell_x = inner_x + static_cast < float > ( index % columns ) * ( cell_width + one.gap );
+			float cell_y = place + static_cast < float > ( index / columns ) * ( cell_height + one.gap );
 
-			layout_arrange ( ui, child, cell_x, cell_y, one.cell_width, one.cell_height );
+			layout_arrange ( ui, child, cell_x, cell_y, cell_width, cell_height );
 			index++;
 
 		}
@@ -208,6 +219,14 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 		inner.clip_y = clip_y;
 		inner.clip_right = clip_right;
 		inner.clip_bottom = clip_bottom;
+
+		if ( inner.anchored ) {
+
+			layout_anchor ( ui, child, inner_x, inner_y, inner_width, inner_height );
+
+			continue;
+
+		}
 
 		if ( inner.placed ) {
 
@@ -261,7 +280,55 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 
 }
 
+float gui::layout_cell_width ( const node& one, float width ) {
+
+	if ( one.columns <= 0 )
+		return one.cell_width;
+
+	float room = width - ( one.padding + one.inset ) * 2.0f - one.gap * static_cast < float > ( one.columns - 1 );
+
+	return stock::max ( 0.0f, stock::floor ( room / static_cast < float > ( one.columns ) ) );
+
+}
+
+float gui::layout_cell_height ( const node& one, float width ) {
+
+	return one.cell_height > 0.0f ? one.cell_height : layout_cell_width ( one, width );
+
+}
+
+bool gui::layout_apart ( const node& one ) {
+
+	return one.placed || one.anchored;
+
+}
+
+void gui::layout_anchor ( context& ui, int32_t at, float x, float y, float width, float height ) {
+
+	const node& one = ui.nodes [ at ];
+
+	if ( one.bleed && !ui.nodes.empty ( ) ) {
+
+		x = ui.nodes [ 0 ].x;
+		y = ui.nodes [ 0 ].y;
+		width = ui.nodes [ 0 ].width;
+		height = ui.nodes [ 0 ].height;
+
+	}
+
+	float wide = one.stretch_x ? stock::max ( 0.0f, width - one.anchor_dx * 2.0f ) : one.measured_width;
+	float tall = one.stretch_y ? stock::max ( 0.0f, height - one.anchor_dy * 2.0f ) : one.measured_height;
+	float left = one.stretch_x ? x + one.anchor_dx : x + ( width - wide ) * one.anchor_x + one.anchor_dx;
+	float top = one.stretch_y ? y + one.anchor_dy : y + ( height - tall ) * one.anchor_y + one.anchor_dy;
+
+	layout_arrange ( ui, at, left, top, wide, tall );
+
+}
+
 int32_t gui::layout_columns ( const node& one, float width ) {
+
+	if ( one.columns > 0 )
+		return one.columns;
 
 	float inner = width - ( one.padding + one.inset ) * 2.0f;
 	float step = one.cell_width + one.gap;
@@ -281,7 +348,7 @@ float gui::layout_cap ( const context& ui, int32_t at, bool row, float over ) {
 
 		const node& inner = ui.nodes [ child ];
 
-		if ( !inner.placed && inner.shrink > 0.0f )
+		if ( !layout_apart ( inner ) && inner.shrink > 0.0f )
 			sizes.push ( row ? inner.measured_width : inner.measured_height );
 
 	}

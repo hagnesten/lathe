@@ -11,13 +11,29 @@
 
 #define STAGE_PRESSES_MOST 32
 #define STAGE_CHECK_SHARE 0.625f
+#define STAGE_OPEN_LEAST 2
 
 namespace gui {
+
+	struct stage_fit {
+
+		float reference_width = 0.0f;
+		float reference_height = 0.0f;
+		float match = 0.5f;
+		float safe = 0.0f;
+		float insets [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	};
 
 	struct stage {
 
 		context ui;
 		theme look = style_game ( );
+		theme scaled = style_game ( );
+		stage_fit fit;
+		float scale = 1.0f;
+		float safe_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		int32_t safe_at = NODES_NONE;
 		pointer_state pointer;
 		keyboard_state keys;
 		bool fresh = false;
@@ -27,6 +43,14 @@ namespace gui {
 		stock::list < stock::text > pressed;
 
 	};
+
+	float stage_scale ( const stage_fit& fit, float width, float height );
+
+	theme stage_scaled ( const theme& look, float scale );
+
+	void stage_safe ( const stage_fit& fit, float width, float height, float* out );
+
+	float stage_length ( const stage& on, float value );
 
 	void stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height );
 

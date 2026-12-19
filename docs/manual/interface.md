@@ -34,6 +34,7 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 | `panel ( key )` | A column on the style's panel tone, padded, with rounded corners | |
 | `row ( key )`, `column ( key )` | A row or a column, children spaced by the style's gap | |
 | `grid ( key, cell_width, cell_height )` | Cells of one size that wrap to the width | |
+| `columns ( key, count, cell_height )` | A grid of `count` columns sharing its width; cells are square when `cell_height` is 0 | |
 | `scroller ( key )` | A column that scrolls with the wheel and clips its children | |
 | `end ( )` | Closes the last container | |
 | `space ( weight )` | Empty room that takes a share of what is left | |
@@ -51,7 +52,7 @@ The generator refuses `lathe::ui` in a tick phase. The interface reads the world
 
 ## Layout
 
-The interface fills the game's view. The root is a column from the top left; children of a row or column are laid out one after another, and every node lands on whole pixels.
+The interface fills the game's view inside its safe area. The top level is a column from the safe area's top left; children of a row or column are laid out one after another, and every node lands on whole pixels.
 
 These change the item just added, or the container just closed with `end`:
 
@@ -61,6 +62,34 @@ These change the item just added, or the container just closed with `end`:
 | `grow ( weight )` | Takes a share of the room left in its row or column |
 | `align ( lathe::ui_align::CENTER )` | How a container lines up its children across its axis: `START`, `CENTER`, `END` or `STRETCH` |
 | `gap ( amount )`, `padding ( amount )` | A container's spacing |
+| `anchor ( lathe::ui_anchor::BOTTOM_RIGHT, dx, dy )` | Takes the item out of the flow and pins it to a corner, an edge's middle or the center of its parent (`TOP_LEFT`, `TOP`, `TOP_RIGHT`, `LEFT`, `CENTER`, `RIGHT`, `BOTTOM_LEFT`, `BOTTOM`, `BOTTOM_RIGHT`), moved by `dx` and `dy` (right and down are positive) |
+| `anchor_at ( x, y, dx, dy )` | The same at any fraction of the parent: 0 is the left or top, 1 the right or bottom |
+| `stretch ( across, down )` | Stretches an anchored item across its parent's width or height, `dx` and `dy` in from both sides |
+| `bleed ( )` | Anchors to the whole screen instead of the parent, past the safe area: for backgrounds and full-screen fades |
+
+A heads-up display is usually a handful of anchored containers at the top level:
+
+```
+screen.row ( "health" );
+screen.anchor ( lathe::ui_anchor::TOP_LEFT, 16.0f, 16.0f );
+screen.progress ( "bar", hp / max_hp );
+screen.end ( );
+screen.label ( "12 / 30", 0, "ammo" );
+screen.anchor ( lathe::ui_anchor::BOTTOM_RIGHT, -16.0f, -16.0f );
+```
+
+## Scaling and the safe area
+
+`gui::stage_fit` on the stage holds the screen settings:
+
+| Setting | Means |
+| --- | --- |
+| `reference_width`, `reference_height` | The screen size the interface is written for. 0 turns scaling off, so sizes are pixels |
+| `match` | 0 scales with the width, 1 with the height, and between them the two blend: the scale is (width / reference width) to the power 1 - match times (height / reference height) to the power match, so 0.5 keeps the area in proportion on any aspect ratio |
+| `safe` | A margin kept clear on every side, as a fraction of the screen (0.05 is the usual television safe area) |
+| `insets` | Extra room kept clear on the left, top, right and bottom, in pixels: a phone's notch or rounded corners |
+
+Every size, offset, gap and padding a game passes is in reference units and multiplied by the scale; the style's text size, control height, spacing and radius are scaled too. Each is rounded to whole pixels after scaling, so text is drawn at its true size and edges stay sharp instead of a finished picture being stretched.
 
 ## Clicks become input
 
@@ -72,4 +101,4 @@ The interface is drawn over the game after its draw systems, at the size of the 
 
 ## The engine side
 
-`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style, the pointer and keys, and the queue of pressed actions. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.
+`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the pointer and keys, and the queue of pressed actions. Anchors and column grids are part of the shared layout (`src/gui/layout`), so editor views can use them too. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.

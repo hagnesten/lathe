@@ -229,10 +229,10 @@ void tests::interface_stage_builds_every_widget ( check& report ) {
 	const gui::node* picture = interface_find ( bench.on, gui::node_kind::PICTURE, nullptr );
 	const gui::node* bar = interface_find ( bench.on, gui::node_kind::PROGRESS, nullptr );
 
-	if ( !report.expect ( label && play && box && slider && field && picture && bar && ui.nodes [ 0 ].first >= 0, "a label, a button, a check, a slider, a field, a picture and a progress bar" ) )
+	if ( !report.expect ( label && play && box && slider && field && picture && bar && bench.on.safe_at >= 0 && ui.nodes [ bench.on.safe_at ].first >= 0, "a label, a button, a check, a slider, a field, a picture and a progress bar" ) )
 		return;
 
-	const gui::node& panel = ui.nodes [ ui.nodes [ 0 ].first ];
+	const gui::node& panel = ui.nodes [ ui.nodes [ bench.on.safe_at ].first ];
 
 	report.expect ( panel.fill == gui::tone::PANEL && panel.width == 240.0f && panel.next == NODES_NONE && ui.nodes [ panel.last ].kind == gui::node_kind::PROGRESS, "one panel holds them, sized by the call after it ended, and the extra end left the root open" );
 	report.expect ( ui.nodes [ 0 ].fill == gui::tone::NONE && ui.nodes [ 0 ].width == INTERFACE_BENCH_WIDTH && ui.nodes [ 0 ].height == INTERFACE_BENCH_HEIGHT, "the root covers the game and paints nothing" );
@@ -587,6 +587,202 @@ void tests::interface_generator_keeps_it_to_frames ( check& report ) {
 
 }
 
+void tests::interface_layout_frame ( interface_bench& bench, float width, float height ) {
+
+	const lathe::ui& screen = bench.screen;
+
+	bench.on.pointer = gui::pointer_state ( );
+	gui::stage_begin ( bench.on, &bench.font, 1u, width, height );
+	screen.column ( "corner" );
+	screen.size ( 100.0f, 40.0f );
+	screen.anchor ( lathe::ui_anchor::BOTTOM_RIGHT, -16.0f, -16.0f );
+	screen.end ( );
+	screen.column ( "middle" );
+	screen.size ( 200.0f, 100.0f );
+	screen.anchor ( lathe::ui_anchor::CENTER );
+	screen.end ( );
+	screen.row ( "bar" );
+	screen.size ( 0.0f, 48.0f );
+	screen.anchor ( lathe::ui_anchor::TOP );
+	screen.stretch ( true, false );
+	screen.end ( );
+	screen.panel ( "back" );
+	screen.stretch ( true, true );
+	screen.bleed ( );
+	screen.end ( );
+	screen.column ( "holder" );
+	screen.size ( 400.0f, 0.0f );
+	screen.columns ( "cells", 4 );
+
+	for ( int32_t i = 0; i < 10; i++ ) {
+
+		screen.column ( "cell", i );
+		screen.end ( );
+
+	}
+
+	screen.end ( );
+	screen.end ( );
+	gui::stage_end ( bench.on );
+
+}
+
+int32_t tests::interface_child ( const gui::stage& on, int32_t parent, int32_t nth ) {
+
+	int32_t at = parent >= 0 && parent < on.ui.nodes.count ( ) ? on.ui.nodes [ parent ].first : NODES_NONE;
+
+	for ( int32_t i = 0; i < nth && at != NODES_NONE; i++ )
+		at = on.ui.nodes [ at ].next;
+
+	return at;
+
+}
+
+bool tests::interface_layout_found ( const gui::stage& on, int32_t* out ) {
+
+	bool found = true;
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		out [ i ] = interface_child ( on, on.safe_at, i );
+		found = found && out [ i ] != NODES_NONE;
+
+	}
+
+	out [ 5 ] = found ? interface_child ( on, out [ 4 ], 0 ) : NODES_NONE;
+
+	return found && out [ 5 ] != NODES_NONE;
+
+}
+
+void tests::interface_layout_anchors_at_every_size ( check& report ) {
+
+	interface_bench bench;
+	const float sizes [ 5 ] [ 2 ] = { { 1280.0f, 720.0f }, { 1920.0f, 1080.0f }, { 800.0f, 600.0f }, { 720.0f, 1280.0f }, { 2560.0f, 1080.0f } };
+	bool corners = true;
+	bool centered = true;
+	bool edges = true;
+	bool whole = true;
+
+	if ( !report.expect ( interface_bench_start ( bench ), "the pixel font opens" ) )
+		return;
+
+	for ( int32_t s = 0; s < 5; s++ ) {
+
+		float w = sizes [ s ] [ 0 ];
+		float h = sizes [ s ] [ 1 ];
+		int32_t at [ 6 ] = { };
+
+		interface_layout_frame ( bench, w, h );
+		interface_layout_frame ( bench, w, h );
+
+		if ( !report.expect ( interface_layout_found ( bench.on, at ), "the screen lays out" ) )
+			return;
+
+		const gui::context& ui = bench.on.ui;
+		const gui::node& corner = ui.nodes [ at [ 0 ] ];
+		const gui::node& middle = ui.nodes [ at [ 1 ] ];
+		const gui::node& bar = ui.nodes [ at [ 2 ] ];
+		const gui::node& back = ui.nodes [ at [ 3 ] ];
+
+		corners = corners && corner.x == w - 116.0f && corner.y == h - 56.0f && corner.width == 100.0f && corner.height == 40.0f;
+		centered = centered && middle.x == stock::round ( ( w - 200.0f ) * 0.5f ) && middle.y == stock::round ( ( h - 100.0f ) * 0.5f ) && middle.width == 200.0f;
+		edges = edges && bar.x == 0.0f && bar.y == 0.0f && bar.width == w && bar.height == 48.0f && back.x == 0.0f && back.y == 0.0f && back.width == w && back.height == h;
+
+		for ( const gui::node& one : ui.nodes )
+			whole = whole && one.x == stock::round ( one.x ) && one.y == stock::round ( one.y ) && one.width == stock::round ( one.width ) && one.height == stock::round ( one.height );
+
+	}
+
+	report.expect ( corners, "a box anchored to the bottom right keeps its offset there at five sizes, landscape and portrait" );
+	report.expect ( centered, "a centered box stays centered" );
+	report.expect ( edges, "a stretched bar spans the top edge and a stretched panel fills the screen" );
+	report.expect ( whole, "and everything lands on whole pixels" );
+
+}
+
+void tests::interface_layout_scales_from_a_reference_size ( check& report ) {
+
+	interface_bench bench;
+	int32_t at [ 6 ] = { };
+
+	if ( !report.expect ( interface_bench_start ( bench ), "the pixel font opens" ) )
+		return;
+
+	bench.on.fit.reference_width = 1920.0f;
+	bench.on.fit.reference_height = 1080.0f;
+	bench.on.fit.match = 0.5f;
+	bench.on.fit.safe = 0.05f;
+	interface_layout_frame ( bench, 1920.0f, 1080.0f );
+
+	if ( !report.expect ( interface_layout_found ( bench.on, at ), "the screen lays out" ) )
+		return;
+
+	const gui::context& ui = bench.on.ui;
+	const float* safe = bench.on.safe_box;
+
+	report.expect ( stock::abs ( bench.on.scale - 1.0f ) < 0.0001f && safe [ 0 ] == 96.0f && safe [ 1 ] == 54.0f && safe [ 2 ] == 1728.0f && safe [ 3 ] == 972.0f, "at the reference size nothing scales, and a 5% safe margin leaves 1728 by 972" );
+	report.expect ( ui.nodes [ at [ 0 ] ].x == 1708.0f && ui.nodes [ at [ 0 ] ].y == 970.0f, "anchors hold to the safe area" );
+	report.expect ( ui.nodes [ at [ 2 ] ].x == 96.0f && ui.nodes [ at [ 2 ] ].width == 1728.0f, "a stretched bar spans the safe width" );
+	report.expect ( ui.nodes [ at [ 3 ] ].x == 0.0f && ui.nodes [ at [ 3 ] ].y == 0.0f && ui.nodes [ at [ 3 ] ].width == 1920.0f && ui.nodes [ at [ 3 ] ].height == 1080.0f, "and a bleeding panel reaches the screen's edges" );
+
+	interface_layout_frame ( bench, 3840.0f, 2160.0f );
+	interface_layout_found ( bench.on, at );
+	report.expect ( stock::abs ( bench.on.scale - 2.0f ) < 0.0001f && bench.on.ui.nodes [ at [ 0 ] ].width == 200.0f && bench.on.ui.nodes [ at [ 0 ] ].height == 80.0f && bench.on.ui.nodes [ at [ 0 ] ].x == 3416.0f && bench.on.ui.nodes [ at [ 0 ] ].y == 1940.0f, "at twice the size, sizes and offsets double" );
+
+	interface_layout_frame ( bench, 1280.0f, 720.0f );
+	interface_layout_found ( bench.on, at );
+	report.expect ( bench.on.ui.nodes [ at [ 0 ] ].width == 67.0f && bench.on.ui.nodes [ at [ 0 ] ].height == 27.0f && bench.on.ui.nodes [ at [ 0 ] ].x == 1138.0f && bench.on.ui.nodes [ at [ 0 ] ].y == 646.0f && bench.on.scaled.control_height == 21.0f, "at two thirds, sizes round to whole pixels" );
+
+	interface_layout_frame ( bench, 1080.0f, 1920.0f );
+	report.close ( bench.on.scale, 1.0, 0.0001, "a portrait screen matched halfway keeps the reference scale" );
+
+	bench.on.fit.match = 0.0f;
+	interface_layout_frame ( bench, 1080.0f, 1920.0f );
+	report.expect ( bench.on.scale == 0.5625f && bench.on.scaled.control_height == 18.0f, "matched to the width it shrinks" );
+
+	bench.on.fit.match = 1.0f;
+	interface_layout_frame ( bench, 1080.0f, 1920.0f );
+	report.expect ( bench.on.scaled.control_height == 57.0f, "matched to the height it grows" );
+
+	bench.on.fit.match = 0.5f;
+	bench.on.fit.safe = 0.0f;
+	bench.on.fit.insets [ 1 ] = 44.0f;
+	bench.on.fit.insets [ 3 ] = 34.0f;
+	interface_layout_frame ( bench, 1080.0f, 1920.0f );
+	report.expect ( safe [ 0 ] == 0.0f && safe [ 1 ] == 44.0f && safe [ 2 ] == 1080.0f && safe [ 3 ] == 1842.0f, "a phone's cutouts narrow the safe area on their own sides" );
+
+}
+
+void tests::interface_layout_grids_split_the_width ( check& report ) {
+
+	interface_bench bench;
+	int32_t at [ 6 ] = { };
+
+	if ( !report.expect ( interface_bench_start ( bench ), "the pixel font opens" ) )
+		return;
+
+	interface_layout_frame ( bench, 1280.0f, 720.0f );
+	interface_layout_frame ( bench, 1280.0f, 720.0f );
+
+	if ( !report.expect ( interface_layout_found ( bench.on, at ), "the screen lays out" ) )
+		return;
+
+	const gui::context& ui = bench.on.ui;
+	const gui::node& grid = ui.nodes [ at [ 5 ] ];
+	int32_t first = interface_child ( bench.on, at [ 5 ], 0 );
+	int32_t sixth = interface_child ( bench.on, at [ 5 ], 5 );
+	int32_t last = interface_child ( bench.on, at [ 5 ], 9 );
+
+	if ( !report.expect ( first != NODES_NONE && sixth != NODES_NONE && last != NODES_NONE, "ten cells" ) )
+		return;
+
+	report.expect ( grid.width == 400.0f && ui.nodes [ first ].width == 94.0f && ui.nodes [ first ].height == 94.0f, "four columns share 400 pixels after three gaps, in square cells" );
+	report.expect ( ui.nodes [ sixth ].x == grid.x + 102.0f && ui.nodes [ sixth ].y == grid.y + 102.0f && ui.nodes [ last ].y == grid.y + 204.0f, "cells wrap row by row" );
+	report.expect ( grid.height == 298.0f, "and the grid is as tall as its three rows" );
+
+}
+
 void tests::interface_tests ( suite& into ) {
 
 	into.add ( "interface_stage_builds_every_widget", interface_stage_builds_every_widget );
@@ -595,5 +791,8 @@ void tests::interface_tests ( suite& into ) {
 	into.add ( "interface_menu_draws_the_same_on_vulkan", interface_menu_draws_the_same_on_vulkan );
 	into.add ( "interface_module_builds_a_menu", interface_module_builds_a_menu );
 	into.add ( "interface_generator_keeps_it_to_frames", interface_generator_keeps_it_to_frames );
+	into.add ( "interface_layout_anchors_at_every_size", interface_layout_anchors_at_every_size );
+	into.add ( "interface_layout_scales_from_a_reference_size", interface_layout_scales_from_a_reference_size );
+	into.add ( "interface_layout_grids_split_the_width", interface_layout_grids_split_the_width );
 
 }

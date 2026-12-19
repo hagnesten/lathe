@@ -8,15 +8,87 @@
 #include "gui/widgets/icon/icon.h"
 #include "gui/widgets/progress/progress.h"
 #include "gui/paint/paint.h"
+#include "gui/layout/layout.h"
 #include "stock/math/scalar/scalar.h"
+#include "stock/math/exponential/exponential.h"
+
+float gui::stage_scale ( const stage_fit& fit, float width, float height ) {
+
+	if ( fit.reference_width <= 0.0f || fit.reference_height <= 0.0f || width <= 0.0f || height <= 0.0f )
+		return 1.0f;
+
+	float across = width / fit.reference_width;
+	float down = height / fit.reference_height;
+	float match = stock::clamp ( fit.match, 0.0f, 1.0f );
+
+	if ( match <= 0.0f )
+		return across;
+
+	if ( match >= 1.0f )
+		return down;
+
+	float scale = stock::pow ( across, 1.0f - match ) * stock::pow ( down, match );
+
+	return scale > 0.0f ? scale : 1.0f;
+
+}
+
+gui::theme gui::stage_scaled ( const theme& look, float scale ) {
+
+	theme made = look;
+
+	made.radius = layout_snap ( look.radius * scale );
+	made.space_small = layout_snap ( look.space_small * scale );
+	made.space = layout_snap ( look.space * scale );
+	made.space_large = layout_snap ( look.space_large * scale );
+	made.text = stock::max ( 1.0f, layout_snap ( look.text * scale ) );
+	made.control_height = stock::max ( 1.0f, layout_snap ( look.control_height * scale ) );
+
+	return made;
+
+}
+
+void gui::stage_safe ( const stage_fit& fit, float width, float height, float* out ) {
+
+	float margin = stock::clamp ( fit.safe, 0.0f, 0.5f );
+	float left = layout_snap ( width * margin + stock::max ( 0.0f, fit.insets [ 0 ] ) );
+	float top = layout_snap ( height * margin + stock::max ( 0.0f, fit.insets [ 1 ] ) );
+	float right = layout_snap ( width * margin + stock::max ( 0.0f, fit.insets [ 2 ] ) );
+	float bottom = layout_snap ( height * margin + stock::max ( 0.0f, fit.insets [ 3 ] ) );
+
+	out [ 0 ] = left;
+	out [ 1 ] = top;
+	out [ 2 ] = stock::max ( 0.0f, width - left - right );
+	out [ 3 ] = stock::max ( 0.0f, height - top - bottom );
+
+}
+
+float gui::stage_length ( const stage& on, float value ) {
+
+	return layout_snap ( value * on.scale );
+
+}
 
 void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height ) {
 
+	on.scale = stage_scale ( on.fit, width, height );
+	on.scaled = stage_scaled ( on.look, on.scale );
+	stage_safe ( on.fit, width, height, on.safe_box );
 	on.ui.keys = on.keys;
 	on.keys = keyboard_state ( );
-	nodes_begin ( on.ui, on.look, font, width, height, on.pointer );
+	nodes_begin ( on.ui, on.scaled, font, width, height, on.pointer );
 	on.ui.face = face;
 	on.ui.nodes [ 0 ].fill = tone::NONE;
+	on.safe_at = nodes_add ( on.ui, node_kind::BOX, "safe", 0 );
+
+	node& safe = on.ui.nodes [ on.safe_at ];
+
+	safe.placed = true;
+	safe.place_x = on.safe_box [ 0 ];
+	safe.place_y = on.safe_box [ 1 ];
+	safe.want_width = on.safe_box [ 2 ];
+	safe.want_height = on.safe_box [ 3 ];
+	nodes_push ( on.ui, on.safe_at );
 	on.pointer.wheel = 0.0f;
 	on.pointer.twice = false;
 	on.pointer.middle = false;
@@ -61,7 +133,7 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	if ( item.kind == lathe::ui_kind::END ) {
 
-		if ( ui.open.count ( ) <= 1 )
+		if ( ui.open.count ( ) <= STAGE_OPEN_LEAST )
 			return false;
 
 		on.last = ui.open.back ( );
@@ -85,7 +157,10 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 	} else if ( item.kind == lathe::ui_kind::GRID ) {
 
-		at = grid ( ui, key, stock::max ( item.width, 1.0f ), stock::max ( item.height, 1.0f ), look.space, item.index );
+		int32_t columns = static_cast < int32_t > ( item.value );
+
+		at = grid ( ui, key, columns > 0 ? 0.0f : stock::max ( stage_length ( on, item.width ), 1.0f ), columns > 0 ? stage_length ( on, item.height ) : stock::max ( stage_length ( on, item.height ), 1.0f ), look.space, item.index );
+		ui.nodes [ at ].columns = stock::max ( columns, 0 );
 
 	} else if ( item.kind == lathe::ui_kind::SCROLLER ) {
 
@@ -119,6 +194,7 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 		out.changed = slider ( ui, key, static_cast < double > ( item.value ), static_cast < double > ( item.least ), static_cast < double > ( item.most ), picked, item.index );
 		out.value = static_cast < float > ( picked );
 		at = ui.nodes.count ( ) - 1;
+		ui.nodes [ at ].want_width = stage_length ( on, SLIDER_WIDTH );
 
 	} else if ( item.kind == lathe::ui_kind::FIELD ) {
 
@@ -128,12 +204,13 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 		at = picture ( ui, key, words, 0.0f, tone::TEXT_DIM, item.index );
 		ui.nodes [ at ].rooted = true;
-		ui.nodes [ at ].want_width = item.width > 0.0f ? item.width : look.control_height;
-		ui.nodes [ at ].want_height = item.height > 0.0f ? item.height : look.control_height;
+		ui.nodes [ at ].want_width = item.width > 0.0f ? stage_length ( on, item.width ) : look.control_height;
+		ui.nodes [ at ].want_height = item.height > 0.0f ? stage_length ( on, item.height ) : look.control_height;
 
 	} else if ( item.kind == lathe::ui_kind::PROGRESS ) {
 
 		at = progress ( ui, key, item.value, item.index );
+		ui.nodes [ at ].want_width = stage_length ( on, PROGRESS_WIDTH );
 
 	} else {
 
@@ -209,11 +286,32 @@ void gui::stage_set ( stage& on, lathe::ui_property what, const float* values, i
 	node& one = on.ui.nodes [ on.last ];
 	float first = values [ 0 ];
 	float second = count > 1 ? values [ 1 ] : 0.0f;
+	float third = count > 2 ? values [ 2 ] : 0.0f;
+	float fourth = count > 3 ? values [ 3 ] : 0.0f;
 
 	if ( what == lathe::ui_property::SIZE ) {
 
-		one.want_width = stock::max ( 0.0f, first );
-		one.want_height = stock::max ( 0.0f, second );
+		one.want_width = stage_length ( on, stock::max ( 0.0f, first ) );
+		one.want_height = stage_length ( on, stock::max ( 0.0f, second ) );
+
+	} else if ( what == lathe::ui_property::ANCHOR ) {
+
+		one.anchored = true;
+		one.anchor_x = stock::clamp ( first, 0.0f, 1.0f );
+		one.anchor_y = stock::clamp ( second, 0.0f, 1.0f );
+		one.anchor_dx = stage_length ( on, third );
+		one.anchor_dy = stage_length ( on, fourth );
+
+	} else if ( what == lathe::ui_property::STRETCH ) {
+
+		one.anchored = true;
+		one.stretch_x = first != 0.0f;
+		one.stretch_y = second != 0.0f;
+
+	} else if ( what == lathe::ui_property::BLEED ) {
+
+		one.anchored = true;
+		one.bleed = first != 0.0f;
 
 	} else if ( what == lathe::ui_property::GROW ) {
 
@@ -228,11 +326,11 @@ void gui::stage_set ( stage& on, lathe::ui_property what, const float* values, i
 
 	} else if ( what == lathe::ui_property::GAP ) {
 
-		one.gap = stock::max ( 0.0f, first );
+		one.gap = stage_length ( on, stock::max ( 0.0f, first ) );
 
 	} else if ( what == lathe::ui_property::PADDING ) {
 
-		one.padding = stock::max ( 0.0f, first );
+		one.padding = stage_length ( on, stock::max ( 0.0f, first ) );
 
 	}
 
