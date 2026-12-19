@@ -321,15 +321,6 @@ SOURCES = \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
 	src/sound/effects/limiter/limiter.cpp \
-	src/sound/formats/ogg/ogg.cpp \
-	src/sound/formats/reading/reading.cpp \
-	src/sound/formats/vorbis/bits/bits.cpp \
-	src/sound/formats/vorbis/books/books.cpp \
-	src/sound/formats/vorbis/decoding/decoding.cpp \
-	src/sound/formats/vorbis/floors/floors.cpp \
-	src/sound/formats/vorbis/residues/residues.cpp \
-	src/sound/formats/vorbis/setup/setup.cpp \
-	src/sound/formats/vorbis/transform/transform.cpp \
 	src/sound/formats/wav/wav.cpp \
 	src/sound/mixing/command_queue/command_queue.cpp \
 	src/sound/mixing/levels/levels.cpp \
@@ -857,15 +848,6 @@ HEADERS = \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
 	src/sound/effects/limiter/limiter.h \
-	src/sound/formats/ogg/ogg.h \
-	src/sound/formats/reading/reading.h \
-	src/sound/formats/vorbis/bits/bits.h \
-	src/sound/formats/vorbis/books/books.h \
-	src/sound/formats/vorbis/decoding/decoding.h \
-	src/sound/formats/vorbis/floors/floors.h \
-	src/sound/formats/vorbis/residues/residues.h \
-	src/sound/formats/vorbis/setup/setup.h \
-	src/sound/formats/vorbis/transform/transform.h \
 	src/sound/formats/wav/wav.h \
 	src/sound/mixing/command_queue/command_queue.h \
 	src/sound/mixing/levels/levels.h \
