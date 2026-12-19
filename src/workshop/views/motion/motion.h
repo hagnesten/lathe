@@ -13,6 +13,7 @@
 #define MOTION_KEY 7.0f
 #define MOTION_LABEL_GAP 56.0f
 #define MOTION_STEP_MOST 0.1
+#define MOTION_END_ROOM 40.0f
 
 namespace workshop {
 

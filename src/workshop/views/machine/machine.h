@@ -11,6 +11,9 @@
 #define MACHINE_MARGIN 24.0f
 #define MACHINE_GAP 48.0f
 #define MACHINE_SIDE 240.0f
+#define MACHINE_SIDE_LEAST 210.0f
+#define MACHINE_SIDE_SHARE 0.4f
+#define MACHINE_HINT_ROOM 900.0f
 #define MACHINE_HEAD 9.0f
 #define MACHINE_PICK 6.0f
 #define MACHINE_TWIN 5.0f
@@ -34,7 +37,7 @@ namespace workshop {
 
 	void views_machine_bar ( shell& made, const animation::machine* shown, stock::text& wanted );
 
-	void views_machine_side ( shell& made, const animation::machine& shown, stock::text& wanted );
+	void views_machine_side ( shell& made, const animation::machine& shown, float width, stock::text& wanted );
 
 	void views_machine_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height );
 

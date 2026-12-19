@@ -31,6 +31,8 @@ void workshop::views_machine ( shell& made ) {
 	views_machine_bar ( made, shown, wanted );
 
 	int32_t body = gui::row ( ui, "machine body", made.look.space_small );
+	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ body ].id );
+	float side = room ? stock::clamp ( stock::round ( room->width * MACHINE_SIDE_SHARE ), MACHINE_SIDE_LEAST, MACHINE_SIDE ) : MACHINE_SIDE;
 
 	gui::grow ( ui, body, 1.0f );
 
@@ -40,7 +42,7 @@ void workshop::views_machine ( shell& made ) {
 	gui::grow ( ui, at, 1.0f );
 
 	if ( shown )
-		views_machine_side ( made, *shown, wanted );
+		views_machine_side ( made, *shown, side, wanted );
 
 	gui::end ( ui );
 	gui::end ( ui );
@@ -220,13 +222,18 @@ void workshop::views_machine_bar ( shell& made, const animation::machine* shown,
 
 	}
 
+	const gui::node* room = gui::nodes_before ( ui, ui.nodes [ bar ].id );
+
 	gui::space ( ui, "machine gap", 1.0f );
-	gui::label ( ui, "Drag a state to move it, Shift+drag to connect it", gui::tone::TEXT_DIM );
+
+	if ( room && room->width >= MACHINE_HINT_ROOM )
+		gui::label ( ui, "Drag a state to move it, Shift+drag to connect it", gui::tone::TEXT_DIM );
+
 	gui::end ( ui );
 
 }
 
-void workshop::views_machine_side ( shell& made, const animation::machine& shown, stock::text& wanted ) {
+void workshop::views_machine_side ( shell& made, const animation::machine& shown, float width, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	machine_sheet& sheet = made.machine;
@@ -235,7 +242,8 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 	int32_t side = gui::scroller ( ui, "machine side", made.look.space_small, made.look.space_small );
 	stock::text typed;
 
-	gui::size ( ui, side, MACHINE_SIDE, 0.0f );
+	gui::size ( ui, side, width, 0.0f );
+	gui::grow ( ui, side, 0.0f );
 	gui::label ( ui, "Parameters" );
 
 	if ( shown.parameters.empty ( ) )
@@ -249,7 +257,7 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		stock::writer value;
 
 		gui::align ( ui, line, gui::node_align::CENTER );
-		gui::size ( ui, gui::label ( ui, one.name.get ( ), gui::tone::TEXT, p ), MACHINE_SIDE * 0.4f, 0.0f );
+		gui::size ( ui, gui::label ( ui, one.name.get ( ), gui::tone::TEXT, p ), stock::round ( width * 0.35f ), 0.0f );
 		value.real ( one.value );
 
 		if ( trigger )
@@ -533,8 +541,12 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 			if ( state.points.count ( ) > 1 )
 				clips.add ( " and " ).number ( state.points.count ( ) - 1 ).add ( " more" );
 
-			views_scene_words ( made, paint, state.name.get ( ), left + made.look.space, line, text );
-			views_scene_words ( made, paint, clips.get ( ), left + made.look.space, line + made.look.text, dim );
+			bool plain = state.points.count ( ) == 1 && state.points [ 0 ].clip == state.name;
+
+			views_scene_words ( made, paint, state.name.get ( ), left + made.look.space, plain ? stock::round ( top + ( MACHINE_BOX_HEIGHT - made.look.text ) * 0.5f ) - 2.0f : line, text );
+
+			if ( !plain )
+				views_scene_words ( made, paint, clips.get ( ), left + made.look.space, line + made.look.text, dim );
 
 		}
 

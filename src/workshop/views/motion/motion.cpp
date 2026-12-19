@@ -179,7 +179,7 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 	box.width = width;
 	box.height = height;
 	box.time_left = x + stock::min ( MOTION_NAMES, width * 0.3f ) + made.look.space;
-	box.time_right = stock::max ( box.time_left + 1.0f, x + width - made.look.space_large );
+	box.time_right = stock::max ( box.time_left + 1.0f, x + width - MOTION_END_ROOM );
 	box.rows_top = y + MOTION_RULER;
 	box.rows_bottom = y + height;
 	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f );
@@ -356,12 +356,14 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 	graphics::canvas_rectangle ( paint, x, y, width, MOTION_RULER, gui::style_color ( made.look, gui::tone::RAISED ) );
 	graphics::canvas_rectangle ( paint, x, y + MOTION_RULER - 1.0f, width, 1.0f, line );
 
+	int32_t decimals = label >= 1.0f ? 0 : stock::abs ( label * 10.0f - stock::round ( label * 10.0f ) ) < 0.001f ? 1 : 2;
+
 	for ( int32_t i = 0; static_cast < float > ( i ) * label <= length + 0.0001f; i++ ) {
 
 		float at = stock::round ( views_motion_x ( box, static_cast < float > ( i ) * label ) );
 		stock::writer words;
 
-		words.real ( static_cast < float > ( i ) * label );
+		words.fixed ( static_cast < double > ( i ) * static_cast < double > ( label ), decimals );
 		graphics::canvas_rectangle ( paint, at, y + MOTION_RULER - 8.0f, 1.0f, 7.0f, dim );
 		graphics::canvas_rectangle ( paint, at, box.rows_top, 1.0f, box.rows_bottom - box.rows_top, line );
 		views_scene_words ( made, paint, words.get ( ), at + 3.0f, y + 3.0f, dim );

@@ -125,6 +125,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		workshop::shell_start ( *made, state.at.doc, state.registry, state.at, text, !option_given ( arguments, "--light" ) );
 		editing_theme ( *made, arguments, shot != nullptr );
 
+		if ( state.at.game && !state.at.game->file.empty ( ) )
+			animation::shelf_root ( workshop::browsing_root ( *state.at.game ) );
+
 		stock::text actions = option_value ( arguments, "--actions" ) ? stock::text ( option_value ( arguments, "--actions" ) ) : state.at.game ? workshop::project_path ( state.opened, state.opened.actions ) : stock::text ( );
 
 		if ( !editing_controls ( *made, actions.empty ( ) ? nullptr : actions.get ( ), out ) ) {
