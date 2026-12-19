@@ -2,132 +2,115 @@
 
 A game engine and editor written from scratch in C++. 2D and 3D share one scene, game code is native C++ that reloads while the game runs, and every editor action is also an MCP tool.
 
-No runtime library, no standard headers and no third-party code: memory, containers, text, math, the renderer, physics, sound, networking and the tools are all written here.
+There is no C runtime, no standard header and no third-party code: memory, containers, text, math, the renderer, the shader compiler, physics, sound, networking and the tools are written here, against Win32 on Windows and raw system calls on Linux.
 
-![Shapes, gradients and sprites drawn by Lathe's canvas, captured with lathe --capture](docs/media/canvas.png)
+![The editor playing a 3D scene: a heavy ball breaks a brick wall while cylinders and cones fall, the ball's components updating in the inspector](docs/media/clip-wall.png)
 
-## State
+Early. Windows has the whole engine and editor. Linux builds, passes the same self-tests, runs the editor in X11 windows drawn with Vulkan, plays sound and ships games.
 
-Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests, runs the editor in X11 windows drawn with Vulkan, and plays sound.
+## What is in it
 
-| Part | State |
-| --- | --- |
-| Stock, Lathe's own standard library (memory, lists, text, UTF-8, writer, checksums, hashes, math, compression) | Working, tested |
-| OS layer for Windows (console, clock, files, process, threads, windows, keyboard, mouse, gamepads, sound device) | Working, tested |
-| OS layer for Linux by raw system calls (start, console, clock, memory, threads, locks, files, folders, mapping, watching, reads, spawning processes) | Working, tested |
-| Windows on Linux through the X11 wire protocol: open, move, resize, title, full screen, keyboard, mouse, focus, close, cursors, pictures put into the window | Working, tested |
-| Vulkan on Linux: the system loader starts Lathe with libvulkan.so.1 loaded, and Lathe reads the loader's list of libraries to find it; Lathe itself still calls no C library function | Working, tested |
-| Game code on Linux: clang and ld.lld found on PATH, modules built as ELF shared objects and mapped by Lathe's own loader, live reload, and `lathe ship` making a Linux folder | Working, tested |
-| Vulkan frames in X11 windows: each frame is copied out of the GPU and put into the window, because a Vulkan surface for X11 needs libxcb | Working, tested |
-| Sound on Linux through the PulseAudio protocol with ALSA behind it, and gamepads through evdev | Working, tested |
-| Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
-| Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
-| Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |
-| GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
-| Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
-| Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
-| The world: entities in chunks, queries, the schedule on jobs, snapshots, replays | Working, tested |
-| Scenes with stable ids, several loaded at once; patterns with overrides, nesting and variants | Working, tested |
-| Reflection: reading game code, checking it, writing its registration | Working, tested |
-| Game code built by clang and lld into modules that load and run in the world | Working, tested |
-| Swapping game code at a tick boundary with state kept, converted, and rolled back on a bad tick | Working, tested |
-| The editor: the journal behind undo and redo, the action registry, `lathe do`, `lathe tools` and the MCP server | Working, tested |
-| The interface system: nodes kept by id, rows and columns, themes, labels and buttons | Working, tested |
-| The editor window: hierarchy, inspector with editing, action bar, status bar, play in the editor | Working, tested |
-| Shipping a game for Windows as a folder that runs on its own, from `lathe ship` or the editor's Ship view | Working, tested |
-| Rewinding the game in the editor on a timeline | Working, tested |
-| Recording a game played in the editor or over MCP, and checking the replay against changed code | Working, tested |
-| A 2D scene view: picking, moving by dragging, pan and zoom | Working, tested |
-| Shapes and a 2D camera in scenes, drawn by the engine in the editor and in shipped games | Working, tested |
-| The start page: grouped, searchable, pinnable recent projects, File > Open project, new projects from a 2D starter, a save prompt before closing | Working, tested |
-| Docked tab views in the editor, dragged to rearrange, with saved workspaces | Working, tested |
-| Error List and build Output, red and yellow squiggles that survive cached builds, Find All References, Git Changes (stage, commit, fetch, pull, push) | Working, tested |
-| The editor's menu bar, made from the actions | Working, tested |
-| The finder on Ctrl+K over actions, entities and files | Working, tested |
-| The Content view: the game's folder as tiles in the editor | Working, tested |
-| Importing files dragged from Explorer or picked in the file dialog; asset files with permanent ids kept right by a scan | Working, tested |
-| Pictures and models changed on disk reload in the editor and in a game playing in it | Working, tested |
-| Shortcuts recorded by pressing keys, kept for the next start | Working, tested |
-| Interface zoom from 50 to 200 percent with Ctrl and the wheel or Ctrl and = and - | Working, tested |
-| The editor's own title bar and window icon; dark and light themes following Windows; hover colors that ease in and out | Working, tested |
-| 3D scenes in games: cube, sphere, plane, cylinder and cone, a 3D camera and a sun | Working, tested |
-| Models from glTF, GLB, OBJ and FBX files with their materials and textures | Working, tested |
-| 2D tool files: Aseprite sprites as sheets and clips, Photoshop documents as pictures or layered characters, Tiled and LDtk maps as tile maps and objects | Working, tested |
-| A 3D scene view: fly, look, orbit, pan and dolly, a ground grid, picking, move, turn and size handles, supersampled edges | Working, tested |
-| Physics: rigid bodies and colliders in 3D and 2D on one deterministic solver, collision events, sleeping, joints and queries | Working, tested |
-| Navigation: meshes baked in tiles from the scene's static solids, paths over them with areas and links, agents that walk them, grid paths and flow fields | Working, tested |
-| 2D bones and sprites skinned to them with up to four weights a point, drawn the same on every system; bone chains rigged from layered art; a weight brush; two-bone and CCD reaching; clips with linear, step and bezier keys, picture swaps and events, played and faded by an animator on the tick; an Animation view with a dopesheet, a curve view, scrubbing, preview and recording keys from the scene view | Working, tested |
-| Game code in Visual Studio: a solution with each build, F5 debugs the game in the editor, problems open at their line | Working, tested |
-| A profiler: markers on every thread for each system, pass, file load and editor step, graphics card pass times on Vulkan and the reference renderer, memory by tag, a ring of recent frames saved and opened as captures, a Profiler view with a frame chart, timeline and marker table, and stats over the Game and Scene views | Working, tested |
+**Runtime**
+- A world of entities stored in 16 KB chunks, queried by systems that the scheduler spreads over a work-stealing job pool.
+- A fixed 60 Hz tick that gives the same bits on Windows and Linux, in Debug and Release, so snapshots, replays and rewind are exact.
+- Scenes with stable ids, several open at once, and patterns with overrides, nesting and variants.
+- Input actions with bindings, chords, holds, taps, dead zones, contexts and rebinding; keyboard, mouse and gamepads.
+- A sound mixer on WASAPI and on the PulseAudio protocol.
+
+**Drawing**
+- Vulkan, with a reference renderer on the processor that draws the same pictures for tests.
+- A frame graph and Lathe's own shader language, compiled to SPIR-V.
+- Physically based solids, models from glTF, GLB, OBJ and FBX, cascaded sun shadows, shadows from point and spot lights, filmic tone mapping, bloom and vignette, and particles with color gradients.
+- A 2D canvas: shapes, gradients, text, sprites, flipbooks, tile maps, and 2D lights that cast shadows.
+
+**Simulation**
+- One deterministic solver for 2D and 3D rigid bodies, colliders, joints, collision events, sleeping and queries.
+- Navigation meshes baked in tiles, paths over them with areas and links, agents that walk them, grid paths and flow fields.
+- 2D bones with skinned sprites, rigs made from layered Photoshop art, two-bone and CCD reaching, and clips played by an animator.
+
+**Game code**
+- C++ written against `sdk/lathe/lathe.h`, built by clang and lld into modules that Lathe loads with its own loader. Lathe's own C++ compiler is under way ([compiler.md](docs/manual/compiler.md)).
+- Saving a file rebuilds the module in the background and swaps it in at a tick boundary with the world kept; a tick that goes wrong rolls back.
+- A Visual Studio solution with each build; F5 debugs the game inside the editor.
+
+**Editor**
+- Docked tab views and saved workspaces, 2D and 3D scene views with handles, a game view, and a timeline that rewinds play.
+- An inspector that edits many entities at once, a Table view, an HDR color picker and a gradient editor.
+- A content browser with labels and saved searches, files dragged into the scene, and importers for Aseprite, Photoshop, Tiled and LDtk.
+- A code editor with an Error List, Find All References and Git Changes; a profiler; and clips of the editor recorded as animated PNG.
+- Every button, menu entry and shortcut runs an action from one registry, which `lathe do` and the MCP server run too, and every change is an undo step.
+
+**Shipping**
+- `lathe ship` writes a folder that runs the game on its own, on Windows or Linux.
+
+## Clips
+
+Each clip is the editor playing a scene, recorded with `lathe --editor ... --record` ([editor.md](docs/manual/editor.md#recording-a-clip)).
+
+2D physics and lights: balls fall through pegs, lit by three lamps whose shadows fan out from the pegs and walls.
+
+![2D balls falling through pegs into bins at night, lit by warm, teal and pink lamps that cast shadows](docs/media/clip-plinko.png)
+
+Particles: flames, sparks and smoke from three emitters, the flames colored by a gradient over their life, with a point light and bloom.
+
+![A campfire at night: flames, sparks and smoke rising from logs inside a ring of stones, lighting a tent and a crate](docs/media/clip-campfire.png)
+
+Navigation: six agents cross a courtyard on the baked navigation mesh, one of them heading for a platform up a ramp; the scene view shows the mesh and their paths.
+
+![The 3D scene view during play: a courtyard of walls with a tinted navigation mesh, six colored agents walking their yellow paths](docs/media/clip-courtyard.png)
+
+## The editor
+
+<p>
+<img src="docs/media/errors.png" width="49%" alt="The code editor with a warning underlined, the Error List below and Git Changes at the side">
+<img src="docs/media/table.png" width="49%" alt="Three entities selected and edited together in the inspector, with the Table view below">
+</p>
+<p>
+<img src="docs/media/gradient.png" width="49%" alt="A particle gradient being edited in the inspector, one key picked with its color picker open">
+<img src="docs/media/profiler.png" width="49%" alt="The Profiler view: a frame chart, a timeline of thread, graphics card, loading, memory and network lanes, and a marker table">
+</p>
 
 ## Build
 
-Visual Studio 2022 with the ClangCL toolset.
+Windows, with Visual Studio 2022 and the ClangCL toolset:
 
 ```
-msbuild lathe.vcxproj /p:Configuration=Debug /p:Platform=x64
 msbuild lathe.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
-The result is `build\debug\windows\lathe.exe` or `build\release\windows\lathe.exe`, a windowed program that opens the editor with no console beside it, and `lathe.com` next to it, the same program for terminals; typing `lathe` in a terminal runs `lathe.com`. Release builds have no debug information.
+This makes `build\release\windows\lathe.exe`, the editor, and `lathe.com` beside it for terminals. Release builds carry no debug information.
 
-On Linux for x86-64, with clang, ld.lld and make:
+Linux on x86-64, with clang, ld.lld and make:
 
 ```
-make CONFIG=debug -j16
 make CONFIG=release -j16
 ```
 
-The result is `build/debug/linux/lathe` or `build/release/linux/lathe`. It talks to the kernel directly and calls no C library function; the system loader starts it only so that Vulkan can be loaded, and Lathe reads the loader's list of libraries itself. Vulkan calls are made from the main thread, whose thread block the loader set up. `make static CONFIG=release` makes `build/release/linux/static/lathe`, a static program without Vulkan for headless runs. `make headers CONFIG=debug` checks that every header compiles on its own, and `SYMBOLS=1` keeps debug information.
+This makes `build/release/linux/lathe`. It calls no C library function; the system loader starts it only so that Vulkan can be loaded. `make static CONFIG=release` makes a static program without Vulkan for headless runs. [build.md](docs/manual/build.md) has the details and the tools game code needs.
 
 ## Run
 
-```
-lathe --self-test
-lathe --self-test --only list
-lathe --measure jobs
-lathe --triangle
-lathe --capture shot.png
-lathe new games Kite
-lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
-lathe reflect game game.h game.cpp --out game.generated.cpp
-lathe build game game.h game.cpp
-lathe do level.scene entity_create
-lathe tools
-lathe --mcp --scene level.scene
-lathe --editor
-lathe --editor --project games/Kite/project/Kite.project
-lathe ship --project games/Kite/project/Kite.project
-lathe --run build/ship/Kite/Kite.game --check 60
-lathe doctor
-lathe --version
-```
-
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `new` makes a project from the 2D starter in a folder. `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, `tools` lists every action as an MCP tool, and `--mcp` serves them to an MCP client such as Claude Code. `ship` makes a folder that runs a game on its own, and `--run` plays a shipped game. `doctor` checks the tools that build game code.
-
-## Editor
-
-![The editor playing a new project made from the 2D starter, beside the hierarchy, inspector and content](docs/media/editor.png)
-
-`lathe --editor` opens on the start page, which lists the projects opened before by when they were opened, opens one from disk and makes a new project from a 2D starter that plays and ships as it is; File > Open project and the recent projects switch projects in the same window. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project games/Kite/project/Kite.project` opens a project: its scene, game code and action file, with a Ship button. Play runs a copy of the scene with the module's systems; click the game view and the game plays with the keyboard or a gamepad, Esc gives the keys back. Each view is a tab that can be dragged into another group or beside it, and arrangements are kept as workspaces. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/editor.md](docs/manual/editor.md).
-
-## Shipping
-
-`lathe ship --project games/Kite/project/Kite.project`, or the Ship button in the editor, builds the game code optimized and writes a folder holding `Kite.exe`, the module, the scene, the action file, the files the scene names and `Kite.game`. That folder runs on its own: `Kite.exe` plays the game in a window through the same play code as the editor, and `Kite.exe --check 60` runs it without a window and prints its world hash. Details are in [docs/manual/ship.md](docs/manual/ship.md).
+- `lathe --editor` opens the editor on the start page.
+- `lathe new games Kite` makes a project from the 2D starter; `lathe --editor --project games/Kite/project/Kite.project` opens it.
+- `lathe ship --project games/Kite/project/Kite.project` writes a folder that plays the game on its own; `lathe --run build/ship/Kite/Kite.game --check 60` plays it without a window and prints its world hash.
+- `lathe --mcp --project games/Kite/project/Kite.project` serves every editor action as an MCP tool; `lathe tools` lists them and `lathe do level.scene entity_create` runs one on a scene file.
+- `lathe --self-test` runs every test, `--only text` the ones whose names hold that text; each test is also checked for memory it left behind.
+- `lathe doctor` checks the tools that build game code.
 
 ## Docs
 
-- [docs/manual/editor.md](docs/manual/editor.md): the editor, its views, actions, undo, shortcuts, and testing the window with a feed.
-- [docs/manual/scripting.md](docs/manual/scripting.md): writing game code against `sdk/lathe/lathe.h`: components, resources, systems and drawing.
-- [docs/manual/live.md](docs/manual/live.md): changing game code while the game runs.
-- [docs/manual/build.md](docs/manual/build.md): building game code, Visual Studio, and the tools it needs.
-- [docs/manual/compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
-- [docs/manual/mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
-- [docs/manual/input.md](docs/manual/input.md): input actions, bindings and the action file.
-- [docs/manual/play.md](docs/manual/play.md): what the engine draws: shapes, solids, cameras and lights.
-- [docs/manual/importing.md](docs/manual/importing.md): Aseprite sprites read as sheets with their tags as clips, Photoshop documents as pictures or as characters made from their layers, and Tiled maps and LDtk projects laid out as tile maps and objects.
-- [docs/manual/animation.md](docs/manual/animation.md): 2D bones, skinned sprites and their weights, rigs made from layered art, reaching, clips and the animator, and the Animation view.
-- [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
-- [docs/manual/navigation.md](docs/manual/navigation.md): navigation meshes, agents that walk them, areas and links.
-- [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
-- [docs/manual/profiler.md](docs/manual/profiler.md): the profiler, its markers, graphics card timings, captures and stats overlays.
+- [editor.md](docs/manual/editor.md): the editor, its views, actions, undo, shortcuts, recording clips and testing the window.
+- [scripting.md](docs/manual/scripting.md): game code against `sdk/lathe/lathe.h`: components, resources, systems and drawing.
+- [live.md](docs/manual/live.md): changing game code while the game runs.
+- [build.md](docs/manual/build.md): building game code, Visual Studio, and the tools it needs.
+- [compiler.md](docs/manual/compiler.md): Lathe's own C++ compiler.
+- [play.md](docs/manual/play.md): what the engine draws: shapes, sprites, tile maps, lights, solids, cameras and particles.
+- [physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
+- [navigation.md](docs/manual/navigation.md): navigation meshes, agents, areas and links.
+- [animation.md](docs/manual/animation.md): 2D bones, skinned sprites, rigs, reaching, clips and the Animation view.
+- [input.md](docs/manual/input.md): input actions, bindings and the action file.
+- [importing.md](docs/manual/importing.md): Aseprite, Photoshop, Tiled and LDtk files.
+- [networking.md](docs/manual/networking.md): addresses, sockets and what is built of the network layer.
+- [profiler.md](docs/manual/profiler.md): markers, graphics card timings, captures and stats overlays.
+- [mcp.md](docs/manual/mcp.md): every editor action as a tool for AI assistants.
+- [ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
