@@ -480,6 +480,7 @@ SOURCES = \
 	src/tests/gpu_reference_tests/gpu_reference_tests.cpp \
 	src/tests/gpu_resources_tests/gpu_resources_tests.cpp \
 	src/tests/gpu_tests/gpu_tests.cpp \
+	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
 	src/tests/hearing_tests/hearing_tests.cpp \
@@ -603,6 +604,7 @@ SOURCES = \
 	src/workshop/picking/picking.cpp \
 	src/workshop/playing/playing.cpp \
 	src/workshop/project/project.cpp \
+	src/workshop/ramping/ramping.cpp \
 	src/workshop/recovering/recovering.cpp \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/rigging/rigging.cpp \
@@ -621,6 +623,7 @@ SOURCES = \
 	src/workshop/views/content/content.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
+	src/workshop/views/gradient/gradient.cpp \
 	src/workshop/views/hierarchy/hierarchy.cpp \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/inspector/inspector.cpp \
@@ -648,6 +651,7 @@ SOURCES = \
 	src/world/links/transforms/transforms.cpp \
 	src/world/patterns/patterns.cpp \
 	src/world/queries/queries.cpp \
+	src/world/ramps/ramps.cpp \
 	src/world/replays/replays.cpp \
 	src/world/resources/resources.cpp \
 	src/world/scenes/scenes.cpp \
@@ -1132,6 +1136,7 @@ HEADERS = \
 	src/tests/gpu_reference_tests/gpu_reference_tests.h \
 	src/tests/gpu_resources_tests/gpu_resources_tests.h \
 	src/tests/gpu_tests/gpu_tests.h \
+	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/graph_tests/graph_tests.h \
 	src/tests/gui_tests/gui_tests.h \
 	src/tests/hearing_tests/hearing_tests.h \
@@ -1256,6 +1261,7 @@ HEADERS = \
 	src/workshop/picking/picking.h \
 	src/workshop/playing/playing.h \
 	src/workshop/project/project.h \
+	src/workshop/ramping/ramping.h \
 	src/workshop/recovering/recovering.h \
 	src/workshop/referencing/referencing.h \
 	src/workshop/rigging/rigging.h \
@@ -1274,6 +1280,7 @@ HEADERS = \
 	src/workshop/views/content/content.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
+	src/workshop/views/gradient/gradient.h \
 	src/workshop/views/hierarchy/hierarchy.h \
 	src/workshop/views/history/history.h \
 	src/workshop/views/inspector/inspector.h \
@@ -1301,6 +1308,7 @@ HEADERS = \
 	src/world/links/transforms/transforms.h \
 	src/world/patterns/patterns.h \
 	src/world/queries/queries.h \
+	src/world/ramps/ramps.h \
 	src/world/replays/replays.h \
 	src/world/resources/resources.h \
 	src/world/scenes/scenes.h \

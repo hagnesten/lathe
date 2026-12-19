@@ -7,6 +7,8 @@
 #include "code/reflect/declarations/declarations.h"
 
 #define MODEL_NONE -1
+#define MODEL_GRADIENT 6
+#define MODEL_GRADIENT_KEYS 8
 
 namespace code {
 

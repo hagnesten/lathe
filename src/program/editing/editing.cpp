@@ -195,15 +195,6 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( chosen && opened && made->doc )
 			made->selected = workshop::naming_find ( *opened, made->doc->scene, chosen );
 
-		const char* picker = shot ? option_value ( arguments, "--picker" ) : nullptr;
-
-		if ( picker && made->selected ) {
-
-			made->picking.open = true;
-			made->picking.key = workshop::views_inspector_picking ( *made, picker );
-
-		}
-
 		const char* tool = shot ? option_value ( arguments, "--tool" ) : nullptr;
 
 		if ( tool )
@@ -214,6 +205,31 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		for ( int32_t i = 0; scripted && i + 1 < arguments.count ( ); i++ )
 			if ( arguments [ i ] == "--act" )
 				workshop::shell_act ( *made, arguments [ i + 1 ].get ( ) );
+
+		const char* ramp = shot ? option_value ( arguments, "--gradient" ) : nullptr;
+
+		if ( ramp && made->selected ) {
+
+			stock::text wanted ( ramp );
+			int32_t colon = wanted.find ( ":" );
+			int64_t index = 1;
+
+			if ( colon > 0 )
+				stock::scan_number ( wanted.get ( ) + colon + 1, wanted.size ( ) - colon - 1, index );
+
+			made->ramping.key = workshop::views_inspector_picking ( *made, ( colon > 0 ? wanted.part ( 0, colon ) : wanted ).get ( ) );
+			made->ramping.selected = static_cast < int32_t > ( index ) - 1;
+
+		}
+
+		const char* picker = shot ? option_value ( arguments, "--picker" ) : nullptr;
+
+		if ( picker && made->selected ) {
+
+			made->picking.open = true;
+			made->picking.key = workshop::views_inspector_picking ( *made, picker );
+
+		}
 
 		const char* content = option_value ( arguments, "--content" );
 

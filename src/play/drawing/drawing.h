@@ -5,6 +5,7 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "world/links/transforms/transforms.h"
+#include "world/ramps/ramps.h"
 #include "code/loader/host/host.h"
 #include "graphics/canvas/canvas.h"
 
@@ -36,6 +37,7 @@ namespace play {
 		uint32_t most = 500;
 		uint64_t key = 0;
 		world::placed_transform placed;
+		world::ramp over_life;
 
 	};
 

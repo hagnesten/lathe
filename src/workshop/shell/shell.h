@@ -22,6 +22,7 @@
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
 #include "workshop/picking/picking.h"
+#include "workshop/ramping/ramping.h"
 #include "content/database/database.h"
 #include "os/files/watching/watching.h"
 
@@ -233,6 +234,7 @@ namespace workshop {
 		stock::text content_search;
 		bool scrubbing = false;
 		color_picking picking;
+		ramp_editing ramping;
 		stock::text hierarchy_search;
 		stock::list < uint64_t > folded;
 		stock::list < stock::text > folded_sections;

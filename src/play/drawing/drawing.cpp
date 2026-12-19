@@ -840,6 +840,7 @@ void play::drawing_particles_gather ( world::world& in, const stock::vector3d& o
 			stock::bytes_copy ( made.numbers, cell + 40, 28 );
 			stock::bytes_copy ( &made.blend, cell + 68, 4 );
 			stock::bytes_copy ( &made.most, cell + 72, 4 );
+			world::ramp_read ( cell + TYPES_PARTICLES_OVER_LIFE, made.over_life );
 
 			const char* picture = world::store_text ( in.data, handle );
 
@@ -893,8 +894,12 @@ void play::drawing_emitter_spawn ( const drawing_emitter& made, const stock::vec
 
 		spot.position = { made.placed.position.x + static_cast < double > ( heading.x * pace * age ), made.placed.position.y + static_cast < double > ( heading.y * pace * age - 0.5f * made.numbers [ 6 ] * age * age ), made.placed.position.z + static_cast < double > ( heading.z * pace * age ) };
 
+		float tint [ 4 ] = { };
+
+		world::ramp_sample ( made.over_life, share, tint );
+
 		for ( int32_t c = 0; c < 4; c++ )
-			item.color [ c ] = made.start [ c ] + ( made.end [ c ] - made.start [ c ] ) * share;
+			item.color [ c ] = ( made.start [ c ] + ( made.end [ c ] - made.start [ c ] ) * share ) * tint [ c ];
 
 		if ( made.blend == TYPES_PARTICLES_ADD ) {
 

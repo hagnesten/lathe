@@ -9,6 +9,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `int8_t` to `uint64_t`, `size_t` | The same typedefs the engine uses |
 | `lathe::entity` | An id: index and generation |
 | `vector2`, `vector3`, `vector4`, `quaternion`, `vector2d`, `vector3d` | Math values laid out like the engine's |
+| `gradient` | Up to eight color keys: `keys` used, `at` (eight places from 0 to 1) and `colors` (eight `vector4`); a field of it gets the gradient editor in the inspector ([play.md](play.md#particles)) |
 | `position`, `rotation`, `scale`, `position_2d`, `rotation_2d`, `scale_2d` | The built-in transform components |
 | `shape_2d`, `camera_2d` | A shape the engine draws for its entity (`kind` `SHAPE_2D_BOX` or `SHAPE_2D_CIRCLE`, `color`), and the 2D camera (`height` in units, `background`, `pixels` for pixel art); see [play.md](play.md#shapes-and-cameras) |
 | `mesh_3d`, `camera_3d`, `light_3d` | A solid the engine draws in 3D (`shape` `MESH_3D_CUBE`, `SPHERE`, `PLANE`, `CYLINDER` or `CONE`, `color`), the 3D camera (`field_y` in degrees, `near`, `far`, `background`) and lights (`kind` `LIGHT_3D_SUN`, `LIGHT_3D_POINT` or `LIGHT_3D_SPOT`, `color`, `intensity`, `range`, `cone`, `inner`, `shadows`); see [play.md](play.md#solids-and-3d-cameras) |
@@ -16,7 +17,7 @@ Game code includes one header, `sdk/lathe/lathe.h`. It holds no system or standa
 | `flipbook` | Steps a `sprite_2d` through cells of its sheet on the tick: `first`, `count`, `rate`, `time`, `loop`, `playing`; see [play.md](play.md#shapes-and-cameras) |
 | `light_2d` | A light for 2D scenes: `kind` (`LIGHT_2D_POINT`, `LIGHT_2D_GLOBAL`), `color`, `intensity`, `radius`, `shadows`; see [play.md](play.md#lights-in-2d) |
 | `tile_map_2d` | A grid of tiles from one sheet: `picture`, `cells` (a `buffer < uint16_t >`), `color`, `cell`, `columns`, `rows`, `width`, `height`, `smooth`, `solid`, `layer`; see [play.md](play.md#tile-maps) |
-| `particles_3d` | An emitter of camera-facing particles: `picture`, `start`, `end`, `size_start`, `size_end`, `rate`, `life`, `speed`, `spread`, `gravity`, `blend` (`PARTICLES_3D_ALPHA`, `PARTICLES_3D_ADD`), `most`, `playing`; see [play.md](play.md#particles) |
+| `particles_3d` | An emitter of camera-facing particles: `picture`, `start`, `end`, `size_start`, `size_end`, `rate`, `life`, `speed`, `spread`, `gravity`, `blend` (`PARTICLES_3D_ALPHA`, `PARTICLES_3D_ADD`), `most`, `playing`, `color_over_life` (a `gradient`); see [play.md](play.md#particles) |
 | `sound_3d` | A sound placed in the world, heard from the 3D camera: `clip`, `volume`, `pitch`, `near`, `far`, `loop`, `playing`; see [play.md](play.md#sound-in-3d) |
 | `sprite_3d` | A picture as a card in a 3D scene: `picture`, `color`, `size`, `pivot`, `facing` (`SPRITE_3D_FLAT`, `SPRITE_3D_CAMERA`, `SPRITE_3D_UPRIGHT`), `cutout`, `shadows`; see [play.md](play.md#sprites-in-3d) |
 | `sky_3d` | The sky behind and above a 3D scene: `top`, `horizon`, `ground`, `intensity`, `sun_size`, `light`, `turn`, `picture`; see [play.md](play.md#sky) |

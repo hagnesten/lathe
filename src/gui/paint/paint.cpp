@@ -186,7 +186,24 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else if ( one.kind == node_kind::SWATCH ) {
 
-		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, one.color );
+		float solid [ 4 ] = { one.color [ 0 ], one.color [ 1 ], one.color [ 2 ], 1.0f };
+
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, look.radius, solid );
+
+		if ( one.color [ 3 ] < 1.0f ) {
+
+			float black [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+			float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+			float inset = stock::max ( look.radius, 2.0f );
+			float tall = stock::max ( 3.0f, stock::round ( one.height * 0.16f ) );
+			float wide = one.width - inset * 2.0f;
+			float top = one.y + one.height - tall - 2.0f;
+
+			graphics::canvas_rectangle ( paint, one.x + inset, top, wide, tall, black );
+			graphics::canvas_rectangle ( paint, one.x + inset, top, wide * stock::clamp ( one.color [ 3 ], 0.0f, 1.0f ), tall, white );
+
+		}
+
 		graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, look.radius, 1.0f, style_color ( look, tone::BORDER ) );
 
 	} else if ( one.kind == node_kind::ICON ) {

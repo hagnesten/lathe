@@ -12,6 +12,7 @@
 #define INSPECTOR_CHECK 1
 #define INSPECTOR_NUMBERS 2
 #define INSPECTOR_NAMED 3
+#define INSPECTOR_GRADIENT 4
 #define INSPECTOR_PARTS_MOST 16
 #define INSPECTOR_STEP 0.01
 
@@ -26,6 +27,10 @@ namespace workshop {
 	stock::text views_inspector_picking ( const shell& made, const char* key );
 
 	void views_inspector_picker ( shell& made, const char* key, const stock::list < stock::text >& parts, stock::text& pending );
+
+	void views_inspector_apply ( shell& made, const stock::text& line, int32_t done, stock::text& pending );
+
+	void views_inspector_toggle_picker ( shell& made, const stock::text& picking );
 
 	stock::text views_inspector_type ( const world::world& in, const stock::text& wanted );
 

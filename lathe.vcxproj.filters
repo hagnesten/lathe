@@ -1630,6 +1630,9 @@
     <Filter Include="src\tests\gpu_tests">
       <UniqueIdentifier>{B1D6656C-4395-0AC0-2114-53396EF32514}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\gradient_tests">
+      <UniqueIdentifier>{D9B938C1-210C-F4D6-6720-613238EE6FF4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\graph_tests">
       <UniqueIdentifier>{18E1EC5D-3C17-8CDA-177D-9F66CB19645F}</UniqueIdentifier>
     </Filter>
@@ -2005,6 +2008,9 @@
     <Filter Include="src\workshop\project">
       <UniqueIdentifier>{38158A9B-1A32-C31C-34DF-8BA03CEF2CF4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\ramping">
+      <UniqueIdentifier>{444D3AF8-C1C2-8406-33F6-4BBCC4752348}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\recovering">
       <UniqueIdentifier>{2B073FB1-AC65-E622-B823-A18417C6DE5D}</UniqueIdentifier>
     </Filter>
@@ -2061,6 +2067,9 @@
     </Filter>
     <Filter Include="src\workshop\views\game">
       <UniqueIdentifier>{7231C36F-5420-E3AA-7A6C-5E43994688AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\gradient">
+      <UniqueIdentifier>{A47FD37A-7B97-9831-D74A-1C147EF57F2E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\hierarchy">
       <UniqueIdentifier>{12CE156A-6FD6-7578-92C9-5A8266D1EA7A}</UniqueIdentifier>
@@ -2148,6 +2157,9 @@
     </Filter>
     <Filter Include="src\world\queries">
       <UniqueIdentifier>{EA817072-EF87-CF57-7445-4805E700E8F4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\ramps">
+      <UniqueIdentifier>{2D692E1D-4C27-9D9D-79B2-F1CC0CCE362F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\replays">
       <UniqueIdentifier>{07756132-98E3-137B-3E5B-59F50621B07A}</UniqueIdentifier>
@@ -3459,6 +3471,9 @@
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp">
       <Filter>src\tests\gpu_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp">
+      <Filter>src\tests\gradient_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp">
       <Filter>src\tests\graph_tests</Filter>
     </ClCompile>
@@ -3828,6 +3843,9 @@
     <ClCompile Include="src\workshop\project\project.cpp">
       <Filter>src\workshop\project</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\ramping\ramping.cpp">
+      <Filter>src\workshop\ramping</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\recovering\recovering.cpp">
       <Filter>src\workshop\recovering</Filter>
     </ClCompile>
@@ -3881,6 +3899,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\game\game.cpp">
       <Filter>src\workshop\views\game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\gradient\gradient.cpp">
+      <Filter>src\workshop\views\gradient</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp">
       <Filter>src\workshop\views\hierarchy</Filter>
@@ -3962,6 +3983,9 @@
     </ClCompile>
     <ClCompile Include="src\world\queries\queries.cpp">
       <Filter>src\world\queries</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\ramps\ramps.cpp">
+      <Filter>src\world\ramps</Filter>
     </ClCompile>
     <ClCompile Include="src\world\replays\replays.cpp">
       <Filter>src\world\replays</Filter>
@@ -5375,6 +5399,9 @@
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h">
       <Filter>src\tests\gpu_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\gradient_tests\gradient_tests.h">
+      <Filter>src\tests\gradient_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\graph_tests\graph_tests.h">
       <Filter>src\tests\graph_tests</Filter>
     </ClInclude>
@@ -5747,6 +5774,9 @@
     <ClInclude Include="src\workshop\project\project.h">
       <Filter>src\workshop\project</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\ramping\ramping.h">
+      <Filter>src\workshop\ramping</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\recovering\recovering.h">
       <Filter>src\workshop\recovering</Filter>
     </ClInclude>
@@ -5800,6 +5830,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\game\game.h">
       <Filter>src\workshop\views\game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\gradient\gradient.h">
+      <Filter>src\workshop\views\gradient</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h">
       <Filter>src\workshop\views\hierarchy</Filter>
@@ -5881,6 +5914,9 @@
     </ClInclude>
     <ClInclude Include="src\world\queries\queries.h">
       <Filter>src\world\queries</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\ramps\ramps.h">
+      <Filter>src\world\ramps</Filter>
     </ClInclude>
     <ClInclude Include="src\world\replays\replays.h">
       <Filter>src\world\replays</Filter>

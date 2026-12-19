@@ -112,6 +112,9 @@ A `particles_3d` makes its entity an emitter of small glowing or see-through car
 | `blend` | add | `add` adds each particle's light to what is behind it, for fire, sparks and magic, lit by nothing but itself; `alpha` lays it over what is behind, lit by the scene, for smoke and dust |
 | `most` | 500 | at most this many alive, the oldest dropped first (4096 at the very most) |
 | `playing` | on | off shows none |
+| `color_over_life` | no keys | a gradient the color from `start` and `end` is multiplied by, read from its left end at birth to its right end at death, for fire that turns from yellow through red to smoke; with no keys it is white and changes nothing ([editing gradients](editor.md#editing-gradients)) |
+
+A gradient (`lathe::gradient`) holds up to eight keys: `keys` is how many are used, `at` each key's place from 0 to 1, and `colors` each key's color. Between two keys the color is mixed evenly, before the first key it is the first key's color and after the last the last's, and the keys may be stored in any order. In a scene file a gradient is its count, then the eight places, then the eight colors: `particles_3d.color_over_life 2 0.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 1.0 0.8 0.2 1.0 0.3 0.3 0.3 0.0 ...`.
 
 Particles keep no state: where each one is comes only from its number, the emitter's place and the play time on the fixed tick, from a random stream seeded by the entity's stable id and the particle's number. So the same moment always shows the same particles, a rewind or a replay shows them exactly as they were, and they cost nothing to keep. They move with their emitter rather than being left behind in the world. In the editor's scene view they run on the clock so you can see them before playing.
 

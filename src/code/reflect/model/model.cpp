@@ -539,6 +539,29 @@ void code::model_builtins ( model& into ) {
 
 	}
 
+	model_type gradient;
+	const char* gradient_fields [ 3 ] = { "keys", "at", "colors" };
+	const model_kind gradient_kinds [ 3 ] = { model_kind::UINT32, model_kind::FLOAT32, model_kind::RECORD };
+
+	gradient.name = stock::text ( "lathe::gradient" );
+	gradient.register_name = stock::text ( "gradient" );
+	gradient.role = model_role::VALUE;
+	gradient.builtin = true;
+
+	for ( int32_t f = 0; f < 3; f++ ) {
+
+		model_field field;
+
+		field.name = stock::text ( gradient_fields [ f ] );
+		field.kind = gradient_kinds [ f ];
+		field.count = f == 0 ? 1 : MODEL_GRADIENT_KEYS;
+		field.record = f == 2 ? 2 : MODEL_NONE;
+		gradient.fields.push ( stock::move ( field ) );
+
+	}
+
+	into.types.push ( stock::move ( gradient ) );
+
 	const char* components [ 6 ] = { "position", "rotation", "scale", "position_2d", "rotation_2d", "scale_2d" };
 	const int32_t records [ 6 ] = { 5, 3, 1, 4, -1, 0 };
 
@@ -655,19 +678,19 @@ void code::model_builtins ( model& into ) {
 	into.types.push ( stock::move ( sprite ) );
 
 	model_type sparks;
-	const char* spark_fields [ 13 ] = { "picture", "start", "end", "size_start", "size_end", "rate", "life", "speed", "spread", "gravity", "blend", "most", "playing" };
+	const char* spark_fields [ 14 ] = { "picture", "start", "end", "size_start", "size_end", "rate", "life", "speed", "spread", "gravity", "blend", "most", "playing", "color_over_life" };
 
 	sparks.name = stock::text ( "lathe::particles_3d" );
 	sparks.register_name = stock::text ( "particles_3d" );
 	sparks.builtin = true;
 
-	for ( int32_t f = 0; f < 13; f++ ) {
+	for ( int32_t f = 0; f < 14; f++ ) {
 
 		model_field field;
 
 		field.name = stock::text ( spark_fields [ f ] );
-		field.kind = f == 0 ? model_kind::TEXT : f < 3 ? model_kind::RECORD : f == 10 || f == 11 ? model_kind::UINT32 : f == 12 ? model_kind::BOOLEAN : model_kind::FLOAT32;
-		field.record = f == 1 || f == 2 ? 2 : -1;
+		field.kind = f == 0 ? model_kind::TEXT : f < 3 || f == 13 ? model_kind::RECORD : f == 10 || f == 11 ? model_kind::UINT32 : f == 12 ? model_kind::BOOLEAN : model_kind::FLOAT32;
+		field.record = f == 1 || f == 2 ? 2 : f == 13 ? MODEL_GRADIENT : -1;
 		sparks.fields.push ( stock::move ( field ) );
 
 	}

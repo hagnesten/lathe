@@ -1,6 +1,8 @@
 #include "workshop/views/inspector/inspector.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/picker/picker.h"
+#include "workshop/views/gradient/gradient.h"
+#include "workshop/ramping/ramping.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
 #include "stock/memory/bytes/bytes.h"
@@ -25,6 +27,7 @@ void workshop::views_inspector ( shell& made ) {
 	int32_t side = gui::panel ( ui, "inspector", gui::tone::PANEL );
 
 	gui::grow ( ui, side, 1.0f );
+	made.ramping.seen_count = 0;
 
 	if ( made.scrubbing && !ui.pointer.down && !ui.was_down ) {
 
@@ -186,6 +189,17 @@ void workshop::views_inspector ( shell& made ) {
 
 				views_inspector_numbers ( made, key.get ( ), field.color, parts, whole, pending );
 
+			} else if ( style == INSPECTOR_GRADIENT ) {
+
+				world::ramp edited_ramp;
+
+				world::ramp_read ( cell + field.offset, edited_ramp );
+
+				int32_t done = views_gradient_bar ( made, key.get ( ), edited_ramp );
+
+				if ( done != PICKER_NONE )
+					views_inspector_apply ( made, views_field_line ( made.selected, key.get ( ), ramping_values ( edited_ramp ) ), done, pending );
+
 			} else if ( style == INSPECTOR_NAMED ) {
 
 				stock::list < stock::text > titles;
@@ -215,6 +229,19 @@ void workshop::views_inspector ( shell& made ) {
 
 			if ( style == INSPECTOR_NUMBERS && field.color && parts.count ( ) == 4 && !made.play.playing && made.picking.open && made.picking.key == views_inspector_picking ( made, key.get ( ) ) )
 				views_inspector_picker ( made, key.get ( ), parts, pending );
+
+			if ( style == INSPECTOR_GRADIENT && !made.play.playing ) {
+
+				world::ramp edited_ramp;
+
+				world::ramp_read ( cell + field.offset, edited_ramp );
+
+				int32_t done = views_gradient_key ( made, key.get ( ), edited_ramp );
+
+				if ( done != PICKER_NONE )
+					views_inspector_apply ( made, views_field_line ( made.selected, key.get ( ), ramping_values ( edited_ramp ) ), done, pending );
+
+			}
 
 			if ( committed && !( edited == shown ) )
 				pending = views_field_line ( made.selected, key.get ( ), views_field_typed ( field, edited ) );
@@ -255,6 +282,9 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 
 	parts.clear ( );
 	whole = false;
+
+	if ( field.kind == world::field_kind::RECORD && field.count == 1 && field.record >= 0 && field.record == in.types.gradient )
+		return INSPECTOR_GRADIENT;
 
 	if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 )
 		return INSPECTOR_CHECK;
@@ -326,17 +356,8 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, bool colo
 		float shade [ 4 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ), static_cast < float > ( values [ 3 ] ) };
 		int32_t swatch = gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
 
-		if ( ui.pointer.down && !ui.was_down && ui.nodes [ swatch ].hovered ) {
-
-			stock::text picking = views_inspector_picking ( made, key );
-			bool same = made.picking.open && made.picking.key == picking;
-
-			made.picking.open = !same;
-			made.picking.key = picking;
-			made.picking.active = PICKING_NONE;
-			made.picking.kept [ 0 ] = -1.0;
-
-		}
+		if ( ui.pointer.down && !ui.was_down && ui.nodes [ swatch ].hovered )
+			views_inspector_toggle_picker ( made, views_inspector_picking ( made, key ) );
 
 	}
 
@@ -445,7 +466,11 @@ void workshop::views_inspector_picker ( shell& made, const char* key, const stoc
 
 	}
 
-	stock::text line = views_field_line ( made.selected, key, stock::text ( values_line.get ( ) ) );
+	views_inspector_apply ( made, views_field_line ( made.selected, key, stock::text ( values_line.get ( ) ) ), done, pending );
+
+}
+
+void workshop::views_inspector_apply ( shell& made, const stock::text& line, int32_t done, stock::text& pending ) {
 
 	if ( done == PICKER_DRAGGING ) {
 
@@ -456,7 +481,8 @@ void workshop::views_inspector_picker ( shell& made, const char* key, const stoc
 
 		}
 
-		actions_command ( *made.registry, *made.at, line.get ( ) );
+		if ( made.registry && made.at )
+			actions_command ( *made.registry, *made.at, line.get ( ) );
 
 	} else if ( made.scrubbing && made.doc ) {
 
@@ -469,6 +495,17 @@ void workshop::views_inspector_picker ( shell& made, const char* key, const stoc
 		pending = line;
 
 	}
+
+}
+
+void workshop::views_inspector_toggle_picker ( shell& made, const stock::text& picking ) {
+
+	bool same = made.picking.open && made.picking.key == picking;
+
+	made.picking.open = !same;
+	made.picking.key = picking;
+	made.picking.active = PICKING_NONE;
+	made.picking.kept [ 0 ] = -1.0;
 
 }
 

@@ -422,6 +422,14 @@ namespace lathe {
 
 	};
 
+	struct gradient {
+
+		uint32_t keys = 0;
+		float at [ 8 ] = { };
+		vector4 colors [ 8 ] = { };
+
+	};
+
 	struct particles_3d {
 
 		text picture;
@@ -437,6 +445,7 @@ namespace lathe {
 		uint32_t blend = PARTICLES_3D_ADD;
 		uint32_t most = 500;
 		bool playing = true;
+		gradient color_over_life;
 
 	};
 

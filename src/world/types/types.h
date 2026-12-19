@@ -35,7 +35,11 @@
 #define TYPES_SKY_3D_SIZE 72
 #define TYPES_SPRITE_3D_SIZE 56
 #define TYPES_SOUND_3D_SIZE 32
-#define TYPES_PARTICLES_3D_SIZE 80
+#define TYPES_PARTICLES_3D_SIZE 248
+#define TYPES_PARTICLES_OVER_LIFE 80
+#define TYPES_GRADIENT_KEYS 8
+#define TYPES_GRADIENT_SIZE 164
+#define TYPES_GRADIENT_COLORS 36
 #define TYPES_PARTICLES_ALPHA 0u
 #define TYPES_PARTICLES_ADD 1u
 #define TYPES_PARTICLES_MOST 4096
@@ -159,6 +163,7 @@ namespace world {
 		int32_t quaternion = TYPES_NONE;
 		int32_t vector2d = TYPES_NONE;
 		int32_t vector3d = TYPES_NONE;
+		int32_t gradient = TYPES_NONE;
 		int32_t parent = TYPES_NONE;
 		int32_t children = TYPES_NONE;
 		int32_t position = TYPES_NONE;

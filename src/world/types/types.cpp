@@ -349,6 +349,18 @@ void world::types_builtin ( type_registry& registry ) {
 
 	}
 
+	type_record gradient;
+	stock::text why;
+
+	gradient.name = stock::text ( "gradient" );
+	gradient.role = type_role::VALUE;
+	gradient.size = TYPES_GRADIENT_SIZE;
+	gradient.align = 4;
+	gradient.fields.push ( field_make ( "keys", field_kind::UINT32, 0 ) );
+	gradient.fields.push ( field_make ( "at", field_kind::FLOAT32, 4, TYPES_GRADIENT_KEYS ) );
+	gradient.fields.push ( field_make ( "colors", field_kind::RECORD, TYPES_GRADIENT_COLORS, TYPES_GRADIENT_KEYS, registry.vector4 ) );
+	gradient.defaults.fill ( TYPES_GRADIENT_SIZE, 0 );
+	types_add ( registry, stock::move ( gradient ), registry.gradient, why );
 	types_builtin_components ( registry );
 	types_builtin_physics ( registry );
 	types_builtin_tiles ( registry );
@@ -986,6 +998,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	particles_3d.fields.back ( ).names.push ( stock::text ( "add" ) );
 	particles_3d.fields.push ( field_make ( "most", field_kind::UINT32, 72 ) );
 	particles_3d.fields.push ( field_make ( "playing", field_kind::BOOLEAN, 76 ) );
+	particles_3d.fields.push ( field_make ( "color_over_life", field_kind::RECORD, TYPES_PARTICLES_OVER_LIFE, 1, registry.gradient ) );
 	particles_3d.defaults.fill ( TYPES_PARTICLES_3D_SIZE, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ ) {

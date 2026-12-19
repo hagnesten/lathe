@@ -454,6 +454,7 @@
     <ClCompile Include="src\tests\gpu_reference_tests\gpu_reference_tests.cpp" />
     <ClCompile Include="src\tests\gpu_resources_tests\gpu_resources_tests.cpp" />
     <ClCompile Include="src\tests\gpu_tests\gpu_tests.cpp" />
+    <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
     <ClCompile Include="src\tests\hearing_tests\hearing_tests.cpp" />
@@ -577,6 +578,7 @@
     <ClCompile Include="src\workshop\picking\picking.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
+    <ClCompile Include="src\workshop\ramping\ramping.cpp" />
     <ClCompile Include="src\workshop\recovering\recovering.cpp" />
     <ClCompile Include="src\workshop\referencing\referencing.cpp" />
     <ClCompile Include="src\workshop\rigging\rigging.cpp" />
@@ -595,6 +597,7 @@
     <ClCompile Include="src\workshop\views\content\content.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
+    <ClCompile Include="src\workshop\views\gradient\gradient.cpp" />
     <ClCompile Include="src\workshop\views\hierarchy\hierarchy.cpp" />
     <ClCompile Include="src\workshop\views\history\history.cpp" />
     <ClCompile Include="src\workshop\views\inspector\inspector.cpp" />
@@ -622,6 +625,7 @@
     <ClCompile Include="src\world\links\transforms\transforms.cpp" />
     <ClCompile Include="src\world\patterns\patterns.cpp" />
     <ClCompile Include="src\world\queries\queries.cpp" />
+    <ClCompile Include="src\world\ramps\ramps.cpp" />
     <ClCompile Include="src\world\replays\replays.cpp" />
     <ClCompile Include="src\world\resources\resources.cpp" />
     <ClCompile Include="src\world\scenes\scenes.cpp" />
@@ -1094,6 +1098,7 @@
     <ClInclude Include="src\tests\gpu_reference_tests\gpu_reference_tests.h" />
     <ClInclude Include="src\tests\gpu_resources_tests\gpu_resources_tests.h" />
     <ClInclude Include="src\tests\gpu_tests\gpu_tests.h" />
+    <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
     <ClInclude Include="src\tests\hearing_tests\hearing_tests.h" />
@@ -1218,6 +1223,7 @@
     <ClInclude Include="src\workshop\picking\picking.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
     <ClInclude Include="src\workshop\project\project.h" />
+    <ClInclude Include="src\workshop\ramping\ramping.h" />
     <ClInclude Include="src\workshop\recovering\recovering.h" />
     <ClInclude Include="src\workshop\referencing\referencing.h" />
     <ClInclude Include="src\workshop\rigging\rigging.h" />
@@ -1236,6 +1242,7 @@
     <ClInclude Include="src\workshop\views\content\content.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
+    <ClInclude Include="src\workshop\views\gradient\gradient.h" />
     <ClInclude Include="src\workshop\views\hierarchy\hierarchy.h" />
     <ClInclude Include="src\workshop\views\history\history.h" />
     <ClInclude Include="src\workshop\views\inspector\inspector.h" />
@@ -1263,6 +1270,7 @@
     <ClInclude Include="src\world\links\transforms\transforms.h" />
     <ClInclude Include="src\world\patterns\patterns.h" />
     <ClInclude Include="src\world\queries\queries.h" />
+    <ClInclude Include="src\world\ramps\ramps.h" />
     <ClInclude Include="src\world\replays\replays.h" />
     <ClInclude Include="src\world\resources\resources.h" />
     <ClInclude Include="src\world\scenes\scenes.h" />
