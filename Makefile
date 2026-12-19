@@ -33,13 +33,6 @@ LINK_FLAGS += --strip-all
 endif
 
 SOURCES = \
-	samples/ember/arena/arena.cpp \
-	samples/ember/game/game.cpp \
-	samples/ember/live/live.cpp \
-	samples/ember/paint/paint.cpp \
-	samples/ember/pilot/pilot.cpp \
-	samples/ember/replay/replay.cpp \
-	samples/ember/sounds/sounds.cpp \
 	src/code/build/depends/depends.cpp \
 	src/code/build/diagnostics/diagnostics.cpp \
 	src/code/build/driver/driver.cpp \
@@ -290,12 +283,12 @@ SOURCES = \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
 	src/program/compiling/compiling.cpp \
+	src/program/creating/creating.cpp \
 	src/program/doing/doing.cpp \
 	src/program/editing/editing.cpp \
 	src/program/entry/entry.cpp \
 	src/program/feeding/feeding.cpp \
 	src/program/measure/measure.cpp \
-	src/program/play/play.cpp \
 	src/program/reflecting/reflecting.cpp \
 	src/program/running/running.cpp \
 	src/program/serving/serving.cpp \
@@ -328,6 +321,15 @@ SOURCES = \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
 	src/sound/effects/limiter/limiter.cpp \
+	src/sound/formats/ogg/ogg.cpp \
+	src/sound/formats/reading/reading.cpp \
+	src/sound/formats/vorbis/bits/bits.cpp \
+	src/sound/formats/vorbis/books/books.cpp \
+	src/sound/formats/vorbis/decoding/decoding.cpp \
+	src/sound/formats/vorbis/floors/floors.cpp \
+	src/sound/formats/vorbis/residues/residues.cpp \
+	src/sound/formats/vorbis/setup/setup.cpp \
+	src/sound/formats/vorbis/transform/transform.cpp \
 	src/sound/formats/wav/wav.cpp \
 	src/sound/mixing/command_queue/command_queue.cpp \
 	src/sound/mixing/levels/levels.cpp \
@@ -401,8 +403,6 @@ SOURCES = \
 	src/tests/drawing_tests/drawing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
 	src/tests/editing_tests/editing_tests.cpp \
-	src/tests/ember_live_tests/ember_live_tests.cpp \
-	src/tests/ember_tests/ember_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
@@ -554,13 +554,6 @@ SOURCES = \
 	src/world/world/world.cpp
 
 HEADERS = \
-	samples/ember/arena/arena.h \
-	samples/ember/game/game.h \
-	samples/ember/live/live.h \
-	samples/ember/paint/paint.h \
-	samples/ember/pilot/pilot.h \
-	samples/ember/replay/replay.h \
-	samples/ember/sounds/sounds.h \
 	sdk/lathe/lathe.h \
 	src/code/build/depends/depends.h \
 	src/code/build/diagnostics/diagnostics.h \
@@ -824,12 +817,12 @@ HEADERS = \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
 	src/program/compiling/compiling.h \
+	src/program/creating/creating.h \
 	src/program/doing/doing.h \
 	src/program/editing/editing.h \
 	src/program/entry/entry.h \
 	src/program/feeding/feeding.h \
 	src/program/measure/measure.h \
-	src/program/play/play.h \
 	src/program/reflecting/reflecting.h \
 	src/program/running/running.h \
 	src/program/serving/serving.h \
@@ -864,6 +857,15 @@ HEADERS = \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
 	src/sound/effects/limiter/limiter.h \
+	src/sound/formats/ogg/ogg.h \
+	src/sound/formats/reading/reading.h \
+	src/sound/formats/vorbis/bits/bits.h \
+	src/sound/formats/vorbis/books/books.h \
+	src/sound/formats/vorbis/decoding/decoding.h \
+	src/sound/formats/vorbis/floors/floors.h \
+	src/sound/formats/vorbis/residues/residues.h \
+	src/sound/formats/vorbis/setup/setup.h \
+	src/sound/formats/vorbis/transform/transform.h \
 	src/sound/formats/wav/wav.h \
 	src/sound/mixing/command_queue/command_queue.h \
 	src/sound/mixing/levels/levels.h \
@@ -948,8 +950,6 @@ HEADERS = \
 	src/tests/drawing_tests/drawing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
 	src/tests/editing_tests/editing_tests.h \
-	src/tests/ember_live_tests/ember_live_tests.h \
-	src/tests/ember_tests/ember_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
 	src/tests/feeding_tests/feeding_tests.h \
 	src/tests/files_tests/files_tests.h \

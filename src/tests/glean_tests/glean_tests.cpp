@@ -53,9 +53,17 @@ void tests::glean_ships_and_gathers ( check& report ) {
 	if ( !driver_prepare ( "glean_ships_and_gathers", tools, asked.sdk, root ) )
 		return;
 
-	stock::text lathe_root = stock::path_parent ( stock::path_parent ( asked.sdk ) );
+	stock::text project_file;
 
-	if ( !report.expect ( workshop::project_open ( stock::path_join ( lathe_root, "samples/glean/project/glean.project" ), game, why ), why.get ( ) ) ) {
+	if ( !driver_sample ( "glean_ships_and_gathers", "glean/project/glean.project", project_file ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	if ( !report.expect ( workshop::project_open ( project_file, game, why ), why.get ( ) ) ) {
 
 		os::folder_remove_tree ( root );
 
@@ -160,8 +168,16 @@ void tests::glean_writing_grows_with_the_view ( check& report ) {
 	if ( !driver_prepare ( "glean_writing_grows_with_the_view", tools, sdk, root ) )
 		return;
 
-	stock::text project = stock::path_join ( stock::path_parent ( stock::path_parent ( sdk ) ), "samples/glean/project/glean.project" );
+	stock::text project;
 	int32_t rows [ 2 ] = { 0, 0 };
+
+	if ( !driver_sample ( "glean_writing_grows_with_the_view", "glean/project/glean.project", project ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
 
 	{
 

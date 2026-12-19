@@ -20,8 +20,6 @@
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/driver_tests/driver_tests.h"
 #include "tests/editing_tests/editing_tests.h"
-#include "tests/ember_tests/ember_tests.h"
-#include "tests/ember_live_tests/ember_live_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
 #include "tests/feeding_tests/feeding_tests.h"
 #include "tests/files_tests/files_tests.h"
@@ -132,8 +130,6 @@ void tests::areas_add ( suite& into ) {
 	drawing_tests ( into );
 	driver_tests ( into );
 	editing_tests ( into );
-	ember_tests ( into );
-	ember_live_tests ( into );
 	evdev_tests ( into );
 	feeding_tests ( into );
 	files_tests ( into );

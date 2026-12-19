@@ -102,7 +102,7 @@ The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, 
 
 Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder or a cone for those, a thin static box for a plane, and a box or a circle for a 2D shape. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
-`samples/room/tumble.scene` is a small scene to try it: press Play and a ball rolls into a stack of crates while a cylinder and a cone drop beside them. The picture above is `lathe --editor --scene samples/room/tumble.scene --play-ticks 40 --select Ball --view scene --shot docs/media/physics.png --size 1920x1080 --reference`.
+`<samples>/room/tumble.scene` is a small scene to try it: press Play and a ball rolls into a stack of crates while a cylinder and a cone drop beside them. The picture above is `lathe --editor --scene <samples>/room/tumble.scene --play-ticks 40 --select Ball --view scene --shot docs/media/physics.png --size 1920x1080 --reference`.
 
 ## Not yet
 

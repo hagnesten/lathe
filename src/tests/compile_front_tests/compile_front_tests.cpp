@@ -1,4 +1,5 @@
 #include "tests/compile_front_tests/compile_front_tests.h"
+#include "tests/driver_tests/driver_tests.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/numbers/random/random.h"
@@ -378,8 +379,17 @@ bool tests::front_sample ( const char* sample, check& report ) {
 
 	}
 
-	stock::text root = stock::path_parent ( stock::path_parent ( sdk ) );
-	stock::text folder = stock::path_join ( root, stock::text ( stock::writer ( ).add ( "samples/" ).add ( sample ).add ( "/module" ).get ( ) ) );
+	stock::text samples;
+
+	if ( !driver_samples ( samples ) ) {
+
+		report.skip ( "the sample games are not beside this checkout" );
+
+		return false;
+
+	}
+
+	stock::text folder = stock::path_join ( samples, stock::text ( stock::writer ( ).add ( sample ).add ( "/module" ).get ( ) ) );
 	code::build_request asked;
 
 	if ( !report.expect ( code::build_gather_folder ( folder, asked ), "the sample's module folder is found" ) )

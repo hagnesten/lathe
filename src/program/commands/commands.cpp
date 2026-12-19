@@ -4,7 +4,6 @@
 #include "program/triangle/triangle.h"
 #include "program/shading/shading.h"
 #include "program/capture/capture.h"
-#include "program/play/play.h"
 #include "program/reflecting/reflecting.h"
 #include "program/building/building.h"
 #include "program/compiling/compiling.h"
@@ -13,6 +12,7 @@
 #include "program/editing/editing.h"
 #include "program/shipping/shipping.h"
 #include "program/running/running.h"
+#include "program/creating/creating.h"
 #include "tests/runner/runner.h"
 #include "tests/spawn_tests/spawn_tests.h"
 #include "code/build/tools/tools.h"
@@ -91,6 +91,9 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_value ( arguments, "--run" ) )
 		return running_run ( stock::text ( option_value ( arguments, "--run" ) ), arguments );
 
+	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "new" )
+		return creating_run ( arguments );
+
 	if ( arguments.count ( ) > 1 && arguments [ 1 ] == "doctor" )
 		return code::doctor_run ( option_value ( arguments, "--llvm" ) );
 
@@ -133,15 +136,12 @@ int32_t program::run ( const stock::list < stock::text >& arguments ) {
 	if ( option_given ( arguments, "--capture" ) )
 		return capture_run ( arguments );
 
-	if ( option_given ( arguments, "--play" ) )
-		return play_run ( arguments );
-
 	stock::writer out;
 
 	out.add ( "Lathe " LATHE_VERSION "\n" );
 
 	if ( !option_given ( arguments, "--version" ) )
-		out.add ( "\nusage:\n  lathe                              open the editor\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe reflect <module> <files...>  check game code and write its registration [--out file.cpp]\n  lathe build <module> <files...>    build game code into a module [--out folder] [--release] [--compiler lathe|clang]\n  lathe cc <files...> [-o file]      compile and link C++ with Lathe's own compiler [-c] [-O2] [--dll]\n  lathe do <scene> <action> [a=b]    run an editor action on a scene file [--module folder]\n  lathe tools                        list every action as an MCP tool\n  lathe --mcp [--scene file]         serve every action over MCP on standard input and output\n  lathe --editor [--project file]    open the editor [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH]\n  lathe ship --project <file>        ship a game as a folder that runs on its own [--out folder]\n  lathe ship <name> --scene <file>   the same without a project --module folder [--actions file] [--window WxH]\n  lathe --run <file.game>            run a shipped game [--check ticks]\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --play ember                 play Ember, the first sample game [--pilot] [--record file] [--replay file]\n  lathe --version                    print the version\n\nlathe.exe is the windowed program and lathe.com the same program for terminals.\n" );
+		out.add ( "\nusage:\n  lathe                              open the editor\n  lathe --self-test [--only name]   run the self-tests\n  lathe --measure [jobs]             time the job system\n  lathe new <folder> <name>          make a project from the 2D starter\n  lathe doctor [--llvm folder]       check the tools that build game code\n  lathe shade <file> --entry <name>  compile a shader [--out file.spv]\n  lathe reflect <module> <files...>  check game code and write its registration [--out file.cpp]\n  lathe build <module> <files...>    build game code into a module [--out folder] [--release] [--compiler lathe|clang]\n  lathe cc <files...> [-o file]      compile and link C++ with Lathe's own compiler [-c] [-O2] [--dll]\n  lathe do <scene> <action> [a=b]    run an editor action on a scene file [--module folder]\n  lathe tools                        list every action as an MCP tool\n  lathe --mcp [--scene file]         serve every action over MCP on standard input and output\n  lathe --editor [--project file]    open the editor [--scene file] [--module folder] [--actions file] [--light] [--shot file.png --size WxH]\n  lathe ship --project <file>        ship a game as a folder that runs on its own [--out folder]\n  lathe ship <name> --scene <file>   the same without a project --module folder [--actions file] [--window WxH]\n  lathe --run <file.game>            run a shipped game [--check ticks]\n  lathe --triangle                   draw a turning triangle in a window\n  lathe --capture <file.png>         draw a frame without a window [--size WxH] [--reference]\n  lathe --version                    print the version\n\nlathe.exe is the windowed program and lathe.com the same program for terminals.\n" );
 
 	os::console_write ( out.get ( ), out.size ( ) );
 

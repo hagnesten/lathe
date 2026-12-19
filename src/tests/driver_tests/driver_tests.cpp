@@ -11,6 +11,7 @@
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/process/machine/machine.h"
+#include "os/process/environment/environment.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -96,6 +97,48 @@ bool tests::driver_prepare ( const char* test, code::toolset& tools, stock::text
 	}
 
 	return os::folder_temp_make ( "lathe-driver", root ) == os::file_error::NONE;
+
+}
+
+bool tests::driver_samples ( stock::text& out ) {
+
+	stock::text sdk;
+
+	if ( os::environment_get ( "LATHE_SAMPLES", out ) && !out.empty ( ) && os::file_is_folder ( out ) )
+		return true;
+
+	if ( code::build_sdk_folder ( sdk ) ) {
+
+		stock::text root = stock::path_parent ( stock::path_parent ( sdk ) );
+
+		out = stock::path_join ( stock::path_parent ( root ), "lathe-samples" );
+
+		if ( os::file_is_folder ( out ) )
+			return true;
+
+	}
+
+	out = stock::text ( );
+
+	return false;
+
+}
+
+bool tests::driver_sample ( const char* test, const char* relative, stock::text& out ) {
+
+	stock::text samples;
+
+	if ( !driver_samples ( samples ) ) {
+
+		build_skipped ( test, "the sample games are not beside this checkout" );
+
+		return false;
+
+	}
+
+	out = stock::path_join ( samples, stock::text ( relative ) );
+
+	return true;
 
 }
 

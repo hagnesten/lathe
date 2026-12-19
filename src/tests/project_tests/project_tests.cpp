@@ -41,9 +41,10 @@ void tests::project_reads_and_resolves_paths ( check& report ) {
 	report.expect ( workshop::project_path ( back, back.scene ) == "C:/games/ember/project/levels/first.scene", "paths are taken from the project's own folder" );
 	report.expect ( workshop::project_path ( back, stock::text ( "D:/shared/sounds" ) ) == "D:/shared/sounds" && workshop::project_path ( back, stock::text ( ) ).empty ( ), "an absolute path stays as it is, and an empty one stays empty" );
 
-	stock::text sample;
+	stock::text samples;
 
-	report.expect ( code::build_sdk_folder ( sample ) && workshop::project_open ( stock::path_join ( stock::path_parent ( stock::path_parent ( sample ) ), "samples/ember/project/ember.project" ), back, why ) && back.name == "Ember" && os::file_is_folder ( workshop::project_path ( back, back.module ) ) && os::file_exists ( workshop::project_path ( back, back.actions ) ), why.empty ( ) ? "Ember's project opens and names its module folder and action file" : why.get ( ) );
+	if ( driver_samples ( samples ) )
+		report.expect ( workshop::project_open ( stock::path_join ( samples, "ember/project/ember.project" ), back, why ) && back.name == "Ember" && os::file_is_folder ( workshop::project_path ( back, back.module ) ) && os::file_exists ( workshop::project_path ( back, back.actions ) ), why.empty ( ) ? "Ember's project opens and names its module folder and action file" : why.get ( ) );
 
 }
 

@@ -1,6 +1,0 @@
-lathe project 1
-name "Ember"
-scene "ember.scene"
-module "../module"
-actions "../live/ember.actions"
-window 1280 720

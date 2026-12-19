@@ -5,8 +5,8 @@ Every editor action is also a Model Context Protocol tool, so an AI assistant ca
 ## Starting the server
 
 ```
-lathe --mcp --project samples/glean/project/glean.project
-lathe --mcp --scene level.scene [--module samples/ember/module]
+lathe --mcp --project games/Kite/project/Kite.project
+lathe --mcp --scene level.scene [--module games/Kite/module]
 ```
 
 The server speaks MCP on standard input and output, one JSON-RPC message per line, with no window. To use it from Claude Code:

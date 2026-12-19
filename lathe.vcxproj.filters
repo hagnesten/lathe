@@ -952,6 +952,9 @@
     <Filter Include="src\program\compiling">
       <UniqueIdentifier>{7399D1AA-2942-433A-E092-E7DB79C10996}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\program\creating">
+      <UniqueIdentifier>{8DACF440-837F-B41D-5E9B-A726D367765A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\program\doing">
       <UniqueIdentifier>{CFBB06A1-5A71-9ACA-8584-7C692DA5295B}</UniqueIdentifier>
     </Filter>
@@ -966,9 +969,6 @@
     </Filter>
     <Filter Include="src\program\measure">
       <UniqueIdentifier>{D49AE8E1-31EC-3725-A03F-FE2D03B5836F}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\program\play">
-      <UniqueIdentifier>{535959D1-CFD7-DC0A-4DED-0BD79985091B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\reflecting">
       <UniqueIdentifier>{0262E771-CE50-EEB7-1AA3-75617AA548D4}</UniqueIdentifier>
@@ -1383,12 +1383,6 @@
     </Filter>
     <Filter Include="src\tests\editing_tests">
       <UniqueIdentifier>{958C5DDF-24FE-C610-CF7A-4EAF19607F83}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\tests\ember_live_tests">
-      <UniqueIdentifier>{DB17CD89-B3BB-0D1F-B37C-375A4566DBD1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\tests\ember_tests">
-      <UniqueIdentifier>{AC6CBE94-BDE6-9076-2E58-8E0990C40A41}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
@@ -2580,6 +2574,9 @@
     <ClCompile Include="src\program\compiling\compiling.cpp">
       <Filter>src\program\compiling</Filter>
     </ClCompile>
+    <ClCompile Include="src\program\creating\creating.cpp">
+      <Filter>src\program\creating</Filter>
+    </ClCompile>
     <ClCompile Include="src\program\doing\doing.cpp">
       <Filter>src\program\doing</Filter>
     </ClCompile>
@@ -2594,9 +2591,6 @@
     </ClCompile>
     <ClCompile Include="src\program\measure\measure.cpp">
       <Filter>src\program\measure</Filter>
-    </ClCompile>
-    <ClCompile Include="src\program\play\play.cpp">
-      <Filter>src\program\play</Filter>
     </ClCompile>
     <ClCompile Include="src\program\reflecting\reflecting.cpp">
       <Filter>src\program\reflecting</Filter>
@@ -2912,12 +2906,6 @@
     </ClCompile>
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp">
       <Filter>src\tests\editing_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp">
-      <Filter>src\tests\ember_live_tests</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tests\ember_tests\ember_tests.cpp">
-      <Filter>src\tests\ember_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
@@ -4157,6 +4145,9 @@
     <ClInclude Include="src\program\compiling\compiling.h">
       <Filter>src\program\compiling</Filter>
     </ClInclude>
+    <ClInclude Include="src\program\creating\creating.h">
+      <Filter>src\program\creating</Filter>
+    </ClInclude>
     <ClInclude Include="src\program\doing\doing.h">
       <Filter>src\program\doing</Filter>
     </ClInclude>
@@ -4171,9 +4162,6 @@
     </ClInclude>
     <ClInclude Include="src\program\measure\measure.h">
       <Filter>src\program\measure</Filter>
-    </ClInclude>
-    <ClInclude Include="src\program\play\play.h">
-      <Filter>src\program\play</Filter>
     </ClInclude>
     <ClInclude Include="src\program\reflecting\reflecting.h">
       <Filter>src\program\reflecting</Filter>
@@ -4528,12 +4516,6 @@
     </ClInclude>
     <ClInclude Include="src\tests\editing_tests\editing_tests.h">
       <Filter>src\tests\editing_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h">
-      <Filter>src\tests\ember_live_tests</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tests\ember_tests\ember_tests.h">
-      <Filter>src\tests\ember_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>

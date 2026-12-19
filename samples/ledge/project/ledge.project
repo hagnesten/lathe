@@ -1,6 +1,0 @@
-lathe project 1
-name "Ledge"
-scene "ledge.scene"
-module "../module"
-actions "ledge.actions"
-window 1280 720

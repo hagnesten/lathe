@@ -4,7 +4,7 @@ Lathe's editor (`src/workshop`): its window and views, the actions behind every 
 
 ## The editor window
 
-![The editor playing Ember's module code in its game view, with a scene of three entities beside it](../media/editor.png)
+![The editor playing a new project made from the 2D starter, with its three entities in the hierarchy](../media/editor.png)
 
 ```
 lathe --editor [--light | --dark]
@@ -14,7 +14,7 @@ lathe --editor --shot editor.png --size 1920x1080 [--reference] [--light] [--zoo
 
 `lathe --editor` with no project, scene or module opens on the start page ([below](#the-start-page)).
 
-`--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe --editor --module samples/ember/module --actions samples/ember/live/ember.actions --shot docs/media/editor.png --size 1920x1080 --play-ticks 400 --reference`. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
+`--play-ticks N` plays the scene for N ticks before the shot and pauses, so the picture above is `lathe new games Sandbox` then `lathe --editor --project games/Sandbox/project/Sandbox.project --play-ticks 120 --shot docs/media/editor.png --size 1920x1080 --reference`. Commands in these pages that start `<samples>/` take one of Lathe's sample games, which are kept outside this repository. Module builds for `--editor`, `do` and `--mcp` go to `build/modules/<project name>` with a project, or `build/modules/<folder name>` without one.
 
 The window is drawn by Lathe's own interface system, in the dark or light theme (`src/workshop/shell`, `src/workshop/views`). By default the theme follows Windows' setting for apps, read when the editor starts and again whenever Windows changes it; Window and Theme, or `theme_use theme=system|dark|light`, picks one, kept in `appearance.lines` in Lathe's settings folder for the next start (only by the editor's window, never by shots or tests). `--light` and `--dark` choose for one run, and shots are dark unless `--light` is given.
 
@@ -56,7 +56,7 @@ When no field is being edited, a key, alone or with Ctrl, Shift and Alt, runs th
 
 ## The content view
 
-![The Content view below the scene: the game's folders as a tree on the left, Glean's project folder as tiles on the right](../media/content.png)
+![The Content view below the scene: the game's folders as a tree on the left, its project folder as tiles on the right](../media/content.png)
 
 The Content view (`src/workshop/views/content`) shows the open project's game folder, the one that holds its `project` folder. Above, the path of the folder shown and a Search field; on the left the game's folders as a tree, the shown one marked, each folder with subfolders behind an arrow that folds them away; on the right the folder's entries; below, a line about the picked entry. Each entry is a tile with an icon for its kind, or for a picture (PNG, TGA, BMP) the picture itself shrunk to fit, and its name, broken onto a second line at a dot or dash when it is long; folders come first, each group by name, and names starting with a dot are left out. The kinds come from the ending (`src/workshop/listing`): folder, project, scene, code (`.cpp`, `.h`, `.shade`), picture, sound, actions, replay, workspace, game and pattern files, and plain files.
 
@@ -119,7 +119,7 @@ While the editor runs, it watches the game's folder. A picture or model changed 
 | `content_scan` | Scans the game's folder as above. The message counts the assets and what it changed; the value has a line for each asset with its id, kind and path from the game's folder. Needs an open project |
 | `content_import_pick` | Opens the system's file dialog to pick files to import. Needs the editor's window |
 
-The picture above is `lathe --editor --project samples/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view.
+The picture above is `lathe --editor --project <samples>/glean/project/glean.project --content project --shot docs/media/content.png --size 1920x1080 --reference`; `--content` opens a folder of the game in the view.
 
 ## Menus
 
@@ -127,13 +127,13 @@ The picture above is `lathe --editor --project samples/glean/project/glean.proje
 
 The menu bar is made from the actions: each action's menu place, such as `Entity/Destroy`, puts it in that menu, in the order Edit, Entity, Component, Play, Game, Window, then any others. An entry shows the action's title and shortcut and is dim when the action cannot run now, because nothing is selected, the game is not playing, or there is no project. An argument that takes an entity gets the selected one. An action whose one open argument is a choice gets an entry for each choice, so Window lists Show view and Close view for every view. An action that needs more, such as `view_move` or `play_hold`, ends in three dots: it shows the console with the command written in its command line, to finish and run.
 
-Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project samples/glean/project/glean.project --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
+Pressing a title opens its menu and pressing it again closes it; while one is open, moving over another title opens that one. A press anywhere outside the menu, or Escape, closes it. The open menu holds the pointer, so nothing under it is hovered or clicked. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --menu Window --shot docs/media/menus.png --size 1920x1080 --reference`.
 
 ## The finder
 
 ![The finder over the editor, finding actions and coins for "co"](../media/finder.png)
 
-Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. The picture above is `lathe --editor --project samples/glean/project/glean.project --find co --shot docs/media/finder.png --size 1920x1080 --reference`; `--find` opens it with words typed.
+Ctrl+K, or Edit and Find, runs `finder_open` and shows the finder over the editor (`src/workshop/finding`), its field ready to type in. As it is typed it lists, up to 12, the actions whose name, title or keywords hold the words, with their shortcuts and dim when they cannot run here; the scene's entities whose names hold them; and the files of the game's folder whose paths hold them, all without regard to case. Enter picks the first and a click picks any: an action runs, on the selected entity when it takes one, or is written into the console's command line when it needs more; an entity is selected; a scene is opened with `scene_open`; any other file is shown and picked in the Content view. Escape, or a press outside it, closes the finder. It reads the game's files when it opens, up to 4,096, leaving out names that start with a dot. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --find co --shot docs/media/finder.png --size 1920x1080 --reference`; `--find` opens it with words typed.
 
 ## Views and workspaces
 
@@ -173,7 +173,7 @@ group 0 inspector
 
 `split across` puts its sides left and right, `stacked` top and bottom; `first` or `second` says which keeps the size that follows. `group` gives the shown tab's place and then the views. A view in two groups, a name that is not a view, a shown tab out of range, a split missing a side, splits nested deeper than 24 and lines after the last group are refused with the reason.
 
-The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project samples/glean/project/glean.project --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
+The editor window saves its arrangement to `workspaces/last.workspace` when it closes and starts with it the next time; `--workspace` picks one instead, and shots and tests use only the built-in ones and never read or write the settings folder. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --workspace Code --view scene --shot docs/media/docking.png --size 1920x1080 --reference`.
 
 ## Shortcuts
 
@@ -203,7 +203,7 @@ shortcut edit_undo "Ctrl+Shift+U"
 shortcut entity_destroy ""
 ```
 
-A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server. The picture above is `lathe --editor --project samples/glean/project/glean.project --view shortcuts --shot docs/media/shortcuts.png --size 1920x1080 --reference`.
+A line naming an action that no longer exists, or keys another action has taken, is passed over. Shots, tests and `lathe --mcp` never read or write the file; over MCP a change lasts as long as the server. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --view shortcuts --shot docs/media/shortcuts.png --size 1920x1080 --reference`.
 
 ## The scene view
 
@@ -283,23 +283,24 @@ Each drag is one undoable step, "Move entity", "Turn entity" or "Size entity", s
 
 Entity and 3D object, or `entity_create_3d kind=cube`, makes a named object as one step, under `parent` when given: `cube`, `sphere`, `cylinder` and `cone` a light gray `mesh_3d` of that shape standing on the ground at the origin, `plane` a darker ground ten units across, `camera` a `camera_3d` three units up and eight back looking slightly down with a 60 degree field, `light` a sun (`light_3d`) turned down from above, `point_light` and `spot_light` a lamp over the middle, `sky` a `sky_3d` with its default colors, and `sprite` a plain upright `sprite_3d` card ([play.md](play.md#sprites-in-3d)). `entity_create_sprite path="art/tree.png"` makes an upright card showing a picture from the game's folder, as wide for its one meter of height as the picture is, named after the file. An unknown kind is refused. The 3D view draws at twice its size each way and filters it down, so edges are smooth.
 
-The pictures above are `lathe --editor --scene samples/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference` and the same with `--select Crate --tool move --shot docs/media/handles.png`; `--select` picks an entity by name and `--tool` a handle tool, for shots.
+The pictures above are `lathe --editor --scene <samples>/room/room.scene --shot docs/media/scene-3d.png --size 1920x1080 --reference` and the same with `--select Crate --tool move --shot docs/media/handles.png`; `--select` picks an entity by name and `--tool` a handle tool, for shots.
 
 ## Projects
 
 ```
-lathe --editor --project samples/ember/project/ember.project
-lathe --mcp --project samples/ember/project/ember.project
+lathe new games Kite
+lathe --editor --project games/Kite/project/Kite.project
+lathe --mcp --project games/Kite/project/Kite.project
 ```
 
 A project file (`src/workshop/project`) names a game and where its parts are. Each path is taken from the project file's own folder:
 
 ```
 lathe project 1
-name "Ember"
-scene "ember.scene"
+name "Kite"
+scene "Kite.scene"
 module "../module"
-actions "../live/ember.actions"
+actions "Kite.actions"
 window 1280 720
 ```
 
@@ -482,7 +483,7 @@ The editor's Play, Pause, Resume, Step and Stop buttons run actions (`src/worksh
 
 A replay is the world's replay format: the world in binary form, then the inputs and the hashes. Its ticks run as in the editor, with the tick number going on from where the recording began.
 
-An agent builds a level with the editing actions, then plays it and looks. This is Glean ([samples.md](samples.md#glean)) through `lathe --mcp --project samples/glean/project/glean.project`:
+An agent builds a level with the editing actions, then plays it and looks. This is a game with walls and coins, through `lathe --mcp --project <samples>/glean/project/glean.project`:
 
 ```
 lathe: Claude Code ran lathe_play_start paused=true: playing a copy of the scene, paused at tick 0

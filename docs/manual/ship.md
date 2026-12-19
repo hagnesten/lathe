@@ -2,24 +2,22 @@
 
 `lathe ship` turns a scene, its game code and its action file into a folder that runs on its own: no Lathe checkout, no clang, no SDK. The code is in `src/ship`, `src/program/shipping` and `src/program/running`. The game runs through `src/play`, the same play code the editor's Play uses, so a shipped game behaves exactly as it did in the editor.
 
-![Ember shipped with lathe ship, drawn by the bundle's own program at tick 400](../media/shipped.png)
-
 ```
-lathe ship --project samples/ember/project/ember.project [--out folder]
-lathe ship Ember --scene ember.scene --module samples/ember/module --actions samples/ember/live/ember.actions [--out folder] [--window 1920x1080]
+lathe ship --project games/Kite/project/Kite.project [--out folder]
+lathe ship Kite --scene Kite.scene --module games/Kite/module --actions Kite.actions [--out folder] [--window 1920x1080]
 ```
 
-With a project ([workshop.md](editor.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part.
+With a project ([workshop.md](editor.md#projects)) the name, scene, module, action file and window come from the project file, and any option given replaces its part. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
 
-The folder gets every file the scene names that Lathe reads as an asset, at the same path under the game's folder: models with the files they need (a `.gltf`'s buffers, an `.obj`'s `.mtl` files and maps), and the pictures, sounds and fonts any field names, like a sprite's or tile map's picture. A model the scene names that is missing stops the ship; any other missing file is left out, as the editor shows nothing for it. Files only game code names are not found this way. In the editor, the Ship button and the `game_ship` action (also an MCP tool) do the same for the open project, shipping the scene as it is in the editor, saved or not; `out=folder` picks the folder. Shipping is not a step of the scene, so undo does not see it.
+The folder gets every file the scene names that Lathe reads as an asset, at the same path under the game's folder: models with the files they need (a `.gltf`'s buffers, an `.obj`'s `.mtl` files and maps), and the pictures, sounds and fonts any field names, like a sprite's or tile map's picture. A model the scene names that is missing stops the ship; any other missing file is left out, as the editor shows nothing for it. Files only game code names are not found this way.
 
 ## The Ship view
 
-![The Ship view after shipping Glean: the game's parts, the folder, the check and every file with its size](../media/ship-view.png)
+![The Ship view after a ship: the game's parts, the folder, the check and every file with its size](../media/ship-view.png)
 
 The Ship view (`src/workshop/views/ship`), a tab beside the scene in the 2D workspace, shows what a ship takes from the project: the game's name, the target (Windows x64), the window size, and the scene, code and action file, with long paths cut at the front so their ends show. The Folder field picks where it goes; left empty it is `build/ship/<name>` beside Lathe. Its Ship button, and the bar's, run `game_ship` and show the view.
 
-After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is `lathe --editor --project samples/glean/project/glean.project --view ship --ship --shot docs/media/ship-view.png --size 1920x1080 --reference`; `--ship` ships before a shot.
+After a ship it reports how long it took, the world hash after the 60 checking ticks, the folder, and every file written with its size and the total. A ship that fails shows why, with the build's problems by file, line and column. The picture above is `lathe --editor --project <samples>/glean/project/glean.project --view ship --ship --shot docs/media/ship-view.png --size 1920x1080 --reference`; `--ship` ships before a shot.
 
 ## What it does
 
@@ -33,10 +31,10 @@ After a ship it reports how long it took, the world hash after the 60 checking t
 
 ```
 lathe game 1
-name "Ember"
-scene "ember.scene"
+name "Kite"
+scene "Kite.scene"
 module "game.dll"
-actions "ember.actions"
+actions "Kite.actions"
 window 1920 1080
 ```
 
@@ -44,13 +42,13 @@ Every file it names sits beside it. A name with a folder in it is refused, so a 
 
 ## Running a shipped game
 
-A Lathe program that finds a `.game` file with its own name beside it is that game. `Ember.exe` with no arguments opens a window of the game's size and runs it at 60 ticks a second. The keyboard and gamepads go through the action file, F11 switches full screen, and closing the window quits.
+A Lathe program that finds a `.game` file with its own name beside it is that game. `Kite.exe` with no arguments opens a window of the game's size and runs it at 60 ticks a second. The keyboard and gamepads go through the action file, F11 switches full screen, and closing the window quits.
 
 | Command | Does |
 | --- | --- |
-| `Ember.exe` | Plays the game in a window |
-| `Ember.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
-| `Ember.exe --check 400 --shot ember.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG; the picture above was taken this way |
-| `lathe --run Ember.game [--check N]` | The same from any Lathe program |
+| `Kite.exe` | Plays the game in a window |
+| `Kite.exe --check 60` | Runs 60 ticks without a window and prints the tick and the world hash |
+| `Kite.exe --check 400 --shot kite.png [--reference]` | Runs 400 ticks, then draws one frame at the game's window size into a PNG |
+| `lathe --run Kite.game [--check N]` | The same from any Lathe program |
 
 The player loads the module in place, without the copy the editor makes for live code. It registers the module's types, reads the scene, and starts the play world from it as the editor's Play does.

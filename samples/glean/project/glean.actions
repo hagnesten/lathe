@@ -1,9 +1,0 @@
-lathe actions 1
-action move stick move
-action start button 1
-bind move keys "A" "D" "W" "S"
-bind move keys "Left" "Right" "Up" "Down"
-bind move stick left_x left_y dead 0.22 flip_y
-bind move buttons dpad_left dpad_right dpad_up dpad_down
-bind start key "Enter"
-bind start pad start

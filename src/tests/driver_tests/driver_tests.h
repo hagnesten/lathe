@@ -43,6 +43,10 @@ namespace tests {
 
 	bool driver_prepare ( const char* test, code::toolset& tools, stock::text& sdk, stock::text& root );
 
+	bool driver_samples ( stock::text& out );
+
+	bool driver_sample ( const char* test, const char* relative, stock::text& out );
+
 	void driver_reads_dependency_files ( check& report );
 
 	void driver_reads_clang_and_lld_diagnostics ( check& report );

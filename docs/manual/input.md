@@ -55,7 +55,3 @@ Reading refuses, with the line, an unknown key, pad button or axis, a bit outsid
 ## Rebinding
 
 `input::actions_capture ( before, now, binding )` catches the first key, mouse button or pad button that went down between two frames, or a pad axis pushed past half, with its direction. `input::actions_rebind ( map, action, index, binding )` puts it in place of a binding or after the last one, and the map saves with the new key. A ready-made rebinding screen comes with the interface.
-
-## Ember
-
-Ember as modules reads its controls from `samples/ember/live/ember.actions` ([samples.md](samples.md#ember-as-modules)).

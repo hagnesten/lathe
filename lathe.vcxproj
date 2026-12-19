@@ -269,12 +269,12 @@
     <ClCompile Include="src\program\capture\capture.cpp" />
     <ClCompile Include="src\program\commands\commands.cpp" />
     <ClCompile Include="src\program\compiling\compiling.cpp" />
+    <ClCompile Include="src\program\creating\creating.cpp" />
     <ClCompile Include="src\program\doing\doing.cpp" />
     <ClCompile Include="src\program\editing\editing.cpp" />
     <ClCompile Include="src\program\entry\entry.cpp" />
     <ClCompile Include="src\program\feeding\feeding.cpp" />
     <ClCompile Include="src\program\measure\measure.cpp" />
-    <ClCompile Include="src\program\play\play.cpp" />
     <ClCompile Include="src\program\reflecting\reflecting.cpp" />
     <ClCompile Include="src\program\running\running.cpp" />
     <ClCompile Include="src\program\serving\serving.cpp" />
@@ -380,8 +380,6 @@
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
     <ClCompile Include="src\tests\editing_tests\editing_tests.cpp" />
-    <ClCompile Include="src\tests\ember_live_tests\ember_live_tests.cpp" />
-    <ClCompile Include="src\tests\ember_tests\ember_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
@@ -796,12 +794,12 @@
     <ClInclude Include="src\program\capture\capture.h" />
     <ClInclude Include="src\program\commands\commands.h" />
     <ClInclude Include="src\program\compiling\compiling.h" />
+    <ClInclude Include="src\program\creating\creating.h" />
     <ClInclude Include="src\program\doing\doing.h" />
     <ClInclude Include="src\program\editing\editing.h" />
     <ClInclude Include="src\program\entry\entry.h" />
     <ClInclude Include="src\program\feeding\feeding.h" />
     <ClInclude Include="src\program\measure\measure.h" />
-    <ClInclude Include="src\program\play\play.h" />
     <ClInclude Include="src\program\reflecting\reflecting.h" />
     <ClInclude Include="src\program\running\running.h" />
     <ClInclude Include="src\program\serving\serving.h" />
@@ -920,8 +918,6 @@
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
     <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
     <ClInclude Include="src\tests\editing_tests\editing_tests.h" />
-    <ClInclude Include="src\tests\ember_live_tests\ember_live_tests.h" />
-    <ClInclude Include="src\tests\ember_tests\ember_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />

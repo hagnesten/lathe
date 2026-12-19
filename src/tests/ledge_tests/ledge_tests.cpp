@@ -39,9 +39,17 @@ void tests::ledge_ships_runs_and_jumps ( check& report ) {
 	if ( !driver_prepare ( "ledge_ships_runs_and_jumps", tools, asked.sdk, root ) )
 		return;
 
-	stock::text lathe_root = stock::path_parent ( stock::path_parent ( asked.sdk ) );
+	stock::text project_file;
 
-	if ( !report.expect ( workshop::project_open ( stock::path_join ( lathe_root, "samples/ledge/project/ledge.project" ), game, why ), why.get ( ) ) ) {
+	if ( !driver_sample ( "ledge_ships_runs_and_jumps", "ledge/project/ledge.project", project_file ) ) {
+
+		os::folder_remove_tree ( root );
+
+		return;
+
+	}
+
+	if ( !report.expect ( workshop::project_open ( project_file, game, why ), why.get ( ) ) ) {
 
 		os::folder_remove_tree ( root );
 

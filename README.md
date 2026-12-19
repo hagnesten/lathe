@@ -8,7 +8,7 @@ No runtime library, no standard headers and no third-party code: memory, contain
 
 ## State
 
-Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests, opens windows and draws into them with Vulkan, without sound so far.
+Early. Windows has the whole engine and the editor; Linux builds, passes the self-tests, runs the editor in X11 windows drawn with Vulkan, and plays sound.
 
 | Part | State |
 | --- | --- |
@@ -19,14 +19,13 @@ Early. Windows has the whole engine and the editor; Linux builds, passes the sel
 | Vulkan on Linux: the system loader starts Lathe with libvulkan.so.1 loaded, and Lathe reads the loader's list of libraries to find it; Lathe itself still calls no C library function | Working, tested |
 | Game code on Linux: clang and ld.lld found on PATH, modules built as ELF shared objects and mapped by Lathe's own loader, live reload, and `lathe ship` making a Linux folder | Working, tested |
 | Vulkan frames in X11 windows: each frame is copied out of the GPU and put into the window, because a Vulkan surface for X11 needs libxcb | Working, tested |
-| Sound devices and gamepads on Linux | Not yet |
+| Sound on Linux through the PulseAudio protocol with ALSA behind it, and gamepads through evdev | Working, tested |
 | Jobs (work-stealing pool, parallel loops, task graph) | Working, tested |
 | Fonts, images (BMP, TGA, PNG), sound mixer | Working, tested |
 | Input actions: bindings, chords, holds, taps, dead zones, contexts, an action file, rebinding | Working, tested |
 | GPU layer on Vulkan, and a reference backend that draws on the processor | Working, tested |
 | Shader language: compiler to SPIR-V, and a processor reference that runs any shader | Working, tested |
 | Frame graph, sprites, shapes, text drawing with an exact-coverage glyph rasterizer, the canvas | Working, tested |
-| Ember, the first sample game, written directly against the engine | Playable, tested |
 | The world: entities in chunks, queries, the schedule on jobs, snapshots, replays | Working, tested |
 | Scenes with stable ids, several loaded at once; patterns with overrides, nesting and variants | Working, tested |
 | Reflection: reading game code, checking it, writing its registration | Working, tested |
@@ -85,8 +84,7 @@ lathe --self-test --only list
 lathe --measure jobs
 lathe --triangle
 lathe --capture shot.png
-lathe --play ember
-lathe --play ember --modules
+lathe new games Kite
 lathe shade sprite.shade --entry sprite_pixel --out sprite_pixel.spv
 lathe reflect game game.h game.cpp --out game.generated.cpp
 lathe build game game.h game.cpp
@@ -94,46 +92,24 @@ lathe do level.scene entity_create
 lathe tools
 lathe --mcp --scene level.scene
 lathe --editor
-lathe --editor --project samples/ember/project/ember.project
-lathe ship --project samples/ember/project/ember.project
-lathe --run build/ship/Ember/Ember.game --check 60
+lathe --editor --project games/Kite/project/Kite.project
+lathe ship --project games/Kite/project/Kite.project
+lathe --run build/ship/Kite/Kite.game --check 60
 lathe doctor
 lathe --version
 ```
 
-`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `--play ember` starts Ember, the stage 1 sample game (below). `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, `tools` lists every action as an MCP tool, and `--mcp` serves them to an MCP client such as Claude Code. `ship` makes a folder that runs a game on its own, and `--run` plays a shipped game. `doctor` checks the tools that build game code.
-
-## Ember
-
-![Ember mid-run: the ember, sparks, cold drifters and the heat bar](docs/media/ember.png)
-
-The first sample game, written directly against the engine: gather sparks to keep the ember warm and stay clear of the cold drifters. Shapes and text through the canvas, sounds made by code, a fixed 60 Hz tick and replays that end in the same state on every build. Controls and options are in [docs/manual/samples.md](docs/manual/samples.md).
-
-`lathe --play ember --modules` runs the same game written as game code in `samples/ember/module`: components, resources and systems built by clang into a module. Save a file while it runs and the change is built in the background and swapped in at the next tick with every entity kept; recordings replay with the world's hash the same on every tick.
-
-## Glean
-
-![Glean shipped: walls and coins drawn by the engine, the tally by its game code](docs/media/glean.png)
-
-The stage 3 game, made in the editor and shipped: gather every coin while the walls stand in the way. Its level was built with the editor's own actions over MCP, every wall, coin and the player a named shape that the engine draws; its game code in `samples/glean/module` is only the rules and the tally. `lathe ship --project samples/glean/project/glean.project` makes the folder that runs it. Details are in [docs/manual/samples.md](docs/manual/samples.md#glean).
-
-## Ledge
-
-![Ledge: a hero on a level painted from tiles, coins over the pits](docs/media/ledge.png)
-
-The start of the stage 4 platformer. Its level is painted from a tile sheet into tile maps whose solid tiles the 2D physics world stands the hero on; the hero runs and jumps with buffering and coyote time, checking the ground with ray casts from its game code. Details are in [docs/manual/samples.md](docs/manual/samples.md#ledge).
+`--self-test` runs every test and prints one line per test, then a count. `--only` runs the tests whose name contains the given text. Each test is also checked for memory it left behind. `--measure jobs` times the job system with 1 to 16 workers. `--triangle` draws a turning triangle in a window. `--capture` draws the picture above without a window and writes it as a PNG, on the GPU or with `--reference` on the processor. `new` makes a project from the 2D starter in a folder. `shade` compiles a shader and prints its errors or its inputs, outputs and resources. `reflect` checks a module's game code and writes the code that registers its types and systems. `build` compiles a module into a library, rebuilding only what changed. `do` runs any editor action on a scene file, `tools` lists every action as an MCP tool, and `--mcp` serves them to an MCP client such as Claude Code. `ship` makes a folder that runs a game on its own, and `--run` plays a shipped game. `doctor` checks the tools that build game code.
 
 ## Editor
 
-![The editor playing Ember's module code in its game view, beside the hierarchy and inspector](docs/media/editor.png)
+![The editor playing a new project made from the 2D starter, beside the hierarchy, inspector and content](docs/media/editor.png)
 
-`lathe --editor` opens on the start page, which lists the projects opened before and the samples, and makes a new project from a 2D starter that plays and ships as it is. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project samples/ember/project/ember.project` opens Ember's project: its scene, game code and action file, with a Ship button. With `--module samples/ember/module --actions samples/ember/live/ember.actions` its game view runs Ember's own drawing code, and Play runs a copy of the scene with the module's systems; click the game view and Ember plays with the keyboard or a gamepad, Esc gives the keys back. Each view is a tab that can be dragged into another group or beside it, and arrangements are kept as workspaces. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/editor.md](docs/manual/editor.md).
+`lathe --editor` opens on the start page, which lists the projects opened before and makes a new project from a 2D starter that plays and ships as it is. `lathe --editor --scene level.scene` opens the editor, drawn by Lathe's own interface system, with a 2D scene view where entities are picked and dragged into place beside the game view, and `lathe --editor --project games/Kite/project/Kite.project` opens a project: its scene, game code and action file, with a Ship button. Play runs a copy of the scene with the module's systems; click the game view and the game plays with the keyboard or a gamepad, Esc gives the keys back. Each view is a tab that can be dragged into another group or beside it, and arrangements are kept as workspaces. Every button runs an action from the same registry that `lathe do`, `lathe tools` and the MCP server use, and every change is a step in the journal that undo walks back. Play is a set of actions too, so an MCP client can start the game, hold its actions, step it, take pictures of it, read its entities and stop it. Saving a change to the game code while the editor runs builds it in the background and swaps it into the scene and the playing game with everything kept. Details are in [docs/manual/editor.md](docs/manual/editor.md).
 
 ## Shipping
 
-![Ember shipped with lathe ship, drawn by the bundle's own program](docs/media/shipped.png)
-
-`lathe ship --project samples/ember/project/ember.project`, or the Ship button in the editor, builds the game code optimized and writes a folder holding `Ember.exe`, the module, the scene, the action file and `Ember.game`. That folder runs on its own: `Ember.exe` plays the game in a window through the same play code as the editor, and `Ember.exe --check 60` runs it without a window and prints its world hash. Details are in [docs/manual/ship.md](docs/manual/ship.md).
+`lathe ship --project games/Kite/project/Kite.project`, or the Ship button in the editor, builds the game code optimized and writes a folder holding `Kite.exe`, the module, the scene, the action file, the files the scene names and `Kite.game`. That folder runs on its own: `Kite.exe` plays the game in a window through the same play code as the editor, and `Kite.exe --check 60` runs it without a window and prints its world hash. Details are in [docs/manual/ship.md](docs/manual/ship.md).
 
 ## Docs
 
@@ -148,4 +124,3 @@ The start of the stage 4 platformer. Its level is painted from a tile sheet into
 - [docs/manual/physics.md](docs/manual/physics.md): rigid bodies, colliders, collision events and layers in 3D and 2D.
 - [docs/manual/navigation.md](docs/manual/navigation.md): navigation meshes, agents that walk them, areas and links.
 - [docs/manual/ship.md](docs/manual/ship.md): shipping a game as a folder that runs on its own.
-- [docs/manual/samples.md](docs/manual/samples.md): the sample games.

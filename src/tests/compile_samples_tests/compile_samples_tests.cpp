@@ -1,5 +1,6 @@
 #include "tests/compile_samples_tests/compile_samples_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/driver_tests/driver_tests.h"
 #include "ship/bundle/bundle.h"
 #include "workshop/project/project.h"
 #include "workshop/browsing/browsing.h"
@@ -50,9 +51,12 @@ bool tests::samples_play ( const char* sample, code::build_compiler which, const
 
 	}
 
-	project.add ( "samples/" ).add ( sample ).add ( "/project/" ).add ( sample ).add ( ".project" );
+	stock::text samples;
 
-	if ( !workshop::project_open ( stock::path_join ( stock::path_parent ( stock::path_parent ( asked.sdk ) ), project.take ( ) ), game, why ) ) {
+	project.add ( sample ).add ( "/project/" ).add ( sample ).add ( ".project" );
+	driver_samples ( samples );
+
+	if ( !workshop::project_open ( stock::path_join ( samples, project.take ( ) ), game, why ) ) {
 
 		out.problem = why;
 
@@ -144,6 +148,16 @@ void tests::samples_compare ( const char* sample, check& report ) {
 	if ( !code::tools_find ( code::tool_places_here ( nullptr ), tools ) ) {
 
 		build_tools_skipped ( test.get ( ) );
+
+		return;
+
+	}
+
+	stock::text samples;
+
+	if ( !driver_samples ( samples ) ) {
+
+		report.skip ( "the sample games are not beside this checkout" );
 
 		return;
 
