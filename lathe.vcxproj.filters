@@ -1870,6 +1870,9 @@
     <Filter Include="src\tests\figure_tools">
       <UniqueIdentifier>{B33C7A6A-B743-339C-F3E7-A32BB64CF6FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\figures_tests">
+      <UniqueIdentifier>{917F3C6C-73F5-3A6A-9696-8A7550636111}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\files_tests">
       <UniqueIdentifier>{06C46C2B-21C8-4CEF-D309-6EC7E62F1409}</UniqueIdentifier>
     </Filter>
@@ -2340,6 +2343,9 @@
     </Filter>
     <Filter Include="src\workshop\emblem">
       <UniqueIdentifier>{546F8905-1FAA-E622-3ED0-A749A582D033}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\figures">
+      <UniqueIdentifier>{0273EE59-A1D8-F8D6-63D7-7AD9AD84CF9B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\finding">
       <UniqueIdentifier>{40C36414-9C22-2F5A-314B-A8B1F3B856FC}</UniqueIdentifier>
@@ -4113,6 +4119,9 @@
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp">
       <Filter>src\tests\figure_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\figures_tests\figures_tests.cpp">
+      <Filter>src\tests\figures_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\files_tests\files_tests.cpp">
       <Filter>src\tests\files_tests</Filter>
     </ClCompile>
@@ -4571,6 +4580,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
       <Filter>src\workshop\emblem</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\figures\figures.cpp">
+      <Filter>src\workshop\figures</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\finding\finding.cpp">
       <Filter>src\workshop\finding</Filter>
@@ -6455,6 +6467,9 @@
     <ClInclude Include="src\tests\figure_tools\figure_tools.h">
       <Filter>src\tests\figure_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\figures_tests\figures_tests.h">
+      <Filter>src\tests\figures_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\files_tests\files_tests.h">
       <Filter>src\tests\files_tests</Filter>
     </ClInclude>
@@ -6916,6 +6931,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\emblem\emblem.h">
       <Filter>src\workshop\emblem</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\figures\figures.h">
+      <Filter>src\workshop\figures</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\finding\finding.h">
       <Filter>src\workshop\finding</Filter>

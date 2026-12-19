@@ -551,6 +551,7 @@ SOURCES = \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
 	src/tests/figure_tools/figure_tools.cpp \
+	src/tests/figures_tests/figures_tests.cpp \
 	src/tests/files_tests/files_tests.cpp \
 	src/tests/finding_tests/finding_tests.cpp \
 	src/tests/flatten_tests/flatten_tests.cpp \
@@ -704,6 +705,7 @@ SOURCES = \
 	src/workshop/docking/docking.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
+	src/workshop/figures/figures.cpp \
 	src/workshop/finding/finding.cpp \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/handling/handling.cpp \
@@ -1347,6 +1349,7 @@ HEADERS = \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/feeding_tests/feeding_tests.h \
 	src/tests/figure_tools/figure_tools.h \
+	src/tests/figures_tests/figures_tests.h \
 	src/tests/files_tests/files_tests.h \
 	src/tests/finding_tests/finding_tests.h \
 	src/tests/flatten_tests/flatten_tests.h \
@@ -1501,6 +1504,7 @@ HEADERS = \
 	src/workshop/docking/docking.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
+	src/workshop/figures/figures.h \
 	src/workshop/finding/finding.h \
 	src/workshop/flattening/flattening.h \
 	src/workshop/handling/handling.h \

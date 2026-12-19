@@ -6,6 +6,7 @@
 #include "workshop/naming/naming.h"
 #include "workshop/wayfinding/wayfinding.h"
 #include "workshop/overlaying/overlaying.h"
+#include "workshop/figures/figures.h"
 #include "play/drawing/drawing.h"
 #include "play/bodies/bodies.h"
 #include "play/flattening/flatten/flatten.h"
@@ -489,6 +490,7 @@ void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x,
 		if ( chosen.valid ( ) ) {
 
 			views_space_collider ( *in, chosen, eye, view.over_lines );
+			figures_skeleton_lines ( *in, chosen, eye, accent, view.over_lines );
 			wayfinding_overlay ( *in, chosen, eye, made.orbit.distance, view.lines, view.over_lines );
 
 		}

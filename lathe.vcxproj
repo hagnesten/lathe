@@ -519,6 +519,7 @@
     <ClCompile Include="src\tests\fbx_tools\fbx_tools.cpp" />
     <ClCompile Include="src\tests\feeding_tests\feeding_tests.cpp" />
     <ClCompile Include="src\tests\figure_tools\figure_tools.cpp" />
+    <ClCompile Include="src\tests\figures_tests\figures_tests.cpp" />
     <ClCompile Include="src\tests\files_tests\files_tests.cpp" />
     <ClCompile Include="src\tests\finding_tests\finding_tests.cpp" />
     <ClCompile Include="src\tests\flatten_tests\flatten_tests.cpp" />
@@ -672,6 +673,7 @@
     <ClCompile Include="src\workshop\docking\docking.cpp" />
     <ClCompile Include="src\workshop\editors\editors.cpp" />
     <ClCompile Include="src\workshop\emblem\emblem.cpp" />
+    <ClCompile Include="src\workshop\figures\figures.cpp" />
     <ClCompile Include="src\workshop\finding\finding.cpp" />
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
@@ -1301,6 +1303,7 @@
     <ClInclude Include="src\tests\fbx_tools\fbx_tools.h" />
     <ClInclude Include="src\tests\feeding_tests\feeding_tests.h" />
     <ClInclude Include="src\tests\figure_tools\figure_tools.h" />
+    <ClInclude Include="src\tests\figures_tests\figures_tests.h" />
     <ClInclude Include="src\tests\files_tests\files_tests.h" />
     <ClInclude Include="src\tests\finding_tests\finding_tests.h" />
     <ClInclude Include="src\tests\flatten_tests\flatten_tests.h" />
@@ -1455,6 +1458,7 @@
     <ClInclude Include="src\workshop\docking\docking.h" />
     <ClInclude Include="src\workshop\editors\editors.h" />
     <ClInclude Include="src\workshop\emblem\emblem.h" />
+    <ClInclude Include="src\workshop\figures\figures.h" />
     <ClInclude Include="src\workshop\finding\finding.h" />
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
