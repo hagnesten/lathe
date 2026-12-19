@@ -202,6 +202,26 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_rows ( made );
 	ui.keys = gui::keyboard_state ( );
 
+	if ( made.cursor == SHELL_CURSOR_ARROW && ui.pointer.inside ) {
+
+		int32_t top = -1;
+
+		for ( int32_t i = 0; i < ui.nodes.count ( ); i++ ) {
+
+			const gui::node& one = ui.nodes [ i ];
+
+			if ( one.width > 0.0f && one.height > 0.0f && ui.pointer.x >= one.x && ui.pointer.x < one.x + one.width && ui.pointer.y >= one.y && ui.pointer.y < one.y + one.height && ui.pointer.x >= one.clip_x && ui.pointer.x < one.clip_right && ui.pointer.y >= one.clip_y && ui.pointer.y < one.clip_bottom )
+				top = i;
+
+		}
+
+		bool field = top >= 0 && ( ui.nodes [ top ].kind == gui::node_kind::FIELD || ( ui.nodes [ top ].parent != NODES_NONE && ui.nodes [ ui.nodes [ top ].parent ].kind == gui::node_kind::FIELD ) );
+
+		if ( field )
+			made.cursor = SHELL_CURSOR_TEXT;
+
+	}
+
 }
 
 int32_t workshop::shell_dock ( shell& made, int32_t part, int32_t depth ) {

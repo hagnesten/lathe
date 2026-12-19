@@ -14,6 +14,8 @@ namespace tests {
 
 	void shell_lists_and_inspects_the_scene ( check& report );
 
+	void shell_text_shows_the_text_cursor ( check& report );
+
 	void shell_buttons_run_actions ( check& report );
 
 	void shell_inspector_edits_values ( check& report );

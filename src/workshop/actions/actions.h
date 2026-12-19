@@ -79,8 +79,8 @@ namespace workshop {
 		tile_brush* brush = nullptr;
 		int32_t* window_wanted = nullptr;
 		int32_t* theme = nullptr;
-		stock::text* code_file = nullptr;
-		int32_t* code_line = nullptr;
+		stock::list < stock::text >* code_file = nullptr;
+		stock::list < int32_t >* code_line = nullptr;
 		bool* code_save = nullptr;
 		bool* stats_shown = nullptr;
 		int32_t* frame_cap = nullptr;

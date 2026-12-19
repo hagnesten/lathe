@@ -213,8 +213,14 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	} else {
 
-		if ( one.fill != tone::NONE )
+		if ( one.fill != tone::NONE ) {
+
 			graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, one.radius, style_color ( look, one.fill ) );
+
+			if ( one.top_rounded && one.radius > 0.0f )
+				graphics::canvas_rectangle ( paint, one.x, one.y + one.height - one.radius, one.width, one.radius, style_color ( look, one.fill ) );
+
+		}
 
 		if ( one.blocks || one.outlined )
 			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, one.radius, 1.0f, style_color ( look, tone::BORDER ) );

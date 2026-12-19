@@ -36,6 +36,7 @@
 #define SHELL_CURSOR_ARROW 0
 #define SHELL_CURSOR_ACROSS 1
 #define SHELL_CURSOR_DOWN 2
+#define SHELL_CURSOR_TEXT 3
 #define SHELL_MENU_NONE -1
 #define SHELL_FINDER_WIDTH 640.0f
 #define SHELL_WORKSPACES_READ 120
@@ -270,8 +271,8 @@ namespace workshop {
 		bool code_finding = false;
 		stock::text code_find;
 		stock::text code_clip;
-		stock::text code_wanted;
-		int32_t code_wanted_line = 0;
+		stock::list < stock::text > code_wanted;
+		stock::list < int32_t > code_wanted_line;
 		bool code_save_wanted = false;
 		int32_t code_hovered_problem = -1;
 		float code_box [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };

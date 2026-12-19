@@ -190,10 +190,9 @@ int32_t program::editing_run ( const stock::list < stock::text >& arguments ) {
 		if ( tool )
 			workshop::shell_act ( *made, stock::writer ( ).add ( "tool_" ).add ( tool ).get ( ) );
 
-		const char* act = shot ? option_value ( arguments, "--act" ) : nullptr;
-
-		if ( act )
-			workshop::shell_act ( *made, act );
+		for ( int32_t i = 0; shot && i + 1 < arguments.count ( ); i++ )
+			if ( arguments [ i ] == "--act" )
+				workshop::shell_act ( *made, arguments [ i + 1 ].get ( ) );
 
 		const char* content = option_value ( arguments, "--content" );
 
@@ -1182,7 +1181,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			if ( made.cursor != cursor ) {
 
 				cursor = made.cursor;
-				os::window_set_cursor ( shown, cursor == SHELL_CURSOR_ACROSS ? os::cursor_shape::RESIZE_HORIZONTAL : cursor == SHELL_CURSOR_DOWN ? os::cursor_shape::RESIZE_VERTICAL : os::cursor_shape::ARROW );
+				os::window_set_cursor ( shown, cursor == SHELL_CURSOR_ACROSS ? os::cursor_shape::RESIZE_HORIZONTAL : cursor == SHELL_CURSOR_DOWN ? os::cursor_shape::RESIZE_VERTICAL : cursor == SHELL_CURSOR_TEXT ? os::cursor_shape::TEXT : os::cursor_shape::ARROW );
 
 			}
 			graphics::canvas_begin ( paint, width, height );

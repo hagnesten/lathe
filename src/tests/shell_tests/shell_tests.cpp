@@ -42,6 +42,41 @@ void tests::shell_frame_at ( workshop::shell& made, const gui::node* target, boo
 
 }
 
+void tests::shell_text_shows_the_text_cursor ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_frame_at ( made, nullptr, false );
+
+	const gui::node* field = nullptr;
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( !field && one.kind == gui::node_kind::FIELD && one.width > 0.0f )
+			field = &one;
+
+	if ( !report.expect ( field != nullptr, "the editor shows a text field" ) )
+		return;
+
+	float x = field->x + field->width * 0.5f;
+	float y = field->y + field->height * 0.5f;
+
+	shell_frame_point ( made, x, y, false );
+	report.expect ( made.cursor == SHELL_CURSOR_TEXT, "the pointer over a text field is the text cursor" );
+	shell_frame_point ( made, 2.0f, 2.0f, false );
+	report.expect ( made.cursor == SHELL_CURSOR_ARROW, "and the arrow again off it" );
+
+}
+
 void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 
 	journal_bench bench;
@@ -2117,6 +2152,7 @@ void tests::shell_bar_tips_and_workspaces ( check& report ) {
 void tests::shell_tests ( suite& into ) {
 
 	into.add ( "shell_lists_and_inspects_the_scene", shell_lists_and_inspects_the_scene );
+	into.add ( "shell_text_shows_the_text_cursor", shell_text_shows_the_text_cursor );
 	into.add ( "shell_buttons_run_actions", shell_buttons_run_actions );
 	into.add ( "shell_inspector_edits_values", shell_inspector_edits_values );
 	into.add ( "shell_plays_a_copy_of_the_scene", shell_plays_a_copy_of_the_scene );

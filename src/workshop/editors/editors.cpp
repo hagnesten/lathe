@@ -75,8 +75,8 @@ bool workshop::editors_edit ( action_context& at, const action_values& given, ac
 
 	}
 
-	*at.code_file = stock::path_normalize ( stock::text ( file ) );
-	*at.code_line = static_cast < int32_t > ( line );
+	at.code_file->push ( stock::path_normalize ( stock::text ( file ) ) );
+	at.code_line->push ( static_cast < int32_t > ( line ) );
 	out.message = stock::text ( stock::writer ( ).add ( "editing " ).add ( stock::path_name ( stock::text ( file ) ) ).get ( ) );
 
 	return true;

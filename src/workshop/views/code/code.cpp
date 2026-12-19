@@ -20,16 +20,19 @@ void workshop::views_code ( shell& made ) {
 
 	gui::context& ui = made.ui;
 
-	if ( !made.code_wanted.empty ( ) ) {
+	for ( int32_t i = 0; i < made.code_wanted.count ( ); i++ )
+		views_code_open ( made, made.code_wanted [ i ], i < made.code_wanted_line.count ( ) ? made.code_wanted_line [ i ] : 0 );
 
-		views_code_open ( made, made.code_wanted, made.code_wanted_line );
-		made.code_wanted = stock::text ( );
-
-	}
+	made.code_wanted.clear ( );
+	made.code_wanted_line.clear ( );
 
 	int32_t box = gui::panel ( ui, "code", gui::tone::PANEL, made.look.space_small, made.look.space_small );
 
 	gui::grow ( ui, box, 1.0f );
+
+	int32_t stack = gui::column ( ui, "code stack", 0.0f, 0.0f );
+
+	gui::grow ( ui, stack, 1.0f );
 	views_code_tabs ( made );
 
 	if ( made.code_active >= 0 && made.code_active < made.code_docs.count ( ) ) {
@@ -43,6 +46,7 @@ void workshop::views_code ( shell& made ) {
 
 		made.code_editor = id;
 		gui::grow ( ui, at, 1.0f );
+		gui::end ( ui );
 
 		if ( before )
 			views_code_editor ( made, before->x, before->y, before->width, before->height, id );
@@ -51,6 +55,8 @@ void workshop::views_code ( shell& made ) {
 			views_code_problems ( made, true );
 
 	} else {
+
+		gui::end ( ui );
 
 		int32_t said = gui::label ( ui, "Double-click a .cpp or .h file in Content, or a problem, to edit it here", gui::tone::TEXT_DIM );
 
@@ -86,15 +92,24 @@ void workshop::views_code_tabs ( shell& made ) {
 			name.add ( " \xE2\x80\xA2" );
 
 		int32_t tab = gui::row ( ui, key.get ( ), 0.0f );
+		bool active = i == made.code_active;
+		const gui::node* was = gui::nodes_before ( ui, ui.nodes [ tab ].id );
+		bool hovered = was && ui.pointer.inside && ui.pointer.x >= was->x && ui.pointer.x < was->x + was->width && ui.pointer.y >= was->y && ui.pointer.y < was->y + was->height;
+		float side = made.look.control_height - 6.0f;
 
 		gui::align ( ui, tab, gui::node_align::CENTER );
+		ui.nodes [ tab ].want_height = CODE_TABS;
+		ui.nodes [ tab ].padding = made.look.space_small;
+		ui.nodes [ tab ].radius = made.look.radius;
+		ui.nodes [ tab ].top_rounded = true;
+		ui.nodes [ tab ].fill = active ? gui::tone::BACKGROUND : hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
 
 		int32_t at = ui.nodes.count ( );
 		gui::glyph shape = gui::glyph::FILE;
 		float color [ 4 ] = { };
 		bool tinted = views_content_mark ( doc.path, listing_kind::CODE, shape, color );
 
-		if ( gui::selectable ( ui, name.get ( ), i == made.code_active, i ) ) {
+		if ( gui::selectable ( ui, name.get ( ), false, i ) ) {
 
 			made.code_active = i;
 			made.code_suggesting = false;
@@ -103,21 +118,40 @@ void workshop::views_code_tabs ( shell& made ) {
 
 		gui::with_icon ( ui, at, shape );
 		ui.nodes [ at ].tinted = tinted;
+		ui.nodes [ at ].ink = active ? gui::tone::TEXT : gui::tone::TEXT_DIM;
+		ui.nodes [ at ].hover_fill = gui::tone::NONE;
+		ui.nodes [ at ].padding = made.look.space_small;
+		ui.nodes [ at ].want_height = CODE_TABS;
+		ui.nodes [ at ].glow = 0.0f;
+		ui.nodes [ at ].press_glow = 0.0f;
+		ui.nodes [ at ].flat = true;
 
 		for ( int32_t c = 0; c < 4; c++ )
 			ui.nodes [ at ].color [ c ] = color [ c ];
 
-		int32_t shut = ui.nodes.count ( );
+		if ( active || hovered ) {
 
-		if ( gui::button ( ui, "Close file", i ) )
-			closing = i;
+			int32_t shut = ui.nodes.count ( );
 
-		gui::with_icon ( ui, shut, gui::glyph::CLOSE_WINDOW );
-		gui::icon_only ( ui, shut );
-		gui::flat ( ui, shut );
-		ui.nodes [ shut ].want_width = made.look.control_height - 4.0f;
-		ui.nodes [ shut ].want_height = made.look.control_height - 4.0f;
-		ui.nodes [ shut ].icon_size = 8.0f;
+			if ( gui::button ( ui, "Close file", i ) )
+				closing = i;
+
+			gui::with_icon ( ui, shut, gui::glyph::CLOSE_WINDOW );
+			gui::icon_only ( ui, shut );
+			gui::flat ( ui, shut );
+			ui.nodes [ shut ].want_width = side;
+			ui.nodes [ shut ].want_height = side;
+			ui.nodes [ shut ].icon_size = 8.0f;
+
+		} else {
+
+			int32_t room = gui::row ( ui, "close room", 0.0f );
+
+			gui::size ( ui, room, side, side );
+			gui::end ( ui );
+
+		}
+
 		gui::end ( ui );
 
 	}
@@ -268,6 +302,9 @@ void workshop::views_code_editor ( shell& made, float x, float y, float width, f
 	made.code_box [ 1 ] = y;
 	made.code_box [ 2 ] = width;
 	made.code_box [ 3 ] = height;
+
+	if ( over && ui.pointer.x >= left && made.cursor == SHELL_CURSOR_ARROW )
+		made.cursor = SHELL_CURSOR_TEXT;
 
 	if ( over && ui.pointer.wheel != 0.0f && !ui.wheel_used ) {
 

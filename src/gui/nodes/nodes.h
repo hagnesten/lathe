@@ -200,6 +200,7 @@ namespace gui {
 		bool tinted = false;
 		int32_t anchor = -1;
 		bool left_inset = false;
+		bool top_rounded = false;
 
 	};
 
