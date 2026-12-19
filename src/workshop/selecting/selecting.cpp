@@ -4,6 +4,7 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "stock/formats/lines/lines.h"
+#include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
 void workshop::selecting_register ( action_registry& registry ) {
@@ -42,9 +43,208 @@ void workshop::selecting_register ( action_registry& registry ) {
 	made.run = selecting_group;
 	actions_register ( registry, made, why );
 
+	made.arguments.clear ( );
+	made.shortcut = stock::text ( );
+	made.menu = stock::text ( );
+	made.name = stock::text ( "selection_field_set" );
+	made.title = stock::text ( "Set field on selected" );
+	made.description = stock::text ( "Sets one field on every selected entity as one step, adding its component where it is missing. With part=, only that part of a vector or color changes, each entity keeping its other parts." );
+	made.keywords = stock::text ( "set field value many several all selected multi edit" );
+	made.arguments.push ( actions_argument ( "field", argument_kind::TEXT, "The field, as type.field", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "values", argument_kind::TEXT, "The field's values as in scene files, or the one part's value", true, nullptr ) );
+	made.arguments.push ( actions_argument ( "part", argument_kind::WHOLE, "Which part to set, counted from nought; left out, the whole field", false, "-1" ) );
+	made.arguments [ 2 ].least = -1.0;
+	made.run = selecting_field;
+	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.name = stock::text ( "selection_component_add" );
+	made.title = stock::text ( "Add component to selected" );
+	made.description = stock::text ( "Adds a component to every selected entity that does not have it, as one step." );
+	made.keywords = stock::text ( "add component many several all selected" );
+	made.arguments.push ( actions_argument ( "type", argument_kind::TEXT, "The component", true, nullptr ) );
+	made.run = selecting_add;
+	actions_register ( registry, made, why );
+
+	made.name = stock::text ( "selection_component_remove" );
+	made.title = stock::text ( "Remove component from selected" );
+	made.description = stock::text ( "Removes a component from every selected entity that has it, as one step." );
+	made.keywords = stock::text ( "remove component many several all selected" );
+	made.run = selecting_remove;
+	actions_register ( registry, made, why );
+
 	for ( action_definition& one : registry.actions )
 		if ( one.name == "entity_destroy" )
 			one.many = stock::text ( "selection_destroy" );
+
+}
+
+stock::text workshop::selecting_part ( const stock::text& whole, int32_t part, const stock::text& value ) {
+
+	stock::list < stock::text > parts;
+	stock::writer out;
+	int32_t from = 0;
+
+	for ( int32_t i = 0; i <= whole.size ( ); i++ ) {
+
+		if ( i < whole.size ( ) && whole [ i ] != ' ' )
+			continue;
+
+		if ( i > from )
+			parts.push ( whole.part ( from, i - from ) );
+
+		from = i + 1;
+
+	}
+
+	if ( part < 0 || part >= parts.count ( ) )
+		return stock::text ( );
+
+	parts [ part ] = value;
+
+	for ( int32_t i = 0; i < parts.count ( ); i++ )
+		out.add ( i > 0 ? " " : "" ).add ( parts [ i ] );
+
+	return stock::text ( out.get ( ), out.size ( ) );
+
+}
+
+bool workshop::selecting_field ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world& in = *at.doc->in;
+	stock::text whole ( given.get ( "field" ) ? given.get ( "field" ) : "" );
+	stock::text values ( given.get ( "values" ) ? given.get ( "values" ) : "" );
+	int64_t part = -1;
+	int32_t dot = whole.find ( "." );
+	int32_t type = dot > 0 ? journal_type ( *at.doc, whole.part ( 0, dot ).get ( ) ) : TYPES_NONE;
+	const world::type_record* record = world::types_at ( in.types, type );
+	const world::field_record* found = nullptr;
+	int32_t set = 0;
+
+	stock::scan_number ( given.get ( "part" ), stock::length ( given.get ( "part" ) ), part );
+
+	for ( int32_t i = 0; record && i < record->fields.count ( ); i++ )
+		if ( record->fields [ i ].name == whole.part ( dot + 1, whole.size ( ) - dot - 1 ) )
+			found = &record->fields [ i ];
+
+	if ( !found ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "there is no field " ).add ( whole ).get ( ) );
+
+		return false;
+
+	}
+
+	for ( uint64_t id : at.selection ) {
+
+		world::entity one = journal_entity ( *at.doc, id );
+		stock::text line = values;
+
+		if ( !one.valid ( ) )
+			continue;
+
+		if ( part >= 0 ) {
+
+			const uint8_t* cell = world::world_read ( in, one, type );
+			stock::lines_writer written;
+
+			if ( !cell )
+				continue;
+
+			world::scene_write_field ( in, *found, cell + found->offset, written );
+
+			stock::text now ( written.out.get ( ), written.out.size ( ) );
+
+			line = selecting_part ( now.starts ( " " ) ? now.part ( 1, now.size ( ) - 1 ) : now, static_cast < int32_t > ( part ), values );
+
+			if ( line.empty ( ) ) {
+
+				out.message = stock::text ( stock::writer ( ).add ( whole ).add ( " has no part " ).number ( part ).get ( ) );
+
+				return false;
+
+			}
+
+		}
+
+		if ( !journal_set ( *at.doc, id, whole.get ( ), line.get ( ) ) )
+			return false;
+
+		set++;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "set " ).add ( whole ).add ( " on " ).number ( set ).add ( set == 1 ? " entity" : " entities" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::selecting_add ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* name = given.get ( "type" ) ? given.get ( "type" ) : "";
+	int32_t type = journal_type ( *at.doc, name );
+	int32_t added = 0;
+
+	if ( type == TYPES_NONE ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "there is no component " ).add ( name ).get ( ) );
+
+		return false;
+
+	}
+
+	for ( uint64_t id : at.selection ) {
+
+		world::entity one = journal_entity ( *at.doc, id );
+
+		if ( !one.valid ( ) || world::world_has ( *at.doc->in, one, type ) )
+			continue;
+
+		if ( !journal_add ( *at.doc, id, name ) )
+			return false;
+
+		added++;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "added " ).add ( name ).add ( " to " ).number ( added ).add ( added == 1 ? " entity" : " entities" ).get ( ) );
+
+	return true;
+
+}
+
+bool workshop::selecting_remove ( action_context& at, const action_values& given, action_result& out ) {
+
+	const char* name = given.get ( "type" ) ? given.get ( "type" ) : "";
+	int32_t type = journal_type ( *at.doc, name );
+	int32_t removed = 0;
+
+	if ( type == TYPES_NONE ) {
+
+		out.message = stock::text ( stock::writer ( ).add ( "there is no component " ).add ( name ).get ( ) );
+
+		return false;
+
+	}
+
+	for ( uint64_t id : at.selection ) {
+
+		world::entity one = journal_entity ( *at.doc, id );
+
+		if ( !one.valid ( ) || !world::world_has ( *at.doc->in, one, type ) )
+			continue;
+
+		if ( !journal_remove ( *at.doc, id, name ) )
+			return false;
+
+		removed++;
+
+	}
+
+	out.message = stock::text ( stock::writer ( ).add ( "removed " ).add ( name ).add ( " from " ).number ( removed ).add ( removed == 1 ? " entity" : " entities" ).get ( ) );
+
+	return true;
 
 }
 

@@ -682,6 +682,7 @@ SOURCES = \
 	src/workshop/views/shortcuts/shortcuts.cpp \
 	src/workshop/views/space/space.cpp \
 	src/workshop/views/start/start.cpp \
+	src/workshop/views/table/table.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighting/weighting.cpp \
@@ -1383,6 +1384,7 @@ HEADERS = \
 	src/workshop/views/shortcuts/shortcuts.h \
 	src/workshop/views/space/space.h \
 	src/workshop/views/start/start.h \
+	src/workshop/views/table/table.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighting/weighting.h \

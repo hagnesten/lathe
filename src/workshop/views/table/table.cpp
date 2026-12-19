@@ -1,0 +1,215 @@
+#include "workshop/views/table/table.h"
+#include "workshop/views/inspector/inspector.h"
+#include "workshop/naming/naming.h"
+#include "workshop/choosing/choosing.h"
+#include "world/lines/lines.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/check/check.h"
+#include "gui/widgets/selectable/selectable.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_table_types ( const shell& made, const world::world& in, stock::list < int32_t >& out ) {
+
+	out.clear ( );
+
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
+
+		if ( !world::scene_saved ( in, type ) || type == in.types.name || in.types.types [ type ].fields.empty ( ) )
+			continue;
+
+		bool fits = made.chosen.count ( ) > 1 ? views_inspector_shared ( made, in, type ) : false;
+
+		for ( int32_t index = 0; !fits && made.chosen.count ( ) <= 1 && made.doc && index < in.entities.slots.count ( ); index++ ) {
+
+			world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+			fits = one.valid ( ) && world::scene_of ( in, one ) == made.doc->scene && world::world_has ( in, one, type );
+
+		}
+
+		if ( fits )
+			out.push ( type );
+
+	}
+
+}
+
+void workshop::views_table_rows ( const shell& made, const world::world& in, int32_t type, stock::list < uint64_t >& out ) {
+
+	out.clear ( );
+
+	if ( made.chosen.count ( ) > 1 ) {
+
+		out = made.chosen;
+
+		return;
+
+	}
+
+	for ( int32_t index = 0; made.doc && index < in.entities.slots.count ( ) && out.count ( ) < TABLE_ROWS_MOST; index++ ) {
+
+		world::entity one = world::entities_at ( in.entities, static_cast < uint32_t > ( index ) );
+
+		if ( one.valid ( ) && world::scene_of ( in, one ) == made.doc->scene && world::world_has ( in, one, type ) )
+			out.push ( world::scene_key ( in, one ) );
+
+	}
+
+}
+
+void workshop::views_table ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::panel ( ui, "table", gui::tone::PANEL, made.look.space_small, made.look.space );
+	const world::world* shown = shell_world ( made );
+	stock::list < int32_t > types;
+	stock::text pending;
+
+	gui::grow ( ui, box, 1.0f );
+
+	if ( shown )
+		views_table_types ( made, *shown, types );
+
+	if ( !shown || types.empty ( ) ) {
+
+		gui::label ( ui, made.chosen.count ( ) > 1 ? "The selected entities share no component" : "No scene is open, or nothing in it has a component", gui::tone::TEXT_DIM );
+		gui::end ( ui );
+
+		return;
+
+	}
+
+	const world::world& in = *shown;
+	int32_t type = types [ 0 ];
+	stock::list < stock::text > titles;
+
+	for ( int32_t one : types ) {
+
+		titles.push ( naming_label ( in.types.types [ one ].name.get ( ) ) );
+
+		if ( in.types.types [ one ].name == made.table_type )
+			type = one;
+
+	}
+
+	const world::type_record& record = in.types.types [ type ];
+	stock::list < uint64_t > rows;
+	int32_t picked = -1;
+
+	made.table_type = record.name;
+	views_table_rows ( made, in, type, rows );
+
+	int32_t bar = gui::row ( ui, "table bar", made.look.space );
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+	gui::label ( ui, "Component", gui::tone::TEXT_DIM );
+
+	int32_t chooser = ui.nodes.count ( );
+
+	if ( gui::choice ( ui, "table type", naming_label ( record.name.get ( ) ).get ( ), titles, picked ) && picked >= 0 && picked < types.count ( ) )
+		made.table_type = in.types.types [ types [ picked ] ].name;
+
+	ui.nodes [ chooser ].want_width = TABLE_NAME_WIDTH;
+
+	int32_t said = gui::label ( ui, stock::text ( stock::writer ( ).number ( rows.count ( ) ).add ( made.chosen.count ( ) > 1 ? " selected entities" : rows.count ( ) == 1 ? " entity has it" : " entities have it" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, said, 1.0f );
+	gui::end ( ui );
+
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
+	float room = before ? before->width - made.look.space * 2.0f - TABLE_NAME_WIDTH : TABLE_CELL_MOST * 4.0f;
+	float cell = stock::clamp ( ( room - made.look.space * static_cast < float > ( record.fields.count ( ) ) ) / static_cast < float > ( stock::max ( 1, record.fields.count ( ) ) ), TABLE_CELL_LEAST, TABLE_CELL_MOST );
+	int32_t header = gui::row ( ui, "table header", made.look.space );
+
+	gui::align ( ui, header, gui::node_align::CENTER );
+	ui.nodes [ gui::label ( ui, "Entity", gui::tone::TEXT_DIM ) ].want_width = TABLE_NAME_WIDTH;
+
+	for ( int32_t f = 0; f < record.fields.count ( ); f++ ) {
+
+		int32_t name = gui::label ( ui, naming_label ( record.fields [ f ].name.get ( ) ).get ( ), gui::tone::TEXT_DIM, f );
+
+		ui.nodes [ name ].want_width = cell;
+		ui.nodes [ name ].cut_end = true;
+
+	}
+
+	gui::end ( ui );
+
+	int32_t list = gui::scroller ( ui, "table rows", made.look.space_small );
+
+	gui::grow ( ui, list, 1.0f );
+
+	for ( int32_t r = 0; r < rows.count ( ); r++ ) {
+
+		world::entity one = world::scenes_find ( in, rows [ r ] );
+		const uint8_t* data = one.valid ( ) ? world::world_read ( in, one, type ) : nullptr;
+		stock::writer key;
+
+		if ( !data )
+			continue;
+
+		key.add ( "row " ).natural ( rows [ r ] );
+
+		int32_t line = gui::row ( ui, key.get ( ), made.look.space );
+		int32_t name = ui.nodes.count ( );
+
+		gui::align ( ui, line, gui::node_align::CENTER );
+
+		if ( gui::selectable ( ui, naming_title ( in, one ).get ( ), choosing_has ( made, rows [ r ] ), r ) && made.chosen.count ( ) <= 1 )
+			choosing_only ( made, rows [ r ] );
+
+		ui.nodes [ name ].want_width = TABLE_NAME_WIDTH;
+		ui.nodes [ name ].cut_end = true;
+
+		for ( int32_t f = 0; f < record.fields.count ( ); f++ ) {
+
+			const world::field_record& field = record.fields [ f ];
+			stock::text value = views_field_text ( in, field, data + field.offset );
+			stock::text typed;
+			stock::writer place;
+			int32_t at = ui.nodes.count ( );
+
+			place.add ( record.name ).letter ( '.' ).add ( field.name );
+
+			if ( made.play.playing || field.kind == world::field_kind::BUFFER ) {
+
+				gui::label ( ui, value.get ( ), gui::tone::TEXT, f );
+				ui.nodes [ at ].cut_end = true;
+
+			} else if ( field.kind == world::field_kind::BOOLEAN && field.count == 1 ) {
+
+				int32_t holder = gui::row ( ui, place.get ( ), 0.0f );
+
+				if ( gui::check ( ui, place.get ( ), value == "true", f ) )
+					pending = stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( rows [ r ] ).add ( " field=" ).add ( place.get ( ) ).add ( " values=" ).add ( value == "true" ? "false" : "true" ).get ( ) );
+
+				gui::end ( ui );
+				at = holder;
+
+			} else if ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, f ) && !( typed == value ) ) {
+
+				pending = stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( rows [ r ] ).add ( " field=" ).add ( place.get ( ) ).add ( " values=" ).add ( actions_quoted ( views_field_typed ( field, typed ) ) ).get ( ) );
+
+			}
+
+			ui.nodes [ at ].want_width = cell;
+			ui.nodes [ at ].grow = 0.0f;
+
+		}
+
+		gui::end ( ui );
+
+	}
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( !pending.empty ( ) )
+		shell_act ( made, pending.get ( ) );
+
+}

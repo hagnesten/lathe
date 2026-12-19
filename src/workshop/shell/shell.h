@@ -217,6 +217,7 @@ namespace workshop {
 		uint64_t selected = 0;
 		stock::list < uint64_t > chosen;
 		scene_band band;
+		stock::text table_type;
 		stock::text status;
 		bool status_wrong = false;
 		bool dark = true;

@@ -1,0 +1,19 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "workshop/shell/shell.h"
+
+#define TABLE_NAME_WIDTH 168.0f
+#define TABLE_CELL_LEAST 96.0f
+#define TABLE_CELL_MOST 220.0f
+#define TABLE_ROWS_MOST 500
+
+namespace workshop {
+
+	void views_table ( shell& made );
+
+	void views_table_rows ( const shell& made, const world::world& in, int32_t type, stock::list < uint64_t >& out );
+
+	void views_table_types ( const shell& made, const world::world& in, stock::list < int32_t >& out );
+
+}

@@ -342,6 +342,20 @@ Several entities can be selected at once (`src/workshop/choosing`). The last one
 
 An action given an entity's `id` from a shortcut gets the one shown. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @6267000023555066739\"" --shot docs/media/selecting.png --size 1920x1080 --reference`.
 
+With several selected, the inspector edits them all. Its title says how many; it shows only the components every one of them has, with the values of the one shown and a dash (—) where theirs differ. Changing a field sets it on every one as one step through `selection_field_set`. Typing or dragging one part of a vector or color changes only that part, each entity keeping its other parts. A component's remove button and Add component work on every one (`selection_component_remove`, `selection_component_add`), and the destroy button destroys them all. The list button beside it shows them in the Table view.
+
+| Action | Does |
+| --- | --- |
+| `selection_field_set field=type.field values=... [part=n]` | Sets a field on every selected entity as one step, adding its component where it is missing; with `part`, only that part, counted from nought |
+| `selection_component_add type=...` | Adds a component to every selected entity that lacks it, one step |
+| `selection_component_remove type=...` | Removes a component from every selected entity that has it, one step |
+
+### The Table view
+
+![The Table view below the scene: the selected entities a row each, their positions in columns ready to edit](../media/table.png)
+
+The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Component picks which, from those the rows share. Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @14924114975931816810 @6267000023555066739\"" --act "view_show view=table" --shot docs/media/table.png --size 1920x1080 --reference`.
+
 ### 2D objects
 
 Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) makes a named entity ready for a 2D scene, at `x`, `y` (the origin when left out), selected, as one step:

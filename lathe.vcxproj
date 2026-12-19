@@ -650,6 +650,7 @@
     <ClCompile Include="src\workshop\views\shortcuts\shortcuts.cpp" />
     <ClCompile Include="src\workshop\views\space\space.cpp" />
     <ClCompile Include="src\workshop\views\start\start.cpp" />
+    <ClCompile Include="src\workshop\views\table\table.cpp" />
     <ClCompile Include="src\workshop\views\weights\weights.cpp" />
     <ClCompile Include="src\workshop\wayfinding\wayfinding.cpp" />
     <ClCompile Include="src\workshop\weighting\weighting.cpp" />
@@ -1333,6 +1334,7 @@
     <ClInclude Include="src\workshop\views\shortcuts\shortcuts.h" />
     <ClInclude Include="src\workshop\views\space\space.h" />
     <ClInclude Include="src\workshop\views\start\start.h" />
+    <ClInclude Include="src\workshop\views\table\table.h" />
     <ClInclude Include="src\workshop\views\weights\weights.h" />
     <ClInclude Include="src\workshop\wayfinding\wayfinding.h" />
     <ClInclude Include="src\workshop\weighting\weighting.h" />

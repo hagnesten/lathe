@@ -15,4 +15,12 @@ namespace workshop {
 
 	bool selecting_under ( const world::world& in, world::entity one, const stock::list < uint64_t >& chosen );
 
+	stock::text selecting_part ( const stock::text& whole, int32_t part, const stock::text& value );
+
+	bool selecting_field ( action_context& at, const action_values& given, action_result& out );
+
+	bool selecting_add ( action_context& at, const action_values& given, action_result& out );
+
+	bool selecting_remove ( action_context& at, const action_values& given, action_result& out );
+
 }

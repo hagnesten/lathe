@@ -3,6 +3,7 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
+#include "workshop/views/inspector/inspector.h"
 #include "play/drawing/drawing.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
@@ -252,10 +253,165 @@ void tests::choosing_scene_view_boxes_adds_and_moves_many ( check& report ) {
 
 }
 
+void tests::choosing_inspector_edits_every_selected ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	uint64_t first = workshop::journal_create ( bench.doc );
+	uint64_t second = workshop::journal_create ( bench.doc );
+	uint64_t bare = workshop::journal_create ( bench.doc );
+
+	workshop::journal_set ( bench.doc, first, "position.value", "1 2 0" );
+	workshop::journal_set ( bench.doc, second, "position.value", "5 6 0" );
+	workshop::journal_set ( bench.doc, bare, "position.value", "9 9 0" );
+	workshop::journal_set ( bench.doc, first, "shape_2d.color", "1 0 0 1" );
+	workshop::journal_set ( bench.doc, second, "shape_2d.color", "1 0 0 1" );
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "selection_set ids=\"@" ).natural ( first ).add ( " @" ).natural ( second ).add ( "\"" ).get ( ) ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	int32_t dashes = 0;
+
+	for ( const gui::node& one : made.ui.nodes )
+		dashes += one.kind == gui::node_kind::FIELD && one.words == INSPECTOR_MIXED ? 1 : 0;
+
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "2 entities" ) && shell_node ( made, gui::node_kind::TEXT, "Shape 2D" ) && dashes == 2, "the inspector edits both, a dash where their values differ" );
+
+	const gui::node* found = nullptr;
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( !found && one.kind == gui::node_kind::FIELD && one.words == INSPECTOR_MIXED )
+			found = &one;
+
+	if ( !report.expect ( found != nullptr, "the position's x is a dash" ) )
+		return;
+
+	gui::node x = *found;
+	int32_t steps = bench.doc.steps.count ( );
+
+	shell_frame_at ( made, &x, false );
+	shell_frame_at ( made, &x, true );
+	shell_frame_at ( made, &x, false );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_at ( made, &x, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( "3" );
+	shell_frame_at ( made, &x, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &x, false );
+	report.expect ( choosing_near ( shell_x ( bench.game, first ), 3.0 ) && choosing_near ( shell_x ( bench.game, second ), 3.0 ) && choosing_near ( shell_y ( bench.game, first ), 2.0 ) && choosing_near ( shell_y ( bench.game, second ), 6.0 ) && bench.doc.steps.count ( ) == steps + 1, "typing in one part sets that part on every one, each keeping its other parts, one step" );
+
+	workshop::shell_act ( made, "selection_field_set field=shape_2d.color values=\"0 1 0 1\"" );
+	report.expect ( journal_text ( bench ).find ( "shape_2d.color 0.0 1.0 0.0 1.0" ) >= 0 && bench.doc.steps.count ( ) == steps + 2 && journal_text ( bench ).find ( "shape_2d.color 1.0 0.0 0.0 1.0" ) < 0, "a whole field is set on every one at once" );
+
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "selection_set ids=\"@" ).natural ( first ).add ( " @" ).natural ( bare ).add ( "\"" ).get ( ) ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Position" ) && !shell_node ( made, gui::node_kind::TEXT, "Shape 2D" ), "only the components every selected one has are shown" );
+
+	workshop::shell_act ( made, "selection_component_add type=sprite_2d" );
+	report.expect ( made.status == "added sprite_2d to 2 entities", made.status.get ( ) );
+
+	workshop::shell_act ( made, "selection_component_remove type=sprite_2d" );
+	report.expect ( made.status == "removed sprite_2d from 2 entities" && !workshop::actions_command ( registry, *made.at, "selection_field_set field=position.nothing values=1" ).fine && !workshop::actions_command ( registry, *made.at, "selection_field_set field=position.value part=7 values=1" ).fine, "components come and go on every one, and a field or part that does not exist is refused" );
+
+}
+
+void tests::choosing_table_lists_rows_and_edits_cells ( check& report ) {
+
+	journal_bench bench;
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::shell made;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	journal_bench_start ( bench );
+	workshop::actions_builtin ( registry );
+	at.doc = &bench.doc;
+	fonts::pixel_font_open ( bytes, font );
+
+	const char* colors [ 3 ] = { "1 0 0 1", "0 1 0 1", "0 0 1 1" };
+	const char* names [ 3 ] = { "\"Red\"", "\"Green\"", "\"Blue\"" };
+	uint64_t ids [ 3 ] = { };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		ids [ i ] = workshop::journal_create ( bench.doc );
+		workshop::journal_set ( bench.doc, ids [ i ], "name.value", names [ i ] );
+		workshop::journal_set ( bench.doc, ids [ i ], "shape_2d.color", colors [ i ] );
+
+	}
+
+	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	made.table_type = stock::text ( "shape_2d" );
+	workshop::shell_act ( made, "view_show view=table" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( shell_node ( made, gui::node_kind::SELECTABLE, "Red" ) && shell_node ( made, gui::node_kind::SELECTABLE, "Blue" ) && shell_field ( made, "0.0 1.0 0.0 1.0" ) && shell_node ( made, gui::node_kind::TEXT, "3 entities have it" ), "with one or none selected, the table lists every entity that has the component, a row each" );
+
+	const gui::node* found = shell_field ( made, "0.0 1.0 0.0 1.0" );
+
+	if ( !found )
+		return;
+
+	gui::node cell = *found;
+	int32_t steps = bench.doc.steps.count ( );
+
+	shell_frame_at ( made, &cell, false );
+	shell_frame_at ( made, &cell, true );
+	shell_frame_at ( made, &cell, false );
+
+	for ( int32_t i = 0; i < 16; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_at ( made, &cell, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( "0.5 0.5 0.5 1" );
+	shell_frame_at ( made, &cell, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &cell, false );
+
+	stock::text text = journal_text ( bench );
+
+	report.expect ( text.find ( "shape_2d.color 0.5 0.5 0.5 1.0" ) >= 0 && text.find ( "shape_2d.color 1.0 0.0 0.0 1.0" ) >= 0 && bench.doc.steps.count ( ) == steps + 1, "a cell edits that one entity's field, one step" );
+
+	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "selection_set ids=\"@" ).natural ( ids [ 0 ] ).add ( " @" ).natural ( ids [ 2 ] ).add ( "\"" ).get ( ) ).get ( ) );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	int32_t greens = 0;
+
+	for ( const gui::node& one : made.ui.nodes )
+		greens += one.kind == gui::node_kind::SELECTABLE && one.words == "Green" ? 1 : 0;
+
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "2 selected entities" ) && greens == 1, "with several selected, it lists just those, the hierarchy still showing every one" );
+
+}
+
 void tests::choosing_tests ( suite& into ) {
 
 	into.add ( "choosing_actions_select_destroy_and_group", choosing_actions_select_destroy_and_group );
 	into.add ( "choosing_hierarchy_takes_control_and_shift", choosing_hierarchy_takes_control_and_shift );
 	into.add ( "choosing_scene_view_boxes_adds_and_moves_many", choosing_scene_view_boxes_adds_and_moves_many );
+	into.add ( "choosing_inspector_edits_every_selected", choosing_inspector_edits_every_selected );
+	into.add ( "choosing_table_lists_rows_and_edits_cells", choosing_table_lists_rows_and_edits_cells );
 
 }

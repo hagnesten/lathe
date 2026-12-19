@@ -2233,6 +2233,9 @@
     <Filter Include="src\workshop\views\start">
       <UniqueIdentifier>{7444F386-115E-2949-C21A-D2F48AE5E5A3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\table">
+      <UniqueIdentifier>{46E2ECE1-AD17-5AED-ED2B-34CBC56B090A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\weights">
       <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
     </Filter>
@@ -4178,6 +4181,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\start\start.cpp">
       <Filter>src\workshop\views\start</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\table\table.cpp">
+      <Filter>src\workshop\views\table</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <Filter>src\workshop\views\weights</Filter>
@@ -6223,6 +6229,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\start\start.h">
       <Filter>src\workshop\views\start</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\table\table.h">
+      <Filter>src\workshop\views\table</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\weights\weights.h">
       <Filter>src\workshop\views\weights</Filter>

@@ -13,6 +13,7 @@
 #define INSPECTOR_NUMBERS 2
 #define INSPECTOR_NAMED 3
 #define INSPECTOR_GRADIENT 4
+#define INSPECTOR_MIXED "\xe2\x80\x94"
 #define INSPECTOR_PARTS_MOST 16
 #define INSPECTOR_STEP 0.01
 
@@ -22,7 +23,11 @@ namespace workshop {
 
 	int32_t views_field_style ( const world::world& in, const world::field_record& field, const stock::text& shown, stock::list < stock::text >& parts, bool& whole );
 
-	void views_inspector_numbers ( shell& made, const char* key, bool color, const stock::list < stock::text >& parts, bool whole, stock::text& pending );
+	void views_inspector_numbers ( shell& made, const char* key, bool color, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
+
+	bool views_inspector_shared ( const shell& made, const world::world& in, int32_t type );
+
+	bool views_inspector_mixed ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const stock::text& shown, bool* mixed );
 
 	stock::text views_inspector_picking ( const shell& made, const char* key );
 
@@ -36,7 +41,7 @@ namespace workshop {
 
 	stock::text views_field_typed ( const world::field_record& field, const stock::text& typed );
 
-	stock::text views_field_line ( uint64_t id, const char* key, const stock::text& values );
+	stock::text views_field_line ( const shell& made, const char* key, const stock::text& values );
 
 	stock::text views_field_text ( const world::world& in, const world::field_record& field, const uint8_t* at );
 
