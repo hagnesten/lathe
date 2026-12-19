@@ -977,6 +977,7 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	lights.fields.push ( field_make ( "intensity", field_kind::FLOAT32, 20 ) );
 	lights.fields.push ( field_make ( "radius", field_kind::FLOAT32, 24 ) );
 	lights.fields.push ( field_make ( "shadows", field_kind::BOOLEAN, 28 ) );
+	lights.fields.push ( field_make ( "height", field_kind::FLOAT32, 32 ) );
 	lights.defaults.fill ( TYPES_LIGHT_2D_SIZE, 0 );
 	types_put_float ( lights.defaults, 4, 1.0f );
 	types_put_float ( lights.defaults, 8, 0.86f );
@@ -984,6 +985,7 @@ void world::types_builtin_tiles ( type_registry& registry ) {
 	types_put_float ( lights.defaults, 16, 1.0f );
 	types_put_float ( lights.defaults, 20, 1.0f );
 	types_put_float ( lights.defaults, 24, 4.0f );
+	types_put_float ( lights.defaults, 32, 1.0f );
 	types_add ( registry, stock::move ( lights ), registry.light_2d, why );
 
 	type_record object;
@@ -1384,6 +1386,7 @@ void world::types_builtin_components ( type_registry& registry ) {
 	sprite_2d.fields.push ( field_make ( "flip_x", field_kind::BOOLEAN, 52 ) );
 	sprite_2d.fields.push ( field_make ( "flip_y", field_kind::BOOLEAN, 53 ) );
 	sprite_2d.fields.push ( field_make ( "smooth", field_kind::BOOLEAN, 54 ) );
+	sprite_2d.fields.push ( field_asset ( "normals", 56, TYPES_ASSET_PICTURE ) );
 	sprite_2d.defaults.fill ( TYPES_SPRITE_2D_SIZE, 0 );
 
 	for ( int32_t i = 0; i < 4; i++ )

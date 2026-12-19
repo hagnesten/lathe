@@ -36,7 +36,7 @@ constinit const char* const graphics::fan_shader_source =
 	"\treturn sample ( fan_page, fan_filter, from.uv ) * from.tint;\n"
 	"}";
 
-bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend, bool smooth ) {
+bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend, bool smooth, const char* source, const char* vertex_entry, const char* pixel_entry ) {
 
 	drawer = fan_drawer ( );
 	drawer.on = on;
@@ -44,8 +44,9 @@ bool graphics::fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format targ
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	const char* code = source ? source : fan_shader_source;
 
-	if ( !shaders_compile ( fan_shader_source, "fan_vertex", vertex_code, drawer.problem ) || !shaders_compile ( fan_shader_source, "fan_pixel", pixel_code, drawer.problem ) )
+	if ( !shaders_compile ( code, vertex_entry ? vertex_entry : "fan_vertex", vertex_code, drawer.problem ) || !shaders_compile ( code, pixel_entry ? pixel_entry : "fan_pixel", pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };

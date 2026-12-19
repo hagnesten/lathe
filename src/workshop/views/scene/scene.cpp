@@ -538,7 +538,7 @@ void workshop::views_scene_pictures ( const shell& made, const world::world& in,
 		item.placed = placed;
 
 		if ( play::drawing_picture ( in, item, frame, picture ) )
-			graphics::canvas_game_picture ( paint, stock::text ( picture.path ), picture.center, picture.size, picture.angle, picture.window, picture.color, picture.flip_x, picture.flip_y, picture.crisp );
+			graphics::canvas_game_picture ( paint, stock::text ( picture.path ), picture.center, picture.size, picture.angle, picture.window, picture.color, picture.flip_x, picture.flip_y, picture.crisp, picture.normals );
 
 	}
 

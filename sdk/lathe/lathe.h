@@ -405,6 +405,7 @@ namespace lathe {
 		bool flip_x = false;
 		bool flip_y = false;
 		bool smooth = false;
+		text normals;
 
 	};
 
@@ -422,6 +423,7 @@ namespace lathe {
 		float intensity = 1.0f;
 		float radius = 4.0f;
 		bool shadows = false;
+		float height = 1.0f;
 
 	};
 

@@ -64,6 +64,14 @@ void graphics::canvas_stop ( canvas& paint ) {
 
 	}
 
+	if ( paint.normals_ready ) {
+
+		sprites_end ( paint.normal_sprites );
+		sprites_end ( paint.lit_glow );
+		fans_end ( paint.lit_fans );
+
+	}
+
 	pictures_stop ( paint.pictures, paint.on );
 	shapes_end ( paint.shapes );
 	sprites_end ( paint.sprites );
@@ -85,6 +93,11 @@ void graphics::canvas_begin ( canvas& paint, int32_t width, int32_t height ) {
 	fans_clear ( paint.fans );
 	fans_clear ( paint.skins );
 	fans_clear ( paint.skins_crisp );
+	sprites_clear ( paint.normal_sprites );
+	sprites_clear ( paint.lit_glow );
+	fans_clear ( paint.lit_fans );
+	paint.normal_pending.clear ( );
+	paint.normal_any = false;
 	paint.runs.clear ( );
 	glyphs_clear ( paint.text );
 	paint.items.clear ( );
@@ -275,7 +288,7 @@ void graphics::canvas_sprite_placed ( canvas& paint, const sprite& one, bool cri
 
 }
 
-bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp ) {
+bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp, const char* normals ) {
 
 	int32_t at = pictures_full ( paint.pictures, paint.on, path, paint.content_root );
 
@@ -302,8 +315,58 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 		one.tint [ c ] = tint [ c ];
 
 	canvas_sprite_placed ( paint, one, crisp );
+	canvas_normal_note ( paint, ( crisp ? paint.crisp : paint.sprites ).requests.back ( ), normals, window );
 
 	return true;
+
+}
+
+void graphics::canvas_normal_note ( canvas& paint, const sprite& placed, const char* normals, const float* window ) {
+
+	sprite marked = placed;
+	bool has = false;
+
+	if ( normals && normals [ 0 ] ) {
+
+		int32_t at = pictures_full ( paint.pictures, paint.on, stock::text ( normals ), paint.content_root );
+
+		if ( at >= 0 ) {
+
+			const picture_slot& slot = paint.pictures.slots [ at ];
+
+			marked.page = slot.texture;
+			marked.source [ 0 ] = window [ 0 ] * static_cast < float > ( slot.width );
+			marked.source [ 1 ] = window [ 1 ] * static_cast < float > ( slot.height );
+			marked.source [ 2 ] = window [ 2 ] * static_cast < float > ( slot.width );
+			marked.source [ 3 ] = window [ 3 ] * static_cast < float > ( slot.height );
+			has = true;
+
+		}
+
+	}
+
+	lighting_normal_tint ( marked.angle, has, marked.flip_x, marked.flip_y, marked.tint );
+	paint.normal_pending.push ( marked );
+	paint.normal_any = paint.normal_any || has;
+
+}
+
+bool graphics::canvas_normals_start ( canvas& paint ) {
+
+	if ( !paint.normals_tried ) {
+
+		gpu::blend_desc adding = gpu::blend_add ( );
+		gpu::blend_desc plain;
+
+		paint.normals_tried = true;
+		paint.normals_ready = sprites_begin ( paint.normal_sprites, paint.on, gpu::format::RGBA8_UNORM, true, false, false, &plain, lighting_sprite_source, "lit_vertex", "normal_pixel" ) && sprites_begin ( paint.lit_glow, paint.on, gpu::format::RGBA16_FLOAT, true, false, false, &adding, lighting_sprite_source, "lit_vertex", "lit_pixel" ) && fans_begin ( paint.lit_fans, paint.on, gpu::format::RGBA16_FLOAT, adding, false, lighting_fan_source, "lit_fan_vertex", "lit_fan_pixel" );
+
+		if ( !paint.normals_ready )
+			paint.problem = !paint.normal_sprites.problem.empty ( ) ? paint.normal_sprites.problem : !paint.lit_glow.problem.empty ( ) ? paint.lit_glow.problem : paint.lit_fans.problem;
+
+	}
+
+	return paint.normals_ready;
 
 }
 
@@ -767,9 +830,19 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 	int32_t falloff = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_FALLOFF_KEY ), LIGHTING_FALLOFF_SIDE, lighting_falloff );
 	int32_t target = falloff >= 0 ? canvas_target ( paint, wide, high ) : -1;
 
-	if ( target < 0 )
+	if ( target < 0 ) {
+
+		paint.normal_pending.clear ( );
+		paint.normal_any = false;
+
 		return false;
 
+	}
+
+	int32_t normals = paint.normal_any && canvas_normals_start ( paint ) ? canvas_target ( paint, wide, high ) : -1;
+	bool lit = normals >= 0;
+	sprite_drawer& glow = lit ? paint.lit_glow : paint.glow;
+	fan_drawer& fans = lit ? paint.lit_fans : paint.fans;
 	const picture_slot& spots = paint.pictures.slots [ falloff ];
 	light_layer layer;
 	float left = 0.0f;
@@ -784,8 +857,30 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 	layer.width = wide;
 	layer.height = high;
 	layer.falloff = falloff;
-	layer.first = paint.glow.requests.count ( );
-	layer.fan_first = paint.fans.vertices.count ( );
+	layer.normals = normals;
+	layer.first = glow.requests.count ( );
+	layer.fan_first = fans.vertices.count ( );
+
+	if ( lit ) {
+
+		layer.normal_first = paint.normal_sprites.requests.count ( );
+
+		for ( const sprite& one : paint.normal_pending ) {
+
+			sprite moved = one;
+
+			moved.position [ 0 ] -= left;
+			moved.position [ 1 ] -= top;
+			sprites_add ( paint.normal_sprites, moved );
+
+		}
+
+		layer.normal_count = paint.normal_sprites.requests.count ( ) - layer.normal_first;
+
+	}
+
+	paint.normal_pending.clear ( );
+	paint.normal_any = false;
 
 	for ( int32_t i = 0; lights && i < count; i++ ) {
 
@@ -793,6 +888,7 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 		sprite spot;
 		float cx = 0.0f;
 		float cy = 0.0f;
+		float raised = lighting_height_share ( one.height, one.radius );
 
 		if ( !( one.radius > 0.0f ) )
 			continue;
@@ -808,6 +904,9 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 
 			for ( int32_t c = 0; c < 4; c++ )
 				tint [ c ] = stock::clamp ( one.color [ c ], 0.0f, 1.0f );
+
+			if ( lit )
+				tint [ 3 ] = raised;
 
 			if ( one.convex ) {
 
@@ -838,30 +937,36 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 				a [ 1 ] -= top;
 				b [ 0 ] -= left;
 				b [ 1 ] -= top;
-				fans_triangle ( paint.fans, middle, a, b, middle_uv, uv_a, uv_b, tint );
+				fans_triangle ( fans, middle, a, b, middle_uv, uv_a, uv_b, tint );
 
 			}
 
 			continue;
 
 		}
-		spot.page = spots.texture;
-		spot.source [ 2 ] = static_cast < float > ( spots.width );
-		spot.source [ 3 ] = static_cast < float > ( spots.height );
+
+		float span = one.radius * 2.0f * scale;
+
+		spot.page = lit ? paint.targets [ normals ].color : spots.texture;
+		spot.source [ 2 ] = lit ? 0.0f : static_cast < float > ( spots.width );
+		spot.source [ 3 ] = lit ? 0.0f : static_cast < float > ( spots.height );
 		spot.position [ 0 ] = cx - left;
 		spot.position [ 1 ] = cy - top;
-		spot.size [ 0 ] = one.radius * 2.0f * scale;
-		spot.size [ 1 ] = one.radius * 2.0f * scale;
+		spot.size [ 0 ] = span;
+		spot.size [ 1 ] = span;
 
 		for ( int32_t c = 0; c < 4; c++ )
 			spot.tint [ c ] = stock::clamp ( one.color [ c ], 0.0f, 1.0f );
 
-		sprites_add ( paint.glow, spot );
+		if ( lit )
+			spot.tint [ 3 ] = raised;
+
+		sprites_add ( glow, spot );
 
 	}
 
-	layer.count = paint.glow.requests.count ( ) - layer.first;
-	layer.fan_count = paint.fans.vertices.count ( ) - layer.fan_first;
+	layer.count = glow.requests.count ( ) - layer.first;
+	layer.fan_count = fans.vertices.count ( ) - layer.fan_first;
 	paint.layers.push ( layer );
 
 	sprite over;
@@ -892,7 +997,7 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 		return true;
 
 	tools::mark_scope marked ( "2d lights", tools::mark_group::PASS );
-	bool fine = sprites_prepare ( paint.glow ) && fans_prepare ( paint.fans );
+	bool fine = sprites_prepare ( paint.glow ) && fans_prepare ( paint.fans ) && ( !paint.normals_ready || ( sprites_prepare ( paint.normal_sprites ) && sprites_prepare ( paint.lit_glow ) && fans_prepare ( paint.lit_fans ) ) );
 
 	for ( const light_layer& layer : paint.layers ) {
 
@@ -902,6 +1007,36 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 		scene_target& target = paint.targets [ layer.target ];
 		gpu::pass_desc pass;
 		float camera [ 16 ] = { };
+		bool lit = layer.normals >= 0 && paint.normals_ready;
+
+		if ( lit ) {
+
+			gpu::pass_desc shaped;
+
+			shaped.colors [ 0 ].target = gpu::texture_view ( paint.on, paint.targets [ layer.normals ].color );
+			shaped.colors [ 0 ].clear.real [ 0 ] = 0.5f;
+			shaped.colors [ 0 ].clear.real [ 1 ] = 0.5f;
+			shaped.colors [ 0 ].clear.real [ 2 ] = 1.0f;
+			shaped.colors [ 0 ].clear.real [ 3 ] = 0.0f;
+			shaped.color_count = 1;
+			shaped.width = target.width;
+			shaped.height = target.height;
+			shaped.name = "light normals";
+			fine = gpu::pass_begin ( list, shaped );
+
+			if ( !fine )
+				break;
+
+			gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) );
+			gpu::scissor_set ( list, 0, 0, target.width, target.height );
+			sprites_camera_pixels ( target.width, target.height, true, camera );
+			fine = sprites_draw_span ( paint.normal_sprites, list, camera, layer.normal_first, layer.normal_count );
+			gpu::pass_end ( list );
+
+			if ( !fine )
+				break;
+
+		}
 
 		pass.colors [ 0 ].target = gpu::texture_view ( paint.on, target.light );
 
@@ -922,9 +1057,11 @@ bool graphics::canvas_lights_render ( canvas& paint, gpu::commands list ) {
 		sprites_camera_pixels ( target.width, target.height, true, camera );
 
 		if ( layer.count > 0 )
-			fine = sprites_draw_span ( paint.glow, list, camera, layer.first, layer.count );
+			fine = sprites_draw_span ( lit ? paint.lit_glow : paint.glow, list, camera, layer.first, layer.count );
 
-		if ( fine && layer.fan_count > 0 && layer.falloff >= 0 )
+		if ( fine && layer.fan_count > 0 && lit )
+			fine = fans_draw_span ( paint.lit_fans, list, camera, paint.targets [ layer.normals ].color, layer.fan_first, layer.fan_count );
+		else if ( fine && layer.fan_count > 0 && layer.falloff >= 0 )
 			fine = fans_draw_span ( paint.fans, list, camera, paint.pictures.slots [ layer.falloff ].texture, layer.fan_first, layer.fan_count );
 
 		gpu::pass_end ( list );
@@ -950,6 +1087,13 @@ void graphics::canvas_targets_settle ( canvas& paint, bool everything ) {
 
 		if ( paint.lights_ready )
 			sprites_forget ( paint.multiply, one.light );
+
+		if ( paint.normals_ready ) {
+
+			sprites_forget ( paint.lit_glow, one.color );
+			fans_forget ( paint.lit_fans, one.color );
+
+		}
 
 		gpu::texture_destroy ( paint.on, one.color );
 		gpu::texture_destroy ( paint.on, one.light );

@@ -748,15 +748,15 @@ void code::model_builtins ( model& into ) {
 	into.types.push ( stock::move ( sparks ) );
 
 	model_type flat;
-	const char* flat_fields [ 10 ] = { "picture", "color", "size", "pivot", "frame", "columns", "rows", "flip_x", "flip_y", "smooth" };
-	const model_kind flat_kinds [ 10 ] = { model_kind::TEXT, model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::BOOLEAN };
-	const int32_t flat_records [ 10 ] = { -1, 2, 0, 0, -1, -1, -1, -1, -1, -1 };
+	const char* flat_fields [ 11 ] = { "picture", "color", "size", "pivot", "frame", "columns", "rows", "flip_x", "flip_y", "smooth", "normals" };
+	const model_kind flat_kinds [ 11 ] = { model_kind::TEXT, model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::UINT32, model_kind::UINT32, model_kind::UINT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::TEXT };
+	const int32_t flat_records [ 11 ] = { -1, 2, 0, 0, -1, -1, -1, -1, -1, -1, -1 };
 
 	flat.name = stock::text ( "lathe::sprite_2d" );
 	flat.register_name = stock::text ( "sprite_2d" );
 	flat.builtin = true;
 
-	for ( int32_t f = 0; f < 10; f++ ) {
+	for ( int32_t f = 0; f < 11; f++ ) {
 
 		model_field field;
 
@@ -812,14 +812,14 @@ void code::model_builtins ( model& into ) {
 	into.types.push ( stock::move ( tiles ) );
 
 	model_type glows;
-	const char* glow_fields [ 5 ] = { "kind", "color", "intensity", "radius", "shadows" };
-	const model_kind glow_kinds [ 5 ] = { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN };
+	const char* glow_fields [ 6 ] = { "kind", "color", "intensity", "radius", "shadows", "height" };
+	const model_kind glow_kinds [ 6 ] = { model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::FLOAT32 };
 
 	glows.name = stock::text ( "lathe::light_2d" );
 	glows.register_name = stock::text ( "light_2d" );
 	glows.builtin = true;
 
-	for ( int32_t f = 0; f < 5; f++ ) {
+	for ( int32_t f = 0; f < 6; f++ ) {
 
 		model_field field;
 

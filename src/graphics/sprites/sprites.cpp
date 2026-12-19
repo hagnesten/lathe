@@ -53,7 +53,7 @@ constinit const char* const graphics::sprite_shader_source =
 	"\treturn float4 ( from.tint.rgb, from.tint.a * sample ( sprite_page, sprite_filter, from.uv ).r );\n"
 	"}";
 
-bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage, const gpu::blend_desc* blend ) {
+bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage, const gpu::blend_desc* blend, const char* source, const char* vertex_entry, const char* pixel_entry ) {
 
 	drawer = sprite_drawer ( );
 	drawer.on = on;
@@ -62,8 +62,11 @@ bool graphics::sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::forma
 
 	shade::result vertex_code;
 	shade::result pixel_code;
+	const char* code = source ? source : sprite_shader_source;
+	const char* vertex_name = vertex_entry ? vertex_entry : "sprite_vertex";
+	const char* pixel_name = pixel_entry ? pixel_entry : coverage ? "sprite_coverage_pixel" : "sprite_pixel";
 
-	if ( !shaders_compile ( sprite_shader_source, "sprite_vertex", vertex_code, drawer.problem ) || !shaders_compile ( sprite_shader_source, coverage ? "sprite_coverage_pixel" : "sprite_pixel", pixel_code, drawer.problem ) )
+	if ( !shaders_compile ( code, vertex_name, vertex_code, drawer.problem ) || !shaders_compile ( code, pixel_name, pixel_code, drawer.problem ) )
 		return false;
 
 	const shade::reflection* stages [ 2 ] = { &vertex_code.reflect, &pixel_code.reflect };

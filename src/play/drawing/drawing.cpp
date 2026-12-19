@@ -224,11 +224,13 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, flo
 			float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 			float intensity = 1.0f;
 			float radius = 0.0f;
+			float height = 0.0f;
 
 			stock::bytes_copy ( &kind, cell, 4 );
 			stock::bytes_copy ( color, cell + 4, 16 );
 			stock::bytes_copy ( &intensity, cell + 20, 4 );
 			stock::bytes_copy ( &radius, cell + 24, 4 );
+			stock::bytes_copy ( &height, cell + 32, 4 );
 			any = true;
 
 			if ( kind == TYPES_LIGHT_2D_GLOBAL ) {
@@ -247,6 +249,7 @@ bool play::drawing_lights_2d ( world::world& in, const drawing_frame& frame, flo
 			made.center [ 0 ] = frame.left + frame.width * 0.5f + static_cast < float > ( ( placed.position.x - frame.x ) * frame.scale );
 			made.center [ 1 ] = frame.top + frame.height * 0.5f - static_cast < float > ( ( placed.position.y - frame.y ) * frame.scale );
 			made.radius = radius * grow * frame.scale;
+			made.height = stock::max ( height, 0.0f ) * grow * frame.scale;
 
 			for ( int32_t c = 0; c < 3; c++ )
 				made.color [ c ] = color [ c ] * intensity;
@@ -394,6 +397,12 @@ bool play::drawing_picture ( const world::world& in, const drawing_item& item, c
 
 	if ( !out.path || !out.path [ 0 ] )
 		return false;
+
+	stock::bytes_copy ( &handle, cell + 56, 8 );
+	out.normals = world::store_text ( in.data, handle );
+
+	if ( out.normals && !out.normals [ 0 ] )
+		out.normals = nullptr;
 
 	columns = stock::clamp < uint32_t > ( columns, 1u, TYPES_SPRITE_SHEET_MOST );
 	rows = stock::clamp < uint32_t > ( rows, 1u, TYPES_SPRITE_SHEET_MOST );

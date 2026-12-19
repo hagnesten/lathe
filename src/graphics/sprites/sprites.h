@@ -95,7 +95,7 @@ namespace graphics {
 
 	};
 
-	bool sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage = false, const gpu::blend_desc* blend = nullptr );
+	bool sprites_begin ( sprite_drawer& drawer, gpu::device on, gpu::format target, bool y_down, bool smooth, bool coverage = false, const gpu::blend_desc* blend = nullptr, const char* source = nullptr, const char* vertex_entry = nullptr, const char* pixel_entry = nullptr );
 
 	void sprites_end ( sprite_drawer& drawer );
 

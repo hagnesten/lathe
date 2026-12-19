@@ -132,7 +132,7 @@ void tests::targeting_picks_links_and_files_in_the_inspector ( check& report ) {
 	for ( const gui::node& one : made.ui.nodes )
 		buttons += one.kind == gui::node_kind::BUTTON && one.words == "Pick" ? 1 : 0;
 
-	report.expect ( buttons == 2 && shell_field ( made, "None" ), "the link and the picture each have a pick button, and an empty link reads None" );
+	report.expect ( buttons == 3 && shell_field ( made, "None" ), "the link, the picture and its normals each have a pick button, and an empty link reads None" );
 
 	shell_click ( made, gui::node_kind::BUTTON, "Pick" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

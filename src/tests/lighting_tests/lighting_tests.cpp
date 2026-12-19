@@ -1,7 +1,11 @@
 #include "tests/lighting_tests/lighting_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
+#include "tests/flats_tests/flats_tests.h"
 #include "graphics/offscreen/offscreen.h"
+#include "os/files/folders/folders.h"
+#include "world/store/store.h"
+#include "stock/math/trigonometry/trigonometry.h"
 #include "graphics/lighting/lighting.h"
 #include "play/drawing/drawing.h"
 #include "play/shadowing/shadowing.h"
@@ -297,6 +301,198 @@ void tests::lighting_shadowed_light_fills_only_its_polygon ( check& report ) {
 
 }
 
+bool tests::lighting_faces_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	const lighting_faces& scene = *static_cast < const lighting_faces* > ( given );
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const float ambient [ 4 ] = { 0.25f, 0.25f, 0.25f, 1.0f };
+	const float center [ 2 ] = { 16.0f, 16.0f };
+	const float size [ 2 ] = { 16.0f, 16.0f };
+	const float whole [ 4 ] = { 0.0f, 0.0f, 1.0f, 1.0f };
+	const float side = static_cast < float > ( LIGHTING_TESTS_SIZE );
+	const float points [ 8 ] = { 0.0f, 0.0f, side, 0.0f, side, side, 0.0f, side };
+	graphics::flat_light lamp;
+
+	paint.content_root = scene.root;
+	graphics::canvas_rectangle ( paint, 0.0f, 0.0f, side, side, white );
+	graphics::canvas_game_picture ( paint, stock::text ( "white.png" ), center, size, scene.angle, whole, white, scene.flip_x, false, true, scene.normals ? "faces.png" : nullptr );
+	lamp.center [ 0 ] = 30.0f;
+	lamp.center [ 1 ] = 16.0f;
+	lamp.radius = 24.0f;
+	lamp.height = scene.height;
+
+	if ( scene.shadowed ) {
+
+		lamp.first = 0;
+		lamp.count = 4;
+
+	}
+
+	return graphics::canvas_lights ( paint, ambient, &lamp, 1, scene.shadowed ? points : nullptr, scene.shadowed ? 4 : 0, 0.0f, 0.0f, side, side );
+
+}
+
+bool tests::lighting_faces_draw ( check& report, lighting_faces& scene, stock::list < uint8_t >& pixels ) {
+
+	uint8_t white [ 4 * 4 * 4 ] = { };
+	uint8_t faces [ 4 * 4 * 4 ] = { };
+
+	for ( int32_t i = 0; i < 16; i++ ) {
+
+		bool right = ( i % 4 ) >= 2;
+
+		white [ i * 4 ] = 255;
+		white [ i * 4 + 1 ] = 255;
+		white [ i * 4 + 2 ] = 255;
+		white [ i * 4 + 3 ] = 255;
+		faces [ i * 4 ] = right ? 255 : 0;
+		faces [ i * 4 + 1 ] = 128;
+		faces [ i * 4 + 2 ] = 128;
+		faces [ i * 4 + 3 ] = 255;
+
+	}
+
+	if ( !flats_folder ( report, scene.root ) )
+		return false;
+
+	flats_picture ( scene.root, "white.png", 4, 4, white );
+	flats_picture ( scene.root, "faces.png", 4, 4, faces );
+
+	gpu::device on = reference_device_open ( report );
+	stock::text why;
+
+	if ( !gpu::device_valid ( on ) ) {
+
+		os::folder_remove_tree ( scene.root );
+
+		return false;
+
+	}
+
+	bool drawn = graphics::offscreen_draw ( on, LIGHTING_TESTS_SIZE, LIGHTING_TESTS_SIZE, nullptr, lighting_faces_fill, &scene, pixels, why );
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( scene.root );
+
+	return report.expect ( drawn && pixels.count ( ) == LIGHTING_TESTS_SIZE * LIGHTING_TESTS_SIZE * 4, why.empty ( ) ? "a sprite with normals is drawn under a light" : why.get ( ) );
+
+}
+
+int32_t tests::lighting_red ( const stock::list < uint8_t >& pixels, int32_t x, int32_t y ) {
+
+	return static_cast < int32_t > ( pixels [ ( y * LIGHTING_TESTS_SIZE + x ) * 4 ] );
+
+}
+
+void tests::lighting_normals_turn_sprites_toward_lights ( check& report ) {
+
+	lighting_faces plain;
+	lighting_faces shaped;
+	lighting_faces raised;
+	lighting_faces fanned;
+	stock::list < uint8_t > flat_pixels;
+	stock::list < uint8_t > shaped_pixels;
+	stock::list < uint8_t > raised_pixels;
+	stock::list < uint8_t > fanned_pixels;
+
+	plain.normals = false;
+	raised.height = 12.0f;
+	fanned.shadowed = true;
+
+	if ( !lighting_faces_draw ( report, plain, flat_pixels ) || !lighting_faces_draw ( report, shaped, shaped_pixels ) || !lighting_faces_draw ( report, raised, raised_pixels ) || !lighting_faces_draw ( report, fanned, fanned_pixels ) )
+		return;
+
+	stock::writer said;
+
+	said.add ( "a light to the right of a sprite whose right half faces right and left half faces left lights the right half, " ).number ( lighting_red ( shaped_pixels, 20, 16 ) ).add ( ", and leaves the left half at the ambient, " ).number ( lighting_red ( shaped_pixels, 12, 16 ) ).add ( ", where the plain sprite is lit, " ).number ( lighting_red ( flat_pixels, 12, 16 ) );
+	report.expect ( lighting_red ( shaped_pixels, 20, 16 ) > 200 && stock::abs ( lighting_red ( shaped_pixels, 12, 16 ) - 64 ) <= 3 && lighting_red ( flat_pixels, 12, 16 ) > 90 && stock::abs ( lighting_red ( shaped_pixels, 20, 16 ) - lighting_red ( flat_pixels, 20, 16 ) ) <= 4, said.get ( ) );
+	report.expect ( lighting_red ( shaped_pixels, 26, 16 ) == lighting_red ( flat_pixels, 26, 16 ) && lighting_red ( shaped_pixels, 26, 16 ) > 200, "the floor around it, with no normals, is lit as before" );
+
+	said = stock::writer ( );
+	said.add ( "a light raised above the picture reaches the faces turned to it at a slant, " ).number ( lighting_red ( raised_pixels, 20, 16 ) ).add ( " against " ).number ( lighting_red ( shaped_pixels, 20, 16 ) ).add ( ", and still none turned away, " ).number ( lighting_red ( raised_pixels, 12, 16 ) );
+	report.expect ( lighting_red ( raised_pixels, 20, 16 ) > 100 && lighting_red ( raised_pixels, 20, 16 ) + 20 < lighting_red ( shaped_pixels, 20, 16 ) && stock::abs ( lighting_red ( raised_pixels, 12, 16 ) - 64 ) <= 3, said.get ( ) );
+
+	said = stock::writer ( );
+	said.add ( "a light with shadows, drawn as a fan, turns by the normals the same way: " ).number ( lighting_red ( fanned_pixels, 20, 16 ) ).add ( " and " ).number ( lighting_red ( fanned_pixels, 12, 16 ) );
+	report.expect ( stock::abs ( lighting_red ( fanned_pixels, 20, 16 ) - lighting_red ( shaped_pixels, 20, 16 ) ) <= 4 && stock::abs ( lighting_red ( fanned_pixels, 12, 16 ) - 64 ) <= 3, said.get ( ) );
+
+}
+
+void tests::lighting_normals_turn_and_flip_with_the_sprite ( check& report ) {
+
+	lighting_faces turned;
+	lighting_faces flipped;
+	stock::list < uint8_t > turned_pixels;
+	stock::list < uint8_t > flipped_pixels;
+
+	turned.angle = stock::pi_float;
+	flipped.flip_x = true;
+
+	if ( !lighting_faces_draw ( report, turned, turned_pixels ) || !lighting_faces_draw ( report, flipped, flipped_pixels ) )
+		return;
+
+	stock::writer said;
+
+	said.add ( "turned half round, the half that faced left now faces right and is lit, " ).number ( lighting_red ( turned_pixels, 20, 16 ) ).add ( ", the other dark, " ).number ( lighting_red ( turned_pixels, 12, 16 ) ).add ( "; mirrored the same, " ).number ( lighting_red ( flipped_pixels, 20, 16 ) ).add ( " and " ).number ( lighting_red ( flipped_pixels, 12, 16 ) );
+	report.expect ( lighting_red ( turned_pixels, 20, 16 ) > 200 && stock::abs ( lighting_red ( turned_pixels, 12, 16 ) - 64 ) <= 3 && lighting_red ( flipped_pixels, 20, 16 ) > 200 && stock::abs ( lighting_red ( flipped_pixels, 12, 16 ) - 64 ) <= 3, said.get ( ) );
+
+}
+
+void tests::lighting_normals_and_height_come_from_the_world ( check& report ) {
+
+	world::world game;
+	world::schedule plan;
+	code::module_output output;
+	drawing_seen drawn;
+	lighting_seen seen;
+	lathe::view facts;
+	lathe::sprite_2d look;
+	lathe::light_2d lamp;
+	world::store_handle picture;
+	world::store_handle normals;
+
+	world::world_start ( game );
+	output.given = &drawn;
+	output.picture = drawing_picture_record;
+	play::drawing_add ( plan, &output );
+	world::schedule_build ( plan );
+	facts.width = 200;
+	facts.height = 100;
+	stock::bytes_copy ( world::resource_add ( game, game.types.view ), &facts, sizeof ( lathe::view ) );
+
+	world::entity hero = drawing_entity ( game, 0.0, 0.0, 0.0 );
+	world::entity light = drawing_entity ( game, 1.0, 0.0, 0.0 );
+
+	world::store_text_set ( game.data, picture, "hero.png" );
+	world::store_text_set ( game.data, normals, "hero_normal.png" );
+	stock::bytes_copy ( &look.picture, &picture, 8 );
+	stock::bytes_copy ( &look.normals, &normals, 8 );
+	stock::bytes_copy ( world::world_add ( game, hero, game.types.sprite_2d ), &look, sizeof ( lathe::sprite_2d ) );
+	lamp.height = 2.0f;
+	stock::bytes_copy ( world::world_add ( game, light, game.types.light_2d ), &lamp, sizeof ( lathe::light_2d ) );
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	report.expect ( drawn.pictures.count ( ) == 1 && drawn.pictures [ 0 ].normals && stock::text ( drawn.pictures [ 0 ].normals ) == "hero_normal.png", "a sprite's normals picture goes with it to be drawn" );
+
+	world::world_remove ( game, hero, game.types.sprite_2d );
+	output.given = &seen;
+	output.lights = lighting_record;
+	world::schedule_run_phase ( plan, game, world::phase::DRAW, nullptr );
+	stock::writer said;
+
+	said.add ( "and a light's height is in view pixels like its radius: " ).number ( seen.lights.count ( ) );
+
+	if ( !seen.lights.empty ( ) )
+		said.add ( " lights, " ).real ( seen.lights [ 0 ].height ).add ( " high, " ).real ( seen.lights [ 0 ].radius ).add ( " across" );
+
+	report.expect ( seen.lights.count ( ) == 1 && drawing_near ( seen.lights [ 0 ].height, 20.0f ) && drawing_near ( seen.lights [ 0 ].radius, 40.0f ), said.get ( ) );
+
+	lathe::light_2d fresh;
+	lathe::sprite_2d bare;
+
+	report.expect ( fresh.height == 1.0f && bare.normals.slot == 0 && bare.normals.generation == 0, "a light stands 1 unit above the picture and a sprite has no normals unless asked" );
+
+}
+
 void tests::lighting_tests ( suite& into ) {
 
 	into.add ( "lighting_falloff_fades_smoothly", lighting_falloff_fades_smoothly );
@@ -305,5 +501,8 @@ void tests::lighting_tests ( suite& into ) {
 	into.add ( "lighting_shadows_stop_at_casters", lighting_shadows_stop_at_casters );
 	into.add ( "lighting_shadowed_lights_come_from_the_world", lighting_shadowed_lights_come_from_the_world );
 	into.add ( "lighting_shadowed_light_fills_only_its_polygon", lighting_shadowed_light_fills_only_its_polygon );
+	into.add ( "lighting_normals_turn_sprites_toward_lights", lighting_normals_turn_sprites_toward_lights );
+	into.add ( "lighting_normals_turn_and_flip_with_the_sprite", lighting_normals_turn_and_flip_with_the_sprite );
+	into.add ( "lighting_normals_and_height_come_from_the_world", lighting_normals_and_height_come_from_the_world );
 
 }

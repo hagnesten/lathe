@@ -107,6 +107,13 @@ namespace graphics {
 		fan_drawer skins_crisp;
 		bool skins_tried = false;
 		bool skins_ready = false;
+		sprite_drawer normal_sprites;
+		sprite_drawer lit_glow;
+		fan_drawer lit_fans;
+		bool normals_tried = false;
+		bool normals_ready = false;
+		stock::list < sprite > normal_pending;
+		bool normal_any = false;
 		stock::list < canvas_run > runs;
 		stock::list < light_layer > layers;
 		stock::list < scene_target > targets;
@@ -157,7 +164,11 @@ namespace graphics {
 
 	void canvas_sprite_placed ( canvas& paint, const sprite& one, bool crisp );
 
-	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp );
+	bool canvas_game_picture ( canvas& paint, const stock::text& path, const float* center, const float* size, float angle, const float* window, const float* tint, bool flip_x, bool flip_y, bool crisp, const char* normals = nullptr );
+
+	void canvas_normal_note ( canvas& paint, const sprite& placed, const char* normals, const float* window );
+
+	bool canvas_normals_start ( canvas& paint );
 
 	bool canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp );
 

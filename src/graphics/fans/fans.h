@@ -47,7 +47,7 @@ namespace graphics {
 
 	};
 
-	bool fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend, bool smooth = true );
+	bool fans_begin ( fan_drawer& drawer, gpu::device on, gpu::format target, const gpu::blend_desc& blend, bool smooth = true, const char* source = nullptr, const char* vertex_entry = nullptr, const char* pixel_entry = nullptr );
 
 	void fans_end ( fan_drawer& drawer );
 

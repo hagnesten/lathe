@@ -42,6 +42,7 @@ namespace code {
 		bool flip_x = false;
 		bool flip_y = false;
 		bool crisp = true;
+		const char* normals = nullptr;
 
 	};
 
