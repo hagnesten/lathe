@@ -1123,6 +1123,32 @@ void tests::dcl_init_designated_members ( check& report ) {
 
 }
 
+void tests::cpp_embed_and_using_enum ( check& report ) {
+
+	const char* letters =
+		"const unsigned char head [ ] = {\n"
+		"#embed \"README.md\" limit ( 3 )\n"
+		"};\n"
+		"enum class color { red = 1, green = 2, blue = 4 };\n"
+		"int embedded ( int k ) { return head [ 0 ] * 10000 + head [ 1 ] * 100 + static_cast < int > ( sizeof ( head ) ); }\n"
+		"int colors ( int k ) { using enum color; color c = k > 0 ? green : blue; switch ( c ) { case red: return 1; case green: return 2; case blue: return 4; } return 0; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "embedded(int)" ) ) ( 0 ), 353203, "[cpp.embed] #embed puts a file's bytes in as a list of numbers, limit ( 3 ) keeping the first three" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "colors(int)" ) ) ( 1 ) * 10 + reinterpret_cast < one_int > ( back_function ( program, "colors(int)" ) ) ( 0 ), 24, "[enum.udecl] using enum brings a scoped enum's names into the block" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "const char a [ ] = {\n#embed \"no-such-file.bin\"\n};\n", "cannot find the embedded file \"no-such-file.bin\"", 2, 2, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1148,5 +1174,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "expr_lambda_generic_calls_deduce", expr_lambda_generic_calls_deduce );
 	into.add ( "expr_const_constexpr_calls_run_at_compile_time", expr_const_constexpr_calls_run_at_compile_time );
 	into.add ( "dcl_init_designated_members", dcl_init_designated_members );
+	into.add ( "cpp_embed_and_using_enum", cpp_embed_and_using_enum );
 
 }

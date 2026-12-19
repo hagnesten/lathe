@@ -2008,6 +2008,27 @@ void code::declarations_using ( translation& t ) {
 
 	}
 
+	if ( read_take ( t, KEYWORD_ENUM ) ) {
+
+		int32_t type = 0;
+		int32_t named_place = t.at;
+
+		if ( !qualify_type ( t, type ) || types_kind ( t.types, type ) != type_kind::ENUM || types_at ( t.types, type ).entity < 0 ) {
+
+			read_problem ( t, named_place, "using enum needs an enumeration" );
+			read_skip_statement ( t );
+
+			return;
+
+		}
+
+		t.scopes [ t.current ].used.push ( t.enums [ types_at ( t.types, type ).entity ].members );
+		read_expect ( t, ";" );
+
+		return;
+
+	}
+
 	if ( read_peek ( t ).kind == token_kind::NAME && read_mark ( t, "=", 1 ) ) {
 
 		int32_t name = read_peek ( t ).name;
@@ -2512,6 +2533,19 @@ void code::declarations_global ( translation& t, const specifiers& given, declar
 
 		type = declarations_constant_type ( t, type );
 		named.type = type;
+
+	}
+
+	if ( kind == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
+
+		int64_t length = initialize_unsized_length ( t );
+
+		if ( length > 0 ) {
+
+			type = types_array ( t.types, types_at ( t.types, type ).base, length );
+			named.type = type;
+
+		}
 
 	}
 

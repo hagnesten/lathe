@@ -1451,6 +1451,39 @@ bool code::initialize_global ( translation& t, int32_t symbol, int32_t type, int
 
 }
 
+int64_t code::initialize_unsized_length ( translation& t ) {
+
+	int64_t length = -1;
+
+	if ( read_mark ( t, "=" ) && read_mark ( t, "{", 1 ) ) {
+
+		t.at++;
+		length = initialize_count ( t );
+		t.at--;
+
+	} else if ( read_mark ( t, "{" ) ) {
+
+		length = initialize_count ( t );
+
+	} else if ( read_mark ( t, "=" ) && read_peek ( t, 1 ).kind == token_kind::STRING ) {
+
+		literal_encoding encoding = literal_encoding::PLAIN;
+
+		for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
+			if ( encoding == literal_encoding::PLAIN )
+				encoding = literals_encoding_of ( t.tokens [ k ].letters, t.tokens [ k ].size );
+
+		length = 1;
+
+		for ( int32_t k = t.at + 1; k < t.token_count && t.tokens [ k ].kind == token_kind::STRING; k++ )
+			length += literals_units ( t.tokens [ k ].letters, t.tokens [ k ].size, encoding );
+
+	}
+
+	return length;
+
+}
+
 int64_t code::initialize_count ( translation& t ) {
 
 	int32_t close = read_close_of ( t, t.at );

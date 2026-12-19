@@ -19,6 +19,7 @@
 #define EXPAND_MOST_ERRORS 100
 #define EXPAND_MOST_PARAMETERS 256
 #define EXPAND_MOST_FILE_BYTES 268435456
+#define EXPAND_MOST_EMBED_BYTES 524288ll
 #define EXPAND_BUILT_IN "<built-in>"
 #define EXPAND_COMMAND_LINE "<command line>"
 
@@ -168,6 +169,8 @@ namespace code {
 	void expand_undefine ( expander& into, const stock::list < piece >& line );
 
 	void expand_include ( expander& into, const piece& at, stock::list < piece >& line, bool next );
+
+	void expand_embed ( expander& into, const piece& at, stock::list < piece >& line );
 
 	bool expand_include_path ( expander& into, const piece& at, const stock::list < piece >& line, int32_t first, stock::text& path, bool& angled );
 

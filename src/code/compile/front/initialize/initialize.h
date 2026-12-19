@@ -70,4 +70,6 @@ namespace code {
 
 	int64_t initialize_count ( translation& t );
 
+	int64_t initialize_unsized_length ( translation& t );
+
 }

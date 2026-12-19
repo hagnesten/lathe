@@ -397,6 +397,10 @@ void code::expand_directive ( expander& into, const piece& hash, stock::list < p
 
 		expand_include ( into, hash, line, piece_is ( name, "include_next" ) );
 
+	} else if ( piece_is ( name, "embed" ) ) {
+
+		expand_embed ( into, hash, line );
+
 	} else if ( piece_is ( name, "define" ) ) {
 
 		expand_define ( into, line );
@@ -857,6 +861,102 @@ void code::expand_include ( expander& into, const piece& at, stock::list < piece
 
 }
 
+void code::expand_embed ( expander& into, const piece& at, stock::list < piece >& line ) {
+
+	stock::text path;
+	stock::text found;
+	bool angled = false;
+	int32_t found_in = -1;
+	int64_t limit = -1;
+
+	if ( !expand_include_path ( into, line [ 0 ], line, 1, path, angled ) )
+		return;
+
+	for ( int32_t i = 1; i + 3 < line.count ( ); i++ ) {
+
+		if ( !piece_is ( line [ i ], "limit" ) || !piece_mark ( line [ i + 1 ], "(" ) || line [ i + 2 ].kind != token_kind::NUMBER || !piece_mark ( line [ i + 3 ], ")" ) )
+			continue;
+
+		limit = 0;
+
+		for ( int32_t k = 0; k < line [ i + 2 ].size && limit >= 0; k++ ) {
+
+			char letter = line [ i + 2 ].letters [ k ];
+
+			if ( letter == '\'' )
+				continue;
+
+			limit = letter >= '0' && letter <= '9' && limit < EXPAND_MOST_EMBED_BYTES ? limit * 10 + ( letter - '0' ) : -2;
+
+		}
+
+		if ( limit < 0 ) {
+
+			expand_problem ( into, line [ i + 2 ], "the limit of #embed must be a decimal number" );
+
+			return;
+
+		}
+
+	}
+
+	if ( !expand_find_include ( into, path, angled, false, found, found_in ) ) {
+
+		stock::writer message;
+
+		message.add ( "cannot find the embedded file \"" ).add ( path ).letter ( '"' );
+		expand_problem ( into, line [ 0 ], message );
+
+		return;
+
+	}
+
+	stock::list < uint8_t > bytes;
+
+	if ( os::file_load ( found, bytes ) != os::file_error::NONE ) {
+
+		stock::writer message;
+
+		message.add ( "cannot read the embedded file \"" ).add ( found ).letter ( '"' );
+		expand_problem ( into, line [ 0 ], message );
+
+		return;
+
+	}
+
+	int64_t count = limit >= 0 && limit < bytes.count ( ) ? limit : bytes.count ( );
+
+	if ( count > EXPAND_MOST_EMBED_BYTES ) {
+
+		expand_problem ( into, line [ 0 ], "the embedded file is too large" );
+
+		return;
+
+	}
+
+	into.included.push ( found );
+
+	stock::writer text;
+	stock::writer name;
+
+	for ( int64_t i = 0; i < count; i++ ) {
+
+		if ( i > 0 )
+			text.letter ( ',' );
+
+		text.number ( bytes [ static_cast < int32_t > ( i ) ] );
+
+	}
+
+	text.letter ( '\n' );
+	name.add ( found ).add ( "#embed" ).number ( into.files.count ( ) );
+
+	int32_t file = expand_add_file ( into, stock::text ( name.get ( ), name.size ( ) ), text.get ( ), text.size ( ) );
+
+	expand_push_file ( into, file, &at );
+
+}
+
 bool code::expand_include_path ( expander& into, const piece& at, const stock::list < piece >& line, int32_t first, stock::text& path, bool& angled ) {
 
 	if ( line.count ( ) <= first ) {
@@ -946,9 +1046,9 @@ bool code::expand_find_include ( expander& into, const stock::text& asked, bool 
 	int32_t current = into.levels.empty ( ) ? -1 : into.levels.back ( ).file;
 	int32_t start = 0;
 
-	if ( !angled && !next && current >= 0 && !into.files [ current ].folder.empty ( ) ) {
+	if ( !angled && !next && current >= 0 ) {
 
-		stock::text candidate = gather_forward_slashes ( stock::path_normalize ( stock::path_join ( into.files [ current ].folder, plain ) ) );
+		stock::text candidate = into.files [ current ].folder.empty ( ) ? gather_forward_slashes ( stock::path_normalize ( plain ) ) : gather_forward_slashes ( stock::path_normalize ( stock::path_join ( into.files [ current ].folder, plain ) ) );
 
 		if ( os::file_exists ( candidate ) && !os::file_is_folder ( candidate ) ) {
 

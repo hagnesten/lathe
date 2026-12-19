@@ -66,6 +66,8 @@ namespace tests {
 
 	void dcl_init_designated_members ( check& report );
 
+	void cpp_embed_and_using_enum ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }
