@@ -5,6 +5,7 @@
 #include "os/linux/kernel/kernel.h"
 #include "os/linux/x11/x11.h"
 #include "os/linux/wayland/wayland.h"
+#include "os/linux/x11_xim/x11_xim.h"
 #include "os/window/window/window.h"
 
 #if defined ( __linux__ )
@@ -40,6 +41,7 @@ namespace os {
 
 		x11_link* link = nullptr;
 		wayland_link* wayland = nullptr;
+		x11_xim* xim = nullptr;
 		uint32_t dpi = 96;
 		stock::list < monitor >* monitors = nullptr;
 		bool monitors_known = false;
@@ -64,6 +66,8 @@ namespace os {
 	void linux_window_hints ( x11_link& link, window* on, int32_t x, int32_t y, int32_t width, int32_t height, bool focus );
 
 	void linux_window_event ( x11_link& link, const uint8_t* event );
+
+	void linux_window_key ( x11_link& link, window* on, const uint8_t* event, bool show, bool type );
 
 	bool linux_clipboard_keep ( linux_clipboard& store, const stock::text& words );
 

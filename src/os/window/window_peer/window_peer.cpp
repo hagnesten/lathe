@@ -112,6 +112,12 @@ bool os::window_peer_drag_wait ( window_peer& peer ) {
 
 }
 
+bool os::window_peer_focus ( window_peer& peer, const window* to, bool focused ) {
+
+	return false;
+
+}
+
 void os::window_peer_dragging ( void* given ) {
 
 }
@@ -558,6 +564,28 @@ bool os::window_peer_drag_wait ( window_peer& peer ) {
 	peer.worker.join ( );
 
 	return peer.finished.load ( ) != 0;
+
+}
+
+bool os::window_peer_focus ( window_peer& peer, const window* to, bool focused ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	uint8_t event [ X11_EVENT_SIZE ] = { };
+	uint32_t target = to ? linux_window_id ( to ) : 0u;
+
+	if ( !link || target == 0 )
+		return false;
+
+	window_peer_join ( peer );
+	event [ 0 ] = focused ? X11_FOCUS_IN : X11_FOCUS_OUT;
+	event [ 1 ] = 3;
+	stock::bytes_copy ( event + 4, &target, 4 );
+	x11_begin ( *link, X11_SEND_EVENT, 0, 11 );
+	x11_put32 ( link->out, target );
+	x11_put32 ( link->out, X11_EVENT_FOCUS );
+	x11_put_bytes ( link->out, event, X11_EVENT_SIZE );
+
+	return x11_flush ( *link );
 
 }
 

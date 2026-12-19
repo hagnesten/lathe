@@ -282,9 +282,12 @@ SOURCES = \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
 	src/os/linux/wayland_text/wayland_text.cpp \
 	src/os/linux/x11/x11.cpp \
+	src/os/linux/x11_charsets/x11_charsets.cpp \
 	src/os/linux/x11_drop/x11_drop.cpp \
 	src/os/linux/x11_randr/x11_randr.cpp \
 	src/os/linux/x11_selection/x11_selection.cpp \
+	src/os/linux/x11_text/x11_text.cpp \
+	src/os/linux/x11_xim/x11_xim.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
 	src/os/process/arguments/arguments.cpp \
@@ -322,6 +325,7 @@ SOURCES = \
 	src/os/window/window_input/window_input.cpp \
 	src/os/window/window_null/window_null.cpp \
 	src/os/window/window_peer/window_peer.cpp \
+	src/os/window/window_xim_peer/window_xim_peer.cpp \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
 	src/physics/collision/tree/tree.cpp \
@@ -591,6 +595,7 @@ SOURCES = \
 	src/tests/window_tests/window_tests.cpp \
 	src/tests/world_tests/world_tests.cpp \
 	src/tests/writing_tests/writing_tests.cpp \
+	src/tests/xim_tests/xim_tests.cpp \
 	src/tests/xml_tests/xml_tests.cpp \
 	src/workshop/actions/actions.cpp \
 	src/workshop/arranging/arranging.cpp \
@@ -946,9 +951,12 @@ HEADERS = \
 	src/os/linux/wayland_text/wayland_text.h \
 	src/os/linux/window/window.h \
 	src/os/linux/x11/x11.h \
+	src/os/linux/x11_charsets/x11_charsets.h \
 	src/os/linux/x11_drop/x11_drop.h \
 	src/os/linux/x11_randr/x11_randr.h \
 	src/os/linux/x11_selection/x11_selection.h \
+	src/os/linux/x11_text/x11_text.h \
+	src/os/linux/x11_xim/x11_xim.h \
 	src/os/memory/pages/pages.h \
 	src/os/memory/runnable/runnable.h \
 	src/os/process/arguments/arguments.h \
@@ -986,6 +994,7 @@ HEADERS = \
 	src/os/window/window_input/window_input.h \
 	src/os/window/window_null/window_null.h \
 	src/os/window/window_peer/window_peer.h \
+	src/os/window/window_xim_peer/window_xim_peer.h \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
 	src/physics/collision/tree/tree.h \
@@ -1268,6 +1277,7 @@ HEADERS = \
 	src/tests/window_tests/window_tests.h \
 	src/tests/world_tests/world_tests.h \
 	src/tests/writing_tests/writing_tests.h \
+	src/tests/xim_tests/xim_tests.h \
 	src/tests/xml_tests/xml_tests.h \
 	src/workshop/actions/actions.h \
 	src/workshop/arranging/arranging.h \

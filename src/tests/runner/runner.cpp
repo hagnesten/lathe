@@ -6,6 +6,7 @@
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "os/window/window_peer/window_peer.h"
+#include "os/process/environment/environment.h"
 
 int32_t tests::run_all ( const char* only ) {
 
@@ -14,7 +15,10 @@ int32_t tests::run_all ( const char* only ) {
 	int32_t skipped = 0;
 	int64_t began = os::clock_now ( );
 	os::window_hold held;
+	stock::text modifiers;
+	bool had_modifiers = os::environment_get ( "XMODIFIERS", modifiers );
 
+	os::environment_set ( "XMODIFIERS", nullptr );
 	os::window_hold_begin ( held );
 
 	{
@@ -84,6 +88,7 @@ int32_t tests::run_all ( const char* only ) {
 	}
 
 	os::window_hold_end ( held );
+	os::environment_set ( "XMODIFIERS", had_modifiers ? modifiers.get ( ) : nullptr );
 
 	stock::writer summary;
 

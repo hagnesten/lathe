@@ -134,6 +134,7 @@
 #include "tests/window_scale_tests/window_scale_tests.h"
 #include "tests/world_tests/world_tests.h"
 #include "tests/writing_tests/writing_tests.h"
+#include "tests/xim_tests/xim_tests.h"
 #include "tests/xml_tests/xml_tests.h"
 
 void tests::areas_add ( suite& into ) {
@@ -273,6 +274,7 @@ void tests::areas_add ( suite& into ) {
 	window_scale_tests ( into );
 	world_tests ( into );
 	writing_tests ( into );
+	xim_tests ( into );
 	xml_tests ( into );
 
 }

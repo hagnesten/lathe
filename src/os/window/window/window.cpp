@@ -1262,6 +1262,20 @@ bool os::window_system_begin ( ) {
 	x11_watch ( *link, link->screen.root, X11_EVENT_PROPERTY );
 	x11_randr_watch ( *link );
 	x11_drop_start ( *link );
+
+	x11_xim* xim = stock::construct < x11_xim > ( stock::allocate ( sizeof ( x11_xim ), stock::memory_tag::WINDOW ) );
+
+	if ( x11_xim_start ( *link, *xim ) ) {
+
+		linux_windows_now.xim = xim;
+
+	} else {
+
+		stock::destruct ( xim );
+		stock::release ( xim );
+
+	}
+
 	events_begin ( );
 
 	return true;
@@ -1275,9 +1289,22 @@ void os::window_system_end ( ) {
 	if ( !system )
 		return;
 
+	if ( linux_windows_now.xim ) {
+
+		if ( linux_windows_now.link )
+			x11_xim_stop ( *linux_windows_now.link, *linux_windows_now.xim );
+
+		stock::destruct ( linux_windows_now.xim );
+		stock::release ( linux_windows_now.xim );
+		linux_windows_now.xim = nullptr;
+
+	}
+
 	if ( linux_windows_now.link ) {
 
-		x11_flush ( *linux_windows_now.link );
+		stock::list < uint8_t > reply;
+
+		x11_reply ( *linux_windows_now.link, x11_begin ( *linux_windows_now.link, X11_GET_INPUT_FOCUS, 0, 1 ), reply );
 		x11_disconnect ( *linux_windows_now.link );
 		stock::destruct ( linux_windows_now.link );
 		stock::release ( linux_windows_now.link );
@@ -1475,6 +1502,9 @@ os::window* os::window_open ( const window_options& options ) {
 	if ( options.visible )
 		window_place ( made, options.activate, options.behind );
 
+	if ( linux_windows_now.xim )
+		x11_xim_want ( link, *linux_windows_now.xim, made, made->input.text_enabled );
+
 	x11_flush ( link );
 	made->ready = true;
 
@@ -1502,6 +1532,9 @@ void os::window_close ( window* closing ) {
 		linux_frame_release ( closing );
 
 	if ( linux_windows_now.link ) {
+
+		if ( linux_windows_now.xim )
+			x11_xim_forget ( *linux_windows_now.link, *linux_windows_now.xim, linux_window_id ( closing ) );
 
 		x11_begin ( *linux_windows_now.link, X11_DESTROY_WINDOW, 0, 2 );
 		x11_put32 ( linux_windows_now.link->out, linux_window_id ( closing ) );
@@ -2196,6 +2229,21 @@ void os::linux_window_hints ( x11_link& link, window* on, int32_t x, int32_t y, 
 
 }
 
+void os::linux_window_key ( x11_link& link, window* on, const uint8_t* event, bool show, bool type ) {
+
+	uint8_t code = event [ 0 ] & 0x7Fu;
+	key which = key_from_evdev ( event [ 1 ] >= 8 ? event [ 1 ] - 8u : 0u );
+	uint32_t state = x11_read16 ( event + 28 );
+	uint32_t keysym = type && code == X11_KEY_PRESS ? x11_keysym ( link, event [ 1 ], state ) : 0u;
+
+	if ( show && which != key::NONE )
+		window_note_key ( on, which, code == X11_KEY_PRESS, key_code ( which ) );
+
+	if ( keysym != 0 )
+		window_note_keysym ( on, keysym, ( state & ( KEYSYMS_CONTROL | KEYSYMS_ALT ) ) == 0 );
+
+}
+
 void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 	uint8_t code = event [ 0 ] & 0x7Fu;
@@ -2255,6 +2303,9 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	if ( code == X11_CLIENT_MESSAGE && x11_drop_event ( link, event ) )
 		return;
 
+	if ( code == X11_CLIENT_MESSAGE && linux_windows_now.xim && x11_xim_event ( link, *linux_windows_now.xim, event ) )
+		return;
+
 	if ( x11_randr_event ( link, event ) ) {
 
 		linux_windows_now.monitors_known = false;
@@ -2281,15 +2332,10 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 
 	if ( code == X11_KEY_PRESS || code == X11_KEY_RELEASE ) {
 
-		key which = key_from_evdev ( event [ 1 ] >= 8 ? event [ 1 ] - 8u : 0u );
-		uint32_t state = x11_read16 ( event + 28 );
-		uint32_t keysym = code == X11_KEY_PRESS ? x11_keysym ( link, event [ 1 ], state ) : 0;
+		bool show = true;
+		bool sent = linux_windows_now.xim && x11_xim_key ( link, *linux_windows_now.xim, on, event, show );
 
-		if ( which != key::NONE )
-			window_note_key ( on, which, code == X11_KEY_PRESS, key_code ( which ) );
-
-		if ( keysym != 0 )
-			window_note_keysym ( on, keysym, ( state & ( KEYSYMS_CONTROL | KEYSYMS_ALT ) ) == 0 );
+		linux_window_key ( link, on, event, show, !sent );
 
 	} else if ( code == X11_BUTTON_PRESS || code == X11_BUTTON_RELEASE ) {
 
@@ -2320,6 +2366,9 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	} else if ( code == X11_FOCUS_IN || code == X11_FOCUS_OUT ) {
 
 		window_note_focus ( on, code == X11_FOCUS_IN );
+
+		if ( linux_windows_now.xim )
+			x11_xim_focus ( link, *linux_windows_now.xim, id, code == X11_FOCUS_IN );
 
 	} else if ( code == X11_CONFIGURE_NOTIFY ) {
 

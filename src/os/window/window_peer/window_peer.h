@@ -84,6 +84,8 @@ namespace os {
 
 	bool window_peer_drag_wait ( window_peer& peer );
 
+	bool window_peer_focus ( window_peer& peer, const window* to, bool focused );
+
 	void window_peer_dragging ( void* given );
 
 	bool window_peer_hear ( window_peer& peer, uint32_t type, uint32_t uris, uint8_t* event );

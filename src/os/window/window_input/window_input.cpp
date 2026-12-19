@@ -3,6 +3,7 @@
 #include "os/windows/window/window.h"
 #include "os/linux/window/window.h"
 #include "os/linux/wayland_text/wayland_text.h"
+#include "os/linux/x11_xim/x11_xim.h"
 #include "os/window/keysyms/keysyms.h"
 #include "os/window/compose_file/compose_file.h"
 #include "stock/strings/utf/utf.h"
@@ -813,6 +814,8 @@ void os::window_text_input ( window* on, bool enabled ) {
 
 	if ( linux_windows_now.wayland )
 		wayland_text_enable ( *linux_windows_now.wayland, on, enabled );
+	else if ( linux_windows_now.link && linux_windows_now.xim )
+		x11_xim_want ( *linux_windows_now.link, *linux_windows_now.xim, on, enabled );
 
 }
 
@@ -820,6 +823,8 @@ void os::window_text_area ( window* on, int32_t x, int32_t y, int32_t width, int
 
 	if ( on && linux_windows_now.wayland )
 		wayland_text_area ( *linux_windows_now.wayland, on, x, y, width, height );
+	else if ( on && linux_windows_now.link && linux_windows_now.xim )
+		x11_xim_place ( *linux_windows_now.link, *linux_windows_now.xim, on, x, y + height );
 
 }
 

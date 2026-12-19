@@ -292,6 +292,7 @@
     <ClCompile Include="src\os\window\window_input\window_input.cpp" />
     <ClCompile Include="src\os\window\window_null\window_null.cpp" />
     <ClCompile Include="src\os\window\window_peer\window_peer.cpp" />
+    <ClCompile Include="src\os\window\window_xim_peer\window_xim_peer.cpp" />
     <ClCompile Include="src\os\windows\files\files.cpp" />
     <ClCompile Include="src\physics\collision\casting\casting.cpp" />
     <ClCompile Include="src\physics\collision\manifolds\manifolds.cpp" />
@@ -562,6 +563,7 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
+    <ClCompile Include="src\tests\xim_tests\xim_tests.cpp" />
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp" />
     <ClCompile Include="src\workshop\actions\actions.cpp" />
     <ClCompile Include="src\workshop\arranging\arranging.cpp" />
@@ -930,6 +932,7 @@
     <ClInclude Include="src\os\window\window_input\window_input.h" />
     <ClInclude Include="src\os\window\window_null\window_null.h" />
     <ClInclude Include="src\os\window\window_peer\window_peer.h" />
+    <ClInclude Include="src\os\window\window_xim_peer\window_xim_peer.h" />
     <ClInclude Include="src\os\windows\desktop\desktop.h" />
     <ClInclude Include="src\os\windows\dialogs\dialogs.h" />
     <ClInclude Include="src\os\windows\files\files.h" />
@@ -1224,6 +1227,7 @@
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
+    <ClInclude Include="src\tests\xim_tests\xim_tests.h" />
     <ClInclude Include="src\tests\xml_tests\xml_tests.h" />
     <ClInclude Include="src\workshop\actions\actions.h" />
     <ClInclude Include="src\workshop\arranging\arranging.h" />

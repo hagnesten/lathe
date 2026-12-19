@@ -985,6 +985,9 @@
     <Filter Include="src\os\window\window_peer">
       <UniqueIdentifier>{2D34F941-8837-E10B-212B-FC374AB76312}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\window_xim_peer">
+      <UniqueIdentifier>{3A4F8420-E933-8ECB-4F13-1DC50BD8EC4C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
     </Filter>
@@ -1953,6 +1956,9 @@
     </Filter>
     <Filter Include="src\tests\writing_tests">
       <UniqueIdentifier>{2CFEE67F-17CA-B149-9FD3-DA4336DB53C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\xim_tests">
+      <UniqueIdentifier>{C6CE2717-3DD6-2D1B-58FC-F51A8027791C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\xml_tests">
       <UniqueIdentifier>{76F8A849-F941-1A0D-A22C-58F564EB258F}</UniqueIdentifier>
@@ -3039,6 +3045,9 @@
     <ClCompile Include="src\os\window\window_peer\window_peer.cpp">
       <Filter>src\os\window\window_peer</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\window_xim_peer\window_xim_peer.cpp">
+      <Filter>src\os\window\window_xim_peer</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
@@ -3848,6 +3857,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp">
       <Filter>src\tests\writing_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\xim_tests\xim_tests.cpp">
+      <Filter>src\tests\xim_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\xml_tests\xml_tests.cpp">
       <Filter>src\tests\xml_tests</Filter>
@@ -4949,6 +4961,9 @@
     <ClInclude Include="src\os\window\window_peer\window_peer.h">
       <Filter>src\os\window\window_peer</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\window_xim_peer\window_xim_peer.h">
+      <Filter>src\os\window\window_xim_peer</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\windows\desktop\desktop.h">
       <Filter>src\os\windows\desktop</Filter>
     </ClInclude>
@@ -5830,6 +5845,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\writing_tests\writing_tests.h">
       <Filter>src\tests\writing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\xim_tests\xim_tests.h">
+      <Filter>src\tests\xim_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\xml_tests\xml_tests.h">
       <Filter>src\tests\xml_tests</Filter>
