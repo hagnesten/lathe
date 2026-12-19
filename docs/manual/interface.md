@@ -80,16 +80,70 @@ screen.anchor ( lathe::ui_anchor::BOTTOM_RIGHT, -16.0f, -16.0f );
 
 ## Scaling and the safe area
 
-`gui::stage_fit` on the stage holds the screen settings:
+The style sheet's `screen`, `match`, `safe` and `insets` lines ([Styles](#styles)) set how the interface fits the screen:
 
 | Setting | Means |
 | --- | --- |
-| `reference_width`, `reference_height` | The screen size the interface is written for. 0 turns scaling off, so sizes are pixels |
-| `match` | 0 scales with the width, 1 with the height, and between them the two blend: the scale is (width / reference width) to the power 1 - match times (height / reference height) to the power match, so 0.5 keeps the area in proportion on any aspect ratio |
-| `safe` | A margin kept clear on every side, as a fraction of the screen (0.05 is the usual television safe area) |
-| `insets` | Extra room kept clear on the left, top, right and bottom, in pixels: a phone's notch or rounded corners |
+| `screen 1920 1080` | The screen size the interface is written for. Without it nothing scales, so sizes are pixels |
+| `match 0.5` | 0 scales with the width, 1 with the height, and between them the two blend: the scale is (width / reference width) to the power 1 - match times (height / reference height) to the power match, so 0.5 keeps the area in proportion on any aspect ratio. 0.5 when left out |
+| `safe 0.05` | A margin kept clear on every side, as a fraction of the screen, up to 0.5 (0.05 is the usual television safe area) |
+| `insets 0 44 0 34` | Extra room kept clear on the left, top, right and bottom, in pixels: a phone's notch or rounded corners |
 
 Every size, offset, gap and padding a game passes is in reference units and multiplied by the scale; the style's text size, control height, spacing and radius are scaled too. Each is rounded to whole pixels after scaling, so text is drawn at its true size and edges stay sharp instead of a finished picture being stretched.
+
+## Styles
+
+A style sheet is a text file in the game's folder, named by the project's `style` line. It sets the screen fit, the tones and sizes every widget uses, fonts, and classes that dress widgets, with a look for each state:
+
+```
+lathe style 1
+screen 1920 1080
+safe 0.05
+font title "fonts/title.ttf"
+tone accent 0.9 0.5 0.1
+size text 18
+size control 40
+
+class button
+	fill control
+	outline border 1
+	radius 6
+	padding 12
+	hover fill accent
+	pressed fill 0.5 0.3 0.1
+	focused outline accent 2
+	disabled ink text_dim
+
+class title
+	font title
+	text 32
+	ink accent
+```
+
+| Line | Sets |
+| --- | --- |
+| `screen`, `match`, `safe`, `insets` | The screen fit ([Scaling and the safe area](#scaling-and-the-safe-area)) |
+| `font name "path"` | A TrueType or OpenType font from the game's folder, up to 8 |
+| `tone name color` | One of the shared tones: `background`, `panel`, `raised`, `border`, `text`, `text_dim`, `accent`, `accent_text`, `control`, `control_hover`, `control_press`, `accent_soft`, `warning`, `danger` |
+| `size name number` | `text` (the text size), `control` (a control's height), `radius`, `space`, `space_small`, `space_large` |
+| `class name` | Starts a class; the lines after it belong to it |
+
+A color is a tone's name or three or four numbers from 0 to 1 (red, green, blue and an alpha of 1 when left out). In a class:
+
+| Line | Sets |
+| --- | --- |
+| `fill color`, `ink color`, `outline color width`, `accent color` | The background, the text, the frame (1 pixel when the width is left out) and the accent: a check's box when ticked, a slider's filled part and a progress bar |
+| `hover`, `pressed`, `focused` or `disabled` before one of those | That color in that state |
+| `radius`, `padding`, `text`, `width`, `height`, `gap` | Sizes, in reference units like everything else |
+| `font name` | A font declared above |
+
+A class named after a widget dresses every widget of that kind: `panel`, `row`, `column`, `grid`, `scroller`, `label`, `button`, `check` (the box), `slider`, `field`, `picture` and `progress`. `style ( "title" )` dresses the item just added with any class. A widget no class dresses keeps the default look.
+
+Hover and press blend in over a few hundredths of a second, as in the editor; focused and disabled replace the colors outright. `enabled ( false )` disables every item added after it until `enabled ( true )`: they draw in their disabled look and take no clicks, and the frame ends with everything enabled again.
+
+Reading refuses, with its line, a sheet of another version, an unknown setting, tone or class setting, a class or font named twice, a font used before it is declared, a state before something that is not a color, a color that is not one, and a number out of its range. Comments start with `#`.
+
+The editor and a shipped game look at the sheet's file four times a second and read it again when it changes, together with its fonts, so the interface restyles while the game runs. A sheet that no longer reads leaves the last good one in place; the problem, with its line, is kept on the stage (`sheet_problem`). A shipped game whose sheet does not read refuses to start and says why.
 
 ## Clicks become input
 
@@ -97,8 +151,8 @@ Every size, offset, gap and padding a game passes is in reference units and mult
 
 ## Where it is drawn
 
-The interface is drawn over the game after its draw systems, at the size of the game's view: in the editor's Game view, in a shipped game's window (resizing the window resizes the interface), and in pictures taken with `play_picture`. Text uses the game's font. The pointer is the mouse over the game; in the editor it reaches the game's interface while it is over the Game view, and typing reaches a focused field while the game has the keyboard. The default style is dark, with 16 pixel text and 32 pixel controls.
+The interface is drawn over the game after its draw systems, at the size of the game's view: in the editor's Game view, in a shipped game's window (resizing the window resizes the interface), and in pictures taken with `play_picture`. Text uses the game's font unless a class names another. The pointer is the mouse over the game; in the editor it reaches the game's interface while it is over the Game view, and typing reaches a focused field while the game has the keyboard. The default style is dark, with 16 pixel text and 32 pixel controls.
 
 ## The engine side
 
-`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the pointer and keys, and the queue of pressed actions. Anchors and column grids are part of the shared layout (`src/gui/layout`), so editor views can use them too. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.
+`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the style sheet with its fonts, the pointer and keys, and the queue of pressed actions. Anchors, column grids and skins (`src/gui/skins`, a class's looks per state) are part of the shared interface system, so editor views can use them too; the editor's own dark and light themes do not use skins. `gui::sheet_read` (`src/gui/game/sheet`) reads a sheet, and `play::interface_style_load` and `interface_style_poll` (`src/play/interface`) load it with its fonts and read it again when it changes. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.

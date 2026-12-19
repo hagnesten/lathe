@@ -20,6 +20,7 @@ namespace ship {
 		stock::text scene_text;
 		stock::text module;
 		stock::text actions;
+		stock::text style;
 		stock::text out;
 		stock::text build;
 		stock::text sdk;
@@ -52,5 +53,7 @@ namespace ship {
 	void ship_scene_files ( const stock::text& scene, stock::list < stock::text >& out );
 
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
+
+	bool ship_style ( const ship_request& asked, game_manifest& game, ship_result& result );
 
 }

@@ -69,6 +69,15 @@ float gui::stage_length ( const stage& on, float value ) {
 
 }
 
+void gui::stage_use_sheet ( stage& on, sheet& from ) {
+
+	on.styled = stock::move ( from );
+	on.look = on.styled.look;
+	on.fit = on.styled.fit;
+	on.sheet_loads++;
+
+}
+
 void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float width, float height ) {
 
 	on.scale = stage_scale ( on.fit, width, height );
@@ -78,6 +87,8 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 	on.keys = keyboard_state ( );
 	nodes_begin ( on.ui, on.scaled, font, width, height, on.pointer );
 	on.ui.face = face;
+	on.ui.skins = &on.styled.skins;
+	on.ui.skin_scale = on.scale;
 	on.ui.nodes [ 0 ].fill = tone::NONE;
 	on.safe_at = nodes_add ( on.ui, node_kind::BOX, "safe", 0 );
 
@@ -104,6 +115,7 @@ void gui::stage_end ( stage& on ) {
 
 	nodes_end ( on.ui );
 	on.building = false;
+	on.disabled = false;
 	on.last = NODES_NONE;
 	on.ui.keys = keyboard_state ( );
 
@@ -119,11 +131,12 @@ void gui::stage_paint ( const stage& on, graphics::canvas& paint ) {
 bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& out ) {
 
 	context& ui = on.ui;
-	const theme& look = on.look;
+	const theme& look = on.scaled;
 	const char* words = item.words ? item.words : "";
 	const char* key = item.key ? item.key : words;
 	int32_t at = NODES_NONE;
 	bool clicked = false;
+	bool inside = ui.pointer.inside;
 
 	out = lathe::ui_result ( );
 	out.value = item.value;
@@ -142,6 +155,9 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 		return true;
 
 	}
+
+	if ( on.disabled )
+		ui.pointer.inside = false;
 
 	if ( item.kind == lathe::ui_kind::PANEL ) {
 
@@ -212,9 +228,42 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 		at = progress ( ui, key, item.value, item.index );
 		ui.nodes [ at ].want_width = stage_length ( on, PROGRESS_WIDTH );
 
+	}
+
+	ui.pointer.inside = inside;
+
+	if ( at == NODES_NONE )
+		return false;
+
+	if ( item.kind == lathe::ui_kind::CHECK ) {
+
+		int32_t box = ui.nodes [ at ].first;
+		int32_t said = box != NODES_NONE ? ui.nodes [ box ].next : NODES_NONE;
+
+		stage_dress ( on, box, skin_find ( on.styled.skins, "check" ) );
+		stage_dress ( on, said, skin_find ( on.styled.skins, "label" ) );
+
+		if ( on.disabled && box != NODES_NONE )
+			ui.nodes [ box ].disabled = true;
+
+		if ( on.disabled && said != NODES_NONE )
+			ui.nodes [ said ].disabled = true;
+
 	} else {
 
-		return false;
+		stage_dress ( on, at, skin_find ( on.styled.skins, stage_kind_class ( item.kind ) ) );
+
+	}
+
+	if ( on.disabled ) {
+
+		clicked = false;
+		out.changed = false;
+		out.value = item.value;
+		ui.nodes [ at ].disabled = true;
+
+		if ( ui.focus == ui.nodes [ at ].id )
+			ui.focus = 0;
 
 	}
 
@@ -230,14 +279,73 @@ bool gui::stage_add ( stage& on, const lathe::ui_item& item, lathe::ui_result& o
 
 }
 
+const char* gui::stage_kind_class ( lathe::ui_kind kind ) {
+
+	const char* names [ 14 ] = { nullptr, "panel", "row", "column", "grid", "scroller", "space", "label", "button", "check", "slider", "field", "picture", "progress" };
+	int32_t at = static_cast < int32_t > ( kind );
+
+	return at >= 0 && at < 14 ? names [ at ] : nullptr;
+
+}
+
+void gui::stage_dress ( stage& on, int32_t at, int32_t which ) {
+
+	if ( at < 0 || at >= on.ui.nodes.count ( ) || which < 0 || which >= on.styled.skins.count ( ) )
+		return;
+
+	const skin& from = on.styled.skins [ which ];
+	node& one = on.ui.nodes [ at ];
+
+	one.skin = which;
+
+	if ( from.radius >= 0.0f || one.kind != node_kind::BOX )
+		one.radius = from.radius >= 0.0f ? stage_length ( on, from.radius ) : on.scaled.radius;
+
+	if ( from.padding >= 0.0f )
+		one.padding = stage_length ( on, from.padding );
+
+	if ( from.text > 0.0f )
+		one.text_size = stock::max ( 1.0f, stage_length ( on, from.text ) );
+
+	if ( from.width >= 0.0f )
+		one.want_width = stage_length ( on, from.width );
+
+	if ( from.height >= 0.0f )
+		one.want_height = stage_length ( on, from.height );
+
+	if ( from.gap >= 0.0f )
+		one.gap = stage_length ( on, from.gap );
+
+	if ( from.font >= 0 && from.font < SHEET_FONTS_MOST && on.fonts [ from.font ].open ) {
+
+		one.font = &on.fonts [ from.font ].face;
+		one.face = on.fonts [ from.font ].id;
+
+	}
+
+}
+
+bool gui::stage_style ( stage& on, const char* name ) {
+
+	int32_t which = skin_find ( on.styled.skins, name );
+
+	if ( !on.building || which < 0 || on.last < 0 )
+		return false;
+
+	stage_dress ( on, on.last, which );
+
+	return true;
+
+}
+
 int32_t gui::stage_check ( stage& on, const char* key, const char* words, bool value, int32_t index, bool& clicked ) {
 
 	context& ui = on.ui;
-	float side = stock::round ( on.look.control_height * STAGE_CHECK_SHARE );
-	int32_t at = row ( ui, key, on.look.space, 0.0f, index );
+	float side = stock::round ( on.scaled.control_height * STAGE_CHECK_SHARE );
+	int32_t at = row ( ui, key, on.scaled.space, 0.0f, index );
 
 	ui.nodes [ at ].align = node_align::CENTER;
-	ui.nodes [ at ].want_height = on.look.control_height;
+	ui.nodes [ at ].want_height = on.scaled.control_height;
 
 	int32_t box = nodes_add ( ui, node_kind::CHECK, "box", 0 );
 
@@ -279,6 +387,14 @@ int32_t gui::stage_field ( stage& on, const char* key, char* edit, int32_t edit_
 }
 
 void gui::stage_set ( stage& on, lathe::ui_property what, const float* values, int32_t count ) {
+
+	if ( what == lathe::ui_property::ENABLED && values && count > 0 ) {
+
+		on.disabled = values [ 0 ] == 0.0f;
+
+		return;
+
+	}
 
 	if ( !on.building || on.last < 0 || on.last >= on.ui.nodes.count ( ) || !values || count <= 0 )
 		return;
@@ -395,5 +511,11 @@ void gui::stage_output_set ( void* given, lathe::ui_property what, const float* 
 bool gui::stage_output_press ( void* given, const char* action ) {
 
 	return given && stage_press ( *static_cast < stage* > ( given ), action );
+
+}
+
+bool gui::stage_output_style ( void* given, const char* name ) {
+
+	return given && name && stage_style ( *static_cast < stage* > ( given ), name );
 
 }

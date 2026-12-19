@@ -7,6 +7,7 @@
 #include "gui/widgets/floating/floating.h"
 #include "workshop/overlaying/overlaying.h"
 #include "workshop/pacing/pacing.h"
+#include "play/interface/interface.h"
 #include "world/world/world.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
@@ -142,6 +143,9 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	stage.pointer.y = seen.y - fit_y;
 	stage.pointer.inside = seen.inside && seen.x >= fit_x && seen.y >= fit_y && seen.x < fit_x + fit_width && seen.y < fit_y + fit_height && made.ui.popup_id == 0 && !gui::nodes_over_block ( made.ui );
 	made.screen.stage = &stage;
+	const workshop::project* game = made.at ? made.at->game : nullptr;
+
+	play::interface_style_want ( stage, game ? game->folder : stock::text ( ), game ? game->style : stock::text ( ) );
 
 	play::play_draw ( *in, *plan, *host, made.screen, paint, fit_x, fit_y, fit_width, fit_height, play::play_shown_time ( made.play ), live ? &made.play.smooth : nullptr );
 

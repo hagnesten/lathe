@@ -1,8 +1,12 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
 #include "os/window/window_events/window_events.h"
 #include "gui/game/stage/stage.h"
+#include "gui/game/sheet/sheet.h"
+
+#define INTERFACE_POLL 250000000ll
 
 namespace play {
 
@@ -11,5 +15,15 @@ namespace play {
 	void interface_key ( gui::stage& on, const os::event& got );
 
 	void interface_settle ( gui::stage& on );
+
+	void interface_style_load ( gui::stage& on, const stock::text& root, const stock::text& relative );
+
+	void interface_style_want ( gui::stage& on, const stock::text& root, const stock::text& relative );
+
+	bool interface_style_poll ( gui::stage& on, int64_t now );
+
+	bool interface_style_read ( gui::stage& on );
+
+	bool interface_fonts_load ( const stock::text& root, const gui::sheet& made, gui::stage_font* out, stock::text& why );
 
 }

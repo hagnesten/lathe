@@ -5,6 +5,8 @@
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
 #include "play/recording/recording.h"
+#include "play/interface/interface.h"
+#include "os/time/clock/clock.h"
 #include "code/live/session/session.h"
 #include "world/binary/binary.h"
 #include "world/links/smoothing/smoothing.h"
@@ -457,8 +459,12 @@ void play::play_draw ( world::world& in, world::schedule& plan, code::module_hos
 	screen.paint = &paint;
 	code::screen_output ( screen, host.output );
 
-	if ( screen.stage )
+	if ( screen.stage ) {
+
+		interface_style_poll ( *screen.stage, os::clock_now ( ) );
 		gui::stage_begin ( *screen.stage, screen.font, screen.face, width, height );
+
+	}
 
 	graphics::canvas_transform_push ( paint, shift );
 	world::schedule_run_phase ( plan, in, world::phase::FRAME, nullptr );

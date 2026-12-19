@@ -550,6 +550,9 @@
     <Filter Include="src\gui\game">
       <UniqueIdentifier>{B4B17427-05CE-20FB-A2F5-B4630F2F6330}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\game\sheet">
+      <UniqueIdentifier>{B9C42406-2448-20BB-12B0-5B43F22F3337}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\game\stage">
       <UniqueIdentifier>{78D7F584-D5EE-6141-FBD3-301485DA749C}</UniqueIdentifier>
     </Filter>
@@ -567,6 +570,9 @@
     </Filter>
     <Filter Include="src\gui\paint">
       <UniqueIdentifier>{8E2CDD2C-A0AB-EC8B-9EDF-6B77287F76A5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\skins">
+      <UniqueIdentifier>{5939FE82-08B6-00C9-F80C-790FC0ECF795}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\gui\style">
       <UniqueIdentifier>{977005B9-E7DE-EEA3-B34B-D9C84EA1349B}</UniqueIdentifier>
@@ -3165,6 +3171,9 @@
     <ClCompile Include="src\gui\audit\audit.cpp">
       <Filter>src\gui\audit</Filter>
     </ClCompile>
+    <ClCompile Include="src\gui\game\sheet\sheet.cpp">
+      <Filter>src\gui\game\sheet</Filter>
+    </ClCompile>
     <ClCompile Include="src\gui\game\stage\stage.cpp">
       <Filter>src\gui\game\stage</Filter>
     </ClCompile>
@@ -3182,6 +3191,9 @@
     </ClCompile>
     <ClCompile Include="src\gui\paint\paint.cpp">
       <Filter>src\gui\paint</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\skins\skins.cpp">
+      <Filter>src\gui\skins</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\style\style.cpp">
       <Filter>src\gui\style</Filter>
@@ -5495,6 +5507,9 @@
     <ClInclude Include="src\gui\audit\audit.h">
       <Filter>src\gui\audit</Filter>
     </ClInclude>
+    <ClInclude Include="src\gui\game\sheet\sheet.h">
+      <Filter>src\gui\game\sheet</Filter>
+    </ClInclude>
     <ClInclude Include="src\gui\game\stage\stage.h">
       <Filter>src\gui\game\stage</Filter>
     </ClInclude>
@@ -5512,6 +5527,9 @@
     </ClInclude>
     <ClInclude Include="src\gui\paint\paint.h">
       <Filter>src\gui\paint</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\skins\skins.h">
+      <Filter>src\gui\skins</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\style\style.h">
       <Filter>src\gui\style</Filter>

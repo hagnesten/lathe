@@ -8,7 +8,9 @@
 #include "fonts/builtin/pixel/pixel.h"
 #include "gui/widgets/slider/slider.h"
 #include "code/loader/load/load.h"
+#include "play/interface/interface.h"
 #include "world/resources/resources.h"
+#include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
@@ -146,11 +148,18 @@ bool tests::interface_bench_press ( lathe::context* at, const char* action ) {
 
 }
 
+bool tests::interface_bench_style ( lathe::context* at, const char* name ) {
+
+	return gui::stage_style ( *static_cast < gui::stage* > ( at->self ), name );
+
+}
+
 bool tests::interface_bench_start ( interface_bench& bench ) {
 
 	bench.calls.ui_add = interface_bench_add;
 	bench.calls.ui_set = interface_bench_set;
 	bench.calls.ui_press = interface_bench_press;
+	bench.calls.ui_style = interface_bench_style;
 	bench.at.calls = &bench.calls;
 	bench.at.self = &bench.on;
 	bench.screen.at = &bench.at;
@@ -783,6 +792,254 @@ void tests::interface_layout_grids_split_the_width ( check& report ) {
 
 }
 
+const char* tests::interface_sheet_text ( ) {
+
+	return
+		"lathe style 1\n"
+		"# the game's look\n"
+		"screen 1920 1080\n"
+		"match 0.25\n"
+		"safe 0.05\n"
+		"insets 0 10 0 20\n"
+		"tone panel 0.1 0.1 0.12 0.9\n"
+		"tone accent 0.9 0.5 0.1\n"
+		"size text 18\n"
+		"size control 40\n"
+		"\n"
+		"class button\n"
+		"\tfill control\n"
+		"\tink text\n"
+		"\toutline border 1\n"
+		"\tradius 6\n"
+		"\tpadding 12\n"
+		"\theight 44\n"
+		"\thover fill accent\n"
+		"\tpressed fill 0.5 0.3 0.1\n"
+		"\tfocused outline accent 2\n"
+		"\tdisabled fill 0.2 0.2 0.2\n"
+		"\tdisabled ink text_dim\n"
+		"class title\n"
+		"\ttext 32\n"
+		"\tink accent\n";
+
+}
+
+bool tests::interface_refuses ( const char* letters, const char* says ) {
+
+	gui::sheet made;
+	stock::text why;
+
+	return !gui::sheet_read ( letters, stock::length ( letters ), made, why ) && why.find ( says ) >= 0;
+
+}
+
+bool tests::interface_bench_fill ( graphics::canvas& paint, gpu::commands list, void* given ) {
+
+	gui::stage_paint ( static_cast < interface_bench* > ( given )->on, paint );
+
+	return true;
+
+}
+
+void tests::interface_styled_frame ( interface_bench& bench, float x, float y, bool down ) {
+
+	const lathe::ui& screen = bench.screen;
+
+	bench.on.pointer.x = x;
+	bench.on.pointer.y = y;
+	bench.on.pointer.inside = x >= 0.0f;
+	bench.on.pointer.down = down;
+	gui::stage_begin ( bench.on, &bench.font, 1u, INTERFACE_BENCH_WIDTH, INTERFACE_BENCH_HEIGHT );
+	screen.column ( "menu" );
+	screen.label ( "Title" );
+	screen.style ( "title" );
+
+	if ( screen.button ( "Play" ) )
+		bench.clicks++;
+
+	screen.enabled ( false );
+
+	if ( screen.button ( "Off" ) )
+		bench.clicks += 100;
+
+	screen.enabled ( true );
+	screen.end ( );
+	gui::stage_end ( bench.on );
+
+}
+
+bool tests::interface_near ( const stock::list < uint8_t >& pixels, int32_t width, float x, float y, const float* want ) {
+
+	const uint8_t* at = pixels.data ( ) + ( static_cast < int64_t > ( y ) * width + static_cast < int64_t > ( x ) ) * 4;
+	bool close = true;
+
+	for ( int32_t c = 0; c < 3; c++ )
+		close = close && stock::abs ( static_cast < float > ( at [ c ] ) / 255.0f - want [ c ] ) < 0.03f;
+
+	return close;
+
+}
+
+void tests::interface_styles_read_and_refuse_with_lines ( check& report ) {
+
+	const char* text = interface_sheet_text ( );
+	gui::sheet made;
+	stock::text why;
+
+	if ( !report.expect ( gui::sheet_read ( text, stock::length ( text ), made, why ), why.empty ( ) ? "a style sheet reads" : why.get ( ) ) )
+		return;
+
+	const float* panel = gui::style_color ( made.look, gui::tone::PANEL );
+
+	report.expect ( made.fit.reference_width == 1920.0f && made.fit.reference_height == 1080.0f && made.fit.match == 0.25f && made.fit.safe == 0.05f && made.fit.insets [ 1 ] == 10.0f && made.fit.insets [ 3 ] == 20.0f, "the screen's reference size, match, safe margin and insets" );
+	report.expect ( panel [ 0 ] == 0.1f && panel [ 3 ] == 0.9f && made.look.text == 18.0f && made.look.control_height == 40.0f, "tones and sizes" );
+
+	int32_t button = gui::skin_find ( made.skins, "button" );
+	int32_t title = gui::skin_find ( made.skins, "title" );
+
+	if ( !report.expect ( made.skins.count ( ) == 2 && button >= 0 && title >= 0, "two classes" ) )
+		return;
+
+	const gui::skin& one = made.skins [ button ];
+
+	report.expect ( one.states [ SKINS_REST ].colors [ SKINS_FILL ].tone == static_cast < int32_t > ( gui::tone::CONTROL ) && one.states [ SKINS_REST ].lined && one.states [ SKINS_REST ].line == 1.0f, "a class's fill names a tone and its outline has a width" );
+	report.expect ( one.radius == 6.0f && one.padding == 12.0f && one.height == 44.0f && one.text < 0.0f, "its radius, padding and height, and no text size of its own" );
+	report.expect ( one.states [ SKINS_HOVER ].colors [ SKINS_FILL ].tone == static_cast < int32_t > ( gui::tone::ACCENT ) && one.states [ SKINS_PRESSED ].colors [ SKINS_FILL ].rgba [ 0 ] == 0.5f && one.states [ SKINS_PRESSED ].colors [ SKINS_FILL ].rgba [ 3 ] == 1.0f, "hover and pressed fills, a tone and three numbers" );
+	report.expect ( one.states [ SKINS_FOCUSED ].lined && one.states [ SKINS_FOCUSED ].line == 2.0f && one.states [ SKINS_DISABLED ].colors [ SKINS_INK ].tone == static_cast < int32_t > ( gui::tone::TEXT_DIM ), "a focused outline's width and a disabled ink" );
+
+	report.expect ( interface_refuses ( "lathe style 2\n", "line 1: a style sheet starts with lathe style 1" ), "another version is refused" );
+	report.expect ( interface_refuses ( "lathe style 1\n\n# brick\ntone brick 1 0 0\n", "line 4: brick is not a tone" ), "an unknown tone, at its own line past blanks and notes" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass button\nfill 1 0\n", "line 3: a color is a tone's name, or three or four numbers" ), "a color of two numbers" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass button\nfill 1 0 0 1.5\n", "line 3: the numbers of a color go from 0 to 1" ), "a color number past 1" );
+	report.expect ( interface_refuses ( "lathe style 1\nfill control\n", "line 2: fill is not a style setting" ), "a class setting before any class" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass a\nclass a\n", "line 3: the class a is named twice" ), "a class named twice" );
+	report.expect ( interface_refuses ( "lathe style 1\nsize text 0\n", "line 2: a number of size goes from" ), "a text size of 0" );
+	report.expect ( interface_refuses ( "lathe style 1\nmatch 2\n", "line 2: a number of match goes from" ), "a match past 1" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass b\nfont missing\n", "line 3: the font missing is not declared above" ), "a font that was never declared" );
+	report.expect ( interface_refuses ( "lathe style 1\nfont a \"a.ttf\"\nfont a \"b.ttf\"\n", "line 3: the font a is named twice" ), "a font named twice" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass b\nhover radius 4\n", "line 3: hover changes fill, ink, outline or accent" ), "a state that changes a size" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass b\nwobble 3\n", "line 3: wobble is not a class setting" ), "an unknown class setting" );
+	report.expect ( interface_refuses ( "lathe style 1\nclass b\nink text 2\n", "line 3: ink takes one color" ), "a color with something after it" );
+	report.expect ( interface_refuses ( "lathe style 1\nsafe\n", "line 2: safe takes one number" ), "a setting without its number" );
+
+}
+
+void tests::interface_styles_dress_widgets_and_states ( check& report ) {
+
+	interface_bench bench;
+	const char* text = interface_sheet_text ( );
+	gui::sheet made;
+	stock::text why;
+
+	if ( !report.expect ( interface_bench_start ( bench ) && gui::sheet_read ( text, stock::length ( text ), made, why ), "the font opens and the sheet reads" ) )
+		return;
+
+	made.fit = gui::stage_fit ( );
+	gui::stage_use_sheet ( bench.on, made );
+	interface_styled_frame ( bench, -1.0f, -1.0f, false );
+
+	const gui::node* title = interface_find ( bench.on, gui::node_kind::TEXT, "Title" );
+	const gui::node* play = interface_find ( bench.on, gui::node_kind::BUTTON, "Play" );
+	const gui::node* off = interface_find ( bench.on, gui::node_kind::BUTTON, "Off" );
+
+	if ( !report.expect ( title && play && off, "the menu lays out" ) )
+		return;
+
+	report.expect ( play->height == 44.0f && play->padding == 12.0f && play->radius == 6.0f && play->text_size == 18.0f && play->skin >= 0, "the button class sets its height, padding and radius, and the sheet's text size holds" );
+	report.expect ( title->text_size == 32.0f && title->skin == gui::skin_find ( bench.on.styled.skins, "title" ), "style names a class for the label just added" );
+	report.expect ( off->disabled && !play->disabled, "only the button between enabled ( false ) and enabled ( true ) is disabled" );
+
+	float play_x = play->x + play->width * 0.5f;
+	float play_y = play->y + play->height * 0.5f;
+	float off_x = off->x + off->width * 0.5f;
+	float off_y = off->y + off->height * 0.5f;
+	float edge_x = play->x + 4.0f;
+	float off_edge = off->x + 4.0f;
+
+	interface_styled_frame ( bench, off_x, off_y, false );
+	interface_styled_frame ( bench, off_x, off_y, true );
+	interface_styled_frame ( bench, off_x, off_y, false );
+	report.same ( bench.clicks, 0, "a disabled button does not click" );
+
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) )
+		return;
+
+	stock::list < uint8_t > resting;
+	stock::list < uint8_t > hovered;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	interface_styled_frame ( bench, -1.0f, -1.0f, false );
+
+	bool drawn = graphics::offscreen_draw ( on, INTERFACE_BENCH_WIDTH, INTERFACE_BENCH_HEIGHT, clear, interface_bench_fill, &bench, resting, why );
+
+	interface_styled_frame ( bench, play_x, play_y, false );
+	drawn = drawn && graphics::offscreen_draw ( on, INTERFACE_BENCH_WIDTH, INTERFACE_BENCH_HEIGHT, clear, interface_bench_fill, &bench, hovered, why );
+	gpu::device_close ( on );
+
+	if ( !report.expect ( drawn, drawn ? "the styled menu draws" : why.get ( ) ) )
+		return;
+
+	const float disabled [ 3 ] = { 0.2f, 0.2f, 0.2f };
+
+	report.expect ( interface_near ( resting, INTERFACE_BENCH_WIDTH, edge_x, play_y, gui::style_color ( bench.on.look, gui::tone::CONTROL ) ), "at rest the button is filled with the control tone" );
+	report.expect ( interface_near ( hovered, INTERFACE_BENCH_WIDTH, edge_x, play_y, gui::style_color ( bench.on.look, gui::tone::ACCENT ) ), "hovered, with the sheet's accent" );
+	report.expect ( interface_near ( resting, INTERFACE_BENCH_WIDTH, off_edge, off_y, disabled ), "and the disabled one with its disabled fill" );
+
+}
+
+void tests::interface_styles_reload_when_the_file_changes ( check& report ) {
+
+	interface_bench bench;
+	stock::text root;
+	stock::list < uint8_t > font;
+
+	if ( !report.expect ( interface_bench_start ( bench ) && fonts::pixel_font_bytes ( font ), "the pixel font is made" ) )
+		return;
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-interface", root ) == os::file_error::NONE, "a test folder is made" ) )
+		return;
+
+	const char* first = "lathe style 1\nfont pixel \"fonts/pixel.ttf\"\nclass button\nheight 40\nfont pixel\n";
+	const char* second = "lathe style 1\nfont pixel \"fonts/pixel.ttf\"\nclass button\nheight 48\nfont pixel\nink accent\n";
+	const char* broken = "lathe style 1\nclass button\nheight -3\n";
+	stock::text sheet = stock::path_join ( root, "game.style" );
+
+	build_write ( root, "fonts/placeholder.txt", "" );
+	os::file_save ( stock::path_join ( root, "fonts/pixel.ttf" ), font );
+	build_write ( root, "game.style", first );
+	play::interface_style_load ( bench.on, root, stock::text ( "game.style" ) );
+
+	uint32_t first_face = bench.on.fonts [ 0 ].id;
+
+	report.expect ( bench.on.sheet_problem.empty ( ) && bench.on.styled.skins.count ( ) == 1 && bench.on.fonts [ 0 ].open && first_face >= STAGE_FACE_FIRST, bench.on.sheet_problem.empty ( ) ? "the sheet and its font load from the game's folder" : bench.on.sheet_problem.get ( ) );
+	interface_styled_frame ( bench, -1.0f, -1.0f, false );
+
+	const gui::node* play = interface_find ( bench.on, gui::node_kind::BUTTON, "Play" );
+
+	report.expect ( play && play->height == 40.0f && play->font == &bench.on.fonts [ 0 ].face && play->face == first_face, "the button takes the class's height and its font" );
+
+	int64_t now = bench.on.sheet_checked + INTERFACE_POLL + 1;
+
+	report.expect ( !play::interface_style_poll ( bench.on, now ), "an unchanged sheet is not read again" );
+	build_write ( root, "game.style", second );
+	report.expect ( !play::interface_style_poll ( bench.on, now + 1 ), "a change is looked for only every so often" );
+	report.expect ( play::interface_style_poll ( bench.on, now + INTERFACE_POLL + 2 ), "then the changed sheet is read again" );
+	interface_styled_frame ( bench, -1.0f, -1.0f, false );
+	play = interface_find ( bench.on, gui::node_kind::BUTTON, "Play" );
+	report.expect ( play && play->height == 48.0f && bench.on.fonts [ 0 ].id != first_face, "and the button follows it, its font under a new face" );
+
+	build_write ( root, "game.style", broken );
+	report.expect ( !play::interface_style_poll ( bench.on, now + INTERFACE_POLL * 3 ), "a broken sheet does not load" );
+	report.expect ( bench.on.sheet_problem.starts ( "game.style, line 3:" ), bench.on.sheet_problem.get ( ) );
+	interface_styled_frame ( bench, -1.0f, -1.0f, false );
+	play = interface_find ( bench.on, gui::node_kind::BUTTON, "Play" );
+	report.expect ( play && play->height == 48.0f, "and the last good one stays" );
+	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
+
+}
+
 void tests::interface_tests ( suite& into ) {
 
 	into.add ( "interface_stage_builds_every_widget", interface_stage_builds_every_widget );
@@ -794,5 +1051,8 @@ void tests::interface_tests ( suite& into ) {
 	into.add ( "interface_layout_anchors_at_every_size", interface_layout_anchors_at_every_size );
 	into.add ( "interface_layout_scales_from_a_reference_size", interface_layout_scales_from_a_reference_size );
 	into.add ( "interface_layout_grids_split_the_width", interface_layout_grids_split_the_width );
+	into.add ( "interface_styles_read_and_refuse_with_lines", interface_styles_read_and_refuse_with_lines );
+	into.add ( "interface_styles_dress_widgets_and_states", interface_styles_dress_widgets_and_states );
+	into.add ( "interface_styles_reload_when_the_file_changes", interface_styles_reload_when_the_file_changes );
 
 }

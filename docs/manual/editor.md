@@ -505,7 +505,7 @@ actions "Kite.actions"
 window 1280 720
 ```
 
-`--project` opens the project's scene, builds its module and reads its action file, so the editor starts ready to edit, play and ship the game; `--scene`, `--module` and `--actions` still replace a part. The bar then shows the game's name and a Ship button, which runs `game_ship` with the scene as it is in the editor ([ship.md](ship.md)). The name must be a plain file name, since the shipped program is named after it, and `window` is the shipped game's starting size.
+`--project` opens the project's scene, builds its module and reads its action file, so the editor starts ready to edit, play and ship the game; `--scene`, `--module` and `--actions` still replace a part. An optional `style "interface/game.style"` line names the game interface's style sheet ([interface.md](interface.md#styles)); `project_set field=style value=...` sets it. The bar then shows the game's name and a Ship button, which runs `game_ship` with the scene as it is in the editor ([ship.md](ship.md)). The name must be a plain file name, since the shipped program is named after it, and `window` is the shipped game's starting size.
 
 ### The start page
 

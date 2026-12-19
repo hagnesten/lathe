@@ -23,7 +23,7 @@ namespace gui {
 
 	void layout_anchor ( context& ui, int32_t at, float x, float y, float width, float height );
 
-	void layout_text ( const context& ui, const char* words, float size, float& width, float& height );
+	void layout_text ( const context& ui, const char* words, float size, float& width, float& height, const fonts::face* font = nullptr );
 
 	float layout_snap ( float value );
 

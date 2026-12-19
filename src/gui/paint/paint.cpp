@@ -24,6 +24,36 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 	const node& one = ui.nodes [ at ];
 	const theme& look = *ui.look;
 
+	if ( !paint_skinned ( ui, one, paint ) )
+		paint_self ( ui, one, paint );
+
+	if ( one.scrolls )
+		graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
+
+	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next )
+		paint_node ( ui, child, paint );
+
+	if ( !one.scrolls )
+		return;
+
+	graphics::canvas_clip_pop ( paint );
+
+	float inner = one.height - one.padding * 2.0f;
+
+	if ( inner <= 0.0f || one.content <= inner + 0.5f )
+		return;
+
+	float tall = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( one.height * inner / one.content ) );
+	float top = one.y + stock::round ( ( one.height - tall ) * ( one.scroll / ( one.content - inner ) ) );
+
+	graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, top, SCROLLER_BAR, tall, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
+
+}
+
+void gui::paint_self ( const context& ui, const node& one, graphics::canvas& paint ) {
+
+	const theme& look = *ui.look;
+
 	if ( one.kind == node_kind::BUTTON ) {
 
 		paint_back ( look, one, one.flat ? tone::NONE : tone::CONTROL, paint );
@@ -257,63 +287,175 @@ void gui::paint_node ( const context& ui, int32_t at, graphics::canvas& paint ) 
 
 	}
 
-	if ( one.scrolls )
-		graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
-
-	for ( int32_t child = one.first; child != NODES_NONE; child = ui.nodes [ child ].next )
-		paint_node ( ui, child, paint );
-
-	if ( !one.scrolls )
-		return;
-
-	graphics::canvas_clip_pop ( paint );
-
-	float inner = one.height - one.padding * 2.0f;
-
-	if ( inner <= 0.0f || one.content <= inner + 0.5f )
-		return;
-
-	float tall = stock::max ( SCROLLER_BAR * 6.0f, stock::round ( one.height * inner / one.content ) );
-	float top = one.y + stock::round ( ( one.height - tall ) * ( one.scroll / ( one.content - inner ) ) );
-
-	graphics::canvas_rounded ( paint, one.x + one.width - SCROLLER_BAR - 1.0f, top, SCROLLER_BAR, tall, SCROLLER_BAR * 0.5f, style_color ( look, tone::BORDER ) );
-
 }
 
 void gui::paint_words ( const context& ui, const node& one, const stock::text& words, tone ink, graphics::canvas& paint, bool centered ) {
 
+	paint_words_in ( ui, one, words, style_color ( *ui.look, ink ), paint, centered );
+
+}
+
+void gui::paint_words_in ( const context& ui, const node& one, const stock::text& words, const float* ink, graphics::canvas& paint, bool centered ) {
+
+	const fonts::face* font = one.font ? one.font : ui.font;
+	uint32_t face = one.font ? one.face : ui.face;
 	bool iconic = one.iconic && ( &words == &one.words || &words == &one.hint );
 	bool bare = iconic && one.icon_only;
 	float icon_size = one.icon_size > 0.0f ? one.icon_size : ICON_SIZE;
 	float lead = iconic ? icon_size + ( words.empty ( ) || bare ? 0.0f : ICON_GAP ) : 0.0f;
 
-	if ( !ui.font || ( words.empty ( ) && !iconic ) )
+	if ( !font || ( words.empty ( ) && !iconic ) )
 		return;
 
 	fonts::text_layout made;
 	fonts::text_style style;
-	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead, one.cut_start, one.cut_middle );
+	stock::text shown = bare ? stock::text ( ) : one.focused && one.kind == node_kind::FIELD ? words : paint_fit ( ui, words, one.text_size, one.width - one.padding * 2.0f - one.inset * ( one.left_inset ? 1.0f : 2.0f ) - lead, one.cut_start, one.cut_middle, one.font );
 
 	style.size = one.text_size;
 
 	if ( !shown.empty ( ) )
-		fonts::layout_text ( *ui.font, shown.get ( ), shown.size ( ), style, made );
+		fonts::layout_text ( *font, shown.get ( ), shown.size ( ), style, made );
 
 	float x = one.x + one.padding + one.inset;
-	float y = paint_text_top ( ui, one.text_size, one.y, one.height, made );
+	float y = paint_text_top ( ui, one.text_size, one.y, one.height, made, one.font );
 
 	if ( centered )
 		x = one.x + stock::round ( ( one.width - lead - stock::ceil ( made.width ) ) * 0.5f );
 
 	if ( iconic )
-		paint_icon ( ui, one.shape, x, one.y + stock::round ( ( one.height - icon_size ) * 0.5f ), icon_size, one.tinted ? one.color : style_color ( *ui.look, one.icon_ink != tone::NONE ? one.icon_ink : ink ), paint );
+		paint_icon ( ui, one.shape, x, one.y + stock::round ( ( one.height - icon_size ) * 0.5f ), icon_size, one.tinted ? one.color : one.icon_ink != tone::NONE ? style_color ( *ui.look, one.icon_ink ) : ink, paint );
 
 	if ( shown.empty ( ) )
 		return;
 
 	graphics::canvas_clip_push ( paint, one.x, one.y, one.width, one.height );
-	graphics::canvas_text ( paint, *ui.font, ui.face, one.text_size, made, x + lead, y, style_color ( *ui.look, ink ) );
+	graphics::canvas_text ( paint, *font, face, one.text_size, made, x + lead, y, ink );
 	graphics::canvas_clip_pop ( paint );
+
+}
+
+bool gui::paint_skinned ( const context& ui, const node& one, graphics::canvas& paint ) {
+
+	if ( one.skin < 0 || !ui.skins || one.skin >= ui.skins->count ( ) || !ui.look )
+		return false;
+
+	skin_mix mixed;
+
+	skin_blend ( *ui.look, ( *ui.skins ) [ one.skin ], one.focused, one.disabled, paint_ease ( one.glow ), paint_ease ( one.press_glow ), mixed );
+	mixed.line = mixed.line > 0.0f ? stock::max ( 1.0f, stock::round ( mixed.line * ui.skin_scale ) ) : 0.0f;
+
+	const float* ink = mixed.colors [ SKINS_INK ];
+	const float* accent = mixed.colors [ SKINS_ACCENT ];
+
+	if ( one.kind == node_kind::BOX || one.kind == node_kind::TEXT || one.kind == node_kind::BUTTON ) {
+
+		paint_box ( one, one.radius, mixed, paint );
+
+		if ( one.kind != node_kind::BOX )
+			paint_words_in ( ui, one, one.words, ink, paint, one.kind == node_kind::BUTTON );
+
+		return true;
+
+	}
+
+	if ( one.kind == node_kind::CHECK ) {
+
+		float u = one.width / 18.0f;
+
+		if ( one.selected ) {
+
+			for ( int32_t i = 0; i < 4; i++ )
+				mixed.colors [ SKINS_FILL ] [ i ] = accent [ i ];
+
+		}
+
+		paint_box ( one, one.radius, mixed, paint );
+
+		if ( one.selected ) {
+
+			graphics::canvas_line ( paint, one.x + 4.0f * u, one.y + 9.5f * u, one.x + 7.5f * u, one.y + 13.0f * u, 2.0f * u, ink );
+			graphics::canvas_line ( paint, one.x + 7.5f * u, one.y + 13.0f * u, one.x + 14.0f * u, one.y + 5.5f * u, 2.0f * u, ink );
+
+		}
+
+		return true;
+
+	}
+
+	if ( one.kind == node_kind::SLIDER ) {
+
+		float track = stock::max ( SLIDER_TRACK, stock::round ( one.height * 0.125f ) );
+		float knob = stock::max ( SLIDER_THUMB, stock::round ( one.height * 0.25f ) );
+		float middle = one.y + stock::round ( ( one.height - track ) * 0.5f );
+		float thumb = one.x + stock::round ( one.amount * ( one.width - knob ) );
+		float inset = stock::round ( one.height * 0.15f );
+
+		graphics::canvas_rounded ( paint, one.x, middle, one.width, track, track * 0.5f, mixed.colors [ SKINS_FILL ] );
+		graphics::canvas_rounded ( paint, one.x, middle, thumb - one.x + knob * 0.5f, track, track * 0.5f, accent );
+		graphics::canvas_rounded ( paint, thumb, one.y + inset, knob, one.height - inset * 2.0f, stock::min ( one.radius, knob * 0.5f ), ink );
+
+		if ( mixed.line > 0.0f && one.focused )
+			graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, one.radius, mixed.line, mixed.colors [ SKINS_OUTLINE ] );
+
+		return true;
+
+	}
+
+	if ( one.kind == node_kind::PROGRESS ) {
+
+		float filled = stock::round ( stock::clamp ( one.amount, 0.0f, 1.0f ) * one.width );
+
+		paint_box ( one, one.radius, mixed, paint );
+
+		if ( filled > 0.0f )
+			graphics::canvas_rounded ( paint, one.x, one.y, filled, one.height, stock::min ( one.radius, stock::floor ( filled * 0.5f ) ), accent );
+
+		return true;
+
+	}
+
+	if ( one.kind == node_kind::FIELD ) {
+
+		paint_box ( one, one.radius, mixed, paint );
+
+		if ( !one.focused && one.words.empty ( ) ) {
+
+			float dim [ 4 ] = { ink [ 0 ], ink [ 1 ], ink [ 2 ], ink [ 3 ] * 0.5f };
+
+			paint_words_in ( ui, one, one.hint, dim, paint, false );
+
+		} else {
+
+			paint_words_in ( ui, one, one.words, ink, paint, false );
+
+		}
+
+		if ( one.focused && one.caret >= 0 ) {
+
+			float before = 0.0f;
+			float tall = 0.0f;
+			float edge = stock::round ( one.height * 0.2f );
+
+			layout_text ( ui, one.words.part ( 0, stock::min ( one.caret, one.words.size ( ) ) ).get ( ), one.text_size, before, tall, one.font );
+			graphics::canvas_rectangle ( paint, one.x + one.padding + one.inset + before, one.y + edge, stock::max ( 1.0f, ui.skin_scale ), one.height - edge * 2.0f, ink );
+
+		}
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void gui::paint_box ( const node& one, float radius, const skin_mix& mixed, graphics::canvas& paint ) {
+
+	if ( mixed.colors [ SKINS_FILL ] [ 3 ] > 0.002f )
+		graphics::canvas_rounded ( paint, one.x, one.y, one.width, one.height, radius, mixed.colors [ SKINS_FILL ] );
+
+	if ( mixed.line > 0.0f && mixed.colors [ SKINS_OUTLINE ] [ 3 ] > 0.002f )
+		graphics::canvas_frame ( paint, one.x, one.y, one.width, one.height, radius, mixed.line, mixed.colors [ SKINS_OUTLINE ] );
 
 }
 
@@ -367,9 +509,9 @@ void gui::paint_icon ( const context& ui, glyph shape, float x, float y, float s
 
 }
 
-float gui::paint_text_top ( const context& ui, float size, float top, float height, const fonts::text_layout& made ) {
+float gui::paint_text_top ( const context& ui, float size, float top, float height, const fonts::text_layout& made, const fonts::face* given ) {
 
-	const fonts::face* font = ui.font;
+	const fonts::face* font = given ? given : ui.font;
 
 	if ( font && font->cap_height > 0 && font->units_per_em > 0 && made.lines <= 1 && made.ascent > 0.0f ) {
 
@@ -856,7 +998,7 @@ void gui::paint_drawn ( glyph shape, float x, float y, float size, const float* 
 
 }
 
-stock::text gui::paint_fit_middle ( const context& ui, const stock::text& words, float size, float room ) {
+stock::text gui::paint_fit_middle ( const context& ui, const stock::text& words, float size, float room, const fonts::face* font ) {
 
 	const uint8_t* letters = reinterpret_cast < const uint8_t* > ( words.get ( ) );
 	float width = 0.0f;
@@ -881,7 +1023,7 @@ stock::text gui::paint_fit_middle ( const context& ui, const stock::text& words,
 
 		stock::text tried = stock::text ( stock::writer ( ).add ( words.part ( 0, head ) ).add ( PAINT_DOTS ).add ( words.part ( from, words.size ( ) - from ) ).get ( ) );
 
-		layout_text ( ui, tried.get ( ), size, width, tall );
+		layout_text ( ui, tried.get ( ), size, width, tall, font );
 
 		if ( width <= room + 0.5f ) {
 
@@ -920,18 +1062,18 @@ void gui::paint_keys ( const context& ui, const node& one, tone ink, graphics::c
 
 }
 
-stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end, bool both_ends ) {
+stock::text gui::paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end, bool both_ends, const fonts::face* font ) {
 
 	float width = 0.0f;
 	float tall = 0.0f;
 
-	layout_text ( ui, words.get ( ), size, width, tall );
+	layout_text ( ui, words.get ( ), size, width, tall, font );
 
 	if ( width <= room + 0.5f || words.find ( "\n" ) >= 0 )
 		return words;
 
 	if ( both_ends )
-		return paint_fit_middle ( ui, words, size, room );
+		return paint_fit_middle ( ui, words, size, room, font );
 
 	const uint8_t* letters = reinterpret_cast < const uint8_t* > ( words.get ( ) );
 
@@ -945,7 +1087,7 @@ stock::text gui::paint_fit ( const context& ui, const stock::text& words, float 
 			int32_t middle = ( first + last ) / 2;
 			stock::text tried = stock::text ( stock::writer ( ).add ( PAINT_DOTS ).add ( words.part ( middle, words.size ( ) - middle ) ).get ( ) );
 
-			layout_text ( ui, tried.get ( ), size, width, tall );
+			layout_text ( ui, tried.get ( ), size, width, tall, font );
 
 			if ( width <= room + 0.5f )
 				last = middle;
@@ -969,7 +1111,7 @@ stock::text gui::paint_fit ( const context& ui, const stock::text& words, float 
 		int32_t middle = ( low + high + 1 ) / 2;
 		stock::text tried = stock::text ( stock::writer ( ).add ( words.part ( 0, middle ) ).add ( PAINT_DOTS ).get ( ) );
 
-		layout_text ( ui, tried.get ( ), size, width, tall );
+		layout_text ( ui, tried.get ( ), size, width, tall, font );
 
 		if ( width <= room + 0.5f )
 			low = middle;

@@ -4,6 +4,7 @@
 #include "models/loading/loading.h"
 #include "maps/loading/loading.h"
 #include "content/kinds/kinds.h"
+#include "gui/game/sheet/sheet.h"
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -99,6 +100,9 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	if ( !asked.actions.empty ( ) && !ship_copy ( asked.actions, asked.out, game.actions, result ) )
 		return false;
 
+	if ( !asked.style.empty ( ) && !ship_style ( asked, game, result ) )
+		return false;
+
 	stock::text scene_text = asked.scene_text;
 
 	if ( scene_text.empty ( ) ) {
@@ -177,6 +181,49 @@ void ship::ship_scene_files ( const stock::text& scene, stock::list < stock::tex
 			out.push ( path );
 
 	}
+
+}
+
+bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_result& result ) {
+
+	stock::list < uint8_t > bytes;
+	gui::sheet read;
+	stock::text why;
+
+	game.style = stock::path_name ( asked.style );
+
+	if ( !manifest_file_name ( game.style ) )
+		return ship_fail ( result, "the style sheet needs a plain name: ", asked.style );
+
+	if ( os::file_load ( asked.style, bytes ) != os::file_error::NONE )
+		return ship_fail ( result, "there is no style sheet ", asked.style );
+
+	if ( !gui::sheet_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), read, why ) )
+		return ship_fail ( result, "the style sheet does not read: ", why );
+
+	if ( !ship_copy ( asked.style, asked.out, game.style, result ) )
+		return false;
+
+	for ( const gui::sheet_font& font : read.fonts ) {
+
+		stock::text from = stock::path_join ( asked.content, font.path );
+		stock::text folder = stock::path_parent ( stock::path_join ( asked.out, font.path ) );
+
+		if ( font.path.find ( ".." ) >= 0 || font.path.find ( ":" ) >= 0 || font.path.starts ( "/" ) || asked.content.empty ( ) )
+			return ship_fail ( result, "a font the style sheet names must be inside the game's folder: ", font.path );
+
+		if ( !os::file_exists ( from ) )
+			return ship_fail ( result, "the style sheet names a font that is not there: ", from );
+
+		if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
+			return ship_fail ( result, "cannot make the folder ", folder );
+
+		if ( !ship_copy ( from, asked.out, font.path, result ) )
+			return false;
+
+	}
+
+	return true;
 
 }
 

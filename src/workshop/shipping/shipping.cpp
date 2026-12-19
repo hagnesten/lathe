@@ -56,6 +56,7 @@ bool workshop::shipping_request ( const project& game, const document& doc, cons
 	asked.scene_text = stock::text ( scene.out.get ( ), scene.out.size ( ) );
 	asked.module = project_path ( game, game.module );
 	asked.actions = project_path ( game, game.actions );
+	asked.style = project_path ( game, game.style );
 	asked.width = game.width;
 	asked.height = game.height;
 	asked.compiler = game.compiler;

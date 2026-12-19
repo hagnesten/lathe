@@ -15,11 +15,19 @@ namespace gui {
 
 	void paint_node ( const context& ui, int32_t at, graphics::canvas& paint );
 
+	void paint_self ( const context& ui, const node& one, graphics::canvas& paint );
+
 	void paint_words ( const context& ui, const node& one, const stock::text& words, tone ink, graphics::canvas& paint, bool centered );
 
-	stock::text paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end = false, bool both_ends = false );
+	void paint_words_in ( const context& ui, const node& one, const stock::text& words, const float* ink, graphics::canvas& paint, bool centered );
 
-	stock::text paint_fit_middle ( const context& ui, const stock::text& words, float size, float room );
+	bool paint_skinned ( const context& ui, const node& one, graphics::canvas& paint );
+
+	void paint_box ( const node& one, float radius, const skin_mix& mixed, graphics::canvas& paint );
+
+	stock::text paint_fit ( const context& ui, const stock::text& words, float size, float room, bool from_end = false, bool both_ends = false, const fonts::face* font = nullptr );
+
+	stock::text paint_fit_middle ( const context& ui, const stock::text& words, float size, float room, const fonts::face* font = nullptr );
 
 	void paint_keys ( const context& ui, const node& one, tone ink, graphics::canvas& paint );
 
@@ -41,6 +49,6 @@ namespace gui {
 
 	float paint_ease ( float amount );
 
-	float paint_text_top ( const context& ui, float size, float top, float height, const fonts::text_layout& made );
+	float paint_text_top ( const context& ui, float size, float top, float height, const fonts::text_layout& made, const fonts::face* given = nullptr );
 
 }

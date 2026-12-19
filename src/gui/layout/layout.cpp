@@ -53,7 +53,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 		float width = 0.0f;
 		float height = 0.0f;
 
-		layout_text ( ui, one.words.get ( ), one.text_size, width, height );
+		layout_text ( ui, one.words.get ( ), one.text_size, width, height, one.font );
 		content_width = stock::max ( content_width, width );
 		content_height = stock::max ( content_height, height );
 
@@ -62,7 +62,7 @@ void gui::layout_measure ( context& ui, int32_t at ) {
 
 		if ( one.kind == node_kind::FIELD && !one.hint.empty ( ) ) {
 
-			layout_text ( ui, one.hint.get ( ), one.text_size, width, height );
+			layout_text ( ui, one.hint.get ( ), one.text_size, width, height, one.font );
 			content_width = stock::max ( content_width, width );
 
 		}
@@ -376,19 +376,21 @@ float gui::layout_cap ( const context& ui, int32_t at, bool row, float over ) {
 
 }
 
-void gui::layout_text ( const context& ui, const char* words, float size, float& width, float& height ) {
+void gui::layout_text ( const context& ui, const char* words, float size, float& width, float& height, const fonts::face* font ) {
+
+	const fonts::face* used = font ? font : ui.font;
 
 	width = 0.0f;
 	height = 0.0f;
 
-	if ( !ui.font || !words || !words [ 0 ] )
+	if ( !used || !words || !words [ 0 ] )
 		return;
 
 	fonts::text_layout made;
 	fonts::text_style style;
 
 	style.size = size;
-	fonts::layout_text ( *ui.font, words, stock::length ( words ), style, made );
+	fonts::layout_text ( *used, words, stock::length ( words ), style, made );
 	width = stock::ceil ( made.width );
 	height = stock::ceil ( stock::max ( made.height, made.line_height ) );
 

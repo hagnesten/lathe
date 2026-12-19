@@ -25,6 +25,14 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 
 	}
 
+	if ( !game.style.empty ( ) ) {
+
+		stock::lines_word ( out, "style" );
+		stock::lines_text ( out, game.style.get ( ), game.style.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, game.width );
 	stock::lines_integer ( out, game.height );
@@ -86,6 +94,10 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			fine = manifest_text ( document, line, out.actions ) && manifest_file_name ( out.actions );
 
+		} else if ( stock::lines_word_is ( document, line, 0, "style" ) ) {
+
+			fine = manifest_text ( document, line, out.style ) && manifest_file_name ( out.style );
+
 		} else if ( stock::lines_word_is ( document, line, 0, "window" ) ) {
 
 			const stock::lines_token* wide = stock::lines_token_at ( document, line, 1 );
@@ -121,7 +133,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module or actions with a file name beside the game, window with a width and height, or simulation settings" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions or style with a file name beside the game, window with a width and height, or simulation settings" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;

@@ -1135,7 +1135,8 @@ namespace lathe {
 		PADDING,
 		ANCHOR,
 		STRETCH,
-		BLEED
+		BLEED,
+		ENABLED
 
 	};
 
@@ -1291,6 +1292,7 @@ namespace lathe {
 		bool ( *ui_add ) ( context* at, const ui_item* item, ui_result* out ) = nullptr;
 		void ( *ui_set ) ( context* at, ui_property what, const float* values, int32_t count ) = nullptr;
 		bool ( *ui_press ) ( context* at, const char* action ) = nullptr;
+		bool ( *ui_style ) ( context* at, const char* name ) = nullptr;
 
 	};
 
@@ -1962,6 +1964,18 @@ namespace lathe {
 		void bleed ( ) const {
 
 			set ( ui_property::BLEED, 1.0f );
+
+		}
+
+		void enabled ( bool on ) const {
+
+			set ( ui_property::ENABLED, on ? 1.0f : 0.0f );
+
+		}
+
+		bool style ( const char* name ) const {
+
+			return at->calls->ui_style && at->calls->ui_style ( at, name );
 
 		}
 

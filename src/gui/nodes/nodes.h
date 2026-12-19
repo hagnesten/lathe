@@ -6,6 +6,7 @@
 #include "fonts/file/face/face.h"
 #include "graphics/canvas/canvas.h"
 #include "gui/style/style.h"
+#include "gui/skins/skins.h"
 #include "gui/input/input.h"
 
 #define NODES_NONE -1
@@ -221,6 +222,10 @@ namespace gui {
 		bool stretch_y = false;
 		bool bleed = false;
 		int32_t columns = 0;
+		int32_t skin = SKINS_NONE;
+		const fonts::face* font = nullptr;
+		uint32_t face = 0;
+		bool disabled = false;
 
 	};
 
@@ -282,6 +287,8 @@ namespace gui {
 		int32_t popup_pick = -1;
 		stock::list < node_glow > glows;
 		double glow_time = 0.0;
+		const stock::list < skin >* skins = nullptr;
+		float skin_scale = 1.0f;
 
 	};
 

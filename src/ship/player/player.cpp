@@ -3,6 +3,7 @@
 #include "world/snapshots/snapshots.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
+#include "play/interface/interface.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
@@ -87,6 +88,16 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	}
 
 	state.screen.font = &state.font;
+	play::interface_style_load ( state.play.stage, state.folder, state.game.style );
+
+	if ( !state.play.stage.sheet_problem.empty ( ) ) {
+
+		why = state.play.stage.sheet_problem;
+
+		return false;
+
+	}
+
 	state.play.remembering = false;
 	state.play.hearing.root = state.folder;
 	state.play.time = state.game.time;

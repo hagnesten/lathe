@@ -30,6 +30,14 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 
 	}
 
+	if ( !made.style.empty ( ) ) {
+
+		stock::lines_word ( out, "style" );
+		stock::lines_text ( out, made.style.get ( ), made.style.size ( ) );
+		stock::lines_end ( out );
+
+	}
+
 	stock::lines_word ( out, "window" );
 	stock::lines_integer ( out, made.width );
 	stock::lines_integer ( out, made.height );
@@ -99,6 +107,10 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 			fine = ship::manifest_text ( document, line, out.actions );
 
+		} else if ( stock::lines_word_is ( document, line, 0, "style" ) ) {
+
+			fine = ship::manifest_text ( document, line, out.style );
+
 		} else if ( stock::lines_word_is ( document, line, 0, "compiler" ) ) {
 
 			fine = stock::lines_tokens ( document, line ) == 2 && ( stock::lines_word_is ( document, line, 1, "lathe" ) || stock::lines_word_is ( document, line, 1, "clang" ) );
@@ -139,7 +151,7 @@ bool workshop::project_read ( const char* letters, int32_t size, project& out, s
 
 		if ( !fine ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module or actions with a path, window with a width and height, compiler lathe or clang, or simulation settings" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name with a plain file name, scene, module, actions or style with a path, window with a width and height, compiler lathe or clang, or simulation settings" ).get ( ) );
 
 			return false;
 

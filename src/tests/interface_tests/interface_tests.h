@@ -80,6 +80,8 @@ namespace tests {
 
 	bool interface_bench_press ( lathe::context* at, const char* action );
 
+	bool interface_bench_style ( lathe::context* at, const char* name );
+
 	bool interface_bench_start ( interface_bench& bench );
 
 	void interface_bench_frame ( interface_bench& bench, float x, float y, bool down );
@@ -97,6 +99,22 @@ namespace tests {
 	void interface_layout_scales_from_a_reference_size ( check& report );
 
 	void interface_layout_grids_split_the_width ( check& report );
+
+	const char* interface_sheet_text ( );
+
+	bool interface_refuses ( const char* letters, const char* says );
+
+	bool interface_bench_fill ( graphics::canvas& paint, gpu::commands list, void* given );
+
+	void interface_styled_frame ( interface_bench& bench, float x, float y, bool down );
+
+	bool interface_near ( const stock::list < uint8_t >& pixels, int32_t width, float x, float y, const float* want );
+
+	void interface_styles_read_and_refuse_with_lines ( check& report );
+
+	void interface_styles_dress_widgets_and_states ( check& report );
+
+	void interface_styles_reload_when_the_file_changes ( check& report );
 
 	void interface_stage_builds_every_widget ( check& report );
 

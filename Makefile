@@ -180,12 +180,14 @@ SOURCES = \
 	src/graphics/solids/solids.cpp \
 	src/graphics/sprites/sprites.cpp \
 	src/gui/audit/audit.cpp \
+	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
 	src/gui/input/input.cpp \
 	src/gui/layout/layout.cpp \
 	src/gui/logos/logos.cpp \
 	src/gui/nodes/nodes.cpp \
 	src/gui/paint/paint.cpp \
+	src/gui/skins/skins.cpp \
 	src/gui/style/style.cpp \
 	src/gui/widgets/boxes/boxes.cpp \
 	src/gui/widgets/button/button.cpp \
@@ -984,12 +986,14 @@ HEADERS = \
 	src/graphics/solids/solids.h \
 	src/graphics/sprites/sprites.h \
 	src/gui/audit/audit.h \
+	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
 	src/gui/input/input.h \
 	src/gui/layout/layout.h \
 	src/gui/logos/logos.h \
 	src/gui/nodes/nodes.h \
 	src/gui/paint/paint.h \
+	src/gui/skins/skins.h \
 	src/gui/style/style.h \
 	src/gui/widgets/boxes/boxes.h \
 	src/gui/widgets/button/button.h \
