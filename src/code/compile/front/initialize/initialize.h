@@ -28,6 +28,8 @@ namespace code {
 
 	void initialize_fields ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, bool zeroed, int32_t place );
 
+	void initialize_fields_between ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, int32_t end_field, bool zeroed, int32_t place );
+
 	void initialize_member ( translation& t, const init_place& at, int32_t record_index, int32_t field_index, int32_t place );
 
 	void initialize_braced ( translation& t, const init_place& at, int32_t type, int32_t place );

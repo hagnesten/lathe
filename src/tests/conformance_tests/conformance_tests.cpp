@@ -1094,6 +1094,35 @@ void tests::expr_const_constexpr_calls_run_at_compile_time ( check& report ) {
 
 }
 
+void tests::dcl_init_designated_members ( check& report ) {
+
+	const char* letters =
+		"struct point { int x = 5; int y; int z = 7; };\n"
+		"union value { int i; float f; double d; };\n"
+		"struct outer { point p; int tag; };\n"
+		"int designated ( int k ) { point a { .x = 1, .z = k }; point b { .y = 2 }; return a.x * 1000 + a.y * 100 + a.z * 10 + b.x + b.y + b.z; }\n"
+		"float unions ( float v ) { value u { .f = v }; return u.f; }\n"
+		"int nested ( int k ) { outer o { .p { .y = k }, .tag = 9 }; return o.p.x + o.p.y * 10 + o.tag * 100; }\n";
+	back_program program;
+
+	if ( back_build ( letters, program, report ) ) {
+
+		using one_int = int32_t ( * ) ( int32_t );
+		using one_float = float ( * ) ( float );
+
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "designated(int)" ) ) ( 3 ), 1044, "[dcl.init.aggr] designated initializers set the members they name; the members left out take their default member initializers or zero" );
+		report.expect ( reinterpret_cast < one_float > ( back_function ( program, "unions(float)" ) ) ( 2.5f ) == 2.5f, "a designator chooses the member of a union" );
+		report.same ( reinterpret_cast < one_int > ( back_function ( program, "nested(int)" ) ) ( 4 ), 945, "designators nest, with = or braces" );
+
+	}
+
+	back_release ( program );
+
+	conform_refused ( "struct p { int a; int b; };\nint f ( ) { p v { .b = 1, .a = 2 }; return v.a; }\n", "designators must name members in the order they are declared", 2, 28, report );
+	conform_refused ( "struct p { int a; };\nint f ( ) { p v { .c = 1 }; return v.a; }\n", "p has no member named c", 2, 20, report );
+
+}
+
 void tests::conformance_tests ( suite& into ) {
 
 	into.add ( "stmt_goto_jumps_forward_and_back", stmt_goto_jumps_forward_and_back );
@@ -1118,5 +1147,6 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "expr_lambda_captures_this", expr_lambda_captures_this );
 	into.add ( "expr_lambda_generic_calls_deduce", expr_lambda_generic_calls_deduce );
 	into.add ( "expr_const_constexpr_calls_run_at_compile_time", expr_const_constexpr_calls_run_at_compile_time );
+	into.add ( "dcl_init_designated_members", dcl_init_designated_members );
 
 }

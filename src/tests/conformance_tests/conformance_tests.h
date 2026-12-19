@@ -64,6 +64,8 @@ namespace tests {
 
 	void expr_const_constexpr_calls_run_at_compile_time ( check& report );
 
+	void dcl_init_designated_members ( check& report );
+
 	void conformance_tests ( suite& into );
 
 }

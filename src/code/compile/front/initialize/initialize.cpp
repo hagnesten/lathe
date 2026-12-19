@@ -650,12 +650,18 @@ void code::initialize_member ( translation& t, const init_place& at, int32_t rec
 
 void code::initialize_fields ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, bool zeroed, int32_t place ) {
 
+	initialize_fields_between ( t, at, record_index, first_field, t.records [ record_index ].fields.count ( ), zeroed, place );
+
+}
+
+void code::initialize_fields_between ( translation& t, const init_place& at, int32_t record_index, int32_t first_field, int32_t end_field, bool zeroed, int32_t place ) {
+
 	stock::list < int32_t > fields = t.records [ record_index ].fields;
 
 	if ( t.records [ record_index ].is_union && first_field > 0 )
 		return;
 
-	for ( int32_t i = first_field; i < fields.count ( ); i++ ) {
+	for ( int32_t i = first_field; i < end_field && i < fields.count ( ); i++ ) {
 
 		const field one = t.fields [ fields [ i ] ];
 
@@ -1164,13 +1170,54 @@ bool code::initialize_list ( translation& t, const init_place& at, int32_t type,
 
 		while ( !read_end ( t ) && !( braced && read_mark ( t, "}" ) ) && ( braced || count < limit ) ) {
 
-			if ( count >= limit ) {
+			if ( count >= limit && !( braced && read_mark ( t, "." ) && read_peek ( t, 1 ).kind == token_kind::NAME ) ) {
 
 				read_problem ( t, t.at, "too many initializers for this class" );
 				read_skip_to ( t, "}" );
 				fine = false;
 
 				break;
+
+			}
+
+			if ( braced && read_mark ( t, "." ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
+
+				int32_t name = read_peek ( t, 1 ).name;
+				int32_t chosen = -1;
+
+				for ( int32_t f = 0; f < fields.count ( ) && chosen < 0; f++ )
+					if ( t.fields [ fields [ f ] ].name == name )
+						chosen = f;
+
+				if ( chosen < 0 || chosen < count ) {
+
+					stock::writer message;
+
+					if ( chosen < 0 ) {
+
+						scopes_write_type ( t, t.records [ one.entity ].type, message );
+						message.add ( " has no member named " ).add ( names_letters ( t.names, name ) );
+
+					} else {
+
+						message.add ( "designators must name members in the order they are declared; " ).add ( names_letters ( t.names, name ) ).add ( " comes before a member already set" );
+
+					}
+
+					read_problem ( t, t.at + 1, message );
+					read_skip_to ( t, "}" );
+					fine = false;
+
+					break;
+
+				}
+
+				if ( !t.records [ one.entity ].is_union && chosen > count )
+					initialize_fields_between ( t, at, one.entity, count, chosen, true, place );
+
+				count = chosen;
+				t.at += 2;
+				read_take_mark ( t, "=" );
 
 			}
 
