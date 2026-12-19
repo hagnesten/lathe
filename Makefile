@@ -625,6 +625,7 @@ SOURCES = \
 	src/tests/png_tests/png_tests.cpp \
 	src/tests/post_tests/post_tests.cpp \
 	src/tests/prediction_tests/prediction_tests.cpp \
+	src/tests/presetting_tests/presetting_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
@@ -744,6 +745,7 @@ SOURCES = \
 	src/workshop/picking/picking.cpp \
 	src/workshop/placing/placing.cpp \
 	src/workshop/playing/playing.cpp \
+	src/workshop/presetting/presetting.cpp \
 	src/workshop/profiling/profiling.cpp \
 	src/workshop/project/project.cpp \
 	src/workshop/querying/querying.cpp \
@@ -783,6 +785,7 @@ SOURCES = \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/picker/picker.cpp \
+	src/workshop/views/presets/presets.cpp \
 	src/workshop/views/profiler/profiler.cpp \
 	src/workshop/views/references/references.cpp \
 	src/workshop/views/scene/scene.cpp \
@@ -1439,6 +1442,7 @@ HEADERS = \
 	src/tests/png_tests/png_tests.h \
 	src/tests/post_tests/post_tests.h \
 	src/tests/prediction_tests/prediction_tests.h \
+	src/tests/presetting_tests/presetting_tests.h \
 	src/tests/printing_tests/printing_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
@@ -1559,6 +1563,7 @@ HEADERS = \
 	src/workshop/picking/picking.h \
 	src/workshop/placing/placing.h \
 	src/workshop/playing/playing.h \
+	src/workshop/presetting/presetting.h \
 	src/workshop/profiling/profiling.h \
 	src/workshop/project/project.h \
 	src/workshop/querying/querying.h \
@@ -1598,6 +1603,7 @@ HEADERS = \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/picker/picker.h \
+	src/workshop/views/presets/presets.h \
 	src/workshop/views/profiler/profiler.h \
 	src/workshop/views/references/references.h \
 	src/workshop/views/scene/scene.h \

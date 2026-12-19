@@ -105,6 +105,7 @@
 #include "tests/png_tests/png_tests.h"
 #include "tests/post_tests/post_tests.h"
 #include "tests/prediction_tests/prediction_tests.h"
+#include "tests/presetting_tests/presetting_tests.h"
 #include "tests/printing_tests/printing_tests.h"
 #include "tests/profiler_tests/profiler_tests.h"
 #include "tests/profiler_files_tests/profiler_files_tests.h"
@@ -282,6 +283,7 @@ void tests::areas_add ( suite& into ) {
 	png_tests ( into );
 	post_tests ( into );
 	prediction_tests ( into );
+	presetting_tests ( into );
 	printing_tests ( into );
 	profiler_tests ( into );
 	profiler_files_tests ( into );

@@ -23,6 +23,7 @@
 #include "workshop/layering/layering.h"
 #include "workshop/shelving/shelving.h"
 #include "workshop/bookmarking/bookmarking.h"
+#include "workshop/presetting/presetting.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
 #include "workshop/tiles/tiles.h"
@@ -729,6 +730,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	layering_register ( registry );
 	shelving_register ( registry );
 	bookmarking_register ( registry );
+	presetting_register ( registry );
 	pacing_register ( registry );
 	display_register ( registry );
 	tiles_register ( registry );
@@ -870,7 +872,7 @@ bool workshop::actions_component_add ( action_context& at, const action_values& 
 	if ( !journal_add ( *at.doc, actions_id ( given.get ( "id" ) ), given.get ( "type" ) ) )
 		return false;
 
-	out.message = stock::text ( "added" );
+	out.message = stock::text ( presetting_apply_default ( at, actions_id ( given.get ( "id" ) ), given.get ( "type" ) ) ? "added from the default preset" : "added" );
 
 	return true;
 

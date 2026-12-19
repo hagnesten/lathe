@@ -593,6 +593,7 @@
     <ClCompile Include="src\tests\png_tests\png_tests.cpp" />
     <ClCompile Include="src\tests\post_tests\post_tests.cpp" />
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp" />
+    <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
     <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp" />
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp" />
@@ -712,6 +713,7 @@
     <ClCompile Include="src\workshop\picking\picking.cpp" />
     <ClCompile Include="src\workshop\placing\placing.cpp" />
     <ClCompile Include="src\workshop\playing\playing.cpp" />
+    <ClCompile Include="src\workshop\presetting\presetting.cpp" />
     <ClCompile Include="src\workshop\profiling\profiling.cpp" />
     <ClCompile Include="src\workshop\project\project.cpp" />
     <ClCompile Include="src\workshop\querying\querying.cpp" />
@@ -751,6 +753,7 @@
     <ClCompile Include="src\workshop\views\output\output.cpp" />
     <ClCompile Include="src\workshop\views\palette\palette.cpp" />
     <ClCompile Include="src\workshop\views\picker\picker.cpp" />
+    <ClCompile Include="src\workshop\views\presets\presets.cpp" />
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp" />
     <ClCompile Include="src\workshop\views\references\references.cpp" />
     <ClCompile Include="src\workshop\views\scene\scene.cpp" />
@@ -1393,6 +1396,7 @@
     <ClInclude Include="src\tests\png_tests\png_tests.h" />
     <ClInclude Include="src\tests\post_tests\post_tests.h" />
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h" />
+    <ClInclude Include="src\tests\presetting_tests\presetting_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
     <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h" />
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h" />
@@ -1513,6 +1517,7 @@
     <ClInclude Include="src\workshop\picking\picking.h" />
     <ClInclude Include="src\workshop\placing\placing.h" />
     <ClInclude Include="src\workshop\playing\playing.h" />
+    <ClInclude Include="src\workshop\presetting\presetting.h" />
     <ClInclude Include="src\workshop\profiling\profiling.h" />
     <ClInclude Include="src\workshop\project\project.h" />
     <ClInclude Include="src\workshop\querying\querying.h" />
@@ -1552,6 +1557,7 @@
     <ClInclude Include="src\workshop\views\output\output.h" />
     <ClInclude Include="src\workshop\views\palette\palette.h" />
     <ClInclude Include="src\workshop\views\picker\picker.h" />
+    <ClInclude Include="src\workshop\views\presets\presets.h" />
     <ClInclude Include="src\workshop\views\profiler\profiler.h" />
     <ClInclude Include="src\workshop\views\references\references.h" />
     <ClInclude Include="src\workshop\views\scene\scene.h" />

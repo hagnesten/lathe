@@ -2095,6 +2095,9 @@
     <Filter Include="src\tests\prediction_tests">
       <UniqueIdentifier>{0B8A186C-A676-6C81-60D2-6D74F6023B65}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\presetting_tests">
+      <UniqueIdentifier>{5BCA85E3-D8E0-307E-C807-BF976A7772D3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
@@ -2464,6 +2467,9 @@
     <Filter Include="src\workshop\playing">
       <UniqueIdentifier>{34774A42-7770-E35A-2C22-651A4A6B32FC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\presetting">
+      <UniqueIdentifier>{56A107F8-BFA9-A548-70D7-B86FABDD1EBB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\profiling">
       <UniqueIdentifier>{1DD9B568-2281-E203-EEAF-458CDDE4A34B}</UniqueIdentifier>
     </Filter>
@@ -2583,6 +2589,9 @@
     </Filter>
     <Filter Include="src\workshop\views\picker">
       <UniqueIdentifier>{AB6C8407-BF41-34C9-E088-44D92EEC0C75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\presets">
+      <UniqueIdentifier>{EACDD250-754D-5C6E-FFA6-2003FF002E00}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\profiler">
       <UniqueIdentifier>{1FF262B3-C413-76CD-65A2-EF863D461B7E}</UniqueIdentifier>
@@ -4392,6 +4401,9 @@
     <ClCompile Include="src\tests\prediction_tests\prediction_tests.cpp">
       <Filter>src\tests\prediction_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp">
+      <Filter>src\tests\presetting_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
@@ -4749,6 +4761,9 @@
     <ClCompile Include="src\workshop\playing\playing.cpp">
       <Filter>src\workshop\playing</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\presetting\presetting.cpp">
+      <Filter>src\workshop\presetting</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\profiling\profiling.cpp">
       <Filter>src\workshop\profiling</Filter>
     </ClCompile>
@@ -4865,6 +4880,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\picker\picker.cpp">
       <Filter>src\workshop\views\picker</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\presets\presets.cpp">
+      <Filter>src\workshop\views\presets</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\profiler\profiler.cpp">
       <Filter>src\workshop\views\profiler</Filter>
@@ -6788,6 +6806,9 @@
     <ClInclude Include="src\tests\prediction_tests\prediction_tests.h">
       <Filter>src\tests\prediction_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\presetting_tests\presetting_tests.h">
+      <Filter>src\tests\presetting_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
     </ClInclude>
@@ -7148,6 +7169,9 @@
     <ClInclude Include="src\workshop\playing\playing.h">
       <Filter>src\workshop\playing</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\presetting\presetting.h">
+      <Filter>src\workshop\presetting</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\profiling\profiling.h">
       <Filter>src\workshop\profiling</Filter>
     </ClInclude>
@@ -7264,6 +7288,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\picker\picker.h">
       <Filter>src\workshop\views\picker</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\presets\presets.h">
+      <Filter>src\workshop\views\presets</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\profiler\profiler.h">
       <Filter>src\workshop\views\profiler</Filter>

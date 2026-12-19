@@ -1,0 +1,193 @@
+#include "workshop/views/presets/presets.h"
+#include "workshop/naming/naming.h"
+#include "world/lines/lines.h"
+#include "world/scenes/scenes.h"
+#include "gui/widgets/boxes/boxes.h"
+#include "gui/widgets/label/label.h"
+#include "gui/widgets/field/field.h"
+#include "gui/widgets/floating/floating.h"
+#include "gui/widgets/scroller/scroller.h"
+#include "stock/strings/writer/writer.h"
+
+void workshop::views_presets ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	int32_t box = gui::panel ( ui, "presets", gui::tone::PANEL, made.look.space_small, made.look.space );
+	stock::text wanted;
+
+	gui::grow ( ui, box, 1.0f );
+
+	if ( !made.doc || !made.at ) {
+
+		gui::label ( ui, "No scene is open", gui::tone::TEXT_DIM );
+		gui::end ( ui );
+
+		return;
+
+	}
+
+	stock::text folder = presetting_folder ( *made.at );
+
+	if ( folder.empty ( ) ) {
+
+		int32_t said = gui::label ( ui, "Presets are kept in a project; open one to keep components as presets", gui::tone::TEXT_DIM );
+
+		ui.nodes [ said ].wraps = true;
+		gui::end ( ui );
+
+		return;
+
+	}
+
+	presetting_state& kept = made.presets;
+
+	if ( kept.stale || !( kept.read_for == folder ) ) {
+
+		presetting_list ( folder, kept.files );
+		kept.read_for = folder;
+		kept.stale = false;
+
+	}
+
+	views_presets_bar ( made, wanted );
+
+	if ( kept.files.empty ( ) ) {
+
+		int32_t said = gui::label ( ui, "No presets yet. A preset keeps a component's values under a name, to apply to other entities or to start new ones from.", gui::tone::TEXT_DIM );
+
+		ui.nodes [ said ].wraps = true;
+
+	} else {
+
+		int32_t list = gui::scroller ( ui, "preset rows", made.look.space_small );
+
+		gui::grow ( ui, list, 1.0f );
+
+		for ( const preset_file& file : kept.files ) {
+
+			int32_t head = gui::label ( ui, naming_label ( file.type.get ( ) ).get ( ), gui::tone::TEXT_DIM, file.presets.count ( ) );
+
+			ui.nodes [ head ].cut_end = true;
+
+			for ( const preset_record& one : file.presets )
+				views_presets_row ( made, file, one, wanted );
+
+		}
+
+		gui::end ( ui );
+
+	}
+
+	gui::end ( ui );
+
+	if ( !wanted.empty ( ) ) {
+
+		if ( wanted.starts ( "preset_save" ) )
+			kept.typed = stock::text ( );
+
+		shell_act ( made, wanted.get ( ) );
+
+	}
+
+}
+
+void workshop::views_presets_bar ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const world::world* in = made.doc ? made.doc->in : nullptr;
+	world::entity one = in && made.selected ? world::scenes_find ( *in, made.selected ) : world::entity ( );
+
+	if ( !one.valid ( ) ) {
+
+		int32_t said = gui::label ( ui, "Select an entity to keep one of its components as a preset", gui::tone::TEXT_DIM );
+
+		ui.nodes [ said ].wraps = true;
+
+		return;
+
+	}
+
+	stock::list < stock::text > names;
+	stock::list < stock::text > titles;
+	int32_t shown = 0;
+	int32_t picked = -1;
+
+	for ( int32_t type = 0; type < in->types.types.count ( ); type++ ) {
+
+		const world::type_record& record = in->types.types [ type ];
+
+		if ( !world::scene_saved ( *in, type ) || type == in->types.name || record.fields.empty ( ) || !world::world_has ( *in, one, type ) )
+			continue;
+
+		if ( record.name == made.presets.chosen )
+			shown = names.count ( );
+
+		names.push ( record.name );
+		titles.push ( naming_label ( record.name.get ( ) ) );
+
+	}
+
+	if ( names.empty ( ) )
+		return;
+
+	made.presets.chosen = names [ shown ];
+
+	int32_t bar = gui::row ( ui, "presets bar", made.look.space );
+	stock::text typed;
+
+	gui::align ( ui, bar, gui::node_align::CENTER );
+
+	if ( gui::choice ( ui, "preset component", titles [ shown ].get ( ), titles, picked ) && picked >= 0 && picked < names.count ( ) )
+		made.presets.chosen = names [ picked ];
+
+	int32_t field = ui.nodes.count ( );
+	bool entered = gui::text_field ( ui, "preset name", made.presets.typed.get ( ), typed );
+
+	gui::field_hint ( ui, field, "Name of a new preset" );
+	gui::grow ( ui, field, 1.0f );
+
+	if ( entered )
+		made.presets.typed = typed;
+
+	if ( ( shell_button ( made, "Save preset", "preset_save" ) || entered ) && !made.presets.typed.empty ( ) )
+		wanted = stock::text ( stock::writer ( ).add ( "preset_save id=@" ).natural ( made.selected ).add ( " type=" ).add ( made.presets.chosen ).add ( " name=" ).add ( actions_quoted ( made.presets.typed ) ).get ( ) );
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_presets_row ( shell& made, const preset_file& file, const preset_record& one, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::writer key;
+	stock::text quoted = actions_quoted ( one.name );
+	bool fallback = file.fallback == one.name;
+
+	key.add ( "preset " ).add ( file.type ).letter ( ' ' ).add ( one.name );
+
+	int32_t row = gui::row ( ui, key.get ( ), made.look.space, made.look.space_small );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	ui.nodes [ row ].radius = made.look.radius;
+	ui.nodes [ row ].fill = ui.nodes [ row ].hovered ? gui::tone::CONTROL_HOVER : gui::tone::NONE;
+
+	int32_t named = gui::label ( ui, one.name.get ( ), gui::tone::TEXT );
+
+	gui::grow ( ui, named, 1.0f );
+	ui.nodes [ named ].cut_end = true;
+
+	if ( fallback )
+		gui::label ( ui, "Default", gui::tone::ACCENT );
+
+	if ( shell_icon_tool ( made, "Apply to the selected entities", "preset_apply", gui::glyph::CHECK, gui::tone::TEXT_DIM, !made.chosen.empty ( ) && !made.play.playing ) )
+		wanted = stock::text ( stock::writer ( ).add ( "preset_apply type=" ).add ( file.type ).add ( " name=" ).add ( quoted ).get ( ) );
+
+	if ( shell_icon_tool ( made, fallback ? "Stop starting new components from this preset" : "Start new components from this preset", "preset_default", gui::glyph::PIN, fallback ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
+		wanted = stock::text ( stock::writer ( ).add ( "preset_default type=" ).add ( file.type ).add ( " name=" ).add ( fallback ? stock::text ( ) : quoted ).get ( ) );
+
+	if ( shell_icon_tool ( made, "Delete this preset", "preset_delete", gui::glyph::REMOVE, gui::tone::TEXT_DIM ) )
+		wanted = stock::text ( stock::writer ( ).add ( "preset_delete type=" ).add ( file.type ).add ( " name=" ).add ( quoted ).get ( ) );
+
+	gui::end ( ui );
+
+}

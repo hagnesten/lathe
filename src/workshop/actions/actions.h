@@ -55,6 +55,8 @@ namespace workshop {
 
 	struct bookmark_set;
 
+	struct presetting_state;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -146,6 +148,7 @@ namespace workshop {
 		scene_camera* flat_camera = nullptr;
 		scene_orbit* orbit = nullptr;
 		bookmark_set* bookmarks = nullptr;
+		presetting_state* presets = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

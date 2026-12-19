@@ -397,6 +397,22 @@ An entity is put in a layer by adding the tag in the inspector, like any compone
 
 The Table view (`src/workshop/views/table`, `view_show view=table`) lays a component out as a table: a row for each entity and a column for each field. With several entities selected the rows are those; with one or none, every entity in the scene that has the component. Component picks which, from those the rows share. Each cell is the field as written in scene files, typed over and set with Enter as one `field_set` step for that entity alone, or a box to check for true and false. A click on a row's name selects that entity when several are not selected already. Columns share the view's width, between 96 and 220 pixels each. The picture is `lathe --editor --act "selection_set ids=\"@4462975888563757426 @14924114975931816810 @6267000023555066739\"" --act "view_show view=table" --shot docs/media/table.png --size 1920x1080 --reference`.
 
+### Presets
+
+![The Presets view beside the inspector: two Light 3D presets, Warm fire marked Default, and a Mesh 3D preset, each with apply, default and delete buttons](../media/presets.png)
+
+A preset is a component's values kept under a name, to give other entities the same values or to start new components from (`src/workshop/presetting`). The Presets view (`view_show view=presets`, opened beside the inspector) has a choice of the selected entity's components, a name field and Save preset, then the project's presets under their components, each with Apply to the selected entities, Default and Delete. Applying sets the component on every selected entity, adding it where it is missing, as one step. With a default, Add component and `component_add` start the component from the preset in the same step, the way Unity's Preset Manager does; without one it starts from the type's own defaults.
+
+| Action | Does |
+| --- | --- |
+| `preset_save id=@... type=light_3d name="Warm fire"` | Keeps an entity's component as a preset; one of the same name is replaced |
+| `preset_apply type=light_3d name="Warm fire" [ids="@1 @2"]` | Sets the component on those entities, or the selected ones, as one step |
+| `preset_default type=light_3d [name=...]` | Makes a preset the one new components start from; an empty name goes back to the type's defaults |
+| `preset_delete type=... name=...` | Deletes a preset |
+| `preset_list [type=...]` | Lists presets as component and name, one per line, the default marked `*` |
+
+Presets live in the project's `presets` folder, one `.presets` text file a component (`::` in a component's name becomes `..` in the file's), holding each preset's field lines as scene files write them, so they read well in version control. Names follow the rules of state names. The picture keeps the campfire's Glow and Moon lights as "Warm fire" and "Moonlight", makes "Warm fire" the default and keeps the tent's mesh as "Green canvas", then runs `view_show view=presets` with Glow selected.
+
 ### 2D objects
 
 Entity, 2D object (`entity_create_2d kind=... [x= y= picture= parent=@...]`) makes a named entity ready for a 2D scene, at `x`, `y` (the origin when left out), selected, as one step:
