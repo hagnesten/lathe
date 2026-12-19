@@ -366,6 +366,81 @@ void world::types_builtin ( type_registry& registry ) {
 	types_builtin_tiles ( registry );
 	types_builtin_navigation ( registry );
 	types_builtin_animation ( registry );
+	types_builtin_network ( registry );
+
+}
+
+void world::types_builtin_network ( type_registry& registry ) {
+
+	stock::text why;
+	type_record entity;
+
+	entity.name = stock::text ( "net_entity" );
+	entity.size = TYPES_NET_ENTITY_SIZE;
+	entity.align = 4;
+	entity.replicated = true;
+	entity.fields.push ( field_make ( "id", field_kind::UINT32, 0 ) );
+	entity.fields.push ( field_make ( "owner", field_kind::INT32, 4 ) );
+	entity.fields.push ( field_make ( "priority", field_kind::FLOAT32, 8 ) );
+	entity.fields.push ( field_make ( "distance", field_kind::FLOAT32, 12 ) );
+	entity.fields [ 2 ].replicate = TYPES_REPLICATE_OFF;
+	entity.fields [ 3 ].replicate = TYPES_REPLICATE_OFF;
+	entity.defaults.fill ( TYPES_NET_ENTITY_SIZE, 0 );
+	entity.defaults [ 4 ] = 0xFF;
+	entity.defaults [ 5 ] = 0xFF;
+	entity.defaults [ 6 ] = 0xFF;
+	entity.defaults [ 7 ] = 0xFF;
+	types_put_float ( entity.defaults, 8, 1.0f );
+	types_add ( registry, stock::move ( entity ), registry.net_entity, why );
+
+	type_record input;
+
+	input.name = stock::text ( "net_input" );
+	input.size = TYPES_NET_INPUT_SIZE;
+	input.align = 4;
+	input.fields.push ( field_make ( "move", field_kind::RECORD, 0, 1, registry.vector2 ) );
+	input.fields.push ( field_make ( "look", field_kind::RECORD, 8, 1, registry.vector2 ) );
+	input.fields.push ( field_make ( "buttons", field_kind::UINT32, 16 ) );
+	input.fields.push ( field_make ( "pressed", field_kind::UINT32, 20 ) );
+	types_add ( registry, stock::move ( input ), registry.net_input, why );
+
+	type_record network;
+
+	network.name = stock::text ( "network" );
+	network.role = type_role::RESOURCE;
+	network.clock = type_clock::FRAME;
+	network.size = TYPES_NETWORK_SIZE;
+	network.align = 8;
+	network.fields.push ( field_make ( "slot", field_kind::INT32, 0 ) );
+	network.fields.push ( field_make ( "role", field_kind::UINT32, 4 ) );
+	network.fields.push ( field_make ( "server_tick", field_kind::INT64, 8 ) );
+	network.fields.push ( field_make ( "rtt", field_kind::FLOAT32, 16 ) );
+	network.fields.push ( field_make ( "delay", field_kind::FLOAT32, 20 ) );
+	network.fields.push ( field_make ( "clients", field_kind::INT32, 24 ) );
+	network.fields.push ( field_make ( "corrections", field_kind::UINT32, 28 ) );
+	network.defaults.fill ( TYPES_NETWORK_SIZE, 0 );
+	network.defaults [ 0 ] = 0xFF;
+	network.defaults [ 1 ] = 0xFF;
+	network.defaults [ 2 ] = 0xFF;
+	network.defaults [ 3 ] = 0xFF;
+	types_add ( registry, stock::move ( network ), registry.network, why );
+
+	const int32_t moving [ 6 ] = { registry.position, registry.rotation, registry.scale, registry.position_2d, registry.rotation_2d, registry.scale_2d };
+	const float steps [ 6 ] = { 0.001f, 0.0f, 0.0f, 0.001f, 0.0001f, 0.0f };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+
+		if ( moving [ i ] < 0 )
+			continue;
+
+		type_record& record = registry.types [ moving [ i ] ];
+
+		record.replicated = true;
+
+		for ( field_record& field : record.fields )
+			field.step = steps [ i ];
+
+	}
 
 }
 

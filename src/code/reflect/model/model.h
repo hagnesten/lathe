@@ -77,6 +77,8 @@ namespace code {
 		int32_t count = 1;
 		int32_t record = MODEL_NONE;
 		stock::text was;
+		uint8_t replicate = 0;
+		stock::text step;
 
 	};
 
@@ -88,6 +90,9 @@ namespace code {
 		bool frame = false;
 		bool interpolated = false;
 		bool builtin = false;
+		bool replicated = false;
+		uint8_t flow = 0;
+		bool unreliable = false;
 		stock::list < model_field > fields;
 
 	};
@@ -149,6 +154,8 @@ namespace code {
 	void model_builtins_navigation ( model& into );
 
 	void model_builtins_animation ( model& into );
+
+	void model_builtins_network ( model& into );
 
 	int32_t model_find_type ( const model& in, const stock::text& name, const stock::text& space );
 

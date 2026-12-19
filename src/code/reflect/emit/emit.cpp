@@ -146,6 +146,12 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 		if ( !field.was.empty ( ) )
 			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].was = \"" ).add ( field.was ).add ( "\";\n" );
 
+		if ( field.replicate != 0 )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].replicate = " ).number ( field.replicate ).add ( ";\n" );
+
+		if ( !field.step.empty ( ) )
+			out.add ( "\t\tfields [ " ).number ( f ).add ( " ].step = static_cast < float > ( " ).add ( field.step ).add ( " );\n" );
+
 	}
 
 	out.add ( "\t\tinfo.name = \"" ).add ( one.register_name ).add ( "\";\n" );
@@ -154,6 +160,15 @@ void code::emit_type ( const model& of, int32_t index, stock::writer& out ) {
 	out.add ( "\t\tinfo.role = " ).add ( emit_role_name ( one.role ) ).add ( ";\n" );
 	out.add ( "\t\tinfo.clock = " ).add ( one.frame ? "lathe::type_clock::FRAME" : "lathe::type_clock::TICK" ).add ( ";\n" );
 	out.add ( "\t\tinfo.interpolated = " ).add ( one.interpolated ? "true" : "false" ).add ( ";\n" );
+
+	if ( one.replicated )
+		out.add ( "\t\tinfo.replicated = true;\n" );
+
+	if ( one.flow != 0 )
+		out.add ( "\t\tinfo.flow = " ).add ( one.flow == 1 ? "lathe::net_flow::TO_SERVER" : "lathe::net_flow::TO_CLIENTS" ).add ( ";\n" );
+
+	if ( one.unreliable )
+		out.add ( "\t\tinfo.unreliable = true;\n" );
 
 	if ( !one.fields.empty ( ) )
 		out.add ( "\t\tinfo.fields = fields;\n\t\tinfo.field_count = " ).number ( one.fields.count ( ) ).add ( ";\n" );

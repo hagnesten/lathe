@@ -240,6 +240,12 @@
     <ClCompile Include="src\navigation\finding\paths\paths.cpp" />
     <ClCompile Include="src\navigation\meshes\mesh\mesh.cpp" />
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp" />
+    <ClCompile Include="src\net\replication\catalog\catalog.cpp" />
+    <ClCompile Include="src\net\replication\mirror\mirror.cpp" />
+    <ClCompile Include="src\net\replication\publisher\publisher.cpp" />
+    <ClCompile Include="src\net\replication\remote\remote.cpp" />
+    <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
+    <ClCompile Include="src\net\replication\states\states.cpp" />
     <ClCompile Include="src\net\simulation\simulator\simulator.cpp" />
     <ClCompile Include="src\net\transport\acks\acks.cpp" />
     <ClCompile Include="src\net\transport\channels\channels.cpp" />
@@ -550,6 +556,7 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
+    <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp" />
     <ClCompile Include="src\tests\runner\runner.cpp" />
     <ClCompile Include="src\tests\scene_tests\scene_tests.cpp" />
@@ -928,6 +935,13 @@
     <ClInclude Include="src\navigation\finding\paths\paths.h" />
     <ClInclude Include="src\navigation\meshes\mesh\mesh.h" />
     <ClInclude Include="src\navigation\meshes\queries\queries.h" />
+    <ClInclude Include="src\net\replication\catalog\catalog.h" />
+    <ClInclude Include="src\net\replication\messages\messages.h" />
+    <ClInclude Include="src\net\replication\mirror\mirror.h" />
+    <ClInclude Include="src\net\replication\publisher\publisher.h" />
+    <ClInclude Include="src\net\replication\remote\remote.h" />
+    <ClInclude Include="src\net\replication\spawns\spawns.h" />
+    <ClInclude Include="src\net\replication\states\states.h" />
     <ClInclude Include="src\net\simulation\simulator\simulator.h" />
     <ClInclude Include="src\net\transport\acks\acks.h" />
     <ClInclude Include="src\net\transport\channels\channels.h" />
@@ -1266,6 +1280,7 @@
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
+    <ClInclude Include="src\tests\replication_tests\replication_tests.h" />
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h" />
     <ClInclude Include="src\tests\runner\runner.h" />
     <ClInclude Include="src\tests\scene_tests\scene_tests.h" />

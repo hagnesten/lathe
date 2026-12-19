@@ -115,6 +115,9 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 	record.role = static_cast < world::type_role > ( info->role );
 	record.clock = static_cast < world::type_clock > ( info->clock );
 	record.interpolated = info->interpolated;
+	record.replicated = info->replicated;
+	record.flow = static_cast < uint8_t > ( info->flow );
+	record.unreliable = info->unreliable;
 
 	if ( record.role == world::type_role::TAG )
 		record.size = 0;
@@ -125,6 +128,8 @@ int32_t code::module_type_add ( lathe::registry* into, const lathe::type_info* i
 		world::field_record made = world::field_make ( field.name, static_cast < world::field_kind > ( field.kind ), field.offset, field.count, field.record );
 
 		made.was = stock::text ( field.was ? field.was : "" );
+		made.replicate = field.replicate;
+		made.step = field.step;
 		made.color = made.kind == world::field_kind::RECORD && made.record == host->in->types.vector4 && world::field_names_color ( field.name );
 		made.asset = made.kind == world::field_kind::TEXT ? world::field_names_asset ( field.name ) : TYPES_ASSET_NONE;
 		record.fields.push ( stock::move ( made ) );

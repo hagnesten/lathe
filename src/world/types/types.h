@@ -81,6 +81,18 @@
 #define TYPES_CLIP_2D_SIZE 32
 #define TYPES_ANIMATOR_2D_SIZE 40
 #define TYPES_ANIMATION_EVENT_2D_SIZE 24
+#define TYPES_NET_ENTITY_SIZE 16
+#define TYPES_NET_INPUT_SIZE 24
+#define TYPES_NETWORK_SIZE 32
+#define TYPES_REPLICATE_FOLLOW 0u
+#define TYPES_REPLICATE_ON 1u
+#define TYPES_REPLICATE_OFF 2u
+#define TYPES_FLOW_NONE 0u
+#define TYPES_FLOW_TO_SERVER 1u
+#define TYPES_FLOW_TO_CLIENTS 2u
+#define TYPES_NET_OFFLINE 0u
+#define TYPES_NET_SERVER 1u
+#define TYPES_NET_CLIENT 2u
 
 namespace world {
 
@@ -134,6 +146,8 @@ namespace world {
 		stock::list < stock::text > names;
 		bool color = false;
 		int32_t asset = TYPES_ASSET_NONE;
+		uint8_t replicate = TYPES_REPLICATE_FOLLOW;
+		float step = 0.0f;
 
 	};
 
@@ -157,6 +171,9 @@ namespace world {
 		stock::list < uint8_t > defaults;
 		uint64_t layout_hash = 0;
 		bool holds_handles = false;
+		bool replicated = false;
+		uint8_t flow = TYPES_FLOW_NONE;
+		bool unreliable = false;
 
 	};
 
@@ -221,6 +238,9 @@ namespace world {
 		int32_t clip_2d = TYPES_NONE;
 		int32_t animator_2d = TYPES_NONE;
 		int32_t animation_event_2d = TYPES_NONE;
+		int32_t net_entity = TYPES_NONE;
+		int32_t net_input = TYPES_NONE;
+		int32_t network = TYPES_NONE;
 
 	};
 
@@ -259,6 +279,8 @@ namespace world {
 	void types_builtin_navigation ( type_registry& registry );
 
 	void types_builtin_animation ( type_registry& registry );
+
+	void types_builtin_network ( type_registry& registry );
 
 	void types_put_float ( stock::list < uint8_t >& bytes, int32_t offset, float value );
 

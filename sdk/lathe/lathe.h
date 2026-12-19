@@ -54,6 +54,14 @@ namespace lathe {
 
 	};
 
+	enum class net_flow : uint8_t {
+
+		NONE,
+		TO_SERVER,
+		TO_CLIENTS
+
+	};
+
 	enum class phase : uint8_t {
 
 		INPUT,
@@ -813,6 +821,44 @@ namespace lathe {
 
 	}
 
+	struct net_entity {
+
+		uint32_t id = 0;
+		int32_t owner = -1;
+		float priority = 1.0f;
+		float distance = 0.0f;
+
+	};
+
+	struct net_input {
+
+		vector2 move;
+		vector2 look;
+		uint32_t buttons = 0;
+		uint32_t pressed = 0;
+
+	};
+
+	enum network_role : uint32_t {
+
+		NETWORK_OFFLINE = 0,
+		NETWORK_SERVER = 1,
+		NETWORK_CLIENT = 2
+
+	};
+
+	struct network {
+
+		int32_t slot = -1;
+		uint32_t role = NETWORK_OFFLINE;
+		int64_t server_tick = 0;
+		float rtt = 0.0f;
+		float delay = 0.0f;
+		int32_t clients = 0;
+		uint32_t corrections = 0;
+
+	};
+
 	struct hit {
 
 		entity what;
@@ -848,6 +894,8 @@ namespace lathe {
 		int32_t count = 1;
 		int32_t record = -1;
 		const char* was = "";
+		uint8_t replicate = 0;
+		float step = 0.0f;
 
 	};
 
@@ -862,6 +910,9 @@ namespace lathe {
 		const field_info* fields = nullptr;
 		int32_t field_count = 0;
 		const void* defaults = nullptr;
+		bool replicated = false;
+		net_flow flow = net_flow::NONE;
+		bool unreliable = false;
 
 	};
 

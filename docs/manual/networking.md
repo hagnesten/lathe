@@ -56,6 +56,63 @@ Each connection has three channels:
 
 Round-trip time and loss are measured from acknowledgments. Each connection has a sending budget, a token bucket refilled at its rate: when more than a tenth of the packets in a round trip go missing the rate drops to 70%, at most once per round trip, and while nothing is lost and the game wants to send more it grows by 3% of `rate_most` each round trip. Packets carrying only acknowledgments are never held back by the budget and never ask for an answer.
 
+## Replication
+
+The server owns the world. An entity is sent to clients when it has the built-in `lathe::net_entity` component:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `id` | 0 | the entity's network id, given by the server the first tick it sees the entity; the same on every client |
+| `owner` | -1 | the slot of the client that controls the entity, or -1 for the server |
+| `priority` | 1 | how much more often than others the entity is sent when a snapshot cannot hold everything |
+| `distance` | 0 | how far from a client's own entity this one is still sent; 0 uses the server's setting, which may be 0 for everywhere |
+
+When a client first needs an entity, the server spawns it there with a reliable message holding every component the entity has, except hierarchy links and the engine's own bookkeeping. Text and buffers are copied into the client's store, and entity fields are turned into the client's own entities. After that only replicated components change it. A client drops the entities with `net_entity` from its own copy of the scene when it connects, so the server's are the only ones.
+
+Components and fields replicate when they are marked:
+
+```cpp
+struct [[lathe::component ( replicated )]] health {
+
+	int32_t points = 100;
+	[[lathe::replicated ( off )]] float flash = 0.0f;
+
+};
+
+struct [[lathe::component]] mover {
+
+	[[lathe::replicated ( step ( 0.01 ) )]] lathe::vector3 velocity;
+	float wobble = 0.0f;
+
+};
+```
+
+`component ( replicated )` sends every field but those marked `replicated ( off )`; a plain component sends only the fields marked `replicated`. `step ( x )` rounds a floating-point field, or every number in a record, to multiples of `x`; without it floats are sent bit for bit. `position` and `position_2d` are sent to the millimeter, `rotation` as its three smallest parts at 15 bits each (about a ten-thousandth of a radian), and `rotation_2d` to a ten-thousandth of a radian. Text and buffer fields go only with the spawn.
+
+Each snapshot holds, for each entity that changed, only the fields that differ from the last state that client acknowledged, so a still scene costs a few bytes of header and nothing else. Positions and other numbers are sent as the difference from that state. A client that misses snapshots keeps acknowledging what it has; the server keeps encoding against the newest state the client is known to hold, and sends whole states once that is more than 48 snapshots old. When everything does not fit a snapshot's share of the connection's budget, entities wait their turn by priority: each waiting snapshot adds the entity's `priority`, times eight for the client's own entities and more the nearer the entity is, so far and unimportant ones are still sent every few snapshots. An entity farther than its `distance` from the client's own entity is taken away from that client and sent again when it comes back in reach, both by reliable messages.
+## Network events
+
+Events become remote calls when they say which way they go:
+
+```cpp
+struct [[lathe::event ( to_server )]] buy {
+
+	int32_t sender = -1;
+	int32_t item = 0;
+
+};
+
+struct [[lathe::event ( to_clients, unreliable )]] hit_marker {
+
+	int32_t target = -1;
+	lathe::entity who;
+	float damage = 0.0f;
+
+};
+```
+
+A `to_server` event emitted on a client arrives on the server the same way it was emitted, read with `lathe::events`; an `int32_t sender` field is filled with the slot of the client that sent it, whatever the client wrote there. A `to_clients` event emitted on the server goes to every client, or only to the slot in an `int32_t target` field when that is 0 or more. Events are reliable and ordered unless marked `unreliable`. Entity fields are turned into the other side's entities; text and buffer fields are not carried.
+
 ## Network simulation
 
 Every connection can run through a simulator that sits between the transport and the socket and acts on what is sent:

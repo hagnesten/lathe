@@ -793,6 +793,30 @@
     <Filter Include="src\net">
       <UniqueIdentifier>{8045C12D-7340-CF8F-7C96-0EED5FF0523F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net\replication">
+      <UniqueIdentifier>{34D60F4B-E794-C29A-BCA1-302749685D63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\catalog">
+      <UniqueIdentifier>{92808615-25CF-5C04-6C60-E20594E1F4B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\messages">
+      <UniqueIdentifier>{C034EC95-DFD6-F04D-5002-92ACD18BD504}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\mirror">
+      <UniqueIdentifier>{747268A5-0221-5169-EB35-6DB2F4C366B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\publisher">
+      <UniqueIdentifier>{189A3C07-9FED-F305-95BB-CF662A73752A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\remote">
+      <UniqueIdentifier>{8844ADD5-FA90-F1F2-A142-A140CB5EE477}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\spawns">
+      <UniqueIdentifier>{C3099BE6-737D-6243-9BE9-69F17A4D076F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\replication\states">
+      <UniqueIdentifier>{C3150640-5A5A-C198-720A-830C714A2DFF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\net\simulation">
       <UniqueIdentifier>{CA21A43A-ED0B-CE99-1CA3-B580D5E96EA3}</UniqueIdentifier>
     </Filter>
@@ -1942,6 +1966,9 @@
     <Filter Include="src\tests\replays_tests">
       <UniqueIdentifier>{608CF00F-6337-8CC2-7F52-F0FF3EC58341}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\replication_tests">
+      <UniqueIdentifier>{2CCF79B7-AF89-9913-4802-9A8623881B9C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\rigs_tests">
       <UniqueIdentifier>{08068BD5-7F83-7F30-4953-24FDF6969094}</UniqueIdentifier>
     </Filter>
@@ -3063,6 +3090,24 @@
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\replication\catalog\catalog.cpp">
+      <Filter>src\net\replication\catalog</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\mirror\mirror.cpp">
+      <Filter>src\net\replication\mirror</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\publisher\publisher.cpp">
+      <Filter>src\net\replication\publisher</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\remote\remote.cpp">
+      <Filter>src\net\replication\remote</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\spawns\spawns.cpp">
+      <Filter>src\net\replication\spawns</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\replication\states\states.cpp">
+      <Filter>src\net\replication\states</Filter>
+    </ClCompile>
     <ClCompile Include="src\net\simulation\simulator\simulator.cpp">
       <Filter>src\net\simulation\simulator</Filter>
     </ClCompile>
@@ -3992,6 +4037,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp">
       <Filter>src\tests\replays_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\replication_tests\replication_tests.cpp">
+      <Filter>src\tests\replication_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\rigs_tests\rigs_tests.cpp">
       <Filter>src\tests\rigs_tests</Filter>
@@ -5123,6 +5171,27 @@
     <ClInclude Include="src\navigation\meshes\queries\queries.h">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\replication\catalog\catalog.h">
+      <Filter>src\net\replication\catalog</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\messages\messages.h">
+      <Filter>src\net\replication\messages</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\mirror\mirror.h">
+      <Filter>src\net\replication\mirror</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\publisher\publisher.h">
+      <Filter>src\net\replication\publisher</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\remote\remote.h">
+      <Filter>src\net\replication\remote</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\spawns\spawns.h">
+      <Filter>src\net\replication\spawns</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\replication\states\states.h">
+      <Filter>src\net\replication\states</Filter>
+    </ClInclude>
     <ClInclude Include="src\net\simulation\simulator\simulator.h">
       <Filter>src\net\simulation\simulator</Filter>
     </ClInclude>
@@ -6136,6 +6205,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\replays_tests\replays_tests.h">
       <Filter>src\tests\replays_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\replication_tests\replication_tests.h">
+      <Filter>src\tests\replication_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\rigs_tests\rigs_tests.h">
       <Filter>src\tests\rigs_tests</Filter>

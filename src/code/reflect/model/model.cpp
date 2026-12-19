@@ -1,6 +1,7 @@
 #include "code/reflect/model/model.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/numbers/parsing/parsing.h"
 
 bool code::model_build ( const char* module_name, const stock::list < model_source >& sources, model& out, problems& report ) {
 
@@ -121,14 +122,27 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 				for ( const declared_argument& argument : attribute.arguments ) {
 
+					bool event = made.role == model_role::EVENT;
+
 					if ( argument.name == "frame" )
 						made.frame = true;
 					else if ( argument.name == "interpolated" )
 						made.interpolated = true;
+					else if ( argument.name == "replicated" && made.role == model_role::COMPONENT )
+						made.replicated = true;
+					else if ( argument.name == "to_server" && event )
+						made.flow = 1;
+					else if ( argument.name == "to_clients" && event )
+						made.flow = 2;
+					else if ( argument.name == "unreliable" && event )
+						made.unreliable = true;
 					else
-						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " takes only frame or interpolated" );
+						fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), event ? " takes only frame, to_server, to_clients or unreliable" : made.role == model_role::COMPONENT ? " takes only frame or interpolated, or replicated" : " takes only frame or interpolated" );
 
 				}
+
+				if ( made.unreliable && made.flow == 0 )
+					fail ( one.file, attribute.line, attribute.column, "lathe::", attribute.name.get ( ), " is unreliable only when it goes to_server or to_clients" );
 
 			}
 
@@ -205,7 +219,36 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 				if ( attribute.name == "was" && !attribute.arguments.empty ( ) )
 					field.was = attribute.arguments [ 0 ].name;
 
+				if ( attribute.name == "replicated" ) {
+
+					field.replicate = 1;
+
+					for ( const declared_argument& argument : attribute.arguments ) {
+
+						double step = 0.0;
+
+						if ( argument.name == "off" ) {
+
+							field.replicate = 2;
+
+						} else if ( argument.name == "step" && argument.values.count ( ) == 1 && stock::scan_real ( argument.values [ 0 ].get ( ), argument.values [ 0 ].size ( ), step ).fine && step > 0.0 ) {
+
+							field.step = argument.values [ 0 ];
+
+						} else {
+
+							fail ( one.file, attribute.line, attribute.column, "lathe::replicated takes only off or step ( a positive number ), on ", member.name.get ( ), nullptr );
+
+						}
+
+					}
+
+				}
+
 			}
+
+			if ( !field.step.empty ( ) && !kind.is_pointer && kind.name != "float" && kind.name != "double" && model_find_type ( out, kind.name, one.space ) == MODEL_NONE )
+				fail ( one.file, member.line, member.column, member.name.get ( ), " has a replication step, which only floating-point fields and records of them take", nullptr );
 
 			if ( kind.is_pointer || kind.is_reference ) {
 
@@ -800,6 +843,7 @@ void code::model_builtins ( model& into ) {
 	model_builtins_physics ( into );
 	model_builtins_navigation ( into );
 	model_builtins_animation ( into );
+	model_builtins_network ( into );
 
 }
 
@@ -835,6 +879,45 @@ void code::model_builtins_animation ( model& into ) {
 			field.kind = kind == 'f' ? model_kind::FLOAT32 : kind == 'i' ? model_kind::INT32 : kind == 'u' ? model_kind::UINT32 : kind == 'b' ? model_kind::BOOLEAN : kind == 't' ? model_kind::TEXT : kind == 'x' ? model_kind::BUFFER : kind == 'e' || kind == 'E' ? model_kind::ENTITY : model_kind::RECORD;
 			field.count = kind == 'E' ? MODEL_SKIN_BONES : 1;
 			field.record = kind == 'v' ? 0 : MODEL_NONE;
+			made.fields.push ( stock::move ( field ) );
+
+		}
+
+		into.types.push ( stock::move ( made ) );
+
+	}
+
+}
+
+void code::model_builtins_network ( model& into ) {
+
+	const char* names [ 3 ] = { "net_entity", "net_input", "network" };
+	const char* members [ 3 ] [ 7 ] = {
+		{ "id", "owner", "priority", "distance", "", "", "" },
+		{ "move", "look", "buttons", "pressed", "", "", "" },
+		{ "slot", "role", "server_tick", "rtt", "delay", "clients", "corrections" }
+	};
+	const char* shapes [ 3 ] = { "uiff", "wwuu", "iulffiu" };
+
+	for ( int32_t t = 0; t < 3; t++ ) {
+
+		model_type made;
+
+		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
+		made.register_name = stock::text ( names [ t ] );
+		made.role = t == 2 ? model_role::RESOURCE : model_role::COMPONENT;
+		made.frame = t == 2;
+		made.replicated = t == 0;
+		made.builtin = true;
+
+		for ( int32_t f = 0; f < 7 && members [ t ] [ f ] [ 0 ]; f++ ) {
+
+			model_field field;
+			char letter = shapes [ t ] [ f ];
+
+			field.name = stock::text ( members [ t ] [ f ] );
+			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'l' ? model_kind::INT64 : model_kind::RECORD;
+			field.record = letter == 'w' ? 0 : MODEL_NONE;
 			made.fields.push ( stock::move ( field ) );
 
 		}

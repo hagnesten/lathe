@@ -246,6 +246,12 @@ SOURCES = \
 	src/navigation/finding/paths/paths.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
+	src/net/replication/catalog/catalog.cpp \
+	src/net/replication/mirror/mirror.cpp \
+	src/net/replication/publisher/publisher.cpp \
+	src/net/replication/remote/remote.cpp \
+	src/net/replication/spawns/spawns.cpp \
+	src/net/replication/states/states.cpp \
 	src/net/simulation/simulator/simulator.cpp \
 	src/net/transport/acks/acks.cpp \
 	src/net/transport/channels/channels.cpp \
@@ -582,6 +588,7 @@ SOURCES = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
+	src/tests/replication_tests/replication_tests.cpp \
 	src/tests/rigs_tests/rigs_tests.cpp \
 	src/tests/runner/runner.cpp \
 	src/tests/scene_tests/scene_tests.cpp \
@@ -960,6 +967,13 @@ HEADERS = \
 	src/navigation/finding/paths/paths.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
+	src/net/replication/catalog/catalog.h \
+	src/net/replication/messages/messages.h \
+	src/net/replication/mirror/mirror.h \
+	src/net/replication/publisher/publisher.h \
+	src/net/replication/remote/remote.h \
+	src/net/replication/spawns/spawns.h \
+	src/net/replication/states/states.h \
 	src/net/simulation/simulator/simulator.h \
 	src/net/transport/acks/acks.h \
 	src/net/transport/channels/channels.h \
@@ -1313,6 +1327,7 @@ HEADERS = \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/replays_tests/replays_tests.h \
+	src/tests/replication_tests/replication_tests.h \
 	src/tests/rigs_tests/rigs_tests.h \
 	src/tests/runner/runner.h \
 	src/tests/scene_tests/scene_tests.h \
