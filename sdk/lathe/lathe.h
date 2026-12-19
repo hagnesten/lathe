@@ -1192,6 +1192,40 @@ namespace lathe {
 
 	};
 
+	struct ui_argument {
+
+		double number = 0.0;
+		const char* words = nullptr;
+		bool whole = false;
+
+		ui_argument ( ) = default;
+
+		ui_argument ( int32_t value ) : number ( static_cast < double > ( value ) ), whole ( true ) {
+
+		}
+
+		ui_argument ( uint32_t value ) : number ( static_cast < double > ( value ) ), whole ( true ) {
+
+		}
+
+		ui_argument ( int64_t value ) : number ( static_cast < double > ( value ) ), whole ( true ) {
+
+		}
+
+		ui_argument ( float value ) : number ( static_cast < double > ( value ) ) {
+
+		}
+
+		ui_argument ( double value ) : number ( value ) {
+
+		}
+
+		ui_argument ( const char* value ) : words ( value ) {
+
+		}
+
+	};
+
 	struct ui_result {
 
 		bool clicked = false;
@@ -1307,6 +1341,8 @@ namespace lathe {
 		bool ( *ui_press ) ( context* at, const char* action ) = nullptr;
 		bool ( *ui_style ) ( context* at, const char* name ) = nullptr;
 		int32_t ( *ui_stack ) ( context* at, ui_verb verb, const char* name ) = nullptr;
+		const char* ( *ui_say ) ( context* at, const char* key, const ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
+		const char* ( *ui_language ) ( context* at, const char* code ) = nullptr;
 
 	};
 
@@ -2038,6 +2074,64 @@ namespace lathe {
 		int32_t depth ( ) const {
 
 			return stack ( ui_verb::DEPTH );
+
+		}
+
+		const char* say_with ( const char* key, const ui_argument* given, int32_t given_count, bool counted, int64_t amount ) const {
+
+			return at->calls->ui_say ? at->calls->ui_say ( at, key, given, given_count, counted, amount ) : key;
+
+		}
+
+		const char* say ( const char* key ) const {
+
+			return say_with ( key, nullptr, 0, false, 0 );
+
+		}
+
+		const char* say ( const char* key, ui_argument a ) const {
+
+			const ui_argument given [ 1 ] = { a };
+
+			return say_with ( key, given, 1, false, 0 );
+
+		}
+
+		const char* say ( const char* key, ui_argument a, ui_argument b ) const {
+
+			const ui_argument given [ 2 ] = { a, b };
+
+			return say_with ( key, given, 2, false, 0 );
+
+		}
+
+		const char* say ( const char* key, ui_argument a, ui_argument b, ui_argument c ) const {
+
+			const ui_argument given [ 3 ] = { a, b, c };
+
+			return say_with ( key, given, 3, false, 0 );
+
+		}
+
+		const char* plural ( const char* key, int64_t amount ) const {
+
+			const ui_argument given [ 1 ] = { ui_argument ( amount ) };
+
+			return say_with ( key, given, 1, true, amount );
+
+		}
+
+		const char* plural ( const char* key, int64_t amount, ui_argument b ) const {
+
+			const ui_argument given [ 2 ] = { ui_argument ( amount ), b };
+
+			return say_with ( key, given, 2, true, amount );
+
+		}
+
+		const char* language ( const char* code = nullptr ) const {
+
+			return at->calls->ui_language ? at->calls->ui_language ( at, code ) : "";
 
 		}
 

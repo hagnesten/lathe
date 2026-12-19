@@ -178,6 +178,8 @@
     <ClCompile Include="src\gui\game\sheet\sheet.cpp" />
     <ClCompile Include="src\gui\game\stage\stage.cpp" />
     <ClCompile Include="src\gui\input\input.cpp" />
+    <ClCompile Include="src\gui\languages\plurals\plurals.cpp" />
+    <ClCompile Include="src\gui\languages\strings\strings.cpp" />
     <ClCompile Include="src\gui\layout\layout.cpp" />
     <ClCompile Include="src\gui\logos\logos.cpp" />
     <ClCompile Include="src\gui\nodes\nodes.cpp" />
@@ -700,6 +702,7 @@
     <ClCompile Include="src\workshop\history\history.cpp" />
     <ClCompile Include="src\workshop\hub\hub.cpp" />
     <ClCompile Include="src\workshop\imports\imports.cpp" />
+    <ClCompile Include="src\workshop\interfacing\interfacing.cpp" />
     <ClCompile Include="src\workshop\journal\journal.cpp" />
     <ClCompile Include="src\workshop\keeping\keeping.cpp" />
     <ClCompile Include="src\workshop\keyframes\keyframes.cpp" />
@@ -959,6 +962,8 @@
     <ClInclude Include="src\gui\game\sheet\sheet.h" />
     <ClInclude Include="src\gui\game\stage\stage.h" />
     <ClInclude Include="src\gui\input\input.h" />
+    <ClInclude Include="src\gui\languages\plurals\plurals.h" />
+    <ClInclude Include="src\gui\languages\strings\strings.h" />
     <ClInclude Include="src\gui\layout\layout.h" />
     <ClInclude Include="src\gui\logos\logos.h" />
     <ClInclude Include="src\gui\nodes\nodes.h" />
@@ -1514,6 +1519,7 @@
     <ClInclude Include="src\workshop\history\history.h" />
     <ClInclude Include="src\workshop\hub\hub.h" />
     <ClInclude Include="src\workshop\imports\imports.h" />
+    <ClInclude Include="src\workshop\interfacing\interfacing.h" />
     <ClInclude Include="src\workshop\journal\journal.h" />
     <ClInclude Include="src\workshop\keeping\keeping.h" />
     <ClInclude Include="src\workshop\keyframes\keyframes.h" />

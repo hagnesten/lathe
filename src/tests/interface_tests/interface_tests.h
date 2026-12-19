@@ -133,6 +133,24 @@ namespace tests {
 
 	void interface_screens_stack_and_take_input ( check& report );
 
+	const char* interface_bench_say ( lathe::context* at, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount );
+
+	const char* interface_bench_language ( lathe::context* at, const char* wanted );
+
+	const char* interface_english ( );
+
+	const char* interface_french ( );
+
+	bool interface_table ( const char* letters, gui::language_table& out );
+
+	bool interface_strings_refuse ( const char* letters, const char* says );
+
+	void interface_strings_read_refuse_and_count ( check& report );
+
+	void interface_strings_say_fall_back_and_list_missing ( check& report );
+
+	void interface_strings_load_from_the_game_and_switch ( check& report );
+
 	void interface_stage_builds_every_widget ( check& report );
 
 	void interface_stage_clicks_checks_slides_and_types ( check& report );

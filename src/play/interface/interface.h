@@ -30,4 +30,10 @@ namespace play {
 
 	void interface_steer ( gui::stage& on, const input::action_map& map, input::action_player& player, const input::device_frame& now, double seconds );
 
+	void interface_strings_load ( gui::stage& on, const stock::text& root, const stock::text& folder, const stock::text& language );
+
+	void interface_strings_want ( gui::stage& on, const stock::text& root, const stock::text& folder, const stock::text& language );
+
+	bool interface_strings_file ( const stock::text& name );
+
 }

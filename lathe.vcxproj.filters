@@ -562,6 +562,15 @@
     <Filter Include="src\gui\input">
       <UniqueIdentifier>{134ADDE3-FEB4-5D9C-019C-D40F6C4721BC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\gui\languages">
+      <UniqueIdentifier>{D29DDCE7-985F-8D3A-457C-A0BEAB027926}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\plurals">
+      <UniqueIdentifier>{0338F763-E581-728B-8294-BE7BC4EC83B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\gui\languages\strings">
+      <UniqueIdentifier>{943487E6-A6EF-9721-3833-A427B0517C6F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\gui\layout">
       <UniqueIdentifier>{02F29365-4D2D-F763-9EE9-A195BE3A6C22}</UniqueIdentifier>
     </Filter>
@@ -2428,6 +2437,9 @@
     <Filter Include="src\workshop\imports">
       <UniqueIdentifier>{CD1FE8AF-EB91-A69D-9054-B2F7B37D8B61}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\interfacing">
+      <UniqueIdentifier>{6CD43AF0-0956-9A14-5046-E4AD0DF856A9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\journal">
       <UniqueIdentifier>{B0BBCCFE-A880-E3D7-477F-8976623F8790}</UniqueIdentifier>
     </Filter>
@@ -3185,6 +3197,12 @@
     </ClCompile>
     <ClCompile Include="src\gui\input\input.cpp">
       <Filter>src\gui\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\plurals\plurals.cpp">
+      <Filter>src\gui\languages\plurals</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gui\languages\strings\strings.cpp">
+      <Filter>src\gui\languages\strings</Filter>
     </ClCompile>
     <ClCompile Include="src\gui\layout\layout.cpp">
       <Filter>src\gui\layout</Filter>
@@ -4752,6 +4770,9 @@
     <ClCompile Include="src\workshop\imports\imports.cpp">
       <Filter>src\workshop\imports</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\interfacing\interfacing.cpp">
+      <Filter>src\workshop\interfacing</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\journal\journal.cpp">
       <Filter>src\workshop\journal</Filter>
     </ClCompile>
@@ -5524,6 +5545,12 @@
     </ClInclude>
     <ClInclude Include="src\gui\input\input.h">
       <Filter>src\gui\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\plurals\plurals.h">
+      <Filter>src\gui\languages\plurals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gui\languages\strings\strings.h">
+      <Filter>src\gui\languages\strings</Filter>
     </ClInclude>
     <ClInclude Include="src\gui\layout\layout.h">
       <Filter>src\gui\layout</Filter>
@@ -7189,6 +7216,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\imports\imports.h">
       <Filter>src\workshop\imports</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\interfacing\interfacing.h">
+      <Filter>src\workshop\interfacing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\journal\journal.h">
       <Filter>src\workshop\journal</Filter>

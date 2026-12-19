@@ -1,5 +1,7 @@
 #include "play/interface/interface.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/containers/sorting/sorting.h"
 #include "fonts/file/view/view.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -277,6 +279,99 @@ void play::interface_steer ( gui::stage& on, const input::action_map& map, input
 
 	on.steer.confirm = on.steer.confirm || ( confirm && confirm->pressed );
 	on.steer.back = on.steer.back || ( back && back->pressed );
+
+}
+
+void play::interface_strings_load ( gui::stage& on, const stock::text& root, const stock::text& folder, const stock::text& language ) {
+
+	stock::list < os::folder_entry > found;
+	gui::language_set made;
+	stock::text path = folder.empty ( ) ? stock::text ( ) : stock::path_is_absolute ( folder ) ? folder : stock::path_join ( root, folder );
+	stock::text kept ( gui::stage_language ( on, nullptr ) );
+
+	on.strings_root = root;
+	on.strings_folder = folder;
+	on.strings_language = language;
+	on.strings_problem = stock::text ( );
+
+	if ( path.empty ( ) ) {
+
+		on.languages = gui::language_set ( );
+
+		return;
+
+	}
+
+	if ( os::folder_list ( path, found ) != os::file_error::NONE ) {
+
+		on.strings_problem = stock::text ( stock::writer ( ).add ( "cannot read the string tables in " ).add ( path ).get ( ) );
+		on.languages = gui::language_set ( );
+
+		return;
+
+	}
+
+	stock::sort_stable ( found, [ ] ( const os::folder_entry& a, const os::folder_entry& b ) {
+
+		return a.name < b.name;
+
+	} );
+
+	for ( const os::folder_entry& entry : found ) {
+
+		stock::list < uint8_t > bytes;
+		gui::language_table table;
+		stock::text why;
+
+		if ( entry.folder || !interface_strings_file ( entry.name ) )
+			continue;
+
+		if ( os::file_load ( stock::path_join ( path, entry.name ), bytes ) != os::file_error::NONE || !gui::strings_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), table, why ) ) {
+
+			if ( on.strings_problem.empty ( ) )
+				on.strings_problem = stock::text ( stock::writer ( ).add ( entry.name ).add ( ", " ).add ( why.empty ( ) ? stock::text ( "cannot be read" ) : why ).get ( ) );
+
+			continue;
+
+		}
+
+		if ( gui::strings_table ( made, table.code.get ( ) ) != STRINGS_NONE ) {
+
+			if ( on.strings_problem.empty ( ) )
+				on.strings_problem = stock::text ( stock::writer ( ).add ( entry.name ).add ( " speaks " ).add ( table.code ).add ( ", which another table speaks already" ).get ( ) );
+
+			continue;
+
+		}
+
+		made.tables.push ( stock::move ( table ) );
+
+	}
+
+	made.fallback = gui::strings_table ( made, language.get ( ) );
+
+	if ( made.fallback == STRINGS_NONE && !made.tables.empty ( ) )
+		made.fallback = 0;
+
+	made.current = kept.empty ( ) ? STRINGS_NONE : gui::strings_table ( made, kept.get ( ) );
+
+	if ( made.current == STRINGS_NONE )
+		made.current = made.fallback;
+
+	on.languages = stock::move ( made );
+
+}
+
+void play::interface_strings_want ( gui::stage& on, const stock::text& root, const stock::text& folder, const stock::text& language ) {
+
+	if ( root != on.strings_root || folder != on.strings_folder || language != on.strings_language )
+		interface_strings_load ( on, root, folder, language );
+
+}
+
+bool play::interface_strings_file ( const stock::text& name ) {
+
+	return name.ends ( ".strings" ) && name.size ( ) > 8;
 
 }
 

@@ -48,6 +48,8 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_press = module_ui_press;
 	host.calls.ui_style = module_ui_style;
 	host.calls.ui_stack = module_ui_stack;
+	host.calls.ui_say = module_ui_say;
+	host.calls.ui_language = module_ui_language;
 
 }
 
@@ -535,6 +537,25 @@ int32_t code::module_ui_stack ( lathe::context* at, lathe::ui_verb verb, const c
 	module_output* output = module_output_of ( at );
 
 	return output && output->ui_stack ? output->ui_stack ( output->stage, verb, name ) : 0;
+
+}
+
+const char* code::module_ui_say ( lathe::context* at, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount ) {
+
+	module_output* output = module_output_of ( at );
+
+	if ( !key )
+		return "";
+
+	return output && output->ui_say ? output->ui_say ( output->stage, key, given, given_count, counted, amount ) : key;
+
+}
+
+const char* code::module_ui_language ( lathe::context* at, const char* wanted ) {
+
+	module_output* output = module_output_of ( at );
+
+	return output && output->ui_language ? output->ui_language ( output->stage, wanted ) : "";
 
 }
 

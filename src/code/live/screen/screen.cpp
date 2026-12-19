@@ -20,6 +20,8 @@ void code::screen_output ( live_screen& screen, module_output& out ) {
 	out.ui_press = screen.stage ? gui::stage_output_press : nullptr;
 	out.ui_style = screen.stage ? gui::stage_output_style : nullptr;
 	out.ui_stack = screen.stage ? gui::stage_output_stack : nullptr;
+	out.ui_say = screen.stage ? gui::stage_output_say : nullptr;
+	out.ui_language = screen.stage ? gui::stage_output_language : nullptr;
 
 }
 

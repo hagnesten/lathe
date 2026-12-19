@@ -146,6 +146,7 @@ void workshop::views_game_draw ( void* given, graphics::canvas& paint, float x, 
 	const workshop::project* game = made.at ? made.at->game : nullptr;
 
 	play::interface_style_want ( stage, game ? game->folder : stock::text ( ), game ? game->style : stock::text ( ) );
+	play::interface_strings_want ( stage, game ? game->folder : stock::text ( ), game ? game->strings : stock::text ( ), game ? game->language : stock::text ( ) );
 
 	if ( live && made.captured && made.play.controlled )
 		play::interface_steer ( stage, made.play.controls, made.play.steering, made.held, seen.time );

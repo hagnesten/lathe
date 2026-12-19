@@ -184,6 +184,8 @@ SOURCES = \
 	src/gui/game/sheet/sheet.cpp \
 	src/gui/game/stage/stage.cpp \
 	src/gui/input/input.cpp \
+	src/gui/languages/plurals/plurals.cpp \
+	src/gui/languages/strings/strings.cpp \
 	src/gui/layout/layout.cpp \
 	src/gui/logos/logos.cpp \
 	src/gui/nodes/nodes.cpp \
@@ -732,6 +734,7 @@ SOURCES = \
 	src/workshop/history/history.cpp \
 	src/workshop/hub/hub.cpp \
 	src/workshop/imports/imports.cpp \
+	src/workshop/interfacing/interfacing.cpp \
 	src/workshop/journal/journal.cpp \
 	src/workshop/keeping/keeping.cpp \
 	src/workshop/keyframes/keyframes.cpp \
@@ -991,6 +994,8 @@ HEADERS = \
 	src/gui/game/sheet/sheet.h \
 	src/gui/game/stage/stage.h \
 	src/gui/input/input.h \
+	src/gui/languages/plurals/plurals.h \
+	src/gui/languages/strings/strings.h \
 	src/gui/layout/layout.h \
 	src/gui/logos/logos.h \
 	src/gui/nodes/nodes.h \
@@ -1560,6 +1565,7 @@ HEADERS = \
 	src/workshop/history/history.h \
 	src/workshop/hub/hub.h \
 	src/workshop/imports/imports.h \
+	src/workshop/interfacing/interfacing.h \
 	src/workshop/journal/journal.h \
 	src/workshop/keeping/keeping.h \
 	src/workshop/keyframes/keyframes.h \

@@ -38,7 +38,7 @@ actions "Kite.actions"
 window 1920 1080
 ```
 
-Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game and the fonts it names at their places in the game's folder, and refuses a sheet that does not read or a font outside the folder. `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out.
+Every file it names sits beside it. A name with a folder in it is refused, so a game can never reach outside its own folder. `scene` and `module` are required. `actions` is optional, and so is `style`, the interface's style sheet ([interface.md](interface.md#styles)); shipping copies the sheet beside the game and the fonts it names at their places in the game's folder, and refuses a sheet that does not read or a font outside the folder. `strings` and `language` are the string tables, copied to a `strings` folder beside the game (a table that does not read stops the ship), and the language the game starts in ([interface.md](interface.md#languages)). `window` is the starting size, 64 to 16384 on each side, 1280 by 720 when left out.
 
 ## Running a shipped game
 

@@ -216,6 +216,47 @@ if ( screen.screen ( "options" ) ) {
 
 Only the top screen takes the pointer, keys and pad; what lies under it, other screens and the heads-up display, is drawn but inert, and focus moves only inside it. While any screen is open the action context named by `blocks` (`game` unless the style sheet says otherwise) is off, so the game's own buttons stop reaching the tick; closing the last screen turns it back on. A menu's buttons still press their actions, which reach the tick whatever context they are in.
 
+## Languages
+
+A game's text lives in string tables, one file per language in the folder the project's `strings` line names; `language` names the one it starts in, which is also where a key the current language lacks is looked up:
+
+```
+lathe project 1
+...
+strings "strings"
+language "en"
+```
+
+`strings/fr.strings`:
+
+```
+lathe strings 1
+language fr "Français"
+string menu.resume "Reprendre"
+string score "Score : {0}"
+plural lives one "{0} vie" other "{0} vies"
+```
+
+| Line | Means |
+| --- | --- |
+| `language code "Name"` | The table's language, by its code (`fr`, `pt-BR`), and its name in that language; once per table |
+| `string key "text"` | A text; `{0}` to `{9}` are filled with the arguments, `{{` and `}}` are braces |
+| `plural key form "text" ...` | A text that changes with a count: any of `zero`, `one`, `two`, `few`, `many` and `other`, which it needs |
+
+Game code names text by key:
+
+```
+screen.label ( screen.say ( "score", points ), 0, "score" );
+screen.label ( screen.plural ( "lives", lives ), 0, "lives" );
+
+if ( screen.button ( screen.say ( "menu.resume" ), 0, "resume" ) )
+	screen.press ( "resume" );
+```
+
+`say ( key, ... )` takes up to three arguments: whole numbers, fractions or words. `plural ( key, count, ... )` picks the form by the count, which is also `{0}`, with the language's own rule: English and German say one for 1, French one for 0 and 1, Russian and Ukrainian one, few and many by the last digits, Polish, Czech and Slovak their own, Arabic all six, and Japanese, Chinese, Korean, Thai and Vietnamese never change. The text returned stays good until the frame ends. Give a widget whose words come from a table a key of its own, as above, so it keeps its id, and with it its focus and state, when the language changes.
+
+A key the current language lacks falls back to the project's language, and one no table has says itself; both are listed once each in the stage's `languages.missing`. `language ( "fr" )` switches the language from game code and returns the one in use (`language ( )` only returns it), and the `game_language language=fr` action switches it from the editor, the console or MCP. Tables are read when the game starts; a table that does not read is left out and its problem, with its line, is kept in the stage's `strings_problem`. Shipping copies the tables to `strings` beside the game.
+
 ## Clicks become input
 
 `press ( action )` presses an action from the game's action file ([input.md](input.md#the-action-file)) for the next tick, as if its key went down and came up again. Tick systems read it in the `input` resource like any other button, replays record it, and the frame never writes the world. An action pressed twice in one frame is pressed once. A game without an action file has no actions to press.
@@ -226,4 +267,4 @@ The interface is drawn over the game after its draw systems, at the size of the 
 
 ## The engine side
 
-`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the style sheet with its fonts, the pointer and keys, and the queue of pressed actions. Focus moves with `gui::focus_step` and `focus_order` (`src/gui/game/focus`) over the widgets laid out the frame before, and `play::interface_steer` reads the pad's actions on the frame side into the stage. Anchors, column grids and skins (`src/gui/skins`, a class's looks per state) are part of the shared interface system, so editor views can use them too; the editor's own dark and light themes do not use skins. `gui::sheet_read` (`src/gui/game/sheet`) reads a sheet, and `play::interface_style_load` and `interface_style_poll` (`src/play/interface`) load it with its fonts and read it again when it changes. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.
+`gui::stage` (`src/gui/game/stage`) is a game's interface between frames: the node context, the style and its scaled copy, the fit and safe area, the style sheet with its fonts, the pointer and keys, and the queue of pressed actions. String tables are read by `gui::strings_read` (`src/gui/languages/strings`), plural forms come from `gui::plurals_form` (`src/gui/languages/plurals`), and `play::interface_strings_load` loads a game's tables onto its stage; the editor's own text can use the same tables later. Focus moves with `gui::focus_step` and `focus_order` (`src/gui/game/focus`) over the widgets laid out the frame before, and `play::interface_steer` reads the pad's actions on the frame side into the stage. Anchors, column grids and skins (`src/gui/skins`, a class's looks per state) are part of the shared interface system, so editor views can use them too; the editor's own dark and light themes do not use skins. `gui::sheet_read` (`src/gui/game/sheet`) reads a sheet, and `play::interface_style_load` and `interface_style_poll` (`src/play/interface`) load it with its fonts and read it again when it changes. `play::play_draw` begins it before the frame phase, ends and paints it after the draw phase, and `play::play_tick` turns its queue into one-tick holds on the actions. `code::module_output` carries the stage to the SDK calls `ui_add`, `ui_set` and `ui_press`.

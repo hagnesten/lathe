@@ -10,6 +10,7 @@
 #include "code/loader/load/load.h"
 #include "play/interface/interface.h"
 #include "input/maps/maps.h"
+#include "workshop/actions/actions.h"
 #include "world/resources/resources.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -162,6 +163,8 @@ bool tests::interface_bench_start ( interface_bench& bench ) {
 	bench.calls.ui_press = interface_bench_press;
 	bench.calls.ui_style = interface_bench_style;
 	bench.calls.ui_stack = interface_bench_stack;
+	bench.calls.ui_say = interface_bench_say;
+	bench.calls.ui_language = interface_bench_language;
 	bench.at.calls = &bench.calls;
 	bench.at.self = &bench.on;
 	bench.screen.at = &bench.at;
@@ -1331,6 +1334,201 @@ void tests::interface_screens_stack_and_take_input ( check& report ) {
 
 }
 
+const char* tests::interface_bench_say ( lathe::context* at, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount ) {
+
+	return gui::stage_say ( *static_cast < gui::stage* > ( at->self ), key, given, given_count, counted, amount );
+
+}
+
+const char* tests::interface_bench_language ( lathe::context* at, const char* wanted ) {
+
+	return gui::stage_language ( *static_cast < gui::stage* > ( at->self ), wanted );
+
+}
+
+const char* tests::interface_english ( ) {
+
+	return
+		"lathe strings 1\n"
+		"language en \"English\"\n"
+		"string menu.resume \"Resume\"\n"
+		"string menu.quit \"Quit\"\n"
+		"string score \"Score: {0}\"\n"
+		"string pair \"{0} and {1}\"\n"
+		"string braces \"{{0}} is {0}\"\n"
+		"plural lives one \"{0} life\" other \"{0} lives\"\n";
+
+}
+
+const char* tests::interface_french ( ) {
+
+	return
+		"lathe strings 1\n"
+		"# the French table\n"
+		"language fr \"Fran\xC3\xA7" "ais\"\n"
+		"string menu.resume \"Reprendre\"\n"
+		"string score \"Score : {0}\"\n"
+		"plural lives one \"{0} vie\" other \"{0} vies\"\n";
+
+}
+
+bool tests::interface_table ( const char* letters, gui::language_table& out ) {
+
+	stock::text why;
+
+	return gui::strings_read ( letters, stock::length ( letters ), out, why );
+
+}
+
+bool tests::interface_strings_refuse ( const char* letters, const char* says ) {
+
+	gui::language_table made;
+	stock::text why;
+
+	return !gui::strings_read ( letters, stock::length ( letters ), made, why ) && why.find ( says ) >= 0;
+
+}
+
+void tests::interface_strings_read_refuse_and_count ( check& report ) {
+
+	gui::language_table english;
+	gui::language_table french;
+
+	if ( !report.expect ( interface_table ( interface_english ( ), english ) && interface_table ( interface_french ( ), french ), "an English and a French table read" ) )
+		return;
+
+	int32_t lives = gui::strings_find ( english, "lives" );
+
+	report.expect ( english.code == "en" && english.name == "English" && english.strings.count ( ) == 6 && french.name == "Fran\xC3\xA7" "ais" && french.rule == PLURALS_ZERO_ONE, "each names its language, and French counts 0 as one" );
+	report.expect ( lives >= 0 && english.strings [ lives ].counted && english.strings [ lives ].forms [ PLURALS_ONE ] == "{0} life" && gui::strings_find ( english, "nowhere" ) == STRINGS_NONE, "a plural keeps its forms and keys are found by search" );
+
+	report.expect ( interface_strings_refuse ( "lathe strings 2\n", "line 1: a string table starts with lathe strings 1" ), "another version is refused" );
+	report.expect ( interface_strings_refuse ( "lathe strings 1\nstring a \"A\"\n", "names its language" ), "a table that never names its language" );
+	report.expect ( interface_strings_refuse ( "lathe strings 1\nlanguage en \"English\"\nstring a \"A\"\nstring a \"B\"\n", "line 4: the key a is given twice" ), "a key given twice, at its line" );
+	report.expect ( interface_strings_refuse ( "lathe strings 1\nlanguage en \"English\"\nplural lives one \"{0} life\"\n", "line 3: a plural needs its other form" ), "a plural without its other form" );
+	report.expect ( interface_strings_refuse ( "lathe strings 1\nlanguage en \"English\"\nplural lives some \"x\" other \"y\"\n", "line 3: the forms of a plural are zero, one, two, few, many and other" ), "an unknown plural form" );
+	report.expect ( interface_strings_refuse ( "lathe strings 1\nlanguage en \"English\"\nstring a\n", "line 3: string takes a key and its text in quotes" ), "a string without its text" );
+	report.expect ( interface_strings_refuse ( "lathe strings 1\nlanguage en \"English\"\ntitle a \"A\"\n", "line 3: title is not a line of a string table" ), "an unknown line" );
+
+	const int64_t counts [ 8 ] = { 0, 1, 2, 5, 11, 21, 22, 112 };
+	const int32_t russian [ 8 ] = { PLURALS_MANY, PLURALS_ONE, PLURALS_FEW, PLURALS_MANY, PLURALS_MANY, PLURALS_ONE, PLURALS_FEW, PLURALS_MANY };
+	const int32_t polish [ 8 ] = { PLURALS_MANY, PLURALS_ONE, PLURALS_FEW, PLURALS_MANY, PLURALS_MANY, PLURALS_MANY, PLURALS_FEW, PLURALS_MANY };
+	const int32_t arabic [ 8 ] = { PLURALS_ZERO, PLURALS_ONE, PLURALS_TWO, PLURALS_FEW, PLURALS_MANY, PLURALS_MANY, PLURALS_MANY, PLURALS_MANY };
+	bool ruled = true;
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+
+		ruled = ruled && gui::plurals_form ( gui::plurals_rule ( "ru" ), counts [ i ] ) == russian [ i ];
+		ruled = ruled && gui::plurals_form ( gui::plurals_rule ( "pl" ), counts [ i ] ) == polish [ i ];
+		ruled = ruled && gui::plurals_form ( gui::plurals_rule ( "ar-EG" ), counts [ i ] ) == arabic [ i ];
+
+	}
+
+	report.expect ( ruled, "Russian, Polish and Arabic pick one, few, many and their other forms by the CLDR rules" );
+	report.expect ( gui::plurals_form ( gui::plurals_rule ( "en-US" ), 1 ) == PLURALS_ONE && gui::plurals_form ( gui::plurals_rule ( "en" ), 0 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "ja" ), 1 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "cs" ), 3 ) == PLURALS_FEW && gui::plurals_form ( gui::plurals_rule ( "pt" ), 0 ) == PLURALS_OTHER && gui::plurals_form ( gui::plurals_rule ( "pt-BR" ), 0 ) == PLURALS_ONE, "English, Japanese, Czech and both Portugueses too" );
+	report.expect ( gui::plurals_form ( gui::plurals_rule ( "arabic" ), 0 ) == PLURALS_OTHER, "a code is matched whole, not as the start of a longer word" );
+
+}
+
+void tests::interface_strings_say_fall_back_and_list_missing ( check& report ) {
+
+	gui::stage on;
+	gui::language_table english;
+	gui::language_table french;
+
+	if ( !report.expect ( interface_table ( interface_english ( ), english ) && interface_table ( interface_french ( ), french ), "the tables read" ) )
+		return;
+
+	on.languages.tables.push ( stock::move ( english ) );
+	on.languages.tables.push ( stock::move ( french ) );
+	on.languages.fallback = 0;
+	report.expect ( stock::equal ( gui::stage_language ( on, "fr" ), "fr" ) && !gui::strings_pick ( on.languages, "de" ) && on.languages.current == 1, "French is picked; a language with no table is not" );
+
+	const lathe::ui_argument score [ 1 ] = { lathe::ui_argument ( 1200 ) };
+	const lathe::ui_argument names [ 2 ] = { lathe::ui_argument ( "Ada" ), lathe::ui_argument ( "Lin" ) };
+	const lathe::ui_argument seven [ 1 ] = { lathe::ui_argument ( 7 ) };
+	const lathe::ui_argument half [ 1 ] = { lathe::ui_argument ( 2.5 ) };
+	const lathe::ui_argument none [ 1 ] = { lathe::ui_argument ( 0 ) };
+	const lathe::ui_argument single [ 1 ] = { lathe::ui_argument ( 1 ) };
+
+	report.expect ( stock::equal ( gui::stage_say ( on, "menu.resume", nullptr, 0, false, 0 ), "Reprendre" ), "a key says its text in the language picked" );
+	report.expect ( stock::equal ( gui::stage_say ( on, "score", score, 1, false, 0 ), "Score : 1200" ), "an argument fills its place" );
+	report.expect ( stock::equal ( gui::stage_say ( on, "lives", none, 1, true, 0 ), "0 vie" ) && stock::equal ( gui::stage_say ( on, "lives", single, 1, true, 1 ), "1 vie" ) && stock::equal ( gui::stage_say ( on, "lives", seven, 1, true, 7 ), "7 vies" ), "a plural picks its form by the count, by the language's own rule" );
+	report.expect ( stock::equal ( gui::stage_say ( on, "menu.quit", nullptr, 0, false, 0 ), "Quit" ), "a key the language lacks falls back to the project's language" );
+	report.expect ( stock::equal ( gui::stage_say ( on, "nothing.here", nullptr, 0, false, 0 ), "nothing.here" ), "and a key no table has says itself" );
+
+	gui::stage_say ( on, "menu.quit", nullptr, 0, false, 0 );
+	report.expect ( on.languages.missing.count ( ) == 2 && on.languages.missing [ 0 ] == "menu.quit" && on.languages.missing [ 1 ] == "nothing.here", "both are listed as missing, once each" );
+
+	gui::stage_language ( on, "en" );
+	report.expect ( stock::equal ( gui::stage_say ( on, "lives", single, 1, true, 1 ), "1 life" ) && stock::equal ( gui::stage_say ( on, "lives", none, 1, true, 0 ), "0 lives" ), "English counts 0 as other" );
+	report.expect ( stock::equal ( gui::stage_say ( on, "pair", names, 2, false, 0 ), "Ada and Lin" ) && stock::equal ( gui::stage_say ( on, "braces", seven, 1, false, 0 ), "{0} is 7" ), "words fill places, and doubled braces are braces" );
+	report.expect ( stock::text ( gui::stage_say ( on, "score", half, 1, false, 0 ) ).find ( "2.5" ) >= 0 && stock::equal ( gui::stage_say ( on, "pair", names, 1, false, 0 ), "Ada and " ), "a fraction keeps its digits, and a place with no argument stays empty" );
+
+}
+
+void tests::interface_strings_load_from_the_game_and_switch ( check& report ) {
+
+	interface_bench bench;
+	stock::text root;
+
+	if ( !report.expect ( interface_bench_start ( bench ) && os::folder_temp_make ( "lathe-interface", root ) == os::file_error::NONE, "the font opens and a test folder is made" ) )
+		return;
+
+	build_write ( root, "strings/en.strings", interface_english ( ) );
+	build_write ( root, "strings/fr.strings", interface_french ( ) );
+	build_write ( root, "strings/broken.strings", "lathe strings 1\nstring a\n" );
+	build_write ( root, "strings/notes.txt", "not a table" );
+	play::interface_strings_load ( bench.on, root, stock::text ( "strings" ), stock::text ( "en" ) );
+
+	const gui::language_set& set = bench.on.languages;
+
+	report.expect ( set.tables.count ( ) == 2 && set.tables [ set.fallback ].code == "en" && set.current == set.fallback, "the game's tables load, in the project's language first" );
+	report.expect ( bench.on.strings_problem.starts ( "broken.strings, line 2:" ), bench.on.strings_problem.get ( ) );
+
+	const lathe::ui& screen = bench.screen;
+	uint64_t ids [ 2 ] = { };
+	bool french = false;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+
+		gui::stage_begin ( bench.on, &bench.font, 1u, INTERFACE_BENCH_WIDTH, INTERFACE_BENCH_HEIGHT );
+		screen.label ( screen.plural ( "lives", 2 ), 0, "lives" );
+		gui::stage_end ( bench.on );
+
+		const gui::node* said = interface_find ( bench.on, gui::node_kind::TEXT, i == 0 ? "2 lives" : "2 vies" );
+
+		ids [ i ] = said ? said->id : 0;
+
+		if ( i == 0 )
+			french = stock::equal ( screen.language ( "fr" ), "fr" );
+
+	}
+
+	report.expect ( ids [ 0 ] != 0 && french && ids [ 1 ] == ids [ 0 ], "game code switches the language and the label follows, keeping its id by its key" );
+
+	workshop::action_registry registry;
+	workshop::action_context at;
+	workshop::project game;
+	play::play_state play;
+
+	workshop::actions_builtin ( registry );
+	game.folder = root;
+	game.language = stock::text ( "en" );
+	game.strings = stock::text ( "strings" );
+	at.game = &game;
+	at.play = &play;
+	play::interface_strings_load ( play.stage, root, stock::text ( "strings" ), stock::text ( "en" ) );
+
+	workshop::action_result switched = workshop::actions_command ( registry, at, "game_language language=fr" );
+	workshop::action_result refused = workshop::actions_command ( registry, at, "game_language language=de" );
+
+	report.expect ( switched.fine && switched.message == "the game speaks Fran\xC3\xA7" "ais (fr)" && play.stage.languages.current == gui::strings_table ( play.stage.languages, "fr" ), "the game_language action switches it from the editor, MCP or the console" );
+	report.expect ( !refused.fine && refused.message.find ( "it has en, fr" ) >= 0, refused.message.get ( ) );
+	report.expect ( os::folder_remove_tree ( root ) == os::file_error::NONE, "the test folder is removed" );
+
+}
+
 void tests::interface_tests ( suite& into ) {
 
 	into.add ( "interface_stage_builds_every_widget", interface_stage_builds_every_widget );
@@ -1348,5 +1546,8 @@ void tests::interface_tests ( suite& into ) {
 	into.add ( "interface_focus_moves_through_a_grid_by_keys", interface_focus_moves_through_a_grid_by_keys );
 	into.add ( "interface_focus_follows_the_pad_and_hands_over", interface_focus_follows_the_pad_and_hands_over );
 	into.add ( "interface_screens_stack_and_take_input", interface_screens_stack_and_take_input );
+	into.add ( "interface_strings_read_refuse_and_count", interface_strings_read_refuse_and_count );
+	into.add ( "interface_strings_say_fall_back_and_list_missing", interface_strings_say_fall_back_and_list_missing );
+	into.add ( "interface_strings_load_from_the_game_and_switch", interface_strings_load_from_the_game_and_switch );
 
 }

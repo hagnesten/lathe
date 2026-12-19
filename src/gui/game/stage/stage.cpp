@@ -83,6 +83,7 @@ void gui::stage_begin ( stage& on, const fonts::face* font, uint32_t face, float
 
 	stage_navigate ( on );
 	on.top_at = NODES_NONE;
+	on.said.clear ( );
 	on.scale = stage_scale ( on.fit, width, height );
 	on.scaled = stage_scaled ( on.look, on.scale );
 	stage_safe ( on.fit, width, height, on.safe_box );
@@ -764,5 +765,39 @@ int32_t gui::stage_stack ( stage& on, lathe::ui_verb verb, const char* name ) {
 int32_t gui::stage_output_stack ( void* given, lathe::ui_verb verb, const char* name ) {
 
 	return given ? stage_stack ( *static_cast < stage* > ( given ), verb, name ) : 0;
+
+}
+
+const char* gui::stage_say ( stage& on, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount ) {
+
+	stock::writer out;
+
+	strings_say ( on.languages, key, given, given_count, counted, amount, out );
+	on.said.push ( stock::text ( out.get ( ), out.size ( ) ) );
+
+	return on.said.back ( ).get ( );
+
+}
+
+const char* gui::stage_language ( stage& on, const char* wanted ) {
+
+	if ( wanted && wanted [ 0 ] )
+		strings_pick ( on.languages, wanted );
+
+	const language_set& set = on.languages;
+
+	return set.current >= 0 && set.current < set.tables.count ( ) ? set.tables [ set.current ].code.get ( ) : "";
+
+}
+
+const char* gui::stage_output_say ( void* given, const char* key, const lathe::ui_argument* arguments, int32_t given_count, bool counted, int64_t amount ) {
+
+	return given ? stage_say ( *static_cast < stage* > ( given ), key, arguments, given_count, counted, amount ) : key;
+
+}
+
+const char* gui::stage_output_language ( void* given, const char* wanted ) {
+
+	return given ? stage_language ( *static_cast < stage* > ( given ), wanted ) : "";
 
 }

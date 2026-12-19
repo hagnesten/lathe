@@ -19,6 +19,8 @@ namespace ship {
 		stock::text module;
 		stock::text actions;
 		stock::text style;
+		stock::text strings;
+		stock::text language;
 		int32_t width = 1280;
 		int32_t height = 720;
 		play::timing time;

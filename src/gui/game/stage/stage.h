@@ -9,6 +9,7 @@
 #include "gui/style/style.h"
 #include "gui/skins/skins.h"
 #include "gui/game/sheet/sheet.h"
+#include "gui/languages/strings/strings.h"
 #include "sdk/lathe/lathe.h"
 
 #define STAGE_PRESSES_MOST 32
@@ -77,6 +78,12 @@ namespace gui {
 		int32_t repeat_dx = 0;
 		int32_t repeat_dy = 0;
 		double repeat_at = 0.0;
+		language_set languages;
+		stock::list < stock::text > said;
+		stock::text strings_root;
+		stock::text strings_folder;
+		stock::text strings_language;
+		stock::text strings_problem;
 
 	};
 
@@ -139,5 +146,13 @@ namespace gui {
 	int32_t stage_stack ( stage& on, lathe::ui_verb verb, const char* name );
 
 	int32_t stage_output_stack ( void* given, lathe::ui_verb verb, const char* name );
+
+	const char* stage_say ( stage& on, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount );
+
+	const char* stage_language ( stage& on, const char* wanted );
+
+	const char* stage_output_say ( void* given, const char* key, const lathe::ui_argument* arguments, int32_t given_count, bool counted, int64_t amount );
+
+	const char* stage_output_language ( void* given, const char* wanted );
 
 }

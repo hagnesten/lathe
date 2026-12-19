@@ -5,6 +5,7 @@
 #include "maps/loading/loading.h"
 #include "content/kinds/kinds.h"
 #include "gui/game/sheet/sheet.h"
+#include "gui/languages/strings/strings.h"
 #include "image/decoding/decoding.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -101,6 +102,11 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 		return false;
 
 	if ( !asked.style.empty ( ) && !ship_style ( asked, game, result ) )
+		return false;
+
+	game.language = asked.language;
+
+	if ( !asked.strings.empty ( ) && !ship_strings ( asked, game, result ) )
 		return false;
 
 	stock::text scene_text = asked.scene_text;
@@ -219,6 +225,41 @@ bool ship::ship_style ( const ship_request& asked, game_manifest& game, ship_res
 			return ship_fail ( result, "cannot make the folder ", folder );
 
 		if ( !ship_copy ( from, asked.out, font.path, result ) )
+			return false;
+
+	}
+
+	return true;
+
+}
+
+bool ship::ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result ) {
+
+	stock::list < os::folder_entry > found;
+	stock::text folder = stock::path_join ( asked.out, stock::text ( BUNDLE_STRINGS ) );
+
+	game.strings = stock::text ( BUNDLE_STRINGS );
+
+	if ( os::folder_list ( asked.strings, found ) != os::file_error::NONE )
+		return ship_fail ( result, "there is no string table folder ", asked.strings );
+
+	if ( !os::file_is_folder ( folder ) && !code::build_make_folder ( folder ) )
+		return ship_fail ( result, "cannot make the folder ", folder );
+
+	for ( const os::folder_entry& entry : found ) {
+
+		stock::list < uint8_t > bytes;
+		gui::language_table table;
+		stock::text why;
+		stock::text from = stock::path_join ( asked.strings, entry.name );
+
+		if ( entry.folder || !entry.name.ends ( ".strings" ) )
+			continue;
+
+		if ( os::file_load ( from, bytes ) != os::file_error::NONE || !gui::strings_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), table, why ) )
+			return ship_fail ( result, "a string table does not read: ", stock::text ( stock::writer ( ).add ( entry.name ).add ( ", " ).add ( why ).get ( ) ) );
+
+		if ( !ship_copy ( from, folder, entry.name, result ) )
 			return false;
 
 	}

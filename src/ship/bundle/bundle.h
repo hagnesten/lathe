@@ -10,6 +10,7 @@
 #define BUNDLE_MODULE "game"
 #define BUNDLE_CHECK_TICKS 60
 #define BUNDLE_MODEL_FIELD "model_3d.path"
+#define BUNDLE_STRINGS "strings"
 
 namespace ship {
 
@@ -21,6 +22,8 @@ namespace ship {
 		stock::text module;
 		stock::text actions;
 		stock::text style;
+		stock::text strings;
+		stock::text language;
 		stock::text out;
 		stock::text build;
 		stock::text sdk;
@@ -55,5 +58,7 @@ namespace ship {
 	bool ship_files ( const ship_request& asked, const stock::text& scene, ship_result& result );
 
 	bool ship_style ( const ship_request& asked, game_manifest& game, ship_result& result );
+
+	bool ship_strings ( const ship_request& asked, game_manifest& game, ship_result& result );
 
 }

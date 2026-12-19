@@ -89,6 +89,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	state.screen.font = &state.font;
 	play::interface_style_load ( state.play.stage, state.folder, state.game.style );
+	play::interface_strings_load ( state.play.stage, state.folder, state.game.strings, state.game.language );
 
 	if ( !state.play.stage.sheet_problem.empty ( ) ) {
 

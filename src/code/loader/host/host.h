@@ -80,6 +80,8 @@ namespace code {
 		bool ( *ui_press ) ( void* stage, const char* action ) = nullptr;
 		bool ( *ui_style ) ( void* stage, const char* name ) = nullptr;
 		int32_t ( *ui_stack ) ( void* stage, lathe::ui_verb verb, const char* name ) = nullptr;
+		const char* ( *ui_say ) ( void* stage, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
+		const char* ( *ui_language ) ( void* stage, const char* code ) = nullptr;
 
 	};
 
@@ -168,6 +170,10 @@ namespace code {
 	bool module_ui_style ( lathe::context* at, const char* name );
 
 	int32_t module_ui_stack ( lathe::context* at, lathe::ui_verb verb, const char* name );
+
+	const char* module_ui_say ( lathe::context* at, const char* key, const lathe::ui_argument* given, int32_t given_count, bool counted, int64_t amount );
+
+	const char* module_ui_language ( lathe::context* at, const char* wanted );
 
 	float module_sine ( float value );
 
