@@ -89,6 +89,12 @@ namespace workshop {
 
 	void writing_newline ( text_document& doc );
 
+	int32_t writing_tabs ( const stock::text& line );
+
+	int32_t writing_depth ( const text_document& doc, text_spot at, bool statement, int32_t& opener );
+
+	void writing_reindent ( text_document& doc, int32_t row, int32_t tabs );
+
 	void writing_indent ( text_document& doc, bool outdent );
 
 	void writing_comment ( text_document& doc );

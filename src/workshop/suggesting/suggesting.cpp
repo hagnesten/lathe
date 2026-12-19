@@ -16,6 +16,7 @@ void workshop::suggesting_build ( suggestion_index& into, const stock::text& hea
 	into = suggestion_index ( );
 	into.header = header;
 	into.module = module;
+	coloring_names_platform ( into.names );
 	suggesting_keywords ( into );
 
 	if ( !header.empty ( ) )
@@ -74,6 +75,11 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE )
 		return;
 
+	stock::list < stock::text > lines;
+
+	coloring_split ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), lines );
+	coloring_scan ( lines, into.names );
+
 	if ( !code::source_read ( path.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), file, report ) )
 		return;
 
@@ -87,6 +93,19 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 
 		stock::text space = one.space;
 		int32_t last = space.find_last ( ':' );
+		int32_t from = 0;
+
+		for ( int32_t at = 0; at <= one.space.size ( ); at++ ) {
+
+			if ( at < one.space.size ( ) && one.space [ at ] != ':' )
+				continue;
+
+			if ( at > from )
+				coloring_name ( into.names, one.space.part ( from, at - from ), COLORING_NAME_SPACE );
+
+			from = at + 1;
+
+		}
 
 		if ( last >= 0 )
 			space = space.part ( last + 1, space.size ( ) - last - 1 );
@@ -94,6 +113,7 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 		if ( one.kind == code::declared_kind::STRUCT || one.kind == code::declared_kind::ENUM ) {
 
 			suggesting_add ( into, one.name, stock::text ( one.kind == code::declared_kind::STRUCT ? "struct" : "enum" ), space, suggestion_kind::TYPE );
+			coloring_name ( into.names, one.name, one.kind == code::declared_kind::STRUCT ? COLORING_NAME_TYPE : COLORING_NAME_ENUM );
 
 			if ( into.types.find ( one.name ) < 0 )
 				into.types.push ( one.name );
@@ -102,8 +122,12 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 
 		if ( one.kind == code::declared_kind::STRUCT ) {
 
-			for ( const code::declared_member& member : one.members )
+			for ( const code::declared_member& member : one.members ) {
+
 				suggesting_add ( into, member.name, suggesting_type_name ( unit, member.type ), one.name, suggestion_kind::FIELD );
+				coloring_name ( into.names, member.name, COLORING_NAME_FIELD );
+
+			}
 
 		} else if ( one.kind == code::declared_kind::ENUM ) {
 
@@ -111,10 +135,13 @@ void workshop::suggesting_file ( suggestion_index& into, const stock::text& path
 
 				suggesting_add ( into, value.name, stock::text ( stock::writer ( ).add ( "= " ).number ( value.value ).get ( ) ), one.name, suggestion_kind::VALUE );
 				suggesting_add ( into, value.name, stock::text ( stock::writer ( ).add ( one.name ).add ( " = " ).number ( value.value ).get ( ) ), space, suggestion_kind::VALUE );
+				coloring_name ( into.names, value.name, COLORING_NAME_VALUE );
 
 			}
 
 		} else {
+
+			coloring_name ( into.names, one.name, COLORING_NAME_FUNCTION );
 
 			stock::writer detail;
 

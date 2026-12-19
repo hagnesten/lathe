@@ -53,6 +53,69 @@ void tests::writing_edits_and_undoes ( check& report ) {
 
 }
 
+void tests::writing_enter_indents_by_brackets ( check& report ) {
+
+	workshop::text_document doc;
+	const char* start = "void f ( int a ) {\n\tif ( a > 0 )\n\t\ta = 1;\n\tswitch ( a ) {\n\t\tcase 1:\n\t\t\tbreak;\n\t}\n\tcall ( a,\n\t\tb );\n\ttext = \"{ ( [\"; // {\n}";
+	const int32_t rows [ 7 ] = { 1, 2, 4, 5, 7, 9, 10 };
+	const int32_t wanted [ 7 ] = { 2, 1, 3, 3, 2, 1, 0 };
+	const char* said [ 7 ] = { "after an if with no brace the next line goes in one more", "after its one statement the line comes back to the block", "a case's body goes in one past the case", "and stays there after break", "inside open parentheses a line goes in one more", "brackets in strings and comments do not count", "after the last brace the line is back at the left" };
+
+	for ( int32_t i = 0; i < 7; i++ ) {
+
+		workshop::writing_set ( doc, start, stock::length ( start ) );
+		doc.caret = workshop::text_spot { rows [ i ], doc.lines [ rows [ i ] ].size ( ) };
+		doc.anchor = doc.caret;
+		workshop::writing_newline ( doc );
+
+		stock::writer tabs;
+
+		tabs.repeat ( '\t', wanted [ i ] );
+		report.expect ( doc.lines [ rows [ i ] + 1 ] == stock::text ( tabs.get ( ), tabs.size ( ) ) && doc.caret.line == rows [ i ] + 1 && doc.caret.column == wanted [ i ], said [ i ] );
+
+	}
+
+	const char* pair = "void g ( ) {}";
+
+	workshop::writing_set ( doc, pair, stock::length ( pair ) );
+	doc.caret = workshop::text_spot { 0, 12 };
+	doc.anchor = doc.caret;
+	workshop::writing_newline ( doc );
+	report.expect ( doc.lines.count ( ) == 3 && doc.lines [ 0 ] == "void g ( ) {" && doc.lines [ 1 ] == "\t" && doc.lines [ 2 ] == "}" && doc.caret.line == 1 && doc.caret.column == 1, "Enter between braces opens the block with the caret inside" );
+
+	const char* before = "void h ( ) {\n\tif ( x ) {\n\t\tgo ( ); }\n}";
+
+	workshop::writing_set ( doc, before, stock::length ( before ) );
+	doc.caret = workshop::text_spot { 2, 9 };
+	doc.anchor = doc.caret;
+	workshop::writing_newline ( doc );
+	report.expect ( doc.lines [ 2 ] == "\t\tgo ( );" && doc.lines [ 3 ] == "\t}" && doc.caret.line == 3 && doc.caret.column == 1, "Enter before a closing brace puts it under the line that opened it" );
+
+	const char* blank = "void k ( ) {\n\t\n}";
+
+	workshop::writing_set ( doc, blank, stock::length ( blank ) );
+	doc.caret = workshop::text_spot { 1, 1 };
+	doc.anchor = doc.caret;
+	workshop::writing_newline ( doc );
+	report.expect ( doc.lines [ 1 ].empty ( ) && doc.lines [ 2 ] == "\t" && doc.caret.line == 2, "a line left with only an indent is emptied, as Visual Studio leaves it" );
+
+	const char* closing = "void m ( ) {\n\tif ( y ) {\n\t\t\t\t}\n}";
+	int32_t opener = 0;
+
+	workshop::writing_set ( doc, closing, stock::length ( closing ) );
+	doc.caret = workshop::text_spot { 2, 5 };
+	doc.anchor = doc.caret;
+	workshop::writing_depth ( doc, workshop::text_spot { 2, 4 }, false, opener );
+	workshop::writing_reindent ( doc, 2, opener );
+	report.expect ( opener == 1 && doc.lines [ 2 ] == "\t}" && doc.caret.column == 2, "a closing brace typed on its own line lines up with the line that opened it" );
+
+	const char* opening = "void n ( ) {\n\tif ( z )\n\t\t{";
+
+	workshop::writing_set ( doc, opening, stock::length ( opening ) );
+	report.expect ( workshop::writing_depth ( doc, workshop::text_spot { 2, 2 }, false, opener ) == 1, "an opening brace under an if lines up with the if" );
+
+}
+
 void tests::writing_indents_comments_and_saves ( check& report ) {
 
 	workshop::text_document doc;
@@ -124,30 +187,106 @@ workshop::code_tone tests::writing_tone_at ( const workshop::code_line& line, in
 void tests::coloring_marks_code ( check& report ) {
 
 	stock::list < stock::text > lines;
-	stock::list < stock::text > types;
 	stock::list < workshop::code_line > out;
+	workshop::code_names names;
 
 	lines.push ( stock::text ( "#include \"lathe/lathe.h\"" ) );
 	lines.push ( stock::text ( "int32_t count = 42; /* start" ) );
 	lines.push ( stock::text ( "still a comment */ player one;" ) );
-	lines.push ( stock::text ( "lathe::log ( \"hi\" ); // done" ) );
-	types.push ( stock::text ( "player" ) );
-	workshop::coloring_lines ( lines, &types, out );
+	lines.push ( stock::text ( "lathe::log ( \"hi\\n\" ); // done" ) );
+	workshop::coloring_names_platform ( names );
+	workshop::coloring_name ( names, stock::text ( "player" ), COLORING_NAME_TYPE );
+	workshop::coloring_lines ( lines, &names, out );
 
 	if ( !report.expect ( out.count ( ) == 4, "every line gets its runs" ) )
 		return;
 
-	report.expect ( writing_tone_at ( out [ 0 ], 0 ) == workshop::code_tone::DIRECTIVE, "a directive is marked" );
-	report.expect ( writing_tone_at ( out [ 1 ], 0 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 1 ], 16 ) == workshop::code_tone::NUMBER && writing_tone_at ( out [ 1 ], 22 ) == workshop::code_tone::COMMENT, "a built-in type, a number and a block comment are marked" );
+	report.expect ( writing_tone_at ( out [ 0 ], 0 ) == workshop::code_tone::DIRECTIVE && writing_tone_at ( out [ 0 ], 9 ) == workshop::code_tone::QUOTE && writing_tone_at ( out [ 0 ], 10 ) == workshop::code_tone::STRING, "a directive is gray and its file a string" );
+	report.expect ( writing_tone_at ( out [ 1 ], 0 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 1 ], 8 ) == workshop::code_tone::GLOBAL && writing_tone_at ( out [ 1 ], 16 ) == workshop::code_tone::NUMBER && writing_tone_at ( out [ 1 ], 22 ) == workshop::code_tone::COMMENT, "a typedef'd integer is a type, a file-level name a global, then a number and a block comment" );
 	report.expect ( writing_tone_at ( out [ 2 ], 0 ) == workshop::code_tone::COMMENT && writing_tone_at ( out [ 2 ], 19 ) == workshop::code_tone::TYPE, "the comment carries on to the next line, and a game type is known" );
-	report.expect ( writing_tone_at ( out [ 3 ], 0 ) == workshop::code_tone::SPACE_NAME && writing_tone_at ( out [ 3 ], 7 ) == workshop::code_tone::FUNCTION && writing_tone_at ( out [ 3 ], 14 ) == workshop::code_tone::STRING && writing_tone_at ( out [ 3 ], 24 ) == workshop::code_tone::COMMENT, "a namespace, a call, a string and a line comment are marked" );
+	report.expect ( writing_tone_at ( out [ 3 ], 0 ) == workshop::code_tone::NAMESPACE && writing_tone_at ( out [ 3 ], 5 ) == workshop::code_tone::OPERATOR && writing_tone_at ( out [ 3 ], 7 ) == workshop::code_tone::FUNCTION && writing_tone_at ( out [ 3 ], 13 ) == workshop::code_tone::QUOTE && writing_tone_at ( out [ 3 ], 14 ) == workshop::code_tone::STRING && writing_tone_at ( out [ 3 ], 16 ) == workshop::code_tone::ESCAPE && writing_tone_at ( out [ 3 ], 26 ) == workshop::code_tone::COMMENT, "a namespace, an operator, a call, a string with its quotes and escape, and a line comment" );
 
-	float dark [ 4 ] = { };
-	float light [ 4 ] = { };
+	const char* bound [ 3 ] = { "void walk ( ) {", "\tauto& [ at, body ] = pair;", "\tat = body; }" };
 
-	workshop::coloring_color ( workshop::code_tone::KEYWORD, true, dark );
-	workshop::coloring_color ( workshop::code_tone::KEYWORD, false, light );
-	report.expect ( dark [ 3 ] > 0.0f && light [ 3 ] > 0.0f && dark [ 0 ] + dark [ 1 ] + dark [ 2 ] > light [ 0 ] + light [ 1 ] + light [ 2 ], "dark and light themes get their own colors, brighter on dark" );
+	lines.clear ( );
+
+	for ( const char* one : bound )
+		lines.push ( stock::text ( one ) );
+
+	workshop::coloring_lines ( lines, &names, out );
+	report.expect ( out.count ( ) == 3 && writing_tone_at ( out [ 1 ], 9 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 1 ], 13 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 2 ], 1 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 2 ], 6 ) == workshop::code_tone::LOCAL, "names bound by auto [ ] are locals" );
+
+	const char* code [ 24 ] = {
+		"#pragma once",
+		"#define HERO_SPEED 4.5f",
+		"#if defined ( __linux__ )",
+		"int linux_only = 1;",
+		"#else",
+		"int windows_too = 2;",
+		"#endif",
+		"namespace game {",
+		"\tenum class mood : uint8_t { CALM, ANGRY };",
+		"\tstruct hero {",
+		"\t\tfloat speed = HERO_SPEED;",
+		"\t\tmood feeling = mood::CALM;",
+		"\t};",
+		"}",
+		"bool game_tick ( game::hero& one, int32_t steps ) {",
+		"\tfloat total = 0.0f, spare = 1.0f;",
+		"\tfor ( int32_t i = 0; i < steps; i++ ) {",
+		"\t\tif ( one.feeling == game::mood::ANGRY )",
+		"\t\t\tbreak;",
+		"\t\ttotal += one.speed * spare;",
+		"\t}",
+		"\treturn sizeof ( total ) > 0 && 'x' != '\\t';",
+		"}",
+		"int after = game_tick;"
+	};
+
+	lines.clear ( );
+
+	for ( const char* one : code )
+		lines.push ( stock::text ( one ) );
+
+	workshop::coloring_lines ( lines, &names, out );
+
+	if ( !report.expect ( out.count ( ) == 24, "a whole file is colored" ) )
+		return;
+
+	report.expect ( writing_tone_at ( out [ 0 ], 0 ) == workshop::code_tone::DIRECTIVE && writing_tone_at ( out [ 0 ], 8 ) == workshop::code_tone::DIRECTIVE, "#pragma once is gray throughout" );
+	report.expect ( writing_tone_at ( out [ 1 ], 8 ) == workshop::code_tone::MACRO && writing_tone_at ( out [ 1 ], 19 ) == workshop::code_tone::NUMBER && writing_tone_at ( out [ 10 ], 16 ) == workshop::code_tone::MACRO, "a macro is purple where it is defined and where it is used" );
+	report.expect ( writing_tone_at ( out [ 2 ], 4 ) == workshop::code_tone::DIRECTIVE && writing_tone_at ( out [ 3 ], 0 ) == workshop::code_tone::EXCLUDED && writing_tone_at ( out [ 3 ], 4 ) == workshop::code_tone::EXCLUDED && writing_tone_at ( out [ 5 ], 0 ) == workshop::code_tone::KEYWORD, "code for another system is grayed out and the branch taken is colored" );
+	report.expect ( writing_tone_at ( out [ 7 ], 0 ) == workshop::code_tone::KEYWORD && writing_tone_at ( out [ 7 ], 10 ) == workshop::code_tone::NAMESPACE, "a namespace is named in its own color" );
+	report.expect ( writing_tone_at ( out [ 8 ], 12 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 8 ], 19 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 8 ], 29 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 8 ], 35 ) == workshop::code_tone::ENUM, "an enum and its values share the enum color" );
+	report.expect ( writing_tone_at ( out [ 9 ], 8 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 10 ], 2 ) == workshop::code_tone::KEYWORD && writing_tone_at ( out [ 10 ], 8 ) == workshop::code_tone::FIELD && writing_tone_at ( out [ 11 ], 2 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 11 ], 7 ) == workshop::code_tone::FIELD && writing_tone_at ( out [ 11 ], 18 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 11 ], 24 ) == workshop::code_tone::ENUM, "a struct is a type, float a keyword, its members fields and a qualified value an enum" );
+	report.expect ( writing_tone_at ( out [ 14 ], 5 ) == workshop::code_tone::FUNCTION && writing_tone_at ( out [ 14 ], 17 ) == workshop::code_tone::NAMESPACE && writing_tone_at ( out [ 14 ], 23 ) == workshop::code_tone::TYPE && writing_tone_at ( out [ 14 ], 29 ) == workshop::code_tone::PARAMETER && writing_tone_at ( out [ 14 ], 42 ) == workshop::code_tone::PARAMETER, "a function, its parameters and their types" );
+	report.expect ( writing_tone_at ( out [ 15 ], 7 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 15 ], 23 ) == workshop::code_tone::LOCAL, "locals declared together are all locals" );
+	report.expect ( writing_tone_at ( out [ 16 ], 1 ) == workshop::code_tone::CONTROL && writing_tone_at ( out [ 16 ], 15 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 16 ], 22 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 16 ], 26 ) == workshop::code_tone::PARAMETER, "for is a control keyword; the counter is a local and the bound a parameter" );
+	report.expect ( writing_tone_at ( out [ 17 ], 2 ) == workshop::code_tone::CONTROL && writing_tone_at ( out [ 17 ], 7 ) == workshop::code_tone::PARAMETER && writing_tone_at ( out [ 17 ], 11 ) == workshop::code_tone::FIELD && writing_tone_at ( out [ 17 ], 36 ) == workshop::code_tone::ENUM && writing_tone_at ( out [ 18 ], 3 ) == workshop::code_tone::CONTROL, "if and break are control keywords, a member is a field" );
+	report.expect ( writing_tone_at ( out [ 19 ], 2 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 19 ], 8 ) == workshop::code_tone::OPERATOR && writing_tone_at ( out [ 19 ], 27 ) == workshop::code_tone::LOCAL, "a local keeps its color where it is used" );
+	report.expect ( writing_tone_at ( out [ 21 ], 1 ) == workshop::code_tone::CONTROL && writing_tone_at ( out [ 21 ], 8 ) == workshop::code_tone::KEYWORD && writing_tone_at ( out [ 21 ], 17 ) == workshop::code_tone::LOCAL && writing_tone_at ( out [ 21 ], 32 ) == workshop::code_tone::QUOTE && writing_tone_at ( out [ 21 ], 33 ) == workshop::code_tone::STRING && writing_tone_at ( out [ 21 ], 40 ) == workshop::code_tone::ESCAPE, "return is control, sizeof a keyword, and character literals are strings" );
+	report.expect ( writing_tone_at ( out [ 23 ], 4 ) == workshop::code_tone::GLOBAL && writing_tone_at ( out [ 23 ], 12 ) == workshop::code_tone::FUNCTION, "a function named without a call keeps the function color, after its scope ends" );
+
+	float color [ 4 ] = { };
+	const workshop::code_tone tones [ 8 ] = { workshop::code_tone::KEYWORD, workshop::code_tone::CONTROL, workshop::code_tone::TYPE, workshop::code_tone::MACRO, workshop::code_tone::LOCAL, workshop::code_tone::STRING, workshop::code_tone::COMMENT, workshop::code_tone::PLAIN };
+	const uint32_t darks [ 8 ] = { 0x569CD6u, 0xD8A0DFu, 0x4EC9B0u, 0xBEB7FFu, 0x9CDCFEu, 0xD69D85u, 0x57A64Au, 0xDCDCDCu };
+	const uint32_t lights [ 8 ] = { 0x0000FFu, 0x8F08C4u, 0x2B91AFu, 0x8A1BFFu, 0x1F377Fu, 0xA31515u, 0x008000u, 0x000000u };
+	bool same = true;
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+
+		for ( int32_t theme = 0; theme < 2; theme++ ) {
+
+			uint32_t wanted = theme == 0 ? darks [ i ] : lights [ i ];
+
+			workshop::coloring_color ( tones [ i ], theme == 0, color );
+			same = same && static_cast < uint32_t > ( color [ 0 ] * 255.0f + 0.5f ) == ( ( wanted >> 16 ) & 0xFFu ) && static_cast < uint32_t > ( color [ 1 ] * 255.0f + 0.5f ) == ( ( wanted >> 8 ) & 0xFFu ) && static_cast < uint32_t > ( color [ 2 ] * 255.0f + 0.5f ) == ( wanted & 0xFFu );
+
+		}
+
+	}
+
+	report.expect ( same, "the code colors are Visual Studio 2022's own for its Dark and Light themes" );
 
 }
 
@@ -224,5 +363,6 @@ void tests::writing_tests ( suite& into ) {
 	into.add ( "suggesting_completes_names", suggesting_completes_names );
 	into.add ( "writing_edits_and_undoes", writing_edits_and_undoes );
 	into.add ( "writing_indents_comments_and_saves", writing_indents_comments_and_saves );
+	into.add ( "writing_enter_indents_by_brackets", writing_enter_indents_by_brackets );
 
 }

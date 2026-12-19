@@ -352,7 +352,25 @@ Game code is written in Visual Studio, as with other engines. Each build of a mo
 
 The Code view edits the game's code in Lathe itself. Double click a `.cpp` or `.h` in the Content view, in its folders or in its tiles, or click a problem in the Code view, and the file opens in a tab, at the problem's line. Each open file has a tab with its mark, a dot while it has changes that are not saved, and a close button; closing a file with changes warns once, and closing it again drops them. Saving runs the same build as saving from another editor, so a game that is playing takes the change at once. Problems from the last build are underlined where they are, and their message shows under the pointer.
 
-The editor colors keywords, types (the game's own types too), functions, numbers, strings, comments, directives and namespaces, in colors for the dark and the light theme. It keeps the file's line ends, indents a new line as the one above it and one step more after `{`, and steps a `}` typed on an indented line back out.
+The editor colors code the way Visual Studio 2022 does, with the colors of its Dark and Light themes (`src/workshop/coloring`), over the Code view's own background. It reads the whole file, not one line at a time:
+
+| Colored as | What |
+| --- | --- |
+| Keyword | `int`, `float`, `auto`, `const`, `sizeof`, `true`, `nullptr`, `new` and the other keywords |
+| Control keyword | `if`, `else`, `for`, `while`, `do`, `switch`, `case`, `default`, `break`, `continue`, `return`, `goto`, `try`, `catch`, `throw` and the `co_` keywords |
+| Type | Structs, classes, unions, `typedef` and `using` names, template parameters, and the fixed-size integers |
+| Enum | Enums and their values, also as `kind::VALUE` |
+| Function | Functions where they are declared, called or named |
+| Macro | Every name a `#define` makes, here or in the files Caliper reads, where it is defined and where it is used |
+| Local, parameter | A function's parameters where they are declared and used, and its locals from where they are declared, also names bound by `auto [ a, b ]`, until their block ends |
+| Field | Members after `.` and `->`, and the members a struct declares |
+| Namespace, global | Names before `::` that are not types, and names declared outside functions |
+| String | The text of a string or character literal; its quotes and prefix in a lighter shade, and escapes like `\n` in their own color |
+| Number, comment, operator | Numbers with their endings; comments; operators and brackets |
+| Directive | `#include`, `#define`, `#pragma once`, `defined` and the other preprocessor words; an `#include`'s file is a string |
+| Excluded | Code in an `#if`, `#ifdef` or `#elif` branch that is not taken is grayed, judged as Visual Studio does for a Windows x64 build (`_WIN32`, `_WIN64`, `_M_X64`, `__clang__` are defined; `__linux__` is not) |
+
+New lines are indented the way Visual Studio does it, by the brackets around the caret rather than by the line above: one tab more for each open `{`, `(` or `[` (counted from the line that opened it, never from brackets in strings or comments), one more for the single statement after an `if`, `for`, `while`, `else` or `do` with no brace, and one more for a `case`'s body. Enter between `{` and `}` opens the block with the caret inside it, Enter before a `}` puts the brace under the line that opened it, and a line left holding only its indent is emptied. A `}` typed as the first thing on a line moves to the indent of the line that opened it, and a `{` typed there moves back to the level of the `if` above. The editor keeps the file's line ends.
 
 | Keys | Do |
 | --- | --- |

@@ -605,12 +605,13 @@ void workshop::views_code_typed ( shell& made, text_document& doc, const stock::
 	char last = typed [ typed.size ( ) - 1 ];
 	const stock::text& here = doc.lines [ doc.caret.line ];
 
-	if ( typed == "}" && doc.caret.column == writing_indent_of ( here ) + 1 && here.size ( ) > 1 && here [ 0 ] == '\t' ) {
+	if ( ( typed == "}" || typed == "{" ) && doc.caret.column == writing_indent_of ( here ) + 1 ) {
+
+		int32_t opener = 0;
+		int32_t depth = writing_depth ( doc, text_spot { doc.caret.line, doc.caret.column - 1 }, false, opener );
 
 		writing_end_typing ( doc );
-		writing_apply ( doc, text_spot { doc.caret.line, 0 }, text_spot { doc.caret.line, 1 }, stock::text ( ), false );
-		doc.caret.column = stock::min ( doc.caret.column, doc.lines [ doc.caret.line ].size ( ) );
-		doc.anchor = doc.caret;
+		writing_reindent ( doc, doc.caret.line, typed == "}" ? opener : depth );
 
 	}
 
@@ -795,7 +796,7 @@ void workshop::views_code_colors ( shell& made ) {
 	if ( made.code_colors_doc == made.code_active && made.code_colors_version == doc.version && made.code_colors.count ( ) == doc.lines.count ( ) )
 		return;
 
-	coloring_lines ( doc.lines, &made.code_index.types, made.code_colors );
+	coloring_lines ( doc.lines, &made.code_index.names, made.code_colors );
 	made.code_colors_doc = made.code_active;
 	made.code_colors_version = doc.version;
 
@@ -1235,7 +1236,7 @@ void workshop::views_code_draw ( void* given, graphics::canvas& paint, float x, 
 
 			const suggestion& one = made.code_suggested [ i ];
 			float top = box [ 1 ] + look.space_small + static_cast < float > ( row ) * CODE_POPUP_ROW;
-			code_tone tone = one.kind == suggestion_kind::KEYWORD ? code_tone::KEYWORD : one.kind == suggestion_kind::TYPE ? code_tone::TYPE : one.kind == suggestion_kind::FUNCTION ? code_tone::FUNCTION : one.kind == suggestion_kind::VALUE ? code_tone::NUMBER : code_tone::PLAIN;
+			code_tone tone = one.kind == suggestion_kind::KEYWORD ? code_tone::KEYWORD : one.kind == suggestion_kind::TYPE ? ( one.detail == "enum" ? code_tone::ENUM : code_tone::TYPE ) : one.kind == suggestion_kind::FUNCTION ? code_tone::FUNCTION : one.kind == suggestion_kind::VALUE ? code_tone::ENUM : one.kind == suggestion_kind::FIELD ? code_tone::FIELD : one.kind == suggestion_kind::SPACE ? code_tone::NAMESPACE : code_tone::PLAIN;
 			gui::glyph shape = one.kind == suggestion_kind::KEYWORD ? gui::glyph::KEYS : one.kind == suggestion_kind::TYPE ? gui::glyph::BOX : one.kind == suggestion_kind::FUNCTION ? gui::glyph::CODE : one.kind == suggestion_kind::FIELD ? gui::glyph::ENTITY : one.kind == suggestion_kind::VALUE ? gui::glyph::LIST : gui::glyph::TEXT_FILE;
 			float color [ 4 ] = { };
 

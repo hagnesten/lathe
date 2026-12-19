@@ -11,6 +11,8 @@ namespace tests {
 
 	void writing_indents_comments_and_saves ( check& report );
 
+	void writing_enter_indents_by_brackets ( check& report );
+
 	void coloring_marks_code ( check& report );
 
 	void suggesting_completes_names ( check& report );

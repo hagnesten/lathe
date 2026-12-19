@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "workshop/writing/writing.h"
+#include "workshop/coloring/coloring.h"
 #include "code/reflect/declarations/declarations.h"
 
 #define SUGGESTING_SHOWN 12
@@ -39,6 +40,7 @@ namespace workshop {
 
 		stock::list < suggestion > items;
 		stock::list < stock::text > types;
+		code_names names;
 		stock::text module;
 		stock::text header;
 

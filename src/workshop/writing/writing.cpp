@@ -1,4 +1,5 @@
 #include "workshop/writing/writing.h"
+#include "workshop/coloring/coloring.h"
 #include "os/files/files/files.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
@@ -383,34 +384,206 @@ int32_t workshop::writing_indent_of ( const stock::text& line ) {
 
 }
 
+int32_t workshop::writing_tabs ( const stock::text& line ) {
+
+	int32_t tabs = 0;
+	int32_t spaces = 0;
+
+	for ( int32_t at = 0; at < line.size ( ); at++ ) {
+
+		if ( line [ at ] == '\t' )
+			tabs++;
+		else if ( line [ at ] == ' ' )
+			spaces++;
+		else
+			break;
+
+	}
+
+	return tabs + spaces / WRITING_TAB_WIDTH;
+
+}
+
+int32_t workshop::writing_depth ( const text_document& doc, text_spot at, bool statement, int32_t& opener ) {
+
+	stock::list < code_token > tokens;
+	stock::list < int32_t > opens;
+	stock::list < bool > cases;
+	int32_t last = -1;
+
+	coloring_lex ( doc.lines, tokens );
+	opener = 0;
+
+	for ( int32_t i = 0; i < tokens.count ( ); i++ ) {
+
+		const code_token& one = tokens [ i ];
+
+		if ( one.line > at.line || ( one.line == at.line && one.from >= at.column ) )
+			break;
+
+		if ( one.kind == code_token_kind::COMMENT || one.directive )
+			continue;
+
+		last = i;
+
+		const stock::text& line = doc.lines [ one.line ];
+
+		if ( one.kind == code_token_kind::MARK && one.to - one.from == 1 ) {
+
+			char c = line [ one.from ];
+
+			if ( c == '(' || c == '[' || c == '{' ) {
+
+				opens.push ( i );
+				cases.push ( false );
+
+			} else if ( ( c == ')' || c == ']' || c == '}' ) && !opens.empty ( ) ) {
+
+				opens.pop ( );
+				cases.pop ( );
+
+			}
+
+			continue;
+
+		}
+
+		if ( one.kind == code_token_kind::WORD && !opens.empty ( ) && doc.lines [ tokens [ opens.back ( ) ].line ] [ tokens [ opens.back ( ) ].from ] == '{' ) {
+
+			stock::text word ( line.get ( ) + one.from, one.to - one.from );
+			bool labeled = word == "case";
+
+			if ( word == "default" && i + 1 < tokens.count ( ) && tokens [ i + 1 ].kind == code_token_kind::MARK && doc.lines [ tokens [ i + 1 ].line ] [ tokens [ i + 1 ].from ] == ':' )
+				labeled = true;
+
+			if ( labeled )
+				cases.back ( ) = true;
+
+		}
+
+	}
+
+	int32_t depth = at.line >= 0 && at.line < doc.lines.count ( ) ? writing_tabs ( doc.lines [ at.line ] ) : 0;
+
+	if ( !opens.empty ( ) ) {
+
+		opener = writing_tabs ( doc.lines [ tokens [ opens.back ( ) ].line ] );
+		depth = opener + 1 + ( cases.back ( ) ? 1 : 0 );
+
+	}
+
+	if ( !statement || last < 0 )
+		return depth;
+
+	const code_token& end = tokens [ last ];
+	const stock::text& line = doc.lines [ end.line ];
+	stock::text word ( line.get ( ) + end.from, end.to - end.from );
+
+	if ( end.kind == code_token_kind::WORD && ( word == "else" || word == "do" ) )
+		return writing_tabs ( line ) + 1;
+
+	if ( end.kind != code_token_kind::MARK || !( word == ")" ) )
+		return depth;
+
+	int32_t level = 0;
+
+	for ( int32_t i = last; i >= 0; i-- ) {
+
+		const code_token& one = tokens [ i ];
+
+		if ( one.kind != code_token_kind::MARK || one.directive || one.to - one.from != 1 )
+			continue;
+
+		char c = doc.lines [ one.line ] [ one.from ];
+
+		if ( c == ')' )
+			level++;
+		else if ( c == '(' && --level == 0 ) {
+
+			int32_t named = i - 1;
+
+			while ( named >= 0 && tokens [ named ].kind == code_token_kind::COMMENT )
+				named--;
+
+			if ( named < 0 || tokens [ named ].kind != code_token_kind::WORD )
+				return depth;
+
+			stock::text head ( doc.lines [ tokens [ named ].line ].get ( ) + tokens [ named ].from, tokens [ named ].to - tokens [ named ].from );
+
+			if ( head == "if" || head == "for" || head == "while" )
+				return writing_tabs ( doc.lines [ tokens [ named ].line ] ) + 1;
+
+			return depth;
+
+		}
+
+	}
+
+	return depth;
+
+}
+
+void workshop::writing_reindent ( text_document& doc, int32_t row, int32_t tabs ) {
+
+	if ( row < 0 || row >= doc.lines.count ( ) )
+		return;
+
+	int32_t width = writing_indent_of ( doc.lines [ row ] );
+	stock::writer made;
+
+	made.repeat ( '\t', tabs < 0 ? 0 : tabs );
+
+	stock::text wanted ( made.get ( ), made.size ( ) );
+
+	if ( doc.lines [ row ].part ( 0, width ) == wanted )
+		return;
+
+	int32_t shift = wanted.size ( ) - width;
+	text_spot caret = doc.caret;
+
+	writing_apply ( doc, text_spot { row, 0 }, text_spot { row, width }, wanted, false );
+	caret.column = stock::max ( 0, caret.column + shift );
+	doc.caret = writing_clamp ( doc, caret );
+	doc.anchor = doc.caret;
+
+}
+
 void workshop::writing_newline ( text_document& doc ) {
 
 	text_spot from;
 	text_spot to;
+	int32_t opener = 0;
 
 	writing_end_typing ( doc );
 	writing_range ( doc, from, to );
 
 	const stock::text& line = doc.lines [ from.line ];
-	stock::text indent = line.part ( 0, stock::min ( writing_indent_of ( line ), from.column ) );
+	const stock::text& tail = doc.lines [ to.line ];
+	int32_t depth = writing_depth ( doc, from, true, opener );
 	int32_t before = from.column - 1;
 
 	while ( before >= 0 && ( line [ before ] == ' ' || line [ before ] == '\t' ) )
 		before--;
 
+	while ( to.column < tail.size ( ) && ( tail [ to.column ] == ' ' || tail [ to.column ] == '\t' ) )
+		to.column++;
+
+	if ( before < 0 && writing_same ( from, doc.caret ) && writing_same ( from, doc.anchor ) )
+		from.column = 0;
+
 	bool opens = before >= 0 && line [ before ] == '{';
-	bool closes = to.column < doc.lines [ to.line ].size ( ) && doc.lines [ to.line ] [ to.column ] == '}';
+	bool closes = to.column < tail.size ( ) && tail [ to.column ] == '}';
 	stock::writer made;
 
-	made.letter ( '\n' ).add ( indent );
-
-	if ( opens )
-		made.letter ( '\t' );
+	made.letter ( '\n' ).repeat ( '\t', closes && !opens ? opener : depth );
 
 	text_spot landing = writing_after ( from, stock::text ( made.get ( ), made.size ( ) ) );
 
-	if ( opens && closes )
-		made.letter ( '\n' ).add ( indent );
+	if ( opens && closes ) {
+
+		made.letter ( '\n' ).repeat ( '\t', opener );
+
+	}
 
 	writing_apply ( doc, from, to, stock::text ( made.get ( ), made.size ( ) ), false );
 	doc.caret = landing;
