@@ -74,6 +74,19 @@ os::key os::key_from_evdev ( uint32_t code ) {
 
 }
 
+uint32_t os::key_to_evdev ( key of ) {
+
+	if ( of <= key::NONE || of >= key::COUNT )
+		return 0;
+
+	for ( uint32_t code = 1; code < KEYS_EVDEV_MOST; code++ )
+		if ( key_from_evdev ( code ) == of )
+			return code;
+
+	return 0;
+
+}
+
 uint32_t os::key_code ( key of ) {
 
 	if ( of <= key::NONE || of >= key::COUNT )

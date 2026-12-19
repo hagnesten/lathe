@@ -1,0 +1,952 @@
+#include "os/linux/wayland_null/wayland_null.h"
+#include "os/process/environment/environment.h"
+#include "os/time/clock/clock.h"
+#include "stock/essentials/basics/basics.h"
+#include "stock/memory/allocator/allocator.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
+
+#if defined ( __linux__ )
+
+constinit os::wayland_null_place os::wayland_null_now;
+
+constinit const char* const os::wayland_null_keymap =
+	"xkb_keymap {\n"
+	"xkb_keycodes \"lathe\" {\n"
+	"\tminimum = 8;\n"
+	"\tmaximum = 255;\n"
+	"\t<ESC> = 9;\n"
+	"\t<AE01> = 10;\n"
+	"\t<RTRN> = 36;\n"
+	"\t<AD01> = 24;\n"
+	"\t<AC01> = 38;\n"
+	"\t<LFSH> = 50;\n"
+	"\t<SPCE> = 65;\n"
+	"};\n"
+	"xkb_symbols \"lathe\" {\n"
+	"\tkey <ESC> { [ Escape ] };\n"
+	"\tkey <AE01> { [ 1, exclam ] };\n"
+	"\tkey <RTRN> { [ Return ] };\n"
+	"\tkey <AD01> { [ q, Q ] };\n"
+	"\tkey <AC01> { [ a, A ] };\n"
+	"\tkey <LFSH> { [ Shift_L ] };\n"
+	"\tkey <SPCE> { [ space ] };\n"
+	"\tmodifier_map Shift { <LFSH> };\n"
+	"};\n"
+	"};\n";
+
+bool os::wayland_null_start ( const stock::text& folder ) {
+
+	wayland_null_stop ( );
+
+	stock::text path = stock::path_join ( folder, stock::text ( WAYLAND_NULL_SOCKET ) );
+
+	if ( path.size ( ) >= LINUX_LOCAL_PATH_ROOM - 1 || path.empty ( ) || path [ 0 ] != '/' )
+		return false;
+
+	wayland_null_server* server = stock::create < wayland_null_server > ( stock::memory_tag::WINDOW );
+
+	if ( !server )
+		return false;
+
+	linux_local_address address;
+	int64_t listener = linux_call ( LINUX_CALL_SOCKET, LINUX_AF_UNIX, LINUX_SOCK_STREAM | LINUX_SOCK_CLOEXEC | LINUX_SOCK_NONBLOCK, 0 );
+	int64_t wake = linux_call ( LINUX_CALL_EVENTFD2, 0, LINUX_EVENT_CLOEXEC | LINUX_EVENT_NONBLOCK );
+
+	stock::bytes_copy ( address.path, path.get ( ), path.size ( ) );
+	server->path = path;
+	server->listener = linux_failed ( listener ) ? -1 : static_cast < int32_t > ( listener );
+	server->wake = linux_failed ( wake ) ? -1 : static_cast < int32_t > ( wake );
+
+	bool fine = server->listener >= 0 && server->wake >= 0;
+
+	server->bound = fine && !linux_failed ( linux_call ( LINUX_CALL_BIND, server->listener, &address, static_cast < int64_t > ( sizeof ( uint16_t ) ) + path.size ( ) + 1 ) );
+	fine = server->bound && !linux_failed ( linux_call ( LINUX_CALL_LISTEN, server->listener, WAYLAND_NULL_CLIENTS ) );
+
+	if ( fine ) {
+
+		thread_settings how;
+
+		how.name = "lathe null compositor";
+		fine = server->worker.start ( wayland_null_thread, server, how );
+
+	}
+
+	if ( !fine ) {
+
+		wayland_null_release ( server );
+
+		return false;
+
+	}
+
+	server->had_display = environment_get ( "WAYLAND_DISPLAY", server->kept_display );
+	environment_set ( "WAYLAND_DISPLAY", path.get ( ) );
+	wayland_null_now.server = server;
+
+	return true;
+
+}
+
+void os::wayland_null_stop ( ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	if ( !server )
+		return;
+
+	wayland_null_now.server = nullptr;
+	environment_set ( "WAYLAND_DISPLAY", server->had_display ? server->kept_display.get ( ) : nullptr );
+	wayland_null_release ( server );
+
+}
+
+void os::wayland_null_release ( wayland_null_server* server ) {
+
+	if ( server->worker.started ( ) ) {
+
+		uint64_t one = 1;
+
+		server->leaving.store ( 1 );
+		linux_call ( LINUX_CALL_WRITE, server->wake, &one, sizeof ( one ) );
+		server->worker.join ( );
+
+	}
+
+	for ( wayland_null_client& client : server->clients )
+		wayland_null_drop ( client );
+
+	if ( server->listener >= 0 )
+		linux_call ( LINUX_CALL_CLOSE, server->listener );
+
+	if ( server->bound )
+		linux_call ( LINUX_CALL_UNLINKAT, LINUX_AT_HERE, server->path.get ( ), 0 );
+
+	if ( server->wake >= 0 )
+		linux_call ( LINUX_CALL_CLOSE, server->wake );
+
+	stock::destroy ( server );
+
+}
+
+void os::wayland_null_thread ( void* given ) {
+
+	wayland_null_server& server = *static_cast < wayland_null_server* > ( given );
+
+	while ( server.leaving.load ( ) == 0 ) {
+
+		linux_poll waits [ WAYLAND_NULL_CLIENTS + 2 ];
+		int32_t watched = stock::min ( server.clients.count ( ), WAYLAND_NULL_CLIENTS );
+		linux_time span = linux_span ( WAYLAND_NULL_TICK );
+		uint64_t drained = 0;
+
+		waits [ 0 ].file = server.listener;
+		waits [ 0 ].wanted = LINUX_POLL_IN;
+		waits [ 1 ].file = server.wake;
+		waits [ 1 ].wanted = LINUX_POLL_IN;
+
+		for ( int32_t i = 0; i < watched; i++ ) {
+
+			waits [ i + 2 ].file = server.clients [ i ].socket;
+			waits [ i + 2 ].wanted = LINUX_POLL_IN;
+
+		}
+
+		linux_call ( LINUX_CALL_PPOLL, waits, watched + 2, &span, nullptr, 8 );
+
+		if ( waits [ 1 ].happened != 0 )
+			linux_call ( LINUX_CALL_READ, server.wake, &drained, sizeof ( drained ) );
+
+		stock::spin_hold hold ( server.lock );
+
+		for ( int32_t i = watched - 1; i >= 0; i-- ) {
+
+			if ( waits [ i + 2 ].happened == 0 || wayland_null_read ( server.clients [ i ] ) )
+				continue;
+
+			wayland_null_drop ( server.clients [ i ] );
+			server.clients.remove ( i );
+
+		}
+
+		if ( waits [ 0 ].happened != 0 )
+			wayland_null_accept ( server );
+
+		int64_t ran = server.orders.count ( );
+
+		for ( const wayland_null_order& order : server.orders )
+			wayland_null_order_run ( server, order );
+
+		server.orders.clear ( );
+
+		for ( wayland_null_client& client : server.clients )
+			wayland_null_flush ( client );
+
+		server.done.add ( ran );
+
+	}
+
+}
+
+void os::wayland_null_accept ( wayland_null_server& server ) {
+
+	for ( ;; ) {
+
+		int64_t got = linux_call ( LINUX_CALL_ACCEPT4, server.listener, nullptr, nullptr, LINUX_SOCK_CLOEXEC | LINUX_SOCK_NONBLOCK );
+
+		if ( linux_failed ( got ) )
+			return;
+
+		if ( server.clients.count ( ) >= WAYLAND_NULL_CLIENTS ) {
+
+			linux_call ( LINUX_CALL_CLOSE, got );
+
+			continue;
+
+		}
+
+		wayland_null_client made;
+
+		made.socket = static_cast < int32_t > ( got );
+		wayland_null_object ( made, WAYLAND_DISPLAY_OBJECT, wayland_kind::DISPLAY );
+		server.clients.push ( stock::move ( made ) );
+
+	}
+
+}
+
+bool os::wayland_null_read ( wayland_null_client& client ) {
+
+	uint8_t room [ WAYLAND_NULL_ROOM ];
+
+	for ( ;; ) {
+
+		int64_t got = wayland_receive ( client.socket, room, WAYLAND_NULL_ROOM, client.files );
+
+		if ( got == -LINUX_EAGAIN )
+			break;
+
+		if ( got <= 0 )
+			return false;
+
+		client.in.add ( room, static_cast < int32_t > ( got ) );
+
+	}
+
+	int32_t at = 0;
+
+	while ( client.in.count ( ) - at >= WAYLAND_HEADER ) {
+
+		uint32_t object = 0;
+		uint32_t word = 0;
+
+		stock::bytes_copy ( &object, client.in.data ( ) + at, 4 );
+		stock::bytes_copy ( &word, client.in.data ( ) + at + 4, 4 );
+
+		int32_t size = static_cast < int32_t > ( word >> 16 );
+
+		if ( size < WAYLAND_HEADER || ( size & 3 ) != 0 )
+			return false;
+
+		if ( client.in.count ( ) - at < size )
+			break;
+
+		stock::list < uint8_t > body;
+
+		body.add ( client.in.data ( ) + at + WAYLAND_HEADER, size - WAYLAND_HEADER );
+		at += size;
+		wayland_null_request ( client, object, word & 0xFFFFu, body.data ( ), body.count ( ) );
+
+	}
+
+	int32_t kept = client.in.count ( ) - at;
+
+	stock::bytes_move ( client.in.data ( ), client.in.data ( ) + at, kept );
+	client.in.cut ( kept );
+	wayland_null_flush ( client );
+
+	return true;
+
+}
+
+void os::wayland_null_object ( wayland_null_client& client, uint32_t id, wayland_kind kind ) {
+
+	if ( id == 0 || id >= WAYLAND_NULL_OBJECTS_MOST )
+		return;
+
+	while ( client.kinds.count ( ) <= static_cast < int32_t > ( id ) )
+		client.kinds.push ( 0 );
+
+	client.kinds [ static_cast < int32_t > ( id ) ] = static_cast < uint8_t > ( kind );
+
+}
+
+os::wayland_kind os::wayland_null_kind ( const wayland_null_client& client, uint32_t id ) {
+
+	return id < static_cast < uint32_t > ( client.kinds.count ( ) ) ? static_cast < wayland_kind > ( client.kinds [ static_cast < int32_t > ( id ) ] ) : wayland_kind::NONE;
+
+}
+
+int32_t os::wayland_null_begin ( wayland_null_client& client, uint32_t object, uint32_t opcode ) {
+
+	int32_t at = client.out.count ( );
+
+	wayland_put ( client.out, object );
+	wayland_put ( client.out, opcode );
+
+	return at;
+
+}
+
+void os::wayland_null_request ( wayland_null_client& client, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size ) {
+
+	wayland_kind kind = wayland_null_kind ( client, object );
+	int32_t at = 0;
+
+	if ( kind == wayland_kind::DISPLAY && opcode == 0 ) {
+
+		uint32_t callback = wayland_get ( body, size, at );
+		int32_t started = wayland_null_begin ( client, callback, 0 );
+
+		wayland_put ( client.out, client.serial++ );
+		wayland_end ( client.out, started );
+		started = wayland_null_begin ( client, WAYLAND_DISPLAY_OBJECT, 1 );
+		wayland_put ( client.out, callback );
+		wayland_end ( client.out, started );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
+
+		uint32_t registry = wayland_get ( body, size, at );
+		const char* names [ 5 ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output" };
+		const uint32_t versions [ 5 ] = { 4u, 1u, 2u, 5u, 2u };
+
+		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
+
+		for ( uint32_t i = 0; i < 5; i++ ) {
+
+			int32_t started = wayland_null_begin ( client, registry, 0 );
+
+			wayland_put ( client.out, i + 1 );
+			wayland_put_text ( client.out, names [ i ], stock::length ( names [ i ] ) );
+			wayland_put ( client.out, versions [ i ] );
+			wayland_end ( client.out, started );
+
+		}
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::REGISTRY && opcode == 0 ) {
+
+		uint32_t name = wayland_get ( body, size, at );
+
+		wayland_get_text ( body, size, at );
+		wayland_get ( body, size, at );
+		wayland_null_bind ( client, name, wayland_get ( body, size, at ) );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::COMPOSITOR && opcode == 0 ) {
+
+		wayland_null_surface made;
+
+		made.id = wayland_get ( body, size, at );
+		wayland_null_object ( client, made.id, wayland_kind::SURFACE );
+		client.surfaces.push ( stock::move ( made ) );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::SHM && opcode == 0 ) {
+
+		wayland_null_pool made;
+
+		made.id = wayland_get ( body, size, at );
+		made.size = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+
+		if ( client.files.empty ( ) )
+			return;
+
+		int32_t file = client.files [ 0 ];
+
+		client.files.remove ( 0 );
+		made.bytes = made.size > 0 ? static_cast < uint8_t* > ( linux_map ( nullptr, made.size, LINUX_PROT_READ, LINUX_MAP_SHARED, file, 0 ) ) : nullptr;
+		linux_call ( LINUX_CALL_CLOSE, file );
+		wayland_null_object ( client, made.id, wayland_kind::POOL );
+		client.pools.push ( stock::move ( made ) );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::POOL && opcode == 0 ) {
+
+		wayland_null_buffer made;
+
+		made.id = wayland_get ( body, size, at );
+		made.pool = object;
+		made.offset = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+		made.width = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+		made.height = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+		made.stride = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+		wayland_null_object ( client, made.id, wayland_kind::BUFFER );
+		client.buffers.push ( made );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::BUFFER && opcode == 0 ) {
+
+		for ( int32_t i = 0; i < client.buffers.count ( ); i++ )
+			if ( client.buffers [ i ].id == object )
+				client.buffers.remove_fast ( i-- );
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::SURFACE ) {
+
+		wayland_null_surface* surface = wayland_null_surface_of ( client, object, kind );
+
+		if ( !surface )
+			return;
+
+		if ( opcode == 1 ) {
+
+			surface->pending = wayland_get ( body, size, at );
+			surface->attached = true;
+
+		} else if ( opcode == 3 ) {
+
+			uint32_t callback = wayland_get ( body, size, at );
+			int32_t started = wayland_null_begin ( client, callback, 0 );
+
+			wayland_put ( client.out, client.serial++ );
+			wayland_end ( client.out, started );
+
+		} else if ( opcode == 6 ) {
+
+			wayland_null_commit ( client, *surface );
+
+		} else if ( opcode == 0 ) {
+
+			for ( int32_t i = 0; i < client.surfaces.count ( ); i++ )
+				if ( client.surfaces [ i ].id == object )
+					client.surfaces.remove ( i-- );
+
+		}
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::SEAT && opcode <= 1 ) {
+
+		uint32_t id = wayland_get ( body, size, at );
+
+		wayland_null_object ( client, id, opcode == 0 ? wayland_kind::POINTER : wayland_kind::KEYBOARD );
+
+		if ( opcode == 0 ) {
+
+			client.pointer = id;
+
+		} else {
+
+			client.keyboard = id;
+			wayland_null_keyboard ( client );
+
+		}
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::WM_BASE && opcode == 2 ) {
+
+		uint32_t role = wayland_get ( body, size, at );
+		wayland_null_surface* surface = wayland_null_surface_of ( client, wayland_get ( body, size, at ), wayland_kind::SURFACE );
+
+		wayland_null_object ( client, role, wayland_kind::XDG_SURFACE );
+
+		if ( surface ) {
+
+			surface->role = role;
+			surface->configured = false;
+
+		}
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::XDG_SURFACE ) {
+
+		wayland_null_surface* surface = wayland_null_surface_of ( client, object, kind );
+
+		if ( opcode == 1 ) {
+
+			uint32_t toplevel = wayland_get ( body, size, at );
+
+			wayland_null_object ( client, toplevel, wayland_kind::TOPLEVEL );
+
+			if ( surface )
+				surface->toplevel = toplevel;
+
+		} else if ( opcode == 4 && surface ) {
+
+			surface->acked = wayland_get ( body, size, at ) == surface->serial;
+
+		} else if ( opcode == 0 && surface ) {
+
+			surface->role = 0;
+
+		}
+
+		return;
+
+	}
+
+	if ( kind == wayland_kind::TOPLEVEL ) {
+
+		wayland_null_surface* surface = wayland_null_surface_of ( client, object, kind );
+
+		if ( !surface )
+			return;
+
+		if ( opcode == 0 ) {
+
+			surface->toplevel = 0;
+			surface->configured = false;
+
+		} else if ( opcode == 2 ) {
+
+			surface->title = wayland_get_text ( body, size, at );
+
+		} else if ( opcode == 5 || opcode == 6 ) {
+
+			surface->moves += opcode == 5 ? 1 : 0;
+			surface->resizes += opcode == 6 ? 1 : 0;
+
+		} else if ( opcode == 9 || opcode == 11 ) {
+
+			wayland_null_configure ( client, *surface, WAYLAND_NULL_WIDTH, WAYLAND_NULL_HEIGHT, opcode == 9 ? WAYLAND_STATE_MAXIMIZED : WAYLAND_STATE_FULLSCREEN );
+
+		} else if ( opcode == 10 || opcode == 12 ) {
+
+			wayland_null_configure ( client, *surface, 0, 0, 0 );
+
+		}
+
+	}
+
+}
+
+void os::wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_t id ) {
+
+	const wayland_kind kinds [ 5 ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT };
+
+	if ( name < 1 || name > 5 )
+		return;
+
+	wayland_kind kind = kinds [ name - 1 ];
+	int32_t started = 0;
+
+	wayland_null_object ( client, id, kind );
+
+	if ( kind == wayland_kind::SHM ) {
+
+		for ( uint32_t format = 0; format < 2; format++ ) {
+
+			started = wayland_null_begin ( client, id, 0 );
+			wayland_put ( client.out, format );
+			wayland_end ( client.out, started );
+
+		}
+
+	} else if ( kind == wayland_kind::SEAT ) {
+
+		started = wayland_null_begin ( client, id, 0 );
+		wayland_put ( client.out, WAYLAND_SEAT_POINTER | WAYLAND_SEAT_KEYBOARD );
+		wayland_end ( client.out, started );
+
+	} else if ( kind == wayland_kind::OUTPUT ) {
+
+		started = wayland_null_begin ( client, id, 1 );
+		wayland_put ( client.out, 3 );
+		wayland_put ( client.out, WAYLAND_NULL_WIDTH );
+		wayland_put ( client.out, WAYLAND_NULL_HEIGHT );
+		wayland_put ( client.out, 60000 );
+		wayland_end ( client.out, started );
+		started = wayland_null_begin ( client, id, 3 );
+		wayland_put ( client.out, 1 );
+		wayland_end ( client.out, started );
+		started = wayland_null_begin ( client, id, 2 );
+		wayland_end ( client.out, started );
+
+	}
+
+}
+
+void os::wayland_null_commit ( wayland_null_client& client, wayland_null_surface& surface ) {
+
+	if ( surface.toplevel != 0 && !surface.configured ) {
+
+		surface.configured = true;
+		wayland_null_configure ( client, surface, 0, 0, 0 );
+
+	}
+
+	if ( !surface.attached )
+		return;
+
+	surface.attached = false;
+
+	if ( surface.pending == 0 ) {
+
+		surface.pixels.clear ( );
+		surface.width = 0;
+		surface.height = 0;
+
+		return;
+
+	}
+
+	const wayland_null_buffer* buffer = nullptr;
+	const wayland_null_pool* pool = nullptr;
+
+	for ( const wayland_null_buffer& one : client.buffers )
+		if ( one.id == surface.pending )
+			buffer = &one;
+
+	for ( const wayland_null_pool& one : client.pools )
+		if ( buffer && one.id == buffer->pool )
+			pool = &one;
+
+	if ( !buffer || !pool || !pool->bytes || buffer->width <= 0 || buffer->height <= 0 || buffer->stride < buffer->width * 4 )
+		return;
+
+	if ( static_cast < int64_t > ( buffer->offset ) + static_cast < int64_t > ( buffer->stride ) * buffer->height > pool->size )
+		return;
+
+	surface.width = buffer->width;
+	surface.height = buffer->height;
+	surface.pixels.resize ( buffer->width * buffer->height );
+	surface.commits++;
+
+	for ( int32_t y = 0; y < buffer->height; y++ )
+		stock::bytes_copy ( surface.pixels.data ( ) + static_cast < int64_t > ( y ) * buffer->width, pool->bytes + buffer->offset + static_cast < int64_t > ( y ) * buffer->stride, static_cast < int64_t > ( buffer->width ) * 4 );
+
+	int32_t started = wayland_null_begin ( client, buffer->id, 0 );
+
+	wayland_end ( client.out, started );
+
+}
+
+void os::wayland_null_configure ( wayland_null_client& client, wayland_null_surface& surface, int32_t width, int32_t height, uint32_t states ) {
+
+	if ( surface.toplevel == 0 || surface.role == 0 )
+		return;
+
+	int32_t started = wayland_null_begin ( client, surface.toplevel, 0 );
+	int32_t count = 0;
+
+	for ( uint32_t bit = 0; bit < 31; bit++ )
+		count += ( states & ( 1u << bit ) ) != 0 ? 1 : 0;
+
+	wayland_put ( client.out, static_cast < uint32_t > ( width ) );
+	wayland_put ( client.out, static_cast < uint32_t > ( height ) );
+	wayland_put ( client.out, static_cast < uint32_t > ( count * 4 ) );
+
+	for ( uint32_t bit = 0; bit < 31; bit++ )
+		if ( ( states & ( 1u << bit ) ) != 0 )
+			wayland_put ( client.out, bit + 1 );
+
+	wayland_end ( client.out, started );
+	surface.serial = client.serial++;
+	surface.acked = false;
+	started = wayland_null_begin ( client, surface.role, 0 );
+	wayland_put ( client.out, surface.serial );
+	wayland_end ( client.out, started );
+
+}
+
+void os::wayland_null_keyboard ( wayland_null_client& client ) {
+
+	int32_t size = stock::length ( wayland_null_keymap ) + 1;
+	int32_t file = wayland_memory ( size );
+
+	if ( file < 0 )
+		return;
+
+	linux_call ( LINUX_CALL_PWRITE, file, wayland_null_keymap, size, 0 );
+
+	int32_t started = wayland_null_begin ( client, client.keyboard, 0 );
+
+	wayland_put ( client.out, WAYLAND_KEYMAP_XKB );
+	wayland_put ( client.out, static_cast < uint32_t > ( size ) );
+	wayland_end ( client.out, started );
+	client.out_files.push ( file );
+	started = wayland_null_begin ( client, client.keyboard, 5 );
+	wayland_put ( client.out, 25 );
+	wayland_put ( client.out, 600 );
+	wayland_end ( client.out, started );
+
+}
+
+void os::wayland_null_order_run ( wayland_null_server& server, const wayland_null_order& order ) {
+
+	wayland_null_client* client = wayland_null_owner ( server, order.surface );
+
+	if ( !client )
+		return;
+
+	wayland_null_surface* surface = wayland_null_surface_of ( *client, order.surface, wayland_kind::SURFACE );
+	int32_t started = 0;
+	uint32_t time = static_cast < uint32_t > ( clock_now ( ) / 1000000ll );
+
+	if ( !surface )
+		return;
+
+	if ( order.kind == WAYLAND_NULL_OFFER ) {
+
+		wayland_null_configure ( *client, *surface, order.first, order.second, order.third != 0 ? WAYLAND_STATE_MAXIMIZED : 0u );
+
+		return;
+
+	}
+
+	if ( order.kind == WAYLAND_NULL_CLOSE ) {
+
+		if ( surface->toplevel != 0 ) {
+
+			started = wayland_null_begin ( *client, surface->toplevel, 1 );
+			wayland_end ( client->out, started );
+
+		}
+
+		return;
+
+	}
+
+	if ( order.kind == WAYLAND_NULL_KEY && client->keyboard != 0 ) {
+
+		if ( client->keyboard_focus != order.surface ) {
+
+			client->keyboard_focus = order.surface;
+			started = wayland_null_begin ( *client, client->keyboard, 1 );
+			wayland_put ( client->out, client->serial++ );
+			wayland_put ( client->out, order.surface );
+			wayland_put ( client->out, 0 );
+			wayland_end ( client->out, started );
+
+		}
+
+		started = wayland_null_begin ( *client, client->keyboard, 3 );
+		wayland_put ( client->out, client->serial++ );
+		wayland_put ( client->out, time );
+		wayland_put ( client->out, static_cast < uint32_t > ( order.first ) );
+		wayland_put ( client->out, order.second != 0 ? 1u : 0u );
+		wayland_end ( client->out, started );
+
+		if ( static_cast < uint32_t > ( order.first ) == WAYLAND_NULL_SHIFT ) {
+
+			client->modifiers = order.second != 0 ? 1u : 0u;
+			started = wayland_null_begin ( *client, client->keyboard, 4 );
+			wayland_put ( client->out, client->serial++ );
+			wayland_put ( client->out, client->modifiers );
+			wayland_put ( client->out, 0 );
+			wayland_put ( client->out, 0 );
+			wayland_put ( client->out, 0 );
+			wayland_end ( client->out, started );
+
+		}
+
+		return;
+
+	}
+
+	if ( client->pointer == 0 )
+		return;
+
+	if ( order.kind == WAYLAND_NULL_POINT ) {
+
+		bool entering = client->pointer_focus != order.surface;
+
+		client->pointer_focus = order.surface;
+		started = wayland_null_begin ( *client, client->pointer, entering ? 0u : 2u );
+
+		if ( entering ) {
+
+			wayland_put ( client->out, client->serial++ );
+			wayland_put ( client->out, order.surface );
+
+		} else {
+
+			wayland_put ( client->out, time );
+
+		}
+
+		wayland_put ( client->out, static_cast < uint32_t > ( order.first * 256 ) );
+		wayland_put ( client->out, static_cast < uint32_t > ( order.second * 256 ) );
+		wayland_end ( client->out, started );
+
+	} else if ( order.kind == WAYLAND_NULL_BUTTON ) {
+
+		started = wayland_null_begin ( *client, client->pointer, 3 );
+		wayland_put ( client->out, client->serial++ );
+		wayland_put ( client->out, time );
+		wayland_put ( client->out, static_cast < uint32_t > ( order.first ) );
+		wayland_put ( client->out, order.second != 0 ? 1u : 0u );
+		wayland_end ( client->out, started );
+
+	} else if ( order.kind == WAYLAND_NULL_WHEEL ) {
+
+		started = wayland_null_begin ( *client, client->pointer, 4 );
+		wayland_put ( client->out, time );
+		wayland_put ( client->out, 0 );
+		wayland_put ( client->out, static_cast < uint32_t > ( order.first ) );
+		wayland_end ( client->out, started );
+
+	} else {
+
+		return;
+
+	}
+
+	started = wayland_null_begin ( *client, client->pointer, 5 );
+	wayland_end ( client->out, started );
+
+}
+
+void os::wayland_null_flush ( wayland_null_client& client ) {
+
+	int64_t done = 0;
+
+	while ( done < client.out.count ( ) && client.socket >= 0 ) {
+
+		int32_t count = done == 0 ? stock::min ( client.out_files.count ( ), WAYLAND_FILES_MOST ) : 0;
+		int64_t sent = wayland_send ( client.socket, client.out.data ( ) + done, client.out.count ( ) - done, client.out_files.data ( ), count );
+
+		if ( sent == -LINUX_EAGAIN ) {
+
+			linux_poll wait;
+			linux_time span = linux_span ( WAYLAND_NULL_TICK );
+
+			wait.file = client.socket;
+			wait.wanted = LINUX_POLL_OUT;
+			linux_call ( LINUX_CALL_PPOLL, &wait, 1, &span, nullptr, 8 );
+
+			continue;
+
+		}
+
+		if ( sent <= 0 )
+			break;
+
+		for ( int32_t i = 0; i < count; i++ )
+			linux_call ( LINUX_CALL_CLOSE, client.out_files [ i ] );
+
+		for ( int32_t i = 0; i < count; i++ )
+			client.out_files.remove ( 0 );
+
+		done += sent;
+
+	}
+
+	client.out.clear ( );
+
+}
+
+void os::wayland_null_drop ( wayland_null_client& client ) {
+
+	for ( wayland_null_pool& pool : client.pools )
+		if ( pool.bytes )
+			linux_call ( LINUX_CALL_MUNMAP, pool.bytes, pool.size );
+
+	for ( int32_t file : client.files )
+		linux_call ( LINUX_CALL_CLOSE, file );
+
+	for ( int32_t file : client.out_files )
+		linux_call ( LINUX_CALL_CLOSE, file );
+
+	if ( client.socket >= 0 )
+		linux_call ( LINUX_CALL_CLOSE, client.socket );
+
+	client.pools.clear ( );
+	client.files.clear ( );
+	client.out_files.clear ( );
+	client.socket = -1;
+
+}
+
+os::wayland_null_surface* os::wayland_null_surface_of ( wayland_null_client& client, uint32_t id, wayland_kind kind ) {
+
+	for ( wayland_null_surface& one : client.surfaces )
+		if ( ( kind == wayland_kind::SURFACE && one.id == id ) || ( kind == wayland_kind::XDG_SURFACE && one.role == id ) || ( kind == wayland_kind::TOPLEVEL && one.toplevel == id ) )
+			return &one;
+
+	return nullptr;
+
+}
+
+os::wayland_null_client* os::wayland_null_owner ( wayland_null_server& server, uint32_t surface ) {
+
+	for ( wayland_null_client& client : server.clients )
+		if ( wayland_null_surface_of ( client, surface, wayland_kind::SURFACE ) )
+			return &client;
+
+	return nullptr;
+
+}
+
+bool os::wayland_null_push ( const wayland_null_order& order ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	if ( !server )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	uint64_t one = 1;
+
+	server->orders.push ( order );
+	server->asked.add ( 1 );
+	linux_call ( LINUX_CALL_WRITE, server->wake, &one, sizeof ( one ) );
+
+	return true;
+
+}
+
+bool os::wayland_null_settle ( ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+
+	if ( !server )
+		return false;
+
+	int64_t until = clock_now ( ) + WAYLAND_NULL_WAIT;
+
+	while ( server->done.load ( ) < server->asked.load ( ) ) {
+
+		if ( clock_now ( ) > until )
+			return false;
+
+		clock_rest ( 1000000 );
+
+	}
+
+	return true;
+
+}
+
+#endif

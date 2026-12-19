@@ -1,0 +1,172 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/threading/atomic/atomic.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "os/linux/kernel/kernel.h"
+#include "os/linux/wayland/wayland.h"
+#include "os/threading/threads/threads.h"
+
+#if defined ( __linux__ )
+
+#define WAYLAND_NULL_SOCKET "wayland-null"
+#define WAYLAND_NULL_CLIENTS 4
+#define WAYLAND_NULL_TICK 5000000ll
+#define WAYLAND_NULL_ROOM 65536
+#define WAYLAND_NULL_OBJECTS_MOST 1048576u
+#define WAYLAND_NULL_WIDTH 1920
+#define WAYLAND_NULL_HEIGHT 1080
+#define WAYLAND_NULL_SHIFT 42u
+#define WAYLAND_NULL_WAIT 2000000000ll
+#define WAYLAND_NULL_OFFER 1
+#define WAYLAND_NULL_CLOSE 2
+#define WAYLAND_NULL_KEY 3
+#define WAYLAND_NULL_POINT 4
+#define WAYLAND_NULL_BUTTON 5
+#define WAYLAND_NULL_WHEEL 6
+
+namespace os {
+
+	struct wayland_null_pool {
+
+		uint32_t id = 0;
+		uint8_t* bytes = nullptr;
+		int64_t size = 0;
+
+	};
+
+	struct wayland_null_buffer {
+
+		uint32_t id = 0;
+		uint32_t pool = 0;
+		int32_t offset = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t stride = 0;
+
+	};
+
+	struct wayland_null_surface {
+
+		uint32_t id = 0;
+		uint32_t role = 0;
+		uint32_t toplevel = 0;
+		uint32_t pending = 0;
+		bool attached = false;
+		bool configured = false;
+		uint32_t serial = 0;
+		bool acked = false;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t commits = 0;
+		int32_t moves = 0;
+		int32_t resizes = 0;
+		stock::list < uint32_t > pixels;
+		stock::text title;
+
+	};
+
+	struct wayland_null_client {
+
+		int32_t socket = -1;
+		stock::list < uint8_t > in;
+		stock::list < int32_t > files;
+		stock::list < uint8_t > out;
+		stock::list < int32_t > out_files;
+		stock::list < uint8_t > kinds;
+		stock::list < wayland_null_pool > pools;
+		stock::list < wayland_null_buffer > buffers;
+		stock::list < wayland_null_surface > surfaces;
+		uint32_t pointer = 0;
+		uint32_t keyboard = 0;
+		uint32_t keyboard_focus = 0;
+		uint32_t pointer_focus = 0;
+		uint32_t serial = 1;
+		uint32_t modifiers = 0;
+
+	};
+
+	struct wayland_null_order {
+
+		int32_t kind = 0;
+		uint32_t surface = 0;
+		int32_t first = 0;
+		int32_t second = 0;
+		int32_t third = 0;
+
+	};
+
+	struct wayland_null_server {
+
+		int32_t listener = -1;
+		int32_t wake = -1;
+		bool bound = false;
+		stock::text path;
+		stock::text kept_display;
+		bool had_display = false;
+		thread worker;
+		stock::spin lock;
+		stock::list < wayland_null_client > clients;
+		stock::list < wayland_null_order > orders;
+		stock::atomic < int32_t > leaving;
+		stock::atomic < int64_t > asked;
+		stock::atomic < int64_t > done;
+
+	};
+
+	struct wayland_null_place {
+
+		wayland_null_server* server = nullptr;
+
+	};
+
+	extern wayland_null_place wayland_null_now;
+
+	extern const char* const wayland_null_keymap;
+
+	bool wayland_null_start ( const stock::text& folder );
+
+	void wayland_null_stop ( );
+
+	void wayland_null_release ( wayland_null_server* server );
+
+	void wayland_null_thread ( void* given );
+
+	void wayland_null_accept ( wayland_null_server& server );
+
+	bool wayland_null_read ( wayland_null_client& client );
+
+	void wayland_null_request ( wayland_null_client& client, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size );
+
+	void wayland_null_object ( wayland_null_client& client, uint32_t id, wayland_kind kind );
+
+	wayland_kind wayland_null_kind ( const wayland_null_client& client, uint32_t id );
+
+	int32_t wayland_null_begin ( wayland_null_client& client, uint32_t object, uint32_t opcode );
+
+	void wayland_null_bind ( wayland_null_client& client, uint32_t name, uint32_t id );
+
+	void wayland_null_commit ( wayland_null_client& client, wayland_null_surface& surface );
+
+	void wayland_null_configure ( wayland_null_client& client, wayland_null_surface& surface, int32_t width, int32_t height, uint32_t states );
+
+	void wayland_null_keyboard ( wayland_null_client& client );
+
+	void wayland_null_order_run ( wayland_null_server& server, const wayland_null_order& order );
+
+	void wayland_null_flush ( wayland_null_client& client );
+
+	void wayland_null_drop ( wayland_null_client& client );
+
+	wayland_null_surface* wayland_null_surface_of ( wayland_null_client& client, uint32_t id, wayland_kind kind );
+
+	wayland_null_client* wayland_null_owner ( wayland_null_server& server, uint32_t surface );
+
+	bool wayland_null_push ( const wayland_null_order& order );
+
+	bool wayland_null_settle ( );
+
+}
+
+#endif

@@ -940,6 +940,12 @@ bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int
 
 }
 
+bool os::window_present_readable ( ) {
+
+	return true;
+
+}
+
 bool os::window_present_trial ( const uint32_t* pixels, int32_t width, int32_t height, bool shared, stock::list < uint32_t >& back, present_route& used ) {
 
 	back.clear ( );
@@ -1190,7 +1196,7 @@ constinit os::linux_windows os::linux_windows_now;
 
 bool os::window_system_available ( ) {
 
-	return x11_available ( );
+	return wayland_available ( ) || x11_available ( );
 
 }
 
@@ -1198,6 +1204,28 @@ bool os::window_system_begin ( ) {
 
 	if ( windows_now.system )
 		return true;
+
+	if ( wayland_available ( ) ) {
+
+		wayland_link* wayland = stock::construct < wayland_link > ( stock::allocate ( sizeof ( wayland_link ), stock::memory_tag::WINDOW ) );
+		stock::text why;
+
+		if ( wayland_connect ( *wayland, why ) ) {
+
+			linux_windows_now.wayland = wayland;
+			linux_windows_now.dpi = 96;
+			windows_now.system = stock::construct < window_system > ( stock::allocate ( sizeof ( window_system ), stock::memory_tag::WINDOW ) );
+			windows_now.module = wayland;
+			events_begin ( );
+
+			return true;
+
+		}
+
+		stock::destruct ( wayland );
+		stock::release ( wayland );
+
+	}
 
 	if ( !x11_available ( ) )
 		return false;
@@ -1242,10 +1270,20 @@ void os::window_system_end ( ) {
 
 	}
 
+	if ( linux_windows_now.wayland ) {
+
+		wayland_flush ( *linux_windows_now.wayland );
+		wayland_disconnect ( *linux_windows_now.wayland );
+		stock::destruct ( linux_windows_now.wayland );
+		stock::release ( linux_windows_now.wayland );
+
+	}
+
 	events_end ( );
 	stock::destruct ( system );
 	stock::release ( system );
 	linux_windows_now.link = nullptr;
+	linux_windows_now.wayland = nullptr;
 	windows_now.system = nullptr;
 	windows_now.module = nullptr;
 
@@ -1260,6 +1298,19 @@ void* os::window_current_fiber ( ) {
 void os::window_pump ( ) {
 
 	window_system* system = windows_now.system;
+
+	if ( system && linux_windows_now.wayland ) {
+
+		events_settle ( );
+
+		for ( window* each : system->open )
+			window_input_frame ( each );
+
+		wayland_pump ( *linux_windows_now.wayland );
+
+		return;
+
+	}
 
 	if ( !system || !linux_windows_now.link )
 		return;
@@ -1310,6 +1361,22 @@ os::window* os::window_open ( const window_options& options ) {
 		return nullptr;
 
 	window_system* system = windows_now.system;
+
+	if ( linux_windows_now.wayland ) {
+
+		window* opened = wayland_window_open ( *linux_windows_now.wayland, options );
+
+		system->open.push ( opened );
+
+		if ( options.visible )
+			window_place ( opened, options.activate, options.behind );
+
+		opened->ready = true;
+
+		return opened;
+
+	}
+
 	x11_link& link = *linux_windows_now.link;
 	window* made = stock::construct < window > ( stock::allocate ( sizeof ( window ), stock::memory_tag::WINDOW ) );
 	int32_t width = stock::max ( options.width, 1 );
@@ -1385,7 +1452,11 @@ void os::window_close ( window* closing ) {
 		return;
 
 	system->open.remove ( at );
-	linux_frame_release ( closing );
+
+	if ( linux_windows_now.wayland )
+		wayland_window_close ( *linux_windows_now.wayland, closing );
+	else
+		linux_frame_release ( closing );
 
 	if ( linux_windows_now.link ) {
 
@@ -1412,6 +1483,14 @@ int32_t os::window_count ( ) {
 
 void os::window_place ( window* shown, bool activate, bool behind ) {
 
+	if ( shown && linux_windows_now.wayland ) {
+
+		wayland_window_show ( *linux_windows_now.wayland, shown );
+
+		return;
+
+	}
+
 	if ( !shown || !linux_windows_now.link )
 		return;
 
@@ -1432,6 +1511,14 @@ void os::window_show ( window* shown, bool activate ) {
 }
 
 void os::window_hide ( window* hidden ) {
+
+	if ( hidden && linux_windows_now.wayland ) {
+
+		wayland_window_hide ( *linux_windows_now.wayland, hidden );
+
+		return;
+
+	}
 
 	if ( !hidden || !linux_windows_now.link )
 		return;
@@ -1454,6 +1541,14 @@ void os::window_outer_size ( const window* of, int32_t width, int32_t height, ui
 
 void os::window_move ( window* moved, int32_t x, int32_t y ) {
 
+	if ( moved && linux_windows_now.wayland ) {
+
+		window_note_move ( moved, x, y );
+
+		return;
+
+	}
+
 	if ( !moved || !linux_windows_now.link )
 		return;
 
@@ -1472,6 +1567,14 @@ void os::window_move ( window* moved, int32_t x, int32_t y ) {
 
 void os::window_resize ( window* resized, int32_t width, int32_t height ) {
 
+	if ( resized && linux_windows_now.wayland ) {
+
+		window_note_size ( resized, resized->maximized ? WINDOW_SIZE_MAXIMIZED : WINDOW_SIZE_RESTORED, stock::max ( width, 1 ), stock::max ( height, 1 ) );
+
+		return;
+
+	}
+
 	if ( !resized || !linux_windows_now.link )
 		return;
 
@@ -1489,6 +1592,15 @@ void os::window_resize ( window* resized, int32_t width, int32_t height ) {
 }
 
 void os::window_minimize ( window* minimized ) {
+
+	if ( minimized && linux_windows_now.wayland ) {
+
+		wayland_window_state ( *linux_windows_now.wayland, minimized, 13 );
+		window_note_size ( minimized, WINDOW_SIZE_MINIMIZED, minimized->width, minimized->height );
+
+		return;
+
+	}
 
 	if ( !minimized || !linux_windows_now.link )
 		return;
@@ -1515,6 +1627,14 @@ void os::window_minimize ( window* minimized ) {
 
 void os::window_maximize ( window* maximized ) {
 
+	if ( maximized && linux_windows_now.wayland ) {
+
+		wayland_window_state ( *linux_windows_now.wayland, maximized, 9 );
+
+		return;
+
+	}
+
 	if ( !maximized || !linux_windows_now.link )
 		return;
 
@@ -1525,6 +1645,17 @@ void os::window_maximize ( window* maximized ) {
 }
 
 void os::window_restore ( window* restored ) {
+
+	if ( restored && linux_windows_now.wayland ) {
+
+		if ( restored->maximized )
+			wayland_window_state ( *linux_windows_now.wayland, restored, 10 );
+		else
+			window_note_size ( restored, WINDOW_SIZE_RESTORED, restored->width, restored->height );
+
+		return;
+
+	}
 
 	if ( !restored || !linux_windows_now.link )
 		return;
@@ -1548,6 +1679,14 @@ void os::window_restore ( window* restored ) {
 
 void os::window_set_title ( window* titled, const char* title ) {
 
+	if ( titled && linux_windows_now.wayland ) {
+
+		wayland_window_title ( *linux_windows_now.wayland, titled, title );
+
+		return;
+
+	}
+
 	if ( !titled || !linux_windows_now.link )
 		return;
 
@@ -1564,6 +1703,9 @@ stock::text os::window_title ( const window* titled ) {
 
 	stock::list < uint8_t > value;
 
+	if ( titled && titled->presenter && linux_windows_now.wayland )
+		return static_cast < const wayland_view* > ( titled->presenter )->title;
+
 	if ( !titled || !linux_windows_now.link )
 		return stock::text ( );
 
@@ -1576,7 +1718,7 @@ stock::text os::window_title ( const window* titled ) {
 
 bool os::window_fullscreen ( window* filled, uint64_t monitor_id ) {
 
-	if ( !filled || !linux_windows_now.link )
+	if ( !filled || ( !linux_windows_now.link && !linux_windows_now.wayland ) )
 		return false;
 
 	monitor target;
@@ -1588,6 +1730,27 @@ bool os::window_fullscreen ( window* filled, uint64_t monitor_id ) {
 
 	if ( target.width <= 0 || target.height <= 0 )
 		return false;
+
+	if ( linux_windows_now.wayland ) {
+
+		if ( !filled->fullscreen ) {
+
+			filled->saved_maximized = filled->maximized;
+			filled->saved_x = filled->x;
+			filled->saved_y = filled->y;
+			filled->saved_width = filled->width;
+			filled->saved_height = filled->height;
+
+		}
+
+		filled->fullscreen = true;
+		wayland_window_state ( *linux_windows_now.wayland, filled, 11 );
+		window_note_move ( filled, target.x, target.y );
+		window_note_size ( filled, WINDOW_SIZE_RESTORED, target.width, target.height );
+
+		return true;
+
+	}
 
 	x11_link& link = *linux_windows_now.link;
 
@@ -1616,6 +1779,17 @@ bool os::window_fullscreen ( window* filled, uint64_t monitor_id ) {
 }
 
 void os::window_leave_fullscreen ( window* filled ) {
+
+	if ( filled && filled->fullscreen && linux_windows_now.wayland ) {
+
+		filled->fullscreen = false;
+		wayland_window_state ( *linux_windows_now.wayland, filled, 12 );
+		window_note_move ( filled, filled->saved_x, filled->saved_y );
+		window_note_size ( filled, WINDOW_SIZE_RESTORED, filled->saved_width, filled->saved_height );
+
+		return;
+
+	}
 
 	if ( !filled || !filled->fullscreen || !linux_windows_now.link )
 		return;
@@ -1700,8 +1874,14 @@ os::window* os::window_from_handle ( void* handle ) {
 
 void os::window_caption ( window* on, int32_t height, const int32_t* holes, int32_t count ) {
 
-	if ( on )
-		on->caption = height;
+	if ( !on )
+		return;
+
+	on->caption = stock::max ( height, 0 );
+	on->caption_holes.clear ( );
+
+	for ( int32_t i = 0; holes && i < count * 4; i++ )
+		on->caption_holes.push ( holes [ i ] );
 
 }
 
@@ -1760,6 +1940,16 @@ void os::window_system_menu ( window* on, int32_t screen_x, int32_t screen_y ) {
 
 bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height ) {
 
+	if ( on && linux_windows_now.wayland ) {
+
+		bool shown = wayland_window_present ( *linux_windows_now.wayland, on, pixels, width, height );
+
+		on->route = shown ? present_route::SHARED : present_route::NONE;
+
+		return shown;
+
+	}
+
 	if ( !on || !linux_windows_now.link || !pixels || width <= 0 || height <= 0 )
 		return false;
 
@@ -1790,17 +1980,23 @@ bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int
 
 }
 
+bool os::window_present_readable ( ) {
+
+	return x11_available ( );
+
+}
+
 bool os::window_present_trial ( const uint32_t* pixels, int32_t width, int32_t height, bool shared, stock::list < uint32_t >& back, present_route& used ) {
 
-	bool began = windows_now.system == nullptr;
+	x11_link link;
+	stock::text why;
 
 	back.clear ( );
 	used = present_route::NONE;
 
-	if ( !pixels || width <= 0 || height <= 0 || width > 32767 || height > 32767 || !window_system_begin ( ) )
+	if ( !pixels || width <= 0 || height <= 0 || width > 32767 || height > 32767 || !x11_available ( ) || !x11_connect ( link, why ) )
 		return false;
 
-	x11_link& link = *linux_windows_now.link;
 	linux_frame frame;
 
 	frame.target = x11_new_id ( link );
@@ -1821,9 +2017,7 @@ bool os::window_present_trial ( const uint32_t* pixels, int32_t width, int32_t h
 	x11_begin ( link, X11_FREE_PIXMAP, 0, 2 );
 	x11_put32 ( link.out, frame.target );
 	x11_flush ( link );
-
-	if ( began && windows_now.system && windows_now.system->open.empty ( ) )
-		window_system_end ( );
+	x11_disconnect ( link );
 
 	return fine;
 

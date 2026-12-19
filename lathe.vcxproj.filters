@@ -880,6 +880,9 @@
     <Filter Include="src\os\window\window_input">
       <UniqueIdentifier>{674E72B4-018D-71F1-6C45-B629BC699F8B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\window_null">
+      <UniqueIdentifier>{299C47B8-9D5B-B806-FE8A-4FC806953C15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\windows">
       <UniqueIdentifier>{E18C31F3-0A72-DDDB-867B-B847E47BBB71}</UniqueIdentifier>
     </Filter>
@@ -2637,6 +2640,9 @@
     <ClCompile Include="src\os\window\window_input\window_input.cpp">
       <Filter>src\os\window\window_input</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\window_null\window_null.cpp">
+      <Filter>src\os\window\window_null</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\windows\files\files.cpp">
       <Filter>src\os\windows\files</Filter>
     </ClCompile>
@@ -4252,6 +4258,9 @@
     </ClInclude>
     <ClInclude Include="src\os\window\window_input\window_input.h">
       <Filter>src\os\window\window_input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\window\window_null\window_null.h">
+      <Filter>src\os\window\window_null</Filter>
     </ClInclude>
     <ClInclude Include="src\os\windows\desktop\desktop.h">
       <Filter>src\os\windows\desktop</Filter>

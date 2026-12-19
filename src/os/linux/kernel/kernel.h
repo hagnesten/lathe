@@ -38,6 +38,7 @@
 #define LINUX_CALL_SENDMSG 46
 #define LINUX_CALL_RECVMSG 47
 #define LINUX_CALL_BIND 49
+#define LINUX_CALL_LISTEN 50
 #define LINUX_CALL_CLONE 56
 #define LINUX_CALL_VFORK 58
 #define LINUX_CALL_EXECVE 59
@@ -85,6 +86,8 @@
 #define LINUX_CALL_READLINKAT 267
 #define LINUX_CALL_FACCESSAT 269
 #define LINUX_CALL_PPOLL 271
+#define LINUX_CALL_ACCEPT4 288
+#define LINUX_CALL_EVENTFD2 290
 #define LINUX_CALL_DUP3 292
 #define LINUX_CALL_PIPE2 293
 #define LINUX_CALL_INOTIFY_INIT1 294
@@ -92,6 +95,7 @@
 #define LINUX_CALL_GETCPU 309
 #define LINUX_CALL_RENAMEAT2 316
 #define LINUX_CALL_GETRANDOM 318
+#define LINUX_CALL_MEMFD_CREATE 319
 #define LINUX_CALL_COPY_FILE_RANGE 326
 #define LINUX_CALL_PIDFD_OPEN 434
 
@@ -237,6 +241,18 @@
 #define LINUX_SOCK_NONBLOCK 0x800
 #define LINUX_SOCK_CLOEXEC 0x80000
 #define LINUX_LOCAL_PATH_ROOM 108
+#define LINUX_SOL_SOCKET 1
+#define LINUX_SCM_RIGHTS 1
+#define LINUX_MSG_DONTWAIT 0x40
+#define LINUX_MSG_NOSIGNAL 0x4000
+#define LINUX_MSG_CMSG_CLOEXEC 0x40000000
+#define LINUX_MFD_CLOEXEC 1u
+#define LINUX_EVENT_CLOEXEC 0x80000
+#define LINUX_EVENT_NONBLOCK 0x800
+#define LINUX_POLL_IN 0x001
+#define LINUX_POLL_OUT 0x004
+#define LINUX_POLL_ERROR 0x008
+#define LINUX_POLL_HANG_UP 0x010
 
 #define LINUX_OPENER "/usr/bin/xdg-open"
 #define LINUX_PRELOADED "LATHE_PRELOADED"
@@ -333,6 +349,27 @@ namespace os {
 		int32_t file = -1;
 		int16_t wanted = 0;
 		int16_t happened = 0;
+
+	};
+
+	struct linux_io_piece {
+
+		void* base = nullptr;
+		uint64_t size = 0;
+
+	};
+
+	struct linux_message {
+
+		void* name = nullptr;
+		uint32_t name_size = 0;
+		uint32_t padding = 0;
+		linux_io_piece* pieces = nullptr;
+		uint64_t piece_count = 0;
+		void* control = nullptr;
+		uint64_t control_size = 0;
+		int32_t flags = 0;
+		int32_t padding_more = 0;
 
 	};
 

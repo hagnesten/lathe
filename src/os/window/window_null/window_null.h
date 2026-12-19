@@ -1,0 +1,40 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "os/window/window/window.h"
+#include "os/window/keys/keys.h"
+#include "os/window/window_events/window_events.h"
+
+#define WINDOW_NULL_WHEEL_STEP 2560
+
+namespace os {
+
+	bool window_null_start ( const stock::text& folder );
+
+	void window_null_stop ( );
+
+	bool window_null_settle ( );
+
+	bool window_null_offer ( const window* on, int32_t width, int32_t height, bool maximized );
+
+	bool window_null_ask_close ( const window* on );
+
+	bool window_null_key ( const window* on, key which, bool down );
+
+	bool window_null_point ( const window* on, int32_t x, int32_t y );
+
+	bool window_null_button ( const window* on, mouse_button which, bool down );
+
+	bool window_null_wheel ( const window* on, int32_t steps );
+
+	bool window_null_picture ( const window* on, stock::list < uint32_t >& pixels, int32_t& width, int32_t& height );
+
+	stock::text window_null_title ( const window* on );
+
+	bool window_null_grabs ( const window* on, int32_t& moves, int32_t& resizes );
+
+	uint32_t window_null_surface ( const window* on );
+
+}

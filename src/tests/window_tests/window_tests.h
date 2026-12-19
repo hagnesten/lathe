@@ -2,6 +2,9 @@
 
 #include "tests/suite/suite.h"
 #include "os/window/window/window.h"
+#include "os/window/window_events/window_events.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
 
 namespace tests {
 
@@ -30,6 +33,22 @@ namespace tests {
 	void presented_pictures_arrive_whole_by_every_route ( check& report );
 
 	void a_window_takes_frames_of_changing_size ( check& report );
+
+	bool window_null_able ( check& report, stock::text& folder );
+
+	void window_null_done ( check& report, const stock::text& folder );
+
+	os::window* window_null_open ( const char* title, bool own_frame );
+
+	void window_null_events ( stock::list < os::event >& out, stock::list < stock::text >& texts );
+
+	void wayland_window_shows_frames_and_follows_the_compositor ( check& report );
+
+	void wayland_keyboard_types_through_the_compositor_keymap ( check& report );
+
+	void wayland_pointer_moves_presses_and_scrolls ( check& report );
+
+	void window_tests_hold_on_wayland_too ( check& report );
 
 	void window_tests ( suite& into );
 

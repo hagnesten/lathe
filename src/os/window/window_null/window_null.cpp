@@ -1,0 +1,274 @@
+#include "os/window/window_null/window_null.h"
+#include "os/linux/window/window.h"
+#include "os/linux/wayland_null/wayland_null.h"
+
+#if defined ( _WIN32 )
+
+bool os::window_null_start ( const stock::text& folder ) {
+
+	return false;
+
+}
+
+void os::window_null_stop ( ) {
+
+}
+
+bool os::window_null_settle ( ) {
+
+	return false;
+
+}
+
+bool os::window_null_offer ( const window* on, int32_t width, int32_t height, bool maximized ) {
+
+	return false;
+
+}
+
+bool os::window_null_ask_close ( const window* on ) {
+
+	return false;
+
+}
+
+bool os::window_null_key ( const window* on, key which, bool down ) {
+
+	return false;
+
+}
+
+bool os::window_null_point ( const window* on, int32_t x, int32_t y ) {
+
+	return false;
+
+}
+
+bool os::window_null_button ( const window* on, mouse_button which, bool down ) {
+
+	return false;
+
+}
+
+bool os::window_null_wheel ( const window* on, int32_t steps ) {
+
+	return false;
+
+}
+
+bool os::window_null_picture ( const window* on, stock::list < uint32_t >& pixels, int32_t& width, int32_t& height ) {
+
+	pixels.clear ( );
+	width = 0;
+	height = 0;
+
+	return false;
+
+}
+
+stock::text os::window_null_title ( const window* on ) {
+
+	return stock::text ( );
+
+}
+
+bool os::window_null_grabs ( const window* on, int32_t& moves, int32_t& resizes ) {
+
+	moves = 0;
+	resizes = 0;
+
+	return false;
+
+}
+
+uint32_t os::window_null_surface ( const window* on ) {
+
+	return 0;
+
+}
+
+#elif defined ( __linux__ )
+
+bool os::window_null_start ( const stock::text& folder ) {
+
+	if ( window_count ( ) > 0 )
+		return false;
+
+	if ( windows_now.system )
+		window_system_end ( );
+
+	return wayland_null_start ( folder );
+
+}
+
+void os::window_null_stop ( ) {
+
+	if ( windows_now.system && window_count ( ) == 0 )
+		window_system_end ( );
+
+	wayland_null_stop ( );
+
+}
+
+bool os::window_null_settle ( ) {
+
+	if ( !wayland_null_settle ( ) )
+		return false;
+
+	return !linux_windows_now.wayland || wayland_roundtrip ( *linux_windows_now.wayland );
+
+}
+
+uint32_t os::window_null_surface ( const window* on ) {
+
+	return on && linux_windows_now.wayland && wayland_null_now.server ? static_cast < uint32_t > ( reinterpret_cast < uintptr_t > ( on->handle ) ) : 0u;
+
+}
+
+bool os::window_null_offer ( const window* on, int32_t width, int32_t height, bool maximized ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_OFFER;
+	order.surface = window_null_surface ( on );
+	order.first = width;
+	order.second = height;
+	order.third = maximized ? 1 : 0;
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_ask_close ( const window* on ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_CLOSE;
+	order.surface = window_null_surface ( on );
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_key ( const window* on, key which, bool down ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_KEY;
+	order.surface = window_null_surface ( on );
+	order.first = static_cast < int32_t > ( key_to_evdev ( which ) );
+	order.second = down ? 1 : 0;
+
+	return order.surface != 0 && order.first != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_point ( const window* on, int32_t x, int32_t y ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_POINT;
+	order.surface = window_null_surface ( on );
+	order.first = x;
+	order.second = y;
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_button ( const window* on, mouse_button which, bool down ) {
+
+	const uint32_t codes [ 5 ] = { WAYLAND_BUTTON_LEFT, WAYLAND_BUTTON_RIGHT, WAYLAND_BUTTON_MIDDLE, WAYLAND_BUTTON_SIDE, WAYLAND_BUTTON_EXTRA };
+	int32_t index = static_cast < int32_t > ( which );
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_BUTTON;
+	order.surface = window_null_surface ( on );
+	order.first = index >= 0 && index < 5 ? static_cast < int32_t > ( codes [ index ] ) : 0;
+	order.second = down ? 1 : 0;
+
+	return order.surface != 0 && order.first != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_wheel ( const window* on, int32_t steps ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_WHEEL;
+	order.surface = window_null_surface ( on );
+	order.first = -steps * WINDOW_NULL_WHEEL_STEP;
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_picture ( const window* on, stock::list < uint32_t >& pixels, int32_t& width, int32_t& height ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	pixels.clear ( );
+	width = 0;
+	height = 0;
+
+	if ( !server || id == 0 )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	wayland_null_client* client = wayland_null_owner ( *server, id );
+	wayland_null_surface* surface = client ? wayland_null_surface_of ( *client, id, wayland_kind::SURFACE ) : nullptr;
+
+	if ( !surface || surface->commits == 0 )
+		return false;
+
+	pixels = surface->pixels;
+	width = surface->width;
+	height = surface->height;
+
+	return true;
+
+}
+
+stock::text os::window_null_title ( const window* on ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	if ( !server || id == 0 )
+		return stock::text ( );
+
+	stock::spin_hold hold ( server->lock );
+	wayland_null_client* client = wayland_null_owner ( *server, id );
+	wayland_null_surface* surface = client ? wayland_null_surface_of ( *client, id, wayland_kind::SURFACE ) : nullptr;
+
+	return surface ? surface->title : stock::text ( );
+
+}
+
+bool os::window_null_grabs ( const window* on, int32_t& moves, int32_t& resizes ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	moves = 0;
+	resizes = 0;
+
+	if ( !server || id == 0 )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	wayland_null_client* client = wayland_null_owner ( *server, id );
+	wayland_null_surface* surface = client ? wayland_null_surface_of ( *client, id, wayland_kind::SURFACE ) : nullptr;
+
+	if ( !surface )
+		return false;
+
+	moves = surface->moves;
+	resizes = surface->resizes;
+
+	return true;
+
+}
+
+#endif

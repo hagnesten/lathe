@@ -243,6 +243,8 @@ SOURCES = \
 	src/os/linux/pulse/pulse.cpp \
 	src/os/linux/pulse_null/pulse_null.cpp \
 	src/os/linux/sound/sound.cpp \
+	src/os/linux/wayland/wayland.cpp \
+	src/os/linux/wayland_null/wayland_null.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/memory/pages/pages.cpp \
 	src/os/memory/runnable/runnable.cpp \
@@ -276,6 +278,7 @@ SOURCES = \
 	src/os/window/window_events/window_events.cpp \
 	src/os/window/window_feed/window_feed.cpp \
 	src/os/window/window_input/window_input.cpp \
+	src/os/window/window_null/window_null.cpp \
 	src/physics/collision/casting/casting.cpp \
 	src/physics/collision/manifolds/manifolds.cpp \
 	src/physics/collision/tree/tree.cpp \
@@ -793,6 +796,8 @@ HEADERS = \
 	src/os/linux/sound/sound.h \
 	src/os/linux/spawn/spawn.h \
 	src/os/linux/threads/threads.h \
+	src/os/linux/wayland/wayland.h \
+	src/os/linux/wayland_null/wayland_null.h \
 	src/os/linux/window/window.h \
 	src/os/linux/x11/x11.h \
 	src/os/memory/pages/pages.h \
@@ -827,6 +832,7 @@ HEADERS = \
 	src/os/window/window_events/window_events.h \
 	src/os/window/window_feed/window_feed.h \
 	src/os/window/window_input/window_input.h \
+	src/os/window/window_null/window_null.h \
 	src/physics/collision/casting/casting.h \
 	src/physics/collision/manifolds/manifolds.h \
 	src/physics/collision/tree/tree.h \

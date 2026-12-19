@@ -4,6 +4,7 @@
 #include "stock/threading/atomic/atomic.h"
 #include "os/linux/kernel/kernel.h"
 #include "os/linux/x11/x11.h"
+#include "os/linux/wayland/wayland.h"
 #include "os/window/window/window.h"
 
 #if defined ( __linux__ )
@@ -38,6 +39,7 @@ namespace os {
 	struct linux_windows {
 
 		x11_link* link = nullptr;
+		wayland_link* wayland = nullptr;
 		uint32_t dpi = 96;
 
 	};

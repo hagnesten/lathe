@@ -10,8 +10,6 @@
 
 #if defined ( __linux__ )
 
-#define LINUX_CALL_LISTEN 50
-#define LINUX_CALL_ACCEPT4 288
 #define PULSE_NULL_SOCKET "pulse-null"
 #define PULSE_NULL_SINK "lathe.null"
 #define PULSE_NULL_SOURCE "lathe.null.monitor"

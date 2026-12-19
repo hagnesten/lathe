@@ -252,7 +252,13 @@ bool os::cursor_read ( const cursor* read, int32_t& width, int32_t& height, int3
 
 void* os::cursor_system ( cursor_shape shape ) {
 
-	if ( shape == cursor_shape::HIDDEN || shape == cursor_shape::CUSTOM || shape < cursor_shape::ARROW || shape >= cursor_shape::COUNT || !window_system_begin ( ) || !linux_windows_now.link )
+	if ( shape == cursor_shape::HIDDEN || shape == cursor_shape::CUSTOM || shape < cursor_shape::ARROW || shape >= cursor_shape::COUNT || !window_system_begin ( ) )
+		return nullptr;
+
+	if ( linux_windows_now.wayland )
+		return reinterpret_cast < void* > ( static_cast < uintptr_t > ( wayland_shapes [ static_cast < int32_t > ( shape ) ] ) );
+
+	if ( !linux_windows_now.link )
 		return nullptr;
 
 	return reinterpret_cast < void* > ( static_cast < uintptr_t > ( x11_cursor ( *linux_windows_now.link, static_cast < int32_t > ( shape ) ) ) );
@@ -283,6 +289,14 @@ void os::window_set_custom_cursor ( window* on, cursor* chosen ) {
 }
 
 void os::window_apply_cursor ( window* on ) {
+
+	if ( on && linux_windows_now.wayland ) {
+
+		wayland_apply_cursor ( *linux_windows_now.wayland, on );
+
+		return;
+
+	}
 
 	if ( !on || !linux_windows_now.link )
 		return;

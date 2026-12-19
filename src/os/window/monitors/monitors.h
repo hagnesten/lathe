@@ -3,6 +3,9 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 
+#define MONITORS_GUESS_WIDTH 1920
+#define MONITORS_GUESS_HEIGHT 1080
+
 namespace os {
 
 	struct monitor {

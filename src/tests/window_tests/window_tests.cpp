@@ -2,7 +2,12 @@
 #include "os/window/window_feed/window_feed.h"
 #include "os/window/monitors/monitors.h"
 #include "os/process/machine/machine.h"
+#include "os/window/window_null/window_null.h"
+#include "os/window/window_input/window_input.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "stock/containers/list/list.h"
+#include "stock/strings/writer/writer.h"
 
 bool tests::window_able ( check& report ) {
 
@@ -396,6 +401,14 @@ void tests::presented_pictures_arrive_whole_by_every_route ( check& report ) {
 	if ( !window_able ( report ) )
 		return;
 
+	if ( !os::window_present_readable ( ) ) {
+
+		report.skip ( "this window system cannot read a picture back" );
+
+		return;
+
+	}
+
 	const int32_t sizes [ 4 ] = { 97, 61, 700, 500 };
 
 	for ( int32_t s = 0; s < 2; s++ ) {
@@ -469,6 +482,280 @@ void tests::a_window_takes_frames_of_changing_size ( check& report ) {
 
 }
 
+bool tests::window_null_able ( check& report, stock::text& folder ) {
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-wayland-test", folder ) == os::file_error::NONE, "a scratch folder is made in the temp folder" ) )
+		return false;
+
+	if ( os::window_count ( ) == 0 && os::window_null_start ( folder ) )
+		return true;
+
+	os::folder_remove_tree ( folder );
+	report.skip ( "Lathe's null compositor speaks the Wayland protocol, which only the Linux window layer uses" );
+
+	return false;
+
+}
+
+void tests::window_null_done ( check& report, const stock::text& folder ) {
+
+	os::window_null_stop ( );
+	report.same ( os::window_count ( ), 0, "no window is left open" );
+	report.expect ( os::folder_remove_tree ( folder ) == os::file_error::NONE && !os::file_exists ( folder ), "the scratch folder is removed" );
+
+}
+
+os::window* tests::window_null_open ( const char* title, bool own_frame ) {
+
+	os::window_options options = window_quiet ( 320, 200 );
+
+	options.title = title;
+	options.visible = true;
+	options.own_frame = own_frame;
+
+	return os::window_open ( options );
+
+}
+
+void tests::window_null_events ( stock::list < os::event >& out, stock::list < stock::text >& texts ) {
+
+	os::event got;
+
+	out.clear ( );
+	texts.clear ( );
+	os::window_null_settle ( );
+	os::window_pump ( );
+
+	while ( os::event_next ( got ) ) {
+
+		out.push ( got );
+		texts.push ( stock::text ( got.kind == os::event_kind::TEXT && os::event_text ( got ) ? os::event_text ( got ) : "" ) );
+
+	}
+
+}
+
+void tests::wayland_window_shows_frames_and_follows_the_compositor ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	os::window* opened = window_null_open ( "Lathe test", false );
+
+	if ( report.expect ( opened != nullptr, "a window opens on the null compositor" ) ) {
+
+		stock::list < uint32_t > picture;
+		stock::list < uint32_t > back;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t shown = 0;
+		int32_t wrong = 0;
+
+		os::window_null_settle ( );
+		report.same ( os::window_null_title ( opened ), "Lathe test", "the title reaches the compositor" );
+		report.expect ( os::monitor_primary ( ).width == 1920 && os::monitor_primary ( ).height == 1080 && os::monitor_primary ( ).refresh > 59.0f, "the compositor's output is the monitor" );
+
+		for ( int32_t y = 0; y < 200; y++ )
+			for ( int32_t x = 0; x < 320; x++ )
+				picture.push ( static_cast < uint32_t > ( ( x & 0xFF ) | ( ( y & 0xFF ) << 8 ) | ( ( ( x + y ) & 0xFF ) << 16 ) ) );
+
+		for ( int32_t round = 0; round < 4; round++ ) {
+
+			picture [ 0 ] = static_cast < uint32_t > ( round + 1 );
+			shown += os::window_present ( opened, picture.data ( ), 320, 200 ) ? 1 : 0;
+			os::window_null_settle ( );
+
+		}
+
+		report.same ( shown, 4, "four frames in a row are taken" );
+		report.expect ( os::window_null_picture ( opened, back, width, height ) && width == 320 && height == 200, "the last frame is on the compositor's surface" );
+
+		for ( int32_t i = 0; i < back.count ( ) && i < picture.count ( ); i++ )
+			wrong += ( back [ i ] & 0xFFFFFFu ) != ( picture [ i ] & 0xFFFFFFu ) ? 1 : 0;
+
+		report.same ( wrong, 0, "every pixel of it arrived" );
+		report.expect ( opened->route == os::present_route::SHARED, "frames go through shared memory" );
+		os::window_null_offer ( opened, 640, 360, false );
+		os::window_null_settle ( );
+		report.same ( window_drain ( os::event_kind::RESIZED, opened ), 1, "a size the compositor offers is a resize" );
+		report.expect ( opened->width == 640 && opened->height == 360, "and the window takes it" );
+		picture.fill ( 640 * 360, 0x00203040u );
+		report.expect ( os::window_present ( opened, picture.data ( ), 640, 360 ), "a frame of the new size is taken" );
+		os::window_null_settle ( );
+		report.expect ( os::window_null_picture ( opened, back, width, height ) && width == 640 && height == 360 && ( back [ 1000 ] & 0xFFFFFFu ) == 0x203040u, "and shown at that size" );
+		os::window_null_offer ( opened, 1920, 1080, true );
+		os::window_null_settle ( );
+		report.same ( window_drain ( os::event_kind::MAXIMIZED, opened ), 1, "a maximized offer is reported as such" );
+		report.expect ( opened->maximized && opened->width == 1920, "and the window knows it" );
+		os::window_set_title ( opened, "renamed" );
+		os::window_null_settle ( );
+		report.same ( os::window_null_title ( opened ), "renamed", "a new title reaches the compositor" );
+		report.same ( os::window_title ( opened ), "renamed", "and reads back" );
+		os::window_null_ask_close ( opened );
+		os::window_null_settle ( );
+		report.same ( window_drain ( os::event_kind::CLOSE_REQUESTED, opened ), 1, "the compositor's close button asks to close" );
+		report.expect ( os::window_count ( ) == 1, "but does not close the window by itself" );
+		os::window_hide ( opened );
+		os::window_null_settle ( );
+		report.expect ( !os::window_null_picture ( opened, back, width, height ) || width == 0, "hiding the window takes its picture away" );
+		report.expect ( os::window_present ( opened, picture.data ( ), 640, 360 ), "a hidden window still takes frames" );
+		os::window_close ( opened );
+
+	}
+
+	window_null_done ( report, folder );
+
+}
+
+void tests::wayland_keyboard_types_through_the_compositor_keymap ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	os::window* opened = window_null_open ( "Lathe keys", false );
+
+	if ( report.expect ( opened != nullptr, "a window opens on the null compositor" ) ) {
+
+		stock::list < os::event > got;
+		stock::list < stock::text > texts;
+		int32_t focus = 0;
+		int32_t downs = 0;
+		stock::text typed;
+
+		os::window_null_key ( opened, os::key::A, true );
+		window_null_events ( got, texts );
+
+		for ( int32_t i = 0; i < got.count ( ); i++ ) {
+
+			focus += got [ i ].kind == os::event_kind::FOCUS_GAINED ? 1 : 0;
+			downs += got [ i ].kind == os::event_kind::KEY_DOWN && got [ i ].pressed == os::key::A ? 1 : 0;
+			typed = got [ i ].kind == os::event_kind::TEXT ? texts [ i ] : typed;
+
+		}
+
+		report.same ( focus, 1, "the first key brings keyboard focus" );
+		report.same ( downs, 1, "the key goes down" );
+		report.same ( typed, "a", "and types its letter from the compositor's keymap" );
+		report.expect ( os::key_down ( opened, os::key::A ), "the key is held" );
+		os::window_null_key ( opened, os::key::A, false );
+		os::window_null_key ( opened, os::key::SHIFT_LEFT, true );
+		os::window_null_key ( opened, os::key::A, true );
+		os::window_null_key ( opened, os::key::A, false );
+		os::window_null_key ( opened, os::key::SHIFT_LEFT, false );
+		os::window_null_key ( opened, os::key::DIGIT_1, true );
+		window_null_events ( got, texts );
+
+		stock::writer all;
+
+		for ( int32_t i = 0; i < got.count ( ); i++ )
+			if ( got [ i ].kind == os::event_kind::TEXT )
+				all.add ( texts [ i ] );
+
+		report.same ( stock::text ( all.get ( ), all.size ( ) ), "A1", "shift gives the capital, and a digit types itself" );
+		report.expect ( !os::key_down ( opened, os::key::A ) && !os::key_down ( opened, os::key::SHIFT_LEFT ), "released keys are up" );
+		os::window_null_key ( opened, os::key::DIGIT_1, false );
+		os::window_close ( opened );
+
+	}
+
+	window_null_done ( report, folder );
+
+}
+
+void tests::wayland_pointer_moves_presses_and_scrolls ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	os::window* opened = window_null_open ( "Lathe pointer", true );
+
+	if ( report.expect ( opened != nullptr, "a window opens on the null compositor" ) ) {
+
+		stock::list < os::event > got;
+		stock::list < stock::text > texts;
+		bool moved = false;
+		bool pressed = false;
+		bool released = false;
+		bool right = false;
+		float wheel = 0.0f;
+
+		os::window_null_point ( opened, 10, 20 );
+		os::window_null_point ( opened, 30, 40 );
+		os::window_null_button ( opened, os::mouse_button::LEFT, true );
+		os::window_null_button ( opened, os::mouse_button::LEFT, false );
+		os::window_null_button ( opened, os::mouse_button::RIGHT, true );
+		os::window_null_wheel ( opened, 1 );
+		window_null_events ( got, texts );
+
+		for ( const os::event& one : got ) {
+
+			moved = moved || ( one.kind == os::event_kind::MOUSE_MOVED && one.x == 30 && one.y == 40 );
+			pressed = pressed || ( one.kind == os::event_kind::MOUSE_DOWN && one.button == os::mouse_button::LEFT && one.x == 30 );
+			released = released || ( one.kind == os::event_kind::MOUSE_UP && one.button == os::mouse_button::LEFT );
+			right = right || ( one.kind == os::event_kind::MOUSE_DOWN && one.button == os::mouse_button::RIGHT );
+			wheel += one.kind == os::event_kind::MOUSE_WHEEL ? one.delta_y : 0.0f;
+
+		}
+
+		report.expect ( moved, "the pointer moves over the window in its own pixels" );
+		report.expect ( pressed && released, "the left button goes down and up where the pointer is" );
+		report.expect ( right && os::mouse_down ( opened, os::mouse_button::RIGHT ), "the right button is held" );
+		report.close ( wheel, 1.0, 0.001, "one wheel step up scrolls up by one" );
+		os::window_null_button ( opened, os::mouse_button::RIGHT, false );
+
+		const int32_t hole [ 4 ] = { 100, 0, 40, 30 };
+		int32_t moves = 0;
+		int32_t resizes = 0;
+		int32_t downs = 0;
+
+		os::window_caption ( opened, 30, hole, 1 );
+		os::window_null_point ( opened, 50, 10 );
+		os::window_null_button ( opened, os::mouse_button::LEFT, true );
+		os::window_null_point ( opened, 110, 10 );
+		os::window_null_button ( opened, os::mouse_button::LEFT, true );
+		os::window_null_button ( opened, os::mouse_button::LEFT, false );
+		os::window_null_point ( opened, 2, 100 );
+		os::window_null_button ( opened, os::mouse_button::LEFT, true );
+		window_null_events ( got, texts );
+
+		for ( const os::event& one : got )
+			downs += one.kind == os::event_kind::MOUSE_DOWN ? 1 : 0;
+
+		report.expect ( os::window_null_grabs ( opened, moves, resizes ) && moves == 1 && resizes == 1, "pressing the drawn caption moves the window and pressing its edge resizes it" );
+		report.same ( downs, 1, "only the press on a caption button reaches the window" );
+		os::window_close ( opened );
+
+	}
+
+	window_null_done ( report, folder );
+
+}
+
+void tests::window_tests_hold_on_wayland_too ( check& report ) {
+
+	stock::text folder;
+
+	if ( !window_null_able ( report, folder ) )
+		return;
+
+	window_opens_hidden_with_its_size_title_and_handle ( report );
+	window_moves_and_resizes_with_events ( report );
+	windows_get_their_own_events ( report );
+	window_translates_maximize_restore_and_dpi_changes ( report );
+	monitors_list_the_primary_first_with_work_areas ( report );
+	window_goes_fullscreen_on_a_monitor_and_back ( report );
+	window_closed_with_events_waiting_drops_them ( report );
+	a_window_takes_frames_of_changing_size ( report );
+	window_null_done ( report, folder );
+
+}
+
 void tests::window_tests ( suite& into ) {
 
 	into.add ( "window_opens_hidden_with_its_size_title_and_handle", window_opens_hidden_with_its_size_title_and_handle );
@@ -481,5 +768,9 @@ void tests::window_tests ( suite& into ) {
 	into.add ( "window_closed_with_events_waiting_drops_them", window_closed_with_events_waiting_drops_them );
 	into.add ( "presented_pictures_arrive_whole_by_every_route", presented_pictures_arrive_whole_by_every_route );
 	into.add ( "a_window_takes_frames_of_changing_size", a_window_takes_frames_of_changing_size );
+	into.add ( "wayland_window_shows_frames_and_follows_the_compositor", wayland_window_shows_frames_and_follows_the_compositor );
+	into.add ( "wayland_keyboard_types_through_the_compositor_keymap", wayland_keyboard_types_through_the_compositor_keymap );
+	into.add ( "wayland_pointer_moves_presses_and_scrolls", wayland_pointer_moves_presses_and_scrolls );
+	into.add ( "window_tests_hold_on_wayland_too", window_tests_hold_on_wayland_too );
 
 }

@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 
 #define KEYS_EXTENDED 0x100u
+#define KEYS_EVDEV_MOST 256u
 
 namespace os {
 
@@ -173,6 +174,8 @@ namespace os {
 	key key_from_code ( uint32_t code );
 
 	key key_from_evdev ( uint32_t code );
+
+	uint32_t key_to_evdev ( key of );
 
 	uint32_t key_code ( key of );
 

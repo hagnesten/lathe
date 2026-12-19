@@ -199,6 +199,8 @@ namespace os {
 
 	bool window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height );
 
+	bool window_present_readable ( );
+
 	bool window_present_trial ( const uint32_t* pixels, int32_t width, int32_t height, bool shared, stock::list < uint32_t >& back, present_route& used );
 
 	void __stdcall window_pump_loop ( void* given );

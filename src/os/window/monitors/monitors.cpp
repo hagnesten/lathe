@@ -208,6 +208,29 @@ bool os::monitor_read ( void* handle, monitor& out ) {
 
 	out = monitor ( );
 
+	if ( linux_windows_now.wayland ) {
+
+		wayland_monitor ( *linux_windows_now.wayland, out );
+
+		return true;
+
+	}
+
+	if ( !link && wayland_available ( ) ) {
+
+		wayland_link wayland;
+		bool fine = wayland_connect ( wayland, why );
+
+		if ( fine )
+			wayland_monitor ( wayland, out );
+
+		wayland_disconnect ( wayland );
+
+		if ( fine )
+			return true;
+
+	}
+
 	if ( !link ) {
 
 		if ( !x11_available ( ) || !x11_connect ( own, why ) )
