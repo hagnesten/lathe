@@ -17,6 +17,14 @@
 
 namespace os {
 
+	enum class present_route : uint8_t {
+
+		NONE,
+		COPIED,
+		SHARED
+
+	};
+
 	struct window_options {
 
 		const char* title = "Lathe";
@@ -86,6 +94,8 @@ namespace os {
 		stock::list < int32_t > caption_holes;
 		void* icon_big = nullptr;
 		void* icon_small = nullptr;
+		void* presenter = nullptr;
+		present_route route = present_route::NONE;
 		window_input input;
 
 	};
@@ -188,6 +198,8 @@ namespace os {
 	void window_system_menu ( window* on, int32_t screen_x, int32_t screen_y );
 
 	bool window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height );
+
+	bool window_present_trial ( const uint32_t* pixels, int32_t width, int32_t height, bool shared, stock::list < uint32_t >& back, present_route& used );
 
 	void __stdcall window_pump_loop ( void* given );
 

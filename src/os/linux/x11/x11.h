@@ -27,7 +27,11 @@
 #define X11_CLOSE_FONT 46
 #define X11_CREATE_GC 55
 #define X11_FREE_GC 60
+#define X11_CREATE_PIXMAP 53
+#define X11_FREE_PIXMAP 54
 #define X11_PUT_IMAGE 72
+#define X11_GET_IMAGE 73
+#define X11_QUERY_EXTENSION 98
 #define X11_CREATE_GLYPH_CURSOR 94
 #define X11_FREE_CURSOR 95
 #define X11_GET_INPUT_FOCUS 43
@@ -93,6 +97,15 @@
 #define X11_STATE_CONTROL 0x4u
 #define X11_STATE_MOD2 0x10u
 
+#define X11_SHM_QUERY_VERSION 0
+#define X11_SHM_ATTACH 1
+#define X11_SHM_DETACH 2
+#define X11_SHM_PUT_IMAGE 3
+#define X11_SHM_NAME "MIT-SHM"
+#define X11_SHM_OFF "LATHE_X11_NO_SHM"
+#define X11_SHM_WAIT 250000000ll
+#define X11_Z_PIXMAP 2
+
 #define X11_SETUP_ROOM 1048576
 #define X11_READ_ROOM 65536
 #define X11_EVENT_SIZE 32
@@ -113,6 +126,16 @@ namespace os {
 		uint16_t height = 0;
 		uint16_t width_mm = 0;
 		uint16_t height_mm = 0;
+
+	};
+
+	struct x11_shared {
+
+		uint32_t segment = 0;
+		int32_t id = -1;
+		uint8_t* bytes = nullptr;
+		int64_t size = 0;
+		bool busy = false;
 
 	};
 
@@ -155,6 +178,12 @@ namespace os {
 		uint8_t max_keycode = 255;
 		int32_t keysyms_per = 0;
 		stock::list < uint32_t > keysyms;
+		uint8_t shm_major = 0;
+		uint8_t shm_event = 0;
+		bool shm_broken = false;
+		uint32_t error_sequence = 0;
+		uint8_t error_code = 0;
+		bool error_seen = false;
 
 	};
 
@@ -205,6 +234,24 @@ namespace os {
 	void x11_configure ( x11_link& link, uint32_t window, uint32_t mask, const int32_t* values, int32_t count );
 
 	bool x11_put_image ( x11_link& link, uint32_t window, const uint32_t* pixels, int32_t width, int32_t height );
+
+	bool x11_get_image ( x11_link& link, uint32_t drawable, int32_t width, int32_t height, stock::list < uint32_t >& out );
+
+	void x11_note_error ( x11_link& link, const uint8_t* packet );
+
+	bool x11_failed ( const x11_link& link, uint32_t sequence );
+
+	bool x11_shm_start ( x11_link& link );
+
+	bool x11_shm_make ( x11_link& link, x11_shared& out, int64_t size );
+
+	void x11_shm_drop ( x11_link& link, x11_shared& buffer );
+
+	bool x11_shm_probe ( x11_link& link, x11_shared& buffer );
+
+	bool x11_shm_put ( x11_link& link, uint32_t drawable, x11_shared& buffer, int32_t width, int32_t height, bool notify );
+
+	bool x11_shm_wait ( x11_link& link, x11_shared& buffer, int64_t nanoseconds );
 
 	void x11_send_state ( x11_link& link, uint32_t window, bool add, uint32_t first, uint32_t second );
 

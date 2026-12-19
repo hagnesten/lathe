@@ -10,8 +10,19 @@
 
 #define LINUX_MONITOR_ID 0x58310000ull
 #define LINUX_STALE_SPAN 1000000000ll
+#define LINUX_FRAME_BUFFERS 2
 
 namespace os {
+
+	struct linux_frame {
+
+		uint32_t target = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t turn = 0;
+		x11_shared buffers [ LINUX_FRAME_BUFFERS ];
+
+	};
 
 	struct linux_clipboard {
 
@@ -46,6 +57,14 @@ namespace os {
 	void linux_clipboard_answer ( x11_link& link, const uint8_t* event );
 
 	void linux_clipboard_lost ( const uint8_t* event );
+
+	bool linux_frame_put ( x11_link& link, linux_frame& frame, const uint32_t* pixels, int32_t width, int32_t height );
+
+	void linux_frame_drop ( x11_link& link, linux_frame& frame );
+
+	void linux_frame_done ( uint32_t drawable, uint32_t segment );
+
+	void linux_frame_release ( window* on );
 
 }
 

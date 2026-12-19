@@ -391,6 +391,84 @@ void tests::window_closed_with_events_waiting_drops_them ( check& report ) {
 
 }
 
+void tests::presented_pictures_arrive_whole_by_every_route ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	const int32_t sizes [ 4 ] = { 97, 61, 700, 500 };
+
+	for ( int32_t s = 0; s < 2; s++ ) {
+
+		int32_t width = sizes [ s * 2 ];
+		int32_t height = sizes [ s * 2 + 1 ];
+		stock::list < uint32_t > picture;
+
+		for ( int32_t y = 0; y < height; y++ )
+			for ( int32_t x = 0; x < width; x++ )
+				picture.push ( static_cast < uint32_t > ( ( ( x * 7 + y * 3 ) & 0xFF ) | ( ( ( x ^ y ) & 0xFF ) << 8 ) | ( ( ( x + y * 5 ) & 0xFF ) << 16 ) ) );
+
+		for ( int32_t shared = 0; shared < 2; shared++ ) {
+
+			stock::list < uint32_t > back;
+			os::present_route used = os::present_route::NONE;
+			bool fine = os::window_present_trial ( picture.data ( ), width, height, shared == 1, back, used );
+			int32_t wrong = 0;
+
+			report.expect ( fine && back.count ( ) == picture.count ( ), "a picture goes to the window system and is read back" );
+			report.expect ( shared == 1 ? used != os::present_route::NONE : used == os::present_route::COPIED, "asking for a copy copies, and asking to share shares when the system can" );
+
+			for ( int32_t i = 0; i < back.count ( ) && i < picture.count ( ); i++ )
+				wrong += ( back [ i ] & 0xFFFFFFu ) != ( picture [ i ] & 0xFFFFFFu ) ? 1 : 0;
+
+			report.same ( wrong, 0, "every pixel comes back as it went, whatever the size" );
+
+		}
+
+	}
+
+	stock::list < uint32_t > back;
+	os::present_route used = os::present_route::COPIED;
+
+	report.expect ( !os::window_present_trial ( nullptr, 10, 10, true, back, used ) && used == os::present_route::NONE && back.empty ( ), "no picture is refused" );
+	report.same ( os::window_count ( ), 0, "no window is left open" );
+
+}
+
+void tests::a_window_takes_frames_of_changing_size ( check& report ) {
+
+	if ( !window_able ( report ) )
+		return;
+
+	os::window* opened = os::window_open ( window_quiet ( 320, 200 ) );
+
+	if ( !report.expect ( opened != nullptr, "a hidden window opens" ) )
+		return;
+
+	stock::list < uint32_t > picture;
+	const int32_t sizes [ 6 ] = { 320, 200, 640, 360, 64, 48 };
+	int32_t shown = 0;
+
+	picture.fill ( 640 * 360, 0x00336699u );
+	report.expect ( opened->route == os::present_route::NONE, "a window has shown no frame at first" );
+
+	for ( int32_t round = 0; round < 9; round++ ) {
+
+		int32_t at = ( round / 3 ) * 2;
+
+		shown += os::window_present ( opened, picture.data ( ), sizes [ at ], sizes [ at + 1 ] ) ? 1 : 0;
+		os::window_pump ( );
+
+	}
+
+	report.expect ( shown == 0 || shown == 9, "every frame of three sizes is taken the same way" );
+	report.expect ( shown == 0 || opened->route != os::present_route::NONE, "the window says how its frames arrive" );
+	report.expect ( !os::window_present ( opened, nullptr, 10, 10 ) && !os::window_present ( opened, picture.data ( ), 0, 10 ) && !os::window_present ( nullptr, picture.data ( ), 10, 10 ), "an empty frame is refused" );
+	os::window_close ( opened );
+	report.same ( os::window_count ( ), 0, "the window closes with its frames" );
+
+}
+
 void tests::window_tests ( suite& into ) {
 
 	into.add ( "window_opens_hidden_with_its_size_title_and_handle", window_opens_hidden_with_its_size_title_and_handle );
@@ -401,5 +479,7 @@ void tests::window_tests ( suite& into ) {
 	into.add ( "monitors_list_the_primary_first_with_work_areas", monitors_list_the_primary_first_with_work_areas );
 	into.add ( "window_goes_fullscreen_on_a_monitor_and_back", window_goes_fullscreen_on_a_monitor_and_back );
 	into.add ( "window_closed_with_events_waiting_drops_them", window_closed_with_events_waiting_drops_them );
+	into.add ( "presented_pictures_arrive_whole_by_every_route", presented_pictures_arrive_whole_by_every_route );
+	into.add ( "a_window_takes_frames_of_changing_size", a_window_takes_frames_of_changing_size );
 
 }

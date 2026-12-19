@@ -324,6 +324,252 @@ bool os::x11_connect ( x11_link& link, stock::text& why ) {
 	}
 
 	x11_keymap ( link );
+	x11_shm_start ( link );
+
+	return true;
+
+}
+
+bool os::x11_shm_start ( x11_link& link ) {
+
+	stock::text off;
+	stock::list < uint8_t > reply;
+	int32_t size = stock::length ( X11_SHM_NAME );
+
+	link.shm_major = 0;
+	link.shm_event = 0;
+	link.shm_broken = false;
+
+	if ( link.image_bits != 32 || ( environment_get ( X11_SHM_OFF, off ) && !off.empty ( ) && off != "0" ) )
+		return false;
+
+	uint32_t sequence = x11_begin ( link, X11_QUERY_EXTENSION, 0, 2 + ( size + 3 ) / 4 );
+
+	x11_put16 ( link.out, static_cast < uint32_t > ( size ) );
+	x11_put16 ( link.out, 0 );
+	x11_put_bytes ( link.out, X11_SHM_NAME, size );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 || reply [ 8 ] == 0 )
+		return false;
+
+	uint8_t major = reply [ 9 ];
+	uint8_t event = reply [ 10 ];
+
+	sequence = x11_begin ( link, major, X11_SHM_QUERY_VERSION, 1 );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 || x11_read16 ( reply.data ( ) + 8 ) < 1 )
+		return false;
+
+	link.shm_major = major;
+	link.shm_event = event;
+
+	return true;
+
+}
+
+bool os::x11_shm_make ( x11_link& link, x11_shared& out, int64_t size ) {
+
+	out = x11_shared ( );
+
+	if ( link.shm_major == 0 || link.shm_broken || size <= 0 || link.socket < 0 )
+		return false;
+
+	int64_t room = ( size + 4095 ) & ~4095ll;
+	int64_t id = linux_call ( LINUX_CALL_SHMGET, LINUX_IPC_PRIVATE, room, LINUX_IPC_CREAT | LINUX_SHM_OWNER_ONLY );
+
+	if ( linux_failed ( id ) ) {
+
+		link.shm_broken = true;
+
+		return false;
+
+	}
+
+	int64_t at = linux_call ( LINUX_CALL_SHMAT, id, 0, 0 );
+
+	if ( linux_failed ( at ) ) {
+
+		linux_call ( LINUX_CALL_SHMCTL, id, LINUX_IPC_RMID, 0 );
+		link.shm_broken = true;
+
+		return false;
+
+	}
+
+	out.id = static_cast < int32_t > ( id );
+	out.bytes = reinterpret_cast < uint8_t* > ( at );
+	out.size = room;
+	out.segment = x11_new_id ( link );
+
+	uint32_t attach = x11_begin ( link, link.shm_major, X11_SHM_ATTACH, 4 );
+
+	x11_put32 ( link.out, out.segment );
+	x11_put32 ( link.out, static_cast < uint32_t > ( id ) );
+	x11_put8 ( link.out, 1 );
+	x11_put8 ( link.out, 0 );
+	x11_put16 ( link.out, 0 );
+	link.error_seen = false;
+
+	bool attached = x11_shm_probe ( link, out ) && !x11_failed ( link, attach );
+
+	linux_call ( LINUX_CALL_SHMCTL, id, LINUX_IPC_RMID, 0 );
+
+	if ( attached )
+		return true;
+
+	linux_call ( LINUX_CALL_SHMDT, out.bytes );
+	out = x11_shared ( );
+	link.shm_broken = true;
+
+	return false;
+
+}
+
+void os::x11_shm_drop ( x11_link& link, x11_shared& buffer ) {
+
+	if ( buffer.segment != 0 && link.socket >= 0 && link.shm_major != 0 ) {
+
+		x11_begin ( link, link.shm_major, X11_SHM_DETACH, 2 );
+		x11_put32 ( link.out, buffer.segment );
+		x11_flush ( link );
+
+	}
+
+	if ( buffer.bytes )
+		linux_call ( LINUX_CALL_SHMDT, buffer.bytes );
+
+	buffer = x11_shared ( );
+
+}
+
+bool os::x11_shm_probe ( x11_link& link, x11_shared& buffer ) {
+
+	uint32_t token = ( static_cast < uint32_t > ( clock_now ( ) ) ^ ( buffer.segment * 2654435761u ) ) & 0xFFFFFFu;
+	uint32_t pixmap = x11_new_id ( link );
+	stock::list < uint32_t > back;
+
+	stock::bytes_copy ( buffer.bytes, &token, 4 );
+	x11_begin ( link, X11_CREATE_PIXMAP, link.screen.depth, 4 );
+	x11_put32 ( link.out, pixmap );
+	x11_put32 ( link.out, link.screen.root );
+	x11_put16 ( link.out, 1 );
+	x11_put16 ( link.out, 1 );
+
+	bool same = x11_shm_put ( link, pixmap, buffer, 1, 1, false ) && x11_get_image ( link, pixmap, 1, 1, back ) && ( back [ 0 ] & 0xFFFFFFu ) == token;
+
+	x11_begin ( link, X11_FREE_PIXMAP, 0, 2 );
+	x11_put32 ( link.out, pixmap );
+
+	return x11_flush ( link ) && same;
+
+}
+
+bool os::x11_shm_put ( x11_link& link, uint32_t drawable, x11_shared& buffer, int32_t width, int32_t height, bool notify ) {
+
+	if ( buffer.segment == 0 || width <= 0 || height <= 0 || width > 32767 || height > 32767 || static_cast < int64_t > ( width ) * height * 4 > buffer.size )
+		return false;
+
+	x11_begin ( link, link.shm_major, X11_SHM_PUT_IMAGE, 10 );
+	x11_put32 ( link.out, drawable );
+	x11_put32 ( link.out, link.gc );
+	x11_put16 ( link.out, static_cast < uint32_t > ( width ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( height ) );
+	x11_put16 ( link.out, 0 );
+	x11_put16 ( link.out, 0 );
+	x11_put16 ( link.out, static_cast < uint32_t > ( width ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( height ) );
+	x11_put16 ( link.out, 0 );
+	x11_put16 ( link.out, 0 );
+	x11_put8 ( link.out, link.screen.depth );
+	x11_put8 ( link.out, X11_Z_PIXMAP );
+	x11_put8 ( link.out, notify ? 1u : 0u );
+	x11_put8 ( link.out, 0 );
+	x11_put32 ( link.out, buffer.segment );
+	x11_put32 ( link.out, 0 );
+	buffer.busy = notify;
+
+	return x11_flush ( link );
+
+}
+
+bool os::x11_shm_wait ( x11_link& link, x11_shared& buffer, int64_t nanoseconds ) {
+
+	int64_t until = clock_now ( ) + nanoseconds;
+
+	while ( buffer.busy ) {
+
+		for ( int32_t at = link.events_at; at + X11_EVENT_SIZE <= link.events.count ( ); at += X11_EVENT_SIZE ) {
+
+			const uint8_t* each = link.events.data ( ) + at;
+
+			if ( ( each [ 0 ] & 0x7Fu ) != link.shm_event || x11_read32 ( each + 12 ) != buffer.segment )
+				continue;
+
+			stock::bytes_move ( link.events.data ( ) + at, link.events.data ( ) + at + X11_EVENT_SIZE, link.events.count ( ) - at - X11_EVENT_SIZE );
+			link.events.cut ( link.events.count ( ) - X11_EVENT_SIZE );
+			buffer.busy = false;
+
+			break;
+
+		}
+
+		if ( !buffer.busy )
+			break;
+
+		int64_t left = until - clock_now ( );
+
+		if ( left <= 0 || !x11_read ( link, left ) ) {
+
+			buffer.busy = false;
+
+			return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+void os::x11_note_error ( x11_link& link, const uint8_t* packet ) {
+
+	link.error_sequence = x11_read16 ( packet + 2 );
+	link.error_code = packet [ 1 ];
+	link.error_seen = true;
+
+}
+
+bool os::x11_failed ( const x11_link& link, uint32_t sequence ) {
+
+	return link.error_seen && link.error_sequence == ( sequence & 0xFFFFu );
+
+}
+
+bool os::x11_get_image ( x11_link& link, uint32_t drawable, int32_t width, int32_t height, stock::list < uint32_t >& out ) {
+
+	stock::list < uint8_t > reply;
+	int64_t wanted = static_cast < int64_t > ( width ) * height * 4;
+
+	out.clear ( );
+
+	if ( width <= 0 || height <= 0 || width > 32767 || height > 32767 || link.image_bits != 32 )
+		return false;
+
+	uint32_t sequence = x11_begin ( link, X11_GET_IMAGE, X11_Z_PIXMAP, 5 );
+
+	x11_put32 ( link.out, drawable );
+	x11_put16 ( link.out, 0 );
+	x11_put16 ( link.out, 0 );
+	x11_put16 ( link.out, static_cast < uint32_t > ( width ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( height ) );
+	x11_put32 ( link.out, 0xFFFFFFFFu );
+
+	if ( !x11_reply ( link, sequence, reply ) || reply.count ( ) < 32 + wanted )
+		return false;
+
+	out.resize ( width * height );
+	stock::bytes_copy ( out.data ( ), reply.data ( ) + 32, wanted );
 
 	return true;
 
@@ -682,6 +928,9 @@ bool os::x11_read ( x11_link& link, int64_t nanoseconds ) {
 
 		if ( ( packet [ 0 ] & 0x7Fu ) == X11_GENERIC_EVENT || stray ) {
 
+			if ( packet [ 0 ] == X11_ERROR )
+				x11_note_error ( link, packet );
+
 			link.in_at += static_cast < int32_t > ( size );
 
 			continue;
@@ -748,6 +997,9 @@ bool os::x11_reply_wait ( x11_link& link, uint32_t sequence, stock::list < uint8
 
 			bool mine = x11_read16 ( packet + 2 ) == ( sequence & 0xFFFFu );
 			bool fine = packet [ 0 ] == X11_REPLY;
+
+			if ( !fine )
+				x11_note_error ( link, packet );
 
 			if ( mine && fine )
 				reply.add ( packet, static_cast < int32_t > ( size ) );

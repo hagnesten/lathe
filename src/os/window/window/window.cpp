@@ -934,6 +934,55 @@ bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int
 	int32_t lines = SetDIBitsToDevice ( context, 0, 0, static_cast < uint32_t > ( width ), static_cast < uint32_t > ( height ), 0, 0, 0, static_cast < uint32_t > ( height ), pixels, &info, 0 );
 
 	ReleaseDC ( on->handle, context );
+	on->route = lines > 0 ? present_route::COPIED : present_route::NONE;
+
+	return lines > 0;
+
+}
+
+bool os::window_present_trial ( const uint32_t* pixels, int32_t width, int32_t height, bool shared, stock::list < uint32_t >& back, present_route& used ) {
+
+	back.clear ( );
+	used = present_route::NONE;
+
+	if ( !pixels || width <= 0 || height <= 0 )
+		return false;
+
+	void* context = CreateCompatibleDC ( nullptr );
+	win32_bitmap_header info = { };
+	void* bits = nullptr;
+
+	if ( !context )
+		return false;
+
+	info.size = WIN32_BITMAP_INFO_SIZE;
+	info.width = width;
+	info.height = -height;
+	info.planes = 1;
+	info.bits_per_pixel = 32;
+	info.compression = 0;
+
+	void* bitmap = CreateDIBSection ( context, &info, 0, &bits, nullptr, 0 );
+	void* kept = bitmap ? SelectObject ( context, bitmap ) : nullptr;
+	int32_t lines = bitmap && bits ? SetDIBitsToDevice ( context, 0, 0, static_cast < uint32_t > ( width ), static_cast < uint32_t > ( height ), 0, 0, 0, static_cast < uint32_t > ( height ), pixels, &info, 0 ) : 0;
+
+	GdiFlush ( );
+
+	if ( lines > 0 ) {
+
+		back.resize ( width * height );
+		stock::bytes_copy ( back.data ( ), bits, static_cast < int64_t > ( width ) * height * 4 );
+		used = present_route::COPIED;
+
+	}
+
+	if ( kept )
+		SelectObject ( context, kept );
+
+	if ( bitmap )
+		DeleteObject ( bitmap );
+
+	DeleteDC ( context );
 
 	return lines > 0;
 
@@ -1336,6 +1385,7 @@ void os::window_close ( window* closing ) {
 		return;
 
 	system->open.remove ( at );
+	linux_frame_release ( closing );
 
 	if ( linux_windows_now.link ) {
 
@@ -1710,10 +1760,150 @@ void os::window_system_menu ( window* on, int32_t screen_x, int32_t screen_y ) {
 
 bool os::window_present ( window* on, const uint32_t* pixels, int32_t width, int32_t height ) {
 
-	if ( !on || !linux_windows_now.link )
+	if ( !on || !linux_windows_now.link || !pixels || width <= 0 || height <= 0 )
 		return false;
 
-	return x11_put_image ( *linux_windows_now.link, linux_window_id ( on ), pixels, width, height );
+	x11_link& link = *linux_windows_now.link;
+
+	if ( !on->presenter && link.shm_major != 0 && !link.shm_broken ) {
+
+		linux_frame* made = stock::construct < linux_frame > ( stock::allocate ( sizeof ( linux_frame ), stock::memory_tag::WINDOW ) );
+
+		made->target = linux_window_id ( on );
+		on->presenter = made;
+
+	}
+
+	if ( on->presenter && linux_frame_put ( link, *static_cast < linux_frame* > ( on->presenter ), pixels, width, height ) ) {
+
+		on->route = present_route::SHARED;
+
+		return true;
+
+	}
+
+	bool sent = x11_put_image ( link, linux_window_id ( on ), pixels, width, height );
+
+	on->route = sent ? present_route::COPIED : present_route::NONE;
+
+	return sent;
+
+}
+
+bool os::window_present_trial ( const uint32_t* pixels, int32_t width, int32_t height, bool shared, stock::list < uint32_t >& back, present_route& used ) {
+
+	bool began = windows_now.system == nullptr;
+
+	back.clear ( );
+	used = present_route::NONE;
+
+	if ( !pixels || width <= 0 || height <= 0 || width > 32767 || height > 32767 || !window_system_begin ( ) )
+		return false;
+
+	x11_link& link = *linux_windows_now.link;
+	linux_frame frame;
+
+	frame.target = x11_new_id ( link );
+	x11_begin ( link, X11_CREATE_PIXMAP, link.screen.depth, 4 );
+	x11_put32 ( link.out, frame.target );
+	x11_put32 ( link.out, link.screen.root );
+	x11_put16 ( link.out, static_cast < uint32_t > ( width ) );
+	x11_put16 ( link.out, static_cast < uint32_t > ( height ) );
+
+	if ( shared && linux_frame_put ( link, frame, pixels, width, height ) )
+		used = present_route::SHARED;
+	else if ( x11_put_image ( link, frame.target, pixels, width, height ) )
+		used = present_route::COPIED;
+
+	bool fine = used != present_route::NONE && x11_get_image ( link, frame.target, width, height, back );
+
+	linux_frame_drop ( link, frame );
+	x11_begin ( link, X11_FREE_PIXMAP, 0, 2 );
+	x11_put32 ( link.out, frame.target );
+	x11_flush ( link );
+
+	if ( began && windows_now.system && windows_now.system->open.empty ( ) )
+		window_system_end ( );
+
+	return fine;
+
+}
+
+bool os::linux_frame_put ( x11_link& link, linux_frame& frame, const uint32_t* pixels, int32_t width, int32_t height ) {
+
+	if ( !pixels || width <= 0 || height <= 0 || link.shm_major == 0 || link.shm_broken )
+		return false;
+
+	int64_t size = static_cast < int64_t > ( width ) * height * 4;
+
+	if ( width != frame.width || height != frame.height ) {
+
+		linux_frame_drop ( link, frame );
+
+		for ( x11_shared& buffer : frame.buffers ) {
+
+			if ( !x11_shm_make ( link, buffer, size ) ) {
+
+				linux_frame_drop ( link, frame );
+
+				return false;
+
+			}
+
+		}
+
+		frame.width = width;
+		frame.height = height;
+
+	}
+
+	x11_shared& buffer = frame.buffers [ frame.turn ];
+
+	x11_shm_wait ( link, buffer, X11_SHM_WAIT );
+	stock::bytes_copy ( buffer.bytes, pixels, size );
+	frame.turn = ( frame.turn + 1 ) % LINUX_FRAME_BUFFERS;
+
+	return x11_shm_put ( link, frame.target, buffer, width, height, true );
+
+}
+
+void os::linux_frame_drop ( x11_link& link, linux_frame& frame ) {
+
+	for ( x11_shared& buffer : frame.buffers )
+		x11_shm_drop ( link, buffer );
+
+	frame.width = 0;
+	frame.height = 0;
+	frame.turn = 0;
+
+}
+
+void os::linux_frame_done ( uint32_t drawable, uint32_t segment ) {
+
+	window* on = window_from_handle ( reinterpret_cast < void* > ( static_cast < uintptr_t > ( drawable ) ) );
+
+	if ( !on || !on->presenter )
+		return;
+
+	for ( x11_shared& buffer : static_cast < linux_frame* > ( on->presenter )->buffers )
+		if ( buffer.segment == segment )
+			buffer.busy = false;
+
+}
+
+void os::linux_frame_release ( window* on ) {
+
+	if ( !on || !on->presenter )
+		return;
+
+	linux_frame* frame = static_cast < linux_frame* > ( on->presenter );
+
+	if ( linux_windows_now.link )
+		linux_frame_drop ( *linux_windows_now.link, *frame );
+
+	stock::destruct ( frame );
+	stock::release ( frame );
+	on->presenter = nullptr;
 
 }
 
@@ -1774,6 +1964,14 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	if ( code == X11_SELECTION_CLEAR ) {
 
 		linux_clipboard_lost ( event );
+
+		return;
+
+	}
+
+	if ( link.shm_event != 0 && code == link.shm_event ) {
+
+		linux_frame_done ( x11_read32 ( event + 4 ), x11_read32 ( event + 12 ) );
 
 		return;
 

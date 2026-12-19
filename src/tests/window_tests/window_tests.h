@@ -27,6 +27,10 @@ namespace tests {
 
 	void window_closed_with_events_waiting_drops_them ( check& report );
 
+	void presented_pictures_arrive_whole_by_every_route ( check& report );
+
+	void a_window_takes_frames_of_changing_size ( check& report );
+
 	void window_tests ( suite& into );
 
 }
