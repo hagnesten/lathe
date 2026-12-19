@@ -122,8 +122,8 @@ void workshop::views_table ( shell& made ) {
 	gui::end ( ui );
 
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ box ].id );
-	float room = before ? before->width - made.look.space * 2.0f - TABLE_NAME_WIDTH : TABLE_CELL_MOST * 4.0f;
-	float cell = stock::clamp ( ( room - made.look.space * static_cast < float > ( record.fields.count ( ) ) ) / static_cast < float > ( stock::max ( 1, record.fields.count ( ) ) ), TABLE_CELL_LEAST, TABLE_CELL_MOST );
+	float room = before ? before->width - made.look.space * 2.0f - TABLE_NAME_WIDTH : 0.0f;
+	float cell = stock::clamp ( ( room - made.look.space * static_cast < float > ( record.fields.count ( ) + TABLE_EDGE_GAPS ) ) / static_cast < float > ( stock::max ( 1, record.fields.count ( ) ) ), TABLE_CELL_LEAST, TABLE_CELL_MOST );
 	int32_t header = gui::row ( ui, "table header", made.look.space );
 
 	gui::align ( ui, header, gui::node_align::CENTER );

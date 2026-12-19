@@ -38,7 +38,10 @@ void workshop::views_errors ( shell& made ) {
 
 	gui::size ( ui, gui::row ( ui, "icon room" ), ERRORS_ICON, 0.0f );
 	gui::end ( ui );
-	gui::grow ( ui, gui::label ( ui, "Description", gui::tone::TEXT_DIM ), 1.0f );
+	int32_t described = gui::label ( ui, "Description", gui::tone::TEXT_DIM );
+
+	gui::grow ( ui, described, 1.0f );
+	ui.nodes [ described ].cut_end = true;
 	gui::size ( ui, gui::label ( ui, "File", gui::tone::TEXT_DIM ), ERRORS_FILE_WIDTH, 0.0f );
 	gui::size ( ui, gui::label ( ui, "Line", gui::tone::TEXT_DIM ), ERRORS_LINE_WIDTH, 0.0f );
 	gui::end ( ui );

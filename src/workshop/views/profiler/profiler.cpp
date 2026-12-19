@@ -221,6 +221,7 @@ void workshop::views_profiler_head ( shell& made, const char* words, int32_t col
 	ui.nodes [ at ].padding = 0.0f;
 	ui.nodes [ at ].ink = sorted ? gui::tone::TEXT : gui::tone::TEXT_DIM;
 	ui.nodes [ at ].want_height = made.look.control_height;
+	ui.nodes [ at ].cut_end = true;
 	gui::tip ( ui, at, "Sort the markers by this column; click again to turn the order around" );
 
 	if ( width > 0.0f )
@@ -311,8 +312,13 @@ void workshop::views_profiler_table ( shell& made, const tools::profile_frame* f
 
 	}
 
-	if ( rows.empty ( ) )
-		gui::label ( ui, frame ? "No markers in this frame" : capture.recording ? "Waiting for the first frame" : "Record to fill the marker table: Profile > Record, or the red button above", gui::tone::TEXT_DIM );
+	if ( rows.empty ( ) ) {
+
+		int32_t said = gui::label ( ui, frame ? "No markers in this frame" : capture.recording ? "Waiting for the first frame" : "Record to fill the marker table: Profile > Record, or the red button above", gui::tone::TEXT_DIM );
+
+		ui.nodes [ said ].cut_end = true;
+
+	}
 
 	gui::end ( ui );
 	gui::end ( ui );

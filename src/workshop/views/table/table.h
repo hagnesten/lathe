@@ -7,6 +7,7 @@
 #define TABLE_CELL_LEAST 96.0f
 #define TABLE_CELL_MOST 220.0f
 #define TABLE_ROWS_MOST 500
+#define TABLE_EDGE_GAPS 4
 
 namespace workshop {
 

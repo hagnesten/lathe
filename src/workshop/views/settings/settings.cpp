@@ -160,7 +160,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "hdr", display_range_word ( made.hdr_range ), options, picked ) && picked >= 0 && picked < DISPLAY_RANGES )
 		wanted = stock::text ( stock::writer ( ).add ( "display_hdr range=" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( picked ) ) ).get ( ) );
 
-	ui.nodes [ at ].want_width = SETTINGS_CONTROL_WIDTH;
+	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
 	views_settings_row ( made, "stats row", "Show stats", "Frames a second and frame times over the Game view" );
