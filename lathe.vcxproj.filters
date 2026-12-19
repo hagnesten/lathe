@@ -1447,6 +1447,9 @@
     <Filter Include="src\stock\numbers\random">
       <UniqueIdentifier>{345DF10B-F74F-D2F6-4962-16CC42A4529B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\numbers\reckoning">
+      <UniqueIdentifier>{E35CA4CF-D1C3-CDE5-98D1-820AE51B2233}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\numbers\tens">
       <UniqueIdentifier>{FEE9B580-3814-9AB6-09AF-41BF1DB56B25}</UniqueIdentifier>
     </Filter>
@@ -3188,6 +3191,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\numbers\random\random.cpp">
       <Filter>src\stock\numbers\random</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\numbers\reckoning\reckoning.cpp">
+      <Filter>src\stock\numbers\reckoning</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\numbers\tens\tens.cpp">
       <Filter>src\stock\numbers\tens</Filter>
@@ -5002,6 +5008,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\numbers\random\random.h">
       <Filter>src\stock\numbers\random</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\numbers\reckoning\reckoning.h">
+      <Filter>src\stock\numbers\reckoning</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\numbers\tens\tens.h">
       <Filter>src\stock\numbers\tens</Filter>

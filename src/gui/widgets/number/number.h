@@ -16,4 +16,6 @@ namespace gui {
 
 	bool number_read ( const stock::text& words, double& out );
 
+	bool number_reckon ( const stock::text& words, double current, double& out );
+
 }

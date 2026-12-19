@@ -1,6 +1,7 @@
 #include "gui/widgets/number/number.h"
 #include "gui/widgets/field/field.h"
 #include "stock/numbers/parsing/parsing.h"
+#include "stock/numbers/reckoning/reckoning.h"
 #include "stock/math/scalar/scalar.h"
 
 int32_t gui::number ( context& ui, const char* key, const char* shown, double value, double step, double& out, int32_t index ) {
@@ -43,7 +44,7 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 		}
 
 		if ( committed )
-			result = number_read ( ui.editing, out ) ? NUMBER_DONE : NUMBER_WRONG;
+			result = number_reckon ( ui.editing, value, out ) ? NUMBER_DONE : NUMBER_WRONG;
 
 	} else {
 
@@ -101,6 +102,17 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 	one.anchor = one.focused ? ui.anchor : -1;
 
 	return result;
+
+}
+
+bool gui::number_reckon ( const stock::text& words, double current, double& out ) {
+
+	stock::text why;
+
+	if ( number_read ( words, out ) )
+		return true;
+
+	return stock::reckon ( words.get ( ), words.size ( ), current, out, why );
 
 }
 

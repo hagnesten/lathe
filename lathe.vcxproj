@@ -398,6 +398,7 @@
     <ClCompile Include="src\stock\numbers\parsing\parsing.cpp" />
     <ClCompile Include="src\stock\numbers\printing\printing.cpp" />
     <ClCompile Include="src\stock\numbers\random\random.cpp" />
+    <ClCompile Include="src\stock\numbers\reckoning\reckoning.cpp" />
     <ClCompile Include="src\stock\numbers\tens\tens.cpp" />
     <ClCompile Include="src\stock\strings\paths\paths.cpp" />
     <ClCompile Include="src\stock\strings\text\text.cpp" />
@@ -1004,6 +1005,7 @@
     <ClInclude Include="src\stock\numbers\parsing\parsing.h" />
     <ClInclude Include="src\stock\numbers\printing\printing.h" />
     <ClInclude Include="src\stock\numbers\random\random.h" />
+    <ClInclude Include="src\stock\numbers\reckoning\reckoning.h" />
     <ClInclude Include="src\stock\numbers\tens\tens.h" />
     <ClInclude Include="src\stock\strings\paths\paths.h" />
     <ClInclude Include="src\stock\strings\text\text.h" />

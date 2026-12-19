@@ -1857,6 +1857,27 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 	shell_frame_at ( made, &y, false );
 	report.expect ( journal_text ( bench ).find ( "spot.where 1.5 -4.0 3.5" ) >= 0, journal_text ( bench ).get ( ) );
 
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node z = *shell_field ( made, "3.5" );
+
+	shell_frame_at ( made, &z, false );
+	shell_frame_at ( made, &z, true );
+	shell_frame_at ( made, &z, false );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		made.ui.keys.backspace = true;
+		shell_frame_at ( made, &z, false );
+
+	}
+
+	made.ui.keys.typed = stock::text ( "*=2" );
+	shell_frame_at ( made, &z, false );
+	made.ui.keys.enter = true;
+	shell_frame_at ( made, &z, false );
+	report.expect ( journal_text ( bench ).find ( "health.amount 7.0" ) >= 0 && journal_text ( bench ).find ( "spot.where 1.5 -4.0 3.5" ) >= 0, "typing *=2 doubles the number, and any sum works in a number field" );
+
 }
 
 void tests::shell_inspector_ends_a_drag_whose_field_goes_away ( check& report ) {

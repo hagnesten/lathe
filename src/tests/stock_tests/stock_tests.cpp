@@ -5,6 +5,8 @@
 #include "stock/strings/utf/utf.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/calendar/dates/dates.h"
+#include "stock/numbers/reckoning/reckoning.h"
+#include "stock/math/scalar/scalar.h"
 #include "os/process/arguments/arguments.h"
 
 tests::counted::counted ( int32_t* tally, int32_t held ) : alive ( tally ), value ( held ) {
@@ -606,6 +608,77 @@ void tests::dates_split_and_write ( check& report ) {
 
 }
 
+void tests::reckoning_works_out_what_is_typed ( check& report ) {
+
+	const char* typed [ 20 ] = { "2*3+1", "2+3*4", "(2+3)*4", "2^3^2", "-2^2", "2^-1", "10 % 4", " 7 ", "1e3", "1.5e-2*100", "sin(pi/2)", "deg(pi)", "clamp(5, 0, 3)", "lerp(0, 10, 0.25)", "min(3, max(1, 2))", "sqrt(16) + abs(-2)", "round(2.5) + floor(-1.5)", "--3", "tau / pi", "atan2(1, 1) * 4" };
+	const double wanted [ 20 ] = { 7.0, 14.0, 20.0, 512.0, -4.0, 0.5, 2.0, 7.0, 1000.0, 1.5, 1.0, 180.0, 3.0, 2.5, 2.0, 6.0, 1.0, 3.0, 2.0, stock::pi };
+	stock::text why;
+	int32_t right = 0;
+
+	for ( int32_t i = 0; i < 20; i++ ) {
+
+		double out = 0.0;
+
+		if ( stock::reckon ( typed [ i ], stock::length ( typed [ i ] ), 0.0, out, why ) && stock::abs ( out - wanted [ i ] ) < 1.0e-9 )
+			right++;
+		else
+			report.expect ( false, typed [ i ] );
+
+	}
+
+	report.same ( right, 20, "sums, powers, brackets, constants and functions work out" );
+
+	const char* changes [ 4 ] = { "+=5", "-= 3", "*=2", " /= 4" };
+	const double after [ 4 ] = { 15.0, 7.0, 20.0, 2.5 };
+	int32_t changed = 0;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		double out = 0.0;
+
+		changed += stock::reckon ( changes [ i ], stock::length ( changes [ i ] ), 10.0, out, why ) && out == after [ i ] ? 1 : 0;
+
+	}
+
+	report.same ( changed, 4, "+=, -=, *= and /= change the value the field holds" );
+
+	const char* wrong [ 12 ] = { "", "  ", "2+", "(1+2", "foo", "foo(1)", "sin(1, 2)", "1/0", "1 2", "/=0", "sqrt(-1)", "3 % 0" };
+	int32_t refused = 0;
+
+	for ( int32_t i = 0; i < 12; i++ ) {
+
+		double out = 42.0;
+		bool fine = stock::reckon ( wrong [ i ], stock::length ( wrong [ i ] ), 1.0, out, why );
+
+		refused += !fine && out == 42.0 && !why.empty ( ) ? 1 : 0;
+
+	}
+
+	report.same ( refused, 12, "mistakes are refused with a reason and leave the value alone" );
+
+	stock::writer deep;
+	double out = 0.0;
+
+	for ( int32_t i = 0; i < 5000; i++ )
+		deep.letter ( '(' );
+
+	deep.letter ( '1' );
+
+	for ( int32_t i = 0; i < 5000; i++ )
+		deep.letter ( ')' );
+
+	report.expect ( !stock::reckon ( deep.get ( ), deep.size ( ), 0.0, out, why ) && why.find ( "deeply" ) >= 0, "brackets nested past the limit are refused before they run out of stack" );
+
+	stock::writer signs;
+
+	for ( int32_t i = 0; i < 5000; i++ )
+		signs.letter ( i % 2 == 0 ? '-' : '+' );
+
+	signs.letter ( '1' );
+	report.expect ( !stock::reckon ( signs.get ( ), signs.size ( ), 0.0, out, why ), "and so are thousands of signs" );
+
+}
+
 void tests::stock_tests ( suite& into ) {
 
 	into.add ( "bytes_copy_fill_and_compare", bytes_copy_fill_and_compare );
@@ -624,5 +697,6 @@ void tests::stock_tests ( suite& into ) {
 	into.add ( "writer_formats_numbers", writer_formats_numbers );
 	into.add ( "arguments_split_like_windows", arguments_split_like_windows );
 	into.add ( "dates_split_and_write", dates_split_and_write );
+	into.add ( "reckoning_works_out_what_is_typed", reckoning_works_out_what_is_typed );
 
 }

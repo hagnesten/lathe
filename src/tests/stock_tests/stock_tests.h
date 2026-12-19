@@ -55,6 +55,8 @@ namespace tests {
 
 	void dates_split_and_write ( check& report );
 
+	void reckoning_works_out_what_is_typed ( check& report );
+
 	void stock_tests ( suite& into );
 
 }

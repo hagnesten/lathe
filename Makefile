@@ -418,6 +418,7 @@ SOURCES = \
 	src/stock/numbers/parsing/parsing.cpp \
 	src/stock/numbers/printing/printing.cpp \
 	src/stock/numbers/random/random.cpp \
+	src/stock/numbers/reckoning/reckoning.cpp \
 	src/stock/numbers/tens/tens.cpp \
 	src/stock/strings/paths/paths.cpp \
 	src/stock/strings/text/text.cpp \
@@ -1030,6 +1031,7 @@ HEADERS = \
 	src/stock/numbers/parsing/parsing.h \
 	src/stock/numbers/printing/printing.h \
 	src/stock/numbers/random/random.h \
+	src/stock/numbers/reckoning/reckoning.h \
 	src/stock/numbers/tens/tens.h \
 	src/stock/strings/paths/paths.h \
 	src/stock/strings/text/text.h \
