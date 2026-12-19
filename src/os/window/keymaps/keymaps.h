@@ -76,4 +76,6 @@ namespace os {
 
 	uint32_t keymap_typed ( const keymap& map, uint32_t code, uint32_t state );
 
+	uint32_t keymap_keysym ( const keymap& map, uint32_t code, uint32_t state );
+
 }

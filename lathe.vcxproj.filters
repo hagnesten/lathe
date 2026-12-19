@@ -901,6 +901,9 @@
     <Filter Include="src\os\window\clipboard">
       <UniqueIdentifier>{9F611826-E9ED-AA12-5E01-39BEB5DEF907}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\compose">
+      <UniqueIdentifier>{D7881057-F245-99C5-8AD1-A9C42F35F405}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\cursors">
       <UniqueIdentifier>{E27A9C98-FDA1-A5F0-888F-323ED90587E3}</UniqueIdentifier>
     </Filter>
@@ -1833,6 +1836,9 @@
     </Filter>
     <Filter Include="src\tests\tiling_tests">
       <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\typing_tests">
+      <UniqueIdentifier>{45450CD8-DCE1-D678-4904-E37350358EBC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\vorbis_data">
       <UniqueIdentifier>{6EC0CB01-2618-9B38-58CA-40B7F3152964}</UniqueIdentifier>
@@ -2817,6 +2823,9 @@
     <ClCompile Include="src\os\window\clipboard\clipboard.cpp">
       <Filter>src\os\window\clipboard</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\compose\compose.cpp">
+      <Filter>src\os\window\compose</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
       <Filter>src\os\window\cursors</Filter>
     </ClCompile>
@@ -3590,6 +3599,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\typing_tests\typing_tests.cpp">
+      <Filter>src\tests\typing_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp">
       <Filter>src\tests\vorbis_data</Filter>
@@ -4589,6 +4601,9 @@
     <ClInclude Include="src\os\window\clipboard\clipboard.h">
       <Filter>src\os\window\clipboard</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\compose\compose.h">
+      <Filter>src\os\window\compose</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\cursors\cursors.h">
       <Filter>src\os\window\cursors</Filter>
     </ClInclude>
@@ -5434,6 +5449,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\typing_tests\typing_tests.h">
+      <Filter>src\tests\typing_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h">
       <Filter>src\tests\vorbis_data</Filter>

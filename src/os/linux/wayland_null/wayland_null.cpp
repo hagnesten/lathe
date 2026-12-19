@@ -23,6 +23,11 @@ constinit const char* const os::wayland_null_keymap =
 	"\t<AC01> = 38;\n"
 	"\t<LFSH> = 50;\n"
 	"\t<SPCE> = 65;\n"
+	"\t<AE12> = 21;\n"
+	"\t<AD03> = 26;\n"
+	"\t<AD09> = 32;\n"
+	"\t<AC11> = 48;\n"
+	"\t<COMP> = 135;\n"
 	"};\n"
 	"xkb_symbols \"lathe\" {\n"
 	"\tkey <ESC> { [ Escape ] };\n"
@@ -32,6 +37,11 @@ constinit const char* const os::wayland_null_keymap =
 	"\tkey <AC01> { [ a, A ] };\n"
 	"\tkey <LFSH> { [ Shift_L ] };\n"
 	"\tkey <SPCE> { [ space ] };\n"
+	"\tkey <AE12> { [ dead_acute, dead_diaeresis ] };\n"
+	"\tkey <AD03> { [ e, E ] };\n"
+	"\tkey <AD09> { [ o, O ] };\n"
+	"\tkey <AC11> { [ apostrophe, quotedbl ] };\n"
+	"\tkey <COMP> { [ Multi_key ] };\n"
 	"\tmodifier_map Shift { <LFSH> };\n"
 	"};\n"
 	"};\n";
@@ -336,6 +346,14 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 	}
 
+	if ( kind == wayland_kind::TEXT_MANAGER || kind == wayland_kind::TEXT_INPUT ) {
+
+		wayland_null_text_request ( client, kind, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::DISPLAY && opcode == 0 ) {
 
 		uint32_t callback = wayland_get ( body, size, at );
@@ -354,8 +372,8 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 	if ( kind == wayland_kind::DISPLAY && opcode == 1 ) {
 
 		uint32_t registry = wayland_get ( body, size, at );
-		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1" };
-		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 2u, 3u, 1u, 1u, 1u };
+		const char* names [ WAYLAND_NULL_GLOBALS ] = { "wl_compositor", "wl_shm", "xdg_wm_base", "wl_seat", "wl_output", "wl_data_device_manager", "wp_viewporter", "wp_fractional_scale_manager_v1", "xdg_toplevel_icon_manager_v1", "zwp_text_input_manager_v3" };
+		const uint32_t versions [ WAYLAND_NULL_GLOBALS ] = { 6u, 1u, 2u, 5u, 2u, 3u, 1u, 1u, 1u, 1u };
 
 		wayland_null_object ( client, registry, wayland_kind::REGISTRY );
 
@@ -598,7 +616,7 @@ void os::wayland_null_request ( wayland_null_server& server, wayland_null_client
 
 void os::wayland_null_bind ( wayland_null_server& server, wayland_null_client& client, uint32_t name, uint32_t version, uint32_t id ) {
 
-	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS };
+	const wayland_kind kinds [ WAYLAND_NULL_GLOBALS ] = { wayland_kind::COMPOSITOR, wayland_kind::SHM, wayland_kind::WM_BASE, wayland_kind::SEAT, wayland_kind::OUTPUT, wayland_kind::DATA_MANAGER, wayland_kind::VIEWPORTER, wayland_kind::FRACTIONS, wayland_kind::ICONS, wayland_kind::TEXT_MANAGER };
 
 	if ( name < 1 || name > WAYLAND_NULL_GLOBALS )
 		return;
@@ -753,6 +771,80 @@ bool os::wayland_null_buffer_read ( const wayland_null_client& client, uint32_t 
 		stock::bytes_copy ( out.data ( ) + static_cast < int64_t > ( y ) * buffer->width, pool->bytes + buffer->offset + static_cast < int64_t > ( y ) * buffer->stride, static_cast < int64_t > ( buffer->width ) * 4 );
 
 	return true;
+
+}
+
+void os::wayland_null_text_request ( wayland_null_client& client, wayland_kind kind, uint32_t opcode, const uint8_t* body, int32_t size ) {
+
+	int32_t at = 0;
+
+	if ( kind == wayland_kind::TEXT_MANAGER ) {
+
+		if ( opcode != 1 )
+			return;
+
+		client.text_input = wayland_get ( body, size, at );
+		wayland_null_object ( client, client.text_input, wayland_kind::TEXT_INPUT );
+
+		if ( client.keyboard_focus != 0 ) {
+
+			int32_t started = wayland_null_begin ( client, client.text_input, 0 );
+
+			wayland_put ( client.out, client.keyboard_focus );
+			wayland_end ( client.out, started );
+
+		}
+
+		return;
+
+	}
+
+	if ( opcode == 0 ) {
+
+		client.text_input = 0;
+		client.text_enabled = false;
+
+	} else if ( opcode == 1 || opcode == 2 ) {
+
+		client.text_asked = opcode == 1;
+
+	} else if ( opcode == 6 ) {
+
+		for ( int32_t& side : client.text_asked_area )
+			side = static_cast < int32_t > ( wayland_get ( body, size, at ) );
+
+	} else if ( opcode == 7 ) {
+
+		client.text_enabled = client.text_asked;
+		client.text_commits++;
+
+		for ( int32_t i = 0; i < 4; i++ )
+			client.text_area [ i ] = client.text_asked_area [ i ];
+
+	}
+
+}
+
+void os::wayland_null_text_send ( wayland_null_client& client, const wayland_null_order& order ) {
+
+	if ( client.text_input == 0 )
+		return;
+
+	int32_t started = wayland_null_begin ( client, client.text_input, order.kind == WAYLAND_NULL_PREEDIT ? 2u : 3u );
+
+	wayland_put_text ( client.out, order.words.get ( ), order.words.size ( ) );
+
+	if ( order.kind == WAYLAND_NULL_PREEDIT ) {
+
+		wayland_put ( client.out, static_cast < uint32_t > ( order.first ) );
+		wayland_put ( client.out, static_cast < uint32_t > ( order.first ) );
+
+	}
+
+	wayland_end ( client.out, started );
+	started = wayland_null_begin ( client, client.text_input, 5 );
+	wayland_put ( client.out, client.text_commits );
+	wayland_end ( client.out, started );
 
 }
 
@@ -1234,6 +1326,14 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 
 	}
 
+	if ( order.kind == WAYLAND_NULL_PREEDIT || order.kind == WAYLAND_NULL_COMMIT_TEXT ) {
+
+		wayland_null_text_send ( *client, order );
+
+		return;
+
+	}
+
 	if ( order.kind == WAYLAND_NULL_CLOSE ) {
 
 		if ( surface->toplevel != 0 ) {
@@ -1257,6 +1357,14 @@ void os::wayland_null_order_run ( wayland_null_server& server, const wayland_nul
 			wayland_put ( client->out, order.surface );
 			wayland_put ( client->out, 0 );
 			wayland_end ( client->out, started );
+
+			if ( client->text_input != 0 ) {
+
+				started = wayland_null_begin ( *client, client->text_input, 0 );
+				wayland_put ( client->out, order.surface );
+				wayland_end ( client->out, started );
+
+			}
 
 		}
 

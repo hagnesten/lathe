@@ -46,6 +46,24 @@ bool os::window_peer_icon ( window_peer& peer, const window* on, stock::list < u
 
 }
 
+bool os::window_peer_key ( window_peer& peer, const window* to, uint8_t keycode, uint32_t state, bool down ) {
+
+	return false;
+
+}
+
+bool os::window_peer_remap ( uint8_t keycode, const uint32_t* keysyms, int32_t count ) {
+
+	return false;
+
+}
+
+bool os::window_peer_remap_undo ( ) {
+
+	return false;
+
+}
+
 void os::window_peer_join ( window_peer& peer ) {
 
 }
@@ -220,6 +238,58 @@ bool os::window_peer_icon ( window_peer& peer, const window* on, stock::list < u
 		out.push ( x11_read32 ( value.data ( ) + i ) );
 
 	return !out.empty ( );
+
+}
+
+bool os::window_peer_key ( window_peer& peer, const window* to, uint8_t keycode, uint32_t state, bool down ) {
+
+	x11_link* link = static_cast < x11_link* > ( peer.link );
+	uint8_t event [ X11_EVENT_SIZE ] = { };
+	uint32_t target = to ? linux_window_id ( to ) : 0u;
+
+	if ( !link || target == 0 )
+		return false;
+
+	window_peer_join ( peer );
+	event [ 0 ] = down ? X11_KEY_PRESS : X11_KEY_RELEASE;
+	event [ 1 ] = keycode;
+	stock::bytes_copy ( event + 8, &link->screen.root, 4 );
+	stock::bytes_copy ( event + 12, &target, 4 );
+	event [ 28 ] = static_cast < uint8_t > ( state );
+	event [ 29 ] = static_cast < uint8_t > ( state >> 8 );
+	event [ 30 ] = 1;
+	x11_begin ( *link, X11_SEND_EVENT, 0, 11 );
+	x11_put32 ( link->out, target );
+	x11_put32 ( link->out, down ? X11_EVENT_KEY_PRESS : X11_EVENT_KEY_RELEASE );
+	x11_put_bytes ( link->out, event, X11_EVENT_SIZE );
+
+	return x11_flush ( *link );
+
+}
+
+bool os::window_peer_remap ( uint8_t keycode, const uint32_t* keysyms, int32_t count ) {
+
+	x11_link* link = linux_windows_now.link;
+
+	if ( !link || link->keysyms_per <= 0 || keycode < link->min_keycode )
+		return false;
+
+	int32_t per = link->keysyms_per;
+	int32_t at = ( static_cast < int32_t > ( keycode ) - link->min_keycode ) * per;
+
+	if ( at + per > link->keysyms.count ( ) )
+		return false;
+
+	for ( int32_t i = 0; i < per; i++ )
+		link->keysyms [ at + i ] = i < count ? keysyms [ i ] : 0u;
+
+	return true;
+
+}
+
+bool os::window_peer_remap_undo ( ) {
+
+	return linux_windows_now.link && x11_keymap ( *linux_windows_now.link );
 
 }
 

@@ -66,4 +66,10 @@ namespace os {
 
 	bool window_null_icon ( const window* on, stock::list < uint32_t >& pixels, int32_t& size );
 
+	bool window_null_preedit ( const window* on, const char* words, int32_t cursor );
+
+	bool window_null_commit_text ( const window* on, const char* words );
+
+	bool window_null_text_state ( const window* on, bool& enabled, int32_t* area );
+
 }

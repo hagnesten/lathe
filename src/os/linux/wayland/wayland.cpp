@@ -2,7 +2,9 @@
 #include "os/linux/wayland_clipboard/wayland_clipboard.h"
 #include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
+#include "os/linux/wayland_text/wayland_text.h"
 #include "os/linux/window/window.h"
+#include "os/window/keysyms/keysyms.h"
 #include "os/window/keys/keys.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/window_input/window_input.h"
@@ -125,6 +127,7 @@ bool os::wayland_connect ( wayland_link& link, stock::text& why ) {
 	link.shapes = wayland_bind ( link, "wp_cursor_shape_manager_v1", 1, wayland_kind::SHAPES, version );
 	link.data_manager = wayland_bind ( link, "wl_data_device_manager", WAYLAND_DATA_MOST, wayland_kind::DATA_MANAGER, version );
 	wayland_clipboard_start ( link );
+	wayland_text_start ( link );
 
 	if ( link.compositor == 0 || link.shm == 0 || link.wm == 0 ) {
 
@@ -737,6 +740,14 @@ void os::wayland_event ( wayland_link& link, uint32_t object, uint32_t opcode, c
 
 	}
 
+	if ( kind == wayland_kind::TEXT_INPUT ) {
+
+		wayland_text_event ( link, opcode, body, size );
+
+		return;
+
+	}
+
 	if ( kind == wayland_kind::OUTPUT ) {
 
 		wayland_output_event ( link, object, opcode, body, size );
@@ -1065,10 +1076,10 @@ void os::wayland_key ( wayland_link& link, uint32_t code, bool down ) {
 
 	}
 
-	uint32_t typed = keymap_typed ( link.keys, code + 8, link.modifiers );
+	uint32_t keysym = keymap_keysym ( link.keys, code + 8, link.modifiers );
 
-	if ( typed != 0 )
-		window_note_code_point ( on, typed );
+	if ( keysym != 0 )
+		window_note_keysym ( on, keysym, ( link.modifiers & ( KEYSYMS_CONTROL | KEYSYMS_ALT ) ) == 0 );
 
 	bool lasting = which != key::NONE && !( which >= key::CONTROL_LEFT && which <= key::META_RIGHT ) && which != key::CAPS_LOCK && which != key::NUM_LOCK;
 
@@ -1248,6 +1259,13 @@ void os::wayland_window_close ( wayland_link& link, window* closing ) {
 
 	if ( link.pointer_focus == view->surface )
 		link.pointer_focus = 0;
+
+	if ( link.typing.surface == view->surface ) {
+
+		link.typing.surface = 0;
+		link.typing.enabled = false;
+
+	}
 
 	int32_t found = link.views.find ( view );
 
@@ -1522,13 +1540,13 @@ void os::wayland_pump ( wayland_link& link ) {
 
 	uint32_t code = link.repeat_code;
 	key which = key_from_evdev ( code );
-	uint32_t typed = keymap_typed ( link.keys, code + 8, link.modifiers );
+	uint32_t keysym = keymap_keysym ( link.keys, code + 8, link.modifiers );
 
 	if ( which != key::NONE )
 		window_note_key ( on, which, true, key_code ( which ) );
 
-	if ( typed != 0 )
-		window_note_code_point ( on, typed );
+	if ( keysym != 0 && keysym != COMPOSE_MULTI && !compose_dead_key ( keysym ) )
+		window_note_keysym ( on, keysym, ( link.modifiers & ( KEYSYMS_CONTROL | KEYSYMS_ALT ) ) == 0 );
 
 	link.repeat_next = stock::max ( now, link.repeat_next + 1000000000ll / link.repeat_rate );
 

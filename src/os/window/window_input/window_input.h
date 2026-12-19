@@ -4,6 +4,7 @@
 #include "os/window/keys/keys.h"
 #include "os/window/cursors/cursors.h"
 #include "os/window/window_events/window_events.h"
+#include "os/window/compose/compose.h"
 
 namespace os {
 
@@ -29,6 +30,7 @@ namespace os {
 		bool capture_applied = false;
 		bool text_enabled = true;
 		bool composing = false;
+		compose_state compose;
 		cursor_shape shape = cursor_shape::ARROW;
 		cursor* custom = nullptr;
 
@@ -55,6 +57,8 @@ namespace os {
 	void window_note_unit ( window* on, uint32_t unit );
 
 	void window_note_code_point ( window* on, uint32_t code );
+
+	void window_note_keysym ( window* on, uint32_t keysym, bool typing );
 
 	void window_note_composition ( window* on, intptr_t flags );
 

@@ -8,6 +8,7 @@
 #include "os/linux/wayland_scale/wayland_scale.h"
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/window/keys/keys.h"
+#include "os/window/keysyms/keysyms.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -2198,13 +2199,14 @@ void os::linux_window_event ( x11_link& link, const uint8_t* event ) {
 	if ( code == X11_KEY_PRESS || code == X11_KEY_RELEASE ) {
 
 		key which = key_from_evdev ( event [ 1 ] >= 8 ? event [ 1 ] - 8u : 0u );
-		uint32_t typed = code == X11_KEY_PRESS ? x11_typed ( link, event [ 1 ], x11_read16 ( event + 28 ) ) : 0;
+		uint32_t state = x11_read16 ( event + 28 );
+		uint32_t keysym = code == X11_KEY_PRESS ? x11_keysym ( link, event [ 1 ], state ) : 0;
 
 		if ( which != key::NONE )
 			window_note_key ( on, which, code == X11_KEY_PRESS, key_code ( which ) );
 
-		if ( typed != 0 )
-			window_note_code_point ( on, typed );
+		if ( keysym != 0 )
+			window_note_keysym ( on, keysym, ( state & ( KEYSYMS_CONTROL | KEYSYMS_ALT ) ) == 0 );
 
 	} else if ( code == X11_BUTTON_PRESS || code == X11_BUTTON_RELEASE ) {
 

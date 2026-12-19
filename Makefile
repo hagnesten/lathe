@@ -262,6 +262,7 @@ SOURCES = \
 	src/os/linux/wayland_icon/wayland_icon.cpp \
 	src/os/linux/wayland_null/wayland_null.cpp \
 	src/os/linux/wayland_scale/wayland_scale.cpp \
+	src/os/linux/wayland_text/wayland_text.cpp \
 	src/os/linux/x11/x11.cpp \
 	src/os/linux/x11_selection/x11_selection.cpp \
 	src/os/memory/pages/pages.cpp \
@@ -286,6 +287,7 @@ SOURCES = \
 	src/os/time/clock/clock.cpp \
 	src/os/window/appearance/appearance.cpp \
 	src/os/window/clipboard/clipboard.cpp \
+	src/os/window/compose/compose.cpp \
 	src/os/window/cursors/cursors.cpp \
 	src/os/window/dialogs/dialogs.cpp \
 	src/os/window/keymaps/keymaps.cpp \
@@ -543,6 +545,7 @@ SOURCES = \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
+	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
@@ -870,6 +873,7 @@ HEADERS = \
 	src/os/linux/wayland_icon/wayland_icon.h \
 	src/os/linux/wayland_null/wayland_null.h \
 	src/os/linux/wayland_scale/wayland_scale.h \
+	src/os/linux/wayland_text/wayland_text.h \
 	src/os/linux/window/window.h \
 	src/os/linux/x11/x11.h \
 	src/os/linux/x11_selection/x11_selection.h \
@@ -895,6 +899,7 @@ HEADERS = \
 	src/os/time/clock/clock.h \
 	src/os/window/appearance/appearance.h \
 	src/os/window/clipboard/clipboard.h \
+	src/os/window/compose/compose.h \
 	src/os/window/cursors/cursors.h \
 	src/os/window/dialogs/dialogs.h \
 	src/os/window/keymaps/keymaps.h \
@@ -1165,6 +1170,7 @@ HEADERS = \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
+	src/tests/typing_tests/typing_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/wav_tests/wav_tests.h \

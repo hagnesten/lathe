@@ -265,6 +265,7 @@
     <ClCompile Include="src\os\time\clock\clock.cpp" />
     <ClCompile Include="src\os\window\appearance\appearance.cpp" />
     <ClCompile Include="src\os\window\clipboard\clipboard.cpp" />
+    <ClCompile Include="src\os\window\compose\compose.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp" />
     <ClCompile Include="src\os\window\keymaps\keymaps.cpp" />
@@ -523,6 +524,7 @@
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
+    <ClCompile Include="src\tests\typing_tests\typing_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
@@ -857,6 +859,7 @@
     <ClInclude Include="src\os\time\clock\clock.h" />
     <ClInclude Include="src\os\window\appearance\appearance.h" />
     <ClInclude Include="src\os\window\clipboard\clipboard.h" />
+    <ClInclude Include="src\os\window\compose\compose.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\dialogs\dialogs.h" />
     <ClInclude Include="src\os\window\keymaps\keymaps.h" />
@@ -1139,6 +1142,7 @@
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
+    <ClInclude Include="src\tests\typing_tests\typing_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />

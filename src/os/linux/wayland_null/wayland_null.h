@@ -28,10 +28,13 @@
 #define WAYLAND_NULL_SELECT 7
 #define WAYLAND_NULL_PASTE 8
 #define WAYLAND_NULL_SCALE 9
-#define WAYLAND_NULL_GLOBALS 9
+#define WAYLAND_NULL_GLOBALS 10
 #define WAYLAND_NULL_VIEWPORTER 0x40u
 #define WAYLAND_NULL_FRACTIONS 0x80u
 #define WAYLAND_NULL_ICONS 0x100u
+#define WAYLAND_NULL_TYPING 0x200u
+#define WAYLAND_NULL_PREEDIT 10
+#define WAYLAND_NULL_COMMIT_TEXT 11
 
 namespace os {
 
@@ -123,6 +126,12 @@ namespace os {
 		stock::list < uint32_t > offers;
 		stock::list < uint32_t > outputs;
 		stock::list < wayland_null_icon > icons;
+		uint32_t text_input = 0;
+		bool text_enabled = false;
+		bool text_asked = false;
+		uint32_t text_commits = 0;
+		int32_t text_area [ 4 ] = { };
+		int32_t text_asked_area [ 4 ] = { };
 
 	};
 
@@ -218,6 +227,10 @@ namespace os {
 	void wayland_null_icon_request ( wayland_null_client& client, wayland_kind kind, uint32_t object, uint32_t opcode, const uint8_t* body, int32_t size );
 
 	bool wayland_null_buffer_read ( const wayland_null_client& client, uint32_t id, stock::list < uint32_t >& out, int32_t& width, int32_t& height );
+
+	void wayland_null_text_request ( wayland_null_client& client, wayland_kind kind, uint32_t opcode, const uint8_t* body, int32_t size );
+
+	void wayland_null_text_send ( wayland_null_client& client, const wayland_null_order& order );
 
 	void wayland_null_commit ( wayland_null_server& server, wayland_null_client& client, wayland_null_surface& surface );
 

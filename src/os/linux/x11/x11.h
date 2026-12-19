@@ -279,7 +279,7 @@ namespace os {
 
 	bool x11_keymap ( x11_link& link );
 
-	uint32_t x11_typed ( const x11_link& link, uint8_t keycode, uint32_t state );
+	uint32_t x11_keysym ( const x11_link& link, uint8_t keycode, uint32_t state );
 
 }
 

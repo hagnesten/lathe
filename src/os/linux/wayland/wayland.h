@@ -79,7 +79,23 @@ namespace os {
 		FRACTIONS,
 		FRACTION,
 		ICONS,
-		ICON
+		ICON,
+		TEXT_MANAGER,
+		TEXT_INPUT
+
+	};
+
+	struct wayland_typing {
+
+		uint32_t manager = 0;
+		uint32_t input = 0;
+		uint32_t surface = 0;
+		uint32_t commits = 0;
+		bool enabled = false;
+		stock::text preedit;
+		int32_t preedit_cursor = -1;
+		stock::text commit;
+		int32_t area [ 4 ] = { };
 
 	};
 
@@ -173,6 +189,7 @@ namespace os {
 		uint32_t viewporter = 0;
 		uint32_t fractions = 0;
 		uint32_t icons = 0;
+		wayland_typing typing;
 		float scale_seen = 0.0f;
 		stock::list < wayland_output > outputs;
 		uint32_t shapes = 0;

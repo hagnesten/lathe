@@ -139,6 +139,26 @@ bool os::window_null_icon ( const window* on, stock::list < uint32_t >& pixels, 
 
 }
 
+bool os::window_null_preedit ( const window* on, const char* words, int32_t cursor ) {
+
+	return false;
+
+}
+
+bool os::window_null_commit_text ( const window* on, const char* words ) {
+
+	return false;
+
+}
+
+bool os::window_null_text_state ( const window* on, bool& enabled, int32_t* area ) {
+
+	enabled = false;
+
+	return false;
+
+}
+
 #elif defined ( __linux__ )
 
 bool os::window_null_start ( const stock::text& folder ) {
@@ -461,6 +481,56 @@ bool os::window_null_icon ( const window* on, stock::list < uint32_t >& pixels, 
 
 	pixels = surface->icon;
 	size = surface->icon_size;
+
+	return true;
+
+}
+
+bool os::window_null_preedit ( const window* on, const char* words, int32_t cursor ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_PREEDIT;
+	order.surface = window_null_surface ( on );
+	order.first = cursor;
+	order.words = stock::text ( words ? words : "" );
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_commit_text ( const window* on, const char* words ) {
+
+	wayland_null_order order;
+
+	order.kind = WAYLAND_NULL_COMMIT_TEXT;
+	order.surface = window_null_surface ( on );
+	order.words = stock::text ( words ? words : "" );
+
+	return order.surface != 0 && wayland_null_push ( order );
+
+}
+
+bool os::window_null_text_state ( const window* on, bool& enabled, int32_t* area ) {
+
+	wayland_null_server* server = wayland_null_now.server;
+	uint32_t id = window_null_surface ( on );
+
+	enabled = false;
+
+	if ( !server || id == 0 )
+		return false;
+
+	stock::spin_hold hold ( server->lock );
+	wayland_null_client* client = wayland_null_owner ( *server, id );
+
+	if ( !client || client->text_input == 0 )
+		return false;
+
+	enabled = client->text_enabled;
+
+	for ( int32_t i = 0; area && i < 4; i++ )
+		area [ i ] = client->text_area [ i ];
 
 	return true;
 

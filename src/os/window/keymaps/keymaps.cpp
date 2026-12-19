@@ -532,3 +532,11 @@ uint32_t os::keymap_typed ( const keymap& map, uint32_t code, uint32_t state ) {
 	return row ? keysym_typed ( row, KEYMAPS_PER, state ) : 0;
 
 }
+
+uint32_t os::keymap_keysym ( const keymap& map, uint32_t code, uint32_t state ) {
+
+	const uint32_t* row = keymap_row ( map, code );
+
+	return row ? keysym_pick ( row, KEYMAPS_PER, state ) : 0;
+
+}

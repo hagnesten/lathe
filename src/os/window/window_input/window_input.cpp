@@ -1,6 +1,9 @@
 #include "os/window/window_input/window_input.h"
 #include "os/window/window/window.h"
 #include "os/windows/window/window.h"
+#include "os/linux/window/window.h"
+#include "os/linux/wayland_text/wayland_text.h"
+#include "os/window/keysyms/keysyms.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/containers/list/list.h"
 
@@ -113,6 +116,36 @@ void os::window_note_code_point ( window* on, uint32_t code ) {
 
 }
 
+void os::window_note_keysym ( window* on, uint32_t keysym, bool typing ) {
+
+	uint32_t made [ COMPOSE_OUT ] = { };
+
+	if ( !typing ) {
+
+		compose_reset ( on->input.compose );
+
+		return;
+
+	}
+
+	int32_t count = compose_feed ( on->input.compose, keysym, made );
+
+	if ( count == COMPOSE_PASS ) {
+
+		uint32_t letter = keysym_letter ( keysym );
+
+		if ( letter != 0 )
+			window_note_code_point ( on, letter );
+
+		return;
+
+	}
+
+	for ( int32_t i = 0; i < count && i < COMPOSE_OUT; i++ )
+		window_note_code_point ( on, made [ i ] );
+
+}
+
 void os::window_note_mouse_left ( window* on ) {
 
 	if ( !on->input.mouse_inside )
@@ -171,6 +204,7 @@ void os::window_release_input ( window* on ) {
 			window_note_button ( on, static_cast < mouse_button > ( i ), false, on->input.mouse_x, on->input.mouse_y );
 
 	on->input.high_surrogate = 0;
+	compose_reset ( on->input.compose );
 
 }
 
@@ -750,12 +784,23 @@ uint32_t os::window_modifiers_now ( const window* on ) {
 
 void os::window_text_input ( window* on, bool enabled ) {
 
-	if ( on )
-		on->input.text_enabled = enabled;
+	if ( !on )
+		return;
+
+	on->input.text_enabled = enabled;
+
+	if ( !enabled )
+		compose_reset ( on->input.compose );
+
+	if ( linux_windows_now.wayland )
+		wayland_text_enable ( *linux_windows_now.wayland, on, enabled );
 
 }
 
 void os::window_text_area ( window* on, int32_t x, int32_t y, int32_t width, int32_t height ) {
+
+	if ( on && linux_windows_now.wayland )
+		wayland_text_area ( *linux_windows_now.wayland, on, x, y, width, height );
 
 }
 

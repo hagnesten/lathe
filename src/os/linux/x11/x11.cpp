@@ -606,7 +606,7 @@ bool os::x11_keymap ( x11_link& link ) {
 
 }
 
-uint32_t os::x11_typed ( const x11_link& link, uint8_t keycode, uint32_t state ) {
+uint32_t os::x11_keysym ( const x11_link& link, uint8_t keycode, uint32_t state ) {
 
 	int32_t per = link.keysyms_per;
 	int32_t at = ( static_cast < int32_t > ( keycode ) - link.min_keycode ) * per;
@@ -614,7 +614,7 @@ uint32_t os::x11_typed ( const x11_link& link, uint8_t keycode, uint32_t state )
 	if ( per <= 0 || keycode < link.min_keycode || at + per > link.keysyms.count ( ) )
 		return 0;
 
-	return keysym_typed ( link.keysyms.data ( ) + at, per, state );
+	return keysym_pick ( link.keysyms.data ( ) + at, per, state );
 
 }
 

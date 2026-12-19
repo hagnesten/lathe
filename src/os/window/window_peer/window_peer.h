@@ -42,6 +42,12 @@ namespace os {
 
 	bool window_peer_icon ( window_peer& peer, const window* on, stock::list < uint32_t >& out );
 
+	bool window_peer_key ( window_peer& peer, const window* to, uint8_t keycode, uint32_t state, bool down );
+
+	bool window_peer_remap ( uint8_t keycode, const uint32_t* keysyms, int32_t count );
+
+	bool window_peer_remap_undo ( );
+
 	void window_peer_join ( window_peer& peer );
 
 	void window_peer_answering ( void* given );
