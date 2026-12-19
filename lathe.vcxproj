@@ -277,6 +277,7 @@
     <ClCompile Include="src\os\window\appearance\appearance.cpp" />
     <ClCompile Include="src\os\window\clipboard\clipboard.cpp" />
     <ClCompile Include="src\os\window\compose\compose.cpp" />
+    <ClCompile Include="src\os\window\compose_file\compose_file.cpp" />
     <ClCompile Include="src\os\window\cursors\cursors.cpp" />
     <ClCompile Include="src\os\window\dialogs\dialogs.cpp" />
     <ClCompile Include="src\os\window\drop_paths\drop_paths.cpp" />
@@ -434,6 +435,7 @@
     <ClCompile Include="src\tests\compile_front_tests\compile_front_tests.cpp" />
     <ClCompile Include="src\tests\compile_link_tests\compile_link_tests.cpp" />
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp" />
+    <ClCompile Include="src\tests\compose_files_tests\compose_files_tests.cpp" />
     <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp" />
     <ClCompile Include="src\tests\conformance_tests\conformance_tests.cpp" />
     <ClCompile Include="src\tests\containers_tests\containers_tests.cpp" />
@@ -908,6 +910,7 @@
     <ClInclude Include="src\os\window\appearance\appearance.h" />
     <ClInclude Include="src\os\window\clipboard\clipboard.h" />
     <ClInclude Include="src\os\window\compose\compose.h" />
+    <ClInclude Include="src\os\window\compose_file\compose_file.h" />
     <ClInclude Include="src\os\window\cursors\cursors.h" />
     <ClInclude Include="src\os\window\dialogs\dialogs.h" />
     <ClInclude Include="src\os\window\drop_paths\drop_paths.h" />
@@ -1089,6 +1092,7 @@
     <ClInclude Include="src\tests\compile_front_tests\compile_front_tests.h" />
     <ClInclude Include="src\tests\compile_link_tests\compile_link_tests.h" />
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h" />
+    <ClInclude Include="src\tests\compose_files_tests\compose_files_tests.h" />
     <ClInclude Include="src\tests\configuring_tests\configuring_tests.h" />
     <ClInclude Include="src\tests\conformance_tests\conformance_tests.h" />
     <ClInclude Include="src\tests\containers_tests\containers_tests.h" />

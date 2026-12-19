@@ -4,6 +4,7 @@
 #include "os/linux/window/window.h"
 #include "os/linux/wayland_text/wayland_text.h"
 #include "os/window/keysyms/keysyms.h"
+#include "os/window/compose_file/compose_file.h"
 #include "stock/strings/utf/utf.h"
 #include "stock/containers/list/list.h"
 
@@ -118,7 +119,7 @@ void os::window_note_code_point ( window* on, uint32_t code ) {
 
 void os::window_note_keysym ( window* on, uint32_t keysym, bool typing ) {
 
-	uint32_t made [ COMPOSE_OUT ] = { };
+	stock::list < uint32_t > made;
 
 	if ( !typing ) {
 
@@ -128,7 +129,7 @@ void os::window_note_keysym ( window* on, uint32_t keysym, bool typing ) {
 
 	}
 
-	int32_t count = compose_feed ( on->input.compose, keysym, made );
+	int32_t count = compose_type ( compose_files ( ), on->input.compose, keysym, made );
 
 	if ( count == COMPOSE_PASS ) {
 
@@ -141,8 +142,8 @@ void os::window_note_keysym ( window* on, uint32_t keysym, bool typing ) {
 
 	}
 
-	for ( int32_t i = 0; i < count && i < COMPOSE_OUT; i++ )
-		window_note_code_point ( on, made [ i ] );
+	for ( uint32_t code : made )
+		window_note_code_point ( on, code );
 
 }
 

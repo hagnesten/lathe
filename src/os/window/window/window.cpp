@@ -11,6 +11,7 @@
 #include "os/linux/wayland_icon/wayland_icon.h"
 #include "os/window/keys/keys.h"
 #include "os/window/keysyms/keysyms.h"
+#include "os/window/compose_file/compose_file.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
@@ -1308,6 +1309,7 @@ void os::window_system_end ( ) {
 
 	linux_windows_now.monitors_known = false;
 	linux_windows_now.monitors_changed = false;
+	compose_files_forget ( );
 	windows_now.system = nullptr;
 	windows_now.module = nullptr;
 

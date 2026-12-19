@@ -307,6 +307,7 @@ SOURCES = \
 	src/os/window/appearance/appearance.cpp \
 	src/os/window/clipboard/clipboard.cpp \
 	src/os/window/compose/compose.cpp \
+	src/os/window/compose_file/compose_file.cpp \
 	src/os/window/cursors/cursors.cpp \
 	src/os/window/dialogs/dialogs.cpp \
 	src/os/window/drop_paths/drop_paths.cpp \
@@ -463,6 +464,7 @@ SOURCES = \
 	src/tests/compile_front_tests/compile_front_tests.cpp \
 	src/tests/compile_link_tests/compile_link_tests.cpp \
 	src/tests/compile_samples_tests/compile_samples_tests.cpp \
+	src/tests/compose_files_tests/compose_files_tests.cpp \
 	src/tests/configuring_tests/configuring_tests.cpp \
 	src/tests/conformance_tests/conformance_tests.cpp \
 	src/tests/containers_tests/containers_tests.cpp \
@@ -964,6 +966,7 @@ HEADERS = \
 	src/os/window/appearance/appearance.h \
 	src/os/window/clipboard/clipboard.h \
 	src/os/window/compose/compose.h \
+	src/os/window/compose_file/compose_file.h \
 	src/os/window/cursors/cursors.h \
 	src/os/window/dialogs/dialogs.h \
 	src/os/window/drop_paths/drop_paths.h \
@@ -1133,6 +1136,7 @@ HEADERS = \
 	src/tests/compile_front_tests/compile_front_tests.h \
 	src/tests/compile_link_tests/compile_link_tests.h \
 	src/tests/compile_samples_tests/compile_samples_tests.h \
+	src/tests/compose_files_tests/compose_files_tests.h \
 	src/tests/configuring_tests/configuring_tests.h \
 	src/tests/conformance_tests/conformance_tests.h \
 	src/tests/containers_tests/containers_tests.h \

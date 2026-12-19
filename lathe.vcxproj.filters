@@ -940,6 +940,9 @@
     <Filter Include="src\os\window\compose">
       <UniqueIdentifier>{D7881057-F245-99C5-8AD1-A9C42F35F405}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\window\compose_file">
+      <UniqueIdentifier>{1BA601CB-7B8F-3E67-3683-384ABD8DACC1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\window\cursors">
       <UniqueIdentifier>{E27A9C98-FDA1-A5F0-888F-323ED90587E3}</UniqueIdentifier>
     </Filter>
@@ -1569,6 +1572,9 @@
     </Filter>
     <Filter Include="src\tests\compile_samples_tests">
       <UniqueIdentifier>{E75FD994-E2D3-3AAA-88EB-2BD99379CA6C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\compose_files_tests">
+      <UniqueIdentifier>{48598981-A018-0915-48FE-EE52C69498C7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\configuring_tests">
       <UniqueIdentifier>{5E9A3706-F1E5-1A7A-A582-2E2ADB5B1F82}</UniqueIdentifier>
@@ -2973,6 +2979,9 @@
     <ClCompile Include="src\os\window\compose\compose.cpp">
       <Filter>src\os\window\compose</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\window\compose_file\compose_file.cpp">
+      <Filter>src\os\window\compose_file</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\window\cursors\cursors.cpp">
       <Filter>src\os\window\cursors</Filter>
     </ClCompile>
@@ -3443,6 +3452,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\compile_samples_tests\compile_samples_tests.cpp">
       <Filter>src\tests\compile_samples_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\compose_files_tests\compose_files_tests.cpp">
+      <Filter>src\tests\compose_files_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\configuring_tests\configuring_tests.cpp">
       <Filter>src\tests\configuring_tests</Filter>
@@ -4862,6 +4874,9 @@
     <ClInclude Include="src\os\window\compose\compose.h">
       <Filter>src\os\window\compose</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\window\compose_file\compose_file.h">
+      <Filter>src\os\window\compose_file</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\window\cursors\cursors.h">
       <Filter>src\os\window\cursors</Filter>
     </ClInclude>
@@ -5404,6 +5419,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\compile_samples_tests\compile_samples_tests.h">
       <Filter>src\tests\compile_samples_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\compose_files_tests\compose_files_tests.h">
+      <Filter>src\tests\compose_files_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\configuring_tests\configuring_tests.h">
       <Filter>src\tests\configuring_tests</Filter>

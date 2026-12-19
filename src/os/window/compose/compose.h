@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
 
 #define COMPOSE_HELD 4
 #define COMPOSE_OUT 2
@@ -19,6 +20,8 @@ namespace os {
 
 		uint32_t held [ COMPOSE_HELD ] = { };
 		int32_t count = 0;
+		int32_t node = 0;
+		stock::list < uint32_t > waiting;
 
 	};
 

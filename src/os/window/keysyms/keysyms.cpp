@@ -37,7 +37,14 @@ constinit const os::keysym_name os::keysym_names [ KEYSYMS_NAMES ] = {
 	{ "Hyper_R", 0xFFEEu }, { "Delete", 0xFFFFu }, { "ISO_Level3_Shift", 0xFE03u }, { "ISO_Level5_Shift", 0xFE11u }, { "ISO_Left_Tab", 0xFE20u }, { "ISO_Next_Group", 0xFE08u },
 	{ "dead_grave", 0xFE50u }, { "dead_acute", 0xFE51u }, { "dead_circumflex", 0xFE52u }, { "dead_tilde", 0xFE53u }, { "dead_macron", 0xFE54u }, { "dead_breve", 0xFE55u },
 	{ "dead_abovedot", 0xFE56u }, { "dead_diaeresis", 0xFE57u }, { "dead_abovering", 0xFE58u }, { "dead_doubleacute", 0xFE59u }, { "dead_caron", 0xFE5Au }, { "dead_cedilla", 0xFE5Bu },
-	{ "dead_ogonek", 0xFE5Cu }, { "NoSymbol", 0u }, { "VoidSymbol", KEYSYMS_NONE_LEFT }
+	{ "dead_ogonek", 0xFE5Cu }, { "dead_perispomeni", 0xFE53u }, { "dead_iota", 0xFE5Du }, { "dead_voiced_sound", 0xFE5Eu }, { "dead_semivoiced_sound", 0xFE5Fu },
+	{ "dead_belowdot", 0xFE60u }, { "dead_hook", 0xFE61u }, { "dead_horn", 0xFE62u }, { "dead_stroke", 0xFE63u }, { "dead_abovecomma", 0xFE64u }, { "dead_psili", 0xFE64u },
+	{ "dead_abovereversedcomma", 0xFE65u }, { "dead_dasia", 0xFE65u }, { "dead_doublegrave", 0xFE66u }, { "dead_belowring", 0xFE67u }, { "dead_belowmacron", 0xFE68u },
+	{ "dead_belowcircumflex", 0xFE69u }, { "dead_belowtilde", 0xFE6Au }, { "dead_belowbreve", 0xFE6Bu }, { "dead_belowdiaeresis", 0xFE6Cu }, { "dead_invertedbreve", 0xFE6Du },
+	{ "dead_belowcomma", 0xFE6Eu }, { "dead_currency", 0xFE6Fu }, { "dead_a", 0xFE80u }, { "dead_A", 0xFE81u }, { "dead_e", 0xFE82u }, { "dead_E", 0xFE83u }, { "dead_i", 0xFE84u },
+	{ "dead_I", 0xFE85u }, { "dead_o", 0xFE86u }, { "dead_O", 0xFE87u }, { "dead_u", 0xFE88u }, { "dead_U", 0xFE89u }, { "dead_small_schwa", 0xFE8Au }, { "dead_capital_schwa", 0xFE8Bu },
+	{ "dead_greek", 0xFE8Cu }, { "dead_lowline", 0xFE90u }, { "dead_aboveverticalline", 0xFE91u }, { "dead_belowverticalline", 0xFE92u }, { "dead_longsolidusoverlay", 0xFE93u },
+	{ "NoSymbol", 0u }, { "VoidSymbol", KEYSYMS_NONE_LEFT }
 };
 
 uint32_t os::keysym_named ( const char* name, int32_t size ) {
