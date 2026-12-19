@@ -24,6 +24,7 @@
 #include "workshop/shelving/shelving.h"
 #include "workshop/bookmarking/bookmarking.h"
 #include "workshop/presetting/presetting.h"
+#include "workshop/tutoring/tutoring.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
 #include "workshop/tiles/tiles.h"
@@ -429,6 +430,9 @@ workshop::action_result workshop::actions_run ( const action_registry& registry,
 
 	result.fine = one->run ( at, checked, result );
 
+	if ( result.fine && at.tutoring )
+		tutoring_heard ( *at.tutoring, one->name );
+
 	if ( journal ) {
 
 		if ( result.fine )
@@ -731,6 +735,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	shelving_register ( registry );
 	bookmarking_register ( registry );
 	presetting_register ( registry );
+	tutoring_register ( registry );
 	pacing_register ( registry );
 	display_register ( registry );
 	tiles_register ( registry );

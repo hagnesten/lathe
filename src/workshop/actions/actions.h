@@ -57,6 +57,8 @@ namespace workshop {
 
 	struct presetting_state;
 
+	struct tutoring_state;
+
 	enum class argument_kind : uint8_t {
 
 		TEXT,
@@ -149,6 +151,7 @@ namespace workshop {
 		scene_orbit* orbit = nullptr;
 		bookmark_set* bookmarks = nullptr;
 		presetting_state* presets = nullptr;
+		tutoring_state* tutoring = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
 

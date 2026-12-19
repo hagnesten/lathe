@@ -2290,6 +2290,9 @@
     <Filter Include="src\tests\trial_tests">
       <UniqueIdentifier>{9BA8601F-B2FE-D99B-2B71-7C6DDD4FD247}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tutoring_tests">
+      <UniqueIdentifier>{CB68F9E4-DC22-0199-8519-7FF373C7D1AB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\typing_tests">
       <UniqueIdentifier>{45450CD8-DCE1-D678-4904-E37350358EBC}</UniqueIdentifier>
     </Filter>
@@ -2533,6 +2536,9 @@
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\tutoring">
+      <UniqueIdentifier>{417F1749-803F-14F0-122E-DFA5BB9E7D96}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\versioning">
       <UniqueIdentifier>{2A9C1EA8-F917-B890-807A-945AB1F5F363}</UniqueIdentifier>
     </Filter>
@@ -2631,6 +2637,9 @@
     </Filter>
     <Filter Include="src\workshop\views\table">
       <UniqueIdentifier>{46E2ECE1-AD17-5AED-ED2B-34CBC56B090A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\tutorial">
+      <UniqueIdentifier>{AF3DA3D9-3EC6-0835-C281-369EFB66B02A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\weights">
       <UniqueIdentifier>{66B1255E-A471-0244-405F-4AA1118E2416}</UniqueIdentifier>
@@ -4605,6 +4614,9 @@
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp">
       <Filter>src\tests\trial_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\tutoring_tests\tutoring_tests.cpp">
+      <Filter>src\tests\tutoring_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp">
       <Filter>src\tests\typing_tests</Filter>
     </ClCompile>
@@ -4836,6 +4848,9 @@
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <Filter>src\workshop\tiles</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\tutoring\tutoring.cpp">
+      <Filter>src\workshop\tutoring</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\versioning\versioning.cpp">
       <Filter>src\workshop\versioning</Filter>
     </ClCompile>
@@ -4931,6 +4946,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\table\table.cpp">
       <Filter>src\workshop\views\table</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\tutorial\tutorial.cpp">
+      <Filter>src\workshop\views\tutorial</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\weights\weights.cpp">
       <Filter>src\workshop\views\weights</Filter>
@@ -7019,6 +7037,9 @@
     <ClInclude Include="src\tests\trial_tests\trial_tests.h">
       <Filter>src\tests\trial_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\tutoring_tests\tutoring_tests.h">
+      <Filter>src\tests\tutoring_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\typing_tests\typing_tests.h">
       <Filter>src\tests\typing_tests</Filter>
     </ClInclude>
@@ -7253,6 +7274,9 @@
     <ClInclude Include="src\workshop\tiles\tiles.h">
       <Filter>src\workshop\tiles</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\tutoring\tutoring.h">
+      <Filter>src\workshop\tutoring</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\versioning\versioning.h">
       <Filter>src\workshop\versioning</Filter>
     </ClInclude>
@@ -7348,6 +7372,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\table\table.h">
       <Filter>src\workshop\views\table</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\tutorial\tutorial.h">
+      <Filter>src\workshop\views\tutorial</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\weights\weights.h">
       <Filter>src\workshop\views\weights</Filter>

@@ -124,7 +124,7 @@ void tests::registry_describes_tools_for_mcp ( check& report ) {
 
 	}
 
-	report.expect ( parsed && count == registry.actions.count ( ) && count == 194, "every action is a tool in one JSON list" );
+	report.expect ( parsed && count == registry.actions.count ( ) && count == 198, "every action is a tool in one JSON list" );
 
 	if ( !report.expect ( field_set >= 0, "field_set is the tool lathe_field_set" ) )
 		return;
@@ -161,9 +161,9 @@ void tests::registry_finds_actions ( check& report ) {
 	int32_t known = 0;
 
 	for ( int32_t i = 0; i < found.count ( ); i++ )
-		known += found [ i ]->name == "shortcut_set" || found [ i ]->name == "shortcut_reset" || found [ i ]->name == "code_open" || found [ i ]->name == "scene_templates" ? 1 : 0;
+		known += found [ i ]->name == "shortcut_set" || found [ i ]->name == "shortcut_reset" || found [ i ]->name == "code_open" || found [ i ]->name == "scene_templates" || found [ i ]->name.starts ( "tutorial_" ) ? 1 : 0;
 
-	report.expect ( offered == 4 && known == 4 && workshop::actions_search ( registry, nowhere, "", false, found ) == ACTION_FOUND_MOST, "with no scene open, only the shortcuts, opening code and listing scene templates are offered, and a search lists at most 32" );
+	report.expect ( offered == 8 && known == 8 && workshop::actions_search ( registry, nowhere, "", false, found ) == ACTION_FOUND_MOST, "with no scene open, only the shortcuts, opening code, listing scene templates and the tutorials are offered, and a search lists at most 32" );
 	report.expect ( workshop::actions_find ( registry, "entity_create" ) && workshop::actions_find ( registry, "entity_create" )->menu == "Entity/Create" && workshop::actions_find ( registry, "edit_undo" )->shortcut == "Ctrl+Z", "each action carries its menu place and shortcut" );
 
 }

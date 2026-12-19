@@ -797,7 +797,35 @@ Compare lists what differs between the state and the scene now (`src/workshop/co
 | `state_restore name=... [components="position rotation"]` | Puts the scene back as the state was, or only the named components, as one step |
 | `state_delete name=...` | Deletes a state |
 
-A name is 1 to 64 letters, digits, spaces, dashes and underscores. States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so. The picture saves "First camp" in the campfire scene, moves the tent, destroys the lantern, saves "Tent moved", sets the flames' rate to 160 and runs `state_compare name="First camp"` and `view_show view=states` before `--shot docs/media/states.png --size 1920x1080`.
+A name is 1 to 64 letters, digits, spaces, dashes and underscores (presets use the same rule). States are scene files kept in the project's `.lathe/states/<scene>` folder, so each scene has its own and any can be opened as a scene. They need a project; without one the actions say so. The picture saves "First camp" in the campfire scene, moves the tent, destroys the lantern, saves "Tent moved", sets the flames' rate to 160 and runs `state_compare name="First camp"` and `view_show view=states` before `--shot docs/media/states.png --size 1920x1080`.
+
+## Tutorials
+
+![The Tutorial view under the scene on step 2 of Your first scene, the Hierarchy tab marked in the accent tone, with Skip step and Stop](../media/tutorial.png)
+
+A tutorial walks through the editor a step at a time (`src/workshop/tutoring`). Each step names a view and an action: the view's tab is marked in the accent tone and brought forward, and the step goes on as soon as that action runs, from a button, a menu, a shortcut, a command or an MCP client alike. The Tutorial view (`view_show view=tutorial`, Window > Start tutorial) shows the step, which view it is in and what it waits for, with Skip step and Stop, and lists the tutorials to start when none runs. One is built in, Your first scene (`first_scene`): make an entity, name it, give it a component, change a value and play.
+
+A project adds its own as `.tutorial` text files in its `tutorials` folder:
+
+```
+lathe tutorial 1
+title Lights
+step inspector field_set
+Turn the lamp up: set its intensity in the inspector.
+step game play_start
+Press Play to see it lit.
+```
+
+`step` names a view by its key (`hierarchy`, `scene`, `game`, `inspector`, `content` and the others `view_show` takes) and the action that ends the step; the lines under it are the step's words. A step in a view that does not exist, or one that waits for nothing, makes the file refuse to load.
+
+| Action | Does |
+| --- | --- |
+| `tutorial_start [name=first_scene]` | Starts a tutorial, the built-in one when no name is given. Window > Start tutorial |
+| `tutorial_skip` | Goes on to the next step without waiting |
+| `tutorial_stop` | Ends the tutorial |
+| `tutorial_list` | Lists the tutorials, one per line as name and title |
+
+The picture runs `view_show view=tutorial`, `tutorial_start` and `entity_create` in the campfire scene before `--shot docs/media/tutorial.png --size 1920x1080`.
 
 ## Actions
 

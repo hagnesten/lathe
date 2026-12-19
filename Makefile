@@ -690,6 +690,7 @@ SOURCES = \
 	src/tests/timing_tests/timing_tests.cpp \
 	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
+	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
@@ -767,6 +768,7 @@ SOURCES = \
 	src/workshop/targeting/targeting.cpp \
 	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
+	src/workshop/tutoring/tutoring.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/views/animation/animation.cpp \
 	src/workshop/views/bones/bones.cpp \
@@ -799,6 +801,7 @@ SOURCES = \
 	src/workshop/views/start/start.cpp \
 	src/workshop/views/states/states.cpp \
 	src/workshop/views/table/table.cpp \
+	src/workshop/views/tutorial/tutorial.cpp \
 	src/workshop/views/weights/weights.cpp \
 	src/workshop/wayfinding/wayfinding.cpp \
 	src/workshop/weighting/weighting.cpp \
@@ -1510,6 +1513,7 @@ HEADERS = \
 	src/tests/timing_tests/timing_tests.h \
 	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
+	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
@@ -1588,6 +1592,7 @@ HEADERS = \
 	src/workshop/targeting/targeting.h \
 	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
+	src/workshop/tutoring/tutoring.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/views/animation/animation.h \
 	src/workshop/views/bones/bones.h \
@@ -1620,6 +1625,7 @@ HEADERS = \
 	src/workshop/views/start/start.h \
 	src/workshop/views/states/states.h \
 	src/workshop/views/table/table.h \
+	src/workshop/views/tutorial/tutorial.h \
 	src/workshop/views/weights/weights.h \
 	src/workshop/wayfinding/wayfinding.h \
 	src/workshop/weighting/weighting.h \

@@ -164,6 +164,7 @@
 #include "tests/timing_tests/timing_tests.h"
 #include "tests/transport_tests/transport_tests.h"
 #include "tests/trial_tests/trial_tests.h"
+#include "tests/tutoring_tests/tutoring_tests.h"
 #include "tests/typing_tests/typing_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/wav_tests/wav_tests.h"
@@ -343,6 +344,7 @@ void tests::areas_add ( suite& into ) {
 	timing_tests ( into );
 	transport_tests ( into );
 	trial_tests ( into );
+	tutoring_tests ( into );
 	typing_tests ( into );
 	vorbis_tests ( into );
 	wav_tests ( into );

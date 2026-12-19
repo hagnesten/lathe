@@ -6,7 +6,7 @@
 #include "stock/formats/lines/lines.h"
 
 #define DOCK_NONE -1
-#define DOCK_VIEWS 22
+#define DOCK_VIEWS 23
 #define DOCK_NEW_SIZE 320.0f
 #define DOCK_LEAST 120.0f
 #define DOCK_MOST 8192.0f
@@ -38,7 +38,8 @@ namespace workshop {
 		LAYERS,
 		STATES,
 		MACHINE,
-		PRESETS
+		PRESETS,
+		TUTORIAL
 
 	};
 
