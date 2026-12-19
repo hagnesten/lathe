@@ -124,7 +124,7 @@ void tests::registry_describes_tools_for_mcp ( check& report ) {
 
 	}
 
-	report.expect ( parsed && count == registry.actions.count ( ) && count == 114, "every action is a tool in one JSON list" );
+	report.expect ( parsed && count == registry.actions.count ( ) && count == 118, "every action is a tool in one JSON list" );
 
 	if ( !report.expect ( field_set >= 0, "field_set is the tool lathe_field_set" ) )
 		return;
@@ -157,7 +157,13 @@ void tests::registry_finds_actions ( check& report ) {
 	report.expect ( workshop::actions_search ( registry, at, "Undo", true, found ) >= 1 && found [ 0 ]->name == "edit_undo", "the finder matches titles whatever the case, before keywords" );
 	report.expect ( workshop::actions_search ( registry, at, "delete", true, found ) >= 1 && found [ 0 ]->name == "entity_destroy", "and keywords" );
 	report.expect ( workshop::actions_search ( registry, at, "", true, found ) == ACTION_FOUND_MOST, "with nothing typed it lists everything that can run here; shipping needs a project, playing a place to play and arranging views a window" );
-	report.expect ( workshop::actions_search ( registry, nowhere, "", true, found ) == 3 && found [ 0 ]->name == "shortcut_set" && found [ 1 ]->name == "shortcut_reset" && found [ 2 ]->name == "code_open" && workshop::actions_search ( registry, nowhere, "", false, found ) == ACTION_FOUND_MOST, "with no scene open, only the shortcuts and opening code are offered, and a search lists at most 32" );
+	int32_t offered = workshop::actions_search ( registry, nowhere, "", true, found );
+	int32_t known = 0;
+
+	for ( int32_t i = 0; i < found.count ( ); i++ )
+		known += found [ i ]->name == "shortcut_set" || found [ i ]->name == "shortcut_reset" || found [ i ]->name == "code_open" || found [ i ]->name == "scene_templates" ? 1 : 0;
+
+	report.expect ( offered == 4 && known == 4 && workshop::actions_search ( registry, nowhere, "", false, found ) == ACTION_FOUND_MOST, "with no scene open, only the shortcuts, opening code and listing scene templates are offered, and a search lists at most 32" );
 	report.expect ( workshop::actions_find ( registry, "entity_create" ) && workshop::actions_find ( registry, "entity_create" )->menu == "Entity/Create" && workshop::actions_find ( registry, "edit_undo" )->shortcut == "Ctrl+Z", "each action carries its menu place and shortcut" );
 
 }

@@ -251,6 +251,10 @@ namespace workshop {
 		bool finding = false;
 		find_target reference;
 		stock::list < play_kept > kept;
+		bool scene_asked = false;
+		bool scene_shown = false;
+		int32_t scene_template = 0;
+		stock::text scene_name;
 		bool finder_shown = false;
 		stock::text finder_typed;
 		stock::list < stock::text > finder_files;

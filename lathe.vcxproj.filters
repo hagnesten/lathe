@@ -1903,6 +1903,9 @@
     <Filter Include="src\tests\targeting_tests">
       <UniqueIdentifier>{9C805D6D-6ED8-A3E8-249F-D9AF2354FCF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\templating_tests">
+      <UniqueIdentifier>{1CB8FD99-1852-D432-8F89-4EFB5770E6C1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\text_tests">
       <UniqueIdentifier>{A2E46A6D-F342-98DB-040D-298A115603A3}</UniqueIdentifier>
     </Filter>
@@ -2074,6 +2077,9 @@
     <Filter Include="src\workshop\targeting">
       <UniqueIdentifier>{5C2ED87B-7626-86A2-5935-A1553BDB01C7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\templating">
+      <UniqueIdentifier>{0C7C0EE8-4F8C-68CC-B587-7A989C53BDD1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\tiles">
       <UniqueIdentifier>{01C094F5-3CB0-88B7-4DFC-183AE487FD50}</UniqueIdentifier>
     </Filter>
@@ -2121,6 +2127,9 @@
     </Filter>
     <Filter Include="src\workshop\views\leaving">
       <UniqueIdentifier>{9FD30289-5347-3DEF-EDAA-71DAB21E4043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\new_scene">
+      <UniqueIdentifier>{46D666F4-3508-2867-4829-4A71AB8F3A4E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\output">
       <UniqueIdentifier>{393E4736-8602-2057-CEAB-FACBF53EDBF8}</UniqueIdentifier>
@@ -3783,6 +3792,9 @@
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp">
       <Filter>src\tests\targeting_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\templating_tests\templating_tests.cpp">
+      <Filter>src\tests\templating_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\text_tests\text_tests.cpp">
       <Filter>src\tests\text_tests</Filter>
     </ClCompile>
@@ -3948,6 +3960,9 @@
     <ClCompile Include="src\workshop\targeting\targeting.cpp">
       <Filter>src\workshop\targeting</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\templating\templating.cpp">
+      <Filter>src\workshop\templating</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\tiles\tiles.cpp">
       <Filter>src\workshop\tiles</Filter>
     </ClCompile>
@@ -3992,6 +4007,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\leaving\leaving.cpp">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\new_scene\new_scene.cpp">
+      <Filter>src\workshop\views\new_scene</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\output\output.cpp">
       <Filter>src\workshop\views\output</Filter>
@@ -5750,6 +5768,9 @@
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h">
       <Filter>src\tests\targeting_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\templating_tests\templating_tests.h">
+      <Filter>src\tests\templating_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\text_tests\text_tests.h">
       <Filter>src\tests\text_tests</Filter>
     </ClInclude>
@@ -5918,6 +5939,9 @@
     <ClInclude Include="src\workshop\targeting\targeting.h">
       <Filter>src\workshop\targeting</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\templating\templating.h">
+      <Filter>src\workshop\templating</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\tiles\tiles.h">
       <Filter>src\workshop\tiles</Filter>
     </ClInclude>
@@ -5962,6 +5986,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\leaving\leaving.h">
       <Filter>src\workshop\views\leaving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\new_scene\new_scene.h">
+      <Filter>src\workshop\views\new_scene</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\output\output.h">
       <Filter>src\workshop\views\output</Filter>

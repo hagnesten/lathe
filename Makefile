@@ -574,6 +574,7 @@ SOURCES = \
 	src/tests/suite/suite.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
+	src/tests/templating_tests/templating_tests.cpp \
 	src/tests/text_tests/text_tests.cpp \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
@@ -629,6 +630,7 @@ SOURCES = \
 	src/workshop/starter/starter.cpp \
 	src/workshop/suggesting/suggesting.cpp \
 	src/workshop/targeting/targeting.cpp \
+	src/workshop/templating/templating.cpp \
 	src/workshop/tiles/tiles.cpp \
 	src/workshop/versioning/versioning.cpp \
 	src/workshop/views/animation/animation.cpp \
@@ -644,6 +646,7 @@ SOURCES = \
 	src/workshop/views/history/history.cpp \
 	src/workshop/views/inspector/inspector.cpp \
 	src/workshop/views/leaving/leaving.cpp \
+	src/workshop/views/new_scene/new_scene.cpp \
 	src/workshop/views/output/output.cpp \
 	src/workshop/views/palette/palette.cpp \
 	src/workshop/views/picker/picker.cpp \
@@ -1246,6 +1249,7 @@ HEADERS = \
 	src/tests/suite/suite.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
+	src/tests/templating_tests/templating_tests.h \
 	src/tests/text_tests/text_tests.h \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
@@ -1302,6 +1306,7 @@ HEADERS = \
 	src/workshop/starter/starter.h \
 	src/workshop/suggesting/suggesting.h \
 	src/workshop/targeting/targeting.h \
+	src/workshop/templating/templating.h \
 	src/workshop/tiles/tiles.h \
 	src/workshop/versioning/versioning.h \
 	src/workshop/views/animation/animation.h \
@@ -1317,6 +1322,7 @@ HEADERS = \
 	src/workshop/views/history/history.h \
 	src/workshop/views/inspector/inspector.h \
 	src/workshop/views/leaving/leaving.h \
+	src/workshop/views/new_scene/new_scene.h \
 	src/workshop/views/output/output.h \
 	src/workshop/views/palette/palette.h \
 	src/workshop/views/picker/picker.h \

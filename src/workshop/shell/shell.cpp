@@ -9,6 +9,7 @@
 #include "workshop/views/code/code.h"
 #include "workshop/views/start/start.h"
 #include "workshop/views/leaving/leaving.h"
+#include "workshop/views/new_scene/new_scene.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/views/references/references.h"
@@ -73,6 +74,7 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	at.finding = &made.finding;
 	at.reference = &made.reference;
 	at.kept = &made.kept;
+	at.scene_asked = &made.scene_asked;
 	at.import_asked = &made.import_asked;
 	at.project_asked = &made.project_asked;
 	at.project_wanted = &made.hub_choice;
@@ -228,6 +230,7 @@ void workshop::shell_frame ( shell& made, float width, float height, const gui::
 	shell_menu_drop ( made );
 	shell_context_menu ( made );
 	shell_finder ( made );
+	views_new_scene ( made );
 	views_leaving ( made );
 	shell_drop_marks ( made );
 	shell_row_marks ( made );

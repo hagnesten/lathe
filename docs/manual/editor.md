@@ -371,6 +371,8 @@ On the right, Get started has Open a project, which opens the system's file dial
 
 | Entry | Does |
 | --- | --- |
+| New scene (Ctrl+N) | Shows the New scene panel ([below](#new-scenes-and-templates)) |
+| Save scene as template | Saves the open scene as one of the project's templates |
 | Open project (Ctrl+Shift+O) | Opens the system's file dialog for a `.project` file and opens it in this window. Where there is no system dialog, as on Linux, it shows the start page, whose search field takes a typed path |
 | Start page | Shows the start page; the open project stays open behind it, and Back to returns to it |
 | Settings (Ctrl+,) | Shows the Settings view ([below](#settings)) |
@@ -386,6 +388,28 @@ Opening another project stops play, saves the scene, asks about code files with 
 | `project_recent` | Lists the recent projects, pinned first, one per line: path, name, opened time in nanoseconds since 1970 and `pinned` |
 | `project_pin path=... [pinned=false]` | Pins a recent project, or unpins it |
 | `project_forget path=...` | Takes a project off the recent list |
+
+### New scenes and templates
+
+![The New scene panel over the editor: Empty, 2D and 3D with what each holds, 2D checked, and the name to type over](../media/new-scene.png)
+
+File > New scene, or Ctrl+N, shows the New scene panel over the editor (`src/workshop/views/new_scene`): the templates a scene can start from, each with what it holds, the one picked checked (2D in the 2D view and 3D in the 3D view at first), and a name, "New scene" or the first "New scene 2", "New scene 3" not taken, ready to type over. Create scene, or Enter, runs `scene_new`; Cancel, or Escape, closes it.
+
+| Template | Holds |
+| --- | --- |
+| Empty | Nothing |
+| 2D | A Camera with a `camera_2d` ten units high, and a dim global `light_2d` |
+| 3D | A Camera three units up and eight back looking slightly down, a Sun, a Sky and a Ground plane ten units across, as Entity > 3D object makes them |
+| Any of the project's own | What was saved with Save scene as template, kept as `templates/<name>.scene` beside the project file |
+
+| Action | Does |
+| --- | --- |
+| `scene_new path=... [template=Empty]` | Writes the template to a new scene file, adding `.scene` when it is left out and putting a path without a folder beside the project file, saves the open scene and opens the new one. A file that is already there is never written over. The template's name is found in any case |
+| `scene_template_save name=... [replace=false]` | Saves the open scene as `templates/<name>.scene`. Empty, 2D and 3D, and names that are not plain file names, are refused; a template of that name is written over only with `replace=true` |
+| `scene_templates` | Lists the templates, one a line as name, a tab and what it holds; it runs with nothing open, listing only the built-in ones |
+| `scene_new_pick` | Shows the panel, as File > New scene |
+
+The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act scene_new_pick --shot docs/media/new-scene.png --size 1920x1080 --reference`.
 
 These need the editor's window; the recent ones also need its recent file. The editor window remembers each project it opens in `recent.lines` in Lathe's settings folder: the newest 30 and every pinned one, with when each was opened:
 
