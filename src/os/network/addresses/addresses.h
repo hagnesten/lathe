@@ -33,8 +33,6 @@ namespace os {
 
 	bool address_parse_v6 ( const char* letters, int32_t size, uint8_t* out );
 
-	int32_t address_hex_value ( char letter );
-
 	bool address_parse_port ( const char* letters, int32_t size, uint16_t& out );
 
 	stock::text address_print ( const net_address& of );

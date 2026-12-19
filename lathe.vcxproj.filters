@@ -790,6 +790,45 @@
     <Filter Include="src\navigation\meshes\queries">
       <UniqueIdentifier>{2ACD4485-ED06-4D21-0FA1-70EC92154607}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\net">
+      <UniqueIdentifier>{8045C12D-7340-CF8F-7C96-0EED5FF0523F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\simulation">
+      <UniqueIdentifier>{CA21A43A-ED0B-CE99-1CA3-B580D5E96EA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\simulation\simulator">
+      <UniqueIdentifier>{EBC37034-F8E1-EA0D-B5D9-10DFFDE9BE9C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport">
+      <UniqueIdentifier>{FA8B0EAB-CD69-85EA-024D-819164CF5C4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\acks">
+      <UniqueIdentifier>{E20A690D-D3E2-670B-DBA8-01A395A7A357}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\channels">
+      <UniqueIdentifier>{0DE559A3-74B0-DDB4-D2F2-4BA676198E69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\endpoint">
+      <UniqueIdentifier>{F0B71028-A6FF-1B82-4E1D-27A73EA600C2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\fragments">
+      <UniqueIdentifier>{191CCB8B-E5A7-65BF-BA70-517D4A2BAEAB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\handshake">
+      <UniqueIdentifier>{782C7C76-E6AA-B033-28DA-E51BD0BA299B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\links">
+      <UniqueIdentifier>{8184389D-54D1-EF4B-3ADB-9AF2F36411E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\pacing">
+      <UniqueIdentifier>{B0512892-7B26-4DC0-AD5D-B39F49A331D7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\packets">
+      <UniqueIdentifier>{806EE8D0-66B3-0011-FAB4-D443E8BF11A4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\net\transport\wires">
+      <UniqueIdentifier>{AF273039-77EB-17B3-5A90-88AFC1FA583C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os">
       <UniqueIdentifier>{50075F14-0E23-52A7-593F-06E69900A512}</UniqueIdentifier>
     </Filter>
@@ -1390,6 +1429,9 @@
     <Filter Include="src\stock\codecs\hex">
       <UniqueIdentifier>{12C68120-3897-E513-A851-D72013747EB2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\stock\codecs\hmac">
+      <UniqueIdentifier>{F00CA67A-1896-EE1A-D397-EB379CF40FC2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\stock\codecs\huffman">
       <UniqueIdentifier>{341750DC-C2CD-7482-9EBD-E16D50FEC4E6}</UniqueIdentifier>
     </Filter>
@@ -1398,6 +1440,9 @@
     </Filter>
     <Filter Include="src\stock\codecs\match">
       <UniqueIdentifier>{DE4683EC-E6E6-C518-54A2-7C166C44DFAA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\stock\codecs\packing">
+      <UniqueIdentifier>{1A57A023-76B0-F0BD-0D44-8B67D608619A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\stock\codecs\sha">
       <UniqueIdentifier>{0904619B-A7D6-49B0-6BE7-7F8C0C55ED0D}</UniqueIdentifier>
@@ -1998,6 +2043,9 @@
     </Filter>
     <Filter Include="src\tests\tiling_tests">
       <UniqueIdentifier>{4E8BE276-90B6-FC30-3156-9900A8EDCFD3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\transport_tests">
+      <UniqueIdentifier>{4D674C0F-791B-989E-CB7C-6FA764B72EB8}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\trial_tests">
       <UniqueIdentifier>{9BA8601F-B2FE-D99B-2B71-7C6DDD4FD247}</UniqueIdentifier>
@@ -3009,6 +3057,36 @@
     <ClCompile Include="src\navigation\meshes\queries\queries.cpp">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClCompile>
+    <ClCompile Include="src\net\simulation\simulator\simulator.cpp">
+      <Filter>src\net\simulation\simulator</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\acks\acks.cpp">
+      <Filter>src\net\transport\acks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\channels\channels.cpp">
+      <Filter>src\net\transport\channels</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\endpoint\endpoint.cpp">
+      <Filter>src\net\transport\endpoint</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\fragments\fragments.cpp">
+      <Filter>src\net\transport\fragments</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\handshake\handshake.cpp">
+      <Filter>src\net\transport\handshake</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\links\links.cpp">
+      <Filter>src\net\transport\links</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\pacing\pacing.cpp">
+      <Filter>src\net\transport\pacing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\packets\packets.cpp">
+      <Filter>src\net\transport\packets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\net\transport\wires\wires.cpp">
+      <Filter>src\net\transport\wires</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\devices\hid\report_descriptor\report_descriptor.cpp">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClCompile>
@@ -3456,6 +3534,9 @@
     <ClCompile Include="src\stock\codecs\hex\hex.cpp">
       <Filter>src\stock\codecs\hex</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\codecs\hmac\hmac.cpp">
+      <Filter>src\stock\codecs\hmac</Filter>
+    </ClCompile>
     <ClCompile Include="src\stock\codecs\huffman\huffman.cpp">
       <Filter>src\stock\codecs\huffman</Filter>
     </ClCompile>
@@ -3464,6 +3545,9 @@
     </ClCompile>
     <ClCompile Include="src\stock\codecs\match\match.cpp">
       <Filter>src\stock\codecs\match</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stock\codecs\packing\packing.cpp">
+      <Filter>src\stock\codecs\packing</Filter>
     </ClCompile>
     <ClCompile Include="src\stock\codecs\sha\sha.cpp">
       <Filter>src\stock\codecs\sha</Filter>
@@ -4004,6 +4088,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\transport_tests\transport_tests.cpp">
+      <Filter>src\tests\transport_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\trial_tests\trial_tests.cpp">
       <Filter>src\tests\trial_tests</Filter>
@@ -5024,6 +5111,36 @@
     <ClInclude Include="src\navigation\meshes\queries\queries.h">
       <Filter>src\navigation\meshes\queries</Filter>
     </ClInclude>
+    <ClInclude Include="src\net\simulation\simulator\simulator.h">
+      <Filter>src\net\simulation\simulator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\acks\acks.h">
+      <Filter>src\net\transport\acks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\channels\channels.h">
+      <Filter>src\net\transport\channels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\endpoint\endpoint.h">
+      <Filter>src\net\transport\endpoint</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\fragments\fragments.h">
+      <Filter>src\net\transport\fragments</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\handshake\handshake.h">
+      <Filter>src\net\transport\handshake</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\links\links.h">
+      <Filter>src\net\transport\links</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\pacing\pacing.h">
+      <Filter>src\net\transport\pacing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\packets\packets.h">
+      <Filter>src\net\transport\packets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\net\transport\wires\wires.h">
+      <Filter>src\net\transport\wires</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\devices\hid\report_descriptor\report_descriptor.h">
       <Filter>src\os\devices\hid\report_descriptor</Filter>
     </ClInclude>
@@ -5522,6 +5639,9 @@
     <ClInclude Include="src\stock\codecs\hex\hex.h">
       <Filter>src\stock\codecs\hex</Filter>
     </ClInclude>
+    <ClInclude Include="src\stock\codecs\hmac\hmac.h">
+      <Filter>src\stock\codecs\hmac</Filter>
+    </ClInclude>
     <ClInclude Include="src\stock\codecs\huffman\huffman.h">
       <Filter>src\stock\codecs\huffman</Filter>
     </ClInclude>
@@ -5530,6 +5650,9 @@
     </ClInclude>
     <ClInclude Include="src\stock\codecs\match\match.h">
       <Filter>src\stock\codecs\match</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stock\codecs\packing\packing.h">
+      <Filter>src\stock\codecs\packing</Filter>
     </ClInclude>
     <ClInclude Include="src\stock\codecs\sha\sha.h">
       <Filter>src\stock\codecs\sha</Filter>
@@ -6103,6 +6226,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h">
       <Filter>src\tests\tiling_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\transport_tests\transport_tests.h">
+      <Filter>src\tests\transport_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\trial_tests\trial_tests.h">
       <Filter>src\tests\trial_tests</Filter>

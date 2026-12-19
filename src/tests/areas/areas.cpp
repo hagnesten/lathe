@@ -135,6 +135,7 @@
 #include "tests/threads_tests/threads_tests.h"
 #include "tests/tiled_tests/tiled_tests.h"
 #include "tests/tiling_tests/tiling_tests.h"
+#include "tests/transport_tests/transport_tests.h"
 #include "tests/trial_tests/trial_tests.h"
 #include "tests/typing_tests/typing_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
@@ -286,6 +287,7 @@ void tests::areas_add ( suite& into ) {
 	threads_tests ( into );
 	tiled_tests ( into );
 	tiling_tests ( into );
+	transport_tests ( into );
 	trial_tests ( into );
 	typing_tests ( into );
 	vorbis_tests ( into );

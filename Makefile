@@ -246,6 +246,16 @@ SOURCES = \
 	src/navigation/finding/paths/paths.cpp \
 	src/navigation/meshes/mesh/mesh.cpp \
 	src/navigation/meshes/queries/queries.cpp \
+	src/net/simulation/simulator/simulator.cpp \
+	src/net/transport/acks/acks.cpp \
+	src/net/transport/channels/channels.cpp \
+	src/net/transport/endpoint/endpoint.cpp \
+	src/net/transport/fragments/fragments.cpp \
+	src/net/transport/handshake/handshake.cpp \
+	src/net/transport/links/links.cpp \
+	src/net/transport/pacing/pacing.cpp \
+	src/net/transport/packets/packets.cpp \
+	src/net/transport/wires/wires.cpp \
 	src/os/devices/hid/report_descriptor/report_descriptor.cpp \
 	src/os/devices/pads/evdev/evdev.cpp \
 	src/os/devices/pads/generic/generic.cpp \
@@ -421,9 +431,11 @@ SOURCES = \
 	src/stock/codecs/deflate/deflate.cpp \
 	src/stock/codecs/hashing/hashing.cpp \
 	src/stock/codecs/hex/hex.cpp \
+	src/stock/codecs/hmac/hmac.cpp \
 	src/stock/codecs/huffman/huffman.cpp \
 	src/stock/codecs/inflate/inflate.cpp \
 	src/stock/codecs/match/match.cpp \
+	src/stock/codecs/packing/packing.cpp \
 	src/stock/codecs/sha/sha.cpp \
 	src/stock/containers/lookup/lookup.cpp \
 	src/stock/containers/sorting/sorting.cpp \
@@ -604,6 +616,7 @@ SOURCES = \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
+	src/tests/transport_tests/transport_tests.cpp \
 	src/tests/trial_tests/trial_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
@@ -945,6 +958,16 @@ HEADERS = \
 	src/navigation/finding/paths/paths.h \
 	src/navigation/meshes/mesh/mesh.h \
 	src/navigation/meshes/queries/queries.h \
+	src/net/simulation/simulator/simulator.h \
+	src/net/transport/acks/acks.h \
+	src/net/transport/channels/channels.h \
+	src/net/transport/endpoint/endpoint.h \
+	src/net/transport/fragments/fragments.h \
+	src/net/transport/handshake/handshake.h \
+	src/net/transport/links/links.h \
+	src/net/transport/pacing/pacing.h \
+	src/net/transport/packets/packets.h \
+	src/net/transport/wires/wires.h \
 	src/os/devices/hid/report_descriptor/report_descriptor.h \
 	src/os/devices/pads/evdev/evdev.h \
 	src/os/devices/pads/generic/generic.h \
@@ -1126,9 +1149,11 @@ HEADERS = \
 	src/stock/codecs/deflate/deflate.h \
 	src/stock/codecs/hashing/hashing.h \
 	src/stock/codecs/hex/hex.h \
+	src/stock/codecs/hmac/hmac.h \
 	src/stock/codecs/huffman/huffman.h \
 	src/stock/codecs/inflate/inflate.h \
 	src/stock/codecs/match/match.h \
+	src/stock/codecs/packing/packing.h \
 	src/stock/codecs/sha/sha.h \
 	src/stock/containers/heap/heap.h \
 	src/stock/containers/list/list.h \
@@ -1320,6 +1345,7 @@ HEADERS = \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
+	src/tests/transport_tests/transport_tests.h \
 	src/tests/trial_tests/trial_tests.h \
 	src/tests/typing_tests/typing_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \

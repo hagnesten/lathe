@@ -1,6 +1,7 @@
 #include "os/network/addresses/addresses.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/codecs/hashing/hashing.h"
+#include "stock/codecs/hex/hex.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool os::address_parse ( const char* letters, int32_t size, net_address& out ) {
@@ -201,9 +202,9 @@ bool os::address_parse_v6 ( const char* letters, int32_t size, uint8_t* out ) {
 		int32_t start = at;
 		uint32_t value = 0;
 
-		while ( at < size && address_hex_value ( letters [ at ] ) >= 0 && at - start < 5 ) {
+		while ( at < size && stock::hex_value ( letters [ at ] ) >= 0 && at - start < 5 ) {
 
-			value = value * 16u + static_cast < uint32_t > ( address_hex_value ( letters [ at ] ) );
+			value = value * 16u + static_cast < uint32_t > ( stock::hex_value ( letters [ at ] ) );
 			at++;
 
 		}
@@ -278,21 +279,6 @@ bool os::address_parse_v6 ( const char* letters, int32_t size, uint8_t* out ) {
 	}
 
 	return true;
-
-}
-
-int32_t os::address_hex_value ( char letter ) {
-
-	if ( letter >= '0' && letter <= '9' )
-		return letter - '0';
-
-	if ( letter >= 'a' && letter <= 'f' )
-		return letter - 'a' + 10;
-
-	if ( letter >= 'A' && letter <= 'F' )
-		return letter - 'A' + 10;
-
-	return -1;
 
 }
 
