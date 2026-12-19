@@ -4,6 +4,7 @@
 #include "world/world/world.h"
 #include "world/schedule/schedule.h"
 #include "jobs/pool/pool.h"
+#include "net/replication/catalog/catalog.h"
 
 namespace net {
 
@@ -21,7 +22,7 @@ namespace net {
 
 	double ticking_step ( const world::world& in );
 
-	bool ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number );
+	bool ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog );
 
 	void ticking_network ( world::world& in, const network_facts& facts );
 

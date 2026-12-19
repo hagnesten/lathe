@@ -15,14 +15,46 @@ double net::ticking_step ( const world::world& in ) {
 
 }
 
-bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number ) {
+bool net::ticking_run ( world::world& in, world::schedule& plan, jobs::pool* on, int64_t number, const net_catalog* catalog ) {
 
 	uint8_t* cell = in.types.tick >= 0 ? world::resource_add ( in, in.types.tick ) : nullptr;
 
 	if ( cell )
 		stock::bytes_copy ( cell + 8, &number, 8 );
 
-	return world::schedule_run_phase ( plan, in, world::phase::INPUT, on ) && world::schedule_tick ( plan, in, on );
+	stock::list < int32_t > carried;
+	stock::list < stock::list < uint8_t > > held;
+
+	if ( in.types.net_peer >= 0 )
+		carried.push ( in.types.net_peer );
+
+	for ( int32_t e = 0; catalog && e < catalog->events.count ( ); e++ )
+		carried.push ( catalog->events [ e ].type );
+
+	for ( int32_t type : carried ) {
+
+		world::event_queue* queue = world::events_queue ( in, type );
+
+		held.push ( queue ? stock::move ( queue->next ) : stock::list < uint8_t > ( ) );
+
+		if ( queue )
+			queue->next.clear ( );
+
+	}
+
+	if ( !world::schedule_run_phase ( plan, in, world::phase::INPUT, on ) || !world::schedule_run_phase ( plan, in, world::phase::BEFORE_TICK, on ) )
+		return false;
+
+	for ( int32_t i = 0; i < carried.count ( ); i++ ) {
+
+		world::event_queue* queue = held [ i ].empty ( ) ? nullptr : world::events_queue ( in, carried [ i ] );
+
+		if ( queue )
+			queue->next.add ( held [ i ].data ( ), held [ i ].count ( ) );
+
+	}
+
+	return world::schedule_run_phase ( plan, in, world::phase::TICK, on ) && world::schedule_run_phase ( plan, in, world::phase::AFTER_TICK, on );
 
 }
 

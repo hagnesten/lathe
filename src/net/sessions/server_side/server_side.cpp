@@ -90,7 +90,7 @@ bool net::server_side_tick ( server_side& of, int64_t now ) {
 	facts.clients = server_side_clients ( of );
 	ticking_network ( *of.in, facts );
 
-	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick ) ) {
+	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog ) ) {
 
 		of.problem = of.plan->problem;
 

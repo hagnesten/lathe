@@ -7,6 +7,7 @@
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/binary_tests/binary_tests.h"
 #include "tests/bodies_tests/bodies_tests.h"
+#include "tests/breach_tests/breach_tests.h"
 #include "tests/build_tests/build_tests.h"
 #include "tests/building_tests/building_tests.h"
 #include "tests/canvas_tests/canvas_tests.h"
@@ -170,6 +171,7 @@ void tests::areas_add ( suite& into ) {
 	assets_tests ( into );
 	binary_tests ( into );
 	bodies_tests ( into );
+	breach_tests ( into );
 	build_tests ( into );
 	building_tests ( into );
 	canvas_tests ( into );

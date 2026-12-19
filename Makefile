@@ -510,6 +510,7 @@ SOURCES = \
 	src/tests/assets_tests/assets_tests.cpp \
 	src/tests/binary_tests/binary_tests.cpp \
 	src/tests/bodies_tests/bodies_tests.cpp \
+	src/tests/breach_tests/breach_tests.cpp \
 	src/tests/build_tests/build_tests.cpp \
 	src/tests/building_tests/building_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
@@ -1285,6 +1286,7 @@ HEADERS = \
 	src/tests/assets_tests/assets_tests.h \
 	src/tests/binary_tests/binary_tests.h \
 	src/tests/bodies_tests/bodies_tests.h \
+	src/tests/breach_tests/breach_tests.h \
 	src/tests/build_tests/build_tests.h \
 	src/tests/building_tests/building_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \

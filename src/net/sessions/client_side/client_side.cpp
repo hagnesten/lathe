@@ -353,7 +353,7 @@ bool net::client_side_tick ( client_side& of, const uint8_t* local, uint16_t fra
 	facts.corrections = static_cast < uint32_t > ( of.corrections );
 	ticking_network ( *of.in, facts );
 
-	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick ) ) {
+	if ( !ticking_run ( *of.in, *of.plan, of.jobs, of.tick, &of.replicas.catalog ) ) {
 
 		of.problem = of.plan->problem;
 
@@ -441,7 +441,7 @@ void net::client_side_reconcile ( client_side& of, int64_t tick, const entity_st
 
 		}
 
-		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t ) )
+		if ( !ticking_run ( *of.in, *of.plan, of.jobs, t, &of.replicas.catalog ) )
 			break;
 
 		predicted& again = of.history [ static_cast < int32_t > ( t % CLIENT_SIDE_PREDICTED ) ];
