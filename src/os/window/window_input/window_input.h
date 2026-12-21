@@ -48,6 +48,8 @@ namespace os {
 
 	bool key_down ( const window* on, key which );
 
+	void window_hold_key ( window* on, key which, bool down );
+
 	uint32_t key_modifiers ( const window* on );
 
 	bool mouse_down ( const window* on, mouse_button which );

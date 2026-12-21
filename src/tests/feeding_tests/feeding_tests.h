@@ -8,6 +8,8 @@ namespace tests {
 
 	void feeding_keeps_a_click_inside_one_batch ( check& report );
 
+	void feeding_holds_keys_and_ticks_with_frames ( check& report );
+
 	void feeding_menus_and_files_carry_icons ( check& report );
 
 	void feeding_tests ( suite& into );

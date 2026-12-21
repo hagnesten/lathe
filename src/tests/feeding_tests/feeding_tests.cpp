@@ -1,5 +1,8 @@
 #include "tests/feeding_tests/feeding_tests.h"
 #include "tests/journal_tests/journal_tests.h"
+#include "tests/window_tests/window_tests.h"
+#include "tests/window_input_tests/window_input_tests.h"
+#include "os/window/window_input/window_input.h"
 #include "program/feeding/feeding.h"
 #include "program/editing/editing.h"
 #include "workshop/views/content/content.h"
@@ -121,8 +124,62 @@ void tests::feeding_menus_and_files_carry_icons ( check& report ) {
 
 }
 
+void tests::feeding_holds_keys_and_ticks_with_frames ( check& report ) {
+
+	stock::list < program::feed_step > steps;
+	stock::list < stock::text > words;
+	program::feed_step step;
+	stock::text why;
+
+	auto line = [ & ] ( const char* letters ) {
+
+		words.clear ( );
+		program::feeding_split ( letters, stock::length ( letters ), words );
+
+		return program::feeding_line ( words, step, why );
+
+	};
+
+	report.expect ( line ( "at 4 hold Alt" ) && step.kind == FEEDING_HOLD && step.pressed == os::key::ALT_LEFT, "hold takes a key and keeps it down" );
+	report.expect ( line ( "at 9 let Alt" ) && step.kind == FEEDING_LET && step.pressed == os::key::ALT_LEFT, "let lets it go" );
+	report.expect ( line ( "at 5 hold W" ) && step.pressed == os::key::W && line ( "at 5 hold Shift" ) && step.pressed == os::key::SHIFT_LEFT && line ( "at 5 hold Ctrl" ) && step.pressed == os::key::CONTROL_LEFT, "letters and the other modifiers can be held too" );
+	report.expect ( !line ( "at 5 hold Ctrl+S" ) && !line ( "at 5 let" ) && !line ( "at 5 hold Nothing" ), "a chord, no key or an unknown key is refused" );
+
+	os::window* opened = os::window_open ( window_quiet ( 200, 120 ) );
+
+	if ( report.expect ( opened != nullptr, "a hidden window opens" ) ) {
+
+		stock::list < os::event > got;
+		int32_t x = 0;
+		int32_t y = 0;
+
+		window_input_collect ( opened, got );
+		line ( "at 1 hold Alt" );
+		program::feeding_push ( opened, step, x, y );
+		window_input_collect ( opened, got );
+		report.expect ( os::key_down ( opened, os::key::ALT_LEFT ) && got.count ( ) == 1 && got [ 0 ].kind == os::event_kind::KEY_DOWN && got [ 0 ].fed && got [ 0 ].pressed == os::key::ALT_LEFT, "a held key is down for the editor's own checks, as a real one would be, and its press is fed" );
+
+		line ( "at 2 key A" );
+		program::feeding_push ( opened, step, x, y );
+		window_input_collect ( opened, got );
+		report.expect ( os::key_down ( opened, os::key::ALT_LEFT ) && got.count ( ) == 2 && ( got [ 0 ].modifiers & WINDOW_MODIFIER_ALT ) == 0, "it stays down across later steps" );
+
+		line ( "at 3 let Alt" );
+		program::feeding_push ( opened, step, x, y );
+		window_input_collect ( opened, got );
+		report.expect ( !os::key_down ( opened, os::key::ALT_LEFT ) && got.count ( ) == 1 && got [ 0 ].kind == os::event_kind::KEY_UP, "and let goes of it" );
+		os::window_close ( opened );
+
+	}
+
+	report.same ( program::feeding_elapsed ( true, 7812500ll, 5000000000ll, 1000000000ll ), 7812500ll, "a fed frame plays one tick at the project's own rate, whatever the clock says" );
+	report.same ( program::feeding_elapsed ( false, 7812500ll, 5000000000ll, 1000000000ll ), 4000000000ll, "while real use follows the clock" );
+
+}
+
 void tests::feeding_tests ( suite& into ) {
 
+	into.add ( "feeding_holds_keys_and_ticks_with_frames", feeding_holds_keys_and_ticks_with_frames );
 	into.add ( "feeding_keeps_a_click_inside_one_batch", feeding_keeps_a_click_inside_one_batch );
 	into.add ( "feeding_menus_and_files_carry_icons", feeding_menus_and_files_carry_icons );
 	into.add ( "feeding_reads_steps_and_refuses_mistakes", feeding_reads_steps_and_refuses_mistakes );

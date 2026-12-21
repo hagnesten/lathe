@@ -14,6 +14,9 @@
 #define FEEDING_WHEEL 6
 #define FEEDING_GRAB 7
 #define FEEDING_PROBE 8
+#define FEEDING_HOLD 9
+#define FEEDING_LET 10
+#define FEEDING_KINDS 11
 #define FEEDING_STEPS_MOST 100000
 
 namespace program {
@@ -41,6 +44,10 @@ namespace program {
 	void feeding_push ( os::window* shown, const feed_step& step, int32_t& at_x, int32_t& at_y );
 
 	os::key feeding_key ( const stock::text& name, uint32_t& modifiers );
+
+	os::key feeding_held ( const stock::text& name );
+
+	int64_t feeding_elapsed ( bool fed, int64_t interval, int64_t now, int64_t previous );
 
 	bool feeding_number ( const stock::text& word, int64_t& out );
 

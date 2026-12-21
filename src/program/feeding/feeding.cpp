@@ -2,6 +2,7 @@
 #include "os/files/files/files.h"
 #include "os/window/window_events/window_events.h"
 #include "os/window/keys/keys.h"
+#include "os/window/window_input/window_input.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/utf/utf.h"
@@ -116,7 +117,7 @@ void program::feeding_split ( const char* letters, int32_t size, stock::list < s
 bool program::feeding_line ( const stock::list < stock::text >& words, feed_step& out, stock::text& why ) {
 
 	int64_t number = 0;
-	const char* kinds [ 9 ] = { "move", "press", "release", "click", "type", "key", "wheel", "grab", "probe" };
+	const char* kinds [ FEEDING_KINDS ] = { "move", "press", "release", "click", "type", "key", "wheel", "grab", "probe", "hold", "let" };
 
 	if ( words.count ( ) < 3 || !( words [ 0 ] == "at" ) || !feeding_number ( words [ 1 ], number ) || number < 0 ) {
 
@@ -129,13 +130,13 @@ bool program::feeding_line ( const stock::list < stock::text >& words, feed_step
 	out.frame = static_cast < int32_t > ( number );
 	out.kind = -1;
 
-	for ( int32_t i = 0; i < 9; i++ )
+	for ( int32_t i = 0; i < FEEDING_KINDS; i++ )
 		if ( words [ 2 ] == kinds [ i ] )
 			out.kind = i;
 
 	if ( out.kind < 0 ) {
 
-		why = stock::text ( "the step is move, press, release, click, type, key, wheel, grab or probe" );
+		why = stock::text ( "the step is move, press, release, click, type, key, hold, let, wheel, grab or probe" );
 
 		return false;
 
@@ -155,6 +156,22 @@ bool program::feeding_line ( const stock::list < stock::text >& words, feed_step
 		}
 
 		out.words = words [ 3 ];
+
+		return true;
+
+	}
+
+	if ( out.kind == FEEDING_HOLD || out.kind == FEEDING_LET ) {
+
+		out.pressed = words.count ( ) == 4 ? feeding_held ( words [ 3 ] ) : os::key::NONE;
+
+		if ( out.pressed == os::key::NONE ) {
+
+			why = stock::text ( "hold and let take one key, such as Alt, Ctrl, Shift or W" );
+
+			return false;
+
+		}
 
 		return true;
 
@@ -251,6 +268,31 @@ bool program::feeding_number ( const stock::text& word, int64_t& out ) {
 
 }
 
+os::key program::feeding_held ( const stock::text& name ) {
+
+	uint32_t modifiers = 0;
+
+	if ( name == "Ctrl" || name == "Control" )
+		return os::key::CONTROL_LEFT;
+
+	if ( name == "Shift" )
+		return os::key::SHIFT_LEFT;
+
+	if ( name == "Alt" )
+		return os::key::ALT_LEFT;
+
+	os::key found = feeding_key ( name, modifiers );
+
+	return modifiers == 0 ? found : os::key::NONE;
+
+}
+
+int64_t program::feeding_elapsed ( bool fed, int64_t interval, int64_t now, int64_t previous ) {
+
+	return fed ? interval : now - previous;
+
+}
+
 os::key program::feeding_key ( const stock::text& name, uint32_t& modifiers ) {
 
 	stock::text rest = name;
@@ -335,6 +377,18 @@ void program::feeding_push ( os::window* shown, const feed_step& step, int32_t& 
 		turned.y = at_y;
 		turned.delta_y = step.amount;
 		feeding_send ( turned );
+
+	}
+
+	if ( step.kind == FEEDING_HOLD || step.kind == FEEDING_LET ) {
+
+		bool holding = step.kind == FEEDING_HOLD;
+		os::event made = os::event_make ( shown, holding ? os::event_kind::KEY_DOWN : os::event_kind::KEY_UP );
+
+		os::window_hold_key ( shown, step.pressed, holding );
+		made.pressed = step.pressed;
+		made.modifiers = shown ? os::key_modifiers ( shown ) : 0u;
+		feeding_send ( made );
 
 	}
 

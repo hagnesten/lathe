@@ -1713,7 +1713,7 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 			int64_t interval = play::timing_interval ( made.play.time );
 			int32_t steps = 0;
 
-			waiting += now - previous;
+			waiting += feeding_elapsed ( !feed.empty ( ), interval, now, previous );
 
 			while ( waiting >= interval && steps < made.play.time.catch_up ) {
 

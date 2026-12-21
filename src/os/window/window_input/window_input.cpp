@@ -20,6 +20,13 @@ bool os::key_down ( const window* on, key which ) {
 
 }
 
+void os::window_hold_key ( window* on, key which, bool down ) {
+
+	if ( on && which > key::NONE && which < key::COUNT )
+		on->input.keys [ static_cast < int32_t > ( which ) ] = down;
+
+}
+
 uint32_t os::key_modifiers ( const window* on ) {
 
 	return on ? window_modifiers_now ( on ) : 0u;
