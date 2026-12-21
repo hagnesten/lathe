@@ -1,0 +1,17 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	int32_t statements_label ( translation& t, int32_t name, int32_t place, bool defining );
+
+	void statements_goto ( translation& t, int32_t name, int32_t place );
+
+	int32_t statements_shared_depth ( const stock::list < cleanup_entry >& a, const stock::list < cleanup_entry >& b );
+
+	void statements_leave ( translation& t, int32_t value, int32_t mark, int32_t skip, int32_t place );
+
+	void statements_return ( translation& t );
+
+}

@@ -11,10 +11,12 @@ The code lives in `src/code/compile`:
 | `front/types` | Interned types: one number per distinct type, so comparing types compares numbers |
 | `front/entities`, `front/unit` | Symbols, scopes, records, enums, functions, templates and the state of one unit |
 | `front/reader`, `front/qualify` | The token cursor, errors with places, limits, and qualified names with template arguments |
-| `front/declarations` | Namespaces, classes, enums, functions, globals, typedefs, `using`, `extern "C"`, `static_assert` |
+| `front/declarations` | One folder per kind of declaration: `units` (what a declaration is, `static_assert`), `specifiers`, `declarators` and parameters, `classes`, `special` (constructors, destructors, conversion functions), `enums`, `spaces` (namespaces, `using`, `extern "C"`), `callables` (functions) and `globals` |
 | `front/templates` | Template parameters and arguments, packs, partial specialization, deduction, instantiation |
-| `front/expressions`, `front/convert`, `front/calls` | Expressions, conversions, overload resolution and calls by the Windows x64 rules |
-| `front/initialize`, `front/statements` | Initialization of locals and globals, statements and function bodies |
+| `front/expressions` | `parse` (operators by precedence, argument lists), `unary`, `primary`, `access` (members, indexes, addresses, operator functions), `arithmetic`, `casts`, `values` (literals), `builtins`, `lambdas` and `packs` (folds and expansions) |
+| `front/convert`, `front/calls` | Conversions, overload resolution and calls by the Windows x64 rules |
+| `front/initialize` | Initialization of locals and globals |
+| `front/statements` | `bodies` (functions, constructors, lambdas), `blocks`, `locals`, `bindings` (structured bindings), `conditions` (`if`, `switch`), `loops` and `jumps` (`goto`, `return`) |
 | `front/cleanup`, `front/dynamic` | Destructors at the end of scopes and full expressions; `new`, `delete`, allocation functions and deleting destructors |
 | `front/lower`, `middle/ir` | The IR the front end writes |
 | `middle/ssa`, `middle/optimize` | SSA form and the optimizer |

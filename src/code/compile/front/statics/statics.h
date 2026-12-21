@@ -1,7 +1,8 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
-#include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/specifiers/specifiers.h"
 
 #define STATICS_UNSTARTED 0
 #define STATICS_STARTING 1

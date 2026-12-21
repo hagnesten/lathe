@@ -2,7 +2,9 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/scopes/scopes.h"
-#include "code/compile/front/expressions/expressions.h"
+#include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/initialize/initialize.h"
 
 bool code::comparisons_is_defaulted_equal ( translation& t, int32_t function_index ) {

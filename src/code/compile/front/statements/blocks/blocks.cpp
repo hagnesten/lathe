@@ -1,0 +1,243 @@
+#include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/declarations/spaces/spaces.h"
+#include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/statements/conditions/conditions.h"
+#include "code/compile/front/statements/jumps/jumps.h"
+#include "code/compile/front/statements/locals/locals.h"
+#include "code/compile/front/statements/loops/loops.h"
+#include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+
+void code::statements_block ( translation& t ) {
+
+	if ( !read_expect ( t, "{" ) )
+		return;
+
+	int32_t saved = t.current;
+
+	t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	while ( !read_end ( t ) && !read_mark ( t, "}" ) ) {
+
+		int32_t before = t.at;
+
+		statements_one ( t );
+
+		if ( t.at == before )
+			t.at++;
+
+	}
+
+	cleanup_leave_scope ( t, t.current, true, t.at );
+	read_expect ( t, "}" );
+	t.current = saved;
+
+}
+
+void code::statements_one ( translation& t ) {
+
+	if ( !read_step ( t ) || !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return;
+
+	}
+
+	read_attributes ( t );
+
+	int32_t place = t.at;
+	const piece& one = read_peek ( t );
+
+	if ( piece_mark ( one, "{" ) ) {
+
+		statements_block ( t );
+
+	} else if ( piece_mark ( one, ";" ) ) {
+
+		t.at++;
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_IF ) {
+
+		statements_if ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_WHILE ) {
+
+		statements_while ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_DO ) {
+
+		statements_do ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_FOR ) {
+
+		statements_for ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_SWITCH ) {
+
+		statements_switch ( t );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_CASE || one.name == KEYWORD_DEFAULT ) ) {
+
+		statements_case ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_RETURN ) {
+
+		statements_return ( t );
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_BREAK || one.name == KEYWORD_CONTINUE ) ) {
+
+		bool is_break = one.name == KEYWORD_BREAK;
+		emission& here = t.emissions [ t.emit ];
+
+		t.at++;
+
+		if ( is_break ? here.breaks.empty ( ) : here.continues.empty ( ) ) {
+
+			read_problem ( t, place, is_break ? "break is not inside a loop or a switch" : "continue is not inside a loop" );
+
+		} else {
+
+			int32_t target = is_break ? here.breaks.back ( ) : here.continues.back ( );
+			int32_t depth = is_break ? here.break_depths.back ( ) : here.continue_depths.back ( );
+
+			cleanup_unwind ( t, depth, place );
+			lower_jump ( t, target );
+
+		}
+
+		read_expect ( t, ";" );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_GOTO ) {
+
+		t.at++;
+
+		int32_t target = t.at;
+		int32_t name = read_name ( t );
+
+		if ( name < 0 ) {
+
+			read_problem ( t, target, "goto needs the name of a label" );
+			read_skip_statement ( t );
+
+		} else {
+
+			statements_goto ( t, name, target );
+			read_expect ( t, ";" );
+
+		}
+
+	} else if ( one.kind == token_kind::NAME && ( one.name == KEYWORD_TRY || one.name == KEYWORD_ASM || one.name == KEYWORD_CO_RETURN || one.name == KEYWORD_CO_YIELD ) ) {
+
+		read_problem ( t, place, one.name == KEYWORD_TRY ? "exceptions are not supported: errors are return values" : one.name == KEYWORD_ASM ? "use __asm { } for inline assembly" : "coroutines are not supported yet" );
+		read_skip_statement ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_STATIC_ASSERT ) {
+
+		declarations_static_assert ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name == KEYWORD_USING ) {
+
+		declarations_using ( t );
+
+	} else if ( one.kind == token_kind::NAME && one.name >= KEYWORD_FINAL && read_mark ( t, ":", 1 ) && !read_mark ( t, "::", 1 ) ) {
+
+		int32_t block = statements_label ( t, one.name, place, true );
+
+		t.at += 2;
+		lower_jump ( t, block );
+
+		for ( int32_t i = 0; t.emit >= 0 && i < t.emissions [ t.emit ].gotos.count ( ); i++ ) {
+
+			if ( t.emissions [ t.emit ].gotos [ i ].name != one.name )
+				continue;
+
+			pending_goto waiting = t.emissions [ t.emit ].gotos [ i ];
+
+			t.emissions [ t.emit ].gotos.remove ( i-- );
+			lower_enter ( t, waiting.block );
+			cleanup_unwind_list ( t, waiting.live, statements_shared_depth ( waiting.live, t.emissions [ t.emit ].cleanups ), place );
+			lower_jump ( t, block );
+
+		}
+
+		lower_enter ( t, block );
+
+		if ( t.emit >= 0 )
+			for ( label_entry& made : t.emissions [ t.emit ].labels )
+				if ( made.name == one.name )
+					made.live = t.emissions [ t.emit ].cleanups;
+
+	} else if ( statements_starts_declaration ( t ) ) {
+
+		statements_declaration ( t );
+
+	} else {
+
+		int32_t mark = cleanup_mark ( t );
+		operand value = expressions_parse ( t );
+
+		if ( expressions_is_bad ( value ) || !read_expect ( t, ";" ) )
+			read_skip_statement ( t );
+
+		cleanup_flush ( t, mark, place );
+
+	}
+
+	read_leave ( t );
+
+}
+
+bool code::statements_starts_declaration ( translation& t ) {
+
+	const piece& one = read_peek ( t );
+
+	if ( one.kind != token_kind::NAME && !piece_mark ( one, "::" ) )
+		return false;
+
+	if ( one.kind == token_kind::NAME && one.name >= 0 && one.name < KEYWORD_FINAL )
+		return qualify_starts_type ( t );
+
+	int32_t start = t.at;
+	int32_t type = 0;
+
+	if ( !qualify_type ( t, type ) ) {
+
+		t.at = start;
+
+		return false;
+
+	}
+
+	bool declaration = false;
+	const piece& next = read_peek ( t );
+
+	if ( next.kind == token_kind::NAME && next.name >= KEYWORD_FINAL ) {
+
+		declaration = true;
+
+	} else if ( piece_mark ( next, "*" ) || piece_mark ( next, "&" ) || piece_mark ( next, "&&" ) ) {
+
+		const piece& after = read_peek ( t, 1 );
+
+		declaration = ( after.kind == token_kind::NAME && ( after.name >= KEYWORD_FINAL || after.name == KEYWORD_CONST ) ) || piece_mark ( after, "*" ) || piece_mark ( after, "&" );
+
+	} else if ( piece_mark ( next, "(" ) ) {
+
+		declaration = read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 );
+
+	} else if ( next.kind == token_kind::NAME && next.name == KEYWORD_CONST ) {
+
+		declaration = true;
+
+	}
+
+	t.at = start;
+
+	return declaration;
+
+}

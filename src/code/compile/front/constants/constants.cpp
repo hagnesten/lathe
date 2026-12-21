@@ -2,7 +2,7 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/calls/calls.h"
-#include "code/compile/front/statements/statements.h"
+#include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/middle/optimize/optimize.h"
 
 bool code::constants_prepare ( void* context, int32_t symbol ) {

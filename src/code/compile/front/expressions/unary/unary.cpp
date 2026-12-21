@@ -1,0 +1,428 @@
+#include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/expressions/arithmetic/arithmetic.h"
+#include "code/compile/front/expressions/builtins/builtins.h"
+#include "code/compile/front/expressions/casts/casts.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/primary/primary.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/types/types.h"
+
+bool code::expressions_store ( translation& t, int32_t address, int32_t type, const operand& value, int32_t place ) {
+
+	int32_t plain = types_unqualified ( t.types, type );
+
+	if ( types_is_record ( t.types, plain ) || types_kind ( t.types, plain ) == type_kind::ARRAY ) {
+
+		if ( !convert_same_unqualified ( t, value.type, plain ) ) {
+
+			stock::writer message;
+
+			message.add ( "cannot copy " );
+			scopes_write_type ( t, value.type, message );
+			message.add ( " into " );
+			scopes_write_type ( t, plain, message );
+			read_problem ( t, place, message );
+
+			return false;
+
+		}
+
+		lower_copy ( t, address, convert_address ( t, value ).value, scopes_size ( t, plain ) );
+
+		return true;
+
+	}
+
+	operand converted = convert_to ( t, value, plain, place, false );
+
+	if ( expressions_is_bad ( converted ) )
+		return false;
+
+	lower_store ( t, address, convert_materialize ( t, converted ) );
+
+	return true;
+
+}
+
+code::operand code::expressions_assign ( translation& t, uint32_t mark, const operand& left, const operand& right, int32_t place ) {
+
+	if ( expressions_is_bad ( left ) || expressions_is_bad ( right ) )
+		return expressions_bad ( );
+
+	if ( types_is_record ( t.types, left.type ) && mark != mark_of ( "=" ) ) {
+
+		operand pair [ 2 ] = { left, right };
+		bool found = false;
+		operand overloaded = expressions_overloaded ( t, mark, pair, 2, place, found );
+
+		if ( found )
+			return overloaded;
+
+	}
+
+	if ( left.kind != operand_kind::ADDRESS || !left.lvalue ) {
+
+		read_problem ( t, place, "the left side cannot be assigned to" );
+
+		return expressions_bad ( );
+
+	}
+
+	if ( types_is_const ( t.types, left.type ) ) {
+
+		read_problem ( t, place, "cannot assign to a const value" );
+
+		return expressions_bad ( );
+
+	}
+
+	if ( mark == mark_of ( "=" ) ) {
+
+		if ( types_is_record ( t.types, left.type ) && convert_same_unqualified ( t, left.type, right.type ) && initialize_assign_nontrivial ( t, left.type ) )
+			initialize_assign ( t, left, right, left.type, place );
+		else
+			expressions_store ( t, left.value, left.type, right, place );
+
+		return left;
+
+	}
+
+	uint32_t base = mark & 0x0000FFFFu;
+
+	if ( mark == mark_of ( "<<=" ) )
+		base = mark_of ( "<<" );
+	else if ( mark == mark_of ( ">>=" ) )
+		base = mark_of ( ">>" );
+	else
+		base = mark & 0xFFu;
+
+	operand current = convert_value ( t, left );
+	operand result = expressions_arithmetic ( t, base, current, right, place );
+
+	if ( expressions_is_bad ( result ) )
+		return result;
+
+	operand converted = convert_to ( t, result, types_unqualified ( t.types, left.type ), place, true );
+
+	lower_store ( t, left.value, convert_materialize ( t, converted ) );
+
+	return left;
+
+}
+
+code::operand code::expressions_increment ( translation& t, const operand& target, bool up, bool post, int32_t place ) {
+
+	if ( types_is_record ( t.types, target.type ) ) {
+
+		if ( post ) {
+
+			int32_t record_index = types_at ( t.types, types_unqualified ( t.types, target.type ) ).entity;
+			int32_t name = names_intern ( t.names, up ? "operator++" : "operator--" );
+			int32_t member = scopes_find_here ( t, t.records [ record_index ].members, name );
+			int32_t free = scopes_find ( t, t.current, name );
+			bool postfix = free >= 0;
+
+			for ( int32_t walk = member; walk >= 0 && !postfix; walk = t.symbols [ walk ].next )
+				if ( t.symbols [ walk ].name == name && ( t.symbols [ walk ].kind == symbol_kind::TEMPLATE || ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && types_at ( t.types, t.functions [ t.symbols [ walk ].entity ].type ).count == 1 ) ) )
+					postfix = true;
+
+			if ( member >= 0 && !postfix ) {
+
+				read_problem ( t, place, up ? "this class has no postfix ++ operator: x++ calls operator++ ( int ), and the class has only the prefix form; add operator++ ( int ) or write ++x" : "this class has no postfix -- operator: x-- calls operator-- ( int ), and the class has only the prefix form; add operator-- ( int ) or write --x" );
+
+				return expressions_bad ( );
+
+			}
+
+			operand operands [ 2 ] = { target, convert_constant ( types_builtin ( type_kind::INT ), 0 ) };
+			bool found = false;
+			operand made = expressions_overloaded ( t, up ? mark_of ( "++" ) : mark_of ( "--" ), operands, 2, place, found );
+
+			if ( !found )
+				read_problem ( t, place, "this class has no postfix ++ or -- operator, one that takes an int" );
+
+			return made;
+
+		}
+
+		bool found = false;
+		operand made = expressions_overloaded ( t, up ? mark_of ( "++" ) : mark_of ( "--" ), &target, 1, place, found );
+
+		if ( !found )
+			read_problem ( t, place, "this class has no ++ or -- operator" );
+
+		return made;
+
+	}
+
+	if ( target.kind != operand_kind::ADDRESS || !target.lvalue || types_is_const ( t.types, target.type ) ) {
+
+		read_problem ( t, place, "++ and -- need a value that can change" );
+
+		return expressions_bad ( );
+
+	}
+
+	operand old = convert_value ( t, target );
+	operand one = convert_constant ( types_builtin ( type_kind::INT ), 1 );
+	operand next = expressions_arithmetic ( t, up ? mark_of ( "+" ) : mark_of ( "-" ), old, one, place );
+
+	if ( expressions_is_bad ( next ) )
+		return next;
+
+	operand converted = convert_to ( t, next, types_unqualified ( t.types, target.type ), place, true );
+
+	lower_store ( t, target.value, convert_materialize ( t, converted ) );
+
+	return post ? old : target;
+
+}
+
+code::operand code::expressions_converted ( translation& t, const operand& value, int32_t place ) {
+
+	const type_entry& one = types_at ( t.types, types_unqualified ( t.types, value.type ) );
+
+	if ( one.kind != type_kind::RECORD || one.entity < 0 || t.user_conversions > 0 || expressions_is_bad ( value ) )
+		return value;
+
+	int32_t record_index = one.entity;
+	int32_t chosen = convert_find_conversion ( t, record_index, types_builtin ( type_kind::INT ), false );
+
+	if ( chosen < 0 )
+		chosen = convert_find_conversion ( t, record_index, types_pointer ( t.types, types_qualified ( t.types, types_builtin ( type_kind::VOID ), TYPES_CONST ) ), false );
+
+	if ( chosen < 0 )
+		return value;
+
+	return convert_call_conversion ( t, value, chosen, place );
+
+}
+
+code::operand code::expressions_unary_operation ( translation& t, uint32_t mark, const operand& given, int32_t place ) {
+
+	if ( types_is_record ( t.types, given.type ) ) {
+
+		bool found = false;
+		operand made = expressions_overloaded ( t, mark, &given, 1, place, found );
+
+		if ( found )
+			return made;
+
+		if ( mark == mark_of ( "!" ) ) {
+
+			int32_t value = -1;
+			int32_t known = -1;
+
+			if ( !convert_condition ( t, given, place, value, known ) )
+				return expressions_bad ( );
+
+			return expressions_unary_operation ( t, mark, convert_from_condition ( t, value, known ), place );
+
+		}
+
+		operand converted = expressions_converted ( t, given, place );
+
+		if ( !types_is_record ( t.types, converted.type ) && !expressions_is_bad ( converted ) )
+			return expressions_unary_operation ( t, mark, converted, place );
+
+		read_problem ( t, place, "this class has no such operator" );
+
+		return expressions_bad ( );
+
+	}
+
+	operand value = convert_value ( t, given );
+
+	if ( mark == mark_of ( "!" ) ) {
+
+		int32_t condition = -1;
+		int32_t known = -1;
+
+		if ( !convert_condition ( t, value, place, condition, known ) )
+			return expressions_bad ( );
+
+		if ( known >= 0 )
+			return convert_bool ( known == 0 );
+
+		operand made;
+
+		made.kind = operand_kind::VALUE;
+		made.type = types_builtin ( type_kind::BOOL );
+		made.condition = true;
+		made.value = lower_add ( t, ir_op::EQ, ir_type::B, lower_add ( t, ir_op::EXTEND_U, ir_type::I32, condition ), lower_constant ( t, ir_type::I32, 0 ) );
+
+		return made;
+
+	}
+
+	if ( !types_is_arithmetic ( t.types, value.type ) && !( types_kind ( t.types, value.type ) == type_kind::ENUM && mark != mark_of ( "-" ) ) ) {
+
+		read_problem ( t, place, "this operator needs a number" );
+
+		return expressions_bad ( );
+
+	}
+
+	int32_t type = types_is_floating ( t.types, value.type ) ? types_unqualified ( t.types, value.type ) : convert_promote ( t, value.type );
+	operand promoted = convert_arithmetic ( t, value, type );
+
+	if ( mark == mark_of ( "+" ) )
+		return promoted;
+
+	bool floating = types_is_floating ( t.types, type );
+
+	if ( mark == mark_of ( "~" ) && floating ) {
+
+		read_problem ( t, place, "~ needs an integer" );
+
+		return expressions_bad ( );
+
+	}
+
+	if ( promoted.kind == operand_kind::CONSTANT ) {
+
+		if ( floating )
+			return convert_real ( type, -promoted.real );
+
+		if ( mark == mark_of ( "-" ) )
+			return convert_constant ( type, convert_wrap ( t, static_cast < int64_t > ( 0ull - static_cast < uint64_t > ( promoted.number ) ), type ) );
+
+		return convert_constant ( type, convert_wrap ( t, ~promoted.number, type ) );
+
+	}
+
+	operand made;
+
+	made.kind = operand_kind::VALUE;
+	made.type = type;
+	made.value = lower_add ( t, floating ? ir_op::FNEG : mark == mark_of ( "-" ) ? ir_op::NEG : ir_op::NOT, lower_type ( t, type ), promoted.value );
+
+	return made;
+
+}
+
+code::operand code::expressions_unary ( translation& t ) {
+
+	if ( !read_step ( t ) )
+		return expressions_bad ( );
+
+	int32_t place = t.at;
+	const piece& one = read_peek ( t );
+
+	if ( one.kind == token_kind::MARK ) {
+
+		if ( piece_mark ( one, "::" ) && ( read_is ( t, KEYWORD_NEW, 1 ) || read_is ( t, KEYWORD_DELETE, 1 ) ) ) {
+
+			t.at++;
+
+			return read_is ( t, KEYWORD_NEW ) ? dynamic_new ( t, true, place ) : dynamic_delete ( t, true, place );
+
+		}
+
+		if ( piece_mark ( one, "++" ) || piece_mark ( one, "--" ) ) {
+
+			t.at++;
+
+			operand target = expressions_unary ( t );
+
+			return expressions_increment ( t, target, piece_mark ( one, "++" ), false, place );
+
+		}
+
+		if ( piece_mark ( one, "*" ) ) {
+
+			t.at++;
+
+			return expressions_dereference ( t, expressions_unary ( t ), place );
+
+		}
+
+		if ( piece_mark ( one, "&" ) ) {
+
+			t.at++;
+
+			return expressions_address_of ( t, expressions_unary ( t ), place );
+
+		}
+
+		if ( piece_mark ( one, "-" ) || piece_mark ( one, "+" ) || piece_mark ( one, "!" ) || piece_mark ( one, "~" ) ) {
+
+			uint32_t mark = one.mark;
+
+			t.at++;
+
+			return expressions_unary_operation ( t, mark, expressions_unary ( t ), place );
+
+		}
+
+		if ( piece_mark ( one, "(" ) ) {
+
+			int32_t start = t.at;
+
+			t.at++;
+
+			if ( qualify_starts_type ( t ) ) {
+
+				int32_t type = declarations_type_id ( t );
+
+				if ( type != 0 && read_mark ( t, ")" ) ) {
+
+					t.at++;
+
+					if ( read_mark ( t, "{" ) ) {
+
+						t.at = start;
+
+					} else {
+
+						operand value = expressions_unary ( t );
+
+						return expressions_cast ( t, type, value, place, EXPRESSIONS_STYLE_C );
+
+					}
+
+				}
+
+			}
+
+			t.at = start;
+
+		}
+
+	}
+
+	if ( one.kind == token_kind::NAME ) {
+
+		if ( one.name == KEYWORD_SIZEOF || one.name == KEYWORD_ALIGNOF )
+			return expressions_sizeof ( t );
+
+		if ( one.name == KEYWORD_NEW )
+			return dynamic_new ( t, false, place );
+
+		if ( one.name == KEYWORD_DELETE )
+			return dynamic_delete ( t, false, place );
+
+		if ( one.name == KEYWORD_CO_AWAIT ) {
+
+			read_problem ( t, place, "coroutines are not supported yet" );
+
+			return expressions_bad ( );
+
+		}
+
+	}
+
+	operand base = expressions_primary ( t );
+
+	return expressions_postfix ( t, base );
+
+}

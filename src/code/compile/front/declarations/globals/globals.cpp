@@ -1,0 +1,264 @@
+#include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/statics/statics.h"
+#include "code/compile/front/types/types.h"
+
+int32_t code::declarations_constant_type ( translation& t, int32_t type ) {
+
+	const type_entry one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return types_array ( t.types, declarations_constant_type ( t, one.base ), one.length );
+
+	return types_qualified ( t.types, type, TYPES_CONST );
+
+}
+
+int32_t code::declarations_deduce ( translation& t, int32_t declared, bool constant ) {
+
+	if ( !read_mark ( t, "=" ) )
+		return declared;
+
+	int32_t start = t.at;
+	bool discard = t.discard;
+
+	t.discard = true;
+	t.at++;
+
+	operand sample = expressions_assignment ( t );
+
+	t.discard = discard;
+	t.at = start;
+
+	if ( expressions_is_bad ( sample ) || types_kind ( t.types, sample.type ) == type_kind::VOID )
+		return declared;
+
+	int32_t deduced = types_unqualified ( t.types, sample.type );
+
+	if ( types_kind ( t.types, deduced ) == type_kind::ARRAY )
+		deduced = types_pointer ( t.types, types_at ( t.types, deduced ).base );
+	else if ( types_kind ( t.types, deduced ) == type_kind::FUNCTION )
+		deduced = types_pointer ( t.types, deduced );
+
+	if ( types_is_const ( t.types, declared ) || constant )
+		deduced = types_qualified ( t.types, deduced, TYPES_CONST );
+
+	return deduced;
+
+}
+
+void code::declarations_global ( translation& t, const specifiers& given, declarator& named ) {
+
+	int32_t scope = named.scope >= 0 ? named.scope : t.current;
+	int32_t type = named.type;
+	type_kind kind = types_kind ( t.types, type );
+
+	if ( kind == type_kind::AUTO ) {
+
+		type = declarations_deduce ( t, type, given.is_constexpr );
+		named.type = type;
+		kind = types_kind ( t.types, type );
+
+	} else if ( given.is_constexpr && kind != type_kind::REFERENCE && kind != type_kind::RVALUE ) {
+
+		type = declarations_constant_type ( t, type );
+		named.type = type;
+
+	}
+
+	if ( kind == type_kind::ARRAY && types_at ( t.types, type ).length < 0 ) {
+
+		int64_t length = initialize_unsized_length ( t );
+
+		if ( length > 0 ) {
+
+			type = types_array ( t.types, types_at ( t.types, type ).base, length );
+			named.type = type;
+
+		}
+
+	}
+
+	if ( kind == type_kind::VOID || kind == type_kind::AUTO ) {
+
+		read_problem ( t, named.place, kind == type_kind::VOID ? "a variable cannot be void" : "a global declared auto needs = and a value to take its type from" );
+
+		if ( read_take_mark ( t, "=" ) )
+			read_skip_to ( t, ";" );
+
+		return;
+
+	}
+
+	if ( kind == type_kind::REFERENCE || kind == type_kind::RVALUE ) {
+
+		read_problem ( t, named.place, "global references are not supported yet" );
+
+		if ( read_take_mark ( t, "=" ) )
+			read_skip_to ( t, ";" );
+
+		return;
+
+	}
+
+	int32_t existing = -1;
+
+	for ( int32_t walk = scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )
+		if ( t.symbols [ walk ].kind == symbol_kind::VARIABLE && t.symbols [ walk ].scope == scope )
+			existing = t.symbols [ walk ].entity;
+
+	if ( existing < 0 && named.scope >= 0 ) {
+
+		stock::writer message;
+
+		message.add ( names_letters ( t.names, named.name ) ).add ( " is not declared in " );
+		scopes_write_name ( t, scope, message );
+		read_problem ( t, named.place, message );
+
+		if ( read_take_mark ( t, "=" ) )
+			read_skip_to ( t, ";" );
+
+		return;
+
+	}
+
+	bool has_initializer = read_mark ( t, "=" ) || read_mark ( t, "{" );
+	bool defining = has_initializer || !given.is_extern;
+	bool internal = ( ( given.is_static || ( types_is_const ( t.types, type ) && !given.is_extern && !given.is_inline ) ) && !given.is_extern_c && named.scope < 0 && !given.is_member ) || ( !given.is_extern_c && scopes_internal ( t, scope ) );
+	int32_t index = existing;
+
+	if ( index < 0 ) {
+
+		index = t.variables.count ( );
+
+		variable& made = t.variables.emplace ( );
+
+		made.name = named.name;
+		made.type = type;
+		made.storage = storage_kind::GLOBAL;
+		made.place = named.place;
+		made.extern_c = given.is_extern_c;
+		made.access = given.is_member && scopes_record_of ( t, scope ) >= 0 ? t.records [ scopes_record_of ( t, scope ) ].access : ENTITIES_PUBLIC;
+
+		stock::writer spelled;
+		stock::writer shown;
+
+		if ( given.is_extern_c ) {
+
+			spelled.add ( names_letters ( t.names, named.name ) );
+			shown.add ( names_letters ( t.names, named.name ) );
+
+		} else {
+
+			if ( scope > 0 ) {
+
+				scopes_write_name ( t, scope, shown );
+				shown.add ( "::" );
+
+			}
+
+			shown.add ( names_letters ( t.names, named.name ) );
+
+			if ( internal )
+				shown.add ( "@" ).number ( t.strings++ );
+
+			if ( internal )
+				spelled.add ( shown.get ( ), shown.size ( ) );
+			else
+				mangle_variable ( t, named.name, scope, type, given.is_member, t.variables [ index ].access, spelled );
+
+		}
+
+		int32_t symbol = ir_symbol_find ( t.module, spelled.get ( ), spelled.size ( ) );
+
+		if ( symbol < 0 ) {
+
+			symbol = ir_symbol_add ( t.module, spelled.get ( ), spelled.size ( ), ir_symbol_kind::DATA );
+			t.module.symbols [ symbol ].shown = stock::text ( shown.get ( ), shown.size ( ) );
+
+		}
+
+		t.module.symbols [ symbol ].local = internal;
+		t.module.symbols [ symbol ].shared = !internal && ( given.is_inline || ( given.is_member && !given.is_extern ) );
+
+		if ( given.is_thread_local )
+			t.module.symbols [ symbol ].kind = ir_symbol_kind::THREAD;
+
+		t.module.symbols [ symbol ].file = t.tokens [ named.place ].file;
+		t.module.symbols [ symbol ].line = t.tokens [ named.place ].line;
+		t.variables [ index ].symbol = symbol;
+
+		int32_t declared = scopes_declare ( t, scope, named.name, symbol_kind::VARIABLE );
+
+		t.symbols [ declared ].entity = index;
+		t.symbols [ declared ].type = type;
+
+	} else if ( t.variables [ index ].type != type ) {
+
+		read_problem ( t, named.place, "this variable was declared before with another type" );
+
+		return;
+
+	}
+
+	if ( !defining )
+		return;
+
+	int32_t symbol = t.variables [ index ].symbol;
+	ir_symbol& data = t.module.symbols [ symbol ];
+
+	if ( data.defined && has_initializer ) {
+
+		stock::writer message;
+
+		message.add ( names_letters ( t.names, named.name ) ).add ( " is defined twice" );
+		read_problem ( t, named.place, message );
+
+		return;
+
+	}
+
+	if ( data.defined && named.scope >= 0 )
+		return;
+
+	if ( has_initializer && types_is_integer ( t.types, type ) && types_is_const ( t.types, type ) && read_mark ( t, "=" ) ) {
+
+		int32_t start = t.at;
+		operand value;
+
+		t.at++;
+		t.quiet++;
+
+		int32_t failures = t.quiet_failures;
+		bool known = expressions_constant ( t, value ) && t.quiet_failures == failures;
+
+		t.quiet--;
+		t.quiet_failures = failures;
+
+		if ( known ) {
+
+			t.variables [ index ].known = true;
+			t.variables [ index ].number = convert_wrap ( t, value.number, type );
+
+		}
+
+		t.at = start;
+
+	}
+
+	if ( !scopes_complete ( t, type, named.place ) )
+		return;
+
+	initialize_global ( t, symbol, type, named.place );
+
+	if ( given.is_thread_local )
+		statics_make_thread ( t, symbol );
+
+}

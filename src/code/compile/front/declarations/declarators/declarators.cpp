@@ -1,0 +1,560 @@
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/templates/templates.h"
+#include "code/compile/front/types/types.h"
+
+bool code::declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract ) {
+
+	int32_t type = base;
+
+	out.place = t.at;
+
+	if ( !read_enter ( t ) ) {
+
+		read_leave ( t );
+
+		return false;
+
+	}
+
+	for ( ;; ) {
+
+		read_attributes ( t );
+
+		if ( read_take_mark ( t, "*" ) ) {
+
+			uint8_t qualifiers = 0;
+
+			for ( ;; ) {
+
+				if ( read_take ( t, KEYWORD_CONST ) )
+					qualifiers |= TYPES_CONST;
+				else if ( read_take ( t, KEYWORD_VOLATILE ) )
+					qualifiers |= TYPES_VOLATILE;
+				else if ( !read_take ( t, KEYWORD_RESTRICT ) )
+					break;
+
+			}
+
+			type = types_qualified ( t.types, types_pointer ( t.types, type ), qualifiers );
+
+			continue;
+
+		}
+
+		if ( read_take_mark ( t, "&" ) ) {
+
+			type = types_reference ( t.types, type );
+
+			continue;
+
+		}
+
+		if ( read_take_mark ( t, "&&" ) ) {
+
+			type = types_rvalue ( t.types, type );
+
+			continue;
+
+		}
+
+		break;
+
+	}
+
+	if ( read_mark ( t, "(" ) && ( read_mark ( t, "*", 1 ) || read_mark ( t, "&", 1 ) || read_mark ( t, "&&", 1 ) || read_is ( t, KEYWORD_CDECL, 1 ) || read_is ( t, KEYWORD_STDCALL, 1 ) ) ) {
+
+		int32_t open = t.at;
+		int32_t close = read_close_of ( t, open );
+
+		t.at = close + 1;
+		declarations_suffixes ( t, type, out, 1 );
+
+		int32_t after = t.at;
+
+		t.at = open + 1;
+		read_attributes ( t );
+
+		bool fine = declarations_declarator ( t, type, out, abstract );
+
+		if ( fine && t.at != close )
+			read_problem ( t, t.at, "expected ) in this declarator" );
+
+		t.at = after;
+		read_leave ( t );
+
+		return fine;
+
+	}
+
+	if ( read_take_mark ( t, "..." ) )
+		out.pack_parameter = true;
+
+	const piece& here = read_peek ( t );
+	bool has_name = ( here.kind == token_kind::NAME && here.name >= KEYWORD_FINAL ) || read_is ( t, KEYWORD_OPERATOR ) || ( read_mark ( t, "::" ) && !abstract ) || ( read_mark ( t, "~" ) && read_peek ( t, 1 ).kind == token_kind::NAME && !abstract );
+
+	if ( has_name ) {
+
+		resolved named;
+		int32_t place = t.at;
+
+		if ( read_peek ( t ).kind == token_kind::NAME && !read_mark ( t, "::", 1 ) && !read_mark ( t, "<", 1 ) && !read_is ( t, KEYWORD_OPERATOR ) ) {
+
+			out.name = read_peek ( t ).name;
+			out.place = place;
+			t.at++;
+
+		} else {
+
+			if ( !qualify_parse ( t, named, false ) ) {
+
+				read_leave ( t );
+
+				return false;
+
+			}
+
+			out.name = named.name;
+			out.place = named.place;
+			out.scope = named.qualified ? named.scope : -1;
+
+			if ( named.kind == symbol_kind::TEMPLATE && named.has_arguments ) {
+
+				out.template_index = t.symbols [ named.symbol ].entity;
+				out.has_arguments = true;
+				out.arguments = stock::move ( named.arguments );
+
+			}
+
+		}
+
+	} else if ( !abstract && !t.pattern ) {
+
+		read_problem ( t, t.at, "expected a name in this declaration" );
+		read_leave ( t );
+
+		return false;
+
+	}
+
+	int32_t saved = t.current;
+
+	if ( out.scope >= 0 )
+		t.current = out.scope;
+
+	out.type = type;
+	declarations_suffixes ( t, out.type, out, 0 );
+	t.current = saved;
+	read_leave ( t );
+
+	return !t.stopped;
+
+}
+
+void code::declarations_suffixes ( translation& t, int32_t& type, declarator& out, int32_t depth ) {
+
+	int64_t lengths [ 16 ];
+	int32_t count = 0;
+	bool function = false;
+	stock::list < int32_t > parameters;
+	bool variadic = false;
+
+	for ( ;; ) {
+
+		if ( read_mark ( t, "[" ) && !read_mark ( t, "[", 1 ) ) {
+
+			int32_t place = t.at;
+
+			t.at++;
+
+			int64_t length = -1;
+
+			if ( !read_mark ( t, "]" ) ) {
+
+				operand value;
+				bool angle = t.in_angle;
+
+				t.in_angle = false;
+
+				if ( expressions_constant ( t, value ) ) {
+
+					if ( value.number <= 0 || value.number > UNIT_MOST_OBJECT )
+						read_problem ( t, place, "an array needs a positive size" );
+
+					length = value.number > 0 && value.number <= UNIT_MOST_OBJECT ? value.number : 1;
+
+				}
+
+				t.in_angle = angle;
+
+			}
+
+			read_expect ( t, "]" );
+
+			if ( function || count >= 16 ) {
+
+				read_problem ( t, place, function ? "a function cannot return an array" : "too many array sizes" );
+
+				continue;
+
+			}
+
+			lengths [ count++ ] = length;
+
+			continue;
+
+		}
+
+		if ( read_mark ( t, "(" ) && !function && count == 0 && depth == 0 && t.emit >= 0 && out.name >= 0 && !read_mark ( t, ")", 1 ) && !( read_is ( t, KEYWORD_VOID, 1 ) && read_mark ( t, ")", 2 ) ) ) {
+
+			int32_t start = t.at;
+
+			t.at++;
+
+			bool parameters = qualify_starts_type ( t ) || read_mark ( t, "..." );
+
+			t.at = start;
+
+			if ( !parameters )
+				break;
+
+		}
+
+		if ( read_mark ( t, "(" ) && !function && count == 0 ) {
+
+			bool record = depth == 0 && out.parameters_first < 0;
+
+			if ( record )
+				out.parameters_first = t.at;
+
+			declarator names;
+
+			declarations_parameters ( t, record ? out : names, parameters, variadic );
+			function = true;
+
+			for ( ;; ) {
+
+				read_attributes ( t );
+
+				if ( read_take ( t, KEYWORD_CONST ) ) {
+
+					if ( record )
+						out.member_const = true;
+
+					continue;
+
+				}
+
+				if ( read_take ( t, KEYWORD_VOLATILE ) || read_take_mark ( t, "&" ) || read_take_mark ( t, "&&" ) || read_take ( t, KEYWORD_OVERRIDE ) || read_take ( t, KEYWORD_FINAL ) )
+					continue;
+
+				if ( read_take ( t, KEYWORD_NOEXCEPT ) ) {
+
+					bool no_throw = !( read_mark ( t, "(" ) && read_is ( t, KEYWORD_FALSE, 1 ) && read_mark ( t, ")", 2 ) );
+
+					if ( read_mark ( t, "(" ) )
+						read_skip_balanced ( t );
+
+					if ( record )
+						out.no_throw = no_throw;
+
+					continue;
+
+				}
+
+				if ( read_is ( t, KEYWORD_THROW ) && read_mark ( t, "(", 1 ) ) {
+
+					t.at++;
+
+					if ( record )
+						out.no_throw = read_mark ( t, ")", 1 );
+
+					read_skip_balanced ( t );
+
+					continue;
+
+				}
+
+				break;
+
+			}
+
+			if ( read_take_mark ( t, "->" ) ) {
+
+				int32_t trailing = declarations_type_id ( t );
+
+				if ( types_kind ( t.types, type ) != type_kind::AUTO )
+					read_problem ( t, t.at, "a trailing return type needs auto in front" );
+				else if ( trailing != 0 )
+					type = trailing;
+
+			}
+
+			if ( read_take ( t, KEYWORD_REQUIRES ) ) {
+
+				int32_t first = t.at;
+
+				t.at = concepts_skip_constraint ( t, t.at );
+
+				if ( record ) {
+
+					out.requires_first = first;
+					out.requires_end = t.at;
+
+				}
+
+			}
+
+			continue;
+
+		}
+
+		break;
+
+	}
+
+	for ( int32_t i = count - 1; i >= 0; i-- ) {
+
+		if ( lengths [ i ] < 0 && i != 0 )
+			read_problem ( t, out.place, "only the first array size may be left out" );
+
+		type = types_array ( t.types, type, lengths [ i ] );
+
+	}
+
+	if ( function ) {
+
+		type_kind result = types_kind ( t.types, type );
+
+		if ( result == type_kind::ARRAY || result == type_kind::FUNCTION )
+			read_problem ( t, out.place, "a function cannot return an array or a function" );
+
+		type = types_function ( t.types, type, parameters.data ( ), parameters.count ( ), variadic );
+
+	}
+
+}
+
+int32_t code::declarations_parameter_type ( translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( one.kind == type_kind::ARRAY )
+		return types_pointer ( t.types, one.base );
+
+	if ( one.kind == type_kind::FUNCTION )
+		return types_pointer ( t.types, type );
+
+	if ( one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE )
+		return types_unqualified ( t.types, type );
+
+	return type;
+
+}
+
+bool code::declarations_pack_parameter ( translation& t, declarator& out, stock::list < int32_t >& types ) {
+
+	int32_t place = t.at;
+	int32_t end = read_element_end ( t, place, true );
+	bool dots = false;
+
+	for ( int32_t i = place; i < end && !dots; i++ ) {
+
+		if ( piece_mark ( t.tokens [ i ], "=" ) )
+			break;
+
+		dots = piece_mark ( t.tokens [ i ], "..." );
+
+	}
+
+	int32_t pack = -1;
+	int32_t length = 0;
+
+	if ( !dots || !templates_expansion ( t, place, end + 1, pack, length ) )
+		return false;
+
+	out.pack_first = types.count ( );
+	out.pack_count = length;
+	out.pack_name = end > place && t.tokens [ end - 1 ].kind == token_kind::NAME && t.tokens [ end - 1 ].name >= KEYWORD_FINAL ? t.tokens [ end - 1 ].name : -1;
+
+	for ( int32_t k = 0; k < length; k++ ) {
+
+		specifiers element_given;
+		declarator element;
+		pack_index index;
+
+		index.symbol = pack;
+		index.index = k;
+		t.packs.push ( index );
+		t.at = place;
+
+		bool fine = declarations_specifiers ( t, element_given ) && element_given.type != 0 && declarations_declarator ( t, element_given.type, element, true );
+
+		t.packs.pop ( );
+
+		if ( !fine ) {
+
+			read_problem ( t, place, "this parameter pack does not expand to parameter types" );
+			t.at = end;
+
+			return true;
+
+		}
+
+		types.push ( declarations_parameter_type ( t, element.type ) );
+		out.parameter_names.push ( -1 );
+		out.defaults_first.push ( -1 );
+		out.defaults_end.push ( -1 );
+
+	}
+
+	t.at = end;
+
+	return true;
+
+}
+
+void code::declarations_parameters ( translation& t, declarator& out, stock::list < int32_t >& types, bool& variadic ) {
+
+	t.at++;
+
+	if ( read_take_mark ( t, ")" ) )
+		return;
+
+	if ( read_is ( t, KEYWORD_VOID ) && read_mark ( t, ")", 1 ) ) {
+
+		t.at += 2;
+
+		return;
+
+	}
+
+	for ( ;; ) {
+
+		if ( !read_step ( t ) )
+			return;
+
+		if ( read_take_mark ( t, "..." ) ) {
+
+			variadic = true;
+			read_expect ( t, ")" );
+
+			return;
+
+		}
+
+		specifiers given;
+		int32_t place = t.at;
+
+		if ( !t.pattern && out.pack_first < 0 && declarations_pack_parameter ( t, out, types ) ) {
+
+			if ( read_failed ( t ) )
+				return;
+
+			if ( read_take_mark ( t, "," ) )
+				continue;
+
+			read_expect ( t, ")" );
+
+			return;
+
+		}
+
+		if ( !declarations_specifiers ( t, given ) || given.type == 0 ) {
+
+			read_problem ( t, place, "expected a parameter type" );
+			t.at = read_close_of ( t, out.parameters_first >= 0 ? out.parameters_first : t.at ) + 1;
+
+			return;
+
+		}
+
+		declarator named;
+
+		if ( !declarations_declarator ( t, given.type, named, true ) )
+			return;
+
+		if ( named.pack_parameter && out.pack_first < 0 ) {
+
+			out.pack_first = types.count ( );
+			out.pack_count = 1;
+			out.pack_name = named.name;
+
+		}
+
+		int32_t type = named.type;
+		const type_entry& one = types_at ( t.types, type );
+
+		if ( one.kind == type_kind::ARRAY )
+			type = types_pointer ( t.types, one.base );
+		else if ( one.kind == type_kind::FUNCTION )
+			type = types_pointer ( t.types, type );
+		else if ( one.kind != type_kind::REFERENCE && one.kind != type_kind::RVALUE )
+			type = types_unqualified ( t.types, type );
+
+		if ( types_kind ( t.types, type ) == type_kind::VOID )
+			read_problem ( t, place, "a parameter cannot be void" );
+
+		types.push ( type );
+		out.parameter_names.push ( named.name );
+
+		if ( read_take_mark ( t, "=" ) ) {
+
+			int32_t first = t.at;
+			int32_t end = read_element_end ( t, first, false );
+
+			out.defaults_first.push ( first );
+			out.defaults_end.push ( end );
+			t.at = end;
+
+		} else {
+
+			out.defaults_first.push ( -1 );
+			out.defaults_end.push ( -1 );
+
+		}
+
+		if ( read_take_mark ( t, "," ) )
+			continue;
+
+		read_expect ( t, ")" );
+
+		return;
+
+	}
+
+}
+
+int32_t code::declarations_type_id ( translation& t ) {
+
+	specifiers given;
+	declarator named;
+	int32_t place = t.at;
+
+	if ( !declarations_specifiers ( t, given ) || given.type == 0 ) {
+
+		read_problem ( t, place, "expected a type" );
+
+		return 0;
+
+	}
+
+	if ( !declarations_declarator ( t, given.type, named, true ) )
+		return 0;
+
+	if ( named.name >= 0 )
+		read_problem ( t, named.place, "a type here cannot name anything" );
+
+	return named.type;
+
+}
+
+bool code::declarations_starts_type ( translation& t ) {
+
+	return qualify_starts_type ( t );
+
+}

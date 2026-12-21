@@ -4,8 +4,8 @@
 #include "code/compile/front/qualify/qualify.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/templates/templates.h"
-#include "code/compile/front/declarations/declarations.h"
-#include "code/compile/front/expressions/expressions.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/parse/parse.h"
 
 int32_t code::concepts_find ( translation& t, int32_t at ) {
 

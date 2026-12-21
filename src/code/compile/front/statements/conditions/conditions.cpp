@@ -1,0 +1,333 @@
+#include "code/compile/front/statements/conditions/conditions.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/expressions/primary/primary.h"
+#include "code/compile/front/statements/blocks/blocks.h"
+#include "code/compile/front/statements/locals/locals.h"
+#include "code/compile/front/cleanup/cleanup.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lower/lower.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/types/types.h"
+
+code::operand code::statements_condition_value ( translation& t, bool init ) {
+
+	int32_t close = read_close_of ( t, t.at - 1 );
+	bool opened = false;
+
+	for ( int32_t k = t.at; init && k < close; k++ ) {
+
+		const piece& one = t.tokens [ k ];
+
+		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) ) {
+
+			k = read_close_of ( t, k );
+
+			continue;
+
+		}
+
+		if ( !piece_mark ( one, ";" ) )
+			continue;
+
+		t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+		opened = true;
+		statements_one ( t );
+
+		break;
+
+	}
+
+	if ( !statements_starts_declaration ( t ) )
+		return expressions_parse ( t );
+
+	if ( !opened )
+		t.current = scopes_add ( t, scope_kind::BLOCK, t.current, -1, -1 );
+
+	specifiers given;
+	declarator named;
+	int32_t place = t.at;
+	int32_t made = -1;
+
+	if ( !declarations_specifiers ( t, given ) || !declarations_declarator ( t, given.type, named, false ) )
+		return expressions_bad ( );
+
+	if ( !read_mark ( t, "=" ) && !read_mark ( t, "{" ) ) {
+
+		read_problem ( t, named.place, "a declaration in a condition needs a value" );
+
+		return expressions_bad ( );
+
+	}
+
+	if ( !statements_variable ( t, named, made ) || made < 0 )
+		return expressions_bad ( );
+
+	return expressions_variable ( t, made, place );
+
+}
+
+bool code::statements_condition ( translation& t, int32_t& value, int32_t& known ) {
+
+	int32_t place = t.at;
+
+	if ( !read_expect ( t, "(" ) )
+		return false;
+
+	int32_t mark = cleanup_mark ( t );
+	operand condition = statements_condition_value ( t, true );
+
+	if ( !read_expect ( t, ")" ) || expressions_is_bad ( condition ) )
+		return false;
+
+	bool fine = convert_condition ( t, condition, place, value, known );
+
+	cleanup_flush ( t, mark, place );
+
+	return fine;
+
+}
+
+void code::statements_if ( translation& t ) {
+
+	int32_t place = t.at;
+
+	t.at++;
+
+	bool constant = read_take ( t, KEYWORD_CONSTEXPR );
+	int32_t value = -1;
+	int32_t known = -1;
+	int32_t saved = t.current;
+
+	if ( !statements_condition ( t, value, known ) ) {
+
+		statements_one ( t );
+
+		if ( read_take ( t, KEYWORD_ELSE ) )
+			statements_one ( t );
+
+		t.current = saved;
+
+		return;
+
+	}
+
+	if ( constant && known < 0 )
+		read_problem ( t, place, "if constexpr needs a constant condition" );
+
+	if ( known >= 0 ) {
+
+		bool discard = t.discard;
+
+		t.discard = discard || known == 0;
+		statements_one ( t );
+		t.discard = discard;
+
+		if ( read_take ( t, KEYWORD_ELSE ) ) {
+
+			t.discard = discard || known == 1;
+			statements_one ( t );
+			t.discard = discard;
+
+		}
+
+		if ( t.current != saved )
+			cleanup_leave_scope ( t, t.current, true, t.at );
+
+		t.current = saved;
+
+		return;
+
+	}
+
+	int32_t yes = lower_block ( t );
+	int32_t no = lower_block ( t );
+	int32_t done = lower_block ( t );
+
+	lower_branch ( t, value, yes, no );
+	lower_enter ( t, yes );
+	statements_one ( t );
+	lower_jump ( t, done );
+	lower_enter ( t, no );
+
+	if ( read_take ( t, KEYWORD_ELSE ) )
+		statements_one ( t );
+
+	lower_jump ( t, done );
+	lower_enter ( t, done );
+
+	if ( t.current != saved )
+		cleanup_leave_scope ( t, t.current, true, t.at );
+
+	t.current = saved;
+
+}
+
+void code::statements_switch ( translation& t ) {
+
+	int32_t place = t.at;
+
+	t.at++;
+
+	if ( !read_expect ( t, "(" ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
+	int32_t saved = t.current;
+	operand given = convert_value ( t, statements_condition_value ( t, true ) );
+
+	read_expect ( t, ")" );
+
+	if ( expressions_is_bad ( given ) || !( types_is_integer ( t.types, given.type ) || types_kind ( t.types, given.type ) == type_kind::ENUM ) ) {
+
+		if ( !expressions_is_bad ( given ) )
+			read_problem ( t, place, "switch needs an integer or an enum" );
+
+		statements_one ( t );
+		t.current = saved;
+
+		return;
+
+	}
+
+	int32_t type = convert_promote ( t, given.type );
+	operand value = convert_arithmetic ( t, given, type );
+	int32_t dispatch = lower_block ( t );
+	int32_t exit = lower_block ( t );
+	switch_state& state = t.switches.emplace ( );
+
+	state.type = type;
+	state.emission = t.emit;
+	lower_jump ( t, dispatch );
+	lower_enter ( t, lower_block ( t ) );
+
+	if ( t.emit >= 0 ) {
+
+		t.emissions [ t.emit ].breaks.push ( exit );
+		t.emissions [ t.emit ].break_depths.push ( cleanup_depth ( t ) );
+
+	}
+
+	statements_one ( t );
+
+	if ( t.emit >= 0 ) {
+
+		t.emissions [ t.emit ].breaks.pop ( );
+		t.emissions [ t.emit ].break_depths.pop ( );
+
+	}
+
+	lower_jump ( t, exit );
+	lower_enter ( t, dispatch );
+
+	switch_state done = stock::move ( t.switches.back ( ) );
+
+	t.switches.pop ( );
+
+	int32_t fallback = done.fallback >= 0 ? done.fallback : exit;
+
+	if ( value.kind == operand_kind::CONSTANT ) {
+
+		int32_t target = fallback;
+
+		for ( int32_t i = 0; i < done.values.count ( ); i++ )
+			if ( done.values [ i ] == value.number )
+				target = done.blocks [ i ];
+
+		lower_jump ( t, target );
+
+	} else {
+
+		ir_type ir = lower_type ( t, type );
+
+		for ( int32_t i = 0; i < done.values.count ( ); i++ ) {
+
+			int32_t next = lower_block ( t );
+
+			lower_branch ( t, lower_add ( t, ir_op::EQ, ir_type::B, value.value, lower_constant ( t, ir, done.values [ i ] ) ), done.blocks [ i ], next );
+			lower_enter ( t, next );
+
+		}
+
+		lower_jump ( t, fallback );
+
+	}
+
+	lower_enter ( t, exit );
+
+	if ( t.current != saved )
+		cleanup_leave_scope ( t, t.current, true, t.at );
+
+	t.current = saved;
+
+}
+
+void code::statements_case ( translation& t ) {
+
+	int32_t place = t.at;
+	bool is_default = read_is ( t, KEYWORD_DEFAULT );
+
+	t.at++;
+
+	if ( t.switches.empty ( ) || t.switches.back ( ).emission != t.emit ) {
+
+		read_problem ( t, place, is_default ? "default is not inside a switch" : "case is not inside a switch" );
+		read_skip_to ( t, ":" );
+		read_take_mark ( t, ":" );
+
+		return;
+
+	}
+
+	int64_t number = 0;
+
+	if ( !is_default ) {
+
+		operand value;
+
+		if ( !expressions_constant ( t, value ) ) {
+
+			read_skip_to ( t, ":" );
+			read_take_mark ( t, ":" );
+
+			return;
+
+		}
+
+		number = convert_arithmetic ( t, value, t.switches.back ( ).type ).number;
+
+	}
+
+	read_expect ( t, ":" );
+
+	int32_t block = lower_block ( t );
+
+	lower_jump ( t, block );
+	lower_enter ( t, block );
+
+	switch_state& state = t.switches.back ( );
+
+	if ( is_default ) {
+
+		if ( state.fallback >= 0 && block >= 0 )
+			read_problem ( t, place, "a switch has two defaults" );
+
+		state.fallback = block;
+
+		return;
+
+	}
+
+	if ( state.values.has ( number ) && block >= 0 )
+		read_problem ( t, place, "this case value is used twice" );
+
+	state.values.push ( number );
+	state.blocks.push ( block );
+
+}

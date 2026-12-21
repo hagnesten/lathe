@@ -4,10 +4,12 @@
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/templates/templates.h"
-#include "code/compile/front/expressions/expressions.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/cleanup/cleanup.h"
-#include "code/compile/front/statements/statements.h"
 
 void code::statics_local ( translation& t, const specifiers& given ) {
 

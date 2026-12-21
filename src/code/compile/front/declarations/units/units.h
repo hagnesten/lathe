@@ -1,0 +1,15 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	void declarations_unit ( translation& t );
+
+	void declarations_one ( translation& t, bool member );
+
+	void declarations_static_assert ( translation& t );
+
+	void declarations_skip_body ( translation& t, int32_t& first, int32_t& end );
+
+}

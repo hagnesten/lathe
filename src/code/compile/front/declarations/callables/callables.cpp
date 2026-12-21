@@ -1,0 +1,303 @@
+#include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/calls/calls.h"
+#include "code/compile/front/convert/convert.h"
+#include "code/compile/front/dynamic/dynamic.h"
+#include "code/compile/front/names/names.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/types/types.h"
+
+int32_t code::declarations_find_function ( translation& t, int32_t scope, int32_t name, int32_t type, bool member_const ) {
+
+	for ( int32_t walk = scopes_head ( t, scope, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+
+		const symbol& one = t.symbols [ walk ];
+
+		if ( one.kind != symbol_kind::FUNCTION || one.scope != scope )
+			continue;
+
+		const function& made = t.functions [ one.entity ];
+
+		if ( made.type == type && ( ( made.flags & FUNCTION_CONST ) != 0 ) == member_const )
+			return one.entity;
+
+	}
+
+	return -1;
+
+}
+
+int32_t code::declarations_function ( translation& t, const specifiers& given, declarator& named, int32_t record_index ) {
+
+	int32_t scope = t.current;
+	int32_t record = record_index;
+	int32_t context = t.current;
+	bool instantiating = t.instantiating >= 0;
+	bool specializing = named.template_index >= 0 && named.has_arguments;
+
+	if ( instantiating ) {
+
+		record = t.templates [ t.instantiating ].record;
+		scope = t.templates [ t.instantiating ].scope;
+		context = t.current;
+
+	} else if ( named.scope >= 0 ) {
+
+		scope = named.scope;
+		record = t.scopes [ scope ].kind == scope_kind::RECORD ? t.scopes [ scope ].entity : -1;
+		context = scope;
+
+	}
+
+	uint32_t flags = 0;
+
+	if ( given.is_inline || given.is_constexpr || ( record >= 0 && scopes_templated ( t, record ) ) )
+		flags |= FUNCTION_INLINE;
+
+	if ( given.is_constexpr )
+		flags |= FUNCTION_CONSTEXPR;
+
+	if ( given.is_extern_c )
+		flags |= FUNCTION_EXTERN_C;
+
+	if ( given.attributes & READ_EXPORT )
+		flags |= FUNCTION_EXPORT;
+
+	if ( given.attributes & READ_NO_BUILTIN )
+		flags |= FUNCTION_NO_BUILTIN;
+
+	if ( ( given.is_static && record < 0 ) || ( !given.is_extern_c && scopes_internal ( t, record >= 0 ? t.records [ record ].scope : named.scope >= 0 ? named.scope : t.current ) ) )
+		flags |= FUNCTION_INTERNAL;
+
+	if ( ( given.is_static || dynamic_is_allocation ( t, named.name ) ) && record >= 0 )
+		flags |= FUNCTION_STATIC;
+
+	if ( named.no_throw )
+		flags |= FUNCTION_NOEXCEPT;
+
+	if ( given.is_virtual && record >= 0 )
+		flags |= FUNCTION_VIRTUAL;
+
+	if ( given.is_virtual && record < 0 )
+		read_problem ( t, named.place, "only member functions can be virtual" );
+
+	if ( named.member_const )
+		flags |= FUNCTION_CONST;
+
+	if ( names_letters ( t.names, named.name ) [ 0 ] == 'o' && stock::starts ( names_letters ( t.names, named.name ), "operator" ) && names_size ( t.names, named.name ) > 8 && !( names_letters ( t.names, named.name ) [ 8 ] == '_' || ( names_letters ( t.names, named.name ) [ 8 ] >= 'a' && names_letters ( t.names, named.name ) [ 8 ] <= 'z' ) ) )
+		flags |= FUNCTION_OPERATOR;
+
+	if ( named.member_const && record < 0 )
+		read_problem ( t, named.place, "only member functions can be const" );
+
+	if ( instantiating || specializing )
+		flags |= FUNCTION_INLINE;
+
+	if ( specializing && !instantiating )
+		flags = ( flags & ~FUNCTION_INLINE ) | FUNCTION_SPECIALIZED | ( given.is_inline ? FUNCTION_INLINE : 0u );
+
+	int32_t existing = -1;
+	stock::list < template_argument > arguments;
+
+	if ( specializing ) {
+
+		if ( !t.templates [ named.template_index ].is_function ) {
+
+			read_problem ( t, named.place, "expected a function template here" );
+
+			return -1;
+
+		}
+
+		arguments = named.arguments;
+
+		stock::list < template_parameter > parameters = t.templates [ named.template_index ].parameters;
+
+		for ( int32_t i = 0; i < arguments.count ( ) && i < parameters.count ( ); i++ ) {
+
+			if ( arguments [ i ].kind == argument_kind::VALUE ) {
+
+				arguments [ i ].value = convert_wrap ( t, arguments [ i ].value, parameters [ i ].value_type );
+				arguments [ i ].type = parameters [ i ].value_type;
+
+			}
+
+		}
+
+		int32_t key = types_template_id ( t.types, named.template_index, arguments.data ( ), arguments.count ( ) );
+
+		existing = stock::lookup_find ( t.instances, static_cast < uint64_t > ( key ) );
+
+		if ( existing < 0 ) {
+
+			existing = t.functions.count ( );
+			t.functions.emplace ( );
+			stock::lookup_set ( t.instances, static_cast < uint64_t > ( key ), existing );
+
+		}
+
+		scope = t.templates [ named.template_index ].scope;
+		record = t.templates [ named.template_index ].record;
+
+	} else if ( !instantiating ) {
+
+		existing = declarations_find_function ( t, scope, named.name, named.type, named.member_const );
+
+		if ( existing < 0 && named.scope >= 0 ) {
+
+			stock::writer message;
+
+			message.add ( names_letters ( t.names, named.name ) ).add ( " with this type is not declared in " );
+			scopes_write_name ( t, scope, message );
+			read_problem ( t, named.place, message );
+
+			if ( read_mark ( t, "{" ) ) {
+
+				read_skip_balanced ( t );
+				named.has_body = true;
+
+			}
+
+			return -1;
+
+		}
+
+	}
+
+	bool fresh = existing < 0 || ( specializing && t.functions [ existing ].name < 0 );
+	int32_t index = existing >= 0 ? existing : t.functions.count ( );
+
+	if ( existing < 0 )
+		t.functions.emplace ( );
+
+	if ( fresh ) {
+
+		function& made = t.functions [ index ];
+
+		made.name = named.name;
+		made.scope = scope;
+		made.context = record >= 0 && !instantiating && !specializing ? t.records [ record ].members : context;
+		made.record = record;
+		made.type = named.type;
+		made.flags = flags;
+		made.place = named.place;
+		made.parameter_names = named.parameter_names;
+		made.defaults_first = named.defaults_first;
+		made.defaults_end = named.defaults_end;
+		made.pack_first = named.pack_first;
+		made.pack_count = named.pack_count;
+		made.pack_name = named.pack_name;
+		made.access = record >= 0 ? t.records [ record ].access : ENTITIES_PUBLIC;
+
+		if ( instantiating ) {
+
+			made.template_index = t.instantiating;
+			made.arguments_first = t.instantiating_first;
+			made.arguments_count = t.instantiating_count;
+			made.access = t.templates [ t.instantiating ].access;
+
+		} else if ( specializing ) {
+
+			made.template_index = named.template_index;
+			made.arguments_first = types_store_arguments ( t.types, arguments.data ( ), arguments.count ( ) );
+			made.arguments_count = arguments.count ( );
+			made.context = context;
+
+		} else {
+
+			int32_t declared = scopes_declare ( t, scope, named.name, symbol_kind::FUNCTION );
+
+			t.symbols [ declared ].entity = index;
+			t.symbols [ declared ].type = named.type;
+
+		}
+
+	} else {
+
+		function& made = t.functions [ index ];
+
+		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
+		made.flags &= ~FUNCTION_IMPLICIT;
+
+		if ( ( made.flags & FUNCTION_EXTERN_C ) != ( flags & FUNCTION_EXTERN_C ) && named.scope < 0 && !specializing )
+			read_problem ( t, named.place, "this declaration's linkage differs from the first one" );
+
+		for ( int32_t i = 0; i < named.defaults_first.count ( ) && i < made.defaults_first.count ( ); i++ ) {
+
+			if ( named.defaults_first [ i ] < 0 )
+				continue;
+
+			if ( made.defaults_first [ i ] >= 0 )
+				read_problem ( t, named.defaults_first [ i ], "a default argument is given twice" );
+
+			made.defaults_first [ i ] = named.defaults_first [ i ];
+			made.defaults_end [ i ] = named.defaults_end [ i ];
+
+		}
+
+	}
+
+	if ( instantiating )
+		t.instantiated = index;
+
+	if ( read_take_mark ( t, "=" ) ) {
+
+		if ( read_take ( t, KEYWORD_DELETE ) )
+			t.functions [ index ].flags |= FUNCTION_DELETED;
+		else if ( read_take ( t, KEYWORD_DEFAULT ) )
+			t.functions [ index ].flags |= FUNCTION_DEFAULTED;
+		else if ( read_peek ( t ).kind == token_kind::NUMBER && read_peek ( t ).size == 1 && read_peek ( t ).letters [ 0 ] == '0' && ( t.functions [ index ].flags & FUNCTION_VIRTUAL ) ) {
+
+			t.at++;
+			t.functions [ index ].flags |= FUNCTION_PURE;
+
+		} else
+			read_problem ( t, t.at, "only = delete, = default and = 0 on a virtual function can follow a function here" );
+
+		return index;
+
+	}
+
+	if ( !read_mark ( t, "{" ) )
+		return index;
+
+	if ( t.functions [ index ].flags & FUNCTION_DEFINED ) {
+
+		stock::writer message;
+
+		message.add ( names_letters ( t.names, named.name ) ).add ( " is defined twice" );
+		read_problem ( t, named.place, message );
+
+	}
+
+	function& made = t.functions [ index ];
+
+	made.body_first = t.at;
+	made.flags |= FUNCTION_DEFINED;
+
+	if ( record >= 0 && named.scope < 0 )
+		made.flags |= FUNCTION_INLINE;
+
+	made.parameter_names = named.parameter_names;
+	made.pack_first = named.pack_first;
+	made.pack_count = named.pack_count;
+	made.pack_name = named.pack_name;
+	made.place = named.place;
+
+	if ( !instantiating )
+		made.context = named.scope >= 0 ? ( record >= 0 ? t.records [ record ].members : named.scope ) : made.context;
+
+	if ( specializing )
+		made.context = record >= 0 ? t.records [ record ].members : scope;
+
+	read_skip_balanced ( t );
+	t.functions [ index ].body_end = t.at;
+	named.has_body = true;
+
+	if ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 && !t.pattern )
+		calls_request ( t, index );
+
+	return index;
+
+}

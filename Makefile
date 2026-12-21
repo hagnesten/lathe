@@ -75,10 +75,27 @@ SOURCES = \
 	src/code/compile/front/concepts/concepts.cpp \
 	src/code/compile/front/constants/constants.cpp \
 	src/code/compile/front/convert/convert.cpp \
-	src/code/compile/front/declarations/declarations.cpp \
+	src/code/compile/front/declarations/callables/callables.cpp \
+	src/code/compile/front/declarations/classes/classes.cpp \
+	src/code/compile/front/declarations/declarators/declarators.cpp \
+	src/code/compile/front/declarations/enums/enums.cpp \
+	src/code/compile/front/declarations/globals/globals.cpp \
+	src/code/compile/front/declarations/spaces/spaces.cpp \
+	src/code/compile/front/declarations/special/special.cpp \
+	src/code/compile/front/declarations/specifiers/specifiers.cpp \
+	src/code/compile/front/declarations/units/units.cpp \
 	src/code/compile/front/dynamic/dynamic.cpp \
 	src/code/compile/front/expand/expand.cpp \
-	src/code/compile/front/expressions/expressions.cpp \
+	src/code/compile/front/expressions/access/access.cpp \
+	src/code/compile/front/expressions/arithmetic/arithmetic.cpp \
+	src/code/compile/front/expressions/builtins/builtins.cpp \
+	src/code/compile/front/expressions/casts/casts.cpp \
+	src/code/compile/front/expressions/lambdas/lambdas.cpp \
+	src/code/compile/front/expressions/packs/packs.cpp \
+	src/code/compile/front/expressions/parse/parse.cpp \
+	src/code/compile/front/expressions/primary/primary.cpp \
+	src/code/compile/front/expressions/unary/unary.cpp \
+	src/code/compile/front/expressions/values/values.cpp \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/literals/literals.cpp \
 	src/code/compile/front/lower/lower.cpp \
@@ -88,7 +105,13 @@ SOURCES = \
 	src/code/compile/front/reader/reader.cpp \
 	src/code/compile/front/rtti/rtti.cpp \
 	src/code/compile/front/scopes/scopes.cpp \
-	src/code/compile/front/statements/statements.cpp \
+	src/code/compile/front/statements/bindings/bindings.cpp \
+	src/code/compile/front/statements/blocks/blocks.cpp \
+	src/code/compile/front/statements/bodies/bodies.cpp \
+	src/code/compile/front/statements/conditions/conditions.cpp \
+	src/code/compile/front/statements/jumps/jumps.cpp \
+	src/code/compile/front/statements/locals/locals.cpp \
+	src/code/compile/front/statements/loops/loops.cpp \
 	src/code/compile/front/statics/statics.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/translate/translate.cpp \
@@ -887,11 +910,28 @@ HEADERS = \
 	src/code/compile/front/concepts/concepts.h \
 	src/code/compile/front/constants/constants.h \
 	src/code/compile/front/convert/convert.h \
-	src/code/compile/front/declarations/declarations.h \
+	src/code/compile/front/declarations/callables/callables.h \
+	src/code/compile/front/declarations/classes/classes.h \
+	src/code/compile/front/declarations/declarators/declarators.h \
+	src/code/compile/front/declarations/enums/enums.h \
+	src/code/compile/front/declarations/globals/globals.h \
+	src/code/compile/front/declarations/spaces/spaces.h \
+	src/code/compile/front/declarations/special/special.h \
+	src/code/compile/front/declarations/specifiers/specifiers.h \
+	src/code/compile/front/declarations/units/units.h \
 	src/code/compile/front/dynamic/dynamic.h \
 	src/code/compile/front/entities/entities.h \
 	src/code/compile/front/expand/expand.h \
-	src/code/compile/front/expressions/expressions.h \
+	src/code/compile/front/expressions/access/access.h \
+	src/code/compile/front/expressions/arithmetic/arithmetic.h \
+	src/code/compile/front/expressions/builtins/builtins.h \
+	src/code/compile/front/expressions/casts/casts.h \
+	src/code/compile/front/expressions/lambdas/lambdas.h \
+	src/code/compile/front/expressions/packs/packs.h \
+	src/code/compile/front/expressions/parse/parse.h \
+	src/code/compile/front/expressions/primary/primary.h \
+	src/code/compile/front/expressions/unary/unary.h \
+	src/code/compile/front/expressions/values/values.h \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/literals/literals.h \
 	src/code/compile/front/lower/lower.h \
@@ -901,7 +941,13 @@ HEADERS = \
 	src/code/compile/front/reader/reader.h \
 	src/code/compile/front/rtti/rtti.h \
 	src/code/compile/front/scopes/scopes.h \
-	src/code/compile/front/statements/statements.h \
+	src/code/compile/front/statements/bindings/bindings.h \
+	src/code/compile/front/statements/blocks/blocks.h \
+	src/code/compile/front/statements/bodies/bodies.h \
+	src/code/compile/front/statements/conditions/conditions.h \
+	src/code/compile/front/statements/jumps/jumps.h \
+	src/code/compile/front/statements/locals/locals.h \
+	src/code/compile/front/statements/loops/loops.h \
 	src/code/compile/front/statics/statics.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/translate/translate.h \

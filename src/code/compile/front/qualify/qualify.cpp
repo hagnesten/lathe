@@ -3,7 +3,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/dynamic/dynamic.h"
-#include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/concepts/concepts.h"
 
 int32_t code::qualify_pack_index ( const translation& t, int32_t symbol ) {

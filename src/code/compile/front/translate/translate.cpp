@@ -1,7 +1,7 @@
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/front/scopes/scopes.h"
-#include "code/compile/front/declarations/declarations.h"
-#include "code/compile/front/statements/statements.h"
+#include "code/compile/front/declarations/units/units.h"
+#include "code/compile/front/statements/bodies/bodies.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/statics/statics.h"
 

@@ -1,0 +1,15 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/declarations/specifiers/specifiers.h"
+
+namespace code {
+
+	int32_t declarations_constant_type ( translation& t, int32_t type );
+
+	int32_t declarations_deduce ( translation& t, int32_t declared, bool constant );
+
+	void declarations_global ( translation& t, const specifiers& given, declarator& named );
+
+}

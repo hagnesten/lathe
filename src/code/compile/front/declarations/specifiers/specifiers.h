@@ -1,0 +1,29 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+
+namespace code {
+
+	struct specifiers {
+
+		int32_t type = 0;
+		uint8_t qualifiers = 0;
+		uint8_t attributes = 0;
+		bool is_typedef = false;
+		bool is_inline = false;
+		bool is_constexpr = false;
+		bool is_static = false;
+		bool is_extern = false;
+		bool is_extern_c = false;
+		bool is_friend = false;
+		bool is_virtual = false;
+		bool is_member = false;
+		bool is_thread_local = false;
+		bool defined_type = false;
+		int32_t place = 0;
+
+	};
+
+	bool declarations_specifiers ( translation& t, specifiers& out );
+
+}

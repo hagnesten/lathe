@@ -2,7 +2,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/calls/calls.h"
-#include "code/compile/front/declarations/declarations.h"
+#include "code/compile/front/declarations/special/special.h"
 
 bool code::cleanup_needed ( translation& t, int32_t type ) {
 

@@ -1,0 +1,18 @@
+#pragma once
+
+#include "code/compile/front/unit/unit.h"
+#include "code/compile/front/literals/literals.h"
+
+namespace code {
+
+	operand expressions_number ( translation& t );
+
+	operand expressions_character ( translation& t );
+
+	operand expressions_string ( translation& t );
+
+	int32_t expressions_string_symbol ( translation& t, const char* bytes, int32_t size, int32_t align );
+
+	operand expressions_wide_string ( translation& t, literal_encoding encoding, int32_t place );
+
+}

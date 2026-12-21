@@ -4,9 +4,9 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/templates/templates.h"
-#include "code/compile/front/declarations/declarations.h"
-#include "code/compile/front/expressions/expressions.h"
-#include "code/compile/front/statements/statements.h"
+#include "code/compile/front/declarations/declarators/declarators.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/statements/bodies/bodies.h"
 
 bool code::closures_has_auto ( translation& t, int32_t type ) {
 

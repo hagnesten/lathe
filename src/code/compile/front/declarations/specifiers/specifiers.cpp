@@ -1,0 +1,293 @@
+#include "code/compile/front/declarations/specifiers/specifiers.h"
+#include "code/compile/front/declarations/classes/classes.h"
+#include "code/compile/front/declarations/enums/enums.h"
+#include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/qualify/qualify.h"
+#include "code/compile/front/reader/reader.h"
+#include "code/compile/front/types/types.h"
+
+bool code::declarations_specifiers ( translation& t, specifiers& out ) {
+
+	int32_t shorts = 0;
+	int32_t longs = 0;
+	bool is_signed = false;
+	bool is_unsigned = false;
+	bool saw_int = false;
+	keyword base = KEYWORD_COUNT;
+	bool named = false;
+
+	out.place = t.at;
+
+	if ( t.extern_c > 0 )
+		out.is_extern_c = true;
+
+	for ( ;; ) {
+
+		if ( !read_step ( t ) )
+			return false;
+
+		out.attributes |= read_attributes ( t );
+
+		const piece& one = read_peek ( t );
+
+		if ( one.kind != token_kind::NAME )
+			break;
+
+		bool any = named || base != KEYWORD_COUNT || shorts > 0 || longs > 0 || is_signed || is_unsigned || saw_int;
+		int32_t word = one.name;
+
+		if ( word == KEYWORD_CONST ) { out.qualifiers |= TYPES_CONST; t.at++; continue; }
+		if ( word == KEYWORD_VOLATILE ) { out.qualifiers |= TYPES_VOLATILE; t.at++; continue; }
+		if ( word == KEYWORD_TYPEDEF ) { out.is_typedef = true; t.at++; continue; }
+		if ( word == KEYWORD_INLINE ) { out.is_inline = true; t.at++; continue; }
+		if ( word == KEYWORD_CONSTEXPR || word == KEYWORD_CONSTEVAL ) { out.is_constexpr = true; out.is_inline = true; t.at++; continue; }
+		if ( word == KEYWORD_CONSTINIT || word == KEYWORD_REGISTER || word == KEYWORD_EXPLICIT || word == KEYWORD_MUTABLE ) { t.at++; continue; }
+		if ( word == KEYWORD_STATIC ) { out.is_static = true; t.at++; continue; }
+		if ( word == KEYWORD_FRIEND ) { out.is_friend = true; t.at++; continue; }
+
+		if ( word == KEYWORD_EXTERN ) {
+
+			out.is_extern = true;
+			t.at++;
+
+			if ( read_peek ( t ).kind == token_kind::STRING ) {
+
+				out.is_extern_c = true;
+				t.at++;
+
+			}
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_VIRTUAL ) {
+
+			out.is_virtual = true;
+			t.at++;
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_THREAD_LOCAL ) {
+
+			out.is_thread_local = true;
+			t.at++;
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_SHORT ) { shorts++; t.at++; continue; }
+		if ( word == KEYWORD_LONG ) { longs++; t.at++; continue; }
+		if ( word == KEYWORD_INT64 ) { longs += 2; t.at++; continue; }
+		if ( word == KEYWORD_SIGNED ) { is_signed = true; t.at++; continue; }
+		if ( word == KEYWORD_UNSIGNED ) { is_unsigned = true; t.at++; continue; }
+		if ( word == KEYWORD_INT ) { saw_int = true; t.at++; continue; }
+
+		if ( word == KEYWORD_VOID || word == KEYWORD_BOOL || word == KEYWORD_CHAR || word == KEYWORD_WCHAR_T || word == KEYWORD_CHAR8_T || word == KEYWORD_CHAR16_T || word == KEYWORD_CHAR32_T || word == KEYWORD_FLOAT || word == KEYWORD_DOUBLE || word == KEYWORD_AUTO ) {
+
+			if ( base != KEYWORD_COUNT || named ) {
+
+				read_problem ( t, t.at, "two types in one declaration" );
+
+				return false;
+
+			}
+
+			base = static_cast < keyword > ( word );
+			t.at++;
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_STRUCT || word == KEYWORD_CLASS || word == KEYWORD_UNION ) {
+
+			if ( any ) {
+
+				read_problem ( t, t.at, "two types in one declaration" );
+
+				return false;
+
+			}
+
+			out.type = declarations_record ( t, out );
+
+			if ( out.type == 0 )
+				return false;
+
+			named = true;
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_ENUM ) {
+
+			if ( any ) {
+
+				read_problem ( t, t.at, "two types in one declaration" );
+
+				return false;
+
+			}
+
+			out.type = declarations_enum ( t, out );
+
+			if ( out.type == 0 )
+				return false;
+
+			named = true;
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_TYPENAME ) {
+
+			t.at++;
+
+			int32_t type = 0;
+
+			if ( !qualify_type ( t, type ) ) {
+
+				read_problem ( t, t.at, "expected a type after typename" );
+
+				return false;
+
+			}
+
+			out.type = type;
+			named = true;
+
+			continue;
+
+		}
+
+		if ( word == KEYWORD_DECLTYPE ) {
+
+			int32_t place = t.at;
+
+			t.at++;
+
+			if ( !read_expect ( t, "(" ) )
+				return false;
+
+			operand value;
+			bool discard = t.discard;
+			bool angle = t.in_angle;
+
+			t.discard = true;
+			t.in_angle = false;
+			value = expressions_parse ( t );
+			t.discard = discard;
+			t.in_angle = angle;
+
+			if ( !read_expect ( t, ")" ) )
+				return false;
+
+			if ( value.kind == operand_kind::NONE && value.type == 0 ) {
+
+				read_problem ( t, place, "decltype needs an expression with a type" );
+
+				return false;
+
+			}
+
+			out.type = value.type;
+			named = true;
+
+			continue;
+
+		}
+
+		if ( any )
+			break;
+
+		if ( word >= KEYWORD_FINAL ) {
+
+			int32_t type = 0;
+
+			if ( qualify_type ( t, type ) ) {
+
+				out.type = type;
+				named = true;
+
+				continue;
+
+			}
+
+		}
+
+		break;
+
+	}
+
+	if ( !named && read_mark ( t, "::" ) && base == KEYWORD_COUNT && shorts + longs == 0 && !is_signed && !is_unsigned && !saw_int ) {
+
+		int32_t type = 0;
+
+		if ( qualify_type ( t, type ) ) {
+
+			out.type = type;
+			named = true;
+
+		}
+
+	}
+
+	if ( !named ) {
+
+		type_kind kind = type_kind::NONE;
+
+		switch ( base ) {
+
+			case KEYWORD_VOID: kind = type_kind::VOID; break;
+			case KEYWORD_BOOL: kind = type_kind::BOOL; break;
+			case KEYWORD_CHAR: kind = is_unsigned ? type_kind::UCHAR : is_signed ? type_kind::SCHAR : type_kind::CHAR; break;
+			case KEYWORD_WCHAR_T: kind = type_kind::WCHAR; break;
+			case KEYWORD_CHAR8_T: kind = type_kind::CHAR8; break;
+			case KEYWORD_CHAR16_T: kind = type_kind::CHAR16; break;
+			case KEYWORD_CHAR32_T: kind = type_kind::CHAR32; break;
+			case KEYWORD_FLOAT: kind = type_kind::FLOAT; break;
+			case KEYWORD_DOUBLE: kind = longs > 0 ? type_kind::LDOUBLE : type_kind::DOUBLE; break;
+			case KEYWORD_AUTO: kind = type_kind::AUTO; break;
+
+			default:
+
+				if ( shorts > 0 )
+					kind = is_unsigned ? type_kind::USHORT : type_kind::SHORT;
+				else if ( longs >= 2 )
+					kind = is_unsigned ? type_kind::ULLONG : type_kind::LLONG;
+				else if ( longs == 1 )
+					kind = is_unsigned ? type_kind::ULONG : type_kind::LONG;
+				else if ( saw_int || is_signed || is_unsigned )
+					kind = is_unsigned ? type_kind::UINT : type_kind::INT;
+
+				break;
+
+		}
+
+		if ( kind == type_kind::AUTO ) {
+
+			type_entry shape;
+
+			shape.kind = type_kind::AUTO;
+			out.type = types_intern ( t.types, shape, nullptr, nullptr );
+
+		} else if ( kind != type_kind::NONE ) {
+
+			out.type = types_builtin ( kind );
+
+		}
+
+	}
+
+	if ( out.type != 0 )
+		out.type = types_qualified ( t.types, out.type, out.qualifiers );
+
+	return true;
+
+}
