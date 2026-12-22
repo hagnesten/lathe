@@ -75,4 +75,6 @@ namespace workshop {
 
 	stock::text project_path ( const project& made, const stock::text& relative );
 
+	stock::text project_cache ( const project& made );
+
 }

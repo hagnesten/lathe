@@ -1,7 +1,5 @@
 #include "content/cooking/serving/serving.h"
-#include "content/cooking/cache/cache.h"
 #include "content/cooking/letters/letters.h"
-#include "content/cooking/noting/noting.h"
 #include "content/cooking/pictures/pictures.h"
 #include "content/cooking/sounds/sounds.h"
 #include "content/following/following.h"
@@ -69,6 +67,7 @@ void content::serving_hold::close ( ) {
 	stock::destroy ( serving_now.list );
 	serving_now.list = nullptr;
 	noting_clear ( );
+	courier_close ( );
 
 }
 
@@ -118,16 +117,28 @@ bool content::serving_root ( const stock::text& path, stock::text& out ) {
 
 }
 
-bool content::serving_there ( const stock::text& shared ) {
+bool content::serving_answered ( courier_said said ) {
+
+	if ( said != courier_said::AWAY && said != courier_said::REFUSED )
+		return true;
+
+	serving_now.away.store ( 1 );
+	serving_now.looked.store ( os::clock_now ( ) );
+
+	return false;
+
+}
+
+bool content::serving_there ( const served_root& found ) {
 
 	int64_t now = os::clock_now ( );
 
-	if ( shared.empty ( ) )
+	if ( found.shared.empty ( ) )
 		return false;
 
 	if ( serving_now.looked.load ( ) == 0 || now - serving_now.looked.load ( ) > SERVING_LOOK_AGAIN ) {
 
-		serving_now.away.store ( os::file_is_folder ( shared ) ? 0 : 1 );
+		serving_now.away.store ( speaking_is ( found.shared ) || os::file_is_folder ( found.shared ) ? 0 : 1 );
 		serving_now.looked.store ( now );
 
 	}
@@ -187,6 +198,59 @@ bool content::serving_changes ( const stock::text& path ) {
 
 }
 
+bool content::serving_kept ( const served_root& found, const cache_key& key, stock::list < uint8_t >& made, noted_file& note ) {
+
+	note.how = noted_how::KEPT;
+
+	if ( found.root.empty ( ) )
+		return false;
+
+	if ( cache_load ( stock::path_join ( found.root, CACHE_FOLDER ), key, made ) )
+		return true;
+
+	note.how = noted_how::SHARED;
+
+	if ( !serving_there ( found ) )
+		return false;
+
+	if ( !speaking_is ( found.shared ) )
+		return cache_load ( found.shared, key, made );
+
+	courier_said said = courier_take ( found.shared, found.root, key, made );
+
+	return serving_answered ( said ) && said == courier_said::FINE;
+
+}
+
+void content::serving_keep ( const served_root& found, const cache_key& key, const stock::list < uint8_t >& made, const noted_file& note ) {
+
+	if ( note.how == noted_how::KEPT )
+		serving_now.reused.add ( 1 );
+
+	if ( note.how == noted_how::SHARED )
+		serving_now.fetched.add ( 1 );
+
+	if ( note.how == noted_how::MADE )
+		serving_now.cooked.add ( 1 );
+
+	if ( found.root.empty ( ) )
+		return;
+
+	stock::text folder = stock::path_join ( found.root, CACHE_FOLDER );
+
+	if ( note.how != noted_how::KEPT && cache_save ( folder, key, made ) )
+		cache_ignore ( folder );
+
+	if ( note.how != noted_how::MADE || !serving_there ( found ) )
+		return;
+
+	if ( speaking_is ( found.shared ) )
+		serving_answered ( courier_put ( found.shared, found.root, key, made ) );
+	else
+		cache_save ( found.shared, key, made );
+
+}
+
 os::file_error content::serving_load ( const stock::text& path, stock::list < uint8_t >& out ) {
 
 	os::file_error loaded = os::file_load ( path, out );
@@ -204,24 +268,17 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 	if ( !serving_found ( whole, found ) || !serving_words ( found.root, whole, kind, settled, cut, words ) )
 		return loaded;
 
-	stock::text folder = stock::path_join ( found.root, CACHE_FOLDER );
 	cache_key key = cache_key_of ( out.data ( ), out.count ( ), kind, words );
 	stock::list < uint8_t > made;
 	noted_file note;
 	int64_t started = os::clock_now ( );
-	bool there = false;
 
 	note.path = path;
 	note.kind = kind;
 	note.from = out.count ( );
-	note.how = noted_how::KEPT;
 
-	if ( !cache_load ( folder, key, made ) ) {
-
-		there = serving_there ( found.shared );
-		note.how = there && cache_load ( found.shared, key, made ) ? noted_how::SHARED : serving_make ( out, kind, settled, cut, made ) ? noted_how::MADE : noted_how::FAILED;
-
-	}
+	if ( !serving_kept ( found, key, made, note ) )
+		note.how = serving_make ( out, kind, settled, cut, made ) ? noted_how::MADE : noted_how::FAILED;
 
 	note.to = made.count ( );
 	note.took = os::clock_now ( ) - started;
@@ -230,21 +287,7 @@ os::file_error content::serving_load ( const stock::text& path, stock::list < ui
 	if ( note.how == noted_how::FAILED )
 		return loaded;
 
-	if ( note.how == noted_how::KEPT )
-		serving_now.reused.add ( 1 );
-
-	if ( note.how == noted_how::SHARED )
-		serving_now.fetched.add ( 1 );
-
-	if ( note.how == noted_how::MADE )
-		serving_now.cooked.add ( 1 );
-
-	if ( note.how != noted_how::KEPT && cache_save ( folder, key, made ) )
-		cache_ignore ( folder );
-
-	if ( note.how == noted_how::MADE && there )
-		cache_save ( found.shared, key, made );
-
+	serving_keep ( found, key, made, note );
 	out = stock::move ( made );
 
 	return loaded;

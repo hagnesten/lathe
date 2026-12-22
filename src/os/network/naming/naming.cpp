@@ -1,6 +1,7 @@
 #include "os/network/naming/naming.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/strings/utf/utf.h"
+#include "stock/strings/writer/writer.h"
 #include "os/files/files/files.h"
 #include "os/network/sockets/sockets.h"
 #include "os/random/entropy/entropy.h"
@@ -118,7 +119,7 @@ bool os::naming_read ( const uint8_t* bytes, int32_t size, const stock::text& na
 	stock::text said;
 	int32_t at = 12;
 
-	if ( size < 12 || stock::read_be16 ( bytes ) != number || ( bytes [ 2 ] & 0xF8 ) != 0x80 || ( bytes [ 3 ] & 0x0F ) != 0 || stock::read_be16 ( bytes + 4 ) != 1 )
+	if ( size < 12 || stock::read_be16 ( bytes ) != number || ( bytes [ 2 ] & 0xF8 ) != 0x80 || ( ( bytes [ 3 ] & 0x0F ) != 0 && ( bytes [ 3 ] & 0x0F ) != NAMING_UNKNOWN ) || stock::read_be16 ( bytes + 4 ) != 1 )
 		return false;
 
 	if ( !naming_name ( bytes, size, at, said ) || !stock::equal_folded ( said.get ( ), name.get ( ) ) || size - at < 4 || stock::read_be16 ( bytes + at ) != kind || stock::read_be16 ( bytes + at + 2 ) != 1 )
@@ -222,6 +223,32 @@ void os::naming_servers ( const char* letters, int32_t size, stock::list < net_a
 
 }
 
+void os::naming_endings ( const char* letters, int32_t size, const stock::text& name, stock::list < stock::text >& out ) {
+
+	int32_t at = 0;
+
+	do {
+
+		stock::text word;
+
+		if ( name.find ( "." ) >= 0 || !naming_word ( letters, size, at, word ) || !( word == "search" || word == "domain" ) )
+			continue;
+
+		while ( out.count ( ) < NAMING_ENDINGS_MOST && naming_word ( letters, size, at, word ) ) {
+
+			stock::text whole = stock::writer ( ).add ( name ).letter ( '.' ).add ( word ).take ( );
+
+			if ( naming_allows ( whole ) )
+				out.push ( whole );
+
+		}
+
+	} while ( naming_line_end ( letters, size, at ) );
+
+	out.push ( name );
+
+}
+
 bool os::naming_ask_server ( const net_address& server, const stock::text& name, uint16_t kind, stock::list < net_address >& out ) {
 
 	udp_socket socket;
@@ -320,6 +347,7 @@ void os::naming_look ( const stock::text& name, stock::list < net_address >& out
 
 	stock::list < uint8_t > page;
 	stock::list < net_address > servers;
+	stock::list < stock::text > names;
 
 	if ( file_load ( stock::text ( "/etc/hosts" ), page ) == file_error::NONE )
 		naming_hosts ( reinterpret_cast < const char* > ( page.data ( ) ), page.count ( ), name, out );
@@ -332,14 +360,23 @@ void os::naming_look ( const stock::text& name, stock::list < net_address >& out
 	if ( file_load ( stock::text ( "/etc/resolv.conf" ), page ) == file_error::NONE )
 		naming_servers ( reinterpret_cast < const char* > ( page.data ( ) ), page.count ( ), servers );
 
+	naming_endings ( reinterpret_cast < const char* > ( page.data ( ) ), page.count ( ), name, names );
+
 	for ( int32_t i = 0; i < NAMING_TRIES * servers.count ( ); i++ ) {
 
 		const net_address& server = servers [ i % servers.count ( ) ];
 
-		if ( !naming_ask_server ( server, name, NAMING_KIND_V4, out ) )
+		if ( !naming_ask_server ( server, names [ 0 ], NAMING_KIND_V4, out ) )
 			continue;
 
-		naming_ask_server ( server, name, NAMING_KIND_V6, out );
+		for ( int32_t n = 0; n < names.count ( ) && out.empty ( ); n++ ) {
+
+			if ( n > 0 )
+				naming_ask_server ( server, names [ n ], NAMING_KIND_V4, out );
+
+			naming_ask_server ( server, names [ n ], NAMING_KIND_V6, out );
+
+		}
 
 		return;
 

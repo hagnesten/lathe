@@ -787,6 +787,18 @@
     <Filter Include="src\content\database">
       <UniqueIdentifier>{7D5153AF-193A-48BE-7898-6BB6C3B82049}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\content\depot">
+      <UniqueIdentifier>{190C37B7-0D33-95D9-5D5B-D8D6B59BF5CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\depot\courier">
+      <UniqueIdentifier>{543FBFF2-5856-6A22-6679-463853E3848B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\depot\keeper">
+      <UniqueIdentifier>{F179C8DA-A823-4A80-64A7-2B89CDEB6EB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\content\depot\speaking">
+      <UniqueIdentifier>{E2637880-8AB3-03C7-3189-6AD45D3445A8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\content\following">
       <UniqueIdentifier>{9EF0A194-BC9B-8AF9-5CA2-E7A138409B61}</UniqueIdentifier>
     </Filter>
@@ -2158,6 +2170,9 @@
     <Filter Include="src\os\network\sockets">
       <UniqueIdentifier>{1EB5C909-7DB1-C242-7548-BF50061BC0C6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\os\network\steady">
+      <UniqueIdentifier>{D174BCEC-06C7-2FE8-C32F-456B57E0D1DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\os\network\tcp">
       <UniqueIdentifier>{62D5BF93-13AC-1136-E6E7-FEA653AFF38C}</UniqueIdentifier>
     </Filter>
@@ -2865,6 +2880,9 @@
     </Filter>
     <Filter Include="src\program\building">
       <UniqueIdentifier>{FDD79C6C-7BBD-884E-A445-A697D01213CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\program\caching">
+      <UniqueIdentifier>{2F09BA8C-5107-7AEE-2239-E0C9C141E220}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\program\capture">
       <UniqueIdentifier>{43FFE053-BB36-27CC-4F2F-6294DB2F9C6F}</UniqueIdentifier>
@@ -3834,6 +3852,9 @@
     </Filter>
     <Filter Include="src\tests\deduced_tests">
       <UniqueIdentifier>{72A44F7E-B1EA-659C-07E0-8A7C9709ADC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\depot_tests">
+      <UniqueIdentifier>{E28653E4-A90C-FDE3-581E-6924F8D9F08F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\depth_tests">
       <UniqueIdentifier>{538F3EA7-71B4-B53B-E12E-B4C7FD37EE95}</UniqueIdentifier>
@@ -6432,6 +6453,15 @@
     <ClCompile Include="src\content\database\database.cpp">
       <Filter>src\content\database</Filter>
     </ClCompile>
+    <ClCompile Include="src\content\depot\courier\courier.cpp">
+      <Filter>src\content\depot\courier</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\depot\keeper\keeper.cpp">
+      <Filter>src\content\depot\keeper</Filter>
+    </ClCompile>
+    <ClCompile Include="src\content\depot\speaking\speaking.cpp">
+      <Filter>src\content\depot\speaking</Filter>
+    </ClCompile>
     <ClCompile Include="src\content\following\following.cpp">
       <Filter>src\content\following</Filter>
     </ClCompile>
@@ -7605,6 +7635,9 @@
     <ClCompile Include="src\os\network\sockets\sockets.cpp">
       <Filter>src\os\network\sockets</Filter>
     </ClCompile>
+    <ClCompile Include="src\os\network\steady\steady.cpp">
+      <Filter>src\os\network\steady</Filter>
+    </ClCompile>
     <ClCompile Include="src\os\network\tcp\tcp.cpp">
       <Filter>src\os\network\tcp</Filter>
     </ClCompile>
@@ -8198,6 +8231,9 @@
     </ClCompile>
     <ClCompile Include="src\program\building\building.cpp">
       <Filter>src\program\building</Filter>
+    </ClCompile>
+    <ClCompile Include="src\program\caching\caching.cpp">
+      <Filter>src\program\caching</Filter>
     </ClCompile>
     <ClCompile Include="src\program\capture\capture.cpp">
       <Filter>src\program\capture</Filter>
@@ -9017,6 +9053,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\deduced_tests\deduced_tests.cpp">
       <Filter>src\tests\deduced_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\depot_tests\depot_tests.cpp">
+      <Filter>src\tests\depot_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\depth_tests\depth_tests.cpp">
       <Filter>src\tests\depth_tests</Filter>
@@ -11540,6 +11579,15 @@
     <ClInclude Include="src\content\database\database.h">
       <Filter>src\content\database</Filter>
     </ClInclude>
+    <ClInclude Include="src\content\depot\courier\courier.h">
+      <Filter>src\content\depot\courier</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\depot\keeper\keeper.h">
+      <Filter>src\content\depot\keeper</Filter>
+    </ClInclude>
+    <ClInclude Include="src\content\depot\speaking\speaking.h">
+      <Filter>src\content\depot\speaking</Filter>
+    </ClInclude>
     <ClInclude Include="src\content\following\following.h">
       <Filter>src\content\following</Filter>
     </ClInclude>
@@ -12737,6 +12785,9 @@
     <ClInclude Include="src\os\network\sockets\sockets.h">
       <Filter>src\os\network\sockets</Filter>
     </ClInclude>
+    <ClInclude Include="src\os\network\steady\steady.h">
+      <Filter>src\os\network\steady</Filter>
+    </ClInclude>
     <ClInclude Include="src\os\network\tcp\tcp.h">
       <Filter>src\os\network\tcp</Filter>
     </ClInclude>
@@ -13384,6 +13435,9 @@
     </ClInclude>
     <ClInclude Include="src\program\building\building.h">
       <Filter>src\program\building</Filter>
+    </ClInclude>
+    <ClInclude Include="src\program\caching\caching.h">
+      <Filter>src\program\caching</Filter>
     </ClInclude>
     <ClInclude Include="src\program\capture\capture.h">
       <Filter>src\program\capture</Filter>
@@ -14248,6 +14302,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\deduced_tests\deduced_tests.h">
       <Filter>src\tests\deduced_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\depot_tests\depot_tests.h">
+      <Filter>src\tests\depot_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\depth_tests\depth_tests.h">
       <Filter>src\tests\depth_tests</Filter>

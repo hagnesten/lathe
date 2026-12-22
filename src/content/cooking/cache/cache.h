@@ -19,7 +19,19 @@ namespace content {
 		uint64_t high = 0;
 		uint64_t low = 0;
 
+		bool operator == ( const cache_key& other ) const {
+
+			return high == other.high && low == other.low;
+
+		}
+
 	};
+
+	inline uint64_t hash_of ( const cache_key& key ) {
+
+		return key.high ^ key.low * 0x9E3779B97F4A7C15ull;
+
+	}
 
 	struct cache_file {
 

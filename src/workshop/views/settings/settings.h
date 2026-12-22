@@ -37,6 +37,8 @@ namespace workshop {
 
 	void views_settings_physics ( shell& made, stock::text& wanted );
 
+	void views_settings_word ( shell& made, stock::text& wanted );
+
 	void views_settings_text ( shell& made, const char* key, const char* name, const char* note, const stock::text& value, const char* field, bool browse, stock::text& wanted );
 
 }

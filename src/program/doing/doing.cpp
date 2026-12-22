@@ -148,7 +148,7 @@ bool program::doing_project ( doing_state& state, const stock::list < stock::tex
 
 		}
 
-		state.served.open ( workshop::browsing_root ( state.opened ), workshop::project_path ( state.opened, state.opened.cache ) );
+		state.served.open ( workshop::browsing_root ( state.opened ), workshop::project_cache ( state.opened ) );
 		scene_path = scene ? stock::text ( scene ) : workshop::project_path ( state.opened, state.opened.scene );
 		module_path = module ? stock::text ( module ) : workshop::project_path ( state.opened, state.opened.module );
 		scene = scene_path.get ( );

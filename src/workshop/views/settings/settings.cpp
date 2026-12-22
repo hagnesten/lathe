@@ -1,4 +1,5 @@
 #include "workshop/views/settings/settings.h"
+#include "content/depot/courier/courier.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/configuring/configuring.h"
 #include "workshop/editors/editors.h"
@@ -412,6 +413,24 @@ void workshop::views_settings_checks ( shell& made, const project& game, stock::
 
 }
 
+void workshop::views_settings_word ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	stock::text typed;
+
+	views_settings_row ( made, "cache word row", "Cache word", "The word the cache server was started with, kept on this PC only" );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "cache word", "", typed ) ) && !typed.empty ( ) )
+		wanted = action_line ( "cache_word" ).text ( "word", typed ).take ( );
+
+	gui::field_hint ( ui, at, "The server's word" );
+	gui::grow ( ui, at, 1.0f );
+	gui::end ( ui );
+
+}
+
 void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
@@ -437,7 +456,12 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	views_settings_text ( made, "module row", "Code", "The folder of the game's C++ code", game.module, "module", true, wanted );
 	views_settings_text ( made, "actions row", "Controls", "The action file that maps keys and pads to actions", game.actions, "actions", true, wanted );
 	views_settings_text ( made, "mixer row", "Mixer", "The file with its buses, effects and moods", game.mixer, "mixer", true, wanted );
-	views_settings_text ( made, "cache row", "Shared cache", "A folder the team shares, so no file is made twice", game.cache, "cache", true, wanted );
+	stock::text answers = content::speaking_is ( game.cache ) ? content::courier_words ( game.cache ) : stock::text ( );
+
+	views_settings_text ( made, "cache row", "Shared cache", answers.empty ( ) ? "A folder the team shares, or a cache server as lathe:// and its address" : answers.get ( ), game.cache, "cache", true, wanted );
+
+	if ( content::speaking_is ( game.cache ) )
+		views_settings_word ( made, wanted );
 	views_settings_text ( made, "width row", "Window width", "The shipped game's starting size, in pixels", stock::text ( width.get ( ) ), "width", false, wanted );
 	views_settings_text ( made, "height row", "Window height", "", stock::text ( height.get ( ) ), "height", false, wanted );
 	views_settings_row ( made, "compiler row", "Compiler", "clang, or Lathe's own C++ compiler" );

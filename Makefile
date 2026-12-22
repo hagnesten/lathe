@@ -265,6 +265,9 @@ SOURCES = \
 	src/content/cooking/serving/serving.cpp \
 	src/content/cooking/sounds/sounds.cpp \
 	src/content/database/database.cpp \
+	src/content/depot/courier/courier.cpp \
+	src/content/depot/keeper/keeper.cpp \
+	src/content/depot/speaking/speaking.cpp \
 	src/content/following/following.cpp \
 	src/content/ids/ids.cpp \
 	src/content/importing/importing.cpp \
@@ -683,6 +686,7 @@ SOURCES = \
 	src/os/network/addresses/addresses.cpp \
 	src/os/network/naming/naming.cpp \
 	src/os/network/sockets/sockets.cpp \
+	src/os/network/steady/steady.cpp \
 	src/os/network/tcp/tcp.cpp \
 	src/os/network/trusted/trusted.cpp \
 	src/os/process/arguments/arguments.cpp \
@@ -880,6 +884,7 @@ SOURCES = \
 	src/play/zone_lines/zone_lines.cpp \
 	src/play/zoning/zoning.cpp \
 	src/program/building/building.cpp \
+	src/program/caching/caching.cpp \
 	src/program/capture/capture.cpp \
 	src/program/commands/commands.cpp \
 	src/program/compiling/compiling.cpp \
@@ -1153,6 +1158,7 @@ SOURCES = \
 	src/tests/cutting_tests/cutting_tests.cpp \
 	src/tests/declarations_tests/declarations_tests.cpp \
 	src/tests/deduced_tests/deduced_tests.cpp \
+	src/tests/depot_tests/depot_tests.cpp \
 	src/tests/depth_tests/depth_tests.cpp \
 	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
@@ -1995,6 +2001,9 @@ HEADERS = \
 	src/content/cooking/serving/serving.h \
 	src/content/cooking/sounds/sounds.h \
 	src/content/database/database.h \
+	src/content/depot/courier/courier.h \
+	src/content/depot/keeper/keeper.h \
+	src/content/depot/speaking/speaking.h \
 	src/content/following/following.h \
 	src/content/ids/ids.h \
 	src/content/importing/importing.h \
@@ -2425,6 +2434,7 @@ HEADERS = \
 	src/os/network/addresses/addresses.h \
 	src/os/network/naming/naming.h \
 	src/os/network/sockets/sockets.h \
+	src/os/network/steady/steady.h \
 	src/os/network/tcp/tcp.h \
 	src/os/network/trusted/trusted.h \
 	src/os/process/arguments/arguments.h \
@@ -2623,6 +2633,7 @@ HEADERS = \
 	src/play/zone_lines/zone_lines.h \
 	src/play/zoning/zoning.h \
 	src/program/building/building.h \
+	src/program/caching/caching.h \
 	src/program/capture/capture.h \
 	src/program/commands/commands.h \
 	src/program/compiling/compiling.h \
@@ -2911,6 +2922,7 @@ HEADERS = \
 	src/tests/cutting_tests/cutting_tests.h \
 	src/tests/declarations_tests/declarations_tests.h \
 	src/tests/deduced_tests/deduced_tests.h \
+	src/tests/depot_tests/depot_tests.h \
 	src/tests/depth_tests/depth_tests.h \
 	src/tests/desk_tests/desk_tests.h \
 	src/tests/docking_tests/docking_tests.h \

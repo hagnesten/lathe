@@ -17,6 +17,8 @@
 #define NAMING_KIND_V4 1
 #define NAMING_KIND_ALIAS 5
 #define NAMING_KIND_V6 28
+#define NAMING_UNKNOWN 3
+#define NAMING_ENDINGS_MOST 6
 
 namespace os {
 
@@ -31,6 +33,8 @@ namespace os {
 	void naming_hosts ( const char* letters, int32_t size, const stock::text& name, stock::list < net_address >& out );
 
 	void naming_servers ( const char* letters, int32_t size, stock::list < net_address >& out );
+
+	void naming_endings ( const char* letters, int32_t size, const stock::text& name, stock::list < stock::text >& out );
 
 	bool naming_word ( const char* letters, int32_t size, int32_t& at, stock::text& out );
 

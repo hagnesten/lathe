@@ -473,6 +473,7 @@ void tests::names_are_looked_up_from_replies_and_files ( check& report ) {
 	stock::list < uint8_t > bytes;
 	stock::list < uint8_t > asked;
 	stock::list < os::net_address > found;
+	stock::list < stock::text > whole;
 	stock::random_state random = stock::random_seeded ( 4 );
 	stock::text name ( "www.gme.test" );
 	int32_t taken = 0;
@@ -482,6 +483,11 @@ void tests::names_are_looked_up_from_replies_and_files ( check& report ) {
 	stock::hex_read ( reply, stock::length ( reply ), bytes );
 	report.expect ( os::naming_read ( bytes.data ( ), bytes.count ( ), name, 0x1234, NAMING_KIND_V4, found ) && found.count ( ) == 1 && os::address_print ( os::address_moved ( found [ 0 ], 80 ) ) == "192.0.2.7:80", "a reply by way of another name gives the address" );
 	report.expect ( !os::naming_read ( bytes.data ( ), bytes.count ( ), name, 0x1235, NAMING_KIND_V4, found ) && !os::naming_read ( bytes.data ( ), bytes.count ( ), stock::text ( "www.gmf.test" ), 0x1234, NAMING_KIND_V4, found ) && !os::naming_read ( bytes.data ( ), bytes.count ( ), name, 0x1234, NAMING_KIND_V6, found ), "one to another question does not" );
+
+	asked [ 2 ] = 0x81;
+	asked [ 3 ] = 0x83;
+	found.clear ( );
+	report.expect ( os::naming_read ( asked.data ( ), asked.count ( ), name, 0x1234, NAMING_KIND_V4, found ) && found.empty ( ), "a reply that nobody has the name ends the wait for one" );
 
 	for ( int32_t i = 0; i < 20000; i++ ) {
 
@@ -507,6 +513,9 @@ void tests::names_are_looked_up_from_replies_and_files ( check& report ) {
 	os::naming_servers ( servers, stock::length ( servers ), found );
 	report.expect ( found.count ( ) == 2 && found [ 0 ].port == 53 && found [ 1 ].family == os::address_family::V6, "two name servers are known" );
 	found.clear ( );
+	os::naming_endings ( servers, stock::length ( servers ), stock::text ( "game" ), whole );
+	os::naming_endings ( servers, stock::length ( servers ), stock::text ( "game.test" ), whole );
+	report.expect ( whole.count ( ) == 3 && whole [ 0 ] == "game.home" && whole [ 1 ] == "game" && whole [ 2 ] == "game.test", "a short name is looked for in the network's own endings first" );
 	report.expect ( os::naming_find ( stock::text ( "localhost" ), found ) && os::address_is_loopback ( found [ 0 ] ), "localhost is this computer without asking anybody" );
 
 }

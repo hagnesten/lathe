@@ -62,6 +62,7 @@
 #include "tests/cutting_tests/cutting_tests.h"
 #include "tests/declarations_tests/declarations_tests.h"
 #include "tests/deduced_tests/deduced_tests.h"
+#include "tests/depot_tests/depot_tests.h"
 #include "tests/depth_tests/depth_tests.h"
 #include "tests/desk_tests/desk_tests.h"
 #include "tests/docking_tests/docking_tests.h"
@@ -476,6 +477,7 @@ void tests::areas_add ( suite& into ) {
 	cutting_tests ( into );
 	declarations_tests ( into );
 	deduced_tests ( into );
+	depot_tests ( into );
 	depth_tests ( into );
 	desk_tests ( into );
 	docking_tests ( into );

@@ -3,6 +3,9 @@
 #include "workshop/imports/imports.h"
 #include "workshop/querying/querying.h"
 #include "content/cooking/noting/noting.h"
+#include "content/cooking/serving/serving.h"
+#include "content/depot/courier/courier.h"
+#include "content/depot/speaking/speaking.h"
 #include "workshop/revising/revising.h"
 #include "workshop/shelving/shelving.h"
 #include "content/intake/intake.h"
@@ -38,6 +41,27 @@ void workshop::tuning_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = tuning_activity
+		},
+		{
+			.name = "cache_status",
+			.title = "Cache server status",
+			.description = "Asks the cache server the project shares its imports through how many files it has, how large they are and how often they were used.",
+			.keywords = "shared cache server team import status answer",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_cache
+		},
+		{
+			.name = "cache_word",
+			.title = "Set the cache server's word",
+			.description = "Keeps the word the project's cache server asks for on this PC, in .lathe/cache-word, which stays out of version control.",
+			.keywords = "shared cache server password word team",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = tuning_word,
+			.arguments = {
+				{ .name = "word", .tip = "The word the server was started with; left out, the kept one is forgotten" }
+			}
 		},
 
 		{
@@ -173,6 +197,52 @@ bool workshop::tuning_write ( action_context& at, const stock::text& place, cons
 		content::sidecars_set ( side, one.name.get ( ), one.value.get ( ) );
 
 	return revising_store ( at, content::sidecars_path ( place ), content::sidecars_text ( side ), "Change import settings", why );
+
+}
+
+bool workshop::tuning_cache ( action_context& at, const action_values&, action_result& out ) {
+
+	content::speaking_figures figures;
+	stock::text place = project_cache ( *at.game );
+	stock::writer said;
+
+	if ( !content::speaking_is ( place ) ) {
+
+		out.message = stock::text ( "the project uses no cache server; set cache to " SPEAKING_START " and the server's address" );
+
+		return false;
+
+	}
+
+	if ( content::courier_figures ( place, browsing_root ( *at.game ), figures ) != content::courier_said::FINE ) {
+
+		out.message = content::courier_words ( place );
+
+		return false;
+
+	}
+
+	content::serving_share ( browsing_root ( *at.game ), place );
+	said.add ( content::courier_words ( place ) ).add ( ": " ).number ( figures.files ).add ( figures.files == 1 ? " file, " : " files, " ).fixed ( static_cast < double > ( figures.bytes ) / 1.0e6, 1 ).add ( " of " ).fixed ( static_cast < double > ( figures.room ) / 1.0e6, 1 ).add ( " MB, given " ).number ( figures.given ).add ( " times, taken in " ).number ( figures.taken );
+	out.message = said.take ( );
+
+	return true;
+
+}
+
+bool workshop::tuning_word ( action_context& at, const action_values& given, action_result& out ) {
+
+	stock::text word ( given.get ( "word" ) );
+	stock::text root = browsing_root ( *at.game );
+
+	if ( !content::speaking_word_keep ( root, word, out.message ) )
+		return false;
+
+	content::courier_close ( );
+	content::serving_share ( root, project_cache ( *at.game ) );
+	out.message = stock::text ( word.empty ( ) ? "the cache server's word is forgotten" : "the cache server's word is kept on this PC" );
+
+	return true;
 
 }
 

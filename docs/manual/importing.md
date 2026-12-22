@@ -91,6 +91,14 @@ A picture or sound with settings is made once and kept in `.lathe/cache` in the 
 
 A team can share what imports make. Set **Shared cache** in the project's settings (`cache "//server/lathe"` in the project file) to a folder every PC reaches: what one PC makes goes there too, and the others take it from there instead of making it. When the folder cannot be reached the editor goes on without it and looks again after half a minute. Lathe never deletes anything in it.
 
+A cache server does the same without a shared folder, and keeps to a size:
+
+```
+lathe cache --folder D:\imports --public --room 200 --word harbor
+```
+
+It runs until it is closed (Ctrl+C) and drops the files nobody asked for the longest when they pass `--room` gigabytes (100 without it). Without `--public` only its own PC reaches it. Set the project's **Shared cache** to `lathe://10.0.0.5` or `lathe://build-pc`, the server's address or name, with `:` and the port when `--port` gave it another than 47815. Each PC keeps the word itself: set it once under **Cache word** or with `cache_word word=harbor` (it goes into `.lathe/cache-word`, which stays out of version control), or give it in the `LATHE_CACHE_WORD` variable, as a build machine does. The word itself is never sent; what is shared is not hidden from others on the same network. A server that is away or says no costs one short wait, and is asked again after half a minute. `cache_status` says whether it answers and what it holds. Its folder is laid out like a shared cache folder, so either can take the other's place.
+
 The same file with the same settings always makes the same bytes, and the same files the same pack.
 
 The Output view's **Imports** lists what each file with settings took: made, from the cache or from the shared cache, with the time and the sizes. `import_activity` gives the same list.
