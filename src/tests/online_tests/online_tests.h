@@ -43,6 +43,8 @@ namespace tests {
 
 	void joining_what_is_not_there_says_why ( check& report );
 
+	void a_player_who_names_a_key_joins_no_other_server ( check& report );
+
 	void a_shared_game_is_joined_by_its_code ( check& report );
 
 	void two_players_who_seek_a_match_get_one ( check& report );

@@ -8,8 +8,11 @@
 #include "workshop/views/profiler/profiler.h"
 #include "tools/profiler/saving/saving.h"
 #include "world/resources/resources.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::sessions_prepare ( sessions_world& made, bool server ) {
@@ -61,6 +64,26 @@ void tests::serve_reads_its_address_options ( check& report ) {
 	report.expect ( program::dedicated_address ( given, at, why ) && os::address_is_every ( at ) && at.port == 28000, "--public listens on every interface" );
 	given [ 3 ] = stock::text ( "70000" );
 	report.expect ( !program::dedicated_address ( given, at, why ) && why.find ( "65535" ) >= 0, "a port out of range is refused with the range" );
+
+}
+
+void tests::a_server_keeps_its_key_in_a_file ( check& report ) {
+
+	stock::text folder;
+	stock::text why;
+	uint8_t first [ PACKETS_KEY_BYTES ] = { };
+	uint8_t again [ PACKETS_KEY_BYTES ] = { };
+
+	if ( !report.expect ( os::folder_temp_make ( "lathe-identity", folder ) == os::file_error::NONE, "a temporary folder is made" ) )
+		return;
+
+	stock::text path = stock::path_join ( folder, "server.key" );
+
+	report.expect ( program::dedicated_identity ( path, first, why ) && net::handshake_key_given ( first ), "a server without a key draws one" );
+	report.expect ( program::dedicated_identity ( path, again, why ) && stock::bytes_equal ( first, again, PACKETS_KEY_BYTES ), "and has the same the next time" );
+	os::file_save ( path, "not a key", 9 );
+	report.expect ( !program::dedicated_identity ( path, again, why ) && why.ends ( "holds something other than a key" ), why.get ( ) );
+	os::folder_remove_tree ( folder );
 
 }
 
@@ -329,6 +352,7 @@ void tests::sessions_tests ( suite& into ) {
 	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );
 
 	into.add ( "serve_reads_its_address_options", serve_reads_its_address_options );
+	into.add ( "a_server_keeps_its_key_in_a_file", a_server_keeps_its_key_in_a_file );
 	into.add ( "editor_plays_a_server_and_clients_in_process", editor_plays_a_server_and_clients_in_process );
 
 }

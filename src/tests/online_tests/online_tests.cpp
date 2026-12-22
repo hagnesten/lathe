@@ -13,6 +13,7 @@
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/numbers/random/random.h"
+#include "stock/codecs/hex/hex.h"
 #include "stock/strings/writer/writer.h"
 
 int32_t tests::online_entry ( lathe::registry* into ) {
@@ -276,6 +277,36 @@ void tests::joining_what_is_not_there_says_why ( check& report ) {
 	online_steps ( &one, 1, now, 5000 );
 	report.expect ( !guest.game.player && guest.alone.playing && guest.ended ( ) == lathe::NETWORK_END_LOST, "and is given up within 20 seconds while the game goes on" );
 	os::udp_close ( quiet );
+
+}
+
+void tests::a_player_who_names_a_key_joins_no_other_server ( check& report ) {
+
+	online_bench host;
+	online_bench guest;
+	online_bench* both [ 2 ] = { &host, &guest };
+	int64_t now = 1000000000ll;
+
+	if ( !host.open ( report ) || !guest.open ( report ) )
+		return;
+
+	host.host ( both, 2, now, nullptr );
+
+	if ( !report.expect ( host.game.served != nullptr, "a game is hosted" ) )
+		return;
+
+	stock::text key = stock::hex_write ( host.game.served->server.link.open_key, PACKETS_KEY_BYTES );
+	stock::text other = stock::writer ( ).add ( key [ 0 ] == '1' ? "2" : "1" ).add ( key.part ( 1, key.size ( ) - 1 ) ).take ( );
+
+	guest.ask ( lathe::online_act::JOIN, stock::writer ( ).add ( host.door ( ) ).add ( "#" ).add ( other ).take ( ), nullptr );
+	online_steps ( both, 2, now, 200 );
+	report.expect ( !guest.game.playing && guest.ended ( ) == lathe::NETWORK_END_STRANGER, "a server with another key than the one named is not joined" );
+	guest.ask ( lathe::online_act::JOIN, stock::writer ( ).add ( host.door ( ) ).add ( "#12" ).take ( ), nullptr );
+	online_steps ( both, 2, now, 1 );
+	report.expect ( !guest.game.player && guest.ended ( ) == lathe::NETWORK_END_FAILED && guest.game.problem.find ( "64 digits" ) > 0, guest.game.problem.get ( ) );
+	guest.ask ( lathe::online_act::JOIN, stock::writer ( ).add ( host.door ( ) ).add ( "#" ).add ( key ).take ( ), nullptr );
+	online_steps ( both, 2, now, 200 );
+	report.expect ( guest.game.playing, "the one with that key is" );
 
 }
 
@@ -1099,6 +1130,7 @@ void tests::online_tests ( suite& into ) {
 
 	into.add ( "a_player_hosts_another_joins_and_both_come_back", a_player_hosts_another_joins_and_both_come_back );
 	into.add ( "joining_what_is_not_there_says_why", joining_what_is_not_there_says_why );
+	into.add ( "a_player_who_names_a_key_joins_no_other_server", a_player_who_names_a_key_joins_no_other_server );
 	into.add ( "a_shared_game_is_joined_by_its_code", a_shared_game_is_joined_by_its_code );
 	into.add ( "two_players_who_seek_a_match_get_one", two_players_who_seek_a_match_get_one );
 	into.add ( "a_lost_player_comes_back_to_its_seat", a_lost_player_comes_back_to_its_seat );

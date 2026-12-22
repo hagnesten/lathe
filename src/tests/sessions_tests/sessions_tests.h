@@ -19,6 +19,8 @@ namespace tests {
 
 	void serve_reads_its_address_options ( check& report );
 
+	void a_server_keeps_its_key_in_a_file ( check& report );
+
 	void editor_plays_a_server_and_clients_in_process ( check& report );
 
 	void network_settings_are_kept_checked_and_used ( check& report );

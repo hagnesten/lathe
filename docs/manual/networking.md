@@ -342,7 +342,7 @@ The Settings view's project page has them under Network, `project_set field=... 
 A dedicated server runs a project's game with no window:
 
 ```
-lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n] [--scene file]
+lathe serve --project game/project/game.project [--port 27015] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n] [--scene file]
 ```
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players, the size of its last snapshot and how much of its time the ticks take; past 100% it cannot keep its tick rate.
@@ -578,6 +578,16 @@ A game hosted by one of its players ends when that player leaves, unless the pro
 - Only what is in entities, components, resources and events goes on. Anything a module keeps in its own variables is lost.
 - The player kept ready is sent the whole game, hidden players included, so leave this off where cheating matters and use a dedicated server.
 - The others have to be able to reach that player's computer as they reached the first host's.
+
+### Being sure of the server
+
+Every connection is encrypted, but an address alone does not say who answers there. A dedicated server started with `--identity server.key` keeps a lasting key in that file, which it makes the first time, and prints the public half when it starts. Players put it behind the address:
+
+```
+online.join ( "203.0.113.5:27015#3b6a27bcceb6a42d62a3a8d02a6f0d73653215771de243a63ac048a18b59da29" );
+```
+
+A server that cannot prove it holds that key is not joined, and `network.ended` is `NETWORK_END_STRANGER`. `--join` takes the same. Whoever has the file can pass for the server, so keep it out of the game's folder.
 
 ### Passwords
 

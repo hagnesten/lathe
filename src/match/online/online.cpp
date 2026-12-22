@@ -639,13 +639,23 @@ void match::online_grant ( online& of, int64_t now ) {
 
 	bool hosting = wish.act == lathe::online_act::HOST;
 	char letters [ NOTES_CODE_LETTERS + 1 ] = { };
+	int32_t mark = wish.address.find ( "#" );
+	uint8_t key [ PACKETS_KEY_BYTES ] = { };
+	bool keyed = mark < 0 || net::handshake_key_read ( wish.address.get ( ) + mark + 1, key );
+
+	if ( mark >= 0 )
+		wish.address = wish.address.part ( 0, mark );
+
 	bool coded = !hosting && net::notes_code_read ( wish.address.get ( ), letters );
 	bool fine = hosting ? wish.port >= 0 && wish.port <= 65535 : coded ? hosted_relay ( of.game.rules, at, of.problem ) : os::address_parse ( wish.address.get ( ), at );
 
-	if ( !fine ) {
+	if ( !fine || !keyed ) {
 
-		if ( !coded )
+		if ( !keyed )
+			of.problem = stock::text ( "what stands behind # is not the key of a server, which has 64 digits" );
+		else if ( !coded )
 			of.problem = hosting ? stock::writer ( ).number ( wish.port ).add ( " is not a port" ).take ( ) : stock::writer ( ).add ( wish.address ).add ( " is neither an address nor a join code" ).take ( );
+
 		of.ended = lathe::NETWORK_END_FAILED;
 		online_tell ( of );
 
@@ -685,6 +695,7 @@ void match::online_grant ( online& of, int64_t now ) {
 
 	asked.server = at;
 	asked.code = stock::text ( letters );
+	stock::bytes_copy ( asked.key, key, PACKETS_KEY_BYTES );
 	asked.password = wish.password;
 	asked.asked.watching = wish.act == lathe::online_act::WATCH;
 	online_join ( of, asked, now );

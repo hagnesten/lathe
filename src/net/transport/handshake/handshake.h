@@ -43,4 +43,6 @@ namespace net {
 
 	bool handshake_key_given ( const uint8_t* key );
 
+	bool handshake_key_read ( const char* letters, uint8_t* out );
+
 }

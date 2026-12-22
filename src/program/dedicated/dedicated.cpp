@@ -2,14 +2,18 @@
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
 #include "play/recording/recording.h"
+#include "net/transport/handshake/handshake.h"
+#include "os/files/files/files.h"
 #include "os/process/console/console.h"
 #include "os/process/stopping/stopping.h"
+#include "os/random/entropy/entropy.h"
 #include "os/time/clock/clock.h"
 #include "world/binary/binary.h"
 #include "workshop/hub/hub.h"
 #include "match/levels/levels.h"
 #include "match/repeating/repeating.h"
 #include "code/build/driver/driver.h"
+#include "stock/codecs/hex/hex.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -44,7 +48,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n]" ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--password word] [--host-password word] [--identity file] [--level name] [--feed port] [--record file] [--repeat file] [--share] [--list name] [--details text] [--matches kind] [--relay address] [--ticks n]" ) );
 
 		return 1;
 
@@ -129,6 +133,16 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 
 	}
 
+	const char* lasting = option_value ( arguments, "--identity" );
+
+	if ( lasting && !dedicated_identity ( stock::text ( lasting ), game.identity, why ) ) {
+
+		dedicated_fail ( "the server has no lasting key", why );
+
+		return 1;
+
+	}
+
 	const char* told = option_value ( arguments, "--feed" );
 	match::match_feed feed;
 
@@ -167,6 +181,10 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 				said.add ( ", level " ).add ( game.level.name ).letter ( ',' );
 
 			said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.players ).add ( " players\n" );
+
+			if ( lasting )
+				said.add ( "lathe: its key is " ).add ( stock::hex_write ( made->server.link.open_key, PACKETS_KEY_BYTES ) ).add ( ", which players put behind a # after the address\n" );
+
 			os::console_write ( said.get ( ), said.size ( ) );
 			code = dedicated_loop ( *made, feed, tape, option_number ( arguments, "--ticks", 0 ) );
 
@@ -188,6 +206,43 @@ int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments,
 	stock::destroy ( made );
 
 	return code;
+
+}
+
+bool program::dedicated_identity ( const stock::text& path, uint8_t* out, stock::text& why ) {
+
+	stock::list < uint8_t > kept;
+	os::file_error error = os::file_load ( path, kept );
+
+	if ( error == os::file_error::NONE ) {
+
+		stock::text letters ( reinterpret_cast < const char* > ( kept.data ( ) ), kept.count ( ) );
+
+		if ( net::handshake_key_read ( letters.get ( ), out ) )
+			return true;
+
+		why = stock::writer ( ).add ( path ).add ( " holds something other than a key" ).take ( );
+
+		return false;
+
+	}
+
+	if ( error != os::file_error::NOT_FOUND || !os::entropy_fill ( out, PACKETS_KEY_BYTES ) ) {
+
+		why = stock::writer ( ).add ( path ).add ( ": " ).add ( os::file_error_name ( error ) ).take ( );
+
+		return false;
+
+	}
+
+	stock::text letters = stock::hex_write ( out, PACKETS_KEY_BYTES );
+
+	error = os::file_save ( path, letters.get ( ), letters.size ( ) );
+
+	if ( error != os::file_error::NONE )
+		why = stock::writer ( ).add ( path ).add ( ": " ).add ( os::file_error_name ( error ) ).take ( );
+
+	return error == os::file_error::NONE;
 
 }
 

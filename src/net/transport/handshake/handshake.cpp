@@ -2,6 +2,7 @@
 #include "stock/ciphers/curve25519/curve25519.h"
 #include "stock/ciphers/deriving/deriving.h"
 #include "stock/ciphers/sealing/sealing.h"
+#include "stock/codecs/hex/hex.h"
 #include "stock/codecs/hmac/hmac.h"
 #include "stock/essentials/endian/endian.h"
 #include "stock/memory/bytes/bytes.h"
@@ -107,5 +108,18 @@ bool net::handshake_key_given ( const uint8_t* key ) {
 		any |= key [ i ];
 
 	return any != 0;
+
+}
+
+bool net::handshake_key_read ( const char* letters, uint8_t* out ) {
+
+	stock::list < uint8_t > read;
+
+	if ( stock::length ( letters ) != PACKETS_KEY_BYTES * 2 || !stock::hex_read ( letters, PACKETS_KEY_BYTES * 2, read ) )
+		return false;
+
+	stock::bytes_copy ( out, read.data ( ), PACKETS_KEY_BYTES );
+
+	return handshake_key_given ( out );
 
 }
