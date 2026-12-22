@@ -48,6 +48,8 @@ namespace tests {
 
 	void shell_ship_view_reports ( check& report );
 
+	void shell_scroll_to ( workshop::shell& made, float x, float y, float bottom );
+
 	const gui::node* shell_field ( const workshop::shell& made, const char* words );
 
 	const gui::node* shell_hinted ( const workshop::shell& made, const char* hint );

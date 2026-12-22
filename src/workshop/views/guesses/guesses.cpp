@@ -26,9 +26,7 @@ void workshop::views_guesses ( shell& made, bool narrow ) {
 	gui::size ( ui, list, narrow ? 0.0f : 1.0f, narrow ? 1.0f : 0.0f );
 	gui::grow ( ui, list, NETWORK_LIST_SHARE );
 
-	int32_t head = gui::row ( ui, "guess head", made.look.space, made.look.space_small );
-
-	gui::align ( ui, head, gui::node_align::CENTER );
+	views_network_head ( made, "guess head", "guess rows" );
 	views_network_cell ( made, "Tick", NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Player", NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Furthest off", GUESSES_FIELD_WIDTH, 1.0f, gui::tone::TEXT_DIM );
@@ -90,9 +88,8 @@ void workshop::views_guesses ( shell& made, bool narrow ) {
 void workshop::views_guesses_fields ( shell& made, const stock::list < guess_row >& rows, int32_t picked ) {
 
 	gui::context& ui = made.ui;
-	int32_t head = gui::row ( ui, "guess fields head", made.look.space, made.look.space_small );
 
-	gui::align ( ui, head, gui::node_align::CENTER );
+	views_network_head ( made, "guess fields head", "guess fields" );
 	views_network_cell ( made, "Field", GUESSES_FIELD_WIDTH, 1.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Guessed", GUESSES_VALUE_WIDTH, 1.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Server", GUESSES_VALUE_WIDTH, 1.0f, gui::tone::TEXT_DIM );

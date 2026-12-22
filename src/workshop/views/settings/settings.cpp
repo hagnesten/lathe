@@ -32,7 +32,7 @@ void workshop::views_settings ( shell& made ) {
 
 	gui::end ( ui );
 
-	int32_t list = gui::scroller ( ui, "settings rows", made.look.space, made.look.space_small );
+	int32_t list = gui::scroller ( ui, made.settings_page == SETTINGS_PROJECT ? "project rows" : "editor rows", made.look.space, made.look.space_small );
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ list ].id );
 
 	gui::grow ( ui, list, 1.0f );
@@ -79,9 +79,9 @@ int32_t workshop::views_settings_row ( shell& made, const char* key, const char*
 	gui::size ( ui, words, views_settings_label_width ( made ), 0.0f );
 	gui::label ( ui, name, gui::tone::TEXT );
 
-	int32_t said = gui::label ( ui, note, gui::tone::TEXT_DIM );
+	if ( note [ 0 ] )
+		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( note ), views_settings_label_width ( made ) ).get ( ), gui::tone::TEXT_DIM );
 
-	ui.nodes [ said ].cut_end = true;
 	gui::end ( ui );
 
 	return row;
@@ -332,6 +332,19 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	for ( const net::rule_setting& one : net::rules_settings ) {
 
 		stock::writer shown;
+
+		if ( net::rules_switch ( one ) ) {
+
+			views_settings_row ( made, one.field, one.title, one.note );
+
+			if ( gui::check ( ui, one.field, game.online.*one.value > 0.0 ) )
+				wanted = stock::writer ( ).add ( "project_set field=" ).add ( one.field ).add ( game.online.*one.value > 0.0 ? " value=0" : " value=1" ).take ( );
+
+			gui::end ( ui );
+
+			continue;
+
+		}
 
 		if ( one.whole )
 			shown.number ( static_cast < int64_t > ( game.online.*one.value ) );

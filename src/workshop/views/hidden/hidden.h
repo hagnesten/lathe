@@ -6,6 +6,7 @@
 #define HIDDEN_NAME_WIDTH 40.0f
 #define HIDDEN_ROOM 1.15
 #define HIDDEN_REACH 2.0
+#define HIDDEN_MARK_SHARE 0.04f
 
 namespace workshop {
 

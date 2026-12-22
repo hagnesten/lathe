@@ -9,6 +9,7 @@
 #include "stock/math/quaternions/quaternions.h"
 #include "gui/audit/audit.h"
 #include "gui/widgets/tree/tree.h"
+#include "gui/widgets/scroller/scroller.h"
 #include "workshop/naming/naming.h"
 #include "os/files/files/files.h"
 
@@ -445,6 +446,16 @@ void tests::shell_pointer ( workshop::shell& made, float x, float y, bool down, 
 	pointer.panning = panning;
 	pointer.wheel = wheel;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, pointer );
+
+}
+
+void tests::shell_scroll_to ( workshop::shell& made, float x, float y, float bottom ) {
+
+	if ( y <= bottom )
+		return;
+
+	shell_pointer ( made, x, bottom, false, false, -stock::floor ( ( y - bottom ) / SCROLLER_STEP ) );
+	shell_frame_at ( made, nullptr, false );
 
 }
 

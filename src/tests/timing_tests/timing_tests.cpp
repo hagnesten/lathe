@@ -287,7 +287,17 @@ void tests::timing_system_rules_are_kept_and_applied ( check& report ) {
 
 	world::schedule known;
 
-	play::play_systems_known ( authored, nullptr, known );
+	world::schedule game;
+	world::system_record quick;
+
+	quick.name = stock::text ( "walk" );
+	quick.ahead = true;
+	game.systems.push ( quick );
+	play::play_systems_known ( authored, &game, known );
+
+	int32_t walk = world::schedule_find ( known, "walk" );
+
+	report.expect ( walk >= 0 && known.systems [ walk ].ahead, "a system of the game that runs ahead is known to" );
 	report.expect ( world::schedule_find ( known, "lathe_navigation" ) >= 0 && world::schedule_find ( known, DRAWING_SYSTEM ) >= 0, "the engine's systems are known before play, so the Settings view can list them" );
 
 }

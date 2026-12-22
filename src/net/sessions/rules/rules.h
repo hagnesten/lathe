@@ -64,6 +64,8 @@ namespace net {
 
 	const rule_setting* rules_find ( const char* field );
 
+	bool rules_switch ( const rule_setting& one );
+
 	bool rules_check ( const rule_setting& one, double value, stock::text& why );
 
 	bool rules_set ( session_rules& into, const stock::text& field, const stock::text& value, stock::text& why );

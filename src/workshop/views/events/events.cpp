@@ -9,10 +9,9 @@ void workshop::views_events ( shell& made ) {
 
 	gui::context& ui = made.ui;
 	stock::list < early_row > rows;
-	int32_t head = gui::row ( ui, "events head", made.look.space, made.look.space_small );
 
 	early_rows ( made.network, rows );
-	gui::align ( ui, head, gui::node_align::CENTER );
+	views_network_head ( made, "events head", "events rows" );
 	views_network_cell ( made, "Tick", NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Player", NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Event", EVENTS_NAME_WIDTH, 1.0f, gui::tone::TEXT_DIM );

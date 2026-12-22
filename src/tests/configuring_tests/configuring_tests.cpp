@@ -116,7 +116,14 @@ void tests::configuring_view_shows_both_pages ( check& report ) {
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Theme" ) && shell_node ( made, gui::node_kind::TEXT, "Interface size" ) && shell_node ( made, gui::node_kind::TEXT, "Check code while typing" ), "the Editor page lists the editor's settings" );
 	report.expect ( !made.stats_shown && !made.check_off, "and showing it changes nothing" );
 
+	gui::node theme;
+	gui::node stats;
 	gui::node check;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Theme" ), "the theme setting", theme ) || !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Show stats" ), "the stats setting", stats ) )
+		return;
+
+	shell_scroll_to ( made, theme.x, stats.y, theme.y );
 
 	if ( !shell_take ( report, shell_node ( made, gui::node_kind::CHECK, nullptr ), "a check box", check ) )
 		return;

@@ -4,6 +4,7 @@
 #include "workshop/views/events/events.h"
 #include "workshop/views/guesses/guesses.h"
 #include "workshop/views/hidden/hidden.h"
+#include "gui/layout/layout.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/check/check.h"
@@ -52,7 +53,7 @@ void workshop::views_network ( shell& made ) {
 	if ( gui::tab ( ui, "guesses page", "Guesses", network.page == network_page::GUESSES, false ) )
 		network.page = network_page::GUESSES;
 
-	if ( gui::tab ( ui, "events page", "Guessed events", network.page == network_page::EVENTS, false ) )
+	if ( gui::tab ( ui, "events page", "Events", network.page == network_page::EVENTS, false ) )
 		network.page = network_page::EVENTS;
 
 	if ( gui::tab ( ui, "hidden page", "Hidden", network.page == network_page::HIDDEN, false ) )
@@ -110,9 +111,7 @@ void workshop::views_network_shots ( shell& made, bool narrow ) {
 	gui::size ( ui, list, narrow ? 0.0f : 1.0f, narrow ? 1.0f : 0.0f );
 	gui::grow ( ui, list, NETWORK_LIST_SHARE );
 
-	int32_t head = gui::row ( ui, "network head", made.look.space, made.look.space_small );
-
-	gui::align ( ui, head, gui::node_align::CENTER );
+	views_network_head ( made, "network head", "network rows" );
 	views_network_cell ( made, "Tick", NETWORK_TICK_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Player", NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Saw", NETWORK_HIT_WIDTH, 1.0f, gui::tone::TEXT_DIM );
@@ -181,6 +180,24 @@ void workshop::views_network_shots ( shell& made, bool narrow ) {
 
 	if ( !picking.empty ( ) )
 		shell_act ( made, picking.get ( ) );
+
+}
+
+void workshop::views_network_head ( shell& made, const char* key, const char* rows ) {
+
+	gui::context& ui = made.ui;
+	const gui::node* before = gui::nodes_before ( ui, gui::nodes_id ( ui, rows, 0 ) );
+	int32_t head = gui::row ( ui, key, made.look.space, made.look.space_small );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+	ui.nodes [ head ].want_height = made.look.control_height;
+
+	if ( before && gui::scroller_hidden ( *before ) > 0.0f ) {
+
+		ui.nodes [ head ].want_width = before->width - LAYOUT_SCROLL_ROOM;
+		gui::keep_start ( ui, head );
+
+	}
 
 }
 

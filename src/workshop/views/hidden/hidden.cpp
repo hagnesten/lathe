@@ -24,9 +24,7 @@ void workshop::views_hidden ( shell& made, bool narrow ) {
 	gui::size ( ui, list, narrow ? 0.0f : 1.0f, narrow ? 1.0f : 0.0f );
 	gui::grow ( ui, list, NETWORK_LIST_SHARE );
 
-	int32_t head = gui::row ( ui, "hidden head", made.look.space, made.look.space_small );
-
-	gui::align ( ui, head, gui::node_align::CENTER );
+	views_network_head ( made, "hidden head", "hidden rows" );
 	views_network_cell ( made, "Player", NETWORK_PLAYER_WIDTH, 0.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Is not sent", HIDDEN_NAME_WIDTH, 1.0f, gui::tone::TEXT_DIM );
 	views_network_cell ( made, "Behind", HIDDEN_NAME_WIDTH, 1.0f, gui::tone::TEXT_DIM );
@@ -62,9 +60,9 @@ void workshop::views_hidden ( shell& made, bool narrow ) {
 
 	gui::align ( ui, legend, gui::node_align::CENTER );
 	gui::swatch ( ui, "players", gui::style_color ( made.look, gui::tone::TEXT ), NETWORK_MARK * 2.0f );
-	gui::label ( ui, "Players and walls from above", gui::tone::TEXT_DIM );
+	gui::label ( ui, "Players and walls", gui::tone::TEXT_DIM );
 	gui::swatch ( ui, "between", gui::style_color ( made.look, gui::tone::WARNING ), NETWORK_MARK * 2.0f );
-	gui::label ( ui, "Hidden, and the wall that hides", gui::tone::TEXT_DIM );
+	gui::label ( ui, "Who is hidden, by which wall", gui::tone::TEXT_DIM );
 	gui::end ( ui );
 	gui::end ( ui );
 	gui::end ( ui );
@@ -77,6 +75,7 @@ void workshop::views_hidden_picture ( void* given, graphics::canvas& paint, floa
 	const net::sight_book& book = made.network.served->server.replicas.sight;
 	const float* plain = gui::style_color ( made.look, gui::tone::TEXT );
 	const float* marked = gui::style_color ( made.look, gui::tone::WARNING );
+	const float mark = stock::min ( NETWORK_MARK, stock::min ( width, height ) * HIDDEN_MARK_SHARE );
 	stock::list < unseen_row > rows;
 	double least [ 2 ] = { 1.0e9, 1.0e9 };
 	double most [ 2 ] = { -1.0e9, -1.0e9 };
@@ -144,7 +143,7 @@ void workshop::views_hidden_picture ( void* given, graphics::canvas& paint, floa
 
 	for ( const net::sight_body& one : book.bodies )
 		if ( one.used )
-			graphics::canvas_circle ( paint, static_cast < float > ( left + one.center [ 0 ] * scale ), static_cast < float > ( top + one.center [ 2 ] * scale ), NETWORK_MARK, plain );
+			graphics::canvas_circle ( paint, static_cast < float > ( left + one.center [ 0 ] * scale ), static_cast < float > ( top + one.center [ 2 ] * scale ), mark, plain );
 
 	graphics::canvas_clip_pop ( paint );
 

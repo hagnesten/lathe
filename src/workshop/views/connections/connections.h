@@ -5,6 +5,7 @@
 
 #define CONNECTIONS_CELLS 9
 #define CONNECTIONS_WIDTH 64.0f
+#define CONNECTIONS_KEY_WIDTH 320.0f
 #define CONNECTIONS_KEY_LETTERS 16
 
 namespace workshop {

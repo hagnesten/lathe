@@ -8,18 +8,18 @@ constinit const net::rule_setting net::rules_settings [ RULES_COUNT ] = {
 	{ "server_watchers", "Watchers", "Most people a server lets watch besides its players", 0.0, 1024.0, true, &session_rules::watchers },
 	{ "watch_delay", "Watch delay", "Seconds behind the players that watchers are shown the game", 0.0, 900.0, true, &session_rules::late },
 	{ "seat_held", "Seat held", "Seconds the place of a player whose connection was lost is kept", 0.0, 3600.0, true, &session_rules::held },
-	{ "hand_over", "Hand over", "1 lets another player go on hosting when the host leaves, 0 ends the game", 0.0, 1.0, true, &session_rules::hand_over },
-	{ "relay_only", "Relay only", "1 sends a shared game through the relay alone, so that players never learn each other's addresses", 0.0, 1.0, true, &session_rules::relay_only },
+	{ "hand_over", "Hand over", "Another player goes on hosting when the host leaves", 0.0, 1.0, true, &session_rules::hand_over },
+	{ "relay_only", "Relay only", "Send a shared game through the relay alone, so that players never learn each other's addresses", 0.0, 1.0, true, &session_rules::relay_only },
 	{ "snapshot_every", "Snapshot every", "Ticks between the snapshots a client is sent", 1.0, 64.0, true, &session_rules::every },
 	{ "drawn_behind", "Drawn behind", "Snapshots other players are drawn behind the newest", 0.0, 16.0, false, &session_rules::behind },
-	{ "drawn_behind_most", "Drawn behind most", "Most milliseconds others are drawn behind for a player with an uneven connection", 0.0, 1000.0, true, &session_rules::furthest },
+	{ "drawn_behind_most", "Drawn behind at most", "Most milliseconds others are drawn behind for a player with an uneven connection", 0.0, 1000.0, true, &session_rules::furthest },
 	{ "rewind_most", "Rewind", "Most milliseconds a shot puts others back, 0 to never", 0.0, 1000.0, true, &session_rules::rewind },
 	{ "send_distance", "Send distance", "Meters around a player that are sent, 0 for all", 0.0, 1000000.0, false, &session_rules::distance },
 	{ "client_rate", "Client rate", "Most kilobytes a second a client is sent", 8.0, 100000.0, true, &session_rules::rate },
 	{ "level_rate", "Level rate", "Most kilobytes a second a joining player is sent of a level it does not have", 8.0, 100000.0, true, &session_rules::level_rate },
 	{ "voice_rate", "Voice rate", "Kilobits a second of a player who talks, 0 for no voices", 0.0, 80.0, true, &session_rules::voice_rate },
 	{ "voice_range", "Voice range", "Meters a voice carries from the player who talks, 0 for everywhere", 0.0, 10000.0, false, &session_rules::voice_range },
-	{ "together", "Run together", "1 has every player's computer run the whole game from everyone's input, 0 has the server run it and send what changed", 0.0, 1.0, true, &session_rules::together },
+	{ "together", "Run together", "Every player's computer runs the whole game from everyone's input; otherwise the server runs it and sends what changed", 0.0, 1.0, true, &session_rules::together },
 	{ "input_delay", "Input delay", "Ticks a press waits before it acts in a game run together", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::input_delay },
 	{ "guess_most", "Guess most", "Most ticks a game run together goes on without the others' input, 0 to always wait for it", 0.0, FOLLOWING_TICKS_MOST, true, &session_rules::guess_most }
 };
@@ -36,6 +36,12 @@ const net::rule_setting* net::rules_find ( const char* field ) {
 			return &one;
 
 	return nullptr;
+
+}
+
+bool net::rules_switch ( const rule_setting& one ) {
+
+	return one.whole && one.least == 0.0 && one.most == 1.0;
 
 }
 

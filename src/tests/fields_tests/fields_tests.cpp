@@ -148,6 +148,11 @@ void tests::fields_of_settings_keep_what_was_typed ( check& report ) {
 
 	fields_show ( bench, "settings_show page=project" );
 
+	gui::node name = *shell_field ( bench.made, bench.game.name.get ( ) );
+	gui::node width = *shell_field ( bench.made, stock::writer ( ).number ( bench.game.width ).get ( ) );
+
+	shell_scroll_to ( bench.made, name.x, width.y, name.y );
+
 	stock::text shown = stock::writer ( ).number ( bench.game.width ).take ( );
 	workshop::project written;
 	stock::text why;

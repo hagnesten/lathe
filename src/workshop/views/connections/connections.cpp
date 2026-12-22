@@ -3,6 +3,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/scroller/scroller.h"
 #include "stock/codecs/hex/hex.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 #include "workshop/views/network/network.h"
 
@@ -12,6 +13,15 @@ void workshop::views_connections ( shell& made ) {
 	const network_play& network = made.network;
 	const stock::text heads [ CONNECTIONS_CELLS ] = { stock::text ( "Player" ), stock::text ( "Round trip" ), stock::text ( "Loss" ), stock::text ( "Up" ), stock::text ( "Down" ), stock::text ( "Drawn behind" ), stock::text ( "Corrections" ), stock::text ( "Lent" ), stock::text ( "Encryption" ) };
 
+	const float whole = NETWORK_PLAYER_WIDTH + CONNECTIONS_WIDTH * ( CONNECTIONS_CELLS - 2 ) + CONNECTIONS_KEY_WIDTH + made.look.space * CONNECTIONS_CELLS;
+	int32_t across = gui::scroller_across ( ui, "connections across" );
+	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ across ].id );
+
+	gui::grow ( ui, across, 1.0f );
+
+	int32_t table = gui::column ( ui, "connections table" );
+
+	ui.nodes [ table ].want_width = before ? stock::max ( whole, before->width ) : whole;
 	views_connections_row ( made, "connections head", heads, gui::tone::TEXT_DIM );
 	gui::grow ( ui, gui::scroller ( ui, "connections rows" ), 1.0f );
 
@@ -50,6 +60,8 @@ void workshop::views_connections ( shell& made ) {
 
 	}
 
+	gui::end ( ui );
+	gui::end ( ui );
 	gui::end ( ui );
 
 }
