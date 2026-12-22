@@ -3,6 +3,7 @@
 #include "code/build/depends/depends.h"
 #include "code/build/diagnostics/diagnostics.h"
 #include "code/build/projects/projects.h"
+#include "code/build/workspaces/workspaces.h"
 #include "stock/formats/json/json.h"
 #include "stock/formats/xml/xml.h"
 #include "code/loader/load/load.h"
@@ -659,7 +660,53 @@ void tests::driver_writes_compile_commands_and_a_project ( check& report ) {
 	stock::text solution ( reinterpret_cast < const char* > ( solution_bytes.data ( ) ), solution_bytes.count ( ) );
 
 	report.expect ( solved && solution.starts ( "Microsoft Visual Studio Solution File, Format Version 12.00" ) && solution.find ( "\"game.vcxproj\"" ) >= 0 && solution.find ( code::projects_guid ( stock::text ( "game" ) ).get ( ) ) >= 0 && solution.find ( ".Debug|x64.Build.0 = Debug|x64" ) >= 0, "and a solution holding the project, named after the build folder, opens it" );
+	report.expect ( os::file_exists ( code::workspaces_path ( asked ) ), "and a Visual Studio Code workspace lies beside it" );
 	os::folder_remove_tree ( root );
+
+}
+
+void tests::driver_describes_a_code_workspace ( check& report ) {
+
+	code::build_request asked;
+
+	asked.name = stock::text ( "game" );
+	asked.folder = stock::text ( "C:/my games/out" );
+	asked.launch = stock::text ( "--editor \"C:/my games/first game\" --scene start" );
+	asked.sources.push ( stock::text ( "C:/my games/code/player/player.cpp" ) );
+	asked.sources.push ( stock::text ( "C:/my games/code/doors/doors.cpp" ) );
+
+	report.expect ( code::workspaces_path ( asked ) == "C:/my games/out/out.code-workspace", "the workspace is named after the build folder" );
+	report.expect ( code::workspaces_source_folder ( asked ) == "C:/my games/code", "it opens the nearest folder that holds every source" );
+
+	for ( int32_t system = 0; system < 2; system++ ) {
+
+		bool windows = system == 0;
+		stock::writer out;
+		stock::json_document read;
+
+		code::workspaces_write ( asked, stock::text ( "C:/lathe/lathe.com" ), stock::text ( "C:/lathe/lathe.exe" ), windows, out );
+
+		if ( !report.expect ( stock::json_read ( out.get ( ), out.size ( ), read ), "the workspace is JSON" ) )
+			return;
+
+		int32_t task = stock::json_item ( read, stock::json_member ( read, stock::json_member ( read, 0, "tasks" ), "tasks" ), 0 );
+		int32_t run = stock::json_item ( read, stock::json_member ( read, stock::json_member ( read, 0, "launch" ), "configurations" ), 0 );
+		int32_t built = stock::json_member ( read, task, "args" );
+		int32_t started = stock::json_member ( read, run, "args" );
+		const char* command = stock::json_text_of ( read, stock::json_member ( read, task, "command" ) );
+		const char* label = stock::json_text_of ( read, stock::json_member ( read, task, "label" ) );
+		const char* before = stock::json_text_of ( read, stock::json_member ( read, run, "preLaunchTask" ) );
+		const char* program = stock::json_text_of ( read, stock::json_member ( read, run, "program" ) );
+		const char* debugger = stock::json_text_of ( read, stock::json_member ( read, run, "type" ) );
+		const char* source = stock::json_text_of ( read, stock::json_item ( read, built, 2 ) );
+		const char* project = stock::json_text_of ( read, stock::json_item ( read, started, 1 ) );
+
+		report.expect ( command && stock::text ( command ) == "C:/lathe/lathe.com" && source && stock::text ( source ) == "C:/my games/code/player/player.cpp", "its build task runs lathe build with the module's files" );
+		report.expect ( label && before && stock::text ( label ) == before && program && stock::text ( program ) == "C:/lathe/lathe.exe", "F5 builds first, then starts the windowed editor" );
+		report.expect ( project && stock::text ( project ) == "C:/my games/first game" && stock::json_item ( read, started, 4 ) < 0, "a quoted path with spaces stays one argument" );
+		report.expect ( debugger && stock::text ( debugger ) == ( windows ? "cppvsdbg" : "cppdbg" ), "it names the debugger of the system it was written on" );
+
+	}
 
 }
 
@@ -673,5 +720,6 @@ void tests::driver_tests ( suite& into ) {
 	into.add ( "driver_checks_code_not_saved", driver_checks_code_not_saved );
 	into.add ( "driver_draws_and_plays_through_the_sdk", driver_draws_and_plays_through_the_sdk );
 	into.add ( "driver_writes_compile_commands_and_a_project", driver_writes_compile_commands_and_a_project );
+	into.add ( "driver_describes_a_code_workspace", driver_describes_a_code_workspace );
 
 }

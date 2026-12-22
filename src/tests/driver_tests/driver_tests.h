@@ -38,6 +38,8 @@ namespace tests {
 
 	void driver_writes_compile_commands_and_a_project ( check& report );
 
+	void driver_describes_a_code_workspace ( check& report );
+
 	const char* driver_header ( );
 
 	const char* driver_code ( bool doubled );

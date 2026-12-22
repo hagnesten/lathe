@@ -1,7 +1,9 @@
 #include "code/build/projects/projects.h"
+#include "code/build/workspaces/workspaces.h"
 #include "code/reflect/gather/gather.h"
 #include "os/files/folders/folders.h"
 #include "os/files/files/files.h"
+#include "os/process/machine/machine.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/codecs/hashing/hashing.h"
 #include "stock/formats/json/json.h"
@@ -201,6 +203,7 @@ bool code::projects_write ( const toolset& tools, const build_request& asked, co
 	stock::writer commands;
 	stock::writer studio;
 	stock::writer solution;
+	stock::writer workspace;
 	stock::text lathe;
 	stock::writer project_name;
 
@@ -208,11 +211,13 @@ bool code::projects_write ( const toolset& tools, const build_request& asked, co
 	os::program_path ( lathe );
 	projects_studio ( asked, made, lathe, studio );
 	projects_solution ( asked, solution );
+	workspaces_write ( asked, lathe, projects_windowed ( lathe ), os::system_now ( ) == os::system_kind::WINDOWS, workspace );
 	project_name.add ( asked.name ).add ( ".vcxproj" );
 
 	bool fine = build_write_if_changed ( stock::path_join ( asked.folder, PROJECTS_COMMANDS ), commands.get ( ), commands.size ( ) );
 
 	fine = build_write_if_changed ( projects_solution_path ( asked ), solution.get ( ), solution.size ( ) ) && fine;
+	fine = build_write_if_changed ( workspaces_path ( asked ), workspace.get ( ), workspace.size ( ) ) && fine;
 
 	return build_write_if_changed ( stock::path_join ( asked.folder, stock::text ( project_name.get ( ) ) ), studio.get ( ), studio.size ( ) ) && fine;
 

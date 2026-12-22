@@ -60,6 +60,7 @@ SOURCES = \
 	src/code/build/inhouse/inhouse.cpp \
 	src/code/build/projects/projects.cpp \
 	src/code/build/tools/tools.cpp \
+	src/code/build/workspaces/workspaces.cpp \
 	src/code/compile/back/allocate/allocate.cpp \
 	src/code/compile/back/assemble/assemble.cpp \
 	src/code/compile/back/encode/encode.cpp \
@@ -932,6 +933,7 @@ HEADERS = \
 	src/code/build/inhouse/inhouse.h \
 	src/code/build/projects/projects.h \
 	src/code/build/tools/tools.h \
+	src/code/build/workspaces/workspaces.h \
 	src/code/compile/back/allocate/allocate.h \
 	src/code/compile/back/assemble/assemble.h \
 	src/code/compile/back/encode/encode.h \

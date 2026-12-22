@@ -632,7 +632,7 @@ Build in the bar, Game > Build or Ctrl+Shift+B (`game_build`) builds at once wit
 
 ### Code in Visual Studio
 
-Game code is written in Visual Studio, as with other engines. Each build of a module writes a solution beside its Visual Studio project ([build.md](build.md#your-own-editor-and-debugger)): building it in Visual Studio runs `lathe build`, and F5 starts the editor on the project under Visual Studio's debugger, so breakpoints in the module stop the game as it plays.
+Game code is written in Visual Studio, as with other engines. Each build of a module writes a solution beside its Visual Studio project ([build.md](build.md#your-own-editor-and-debugger)): building it in Visual Studio runs `lathe build`, and F5 starts the editor on the project under Visual Studio's debugger, so breakpoints in the module stop the game as it plays. A workspace for Visual Studio Code is written beside it and does the same.
 
 | Do | Does |
 | --- | --- |

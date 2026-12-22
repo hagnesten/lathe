@@ -54,6 +54,7 @@
     <ClCompile Include="src\code\build\inhouse\inhouse.cpp" />
     <ClCompile Include="src\code\build\projects\projects.cpp" />
     <ClCompile Include="src\code\build\tools\tools.cpp" />
+    <ClCompile Include="src\code\build\workspaces\workspaces.cpp" />
     <ClCompile Include="src\code\compile\back\allocate\allocate.cpp" />
     <ClCompile Include="src\code\compile\back\assemble\assemble.cpp" />
     <ClCompile Include="src\code\compile\back\encode\encode.cpp" />
@@ -900,6 +901,7 @@
     <ClInclude Include="src\code\build\inhouse\inhouse.h" />
     <ClInclude Include="src\code\build\projects\projects.h" />
     <ClInclude Include="src\code\build\tools\tools.h" />
+    <ClInclude Include="src\code\build\workspaces\workspaces.h" />
     <ClInclude Include="src\code\compile\back\allocate\allocate.h" />
     <ClInclude Include="src\code\compile\back\assemble\assemble.h" />
     <ClInclude Include="src\code\compile\back\encode\encode.h" />

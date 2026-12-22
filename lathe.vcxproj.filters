@@ -103,6 +103,9 @@
     <Filter Include="src\code\build\tools">
       <UniqueIdentifier>{137D2ECC-312E-0274-016C-7C6C7FA12C9A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\build\workspaces">
+      <UniqueIdentifier>{EB8045EC-B18E-3E93-7308-6AEC63DB0CA9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile">
       <UniqueIdentifier>{1D662E2E-871D-1594-EFB7-7E2EB9BE34C0}</UniqueIdentifier>
     </Filter>
@@ -3051,6 +3054,9 @@
     <ClCompile Include="src\code\build\tools\tools.cpp">
       <Filter>src\code\build\tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\build\workspaces\workspaces.cpp">
+      <Filter>src\code\build\workspaces</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\back\allocate\allocate.cpp">
       <Filter>src\code\compile\back\allocate</Filter>
     </ClCompile>
@@ -5584,6 +5590,9 @@
     </ClInclude>
     <ClInclude Include="src\code\build\tools\tools.h">
       <Filter>src\code\build\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\build\workspaces\workspaces.h">
+      <Filter>src\code\build\workspaces</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\back\allocate\allocate.h">
       <Filter>src\code\compile\back\allocate</Filter>
