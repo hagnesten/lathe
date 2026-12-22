@@ -107,14 +107,14 @@ namespace world {
 	};
 
 	template < >
-	inline constexpr const char* rows_words < lathe::ambience_kind > [ ] = { "bed", "shot" };
+	inline constexpr const char* rows_words < lathe::ambience_kind > [ ] = { "bed", "shot", "field" };
 
 	template < >
 	inline constexpr field_row rows_fields < lathe::ambience_layer_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::ambience_layer_3d, clip, .asset = TYPES_ASSET_SOUND, .tip = "A WAV or Ogg Vorbis file" ),
 		ROWS_FIELD ( lathe::ambience_layer_3d, bus, .tip = "The mixer bus it plays through; empty is the master" ),
-		ROWS_FIELD ( lathe::ambience_layer_3d, kind, .names = rows_names < lathe::ambience_kind > ( ), .tip = "A bed loops all the time; a shot plays now and then" ),
+		ROWS_FIELD ( lathe::ambience_layer_3d, kind, .names = rows_names < lathe::ambience_kind > ( ), .tip = "A bed loops all the time; a shot plays now and then; a field is a bed recorded all around that stays put as the listener turns" ),
 		ROWS_FIELD ( lathe::ambience_layer_3d, volume ),
 		ROWS_FIELD ( lathe::ambience_layer_3d, every_least, .tip = "Seconds between shots at least" ),
 		ROWS_FIELD ( lathe::ambience_layer_3d, every_most, .tip = "Seconds between shots at most" ),

@@ -12,7 +12,7 @@
 #include "sound/sources/song_feed/song_feed.h"
 #include "sound/blocks/block/block.h"
 
-#define STREAM_CHANNELS_MOST 8
+#define STREAM_CHANNELS_MOST 16
 #define STREAM_RING_FRAMES 65536
 #define STREAM_CHUNK 4096
 #define STREAM_CHUNKS_OPENING 2

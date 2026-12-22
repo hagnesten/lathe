@@ -117,7 +117,7 @@ void play::ambience_follow ( ambience_state& state, world::world& in, const list
 
 			for ( const ambience_place& place : places )
 				if ( place.one == above )
-					ambience_layer ( state, in, one, place, seconds );
+					ambience_layer ( state, in, one, place, ear, seconds );
 
 		}
 
@@ -137,7 +137,7 @@ void play::ambience_follow ( ambience_state& state, world::world& in, const list
 
 }
 
-void play::ambience_layer ( ambience_state& state, const world::world& in, world::entity one, const ambience_place& place, double seconds ) {
+void play::ambience_layer ( ambience_state& state, const world::world& in, world::entity one, const ambience_place& place, const listener& ear, double seconds ) {
 
 	lathe::ambience_layer_3d layer;
 	world::store_handle handles [ 2 ];
@@ -167,23 +167,27 @@ void play::ambience_layer ( ambience_state& state, const world::world& in, world
 	if ( level <= AMBIENCE_SILENT )
 		return;
 
-	ambience_bed& bed = ambience_bed_of ( state, path, route );
+	ambience_bed& bed = ambience_bed_of ( state, path, route, layer.kind == lathe::AMBIENCE_FIELD );
+
+	if ( bed.field && level > bed.wanted )
+		bed.facing = stock::conjugate ( drawing_place ( in, one ).rotation ) * ear.turn;
 
 	bed.wanted = stock::max ( bed.wanted, level );
 	bed.fade = place.settings.fade;
 
 }
 
-play::ambience_bed& play::ambience_bed_of ( ambience_state& state, const stock::text& path, const stock::text& bus ) {
+play::ambience_bed& play::ambience_bed_of ( ambience_state& state, const stock::text& path, const stock::text& bus, bool field ) {
 
 	for ( ambience_bed& one : state.beds )
-		if ( one.path == path && one.bus == bus )
+		if ( one.path == path && one.bus == bus && one.field == field )
 			return one;
 
 	ambience_bed made;
 
 	made.path = path;
 	made.bus = bus;
+	made.field = field;
 	state.beds.push ( made );
 
 	return state.beds.back ( );

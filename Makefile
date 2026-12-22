@@ -680,6 +680,7 @@ SOURCES = \
 	src/sound/mixing/command_queue/command_queue.cpp \
 	src/sound/mixing/desk/desk.cpp \
 	src/sound/mixing/drives/drives.cpp \
+	src/sound/mixing/fields/fields.cpp \
 	src/sound/mixing/heads/heads.cpp \
 	src/sound/mixing/levels/levels.cpp \
 	src/sound/mixing/mixer/mixer.cpp \
@@ -1026,6 +1027,7 @@ SOURCES = \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/supplied_tests/supplied_tests.cpp \
+	src/tests/surround_tests/surround_tests.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
@@ -1898,6 +1900,7 @@ HEADERS = \
 	src/sound/mixing/command_queue/command_queue.h \
 	src/sound/mixing/desk/desk.h \
 	src/sound/mixing/drives/drives.h \
+	src/sound/mixing/fields/fields.h \
 	src/sound/mixing/heads/heads.h \
 	src/sound/mixing/levels/levels.h \
 	src/sound/mixing/mixer/mixer.h \
@@ -2257,6 +2260,7 @@ HEADERS = \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/supplied_tests/supplied_tests.h \
+	src/tests/surround_tests/surround_tests.h \
 	src/tests/swaying_tests/swaying_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \

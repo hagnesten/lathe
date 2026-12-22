@@ -245,13 +245,21 @@ What is heard are its layers: an `ambience_layer_3d` on the same entity and on a
 | Field | Starts as | Meaning |
 | --- | --- | --- |
 | `clip`, `bus` | none | the file, and the bus of the mixer file it plays on |
-| `kind` | bed | `bed` loops all the time, read from the file as it plays, as music is; `shot` plays now and then |
+| `kind` | bed | `bed` loops all the time, read from the file as it plays, as music is; `shot` plays now and then; `field` is a bed recorded in every direction, [below](#recorded-fields) |
 | `volume` | 1 | its level |
 | `every_least`, `every_most` | 5, 20 | a shot waits for a random time between these seconds |
 | `near`, `far` | 5, 20 | a shot comes from a random side and from this many meters away, softer the farther |
 | `pitch_swing` | 0.1 | how far a shot's pitch may stray, a tenth up or down |
 
 A bed goes on from where it is when another place, or the next scene, has the same file on the same bus, so walking from one forest scene to the next does not start the wind over.
+
+### Recorded fields
+
+A microphone with four or more capsules records a place from every direction at once: the surf ahead, the road behind, gulls above. Played as a layer of the kind `field`, everything in it stays where it is while the listener turns. Turning the layer's entity turns the whole recording; its place does not matter.
+
+The file is AmbiX, as most such microphones and stations write it: 4 channels for the first order, 9 for the second and 16 for the third, in ACN order with SN3D levels. More channels tell directions apart more sharply. An older recording in the W X Y Z order (FuMa) has to be converted first. A file of 9 or 16 channels is also a field when it is played as music or by name, with its front ahead of the listener.
+
+A field is made for the speakers the game plays through, those above included, and is as loud as a placed sound on any of them. On [headphones](sound.md#headphones) every direction in it passes the head as a placed sound does. Up to four fields at a time do; more are heard as from two speakers.
 
 ### Sound files
 

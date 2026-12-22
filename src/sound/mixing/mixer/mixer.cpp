@@ -36,6 +36,7 @@ bool sound::mixer::start ( const mixer_settings& wanted ) {
 	resampler_prepare ( );
 	stretches.make ( settings.stretched_voices );
 	heads.make ( settings.channels == MIXER_EARS ? settings.voices : 0, settings.sample_rate );
+	fields.make ( settings.channels, settings.block_frames, settings.sample_rate );
 
 	int32_t block = settings.block_frames;
 	int32_t lookahead = settings.limiter_frames < 0 ? settings.sample_rate / 1000 : settings.limiter_frames;
@@ -182,6 +183,7 @@ void sound::mixer::finish ( ) {
 	commands.clear ( );
 	stretches.clear ( );
 	heads.clear ( );
+	fields.clear ( );
 	stock::release ( later );
 	later = nullptr;
 	later_count = 0;
@@ -389,6 +391,22 @@ bool sound::mixer::set_place ( voice_id which, const stock::vector3& toward ) {
 	command.slot = static_cast < int32_t > ( which.slot );
 	command.generation = which.generation;
 	command.how.toward = toward;
+
+	return send ( command );
+
+}
+
+bool sound::mixer::set_facing ( voice_id which, const stock::quaternion& facing ) {
+
+	if ( !playing ( which ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::FACE;
+	command.slot = static_cast < int32_t > ( which.slot );
+	command.generation = which.generation;
+	command.how.facing = facing;
 
 	return send ( command );
 
@@ -1060,6 +1078,13 @@ void sound::mixer::obey ( const mixer_command& command ) {
 
 			break;
 
+		case mixer_order::FACE:
+
+			each.facing = command.how.facing;
+			lay_voice ( command.slot );
+
+			break;
+
 		case mixer_order::MATRIX:
 
 			each.custom_matrix = true;
@@ -1163,6 +1188,14 @@ void sound::mixer::lay_voice ( int32_t slot ) {
 	if ( each.custom_matrix )
 		return;
 
+	if ( each.field ) {
+
+		lay_field ( slot );
+
+		return;
+
+	}
+
 	if ( heads.count > 0 )
 		heads.place ( slot, settings.headphones && each.placed, each.toward );
 
@@ -1184,6 +1217,19 @@ void sound::mixer::lay_voice ( int32_t slot ) {
 
 	for ( int32_t c = 0; c < each.in_channels; c++ )
 		speakers_place ( *layout, each.toward, each.matrix_wanted + c * layout->channels );
+
+}
+
+void sound::mixer::lay_field ( int32_t slot ) {
+
+	voice& each = voices [ slot ];
+
+	fields.place ( slot, settings.headphones, each.in_channels, each.facing );
+
+	if ( settings.headphones && fields.find ( slot ) >= 0 )
+		stock::bytes_zero ( each.matrix_wanted, sizeof ( each.matrix_wanted ) );
+	else
+		fields.lay ( each.in_channels, each.facing, each.matrix_wanted );
 
 }
 
@@ -1219,6 +1265,8 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.pan = how.pan;
 	each.placed = how.placed;
 	each.toward = how.toward;
+	each.field = ( how.field || ( !how.placed && each.in_channels > FIELDS_PLAIN_MOST ) ) && fields_order ( each.in_channels ) > 0;
+	each.facing = how.facing;
 	each.volume.set ( how.volume );
 	each.fader.set ( how.fade_in > 0 ? 0.0f : 1.0f );
 	each.fader.go ( 1.0f, how.fade_in, how.crossfade );
@@ -1227,6 +1275,9 @@ void sound::mixer::begin_voice ( const mixer_command& command ) {
 	each.echo_bus = how.echo_bus;
 	each.echo.set ( how.echo );
 	each.custom_matrix = command.has_matrix;
+
+	if ( each.field && !each.custom_matrix )
+		fields.start ( command.slot, settings.headphones, each.in_channels, each.facing );
 
 	if ( command.has_matrix ) {
 
@@ -1261,6 +1312,7 @@ void sound::mixer::end_voice ( int32_t slot ) {
 	each.mixed = false;
 	( each.stream ? each.stream->users : each.source->users ).subtract ( 1 );
 	stretches.give ( each.stretch );
+	fields.leave ( slot );
 	each.source = nullptr;
 	each.stream = nullptr;
 	reports [ slot ].mixed.store ( 0 );
@@ -1512,13 +1564,14 @@ void sound::mixer::echo_voice ( voice& each, int32_t offset, int32_t frames ) {
 	}
 
 	bus& into = buses [ each.echo_bus ];
-	float share = 1.0f / static_cast < float > ( each.in_channels );
+	int32_t given = each.field ? 1 : each.in_channels;
+	float share = 1.0f / static_cast < float > ( given );
 
 	for ( int32_t i = 0; i < frames; i++ ) {
 
 		float sum = 0.0f;
 
-		for ( int32_t c = 0; c < each.in_channels; c++ )
+		for ( int32_t c = 0; c < given; c++ )
 			sum += staged [ c ] [ i ];
 
 		sum *= share * ( each.echo.moving ( ) ? each.echo.value_at ( i ) : each.echo.now );
@@ -1640,6 +1693,9 @@ void sound::mixer::render_voice ( voice& each, int32_t offset, int32_t frames ) 
 
 	if ( heads.heard ( slot ) )
 		heads.run ( slot, staged, channels, level, into.planes [ 0 ] + offset, into.planes [ 1 ] + offset, frames );
+
+	if ( fields.heard ( slot ) )
+		fields.run ( slot, staged, channels, level, into.planes [ 0 ] + offset, into.planes [ 1 ] + offset, frames );
 
 	for ( int32_t c = 0; c < channels; c++ ) {
 

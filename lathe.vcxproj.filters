@@ -2245,6 +2245,9 @@
     <Filter Include="src\sound\mixing\drives">
       <UniqueIdentifier>{BF70AA1B-0B11-A590-CA65-21F4F66E2D21}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\sound\mixing\fields">
+      <UniqueIdentifier>{699C24EA-BF48-C8EA-1A26-DE32AF867EBE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\sound\mixing\heads">
       <UniqueIdentifier>{0FC89FF9-62E4-EEF3-3257-DB99674FDAA0}</UniqueIdentifier>
     </Filter>
@@ -3381,6 +3384,9 @@
     </Filter>
     <Filter Include="src\tests\supplied_tests">
       <UniqueIdentifier>{2F426C2E-C4EC-F082-3167-E79DE0BD2BA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\surround_tests">
+      <UniqueIdentifier>{19B9E3FF-C606-5193-7719-2156C7067D80}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\swaying_tests">
       <UniqueIdentifier>{BDA7C563-5500-EDB8-B1D2-4FE80379C6B3}</UniqueIdentifier>
@@ -5934,6 +5940,9 @@
     <ClCompile Include="src\sound\mixing\drives\drives.cpp">
       <Filter>src\sound\mixing\drives</Filter>
     </ClCompile>
+    <ClCompile Include="src\sound\mixing\fields\fields.cpp">
+      <Filter>src\sound\mixing\fields</Filter>
+    </ClCompile>
     <ClCompile Include="src\sound\mixing\heads\heads.cpp">
       <Filter>src\sound\mixing\heads</Filter>
     </ClCompile>
@@ -6971,6 +6980,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp">
       <Filter>src\tests\supplied_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\surround_tests\surround_tests.cpp">
+      <Filter>src\tests\surround_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp">
       <Filter>src\tests\swaying_tests</Filter>
@@ -9542,6 +9554,9 @@
     <ClInclude Include="src\sound\mixing\drives\drives.h">
       <Filter>src\sound\mixing\drives</Filter>
     </ClInclude>
+    <ClInclude Include="src\sound\mixing\fields\fields.h">
+      <Filter>src\sound\mixing\fields</Filter>
+    </ClInclude>
     <ClInclude Include="src\sound\mixing\heads\heads.h">
       <Filter>src\sound\mixing\heads</Filter>
     </ClInclude>
@@ -10618,6 +10633,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h">
       <Filter>src\tests\supplied_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\surround_tests\surround_tests.h">
+      <Filter>src\tests\surround_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h">
       <Filter>src\tests\swaying_tests</Filter>

@@ -665,7 +665,8 @@ namespace lathe {
 	enum ambience_kind : uint32_t {
 
 		AMBIENCE_BED = 0,
-		AMBIENCE_SHOT = 1
+		AMBIENCE_SHOT = 1,
+		AMBIENCE_FIELD = 2
 
 	};
 

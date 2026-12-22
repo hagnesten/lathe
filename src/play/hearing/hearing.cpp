@@ -1459,6 +1459,9 @@ void play::hearing_bed ( hearing_state& state, ambience_bed& bed ) {
 		else
 			state.mixer.set_volume ( bed.track->voice, bed.level, HEARING_GLIDE );
 
+		if ( bed.field )
+			state.mixer.set_facing ( bed.track->voice, bed.facing );
+
 		return;
 
 	}
@@ -1472,7 +1475,18 @@ void play::hearing_bed ( hearing_state& state, ambience_bed& bed ) {
 	how.volume = bed.level;
 	how.priority = AMBIENCE_PRIORITY;
 	how.bus = hearing_bus ( state, bed.bus.get ( ) );
+	how.field = bed.field;
+	how.facing = bed.facing;
 	bed.track = music_begin ( state.places.streams, state.mixer, hearing_path ( state, bed.path ), how, why );
+
+	if ( bed.track && bed.field && sound::fields_order ( bed.track->source.channels ) == 0 ) {
+
+		music_leave ( *bed.track, state.mixer, HEARING_GLIDE );
+		bed.track = nullptr;
+		why = stock::text ( "a field has 4, 9 or 16 channels" );
+
+	}
+
 	bed.failed = !bed.track;
 
 	if ( bed.failed )

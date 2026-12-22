@@ -31,6 +31,8 @@ namespace play {
 
 		stock::text path;
 		stock::text bus;
+		bool field = false;
+		stock::quaternion facing;
 		music_track* track = nullptr;
 		float level = 0.0f;
 		float wanted = 0.0f;
@@ -75,9 +77,9 @@ namespace play {
 
 	void ambience_follow ( ambience_state& state, world::world& in, const listener& ear, double seconds );
 
-	void ambience_layer ( ambience_state& state, const world::world& in, world::entity one, const ambience_place& place, double seconds );
+	void ambience_layer ( ambience_state& state, const world::world& in, world::entity one, const ambience_place& place, const listener& ear, double seconds );
 
-	ambience_bed& ambience_bed_of ( ambience_state& state, const stock::text& path, const stock::text& bus );
+	ambience_bed& ambience_bed_of ( ambience_state& state, const stock::text& path, const stock::text& bus, bool field );
 
 	void ambience_wait_for ( ambience_state& state, uint64_t key, const lathe::ambience_layer_3d& layer, const ambience_place& place, const stock::text& path, const stock::text& bus, double seconds );
 

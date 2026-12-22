@@ -16,6 +16,7 @@ namespace sound {
 		VOLUME,
 		PAN,
 		PLACE,
+		FACE,
 		MATRIX,
 		PITCH,
 		SPEED,

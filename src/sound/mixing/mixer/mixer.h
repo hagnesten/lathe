@@ -5,6 +5,7 @@
 #include "sound/sources/clip/clip.h"
 #include "sound/mixing/voice/voice.h"
 #include "sound/mixing/command_queue/command_queue.h"
+#include "sound/mixing/fields/fields.h"
 #include "sound/mixing/heads/heads.h"
 #include "sound/mixing/stretches/stretches.h"
 #include "sound/effects/limiter/limiter.h"
@@ -133,6 +134,7 @@ namespace sound {
 		int64_t due = -1;
 		stretch_pool stretches;
 		head_pool heads;
+		field_pool fields;
 		bool solo_any = false;
 		uint32_t births = 0;
 		bool order_stale = true;
@@ -184,6 +186,8 @@ namespace sound {
 		bool set_pan ( voice_id which, float pan );
 
 		bool set_place ( voice_id which, const stock::vector3& toward );
+
+		bool set_facing ( voice_id which, const stock::quaternion& facing );
 
 		bool set_headphones ( bool on );
 
@@ -268,6 +272,8 @@ namespace sound {
 		void shut_bus ( int32_t id );
 
 		void lay_voice ( int32_t slot );
+
+		void lay_field ( int32_t slot );
 
 		void hear_with ( bool headphones );
 

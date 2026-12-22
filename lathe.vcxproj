@@ -648,6 +648,7 @@
     <ClCompile Include="src\sound\mixing\command_queue\command_queue.cpp" />
     <ClCompile Include="src\sound\mixing\desk\desk.cpp" />
     <ClCompile Include="src\sound\mixing\drives\drives.cpp" />
+    <ClCompile Include="src\sound\mixing\fields\fields.cpp" />
     <ClCompile Include="src\sound\mixing\heads\heads.cpp" />
     <ClCompile Include="src\sound\mixing\levels\levels.cpp" />
     <ClCompile Include="src\sound\mixing\mixer\mixer.cpp" />
@@ -994,6 +995,7 @@
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
     <ClCompile Include="src\tests\supplied_tests\supplied_tests.cpp" />
+    <ClCompile Include="src\tests\surround_tests\surround_tests.cpp" />
     <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
@@ -1852,6 +1854,7 @@
     <ClInclude Include="src\sound\mixing\command_queue\command_queue.h" />
     <ClInclude Include="src\sound\mixing\desk\desk.h" />
     <ClInclude Include="src\sound\mixing\drives\drives.h" />
+    <ClInclude Include="src\sound\mixing\fields\fields.h" />
     <ClInclude Include="src\sound\mixing\heads\heads.h" />
     <ClInclude Include="src\sound\mixing\levels\levels.h" />
     <ClInclude Include="src\sound\mixing\mixer\mixer.h" />
@@ -2211,6 +2214,7 @@
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
     <ClInclude Include="src\tests\supplied_tests\supplied_tests.h" />
+    <ClInclude Include="src\tests\surround_tests\surround_tests.h" />
     <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />

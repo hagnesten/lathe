@@ -4,7 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "sound/spectrum/fourier/fourier.h"
 
-#define SHIFTER_CHANNELS_MOST 12
+#define SHIFTER_CHANNELS_MOST 16
 #define SHIFTER_OVERLAP 4
 #define SHIFTER_SCALE ( 1.0f / ( 0.375f * SHIFTER_OVERLAP ) )
 #define SHIFTER_SEMITONES_MOST 24.0
