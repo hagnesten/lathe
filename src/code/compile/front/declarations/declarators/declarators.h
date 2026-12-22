@@ -42,6 +42,7 @@ namespace code {
 	uint8_t declarations_pointer_qualifiers ( translation& t );
 	uint8_t declarations_function_qualifiers ( translation& t, const declarator& named );
 	int32_t declarations_full_type ( translation& t, const declarator& named );
+	void declarations_check_compound ( translation& t, type_kind made, int32_t of, int32_t place );
 	bool declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract );
 
 	int32_t declarations_parameter_type ( translation& t, int32_t type );

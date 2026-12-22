@@ -88,6 +88,20 @@ int32_t code::declarations_full_type ( translation& t, const declarator& named )
 
 }
 
+void code::declarations_check_compound ( translation& t, type_kind made, int32_t of, int32_t place ) {
+
+	type_kind kind = types_kind ( t.types, of );
+	bool reference = kind == type_kind::REFERENCE || kind == type_kind::RVALUE;
+
+	if ( made == type_kind::POINTER && reference )
+		read_problem ( t, place, "there are no pointers to references" );
+	else if ( made == type_kind::REFERENCE && kind == type_kind::VOID )
+		read_problem ( t, place, "there are no references to void" );
+	else if ( made == type_kind::ARRAY && ( reference || kind == type_kind::FUNCTION || kind == type_kind::VOID ) )
+		read_problem ( t, place, "an array holds objects, not references, functions or void" );
+
+}
+
 bool code::declarations_declarator ( translation& t, int32_t base, declarator& out, bool abstract ) {
 
 	int32_t type = base;
@@ -115,6 +129,8 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 		}
 
 		if ( read_take_mark ( t, "*" ) ) {
+
+			declarations_check_compound ( t, type_kind::POINTER, type, t.at - 1 );
 
 			int32_t pointer = types_pointer ( t.types, type );
 
@@ -152,6 +168,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 		if ( read_take_mark ( t, "&" ) ) {
 
+			declarations_check_compound ( t, type_kind::REFERENCE, type, t.at - 1 );
 			type = types_reference ( t.types, type );
 
 			continue;
@@ -160,6 +177,7 @@ bool code::declarations_declarator ( translation& t, int32_t base, declarator& o
 
 		if ( read_take_mark ( t, "&&" ) ) {
 
+			declarations_check_compound ( t, type_kind::REFERENCE, type, t.at - 1 );
 			type = types_rvalue ( t.types, type );
 
 			continue;
@@ -542,6 +560,7 @@ void code::declarations_suffixes ( translation& t, int32_t& type, declarator& ou
 		if ( lengths [ i ] == TYPES_LENGTH_OPEN && i != 0 )
 			read_problem ( t, out.place, "only the first array size may be left out" );
 
+		declarations_check_compound ( t, type_kind::ARRAY, type, out.place );
 		type = types_array ( t.types, type, lengths [ i ] );
 
 	}
@@ -848,7 +867,7 @@ bool code::declarations_are_values ( translation& t, bool outside ) {
 
 	if ( t.emit < 0 ) {
 
-		if ( !outside && scopes_record_of ( t, t.current ) >= 0 )
+		if ( t.instantiating >= 0 || ( !outside && scopes_record_of ( t, t.current ) >= 0 ) )
 			return false;
 
 		int32_t start = t.at;

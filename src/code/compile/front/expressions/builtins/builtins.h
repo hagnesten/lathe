@@ -19,6 +19,10 @@ namespace code {
 
 	operand expressions_not_a_number ( translation& t, const supplied_function& called );
 
+	operand expressions_same_pointer ( translation& t, int32_t place );
+
+	operand expressions_assumed ( translation& t );
+
 	operand expressions_aligned ( translation& t, int32_t place );
 
 }

@@ -382,7 +382,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	named.has_body = true;
 
 	if ( ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 || ( t.functions [ index ].flags & ( FUNCTION_EXPORT | FUNCTION_USED ) ) != 0 ) && !t.pattern )
-		calls_request ( t, index );
+		calls_request ( t, index, t.functions [ index ].place );
 
 	return index;
 

@@ -74,7 +74,7 @@ bool code::expressions_constant ( translation& t, operand& out ) {
 
 		int32_t end = t.at;
 
-		constants_value ( t, place, out );
+		constants_value ( t, place, false, out );
 		t.at = end;
 
 	}

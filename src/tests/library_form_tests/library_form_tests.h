@@ -24,6 +24,8 @@ namespace tests {
 
 	void unmade_results_need_no_definition ( check& report );
 
+	void library_built_ins_are_found_everywhere ( check& report );
+
 	void class_templates_are_deduced_whatever_came_before ( check& report );
 
 	void static_data_of_imported_classes_is_imported ( check& report );

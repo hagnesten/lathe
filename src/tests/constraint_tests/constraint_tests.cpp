@@ -82,6 +82,42 @@ void tests::constraints_choose_member_functions ( check& report ) {
 
 }
 
+void tests::constraints_read_each_condition_alone ( check& report ) {
+
+	language_runs ( R"(
+		namespace about { struct pair { int a; int b; }; template < class t > consteval pair of ( ) { return { sizeof ( t ), 1 }; } template < class t, class u = int > constexpr pair facts = of < t > ( ); struct holder { template < bool on > static constexpr bool same = on; }; }
+		template < class t > concept wide = t::missing || about::facts < t, int&& >.a > 4 || sizeof ( t ) == 1;
+		template < class t > concept both = about::facts < t >.b == 1 && about::holder::same < sizeof ( t ) == 4 && true > && !( sizeof ( t ) == 1 || false );
+		static_assert ( wide < double > && wide < char > && !wide < int > && both < int > && !both < char > && !both < double > );
+		struct call { template < class t > requires ( about::facts < t >.b != 0 ) constexpr int operator ( ) ( t&& v ) const { return 1; } }; constexpr call go;
+		template < class t > concept same_as_int = __is_same ( t, int ); template < class t > concept moved = __is_same ( t, int&& );
+		int&& give ( int& x ) { return static_cast < int&& > ( x ); } int plain ( );
+		static_assert ( requires ( int& x ) { { give ( x ) } -> moved; { plain ( ) } -> same_as_int; } && !requires ( int& x ) { { x } -> moved; } );
+		struct locked { ~locked ( ) = delete; locked ( int ); }; template < class t > concept fresh = requires { new t; }; template < class t > concept freed = requires ( t* p ) { delete p; };
+		static_assert ( fresh < int > && !fresh < locked > && freed < int > && !freed < void ( ) > );
+		int failed ( ) { int v = 3; return go ( v ) == 1 && go ( 4 ) == 1 ? 0 : 1; }
+	)", "[temp.constr.atomic] each condition is worked out alone, with variables of templates, members and values made by calls", report );
+
+}
+
+void tests::constraints_drop_types_that_cannot_be_formed ( check& report ) {
+
+	language_runs ( R"(
+		template < class t > int pointer ( t* ) { return 1; } template < class t > int pointer ( ... ) { return 2; }
+		template < class t > int rows ( t ( * ) [ 2 ] ) { return 1; } template < class t > int rows ( ... ) { return 2; }
+		template < class t > int called ( t ( *p ) ( int ) ) { return p ? 3 : 1; } template < class t > int called ( ... ) { return 2; }
+		template < class t > int bound ( t& ( * ) ( ) ) { return 1; } template < class t > int bound ( ... ) { return 2; }
+		int failed ( ) {
+			if ( pointer < int& > ( 0 ) != 2 || pointer < int > ( 0 ) != 1 || rows < int& > ( 0 ) != 2 || rows < int > ( 0 ) != 1 || rows < void > ( 0 ) != 2 ) return 1;
+			return called < int [ 2 ] > ( 0 ) == 2 && called < int& > ( 0 ) == 1 && bound < void > ( 0 ) == 2 && bound < int > ( 0 ) == 1 ? 0 : 2;
+		}
+	)", "[temp.deduct.general] pointers to references, arrays of references or void and references to void drop a function template", report );
+	conform_refused ( "typedef int& r;\nr two [ 2 ];\n", "an array holds objects, not references, functions or void", 2, 3, report );
+	conform_refused ( "typedef int& r;\nr* p;\n", "there are no pointers to references", 2, 2, report );
+	conform_refused ( "void f ( void& );\n", "there are no references to void", 1, 14, report );
+
+}
+
 void tests::constraints_refuse_what_they_exclude ( check& report ) {
 
 	conform_refused ( "template < class t > concept small = sizeof ( t ) <= 4;\ntemplate < small t > struct box { };\nbox < double > x;\n", "the arguments of box do not meet its constraints", 3, 1, report );
@@ -94,6 +130,8 @@ void tests::constraint_tests ( suite& into ) {
 	into.add ( "constraints_order_function_templates", constraints_order_function_templates );
 	into.add ( "constraints_choose_class_and_variable_templates", constraints_choose_class_and_variable_templates );
 	into.add ( "constraints_choose_member_functions", constraints_choose_member_functions );
+	into.add ( "constraints_read_each_condition_alone", constraints_read_each_condition_alone );
+	into.add ( "constraints_drop_types_that_cannot_be_formed", constraints_drop_types_that_cannot_be_formed );
 	into.add ( "constraints_refuse_what_they_exclude", constraints_refuse_what_they_exclude );
 
 }

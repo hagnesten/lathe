@@ -302,6 +302,8 @@ namespace code {
 		int64_t adjust = 0;
 		int32_t this_table = -1;
 		stock::text section;
+		int32_t asked_by = -1;
+		int32_t asked_at = 0;
 		bool requested = false;
 		bool emitted = false;
 		bool finished = false;

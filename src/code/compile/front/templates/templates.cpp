@@ -1272,7 +1272,7 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 		instances_replay ( t, index, before, arguments.data ( ), arguments.count ( ), one.entity );
 
 		if ( t.functions [ one.entity ].symbol >= 0 )
-			calls_request ( t, one.entity );
+			calls_request ( t, one.entity, t.templates [ index ].place );
 
 	}
 

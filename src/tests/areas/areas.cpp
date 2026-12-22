@@ -139,6 +139,7 @@
 #include "tests/presetting_tests/presetting_tests.h"
 #include "tests/previewing_tests/previewing_tests.h"
 #include "tests/printing_tests/printing_tests.h"
+#include "tests/problem_tests/problem_tests.h"
 #include "tests/profiler_tests/profiler_tests.h"
 #include "tests/profiler_files_tests/profiler_files_tests.h"
 #include "tests/profiler_gpu_tests/profiler_gpu_tests.h"
@@ -371,6 +372,7 @@ void tests::areas_add ( suite& into ) {
 	presetting_tests ( into );
 	previewing_tests ( into );
 	printing_tests ( into );
+	problem_tests ( into );
 	profiler_tests ( into );
 	profiler_files_tests ( into );
 	profiler_gpu_tests ( into );

@@ -321,6 +321,16 @@ bool code::qualify_parse ( translation& t, resolved& out, bool quiet ) {
 
 			if ( t.templates [ index ].is_variable ) {
 
+				if ( instances_open ( t, arguments.data ( ), arguments.count ( ) ) ) {
+
+					out.kind = symbol_kind::VALUE;
+					out.type = types_dependent ( t.types );
+					out.value = 0;
+
+					return true;
+
+				}
+
 				int32_t made = instances_variable ( t, index, arguments.data ( ), arguments.count ( ), place );
 
 				if ( made < 0 ) {

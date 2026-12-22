@@ -3,7 +3,7 @@
 #include "code/compile/front/types/types.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define SUPPLIED_COUNT 203
+#define SUPPLIED_COUNT 206
 #define SUPPLIED_STRICT_ORDER 5
 
 namespace code {
@@ -36,6 +36,8 @@ namespace code {
 		ATOMIC_FENCE,
 		ADDRESS,
 		ALIGNED,
+		SAME_POINTER,
+		ASSUMED,
 		EVALUATING,
 		PADDING,
 		LIBRARY,

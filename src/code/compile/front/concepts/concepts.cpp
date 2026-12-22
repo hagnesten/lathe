@@ -1,4 +1,7 @@
 #include "code/compile/front/concepts/concepts.h"
+#include "code/compile/front/constants/constants.h"
+#include "code/compile/front/constraints/constraints.h"
+#include "code/compile/front/expressions/type_of/type_of.h"
 #include "code/compile/front/reader/reader.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/qualify/qualify.h"
@@ -156,10 +159,83 @@ void code::concepts_define ( translation& t, const stock::list < template_parame
 
 }
 
+bool code::concepts_any ( translation& t, int32_t end ) {
+
+	bool holds = concepts_all ( t, end );
+
+	while ( t.at < end && read_take_mark ( t, "||" ) ) {
+
+		if ( holds )
+			t.at = end;
+		else
+			holds = concepts_all ( t, end );
+
+	}
+
+	return holds && t.at == end;
+
+}
+
+bool code::concepts_all ( translation& t, int32_t end ) {
+
+	bool holds = concepts_one ( t, constraints_atom_end ( t, end ) );
+
+	while ( t.at < end && read_take_mark ( t, "&&" ) ) {
+
+		int32_t stop = constraints_atom_end ( t, end );
+
+		if ( holds )
+			holds = concepts_one ( t, stop );
+		else
+			t.at = stop;
+
+	}
+
+	return holds;
+
+}
+
+bool code::concepts_one ( translation& t, int32_t end ) {
+
+	int32_t start = t.at;
+	int32_t failures = t.quiet_failures;
+	bool holds = false;
+
+	if ( read_mark ( t, "(" ) && read_close_of ( t, start ) + 1 == end ) {
+
+		if ( read_enter ( t ) ) {
+
+			t.at++;
+			holds = concepts_any ( t, end - 1 );
+
+		}
+
+		read_leave ( t );
+		t.at = end;
+
+		return holds;
+
+	}
+
+	t.quiet++;
+
+	operand value = expressions_binary ( t, CONSTANTS_ATOM_LEVEL );
+
+	if ( t.quiet_failures == failures && value.kind != operand_kind::CONSTANT && !expressions_is_bad ( value ) && types_kind ( t.types, types_unqualified ( t.types, value.type ) ) == type_kind::BOOL )
+		constants_value ( t, start, true, value );
+
+	t.quiet--;
+	holds = t.quiet_failures == failures && value.kind == operand_kind::CONSTANT && value.number != 0 && t.at == end;
+	t.quiet_failures = failures;
+	t.at = end;
+
+	return holds;
+
+}
+
 bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t bindings ) {
 
 	replay_state before;
-	int32_t failures = t.quiet_failures;
 
 	if ( !read_enter ( t ) ) {
 
@@ -175,15 +251,9 @@ bool code::concepts_check ( translation& t, int32_t first, int32_t end, int32_t 
 	t.discard = true;
 	t.pattern = false;
 	t.in_angle = false;
-	t.quiet++;
 
-	operand value = expressions_binary ( t, 3 );
+	bool holds = concepts_any ( t, end );
 
-	t.quiet--;
-
-	bool holds = t.quiet_failures == failures && value.kind == operand_kind::CONSTANT && value.number != 0 && t.at == end;
-
-	t.quiet_failures = failures;
 	templates_restore ( t, before );
 	read_leave ( t );
 
@@ -343,7 +413,7 @@ bool code::concepts_requirement ( translation& t, int32_t end ) {
 				template_argument first;
 
 				first.kind = argument_kind::TYPE;
-				first.type = value.lvalue ? types_reference ( t.types, value.type ) : types_unqualified ( t.types, value.type );
+				first.type = expressions_value_type ( t, value );
 				checked.push ( first );
 
 				if ( read_mark ( t, "<" ) ) {

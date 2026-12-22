@@ -44,9 +44,9 @@ namespace code {
 
 	int32_t calls_imported ( translation& t, int32_t symbol );
 
-	int32_t calls_symbol ( translation& t, int32_t function_index );
+	int32_t calls_symbol ( translation& t, int32_t function_index, int32_t place = -1 );
 
-	void calls_request ( translation& t, int32_t function_index );
+	void calls_request ( translation& t, int32_t function_index, int32_t place );
 
 	void calls_mangle ( translation& t, int32_t function_index, stock::writer& out );
 

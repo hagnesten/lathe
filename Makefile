@@ -153,6 +153,7 @@ SOURCES = \
 	src/code/compile/front/supplied/supplied.cpp \
 	src/code/compile/front/templates/templates.cpp \
 	src/code/compile/front/throws/throws.cpp \
+	src/code/compile/front/trail/trail.cpp \
 	src/code/compile/front/traits/traits.cpp \
 	src/code/compile/front/translate/translate.cpp \
 	src/code/compile/front/types/types.cpp \
@@ -781,6 +782,7 @@ SOURCES = \
 	src/tests/presetting_tests/presetting_tests.cpp \
 	src/tests/previewing_tests/previewing_tests.cpp \
 	src/tests/printing_tests/printing_tests.cpp \
+	src/tests/problem_tests/problem_tests.cpp \
 	src/tests/profiler_files_tests/profiler_files_tests.cpp \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.cpp \
 	src/tests/profiler_overlay_tests/profiler_overlay_tests.cpp \
@@ -1145,6 +1147,7 @@ HEADERS = \
 	src/code/compile/front/supplied/supplied.h \
 	src/code/compile/front/templates/templates.h \
 	src/code/compile/front/throws/throws.h \
+	src/code/compile/front/trail/trail.h \
 	src/code/compile/front/traits/traits.h \
 	src/code/compile/front/translate/translate.h \
 	src/code/compile/front/types/types.h \
@@ -1800,6 +1803,7 @@ HEADERS = \
 	src/tests/presetting_tests/presetting_tests.h \
 	src/tests/previewing_tests/previewing_tests.h \
 	src/tests/printing_tests/printing_tests.h \
+	src/tests/problem_tests/problem_tests.h \
 	src/tests/profiler_files_tests/profiler_files_tests.h \
 	src/tests/profiler_gpu_tests/profiler_gpu_tests.h \
 	src/tests/profiler_overlay_tests/profiler_overlay_tests.h \

@@ -576,20 +576,11 @@ code::operand code::dynamic_new ( translation& t, bool global, int32_t place ) {
 	made.type = types_pointer ( t.types, type );
 	made.place = place;
 
-	if ( t.emit < 0 ) {
+	if ( t.emit < 0 && !t.discard ) {
 
 		read_problem ( t, place, "new runs code, so it can only be used inside a function" );
 
 		return expressions_bad ( );
-
-	}
-
-	if ( !lower_live ( t ) ) {
-
-		if ( read_mark ( t, "(" ) || read_mark ( t, "{" ) )
-			read_skip_balanced ( t );
-
-		return made;
 
 	}
 
@@ -878,16 +869,13 @@ code::operand code::dynamic_delete ( translation& t, bool global, int32_t place 
 	if ( kind == type_kind::RECORD && !scopes_complete ( t, pointee, value_place ) )
 		return expressions_bad ( );
 
-	if ( t.emit < 0 ) {
+	if ( t.emit < 0 && !t.discard ) {
 
 		read_problem ( t, place, "delete runs code, so it can only be used inside a function" );
 
 		return expressions_bad ( );
 
 	}
-
-	if ( !lower_live ( t ) )
-		return done;
 
 	int32_t address = convert_materialize ( t, pointer );
 	int32_t record_index = kind == type_kind::RECORD ? types_at ( t.types, pointee ).entity : -1;
@@ -1114,7 +1102,7 @@ int32_t code::dynamic_thunk_add ( translation& t, int32_t target, const stock::w
 	one.file = t.tokens [ aimed_place ].file;
 	one.line = t.tokens [ aimed_place ].line;
 	t.functions [ index ].symbol = symbol;
-	calls_request ( t, index );
+	calls_request ( t, index, t.at );
 
 	return symbol;
 

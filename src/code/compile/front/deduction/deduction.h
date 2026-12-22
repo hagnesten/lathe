@@ -56,4 +56,8 @@ namespace code {
 
 	bool deduction_vague ( const translation& t, int32_t type );
 
+	bool deduction_reaches ( const translation& t, int32_t type );
+
+	bool deduction_reaches_argument ( const translation& t, const template_argument& argument );
+
 }

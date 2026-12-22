@@ -3,6 +3,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/scopes/scopes.h"
+#include "code/compile/front/trail/trail.h"
 
 const code::piece& code::read_peek ( const translation& t, int32_t ahead ) {
 
@@ -128,6 +129,7 @@ void code::read_problem ( translation& t, int32_t token, const char* message ) {
 	}
 
 	t.report->add ( problem_level::ERROR, expand_file_path ( t.source, at.file ), at.line, at.column, message );
+	trail_write ( t );
 
 }
 
@@ -145,6 +147,28 @@ void code::read_note ( translation& t, int32_t token, const char* message ) {
 	const piece& at = t.tokens [ token >= 0 && token < t.token_count ? token : t.token_count - 1 ];
 
 	t.report->add ( problem_level::NOTE, expand_file_path ( t.source, at.file ), at.line, at.column, message );
+
+}
+
+void code::read_note ( translation& t, int32_t token, const stock::writer& message ) {
+
+	read_note ( t, token, stock::text ( message.get ( ), message.size ( ) ).get ( ) );
+
+}
+
+void code::read_aloud ( translation& t, quiet_state& out ) {
+
+	out.quiet = t.quiet;
+	out.failures = t.quiet_failures;
+	t.quiet = 0;
+	t.quiet_failures = 0;
+
+}
+
+void code::read_quiet_again ( translation& t, const quiet_state& from ) {
+
+	t.quiet = from.quiet;
+	t.quiet_failures = from.failures;
 
 }
 

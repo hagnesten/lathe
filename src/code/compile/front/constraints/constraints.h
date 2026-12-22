@@ -19,6 +19,8 @@ namespace code {
 
 	void constraints_join ( constraint_form& into, const constraint_form& other, bool both );
 
+	bool constraints_names_template ( const translation& t, int32_t at );
+
 	int32_t constraints_atom_end ( const translation& t, int32_t end );
 
 	void constraints_read ( translation& t, int32_t end, constraint_form& out );

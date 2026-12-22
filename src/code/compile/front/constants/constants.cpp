@@ -247,7 +247,7 @@ void code::constants_condition ( translation& t, int32_t start, int32_t& known )
 
 }
 
-bool code::constants_value ( translation& t, int32_t start, operand& out ) {
+bool code::constants_value ( translation& t, int32_t start, bool atom, operand& out ) {
 
 	constant_trial trial;
 	ir_symbol made;
@@ -255,7 +255,7 @@ bool code::constants_value ( translation& t, int32_t start, operand& out ) {
 	t.at = start;
 	constants_open ( t, start, trial );
 
-	operand value = convert_value ( t, expressions_conditional ( t ) );
+	operand value = convert_value ( t, atom ? expressions_binary ( t, CONSTANTS_ATOM_LEVEL ) : expressions_conditional ( t ) );
 
 	made.size = scopes_size ( t, value.type );
 	lower_store ( t, trial.address, convert_materialize ( t, value ) );

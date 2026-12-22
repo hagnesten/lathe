@@ -10,6 +10,7 @@ const char* code::expand_predefined ( ) {
 	return
 		"#define __cplusplus 202002L\n"
 		"#define __STDC_HOSTED__ 0\n"
+	"#define __STDCPP_DEFAULT_NEW_ALIGNMENT__ 16ull\n"
 		"#define __LATHE_CC__ 1\n"
 		"#define _WIN32 1\n"
 		"#define _WIN64 1\n"

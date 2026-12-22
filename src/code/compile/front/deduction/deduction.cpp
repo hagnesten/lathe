@@ -45,10 +45,12 @@ bool code::deduction_type ( translation& t, int32_t pattern, int32_t actual, sto
 
 			if ( p.qualifiers != 0 ) {
 
-				if ( ( a.qualifiers & p.qualifiers ) != p.qualifiers && a.kind != type_kind::PARAM )
+				uint8_t held = types_qualifiers ( t.types, actual );
+
+				if ( ( held & p.qualifiers ) != p.qualifiers && a.kind != type_kind::PARAM )
 					return false;
 
-				target = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( a.qualifiers & ~p.qualifiers ) );
+				target = types_qualified ( t.types, types_unqualified ( t.types, actual ), static_cast < uint8_t > ( held & ~p.qualifiers ) );
 
 			}
 
@@ -624,7 +626,7 @@ bool code::deduction_class ( translation& t, int32_t pattern, int32_t actual, st
 
 bool code::deduction_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
-	if ( !types_is_dependent ( t.types, pattern ) )
+	if ( !deduction_reaches ( t, pattern ) )
 		return true;
 
 	if ( argument.kind == operand_kind::BRACED )
@@ -908,5 +910,50 @@ bool code::deduction_vague ( const translation& t, int32_t type ) {
 				return true;
 
 	return one.base > 0 && deduction_vague ( t, one.base );
+
+}
+
+bool code::deduction_reaches ( const translation& t, int32_t type ) {
+
+	const type_entry& one = types_at ( t.types, type );
+
+	if ( !one.dependent || one.kind == type_kind::DEPENDENT )
+		return false;
+
+	if ( one.kind == type_kind::PARAM || ( one.kind == type_kind::ARRAY && one.length <= TYPES_LENGTH_PARAM ) )
+		return true;
+
+	if ( one.kind == type_kind::TEMPLATE_ID ) {
+
+		bool reaches = t.templates [ one.entity ].parameter >= 0;
+
+		for ( int32_t i = 0; i < one.count && !reaches; i++ )
+			reaches = deduction_reaches_argument ( t, t.types.arguments [ one.first + i ] );
+
+		return reaches;
+
+	}
+
+	for ( int32_t i = 0; one.kind == type_kind::FUNCTION && i < one.count; i++ )
+		if ( deduction_reaches ( t, t.types.lists [ one.first + i ] ) )
+			return true;
+
+	return ( one.base > 0 && deduction_reaches ( t, one.base ) ) || ( one.kind == type_kind::MEMBER && deduction_reaches ( t, one.entity ) );
+
+}
+
+bool code::deduction_reaches_argument ( const translation& t, const template_argument& argument ) {
+
+	if ( argument.kind == argument_kind::TYPE )
+		return deduction_reaches ( t, argument.type );
+
+	if ( argument.kind == argument_kind::TEMPLATE )
+		return t.templates [ static_cast < int32_t > ( argument.value ) ].parameter >= 0;
+
+	for ( int32_t i = 0; argument.kind == argument_kind::PACK && i < argument.count; i++ )
+		if ( deduction_reaches_argument ( t, t.types.arguments [ argument.first + i ] ) )
+			return true;
+
+	return argument.kind == argument_kind::VALUE_PARAM;
 
 }

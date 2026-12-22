@@ -138,6 +138,22 @@ void tests::unmade_results_need_no_definition ( check& report ) {
 
 }
 
+void tests::library_built_ins_are_found_everywhere ( check& report ) {
+
+	language_runs ( R"(
+		struct fixed { const int a; }; struct view { const char* p; unsigned long long n; }; int calls = 0; bool counted ( ) { calls++; return true; }
+		template < class t, unsigned long long n > constexpr t pick ( const t ( &x ) [ n ], t k ) { return x [ n - 1 ] + k; }
+		int failed ( ) {
+			fixed one { 3 }; __assume ( one.a == 3 ); __builtin_assume ( counted ( ) ); int values [ ] = { 1, 2 };
+			view from { "ab", 2 }; unsigned char bytes [ 16 ]; for ( int i = 0; i < 16; i++ ) bytes [ i ] = reinterpret_cast < unsigned char* > ( &from ) [ i ];
+			view back = __builtin_bit_cast ( view, bytes );
+			return ::__builtin_launder ( &one )->a == 3 && calls == 0 && back.n == 2 && back.p == from.p && pick ( values, 4 ) == 6 ? 0 : 1;
+		}
+	)", "[ptr.launder] built-in functions may be named after ::, assumptions run nothing, and arrays of bytes turn into objects", report );
+	conform_refused ( "int f ( void* p ) { __builtin_launder ( p ); return 0; }\n", "__builtin_launder needs a pointer to an object", 1, 21, report );
+
+}
+
 void tests::class_templates_are_deduced_whatever_came_before ( check& report ) {
 
 	int32_t good = 0;
@@ -197,6 +213,7 @@ void tests::library_form_tests ( suite& into ) {
 	into.add ( "null_member_pointers_match_msvc", null_member_pointers_match_msvc );
 	into.add ( "friend_templates_are_told_apart_by_their_spelling", friend_templates_are_told_apart_by_their_spelling );
 	into.add ( "unmade_results_need_no_definition", unmade_results_need_no_definition );
+	into.add ( "library_built_ins_are_found_everywhere", library_built_ins_are_found_everywhere );
 	into.add ( "class_templates_are_deduced_whatever_came_before", class_templates_are_deduced_whatever_came_before );
 	into.add ( "static_data_of_imported_classes_is_imported", static_data_of_imported_classes_is_imported );
 

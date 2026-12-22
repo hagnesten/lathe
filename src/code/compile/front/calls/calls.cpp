@@ -657,7 +657,7 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 
 	}
 
-	int32_t symbol = t.discard ? -1 : calls_symbol ( t, function_index );
+	int32_t symbol = t.discard ? -1 : calls_symbol ( t, function_index, place );
 	int32_t owner = t.functions [ function_index ].record;
 	const type_entry holder = types_at ( t.types, object_type );
 
@@ -963,7 +963,7 @@ int32_t code::calls_imported ( translation& t, int32_t symbol ) {
 
 }
 
-int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
+int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t place ) {
 
 	if ( t.functions [ function_index ].symbol >= 0 ) {
 
@@ -1013,18 +1013,27 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 	made.line = t.tokens [ one.place ].line;
 	t.functions [ function_index ].symbol = symbol;
 
-	if ( t.functions [ function_index ].body_first >= 0 || t.functions [ function_index ].made != function_made::WRITTEN )
-		calls_request ( t, function_index );
+	calls_request ( t, function_index, place >= 0 ? place : t.at );
 
 	return symbol;
 
 }
 
-void code::calls_request ( translation& t, int32_t function_index ) {
+void code::calls_request ( translation& t, int32_t function_index, int32_t place ) {
 
 	function& one = t.functions [ function_index ];
 
-	if ( one.requested || ( one.body_first < 0 && one.made == function_made::WRITTEN ) || ( one.flags & FUNCTION_LAMBDA ) )
+	if ( one.requested || ( one.flags & FUNCTION_LAMBDA ) )
+		return;
+
+	if ( one.asked_at == 0 ) {
+
+		one.asked_by = t.emit >= 0 ? t.emissions [ t.emit ].function : -1;
+		one.asked_at = place;
+
+	}
+
+	if ( one.body_first < 0 && one.made == function_made::WRITTEN )
 		return;
 
 	one.requested = true;

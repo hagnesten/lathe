@@ -55,6 +55,12 @@ namespace code {
 
 	void read_note ( translation& t, int32_t token, const char* message );
 
+	void read_note ( translation& t, int32_t token, const stock::writer& message );
+
+	void read_aloud ( translation& t, quiet_state& out );
+
+	void read_quiet_again ( translation& t, const quiet_state& from );
+
 	bool read_failed ( const translation& t );
 
 	bool read_step ( translation& t );

@@ -202,6 +202,22 @@ namespace code {
 
 	};
 
+	struct quiet_state {
+
+		int32_t quiet = 0;
+		int32_t failures = 0;
+
+	};
+
+	struct trail_step {
+
+		int32_t record = -1;
+		int32_t template_index = -1;
+		int32_t place = 0;
+		int32_t inside = -1;
+
+	};
+
 	struct translation {
 
 		name_table names;
@@ -239,6 +255,9 @@ namespace code {
 		stock::list < switch_state > switches;
 		int32_t errors = 0;
 		int32_t quiet = 0;
+		stock::list < trail_step > trail;
+		int32_t told_function = -1;
+		int32_t told_steps = 0;
 		int32_t quiet_failures = 0;
 		int32_t depth = 0;
 		bool linked = false;

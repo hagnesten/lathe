@@ -52,6 +52,36 @@ void code::constraints_join ( constraint_form& into, const constraint_form& othe
 
 }
 
+bool code::constraints_names_template ( const translation& t, int32_t at ) {
+
+	int32_t first = at;
+
+	while ( piece_mark ( t.tokens [ first - 1 ], "::" ) && t.tokens [ first - 2 ].kind == token_kind::NAME )
+		first -= 2;
+
+	if ( t.tokens [ first - 1 ].kind == token_kind::NAME && t.tokens [ first - 1 ].name == KEYWORD_TEMPLATE )
+		return true;
+
+	bool qualified = piece_mark ( t.tokens [ first - 1 ], "::" );
+
+	if ( qualified && piece_mark ( t.tokens [ first - 2 ], ">" ) )
+		return true;
+
+	int32_t found = qualified ? scopes_find_here ( t, ENTITIES_GLOBAL_SCOPE, t.tokens [ first ].name ) : scopes_find ( t, t.current, t.tokens [ first ].name );
+
+	for ( int32_t step = first; step < at && found >= 0; step += 2 ) {
+
+		const symbol& holder = t.symbols [ found ];
+		int32_t scope = holder.kind == symbol_kind::NAMESPACE ? holder.entity : holder.kind == symbol_kind::TYPE && types_is_record ( t.types, holder.type ) ? t.records [ types_at ( t.types, holder.type ).entity ].members : -1;
+
+		found = scopes_find_here ( t, scope, t.tokens [ step + 2 ].name );
+
+	}
+
+	return found >= 0 && t.symbols [ found ].kind == symbol_kind::TEMPLATE;
+
+}
+
 int32_t code::constraints_atom_end ( const translation& t, int32_t end ) {
 
 	int32_t at = t.at;
@@ -59,11 +89,10 @@ int32_t code::constraints_atom_end ( const translation& t, int32_t end ) {
 	while ( at < end && !piece_mark ( t.tokens [ at ], "&&" ) && !piece_mark ( t.tokens [ at ], "||" ) ) {
 
 		const piece& one = t.tokens [ at ];
-		int32_t found = one.kind == token_kind::NAME && piece_mark ( t.tokens [ at + 1 ], "<" ) ? scopes_find ( t, t.current, one.name ) : -1;
 
 		if ( piece_mark ( one, "(" ) || piece_mark ( one, "[" ) || piece_mark ( one, "{" ) )
 			at = read_close_of ( t, at ) + 1;
-		else if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TEMPLATE )
+		else if ( one.kind == token_kind::NAME && piece_mark ( t.tokens [ at + 1 ], "<" ) && constraints_names_template ( t, at ) )
 			at = read_angle_close ( t, at + 1 ) + 1;
 		else
 			at++;

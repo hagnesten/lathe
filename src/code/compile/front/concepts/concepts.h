@@ -12,6 +12,12 @@ namespace code {
 
 	bool concepts_satisfied ( translation& t, int32_t concept_index, const template_argument* arguments, int32_t count, int32_t place );
 
+	bool concepts_any ( translation& t, int32_t end );
+
+	bool concepts_all ( translation& t, int32_t end );
+
+	bool concepts_one ( translation& t, int32_t end );
+
 	bool concepts_check ( translation& t, int32_t first, int32_t end, int32_t bindings );
 
 	bool concepts_template_holds ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place );

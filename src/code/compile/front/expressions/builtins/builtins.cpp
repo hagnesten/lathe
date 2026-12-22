@@ -155,6 +155,8 @@ code::operand code::expressions_supplied_body ( translation& t, const supplied_f
 		case supplied_kind::ADDRESS: return expressions_address_of ( t, expressions_assignment ( t ), place );
 		case supplied_kind::PADDING: return padding_zero ( t, place );
 		case supplied_kind::ALIGNED: return expressions_aligned ( t, place );
+		case supplied_kind::SAME_POINTER: return expressions_same_pointer ( t, place );
+		case supplied_kind::ASSUMED: return expressions_assumed ( t );
 
 		case supplied_kind::EVALUATING:
 
@@ -378,7 +380,10 @@ code::operand code::expressions_same_bits ( translation& t, int32_t place ) {
 	if ( type == 0 || !scopes_complete ( t, type, place ) || !read_expect ( t, "," ) )
 		return expressions_bad ( );
 
-	operand value = convert_value ( t, expressions_assignment ( t ) );
+	operand value = expressions_assignment ( t );
+
+	if ( types_kind ( t.types, value.type ) != type_kind::ARRAY )
+		value = convert_value ( t, value );
 
 	if ( expressions_is_bad ( value ) )
 		return value;
@@ -473,6 +478,52 @@ code::operand code::expressions_not_a_number ( translation& t, const supplied_fu
 	made.kind = operand_kind::VALUE;
 	made.type = type;
 	made.value = lower_add ( t, ir_op::BITS, single ? ir_type::F32 : ir_type::F64, lower_constant ( t, single ? ir_type::I32 : ir_type::I64, static_cast < int64_t > ( bits ) ) );
+
+	return made;
+
+}
+
+code::operand code::expressions_same_pointer ( translation& t, int32_t place ) {
+
+	operand value = convert_value ( t, expressions_assignment ( t ) );
+
+	if ( expressions_is_bad ( value ) )
+		return value;
+
+	if ( types_is_pointer ( t.types, value.type ) ) {
+
+		type_kind aimed = types_kind ( t.types, types_at ( t.types, value.type ).base );
+
+		if ( aimed != type_kind::VOID && aimed != type_kind::FUNCTION )
+			return value;
+
+	}
+
+	read_problem ( t, place, "__builtin_launder needs a pointer to an object" );
+
+	return expressions_bad ( );
+
+}
+
+code::operand code::expressions_assumed ( translation& t ) {
+
+	int32_t place = t.at;
+	int32_t value = -1;
+	int32_t known = -1;
+	bool discard = t.discard;
+	operand made;
+
+	t.discard = true;
+
+	operand given = expressions_assignment ( t );
+	bool fine = !expressions_is_bad ( given ) && convert_condition ( t, given, place, value, known );
+
+	t.discard = discard;
+
+	if ( !fine )
+		return expressions_bad ( );
+
+	made.type = types_builtin ( type_kind::VOID );
 
 	return made;
 

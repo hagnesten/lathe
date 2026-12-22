@@ -226,8 +226,16 @@ code::operand code::expressions_primary ( translation& t ) {
 	if ( one.kind == token_kind::NAME && traits_named ( one.name ) && read_mark ( t, "(", 1 ) )
 		return traits_ask ( t, *traits_named ( one.name ) );
 
-	if ( one.kind == token_kind::NAME && supplied_named ( one.name ) && read_mark ( t, "(", 1 ) )
-		return expressions_supplied ( t, *supplied_named ( one.name ) );
+	int32_t ahead = piece_mark ( one, "::" ) ? 1 : 0;
+	const piece& called = read_peek ( t, ahead );
+
+	if ( called.kind == token_kind::NAME && supplied_named ( called.name ) && read_mark ( t, "(", ahead + 1 ) ) {
+
+		t.at += ahead;
+
+		return expressions_supplied ( t, *supplied_named ( called.name ) );
+
+	}
 
 	if ( one.kind == token_kind::NAME || piece_mark ( one, "::" ) ) {
 

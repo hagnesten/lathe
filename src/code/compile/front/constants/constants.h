@@ -3,6 +3,8 @@
 #include "code/compile/front/unit/unit.h"
 #include "code/compile/middle/evaluate/evaluate.h"
 
+#define CONSTANTS_ATOM_LEVEL 5
+
 namespace code {
 
 	struct constant_trial {
@@ -29,7 +31,7 @@ namespace code {
 
 	void constants_condition ( translation& t, int32_t start, int32_t& known );
 
-	bool constants_value ( translation& t, int32_t start, operand& out );
+	bool constants_value ( translation& t, int32_t start, bool atom, operand& out );
 
 	bool constants_global ( translation& t, int32_t symbol, int32_t type, int32_t start, int32_t place );
 

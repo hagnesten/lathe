@@ -19,6 +19,7 @@
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/trail/trail.h"
 #include "stock/memory/bytes/bytes.h"
 
 bool code::instances_open_argument ( const translation& t, const template_argument& one ) {
@@ -142,6 +143,7 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 		t.scopes [ members ].parent = templates_bind ( t, chosen, bound.data ( ), bound.count ( ) );
 
 	replay_state before;
+	quiet_state heard;
 	int32_t emit = t.emit;
 	int32_t instantiating = t.instantiating;
 	templates_save ( t, before );
@@ -154,6 +156,8 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	t.discard = false;
 	t.current = members;
 	t.instantiating = -1;
+	trail_enter ( t, record_index, template_index, before.at );
+	read_aloud ( t, heard );
 	t.emit = -1;
 
 	if ( t.templates [ source ].bases_first >= 0 ) {
@@ -170,12 +174,16 @@ void code::instances_complete ( translation& t, int32_t record_index ) {
 	for ( int32_t i = 0; i < t.templates [ source ].outsides.count ( ); i++ )
 		outside_apply ( t, t.templates [ source ].outsides [ i ], record_index );
 
+	read_quiet_again ( t, heard );
+	trail_leave ( t );
+
 	t.emit = emit;
 	t.instantiating = instantiating;
 	templates_restore ( t, before );
 	read_leave ( t );
 
 }
+
 int32_t code::instances_alias ( translation& t, int32_t template_index, const template_argument* arguments, int32_t count, int32_t place ) {
 
 	replay_state before;
@@ -230,6 +238,7 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 		return -1;
 
 	replay_state before;
+	quiet_state heard;
 	specifiers given;
 	declarator named;
 	int32_t emit = t.emit;
@@ -244,6 +253,8 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 	t.bare_name_at = t.templates [ source ].place;
 	t.pattern = false;
 	t.discard = false;
+	trail_enter ( t, -1, template_index, before.at );
+	read_aloud ( t, heard );
 	t.emit = -1;
 
 	int32_t made = -1;
@@ -313,6 +324,8 @@ int32_t code::instances_variable ( translation& t, int32_t template_index, const
 
 	}
 
+	read_quiet_again ( t, heard );
+	trail_leave ( t );
 	t.emit = emit;
 	t.bare_name_at = bare;
 	templates_restore ( t, before );
@@ -379,6 +392,7 @@ int32_t code::instances_replay ( translation& t, int32_t from, int32_t template_
 	t.instantiating_first = types_store_arguments ( t.types, arguments, count );
 	t.instantiating_count = count;
 	t.instantiated = known;
+	trail_enter ( t, -1, template_index, before.at );
 	t.emit = -1;
 
 	if ( read_enter ( t ) )
@@ -388,6 +402,7 @@ int32_t code::instances_replay ( translation& t, int32_t from, int32_t template_
 
 	int32_t made = t.instantiated;
 
+	trail_leave ( t );
 	t.emit = emit;
 	t.instantiating = saved_instantiating;
 	t.instantiated = saved_instantiated;

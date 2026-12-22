@@ -244,9 +244,12 @@ void code::statements_end ( translation& t ) {
 void code::statements_function ( translation& t, int32_t function_index ) {
 
 	replay_state before;
+	quiet_state heard;
 	int32_t previous = t.emit;
 
 	templates_save ( t, before );
+	read_aloud ( t, heard );
+
 	t.discard = false;
 	t.pattern = false;
 	t.functions [ function_index ].emitted = true;
@@ -276,6 +279,7 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 	statements_end ( t );
 	t.functions [ function_index ].finished = true;
 	t.emit = previous;
+	read_quiet_again ( t, heard );
 	templates_restore ( t, before );
 
 }
@@ -287,6 +291,8 @@ void code::statements_lambda ( translation& t, int32_t function_index, int32_t r
 	bool discard = t.discard;
 
 	t.discard = false;
+	t.functions [ function_index ].asked_by = previous >= 0 ? t.emissions [ previous ].function : -1;
+	t.functions [ function_index ].asked_at = t.functions [ function_index ].place;
 
 	int32_t index = statements_begin ( t, function_index, previous );
 

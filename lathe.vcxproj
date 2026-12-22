@@ -147,6 +147,7 @@
     <ClCompile Include="src\code\compile\front\supplied\supplied.cpp" />
     <ClCompile Include="src\code\compile\front\templates\templates.cpp" />
     <ClCompile Include="src\code\compile\front\throws\throws.cpp" />
+    <ClCompile Include="src\code\compile\front\trail\trail.cpp" />
     <ClCompile Include="src\code\compile\front\traits\traits.cpp" />
     <ClCompile Include="src\code\compile\front\translate\translate.cpp" />
     <ClCompile Include="src\code\compile\front\types\types.cpp" />
@@ -749,6 +750,7 @@
     <ClCompile Include="src\tests\presetting_tests\presetting_tests.cpp" />
     <ClCompile Include="src\tests\previewing_tests\previewing_tests.cpp" />
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp" />
+    <ClCompile Include="src\tests\problem_tests\problem_tests.cpp" />
     <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp" />
     <ClCompile Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.cpp" />
     <ClCompile Include="src\tests\profiler_overlay_tests\profiler_overlay_tests.cpp" />
@@ -1113,6 +1115,7 @@
     <ClInclude Include="src\code\compile\front\supplied\supplied.h" />
     <ClInclude Include="src\code\compile\front\templates\templates.h" />
     <ClInclude Include="src\code\compile\front\throws\throws.h" />
+    <ClInclude Include="src\code\compile\front\trail\trail.h" />
     <ClInclude Include="src\code\compile\front\traits\traits.h" />
     <ClInclude Include="src\code\compile\front\translate\translate.h" />
     <ClInclude Include="src\code\compile\front\types\types.h" />
@@ -1754,6 +1757,7 @@
     <ClInclude Include="src\tests\presetting_tests\presetting_tests.h" />
     <ClInclude Include="src\tests\previewing_tests\previewing_tests.h" />
     <ClInclude Include="src\tests\printing_tests\printing_tests.h" />
+    <ClInclude Include="src\tests\problem_tests\problem_tests.h" />
     <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h" />
     <ClInclude Include="src\tests\profiler_gpu_tests\profiler_gpu_tests.h" />
     <ClInclude Include="src\tests\profiler_overlay_tests\profiler_overlay_tests.h" />

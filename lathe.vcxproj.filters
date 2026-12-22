@@ -403,6 +403,9 @@
     <Filter Include="src\code\compile\front\throws">
       <UniqueIdentifier>{5CCEA24F-616C-D9BE-A4BF-0243451A1D26}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\trail">
+      <UniqueIdentifier>{3D54D5AA-1031-9518-8860-A7D9ED2B62E7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\traits">
       <UniqueIdentifier>{9D7BF857-69E1-4957-92D6-4F45A5617773}</UniqueIdentifier>
     </Filter>
@@ -2587,6 +2590,9 @@
     <Filter Include="src\tests\printing_tests">
       <UniqueIdentifier>{AC2C8FA3-E976-EE92-1845-0F7B09B7A835}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\problem_tests">
+      <UniqueIdentifier>{E4D031AA-A404-B26A-C522-8D08A09D628E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\profiler_files_tests">
       <UniqueIdentifier>{0D6B9D81-249C-FFD5-FA46-A1D7941C7231}</UniqueIdentifier>
     </Filter>
@@ -3737,6 +3743,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\throws\throws.cpp">
       <Filter>src\code\compile\front\throws</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\trail\trail.cpp">
+      <Filter>src\code\compile\front\trail</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\traits\traits.cpp">
       <Filter>src\code\compile\front\traits</Filter>
@@ -5544,6 +5553,9 @@
     <ClCompile Include="src\tests\printing_tests\printing_tests.cpp">
       <Filter>src\tests\printing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\problem_tests\problem_tests.cpp">
+      <Filter>src\tests\problem_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\profiler_files_tests\profiler_files_tests.cpp">
       <Filter>src\tests\profiler_files_tests</Filter>
     </ClCompile>
@@ -6631,6 +6643,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\throws\throws.h">
       <Filter>src\code\compile\front\throws</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\trail\trail.h">
+      <Filter>src\code\compile\front\trail</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\traits\traits.h">
       <Filter>src\code\compile\front\traits</Filter>
@@ -8554,6 +8569,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\printing_tests\printing_tests.h">
       <Filter>src\tests\printing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\problem_tests\problem_tests.h">
+      <Filter>src\tests\problem_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\profiler_files_tests\profiler_files_tests.h">
       <Filter>src\tests\profiler_files_tests</Filter>
