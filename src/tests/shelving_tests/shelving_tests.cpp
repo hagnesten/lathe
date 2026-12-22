@@ -2,7 +2,6 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/views/states/states.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/writer/writer.h"
 
@@ -50,12 +49,10 @@ void tests::comparing_finds_added_removed_and_changed ( check& report ) {
 
 void tests::shelving_saves_compares_and_restores ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::project game;
 	stock::text root;
 
@@ -63,18 +60,15 @@ void tests::shelving_saves_compares_and_restores ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 	uint64_t two = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "4" );
 	workshop::journal_set ( bench.doc, two, "label.name", "\"the lid\"" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	workshop::action_result saved = workshop::actions_command ( registry, *made.at, "state_save name=\"first try\"" );
 
@@ -125,12 +119,9 @@ void tests::shelving_saves_compares_and_restores ( check& report ) {
 
 void tests::shelving_view_lists_compares_and_restores ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	workshop::project game;
 	stock::text root;
 
@@ -138,16 +129,13 @@ void tests::shelving_view_lists_compares_and_restores ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "4" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, "view_show view=states" );
 	workshop::shell_act ( made, "state_save name=before" );
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( one ).add ( " field=health.amount values=9" ).get ( ) ).get ( ) );

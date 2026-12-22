@@ -11,7 +11,6 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "play/bodies/bodies.h"
 #include "stock/math/scalar/scalar.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "world/resources/resources.h"
 #include "world/lines/lines.h"
 #include "world/store/store.h"
@@ -343,23 +342,16 @@ void tests::tiling_brush_tools_switch_by_action ( check& report ) {
 
 void tests::tiling_brush_strokes_paint_the_scene_view ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	play::tiling_map map;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t id = tiling_doc_map ( bench );
 	world::entity one = world::scenes_find ( bench.game, id );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 

@@ -1,4 +1,5 @@
 #include "tests/feeding_tests/feeding_tests.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/window_tests/window_tests.h"
 #include "tests/window_input_tests/window_input_tests.h"
@@ -6,7 +7,6 @@
 #include "program/feeding/feeding.h"
 #include "program/editing/editing.h"
 #include "workshop/views/content/content.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -81,19 +81,12 @@ void tests::feeding_keeps_a_click_inside_one_batch ( check& report ) {
 
 void tests::feeding_menus_and_files_carry_icons ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	stock::list < workshop::menu_entry > entries;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	workshop::shell_menu_entries ( made, stock::text ( "Entity" ), entries );
 
 	bool created = false;

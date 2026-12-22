@@ -5,7 +5,6 @@
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/inspector/inspector.h"
 #include "play/drawing/drawing.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -31,17 +30,12 @@ bool tests::choosing_near ( double a, double b ) {
 
 void tests::choosing_actions_select_destroy_and_group ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t left = workshop::journal_create ( bench.doc );
 	uint64_t right = workshop::journal_create ( bench.doc );
@@ -49,7 +43,7 @@ void tests::choosing_actions_select_destroy_and_group ( check& report ) {
 
 	workshop::journal_set ( bench.doc, left, "position.value", "1 0 0" );
 	workshop::journal_set ( bench.doc, right, "position.value", "3 2 0" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	stock::text both ( stock::writer ( ).add ( "selection_set ids=\"@" ).natural ( left ).add ( " @" ).natural ( right ).add ( "\"" ).get ( ) );
 
@@ -98,17 +92,10 @@ void tests::choosing_actions_select_destroy_and_group ( check& report ) {
 
 void tests::choosing_hierarchy_takes_control_and_shift ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	const char* names [ 3 ] = { "Apple", "Bread", "Cheese" };
 	uint64_t ids [ 3 ] = { };
@@ -120,7 +107,7 @@ void tests::choosing_hierarchy_takes_control_and_shift ( check& report ) {
 
 	}
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -175,17 +162,10 @@ void tests::choosing_hierarchy_takes_control_and_shift ( check& report ) {
 
 void tests::choosing_scene_view_boxes_adds_and_moves_many ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t west = workshop::journal_create ( bench.doc );
 	uint64_t east = workshop::journal_create ( bench.doc );
@@ -194,7 +174,7 @@ void tests::choosing_scene_view_boxes_adds_and_moves_many ( check& report ) {
 	workshop::journal_set ( bench.doc, west, "position.value", "-3 0 0" );
 	workshop::journal_set ( bench.doc, east, "position.value", "3 0 0" );
 	workshop::journal_set ( bench.doc, north, "position.value", "0 3 0" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -255,17 +235,11 @@ void tests::choosing_scene_view_boxes_adds_and_moves_many ( check& report ) {
 
 void tests::choosing_inspector_edits_every_selected ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t first = workshop::journal_create ( bench.doc );
 	uint64_t second = workshop::journal_create ( bench.doc );
@@ -276,7 +250,7 @@ void tests::choosing_inspector_edits_every_selected ( check& report ) {
 	workshop::journal_set ( bench.doc, bare, "position.value", "9 9 0" );
 	workshop::journal_set ( bench.doc, first, "shape_2d.color", "1 0 0 1" );
 	workshop::journal_set ( bench.doc, second, "shape_2d.color", "1 0 0 1" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "selection_set ids=\"@" ).natural ( first ).add ( " @" ).natural ( second ).add ( "\"" ).get ( ) ).get ( ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -335,17 +309,10 @@ void tests::choosing_inspector_edits_every_selected ( check& report ) {
 
 void tests::choosing_table_lists_rows_and_edits_cells ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	const char* colors [ 3 ] = { "1 0 0 1", "0 1 0 1", "0 0 1 1" };
 	const char* names [ 3 ] = { "\"Red\"", "\"Green\"", "\"Blue\"" };
@@ -359,7 +326,7 @@ void tests::choosing_table_lists_rows_and_edits_cells ( check& report ) {
 
 	}
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.table_type = stock::text ( "shape_2d" );
 	workshop::shell_act ( made, "view_show view=table" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

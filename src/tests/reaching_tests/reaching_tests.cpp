@@ -6,7 +6,6 @@
 #include "animation/reaching/reaching.h"
 #include "play/animating/animating.h"
 #include "workshop/naming/naming.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/lines/lines.h"
@@ -191,17 +190,12 @@ void tests::reaching_solves_in_order_on_the_tick ( check& report ) {
 
 void tests::reaching_action_makes_a_target_and_the_editor_follows_it ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t holder = workshop::journal_create ( bench.doc );
 	workshop::action_result upper = workshop::actions_command ( registry, at, stock::writer ( ).add ( "bone_create name=Upper length=1 parent=@" ).natural ( holder ).get ( ) );
@@ -220,7 +214,7 @@ void tests::reaching_action_makes_a_target_and_the_editor_follows_it ( check& re
 	report.expect ( stock::abs ( placed.position.x - 2.0 ) < 1.0e-6 && stock::abs ( placed.position.y ) < 1.0e-6, "at the bone's tip, so nothing moves yet" );
 	report.expect ( !workshop::actions_command ( registry, at, stock::writer ( ).add ( "ik_create id=@" ).natural ( holder ).get ( ) ).fine, "an entity that is not a bone is refused" );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, stock::writer ( ).add ( "field_set id=" ).add ( made_ik.value ).add ( " field=position.value values=\"1 1 0\"" ).get ( ) );
 	shell_frame_at ( made, nullptr, false );
 

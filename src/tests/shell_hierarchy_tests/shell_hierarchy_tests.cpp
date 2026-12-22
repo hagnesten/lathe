@@ -1,7 +1,6 @@
 #include "tests/shell_hierarchy_tests/shell_hierarchy_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/views/hierarchy/hierarchy.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 #include "play/drawing/drawing.h"
@@ -62,17 +61,12 @@ void tests::shell_moving_under_a_parent_keeps_the_place ( check& report ) {
 
 void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t holder = workshop::journal_create ( bench.doc );
 	uint64_t first = workshop::journal_create ( bench.doc );
@@ -82,7 +76,7 @@ void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
 	workshop::journal_move ( bench.doc, first, holder, 0 );
 	workshop::journal_move ( bench.doc, second, holder, 1 );
 	workshop::journal_move ( bench.doc, third, holder, 2 );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -141,17 +135,12 @@ void tests::shell_hierarchy_reorders_children_at_row_edges ( check& report ) {
 
 void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t coin = workshop::journal_create ( bench.doc );
 	uint64_t wall = workshop::journal_create ( bench.doc );
@@ -160,7 +149,7 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	report.expect ( workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( coin ).add ( " name=\"Coin 1\"" ).get ( ) ).get ( ) ).fine && workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( wall ).add ( " name=Wall" ).get ( ) ).get ( ) ).fine, "entity_rename names an entity" );
 	report.expect ( journal_text ( bench ).find ( "name.value \"Coin 1\"" ) >= 0 && !workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( wall ).add ( " name=\"\"" ).get ( ) ).get ( ) ).fine, "as its name component, and an empty name is refused" );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_rows_shown ( made ) == 3 && shell_hinted ( made, "Search" ), "the hierarchy lists the entities below a search field" );
@@ -177,7 +166,10 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	gui::node row = *shell_node ( made, gui::node_kind::SELECTABLE, "Wall" );
+	gui::node row;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SELECTABLE, "Wall" ), "Wall", row ) )
+		return;
 	gui::pointer_state twice;
 
 	twice.x = row.x + 10.0f;
@@ -207,8 +199,14 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	shell_frame_point ( made, twice.x, twice.y, false );
 	report.expect ( made.hierarchy.renaming == 0 && journal_text ( bench ).find ( "name.value \"Tower\"" ) >= 0 && bench.doc.steps.count ( ) == steps + 1 && made.log.back ( ).starts ( "entity_rename id=@" ) && shell_node ( made, gui::node_kind::SELECTABLE, "Tower" ), "Enter renames it through entity_rename, one step" );
 
-	gui::node from = *shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" );
-	gui::node onto = *shell_node ( made, gui::node_kind::SELECTABLE, "Tower" );
+	gui::node from;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" ), "Coin 1", from ) )
+		return;
+	gui::node onto;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SELECTABLE, "Tower" ), "Tower", onto ) )
+		return;
 
 	shell_frame_point ( made, from.x + 10.0f, from.y + 6.0f, false );
 	shell_frame_point ( made, from.x + 10.0f, from.y + 6.0f, true );
@@ -229,7 +227,10 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	gui::node child = *shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" );
+	gui::node child;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SELECTABLE, "Coin 1" ), "Coin 1", child ) )
+		return;
 	workshop::dock_box panel = made.rows_box;
 	float empty_y = panel.y + panel.height - 20.0f;
 
@@ -241,7 +242,10 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	gui::node tower = *shell_node ( made, gui::node_kind::SELECTABLE, "Tower" );
+	gui::node tower;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SELECTABLE, "Tower" ), "Tower", tower ) )
+		return;
 	gui::pointer_state right;
 
 	right.x = tower.x + 10.0f;
@@ -252,7 +256,10 @@ void tests::shell_hierarchy_searches_renames_and_drags ( check& report ) {
 	workshop::shell_frame ( made, 1280.0f, 720.0f, right );
 	right.right = false;
 	workshop::shell_frame ( made, 1280.0f, 720.0f, right );
-	report.expect ( made.context.open && made.context.id == wall && made.selected == wall && shell_menu_item ( made, "Create child" ) && !shell_menu_item ( made, "Move to top" )->selected, "a right click on a row opens its menu, with Move to top dim for a top entity" );
+
+	const gui::node* top = shell_menu_item ( made, "Move to top" );
+
+	report.expect ( made.context.open && made.context.id == wall && made.selected == wall && shell_menu_item ( made, "Create child" ) && top && !top->selected, "a right click on a row opens its menu, with Move to top dim for a top entity" );
 
 	shell_click ( made, gui::node_kind::MENU_ITEM, "Create child" );
 

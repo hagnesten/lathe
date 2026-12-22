@@ -13,7 +13,6 @@
 #include "image/png/png.h"
 #include "models/gltf/gltf.h"
 #include "world/scenes/scenes.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/codecs/hashing/hashing.h"
@@ -558,23 +557,17 @@ void tests::turned_view_turns_and_shows_the_sheet ( check& report ) {
 	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
 		return;
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	stock::list < uint8_t > file;
-	fonts::face font;
 	stock::text art = stock::path_join ( workshop::browsing_root ( opened ), "art" );
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &opened;
-	fonts::pixel_font_open ( bytes, font );
 	turned_cube ( TURNED_TEST_MATERIAL, file );
 	turned_write ( art, "cube.glb", file );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, "view_show view=turned" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Turned Sprites" ) != nullptr && shell_node ( made, gui::node_kind::TEXT, "Model" ) != nullptr, "the Turned Sprites tab shows its fields" );

@@ -335,18 +335,11 @@ void tests::profiler_recording_stays_within_budget ( check& report ) {
 	double tick_on = static_cast < double > ( on [ on.count ( ) / 2 ] ) / 1.0e6;
 	double tick_share = ( tick_on - tick_off ) / stock::max ( tick_off, 1.0e-9 );
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 
 	for ( int32_t i = 0; i < 40; i++ )
 		workshop::journal_create ( bench.doc );

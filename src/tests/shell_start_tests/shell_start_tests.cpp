@@ -44,7 +44,10 @@ void tests::shell_start_page_opens_and_makes_projects ( check& report ) {
 
 	made.hub_choice = stock::text ( );
 
-	gui::node name = *shell_hinted ( made, "Name" );
+	gui::node name;
+
+	if ( !shell_take ( report, shell_hinted ( made, "Name" ), "Name", name ) )
+		return;
 
 	shell_frame_at ( made, &name, false );
 	shell_frame_at ( made, &name, true );
@@ -89,7 +92,10 @@ void tests::shell_start_page_makes_a_project_on_enter ( check& report ) {
 	made.hub_folder = root;
 	shell_frame_at ( made, nullptr, false );
 
-	gui::node name = *shell_hinted ( made, "Name" );
+	gui::node name;
+
+	if ( !shell_take ( report, shell_hinted ( made, "Name" ), "Name", name ) )
+		return;
 
 	shell_frame_at ( made, &name, false );
 	shell_frame_at ( made, &name, true );
@@ -185,7 +191,10 @@ void tests::shell_start_page_groups_searches_and_pins ( check& report ) {
 	made.status_wrong = false;
 	shell_frame_at ( made, nullptr, false );
 
-	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "Kite" );
+	gui::node row;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Kite" ), "Kite", row ) )
+		return;
 
 	shell_frame_at ( made, &row, false );
 	shell_frame_at ( made, &row, false );
@@ -201,7 +210,9 @@ void tests::shell_start_page_groups_searches_and_pins ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Pinned" ) && shell_node ( made, gui::node_kind::BUTTON, "Unpin" ), "it moves under Pinned, with its pin showing" );
 
-	row = *shell_node ( made, gui::node_kind::TEXT, "Glean" );
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Glean" ), "Glean", row ) )
+		return;
+
 	shell_frame_at ( made, &row, false );
 	shell_frame_at ( made, &row, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Remove from list" );

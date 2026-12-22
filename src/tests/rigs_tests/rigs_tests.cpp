@@ -6,7 +6,6 @@
 #include "animation/weights/weights.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/naming/naming.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "os/files/files/files.h"
@@ -316,17 +315,12 @@ void tests::rigs_create_rigs_layered_art ( check& report ) {
 
 void tests::rigs_weights_paint_by_action_and_brush ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	workshop::action_result first = workshop::actions_command ( registry, at, "bone_create name=Upper length=1" );
 	workshop::action_result second = workshop::actions_command ( registry, at, stock::writer ( ).add ( "bone_create name=Lower x=1 length=1 parent=" ).add ( first.value ).get ( ) );
@@ -356,7 +350,7 @@ void tests::rigs_weights_paint_by_action_and_brush ( check& report ) {
 	workshop::actions_command ( registry, at, "edit_undo" );
 	report.expect ( journal_text ( bench ) == unpainted, "undo takes the dab back" );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 

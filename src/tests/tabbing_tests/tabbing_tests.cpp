@@ -1,6 +1,6 @@
 #include "tests/tabbing_tests/tabbing_tests.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "tests/journal_tests/journal_tests.h"
-#include "fonts/builtin/pixel/pixel.h"
 
 void tests::tabbing_frames ( workshop::shell& made, float width, float height, int32_t count ) {
 
@@ -33,19 +33,12 @@ int32_t tests::tabbing_icons ( const workshop::shell& made, bool& shown_kept ) {
 
 void tests::tabbing_tabs_shrink_to_icons_when_they_do_not_fit ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	bool kept = false;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	tabbing_frames ( made, 1920.0f, 1080.0f, 3 );
 	report.expect ( tabbing_icons ( made, kept ) == 0, "with room, every tab shows its name" );
 

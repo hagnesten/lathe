@@ -955,6 +955,7 @@ SOURCES = \
 	src/tests/shell_scene_tests/shell_scene_tests.cpp \
 	src/tests/shell_start_tests/shell_start_tests.cpp \
 	src/tests/shell_tests/shell_tests.cpp \
+	src/tests/shell_tools/shell_tools.cpp \
 	src/tests/shelving_tests/shelving_tests.cpp \
 	src/tests/ship_tests/ship_tests.cpp \
 	src/tests/shots_tests/shots_tests.cpp \
@@ -2137,6 +2138,7 @@ HEADERS = \
 	src/tests/shell_scene_tests/shell_scene_tests.h \
 	src/tests/shell_start_tests/shell_start_tests.h \
 	src/tests/shell_tests/shell_tests.h \
+	src/tests/shell_tools/shell_tools.h \
 	src/tests/shelving_tests/shelving_tests.h \
 	src/tests/ship_tests/ship_tests.h \
 	src/tests/shots_tests/shots_tests.h \

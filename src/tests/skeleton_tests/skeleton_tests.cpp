@@ -10,7 +10,6 @@
 #include "workshop/views/scene/scene.h"
 #include "graphics/offscreen/offscreen.h"
 #include "image/png/png.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/resources/resources.h"
 #include "world/lines/lines.h"
@@ -638,22 +637,17 @@ void tests::skeleton_skinning_is_the_same_everywhere ( check& report ) {
 
 void tests::skeleton_scene_view_picks_and_turns_bones ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	workshop::action_result bone = workshop::actions_command ( registry, at, "bone_create name=Arm length=2" );
 	uint64_t id = workshop::actions_id ( bone.value.get ( ) );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 

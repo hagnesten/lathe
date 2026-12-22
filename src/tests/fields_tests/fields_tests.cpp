@@ -89,7 +89,12 @@ void tests::fields_console_runs_only_on_enter ( check& report ) {
 	int32_t steps = bench.scene.doc.steps.count ( );
 
 	report.expect ( fields_type ( bench, hint, "entity_create", gui::field_end::LEFT ) && bench.scene.doc.steps.count ( ) == steps, "clicking away from a typed command does not run it" );
-	report.expect ( shell_hinted ( bench.made, hint ) && shell_hinted ( bench.made, hint )->words == "entity_create", "and keeps it in the line" );
+
+	const gui::node* line = shell_hinted ( bench.made, hint );
+
+	if ( !report.expect ( line && line->words == "entity_create", "and keeps it in the line" ) )
+		return;
+
 	report.expect ( fields_type ( bench, hint, "entity_create", gui::field_end::CANCELED ) && bench.scene.doc.steps.count ( ) == steps && shell_hinted ( bench.made, hint )->words.empty ( ), "Escape empties the line without running it" );
 	report.expect ( fields_type ( bench, hint, "entity_create", gui::field_end::ENTERED ) && bench.scene.doc.steps.count ( ) == steps + 1 && shell_hinted ( bench.made, hint )->words.empty ( ), "Enter runs it once and empties the line" );
 

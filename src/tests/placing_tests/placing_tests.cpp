@@ -5,7 +5,6 @@
 #include "workshop/shell/shell.h"
 #include "workshop/views/scene/scene.h"
 #include "image/png/png.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
@@ -94,19 +93,13 @@ void tests::placing_drags_from_content_into_the_scene ( check& report ) {
 
 	placing_files ( game );
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &opened;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.content.folder = stock::path_normalize ( stock::path_join ( game, "art" ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

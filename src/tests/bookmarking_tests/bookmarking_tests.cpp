@@ -1,7 +1,7 @@
 #include "tests/bookmarking_tests/bookmarking_tests.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 
 void tests::bookmarking_reads_digits_as_bookmarks ( check& report ) {
@@ -17,13 +17,11 @@ void tests::bookmarking_reads_digits_as_bookmarks ( check& report ) {
 
 void tests::bookmarking_keeps_views_and_goes_back ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::shell later;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
 	workshop::project game;
 	stock::text root;
 
@@ -31,12 +29,9 @@ void tests::bookmarking_keeps_views_and_goes_back ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	made.camera.x = 3.0;
 	made.camera.y = 4.0;
@@ -56,7 +51,7 @@ void tests::bookmarking_keeps_views_and_goes_back ( check& report ) {
 	report.expect ( workshop::shell_shortcut ( made, "2" ) && made.camera.x == 3.0 && made.camera.y == 4.0 && made.camera.scale == 64.0 && made.orbit.pivot [ 0 ] == 1.0 && made.orbit.pivot [ 2 ] == 3.0 && made.orbit.yaw == 0.25f && made.orbit.distance == 9.0f, "and 2 goes back there" );
 	report.expect ( !workshop::actions_command ( registry, at, "view_bookmark_go slot=5" ).fine, "an empty bookmark is refused with a reason" );
 
-	workshop::shell_start ( later, &bench.doc, registry, at, &font, true );
+	workshop::shell_start ( later, &bench.doc, bench.registry, bench.at, &bench.font, true );
 	later.camera.x = 0.0;
 	report.expect ( workshop::actions_command ( registry, at, "view_bookmark_go slot=2" ).fine && later.camera.x == 3.0 && later.orbit.distance == 9.0f, "bookmarks are kept with the project and read back when the editor opens the scene again" );
 

@@ -5,7 +5,6 @@
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/output/output.h"
 #include "workshop/browsing/browsing.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "os/time/clock/clock.h"
@@ -157,12 +156,8 @@ void tests::versioning_runs_git_in_a_repository ( check& report ) {
 
 void tests::errors_view_filters_and_opens ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	stock::text root;
 
 	if ( os::folder_temp_make ( "lathe-errors", root ) != os::file_error::NONE ) {
@@ -176,11 +171,8 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	stock::text rules = stock::path_join ( root, "rules.cpp" );
 
 	build_write ( root, "rules.cpp", "int one ( ) {\n\treturn 1\n}\n" );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	made.errors.problems.add ( code::problem_level::ERROR, rules.get ( ), 2, 9, "expected ';' after return statement" );
 	made.errors.problems.add ( code::problem_level::WARNING, rules.get ( ), 1, 5, "unused function one" );
 	made.errors.problems.add ( code::problem_level::NOTE, rules.get ( ), 1, 1, "declared here" );
@@ -206,7 +198,10 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 	made.errors.search = stock::text ( );
 	shell_frame_at ( made, nullptr, false );
 
-	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "expected ';'" );
+	gui::node row;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "expected ';'" ), "expected ';'", row ) )
+		return;
 
 	shell_frame_at ( made, &row, false );
 	shell_frame_at ( made, &row, true );
@@ -236,21 +231,14 @@ void tests::errors_view_filters_and_opens ( check& report ) {
 
 void tests::output_view_writes_builds_and_opens_lines ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	code::problems found;
 	stock::text file;
 	int32_t number = 0;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	found.add ( code::problem_level::ERROR, "C:/game/module/rules.cpp", 12, 4, "expected ';'" );
 	found.add ( code::problem_level::WARNING, "C:/game/module/parts.h", 3, 1, "unused" );
 	workshop::views_output_build ( made, stock::text ( "Kite" ), false, found, 1250000000ll );
@@ -284,12 +272,10 @@ void tests::output_view_writes_builds_and_opens_lines ( check& report ) {
 
 void tests::references_action_and_view_find_uses ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	stock::text root;
 	stock::text why;
 
@@ -314,12 +300,9 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 	game.folder = stock::path_join ( root, "project" );
 	game.name = stock::text ( "Game" );
 	game.module = stock::text ( "../module" );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	workshop::action_result bare = workshop::actions_command ( registry, at, "code_references name=speed" );
 
@@ -342,7 +325,10 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 
 	made.code.docs.clear ( );
 
-	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" );
+	gui::node row;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "float speed = 5.0f;" ), "float speed = 5.0f;", row ) )
+		return;
 	gui::pointer_state pointer;
 
 	shell_frame_at ( made, &row, false );
@@ -376,13 +362,11 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 
 void tests::changes_view_stages_and_commits ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::changes_state plain;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
 	stock::text root;
 
 	if ( !workshop::versioning_find_git ( plain.git ) ) {
@@ -412,12 +396,9 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 	game.folder = stock::path_join ( root, "project" );
 	game.name = stock::text ( "Game" );
 	game.module = stock::text ( "../module" );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_show ( made, workshop::dock_view::CHANGES );
 	shell_frame_at ( made, nullptr, false );
 	panes_settle ( made );
@@ -435,7 +416,10 @@ void tests::changes_view_stages_and_commits ( check& report ) {
 	panes_settle ( made );
 	report.expect ( made.changes.repository && made.changes.files.count ( ) == 2 && shell_node ( made, gui::node_kind::TEXT, "Changes (2)" ) && shell_node ( made, gui::node_kind::TEXT, "rules.cpp" ), "then it lists the new files as changes" );
 
-	gui::node row = *shell_node ( made, gui::node_kind::TEXT, "readme.txt" );
+	gui::node row;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "readme.txt" ), "readme.txt", row ) )
+		return;
 
 	shell_click ( made, gui::node_kind::TEXT, "readme.txt" );
 	panes_settle ( made );

@@ -5,7 +5,6 @@
 #include "workshop/finding/finding.h"
 #include "workshop/targeting/targeting.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -103,18 +102,13 @@ void tests::targeting_picks_links_and_files_in_the_inspector ( check& report ) {
 	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
 		return;
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &opened;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t rocket = workshop::journal_create ( bench.doc );
 	uint64_t ground = workshop::journal_create ( bench.doc );
@@ -122,7 +116,7 @@ void tests::targeting_picks_links_and_files_in_the_inspector ( check& report ) {
 	workshop::actions_command ( registry, at, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( ground ).add ( " name=Ground" ).get ( ) ).get ( ) );
 	workshop::journal_add ( bench.doc, rocket, "nav_agent_3d" );
 	workshop::journal_add ( bench.doc, rocket, "sprite_2d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = rocket;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

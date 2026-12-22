@@ -4,7 +4,6 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -12,18 +11,13 @@
 
 void tests::configuring_sets_editor_settings ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 
 	report.expect ( workshop::actions_command ( registry, at, "zoom_set percent=150" ).fine && made.zoom == 1.5f, "zoom_set sizes the interface" );
 	report.expect ( !workshop::actions_command ( registry, at, "zoom_set percent=300" ).fine && !workshop::actions_command ( registry, at, "zoom_set percent=10" ).fine && made.zoom == 1.5f, "only from 50 to 200 percent" );
@@ -96,13 +90,10 @@ void tests::configuring_changes_project_settings ( check& report ) {
 
 void tests::configuring_view_shows_both_pages ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	workshop::project game;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
 	stock::text root;
 	stock::text why;
 
@@ -116,19 +107,19 @@ void tests::configuring_view_shows_both_pages ( check& report ) {
 
 	build_write ( root, "game.project", "lathe project 1\nname \"Kite\"\nscene \"kite.scene\"\nmodule \"../module\"\nwindow 1280 720\n" );
 	workshop::project_open ( stock::path_join ( root, "game.project" ), game, why );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, "settings_show" );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Theme" ) && shell_node ( made, gui::node_kind::TEXT, "Interface size" ) && shell_node ( made, gui::node_kind::TEXT, "Check code while typing" ), "the Editor page lists the editor's settings" );
 	report.expect ( !made.stats_shown && !made.check_off, "and showing it changes nothing" );
 
-	gui::node check = *shell_node ( made, gui::node_kind::CHECK, nullptr );
+	gui::node check;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::CHECK, nullptr ), "a check box", check ) )
+		return;
 
 	shell_frame_at ( made, &check, false );
 	shell_frame_at ( made, &check, true );

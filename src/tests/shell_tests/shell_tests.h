@@ -1,14 +1,12 @@
 #pragma once
 
 #include "tests/suite/suite.h"
-#include "tests/journal_tests/journal_tests.h"
+#include "tests/shell_tools/shell_tools.h"
 #include "tests/docking_tests/docking_tests.h"
 #include "workshop/shell/shell.h"
 #include "world/links/transforms/transforms.h"
 
 namespace tests {
-
-	const gui::node* shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words );
 
 	void shell_frame_at ( workshop::shell& made, const gui::node* target, bool down );
 

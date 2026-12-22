@@ -6,7 +6,6 @@
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
 #include "world/types/types.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/writer/writer.h"
 
@@ -50,12 +49,10 @@ void tests::layering_hides_and_locks_by_tag ( check& report ) {
 
 void tests::layering_actions_toggle_select_and_are_kept ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::project game;
 	stock::text root;
 
@@ -63,11 +60,8 @@ void tests::layering_actions_toggle_select_and_are_kept ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 	uint64_t two = workshop::journal_create ( bench.doc );
@@ -75,7 +69,7 @@ void tests::layering_actions_toggle_select_and_are_kept ( check& report ) {
 	workshop::journal_create ( bench.doc );
 	workshop::journal_add ( bench.doc, one, "player" );
 	workshop::journal_add ( bench.doc, two, "player" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	workshop::shell_act ( made, "layer_hide layer=player" );
 	report.expect ( made.hiding.hidden_layers.count ( ) == 1, "layer_hide hides a tag's entities" );
@@ -105,22 +99,15 @@ void tests::layering_actions_toggle_select_and_are_kept ( check& report ) {
 
 void tests::layering_view_lists_tags_with_eye_and_lock ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_add ( bench.doc, one, "player" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, "view_show view=layers" );
 	report.expect ( docking_group_of ( made.layout, workshop::dock_view::LAYERS ) != DOCK_NONE && docking_group_of ( made.layout, workshop::dock_view::LAYERS ) == docking_group_of ( made.layout, workshop::dock_view::HIERARCHY ), "the Layers view opens beside the hierarchy" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

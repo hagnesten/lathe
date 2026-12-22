@@ -7,7 +7,6 @@
 #include "workshop/views/gradient/gradient.h"
 #include "workshop/views/picker/picker.h"
 #include "play/drawing/drawing.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
 
 bool tests::gradient_near ( float a, float b ) {
@@ -147,22 +146,15 @@ void tests::gradient_press ( workshop::shell& made, float across, float to ) {
 
 void tests::gradient_is_edited_in_the_inspector ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_add ( bench.doc, one, "particles_3d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -224,24 +216,18 @@ void tests::gradient_is_edited_in_the_inspector ( check& report ) {
 
 void tests::gradient_shows_while_playing ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	stock::list < code::module_entry > none;
-	fonts::face font;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.modules = &none;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_add ( bench.doc, one, "particles_3d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	workshop::shell_act ( made, "play_start" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

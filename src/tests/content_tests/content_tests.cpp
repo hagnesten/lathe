@@ -6,7 +6,6 @@
 #include "workshop/finding/finding.h"
 #include "workshop/project/project.h"
 #include "workshop/views/content/content.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -144,20 +143,14 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
 		return;
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &opened;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -232,19 +225,14 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
 		return;
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	stock::text game = stock::path_normalize ( stock::path_join ( root, "Bench" ) );
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &opened;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t rocket = workshop::journal_create ( bench.doc );
 
@@ -274,7 +262,7 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 
 	report.expect ( setting, "and settings, which open the Settings view at their page" );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( workshop::shell_shortcut ( made, "Ctrl+K" ) && made.finder.open, "Ctrl+K opens the finder, through finder_open" );
 

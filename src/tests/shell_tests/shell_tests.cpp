@@ -3,7 +3,6 @@
 #include "tests/build_tests/build_tests.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
@@ -12,16 +11,6 @@
 #include "gui/widgets/tree/tree.h"
 #include "workshop/naming/naming.h"
 #include "os/files/files/files.h"
-
-const gui::node* tests::shell_node ( const workshop::shell& made, gui::node_kind kind, const char* words ) {
-
-	for ( const gui::node& one : made.ui.nodes )
-		if ( one.kind == kind && ( !words || one.words.find ( words ) >= 0 ) )
-			return &one;
-
-	return nullptr;
-
-}
 
 void tests::shell_frame_at ( workshop::shell& made, const gui::node* target, bool down ) {
 
@@ -42,18 +31,11 @@ void tests::shell_frame_at ( workshop::shell& made, const gui::node* target, boo
 
 void tests::shell_text_shows_the_text_cursor ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 
 	const gui::node* field = nullptr;
@@ -77,24 +59,17 @@ void tests::shell_text_shows_the_text_cursor ( check& report ) {
 
 void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t root = workshop::journal_create ( bench.doc );
 	uint64_t child = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, root, "health.amount", "3.5" );
 	workshop::journal_move ( bench.doc, child, root, 0 );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 
 	int32_t rows = 0;
@@ -168,7 +143,9 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 	shell_frame_point ( made, fold_x, fold_y, true );
 	shell_frame_point ( made, fold_x, fold_y, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( !shell_node ( made, gui::node_kind::SELECTABLE, child_name.get ( ) ) && shell_node ( made, gui::node_kind::SELECTABLE, root_name.get ( ) )->fold == TREE_CLOSED && made.selected == 0, "clicking the fold arrow hides the children without selecting" );
+	const gui::node* folded = shell_node ( made, gui::node_kind::SELECTABLE, root_name.get ( ) );
+
+	report.expect ( !shell_node ( made, gui::node_kind::SELECTABLE, child_name.get ( ) ) && folded && folded->fold == TREE_CLOSED && made.selected == 0, "clicking the fold arrow hides the children without selecting" );
 
 	shell_frame_point ( made, fold_x, fold_y, false );
 	shell_frame_point ( made, fold_x, fold_y, true );
@@ -182,22 +159,19 @@ void tests::shell_lists_and_inspects_the_scene ( check& report ) {
 
 void tests::shell_buttons_run_actions ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.actor = stock::text ( "editor" );
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, false );
+	workshop::shell_start ( made, &bench.doc, bench.registry, bench.at, &bench.font, false );
 	shell_frame_at ( made, nullptr, false );
 
-	gui::node create = *shell_node ( made, gui::node_kind::BUTTON, "Create" );
+	gui::node create;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Create" ), "Create", create ) )
+		return;
 
 	shell_frame_at ( made, &create, false );
 	shell_frame_at ( made, &create, true );
@@ -208,7 +182,10 @@ void tests::shell_buttons_run_actions ( check& report ) {
 	shell_frame_at ( made, &create, false );
 	report.expect ( bench.doc.steps.count ( ) == 2 && workshop::journal_entity ( bench.doc, made.selected ).valid ( ), "a second Create makes a child of the selected entity" );
 
-	gui::node undo = *shell_node ( made, gui::node_kind::BUTTON, "Undo" );
+	gui::node undo;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Undo" ), "Undo", undo ) )
+		return;
 
 	shell_frame_at ( made, &undo, true );
 	shell_frame_at ( made, &undo, false );
@@ -241,20 +218,15 @@ double tests::shell_x ( const world::world& in, uint64_t id ) {
 
 void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	world::schedule authoring_plan;
 	code::module_host authoring;
 	stock::text why;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 	code::module_host_start ( authoring, bench.game, authoring_plan );
 	report.expect ( code::module_register ( authoring, module_entry, why ), "the module's types register in the authored world" );
 
@@ -266,12 +238,15 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	int32_t steps = bench.doc.steps.count ( );
 	stock::text before = journal_text ( bench );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.modules.push ( module_entry );
 	made.selected = one;
 	shell_frame_at ( made, nullptr, false );
 
-	gui::node play = *shell_node ( made, gui::node_kind::BUTTON, "Play" );
+	gui::node play;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Play" ), "Play", play ) )
+		return;
 
 	shell_frame_at ( made, &play, true );
 	shell_frame_at ( made, &play, false );
@@ -291,13 +266,19 @@ void tests::shell_plays_a_copy_of_the_scene ( check& report ) {
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Playing, tick 3" ) && !shell_hinted ( made, "Add component" ) && !shell_node ( made, gui::node_kind::CHECK, nullptr ), "the views show the play world, read only" );
 	report.expect ( !workshop::actions_command ( registry, at, "entity_create" ).fine, "editing is refused while the game plays" );
 
-	gui::node pause = *shell_node ( made, gui::node_kind::BUTTON, "Pause" );
+	gui::node pause;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Pause" ), "Pause", pause ) )
+		return;
 
 	shell_frame_at ( made, &pause, true );
 	shell_frame_at ( made, &pause, false );
 	report.expect ( made.play.paused && shell_node ( made, gui::node_kind::BUTTON, "Step" ), "pausing offers a single step" );
 
-	gui::node stop = *shell_node ( made, gui::node_kind::BUTTON, "Stop" );
+	gui::node stop;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Stop" ), "Stop", stop ) )
+		return;
 
 	shell_frame_at ( made, &stop, true );
 	shell_frame_at ( made, &stop, false );
@@ -348,21 +329,14 @@ float tests::shell_move_x ( const workshop::shell& made ) {
 
 void tests::shell_plays_with_the_keyboard ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	stock::text why;
 	const char* controls = "lathe actions 1\naction move stick move\nbind move keys \"A\" \"D\" \"W\" \"S\"\n";
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 	workshop::journal_create ( bench.doc );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	if ( !report.expect ( play::play_controls ( made.play, controls, stock::text ( controls ).size ( ), why ), why.get ( ) ) )
 		return;
@@ -406,20 +380,13 @@ void tests::shell_frame_point ( workshop::shell& made, float x, float y, bool do
 
 void tests::shell_rewinds_on_the_timeline ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	world::schedule authoring_plan;
 	code::module_host authoring;
 	stock::text why;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 	code::module_host_start ( authoring, bench.game, authoring_plan );
 	code::module_register ( authoring, module_entry, why );
 
@@ -427,7 +394,7 @@ void tests::shell_rewinds_on_the_timeline ( check& report ) {
 
 	workshop::journal_add ( bench.doc, one, "position" );
 	workshop::journal_add ( bench.doc, one, "module_mover" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.modules.push ( module_entry );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::SLIDER, nullptr ) == nullptr, "there is no timeline before playing" );
@@ -453,7 +420,9 @@ void tests::shell_rewinds_on_the_timeline ( check& report ) {
 	shell_frame_point ( made, line.x + 1.0f, middle, true );
 	report.expect ( made.play.ticks == 0 && made.play.paused && shell_x ( *made.play.in, one ) == 0.0, "pressing its start takes the game back to tick 0 and pauses" );
 
-	line = *shell_node ( made, gui::node_kind::SLIDER, nullptr );
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SLIDER, nullptr ), "a slider", line ) )
+		return;
+
 	shell_frame_point ( made, line.x + line.width * 0.5f, middle, true );
 	report.expect ( made.play.ticks == 30 && made.status == "at tick 30", made.status.get ( ) );
 
@@ -494,21 +463,14 @@ double tests::shell_y ( const world::world& in, uint64_t id ) {
 
 void tests::shell_shortcuts_and_the_console ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	report.expect ( workshop::shell_shortcut ( made, "Delete" ) && !world::scenes_find ( bench.game, one ).valid ( ) && made.selected == 0, "Delete destroys the selected entity, through entity_destroy" );
 	report.expect ( workshop::shell_shortcut ( made, "Ctrl+Z" ) && world::scenes_find ( bench.game, one ).valid ( ), "Ctrl+Z undoes it" );
@@ -521,7 +483,10 @@ void tests::shell_shortcuts_and_the_console ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( workshop::dock_is_shown ( made.layout, static_cast < int32_t > ( workshop::dock_view::CONSOLE ) ) && shell_node ( made, gui::node_kind::TEXT, "edit_undo: " ) && !shell_node ( made, gui::node_kind::TILE, nullptr ), "the Console tab lists the log in place of the content below the scene" );
 
-	gui::node command = *shell_hinted ( made, "Run an action; Tab completes" );
+	gui::node command;
+
+	if ( !shell_take ( report, shell_hinted ( made, "Run an action; Tab completes" ), "Run an action; Tab completes", command ) )
+		return;
 
 	shell_frame_at ( made, &command, false );
 	shell_frame_at ( made, &command, true );
@@ -563,12 +528,8 @@ void tests::shell_pointer_held ( workshop::shell& made, float x, float y, bool d
 
 void tests::shell_code_tab_edits_code ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	stock::text root;
 
 	if ( os::folder_temp_make ( "lathe-code", root ) != os::file_error::NONE ) {
@@ -582,11 +543,8 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 	stock::text source = stock::path_join ( root, "rules.cpp" );
 
 	build_write ( root, "rules.cpp", "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12" );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	workshop::shell_show ( made, workshop::dock_view::CODE );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No build problems" ) != nullptr, "with nothing wrong the Code tab says so" );
@@ -700,12 +658,7 @@ void tests::shell_code_tab_edits_code ( check& report ) {
 
 void tests::shell_asks_to_save_before_leaving ( check& report ) {
 
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
 	stock::list < uint8_t > saved;
-	fonts::face font;
 	stock::text root;
 	stock::text why;
 
@@ -717,15 +670,13 @@ void tests::shell_asks_to_save_before_leaving ( check& report ) {
 
 	}
 
-	journal_bench bench;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
 	build_write ( root, "one.cpp", "int one ( ) {\n}" );
 	build_write ( root, "two.h", "int two ( );" );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 
 	workshop::text_document one;
 	workshop::text_document two;
@@ -768,18 +719,11 @@ void tests::shell_asks_to_save_before_leaving ( check& report ) {
 
 void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -877,21 +821,14 @@ const gui::node* tests::shell_menu_item ( const workshop::shell& made, const cha
 
 void tests::shell_menus_run_actions ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	stock::list < stock::text > names;
 
@@ -932,7 +869,10 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	report.expect ( destroy && !destroy->selected, "an entry that needs a selection is dim without one" );
 
-	gui::node edit = *shell_node ( made, gui::node_kind::SELECTABLE, "Edit" );
+	gui::node edit;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::SELECTABLE, "Edit" ), "Edit", edit ) )
+		return;
 
 	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
 	shell_frame_point ( made, edit.x + 4.0f, edit.y + 4.0f, false );
@@ -951,7 +891,10 @@ void tests::shell_menus_run_actions ( check& report ) {
 	if ( !report.expect ( found && found->selected && found->hint == "Delete", "with a selection it can run" ) )
 		return;
 
-	gui::node row = *shell_hinted ( made, "Search" );
+	gui::node row;
+
+	if ( !shell_take ( report, shell_hinted ( made, "Search" ), "Search", row ) )
+		return;
 	const gui::node* covered = nullptr;
 
 	for ( const gui::node& one : made.ui.nodes )
@@ -966,7 +909,9 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 	shell_frame_point ( made, target.x + 6.0f, over_y, false );
 	shell_frame_point ( made, target.x + 6.0f, over_y, false );
-	report.expect ( !shell_hinted ( made, "Search" )->hovered && gui::nodes_find ( made.ui, target.id ) && gui::nodes_find ( made.ui, target.id )->hovered, "and the field under it does not see the pointer" );
+	const gui::node* beneath = shell_hinted ( made, "Search" );
+
+	report.expect ( beneath && !beneath->hovered && gui::nodes_find ( made.ui, target.id ) && gui::nodes_find ( made.ui, target.id )->hovered, "and the field under it does not see the pointer" );
 
 	shell_click ( made, gui::node_kind::MENU_ITEM, "Destroy entity" );
 	report.expect ( !world::scenes_find ( bench.game, one ).valid ( ) && made.menu == SHELL_MENU_NONE && made.log.back ( ).starts ( "entity_destroy id=@" ) && made.selected == 0, "picking an entry runs its action on the selection and closes the menu" );
@@ -997,19 +942,13 @@ void tests::shell_menus_run_actions ( check& report ) {
 
 void tests::shell_ship_view_reports ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	workshop::project game;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	workshop::shell_show ( made, workshop::dock_view::SHIP );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "No project is open" ) && !shell_hinted ( made, "build/ship/" ), "without a project the Ship view says what it needs" );
@@ -1110,23 +1049,16 @@ int32_t tests::shell_audit_notes ( workshop::shell& made, float width, float hei
 
 void tests::shell_audits_clean ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "spot.where", "1.5 2.5 3.5" );
 	workshop::journal_add ( bench.doc, one, "shape_2d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 
 	for ( int32_t i = 0; i < 12; i++ )
@@ -1177,18 +1109,11 @@ void tests::shell_frame_timed ( workshop::shell& made, float x, float y, bool do
 
 void tests::shell_bar_tips_and_workspaces ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	shell_frame_timed ( made, 0.0f, 0.0f, false, 0.0 );
 	shell_frame_timed ( made, 0.0f, 0.0f, false, 0.0 );
 
@@ -1198,7 +1123,10 @@ void tests::shell_bar_tips_and_workspaces ( check& report ) {
 		return;
 
 	gui::node pick = *found;
-	gui::node play = *shell_node ( made, gui::node_kind::BUTTON, "Play" );
+	gui::node play;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::BUTTON, "Play" ), "Play", play ) )
+		return;
 
 	shell_frame_timed ( made, play.x + 4.0f, play.y + 4.0f, false, 1.0 );
 	shell_frame_timed ( made, play.x + 4.0f, play.y + 4.0f, false, 2.0 );

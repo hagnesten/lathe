@@ -1,7 +1,6 @@
 #include "tests/bodies_tests/bodies_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
 #include "play/tiling/tiling.h"
@@ -604,23 +603,16 @@ void tests::bodies_editor_gives_flat_shapes_2d_bodies ( check& report ) {
 
 void tests::bodies_inspector_names_kinds_and_shapes ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t crate = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, crate, "rigid_body_3d.kind", "1" );
 	workshop::journal_set ( bench.doc, crate, "collider_3d.shape", "2" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = crate;
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );

@@ -1,7 +1,6 @@
 #include "tests/shell_scene_tests/shell_scene_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/views/scene/scene.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -9,23 +8,16 @@
 
 void tests::shell_scene_view_selects_and_moves ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 	uint64_t two = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "position.value", "2 1 0" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 
@@ -86,17 +78,10 @@ void tests::shell_scene_view_selects_and_moves ( check& report ) {
 
 void tests::shell_scene_view_picks_what_it_draws ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t floor = workshop::journal_create ( bench.doc );
 	uint64_t wall = workshop::journal_create ( bench.doc );
@@ -111,7 +96,7 @@ void tests::shell_scene_view_picks_what_it_draws ( check& report ) {
 	workshop::journal_set ( bench.doc, coin, "position.value", "3 0 0" );
 	workshop::journal_set ( bench.doc, coin, "scale.value", "0.5 0.5 1" );
 	workshop::journal_set ( bench.doc, coin, "shape_2d.kind", "1" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 
@@ -180,23 +165,16 @@ void tests::shell_scene_view_grid_ends_far_out ( check& report ) {
 
 void tests::shell_scene_view_turns_and_sizes ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "position.value", "0 0 0" );
 	workshop::journal_set ( bench.doc, one, "scale.value", "2 2 1" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );

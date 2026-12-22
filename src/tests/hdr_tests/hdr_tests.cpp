@@ -16,7 +16,6 @@
 #include "workshop/shell/shell.h"
 #include "workshop/display/display.h"
 #include "program/editing/editing.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -517,19 +516,14 @@ void tests::hdr_swap_chains_show_hdr10_and_scrgb_on_a_hidden_window ( check& rep
 
 void tests::hdr_setting_is_an_action_kept_with_the_appearance ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::action_context bare;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 
 	report.expect ( !workshop::actions_command ( registry, at, "display_hdr range=hdr11" ).fine && made.hdr_range == 0, "a range that is not offered is refused" );
 	report.expect ( workshop::actions_command ( registry, at, "display_hdr range=hdr10" ).fine && made.hdr_range == 1, "display_hdr picks HDR10" );

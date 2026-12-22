@@ -4,7 +4,6 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/views/game/game.h"
 #include "workshop/overlaying/overlaying.h"
-#include "fonts/builtin/pixel/pixel.h"
 
 void tests::pacing_counts_frames_and_keeps_time ( check& report ) {
 
@@ -19,18 +18,13 @@ void tests::pacing_counts_frames_and_keeps_time ( check& report ) {
 
 void tests::pacing_game_view_sets_stats_and_rate ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 
 	report.expect ( !workshop::actions_command ( registry, at, "game_frame_rate fps=75" ).fine && made.frame_cap == 0, "a rate that is not offered is refused" );
 	report.expect ( workshop::actions_command ( registry, at, "game_frame_rate fps=144" ).fine && made.frame_cap == 144, "game_frame_rate caps the frames a second" );
@@ -68,23 +62,18 @@ void tests::pacing_game_view_sets_stats_and_rate ( check& report ) {
 
 void tests::pacing_game_view_takes_aspect_presets ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::project game;
 	float fit [ 4 ] = { };
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	game.width = 1280;
 	game.height = 720;
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	workshop::views_game_fit ( made, 0.0f, 0.0f, 1600.0f, 1000.0f, fit );
 	report.expect ( fit [ 2 ] == 1600.0f && fit [ 3 ] == 900.0f && fit [ 1 ] == 50.0f, "by default the Game view keeps the project's window shape, centered" );

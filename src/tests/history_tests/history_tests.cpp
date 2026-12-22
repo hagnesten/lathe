@@ -3,7 +3,6 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::history_goes_to_any_step ( check& report ) {
@@ -54,18 +53,11 @@ void tests::history_goes_to_any_step ( check& report ) {
 
 void tests::history_view_lists_and_jumps ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, "entity_create" );
 	workshop::shell_act ( made, "entity_create" );
 	workshop::shell_show ( made, workshop::dock_view::HISTORY );
@@ -73,7 +65,10 @@ void tests::history_view_lists_and_jumps ( check& report ) {
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Opened " ) && shell_node ( made, gui::node_kind::TEXT, "2 steps" ) && shell_node ( made, gui::node_kind::TEXT, "Create entity" ), "the History view lists the scene as opened and every step" );
 
-	gui::node opened = *shell_node ( made, gui::node_kind::TEXT, "Opened " );
+	gui::node opened;
+
+	if ( !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Opened " ), "Opened ", opened ) )
+		return;
 
 	shell_frame_at ( made, &opened, false );
 	shell_frame_at ( made, &opened, true );

@@ -7,7 +7,6 @@
 #include "play/solids/solids.h"
 #include "world/links/hierarchy/hierarchy.h"
 #include "world/lines/lines.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/writer/writer.h"
 
@@ -42,12 +41,10 @@ void tests::hiding_follows_parents_and_filters ( check& report ) {
 
 void tests::hiding_actions_toggle_and_are_kept ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::project game;
 	stock::text root;
 
@@ -55,16 +52,13 @@ void tests::hiding_actions_toggle_and_are_kept ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 	uint64_t two = workshop::journal_create ( bench.doc );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	stock::text both ( stock::writer ( ).add ( "selection_set ids=\"@" ).natural ( one ).add ( " @" ).natural ( two ).add ( "\"" ).get ( ) );
 
@@ -93,22 +87,15 @@ void tests::hiding_actions_toggle_and_are_kept ( check& report ) {
 
 void tests::hiding_scene_views_skip_hidden_and_locked ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t box = workshop::journal_create ( bench.doc );
 
 	workshop::journal_add ( bench.doc, box, "shape_2d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	const float area [ 4 ] = { 0.0f, 0.0f, 800.0f, 600.0f };
 	float sx = 0.0f;
@@ -155,22 +142,15 @@ void tests::hiding_scene_views_skip_hidden_and_locked ( check& report ) {
 
 void tests::hiding_hierarchy_shows_eye_and_lock ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_create ( bench.doc );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.hiding.hidden.push ( one );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

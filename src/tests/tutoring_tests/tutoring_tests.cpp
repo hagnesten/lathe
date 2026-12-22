@@ -2,7 +2,6 @@
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -25,12 +24,10 @@ void tests::tutoring_reads_steps ( check& report ) {
 
 void tests::tutoring_follows_actions ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::project game;
 	stock::text root;
 
@@ -38,12 +35,9 @@ void tests::tutoring_follows_actions ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	report.expect ( workshop::actions_command ( registry, at, "tutorial_start" ).fine && made.tutoring.active && made.tutoring.at == 0, "tutorial_start starts the built-in tutorial" );
 
@@ -72,18 +66,11 @@ void tests::tutoring_follows_actions ( check& report ) {
 
 void tests::tutoring_view_shows_the_step_and_marks_its_view ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, "view_show view=tutorial" );
 	workshop::shell_act ( made, "tutorial_start" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

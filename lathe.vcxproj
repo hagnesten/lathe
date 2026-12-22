@@ -923,6 +923,7 @@
     <ClCompile Include="src\tests\shell_scene_tests\shell_scene_tests.cpp" />
     <ClCompile Include="src\tests\shell_start_tests\shell_start_tests.cpp" />
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp" />
+    <ClCompile Include="src\tests\shell_tools\shell_tools.cpp" />
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp" />
     <ClCompile Include="src\tests\ship_tests\ship_tests.cpp" />
     <ClCompile Include="src\tests\shots_tests\shots_tests.cpp" />
@@ -2091,6 +2092,7 @@
     <ClInclude Include="src\tests\shell_scene_tests\shell_scene_tests.h" />
     <ClInclude Include="src\tests\shell_start_tests\shell_start_tests.h" />
     <ClInclude Include="src\tests\shell_tests\shell_tests.h" />
+    <ClInclude Include="src\tests\shell_tools\shell_tools.h" />
     <ClInclude Include="src\tests\shelving_tests\shelving_tests.h" />
     <ClInclude Include="src\tests\ship_tests\ship_tests.h" />
     <ClInclude Include="src\tests\shots_tests\shots_tests.h" />

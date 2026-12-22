@@ -4,7 +4,6 @@
 #include "tests/content_tests/content_tests.h"
 #include "workshop/templating/templating.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -128,22 +127,17 @@ void tests::templating_new_scene_panel_picks_and_names ( check& report ) {
 	if ( !report.expect ( content_bench ( root, project_file ) && workshop::project_open ( project_file, opened, why ), why.get ( ) ) )
 		return;
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	stock::text asked;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &opened;
 	at.opener = templating_open_test;
 	at.opener_given = &asked;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
 	report.expect ( workshop::actions_find ( registry, "scene_new_pick" )->shortcut == "Ctrl+N" && workshop::shell_shortcut ( made, "Ctrl+N" ) && made.new_scene.asked, "Ctrl+N asks for a new scene" );

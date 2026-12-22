@@ -5,7 +5,6 @@
 #include "workshop/recovering/recovering.h"
 #include "workshop/views/code/code.h"
 #include "workshop/shell/shell.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/paths/paths.h"
@@ -66,12 +65,8 @@ void tests::recovering_keeps_and_finds_unsaved_code ( check& report ) {
 
 void tests::recovering_offers_to_restore_or_discard ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 	stock::text root;
 	stock::text why;
 
@@ -87,11 +82,8 @@ void tests::recovering_offers_to_restore_or_discard ( check& report ) {
 	workshop::text_document doc;
 
 	build_write ( root, "rules.cpp", "int one ( ) {\n\treturn 1;\n}" );
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_start ( bench );
+	shell_bench_open ( bench );
 	made.recovery.folder = workshop::recovering_folder ( root );
 	workshop::writing_load ( doc, rules, why );
 	made.code.docs.push ( doc );

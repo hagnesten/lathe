@@ -3142,6 +3142,9 @@
     <Filter Include="src\tests\shell_tests">
       <UniqueIdentifier>{19C8A7ED-75F7-A19A-5EE7-A1722335880A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shell_tools">
+      <UniqueIdentifier>{CABFB65C-CBB0-CEF0-85DF-FA0E98AF6378}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\shelving_tests">
       <UniqueIdentifier>{9C595B92-96B0-7361-78ED-7F0D1941FD62}</UniqueIdentifier>
     </Filter>
@@ -6587,6 +6590,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\shell_tests\shell_tests.cpp">
       <Filter>src\tests\shell_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\shell_tools\shell_tools.cpp">
+      <Filter>src\tests\shell_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\shelving_tests\shelving_tests.cpp">
       <Filter>src\tests\shelving_tests</Filter>
@@ -10087,6 +10093,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\shell_tests\shell_tests.h">
       <Filter>src\tests\shell_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\shell_tools\shell_tools.h">
+      <Filter>src\tests\shell_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\shelving_tests\shelving_tests.h">
       <Filter>src\tests\shelving_tests</Filter>

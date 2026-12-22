@@ -3,7 +3,6 @@
 #include "tests/shell_tests/shell_tests.h"
 #include "workshop/picking/picking.h"
 #include "workshop/views/picker/picker.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/writer/writer.h"
 
@@ -95,23 +94,16 @@ void tests::picking_drag ( workshop::shell& made, const gui::node* part, float a
 
 void tests::picking_opens_under_a_color_and_sets_it ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_add ( bench.doc, one, "shape_2d" );
 	workshop::journal_set ( bench.doc, one, "shape_2d.color", "1 0 0 1" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -213,14 +205,10 @@ void tests::picking_opens_under_a_color_and_sets_it ( check& report ) {
 
 void tests::picking_marks_every_color_field ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
+	shell_bench_start ( bench );
 
 	const char* colored [ 11 ] = { "shape_2d", "sprite_2d", "tile_map_2d", "light_2d", "camera_2d", "mesh_3d", "light_3d", "camera_3d", "sky_3d", "sprite_3d", "particles_3d" };
 	int32_t colors = 0;
@@ -244,14 +232,10 @@ void tests::picking_marks_every_color_field ( check& report ) {
 	report.expect ( colors == 14 && others == 0, stock::text ( stock::writer ( ).add ( "every built-in color, and nothing else, is marked a color: " ).number ( colors ).add ( " marked, " ).number ( others ).add ( " wrong" ).get ( ) ).get ( ) );
 	report.expect ( world::field_names_color ( "color" ) && world::field_names_color ( "glow_color" ) && !world::field_names_color ( "colors" ) && !world::field_names_color ( "start" ) && !world::field_names_color ( nullptr ), "a game's vector4 is a color when it is named color or ends in _color" );
 
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
-
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_add ( bench.doc, one, "particles_3d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

@@ -1,27 +1,19 @@
 #include "tests/shell_inspector_tests/shell_inspector_tests.h"
 #include "tests/shell_tests/shell_tests.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "stock/strings/writer/writer.h"
 #include "stock/math/scalar/scalar.h"
 
 void tests::shell_inspector_edits_values ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "3.5" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_at ( made, nullptr, false );
 
@@ -75,22 +67,15 @@ void tests::shell_inspector_edits_values ( check& report ) {
 
 void tests::shell_inspector_adds_and_removes ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "2" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_at ( made, nullptr, false );
 	shell_click ( made, gui::node_kind::BUTTON, "Remove" );
@@ -129,24 +114,17 @@ void tests::shell_inspector_adds_and_removes ( check& report ) {
 
 void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "3.5" );
 	workshop::journal_set ( bench.doc, one, "spot.where", "1.5 2.5 3.5" );
 	workshop::journal_add ( bench.doc, one, "shape_2d" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -174,7 +152,10 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	report.expect ( journal_text ( bench ).find ( "health.alive true" ) >= 0 && bench.doc.steps.count ( ) == steps + 1, "checking the box sets the field as one step" );
 
-	gui::node x = *shell_field ( made, "1.5" );
+	gui::node x;
+
+	if ( !shell_take ( report, shell_field ( made, "1.5" ), "1.5", x ) )
+		return;
 	float from_x = x.x + x.width * 0.5f;
 	float from_y = x.y + x.height * 0.5f;
 
@@ -196,7 +177,10 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	gui::node y = *shell_field ( made, "2.5" );
+	gui::node y;
+
+	if ( !shell_take ( report, shell_field ( made, "2.5" ), "2.5", y ) )
+		return;
 
 	shell_frame_at ( made, &y, false );
 	shell_frame_at ( made, &y, true );
@@ -218,7 +202,10 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	gui::node z = *shell_field ( made, "3.5" );
+	gui::node z;
+
+	if ( !shell_take ( report, shell_field ( made, "3.5" ), "3.5", z ) )
+		return;
 
 	shell_frame_at ( made, &z, false );
 	shell_frame_at ( made, &z, true );
@@ -250,34 +237,25 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 
 void tests::shell_inspector_keeps_ranges_and_shows_tips ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "sound_3d.pitch", "7.97" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
-	const gui::node* number = shell_field ( made, "7.97" );
-	const gui::node* label = shell_node ( made, gui::node_kind::TEXT, "Pitch" );
+	gui::node pitch;
+	gui::node name;
 
-	if ( !report.expect ( number && label, "a sound's pitch has a name and a number" ) )
+	if ( !shell_take ( report, shell_field ( made, "7.97" ), "7.97", pitch ) || !shell_take ( report, shell_node ( made, gui::node_kind::TEXT, "Pitch" ), "Pitch", name ) )
 		return;
 
-	gui::node pitch = *number;
-	gui::node name = *label;
 	float x = pitch.x + pitch.width * 0.5f;
 	float y = pitch.y + pitch.height * 0.5f;
 
@@ -289,7 +267,10 @@ void tests::shell_inspector_keeps_ranges_and_shows_tips ( check& report ) {
 
 	shell_frame_point ( made, x + 40.0f, y, false );
 	shell_frame_point ( made, x + 40.0f, y, false );
-	pitch = *shell_field ( made, "8.0" );
+
+	if ( !shell_take ( report, shell_field ( made, "8.0" ), "8.0", pitch ) )
+		return;
+
 	shell_frame_at ( made, &pitch, false );
 	shell_frame_at ( made, &pitch, true );
 	shell_frame_at ( made, &pitch, false );
@@ -321,22 +302,15 @@ void tests::shell_inspector_keeps_ranges_and_shows_tips ( check& report ) {
 
 void tests::shell_inspector_ends_a_drag_whose_field_goes_away ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "spot.where", "1.5 2.5 3.5" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
@@ -369,21 +343,14 @@ void tests::shell_inspector_ends_a_drag_whose_field_goes_away ( check& report ) 
 
 void tests::shell_inspector_adds_components_by_their_shown_names ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 
 	auto add = [ & ] ( const char* words ) {
@@ -425,22 +392,15 @@ void tests::shell_inspector_adds_components_by_their_shown_names ( check& report
 
 void tests::shell_inspector_takes_text_without_quotes ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "name.value", "\"Player\"" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 
 	auto retype = [ & ] ( const char* shown, int32_t erase, const char* words ) {
@@ -482,22 +442,15 @@ void tests::shell_inspector_takes_text_without_quotes ( check& report ) {
 
 void tests::shell_inspector_keeps_typed_numbers_exact ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "spot.where", "1.5 2.5 3.5" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = one;
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

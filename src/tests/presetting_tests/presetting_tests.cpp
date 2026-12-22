@@ -1,7 +1,6 @@
 #include "tests/presetting_tests/presetting_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "os/files/folders/folders.h"
 #include "stock/strings/writer/writer.h"
 
@@ -20,12 +19,9 @@ void tests::presetting_reads_writes_and_places_lines ( check& report ) {
 
 void tests::presetting_saves_applies_and_starts_new_components ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::action_context& at = bench.at;
+	workshop::action_registry& registry = bench.registry;
 	workshop::project game;
 	stock::text root;
 
@@ -33,18 +29,15 @@ void tests::presetting_saves_applies_and_starts_new_components ( check& report )
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 	uint64_t two = workshop::journal_create ( bench.doc );
 	uint64_t three = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "4" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 
 	stock::writer save;
 
@@ -87,12 +80,9 @@ void tests::presetting_saves_applies_and_starts_new_components ( check& report )
 
 void tests::presetting_view_lists_and_applies ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_context& at = bench.at;
 	workshop::project game;
 	stock::text root;
 
@@ -100,17 +90,14 @@ void tests::presetting_view_lists_and_applies ( check& report ) {
 		return;
 
 	game.folder = root;
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
+	shell_bench_start ( bench );
 	at.game = &game;
-	fonts::pixel_font_open ( bytes, font );
 
 	uint64_t one = workshop::journal_create ( bench.doc );
 	uint64_t two = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, one, "health.amount", "6" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "preset_save id=@" ).natural ( one ).add ( " type=health name=Six" ).get ( ) ).get ( ) );
 	workshop::shell_act ( made, "view_show view=presets" );
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "selection_set ids=@" ).natural ( two ).get ( ) ).get ( ) );

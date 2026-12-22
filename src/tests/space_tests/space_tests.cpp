@@ -1,7 +1,6 @@
 #include "tests/space_tests/space_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "tests/journal_tests/journal_tests.h"
-#include "fonts/builtin/pixel/pixel.h"
 #include "play/drawing/drawing.h"
 #include "world/scenes/scenes.h"
 #include "stock/math/scalar/scalar.h"
@@ -35,23 +34,16 @@ void tests::space_boxes_are_hit_by_rays ( check& report ) {
 
 void tests::space_view_orbits_picks_and_moves ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t crate = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, crate, "mesh_3d.shape", "0" );
 	workshop::journal_set ( bench.doc, crate, "position.value", "0 0.5 0" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -230,23 +222,16 @@ void tests::space_opens_code_in_visual_studio ( check& report ) {
 
 void tests::space_handles_move_turn_and_size ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t crate = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, crate, "mesh_3d.shape", "0" );
 	workshop::journal_set ( bench.doc, crate, "position.value", "0 0.5 0" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -350,23 +335,17 @@ void tests::space_handles_move_turn_and_size ( check& report ) {
 
 void tests::space_view_flies_and_frames ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
+	workshop::action_registry& registry = bench.registry;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t ball = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, ball, "mesh_3d.shape", "1" );
 	workshop::journal_set ( bench.doc, ball, "position.value", "4 1 -3" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 
@@ -430,22 +409,15 @@ void tests::space_view_flies_and_frames ( check& report ) {
 
 void tests::space_inspector_names_light_kinds ( check& report ) {
 
-	journal_bench bench;
-	workshop::action_registry registry;
-	workshop::action_context at;
-	workshop::shell made;
-	stock::list < uint8_t > bytes;
-	fonts::face font;
+	shell_bench bench;
+	workshop::shell& made = bench.made;
 
-	journal_bench_start ( bench );
-	workshop::actions_builtin ( registry );
-	at.doc = &bench.doc;
-	fonts::pixel_font_open ( bytes, font );
+	shell_bench_start ( bench );
 
 	uint64_t lamp = workshop::journal_create ( bench.doc );
 
 	workshop::journal_set ( bench.doc, lamp, "light_3d.kind", "1" );
-	workshop::shell_start ( made, &bench.doc, registry, at, &font, true );
+	shell_bench_open ( bench );
 	made.selected = lamp;
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
