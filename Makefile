@@ -1081,6 +1081,7 @@ SOURCES = \
 	src/workshop/views/console/console.cpp \
 	src/workshop/views/content/content.cpp \
 	src/workshop/views/cues/cues.cpp \
+	src/workshop/views/curving/curving.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
@@ -2229,6 +2230,7 @@ HEADERS = \
 	src/workshop/views/console/console.h \
 	src/workshop/views/content/content.h \
 	src/workshop/views/cues/cues.h \
+	src/workshop/views/curving/curving.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \

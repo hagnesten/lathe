@@ -1049,6 +1049,7 @@
     <ClCompile Include="src\workshop\views\console\console.cpp" />
     <ClCompile Include="src\workshop\views\content\content.cpp" />
     <ClCompile Include="src\workshop\views\cues\cues.cpp" />
+    <ClCompile Include="src\workshop\views\curving\curving.cpp" />
     <ClCompile Include="src\workshop\views\errors\errors.cpp" />
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gestures\gestures.cpp" />
@@ -2183,6 +2184,7 @@
     <ClInclude Include="src\workshop\views\console\console.h" />
     <ClInclude Include="src\workshop\views\content\content.h" />
     <ClInclude Include="src\workshop\views\cues\cues.h" />
+    <ClInclude Include="src\workshop\views\curving\curving.h" />
     <ClInclude Include="src\workshop\views\errors\errors.h" />
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gestures\gestures.h" />

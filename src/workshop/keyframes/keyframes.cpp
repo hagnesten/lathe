@@ -780,7 +780,7 @@ bool workshop::keyframes_curves ( action_context& at, const action_values& given
 	const char* wanted = given.get ( "shown" );
 	const char* named = given.get ( "channel" );
 
-	if ( !at.animation || !at.animation->clip || !at.doc || !at.doc->in ) {
+	if ( !at.animation || ( !at.animation->clip && !at.animation->figure.id ) || !at.doc || !at.doc->in ) {
 
 		out.message = stock::text ( "the Animation view shows no clip" );
 

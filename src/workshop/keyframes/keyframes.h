@@ -97,6 +97,11 @@ namespace workshop {
 		sheet_zoom near;
 		bool trying = false;
 		float tried [ 3 ] = { };
+		int32_t part = 0;
+		int32_t handle = 0;
+		int32_t hidden = 0;
+		float held [ 4 ] = { };
+		float bent [ 4 ] = { };
 		bool revealing = false;
 		bool making = false;
 		bool removing = false;

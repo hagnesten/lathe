@@ -3,6 +3,7 @@
 #include "tests/machining_tests/machining_tests.h"
 #include "tests/motioning_tests/motioning_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "workshop/motioning/motioning.h"
 #include "workshop/views/joints/joints.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "stock/math/quaternions/quaternions.h"
@@ -324,8 +325,137 @@ void tests::joint_view_zooms_where_the_pointer_is ( check& report ) {
 
 }
 
+bool tests::joints_curves ( joints_bench& bench, workshop::curving_sheet& out ) {
+
+	out = workshop::curving_sheet ( );
+
+	return workshop::views_curving_sheet ( bench.shell, world::scenes_find ( bench.made.bench.game, bench.made.hero ), *joints_model ( ), joints_box ( bench ), out );
+
+}
+
+void tests::joint_view_draws_curves_whole ( check& report ) {
+
+	joints_bench bench;
+	workshop::curving_sheet curves;
+
+	if ( !joints_open ( report, bench, "Run" ) ) {
+
+		figures_bench_close ( bench.made );
+
+		return;
+
+	}
+
+	const char* keys [ 3 ] = { "time=0 value=\"0 0 0\"", "time=0.5 value=\"100 0 0\"", "time=1 value=\"250 0 0\"" };
+
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "motion_clip_create", "name=Swing length=1.2" ).get ( ) );
+
+	for ( const char* key : keys )
+		workshop::shell_act ( bench.shell, stock::writer ( ).add ( borrowing_line ( bench.made, "motion_key_set", "clip=Swing joint=\"Thigh L\" channel=turn " ) ).add ( key ).get ( ) );
+
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "animation_edit_3d", "clip=Swing joint=\"Thigh L\" channel=turn time=0.5" ).get ( ) );
+	machining_pointer ( bench.shell, 0.0f, 0.0f, false, false );
+
+	float rows = joints_box ( bench ).rows_bottom;
+
+	report.expect ( !workshop::views_curving_shown ( bench.shell ), "the curves start hidden" );
+	workshop::shell_act ( bench.shell, "animation_curves shown=true" );
+	machining_pointer ( bench.shell, 0.0f, 0.0f, false, false );
+	report.expect ( workshop::views_curving_shown ( bench.shell ) && joints_box ( bench ).rows_bottom < rows, "shown they take the lower part of the view" );
+
+	if ( report.expect ( joints_curves ( bench, curves ), "the picked joint has a curve" ) ) {
+
+		float leap = 0.0f;
+		float aside = 0.0f;
+		float wrong = 0.0f;
+
+		for ( int32_t i = 1; i < curves.points.count ( ); i++ ) {
+
+			const workshop::curving_point& point = curves.points [ i ];
+			float value [ 4 ] = { };
+			float back [ 4 ] = { };
+
+			leap = stock::max ( leap, stock::abs ( point.value [ 0 ] - curves.points [ i - 1 ].value [ 0 ] ) );
+			aside = stock::max ( aside, stock::max ( stock::abs ( point.value [ 1 ] ), stock::abs ( point.value [ 2 ] ) ) );
+			animation::motions_sample ( curves.track, point.time, value );
+			workshop::motioning_value_made ( MODEL_TURN, point.value, back );
+			wrong = stock::max ( wrong, stock::angle_between ( { value [ 0 ], value [ 1 ], value [ 2 ], value [ 3 ] }, { back [ 0 ], back [ 1 ], back [ 2 ], back [ 3 ] } ) );
+
+		}
+
+		report.expect ( leap < 10.0f && aside < 0.1f && stock::abs ( curves.points.back ( ).value [ 0 ] - 250.0f ) < 0.1f, "a turn past a half circle is drawn as one line, without jumps" );
+		report.expect ( wrong < 0.01f, "and every point on it is the turn the joint has" );
+
+	}
+
+	figures_bench_close ( bench.made );
+
+}
+
+void tests::joint_view_drags_curves ( check& report ) {
+
+	joints_bench bench;
+	workshop::curving_sheet curves;
+
+	if ( !joints_open ( report, bench, "Run" ) ) {
+
+		figures_bench_close ( bench.made );
+
+		return;
+
+	}
+
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "motion_clip_create", "name=Swing length=1" ).get ( ) );
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "motion_key_set", "clip=Swing joint=\"Thigh L\" channel=turn time=0 value=\"0 -20 10\"" ).get ( ) );
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "motion_key_set", "clip=Swing joint=\"Thigh L\" channel=turn time=0.5 value=\"60 -20 10\"" ).get ( ) );
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "motion_curve_set", "clip=Swing joint=\"Thigh L\" channel=turn times=0 curve=bezier" ).get ( ) );
+	workshop::shell_act ( bench.shell, borrowing_line ( bench.made, "animation_edit_3d", "clip=Swing joint=\"Thigh L\" channel=turn time=0" ).get ( ) );
+	workshop::shell_act ( bench.shell, "animation_curves shown=true" );
+	machining_pointer ( bench.shell, 0.0f, 0.0f, false, false );
+
+	if ( !report.expect ( joints_curves ( bench, curves ), "the picked joint has a curve" ) ) {
+
+		figures_bench_close ( bench.made );
+
+		return;
+
+	}
+
+	workshop::motion_box box = joints_box ( bench );
+	int32_t steps = bench.made.bench.doc.at;
+	float x = workshop::views_motion_x ( box, 0.5f );
+	float y = workshop::views_curving_y ( curves, box, 60.0f );
+	float to_y = workshop::views_curving_y ( curves, box, 45.0f );
+
+	joints_drag ( bench, x, y, x, to_y );
+	report.expect ( bench.made.bench.doc.at == steps + 1 && joints_curves ( bench, curves ) && curves.track.keys.count ( ) == 2, "dragging a key on its curve is one step and makes no other key" );
+
+	const workshop::curving_point& end = curves.points.back ( );
+
+	report.expect ( stock::abs ( end.value [ 0 ] - 45.0f ) < 0.1f && stock::abs ( end.value [ 1 ] + 20.0f ) < 0.1f && stock::abs ( end.value [ 2 ] - 10.0f ) < 0.1f, "only the axis dragged changes, by as much as it was dragged" );
+	report.expect ( bench.shell.animation.figure.time == 0.5f, "and the scene shows the key" );
+
+	float hx = 0.0f;
+	float hy = 0.0f;
+
+	workshop::views_curving_handle ( curves, box, 0, 0, 0, hx, hy );
+	joints_drag ( bench, hx, hy, workshop::views_motion_x ( box, 0.4f ), hy );
+	joints_curves ( bench, curves );
+	report.expect ( bench.made.bench.doc.at == steps + 2 && stock::abs ( curves.track.keys [ 0 ].handles [ 0 ] - 0.8f ) < 0.02f && stock::abs ( curves.track.keys [ 0 ].handles [ 1 ] ) < 0.02f && curves.track.keys [ 0 ].handles [ 2 ] > 0.6f, "dragging a handle bends the curve in one step and leaves the other handle" );
+
+	workshop::curving_place letter = workshop::views_curving_legend ( bench.shell, box, 0 );
+
+	joints_press ( bench, letter.x + 2.0f, letter.middle, false, false );
+	joints_curves ( bench, curves );
+	report.expect ( bench.shell.animation.joints.hidden == 1 && curves.high < 30.0f && bench.made.bench.doc.at == steps + 2, "a click on x hides that curve and gives the others the room" );
+	figures_bench_close ( bench.made );
+
+}
+
 void tests::joints_tests ( suite& into ) {
 
+	into.add ( "joint_view_draws_curves_whole", joint_view_draws_curves_whole );
+	into.add ( "joint_view_drags_curves", joint_view_drags_curves );
 	into.add ( "joint_view_picks_and_moves_keys", joint_view_picks_and_moves_keys );
 	into.add ( "joint_view_boxes_copies_and_deletes_keys", joint_view_boxes_copies_and_deletes_keys );
 	into.add ( "joint_view_types_values_and_makes_clips", joint_view_types_values_and_makes_clips );

@@ -4,6 +4,7 @@
 #include "tests/figures_tests/figures_tests.h"
 #include "workshop/shell/shell.h"
 #include "workshop/views/motion/motion.h"
+#include "workshop/views/curving/curving.h"
 
 namespace tests {
 
@@ -38,6 +39,12 @@ namespace tests {
 	void joint_view_types_values_and_makes_clips ( check& report );
 
 	void joint_view_zooms_where_the_pointer_is ( check& report );
+
+	bool joints_curves ( joints_bench& bench, workshop::curving_sheet& out );
+
+	void joint_view_draws_curves_whole ( check& report );
+
+	void joint_view_drags_curves ( check& report );
 
 	void joints_tests ( suite& into );
 

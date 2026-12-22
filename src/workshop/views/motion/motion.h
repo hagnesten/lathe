@@ -37,6 +37,8 @@ namespace workshop {
 		float cues_top = 0.0f;
 		float rows_top = 0.0f;
 		float rows_bottom = 0.0f;
+		float curve_top = 0.0f;
+		float curve_bottom = 0.0f;
 		float scale = 1.0f;
 		float offset = 0.0f;
 

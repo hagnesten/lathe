@@ -3538,6 +3538,9 @@
     <Filter Include="src\workshop\views\cues">
       <UniqueIdentifier>{7E1BAF7C-B88F-D92C-1528-9A5A9C9F8657}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\views\curving">
+      <UniqueIdentifier>{F8CDFCB8-C672-97F4-AFCA-5DECEDA3260A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\views\errors">
       <UniqueIdentifier>{3D405C2D-3D28-DB5A-F51B-6E0D09A7FF22}</UniqueIdentifier>
     </Filter>
@@ -6860,6 +6863,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\cues\cues.cpp">
       <Filter>src\workshop\views\cues</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\curving\curving.cpp">
+      <Filter>src\workshop\views\curving</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\errors\errors.cpp">
       <Filter>src\workshop\views\errors</Filter>
@@ -10258,6 +10264,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\cues\cues.h">
       <Filter>src\workshop\views\cues</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\curving\curving.h">
+      <Filter>src\workshop\views\curving</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\errors\errors.h">
       <Filter>src\workshop\views\errors</Filter>

@@ -1,5 +1,6 @@
 #include "workshop/views/joints/joints.h"
 #include "workshop/views/animation/animation.h"
+#include "workshop/views/curving/curving.h"
 #include "workshop/views/picking/picking.h"
 #include "workshop/views/space/space.h"
 #include "workshop/figures/figures.h"
@@ -476,6 +477,9 @@ bool workshop::views_joints_input ( shell& made, world::entity one, const animat
 	if ( clip < 0 )
 		return false;
 
+	if ( views_curving_input ( made, one, model, box, over ) )
+		return true;
+
 	if ( sheet.drag == KEYFRAMES_DRAG_KEYS || sheet.drag == KEYFRAMES_DRAG_BOX ) {
 
 		sheet.to_x = pointer.x;
@@ -748,6 +752,9 @@ void workshop::views_joints_bar ( shell& made, world::entity one, const animatio
 
 	views_joints_bar_picked ( made, model, clip );
 	gui::space ( ui, "joint gap", 1.0f );
+
+	if ( jointed && views_space_tool_button ( made, "Curves", "animation_curves", gui::glyph::CURVE, made.animation.curves ) )
+		wanted = stock::text ( "animation_curves" );
 
 	int32_t all = ui.nodes.count ( );
 

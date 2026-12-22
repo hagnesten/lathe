@@ -774,7 +774,7 @@ void workshop::views_animation_bar ( shell& made, world::entity clip, world::ent
 
 	}
 
-	if ( views_space_tool_button ( made, "Curves", "animation_curves", gui::glyph::RULER, made.animation.curves ) )
+	if ( views_space_tool_button ( made, "Curves", "animation_curves", gui::glyph::CURVE, made.animation.curves ) )
 		shell_act ( made, "animation_curves" );
 
 	gui::end ( ui );

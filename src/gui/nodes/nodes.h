@@ -114,7 +114,8 @@ namespace gui {
 		EYE,
 		HIDDEN,
 		LOCK,
-		LAYERS
+		LAYERS,
+		CURVE
 
 	};
 

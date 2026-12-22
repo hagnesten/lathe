@@ -4,7 +4,7 @@
 #include "gui/nodes/nodes.h"
 
 #define STROKES_GRID 16.0f
-#define STROKES_COUNT 86
+#define STROKES_COUNT 89
 
 namespace gui {
 

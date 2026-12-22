@@ -174,7 +174,7 @@ An event key in a clip sends an `animation_event_2d` when the animator's time pa
 
 Window and Show view Animation, or `view_show view=animation`, shows the Animation view (`src/workshop/views/animation`), a tab beside the Content view and the Console in the 2D workspace. It edits one clip at a time: the one `animation_edit` picked, under the entity whose `animator_2d` plays it.
 
-The bar holds, from the left: a list of the clips under the animated entity (or under the selected entity's), which runs `animation_edit`; New clip (a page), which runs `animation_clip_create` for the animated entity or the selected one; Play, Record and Key (a plus), which run `animation_play`, `animation_record` and `animation_key` on the selected entity; and the playhead's time with its frame and the clip's frames. While keys are picked it also offers Linear, Step and Bezier, which set their curves, and Delete keys; each is one step for every picked key. Curves (a ruler, at the right) shows the curve view through `animation_curves`. The rows scroll with the wheel when they do not fit.
+The bar holds, from the left: a list of the clips under the animated entity (or under the selected entity's), which runs `animation_edit`; New clip (a page), which runs `animation_clip_create` for the animated entity or the selected one; Play, Record and Key (a plus), which run `animation_play`, `animation_record` and `animation_key` on the selected entity; and the playhead's time with its frame and the clip's frames. While keys are picked it also offers Linear, Step and Bezier, which set their curves, and Delete keys; each is one step for every picked key. Curves (an S, at the right) shows the curve view through `animation_curves`. The rows scroll with the wheel when they do not fit.
 
 Below is the dopesheet. On the left is a row for each entity the clip moves, named after it, with a row under it for each of its channels, and Events at the bottom when the clip has any. On the right is the ruler, numbered in frames, and each key as a mark on its row: a diamond for a linear key, a square for a step and a dot for a bezier, in the accent tone when picked. An entity's row shows a mark wherever any of its channels has a key. The playhead runs down over everything, red while recording.
 
@@ -208,7 +208,7 @@ While Record is on, moving, turning or sizing an entity in the scene view also w
 | `animation_play [playing]` | Plays or pauses the clip in the scene. Play and Play clip in the menu. Needs the editor's window |
 | `animation_record [recording]` | Starts or stops recording. Edit and Record keys in the menu. Needs the editor's window |
 | `animation_zoom [from=0] [to]` | Shows that stretch of the clip, in seconds, across the view; without times all of it. It works on a 3D clip's keys too. Needs the editor's window; not a step |
-| `animation_curves [shown] [target=@entity] [channel]` | Shows or hides the curve view, of one entity's channel when given. Needs the editor's window |
+| `animation_curves [shown] [target=@entity] [channel]` | Shows or hides the curve view, of one entity's channel when given; for a 3D character it shows the joint chosen with `animation_edit_3d`. Needs the editor's window |
 | `animation_key id=@entity [clip=@clip] [channels=all] [time]` | Keys the entity's channels as they are now: `all` is its place, turn and size; `place`, `turn` and `size` are each of those, or name channels such as `angle alpha picture`. The clip and time are the Animation view's when left out. Shortcut K, Edit and Key in the menu. One step |
 | `animation_key_set id=@clip target=@entity channel= time= value= [curve]` | Writes one key with a value: a number, or a picture's path or an event's name. A key already at that frame keeps its curve unless one is given. One step |
 | `animation_key_delete id=@clip times="..." [target=@entity] [channel]` | Deletes the keys at those times, of one entity or channel when given. A track left with no keys goes. One step |
@@ -371,9 +371,19 @@ With a clip of the character shown, each row is a joint and each mark a key; the
 | Go back to the model's keys | Reset keys for the chosen row, Drop changes for the whole clip |
 | Look closer | Turn the wheel over the ruler to zoom where the pointer is; drag with the middle button to move along |
 
+![The right forearm's turn as three curves under its keys: z swings between -30 and -75 degrees along bezier handles while x and y stay near 0](../media/joint-curves.png)
+
+Curves, at the bar's right, shows the chosen row's x, y and z as curves under the keys, in the colors of the scene's axes; for a joint's own row it is its turn, in degrees. A turn past a half circle goes on as one line. Beside them stand the values under the playhead and the highest and lowest value shown.
+
+| To | Do this |
+| --- | --- |
+| Change one value of a key | Drag its mark on that curve up or down. The scene follows, and letting go runs `motion_key_set` |
+| Bend the curve | Choose Bezier for the key, then drag the small squares; letting go runs `motion_curve_set`. A key has one pair of handles for x, y and z together |
+| Hide or show a curve | Click its letter; the others then use the whole height |
+
 Everything goes through the actions above, a drag of many keys as one step. The four shortcuts are the keys' own after a click in the view, and the scene's again after a click elsewhere. `animation_edit_3d id=@N clip= joint= channel=` opens a joint from the console.
 
-The wave is a copy of the standing clip, thinned, with the arm keyed up and the forearm's five swings set to `smooth`. The picture is that clip with `lathe --editor --project Walker.project --scene press.scene --select Walker --act view_frame --act "animation_edit_3d id=@4 clip=Wave time=1 joint=\"Forearm R\" channel=turn" --shot joint-keys.png --size 1920x1080`.
+The wave is a copy of the standing clip, thinned, with the arm keyed up and the forearm's five swings set to `smooth`. The picture is that clip with `lathe --editor --project Walker.project --scene press.scene --select Walker --act view_frame --act "animation_edit_3d id=@4 clip=Wave time=1 joint=\"Forearm R\" channel=turn" --shot joint-keys.png --size 1920x1080`. The picture of the curves is the same clip with the swings set to `bezier` with handles `0.4 0 0.6 1`, the view moved below the scene with `view_move view=animation to=scene side=bottom`, and `animation_curves shown=true`.
 
 ## Packing clips
 

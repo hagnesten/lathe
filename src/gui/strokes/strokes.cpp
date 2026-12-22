@@ -89,7 +89,10 @@ constinit const gui::stroke gui::strokes_table [ STROKES_COUNT ] = {
 	{ glyph::LIST, stroke_kind::FRAME, { 3.0f, 1.0f, 10.0f, 14.0f, 0.5f } },
 	{ glyph::LIST, stroke_kind::PATH, { 5.0f, 5.5f, 11.0f, 5.5f }, 2 },
 	{ glyph::LIST, stroke_kind::PATH, { 5.0f, 8.0f, 11.0f, 8.0f }, 2 },
-	{ glyph::LIST, stroke_kind::PATH, { 5.0f, 10.5f, 11.0f, 10.5f }, 2 }
+	{ glyph::LIST, stroke_kind::PATH, { 5.0f, 10.5f, 11.0f, 10.5f }, 2 },
+	{ glyph::CURVE, stroke_kind::PATH, { 2.5f, 13.0f, 5.0f, 12.5f, 6.75f, 10.75f, 8.0f, 8.0f, 9.25f, 5.25f, 11.0f, 3.5f, 13.5f, 3.0f }, 7 },
+	{ glyph::CURVE, stroke_kind::DOT, { 2.5f, 13.0f, 1.75f } },
+	{ glyph::CURVE, stroke_kind::DOT, { 13.5f, 3.0f, 1.75f } }
 
 };
 

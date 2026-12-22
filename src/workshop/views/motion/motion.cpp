@@ -3,6 +3,7 @@
 #include "workshop/views/body/body.h"
 #include "workshop/views/picking/picking.h"
 #include "workshop/views/cues/cues.h"
+#include "workshop/views/curving/curving.h"
 #include "workshop/views/joints/joints.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/space/space.h"
@@ -208,7 +209,9 @@ workshop::motion_box workshop::views_motion_box ( const shell& made, float x, fl
 	box.time_right = stock::max ( box.time_left + 1.0f, x + width - MOTION_END_ROOM );
 	box.cues_top = y + MOTION_RULER;
 	box.rows_top = box.cues_top + static_cast < float > ( cues ) * MOTION_ROW;
-	box.rows_bottom = y + height;
+	box.rows_bottom = views_curving_shown ( made ) ? box.rows_top + stock::max ( 0.0f, stock::floor ( ( y + height * ( 1.0f - ANIMATION_CURVE_SHARE ) - box.rows_top ) / MOTION_ROW ) ) * MOTION_ROW : y + height;
+	box.curve_top = box.rows_bottom + made.look.space;
+	box.curve_bottom = stock::max ( box.curve_top + 1.0f, y + height - made.look.space );
 	box.scale = ( box.time_right - box.time_left ) / stock::max ( length, 0.001f ) * made.animation.joints.near.zoom;
 	box.offset = made.animation.joints.near.offset;
 
@@ -515,6 +518,9 @@ void workshop::views_motion_draw ( void* given, graphics::canvas& paint, float x
 
 	views_joints_box ( made, box, paint );
 	graphics::canvas_clip_pop ( paint );
+
+	if ( clipped )
+		views_curving_draw ( made, one, *model, box, paint );
 
 	if ( rows.empty ( ) )
 		views_scene_words ( made, paint, "At rest: pick a clip or a state above", x + made.look.space_large, box.rows_top + made.look.space_large, dim );
