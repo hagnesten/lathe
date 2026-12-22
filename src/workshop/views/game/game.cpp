@@ -43,7 +43,11 @@ void workshop::views_game ( shell& made ) {
 			stock::writer numbers;
 
 			made.tiles [ i ] = { &made, network.guests [ i ] };
-			gui::grow ( ui, gui::column ( ui, "player", 0.0f, 0.0f, i ), 1.0f );
+
+			int32_t player = gui::column ( ui, "player", 0.0f, 0.0f, i );
+
+			gui::size ( ui, player, 1.0f, 0.0f );
+			gui::grow ( ui, player, 1.0f );
 
 			int32_t bar = gui::row ( ui, "player bar", made.look.space );
 
