@@ -5,9 +5,12 @@
 #include "graphics/skinning/skinning.h"
 #include "models/gltf/gltf.h"
 #include "world/store/store.h"
+#include "jobs/pool/pool.h"
+#include "jobs/loops/loops.h"
 #include "os/time/clock/clock.h"
 #include "os/process/console/console.h"
 #include "stock/containers/sorting/sorting.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
 
@@ -45,15 +48,28 @@ world::entity tests::crowd_character ( animator_stage& stage, int32_t index ) {
 
 }
 
-void tests::crowd_poses_200_characters_within_budget ( check& report ) {
+void tests::crowd_joints ( const animator_stage& stage, const models::model& read, world::entity one, stock::list < stock::matrix4 >& out ) {
+
+	stock::list < stock::matrix4 > deltas;
+	graphics::mesh_item drawn;
+
+	play::characters_drawn ( stage.game, one, drawn );
+	models::model_deltas ( read.nodes, drawn.pose, deltas );
+	graphics::skinning_joints ( read.skins, read.nodes, deltas, out );
+
+}
+
+bool tests::crowd_run ( check& report, int32_t characters, int32_t workers, crowd_timing& out ) {
 
 	animator_stage stage;
+	jobs::pool crew;
 
-	if ( !animator_stage_open ( report, stage, crowd_machine, nullptr ) ) {
+	if ( !animator_stage_open ( report, stage, crowd_machine, nullptr ) || !report.expect ( crew.start ( workers ), "the workers start" ) ) {
 
+		crew.stop ( );
 		animator_stage_close ( stage );
 
-		return;
+		return false;
 
 	}
 
@@ -61,69 +77,116 @@ void tests::crowd_poses_200_characters_within_budget ( check& report ) {
 	models::model read;
 	stock::text why;
 	stock::list < world::entity > crowd;
+	stock::list < stock::list < stock::matrix4 > > joints;
+	stock::list < int64_t > times;
+	stock::list < int64_t > joint_times;
+
+#if defined ( LATHE_CHECKS )
+	int32_t ticks = CROWD_CHECKED_TICKS;
+#else
+	int32_t ticks = CROWD_TICKS;
+#endif
 
 	figure_humanoid ( file );
 	models::gltf_read ( file.data ( ), file.count ( ), stock::text ( ), read, why );
 	world::world_destroy ( stage.game, stage.hero );
+	joints.resize ( characters );
 
-	for ( int32_t i = 0; i < CROWD_CHARACTERS; i++ )
+	for ( int32_t i = 0; i < characters; i++ )
 		crowd.push ( crowd_character ( stage, i ) );
 
 	animator_ticks ( stage, 5 );
 
-	stock::list < int64_t > times;
-	stock::list < stock::matrix4 > deltas;
-	stock::list < stock::matrix4 > joints;
-	int32_t skinned = 0;
-
-	for ( int32_t tick = 0; tick < CROWD_TICKS; tick++ ) {
+	for ( int32_t tick = 0; tick < ticks; tick++ ) {
 
 		int64_t began = os::clock_now ( );
 
 		world::schedule_run_phase ( stage.plan, stage.game, world::phase::TICK, nullptr );
 
-		for ( world::entity one : crowd ) {
+		int64_t posed = os::clock_now ( );
 
-			graphics::mesh_item drawn;
+		jobs::parallel_for ( crew, characters, CROWD_GRAIN, [ & ] ( const jobs::piece& part ) {
 
-			play::characters_drawn ( stage.game, one, drawn );
-			models::model_deltas ( read.nodes, drawn.pose, deltas );
-			graphics::skinning_joints ( read.skins, read.nodes, deltas, joints );
-			skinned += joints.count ( );
+			for ( int64_t i = part.begin; i < part.end; i++ )
+				crowd_joints ( stage, read, crowd [ static_cast < int32_t > ( i ) ], joints [ static_cast < int32_t > ( i ) ] );
 
-		}
+		} );
 
-		times.push ( os::clock_now ( ) - began );
+		int64_t ended = os::clock_now ( );
+
+		times.push ( ended - began );
+		joint_times.push ( ended - posed );
 
 	}
 
-	stock::sort_stable ( times, [ ] ( int64_t a, int64_t b ) {
+	auto sooner = [ ] ( int64_t a, int64_t b ) {
 
 		return a < b;
 
-	} );
+	};
 
-	double middle = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
+	stock::sort_stable ( times, sooner );
+	stock::sort_stable ( joint_times, sooner );
+
+	int32_t slow = stock::max ( ticks / 100, 1 );
+	int64_t slowest = 0;
+
+	for ( int32_t i = ticks - slow; i < ticks; i++ )
+		slowest += times [ i ];
+
+	out.median = static_cast < double > ( times [ ticks / 2 ] ) / 1.0e6;
+	out.slowest = static_cast < double > ( slowest ) / slow / 1.0e6;
+	out.joints = static_cast < double > ( joint_times [ ticks / 2 ] ) / 1.0e6;
+	out.hash = 14695981039346656037ull;
+	out.whole = true;
+
+	for ( int32_t i = 0; i < characters; i++ ) {
+
+		stage.hero = crowd [ i ];
+		out.hash = ( out.hash ^ animator_hash ( stage ) ) * 1099511628211ull;
+		out.whole = out.whole && joints [ i ].count ( ) == FIGURE_JOINTS;
+
+	}
+
+	crew.stop ( );
+	animator_stage_close ( stage );
+
+	return true;
+
+}
+
+void tests::crowd_poses_characters_within_budget ( check& report ) {
 
 #if defined ( LATHE_CHECKS )
-	double budget = CROWD_CHECKED_BUDGET;
+	const double budgets [ 2 ] = { CROWD_CHECKED_BUDGET, CROWD_LARGE_CHECKED_BUDGET };
 #else
-	double budget = CROWD_BUDGET;
+	const double budgets [ 2 ] = { CROWD_BUDGET, CROWD_LARGE_BUDGET };
 #endif
+	const int32_t sizes [ 2 ] = { CROWD_CHARACTERS, CROWD_LARGE };
 
-	stock::writer line;
-	stock::writer note;
+	for ( int32_t s = 0; s < 2; s++ ) {
 
-	line.add ( "200 characters of 60 joints, each blending a walk and a run with an additive aim layer and root motion, then skinned to 60 joint matrices, take under " ).fixed ( budget, 1 ).add ( " ms a tick; the median tick took " ).fixed ( middle, 2 ).add ( " ms" );
-	note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
-	os::console_write ( note.get ( ), note.size ( ) );
-	report.expect ( middle < budget && skinned == CROWD_CHARACTERS * CROWD_TICKS * FIGURE_JOINTS, line.get ( ) );
-	animator_stage_close ( stage );
+		crowd_timing alone;
+		crowd_timing shared;
+
+		if ( !crowd_run ( report, sizes [ s ], 1, alone ) || !crowd_run ( report, sizes [ s ], 0, shared ) )
+			return;
+
+		stock::writer line;
+		stock::writer note;
+
+		line.number ( sizes [ s ] ).add ( " characters of 60 joints, each blending a walk and a run with an additive aim layer and root motion, then skinned to 60 joint matrices, take under " ).fixed ( budgets [ s ], 1 ).add ( " ms a tick on one core: median " ).fixed ( alone.median, 2 ).add ( " ms, slowest 1% " ).fixed ( alone.slowest, 2 ).add ( " ms, " ).fixed ( alone.joints, 2 ).add ( " ms of the median for the joint matrices; on " ).number ( jobs::pool_default_size ( ) ).add ( " workers " ).fixed ( shared.median, 2 ).add ( " ms, " ).fixed ( shared.slowest, 2 ).add ( " ms and " ).fixed ( shared.joints, 2 ).add ( " ms" );
+		note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
+		os::console_write ( note.get ( ), note.size ( ) );
+		report.expect ( alone.median < budgets [ s ] && alone.whole && shared.whole, line.get ( ) );
+		report.expect ( alone.hash == shared.hash, "and every character has the same pose, state and place bits on one worker as on all of them" );
+
+	}
 
 }
 
 void tests::crowd_tests ( suite& into ) {
 
-	into.add ( "crowd_poses_200_characters_within_budget", crowd_poses_200_characters_within_budget );
+	into.add ( "crowd_poses_characters_within_budget", crowd_poses_characters_within_budget );
 
 }
