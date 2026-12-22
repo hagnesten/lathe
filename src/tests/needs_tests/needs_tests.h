@@ -23,6 +23,8 @@ namespace tests {
 
 	void needs_reach_what_animates_a_character ( check& report );
 
+	void needs_follow_sets_tones_and_scores ( check& report );
+
 	void needs_read_only_what_changed ( check& report );
 
 	void needs_take_names_out_of_any_bytes ( check& report );

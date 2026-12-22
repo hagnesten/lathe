@@ -1,6 +1,7 @@
 #include "tests/needs_tests/needs_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/flaws_tests/flaws_tests.h"
 #include "tests/journal_tests/journal_tests.h"
 #include "tests/shell_tests/shell_tests.h"
 #include "content/links/links.h"
@@ -408,10 +409,48 @@ void tests::needs_replace_from_the_inspector ( check& report ) {
 
 }
 
+void tests::needs_follow_sets_tones_and_scores ( check& report ) {
+
+	needs_bench bench;
+	content::asset_links links;
+	content::check_levels levels;
+	content::check_memory memory;
+	stock::list < content::check_finding > found;
+
+	if ( !needs_make ( bench, report ) )
+		return;
+
+	const char* named [ ] = { "sounds/step.wav", "sounds/grain.wav", "sounds/theme.wav" };
+	const char* by [ ] = { "sounds/steps.sounds", "sounds/rain.tone", "sounds/calm.score" };
+
+	for ( const char* one : named )
+		build_write ( bench.game, one, "bytes" );
+
+	build_write ( bench.game, by [ 0 ], "lathe sounds 1\nsound \"sounds/step.wav\"\n" );
+	build_write ( bench.game, by [ 1 ], "lathe tone 1\nnode grains \"sounds/grain.wav\"\n" );
+	build_write ( bench.game, by [ 2 ], "lathe score 1\npart \"sounds/theme.wav\"\n" );
+	report.expect ( content::links_scan ( links, bench.game ), "the game's folder is read" );
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		int32_t from = content::links_find ( links, stock::path_join ( bench.game, by [ i ] ) );
+		int32_t to = content::links_find ( links, stock::path_join ( bench.game, named [ i ] ) );
+
+		report.expect ( from >= 0 && to >= 0 && links.files [ from ].uses.has ( to ) && links.files [ to ].users.has ( from ), by [ i ] );
+
+	}
+
+	content::checking_run ( links, levels, memory, found );
+	report.expect ( !flaws_has ( found, content::check_rule::UNREADABLE, by [ 0 ], "" ) && flaws_has ( found, content::check_rule::UNREADABLE, named [ 0 ], "" ), "a sound set is checked as a set, and a sound as a sound" );
+	os::folder_remove_tree ( bench.root );
+
+}
+
 void tests::needs_tests ( suite& into ) {
 
 	into.add ( "needs_find_names_in_every_kind_of_file", needs_find_names_in_every_kind_of_file );
 	into.add ( "needs_reach_what_animates_a_character", needs_reach_what_animates_a_character );
+	into.add ( "needs_follow_sets_tones_and_scores", needs_follow_sets_tones_and_scores );
 	into.add ( "needs_read_only_what_changed", needs_read_only_what_changed );
 	into.add ( "needs_take_names_out_of_any_bytes", needs_take_names_out_of_any_bytes );
 	into.add ( "needs_actions_list_uses_and_gaps", needs_actions_list_uses_and_gaps );

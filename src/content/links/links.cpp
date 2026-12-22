@@ -6,6 +6,8 @@
 #include "jobs/loops/loops.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "sound/sources/sets/sets.h"
+#include "sound/tones/tone/tone.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -102,7 +104,7 @@ bool content::links_scan ( asset_links& links, const stock::text& root ) {
 content::link_role content::links_role ( const stock::text& path ) {
 
 	const char* parts [ ] = { "mtl", "bin", "body", "motions", "flesh", "shade", "wires" };
-	const char* data [ ] = { "scene", "project", "game", "pattern", "mixer", "turned", "strings", "actions", "steps", "lines", "json", "xml" };
+	const char* data [ ] = { "scene", "project", "game", "pattern", "mixer", "turned", "score", "strings", "actions", "steps", "lines", "json", "xml" };
 	const char* code [ ] = { "cpp", "h", "hpp", "c" };
 	stock::text ending = stock::path_extension ( path );
 
@@ -131,7 +133,7 @@ content::link_role content::links_role ( const stock::text& path ) {
 bool content::links_names ( const link_file& one ) {
 
 	if ( one.role == link_role::ASSET )
-		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL;
+		return one.kind == asset_kind::MODEL || one.kind == asset_kind::MAP || one.kind == asset_kind::MACHINE || one.kind == asset_kind::MATERIAL || sound::sets_known ( one.path ) || sound::tone_known ( one.path );
 
 	return one.role != link_role::NONE && !stock::equal_folded ( stock::path_extension ( one.path ).get ( ), "bin" );
 
@@ -139,7 +141,7 @@ bool content::links_names ( const link_file& one ) {
 
 bool content::links_ending ( const stock::text& ending ) {
 
-	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "strings", "shade", "wires" };
+	const char* more [ ] = { "mtl", "bin", "scene", "pattern", "mixer", "turned", "score", "strings", "shade", "wires" };
 
 	for ( const kind_ending& one : kinds_endings )
 		if ( stock::equal_folded ( ending.get ( ), one.ending ) )
