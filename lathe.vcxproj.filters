@@ -1027,6 +1027,9 @@
     <Filter Include="src\image\aseprite\sheet">
       <UniqueIdentifier>{2110E479-EF1C-90C4-0B62-5DD30803186C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\image\basis">
+      <UniqueIdentifier>{DDB0A81A-EC60-A9AB-66D6-6FCAF25014CE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\image\blending">
       <UniqueIdentifier>{1DF4217F-3F22-A155-D0CF-15449D17FEBB}</UniqueIdentifier>
     </Filter>
@@ -1062,6 +1065,9 @@
     </Filter>
     <Filter Include="src\image\blocks\surface">
       <UniqueIdentifier>{A35877CF-EC32-BA15-043A-59115CDC7862}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\image\blocks\uastc">
+      <UniqueIdentifier>{58748BCE-BB80-2FDB-A15D-A5432575C11A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\image\bmp">
       <UniqueIdentifier>{78180CA8-1918-E3C0-292F-43B1B62826CD}</UniqueIdentifier>
@@ -2655,6 +2661,9 @@
     </Filter>
     <Filter Include="src\tests\assisting_tests">
       <UniqueIdentifier>{2203D9C3-A904-2F25-B088-21D7B82B1E97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\basis_tests">
+      <UniqueIdentifier>{E75982CC-5B9F-184A-7128-FFA75BE78E37}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\billets_tests">
       <UniqueIdentifier>{9CC1B4BB-C8E8-8B45-560E-AD445A71B597}</UniqueIdentifier>
@@ -5028,6 +5037,9 @@
     <ClCompile Include="src\image\aseprite\sheet\sheet.cpp">
       <Filter>src\image\aseprite\sheet</Filter>
     </ClCompile>
+    <ClCompile Include="src\image\basis\basis.cpp">
+      <Filter>src\image\basis</Filter>
+    </ClCompile>
     <ClCompile Include="src\image\blending\blending.cpp">
       <Filter>src\image\blending</Filter>
     </ClCompile>
@@ -5057,6 +5069,9 @@
     </ClCompile>
     <ClCompile Include="src\image\blocks\surface\surface.cpp">
       <Filter>src\image\blocks\surface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\image\blocks\uastc\uastc.cpp">
+      <Filter>src\image\blocks\uastc</Filter>
     </ClCompile>
     <ClCompile Include="src\image\bmp\bmp.cpp">
       <Filter>src\image\bmp</Filter>
@@ -6335,6 +6350,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\assisting_tests\assisting_tests.cpp">
       <Filter>src\tests\assisting_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\basis_tests\basis_tests.cpp">
+      <Filter>src\tests\basis_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\billets_tests\billets_tests.cpp">
       <Filter>src\tests\billets_tests</Filter>
@@ -8654,6 +8672,9 @@
     <ClInclude Include="src\image\aseprite\sheet\sheet.h">
       <Filter>src\image\aseprite\sheet</Filter>
     </ClInclude>
+    <ClInclude Include="src\image\basis\basis.h">
+      <Filter>src\image\basis</Filter>
+    </ClInclude>
     <ClInclude Include="src\image\blending\blending.h">
       <Filter>src\image\blending</Filter>
     </ClInclude>
@@ -8683,6 +8704,9 @@
     </ClInclude>
     <ClInclude Include="src\image\blocks\surface\surface.h">
       <Filter>src\image\blocks\surface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image\blocks\uastc\uastc.h">
+      <Filter>src\image\blocks\uastc</Filter>
     </ClInclude>
     <ClInclude Include="src\image\bmp\bmp.h">
       <Filter>src\image\bmp</Filter>
@@ -10060,6 +10084,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\assisting_tests\assisting_tests.h">
       <Filter>src\tests\assisting_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\basis_tests\basis_tests.h">
+      <Filter>src\tests\basis_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\billets_tests\billets_tests.h">
       <Filter>src\tests\billets_tests</Filter>

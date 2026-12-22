@@ -15,6 +15,8 @@
 #include "workshop/actions/actions.h"
 #include "workshop/shell/shell.h"
 #include "workshop/display/display.h"
+#include "workshop/views/settings/settings.h"
+#include "gui/widgets/floating/floating.h"
 #include "program/preferring/preferring.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/strings/paths/paths.h"
@@ -539,7 +541,7 @@ void tests::hdr_setting_is_an_action_kept_with_the_appearance ( check& report ) 
 	shell_frame_at ( made, nullptr, false );
 	shell_frame_at ( made, nullptr, false );
 	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "scRGB" ) != nullptr, "the Settings view's HDR choice shows scRGB" );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Off in Windows for this monitor, up to 400 nits" ) != nullptr, "and says the monitor's HDR is off in Windows and how bright it gets" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, gui::floating_wrap ( made.ui, stock::text ( "Off in Windows for this monitor, up to 400 nits" ), workshop::views_settings_label_width ( made ) ).get ( ) ) != nullptr, "and says the monitor's HDR is off in Windows and how bright it gets" );
 	report.expect ( workshop::actions_command ( registry, at, "display_hdr range=off" ).fine && made.hdr_range == 0, "display_hdr turns HDR off" );
 
 	stock::text root;
