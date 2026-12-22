@@ -2,8 +2,16 @@
 
 #include "tests/suite/suite.h"
 #include "workshop/listing/listing.h"
+#include "workshop/shell/shell.h"
 
 namespace tests {
+
+	struct content_opening {
+
+		const char* ending = nullptr;
+		const char* line = nullptr;
+
+	};
 
 	bool content_bench ( stock::text& root, stock::text& project_file );
 
@@ -15,7 +23,13 @@ namespace tests {
 
 	void content_view_browses_the_game_folder ( check& report );
 
+	bool content_open_tile ( workshop::shell& made, const char* start );
+
+	void content_double_click_names_the_file ( check& report );
+
 	void content_double_click_watches_a_recording ( check& report );
+
+	void content_double_click_opens_a_sound ( check& report );
 
 	void content_finder_finds_actions_entities_and_files ( check& report );
 

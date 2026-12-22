@@ -69,7 +69,7 @@ void workshop::views_content ( shell& made ) {
 	if ( opened.empty ( ) )
 		return;
 
-	stock::text line = views_content_open_line ( opened );
+	stock::text line = views_content_open_line ( listing_kind_of ( opened, false ) == listing_kind::SOUND ? querying_relative ( root, opened ) : opened );
 
 	if ( line.empty ( ) )
 		shell_act ( made, action_line ( "content_show" ).text ( "folder", opened ) );
@@ -278,13 +278,13 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( TONE_EXTENSION ) )
-		return stock::text ( "tone_show path=" );
+		return action_line ( "tone_show" ).text ( "path", path ).take ( );
 
 	if ( kind == listing_kind::SOUND && cutting_takes ( path ) )
-		return stock::text ( "sound_show path=" );
+		return action_line ( "sound_show" ).text ( "path", path ).take ( );
 
 	if ( kind == listing_kind::SOUND && !path.ends ( SCORE_EXTENSION ) )
-		return stock::text ( "sound_try path=" );
+		return action_line ( "sound_try" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( ".psd" ) || path.ends ( ".psb" ) )
 		return action_line ( "entity_create_layers" ).text ( "path", path ).take ( );

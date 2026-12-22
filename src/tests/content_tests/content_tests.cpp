@@ -1,7 +1,11 @@
 #include "tests/content_tests/content_tests.h"
 #include "tests/assets_tests/assets_tests.h"
 #include "tests/build_tests/build_tests.h"
+#include "tests/hearing_tests/hearing_tests.h"
+#include "tests/mixing_tests/mixing_tests.h"
 #include "tests/shell_tests/shell_tests.h"
+#include "content/kinds/kinds.h"
+#include "workshop/actions/actions.h"
 #include "workshop/browsing/browsing.h"
 #include "workshop/finding/finding.h"
 #include "workshop/project/project.h"
@@ -217,6 +221,82 @@ void tests::content_view_browses_the_game_folder ( check& report ) {
 
 }
 
+bool tests::content_open_tile ( workshop::shell& made, const char* start ) {
+
+	for ( int32_t frame = 0; frame <= CONTENT_REFRESH; frame++ )
+		shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	assets_settle ( made );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+
+	gui::node tile;
+
+	for ( const gui::node& one : made.ui.nodes )
+		if ( one.kind == gui::node_kind::TEXT && one.words.starts ( start ) && one.parent != NODES_NONE && made.ui.nodes [ one.parent ].kind == gui::node_kind::TILE )
+			tile = made.ui.nodes [ one.parent ];
+
+	if ( tile.kind != gui::node_kind::TILE )
+		return false;
+
+	gui::pointer_state twice;
+
+	twice.x = tile.x + tile.width * 0.5f;
+	twice.y = tile.y + tile.height * 0.5f;
+	twice.inside = true;
+	shell_frame_point ( made, twice.x, twice.y, false );
+	shell_frame_point ( made, twice.x, twice.y, false );
+	twice.down = true;
+	twice.twice = true;
+	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
+	shell_frame_point ( made, twice.x, twice.y, false );
+
+	return true;
+
+}
+
+void tests::content_double_click_names_the_file ( check& report ) {
+
+	const content_opening openings [ ] = {
+		{ "scene", "scene_open path=" }, { "cpp", "code_edit file=" }, { "h", "code_edit file=" }, { "shade", "code_edit file=" }, { "steps", "code_edit file=" }, { "replay", "play_watch path=" },
+		{ "gltf", "entity_create_model path=" }, { "glb", "entity_create_model path=" }, { "obj", "entity_create_model path=" }, { "fbx", "entity_create_model path=" },
+		{ "gif", "entity_create_sheet path=" }, { "ase", "entity_create_sheet path=" }, { "aseprite", "entity_create_sheet path=" }, { "psd", "entity_create_layers path=" }, { "psb", "entity_create_layers path=" },
+		{ "tmx", "entity_create_map path=" }, { "tmj", "entity_create_map path=" }, { "ldtk", "entity_create_map path=" },
+		{ "wav", "sound_show path=" }, { "ogg", "sound_show path=" }, { "oga", "sound_show path=" }, { "flac", "sound_show path=" }, { "mp3", "sound_show path=" }, { "aif", "sound_show path=" }, { "aiff", "sound_show path=" }, { "aifc", "sound_show path=" },
+		{ "tone", "tone_show path=" }, { "sounds", "sound_try path=" }, { "mid", "sound_try path=" }, { "midi", "sound_try path=" }, { "mod", "sound_try path=" }, { "s3m", "sound_try path=" }, { "xm", "sound_try path=" }, { "it", "sound_try path=" }
+	};
+	const char* closed [ ] = { "project", "actions", "workspace", "game", "pattern", "score", "mixer", "txt" };
+	workshop::action_registry registry;
+	int32_t opening = 0;
+
+	workshop::actions_builtin ( registry );
+
+	for ( const content_opening& one : openings ) {
+
+		stock::text path = stock::writer ( ).add ( "my files/one two." ).add ( one.ending ).take ( );
+		stock::text line = workshop::views_content_open_line ( path );
+		stock::text wanted = stock::writer ( ).add ( one.line ).letter ( '"' ).add ( path ).letter ( '"' ).take ( );
+		stock::text name = wanted.part ( 0, wanted.find ( " " ) );
+		const workshop::action_definition* action = workshop::actions_find ( registry, name.get ( ) );
+		stock::text argument = wanted.part ( name.size ( ) + 1, wanted.find ( "=" ) - name.size ( ) - 1 );
+		bool taken = false;
+
+		for ( int32_t i = 0; action && i < action->arguments.count ( ); i++ )
+			taken = taken || action->arguments [ i ].name == argument;
+
+		report.expect ( line == wanted && taken, stock::writer ( ).add ( "a double click runs " ).add ( line.empty ( ) ? path : line ).take ( ).get ( ) );
+
+	}
+
+	for ( const content::kind_ending& one : content::kinds_endings )
+		opening += !workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( one.ending ).take ( ) ).empty ( );
+
+	report.same ( opening, 28, "no other picture, model, sound, font, map or motion file opens with one" );
+
+	for ( const char* ending : closed )
+		report.expect ( workshop::views_content_open_line ( stock::writer ( ).add ( "one." ).add ( ending ).take ( ) ).empty ( ), stock::writer ( ).add ( "a ." ).add ( ending ).add ( " file is only picked" ).take ( ).get ( ) );
+
+}
+
 void tests::content_double_click_watches_a_recording ( check& report ) {
 
 	stock::text root;
@@ -246,35 +326,41 @@ void tests::content_double_click_watches_a_recording ( check& report ) {
 
 	}
 
-	for ( int32_t frame = 0; frame <= CONTENT_REFRESH; frame++ )
-		shell_frame_point ( made, 0.0f, 0.0f, false );
-
-	assets_settle ( made );
-	shell_frame_point ( made, 0.0f, 0.0f, false );
-
-	gui::node tile;
-
-	for ( const gui::node& one : made.ui.nodes )
-		if ( one.kind == gui::node_kind::TEXT && one.words.starts ( "a b." ) && one.parent != NODES_NONE && made.ui.nodes [ one.parent ].kind == gui::node_kind::TILE )
-			tile = made.ui.nodes [ one.parent ];
-
-	if ( !report.expect ( tile.kind == gui::node_kind::TILE, "the Content view shows a tile for the recording" ) )
+	if ( !report.expect ( content_open_tile ( made, "a b." ), "the Content view shows a tile for the recording" ) )
 		return;
 
-	gui::pointer_state twice;
-
-	twice.x = tile.x + tile.width * 0.5f;
-	twice.y = tile.y + tile.height * 0.5f;
-	twice.inside = true;
-	shell_frame_point ( made, twice.x, twice.y, false );
-	shell_frame_point ( made, twice.x, twice.y, false );
-	twice.down = true;
-	twice.twice = true;
-	workshop::shell_frame ( made, 1280.0f, 720.0f, twice );
-	shell_frame_point ( made, twice.x, twice.y, false );
 	report.expect ( made.play.watch.on && made.play.playing && made.log.back ( ).starts ( watch.get ( ) ), made.log.back ( ).get ( ) );
 	workshop::shell_act ( made, "play_stop" );
 	os::folder_remove_tree ( root );
+
+}
+
+void tests::content_double_click_opens_a_sound ( check& report ) {
+
+	mixing_bench made;
+
+	if ( !mixing_bench_open ( report, made, "lathe mixer 1\n" ) )
+		return;
+
+	stock::text folder = stock::path_join ( made.root, "my noises" );
+
+	os::folder_create ( folder );
+	hearing_tone_file ( stock::path_join ( folder, "hum.wav" ) );
+	build_write ( made.root, "my noises/steps.sounds", "lathe sounds 1\nsound \"my noises/hum.wav\"\n" );
+	build_write ( made.root, "my noises/coin.tone", "lathe tone 1\nnode tone sine\nout tone\n" );
+
+	const char* files [ 3 ] = { "hum.", "steps.", "coin." };
+	const char* lines [ 3 ] = { "sound_show path=\"my noises/hum.wav\"", "sound_try path=\"my noises/steps.sounds\"", "tone_show path=\"my noises/coin.tone\"" };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		workshop::shell_act ( made.made, workshop::action_line ( "content_show" ).text ( "folder", folder ) );
+		report.expect ( content_open_tile ( made.made, files [ i ] ), stock::writer ( ).add ( "the Content view shows the tile for " ).add ( lines [ i ] ).take ( ).get ( ) );
+		report.expect ( !made.made.status_wrong && made.made.log.back ( ).starts ( lines [ i ] ), made.made.log.back ( ).get ( ) );
+
+	}
+
+	mixing_bench_close ( made );
 
 }
 
@@ -393,7 +479,9 @@ void tests::content_tests ( suite& into ) {
 	into.add ( "content_actions_list_and_show", content_actions_list_and_show );
 	into.add ( "content_actions_take_folders_from_the_game", content_actions_take_folders_from_the_game );
 	into.add ( "content_view_browses_the_game_folder", content_view_browses_the_game_folder );
+	into.add ( "content_double_click_names_the_file", content_double_click_names_the_file );
 	into.add ( "content_double_click_watches_a_recording", content_double_click_watches_a_recording );
+	into.add ( "content_double_click_opens_a_sound", content_double_click_opens_a_sound );
 	into.add ( "content_finder_finds_actions_entities_and_files", content_finder_finds_actions_entities_and_files );
 
 }
