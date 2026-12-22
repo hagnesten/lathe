@@ -531,6 +531,58 @@ void tests::interpolation_draws_others_at_a_delay ( check& report ) {
 
 }
 
+void tests::a_lost_snapshot_does_not_stop_others ( check& report ) {
+
+	prediction_bench bench;
+	net::sim_settings rough;
+
+	rough.delay = 40000000ll;
+	rough.loss = 0.05f;
+	rough.seed = 808;
+
+	if ( !report.expect ( prediction_open ( bench, &rough, 2.0 ), "a server and a client connect" ) )
+		return;
+
+	world::entity mover = prediction_target ( bench, 0.0, 10.0, 4.0f, 1000.0f );
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 2; t++ )
+		prediction_step ( bench, lathe::input ( ) );
+
+	world::entity there = net::ids_local ( bench.player.replicas.ids, net::ids_net ( bench.authority.replicas.ids, mover ) );
+	double worst = 0.0;
+	int32_t unknown = 0;
+
+	for ( int32_t t = 0; t < PREDICTION_RATE * 10; t++ ) {
+
+		prediction_step ( bench, lathe::input ( ) );
+
+		double real [ 3 ] = { };
+		double drawn [ 3 ] = { };
+
+		prediction_place ( bench.server, mover, real );
+		net::client_side_view_begin ( bench.player, 0.0 );
+		prediction_place ( bench.client, there, drawn );
+		net::client_side_view_end ( bench.player );
+
+		double wanted = real [ 0 ] - 4.0 * ( static_cast < double > ( bench.authority.tick ) - bench.player.view_time ) / PREDICTION_RATE;
+
+		if ( bench.player.view_time > static_cast < double > ( bench.player.snapshot_tick ) + 0.01 ) {
+
+			unknown++;
+
+			continue;
+
+		}
+
+		worst = stock::max ( worst, stock::abs ( drawn [ 0 ] - wanted ) );
+
+	}
+
+	report.expect ( worst < 0.002, stock::writer ( ).add ( "with one packet in twenty lost, an entity moving at a steady 4 m/s is drawn where it was for ten seconds, within 2 mm: " ).fixed ( worst * 1000.0, 3 ).add ( " mm" ).get ( ) );
+	report.expect ( unknown < 10, stock::writer ( ).add ( "but for the ticks after two or more snapshots lost in a row, when nothing newer is known: " ).number ( unknown ).add ( " of 640" ).get ( ) );
+
+}
+
 void tests::lag_compensation_lands_the_hit_the_client_saw ( check& report ) {
 
 	prediction_bench bench;
@@ -752,6 +804,7 @@ void tests::prediction_tests ( suite& into ) {
 	into.add ( "inputs_carry_repeats_and_views", inputs_carry_repeats_and_views );
 	into.add ( "predicted_player_tracks_the_server", predicted_player_tracks_the_server );
 	into.add ( "interpolation_draws_others_at_a_delay", interpolation_draws_others_at_a_delay );
+	into.add ( "a_lost_snapshot_does_not_stop_others", a_lost_snapshot_does_not_stop_others );
 	into.add ( "lag_compensation_lands_the_hit_the_client_saw", lag_compensation_lands_the_hit_the_client_saw );
 	into.add ( "lag_compensation_refuses_views_older_than_the_history", lag_compensation_refuses_views_older_than_the_history );
 	into.add ( "corrections_fade_without_a_jump", corrections_fade_without_a_jump );

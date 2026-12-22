@@ -274,6 +274,7 @@ void net::client_side_message ( client_side& of, const stock::list < uint8_t >& 
 void net::client_side_snapshot ( client_side& of ) {
 
 	int64_t tick = of.replicas.server_tick;
+	int64_t before = of.snapshot_tick;
 
 	of.snapshot_tick = tick;
 	of.snapshot_age = 0;
@@ -307,9 +308,9 @@ void net::client_side_snapshot ( client_side& of ) {
 
 			pose_sample hold = of.poses.entities [ *row ].samples.back ( );
 
-			if ( hold.tick < tick - of.snapshot_every ) {
+			if ( hold.tick < before ) {
 
-				hold.tick = tick - of.snapshot_every;
+				hold.tick = before;
 				interpolator_feed ( of.poses, one.net, hold );
 
 			}

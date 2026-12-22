@@ -55,6 +55,8 @@ namespace tests {
 
 	void interpolation_draws_others_at_a_delay ( check& report );
 
+	void a_lost_snapshot_does_not_stop_others ( check& report );
+
 	void lag_compensation_lands_the_hit_the_client_saw ( check& report );
 
 	void lag_compensation_refuses_views_older_than_the_history ( check& report );
