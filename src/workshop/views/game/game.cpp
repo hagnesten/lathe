@@ -9,6 +9,7 @@
 #include "workshop/pacing/pacing.h"
 #include "workshop/playing/playing.h"
 #include "play/interface/interface.h"
+#include "play/readying/readying.h"
 #include "play/answering/answering.h"
 #include "input/stamps/stamps.h"
 #include "world/world/world.h"
@@ -301,6 +302,9 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 		net::client_side_view_begin ( tile.guest->session, part );
 
 	}
+
+	if ( playing )
+		play::readying_draw ( play, paint );
 
 	graphics::canvas_rectangle ( paint, fit [ 0 ], fit [ 1 ], fit [ 2 ], fit [ 3 ], black );
 	graphics::canvas_transform_push ( paint, shift );

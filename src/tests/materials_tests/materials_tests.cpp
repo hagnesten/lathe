@@ -107,6 +107,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.wind = one.wind;
 	one.wind.turns += one.blowing;
 	one.shadow_draws = paint.meshes.shadow_draws;
+	view.post.anti_aliasing = one.anti_aliasing;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE );
@@ -258,7 +259,6 @@ void tests::materials_look_the_same_on_every_mesh ( check& report ) {
 		one.items [ 0 ].color [ 0 ] = 0.2140411f;
 
 		bool drawn = materials_draw ( report, on, one, pixels );
-
 
 		report.expect ( drawn && plain [ ( MATERIALS_TEST_SIZE / 2 * MATERIALS_TEST_SIZE + 32 ) * 4 ] > 60 && materials_apart ( plain, pixels ) <= 1, "a mesh with a material looks as one with the same color, metal and rough of its own" );
 		one.items [ 0 ].file = stock::name ( "square.obj" );

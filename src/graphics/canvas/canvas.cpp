@@ -461,10 +461,7 @@ bool graphics::canvas_normals_start ( canvas& paint ) {
 
 }
 
-bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp ) {
-
-	if ( !points || !corners || count < 3 )
-		return false;
+bool graphics::canvas_skins_start ( canvas& paint ) {
 
 	if ( !paint.skins_tried ) {
 
@@ -478,7 +475,68 @@ bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const 
 
 	}
 
-	int32_t at = paint.skins_ready ? pictures_full ( paint.pictures, paint.on, path, paint.content_root ) : -1;
+	return paint.skins_ready;
+
+}
+
+bool graphics::canvas_lights_start ( canvas& paint ) {
+
+	if ( !paint.lights_tried ) {
+
+		gpu::blend_desc adding = gpu::blend_add ( );
+		gpu::blend_desc multiplying = gpu::blend_multiply ( );
+
+		paint.lights_tried = true;
+		paint.lights_ready = sprites_begin ( paint.glow, paint.on, gpu::format::RGBA16_FLOAT, true, true, false, &adding ) && sprites_begin ( paint.multiply, paint.on, paint.format, true, true, false, &multiplying ) && fans_begin ( paint.fans, paint.on, gpu::format::RGBA16_FLOAT, adding );
+
+		if ( !paint.lights_ready )
+			paint.problem = !paint.glow.problem.empty ( ) ? paint.glow.problem : !paint.multiply.problem.empty ( ) ? paint.multiply.problem : paint.fans.problem;
+
+	}
+
+	return paint.lights_ready;
+
+}
+
+bool graphics::canvas_scenes_start ( canvas& paint, int32_t samples ) {
+
+	if ( !paint.meshes_tried ) {
+
+		paint.meshes_tried = true;
+
+		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT, samples ) )
+			paint.problem = paint.meshes.problem;
+		else if ( !resolving_begin ( paint.resolving, paint.on, gpu::format::RGBA16_FLOAT ) )
+			paint.problem = paint.resolving.problem;
+		else if ( !behind_begin ( paint.behind, paint.on, gpu::format::RGBA16_FLOAT ) )
+			paint.problem = paint.behind.problem;
+		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
+			paint.problem = paint.post.problem;
+
+	}
+
+	return paint.meshes.samples != 0 && paint.resolving.pipeline.value && paint.behind.pipeline.value && paint.post.finish_pipeline.value;
+
+}
+
+bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
+
+	bool fine = ( !wish.skins || canvas_skins_start ( paint ) ) && ( !wish.lights || ( canvas_lights_start ( paint ) && canvas_normals_start ( paint ) ) );
+
+	if ( wish.samples.empty ( ) || !canvas_scenes_start ( paint, sampling_fit ( paint.on, wish.samples [ 0 ] ) ) )
+		return fine && wish.samples.empty ( );
+
+	paint.meshes.content_root = paint.content_root;
+
+	return readying_make ( paint.meshes, wish ) && fine;
+
+}
+bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp ) {
+
+	if ( !points || !corners || count < 3 )
+		return false;
+
+	int32_t at = canvas_skins_start ( paint ) ? pictures_full ( paint.pictures, paint.on, path, paint.content_root ) : -1;
 
 	if ( at < 0 )
 		return false;
@@ -711,27 +769,12 @@ bool graphics::canvas_scene ( canvas& paint, const scene_view& view, float x, fl
 	int32_t across = view.post.anti_aliasing == POST_SUPERSAMPLE ? 2 : 1;
 	int32_t pixels_wide = static_cast < int32_t > ( stock::round ( width * scale ) ) * across;
 	int32_t pixels_high = static_cast < int32_t > ( stock::round ( height * scale ) ) * across;
-	int32_t samples = sampling_fit ( paint.on, view.post.anti_aliasing >= POST_SAMPLES_2 && view.post.anti_aliasing <= POST_SAMPLES_8 ? 1 << view.post.anti_aliasing : 1 );
+	int32_t samples = sampling_fit ( paint.on, sampling_of ( view.post.anti_aliasing ) );
 
 	if ( pixels_wide <= 0 || pixels_high <= 0 )
 		return false;
 
-	if ( !paint.meshes_tried ) {
-
-		paint.meshes_tried = true;
-
-		if ( !meshes_begin ( paint.meshes, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::D32_FLOAT, samples ) )
-			paint.problem = paint.meshes.problem;
-		else if ( !resolving_begin ( paint.resolving, paint.on, gpu::format::RGBA16_FLOAT ) )
-			paint.problem = paint.resolving.problem;
-		else if ( !behind_begin ( paint.behind, paint.on, gpu::format::RGBA16_FLOAT ) )
-			paint.problem = paint.behind.problem;
-		else if ( !post_begin ( paint.post, paint.on, gpu::format::RGBA16_FLOAT, gpu::format::RGBA8_UNORM ) )
-			paint.problem = paint.post.problem;
-
-	}
-
-	if ( paint.meshes.samples == 0 || !paint.resolving.pipeline.value || !paint.behind.pipeline.value || !paint.post.finish_pipeline.value )
+	if ( !canvas_scenes_start ( paint, samples ) )
 		return false;
 
 	int32_t target = canvas_target ( paint, pixels_wide, pixels_high, samples );
@@ -1105,20 +1148,7 @@ bool graphics::canvas_lights ( canvas& paint, const float* ambient, const flat_l
 	if ( wide <= 0 || high <= 0 )
 		return false;
 
-	if ( !paint.lights_tried ) {
-
-		gpu::blend_desc adding = gpu::blend_add ( );
-		gpu::blend_desc multiplying = gpu::blend_multiply ( );
-
-		paint.lights_tried = true;
-		paint.lights_ready = sprites_begin ( paint.glow, paint.on, gpu::format::RGBA16_FLOAT, true, true, false, &adding ) && sprites_begin ( paint.multiply, paint.on, paint.format, true, true, false, &multiplying ) && fans_begin ( paint.fans, paint.on, gpu::format::RGBA16_FLOAT, adding );
-
-		if ( !paint.lights_ready )
-			paint.problem = !paint.glow.problem.empty ( ) ? paint.glow.problem : !paint.multiply.problem.empty ( ) ? paint.multiply.problem : paint.fans.problem;
-
-	}
-
-	if ( !paint.lights_ready )
+	if ( !canvas_lights_start ( paint ) )
 		return false;
 
 	int32_t falloff = pictures_made ( paint.pictures, paint.on, stock::text ( LIGHTING_FALLOFF_KEY ), LIGHTING_FALLOFF_SIDE, lighting_falloff );

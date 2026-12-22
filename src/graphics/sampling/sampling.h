@@ -15,6 +15,8 @@ namespace graphics {
 
 	};
 
+	int32_t sampling_of ( int32_t anti_aliasing );
+
 	int32_t sampling_fit ( gpu::device on, int32_t samples );
 
 	gpu::pipeline sampling_take ( gpu::device on, sampled_pipeline& from, int32_t samples );

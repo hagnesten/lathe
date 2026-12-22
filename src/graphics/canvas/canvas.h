@@ -19,6 +19,7 @@
 #include "graphics/grading/grading.h"
 #include "graphics/lighting/lighting.h"
 #include "graphics/fans/fans.h"
+#include "graphics/readying/readying.h"
 
 #define CANVAS_DEPTH 32
 #define CANVAS_SAME_SCALE 0.001f
@@ -226,6 +227,14 @@ namespace graphics {
 	void canvas_normal_note ( canvas& paint, const sprite& placed, const char* normals, const float* window );
 
 	bool canvas_normals_start ( canvas& paint );
+
+	bool canvas_skins_start ( canvas& paint );
+
+	bool canvas_lights_start ( canvas& paint );
+
+	bool canvas_scenes_start ( canvas& paint, int32_t samples );
+
+	bool canvas_ready ( canvas& paint, const ready_wish& wish );
 
 	bool canvas_game_mesh ( canvas& paint, const stock::text& path, const float* points, const float* corners, int32_t count, const float* tint, bool crisp );
 

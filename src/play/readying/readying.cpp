@@ -1,0 +1,112 @@
+#include "play/readying/readying.h"
+#include "content/kinds/kinds.h"
+#include "content/packs/mounting/mounting.h"
+#include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
+#include "stock/strings/paths/paths.h"
+#include "sdk/lathe/lathe.h"
+#include "world/cells/cells.h"
+#include "world/queries/queries.h"
+
+void play::readying_files ( const stock::text& root, stock::list < stock::text >& out ) {
+
+	stock::list < content::billet_entry > packed;
+	stock::list < os::folder_entry > loose;
+
+	content::mounting_entries ( root, packed );
+
+	for ( const content::billet_entry& one : packed )
+		out.push ( one.path );
+
+	os::folder_walk ( root, loose );
+
+	for ( const os::folder_entry& one : loose )
+		if ( !one.folder && !one.name.starts ( "." ) && out.find ( one.name ) < 0 )
+			out.push ( one.name );
+
+}
+
+bool play::readying_holds ( world::world& in, int32_t type ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	while ( world::query_each ( in, type, walk, chunk ) )
+		if ( chunk.count > 0 )
+			return true;
+
+	return false;
+
+}
+
+void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	while ( world::query_each ( in, in.types.camera_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::post_3d post;
+
+			world::cells_read ( in, chunk.ids [ r ], in.types.post_3d, post );
+
+			int32_t samples = graphics::sampling_of ( static_cast < int32_t > ( post.anti_aliasing ) );
+
+			if ( out.samples.find ( samples ) < 0 )
+				out.samples.push ( samples );
+
+		}
+
+	}
+
+	out.liquids = out.liquids || readying_holds ( in, in.types.liquid_3d );
+	out.reliefs = out.reliefs || readying_holds ( in, in.types.sprite_3d );
+	out.lights = out.lights || readying_holds ( in, in.types.light_2d );
+	out.skins = out.skins || readying_holds ( in, in.types.skin_2d );
+
+}
+
+void play::readying_scene ( const stock::text& path, graphics::ready_wish& out ) {
+
+	stock::list < uint8_t > bytes;
+
+	if ( content::mounting_load ( path, bytes ) != os::file_error::NONE )
+		return;
+
+	stock::text words ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
+	out.reliefs = out.reliefs || words.find ( " sprite_3d" ) >= 0;
+	out.lights = out.lights || words.find ( " light_2d" ) >= 0;
+	out.skins = out.skins || words.find ( " skin_2d" ) >= 0;
+
+}
+
+void play::readying_draw ( play_state& state, graphics::canvas& paint ) {
+
+	if ( state.readied || !state.in )
+		return;
+
+	stock::list < stock::text > files;
+	graphics::ready_wish wish;
+
+	state.readied = true;
+
+	if ( !paint.content_root.empty ( ) )
+		readying_files ( paint.content_root, files );
+
+	for ( const stock::text& file : files ) {
+
+		if ( content::kinds_of ( file ) == content::asset_kind::MATERIAL )
+			wish.materials.push ( file );
+		else if ( file.ends ( READYING_SCENE ) )
+			readying_scene ( stock::path_join ( paint.content_root, file ), wish );
+
+	}
+
+	readying_world ( *state.in, wish );
+	graphics::canvas_ready ( paint, wish );
+
+}

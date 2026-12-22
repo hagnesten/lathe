@@ -7,6 +7,7 @@
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/interface/interface.h"
+#include "play/readying/readying.h"
 #include "content/packs/mounting/mounting.h"
 #include "os/files/files/files.h"
 #include "os/time/clock/clock.h"
@@ -258,6 +259,7 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 	play::play_state& shown = match::online_shown ( state.online );
 
 	state.screen.stage = &shown.stage;
+	play::readying_draw ( shown, paint );
 
 	if ( shown.in )
 		play::play_draw ( *shown.in, shown.plan, shown.host, state.screen, paint, 0.0f, 0.0f, width, height, time, match::online_smooth ( state.online ) );

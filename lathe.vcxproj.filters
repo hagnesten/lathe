@@ -976,6 +976,9 @@
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\readying">
+      <UniqueIdentifier>{3A8C38FB-94E5-7BE2-BA3D-0A4C7DFA3770}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\reflections">
       <UniqueIdentifier>{5E987DE5-C04F-9F7B-BAC4-6F42B03EC5C6}</UniqueIdentifier>
     </Filter>
@@ -2181,6 +2184,9 @@
     </Filter>
     <Filter Include="src\play\ragdolling">
       <UniqueIdentifier>{9BB9A5CC-285B-1484-D3E3-13A2EBDBAB5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\readying">
+      <UniqueIdentifier>{8DF8681A-F759-D658-8805-B11DD9F65C34}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\recording">
       <UniqueIdentifier>{325BD0FB-1687-96AC-D352-2DC74409BB90}</UniqueIdentifier>
@@ -3726,6 +3732,9 @@
     </Filter>
     <Filter Include="src\tests\reading_tests">
       <UniqueIdentifier>{E3D71AF2-0B0E-DAE2-B724-379BDD46479F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\readying_tests">
+      <UniqueIdentifier>{04B8D06B-3079-8B85-8187-D20A28439BBF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\records_tests">
       <UniqueIdentifier>{7700F2D8-9F71-B5AB-95DF-F88AA56EFAF6}</UniqueIdentifier>
@@ -5652,6 +5661,9 @@
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\readying\readying.cpp">
+      <Filter>src\graphics\readying</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\reflections\reflections.cpp">
       <Filter>src\graphics\reflections</Filter>
     </ClCompile>
@@ -6638,6 +6650,9 @@
     </ClCompile>
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp">
       <Filter>src\play\ragdolling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\readying\readying.cpp">
+      <Filter>src\play\readying</Filter>
     </ClCompile>
     <ClCompile Include="src\play\recording\recording.cpp">
       <Filter>src\play\recording</Filter>
@@ -8027,6 +8042,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp">
       <Filter>src\tests\reading_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\readying_tests\readying_tests.cpp">
+      <Filter>src\tests\readying_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\records_tests\records_tests.cpp">
       <Filter>src\tests\records_tests</Filter>
@@ -9902,6 +9920,9 @@
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\readying\readying.h">
+      <Filter>src\graphics\readying</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\reflections\reflections.h">
       <Filter>src\graphics\reflections</Filter>
     </ClInclude>
@@ -10948,6 +10969,9 @@
     </ClInclude>
     <ClInclude Include="src\play\ragdolling\ragdolling.h">
       <Filter>src\play\ragdolling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\readying\readying.h">
+      <Filter>src\play\readying</Filter>
     </ClInclude>
     <ClInclude Include="src\play\recording\recording.h">
       <Filter>src\play\recording</Filter>
@@ -12379,6 +12403,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reading_tests\reading_tests.h">
       <Filter>src\tests\reading_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\readying_tests\readying_tests.h">
+      <Filter>src\tests\readying_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\records_tests\records_tests.h">
       <Filter>src\tests\records_tests</Filter>

@@ -22,6 +22,7 @@ namespace tests {
 		graphics::wind_state wind;
 		double blowing = 0.0;
 		int32_t shadow_draws = 0;
+		int32_t anti_aliasing = POST_SAMPLES_4;
 
 	};
 

@@ -314,6 +314,7 @@ SOURCES = \
 	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/post/post.cpp \
+	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/resolving/resolving.cpp \
@@ -669,6 +670,7 @@ SOURCES = \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
+	src/play/readying/readying.cpp \
 	src/play/recording/recording.cpp \
 	src/play/roving/roving.cpp \
 	src/play/session/session.cpp \
@@ -1132,6 +1134,7 @@ SOURCES = \
 	src/tests/raster_tests/raster_tests.cpp \
 	src/tests/reaching_tests/reaching_tests.cpp \
 	src/tests/reading_tests/reading_tests.cpp \
+	src/tests/readying_tests/readying_tests.cpp \
 	src/tests/records_tests/records_tests.cpp \
 	src/tests/recovering_tests/recovering_tests.cpp \
 	src/tests/reels_tests/reels_tests.cpp \
@@ -1758,6 +1761,7 @@ HEADERS = \
 	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
 	src/graphics/post/post.h \
+	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
 	src/graphics/resolving/resolving.h \
@@ -2120,6 +2124,7 @@ HEADERS = \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \
+	src/play/readying/readying.h \
 	src/play/recording/recording.h \
 	src/play/roving/roving.h \
 	src/play/session/session.h \
@@ -2597,6 +2602,7 @@ HEADERS = \
 	src/tests/raster_tests/raster_tests.h \
 	src/tests/reaching_tests/reaching_tests.h \
 	src/tests/reading_tests/reading_tests.h \
+	src/tests/readying_tests/readying_tests.h \
 	src/tests/records_tests/records_tests.h \
 	src/tests/recovering_tests/recovering_tests.h \
 	src/tests/reels_tests/reels_tests.h \

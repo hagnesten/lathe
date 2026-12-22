@@ -1796,7 +1796,7 @@ bool graphics::meshes_begin ( mesh_drawer& drawer, gpu::device on, gpu::format c
 
 bool graphics::meshes_samples ( mesh_drawer& drawer, int32_t samples ) {
 
-	sampled_pipeline* all [ 9 ] = { &drawer.opaque, &drawer.glass [ 0 ], &drawer.glass [ 1 ], &drawer.shine [ 0 ], &drawer.shine [ 1 ], &drawer.lines, &drawer.sky_pipeline, &drawer.skinned.mesh, &drawer.standing.mesh };
+	sampled_pipeline* all [ 13 ] = { &drawer.opaque, &drawer.glass [ 0 ], &drawer.glass [ 1 ], &drawer.shine [ 0 ], &drawer.shine [ 1 ], &drawer.lines, &drawer.sky_pipeline, &drawer.skinned.mesh, &drawer.skinned.glass [ 0 ], &drawer.skinned.glass [ 1 ], &drawer.skinned.shine [ 0 ], &drawer.skinned.shine [ 1 ], &drawer.standing.mesh };
 
 	if ( drawer.samples == samples )
 		return true;

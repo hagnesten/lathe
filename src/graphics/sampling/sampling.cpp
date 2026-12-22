@@ -1,4 +1,11 @@
 #include "graphics/sampling/sampling.h"
+#include "graphics/post/post.h"
+
+int32_t graphics::sampling_of ( int32_t anti_aliasing ) {
+
+	return anti_aliasing >= POST_SAMPLES_2 && anti_aliasing <= POST_SAMPLES_8 ? 1 << anti_aliasing : 1;
+
+}
 
 int32_t graphics::sampling_fit ( gpu::device on, int32_t samples ) {
 

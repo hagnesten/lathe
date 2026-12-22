@@ -87,6 +87,7 @@ namespace play {
 		world::ahead_state ahead;
 		gui::stage stage;
 		jobs::pool* crew = nullptr;
+		bool readied = false;
 
 		play_state ( ) = default;
 

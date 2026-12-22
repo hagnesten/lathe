@@ -102,7 +102,13 @@ namespace graphics {
 
 	int32_t paints_file ( mesh_drawer& drawer, const models::material& look );
 
-	void paints_fill ( mesh_drawer& drawer, paint_slot& made );
+	bool paints_needed ( const models::material& look );
+
+	int32_t paints_find ( const mesh_drawer& drawer, const models::material& look );
+
+	int32_t paints_add ( mesh_drawer& drawer, paint_program& read );
+
+	void paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_program& read );
 
 	void paints_drop ( mesh_drawer& drawer, paint_slot& from );
 

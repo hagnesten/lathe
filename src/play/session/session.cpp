@@ -133,6 +133,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.problem = stock::text ( );
 	state.past = play_past ( );
 	state.smooth = world::smoothing ( );
+	state.readied = false;
 	state.stage.pressed.clear ( );
 
 	if ( state.remembering ) {

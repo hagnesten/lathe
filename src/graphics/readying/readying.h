@@ -1,0 +1,40 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "graphics/paints/paints.h"
+#include "jobs/loops/loops.h"
+#include "models/materials/materials.h"
+
+namespace graphics {
+
+	struct mesh_drawer;
+
+	struct ready_wish {
+
+		stock::list < stock::text > materials;
+		stock::list < int32_t > samples;
+		bool liquids = false;
+		bool reliefs = false;
+		bool lights = false;
+		bool skins = false;
+
+	};
+
+	struct ready_work {
+
+		stock::list < paint_program >* programs = nullptr;
+		const stock::text* root = nullptr;
+
+		void operator ( ) ( const jobs::piece& part ) const;
+
+	};
+
+	bool readying_make ( mesh_drawer& drawer, const ready_wish& wish );
+
+	void readying_programs ( mesh_drawer& drawer, const stock::list < models::material >& looks );
+
+	void readying_pipelines ( mesh_drawer& drawer, const models::material& look, bool liquids );
+
+}

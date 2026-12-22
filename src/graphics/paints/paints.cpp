@@ -256,43 +256,66 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 
 }
 
-int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& look ) {
+bool graphics::paints_needed ( const models::material& look ) {
 
-	const stock::text& code = look.code;
+	return !look.code.empty ( ) || models::material_layered ( look ) || models::material_special ( look );
+
+}
+
+int32_t graphics::paints_find ( const mesh_drawer& drawer, const models::material& look ) {
 
 	bool layered = models::material_layered ( look );
 
-	if ( code.empty ( ) && !layered && !models::material_special ( look ) )
-		return -1;
-
 	for ( int32_t i = 0; i < drawer.paints.count ( ); i++ )
-		if ( drawer.paints [ i ].program.code == code && drawer.paints [ i ].program.layered == layered )
+		if ( drawer.paints [ i ].program.code == look.code && drawer.paints [ i ].program.layered == layered )
 			return i;
+
+	return -1;
+
+}
+
+int32_t graphics::paints_add ( mesh_drawer& drawer, paint_program& read ) {
 
 	if ( drawer.paints.count ( ) >= PAINTS_MOST )
 		return -1;
 
 	paint_slot made;
 
-	made.program.code = code;
-	made.program.layered = layered;
-	paints_fill ( drawer, made );
+	made.program.code = read.code;
+	made.program.layered = read.layered;
+	paints_fill ( drawer, made, read );
 	drawer.paints.push ( stock::move ( made ) );
 
 	return drawer.paints.count ( ) - 1;
 
 }
 
-void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made ) {
+int32_t graphics::paints_file ( mesh_drawer& drawer, const models::material& look ) {
+
+	if ( !paints_needed ( look ) )
+		return -1;
+
+	int32_t at = paints_find ( drawer, look );
+
+	if ( at >= 0 || drawer.paints.count ( ) >= PAINTS_MOST )
+		return at;
 
 	paint_program read;
+
+	paints_compile ( drawer.content_root, look.code, models::material_layered ( look ), false, read );
+
+	return paints_add ( drawer, read );
+
+}
+
+void graphics::paints_fill ( mesh_drawer& drawer, paint_slot& made, paint_program& read ) {
+
 	gpu::bind_layout layouts [ 4 ];
-	bool fine = paints_compile ( drawer.content_root, stock::text ( made.program.code ), made.program.layered, false, read );
 	const shade::reflection* stages [ 1 ] = { &read.made.reflect };
 
 	made.problem = read.problem;
 
-	if ( !fine ) {
+	if ( !read.problem.empty ( ) ) {
 
 		made.program.files = stock::move ( read.files );
 
@@ -346,7 +369,10 @@ int32_t graphics::paints_reload ( mesh_drawer& drawer, const stock::text& path )
 		if ( one.program.files.find ( path ) < 0 )
 			continue;
 
-		paints_fill ( drawer, one );
+		paint_program read;
+
+		paints_compile ( drawer.content_root, one.program.code, one.program.layered, false, read );
+		paints_fill ( drawer, one, read );
 		done++;
 
 	}

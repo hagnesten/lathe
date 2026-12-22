@@ -308,6 +308,7 @@
     <ClCompile Include="src\graphics\panels\panels.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
+    <ClCompile Include="src\graphics\readying\readying.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\resolving\resolving.cpp" />
@@ -637,6 +638,7 @@
     <ClCompile Include="src\play\picture\picture.cpp" />
     <ClCompile Include="src\play\posture\posture.cpp" />
     <ClCompile Include="src\play\ragdolling\ragdolling.cpp" />
+    <ClCompile Include="src\play\readying\readying.cpp" />
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\roving\roving.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
@@ -1100,6 +1102,7 @@
     <ClCompile Include="src\tests\raster_tests\raster_tests.cpp" />
     <ClCompile Include="src\tests\reaching_tests\reaching_tests.cpp" />
     <ClCompile Include="src\tests\reading_tests\reading_tests.cpp" />
+    <ClCompile Include="src\tests\readying_tests\readying_tests.cpp" />
     <ClCompile Include="src\tests\records_tests\records_tests.cpp" />
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp" />
     <ClCompile Include="src\tests\reels_tests\reels_tests.cpp" />
@@ -1726,6 +1729,7 @@
     <ClInclude Include="src\graphics\panels\panels.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\post\post.h" />
+    <ClInclude Include="src\graphics\readying\readying.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\resolving\resolving.h" />
@@ -2075,6 +2079,7 @@
     <ClInclude Include="src\play\picture\picture.h" />
     <ClInclude Include="src\play\posture\posture.h" />
     <ClInclude Include="src\play\ragdolling\ragdolling.h" />
+    <ClInclude Include="src\play\readying\readying.h" />
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\roving\roving.h" />
     <ClInclude Include="src\play\session\session.h" />
@@ -2552,6 +2557,7 @@
     <ClInclude Include="src\tests\raster_tests\raster_tests.h" />
     <ClInclude Include="src\tests\reaching_tests\reaching_tests.h" />
     <ClInclude Include="src\tests\reading_tests\reading_tests.h" />
+    <ClInclude Include="src\tests\readying_tests\readying_tests.h" />
     <ClInclude Include="src\tests\records_tests\records_tests.h" />
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h" />
     <ClInclude Include="src\tests\reels_tests\reels_tests.h" />
