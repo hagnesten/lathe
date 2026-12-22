@@ -1,4 +1,5 @@
 #include "graphics/skies/skies.h"
+#include "graphics/reflections/reflections.h"
 #include "graphics/shaders/shaders.h"
 #include "gpu/frames/frames.h"
 #include "gpu/drawing/drawing.h"
@@ -257,6 +258,35 @@ void graphics::skies_harmonics ( const image::picture& panorama, float* out ) {
 
 }
 
+void graphics::skies_drop ( mesh_drawer& drawer ) {
+
+	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
+	gpu::texture_destroy ( drawer.on, drawer.sky_rough );
+	drawer.sky_picture = gpu::texture ( );
+	drawer.sky_rough = gpu::texture ( );
+	drawer.sky_wide = 0;
+
+}
+
+bool graphics::skies_upload ( gpu::commands list, gpu::texture into, int32_t level, const image::picture& from ) {
+
+	stock::list < uint16_t > halves;
+
+	halves.reserve ( from.width * from.height * 4 );
+
+	for ( int32_t y = 0; y < from.height; y++ ) {
+
+		const uint8_t* row = from.row ( y );
+
+		for ( int32_t x = 0; x < from.width * 4; x++ )
+			halves.push ( stock::half_from_float ( stock::clamp ( image::load_float ( row + x * 4 ), 0.0f, MESH_SKY_BRIGHTEST ) ) );
+
+	}
+
+	return gpu::upload_to_texture ( list, into, level, 0, halves.data ( ), static_cast < int64_t > ( from.width ) * 8 );
+
+}
+
 bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name path ) {
 
 	if ( path == drawer.sky_path )
@@ -264,10 +294,8 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 
 	tools::mark_scope loading ( path.get ( ), tools::mark_group::LOAD );
 
-	gpu::texture_destroy ( drawer.on, drawer.sky_picture );
-	drawer.sky_picture = gpu::texture ( );
+	skies_drop ( drawer );
 	drawer.sky_path = path;
-	drawer.sky_levels = 0;
 	drawer.sky_problem = stock::text ( );
 
 	stock::text full = meshes_path ( drawer, stock::text ( path.get ( ) ) );
@@ -306,8 +334,16 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 
 	skies_harmonics ( levels [ small ], drawer.sky_sh );
 
+	int32_t middle = first;
+
+	while ( middle + 1 < levels.count ( ) && levels [ middle ].width > REFLECTIONS_WIDE )
+		middle++;
+
+	reflection_cube cube;
+	image::picture rough;
 	gpu::texture_desc desc;
 
+	reflections_cube_make ( levels [ middle ], cube );
 	desc.width = levels [ first ].width;
 	desc.height = levels [ first ].height;
 	desc.mips = levels.count ( ) - first;
@@ -315,46 +351,34 @@ bool graphics::skies_load ( mesh_drawer& drawer, gpu::commands list, stock::name
 	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
 	desc.name = "sky picture";
 	drawer.sky_picture = gpu::texture_make ( drawer.on, desc );
+	desc.width = REFLECTIONS_WIDE;
+	desc.height = REFLECTIONS_WIDE / 2;
+	desc.mips = REFLECTIONS_LEVELS;
+	desc.name = "rough sky picture";
+	drawer.sky_rough = gpu::texture_make ( drawer.on, desc );
 
-	bool sent = drawer.sky_picture.value != 0;
-	stock::list < uint16_t > halves;
+	bool sent = drawer.sky_picture.value && drawer.sky_rough.value;
 
-	for ( int32_t level = first; sent && level < levels.count ( ); level++ ) {
+	for ( int32_t level = first; sent && level < levels.count ( ); level++ )
+		sent = skies_upload ( list, drawer.sky_picture, level - first, levels [ level ] );
 
-		const image::picture& one = levels [ level ];
+	for ( int32_t level = 0; sent && level < REFLECTIONS_LEVELS; level++ ) {
 
-		halves.resize ( one.width * one.height * 4 );
-
-		for ( int32_t y = 0; y < one.height; y++ ) {
-
-			const uint8_t* row = one.row ( y );
-
-			for ( int32_t x = 0; x < one.width * 4; x++ ) {
-
-				float value = 0.0f;
-
-				stock::bytes_copy ( &value, row + x * 4, 4 );
-				halves [ y * one.width * 4 + x ] = stock::half_from_float ( stock::clamp ( value, 0.0f, MESH_SKY_BRIGHTEST ) );
-
-			}
-
-		}
-
-		sent = gpu::upload_to_texture ( list, drawer.sky_picture, level - first, 0, halves.data ( ), static_cast < int64_t > ( one.width ) * 8 );
+		reflections_level_make ( cube, level, rough );
+		sent = skies_upload ( list, drawer.sky_rough, level, rough );
 
 	}
 
 	if ( !sent ) {
 
-		gpu::texture_destroy ( drawer.on, drawer.sky_picture );
-		drawer.sky_picture = gpu::texture ( );
+		skies_drop ( drawer );
 		drawer.sky_problem = stock::text ( "the sky picture could not be sent to the graphics card" );
 
 		return false;
 
 	}
 
-	drawer.sky_levels = levels.count ( ) - first;
+	drawer.sky_wide = levels [ first ].width;
 
 	return true;
 

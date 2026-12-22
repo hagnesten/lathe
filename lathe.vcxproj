@@ -262,6 +262,7 @@
     <ClCompile Include="src\graphics\offscreen\offscreen.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
+    <ClCompile Include="src\graphics\reflections\reflections.cpp" />
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp" />
     <ClCompile Include="src\graphics\shaders\shaders.cpp" />
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
@@ -878,6 +879,7 @@
     <ClCompile Include="src\tests\recovering_tests\recovering_tests.cpp" />
     <ClCompile Include="src\tests\reels_tests\reels_tests.cpp" />
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp" />
+    <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp" />
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp" />
     <ClCompile Include="src\tests\replays_tests\replays_tests.cpp" />
     <ClCompile Include="src\tests\replication_tests\replication_tests.cpp" />
@@ -1373,6 +1375,7 @@
     <ClInclude Include="src\graphics\offscreen\offscreen.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\post\post.h" />
+    <ClInclude Include="src\graphics\reflections\reflections.h" />
     <ClInclude Include="src\graphics\reliefs\reliefs.h" />
     <ClInclude Include="src\graphics\shaders\shaders.h" />
     <ClInclude Include="src\graphics\shadows\shadows.h" />
@@ -2023,6 +2026,7 @@
     <ClInclude Include="src\tests\recovering_tests\recovering_tests.h" />
     <ClInclude Include="src\tests\reels_tests\reels_tests.h" />
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h" />
+    <ClInclude Include="src\tests\reflections_tests\reflections_tests.h" />
     <ClInclude Include="src\tests\registry_tests\registry_tests.h" />
     <ClInclude Include="src\tests\replays_tests\replays_tests.h" />
     <ClInclude Include="src\tests\replication_tests\replication_tests.h" />

@@ -258,12 +258,16 @@ namespace graphics {
 		gpu::pipeline sky_pipeline;
 		gpu::sampler sky_filter;
 		int32_t sky_binding = 0;
+		int32_t sky_rough_binding = 0;
+		int32_t response_binding = 0;
 		int32_t sky_filter_binding = 0;
 		int32_t panorama_binding = 0;
 		int32_t panorama_filter_binding = 0;
 		stock::name sky_path;
 		gpu::texture sky_picture;
-		int32_t sky_levels = 0;
+		gpu::texture sky_rough;
+		gpu::texture response;
+		int32_t sky_wide = 0;
 		float sky_sh [ MESH_SH_TERMS * 3 ] = { };
 		stock::text sky_problem;
 		gpu::bind_set panorama_set;

@@ -177,6 +177,7 @@
 #include "tests/recovering_tests/recovering_tests.h"
 #include "tests/reels_tests/reels_tests.h"
 #include "tests/reflect_tokens_tests/reflect_tokens_tests.h"
+#include "tests/reflections_tests/reflections_tests.h"
 #include "tests/registry_tests/registry_tests.h"
 #include "tests/replays_tests/replays_tests.h"
 #include "tests/replication_tests/replication_tests.h"
@@ -442,6 +443,7 @@ void tests::areas_add ( suite& into ) {
 	recovering_tests ( into );
 	reels_tests ( into );
 	reflect_tokens_tests ( into );
+	reflections_tests ( into );
 	registry_tests ( into );
 	replays_tests ( into );
 	replication_tests ( into );

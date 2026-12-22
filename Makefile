@@ -268,6 +268,7 @@ SOURCES = \
 	src/graphics/offscreen/offscreen.cpp \
 	src/graphics/pictures/pictures.cpp \
 	src/graphics/post/post.cpp \
+	src/graphics/reflections/reflections.cpp \
 	src/graphics/reliefs/reliefs.cpp \
 	src/graphics/shaders/shaders.cpp \
 	src/graphics/shadows/shadows.cpp \
@@ -910,6 +911,7 @@ SOURCES = \
 	src/tests/recovering_tests/recovering_tests.cpp \
 	src/tests/reels_tests/reels_tests.cpp \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.cpp \
+	src/tests/reflections_tests/reflections_tests.cpp \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
 	src/tests/replication_tests/replication_tests.cpp \
@@ -1405,6 +1407,7 @@ HEADERS = \
 	src/graphics/offscreen/offscreen.h \
 	src/graphics/pictures/pictures.h \
 	src/graphics/post/post.h \
+	src/graphics/reflections/reflections.h \
 	src/graphics/reliefs/reliefs.h \
 	src/graphics/shaders/shaders.h \
 	src/graphics/shadows/shadows.h \
@@ -2069,6 +2072,7 @@ HEADERS = \
 	src/tests/recovering_tests/recovering_tests.h \
 	src/tests/reels_tests/reels_tests.h \
 	src/tests/reflect_tokens_tests/reflect_tokens_tests.h \
+	src/tests/reflections_tests/reflections_tests.h \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/replays_tests/replays_tests.h \
 	src/tests/replication_tests/replication_tests.h \

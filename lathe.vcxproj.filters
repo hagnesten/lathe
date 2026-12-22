@@ -829,6 +829,9 @@
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\reflections">
+      <UniqueIdentifier>{5E987DE5-C04F-9F7B-BAC4-6F42B03EC5C6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\reliefs">
       <UniqueIdentifier>{FCF0D8CF-FCF4-90DE-A305-5C3A2C8D7FC3}</UniqueIdentifier>
     </Filter>
@@ -3010,6 +3013,9 @@
     <Filter Include="src\tests\reflect_tokens_tests">
       <UniqueIdentifier>{3ABDED82-980F-11D0-EAC1-AD2367D351ED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\reflections_tests">
+      <UniqueIdentifier>{B13DAB81-D5BF-6AE3-CF1F-376519A78AFC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\registry_tests">
       <UniqueIdentifier>{8E17F9F3-ECAE-573C-693C-BDEE95CFD633}</UniqueIdentifier>
     </Filter>
@@ -4535,6 +4541,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\reflections\reflections.cpp">
+      <Filter>src\graphics\reflections</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\reliefs\reliefs.cpp">
       <Filter>src\graphics\reliefs</Filter>
@@ -6384,6 +6393,9 @@
     <ClCompile Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.cpp">
       <Filter>src\tests\reflect_tokens_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\reflections_tests\reflections_tests.cpp">
+      <Filter>src\tests\reflections_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\registry_tests\registry_tests.cpp">
       <Filter>src\tests\registry_tests</Filter>
     </ClCompile>
@@ -7864,6 +7876,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\reflections\reflections.h">
+      <Filter>src\graphics\reflections</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\reliefs\reliefs.h">
       <Filter>src\graphics\reliefs</Filter>
@@ -9814,6 +9829,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\reflect_tokens_tests\reflect_tokens_tests.h">
       <Filter>src\tests\reflect_tokens_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\reflections_tests\reflections_tests.h">
+      <Filter>src\tests\reflections_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\registry_tests\registry_tests.h">
       <Filter>src\tests\registry_tests</Filter>
