@@ -2,6 +2,8 @@
 
 #include "stock/essentials/integers/integers.h"
 
+#define SPIN_TRIES 256
+
 namespace stock {
 
 	inline void cpu_rest ( ) {
@@ -93,11 +95,15 @@ namespace stock {
 
 	};
 
+	bool spin_pause ( int32_t& tries );
+
 	struct spin {
 
 		atomic < int32_t > taken;
 
 		void lock ( ) {
+
+			int32_t tries = 0;
 
 			for ( ;; ) {
 
@@ -107,7 +113,7 @@ namespace stock {
 					return;
 
 				while ( taken.load ( ) != 0 )
-					cpu_rest ( );
+					spin_pause ( tries );
 
 			}
 

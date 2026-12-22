@@ -22,6 +22,7 @@ namespace tests {
 		os::semaphore permits;
 		os::once_event gate;
 		os::auto_event step;
+		stock::spin brief;
 		stock::atomic < uint32_t > word;
 		stock::atomic < int32_t > inside;
 		stock::atomic < int32_t > most;
@@ -96,6 +97,8 @@ namespace tests {
 	void auto_events_release_one_waiter_for_each_set ( check& report );
 
 	void address_waits_sleep_until_the_value_changes ( check& report );
+
+	void spins_keep_a_count_exact_and_give_the_core_away ( check& report );
 
 	void threads_tests ( suite& into );
 

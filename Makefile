@@ -728,6 +728,7 @@ SOURCES = \
 	src/stock/strings/text/text.cpp \
 	src/stock/strings/utf/utf.cpp \
 	src/stock/strings/writer/writer.cpp \
+	src/stock/threading/atomic/atomic.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
 	src/tests/answering_tests/answering_tests.cpp \

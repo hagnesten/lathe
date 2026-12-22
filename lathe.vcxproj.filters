@@ -5886,6 +5886,9 @@
     <ClCompile Include="src\stock\strings\writer\writer.cpp">
       <Filter>src\stock\strings\writer</Filter>
     </ClCompile>
+    <ClCompile Include="src\stock\threading\atomic\atomic.cpp">
+      <Filter>src\stock\threading\atomic</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp">
       <Filter>src\tests\actions_tests</Filter>
     </ClCompile>

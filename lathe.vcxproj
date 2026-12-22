@@ -696,6 +696,7 @@
     <ClCompile Include="src\stock\strings\text\text.cpp" />
     <ClCompile Include="src\stock\strings\utf\utf.cpp" />
     <ClCompile Include="src\stock\strings\writer\writer.cpp" />
+    <ClCompile Include="src\stock\threading\atomic\atomic.cpp" />
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp" />
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp" />
     <ClCompile Include="src\tests\answering_tests\answering_tests.cpp" />

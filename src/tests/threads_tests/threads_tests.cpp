@@ -747,6 +747,43 @@ void tests::address_waits_sleep_until_the_value_changes ( check& report ) {
 
 }
 
+void tests::spins_keep_a_count_exact_and_give_the_core_away ( check& report ) {
+
+	int32_t tries = 0;
+	int32_t kept = 0;
+
+	while ( kept <= SPIN_TRIES && !stock::spin_pause ( tries ) )
+		kept++;
+
+	report.same ( kept, SPIN_TRIES, "a waiting thread looks again this many times before it gives its core away" );
+	report.expect ( stock::spin_pause ( tries ), "and gives it away on every try after that" );
+
+	threads_crew crew;
+
+	report.expect ( crew.start ( THREADS_PROOF_MOST, [ ] ( void* given ) {
+
+		threads_shared& shared = *static_cast < threads_slot* > ( given )->shared;
+
+		for ( int32_t i = 0; i < 2000; i++ ) {
+
+			stock::spin_hold hold ( shared.brief );
+
+			shared.plain++;
+
+			if ( i % 500 == 0 )
+				os::thread_yield ( );
+
+		}
+
+	} ), "sixteen threads start" );
+
+	if ( !crew.join ( report ) )
+		return;
+
+	report.same ( crew.shared.plain, THREADS_PROOF_MOST * 2000, "no count is lost, although some give their core away while they hold the lock" );
+
+}
+
 void tests::threads_tests ( suite& into ) {
 
 	into.add ( "threads_start_run_and_join", threads_start_run_and_join );
@@ -760,5 +797,6 @@ void tests::threads_tests ( suite& into ) {
 	into.add ( "once_events_release_every_waiter_and_stay_set", once_events_release_every_waiter_and_stay_set );
 	into.add ( "auto_events_release_one_waiter_for_each_set", auto_events_release_one_waiter_for_each_set );
 	into.add ( "address_waits_sleep_until_the_value_changes", address_waits_sleep_until_the_value_changes );
+	into.add ( "spins_keep_a_count_exact_and_give_the_core_away", spins_keep_a_count_exact_and_give_the_core_away );
 
 }
