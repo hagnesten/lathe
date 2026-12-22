@@ -710,6 +710,8 @@ SOURCES = \
 	src/play/logging/logging.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
+	src/play/moving/moving.cpp \
+	src/play/moving_lines/moving_lines.cpp \
 	src/play/music/music.cpp \
 	src/play/navigating/navigating.cpp \
 	src/play/overhearing/overhearing.cpp \
@@ -1149,6 +1151,7 @@ SOURCES = \
 	src/tests/motion_tests/motion_tests.cpp \
 	src/tests/motioning_tests/motioning_tests.cpp \
 	src/tests/motions_tests/motions_tests.cpp \
+	src/tests/moving_tests/moving_tests.cpp \
 	src/tests/mp3_tools/mp3_tools.cpp \
 	src/tests/names_tests/names_tests.cpp \
 	src/tests/navigating_tests/navigating_tests.cpp \
@@ -2252,6 +2255,8 @@ HEADERS = \
 	src/play/logging/logging.h \
 	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \
+	src/play/moving/moving.h \
+	src/play/moving_lines/moving_lines.h \
 	src/play/music/music.h \
 	src/play/navigating/navigating.h \
 	src/play/overhearing/overhearing.h \
@@ -2706,6 +2711,7 @@ HEADERS = \
 	src/tests/motion_tests/motion_tests.h \
 	src/tests/motioning_tests/motioning_tests.h \
 	src/tests/motions_tests/motions_tests.h \
+	src/tests/moving_tests/moving_tests.h \
 	src/tests/mp3_tools/mp3_tools.h \
 	src/tests/names_tests/names_tests.h \
 	src/tests/navigating_tests/navigating_tests.h \

@@ -198,9 +198,11 @@ world::placed_transform world::transforms_world ( const world& in, entity which 
 	for ( entity at = which; at.valid ( ) && count < TRANSFORMS_DEPTH; at = hierarchy_parent ( in, at ) )
 		chain [ count++ ] = at;
 
-	placed_transform placed;
+	placed_transform placed = count > 0 ? transforms_local ( in, chain [ count - 1 ] ) : placed_transform ( );
 
-	for ( int32_t i = count - 1; i >= 0; i-- )
+	placed.rotation = stock::normalize ( placed.rotation );
+
+	for ( int32_t i = count - 2; i >= 0; i-- )
 		placed = transforms_combine ( placed, transforms_local ( in, chain [ i ] ) );
 
 	return placed;

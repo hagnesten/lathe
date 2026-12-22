@@ -674,7 +674,7 @@ namespace workshop {
 
 	void shell_files_changed ( shell& made, const stock::text& root, const stock::list < os::watch_event >& changes, stock::list < stock::text >& reload );
 
-	const world::world* shell_world ( const shell& made );
+	world::world* shell_world ( const shell& made );
 
 	void shell_play ( shell& made, bool on );
 

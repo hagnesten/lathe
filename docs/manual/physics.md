@@ -94,6 +94,70 @@ void game::snap ( lathe::events < lathe::joint_break > breaks, lathe::sounds out
 
 `joint_2d` works the same way on 2D bodies: `fixed`, `pin` (a hinge), `slider`, `distance`, `spring`, `gear` and `wheel`, with `axis` the direction a slider moves or a wheel's spring works.
 
+## Walkers
+
+![The scene view paused at tick 70: a blue walker climbs steps, a crouched one rides a lift, and the selected ball's path is drawn ahead of it in green, down to the ground and up again](../media/movement.png)
+
+A `walker` is a person or creature that walks, jumps, crouches, climbs steps, slides along walls and is carried by what it stands on. It is an upright capsule whose feet are at the entity's origin. It needs no rigid body or collider; add a `collider_3d` if rays and other bodies should meet it.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `radius`, `height`, `crouch_height` | 0.35, 1.8, 1.2 | the capsule, standing and crouched |
+| `step` | 0.35 | the highest step it walks up or down without leaving the ground |
+| `slope` | 50 | the steepest ground it stands on, in degrees; steeper ground is a wall |
+| `speed`, `crouch_speed` | 5, 2.5 | meters a second |
+| `acceleration`, `braking`, `air_acceleration` | 50, 50, 10 | how fast it reaches the wished speed on the ground, stops, and turns in the air |
+| `jump_height` | 1 | how high its feet rise, in meters |
+| `late_jump`, `early_jump` | 0.1, 0.1 | seconds after walking off an edge in which a jump still counts, and before landing in which one is remembered |
+| `gravity_scale`, `mass` | 1, 80 | how hard it falls, and how hard it pushes the bodies it walks into |
+| `layers` | all | the layers it collides with |
+| `wish` | 0 0 0 | where it should go, level, 1 long for full speed |
+| `jump`, `crouch` | off | jump at the start of the next tick; crouch while on, and stand up when there is room |
+| `order_count`, `orders` | 0 | what is asked inside the next tick, each with its moment; at most 16, used instead of `wish`, `jump` and `crouch` when there are any |
+| `grounded`, `crouched`, `velocity`, `ground`, `stands_on` | | written every tick: how it stands, moves and on what |
+
+The remaining fields hold what it remembers from one tick to the next. To launch a walker, set `velocity` and turn `grounded` off.
+
+`walker_steer` fills the orders from a tick's input, so a key acts at the moment it went down or up and not at the next tick:
+
+```
+[[lathe::system ( tick )]]
+void steer ( lathe::query < lathe::walker& > heroes, const lathe::input& given, const lathe::tick& now );
+
+void game::steer ( lathe::query < lathe::walker& > heroes, const lathe::input& given, const lathe::tick& now ) {
+
+	for ( auto [ who ] : heroes )
+		lathe::walker_steer ( who, given, now.step, JUMP, CROUCH );
+
+}
+```
+
+It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP` and `CROUCH` are action bits, as in `buttons`.
+
+The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner can differ by up to a centimeter.
+
+Each jump, landing, step off an edge and bump sends a `walker_event`, read in the after-tick phase, with `walker`, `other`, `point`, `normal`, `speed` and `kind` (`WALKER_LEFT`, `WALKER_JUMPED`, `WALKER_LANDED`, `WALKER_BUMPED`). `fraction` says how far through the tick it happened, from 0 to 1.
+
+On an entity with a `position_2d` a walker moves in the 2D world, along x.
+
+## Throws
+
+A `thrown` entity flies, bounces, slides and comes to rest as a ball, on arcs worked out the same way: a grenade, a ball or a shell. It takes no rigid body.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `velocity` | 0 0 0 | meters a second; written back every tick |
+| `spin` | 0 0 0 | radians a second about each axis; it turns the entity and does not bend the path, and becomes a roll at the first touch |
+| `moment` | 0 | how far through its first tick it is let go, from 0 to 1: the `fraction` of the input event that threw it |
+| `radius` | 0.1 | the ball's, in meters |
+| `gravity_scale` | 1 | 0 flies straight |
+| `bounce`, `friction` | 0.4, 0.3 | the part of its speed a bounce gives back, and how hard surfaces hold it |
+| `rest_speed` | 0.3 | a bounce slower than this slides on instead |
+| `layers`, `thrower` | all, none | the layers it meets, and an entity it passes through |
+| `ground`, `sliding`, `resting` | | written every tick |
+
+Each touch sends a `thrown_event` with `thrown`, `other`, `point`, `normal`, `speed`, the `fraction` of the tick, and `rested` when it has come to rest. The same throw comes to rest within a millimeter of the same place at 30, 64, 128 and 1000 ticks a second. To throw a resting ball again, set `velocity` and turn `resting` off.
+
 ## Collisions in game code
 
 Every tick the system sends a `collision_3d` event when two colliders start touching and another when they stop:
@@ -159,6 +223,8 @@ The `physics_settings` resource holds `gravity` (0, -9.81, 0), `gravity_2d` (0, 
 Entity, Physics body (`body_add id=@... kind=dynamic`) gives the selected entity a rigid body and a collider fitted to what it shows: a box for a cube, a sphere, a cylinder, a cone or a capsule for those, a flat cylinder that also fills the hole for a torus, a thin box for a card, a thin static box for a plane, and a box or a circle for a 2D shape. A selected collider is drawn as a green outline over the scene view, in 3D and in 2D.
 
 Entity, Joint (`joint_add id=@... kind=hinge to=@...`) joins the selected entity's body to another, or to the world when `to` is left out, at the entity's center; its anchor and axis are then set in the inspector. A gear is made as an entity of its own, with `id` and `to` naming the entities that carry the two joints. A selected joint is drawn in blue: lines from the bodies to the anchor, and the turn, travel or cone it leaves free, with an arm that shows where it is now.
+
+Entity, Walker (`walker_add id=@...`) makes the selected entity a walker; with no `id` the action makes a new one, shown as a cylinder. Entity, Thrown object (`thrown_add id=@...`) throws the selected entity as a ball that fits it. A selected walker is drawn as its capsule and a selected throw as the path it will take, both in green.
 
 ## Not yet
 

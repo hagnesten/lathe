@@ -65,6 +65,31 @@ void tests::flying_lands_where_the_sums_say_from_any_moment ( check& report ) {
 
 }
 
+void tests::flying_keeps_what_a_rolling_ball_keeps ( check& report ) {
+
+	physics::space ground;
+	physics::fly_settings how;
+	const double across [ 2 ] = { 3.5, 35.0 };
+
+	physics::space_start ( ground, { } );
+	walking_box ( ground, { 0.0f, -0.5f, 0.0f }, { 60.0f, 0.5f, 60.0f } );
+
+	for ( double speed : across ) {
+
+		physics::fly_state state;
+		stock::list < physics::fly_event > events;
+		double into = stock::sqrt ( 2.0 * 9.81 * 2.0 );
+
+		state.place = { -20.0, 2.1, 0.0 };
+		state.velocity = { speed, 0.0, 0.0 };
+		flying_go ( ground, how, 0.0, 0.7, 60, state, events );
+		report.expect ( events.count ( ) == 1, "it has bounced once" );
+		report.close ( state.velocity.x, speed == 3.5 ? 2.5 : speed - 0.3 * 1.4 * into, 0.001, "a slow ball starts to roll and keeps five sevenths of its speed; a fast one slips and loses what friction takes" );
+
+	}
+
+}
+
 void tests::flying_bounces_and_rests_the_same_at_every_tick_rate ( check& report ) {
 
 	const int32_t rates [ 4 ] = { 30, 64, 128, 1000 };
@@ -108,6 +133,7 @@ void tests::flying_bounces_and_rests_the_same_at_every_tick_rate ( check& report
 void tests::flying_tests ( suite& into ) {
 
 	into.add ( "flying_lands_where_the_sums_say_from_any_moment", flying_lands_where_the_sums_say_from_any_moment );
+	into.add ( "flying_keeps_what_a_rolling_ball_keeps", flying_keeps_what_a_rolling_ball_keeps );
 	into.add ( "flying_bounces_and_rests_the_same_at_every_tick_rate", flying_bounces_and_rests_the_same_at_every_tick_rate );
 
 }

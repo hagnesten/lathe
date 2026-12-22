@@ -1,4 +1,5 @@
 #include "play/settling/settling.h"
+#include "sdk/lathe/lathe.h"
 #include "world/links/transforms/transforms.h"
 #include "stock/math/positions/positions.h"
 #include "stock/memory/bytes/bytes.h"
@@ -104,7 +105,7 @@ void play::settling_part ( shared_space& of, const shared_part& part ) {
 			continue;
 
 		for ( uint8_t* const* side : sides )
-			settling_body ( one, side [ 0 ] + r * SETTLING_POSITION, side [ 1 ] + r * SETTLING_ROTATION, side [ 2 ] + r * TYPES_RIGID_BODY_3D_SIZE );
+			settling_body ( one, side [ 0 ] + r * SETTLING_POSITION, side [ 1 ] + r * SETTLING_ROTATION, side [ 2 ] + r * static_cast < int32_t > ( sizeof ( lathe::rigid_body_3d ) ) );
 
 		of.settled [ at ] = 1;
 

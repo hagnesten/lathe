@@ -20,6 +20,7 @@ typedef __SIZE_TYPE__ size_t;
 #define LATHE_OSC_ADDRESS_MOST 128
 #define LATHE_OSC_VALUES_MOST 16
 #define LATHE_OSC_WORDS_MOST 256
+#define LATHE_WALKER_ORDERS 16
 
 namespace lathe {
 
@@ -1033,6 +1034,111 @@ namespace lathe {
 		entity joint;
 		float force = 0.0f;
 		float torque = 0.0f;
+
+	};
+
+	enum walker_key : uint32_t {
+
+		WALKER_JUMP = 1,
+		WALKER_CROUCH = 2
+
+	};
+
+	enum walker_moment : uint32_t {
+
+		WALKER_LEFT = 0,
+		WALKER_JUMPED = 1,
+		WALKER_LANDED = 2,
+		WALKER_BUMPED = 3
+
+	};
+
+	struct walker_order {
+
+		vector3 wish;
+		float at = 0.0f;
+		uint32_t keys = 0;
+
+	};
+
+	struct walker {
+
+		float radius = 0.35f;
+		float height = 1.8f;
+		float crouch_height = 1.2f;
+		float step = 0.35f;
+		float slope = 50.0f;
+		float speed = 5.0f;
+		float crouch_speed = 2.5f;
+		float acceleration = 50.0f;
+		float braking = 50.0f;
+		float air_acceleration = 10.0f;
+		float jump_height = 1.0f;
+		float late_jump = 0.1f;
+		float early_jump = 0.1f;
+		float gravity_scale = 1.0f;
+		float mass = 80.0f;
+		uint32_t layers = 0xFFFFFFFFu;
+		vector3 wish;
+		bool jump = false;
+		bool crouch = false;
+		bool grounded = false;
+		bool crouched = false;
+		uint32_t order_count = 0;
+		walker_order orders [ LATHE_WALKER_ORDERS ];
+		bool jumped = false;
+		bool spare [ 7 ] = { };
+		vector3d velocity;
+		double in_air = 0.0;
+		double jump_asked = 1000.0;
+		entity stands_on;
+		vector3 stands_at;
+		vector3 ground;
+
+	};
+
+	struct walker_event {
+
+		entity walker;
+		entity other;
+		vector3 point;
+		vector3 normal;
+		float speed = 0.0f;
+		float fraction = 0.0f;
+		uint32_t kind = WALKER_LEFT;
+		uint32_t spare = 0;
+
+	};
+
+	struct thrown {
+
+		vector3d velocity;
+		vector3 spin;
+		float moment = 0.0f;
+		float radius = 0.1f;
+		float gravity_scale = 1.0f;
+		float bounce = 0.4f;
+		float friction = 0.3f;
+		float rest_speed = 0.3f;
+		uint32_t layers = 0xFFFFFFFFu;
+		entity thrower;
+		vector3 ground;
+		bool sliding = false;
+		bool resting = false;
+		bool spare [ 2 ] = { };
+
+	};
+
+	struct thrown_event {
+
+		entity thrown;
+		entity other;
+		vector3 point;
+		vector3 normal;
+		float speed = 0.0f;
+		float fraction = 0.0f;
+		bool rested = false;
+		bool spare [ 7 ] = { };
 
 	};
 
@@ -3051,6 +3157,33 @@ namespace lathe {
 		}
 
 	};
+
+	inline void walker_steer ( walker& who, const input& given, double step, uint32_t jump, uint32_t crouch = 0 ) {
+
+		vector2 before;
+
+		who.order_count = 0;
+
+		for ( stretch part : stretches ( given, step ) ) {
+
+			bool turned = part.from > 0.0f && ( part.pressed | part.released ) == 0 && part.move.x == before.x && part.move.y == before.y;
+
+			if ( who.order_count + ( turned ? given.event_count : 0 ) >= LATHE_WALKER_ORDERS )
+				continue;
+
+			float yaw = part.aim_at ( 0.5f ).x;
+			float s = sin ( yaw );
+			float c = cos ( yaw );
+			walker_order& made = who.orders [ who.order_count++ ];
+
+			made.wish = { part.move.x * c - part.move.y * s, 0.0f, part.move.x * s + part.move.y * c };
+			made.at = part.from;
+			made.keys = ( part.pressed & jump ? WALKER_JUMP : 0u ) | ( part.buttons & crouch ? WALKER_CROUCH : 0u );
+			before = part.move;
+
+		}
+
+	}
 
 	template < typename type >
 	int32_t id_of ( );

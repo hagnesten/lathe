@@ -24,7 +24,7 @@ void physics::walking_step ( space& in, const walk_settings& how, const walk_ord
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
-		walking_until ( run, stock::min ( orders [ i ].time, step ) );
+		walking_until ( run, orders [ i ].time > run.time ? stock::min ( orders [ i ].time, step ) : run.time );
 		walking_order ( run, orders [ i ] );
 
 	}
@@ -196,8 +196,11 @@ void physics::walking_air ( walk_run& run, double left ) {
 	if ( arcs_cast ( run.in, path, walking_shape ( run.how, state.crouched, 0.0 ), nullptr, { }, run.how.filter, met ) )
 		time = met.time;
 
-	if ( met.hit && met.normal.y > WALKING_UPWARD && walking_land ( run, path, time ) )
+	if ( met.hit && met.normal.y > WALKING_UPWARD && walking_land ( run, path, left, time ) )
 		return;
+
+	if ( time >= left )
+		met.hit = false;
 
 	state.place = arcs_place ( path, time );
 	state.velocity = arcs_velocity ( path, time );
@@ -212,7 +215,7 @@ void physics::walking_air ( walk_run& run, double left ) {
 
 }
 
-bool physics::walking_land ( walk_run& run, const arc& path, double time ) {
+bool physics::walking_land ( walk_run& run, const arc& path, double left, double& time ) {
 
 	walk_state& state = run.state;
 	stock::vector3d place = arcs_place ( path, time );
@@ -225,6 +228,14 @@ bool physics::walking_land ( walk_run& run, const arc& path, double time ) {
 	double gap = 0.0;
 
 	if ( place.y > below.height && arcs_reach ( place.y - below.height, -velocity.y, -path.pull.y, gap ) && gap < ARCS_SKIN ) {
+
+		if ( time + gap >= left ) {
+
+			time = left;
+
+			return false;
+
+		}
 
 		time += gap;
 		place = arcs_place ( path, time );

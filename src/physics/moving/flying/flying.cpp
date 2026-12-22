@@ -44,6 +44,14 @@ double physics::flying_slide ( const space& in, const fly_settings& how, double 
 	double press = -stock::dot ( pull, normal );
 	double speed = stock::length ( state.velocity );
 
+	if ( stock::dot ( state.velocity, normal ) > FLYING_FELT ) {
+
+		state.sliding = false;
+
+		return 0.0;
+
+	}
+
 	pull = pull + normal * press;
 
 	if ( speed == 0.0 ) {
@@ -102,12 +110,25 @@ void physics::flying_bounce ( const fly_settings& how, const arc_hit& met, doubl
 	stock::vector3d normal = stock::precise ( met.normal );
 	double into = -stock::dot ( state.velocity, normal );
 	stock::vector3d along = state.velocity + normal * into;
+
+	if ( state.sliding && into < FLYING_FELT && normal.y > FLYING_LEVEL ) {
+
+		state.ground = met.normal;
+		state.velocity = along;
+
+		return;
+
+	}
+
 	double across = stock::length ( along );
 	double back = into * how.bounce;
-	double lost = how.friction * ( into + back );
+	double lost = stock::min ( how.friction * ( into + back ), across * FLYING_ROLLS );
 
 	events.push ( { time, met.key, met.point, met.normal, into } );
-	along = across > lost ? along * ( 1.0 - lost / across ) : stock::vector3d { };
+
+	if ( across > 0.0 )
+		along = along * ( 1.0 - lost / across );
+
 	state.sliding = back < how.rest_speed && normal.y > FLYING_LEVEL;
 
 	if ( state.sliding )

@@ -549,6 +549,18 @@ void play::bodies_save ( world::world& in, int32_t slot, const stock::list < uin
 
 }
 
+void play::bodies_into_parent ( const world::world& in, world::entity above, stock::vector3d& position, stock::quaternion& rotation ) {
+
+	world::placed_transform parent = drawing_place ( in, above );
+	stock::quaternion back = stock::conjugate ( parent.rotation );
+	stock::vector3 offset = stock::rotate ( back, stock::relative ( position, parent.position ) );
+	stock::vector3 sizes = { parent.scale.x != 0.0f ? parent.scale.x : 1.0f, parent.scale.y != 0.0f ? parent.scale.y : 1.0f, parent.scale.z != 0.0f ? parent.scale.z : 1.0f };
+
+	position = stock::precise ( stock::vector3 { offset.x / sizes.x, offset.y / sizes.y, offset.z / sizes.z } );
+	rotation = stock::normalize ( back * rotation );
+
+}
+
 void play::bodies_write_back ( world::world& in, world::entity one, const physics::body& moved, bool flat ) {
 
 	int32_t body_type = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
@@ -574,17 +586,8 @@ void play::bodies_write_back ( world::world& in, world::entity one, const physic
 
 	}
 
-	if ( above.valid ( ) ) {
-
-		world::placed_transform parent = drawing_place ( in, above );
-		stock::quaternion back = stock::conjugate ( parent.rotation );
-		stock::vector3 offset = stock::rotate ( back, stock::relative ( position, parent.position ) );
-		stock::vector3 sizes = { parent.scale.x != 0.0f ? parent.scale.x : 1.0f, parent.scale.y != 0.0f ? parent.scale.y : 1.0f, parent.scale.z != 0.0f ? parent.scale.z : 1.0f };
-
-		position = stock::precise ( stock::vector3 { offset.x / sizes.x, offset.y / sizes.y, offset.z / sizes.z } );
-		rotation = stock::normalize ( back * rotation );
-
-	}
+	if ( above.valid ( ) )
+		bodies_into_parent ( in, above, position, rotation );
 
 	if ( flat ) {
 
@@ -693,6 +696,40 @@ void play::bodies_segment ( const physics::pose& at, stock::vector3 from, stock:
 
 }
 
+void play::bodies_capsule ( const physics::pose& at, float r, float h, bool flat, stock::vector3d origin, stock::list < stock::vector3d >& out ) {
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+
+		stock::vector3 cap = { 0.0f, side == 0 ? -h : h, 0.0f };
+
+		if ( !flat )
+			bodies_ring ( at, cap, r, 1, origin, out );
+
+		for ( int32_t plane = 0; plane < ( flat ? 1 : 2 ); plane++ ) {
+
+			for ( int32_t s = 0; s < BODIES_RING_STEPS / 2; s++ ) {
+
+				float a = stock::pi_float * static_cast < float > ( s ) / static_cast < float > ( BODIES_RING_STEPS / 2 );
+				float b = stock::pi_float * static_cast < float > ( s + 1 ) / static_cast < float > ( BODIES_RING_STEPS / 2 );
+				float lift = side == 0 ? -1.0f : 1.0f;
+				stock::vector3 from = plane == 0 ? stock::vector3 { stock::cos ( a ) * r, lift * stock::sin ( a ) * r, 0.0f } : stock::vector3 { 0.0f, lift * stock::sin ( a ) * r, stock::cos ( a ) * r };
+				stock::vector3 to = plane == 0 ? stock::vector3 { stock::cos ( b ) * r, lift * stock::sin ( b ) * r, 0.0f } : stock::vector3 { 0.0f, lift * stock::sin ( b ) * r, stock::cos ( b ) * r };
+
+				bodies_segment ( at, cap + from, cap + to, origin, out );
+
+			}
+
+		}
+
+	}
+
+	const stock::vector3 sides [ 4 ] = { { r, 0.0f, 0.0f }, { -r, 0.0f, 0.0f }, { 0.0f, 0.0f, r }, { 0.0f, 0.0f, -r } };
+
+	for ( int32_t s = 0; s < ( flat ? 2 : 4 ); s++ )
+		bodies_segment ( at, sides [ s ] + stock::vector3 { 0.0f, -h, 0.0f }, sides [ s ] + stock::vector3 { 0.0f, h, 0.0f }, origin, out );
+
+}
+
 void play::bodies_ring ( const physics::pose& at, stock::vector3 center, float radius, int32_t axis, stock::vector3d origin, stock::list < stock::vector3d >& out ) {
 
 	auto point = [ & ] ( int32_t s ) {
@@ -750,38 +787,7 @@ bool play::bodies_collider_lines ( const world::world& in, world::entity one, st
 
 	} else if ( form.kind == physics::shape_kind::CAPSULE ) {
 
-		float r = form.radius;
-		float h = form.half_height;
-
-		for ( int32_t side = 0; side < 2; side++ ) {
-
-			stock::vector3 cap = { 0.0f, side == 0 ? -h : h, 0.0f };
-
-			if ( !flat )
-				bodies_ring ( at, cap, r, 1, origin, out );
-
-			for ( int32_t plane = 0; plane < ( flat ? 1 : 2 ); plane++ ) {
-
-				for ( int32_t s = 0; s < BODIES_RING_STEPS / 2; s++ ) {
-
-					float a = stock::pi_float * static_cast < float > ( s ) / static_cast < float > ( BODIES_RING_STEPS / 2 );
-					float b = stock::pi_float * static_cast < float > ( s + 1 ) / static_cast < float > ( BODIES_RING_STEPS / 2 );
-					float lift = side == 0 ? -1.0f : 1.0f;
-					stock::vector3 from = plane == 0 ? stock::vector3 { stock::cos ( a ) * r, lift * stock::sin ( a ) * r, 0.0f } : stock::vector3 { 0.0f, lift * stock::sin ( a ) * r, stock::cos ( a ) * r };
-					stock::vector3 to = plane == 0 ? stock::vector3 { stock::cos ( b ) * r, lift * stock::sin ( b ) * r, 0.0f } : stock::vector3 { 0.0f, lift * stock::sin ( b ) * r, stock::cos ( b ) * r };
-
-					bodies_segment ( at, cap + from, cap + to, origin, out );
-
-				}
-
-			}
-
-		}
-
-		const stock::vector3 sides [ 4 ] = { { r, 0.0f, 0.0f }, { -r, 0.0f, 0.0f }, { 0.0f, 0.0f, r }, { 0.0f, 0.0f, -r } };
-
-		for ( int32_t s = 0; s < ( flat ? 2 : 4 ); s++ )
-			bodies_segment ( at, sides [ s ] + stock::vector3 { 0.0f, -h, 0.0f }, sides [ s ] + stock::vector3 { 0.0f, h, 0.0f }, origin, out );
+		bodies_capsule ( at, form.radius, form.half_height, flat, origin, out );
 
 	} else if ( form.kind == physics::shape_kind::BOX ) {
 

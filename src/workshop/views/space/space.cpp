@@ -2,6 +2,7 @@
 #include "world/cells/cells.h"
 #include "gpu/formats/formats.h"
 #include "play/joint_lines/joint_lines.h"
+#include "play/moving_lines/moving_lines.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/views/scene/scene.h"
 #include "workshop/views/grips/grips.h"
@@ -53,7 +54,7 @@ bool workshop::views_space_counts ( const world::world& in, world::entity one, b
 
 	solid = ( in.types.mesh_3d >= 0 && world::world_has ( in, one, in.types.mesh_3d ) ) || ( in.types.model_3d >= 0 && world::world_has ( in, one, in.types.model_3d ) );
 
-	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d );
+	return solid || ( in.types.camera_3d >= 0 && world::world_has ( in, one, in.types.camera_3d ) ) || ( in.types.light_3d >= 0 && world::world_has ( in, one, in.types.light_3d ) ) || ( in.types.wind_3d >= 0 && world::world_has ( in, one, in.types.wind_3d ) ) || ( in.types.collider_3d >= 0 && world::world_has ( in, one, in.types.collider_3d ) ) || world::world_has ( in, one, in.types.joint_3d ) || ( world::world_has ( in, one, in.types.position ) && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.thrown ) ) );
 
 }
 
@@ -67,14 +68,14 @@ world::placed_transform workshop::views_space_body ( const world::world& in, wor
 
 }
 
-void workshop::views_space_collider ( const world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
+void workshop::views_space_collider ( world::world& in, world::entity one, const double* eye, stock::list < graphics::mesh_line >& out ) {
 
-	const float colors [ 3 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
+	const float colors [ 4 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.98f, 0.72f, 0.26f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 3; pass++ ) {
+	for ( int32_t pass = 0; pass < 4; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : play::joint_lines ( in, one, false, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::flatten_lines ( in, one, outline ) : pass == 2 ? play::joint_lines ( in, one, false, outline ) : play::moving_lines ( in, one, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {
@@ -516,7 +517,7 @@ void workshop::views_space_frame ( shell& made ) {
 void workshop::views_space_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
-	const world::world* in = shell_world ( made );
+	world::world* in = shell_world ( made );
 	graphics::scene_view& view = made.space_kept.view;
 	double eye [ 3 ] = { };
 	const float dark_sky [ 4 ] = { 0.15f, 0.155f, 0.165f, 1.0f };

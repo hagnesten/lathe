@@ -2245,7 +2245,7 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
 }
 
-const world::world* workshop::shell_world ( const shell& made ) {
+world::world* workshop::shell_world ( const shell& made ) {
 
 	if ( made.play.playing && made.play.in )
 		return made.play.in;

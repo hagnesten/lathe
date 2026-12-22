@@ -1,5 +1,6 @@
 #include "workshop/views/scene/scene.h"
 #include "play/joint_lines/joint_lines.h"
+#include "play/moving_lines/moving_lines.h"
 #include "workshop/choosing/choosing.h"
 #include "workshop/selecting/selecting.h"
 #include "play/drawing/drawing.h"
@@ -436,7 +437,7 @@ void workshop::views_scene_band ( shell& made, const world::world& in, float x, 
 void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x, float y, float width, float height ) {
 
 	shell& made = *static_cast < shell* > ( given );
-	const world::world* in = shell_world ( made );
+	world::world* in = shell_world ( made );
 
 	views_scene_grid ( made, paint, x, y, width, height );
 
@@ -494,14 +495,14 @@ void workshop::views_scene_draw ( void* given, graphics::canvas& paint, float x,
 
 }
 
-void workshop::views_scene_collider ( const shell& made, const world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
+void workshop::views_scene_collider ( const shell& made, world::world& in, world::entity one, graphics::canvas& paint, float x, float y, float width, float height ) {
 
-	const float colors [ 2 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f } };
+	const float colors [ 3 ] [ 4 ] = { { 0.36f, 0.86f, 0.46f, 0.95f }, { 0.36f, 0.74f, 0.98f, 0.95f }, { 0.36f, 0.86f, 0.46f, 0.95f } };
 	stock::list < stock::vector3d > outline;
 
-	for ( int32_t pass = 0; pass < 2; pass++ ) {
+	for ( int32_t pass = 0; pass < 3; pass++ ) {
 
-		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : play::joint_lines ( in, one, true, outline ) ) )
+		if ( !( pass == 0 ? play::bodies_collider_lines ( in, one, outline ) : pass == 1 ? play::joint_lines ( in, one, true, outline ) : play::moving_lines ( in, one, outline ) ) )
 			continue;
 
 		for ( int32_t i = 0; i + 1 < outline.count ( ); i += 2 ) {

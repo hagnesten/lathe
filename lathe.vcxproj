@@ -678,6 +678,8 @@
     <ClCompile Include="src\play\logging\logging.cpp" />
     <ClCompile Include="src\play\microphone\microphone.cpp" />
     <ClCompile Include="src\play\morphs\morphs.cpp" />
+    <ClCompile Include="src\play\moving\moving.cpp" />
+    <ClCompile Include="src\play\moving_lines\moving_lines.cpp" />
     <ClCompile Include="src\play\music\music.cpp" />
     <ClCompile Include="src\play\navigating\navigating.cpp" />
     <ClCompile Include="src\play\overhearing\overhearing.cpp" />
@@ -1117,6 +1119,7 @@
     <ClCompile Include="src\tests\motion_tests\motion_tests.cpp" />
     <ClCompile Include="src\tests\motioning_tests\motioning_tests.cpp" />
     <ClCompile Include="src\tests\motions_tests\motions_tests.cpp" />
+    <ClCompile Include="src\tests\moving_tests\moving_tests.cpp" />
     <ClCompile Include="src\tests\mp3_tools\mp3_tools.cpp" />
     <ClCompile Include="src\tests\names_tests\names_tests.cpp" />
     <ClCompile Include="src\tests\navigating_tests\navigating_tests.cpp" />
@@ -2207,6 +2210,8 @@
     <ClInclude Include="src\play\logging\logging.h" />
     <ClInclude Include="src\play\microphone\microphone.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
+    <ClInclude Include="src\play\moving\moving.h" />
+    <ClInclude Include="src\play\moving_lines\moving_lines.h" />
     <ClInclude Include="src\play\music\music.h" />
     <ClInclude Include="src\play\navigating\navigating.h" />
     <ClInclude Include="src\play\overhearing\overhearing.h" />
@@ -2661,6 +2666,7 @@
     <ClInclude Include="src\tests\motion_tests\motion_tests.h" />
     <ClInclude Include="src\tests\motioning_tests\motioning_tests.h" />
     <ClInclude Include="src\tests\motions_tests\motions_tests.h" />
+    <ClInclude Include="src\tests\moving_tests\moving_tests.h" />
     <ClInclude Include="src\tests\mp3_tools\mp3_tools.h" />
     <ClInclude Include="src\tests\names_tests\names_tests.h" />
     <ClInclude Include="src\tests\navigating_tests\navigating_tests.h" />

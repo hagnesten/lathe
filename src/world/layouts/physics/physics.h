@@ -24,6 +24,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::joint_2d_kind > [ ] = { "fixed", "pin", "slider", "distance", "spring", "gear", "wheel" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::walker_moment > [ ] = { "left", "jumped", "landed", "bumped" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::axis_hold > [ ] = { "loose", "ranged", "held" };
 
 	template < >
@@ -213,6 +216,100 @@ namespace world {
 		ROWS_FIELD ( lathe::joint_break, joint ),
 		ROWS_FIELD ( lathe::joint_break, force ),
 		ROWS_FIELD ( lathe::joint_break, torque )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::walker_order > [ ] = {
+
+		ROWS_FIELD ( lathe::walker_order, wish ),
+		ROWS_FIELD ( lathe::walker_order, at ),
+		ROWS_FIELD ( lathe::walker_order, keys )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::walker > [ ] = {
+
+		ROWS_FIELD ( lathe::walker, radius ),
+		ROWS_FIELD ( lathe::walker, height ),
+		ROWS_FIELD ( lathe::walker, crouch_height ),
+		ROWS_FIELD ( lathe::walker, step ),
+		ROWS_FIELD ( lathe::walker, slope ),
+		ROWS_FIELD ( lathe::walker, speed ),
+		ROWS_FIELD ( lathe::walker, crouch_speed ),
+		ROWS_FIELD ( lathe::walker, acceleration ),
+		ROWS_FIELD ( lathe::walker, braking ),
+		ROWS_FIELD ( lathe::walker, air_acceleration ),
+		ROWS_FIELD ( lathe::walker, jump_height ),
+		ROWS_FIELD ( lathe::walker, late_jump ),
+		ROWS_FIELD ( lathe::walker, early_jump ),
+		ROWS_FIELD ( lathe::walker, gravity_scale ),
+		ROWS_FIELD ( lathe::walker, mass ),
+		ROWS_FIELD ( lathe::walker, layers ),
+		ROWS_FIELD ( lathe::walker, wish ),
+		ROWS_FIELD ( lathe::walker, jump ),
+		ROWS_FIELD ( lathe::walker, crouch ),
+		ROWS_FIELD ( lathe::walker, grounded ),
+		ROWS_FIELD ( lathe::walker, crouched ),
+		ROWS_FIELD ( lathe::walker, order_count ),
+		ROWS_FIELD ( lathe::walker, orders ),
+		ROWS_FIELD ( lathe::walker, jumped ),
+		ROWS_FIELD ( lathe::walker, spare, .spare = true ),
+		ROWS_FIELD ( lathe::walker, velocity ),
+		ROWS_FIELD ( lathe::walker, in_air ),
+		ROWS_FIELD ( lathe::walker, jump_asked ),
+		ROWS_FIELD ( lathe::walker, stands_on ),
+		ROWS_FIELD ( lathe::walker, stands_at ),
+		ROWS_FIELD ( lathe::walker, ground )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::walker_event > [ ] = {
+
+		ROWS_FIELD ( lathe::walker_event, walker ),
+		ROWS_FIELD ( lathe::walker_event, other ),
+		ROWS_FIELD ( lathe::walker_event, point ),
+		ROWS_FIELD ( lathe::walker_event, normal ),
+		ROWS_FIELD ( lathe::walker_event, speed ),
+		ROWS_FIELD ( lathe::walker_event, fraction ),
+		ROWS_FIELD ( lathe::walker_event, kind, .names = rows_names < lathe::walker_moment > ( ) ),
+		ROWS_FIELD ( lathe::walker_event, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::thrown > [ ] = {
+
+		ROWS_FIELD ( lathe::thrown, velocity ),
+		ROWS_FIELD ( lathe::thrown, spin ),
+		ROWS_FIELD ( lathe::thrown, moment ),
+		ROWS_FIELD ( lathe::thrown, radius ),
+		ROWS_FIELD ( lathe::thrown, gravity_scale ),
+		ROWS_FIELD ( lathe::thrown, bounce ),
+		ROWS_FIELD ( lathe::thrown, friction ),
+		ROWS_FIELD ( lathe::thrown, rest_speed ),
+		ROWS_FIELD ( lathe::thrown, layers ),
+		ROWS_FIELD ( lathe::thrown, thrower ),
+		ROWS_FIELD ( lathe::thrown, ground ),
+		ROWS_FIELD ( lathe::thrown, sliding ),
+		ROWS_FIELD ( lathe::thrown, resting ),
+		ROWS_FIELD ( lathe::thrown, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::thrown_event > [ ] = {
+
+		ROWS_FIELD ( lathe::thrown_event, thrown ),
+		ROWS_FIELD ( lathe::thrown_event, other ),
+		ROWS_FIELD ( lathe::thrown_event, point ),
+		ROWS_FIELD ( lathe::thrown_event, normal ),
+		ROWS_FIELD ( lathe::thrown_event, speed ),
+		ROWS_FIELD ( lathe::thrown_event, fraction ),
+		ROWS_FIELD ( lathe::thrown_event, rested ),
+		ROWS_FIELD ( lathe::thrown_event, spare, .spare = true )
 
 	};
 

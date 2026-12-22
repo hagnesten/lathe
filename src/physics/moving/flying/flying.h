@@ -12,6 +12,8 @@
 #define FLYING_MOMENT 0.000000001
 #define FLYING_REACH 0.1
 #define FLYING_LEVEL 0.7
+#define FLYING_FELT 0.001
+#define FLYING_ROLLS ( 2.0 / 7.0 )
 
 namespace physics {
 

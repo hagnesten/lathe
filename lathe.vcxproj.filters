@@ -2323,6 +2323,12 @@
     <Filter Include="src\play\morphs">
       <UniqueIdentifier>{27F4AB52-56AD-7DAF-5CBE-F2E0D11E2E18}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\moving">
+      <UniqueIdentifier>{EA2DE80F-3D12-D2F8-A1E4-4A51D2C89737}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\moving_lines">
+      <UniqueIdentifier>{C64A1CC7-E105-1107-3500-F713E93AC43B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\music">
       <UniqueIdentifier>{E16D18B4-AF2E-8617-E5D7-9ED7FDAD40AA}</UniqueIdentifier>
     </Filter>
@@ -3798,6 +3804,9 @@
     </Filter>
     <Filter Include="src\tests\motions_tests">
       <UniqueIdentifier>{468B5C6A-3F67-00A7-A315-2380B8A49D74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\moving_tests">
+      <UniqueIdentifier>{78D9FFF2-B064-7672-905E-76E0A01BD4C7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\mp3_tools">
       <UniqueIdentifier>{A16E733D-477A-A88E-4C6D-E1A41E34DF7C}</UniqueIdentifier>
@@ -7056,6 +7065,12 @@
     <ClCompile Include="src\play\morphs\morphs.cpp">
       <Filter>src\play\morphs</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\moving\moving.cpp">
+      <Filter>src\play\moving</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\moving_lines\moving_lines.cpp">
+      <Filter>src\play\moving_lines</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\music\music.cpp">
       <Filter>src\play\music</Filter>
     </ClCompile>
@@ -8372,6 +8387,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\motions_tests\motions_tests.cpp">
       <Filter>src\tests\motions_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\moving_tests\moving_tests.cpp">
+      <Filter>src\tests\moving_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\mp3_tools\mp3_tools.cpp">
       <Filter>src\tests\mp3_tools</Filter>
@@ -11639,6 +11657,12 @@
     <ClInclude Include="src\play\morphs\morphs.h">
       <Filter>src\play\morphs</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\moving\moving.h">
+      <Filter>src\play\moving</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\moving_lines\moving_lines.h">
+      <Filter>src\play\moving_lines</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\music\music.h">
       <Filter>src\play\music</Filter>
     </ClInclude>
@@ -13000,6 +13024,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\motions_tests\motions_tests.h">
       <Filter>src\tests\motions_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\moving_tests\moving_tests.h">
+      <Filter>src\tests\moving_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\mp3_tools\mp3_tools.h">
       <Filter>src\tests\mp3_tools</Filter>

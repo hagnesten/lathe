@@ -6,7 +6,7 @@ bool physics::queries_accepts ( const space& in, int32_t index, const query_filt
 
 	const body* one = space_body ( in, index );
 
-	if ( !one || !one->has_shape || index == filter.skip )
+	if ( !one || !one->has_shape || index == filter.skip || index == filter.skip_too )
 		return false;
 
 	if ( one->collider.sensor && !filter.sensors )

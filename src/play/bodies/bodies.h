@@ -51,11 +51,15 @@ namespace play {
 
 	void bodies_save ( world::world& in, int32_t slot, const stock::list < uint8_t >& bytes );
 
+	void bodies_into_parent ( const world::world& in, world::entity above, stock::vector3d& position, stock::quaternion& rotation );
+
 	void bodies_write_back ( world::world& in, world::entity one, const physics::body& moved, bool flat );
 
 	void bodies_post ( world::world& in, const physics::space& from, const stock::list < world::entity >& owners, bool flat );
 
 	bool bodies_collider_lines ( const world::world& in, world::entity one, stock::list < stock::vector3d >& out );
+
+	void bodies_capsule ( const physics::pose& at, float r, float h, bool flat, stock::vector3d origin, stock::list < stock::vector3d >& out );
 
 	void bodies_ring ( const physics::pose& at, stock::vector3 center, float radius, int32_t axis, stock::vector3d origin, stock::list < stock::vector3d >& out );
 

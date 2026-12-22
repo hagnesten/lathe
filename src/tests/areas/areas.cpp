@@ -177,6 +177,7 @@
 #include "tests/motion_tests/motion_tests.h"
 #include "tests/motioning_tests/motioning_tests.h"
 #include "tests/motions_tests/motions_tests.h"
+#include "tests/moving_tests/moving_tests.h"
 #include "tests/names_tests/names_tests.h"
 #include "tests/navigating_tests/navigating_tests.h"
 #include "tests/navigation_tests/navigation_tests.h"
@@ -535,6 +536,7 @@ void tests::areas_add ( suite& into ) {
 	motion_tests ( into );
 	motioning_tests ( into );
 	motions_tests ( into );
+	moving_tests ( into );
 	names_tests ( into );
 	navigating_tests ( into );
 	navigation_tests ( into );

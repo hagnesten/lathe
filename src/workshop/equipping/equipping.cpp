@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "workshop/journal/journal.h"
 #include "sdk/lathe/lathe.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -31,6 +32,109 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.keywords = stock::text ( "physics joint hinge door slider rope spring ball cone gear wheel motor limit connect attach" );
 	made.run = equipping_joint;
 	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity that walks, its origin at its feet, as @id; none to make one", false, "none" ) );
+	made.name = stock::text ( "walker_add" );
+	made.title = stock::text ( "Add walker" );
+	made.description = stock::text ( "Makes an entity walk, jump, climb steps and stand on what carries it, as a capsule from its origin up. With no entity it makes one 1.8 meters tall, shown as a cylinder. It is one step." );
+	made.menu = stock::text ( "Entity/Walker" );
+	made.keywords = stock::text ( "physics walker player character move walk jump crouch steps slope feet capsule" );
+	made.run = equipping_walker;
+	actions_register ( registry, made, why );
+
+	made.arguments.clear ( );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to throw, as @id", true, nullptr ) );
+	made.name = stock::text ( "thrown_add" );
+	made.title = stock::text ( "Add thrown object" );
+	made.description = stock::text ( "Makes an entity fly, bounce, slide and come to rest as a ball that fits what it shows, thrown at the velocity set in the inspector. It is one step." );
+	made.menu = stock::text ( "Entity/Thrown object" );
+	made.keywords = stock::text ( "physics thrown throw grenade ball projectile arc bounce fly launch" );
+	made.run = equipping_thrown;
+	actions_register ( registry, made, why );
+
+}
+
+bool workshop::equipping_walker ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+
+	if ( id && !one.valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	if ( id && ( world::world_has ( in, one, in.types.walker ) || world::world_has ( in, one, in.types.rigid_body_3d ) || world::world_has ( in, one, in.types.rigid_body_2d ) ) ) {
+
+		out.message = stock::text ( "the entity already walks or has a physics body, which would move it too" );
+
+		return false;
+
+	}
+
+	bool fine = true;
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+
+		uint64_t look = journal_create ( *at.doc );
+
+		fine = journal_set ( *at.doc, id, "name.value", "\"Walker\"" ) && journal_set ( *at.doc, id, "position.value", "0 0 0" );
+		fine = fine && journal_set ( *at.doc, look, "name.value", "\"Body\"" ) && journal_set ( *at.doc, look, "position.value", "0 0.9 0" ) && journal_set ( *at.doc, look, "scale.value", "0.7 1.8 0.7" );
+		fine = fine && journal_set ( *at.doc, look, "mesh_3d.shape", "3" ) && journal_set ( *at.doc, look, "mesh_3d.color", "0.82 0.82 0.84 1" ) && journal_move ( *at.doc, look, id, 0 );
+
+	}
+
+	if ( !fine || !journal_add ( *at.doc, id, "walker" ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "it walks when a system sets its wish" );
+
+	return true;
+
+}
+
+bool workshop::equipping_thrown ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+
+	if ( !one.valid ( ) ) {
+
+		out.message = stock::text ( "there is no entity with that id in the document" );
+
+		return false;
+
+	}
+
+	if ( world::world_has ( in, one, in.types.thrown ) || world::world_has ( in, one, in.types.rigid_body_3d ) || world::world_has ( in, one, in.types.rigid_body_2d ) ) {
+
+		out.message = stock::text ( "the entity is already thrown or has a physics body, which would move it too" );
+
+		return false;
+
+	}
+
+	stock::vector3 sizes = stock::abs ( play::drawing_place ( in, one ).scale );
+	stock::writer radius;
+
+	radius.fixed ( static_cast < double > ( stock::max ( stock::max ( sizes.x, sizes.y ), sizes.z ) ) * 0.5, 3 );
+
+	if ( !journal_set ( *at.doc, id, "thrown.radius", radius.get ( ) ) || !journal_set ( *at.doc, id, "thrown.velocity", "4 5 0" ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "it is thrown as a ball of radius " ).add ( radius.get ( ) ).get ( ) );
+
+	return true;
 
 }
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#define CAPTURED_LAYOUTS 78
-#define CAPTURED_MODEL 71
+#define CAPTURED_LAYOUTS 83
+#define CAPTURED_MODEL 76
 
 namespace tests {
 

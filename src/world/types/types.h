@@ -258,6 +258,11 @@ namespace world {
 		int32_t joint_axes_3d = TYPES_NONE;
 		int32_t joint_pose_3d = TYPES_NONE;
 		int32_t joint_break = TYPES_NONE;
+		int32_t walker_order = TYPES_NONE;
+		int32_t walker = TYPES_NONE;
+		int32_t walker_event = TYPES_NONE;
+		int32_t thrown = TYPES_NONE;
+		int32_t thrown_event = TYPES_NONE;
 		int32_t particles_3d = TYPES_NONE;
 		int32_t sprite_2d = TYPES_NONE;
 		int32_t flipbook = TYPES_NONE;

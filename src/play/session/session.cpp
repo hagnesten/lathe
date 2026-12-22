@@ -3,6 +3,7 @@
 #include "play/bodies/bodies.h"
 #include "play/control/control.h"
 #include "play/hitting/hitting.h"
+#include "play/moving/moving.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
 #include "play/navigating/navigating.h"
@@ -89,6 +90,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	hearing_start ( state.hearing, state.aloud );
 	handover_add ( state.plan, &state.in->types );
 	bodies_add ( state.plan, &state.in->types );
+	moving_add ( state.plan, &state.in->types );
 	flatten_add ( state.plan, &state.in->types );
 	navigating_add ( state.plan, &state.in->types );
 	state.host.output.ray = bodies_ray;
@@ -623,6 +625,7 @@ void play::play_systems_known ( const world::world& in, const world::schedule* a
 	drawing_add ( out, nullptr );
 	hearing_add ( out, nullptr );
 	bodies_add ( out, &in.types );
+	moving_add ( out, &in.types );
 	navigating_add ( out, &in.types );
 
 	for ( int32_t i = out.systems.count ( ) - 1; i > 0; i-- ) {

@@ -328,6 +328,71 @@ joint_break event tick size 16 align 8 layout d72fd51d6856e5c8 defaults 04ba5992
 	joint entity at 0 count 1
 	force float32 at 8 count 1
 	torque float32 at 12 count 1
+walker_order value tick size 20 align 4 layout a3e9c6b68706854c defaults 34dcfb73c41e388b
+	wish vector3 at 0 count 1
+	at float32 at 12 count 1
+	keys uint32 at 16 count 1
+walker component tick size 344 align 8 layout 419a0ba9f5081abf defaults 0412da597ec025f9
+	radius float32 at 0 count 1
+	height float32 at 4 count 1
+	crouch_height float32 at 8 count 1
+	step float32 at 12 count 1
+	slope float32 at 16 count 1
+	speed float32 at 20 count 1
+	crouch_speed float32 at 24 count 1
+	acceleration float32 at 28 count 1
+	braking float32 at 32 count 1
+	air_acceleration float32 at 36 count 1
+	jump_height float32 at 40 count 1
+	late_jump float32 at 44 count 1
+	early_jump float32 at 48 count 1
+	gravity_scale float32 at 52 count 1
+	mass float32 at 56 count 1
+	layers uint32 at 60 count 1
+	wish vector3 at 64 count 1
+	jump boolean at 76 count 1
+	crouch boolean at 77 count 1
+	grounded boolean at 78 count 1
+	crouched boolean at 79 count 1
+	order_count uint32 at 80 count 1
+	orders walker_order at 84 count 9
+	jumped boolean at 264 count 1
+	velocity vector3d at 272 count 1
+	in_air float64 at 296 count 1
+	jump_asked float64 at 304 count 1
+	stands_on entity at 312 count 1
+	stands_at vector3 at 320 count 1
+	ground vector3 at 332 count 1
+walker_event event tick size 56 align 8 layout 3276d5efe597eeeb defaults c8a1a42fb41166f2
+	walker entity at 0 count 1
+	other entity at 8 count 1
+	point vector3 at 16 count 1
+	normal vector3 at 28 count 1
+	speed float32 at 40 count 1
+	fraction float32 at 44 count 1
+	kind uint32 at 48 count 1 "left" "jumped" "landed" "bumped"
+thrown component tick size 88 align 8 layout 6d1da72cf5cf4e98 defaults 45232dd9bc3457d4
+	velocity vector3d at 0 count 1
+	spin vector3 at 24 count 1
+	moment float32 at 36 count 1
+	radius float32 at 40 count 1
+	gravity_scale float32 at 44 count 1
+	bounce float32 at 48 count 1
+	friction float32 at 52 count 1
+	rest_speed float32 at 56 count 1
+	layers uint32 at 60 count 1
+	thrower entity at 64 count 1
+	ground vector3 at 72 count 1
+	sliding boolean at 84 count 1
+	resting boolean at 85 count 1
+thrown_event event tick size 56 align 8 layout 3695c418527641b6 defaults c8a1a42fb41166f2
+	thrown entity at 0 count 1
+	other entity at 8 count 1
+	point vector3 at 16 count 1
+	normal vector3 at 28 count 1
+	speed float32 at 40 count 1
+	fraction float32 at 44 count 1
+	rested boolean at 48 count 1
 tile_map_2d component tick size 64 align 8 layout e1d429df0c6e45e7 defaults de4740e546b19938 handles
 	picture text at 0 count 1 asset 1
 	cells buffer at 8 count 1

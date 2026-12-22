@@ -10,6 +10,10 @@ namespace workshop {
 
 	void equipping_register ( action_registry& registry );
 
+	bool equipping_walker ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_thrown ( action_context& at, const action_values& given, action_result& out );
+
 	bool equipping_joint ( action_context& at, const action_values& given, action_result& out );
 
 }

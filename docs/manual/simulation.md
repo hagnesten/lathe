@@ -145,7 +145,7 @@ for ( lathe::stretch part : lathe::stretches ( given, now.step ) ) {
 }
 ```
 
-`from` and `to` are the stretch's fractions of the tick and `seconds` its length. `move`, `aim` and `buttons` are what held when it began, `aim_to` is where the aim ends, and `pressed` and `released` are the buttons that changed at its start. While the player turns, a stretch is at most 4 ms long. A player who walks for 47.6 ms covers the same ground at 32, 64, 128 or 300 ticks a second.
+`from` and `to` are the stretch's fractions of the tick and `seconds` its length. `move`, `aim` and `buttons` are what held when it began, `aim_to` is where the aim ends, and `pressed` and `released` are the buttons that changed at its start. While the player turns, a stretch is at most 4 ms long. A player who walks for 47.6 ms covers the same ground at 32, 64, 128 or 300 ticks a second. A walker is steered this way by one call ([physics.md](physics.md#walkers)), and a 	hrown entity leaves the hand at the moment it is given.
 
 On a server, `rays.cast_3d_seen_by ( shooter, eye, aim, range, found, layers, ignore, part.from )` rewinds the other players to where the shooter saw them at that moment ([networking.md](networking.md#lag-compensation)).
 

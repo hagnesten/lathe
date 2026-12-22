@@ -15,6 +15,7 @@ namespace physics {
 		uint32_t layers = 0xFFFFFFFFu;
 		bool sensors = false;
 		int32_t skip = SPACE_NONE;
+		int32_t skip_too = SPACE_NONE;
 
 	};
 

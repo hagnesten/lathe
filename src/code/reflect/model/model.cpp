@@ -859,6 +859,10 @@ void code::model_builtins ( model& into ) {
 				if ( world::listing_rows [ v ].slot == listed.shape.record )
 					field.record = placed [ v ];
 
+			for ( int32_t earlier = 0; earlier < t && listed.shape.record; earlier++ )
+				if ( listed.shape.record == world::listing_rows [ earlier ].slot )
+					field.record = model_find_type ( into, stock::writer ( ).add ( "lathe::" ).add ( world::listing_rows [ earlier ].name ).take ( ), stock::text ( ) );
+
 			made.fields.push ( stock::move ( field ) );
 
 		}

@@ -131,7 +131,7 @@ namespace physics {
 
 	void walking_air ( walk_run& run, double left );
 
-	bool walking_land ( walk_run& run, const arc& path, double time );
+	bool walking_land ( walk_run& run, const arc& path, double left, double& time );
 
 	void walking_leave ( walk_run& run );
 
