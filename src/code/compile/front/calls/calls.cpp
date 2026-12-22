@@ -681,17 +681,6 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	if ( immediate_applies ( t, function_index, arguments ) )
 		return immediate_call ( t, function_index, object, object_type, arguments, place );
 
-	int32_t compared = comparisons_defaulted_record ( t, function_index );
-
-	if ( compared >= 0 ) {
-
-		operand other = convert_address ( t, arguments [ member ? 0 : 1 ] );
-		int32_t first = member ? object : convert_address ( t, arguments [ 0 ] ).value;
-
-		return comparisons_default_equal ( t, compared, first, other.value, place );
-
-	}
-
 	const type_entry holder = types_at ( t.types, object_type );
 
 	if ( member && owner >= 0 && holder.kind == type_kind::RECORD && holder.entity >= 0 && holder.entity != owner && scopes_is_base ( t, holder.entity, owner ) && lower_live ( t ) )
@@ -838,32 +827,8 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 
 	}
 
-	if ( callee.kind == operand_kind::ADDRESS && types_is_record ( t.types, callee.type ) ) {
-
-		int32_t record_index = types_at ( t.types, types_unqualified ( t.types, callee.type ) ).entity;
-
-		int32_t found = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, "operator()" ) );
-
-		if ( found < 0 ) {
-
-			read_problem ( t, place, "this object cannot be called" );
-
-			return expressions_bad ( );
-
-		}
-
-		operand member;
-
-		member.kind = operand_kind::OVERLOADS;
-		member.symbol = found;
-		member.object = callee.value;
-		member.object_type = callee.type;
-		member.lvalue = callee.lvalue;
-		member.type = types_builtin ( type_kind::VOID );
-
-		return calls_invoke ( t, member, arguments, place );
-
-	}
+	if ( callee.kind == operand_kind::ADDRESS && types_is_record ( t.types, callee.type ) )
+		return calls_object ( t, callee, "operator()", arguments, place );
 
 	if ( callee.kind == operand_kind::BOUND )
 		return member_pointers_call ( t, callee, arguments, place );
@@ -877,6 +842,36 @@ code::operand code::calls_invoke ( translation& t, const operand& callee, stock:
 		read_problem ( t, place, "this is not a function" );
 
 	return expressions_bad ( );
+
+}
+
+code::operand code::calls_object ( translation& t, const operand& object, const char* name, stock::list < operand >& arguments, int32_t place ) {
+
+	int32_t record_index = types_at ( t.types, types_unqualified ( t.types, object.type ) ).entity;
+	int32_t found = scopes_find_here ( t, t.records [ record_index ].members, names_intern ( t.names, name ) );
+
+	if ( found < 0 ) {
+
+		stock::writer message;
+
+		scopes_write_type ( t, types_unqualified ( t.types, object.type ), message );
+		message.add ( " has no " ).add ( name );
+		read_problem ( t, place, message );
+
+		return expressions_bad ( );
+
+	}
+
+	operand member;
+
+	member.kind = operand_kind::OVERLOADS;
+	member.symbol = found;
+	member.object = object.value;
+	member.object_type = object.type;
+	member.lvalue = object.lvalue;
+	member.type = types_builtin ( type_kind::VOID );
+
+	return calls_invoke ( t, member, arguments, place );
 
 }
 
@@ -978,6 +973,14 @@ void code::calls_link_name ( translation& t, int32_t function_index, stock::writ
 
 bool code::calls_settle ( translation& t, int32_t function_index, int32_t place ) {
 
+	if ( comparisons_mark ( t, function_index ) != 0 && !comparisons_settle ( t, function_index ) ) {
+
+		comparisons_refuse ( t, function_index, place );
+
+		return false;
+
+	}
+
 	const function one = t.functions [ function_index ];
 
 	if ( !closures_has_auto ( t, types_at ( t.types, one.type ).base ) )
@@ -1069,6 +1072,14 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index, int32_t pla
 
 }
 
+bool code::calls_has_body ( const translation& t, int32_t function_index ) {
+
+	const function& one = t.functions [ function_index ];
+
+	return one.body_first >= 0 || one.made != function_made::WRITTEN || comparisons_mark ( t, function_index ) != 0;
+
+}
+
 void code::calls_request ( translation& t, int32_t function_index, int32_t place ) {
 
 	function& one = t.functions [ function_index ];
@@ -1083,7 +1094,7 @@ void code::calls_request ( translation& t, int32_t function_index, int32_t place
 
 	}
 
-	if ( one.body_first < 0 && one.made == function_made::WRITTEN )
+	if ( !calls_has_body ( t, function_index ) )
 		return;
 
 	one.requested = true;

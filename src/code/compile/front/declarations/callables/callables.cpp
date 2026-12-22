@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/callables/callables.h"
+#include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/concepts/concepts.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/calls/calls.h"
@@ -331,8 +332,18 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		if ( read_take ( t, KEYWORD_DELETE ) )
 			t.functions [ index ].flags |= FUNCTION_DELETED;
-		else if ( read_take ( t, KEYWORD_DEFAULT ) )
+		else if ( read_take ( t, KEYWORD_DEFAULT ) ) {
+
 			t.functions [ index ].flags |= FUNCTION_DEFAULTED;
+
+			if ( comparisons_mark ( t, index ) != 0 ) {
+
+				t.functions [ index ].flags |= FUNCTION_CONSTEXPR | ( named.scope < 0 ? FUNCTION_INLINE : 0u );
+				comparisons_check ( t, index );
+
+			}
+
+		}
 		else if ( read_peek ( t ).kind == token_kind::NUMBER && read_peek ( t ).size == 1 && read_peek ( t ).letters [ 0 ] == '0' && ( t.functions [ index ].flags & FUNCTION_VIRTUAL ) ) {
 
 			t.at++;

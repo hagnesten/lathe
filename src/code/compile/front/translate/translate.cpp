@@ -1,4 +1,5 @@
 #include "code/compile/front/translate/translate.h"
+#include "code/compile/front/calls/calls.h"
 #include "code/compile/front/closures/closures.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/scopes/scopes.h"
@@ -76,7 +77,7 @@ void code::translate_drain ( translation& t ) {
 
 		int32_t index = t.queue [ i ];
 
-		if ( t.functions [ index ].emitted || ( t.functions [ index ].body_first < 0 && t.functions [ index ].made == function_made::WRITTEN ) )
+		if ( t.functions [ index ].emitted || !calls_has_body ( t, index ) )
 			continue;
 
 		if ( t.functions [ index ].made == function_made::DELETING )

@@ -24,4 +24,6 @@ namespace code {
 
 	void statements_return ( translation& t );
 
+	void statements_return_value ( translation& t, operand value, int32_t named, int32_t mark, int32_t place );
+
 }

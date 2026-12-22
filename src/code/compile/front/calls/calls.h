@@ -16,6 +16,8 @@ namespace code {
 
 	operand calls_function ( translation& t, int32_t function_index, int32_t object, int32_t object_type, stock::list < operand >& arguments, int32_t place );
 
+	operand calls_object ( translation& t, const operand& object, const char* name, stock::list < operand >& arguments, int32_t place );
+
 	operand calls_through ( translation& t, int32_t function_type, int32_t object, int32_t callee, stock::list < operand >& arguments, int32_t place );
 
 	int64_t calls_argument_bytes ( translation& t, int32_t function_type );
@@ -47,6 +49,8 @@ namespace code {
 	int32_t calls_imported ( translation& t, int32_t symbol );
 
 	int32_t calls_symbol ( translation& t, int32_t function_index, int32_t place = -1 );
+
+	bool calls_has_body ( const translation& t, int32_t function_index );
 
 	void calls_request ( translation& t, int32_t function_index, int32_t place );
 

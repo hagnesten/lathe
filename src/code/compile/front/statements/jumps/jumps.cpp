@@ -321,6 +321,14 @@ void code::statements_return ( translation& t ) {
 	if ( expressions_is_bad ( value ) || ( t.emissions [ index ].unchosen > 0 && t.emissions [ index ].deduce_result ) )
 		return;
 
+	statements_return_value ( t, value, statements_returned_name ( t, place ), mark, place );
+
+}
+
+void code::statements_return_value ( translation& t, operand value, int32_t named, int32_t mark, int32_t place ) {
+
+	int32_t index = t.emit;
+
 	if ( t.emissions [ index ].deduce_result ) {
 
 		int32_t declared = t.emissions [ index ].result_type;
@@ -369,7 +377,7 @@ void code::statements_return ( translation& t ) {
 
 	if ( types_is_record ( t.types, result ) ) {
 
-		statements_return_object ( t, value, statements_returned_name ( t, place ), mark, place );
+		statements_return_object ( t, value, named, mark, place );
 
 		return;
 

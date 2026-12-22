@@ -25,7 +25,7 @@ bool code::constants_prepare ( void* context, int32_t symbol ) {
 
 	if ( !t.functions [ function_index ].emitted ) {
 
-		if ( t.functions [ function_index ].body_first < 0 || t.functions [ function_index ].made != function_made::WRITTEN )
+		if ( !calls_has_body ( t, function_index ) || t.functions [ function_index ].made != function_made::WRITTEN )
 			return false;
 
 		statements_function ( t, function_index );

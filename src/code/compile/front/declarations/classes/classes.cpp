@@ -1,4 +1,5 @@
 #include "code/compile/front/declarations/classes/classes.h"
+#include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/declarations/members/members.h"
@@ -227,6 +228,7 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 	if ( t.records [ record_index ].inherits )
 		declarations_inherit_default ( t, record_index );
 
+	comparisons_imply_equal ( t, record_index );
 	t.records [ record_index ].pack = ( marks.flags & READ_PACKED ) ? 1 : read_pack ( t, open );
 	scopes_layout ( t, record_index, marks );
 	t.current = saved;

@@ -1424,8 +1424,7 @@ void tests::class_compare_defaulted_and_rewritten ( check& report ) {
 		"struct version { int major; int minor; int operator<=> ( const version& other ) const { return major != other.major ? major - other.major : minor - other.minor; } };\n"
 		"int equal ( int k ) { point a { 1, k }; point b { 1, 2 }; return ( a == b ) * 10 + ( a != b ); }\n"
 		"int boxes ( int k ) { box a { { 1, 2 }, { 1.5f, 2.5f } }; box b = a; b.size [ 1 ] = static_cast < float > ( k ) + 0.5f; return ( a == b ) * 10 + ( a != b ); }\n"
-		"int ordered ( int k ) { version a { 1, k }; version b { 1, 5 }; return ( a < b ) * 1000 + ( a <= b ) * 100 + ( a > b ) * 10 + ( a >= b ); }\n"
-		"int spaceship ( int k ) { return ( k <=> 3 ) + 1; }\n";
+		"int ordered ( int k ) { version a { 1, k }; version b { 1, 5 }; return ( a < b ) * 1000 + ( a <= b ) * 100 + ( a > b ) * 10 + ( a >= b ); }\n";
 	back_program program;
 
 	if ( back_build ( letters, program, report ) ) {
@@ -1435,13 +1434,11 @@ void tests::class_compare_defaulted_and_rewritten ( check& report ) {
 		one_int equal = reinterpret_cast < one_int > ( back_function ( program, "equal(int)" ) );
 		one_int boxes = reinterpret_cast < one_int > ( back_function ( program, "boxes(int)" ) );
 		one_int ordered = reinterpret_cast < one_int > ( back_function ( program, "ordered(int)" ) );
-		one_int spaceship = reinterpret_cast < one_int > ( back_function ( program, "spaceship(int)" ) );
 
 		report.same ( equal ( 2 ) * 100 + equal ( 3 ), 1001, "[class.eq] a defaulted == compares the members in order, and != is rewritten as !( a == b )" );
 		report.same ( boxes ( 2 ) * 100 + boxes ( 1 ), 1001, "a defaulted == compares member classes with their own == and arrays element by element" );
 		report.same ( ordered ( 3 ) * 10000 + ordered ( 5 ), 11000101, "[over.match.oper] < > <= >= are rewritten through a user operator<=> compared with 0" );
-		report.same ( spaceship ( 5 ) * 100 + spaceship ( 3 ) * 10 + spaceship ( 1 ), 210, "the built-in <=> on numbers gives -1, 0 or 1" );
-
+	
 	}
 
 	back_release ( program );
@@ -1758,6 +1755,119 @@ void tests::names_of_const_parameters_match_msvc ( check& report ) {
 
 }
 
+void tests::comparisons_follow_the_standard ( check& report ) {
+
+	const char* orderings = R"(
+		namespace std {
+			using zero = decltype ( nullptr );
+			struct partial_ordering { signed char v; static const partial_ordering less, equivalent, greater, unordered;
+				friend constexpr bool operator== ( partial_ordering a, zero ) { return a.v == 0; } friend constexpr bool operator< ( partial_ordering a, zero ) { return a.v == -1; } friend constexpr bool operator> ( partial_ordering a, zero ) { return a.v == 1; }
+				friend constexpr bool operator<= ( partial_ordering a, zero ) { return a.v == 0 || a.v == -1; } friend constexpr bool operator>= ( partial_ordering a, zero ) { return a.v == 0 || a.v == 1; } };
+			struct weak_ordering { signed char v; static const weak_ordering less, equivalent, greater; constexpr operator partial_ordering ( ) const { return { v }; }
+				friend constexpr bool operator== ( weak_ordering a, zero ) { return a.v == 0; } friend constexpr bool operator< ( weak_ordering a, zero ) { return a.v < 0; } friend constexpr bool operator> ( weak_ordering a, zero ) { return a.v > 0; } };
+			struct strong_ordering { signed char v; static const strong_ordering less, equal, equivalent, greater; constexpr operator partial_ordering ( ) const { return { v }; } constexpr operator weak_ordering ( ) const { return { v }; }
+				friend constexpr bool operator== ( strong_ordering a, zero ) { return a.v == 0; } friend constexpr bool operator< ( strong_ordering a, zero ) { return a.v < 0; } friend constexpr bool operator> ( strong_ordering a, zero ) { return a.v > 0; }
+				friend constexpr bool operator<= ( strong_ordering a, zero ) { return a.v <= 0; } friend constexpr bool operator>= ( strong_ordering a, zero ) { return a.v >= 0; } };
+			inline constexpr partial_ordering partial_ordering::less { -1 }, partial_ordering::equivalent { 0 }, partial_ordering::greater { 1 }, partial_ordering::unordered { 2 };
+			inline constexpr weak_ordering weak_ordering::less { -1 }, weak_ordering::equivalent { 0 }, weak_ordering::greater { 1 };
+			inline constexpr strong_ordering strong_ordering::less { -1 }, strong_ordering::equal { 0 }, strong_ordering::equivalent { 0 }, strong_ordering::greater { 1 };
+		}
+		template < class a, class b > constexpr bool same = false;
+		template < class a > constexpr bool same < a, a > = true;
+		using strong = std::strong_ordering; using weak = std::weak_ordering; using partial = std::partial_ordering;
+	)";
+	const char* bodies [ 5 ] = {
+		R"(
+			enum class color { red, green };
+			static_assert ( same < decltype ( 1 <=> 2 ), strong > && same < decltype ( 1 <=> 2.0 ), partial > && same < decltype ( color::red <=> color::green ), strong > );
+			static_assert ( ( 1 <=> 2 ) < 0 && ( -1ll <=> -2ll ) > 0 && ( 4000000000u <=> 1u ) > 0 && ( color::green <=> color::red ) > 0 );
+			int order ( double a, double b ) { return ( a <=> b ).v; }
+			int failed ( ) { int n [ 2 ]; double hole = 0.0; hole = hole / hole;
+				static_assert ( same < decltype ( &n [ 0 ] <=> &n [ 1 ] ), strong > );
+				return ( &n [ 0 ] <=> &n [ 1 ] ) < 0 && order ( 1, 2 ) == -1 && order ( 2, 1 ) == 1 && order ( 3, 3 ) == 0 && order ( hole, 1 ) == 2 ? 0 : 1; }
+		)",
+		R"(
+			struct root { int x; auto operator<=> ( const root& ) const = default; };
+			struct leaf : root { int n [ 3 ]; short s [ 2 ] [ 2 ]; int low : 3; auto operator<=> ( const leaf& ) const = default; };
+			struct pair { int a, b; friend bool operator== ( pair, pair ) = default; friend auto operator<=> ( const pair&, const pair& ) = default; };
+			struct empty { auto operator<=> ( const empty& ) const = default; };
+			static_assert ( pair { 1, 2 } < pair { 1, 3 } && pair { 2, 0 } > pair { 1, 9 } && pair { 1, 2 } == pair { 1, 2 } && pair { 1, 2 } != pair { 1, 3 } && empty { } == empty { } && same < decltype ( empty { } <=> empty { } ), strong > );
+			int failed ( ) { leaf a { { 1 }, { 1, 2, 3 }, { { 1, 2 }, { 3, 4 } }, -2 }, b = a;
+				if ( !( a == b ) || a < b || !( a >= b ) ) return 1;
+				b.low = -3; if ( a == b || !( a > b ) ) return 2;
+				b.s [ 1 ] [ 1 ] = 5; if ( !( a < b ) ) return 3;
+				b.n [ 2 ] = 0; if ( !( a > b ) ) return 4;
+				b.x = 7; return a < b ? 0 : 5; }
+		)",
+		R"(
+			struct old { int v; constexpr bool operator== ( const old& o ) const { return v == o.v; } constexpr bool operator< ( const old& o ) const { return v < o.v; } };
+			struct loose { int v; constexpr weak operator<=> ( const loose& o ) const { return v / 10 <=> o.v / 10; } constexpr bool operator== ( const loose& o ) const { return v / 10 == o.v / 10; } };
+			struct holds { old one; int two; strong operator<=> ( const holds& ) const = default; };
+			struct floats { old one; double d; partial operator<=> ( const floats& ) const = default; };
+			struct mixed { int a; loose b; auto operator<=> ( const mixed& ) const = default; };
+			struct real { int a; float f; auto operator<=> ( const real& ) const = default; };
+			static_assert ( same < decltype ( mixed { } <=> mixed { } ), weak > && same < decltype ( real { } <=> real { } ), partial > );
+			int failed ( ) { double hole = 0.0; hole = hole / hole;
+				return holds { { 1 }, 9 } < holds { { 2 }, 0 } && holds { { 2 }, 1 } > holds { { 2 }, 0 } && ( floats { { 1 }, hole } <=> floats { { 1 }, 1 } ).v == 2 && ( floats { { 0 }, hole } <=> floats { { 1 }, 1 } ) < 0
+					&& ( mixed { 1, { 11 } } <=> mixed { 1, { 12 } } ) == 0 && mixed { 1, { 11 } } == mixed { 1, { 19 } } && !( real { 1, 2 } < real { 1, 2 } ) ? 0 : 1; }
+		)",
+		R"(
+			struct plain { }; struct link { int& r; bool operator== ( const link& ) const = default; };
+			struct holds { plain p; bool operator== ( const holds& ) const = default; auto operator<=> ( const holds& ) const = default; };
+			union either { int a; float b; bool operator== ( const either& ) const = default; };
+			struct rest { int a; strong operator<=> ( const rest& ) const = default; bool operator< ( const rest& ) const = default; bool operator!= ( const rest& ) const = default; };
+			struct later { int a, b; bool operator== ( const later& ) const; }; bool later::operator== ( const later& ) const = default;
+			template < class t > struct two { t a, b; auto operator<=> ( const two& ) const = default; };
+			template < class t > concept equals = requires ( t a ) { a == a; }; template < class t > concept orders = requires ( t a ) { a <=> a; };
+			static_assert ( !equals < link > && !equals < holds > && !orders < holds > && !equals < either > && equals < rest > && orders < two < int > > && !orders < two < plain > > );
+			int failed ( ) { bool ( rest::*less ) ( const rest& ) const = &rest::operator<; bool ( rest::*equal ) ( const rest& ) const = &rest::operator==;
+				return ( rest { 1 }.*less ) ( rest { 2 } ) && ( rest { 2 }.*equal ) ( rest { 2 } ) && rest { 1 } != rest { 2 } && later { 1, 2 } == later { 1, 2 } && !( later { 1, 2 } == later { 1, 3 } ) && two < int > { 1, 2 } < two < int > { 1, 3 } ? 0 : 1; }
+		)",
+		R"(
+			int steps = 0;
+			struct counted { int v; bool operator== ( const counted& o ) const { steps++; return v == o.v; } };
+			struct row { counted c [ 4 ]; bool operator== ( const row& ) const = default; };
+			int failed ( ) { row a { { { 1 }, { 2 }, { 3 }, { 4 } } }, b { { { 1 }, { 9 }, { 3 }, { 4 } } };
+				return !( a == b ) && steps == 2 && a == a && steps == 6 ? 0 : 1; }
+		)"
+	};
+	const char* names [ 5 ] = {
+		"[expr.spaceship] the categories of numbers, enums and pointers", "[class.compare.default] bases, arrays and bit-fields in order", "[class.spaceship]/2 orders put together from == and <",
+		"[class.compare] deleted, secondary and out of class comparisons", "[class.compare.default]/6 stops at the first difference"
+	};
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+
+		stock::writer whole;
+
+		whole.add ( orderings ).add ( bodies [ i ] );
+		language_runs ( whole.get ( ), names [ i ], report );
+
+	}
+
+	conform_refused ( "struct s {\n\tint operator== ( const s& ) const = default;\n};\n", "a defaulted operator== returns bool", 2, 6, report );
+	conform_refused ( "auto x = 1 <=> 2;\n", "<=> gives a std::strong_ordering here; include <compare>", 1, 12, report );
+	conform_refused ( "struct plain { };\nstruct s { plain p; bool operator== ( const s& ) const = default; };\nbool f ( s a ) {\n\treturn a == a;\n}\n", "operator== is deleted, because values of type plain do not compare that way", 4, 11, report );
+
+}
+
+void tests::subscripts_take_any_number_of_values ( check& report ) {
+
+	language_runs ( R"(
+		struct point { int x, y; };
+		struct grid { int cells [ 6 ]; int& operator[] ( int x, int y ) { return cells [ y * 3 + x ]; } int operator[] ( ) const { return 77; } int operator[] ( point p ) const { return cells [ p.y * 3 + p.x ]; }
+			template < class... more > int operator[] ( const char*, more... all ) const { return sizeof... ( all ); } };
+		struct flat { static int operator[] ( int a, int b ) { return a - b; } static int operator() ( int a ) { return a * 2; } };
+		struct text { const char* letters; operator const char* ( ) const { return letters; } };
+		template < class... each > int count ( const grid& g, each... all ) { return g [ "", all... ]; }
+		int failed ( ) { grid g { }; g [ 2, 1 ] = 5; const grid& seen = g; flat f; text t { "abc" };
+			return g.cells [ 5 ] == 5 && seen [ ] == 77 && seen [ { 2, 1 } ] == 5 && count ( g, 1, 2, 3 ) == 3 && f [ 9, 4 ] == 5 && f ( 4 ) == 8 && flat::operator() ( 3 ) == 6 && t [ 1 ] == 'b' && 2 [ "abc" ] == 'c' ? 0 : 1; }
+	)", "[over.sub] any number of values, braces and packs", report );
+	conform_refused ( "int f ( int* p ) {\n\treturn p [ 1, 2 ];\n}\n", "[ ] on an array or a pointer takes one number", 2, 11, report );
+	conform_refused ( "struct s { };\nint f ( s v ) {\n\treturn v [ 1 ];\n}\n", "s has no operator[]", 3, 11, report );
+
+}
+
 void tests::dcl_const_parameters_cannot_change ( check& report ) {
 
 	conform_refused ( "void f ( const int x ) {\n\tx = 1;\n}\n", "cannot assign to a const value", 2, 4, report );
@@ -1869,6 +1979,8 @@ void tests::conformance_tests ( suite& into ) {
 	into.add ( "names_of_auto_values_carry_their_type", names_of_auto_values_carry_their_type );
 	into.add ( "names_of_arrays_match_msvc", names_of_arrays_match_msvc );
 	into.add ( "names_of_const_parameters_match_msvc", names_of_const_parameters_match_msvc );
+	into.add ( "comparisons_follow_the_standard", comparisons_follow_the_standard );
+	into.add ( "subscripts_take_any_number_of_values", subscripts_take_any_number_of_values );
 	into.add ( "dcl_const_parameters_cannot_change", dcl_const_parameters_cannot_change );
 	into.add ( "expr_typeid_and_dynamic_cast_read_msvc_tables", expr_typeid_and_dynamic_cast_read_msvc_tables );
 

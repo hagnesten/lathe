@@ -12,6 +12,7 @@
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/closures/closures.h"
+#include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/lower/lower.h"
@@ -130,7 +131,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 		int32_t value = ir_parameter ( t.module.functions [ ir ], next + i );
 		bool in_pack = declarations_in_pack ( one.packs, i );
 
-		if ( name < 0 && !in_pack )
+		if ( name < 0 && !in_pack && comparisons_mark ( t, function_index ) == 0 )
 			continue;
 
 		int32_t variable_index = t.variables.count ( );
@@ -193,6 +194,9 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 			continue;
 
 		}
+
+		if ( name < 0 )
+			continue;
 
 		int32_t declared = scopes_declare ( t, scope, name, symbol_kind::VARIABLE );
 
@@ -287,8 +291,18 @@ void code::statements_function ( translation& t, int32_t function_index ) {
 
 	}
 
-	t.at = t.functions [ function_index ].body_first;
-	statements_block ( t );
+	if ( comparisons_mark ( t, function_index ) != 0 ) {
+
+		t.at = t.functions [ function_index ].place;
+		comparisons_write ( t, function_index );
+
+	} else {
+
+		t.at = t.functions [ function_index ].body_first;
+		statements_block ( t );
+
+	}
+
 	statements_end ( t );
 	t.functions [ function_index ].finished = true;
 	t.emit = previous;

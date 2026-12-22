@@ -17,6 +17,8 @@ namespace code {
 
 	operand expressions_field ( translation& t, const operand& object, int32_t field_index, int32_t place );
 
+	operand expressions_subscript ( translation& t, const operand& base, stock::list < operand >& values, int32_t place );
+
 	operand expressions_index ( translation& t, const operand& base, const operand& index, int32_t place );
 
 	operand expressions_settled ( translation& t, const operand& given );

@@ -324,6 +324,30 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 
 }
 
+code::operand code::expressions_subscript ( translation& t, const operand& base, stock::list < operand >& values, int32_t place ) {
+
+	bool member = types_is_record ( t.types, base.type );
+
+	if ( member )
+		instances_finish ( t, base.type );
+
+	operand object = expressions_converted ( t, base, place );
+
+	if ( member && types_is_record ( t.types, object.type ) )
+		return calls_object ( t, convert_address ( t, base ), "operator[]", values, place );
+
+	if ( values.count ( ) != 1 || values [ 0 ].kind == operand_kind::BRACED ) {
+
+		read_problem ( t, place, "[ ] on an array or a pointer takes one number" );
+
+		return expressions_bad ( );
+
+	}
+
+	return expressions_index ( t, object, expressions_converted ( t, values [ 0 ], place ), place );
+
+}
+
 code::operand code::expressions_index ( translation& t, const operand& given, const operand& index, int32_t place ) {
 
 	operand base = convert_value ( t, given );

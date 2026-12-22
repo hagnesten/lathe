@@ -65,37 +65,12 @@ code::operand code::expressions_postfix ( translation& t, operand base ) {
 
 		if ( read_mark ( t, "[" ) && !read_mark ( t, "[", 1 ) ) {
 
-			t.at++;
+			stock::list < operand > values;
 
-			bool angle = t.in_angle;
+			if ( !expressions_arguments ( t, values ) )
+				return expressions_bad ( );
 
-			t.in_angle = false;
-
-			operand index = expressions_parse ( t );
-
-			t.in_angle = angle;
-			read_expect ( t, "]" );
-
-			if ( types_is_record ( t.types, base.type ) ) {
-
-				operand pair [ 2 ] = { base, index };
-				bool found = false;
-
-				base = expressions_overloaded ( t, mark_of ( "[]" ), pair, 2, place, found );
-
-				if ( !found ) {
-
-					read_problem ( t, place, "this class has no [ ] operator" );
-
-					return expressions_bad ( );
-
-				}
-
-				continue;
-
-			}
-
-			base = expressions_index ( t, base, index, place );
+			base = expressions_subscript ( t, base, values, place );
 
 			continue;
 

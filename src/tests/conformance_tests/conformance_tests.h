@@ -107,6 +107,10 @@ namespace tests {
 
 	void names_of_const_parameters_match_msvc ( check& report );
 
+	void comparisons_follow_the_standard ( check& report );
+
+	void subscripts_take_any_number_of_values ( check& report );
+
 	void dcl_const_parameters_cannot_change ( check& report );
 
 	void expr_typeid_and_dynamic_cast_read_msvc_tables ( check& report );

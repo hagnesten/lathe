@@ -9,6 +9,7 @@
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/comparisons/comparisons.h"
 #include "code/compile/front/constants/constants.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -301,17 +302,8 @@ code::operand code::expressions_combine ( translation& t, uint32_t mark, const o
 	operand left = expressions_converted ( t, given_left, place );
 	operand right = expressions_converted ( t, given_right, place );
 
-	if ( mark == mark_of ( "<=>" ) ) {
-
-		operand greater = expressions_compare ( t, mark_of ( ">" ), left, right, place );
-		operand less = expressions_compare ( t, mark_of ( "<" ), left, right, place );
-
-		if ( expressions_is_bad ( greater ) || expressions_is_bad ( less ) )
-			return expressions_bad ( );
-
-		return expressions_arithmetic ( t, mark_of ( "-" ), greater, less, place );
-
-	}
+	if ( mark == mark_of ( "<=>" ) )
+		return comparisons_order ( t, left, right, place );
 
 	bool compare = mark == mark_of ( "==" ) || mark == mark_of ( "!=" ) || mark == mark_of ( "<" ) || mark == mark_of ( ">" ) || mark == mark_of ( "<=" ) || mark == mark_of ( ">=" );
 
@@ -336,11 +328,12 @@ code::operand code::expressions_braced ( translation& t ) {
 bool code::expressions_arguments ( translation& t, stock::list < operand >& out ) {
 
 	bool angle = t.in_angle;
+	const char* close = read_mark ( t, "[" ) ? "]" : ")";
 
 	t.in_angle = false;
 	t.at++;
 
-	if ( read_take_mark ( t, ")" ) ) {
+	if ( read_take_mark ( t, close ) ) {
 
 		t.in_angle = angle;
 
@@ -357,7 +350,7 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 			if ( read_take_mark ( t, "," ) )
 				continue;
 
-			bool fine = read_expect ( t, ")" );
+			bool fine = read_expect ( t, close );
 
 			t.in_angle = angle;
 
@@ -383,7 +376,7 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 			if ( read_take_mark ( t, "," ) )
 				continue;
 
-			bool fine = read_expect ( t, ")" );
+			bool fine = read_expect ( t, close );
 
 			t.in_angle = angle;
 
@@ -406,7 +399,7 @@ bool code::expressions_arguments ( translation& t, stock::list < operand >& out 
 		if ( read_take_mark ( t, "," ) )
 			continue;
 
-		bool fine = read_expect ( t, ")" );
+		bool fine = read_expect ( t, close );
 
 		t.in_angle = angle;
 
