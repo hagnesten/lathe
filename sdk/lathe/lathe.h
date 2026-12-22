@@ -1283,6 +1283,7 @@ namespace lathe {
 
 		int32_t guess = 0;
 		bool right = false;
+		bool spare [ 3 ] = { };
 
 	};
 

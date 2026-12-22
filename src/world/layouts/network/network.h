@@ -58,7 +58,8 @@ namespace world {
 	inline constexpr field_row rows_fields < lathe::guess_answer > [ ] = {
 
 		ROWS_FIELD ( lathe::guess_answer, guess ),
-		ROWS_FIELD ( lathe::guess_answer, right )
+		ROWS_FIELD ( lathe::guess_answer, right ),
+		ROWS_FIELD ( lathe::guess_answer, spare, .spare = true )
 
 	};
 
