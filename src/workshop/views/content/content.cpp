@@ -36,6 +36,51 @@ void workshop::views_content ( shell& made ) {
 	}
 
 	stock::text root = browsing_root ( *made.at->game );
+	content_query query;
+
+	views_content_refresh ( made, root );
+
+	stock::text filter = views_content_bar ( made, root, query );
+	bool everywhere = !querying_empty ( query ) && !query.here;
+
+	views_content_refresh_marks ( made, root, everywhere );
+
+	int32_t split = gui::row ( ui, "split" );
+
+	gui::grow ( ui, split, 1.0f );
+
+	stock::text from_tree = views_content_folders ( made );
+	int32_t divider = gui::column ( ui, "divider" );
+
+	ui.nodes [ divider ].fill = gui::tone::BORDER;
+	ui.nodes [ divider ].want_width = 1.0f;
+	gui::end ( ui );
+
+	int32_t shown = 0;
+	stock::text opened = views_content_tiles ( made, root, query, filter, everywhere, shown );
+
+	gui::end ( ui );
+	views_content_details ( made, !querying_empty ( query ), shown );
+	gui::end ( ui );
+
+	if ( opened.empty ( ) )
+		opened = from_tree;
+
+	if ( opened.empty ( ) )
+		return;
+
+	stock::text line = views_content_open_line ( opened );
+
+	if ( line.empty ( ) )
+		shell_act ( made, action_line ( "content_show" ).text ( "folder", opened ) );
+	else
+		shell_act ( made, line.get ( ) );
+
+}
+
+void workshop::views_content_refresh ( shell& made, const stock::text& root ) {
+
+	const gui::context& ui = made.ui;
 
 	if ( made.content.folder.empty ( ) || !stock::path_holds ( root, made.content.folder ) )
 		made.content.folder = root;
@@ -68,12 +113,18 @@ void workshop::views_content ( shell& made ) {
 
 	}
 
+}
+
+stock::text workshop::views_content_bar ( shell& made, const stock::text& root, content_query& query ) {
+
+	gui::context& ui = made.ui;
 	int32_t bar = gui::row ( ui, "bar", made.look.space );
 
 	ui.nodes [ bar ].inset = made.look.space;
 	gui::size ( ui, bar, 0.0f, CONTENT_BAR );
 	gui::align ( ui, bar, gui::node_align::CENTER );
 	views_content_crumbs ( made, root );
+
 	if ( shell_tool ( made, "Import", "content_import_pick", gui::glyph::ADD, gui::tone::TEXT ) )
 		shell_act ( made, "content_import_pick" );
 
@@ -85,12 +136,12 @@ void workshop::views_content ( shell& made ) {
 
 	gui::field_hint ( ui, search, "Search" );
 	gui::with_icon ( ui, search, gui::glyph::SEARCH, gui::tone::TEXT_DIM );
+
 	const gui::node* before = gui::nodes_before ( ui, ui.nodes [ bar ].id );
 
 	ui.nodes [ search ].want_width = before && before->width < CONTENT_DETAILS_WIDE ? CONTENT_SEARCH_NARROW : CONTENT_SEARCH_WIDTH;
 
 	stock::text filter = ui.nodes [ search ].focused ? ui.editing : made.content.search;
-	content_query query;
 
 	querying_parse ( filter, query );
 
@@ -99,6 +150,13 @@ void workshop::views_content ( shell& made ) {
 
 	gui::end ( ui );
 
+	return filter;
+
+}
+
+void workshop::views_content_refresh_marks ( shell& made, const stock::text& root, bool everywhere ) {
+
+	const gui::context& ui = made.ui;
 	stock::text last = made.log.empty ( ) ? stock::text ( ) : made.log.back ( );
 
 	if ( ui.frame - made.content.labels_at >= CONTENT_REFRESH || !( last == made.content.log_last ) ) {
@@ -110,8 +168,6 @@ void workshop::views_content ( shell& made ) {
 
 	}
 
-	bool everywhere = !querying_empty ( query ) && !query.here;
-
 	if ( everywhere && ( !( made.content.everything_root == root ) || ui.frame - made.content.everything_at >= CONTENT_REFRESH ) ) {
 
 		querying_walk ( root, made.content.everything );
@@ -120,25 +176,17 @@ void workshop::views_content ( shell& made ) {
 
 	}
 
+}
+
+stock::text workshop::views_content_tiles ( shell& made, const stock::text& root, const content_query& query, const stock::text& filter, bool everywhere, int32_t& shown ) {
+
+	gui::context& ui = made.ui;
 	const stock::list < listing_entry >& entries = everywhere ? made.content.everything : made.content.entries;
-	int32_t split = gui::row ( ui, "split" );
-
-	gui::grow ( ui, split, 1.0f );
-
-	stock::text from_tree = views_content_folders ( made );
-
-	int32_t divider = gui::column ( ui, "divider" );
-
-	ui.nodes [ divider ].fill = gui::tone::BORDER;
-	ui.nodes [ divider ].want_width = 1.0f;
-	gui::end ( ui );
-
 	int32_t files = gui::scroller ( ui, "tiles", 0.0f, made.look.space );
-
-	gui::grid ( ui, "grid", CONTENT_TILE_WIDTH, CONTENT_TILE_HEIGHT, made.look.space_small );
-
 	stock::text opened;
-	int32_t shown = 0;
+
+	shown = 0;
+	gui::grid ( ui, "grid", CONTENT_TILE_WIDTH, CONTENT_TILE_HEIGHT, made.look.space_small );
 
 	for ( int32_t i = 0; i < entries.count ( ) && query.wrong.empty ( ); i++ ) {
 
@@ -190,22 +238,8 @@ void workshop::views_content ( shell& made ) {
 
 	gui::end ( ui );
 	gui::grow ( ui, files, 1.0f );
-	gui::end ( ui );
-	views_content_details ( made, !querying_empty ( query ), shown );
-	gui::end ( ui );
 
-	if ( opened.empty ( ) )
-		opened = from_tree;
-
-	if ( opened.empty ( ) )
-		return;
-
-	stock::text line = views_content_open_line ( opened );
-
-	if ( line.empty ( ) )
-		shell_act ( made, action_line ( "content_show" ).text ( "folder", opened ) );
-	else
-		shell_act ( made, line.get ( ) );
+	return opened;
 
 }
 

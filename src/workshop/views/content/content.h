@@ -2,6 +2,7 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "workshop/shell/shell.h"
+#include "workshop/querying/querying.h"
 
 #define CONTENT_CRUMBS_MORE "\xe2\x80\xa6"
 #define CONTENT_TILE_WIDTH 104.0f
@@ -19,6 +20,14 @@
 namespace workshop {
 
 	void views_content ( shell& made );
+
+	void views_content_refresh ( shell& made, const stock::text& root );
+
+	stock::text views_content_bar ( shell& made, const stock::text& root, content_query& query );
+
+	void views_content_refresh_marks ( shell& made, const stock::text& root, bool everywhere );
+
+	stock::text views_content_tiles ( shell& made, const stock::text& root, const content_query& query, const stock::text& filter, bool everywhere, int32_t& shown );
 
 	void views_content_crumbs ( shell& made, const stock::text& root );
 
