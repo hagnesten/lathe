@@ -103,9 +103,26 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	stock::bytes_copy ( view.view_projection, &both, 64 );
 	stock::bytes_copy ( view.eye, &one.eye, 12 );
 	view.light = one.light;
+
+	if ( one.slide != 0.0f && one.frame > 1 )
+		one.items [ 0 ].model [ 12 ] += one.slide;
+
 	view.light.origin [ 0 ] += one.frame * one.origin_step;
 	view.items = one.items;
 	view.movers = one.movers;
+	view.moved_over = one.moved_over;
+
+	if ( one.moved_over > 0.0 ) {
+
+		graphics::streak_mover mover;
+
+		stock::bytes_copy ( mover.model, one.items [ 0 ].model, 64 );
+		stock::bytes_copy ( mover.before, one.items [ 0 ].model, 64 );
+		mover.before [ 12 ] -= one.slide * static_cast < float > ( one.moved_over / one.time_step );
+		view.movers.push ( mover );
+
+	}
+
 	view.shared = one.shared;
 	view.wind = one.wind;
 	one.wind.turns += one.blowing;

@@ -40,6 +40,10 @@ namespace tests {
 
 	void steadying_follows_a_moving_camera ( check& report );
 
+	double steadying_apart ( const stock::list < uint8_t >& a, const stock::list < uint8_t >& b );
+
+	void steadying_follows_what_moves ( check& report );
+
 	void steadying_matches_on_the_graphics_card ( check& report );
 
 	void steadying_tests ( suite& into );

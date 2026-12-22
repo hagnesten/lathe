@@ -54,6 +54,8 @@ constinit const char* const graphics::steadying_shader_source =
 	"\tfloat4 spot = float4 ( there.x * 2.0 - 1.0, 1.0 - there.y * 2.0, closest, 1.0 );\n"
 	"\tfloat4 before = post_knobs.a * spot.x + post_knobs.b * spot.y + post_knobs.c * spot.z + post_knobs.d;\n"
 	"\tfloat2 moved = float2 ( before.x / before.w * 0.5 + 0.5, 0.5 - before.y / before.w * 0.5 ) - there;\n"
+	"\tif ( post_knobs.f.z > 0.0 )\n"
+	"\t\tmoved -= load ( post_around, edge, 0 ).xy * post_knobs.f.z * post_knobs.e.zw;\n"
 	"\tfloat2 place = from.uv + moved;\n"
 	"\tif ( post_knobs.f.y >= 1.0 || before.w <= 0.0 || place.x < 0.0 || place.y < 0.0 || place.x > 1.0 || place.y > 1.0 )\n"
 	"\t\treturn own;\n"
@@ -156,7 +158,7 @@ void graphics::steadying_shift ( const steady_eye& eye, const float* view_projec
 
 }
 
-void graphics::steadying_back ( const float* now, const float* before, float* out ) {
+void graphics::steadying_back ( const float* now, const double* now_origin, const float* before, const double* before_origin, float* out ) {
 
 	stock::matrix4 current;
 	stock::matrix4 last;
@@ -165,31 +167,36 @@ void graphics::steadying_back ( const float* now, const float* before, float* ou
 
 	stock::bytes_copy ( &current, now, 64 );
 	stock::bytes_copy ( &last, before, 64 );
+	bool still = stock::bytes_equal ( now, before, 64 ) && stock::bytes_equal ( now_origin, before_origin, 24 );
 
-	if ( !stock::bytes_equal ( now, before, 64 ) && stock::invert ( current, undone ) )
+	last = last * stock::translation ( { static_cast < float > ( now_origin [ 0 ] - before_origin [ 0 ] ), static_cast < float > ( now_origin [ 1 ] - before_origin [ 1 ] ), static_cast < float > ( now_origin [ 2 ] - before_origin [ 2 ] ) } );
+
+	if ( !still && stock::invert ( current, undone ) )
 		both = last * undone;
 
 	stock::bytes_copy ( out, &both, 64 );
 
 }
 
-bool graphics::steadying_mix ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture depth, const float* view_projection, double time, float gain, steady_eye& eye ) {
+bool graphics::steadying_mix ( post_drawer& drawer, gpu::commands list, const steady_frame& from, steady_eye& eye ) {
 
 	tools::mark_scope marked ( "steady", tools::mark_group::PASS );
 	int32_t next = 1 - eye.now;
-	const gpu::texture seen [ POST_PICTURES ] = { light, eye.pictures [ eye.now ], depth };
+	const gpu::texture seen [ POST_PICTURES ] = { from.light, eye.pictures [ eye.now ], from.depth, from.own };
 	float knobs [ POST_KNOBS ] = { };
+	double step = from.time - eye.time;
 
-	if ( time < eye.time )
+	if ( step < 0.0 )
 		eye.gathered = 0;
 
-	steadying_back ( view_projection, eye.view_projection, knobs );
+	steadying_back ( from.view_projection, from.origin, eye.view_projection, eye.origin, knobs );
 	knobs [ 16 ] = static_cast < float > ( eye.width );
 	knobs [ 17 ] = static_cast < float > ( eye.height );
 	knobs [ 18 ] = 1.0f / knobs [ 16 ];
 	knobs [ 19 ] = 1.0f / knobs [ 17 ];
-	knobs [ 20 ] = stock::max ( gain, 0.0001f );
+	knobs [ 20 ] = stock::max ( from.gain, 0.0001f );
 	knobs [ 21 ] = 1.0f / static_cast < float > ( eye.gathered + 1 );
+	knobs [ 22 ] = from.own.value && from.moved_over > 0.0 ? static_cast < float > ( step / from.moved_over ) : 0.0f;
 
 	if ( !post_pass ( drawer, list, drawer.steady_pipeline, eye.pictures [ next ], eye.width, eye.height, false, seen, knobs, "steady" ) )
 		return false;
@@ -197,8 +204,9 @@ bool graphics::steadying_mix ( post_drawer& drawer, gpu::commands list, gpu::tex
 	eye.now = next;
 	eye.step = ( eye.step + 1 ) % STEADYING_STEPS;
 	eye.gathered = stock::min ( eye.gathered + 1, STEADYING_LONGEST - 1 );
-	eye.time = time;
-	stock::bytes_copy ( eye.view_projection, view_projection, 64 );
+	eye.time = from.time;
+	stock::bytes_copy ( eye.origin, from.origin, 24 );
+	stock::bytes_copy ( eye.view_projection, from.view_projection, 64 );
 
 	return true;
 

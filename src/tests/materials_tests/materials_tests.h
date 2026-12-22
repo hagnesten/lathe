@@ -30,6 +30,8 @@ namespace tests {
 		stock::list < graphics::streak_mover > movers;
 		double origin_step = 0.0;
 		double time_step = 0.0;
+		double moved_over = 0.0;
+		float slide = 0.0f;
 		int32_t size = MATERIALS_TEST_SIZE;
 		float grain = 0.0f;
 		float grain_size = 1.0f;

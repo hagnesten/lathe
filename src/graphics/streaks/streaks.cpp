@@ -271,36 +271,23 @@ void graphics::streaks_post_end ( post_drawer& drawer ) {
 
 }
 
-bool graphics::streaks_make ( streak_drawer& drawer, post_drawer& post, int32_t width, int32_t height, const crease_picture& surfaces, streak_picture& out ) {
+bool graphics::streaks_make ( streak_drawer& drawer, int32_t width, int32_t height, const crease_picture& surfaces, streak_picture& out ) {
+
+	gpu::texture_desc desc;
+	gpu::bind_item item;
 
 	out = streak_picture ( );
 	out.width = width;
 	out.height = height;
-	out.tile = ( height + STREAKS_TILES_HIGH - 1 ) / STREAKS_TILES_HIGH;
-
-	gpu::texture* all [ 5 ] = { &out.own, &out.whole, &out.tiles, &out.around, &out.light };
-	const char* names [ 5 ] = { "own motion", "whole motion", "motion tiles", "motion around", "moved light" };
-	gpu::bind_item item;
-	bool fine = true;
-
-	for ( int32_t i = 0; i < 5; i++ ) {
-
-		gpu::texture_desc desc;
-		bool small = i == 2 || i == 3;
-
-		desc.width = small ? ( width + out.tile - 1 ) / out.tile : width;
-		desc.height = small ? ( height + out.tile - 1 ) / out.tile : height;
-		desc.pixels = i == 0 ? gpu::format::RG16_FLOAT : post.light;
-		desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
-		desc.name = names [ i ];
-		*all [ i ] = gpu::texture_make ( drawer.on, desc );
-		fine = fine && all [ i ]->value;
-
-	}
-
+	desc.width = width;
+	desc.height = height;
+	desc.pixels = gpu::format::RG16_FLOAT;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.name = "own motion";
+	out.own = gpu::texture_make ( drawer.on, desc );
 	item.slot = drawer.deep_binding;
 	item.picture = gpu::texture_view ( drawer.on, surfaces.deep );
-	out.set = fine ? gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], &item, 1 ) : gpu::bind_set ( );
+	out.set = out.own.value ? gpu::bind_set_make ( drawer.on, drawer.layouts [ 2 ], &item, 1 ) : gpu::bind_set ( );
 
 	if ( !out.set.value )
 		streaks_drop ( drawer.on, out );
@@ -309,15 +296,56 @@ bool graphics::streaks_make ( streak_drawer& drawer, post_drawer& post, int32_t 
 
 }
 
+bool graphics::streaks_blur_make ( post_drawer& drawer, streak_picture& out ) {
+
+	gpu::texture* all [ 4 ] = { &out.whole, &out.tiles, &out.around, &out.light };
+	const char* names [ 4 ] = { "whole motion", "motion tiles", "motion around", "moved light" };
+	bool fine = true;
+
+	out.tile = ( out.height + STREAKS_TILES_HIGH - 1 ) / STREAKS_TILES_HIGH;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+
+		gpu::texture_desc desc;
+		bool small = i == 1 || i == 2;
+
+		desc.width = small ? ( out.width + out.tile - 1 ) / out.tile : out.width;
+		desc.height = small ? ( out.height + out.tile - 1 ) / out.tile : out.height;
+		desc.pixels = drawer.light;
+		desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+		desc.name = names [ i ];
+		*all [ i ] = gpu::texture_make ( drawer.on, desc );
+		fine = fine && all [ i ]->value;
+
+	}
+
+	if ( !fine )
+		streaks_blur_drop ( drawer.on, out );
+
+	return fine;
+
+}
+
+void graphics::streaks_blur_drop ( gpu::device on, streak_picture& which ) {
+
+	gpu::texture* all [ 4 ] = { &which.whole, &which.tiles, &which.around, &which.light };
+
+	for ( gpu::texture* one : all ) {
+
+		gpu::texture_destroy ( on, *one );
+		*one = gpu::texture ( );
+
+	}
+
+	which.known = false;
+
+}
+
 void graphics::streaks_drop ( gpu::device on, streak_picture& which ) {
 
-	const gpu::texture all [ 5 ] = { which.own, which.whole, which.tiles, which.around, which.light };
-
+	streaks_blur_drop ( on, which );
 	gpu::bind_set_destroy ( on, which.set );
-
-	for ( gpu::texture one : all )
-		gpu::texture_destroy ( on, one );
-
+	gpu::texture_destroy ( on, which.own );
 	which = streak_picture ( );
 
 }
@@ -364,7 +392,7 @@ bool graphics::streaks_row ( const streak_mover& mover, const float* low, const 
 
 }
 
-bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, const stock::list < streak_mover >& movers, const streak_frame& now, streak_picture& into ) {
+bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, const stock::list < streak_mover >& movers, const float* view_projection, const float* eye, streak_picture& into ) {
 
 	gpu::pass_desc pass;
 	crease_lens lens;
@@ -386,12 +414,12 @@ bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes,
 
 	}
 
-	creases_lens ( now.view_projection, now.eye, lens );
-	lens.reach = now.eye [ 0 ];
-	lens.strength = now.eye [ 1 ];
+	creases_lens ( view_projection, eye, lens );
+	lens.reach = eye [ 0 ];
+	lens.strength = eye [ 1 ];
 	lens.size [ 0 ] = static_cast < float > ( into.width );
 	lens.size [ 1 ] = static_cast < float > ( into.height );
-	lens.size [ 2 ] = now.eye [ 2 ];
+	lens.size [ 2 ] = eye [ 2 ];
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.own );
 	pass.color_count = 1;
 	pass.width = into.width;
@@ -415,11 +443,8 @@ bool graphics::streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes,
 float graphics::streaks_back ( const streak_picture& before, const streak_frame& now, float shutter, float* out ) {
 
 	double step = now.time - before.time;
-	stock::matrix4 then;
 
-	stock::bytes_copy ( &then, before.view_projection, 64 );
-	then = then * stock::translation ( { static_cast < float > ( now.origin [ 0 ] - before.origin [ 0 ] ), static_cast < float > ( now.origin [ 1 ] - before.origin [ 1 ] ), static_cast < float > ( now.origin [ 2 ] - before.origin [ 2 ] ) } );
-	steadying_back ( now.view_projection, &then.columns [ 0 ].x, out );
+	steadying_back ( now.view_projection, now.origin, before.view_projection, before.origin, out );
 
 	if ( !before.known || before.camera != now.camera || step <= 0.0 || step > STREAKS_LONGEST_STEP )
 		return 0.0f;
@@ -432,6 +457,10 @@ bool graphics::streaks_draw ( post_drawer& drawer, gpu::commands list, gpu::text
 
 	tools::mark_scope marked ( "motion", tools::mark_group::PASS );
 	float knobs [ POST_KNOBS ] = { };
+
+	if ( !into.whole.value && !streaks_blur_make ( drawer, into ) )
+		return false;
+
 	int32_t across = ( into.width + into.tile - 1 ) / into.tile;
 	int32_t down = ( into.height + into.tile - 1 ) / into.tile;
 	crease_lens lens;

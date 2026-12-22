@@ -41,6 +41,7 @@ namespace graphics {
 		const solid_batch* standing = nullptr;
 		stock::list < mesh_item > items;
 		stock::list < streak_mover > movers;
+		double moved_over = 0.0;
 		stock::list < mesh_line > lines;
 		mesh_light over_light;
 		stock::list < mesh_item > over_items;
@@ -266,6 +267,8 @@ namespace graphics {
 	int32_t canvas_target ( canvas& paint, int32_t width, int32_t height, int32_t samples = 1 );
 
 	void canvas_target_drop ( canvas& paint, const scene_target& target );
+
+	bool canvas_scene_movers ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
 
 	bool canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target );
 

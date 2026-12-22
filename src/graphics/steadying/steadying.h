@@ -21,7 +21,21 @@ namespace graphics {
 		int32_t gathered = 0;
 		int32_t step = 0;
 		double time = 0.0;
+		double origin [ 3 ] = { };
 		float view_projection [ 16 ] = { };
+
+	};
+
+	struct steady_frame {
+
+		gpu::texture light;
+		gpu::texture depth;
+		gpu::texture own;
+		const float* view_projection = nullptr;
+		const double* origin = nullptr;
+		double time = 0.0;
+		double moved_over = 0.0;
+		float gain = 1.0f;
 
 	};
 
@@ -33,8 +47,8 @@ namespace graphics {
 
 	void steadying_shift ( const steady_eye& eye, const float* view_projection, float* out );
 
-	void steadying_back ( const float* now, const float* before, float* out );
+	void steadying_back ( const float* now, const double* now_origin, const float* before, const double* before_origin, float* out );
 
-	bool steadying_mix ( post_drawer& drawer, gpu::commands list, gpu::texture light, gpu::texture depth, const float* view_projection, double time, float gain, steady_eye& eye );
+	bool steadying_mix ( post_drawer& drawer, gpu::commands list, const steady_frame& from, steady_eye& eye );
 
 }

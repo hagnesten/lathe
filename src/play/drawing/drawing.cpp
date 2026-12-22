@@ -899,8 +899,12 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), eye.sees, out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, eye.sees, out.items );
 
-	if ( eye.post.motion.shutter > 0.0f && world::cells_resource ( in, in.types.tick, clock ) )
-		drawing_movers_gather ( in, eye.place, eye.post.motion.shutter, clock.step, out.movers );
+	if ( in.last && ( eye.post.motion.shutter > 0.0f || eye.post.anti_aliasing == POST_TEMPORAL ) && world::cells_resource ( in, in.types.tick, clock ) ) {
+
+		out.moved_over = eye.post.motion.shutter > 0.0f ? static_cast < double > ( eye.post.motion.shutter ) : clock.step;
+		drawing_movers_gather ( in, eye.place, out.moved_over, clock.step, out.movers );
+
+	}
 
 }
 
@@ -1413,14 +1417,14 @@ void play::drawing_focus_read ( const world::world& in, const lathe::focus_3d& f
 
 }
 
-void play::drawing_movers_gather ( world::world& in, const stock::vector3d& origin, float shutter, double step, stock::list < graphics::streak_mover >& out ) {
+void play::drawing_movers_gather ( world::world& in, const stock::vector3d& origin, double over, double step, stock::list < graphics::streak_mover >& out ) {
 
 	const int32_t kinds [ 2 ] = { in.types.mesh_3d, in.types.model_3d };
 
-	if ( !in.last || step <= 0.0 )
+	if ( step <= 0.0 )
 		return;
 
-	double back = static_cast < double > ( shutter ) / step;
+	double back = over / step;
 
 	for ( int32_t kind : kinds ) {
 

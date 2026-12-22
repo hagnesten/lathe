@@ -202,7 +202,7 @@ void tests::streaks_come_from_the_component ( check& report ) {
 	game.tick++;
 	world::cells_write ( game, ball, game.types.position, stock::vector3d { 1.5, 0.0, 0.0 } );
 	game.last = &smooth;
-	play::drawing_movers_gather ( game, { 1.0, 0.0, 0.0 }, 0.04f, 0.02, movers );
+	play::drawing_movers_gather ( game, { 1.0, 0.0, 0.0 }, 0.04, 0.02, movers );
 	game.last = nullptr;
 	report.expect ( movers.count ( ) == 1 && movers [ 0 ].model [ 12 ] == 0.5f && stock::abs ( movers [ 0 ].before [ 12 ] + 0.5f ) < 0.0001f, "of a wall and a ball that went half a meter in a tick of 1/50 s, only the ball is followed, over the meter it goes in 1/25 s" );
 

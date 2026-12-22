@@ -19,6 +19,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.standing = nullptr;
 	view.items.clear ( );
 	view.movers.clear ( );
+	view.moved_over = 0.0;
 	view.lines.clear ( );
 	view.over_items.clear ( );
 	view.over_lines.clear ( );
@@ -1026,11 +1027,26 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 		if ( !mirrored && target.mirror.light.mips > 0 )
 			mirrors_drop ( paint.behind, target.mirror );
 
+		fine = fine && canvas_scene_movers ( paint, list, request.view, seen, target );
+
 		for ( int32_t turn = mirrored && ( !target.mirror.known || target.mirror.camera != request.view.camera ) ? 0 : 1; fine && turn < 2; turn++ )
 			fine = meshes_samples ( paint.meshes, target.samples ) && canvas_scene_draw ( paint, list, request.view, target, seen, light, false ) && ( !mirrored || mirrors_keep ( paint.behind, list, target.light, target.width, target.height, request.view.view_projection, light.origin, request.view.camera, target.mirror ) );
 
-		if ( fine && steady )
-			fine = steadying_mix ( paint.post, list, target.light, target.depth, request.view.view_projection, request.view.time, stock::exp2 ( request.view.post.exposure ), *steady );
+		if ( fine && steady ) {
+
+			steady_frame gathered;
+
+			gathered.light = target.light;
+			gathered.depth = target.depth;
+			gathered.own = target.motion.own;
+			gathered.view_projection = request.view.view_projection;
+			gathered.origin = light.origin;
+			gathered.time = request.view.time;
+			gathered.moved_over = request.view.moved_over;
+			gathered.gain = stock::exp2 ( request.view.post.exposure );
+			fine = steadying_mix ( paint.post, list, gathered, *steady );
+
+		}
 
 		gpu::texture lit = steady ? steady->pictures [ steady->now ] : target.light;
 
@@ -1056,18 +1072,26 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 
 }
 
+bool graphics::canvas_scene_movers ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target ) {
+
+	bool wanted = target.creases.width > 0 && ( view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) );
+
+	if ( target.motion.width > 0 && !wanted )
+		streaks_drop ( paint.on, target.motion );
+
+	if ( target.motion.whole.value && view.post.motion.shutter <= 0.0f )
+		streaks_blur_drop ( paint.on, target.motion );
+
+	return !wanted || ( ( target.motion.width > 0 || streaks_make ( paint.streaks, target.width, target.height, target.creases, target.motion ) ) && streaks_boxes ( paint.streaks, paint.meshes, list, view.movers, view_projection, view.eye, target.motion ) );
+
+}
+
 bool graphics::canvas_scene_moved ( canvas& paint, gpu::commands list, const scene_view& view, gpu::texture& light, scene_target& target ) {
 
-	if ( view.post.motion.shutter <= 0.0f || target.creases.width == 0 ) {
-
-		if ( target.motion.width > 0 )
-			streaks_drop ( paint.on, target.motion );
-
-		return true;
-
-	}
-
 	streak_frame now;
+
+	if ( view.post.motion.shutter <= 0.0f || target.motion.width == 0 )
+		return true;
 
 	now.view_projection = view.view_projection;
 	now.eye = view.eye;
@@ -1075,21 +1099,17 @@ bool graphics::canvas_scene_moved ( canvas& paint, gpu::commands list, const sce
 	now.camera = view.camera;
 	now.time = view.time;
 
-	if ( target.motion.width == 0 && !streaks_make ( paint.streaks, paint.post, target.width, target.height, target.creases, target.motion ) )
-		return false;
-
-	if ( !streaks_boxes ( paint.streaks, paint.meshes, list, view.movers, now, target.motion ) || !streaks_draw ( paint.post, list, light, target.creases, now, view.post.motion, target.motion ) )
-		return false;
+	bool fine = streaks_draw ( paint.post, list, light, target.creases, now, view.post.motion, target.motion );
 
 	light = target.motion.light;
 
-	return true;
+	return fine;
 
 }
 
 bool graphics::canvas_scene_nearby ( const scene_view& view ) {
 
-	bool wanted = view.post.crease.strength > 0.0f || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
+	bool wanted = view.post.crease.strength > 0.0f || view.post.focus.scale > 0.0f || view.post.motion.shutter > 0.0f || ( view.post.anti_aliasing == POST_TEMPORAL && view.moved_over > 0.0 ) || view.post.mirror.strength > 0.0f || view.light.sun_contact > 0.0f;
 
 	for ( int32_t i = 0; !wanted && i < view.light.lamps.count ( ); i++ )
 		wanted = view.light.lamps [ i ].contact > 0.0f;

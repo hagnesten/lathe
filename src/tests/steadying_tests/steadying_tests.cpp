@@ -1,5 +1,8 @@
 #include "tests/steadying_tests/steadying_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
+#include "tests/streaks_tests/streaks_tests.h"
+#include "os/files/folders/folders.h"
+#include "stock/math/quaternions/quaternions.h"
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "graphics/offscreen/offscreen.h"
 #include "graphics/steadying/steadying.h"
@@ -134,14 +137,21 @@ void tests::steadying_finds_where_a_point_was ( check& report ) {
 	stock::matrix4 lens = stock::perspective ( stock::pi_float / 2.0f, 1.0f, 0.5f, 100.0f );
 	stock::matrix4 before = lens * stock::look_at ( { 0.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
 	stock::matrix4 now = lens * stock::look_at ( { 1.0f, 0.0f, 4.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } );
+	const double here [ 3 ] = { };
+	const double there [ 3 ] = { 7.0, 0.0, 0.0 };
+	const double walked [ 3 ] = { 8.0, 0.0, 0.0 };
 	stock::matrix4 back;
 	stock::vector4 seen = now * stock::vector4 { 2.0f, 1.0f, 0.0f, 1.0f };
 
-	graphics::steadying_back ( &now.columns [ 0 ].x, &before.columns [ 0 ].x, &back.columns [ 0 ].x );
+	graphics::steadying_back ( &now.columns [ 0 ].x, here, &before.columns [ 0 ].x, here, &back.columns [ 0 ].x );
 
 	stock::vector4 was = back * ( seen / seen.w );
 
 	report.expect ( stock::abs ( seen.x / seen.w - 0.25f ) < 0.0001f && stock::abs ( was.x / was.w - 0.5f ) < 0.0001f && stock::abs ( was.y / was.w - 0.25f ) < 0.0001f, "a point 4 m ahead and 2 m aside was at half the view's width before the camera stepped 1 m toward it, and is at a quarter now" );
+
+	graphics::steadying_back ( &before.columns [ 0 ].x, walked, &before.columns [ 0 ].x, there, &back.columns [ 0 ].x );
+	was = back * ( seen / seen.w );
+	report.expect ( stock::abs ( was.x / was.w - 0.5f ) < 0.0001f && stock::abs ( was.y / was.w - 0.25f ) < 0.0001f, "and the same when the picture is drawn around the camera, which walked from 7 m to 8 m" );
 
 }
 
@@ -206,6 +216,76 @@ void tests::steadying_follows_a_moving_camera ( check& report ) {
 	report.expect ( many.width <= 3, stock::writer ( ).add ( "and it is at most " ).number ( many.width ).add ( " pixels wide, so nothing trails behind it" ).get ( ) );
 
 }
+double tests::steadying_apart ( const stock::list < uint8_t >& a, const stock::list < uint8_t >& b ) {
+
+	double sum = 0.0;
+
+	for ( int32_t i = 0; i < a.count ( ) && i < b.count ( ); i += 4 )
+		sum += static_cast < double > ( stock::abs ( gpu::format_srgb_decode ( static_cast < float > ( a [ i ] ) / 255.0f ) - gpu::format_srgb_decode ( static_cast < float > ( b [ i ] ) / 255.0f ) ) );
+
+	return sum / 0.2140;
+
+}
+
+void tests::steadying_follows_what_moves ( check& report ) {
+
+	materials_case one;
+	stock::list < uint8_t > truth;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+	const int32_t frames = 10;
+	const float step = 0.134f;
+
+	if ( gpu::device_valid ( on ) && streaks_begin ( report, one ) ) {
+
+		stock::matrix4 tilted = stock::rotation ( stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, 0.14f ) );
+
+		one.motion.shutter = 0.0f;
+		one.size = 64;
+		one.time_step = 1.0 / 60.0;
+		stock::bytes_copy ( one.items [ 0 ].model, &tilted, 64 );
+		one.items [ 0 ].model [ 12 ] = step * static_cast < float > ( frames - 1 ) - 0.7f;
+		one.anti_aliasing = POST_SAMPLES_8;
+
+		bool drawn = materials_draw ( report, on, one, truth );
+		double off [ 5 ] = { };
+
+		one.anti_aliasing = POST_ALIASED;
+
+		if ( drawn && materials_draw ( report, on, one, pixels ) )
+			off [ 0 ] = steadying_apart ( pixels, truth );
+
+		one.anti_aliasing = POST_TEMPORAL;
+
+		if ( drawn && materials_draw ( report, on, one, pixels, frames ) )
+			off [ 4 ] = steadying_apart ( pixels, truth );
+
+		one.slide = step;
+
+		for ( int32_t way = 0; drawn && way < 3; way++ ) {
+
+			one.items [ 0 ].model [ 12 ] = -0.7f;
+			one.moved_over = way == 1 ? 1.0 / 30.0 : 0.0;
+			one.origin_step = way == 2 ? static_cast < double > ( -step ) : 0.0;
+
+			if ( materials_draw ( report, on, one, pixels, frames ) )
+				off [ way + 1 ] = steadying_apart ( pixels, truth );
+
+		}
+
+		stock::writer said;
+
+		said.add ( "a tilted pane that slides 4.3 pixels a frame is " ).fixed ( off [ 2 ], 1 ).add ( " pixels of light from one drawn with eight samples, " ).fixed ( off [ 0 ], 1 ).add ( " with one sample and " ).fixed ( off [ 1 ], 1 ).add ( " when its motion is not known, and " ).fixed ( off [ 4 ], 1 ).add ( " when it stands still" );
+		report.expect ( off [ 2 ] > 0.0 && off [ 2 ] < off [ 0 ] * 0.8 && off [ 2 ] < off [ 1 ] * 0.25, said.get ( ) );
+		report.expect ( off [ 3 ] > 0.0 && off [ 3 ] < off [ 0 ] * 0.8, stock::writer ( ).add ( "and " ).fixed ( off [ 3 ], 1 ).add ( " when it is the camera that walks past" ).get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::steadying_matches_on_the_graphics_card ( check& report ) {
 
 	gpu_session session;
@@ -240,6 +320,7 @@ void tests::steadying_tests ( suite& into ) {
 	into.add ( "steadying_finds_where_a_point_was", steadying_finds_where_a_point_was );
 	into.add ( "steadying_gathers_an_edge", steadying_gathers_an_edge );
 	into.add ( "steadying_follows_a_moving_camera", steadying_follows_a_moving_camera );
+	into.add ( "steadying_follows_what_moves", steadying_follows_what_moves );
 	into.add ( "steadying_matches_on_the_graphics_card", steadying_matches_on_the_graphics_card );
 
 }

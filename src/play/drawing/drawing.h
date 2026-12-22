@@ -175,7 +175,7 @@ namespace play {
 
 	void drawing_focus_read ( const world::world& in, const lathe::focus_3d& from, const drawing_eye& eye, graphics::focus_settings& out );
 
-	void drawing_movers_gather ( world::world& in, const stock::vector3d& origin, float shutter, double step, stock::list < graphics::streak_mover >& out );
+	void drawing_movers_gather ( world::world& in, const stock::vector3d& origin, double over, double step, stock::list < graphics::streak_mover >& out );
 
 	void drawing_mover_place ( const world::placed_transform& placed, const stock::vector3d& origin, float* out );
 

@@ -94,13 +94,17 @@ namespace graphics {
 
 	void streaks_post_end ( post_drawer& drawer );
 
-	bool streaks_make ( streak_drawer& drawer, post_drawer& post, int32_t width, int32_t height, const crease_picture& surfaces, streak_picture& out );
+	bool streaks_make ( streak_drawer& drawer, int32_t width, int32_t height, const crease_picture& surfaces, streak_picture& out );
+
+	bool streaks_blur_make ( post_drawer& drawer, streak_picture& out );
+
+	void streaks_blur_drop ( gpu::device on, streak_picture& which );
 
 	void streaks_drop ( gpu::device on, streak_picture& which );
 
 	bool streaks_row ( const streak_mover& mover, const float* low, const float* high, streak_row& out );
 
-	bool streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, const stock::list < streak_mover >& movers, const streak_frame& now, streak_picture& into );
+	bool streaks_boxes ( streak_drawer& drawer, const mesh_drawer& meshes, gpu::commands list, const stock::list < streak_mover >& movers, const float* view_projection, const float* eye, streak_picture& into );
 
 	float streaks_back ( const streak_picture& before, const streak_frame& now, float shutter, float* out );
 
