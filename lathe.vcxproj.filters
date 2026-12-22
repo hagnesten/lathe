@@ -3181,6 +3181,9 @@
     <Filter Include="src\tests\evdev_tests">
       <UniqueIdentifier>{27BF3E7D-10EA-BB68-3FB1-C1EB2D2C6A0F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\evenness_tests">
+      <UniqueIdentifier>{A60939AF-6D7C-6156-F4B5-285E1EDBD8E0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\exception_tests">
       <UniqueIdentifier>{8DD26460-11A5-1217-16A9-486AD1288EEC}</UniqueIdentifier>
     </Filter>
@@ -7415,6 +7418,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp">
       <Filter>src\tests\evdev_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\evenness_tests\evenness_tests.cpp">
+      <Filter>src\tests\evenness_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\exception_tests\exception_tests.cpp">
       <Filter>src\tests\exception_tests</Filter>
@@ -11689,6 +11695,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h">
       <Filter>src\tests\evdev_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\evenness_tests\evenness_tests.h">
+      <Filter>src\tests\evenness_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\exception_tests\exception_tests.h">
       <Filter>src\tests\exception_tests</Filter>

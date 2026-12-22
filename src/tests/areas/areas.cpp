@@ -67,6 +67,7 @@
 #include "tests/effects_tests/effects_tests.h"
 #include "tests/encoding_tests/encoding_tests.h"
 #include "tests/evdev_tests/evdev_tests.h"
+#include "tests/evenness_tests/evenness_tests.h"
 #include "tests/exception_tests/exception_tests.h"
 #include "tests/exposure_tests/exposure_tests.h"
 #include "tests/exr_tests/exr_tests.h"
@@ -395,6 +396,7 @@ void tests::areas_add ( suite& into ) {
 	effects_tests ( into );
 	encoding_tests ( into );
 	evdev_tests ( into );
+	evenness_tests ( into );
 	exception_tests ( into );
 	exposure_tests ( into );
 	exr_tests ( into );

@@ -920,6 +920,7 @@
     <ClCompile Include="src\tests\effects_tests\effects_tests.cpp" />
     <ClCompile Include="src\tests\encoding_tests\encoding_tests.cpp" />
     <ClCompile Include="src\tests\evdev_tests\evdev_tests.cpp" />
+    <ClCompile Include="src\tests\evenness_tests\evenness_tests.cpp" />
     <ClCompile Include="src\tests\exception_tests\exception_tests.cpp" />
     <ClCompile Include="src\tests\exposure_tests\exposure_tests.cpp" />
     <ClCompile Include="src\tests\exr_tests\exr_tests.cpp" />
@@ -2346,6 +2347,7 @@
     <ClInclude Include="src\tests\effects_tests\effects_tests.h" />
     <ClInclude Include="src\tests\encoding_tests\encoding_tests.h" />
     <ClInclude Include="src\tests\evdev_tests\evdev_tests.h" />
+    <ClInclude Include="src\tests\evenness_tests\evenness_tests.h" />
     <ClInclude Include="src\tests\exception_tests\exception_tests.h" />
     <ClInclude Include="src\tests\exposure_tests\exposure_tests.h" />
     <ClInclude Include="src\tests\exr_tests\exr_tests.h" />

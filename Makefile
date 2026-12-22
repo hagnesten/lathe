@@ -952,6 +952,7 @@ SOURCES = \
 	src/tests/effects_tests/effects_tests.cpp \
 	src/tests/encoding_tests/encoding_tests.cpp \
 	src/tests/evdev_tests/evdev_tests.cpp \
+	src/tests/evenness_tests/evenness_tests.cpp \
 	src/tests/exception_tests/exception_tests.cpp \
 	src/tests/exposure_tests/exposure_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
@@ -2391,6 +2392,7 @@ HEADERS = \
 	src/tests/effects_tests/effects_tests.h \
 	src/tests/encoding_tests/encoding_tests.h \
 	src/tests/evdev_tests/evdev_tests.h \
+	src/tests/evenness_tests/evenness_tests.h \
 	src/tests/exception_tests/exception_tests.h \
 	src/tests/exposure_tests/exposure_tests.h \
 	src/tests/exr_tests/exr_tests.h \
