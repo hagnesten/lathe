@@ -416,88 +416,83 @@ bool workshop::turning_settings ( const action_values& given, content::turned_sh
 
 void workshop::turning_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument light = actions_argument ( "light", argument_kind::CHOICE, "lit: lit by a sun from the upper left; flat: the model's own colors, for 2D lights to light by the normals", false, "lit" );
+	const action_row rows [ ] = {
+		{
+			.name = "turned_make",
+			.title = "Turn a model into sprites",
+			.description = "Draws a model and its clips into a sprite sheet from the chosen angles, one row per clip and angle and one frame a cell, at a pixel size, frame rate and palette, and writes its color, normals and depth as pictures beside a .turned file that keeps the settings and stays linked to the model.",
+			.menu = "Game/Turn a model into sprites",
+			.keywords = "turned sprites sheet render model 3d to 2d pixel art bake animation clips normals depth palette",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = turning_make,
+			.arguments = {
+				{ .name = "path", .tip = "The sheet's file in the game's folder, ending .turned; the pictures are written beside it", .required = true },
+				{ .name = "model", .tip = "The model to turn, a .gltf, .glb, .obj or .fbx file in the game's folder", .required = true },
+				{ .name = "clips", .tip = "The model's clips to turn, separated by commas; none for every clip, or the model at rest if it has none" },
+				{ .name = "angles", .tip = "The view angles about the up axis in degrees, separated by spaces: 0 looks at the model's front, 90 at its right side", .fallback = "0" },
+				{ .name = "pitch", .kind = argument_kind::NUMBER, .tip = "How far the view looks down at the model, in degrees", .fallback = "0", .least = -89.0, .most = 89.0 },
+				{ .name = "rate", .kind = argument_kind::NUMBER, .tip = "Frames a second taken from each clip", .fallback = "12", .least = 0.1, .most = TURNING_RATE_MOST },
+				{ .name = "cell", .kind = argument_kind::WHOLE, .tip = "The width and height of one frame in pixels", .fallback = "32", .least = TURNING_CELL_LEAST, .most = TURNING_CELL_MOST },
+				{ .name = "light", .kind = argument_kind::CHOICE, .tip = "lit: lit by a sun from the upper left; flat: the model's own colors, for 2D lights to light by the normals", .fallback = "lit", .choices = "lit flat" },
+				{ .name = "palette", .tip = "Colors every pixel is held to: a picture whose opaque pixels are the colors, or a list like #1a1c2c #5d275d; none keeps every color" },
+				{ .name = "outline", .tip = "A color like #000000 drawn one pixel round the model; none for no outline" },
+				{ .name = "processor", .kind = argument_kind::TRUTH, .tip = "Draw on the processor's reference renderer, the same bits on every machine, instead of the graphics card", .fallback = "false" }
+			}
+		},
+		{
+			.name = "turned_update",
+			.title = "Turn sprites again",
+			.description = "Turns a sheet again from its model and settings, so a changed model or clip shows in its pictures; with no path, turns every sheet in the game whose model, palette or settings changed since it was turned.",
+			.menu = "Game/Turn sprites again",
+			.keywords = "turned sprites update refresh rerender stale model changed",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = turning_update,
+			.arguments = {
+				{ .name = "path", .tip = "The .turned sheet to turn again; none for every sheet in the game that is out of date" },
+				{ .name = "processor", .kind = argument_kind::TRUTH, .tip = "Draw on the processor's reference renderer instead of the graphics card", .fallback = "false" }
+			}
+		},
+		{
+			.name = "turned_check",
+			.title = "Check turned sprites",
+			.description = "Says whether a turned sheet matches its model, or what changed since it was turned: the model, a clip, the palette, its settings or a missing picture.",
+			.menu = "Game/Check turned sprites",
+			.keywords = "turned sprites stale fresh check model changed",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = turning_check,
+			.arguments = { { .name = "path", .tip = "The .turned sheet to check; none for every sheet in the game" } }
+		},
+		{
+			.name = "turned_use",
+			.title = "Use turned sprites",
+			.description = "Shows a turned sheet on an entity: its sprite_2d takes the color picture, the normals, the cells, a size in meters as the model was and the pivot on the model's origin, and a flipbook plays the row's frames at the sheet's rate; with a flat_3d it also takes the depth picture as a depth_3d. It is one step.",
+			.menu = "Entity/Use turned sprites",
+			.keywords = "turned sprites sheet flipbook sprite apply use animation",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = turning_use,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity to show the sheet, as @id", .required = true },
+				{ .name = "path", .tip = "The .turned sheet", .required = true },
+				{ .name = "row", .kind = argument_kind::WHOLE, .tip = "The sheet's row to play: one per clip and angle, counted from 0", .fallback = "0", .least = 0.0, .most = 4096.0 }
+			}
+		},
+		{
+			.name = "turned_open",
+			.title = "Open turned sprites",
+			.description = "Shows a turned sheet in the Turned Sprites view, its settings in the fields and its pictures below, ready to change and turn again.",
+			.menu = "Game/Open turned sprites",
+			.keywords = "turned sprites open sheet view show",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = turning_open,
+			.arguments = { { .name = "path", .tip = "The .turned sheet to show", .required = true } }
+		}
+	};
 
-	light.choices.push ( stock::text ( "lit" ) );
-	light.choices.push ( stock::text ( "flat" ) );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The sheet's file in the game's folder, ending .turned; the pictures are written beside it", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "model", argument_kind::TEXT, "The model to turn, a .gltf, .glb, .obj or .fbx file in the game's folder", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "clips", argument_kind::TEXT, "The model's clips to turn, separated by commas; none for every clip, or the model at rest if it has none", false, "" ) );
-	made.arguments.push ( actions_argument ( "angles", argument_kind::TEXT, "The view angles about the up axis in degrees, separated by spaces: 0 looks at the model's front, 90 at its right side", false, "0" ) );
-	made.arguments.push ( actions_argument ( "pitch", argument_kind::NUMBER, "How far the view looks down at the model, in degrees", false, "0" ) );
-	made.arguments.push ( actions_argument ( "rate", argument_kind::NUMBER, "Frames a second taken from each clip", false, "12" ) );
-	made.arguments.push ( actions_argument ( "cell", argument_kind::WHOLE, "The width and height of one frame in pixels", false, "32" ) );
-	made.arguments.push ( light );
-	made.arguments.push ( actions_argument ( "palette", argument_kind::TEXT, "Colors every pixel is held to: a picture whose opaque pixels are the colors, or a list like #1a1c2c #5d275d; none keeps every color", false, "" ) );
-	made.arguments.push ( actions_argument ( "outline", argument_kind::TEXT, "A color like #000000 drawn one pixel round the model; none for no outline", false, "" ) );
-	made.arguments.push ( actions_argument ( "processor", argument_kind::TRUTH, "Draw on the processor's reference renderer, the same bits on every machine, instead of the graphics card", false, "false" ) );
-	made.arguments [ 4 ].least = -89.0;
-	made.arguments [ 4 ].most = 89.0;
-	made.arguments [ 5 ].least = 0.1;
-	made.arguments [ 5 ].most = TURNING_RATE_MOST;
-	made.arguments [ 6 ].least = TURNING_CELL_LEAST;
-	made.arguments [ 6 ].most = TURNING_CELL_MOST;
-	made.name = stock::text ( "turned_make" );
-	made.title = stock::text ( "Turn a model into sprites" );
-	made.description = stock::text ( "Draws a model and its clips into a sprite sheet from the chosen angles, one row per clip and angle and one frame a cell, at a pixel size, frame rate and palette, and writes its color, normals and depth as pictures beside a .turned file that keeps the settings and stays linked to the model." );
-	made.menu = stock::text ( "Game/Turn a model into sprites" );
-	made.keywords = stock::text ( "turned sprites sheet render model 3d to 2d pixel art bake animation clips normals depth palette" );
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.journaled = false;
-	made.run = turning_make;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The .turned sheet to turn again; none for every sheet in the game that is out of date", false, "" ) );
-	made.arguments.push ( actions_argument ( "processor", argument_kind::TRUTH, "Draw on the processor's reference renderer instead of the graphics card", false, "false" ) );
-	made.name = stock::text ( "turned_update" );
-	made.title = stock::text ( "Turn sprites again" );
-	made.description = stock::text ( "Turns a sheet again from its model and settings, so a changed model or clip shows in its pictures; with no path, turns every sheet in the game whose model, palette or settings changed since it was turned." );
-	made.menu = stock::text ( "Game/Turn sprites again" );
-	made.keywords = stock::text ( "turned sprites update refresh rerender stale model changed" );
-	made.run = turning_update;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The .turned sheet to check; none for every sheet in the game", false, "" ) );
-	made.name = stock::text ( "turned_check" );
-	made.title = stock::text ( "Check turned sprites" );
-	made.description = stock::text ( "Says whether a turned sheet matches its model, or what changed since it was turned: the model, a clip, the palette, its settings or a missing picture." );
-	made.menu = stock::text ( "Game/Check turned sprites" );
-	made.keywords = stock::text ( "turned sprites stale fresh check model changed" );
-	made.run = turning_check;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to show the sheet, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The .turned sheet", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "row", argument_kind::WHOLE, "The sheet's row to play: one per clip and angle, counted from 0", false, "0" ) );
-	made.arguments [ 2 ].least = 0.0;
-	made.arguments [ 2 ].most = 4096.0;
-	made.name = stock::text ( "turned_use" );
-	made.title = stock::text ( "Use turned sprites" );
-	made.description = stock::text ( "Shows a turned sheet on an entity: its sprite_2d takes the color picture, the normals, the cells, a size in meters as the model was and the pivot on the model's origin, and a flipbook plays the row's frames at the sheet's rate; with a flat_3d it also takes the depth picture as a depth_3d. It is one step." );
-	made.menu = stock::text ( "Entity/Use turned sprites" );
-	made.keywords = stock::text ( "turned sprites sheet flipbook sprite apply use animation" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT;
-	made.journaled = true;
-	made.run = turning_use;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The .turned sheet to show", true, nullptr ) );
-	made.name = stock::text ( "turned_open" );
-	made.title = stock::text ( "Open turned sprites" );
-	made.description = stock::text ( "Shows a turned sheet in the Turned Sprites view, its settings in the fields and its pictures below, ready to change and turn again." );
-	made.menu = stock::text ( "Game/Open turned sprites" );
-	made.keywords = stock::text ( "turned sprites open sheet view show" );
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.journaled = false;
-	made.run = turning_open;
-	actions_register ( registry, made, why );
-
+	actions_rows ( registry, rows );
 }
 
 bool workshop::turning_open ( action_context& at, const action_values& given, action_result& out ) {

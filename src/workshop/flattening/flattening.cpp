@@ -12,84 +12,79 @@
 
 void workshop::flattening_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
+	const action_row rows [ ] = {
+		{
+			.name = "flatten_turn",
+			.title = "Turn flattened view",
+			.description = "Turns a flattened 3D scene's view about the up axis by its turn step, a quarter turn by default. While playing, the game turns on its next tick, rebuilding the 2D collision for the new view; in the editor it changes the scene's view and its camera as one step.",
+			.menu = "Entity/Turn flattened view",
+			.keywords = "flatten rotate turn view quarter 2d 3d perspective world camera",
+			.needs = ACTION_NEEDS_DOCUMENT,
+			.run = flattening_turn,
+			.arguments = {
+				{ .name = "by", .kind = argument_kind::WHOLE, .tip = "How many turn steps: 1 turns the view right by the flatten's step, -1 left", .fallback = "1", .least = -FLATTENING_STEPS_MOST, .most = FLATTENING_STEPS_MOST },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the flatten, as @id; none for the selected one or the scene's first", .fallback = "none" }
+			}
+		},
+		{
+			.name = "plane_hold",
+			.title = "Hold to a plane",
+			.description = "Gives a 3D body a plane_3d, so it moves only across a plane and turns only about the plane's normal: a world axis's plane through where it stands, or the flattened view's. It is one step.",
+			.menu = "Entity/Hold to a plane",
+			.keywords = "plane lock axis constrain 2d 3d physics body flat side",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = flattening_hold,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The 3D body to hold to a plane, as @id", .required = true },
+				{ .name = "facing", .kind = argument_kind::CHOICE, .tip = "The plane's normal: x, y or z for a world axis, view for the flattened view's normal", .fallback = "z", .choices = "x y z view" }
+			}
+		},
+		{
+			.name = "handover_leave",
+			.title = "Leave the plane",
+			.description = "While playing, sends a 2D body out of its plane: on the next tick it becomes a 3D body with the same speed across the plane, this speed out of it and the same spin, and comes back to 2D when it crosses the plane again.",
+			.menu = "Play/Leave the plane",
+			.keywords = "handover throw knock out 2d 3d plane leave flatten",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = flattening_leave,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The 2D body that leaves its plane, as @id", .required = true },
+				{ .name = "speed", .kind = argument_kind::NUMBER, .tip = "Its speed out of the plane in meters a second; above 0 toward the camera or +z, below 0 away", .fallback = "4" }
+			}
+		},
+		{
+			.name = "flat_make",
+			.title = "Make a flat",
+			.description = "Gives a sprite or a tile map a flat_3d, so it is drawn in the 3D scene where its entity stands: lit by the same lights, casting and taking shadows and hidden by what stands in front of it, as thick as asked. It is one step.",
+			.menu = "Entity/Make a flat",
+			.keywords = "flat 2d art 3d card paper sprite tile map plane relief thickness diorama",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = flattening_flat,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with a sprite_2d or a tile_map_2d, as @id", .required = true },
+				{ .name = "thickness", .kind = argument_kind::NUMBER, .tip = "Its paper thickness in meters; 0 for a card", .fallback = "0", .least = 0.0, .most = 10.0 }
+			}
+		},
+		{
+			.name = "depth_make",
+			.title = "Give art depth",
+			.description = "Gives 2D art in a 3D scene a depth_3d, so each of its pixels stands as far back as a depth picture says: other things pass behind its near pixels and in front of its far ones, and it casts the shadow of its shape. It is one step.",
+			.menu = "Entity/Give art depth",
+			.keywords = "depth sprite picture 2d art 3d card occlude shadow relief per pixel",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = flattening_depth,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with a sprite_3d, or a sprite_2d or tile_map_2d and a flat_3d, as @id", .required = true },
+				{ .name = "path", .tip = "The depth picture in the game's folder, laid out like the art: black nearest, white farthest", .required = true },
+				{ .name = "near", .kind = argument_kind::NUMBER, .tip = "How far behind the card's plane black lies, in meters; below 0 is in front of it", .fallback = "0" },
+				{ .name = "far", .kind = argument_kind::NUMBER, .tip = "How far behind the card's plane white lies, in meters", .fallback = "1" },
+				{ .name = "thickness", .kind = argument_kind::NUMBER, .tip = "How far back from its surface the art is solid when it casts shadows, in meters", .fallback = "0.5", .least = 0.0 }
+			}
+		}
+	};
 
-	made.arguments.push ( actions_argument ( "by", argument_kind::WHOLE, "How many turn steps: 1 turns the view right by the flatten's step, -1 left", false, "1" ) );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the flatten, as @id; none for the selected one or the scene's first", false, "none" ) );
-	made.arguments [ 0 ].least = -FLATTENING_STEPS_MOST;
-	made.arguments [ 0 ].most = FLATTENING_STEPS_MOST;
-	made.name = stock::text ( "flatten_turn" );
-	made.title = stock::text ( "Turn flattened view" );
-	made.description = stock::text ( "Turns a flattened 3D scene's view about the up axis by its turn step, a quarter turn by default. While playing, the game turns on its next tick, rebuilding the 2D collision for the new view; in the editor it changes the scene's view and its camera as one step." );
-	made.menu = stock::text ( "Entity/Turn flattened view" );
-	made.keywords = stock::text ( "flatten rotate turn view quarter 2d 3d perspective world camera" );
-	made.needs = ACTION_NEEDS_DOCUMENT;
-	made.journaled = true;
-	made.run = flattening_turn;
-	actions_register ( registry, made, why );
-
-	action_argument facing = actions_argument ( "facing", argument_kind::CHOICE, "The plane's normal: x, y or z for a world axis, view for the flattened view's normal", false, "z" );
-	const char* ways [ 4 ] = { "x", "y", "z", "view" };
-
-	for ( const char* one : ways )
-		facing.choices.push ( stock::text ( one ) );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The 3D body to hold to a plane, as @id", true, nullptr ) );
-	made.arguments.push ( facing );
-	made.name = stock::text ( "plane_hold" );
-	made.title = stock::text ( "Hold to a plane" );
-	made.description = stock::text ( "Gives a 3D body a plane_3d, so it moves only across a plane and turns only about the plane's normal: a world axis's plane through where it stands, or the flattened view's. It is one step." );
-	made.menu = stock::text ( "Entity/Hold to a plane" );
-	made.keywords = stock::text ( "plane lock axis constrain 2d 3d physics body flat side" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.run = flattening_hold;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The 2D body that leaves its plane, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "speed", argument_kind::NUMBER, "Its speed out of the plane in meters a second; above 0 toward the camera or +z, below 0 away", false, "4" ) );
-	made.name = stock::text ( "handover_leave" );
-	made.title = stock::text ( "Leave the plane" );
-	made.description = stock::text ( "While playing, sends a 2D body out of its plane: on the next tick it becomes a 3D body with the same speed across the plane, this speed out of it and the same spin, and comes back to 2D when it crosses the plane again." );
-	made.menu = stock::text ( "Play/Leave the plane" );
-	made.keywords = stock::text ( "handover throw knock out 2d 3d plane leave flatten" );
-	made.needs = ACTION_NEEDS_PLAYING;
-	made.journaled = false;
-	made.run = flattening_leave;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with a sprite_2d or a tile_map_2d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "thickness", argument_kind::NUMBER, "Its paper thickness in meters; 0 for a card", false, "0" ) );
-	made.arguments [ 1 ].least = 0.0;
-	made.arguments [ 1 ].most = 10.0;
-	made.name = stock::text ( "flat_make" );
-	made.title = stock::text ( "Make a flat" );
-	made.description = stock::text ( "Gives a sprite or a tile map a flat_3d, so it is drawn in the 3D scene where its entity stands: lit by the same lights, casting and taking shadows and hidden by what stands in front of it, as thick as asked. It is one step." );
-	made.menu = stock::text ( "Entity/Make a flat" );
-	made.keywords = stock::text ( "flat 2d art 3d card paper sprite tile map plane relief thickness diorama" );
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.journaled = true;
-	made.run = flattening_flat;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with a sprite_3d, or a sprite_2d or tile_map_2d and a flat_3d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "path", argument_kind::TEXT, "The depth picture in the game's folder, laid out like the art: black nearest, white farthest", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "near", argument_kind::NUMBER, "How far behind the card's plane black lies, in meters; below 0 is in front of it", false, "0" ) );
-	made.arguments.push ( actions_argument ( "far", argument_kind::NUMBER, "How far behind the card's plane white lies, in meters", false, "1" ) );
-	made.arguments.push ( actions_argument ( "thickness", argument_kind::NUMBER, "How far back from its surface the art is solid when it casts shadows, in meters", false, "0.5" ) );
-	made.arguments [ 4 ].least = 0.0;
-	made.name = stock::text ( "depth_make" );
-	made.title = stock::text ( "Give art depth" );
-	made.description = stock::text ( "Gives 2D art in a 3D scene a depth_3d, so each of its pixels stands as far back as a depth picture says: other things pass behind its near pixels and in front of its far ones, and it casts the shadow of its shape. It is one step." );
-	made.menu = stock::text ( "Entity/Give art depth" );
-	made.keywords = stock::text ( "depth sprite picture 2d art 3d card occlude shadow relief per pixel" );
-	made.run = flattening_depth;
-	actions_register ( registry, made, why );
-
+	actions_rows ( registry, rows );
 }
 
 bool workshop::flattening_depth ( action_context& at, const action_values& given, action_result& out ) {

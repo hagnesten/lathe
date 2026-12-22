@@ -16,66 +16,62 @@ constinit const workshop::preview_size workshop::previewing_sizes [ PREVIEWING_S
 
 void workshop::previewing_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument size = actions_argument ( "size", argument_kind::CHOICE, "project is the game's own window size", true, nullptr );
-	action_argument what = actions_argument ( "what", argument_kind::CHOICE, "safe shades what lies outside the safe area, boxes outlines every widget, pick makes clicks pick widgets instead of using them", true, nullptr );
-	action_argument shown = actions_argument ( "shown", argument_kind::CHOICE, "on or off; switches it over when left out", false, "" );
-	action_argument path = actions_argument ( "path", argument_kind::TEXT, "The widget's keys from the outside in, such as menu/Resume, as interface_tree lists them; empty picks nothing", false, "" );
+	stock::text sizes = actions_choices ( PREVIEWING_SIZES, [ ] ( int32_t i ) { return previewing_sizes [ i ].name; } );
+	const action_row rows [ ] = {
+		{
+			.name = "interface_screen",
+			.title = "Interface screen size",
+			.description = "Sets the screen size the Interface view lays the game's interface out for; the picture is scaled to fit the view.",
+			.keywords = "interface screen size resolution aspect phone tablet layout",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = previewing_size,
+			.arguments = { { .name = "size", .kind = argument_kind::CHOICE, .tip = "project is the game's own window size", .required = true, .choices = sizes.get ( ) } }
+		},
+		{
+			.name = "interface_show",
+			.title = "Interface view marks",
+			.description = "Shows or hides the safe area and the widgets' boxes in the Interface view, and says whether a click there picks a widget or uses it.",
+			.keywords = "interface safe area boxes outlines pick use widgets layout",
+			.needs = ACTION_NEEDS_WINDOW,
+			.journaled = false,
+			.run = previewing_show,
+			.arguments = {
+				{ .name = "what", .kind = argument_kind::CHOICE, .tip = "safe shades what lies outside the safe area, boxes outlines every widget, pick makes clicks pick widgets instead of using them", .required = true, .choices = "safe boxes pick" },
+				{ .name = "shown", .kind = argument_kind::CHOICE, .tip = "on or off; switches it over when left out", .choices = "on off" }
+			}
+		},
+		{
+			.name = "interface_pick",
+			.title = "Pick a widget",
+			.description = "Picks a widget of the game's interface by its path, outlines it in the Interface view, and returns its box, spacing, text size and state.",
+			.keywords = "interface widget box size spacing color state",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = previewing_pick,
+			.arguments = { { .name = "path", .tip = "The widget's keys from the outside in, such as menu/Resume, as interface_tree lists them; empty picks nothing" } }
+		},
+		{
+			.name = "interface_tree",
+			.title = "List the interface",
+			.description = "Lists the widgets of the game's interface as last drawn, each with its path, place, size and state.",
+			.keywords = "interface widgets tree layout places sizes list",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = previewing_tree
+		},
+		{
+			.name = "interface_audit",
+			.title = "Check the interface",
+			.description = "Checks the game's interface as last drawn for text cut short, widgets that overlap or spill out of their container, and parts off the screen.",
+			.keywords = "interface check audit cut clipped text overlap spill off screen",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = previewing_audit
+		}
+	};
 
-	for ( const preview_size& one : previewing_sizes )
-		size.choices.push ( stock::text ( one.name ) );
-
-	what.choices.push ( stock::text ( "safe" ) );
-	what.choices.push ( stock::text ( "boxes" ) );
-	what.choices.push ( stock::text ( "pick" ) );
-	shown.choices.push ( stock::text ( "on" ) );
-	shown.choices.push ( stock::text ( "off" ) );
-	made.journaled = false;
-	made.needs = ACTION_NEEDS_WINDOW;
-	made.arguments.push ( size );
-	made.name = stock::text ( "interface_screen" );
-	made.title = stock::text ( "Interface screen size" );
-	made.description = stock::text ( "Sets the screen size the Interface view lays the game's interface out for; the picture is scaled to fit the view." );
-	made.keywords = stock::text ( "interface screen size resolution aspect phone tablet layout" );
-	made.run = previewing_size;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( what );
-	made.arguments.push ( shown );
-	made.name = stock::text ( "interface_show" );
-	made.title = stock::text ( "Interface view marks" );
-	made.description = stock::text ( "Shows or hides the safe area and the widgets' boxes in the Interface view, and says whether a click there picks a widget or uses it." );
-	made.keywords = stock::text ( "interface safe area boxes outlines pick use widgets layout" );
-	made.run = previewing_show;
-	actions_register ( registry, made, why );
-
-	made.needs = ACTION_NEEDS_PROJECT;
-	made.arguments.clear ( );
-	made.arguments.push ( path );
-	made.name = stock::text ( "interface_pick" );
-	made.title = stock::text ( "Pick a widget" );
-	made.description = stock::text ( "Picks a widget of the game's interface by its path, outlines it in the Interface view, and returns its box, spacing, text size and state." );
-	made.keywords = stock::text ( "interface widget box size spacing color state" );
-	made.run = previewing_pick;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.name = stock::text ( "interface_tree" );
-	made.title = stock::text ( "List the interface" );
-	made.description = stock::text ( "Lists the widgets of the game's interface as last drawn, each with its path, place, size and state." );
-	made.keywords = stock::text ( "interface widgets tree layout places sizes list" );
-	made.run = previewing_tree;
-	actions_register ( registry, made, why );
-
-	made.name = stock::text ( "interface_audit" );
-	made.title = stock::text ( "Check the interface" );
-	made.description = stock::text ( "Checks the game's interface as last drawn for text cut short, widgets that overlap or spill out of their container, and parts off the screen." );
-	made.keywords = stock::text ( "interface check audit cut clipped text overlap spill off screen" );
-	made.run = previewing_audit;
-	actions_register ( registry, made, why );
-
+	actions_rows ( registry, rows );
 }
 
 void workshop::previewing_place ( previewing_state& kept, const project* game, float x, float y, float width, float height ) {

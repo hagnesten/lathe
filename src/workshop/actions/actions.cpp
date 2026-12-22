@@ -136,8 +136,13 @@ void workshop::actions_row ( action_registry& registry, const action_row& row ) 
 		if ( !one.name )
 			break;
 
-		action_argument argument = actions_argument ( one.name, one.kind, one.tip, one.required, one.fallback );
+		action_argument argument;
 
+		argument.name = stock::text ( one.name );
+		argument.kind = one.kind;
+		argument.tip = stock::text ( one.tip );
+		argument.required = one.required;
+		argument.fallback = stock::text ( one.fallback );
 		argument.least = one.least;
 		argument.most = one.most;
 
