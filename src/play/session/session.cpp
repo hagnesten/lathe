@@ -74,6 +74,7 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	state.host.output.sound_ask = hearing_output_ask;
 	state.host.output.microphone_ask = hearing_output_microphone;
 	state.host.output.sound_look = hearing_output_look;
+	state.host.output.bus_look = hearing_output_listen;
 	hearing_start ( state.hearing, state.aloud );
 	handover_add ( state.plan, &state.in->types );
 	bodies_add ( state.plan, &state.in->types );

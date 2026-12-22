@@ -8,6 +8,7 @@
 #include "sound/mixing/stretches/stretches.h"
 #include "sound/effects/limiter/limiter.h"
 #include "sound/effects/unit/unit.h"
+#include "sound/analysis/tap/tap.h"
 
 #define MIXER_CHANNELS_MOST 8
 #define MIXER_BUSES_MOST 64
@@ -57,6 +58,9 @@ namespace sound {
 		stock::atomic < int32_t > mixed;
 		stock::atomic < int32_t > channels;
 		stock::atomic < int32_t > stretched;
+		stock::atomic < int32_t > bus;
+		stock::atomic < uint32_t > loudness;
+		stock::atomic < uint64_t > source;
 
 	};
 
@@ -89,6 +93,7 @@ namespace sound {
 		bus_send sends [ MIXER_SENDS_MOST ];
 		bus_insert inserts [ MIXER_INSERTS_MOST ];
 		float* planes [ MIXER_CHANNELS_MOST ] = { };
+		tap* listener = nullptr;
 
 	};
 
@@ -216,6 +221,8 @@ namespace sound {
 
 		bool set_bus_insert ( int32_t which, int32_t place, effect_unit* unit, int32_t key = -1 );
 
+		bool set_bus_tap ( int32_t which, tap* listener );
+
 		bool set_effect ( int32_t which, int32_t place, int32_t parameter, float value, int32_t glide_frames = 0 );
 
 		int64_t now ( ) const;
@@ -271,6 +278,10 @@ namespace sound {
 		void echo_voice ( voice& each, int32_t offset, int32_t frames );
 
 		void mix_buses ( int32_t frames );
+
+		void write_taps ( int32_t frames );
+
+		void take_tap ( int32_t id, tap* listener );
 
 		void note_peak ( int32_t id, int32_t frames );
 

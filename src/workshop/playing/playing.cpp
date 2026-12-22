@@ -426,6 +426,8 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 	if ( !started )
 		return false;
 
+	play::overhearing_open ( at.play->hearing.ears, at.play->hearing.mixer, DESK_MASTER, MIXER_MASTER );
+
 	if ( at.kept )
 		at.kept->clear ( );
 

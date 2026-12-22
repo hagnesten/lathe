@@ -5,12 +5,14 @@
 #include "stock/strings/text/text.h"
 #include "sound/mixing/desk/desk.h"
 #include "sound/mixing/mixer/mixer.h"
+#include "play/hearing/hearing.h"
 #include "tools/profiler/frames/frames.h"
 #include "workshop/actions/actions.h"
 
 #define MIXING_FILE "main.mixer"
 #define MIXING_FALL 24.0f
 #define MIXING_GLIDE 256
+#define MIXING_LOUDS 3
 
 namespace workshop {
 
@@ -56,6 +58,8 @@ namespace workshop {
 		mixing_fader faders [ DESK_BUSES_MOST ];
 		stock::list < mixing_level > levels;
 		sound::mixer_counts counts;
+		stock::list < play::hearing_line > voices;
+		float louds [ MIXING_LOUDS ] = { };
 		int64_t heard = 0;
 
 	};
@@ -115,6 +119,8 @@ namespace workshop {
 	void mixing_lay ( mixing_sheet& sheet );
 
 	void mixing_listen ( mixing_sheet& sheet, play::play_state& play );
+
+	void mixing_measure ( mixing_sheet& sheet, play::hearing_state& hearing );
 
 	void mixing_preview ( const mixing_sheet& sheet, play::play_state& play );
 

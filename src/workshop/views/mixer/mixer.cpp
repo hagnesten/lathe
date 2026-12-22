@@ -462,6 +462,13 @@ void workshop::views_mixer_side ( shell& made, bool below, stock::text& wanted )
 	if ( effect < 0 )
 		views_mixer_limits ( made, wanted );
 
+	if ( effect < 0 && made.play.playing ) {
+
+		views_mixer_loudness ( made );
+		views_mixer_voices ( made );
+
+	}
+
 	gui::end ( ui );
 
 }
@@ -620,6 +627,71 @@ void workshop::views_mixer_limits ( shell& made, stock::text& wanted ) {
 
 	shown.voices = static_cast < int32_t > ( voices );
 	shown.mixed_voices = static_cast < int32_t > ( mixed );
+
+}
+
+void workshop::views_mixer_loudness ( shell& made ) {
+
+	const char* names [ MIXING_LOUDS ] = { "Now", "Last 3 seconds", "Since the start" };
+
+	gui::tip ( made.ui, gui::label ( made.ui, "Loudness, LUFS" ), "How loud the whole mix sounds, measured as broadcasters do. Moments under a tenth of the loudness around them do not count toward the last line." );
+
+	for ( int32_t i = 0; i < MIXING_LOUDS; i++ ) {
+
+		stock::writer said;
+
+		if ( made.mixing.louds [ i ] > LOUDNESS_SILENT )
+			said.fixed ( static_cast < double > ( made.mixing.louds [ i ] ), 1 );
+		else
+			said.add ( "silent" );
+
+		views_mixer_read ( made, "loudness", i, names [ i ], said.get ( ), gui::tone::TEXT_DIM );
+
+	}
+
+}
+
+void workshop::views_mixer_voices ( shell& made ) {
+
+	const mixing_sheet& sheet = made.mixing;
+	int32_t shown = stock::min ( sheet.voices.count ( ), MIXER_VOICES_SHOWN );
+
+	gui::tip ( made.ui, gui::label ( made.ui, "Voices, dB" ), "Every sound that is playing and its level before its bus. Dim ones play on unheard because louder ones took the room." );
+
+	for ( int32_t i = 0; i < shown; i++ ) {
+
+		const play::hearing_line& one = sheet.voices [ i ];
+		stock::writer said;
+
+		said.fixed ( static_cast < double > ( stock::max ( one.decibels, DESK_SILENT ) ), 1 );
+		gui::tip ( made.ui, views_mixer_read ( made, "voice", i, one.name.get ( ), said.get ( ), one.heard ? gui::tone::TEXT : gui::tone::TEXT_DIM ), stock::writer ( ).add ( "On " ).add ( one.bus ).take ( ).get ( ) );
+
+	}
+
+	if ( shown == 0 )
+		gui::label ( made.ui, "Nothing plays", gui::tone::TEXT_DIM );
+
+	if ( shown < sheet.voices.count ( ) )
+		gui::label ( made.ui, stock::writer ( ).add ( "and " ).number ( sheet.voices.count ( ) - shown ).add ( " more" ).take ( ).get ( ), gui::tone::TEXT_DIM );
+
+}
+
+int32_t workshop::views_mixer_read ( shell& made, const char* key, int32_t index, const char* name, const char* value, gui::tone tone ) {
+
+	gui::context& ui = made.ui;
+	int32_t row = gui::row ( ui, key, made.look.space, 0.0f, index );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+	gui::size ( ui, row, 0.0f, made.look.control_height );
+
+	int32_t words = gui::label ( ui, name, tone );
+
+	views_mixer_fill ( ui, words );
+	ui.nodes [ words ].cut_end = true;
+	gui::label ( ui, value, tone );
+	gui::end ( ui );
+
+	return row;
 
 }
 

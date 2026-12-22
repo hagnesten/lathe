@@ -559,6 +559,7 @@ SOURCES = \
 	src/play/morphs/morphs.cpp \
 	src/play/music/music.cpp \
 	src/play/navigating/navigating.cpp \
+	src/play/overhearing/overhearing.cpp \
 	src/play/picture/picture.cpp \
 	src/play/posture/posture.cpp \
 	src/play/ragdolling/ragdolling.cpp \
@@ -625,6 +626,9 @@ SOURCES = \
 	src/ship/meter/meter.cpp \
 	src/ship/player/player.cpp \
 	src/ship/stamping/stamping.cpp \
+	src/sound/analysis/loudness/loudness.cpp \
+	src/sound/analysis/onsets/onsets.cpp \
+	src/sound/analysis/tap/tap.cpp \
 	src/sound/effects/bands/bands.cpp \
 	src/sound/effects/biquad/biquad.cpp \
 	src/sound/effects/catalog/catalog.cpp \
@@ -737,6 +741,7 @@ SOURCES = \
 	src/stock/strings/utf/utf.cpp \
 	src/stock/strings/writer/writer.cpp \
 	src/tests/actions_tests/actions_tests.cpp \
+	src/tests/analysis_tests/analysis_tests.cpp \
 	src/tests/animator_tests/animator_tests.cpp \
 	src/tests/answering_tests/answering_tests.cpp \
 	src/tests/apng_tests/apng_tests.cpp \
@@ -1722,6 +1727,7 @@ HEADERS = \
 	src/play/morphs/morphs.h \
 	src/play/music/music.h \
 	src/play/navigating/navigating.h \
+	src/play/overhearing/overhearing.h \
 	src/play/picture/picture.h \
 	src/play/posture/posture.h \
 	src/play/ragdolling/ragdolling.h \
@@ -1790,6 +1796,9 @@ HEADERS = \
 	src/ship/meter/meter.h \
 	src/ship/player/player.h \
 	src/ship/stamping/stamping.h \
+	src/sound/analysis/loudness/loudness.h \
+	src/sound/analysis/onsets/onsets.h \
+	src/sound/analysis/tap/tap.h \
 	src/sound/effects/bands/bands.h \
 	src/sound/effects/biquad/biquad.h \
 	src/sound/effects/catalog/catalog.h \
@@ -1914,6 +1923,7 @@ HEADERS = \
 	src/stock/strings/writer/writer.h \
 	src/stock/threading/atomic/atomic.h \
 	src/tests/actions_tests/actions_tests.h \
+	src/tests/analysis_tests/analysis_tests.h \
 	src/tests/animator_tests/animator_tests.h \
 	src/tests/answering_tests/answering_tests.h \
 	src/tests/apng_tests/apng_tests.h \

@@ -6,6 +6,7 @@
 #include "play/conductor/conductor.h"
 #include "play/microphone/microphone.h"
 #include "play/music/music.h"
+#include "play/overhearing/overhearing.h"
 #include "play/shelf/shelf.h"
 #include "play/spatial/listeners/listeners.h"
 #include "play/spatial/motion/motion.h"
@@ -87,6 +88,15 @@ namespace play {
 
 	};
 
+	struct hearing_line {
+
+		stock::text name;
+		stock::text bus;
+		float decibels = 0.0f;
+		bool heard = false;
+
+	};
+
 	struct hearing_way {
 
 		float gain = 0.0f;
@@ -123,6 +133,7 @@ namespace play {
 		music_state music;
 		speakers_state speakers;
 		conductor band;
+		overhearing ears;
 		microphone input;
 		sound_shelf shelf;
 		stock::list < hearing_loose > loose;
@@ -237,6 +248,16 @@ namespace play {
 	lathe::sound_facts hearing_look ( const hearing_state& state );
 
 	void hearing_output_look ( void* listener, lathe::sound_facts& facts );
+
+	lathe::bus_facts hearing_listen ( hearing_state& state, const char* bus );
+
+	void hearing_output_listen ( void* listener, const char* bus, lathe::bus_facts& facts );
+
+	void hearing_lines ( const hearing_state& state, stock::list < hearing_line >& out );
+
+	stock::text hearing_bus_name ( const hearing_state& state, int32_t bus );
+
+	stock::text hearing_source_name ( const hearing_state& state, uint64_t source );
 
 	bool hearing_ask ( hearing_state& state, const lathe::sound_request& one );
 

@@ -136,9 +136,15 @@ void sound::mixer::finish ( ) {
 		while ( commands.pop ( pending ) )
 			if ( pending.order == mixer_order::PLAY )
 				( pending.stream ? pending.stream->users : static_cast < const clip* > ( pending.thing )->users ).subtract ( 1 );
+			else if ( pending.order == mixer_order::BUS_TAP && pending.thing )
+				static_cast < tap* > ( const_cast < void* > ( pending.thing ) )->users.subtract ( 1 );
 
 		for ( int32_t i = 0; i < settings.voices; i++ )
 			end_voice ( i );
+
+		for ( int32_t b = 0; b < settings.buses; b++ )
+			if ( buses [ b ].listener )
+				buses [ b ].listener->users.subtract ( 1 );
 
 	}
 
@@ -256,6 +262,9 @@ sound::voice_id sound::mixer::launch ( mixer_command& command, stock::atomic < i
 		reports [ slot ].generation.store ( generation );
 		reports [ slot ].position.store ( how.offset );
 		reports [ slot ].mixed.store ( 0 );
+		reports [ slot ].bus.store ( how.bus );
+		reports [ slot ].loudness.store ( stock::float_bits ( how.volume ) );
+		reports [ slot ].source.store ( reinterpret_cast < uint64_t > ( command.stream ? static_cast < const void* > ( command.stream ) : command.thing ) );
 		reports [ slot ].channels.store ( channels );
 		command.number = how.speed != 1.0f ? stretches.take ( channels, settings.sample_rate ) : STRETCHES_NONE;
 		reports [ slot ].stretched.store ( command.number );
@@ -292,7 +301,7 @@ bool sound::mixer::send ( const mixer_command& command ) {
 	if ( !started ( ) )
 		return false;
 
-	bool waits = command.order != mixer_order::PLAY && command.order != mixer_order::FORGET && command.order != mixer_order::BUS_OPEN && command.order != mixer_order::BUS_INSERT && command.order != mixer_order::BUS_CLOSE;
+	bool waits = command.order != mixer_order::PLAY && command.order != mixer_order::FORGET && command.order != mixer_order::BUS_OPEN && command.order != mixer_order::BUS_INSERT && command.order != mixer_order::BUS_TAP && command.order != mixer_order::BUS_CLOSE;
 
 	if ( due < 0 || !waits )
 		return commands.push ( command );
@@ -627,6 +636,30 @@ bool sound::mixer::set_bus_send ( int32_t from, int32_t place, int32_t to, float
 
 }
 
+bool sound::mixer::set_bus_tap ( int32_t which, tap* listener ) {
+
+	if ( !bus_claimed ( which ) || ( listener && ( !listener->memory || listener->channels != settings.channels ) ) )
+		return false;
+
+	mixer_command command;
+
+	command.order = mixer_order::BUS_TAP;
+	command.slot = which;
+	command.thing = listener;
+
+	if ( listener )
+		listener->users.add ( 1 );
+
+	if ( send ( command ) )
+		return true;
+
+	if ( listener )
+		listener->users.subtract ( 1 );
+
+	return false;
+
+}
+
 bool sound::mixer::set_bus_insert ( int32_t which, int32_t place, effect_unit* unit, int32_t key ) {
 
 	if ( !bus_claimed ( which ) || place < 0 || place >= MIXER_INSERTS_MOST || ( key >= 0 && ( key == which || !bus_claimed ( key ) ) ) )
@@ -806,6 +839,7 @@ void sound::mixer::mix_block ( int32_t frames ) {
 	master.lowest = 1.0f;
 	master.process ( buses [ MIXER_MASTER ].planes, frames );
 	note_peak ( MIXER_MASTER, frames );
+	write_taps ( frames );
 	clock += frames;
 	clock_shown.store ( clock );
 	playing_shown.store ( playing_now );
@@ -1369,6 +1403,8 @@ void sound::mixer::run_voice ( int32_t slot, int32_t frames ) {
 
 	reports [ slot ].position.store ( each.position ( ) );
 	reports [ slot ].mixed.store ( each.mixed ? 1 : 0 );
+	reports [ slot ].bus.store ( each.bus );
+	reports [ slot ].loudness.store ( stock::float_bits ( each.loudness ( ) ) );
 
 }
 
@@ -1683,6 +1719,35 @@ void sound::mixer::mix_buses ( int32_t frames ) {
 
 }
 
+void sound::mixer::write_taps ( int32_t frames ) {
+
+	for ( int32_t b = 0; b < settings.buses; b++ )
+		if ( buses [ b ].open && buses [ b ].listener )
+			tap_write ( *buses [ b ].listener, buses [ b ].planes, frames );
+
+}
+
+void sound::mixer::take_tap ( int32_t id, tap* listener ) {
+
+	for ( int32_t b = 0; b < settings.buses; b++ ) {
+
+		tap*& held = buses [ b ].listener;
+
+		if ( !held || ( b != id && held != listener ) )
+			continue;
+
+		held->users.subtract ( 1 );
+		held = nullptr;
+
+	}
+
+	buses [ id ].listener = listener;
+
+	if ( listener )
+		listener->started.store ( clock - listener->written.load ( ) );
+
+}
+
 void sound::mixer::note_peak ( int32_t id, int32_t frames ) {
 
 	float most = 0.0f;
@@ -1890,6 +1955,12 @@ void sound::mixer::obey_bus ( const mixer_command& command ) {
 
 			break;
 
+		case mixer_order::BUS_TAP:
+
+			take_tap ( id, static_cast < tap* > ( const_cast < void* > ( command.thing ) ) );
+
+			break;
+
 		case mixer_order::EFFECT_SET:
 
 			if ( command.number < 0 || command.number >= MIXER_INSERTS_MOST || !each.inserts [ command.number ].unit ) {
@@ -1945,6 +2016,8 @@ void sound::mixer::shut_bus ( int32_t id ) {
 			voices [ slot ].bus = MIXER_MASTER;
 
 	float* planes [ MIXER_CHANNELS_MOST ];
+
+	take_tap ( id, nullptr );
 
 	for ( int32_t c = 0; c < MIXER_CHANNELS_MOST; c++ )
 		planes [ c ] = buses [ id ].planes [ c ];

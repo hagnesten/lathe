@@ -1828,6 +1828,9 @@
     <Filter Include="src\play\navigating">
       <UniqueIdentifier>{F7C5E17F-4066-476E-CB69-5CAB22F5B375}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\overhearing">
+      <UniqueIdentifier>{8955A418-CA51-13C2-DC2E-71C64BB438A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\picture">
       <UniqueIdentifier>{CC2052C9-0F2A-4DD8-9CFA-D5ACA6482439}</UniqueIdentifier>
     </Filter>
@@ -2052,6 +2055,18 @@
     </Filter>
     <Filter Include="src\sound">
       <UniqueIdentifier>{B52E55D9-4E66-7D1C-B5F1-C5E2C2AB4CAC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\analysis">
+      <UniqueIdentifier>{0CF65C06-666D-A08A-3021-B3124A925748}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\analysis\loudness">
+      <UniqueIdentifier>{F74D4EFF-7635-79AB-F2F2-E067E10E762A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\analysis\onsets">
+      <UniqueIdentifier>{8E006D85-D398-5C33-7941-67AA496D8948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\sound\analysis\tap">
+      <UniqueIdentifier>{60D54079-78A8-A7AE-2C43-B26ECD76A0C3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\sound\effects">
       <UniqueIdentifier>{E2036E38-0DFE-47C6-A730-7FD06252D5FD}</UniqueIdentifier>
@@ -2490,6 +2505,9 @@
     </Filter>
     <Filter Include="src\tests\actions_tests">
       <UniqueIdentifier>{2E542898-ABEB-8AF6-0D01-C9C8D60D20B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\analysis_tests">
+      <UniqueIdentifier>{6FEBAE23-5CFB-F3D8-0820-311A2EEA4546}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\animator_tests">
       <UniqueIdentifier>{712CFC36-F3E2-C939-E37E-498DC340A043}</UniqueIdentifier>
@@ -5394,6 +5412,9 @@
     <ClCompile Include="src\play\navigating\navigating.cpp">
       <Filter>src\play\navigating</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\overhearing\overhearing.cpp">
+      <Filter>src\play\overhearing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\picture\picture.cpp">
       <Filter>src\play\picture</Filter>
     </ClCompile>
@@ -5591,6 +5612,15 @@
     </ClCompile>
     <ClCompile Include="src\ship\stamping\stamping.cpp">
       <Filter>src\ship\stamping</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\analysis\loudness\loudness.cpp">
+      <Filter>src\sound\analysis\loudness</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\analysis\onsets\onsets.cpp">
+      <Filter>src\sound\analysis\onsets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\sound\analysis\tap\tap.cpp">
+      <Filter>src\sound\analysis\tap</Filter>
     </ClCompile>
     <ClCompile Include="src\sound\effects\bands\bands.cpp">
       <Filter>src\sound\effects\bands</Filter>
@@ -5927,6 +5957,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\actions_tests\actions_tests.cpp">
       <Filter>src\tests\actions_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\analysis_tests\analysis_tests.cpp">
+      <Filter>src\tests\analysis_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\animator_tests\animator_tests.cpp">
       <Filter>src\tests\animator_tests</Filter>
@@ -8837,6 +8870,9 @@
     <ClInclude Include="src\play\navigating\navigating.h">
       <Filter>src\play\navigating</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\overhearing\overhearing.h">
+      <Filter>src\play\overhearing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\picture\picture.h">
       <Filter>src\play\picture</Filter>
     </ClInclude>
@@ -9040,6 +9076,15 @@
     </ClInclude>
     <ClInclude Include="src\ship\stamping\stamping.h">
       <Filter>src\ship\stamping</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\analysis\loudness\loudness.h">
+      <Filter>src\sound\analysis\loudness</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\analysis\onsets\onsets.h">
+      <Filter>src\sound\analysis\onsets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\sound\analysis\tap\tap.h">
+      <Filter>src\sound\analysis\tap</Filter>
     </ClInclude>
     <ClInclude Include="src\sound\effects\bands\bands.h">
       <Filter>src\sound\effects\bands</Filter>
@@ -9412,6 +9457,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\actions_tests\actions_tests.h">
       <Filter>src\tests\actions_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\analysis_tests\analysis_tests.h">
+      <Filter>src\tests\analysis_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\animator_tests\animator_tests.h">
       <Filter>src\tests\animator_tests</Filter>

@@ -22,6 +22,7 @@
 #define MIXER_NEW_MOOD "New mood"
 #define MIXER_NO_MOOD "None"
 #define MIXER_NO_LIMIT "All"
+#define MIXER_VOICES_SHOWN 64
 
 namespace workshop {
 
@@ -65,6 +66,12 @@ namespace workshop {
 	void views_mixer_mood ( shell& made, stock::text& wanted );
 
 	void views_mixer_limits ( shell& made, stock::text& wanted );
+
+	void views_mixer_loudness ( shell& made );
+
+	void views_mixer_voices ( shell& made );
+
+	int32_t views_mixer_read ( shell& made, const char* key, int32_t index, const char* name, const char* value, gui::tone tone );
 
 	void views_mixer_named ( shell& made, const char* words );
 

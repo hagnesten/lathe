@@ -1869,6 +1869,21 @@ namespace lathe {
 
 	};
 
+	struct bus_facts {
+
+		bool heard = false;
+		float level = 0.0f;
+		float peak = 0.0f;
+		float loudness = -100.0f;
+		float loudness_short = -100.0f;
+		float loudness_whole = -100.0f;
+		float bands [ 24 ] = { };
+		float rise = 0.0f;
+		int32_t strikes = 0;
+		int64_t struck = -1;
+
+	};
+
 	enum class microphone_act : int32_t {
 
 		LOOK,
@@ -2159,6 +2174,7 @@ namespace lathe {
 		bool ( *web_ask ) ( context* at, web_act act, int32_t* number, const web_request* request, web_answer* out ) = nullptr;
 		int32_t ( *microphone_ask ) ( context* at, const microphone_request* request, microphone_facts* facts ) = nullptr;
 		void ( *sound_look ) ( context* at, sound_facts* facts ) = nullptr;
+		void ( *bus_look ) ( context* at, const char* bus, bus_facts* facts ) = nullptr;
 
 	};
 
@@ -2813,6 +2829,17 @@ namespace lathe {
 
 			if ( at->calls->sound_look )
 				at->calls->sound_look ( at, &facts );
+
+			return facts;
+
+		}
+
+		bus_facts listen ( const char* bus = nullptr ) const {
+
+			bus_facts facts;
+
+			if ( at->calls->bus_look )
+				at->calls->bus_look ( at, bus, &facts );
 
 			return facts;
 

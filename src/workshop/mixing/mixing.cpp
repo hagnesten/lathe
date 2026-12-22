@@ -962,6 +962,7 @@ void workshop::mixing_listen ( mixing_sheet& sheet, play::play_state& play ) {
 	if ( !play.playing || !hearing.mixer.started ( ) ) {
 
 		sheet.levels.clear ( );
+		sheet.voices.clear ( );
 		sheet.counts = sound::mixer_counts ( );
 
 		return;
@@ -984,6 +985,23 @@ void workshop::mixing_listen ( mixing_sheet& sheet, play::play_state& play ) {
 
 	sheet.levels = stock::move ( levels );
 	sheet.counts = hearing.mixer.counts ( );
+	mixing_measure ( sheet, hearing );
+
+}
+
+void workshop::mixing_measure ( mixing_sheet& sheet, play::hearing_state& hearing ) {
+
+	play::overheard* whole = play::overhearing_open ( hearing.ears, hearing.mixer, DESK_MASTER, MIXER_MASTER );
+
+	play::hearing_lines ( hearing, sheet.voices );
+
+	if ( !whole )
+		return;
+
+	play::overhearing_take ( *whole );
+	sheet.louds [ 0 ] = sound::loudness_over ( whole->meter, LOUDNESS_PARTS_NOW );
+	sheet.louds [ 1 ] = sound::loudness_over ( whole->meter, LOUDNESS_PARTS );
+	sheet.louds [ 2 ] = sound::loudness_whole ( whole->meter );
 
 }
 

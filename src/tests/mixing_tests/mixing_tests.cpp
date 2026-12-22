@@ -440,6 +440,9 @@ void tests::mixer_view_is_heard_and_shows_levels ( check& report ) {
 	report.expect ( steps->peak == DESK_SILENT, "a bus whose only voice is silent shows nothing" );
 	report.expect ( shell_node ( made.made, gui::node_kind::TEXT, "1 heard, 1 silent, limiter 0.0 dB" ) != nullptr, "the bar counts the voices heard and silent" );
 
+	report.close ( made.made.mixing.louds [ 0 ], -15.74, 0.1, "two sides at a root mean square of an eighth are -0.69 + 10 log 0.03125, -15.7 LUFS" );
+	report.expect ( made.made.mixing.voices.count ( ) == 2 && made.made.mixing.voices [ 0 ].name == "tone.wav" && made.made.mixing.voices [ 0 ].bus == "world" && made.made.mixing.voices [ 1 ].bus == "steps" && made.made.mixing.voices [ 0 ].heard && !made.made.mixing.voices [ 1 ].heard, "both voices are listed by their file, the second as unheard" );
+
 	float before = world->shown;
 
 	mixing_pointer ( made, 0.0f, 0.0f, false );

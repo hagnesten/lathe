@@ -99,7 +99,7 @@ While the game plays, Lathe looks at the mixer file twice a second. When it chan
 
 ## The Mixer view
 
-![The Mixer view of a paused game: a strip for each bus with its effects, sends, fader and level meter, and the voices and limiter of the whole mixer on the right](../media/mixer.png)
+![The Mixer view of a paused game: a strip for each bus with its effects, sends, fader and level meter, and on the right the limits of the whole mixer, its loudness and the sounds that play](../media/mixer.png)
 
 Window, Mixer (`view_show view=mixer`) edits the mixer file, with the game playing or not. A project without a mixer gets a Create mixer button. Each bus is a strip, the master first:
 
@@ -116,7 +116,7 @@ The strips stay side by side and narrow a little to fit. When there are more tha
 
 The pane on the right holds the picked effect's settings, or the voices and limiter of the whole mixer when no effect is picked. A fader or a number is heard while it is dragged, and letting go writes the file as one undo step. Undo and redo of mixer steps work while the game plays.
 
-Mood picks one of the file's [moods](#moods). While one is picked, its name and time are in the pane, levels, effect settings and effect switches are set in that mood alone, the arrow beside a level takes that level out of the mood again, and a playing game glides into it. While the game plays, the bar counts the voices heard and silent and says how far the limiter turns the sound down; the [profiler](profiler.md#the-profiler-view) keeps the voices and levels of every frame.
+Mood picks one of the file's [moods](#moods). While one is picked, its name and time are in the pane, levels, effect settings and effect switches are set in that mood alone, the arrow beside a level takes that level out of the mood again, and a playing game glides into it. While the game plays, the bar counts the voices heard and silent and says how far the limiter turns the sound down, and the pane lists the loudness of the whole mix and every playing sound with its level, dimmed when it plays on unheard. The [profiler](profiler.md#the-profiler-view) keeps the voices and levels of every frame.
 
 The view writes the file whole, so it does not keep `#` comments.
 
@@ -222,6 +222,32 @@ void game::warn ( lathe::sounds out, lathe::query < const bomb > bombs ) {
 ```
 
 A frame that has passed is played at once. `when` in a `sound_request` does the same for a gain, an effect, a mute, a layer or the end of the music. A game that keeps time with its music draws from `beat` and `bar`, or from `frame`, rather than from its own clock.
+
+## Listening to a bus
+
+Game code can hear what a bus plays, to draw bars that move with the music or to flash on a drum hit. `sounds.listen ( "music" )` gives the bus as it is now, after its effects and level; without a name it gives the whole mix after the limiter.
+
+| Field of `bus_facts` | What it is |
+| --- | --- |
+| `heard` | False when the mixer has no such bus |
+| `level`, `peak` | The level over the last 50 ms, and the highest since the last call, as gains |
+| `loudness`, `loudness_short`, `loudness_whole` | Loudness in LUFS over 0.4 seconds, over 3 seconds, and since listening began, measured as ITU-R BS.1770 describes; -100 is silence |
+| `bands` | The level in 24 bands from 40 Hz to 16 kHz, evenly spaced in pitch |
+| `rise`, `strikes`, `struck` | How sharply the bands rise now, how many sudden starts were heard so far, and the frame of the last one on the [sound clock](#exact-timing) |
+
+```
+void game::bars ( lathe::sounds out, lathe::draw onto ) {
+
+	const float color [ 4 ] = { 0.2f, 0.5f, 1.0f, 1.0f };
+	lathe::bus_facts music = out.listen ( "music" );
+
+	for ( int32_t i = 0; i < 24; i++ )
+		onto.rectangle ( 20.0f + 14.0f * i, 20.0f, 10.0f, 400.0f * music.bands [ i ], color );
+
+}
+```
+
+A bus is measured from the first time it is asked about, so ask once early if the first moments matter. What a player hears depends on their device and settings: use it for looks, and keep it out of anything that must match between players or replays.
 
 ## Microphone
 

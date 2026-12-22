@@ -31,6 +31,7 @@ namespace sound {
 		BUS_MOST,
 		BUS_SEND,
 		BUS_INSERT,
+		BUS_TAP,
 		BUS_CLOSE,
 		BUS_PARENT,
 		EFFECT_SET

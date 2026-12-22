@@ -2,6 +2,7 @@
 #include "play/drawing/drawing.h"
 #include "play/spatial/falloff/falloff.h"
 #include "sound/formats/reading/reading.h"
+#include "sound/mixing/levels/levels.h"
 #include "world/queries/queries.h"
 #include "world/resources/resources.h"
 #include "world/scenes/scenes.h"
@@ -107,6 +108,7 @@ bool play::hearing_aloud ( hearing_state& state ) {
 		music_stop ( state.music );
 		speakers_stop ( state.speakers );
 		conductor_stop ( state.band );
+		overhearing_stop ( state.ears );
 		ambience_stop ( state.places );
 		sound::rig_forget ( state.rig );
 		hearing_room_forget ( state );
@@ -161,6 +163,7 @@ void play::hearing_stop ( hearing_state& state ) {
 	music_stop ( state.music );
 	speakers_stop ( state.speakers );
 	conductor_stop ( state.band );
+	overhearing_stop ( state.ears );
 	ambience_stop ( state.places );
 	microphone_forget ( state.input );
 	state.shelf = sound_shelf ( );
@@ -780,6 +783,84 @@ void play::hearing_output_look ( void* listener, lathe::sound_facts& facts ) {
 
 }
 
+lathe::bus_facts play::hearing_listen ( hearing_state& state, const char* bus ) {
+
+	lathe::bus_facts out;
+	const char* named = bus && bus [ 0 ] ? bus : DESK_MASTER;
+	int32_t id = stock::equal ( named, DESK_MASTER ) ? MIXER_MASTER : sound::rig_bus_id ( state.rig, named );
+
+	if ( !state.mixer.started ( ) || id == RIG_NONE )
+		return out;
+
+	overheard* one = overhearing_open ( state.ears, state.mixer, named, id );
+
+	if ( one )
+		overhearing_facts ( *one, out );
+
+	return out;
+
+}
+
+void play::hearing_output_listen ( void* listener, const char* bus, lathe::bus_facts& facts ) {
+
+	facts = hearing_listen ( *static_cast < hearing_state* > ( listener ), bus );
+
+}
+
+void play::hearing_lines ( const hearing_state& state, stock::list < hearing_line >& out ) {
+
+	out.clear ( );
+
+	if ( !state.mixer.started ( ) )
+		return;
+
+	for ( int32_t i = 0; i < state.mixer.settings.voices; i++ ) {
+
+		const sound::voice_report& each = state.mixer.reports [ i ];
+
+		if ( each.taken.load ( ) == 0 )
+			continue;
+
+		hearing_line made;
+
+		made.name = hearing_source_name ( state, each.source.load ( ) );
+		made.bus = hearing_bus_name ( state, each.bus.load ( ) );
+		made.decibels = sound::gain_to_decibels ( stock::float_from_bits ( each.loudness.load ( ) ) );
+		made.heard = each.mixed.load ( ) != 0;
+		out.push ( stock::move ( made ) );
+
+	}
+
+}
+
+stock::text play::hearing_bus_name ( const hearing_state& state, int32_t bus ) {
+
+	for ( const sound::rig_bus& one : state.rig.buses )
+		if ( one.id == bus )
+			return one.name;
+
+	return stock::text ( DESK_MASTER );
+
+}
+
+stock::text play::hearing_source_name ( const hearing_state& state, uint64_t source ) {
+
+	for ( const hearing_clip& one : state.clips )
+		if ( reinterpret_cast < uint64_t > ( one.clip ) == source )
+			return one.path;
+
+	for ( const music_track* one : state.music.tracks )
+		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
+			return stock::path_name ( one->path );
+
+	for ( const music_track* one : state.band.reels.tracks )
+		if ( reinterpret_cast < uint64_t > ( &one->source ) == source )
+			return stock::path_name ( one->path );
+
+	return stock::text ( "microphone" );
+
+}
+
 bool play::hearing_ask ( hearing_state& state, const lathe::sound_request& one ) {
 
 	if ( !state.mixer.started ( ) )
@@ -1328,6 +1409,7 @@ void play::hearing_update ( hearing_state& state, world::world& in, double secon
 	music_reclaim ( state.music );
 	hearing_retire ( state );
 	hearing_conduct ( state );
+	overhearing_follow ( state.ears );
 	state.around = air_find ( in );
 	walls_follow ( state.between, seconds );
 	routes_follow ( state.ways, state.between, seconds );
