@@ -1098,7 +1098,7 @@ namespace lathe {
 		uint32_t order_count = 0;
 		walker_order orders [ LATHE_WALKER_ORDERS ];
 		bool jumped = false;
-		bool spare [ 7 ] = { };
+		bool spare [ 3 ] = { };
 		vector3d velocity;
 		double in_air = 0.0;
 		double jump_asked = 1000.0;

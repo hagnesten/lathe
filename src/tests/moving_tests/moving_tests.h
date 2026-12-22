@@ -7,7 +7,7 @@
 
 #define MOVING_RATES 4
 #define MOVING_STEPS 7
-#define MOVING_SCENE_HASH 0x2D110C429E921B86
+#define MOVING_SCENE_HASH 0xB875D14F7CA9C535ull
 
 namespace tests {
 

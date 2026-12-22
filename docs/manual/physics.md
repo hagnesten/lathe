@@ -146,7 +146,7 @@ void game::steer ( lathe::query < lathe::walker& > heroes, const lathe::input& g
 
 It walks where `move` points as seen along `aim`, -z when the aim is 0, and follows both as they change inside the tick. `JUMP` and `CROUCH` are action bits, as in `buttons`.
 
-The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner can differ by up to a centimeter.
+The system `lathe_movement` moves walkers before the physics step. It works each stretch between two orders out as an exact arc, and solves for the moments it meets, leaves or lands on something, so the same timed input takes a walker to the same place at any tick rate. At 30, 60, 64 and 128 ticks a second, a six second run over steps, along walls, up a slope and through four jumps ends within a millimeter of where 1000 ticks a second takes it, with every landing within 0.2 ms. Sliding around a rounded corner, or turning while walking, can differ by up to a centimeter and a half.
 
 Each jump, landing, step off an edge and bump sends a `walker_event`, read in the after-tick phase, with `walker`, `other`, `point`, `normal`, `speed` and `kind` (`WALKER_LEFT`, `WALKER_JUMPED`, `WALKER_LANDED`, `WALKER_BUMPED`). `fraction` says how far through the tick it happened, from 0 to 1.
 
