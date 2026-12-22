@@ -74,6 +74,8 @@ namespace tests {
 
 	void assemble_maps_calls_to_landing_pads ( check& report );
 
+	void only_reached_functions_are_generated ( check& report );
+
 	void generated_code_fails_fast ( check& report );
 
 	void compile_back_tests ( suite& into );

@@ -559,7 +559,7 @@ void code::templated_instantiate_class ( translation& t, int32_t record_index ) 
 
 	for ( int32_t i = 0; i < functions; i++ )
 		if ( t.functions [ i ].record == record_index && t.functions [ i ].body_first >= 0 && ( t.functions [ i ].flags & FUNCTION_DELETED ) == 0 )
-			calls_symbol ( t, i );
+			t.module.symbols [ calls_symbol ( t, i ) ].kept = true;
 
 	for ( int32_t i = 0; i < variables; i++ )
 		if ( t.variables [ i ].scope == t.records [ record_index ].members )
@@ -638,7 +638,7 @@ void code::templated_instantiation ( translation& t ) {
 	if ( made < 0 )
 		read_problem ( t, named.place, "no function template makes this function" );
 	else if ( !declares )
-		calls_symbol ( t, made );
+		t.module.symbols [ calls_symbol ( t, made ) ].kept = true;
 
 	read_expect ( t, ";" );
 

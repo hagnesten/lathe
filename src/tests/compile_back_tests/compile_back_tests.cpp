@@ -743,6 +743,45 @@ void tests::assemble_maps_calls_to_landing_pads ( check& report ) {
 
 }
 
+void tests::only_reached_functions_are_generated ( check& report ) {
+
+	const char* letters =
+		"extern \"C\" void* memcpy ( void*, const void*, unsigned long long );\n"
+		"inline int unasked ( ) { return 1; }\n"
+		"static int lonely ( ) { return 2; }\n"
+		"constexpr int early ( int x ) { int from = x; int to = 0; __builtin_memcpy ( &to, &from, 4 ); return to; }\n"
+		"static_assert ( early ( 3 ) == 3 );\n"
+		"inline int third ( ) { return 4; }\n"
+		"inline int second ( ) { return third ( ); }\n"
+		"inline int pointed ( ) { return 5; }\n"
+		"int ( *table [ 1 ] ) ( ) = { pointed };\n"
+		"struct shape { virtual int sides ( ) { return 6; } };\n"
+		"__attribute__ ( ( used ) ) inline int marked ( ) { return 7; }\n"
+		"__declspec ( dllexport ) inline int given ( ) { return 8; }\n"
+		"template < class t > int made ( t x ) { return x + 9; }\n"
+		"template int made < int > ( int );\n"
+		"int start ( ) { shape one; shape* p = &one; return second ( ) + p->sides ( ) + made ( 'a' ); }\n";
+	const char* wanted [ 9 ] = { "start()", "second()", "third()", "pointed()", "shape::sides()", "marked()", "given()", "made<int>(int)", "made<char>(char)" };
+	code::translation* unit = stock::create < code::translation > ( );
+	code::unit_settings settings;
+	code::problems problems;
+	code::generated_unit made;
+	stock::writer why;
+	bool fine = code::translate_text ( "test.cpp", letters, stock::length ( letters ), settings, *unit, problems ) && code::generate_unit ( unit->module, made, why );
+	int32_t found = 0;
+
+	report.expect ( fine, "the unit is read and generated" );
+
+	for ( const code::generated_function& one : made.functions )
+		for ( const char* name : wanted )
+			found += unit->module.symbols [ one.symbol ].shown == name ? 1 : 0;
+
+	report.same ( found, 9, "what the unit exports, keeps or refers to is generated" );
+	report.same ( made.functions.count ( ), 9, "inline, static and compile-time functions nothing refers to are not" );
+	stock::destroy ( unit );
+
+}
+
 void tests::generated_code_fails_fast ( check& report ) {
 
 	const char* letters =
@@ -781,6 +820,7 @@ void tests::compile_back_tests ( suite& into ) {
 	into.add ( "generated_code_keeps_floats_and_saved_registers_across_calls", generated_code_keeps_floats_and_saved_registers_across_calls );
 	into.add ( "generated_code_guards_stack_arrays", generated_code_guards_stack_arrays );
 	into.add ( "assemble_maps_calls_to_landing_pads", assemble_maps_calls_to_landing_pads );
+	into.add ( "only_reached_functions_are_generated", only_reached_functions_are_generated );
 	into.add ( "generated_code_fails_fast", generated_code_fails_fast );
 
 }

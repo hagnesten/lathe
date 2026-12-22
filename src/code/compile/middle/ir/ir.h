@@ -203,6 +203,7 @@ namespace code {
 		bool local = false;
 		bool shared = false;
 		bool firm = false;
+		bool kept = false;
 		int32_t fallback = -1;
 		int32_t follows = -1;
 		int32_t function = -1;

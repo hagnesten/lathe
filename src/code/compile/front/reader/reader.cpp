@@ -270,7 +270,8 @@ constinit const code::attribute_name code::read_attribute_names [ READ_ATTRIBUTE
 	{ "always_inline", READ_FORCE_INLINE },
 	{ "no_builtin", READ_NO_BUILTIN },
 	{ "naked", READ_NAKED },
-	{ "packed", READ_PACKED }
+	{ "packed", READ_PACKED },
+	{ "used", READ_USED }
 
 };
 

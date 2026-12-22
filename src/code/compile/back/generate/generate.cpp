@@ -106,26 +106,65 @@ bool code::generate_unit ( ir_module& module, generated_unit& out, stock::writer
 	out.cookie_symbol = guarded ? generate_cookie ( module ) : -1;
 	out.functions.clear ( );
 
-	for ( int32_t f = 0; f < module.functions.count ( ); f++ ) {
+	stock::list < int32_t > reached;
+	stock::list < uint8_t > seen;
 
-		if ( module.functions [ f ].symbol < 0 )
+	for ( int32_t s = 0; s < module.symbols.count ( ); s++ )
+		if ( generate_starts ( module.symbols [ s ] ) )
+			generate_reach ( s, reached, seen );
+
+	for ( int32_t i = 0; i < reached.count ( ); i++ ) {
+
+		int32_t symbol = reached [ i ];
+		int32_t function_index = module.symbols [ symbol ].function;
+
+		generate_reach ( module.symbols [ symbol ].fallback, reached, seen );
+
+		for ( const ir_relocation& moved : module.symbols [ symbol ].relocations )
+			generate_reach ( moved.symbol, reached, seen );
+
+		if ( function_index < 0 )
 			continue;
 
 		generated_function& made = out.functions.emplace ( );
 
-		if ( !generate_function ( module, f, out.cookie_symbol, made, why ) ) {
+		if ( !generate_function ( module, function_index, out.cookie_symbol, made, why ) ) {
 
 			stock::writer joined;
 
-			joined.add ( module.symbols [ module.functions [ f ].symbol ].name ).add ( ": " ).add ( why.get ( ), why.size ( ) );
+			joined.add ( module.symbols [ symbol ].name ).add ( ": " ).add ( why.get ( ), why.size ( ) );
 			why = joined;
 
 			return false;
 
 		}
 
+		generate_reach ( made.code.handler, reached, seen );
+
+		for ( const assembled_relocation& moved : made.code.relocations )
+			generate_reach ( moved.symbol, reached, seen );
+
 	}
 
 	return true;
+
+}
+
+bool code::generate_starts ( const ir_symbol& one ) {
+
+	return one.defined && ( one.kind != ir_symbol_kind::FUNCTION || one.exported || one.kept || !( one.shared || one.local ) );
+
+}
+
+void code::generate_reach ( int32_t symbol, stock::list < int32_t >& reached, stock::list < uint8_t >& seen ) {
+
+	while ( seen.count ( ) <= symbol )
+		seen.push ( 0 );
+
+	if ( symbol < 0 || seen [ symbol ] )
+		return;
+
+	seen [ symbol ] = 1;
+	reached.push ( symbol );
 
 }

@@ -1008,6 +1008,7 @@ int32_t code::calls_symbol ( translation& t, int32_t function_index ) {
 	made.shared = ( one.flags & FUNCTION_INLINE ) != 0 && !made.local;
 	made.firm = made.firm || !t.soft;
 	made.exported = ( one.flags & FUNCTION_EXPORT ) != 0;
+	made.kept = ( one.flags & FUNCTION_USED ) != 0;
 	made.file = t.tokens [ one.place ].file;
 	made.line = t.tokens [ one.place ].line;
 	t.functions [ function_index ].symbol = symbol;

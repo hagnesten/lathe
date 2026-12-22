@@ -124,6 +124,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( given.marks.flags & READ_IMPORT )
 		flags |= FUNCTION_IMPORT;
 
+	if ( given.marks.flags & READ_USED )
+		flags |= FUNCTION_USED;
+
 	if ( given.marks.flags & READ_NAKED )
 		flags |= FUNCTION_NAKED;
 
@@ -291,7 +294,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		function& made = t.functions [ index ];
 
-		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
+		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_USED | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
 		made.flags &= ~FUNCTION_IMPLICIT;
 
 		for ( int32_t walk = instantiating || given.is_friend ? -1 : scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )
@@ -378,7 +381,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	t.functions [ index ].body_end = t.at;
 	named.has_body = true;
 
-	if ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 && !t.pattern )
+	if ( ( ( t.functions [ index ].flags & FUNCTION_INLINE ) == 0 || ( t.functions [ index ].flags & ( FUNCTION_EXPORT | FUNCTION_USED ) ) != 0 ) && !t.pattern )
 		calls_request ( t, index );
 
 	return index;

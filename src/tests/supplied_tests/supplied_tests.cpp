@@ -7,7 +7,6 @@ void tests::library_functions_run_at_compile_time ( check& report ) {
 		static_assert ( __builtin_strlen ( "lathe" ) == 5 && __builtin_wcslen ( L"ab\0c" ) == 2 && __builtin_strlen ( "" ) == 0 );
 		static_assert ( __builtin_memcmp ( "abc", "abd", 3 ) < 0 && __builtin_memcmp ( "abc", "abd", 2 ) == 0 && __builtin_memcmp ( "\xFF", "a", 1 ) > 0 && __builtin_wmemcmp ( L"b", L"a", 1 ) > 0 );
 		constexpr const char* word = "tool room"; static_assert ( __builtin_char_memchr ( word, 'o', 9 ) == word + 1 && __builtin_char_memchr ( word, 'z', 9 ) == nullptr && __builtin_char_memchr ( word, 'r', 5 ) == nullptr );
-		extern "C" void* memmove ( void*, const void*, unsigned long long ) { return nullptr; } extern "C" void* memcpy ( void*, const void*, unsigned long long ) { return nullptr; } extern "C" void* memset ( void*, int, unsigned long long ) { return nullptr; }
 		struct four { char v [ 4 ]; };
 		constexpr four moved ( ) { four x { { 'a', 'b', 'c', 'd' } }; __builtin_memmove ( x.v + 1, x.v, 3 ); return x; }
 		constexpr four filled ( ) { four x { }; __builtin_memset ( x.v, 7, 2 ); four y { { 1, 1, 1, 1 } }; __builtin_memcpy ( y.v, x.v, 3 ); return y; }

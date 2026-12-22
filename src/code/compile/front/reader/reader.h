@@ -9,7 +9,8 @@
 #define READ_IMPORT 0x10
 #define READ_NAKED 0x20
 #define READ_PACKED 0x40
-#define READ_ATTRIBUTE_COUNT 7
+#define READ_USED 0x80
+#define READ_ATTRIBUTE_COUNT 8
 #define READ_MOST_ALIGN 8192
 
 namespace code {
