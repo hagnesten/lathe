@@ -32,10 +32,22 @@ void tests::querying_parses_and_matches ( check& report ) {
 	hit.kind = workshop::listing_kind::SOUND;
 	fruit.push ( stock::text ( "fruit" ) );
 	workshop::querying_parse ( stock::text ( "kind:picture label:FRUIT art/" ), query );
-	report.expect ( workshop::querying_matches ( query, tree, stock::text ( "art/tree.png" ), &fruit ) && !workshop::querying_matches ( query, tree, stock::text ( "art/tree.png" ), nullptr ) && !workshop::querying_matches ( query, hit, stock::text ( "art/hit.wav" ), &fruit ), "a file matches when its kind, every label and every word fit, in any case" );
+	report.expect ( workshop::querying_matches ( query, tree, stock::text ( "art/tree.png" ), &fruit, nullptr ) && !workshop::querying_matches ( query, tree, stock::text ( "art/tree.png" ), nullptr, nullptr ) && !workshop::querying_matches ( query, hit, stock::text ( "art/hit.wav" ), &fruit, nullptr ), "a file matches when its kind, every label and every word fit, in any case" );
 
 	workshop::querying_parse ( stock::text ( "kind:picture kind:sound" ), query );
-	report.expect ( workshop::querying_matches ( query, tree, tree.name, nullptr ) && workshop::querying_matches ( query, hit, hit.name, nullptr ), "two kinds take either" );
+	report.expect ( workshop::querying_matches ( query, tree, tree.name, nullptr, nullptr ) && workshop::querying_matches ( query, hit, hit.name, nullptr, nullptr ), "two kinds take either" );
+
+	stock::list < content::asset_setting > notes;
+
+	notes.push ( content::asset_setting { stock::text ( "author" ), stock::text ( "Kim Lee" ) } );
+	workshop::querying_parse ( stock::text ( "note:Author=kim" ), query );
+	report.expect ( workshop::querying_matches ( query, tree, tree.name, nullptr, &notes ) && !workshop::querying_matches ( query, tree, tree.name, nullptr, nullptr ), "a note is found by its name and part of what it says, in any case" );
+	workshop::querying_parse ( stock::text ( "n:author" ), query );
+	report.expect ( workshop::querying_matches ( query, tree, tree.name, nullptr, &notes ), "or by its name alone" );
+	workshop::querying_parse ( stock::text ( "note:author=sam" ), query );
+	report.expect ( !workshop::querying_matches ( query, tree, tree.name, nullptr, &notes ), "and not when it says something else" );
+	workshop::querying_parse ( stock::text ( "note:=kim" ), query );
+	report.expect ( query.wrong.count ( ) == 1, "a note with no name is wrong" );
 
 }
 
@@ -110,7 +122,7 @@ void tests::querying_content_view_searches_the_whole_game ( check& report ) {
 
 	workshop::shell_act ( made, "content_search query=kind:nope" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::TEXT, "kind:nope is not something to search by; use kind:picture, label:name, is:unused or in:here" ) != nullptr, "and a wrong one says what can be searched by" );
+	report.expect ( shell_node ( made, gui::node_kind::TEXT, "kind:nope is not something to search by; use kind:picture, label:name, note:name, is:unused or in:here" ) != nullptr, "and a wrong one says what can be searched by" );
 
 	workshop::shell_act ( made, "content_label path=art/hero.png labels=fruit" );
 	workshop::shell_act ( made, "content_search_save name=Fruit query=label:fruit" );

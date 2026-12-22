@@ -10,6 +10,9 @@
 #define SIDECARS_HEADER "lathe asset 1"
 #define SIDECARS_BYTES_MOST 65536
 #define SIDECARS_TEMPORARY "~lathe-"
+#define SIDECARS_NOTES_MOST 32
+#define SIDECARS_NOTE_NAME_MOST 64
+#define SIDECARS_NOTE_MOST 512
 
 namespace content {
 
@@ -25,6 +28,7 @@ namespace content {
 		asset_id id;
 		asset_kind kind = asset_kind::NONE;
 		stock::list < asset_setting > settings;
+		stock::list < asset_setting > notes;
 
 	};
 
@@ -47,5 +51,9 @@ namespace content {
 	const char* sidecars_setting ( const sidecar& from, const char* name, const char* fallback );
 
 	void sidecars_set ( sidecar& into, const char* name, const char* value );
+
+	void sidecars_put ( stock::list < asset_setting >& into, const char* name, const char* value );
+
+	bool sidecars_note_fits ( const stock::text& name, const stock::text& value );
 
 }

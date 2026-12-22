@@ -4420,6 +4420,9 @@
     <Filter Include="src\tests\relay_tests">
       <UniqueIdentifier>{32C1D4ED-2FE7-1118-19C8-C5803696787C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\remarks_tests">
+      <UniqueIdentifier>{B276E0D9-39B1-2561-F05D-0DDC363C96AB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\repeating_tests">
       <UniqueIdentifier>{394FE106-F168-E250-45FB-60D9C79E6BCB}</UniqueIdentifier>
     </Filter>
@@ -5157,6 +5160,9 @@
     </Filter>
     <Filter Include="src\workshop\rehearsing">
       <UniqueIdentifier>{8BC3B975-C5BF-5697-9235-441A69FDF14E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\remarks">
+      <UniqueIdentifier>{A700C96A-6D90-D3BB-1EF3-BB58B47F1E41}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\resting">
       <UniqueIdentifier>{0E6AC1EA-11E2-4DA4-6243-5E3B62357CBD}</UniqueIdentifier>
@@ -9504,6 +9510,9 @@
     <ClCompile Include="src\tests\relay_tests\relay_tests.cpp">
       <Filter>src\tests\relay_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\remarks_tests\remarks_tests.cpp">
+      <Filter>src\tests\remarks_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\repeating_tests\repeating_tests.cpp">
       <Filter>src\tests\repeating_tests</Filter>
     </ClCompile>
@@ -10223,6 +10232,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\rehearsing\rehearsing.cpp">
       <Filter>src\workshop\rehearsing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\remarks\remarks.cpp">
+      <Filter>src\workshop\remarks</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\resting\resting.cpp">
       <Filter>src\workshop\resting</Filter>
@@ -14645,6 +14657,9 @@
     <ClInclude Include="src\tests\relay_tests\relay_tests.h">
       <Filter>src\tests\relay_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\remarks_tests\remarks_tests.h">
+      <Filter>src\tests\remarks_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\repeating_tests\repeating_tests.h">
       <Filter>src\tests\repeating_tests</Filter>
     </ClInclude>
@@ -15370,6 +15385,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\rehearsing\rehearsing.h">
       <Filter>src\workshop\rehearsing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\remarks\remarks.h">
+      <Filter>src\workshop\remarks</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\resting\resting.h">
       <Filter>src\workshop\resting</Filter>

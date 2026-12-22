@@ -2,6 +2,7 @@
 #include "workshop/browsing/browsing.h"
 #include "workshop/naming/naming.h"
 #include "workshop/querying/querying.h"
+#include "workshop/remarks/remarks.h"
 #include "workshop/views/content/content.h"
 #include "workshop/views/inspector/inspector.h"
 #include "gui/paint/paint.h"
@@ -56,6 +57,9 @@ bool workshop::views_importing ( shell& made ) {
 		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Aseprite, GIF and Photoshop files are used as they are, with their layers and frames" ), most ).get ( ), gui::tone::TEXT_DIM );
 
 	}
+
+	if ( content::kinds_of ( tuning.path ) != content::asset_kind::NONE && !tuning.folder )
+		views_importing_notes ( made, wanted );
 
 	stock::list < stock::text > users = tuning.users;
 	stock::list < stock::text > uses = tuning.uses;
@@ -336,6 +340,71 @@ void workshop::views_importing_links ( shell& made, const char* words, const sto
 
 	if ( files.count ( ) > IMPORTING_LINKS_MOST )
 		gui::label ( ui, stock::writer ( ).add ( "and " ).number ( files.count ( ) - IMPORTING_LINKS_MOST ).add ( " more" ).take ( ).get ( ), gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_importing_notes ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	tuning_state& tuning = made.tuning;
+	stock::text start = stock::writer ( ).add ( "content_note files=" ).add ( actions_quoted ( tuning.path ) ).add ( " name=" ).take ( );
+
+	ui.nodes [ gui::label ( ui, "Notes", gui::tone::TEXT_DIM ) ].want_height = made.look.control_height;
+
+	for ( int32_t i = 0; i < tuning.notes.count ( ); i++ ) {
+
+		const content::asset_setting& one = tuning.notes [ i ];
+		int32_t row = gui::row ( ui, one.name.get ( ), made.look.space, 0.0f, i );
+		int32_t name = gui::label ( ui, one.name.get ( ) );
+		stock::text typed;
+
+		gui::align ( ui, row, gui::node_align::CENTER );
+		gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
+		gui::keep_start ( ui, name );
+		ui.nodes [ name ].tip = one.name;
+
+		int32_t field = ui.nodes.count ( );
+
+		if ( gui::field_kept ( gui::text_field ( ui, "note", one.value.get ( ), typed ) ) && !( typed == one.value ) )
+			wanted = stock::writer ( ).add ( start ).add ( actions_quoted ( one.name ) ).add ( " value=" ).add ( actions_quoted ( typed ) ).take ( );
+
+		gui::grow ( ui, field, 1.0f );
+		ui.nodes [ field ].tip = one.value;
+
+		int32_t away = ui.nodes.count ( );
+
+		if ( shell_icon_tool ( made, "Take this note away", "content_note", gui::glyph::CLOSE, gui::tone::NONE ) )
+			wanted = stock::writer ( ).add ( start ).add ( actions_quoted ( one.name ) ).take ( );
+
+		ui.nodes [ away ].want_width = made.look.control_height;
+		ui.nodes [ away ].want_height = made.look.control_height;
+		gui::end ( ui );
+
+	}
+
+	int32_t fresh = ui.nodes.count ( );
+	stock::text typed;
+	content::asset_setting asked;
+	gui::field_end how = gui::text_field ( ui, "new note", tuning.noting.get ( ), typed );
+
+	gui::field_hint ( ui, fresh, "Add a note: author = Kim" );
+
+	if ( !gui::field_kept ( how ) || typed == tuning.noting )
+		return;
+
+	tuning.noting = typed;
+
+	if ( remarks_split ( typed, asked ) ) {
+
+		wanted = stock::writer ( ).add ( start ).add ( actions_quoted ( asked.name ) ).add ( " value=" ).add ( actions_quoted ( asked.value ) ).take ( );
+		tuning.noting = stock::text ( );
+
+	} else if ( !typed.empty ( ) ) {
+
+		shell_say ( made, "type a note as name = what to keep, with no spaces in the name" );
+		made.status_wrong = true;
+
+	}
 
 }
 

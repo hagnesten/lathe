@@ -193,7 +193,7 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 		const listing_entry& one = entries [ i ];
 		stock::text relative = querying_relative ( root, one.path );
 
-		if ( !querying_empty ( query ) && !querying_matches ( query, one, everywhere ? relative : one.name, labeling_of ( made.content.labels, relative ) ) )
+		if ( !querying_empty ( query ) && !querying_matches ( query, one, everywhere ? relative : one.name, labeling_of ( made.content.labels, relative ), made.content.notes.find ( stock::path_normalize ( one.path ) ) ) )
 			continue;
 
 		if ( query.unused && !made.content.unused.has ( stock::path_normalize ( one.path ) ) )
@@ -232,7 +232,7 @@ stock::text workshop::views_content_tiles ( shell& made, const stock::text& root
 	gui::end ( ui );
 
 	if ( !query.wrong.empty ( ) )
-		gui::label ( ui, stock::text ( stock::writer ( ).add ( query.wrong [ 0 ] ).add ( " is not something to search by; use kind:picture, label:name, is:unused or in:here" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
+		gui::label ( ui, stock::text ( stock::writer ( ).add ( query.wrong [ 0 ] ).add ( " is not something to search by; use kind:picture, label:name, note:name, is:unused or in:here" ).get ( ) ).get ( ), gui::tone::TEXT_DIM );
 	else if ( shown == 0 )
 		gui::label ( ui, filter.empty ( ) ? "This folder is empty" : "Nothing matches", gui::tone::TEXT_DIM );
 

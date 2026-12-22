@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "content/database/database.h"
 
 #define LABELING_FILE "labels.lines"
 #define LABELING_SEARCHES "searches.lines"
@@ -21,6 +22,7 @@ namespace workshop {
 	struct file_labels {
 
 		stock::text path;
+		stock::text id;
 		stock::list < stock::text > labels;
 
 	};
@@ -37,6 +39,8 @@ namespace workshop {
 	void labeling_read ( const stock::text& project_folder, stock::list < file_labels >& out );
 
 	bool labeling_write ( const stock::text& project_folder, const stock::list < file_labels >& all, stock::text& why );
+
+	int32_t labeling_follow ( const stock::text& project_folder, const content::asset_database& base );
 
 	const stock::list < stock::text >* labeling_of ( const stock::list < file_labels >& all, const stock::text& path );
 

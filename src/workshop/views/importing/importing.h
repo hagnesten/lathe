@@ -11,6 +11,8 @@ namespace workshop {
 
 	void views_importing_head ( shell& made );
 
+	void views_importing_notes ( shell& made, stock::text& wanted );
+
 	void views_importing_instead ( shell& made, const stock::text& lost, stock::text& wanted );
 
 	void views_importing_export ( shell& made );

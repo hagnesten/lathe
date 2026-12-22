@@ -2,6 +2,7 @@
 #include "workshop/actions/actions.h"
 #include "workshop/making/making.h"
 #include "workshop/browsing/browsing.h"
+#include "content/naming/naming.h"
 #include "ship/manifest/manifest.h"
 #include "os/files/files/files.h"
 #include "stock/formats/lines/lines.h"
@@ -101,6 +102,11 @@ void workshop::labeling_read ( const stock::text& project_folder, stock::list < 
 
 	for ( int32_t line = 1; line < stock::lines_count ( document ); line++ ) {
 
+		const stock::lines_token* id = stock::lines_token_at ( document, line, 1 );
+
+		if ( stock::lines_word_is ( document, line, 0, "id" ) && id && id->kind == stock::lines_kind::TEXT && !out.empty ( ) )
+			out.back ( ).id = stock::text ( stock::lines_letters ( document, id ), id->text_size );
+
 		if ( !stock::lines_word_is ( document, line, 0, "file" ) )
 			continue;
 
@@ -151,6 +157,13 @@ bool workshop::labeling_write ( const stock::text& project_folder, const stock::
 
 		stock::lines_end ( out );
 
+		if ( one.id.empty ( ) )
+			continue;
+
+		stock::lines_word ( out, "id" );
+		stock::lines_text ( out, one.id.get ( ), one.id.size ( ) );
+		stock::lines_end ( out );
+
 	}
 
 	stock::text file = stock::path_join ( project_folder, LABELING_FILE );
@@ -161,6 +174,38 @@ bool workshop::labeling_write ( const stock::text& project_folder, const stock::
 	why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 	return false;
+
+}
+
+int32_t workshop::labeling_follow ( const stock::text& project_folder, const content::asset_database& base ) {
+
+	stock::list < file_labels > all;
+	stock::text why;
+	int32_t followed = 0;
+	bool changed = false;
+
+	labeling_read ( project_folder, all );
+
+	for ( file_labels& one : all ) {
+
+		stock::text id = one.id;
+		stock::text now;
+
+		content::naming_look ( &base, one.path, id, now );
+
+		if ( !now.empty ( ) ) {
+
+			one.path = now;
+			followed++;
+
+		}
+
+		changed = changed || !now.empty ( ) || !( id == one.id );
+		one.id = id;
+
+	}
+
+	return !changed || labeling_write ( project_folder, all, why ) ? followed : 0;
 
 }
 
@@ -330,6 +375,14 @@ bool workshop::labeling_label ( action_context& at, const action_values& given, 
 	labeling_read ( at.game->folder, all );
 	labeling_split ( stock::text ( given.get ( "labels" ) ), labels );
 	labeling_set ( all, relative, labels );
+
+	content::sidecar side;
+	stock::text unread;
+
+	if ( !labels.empty ( ) && content::sidecars_load ( stock::path_join ( root, relative ), side, unread ) )
+		for ( file_labels& one : all )
+			if ( one.path == relative )
+				one.id = content::ids_text ( side.id );
 
 	if ( !labeling_write ( at.game->folder, all, out.message ) )
 		return false;

@@ -14,6 +14,7 @@
 #include "workshop/templating/templating.h"
 #include "workshop/placing/placing.h"
 #include "workshop/labeling/labeling.h"
+#include "workshop/remarks/remarks.h"
 #include "workshop/selecting/selecting.h"
 #include "workshop/arranging/arranging.h"
 #include "workshop/browsing/browsing.h"
@@ -910,6 +911,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	templating_register ( registry );
 	placing_register ( registry );
 	labeling_register ( registry );
+	remarks_register ( registry );
 	selecting_register ( registry );
 	shipping_register ( registry );
 	weighing_register ( registry );

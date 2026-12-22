@@ -417,6 +417,7 @@ void workshop::tuning_read ( const action_context& at, tuning_state& state ) {
 	stock::text why;
 
 	tuning_links ( at, state );
+	tuning_notes ( state );
 
 	if ( !tuning_whole ( state.path ) )
 		return;
@@ -459,6 +460,19 @@ void workshop::tuning_links ( const action_context& at, tuning_state& state ) {
 		state.uses.push ( links.files [ other ].path );
 
 	state.missing = links.files [ found ].missing;
+
+}
+
+void workshop::tuning_notes ( tuning_state& state ) {
+
+	content::sidecar side;
+	stock::text why;
+
+	if ( !( state.read_for == state.path ) )
+		state.noting = stock::text ( );
+
+	content::sidecars_load ( state.path, side, why );
+	state.notes = side.notes;
 
 }
 

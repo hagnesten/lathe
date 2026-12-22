@@ -2017,7 +2017,7 @@ void workshop::shell_files_changed ( shell& made, const stock::text& root, const
 		named.kind = kind;
 		named.role = content::links_role ( path );
 
-		if ( content::links_names ( named ) || ( one.change != os::watch_change::CHANGED && ( side || kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) ) )
+		if ( content::links_names ( named ) || side || ( one.change != os::watch_change::CHANGED && ( kind != content::asset_kind::NONE || one.change == os::watch_change::RENAMED ) ) )
 			rescan = true;
 
 		stock::text source = side ? content::sidecars_source ( path ) : path;
@@ -2097,10 +2097,15 @@ void workshop::shell_intake ( shell& made ) {
 	if ( content::intake_take ( made.intake ) ) {
 
 		made.content.unused.clear ( );
+		made.content.notes.clear ( );
 
 		for ( const content::link_file& one : made.intake.links.files )
 			if ( content::links_unused ( one ) )
 				made.content.unused.add ( one.path );
+
+		for ( const content::asset_record& one : made.intake.base.records )
+			if ( !one.notes.empty ( ) )
+				made.content.notes.set ( one.path, one.notes );
 
 		shell_brought ( made );
 
@@ -2189,6 +2194,15 @@ void workshop::shell_brought ( shell& made ) {
 
 	if ( followed > 0 )
 		made.log.push ( stock::text ( stock::writer ( ).add ( "content: " ).number ( followed ).add ( followed == 1 ? " field of the scene follows its moved file" : " fields of the scene follow their moved files" ).get ( ) ) );
+
+	int32_t labeled = made.at && made.at->game ? labeling_follow ( made.at->game->folder, run.base ) : 0;
+
+	if ( labeled > 0 ) {
+
+		made.log.push ( stock::writer ( ).add ( "content: the labels of " ).number ( labeled ).add ( labeled == 1 ? " moved file go with it" : " moved files go with them" ).take ( ) );
+		made.content.labels_at = -1000000;
+
+	}
 
 	if ( run.scan.made + run.scan.adopted + run.scan.renewed + run.scan.dropped == 0 )
 		return;

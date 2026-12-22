@@ -23,6 +23,7 @@ namespace content {
 		int64_t modified = 0;
 		int64_t side_size = 0;
 		int64_t side_modified = 0;
+		stock::list < asset_setting > notes;
 
 	};
 

@@ -284,6 +284,7 @@ namespace workshop {
 		int32_t labels_at = SHELL_NEVER;
 		stock::text log_last;
 		stock::group < stock::text > unused;
+		stock::table < stock::text, stock::list < content::asset_setting > > notes;
 
 	};
 

@@ -26,6 +26,8 @@ namespace workshop {
 		stock::list < stock::text > users;
 		stock::list < stock::text > uses;
 		stock::list < stock::text > missing;
+		stock::list < content::asset_setting > notes;
+		stock::text noting;
 		stock::text typed;
 		stock::text lost;
 		stock::text sought;
@@ -62,5 +64,7 @@ namespace workshop {
 	void tuning_seek ( const action_context& at, tuning_state& state );
 
 	void tuning_links ( const action_context& at, tuning_state& state );
+
+	void tuning_notes ( tuning_state& state );
 
 }

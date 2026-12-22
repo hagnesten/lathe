@@ -1347,6 +1347,7 @@ SOURCES = \
 	src/tests/registry_tests/registry_tests.cpp \
 	src/tests/rehearsing_tests/rehearsing_tests.cpp \
 	src/tests/relay_tests/relay_tests.cpp \
+	src/tests/remarks_tests/remarks_tests.cpp \
 	src/tests/repeating_tests/repeating_tests.cpp \
 	src/tests/repeats_tests/repeats_tests.cpp \
 	src/tests/replays_tests/replays_tests.cpp \
@@ -1587,6 +1588,7 @@ SOURCES = \
 	src/workshop/reels/reels.cpp \
 	src/workshop/referencing/referencing.cpp \
 	src/workshop/rehearsing/rehearsing.cpp \
+	src/workshop/remarks/remarks.cpp \
 	src/workshop/resting/resting.cpp \
 	src/workshop/revising/revising.cpp \
 	src/workshop/rigging/rigging.cpp \
@@ -3075,6 +3077,7 @@ HEADERS = \
 	src/tests/registry_tests/registry_tests.h \
 	src/tests/rehearsing_tests/rehearsing_tests.h \
 	src/tests/relay_tests/relay_tests.h \
+	src/tests/remarks_tests/remarks_tests.h \
 	src/tests/repeating_tests/repeating_tests.h \
 	src/tests/repeats_tests/repeats_tests.h \
 	src/tests/replays_tests/replays_tests.h \
@@ -3317,6 +3320,7 @@ HEADERS = \
 	src/workshop/reels/reels.h \
 	src/workshop/referencing/referencing.h \
 	src/workshop/rehearsing/rehearsing.h \
+	src/workshop/remarks/remarks.h \
 	src/workshop/resting/resting.h \
 	src/workshop/revising/revising.h \
 	src/workshop/rigging/rigging.h \

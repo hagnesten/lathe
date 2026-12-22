@@ -126,8 +126,12 @@ void content::database_gather ( const asset_database& before, const stock::list 
 
 			}
 
-			if ( made.known )
+			if ( made.known ) {
+
 				made.record.id = old->id;
+				made.record.notes = old->notes;
+
+			}
 
 			out.push ( stock::move ( made ) );
 
@@ -213,6 +217,7 @@ void content::database_settle ( asset_settling& one, asset_database& base, stock
 	}
 
 	one.record.id = one.side.id;
+	one.record.notes = one.side.notes;
 
 }
 

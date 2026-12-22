@@ -37,6 +37,19 @@ void workshop::querying_parse ( const stock::text& typed, content_query& out ) {
 				else
 					out.labels.push ( value );
 
+			} else if ( stock::equal_folded ( key.get ( ), "note" ) || stock::equal_folded ( key.get ( ), "n" ) ) {
+
+				int32_t equals = value.find ( "=" );
+				content::asset_setting wanted;
+
+				wanted.name = equals >= 0 ? value.part ( 0, equals ) : value;
+				wanted.value = equals >= 0 ? value.part ( equals + 1, value.size ( ) - equals - 1 ) : stock::text ( );
+
+				if ( wanted.name.empty ( ) )
+					out.wrong.push ( word );
+				else
+					out.notes.push ( wanted );
+
 			} else if ( stock::equal_folded ( key.get ( ), "in" ) && stock::equal_folded ( value.get ( ), "here" ) ) {
 
 				out.here = true;
@@ -61,7 +74,7 @@ void workshop::querying_parse ( const stock::text& typed, content_query& out ) {
 
 bool workshop::querying_empty ( const content_query& query ) {
 
-	return query.words.empty ( ) && query.kinds.empty ( ) && query.labels.empty ( ) && query.wrong.empty ( ) && !query.unused;
+	return query.words.empty ( ) && query.kinds.empty ( ) && query.labels.empty ( ) && query.notes.empty ( ) && query.wrong.empty ( ) && !query.unused;
 
 }
 
@@ -81,7 +94,7 @@ int32_t workshop::querying_kind ( const stock::text& name ) {
 
 }
 
-bool workshop::querying_matches ( const content_query& query, const listing_entry& one, const stock::text& relative, const stock::list < stock::text >* labels ) {
+bool workshop::querying_matches ( const content_query& query, const listing_entry& one, const stock::text& relative, const stock::list < stock::text >* labels, const stock::list < content::asset_setting >* notes ) {
 
 	if ( !query.wrong.empty ( ) )
 		return false;
@@ -104,6 +117,18 @@ bool workshop::querying_matches ( const content_query& query, const listing_entr
 
 		for ( int32_t i = 0; labels && i < labels->count ( ) && !found; i++ )
 			found = stock::equal_folded ( ( *labels ) [ i ].get ( ), label.get ( ) );
+
+		if ( !found )
+			return false;
+
+	}
+
+	for ( const content::asset_setting& wanted : query.notes ) {
+
+		bool found = false;
+
+		for ( int32_t i = 0; notes && i < notes->count ( ) && !found; i++ )
+			found = stock::equal_folded ( ( *notes ) [ i ].name.get ( ), wanted.name.get ( ) ) && stock::contains_folded ( ( *notes ) [ i ].value.get ( ), wanted.value.get ( ) );
 
 		if ( !found )
 			return false;

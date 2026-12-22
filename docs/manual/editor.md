@@ -148,10 +148,11 @@ What is typed in Search looks through every folder of the game, not only the one
 | --- | --- |
 | `kind:picture`, or `t:picture` | Files of that kind: folder, project, scene, code, picture, sound, actions, replay, workspace, game, pattern, file, model or map, one or many (`pictures` works too). Given twice, either kind |
 | `label:fruit`, or `l:fruit` | Files that have that label, in any case. Given twice, files with both |
+| `note:author`, `note:author=kim`, or `n:` for short | Files with a note of that name, or whose note has that in it, in any case ([below](#notes)) |
 | `is:unused` | Pictures, models, sounds, fonts, maps, state machines, ragdolls, rigs, rove files and stances nothing leads to ([below](#what-uses-what)) |
 | `in:here` | Only the folder shown, as before searching |
 
-Something else with a colon, such as a kind that does not exist, is said to be wrong rather than finding nothing. A file is labeled in the line below the tiles: pick it, type its labels in Labels, split by spaces or commas, and press Enter; clearing the field takes them away. Labels are kept in `labels.lines` beside the project file, by each file's place in the game's folder. The pin beside Search saves what is typed as a saved search, listed above the folders with the query as its tip; a click on one searches for it again. Saved searches are kept in `searches.lines` beside the project file.
+Something else with a colon, such as a kind that does not exist, is said to be wrong rather than finding nothing. A file is labeled in the line below the tiles: pick it, type its labels in Labels, split by spaces or commas, and press Enter; clearing the field takes them away. Labels are kept in `labels.lines` beside the project file, by each file's place in the game's folder and its id, so they go with a picture, model, sound, font or map that moves. The pin beside Search saves what is typed as a saved search, listed above the folders with the query as its tip; a click on one searches for it again. Saved searches are kept in `searches.lines` beside the project file.
 
 | Action | Does |
 | --- | --- |
@@ -161,6 +162,15 @@ Something else with a colon, such as a kind that does not exist, is said to be w
 | `content_search_forget name=...` | Takes a saved search off the list |
 | `content_searches` | Lists the saved searches, name and query split by a tab |
 | `content_search [query=...] [name=...]` | Searches the Content view for a query, or a saved search by name; an empty query shows the folder again. Needs the editor's window |
+
+#### Notes
+
+A picture, model, sound, font or map also keeps notes: a name, such as author, source or license, and a line of text. The inspector lists them under Notes for the file picked in the Content view; type `author = Kim Lee` in the last field to add one, change what it says in its field, or take it away with its cross. They are kept in the file's `.asset` file as `note` lines, so they move and are shared with it, up to 32 notes of 512 bytes, and every change is undone like any other.
+
+| Action | Does |
+| --- | --- |
+| `content_note files="a.png\|b.wav" name=author [value="Kim Lee"]` | Keeps a note with every file named; an empty value takes it away |
+| `content_notes files="a.png\|b.wav"` | Lists the files' notes: file, name and value split by tabs |
 
 The picture is `lathe --editor --project <Orchard>/project/Orchard.project --act "content_label path=art/apple.png labels=\"fruit red\"" --act "content_search_save name=Fruit query=label:fruit replace=true" --act "content_search name=Fruit" --shot docs/media/searching.png --size 1920x1080 --reference`.
 
