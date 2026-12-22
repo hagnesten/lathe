@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/numbers/random/random.h"
+#include "stock/strings/text/text.h"
 #include "os/network/addresses/addresses.h"
 #include "net/transport/links/links.h"
 #include "net/transport/wires/wires.h"
@@ -12,6 +13,7 @@
 #define ENDPOINT_NONE -1
 #define ENDPOINT_RECEIVES_MOST 4096
 #define ENDPOINT_GOODBYES 3
+#define ENDPOINT_NO_RANDOM "the system gave no random bytes for the connection keys"
 
 namespace net {
 
@@ -54,17 +56,17 @@ namespace net {
 
 	};
 
-	void endpoint_start ( endpoint& of, const link_settings& settings );
+	bool endpoint_start ( endpoint& of, const link_settings& settings, stock::text& why );
 
-	bool endpoint_open_socket ( endpoint& of, const link_settings& settings, const os::net_address& at, os::socket_error& why );
+	bool endpoint_open_socket ( endpoint& of, const link_settings& settings, const os::net_address& at, stock::text& why );
 
-	bool endpoint_open_hub ( endpoint& of, const link_settings& settings, wire_hub& hub );
+	bool endpoint_open_hub ( endpoint& of, const link_settings& settings, wire_hub& hub, stock::text& why );
 
 	void endpoint_simulate ( endpoint& of, const sim_settings& settings );
 
 	void endpoint_serve ( endpoint& of );
 
-	bool endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now );
+	bool endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now, stock::text& why );
 
 	int32_t endpoint_update ( endpoint& of, int64_t now );
 
@@ -96,7 +98,7 @@ namespace net {
 
 	void endpoint_close ( endpoint& of, int64_t now );
 
-	uint64_t endpoint_random ( endpoint& of );
+	bool endpoint_draw ( endpoint& of, void* into, int32_t size );
 
 	const link* endpoint_link ( const endpoint& of, int32_t index );
 

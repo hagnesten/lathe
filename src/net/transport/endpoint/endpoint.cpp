@@ -1,6 +1,6 @@
 #include "net/transport/endpoint/endpoint.h"
-#include "os/random/entropy/entropy.h"
 #include "stock/memory/bytes/bytes.h"
+#include "stock/essentials/basics/basics.h"
 
 net::endpoint::~endpoint ( ) {
 
@@ -8,7 +8,7 @@ net::endpoint::~endpoint ( ) {
 
 }
 
-void net::endpoint_start ( endpoint& of, const link_settings& settings ) {
+bool net::endpoint_start ( endpoint& of, const link_settings& settings, stock::text& why ) {
 
 	wire_close ( of.wire );
 	of.settings = settings;
@@ -19,40 +19,44 @@ void net::endpoint_start ( endpoint& of, const link_settings& settings ) {
 	of.counters = link_counters ( );
 	of.room.resize ( SOCKETS_ROOM );
 
-	uint64_t seed [ 2 ] = { settings.seed, settings.seed ^ 0x5EEDull };
+	of.random = stock::random_seeded ( settings.seed, settings.seed ^ 0x5EEDull );
 
-	if ( settings.seed == 0 && !os::entropy_fill ( seed, 16 ) ) {
+	if ( endpoint_draw ( of, of.secret, HANDSHAKE_SECRET_BYTES ) )
+		return true;
 
-		seed [ 0 ] = 0x243F6A8885A308D3ull;
-		seed [ 1 ] = 0x13198A2E03707344ull;
+	why = stock::text ( ENDPOINT_NO_RANDOM );
 
-	}
-
-	of.random = stock::random_seeded ( seed [ 0 ], seed [ 1 ] );
-
-	for ( int32_t i = 0; i < HANDSHAKE_SECRET_BYTES; i += 4 ) {
-
-		uint32_t word = stock::random_next ( of.random );
-
-		stock::bytes_copy ( of.secret + i, &word, 4 );
-
-	}
+	return false;
 
 }
 
-bool net::endpoint_open_socket ( endpoint& of, const link_settings& settings, const os::net_address& at, os::socket_error& why ) {
+bool net::endpoint_open_socket ( endpoint& of, const link_settings& settings, const os::net_address& at, stock::text& why ) {
 
-	endpoint_start ( of, settings );
+	os::socket_error failed = os::socket_error::NONE;
 
-	return wire_open_socket ( of.wire, at, why );
+	if ( !endpoint_start ( of, settings, why ) )
+		return false;
+
+	if ( wire_open_socket ( of.wire, at, failed ) )
+		return true;
+
+	why = stock::text ( os::socket_error_name ( failed ) );
+
+	return false;
 
 }
 
-bool net::endpoint_open_hub ( endpoint& of, const link_settings& settings, wire_hub& hub ) {
+bool net::endpoint_open_hub ( endpoint& of, const link_settings& settings, wire_hub& hub, stock::text& why ) {
 
-	endpoint_start ( of, settings );
+	if ( !endpoint_start ( of, settings, why ) )
+		return false;
 
-	return wire_open_hub ( of.wire, hub );
+	if ( wire_open_hub ( of.wire, hub ) )
+		return true;
+
+	why = stock::text ( "the in-process network is full" );
+
+	return false;
 
 }
 
@@ -70,10 +74,25 @@ void net::endpoint_serve ( endpoint& of ) {
 
 }
 
-bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now ) {
+bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_t now, stock::text& why ) {
 
-	if ( !wire_is_open ( of.wire ) || server.family == os::address_family::NONE )
+	uint64_t salt = 0;
+
+	if ( !wire_is_open ( of.wire ) || server.family == os::address_family::NONE ) {
+
+		why = stock::text ( "the server address cannot be used" );
+
 		return false;
+
+	}
+
+	if ( !endpoint_draw ( of, &salt, sizeof ( salt ) ) ) {
+
+		why = stock::text ( ENDPOINT_NO_RANDOM );
+
+		return false;
+
+	}
 
 	of.serving = false;
 	of.links.clear ( );
@@ -83,7 +102,7 @@ bool net::endpoint_connect ( endpoint& of, const os::net_address& server, int64_
 
 	made.state = link_state::REQUESTING;
 	made.peer = server;
-	made.salt = endpoint_random ( of );
+	made.salt = salt;
 	made.started = now;
 	made.last_received = now;
 	made.last_sent = now - of.settings.retry;
@@ -326,12 +345,22 @@ void net::endpoint_take_hello ( endpoint& of, const uint8_t* bytes, int32_t size
 
 		}
 
+		uint64_t key = 0;
+
+		if ( !endpoint_draw ( of, &key, sizeof ( key ) ) ) {
+
+			of.counters.refused++;
+
+			return;
+
+		}
+
 		link& made = of.links [ slot ];
 
 		made = link ( );
 		made.peer = from;
 		made.salt = given.salt;
-		made.key = endpoint_random ( of ) | 1;
+		made.key = key;
 		made.slot = static_cast < uint16_t > ( slot );
 		made.started = now;
 		link_begin ( made, now, of.settings );
@@ -579,12 +608,22 @@ void net::endpoint_close ( endpoint& of, int64_t now ) {
 
 }
 
-uint64_t net::endpoint_random ( endpoint& of ) {
+bool net::endpoint_draw ( endpoint& of, void* into, int32_t size ) {
 
-	uint64_t high = stock::random_next ( of.random );
-	uint64_t low = stock::random_next ( of.random );
+	if ( of.settings.seed == 0 )
+		return of.settings.entropy ( into, size );
 
-	return ( high << 32 ) | low;
+	uint8_t* at = static_cast < uint8_t* > ( into );
+
+	for ( int32_t i = 0; i < size; i += 4 ) {
+
+		uint32_t word = stock::random_next ( of.random );
+
+		stock::bytes_copy ( at + i, &word, stock::min ( size - i, 4 ) );
+
+	}
+
+	return true;
 
 }
 

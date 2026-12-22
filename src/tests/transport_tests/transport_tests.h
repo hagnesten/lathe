@@ -20,6 +20,10 @@ namespace tests {
 
 	bool transport_pair_open ( transport_pair& pair, const net::link_settings& settings, const net::sim_settings* conditions );
 
+	bool transport_no_entropy ( void* into, int64_t size );
+
+	bool transport_known_entropy ( void* into, int64_t size );
+
 	bool transport_pair_wait ( transport_pair& pair, int64_t most );
 
 	void transport_payload ( int32_t index, int32_t size, stock::list < uint8_t >& out );
@@ -55,6 +59,10 @@ namespace tests {
 	void disconnect_reaches_the_other_side ( check& report );
 
 	void garbage_and_forgeries_open_nothing ( check& report );
+
+	void nothing_opens_without_system_randomness ( check& report );
+
+	void secrets_come_straight_from_the_system ( check& report );
 
 	void many_connections_at_once ( check& report );
 

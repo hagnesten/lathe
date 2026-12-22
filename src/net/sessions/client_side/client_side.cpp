@@ -13,41 +13,16 @@ bool net::client_side_open ( client_side& of, world::world& in, world::schedule&
 	of.open = false;
 	of.welcomed = false;
 
-	if ( hub ) {
+	os::net_address here = os::address_is_loopback ( server ) ? os::address_loopback ( server.family, 0 ) : os::address_every ( server.family, 0 );
 
-		if ( !endpoint_open_hub ( of.link, settings.link, *hub ) ) {
-
-			why = stock::text ( "the in-process network is full" );
-
-			return false;
-
-		}
-
-	} else {
-
-		os::socket_error failed = os::socket_error::NONE;
-		os::net_address here = os::address_is_loopback ( server ) ? os::address_loopback ( server.family, 0 ) : os::address_every ( server.family, 0 );
-
-		if ( !endpoint_open_socket ( of.link, settings.link, here, failed ) ) {
-
-			why = stock::text ( os::socket_error_name ( failed ) );
-
-			return false;
-
-		}
-
-	}
+	if ( !( hub ? endpoint_open_hub ( of.link, settings.link, *hub, why ) : endpoint_open_socket ( of.link, settings.link, here, why ) ) )
+		return false;
 
 	if ( settings.simulate )
 		endpoint_simulate ( of.link, settings.conditions );
 
-	if ( !endpoint_connect ( of.link, server, now ) ) {
-
-		why = stock::text ( "the server address cannot be used" );
-
+	if ( !endpoint_connect ( of.link, server, now, why ) )
 		return false;
-
-	}
 
 	mirror_start ( of.replicas, in );
 	of.events = remote_box ( );

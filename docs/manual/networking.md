@@ -29,6 +29,8 @@ Lathe's transport runs over UDP. A client connects in four packets:
 3. The client sends the token back, padded to 256 bytes again.
 4. The server checks the token against the sender's address and, if it holds and a slot is free, accepts with a session key and the client's slot number. A full server or a different version answers with a refusal that says why; a different protocol id gets no answer at all.
 
+The server's secret, the session keys and the clients' salts come straight from the operating system's random number source. If the system cannot give any, a server does not open and a client does not connect, and the error says so.
+
 After that every packet carries a sequence number, the newest sequence it has received and a 32-bit field for the 32 before that, and ends in a CRC-32C seeded with the session key. A packet whose check fails, that is too short or too long, that names an unknown kind, or whose messages do not add up exactly is dropped whole and counted; nothing in it is used. Connected packets come only from the address that connected.
 
 | Setting | Default | Meaning |

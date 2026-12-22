@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "os/network/addresses/addresses.h"
+#include "os/random/entropy/entropy.h"
 #include "net/transport/packets/packets.h"
 #include "net/transport/acks/acks.h"
 #include "net/transport/channels/channels.h"
@@ -51,6 +52,7 @@ namespace net {
 		int32_t rate_most = 128000;
 		int32_t message_most = 1048576;
 		uint64_t seed = 0;
+		bool ( *entropy ) ( void* into, int64_t size ) = os::entropy_fill;
 
 	};
 

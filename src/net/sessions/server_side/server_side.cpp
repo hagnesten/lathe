@@ -22,29 +22,16 @@ bool net::server_side_open ( server_side& of, world::world& in, world::schedule&
 
 	}
 
-	if ( hub ) {
+	if ( !hub && !at ) {
 
-		if ( !endpoint_open_hub ( of.link, settings.link, *hub ) ) {
+		why = stock::text ( "no address to listen on" );
 
-			why = stock::text ( "the in-process network is full" );
-
-			return false;
-
-		}
-
-	} else {
-
-		os::socket_error failed = os::socket_error::NONE;
-
-		if ( !at || !endpoint_open_socket ( of.link, settings.link, *at, failed ) ) {
-
-			why = stock::text ( at ? os::socket_error_name ( failed ) : "no address to listen on" );
-
-			return false;
-
-		}
+		return false;
 
 	}
+
+	if ( !( hub ? endpoint_open_hub ( of.link, settings.link, *hub, why ) : endpoint_open_socket ( of.link, settings.link, *at, why ) ) )
+		return false;
 
 	if ( settings.simulate )
 		endpoint_simulate ( of.link, settings.conditions );

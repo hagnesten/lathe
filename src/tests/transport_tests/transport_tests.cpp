@@ -25,7 +25,9 @@ bool tests::transport_pair_open ( transport_pair& pair, const net::link_settings
 	server_settings.seed = settings.seed == 0 ? 11 : settings.seed;
 	client_settings.seed = server_settings.seed + 1;
 
-	if ( !net::endpoint_open_hub ( pair.server, server_settings, pair.hub ) || !net::endpoint_open_hub ( pair.client, client_settings, pair.hub ) )
+	stock::text why;
+
+	if ( !net::endpoint_open_hub ( pair.server, server_settings, pair.hub, why ) || !net::endpoint_open_hub ( pair.client, client_settings, pair.hub, why ) )
 		return false;
 
 	if ( conditions ) {
@@ -41,7 +43,21 @@ bool tests::transport_pair_open ( transport_pair& pair, const net::link_settings
 
 	net::endpoint_serve ( pair.server );
 
-	return net::endpoint_connect ( pair.client, net::endpoint_address ( pair.server ), pair.now );
+	return net::endpoint_connect ( pair.client, net::endpoint_address ( pair.server ), pair.now, why );
+
+}
+
+bool tests::transport_no_entropy ( void*, int64_t ) {
+
+	return false;
+
+}
+
+bool tests::transport_known_entropy ( void* into, int64_t size ) {
+
+	stock::bytes_fill ( into, 0xA5, size );
+
+	return true;
 
 }
 
@@ -300,16 +316,16 @@ void tests::transport_connects_over_udp_loopback ( check& report ) {
 	net::endpoint server;
 	net::endpoint client;
 	net::link_settings settings;
-	os::socket_error why = os::socket_error::NONE;
+	stock::text why;
 
-	if ( !report.expect ( net::endpoint_open_socket ( server, settings, os::address_loopback ( os::address_family::V4, 0 ), why ), os::socket_error_name ( why ) ) )
+	if ( !report.expect ( net::endpoint_open_socket ( server, settings, os::address_loopback ( os::address_family::V4, 0 ), why ), why.get ( ) ) )
 		return;
 
-	if ( !report.expect ( net::endpoint_open_socket ( client, settings, os::address_loopback ( os::address_family::V4, 0 ), why ), os::socket_error_name ( why ) ) )
+	if ( !report.expect ( net::endpoint_open_socket ( client, settings, os::address_loopback ( os::address_family::V4, 0 ), why ), why.get ( ) ) )
 		return;
 
 	net::endpoint_serve ( server );
-	net::endpoint_connect ( client, net::endpoint_address ( server ), os::clock_now ( ) );
+	net::endpoint_connect ( client, net::endpoint_address ( server ), os::clock_now ( ), why );
 
 	stock::list < uint8_t > bytes;
 	net::delivered got;
@@ -748,6 +764,71 @@ void tests::garbage_and_forgeries_open_nothing ( check& report ) {
 
 }
 
+void tests::nothing_opens_without_system_randomness ( check& report ) {
+
+	transport_pair pair;
+	net::link_settings settings;
+	stock::text why;
+
+	settings.entropy = transport_no_entropy;
+	report.expect ( !net::endpoint_open_hub ( pair.server, settings, pair.hub, why ) && why == ENDPOINT_NO_RANDOM, "an endpoint on the in-process network does not open, and says why" );
+	why = stock::text ( );
+	report.expect ( !net::endpoint_open_socket ( pair.server, settings, os::address_loopback ( os::address_family::V4, 0 ), why ) && why == ENDPOINT_NO_RANDOM, "neither does one on a socket" );
+	report.expect ( !net::wire_is_open ( pair.server.wire ) && pair.hub.boxes.empty ( ), "and nothing is left listening" );
+
+	settings.entropy = os::entropy_fill;
+
+	if ( !report.expect ( net::endpoint_open_hub ( pair.server, settings, pair.hub, why ) && net::endpoint_open_hub ( pair.client, settings, pair.hub, why ), "both open once the system answers" ) )
+		return;
+
+	net::endpoint_serve ( pair.server );
+	pair.client.settings.entropy = transport_no_entropy;
+	report.expect ( !net::endpoint_connect ( pair.client, net::endpoint_address ( pair.server ), pair.now, why ) && why == ENDPOINT_NO_RANDOM, "a client with no salt does not connect" );
+
+	pair.client.settings.entropy = os::entropy_fill;
+	pair.server.settings.entropy = transport_no_entropy;
+	net::endpoint_connect ( pair.client, net::endpoint_address ( pair.server ), pair.now, why );
+	report.expect ( !transport_pair_wait ( pair, 1000000000ll ) && net::endpoint_count ( pair.server ) == 0 && pair.server.counters.refused > 0, "a server with no key to give refuses the client and counts it" );
+
+	pair.server.settings.entropy = os::entropy_fill;
+	report.expect ( transport_pair_wait ( pair, 1000000000ll ), "and takes it at the next try once it has one" );
+
+}
+
+void tests::secrets_come_straight_from_the_system ( check& report ) {
+
+	transport_pair pair;
+	net::link_settings settings;
+	stock::text why;
+	uint8_t drawn [ HANDSHAKE_SECRET_BYTES ] = { };
+
+	settings.entropy = transport_known_entropy;
+	transport_known_entropy ( drawn, HANDSHAKE_SECRET_BYTES );
+
+	if ( !report.expect ( net::endpoint_open_hub ( pair.server, settings, pair.hub, why ) && net::endpoint_open_hub ( pair.client, settings, pair.hub, why ), "both open" ) )
+		return;
+
+	net::endpoint_serve ( pair.server );
+	net::endpoint_connect ( pair.client, net::endpoint_address ( pair.server ), pair.now, why );
+
+	if ( !report.expect ( transport_pair_wait ( pair, 1000000000ll ), "and connect" ) )
+		return;
+
+	report.expect ( stock::bytes_equal ( pair.server.secret, drawn, HANDSHAKE_SECRET_BYTES ), "the server's secret is the bytes the system gave" );
+	report.expect ( pair.server.links [ 0 ].key == 0xA5A5A5A5A5A5A5A5ull && pair.client.links [ 0 ].key == 0xA5A5A5A5A5A5A5A5ull, "and so is the key of the connection" );
+	report.expect ( pair.client.links [ 0 ].salt == 0xA5A5A5A5A5A5A5A5ull, "and the client's salt" );
+
+	net::endpoint seeded [ 2 ];
+
+	settings.seed = 5;
+
+	for ( net::endpoint& one : seeded )
+		net::endpoint_open_hub ( one, settings, pair.hub, why );
+
+	report.expect ( stock::bytes_equal ( seeded [ 0 ].secret, seeded [ 1 ].secret, HANDSHAKE_SECRET_BYTES ) && !stock::bytes_equal ( seeded [ 0 ].secret, drawn, HANDSHAKE_SECRET_BYTES ), "a test that names a seed gets the same secret every time" );
+
+}
+
 void tests::many_connections_at_once ( check& report ) {
 
 	net::wire_hub hub;
@@ -756,8 +837,10 @@ void tests::many_connections_at_once ( check& report ) {
 	net::link_settings settings;
 	int64_t now = 1000000000ll;
 
+	stock::text why;
+
 	settings.seed = 100;
-	net::endpoint_open_hub ( server, settings, hub );
+	net::endpoint_open_hub ( server, settings, hub, why );
 	net::endpoint_serve ( server );
 
 	for ( int32_t i = 0; i < 65; i++ ) {
@@ -766,12 +849,12 @@ void tests::many_connections_at_once ( check& report ) {
 
 		stock::construct < net::endpoint > ( clients + i );
 		own.seed = 200 + i;
-		net::endpoint_open_hub ( clients [ i ], own, hub );
+		net::endpoint_open_hub ( clients [ i ], own, hub, why );
 
 	}
 
 	for ( int32_t i = 0; i < 64; i++ )
-		net::endpoint_connect ( clients [ i ], net::endpoint_address ( server ), now );
+		net::endpoint_connect ( clients [ i ], net::endpoint_address ( server ), now, why );
 
 	for ( int32_t step = 0; step < 40; step++ ) {
 
@@ -791,7 +874,7 @@ void tests::many_connections_at_once ( check& report ) {
 	report.same ( joined, 64, "64 clients connect at once" );
 	report.same ( net::endpoint_count ( server ), 64, "and the server holds all 64" );
 
-	net::endpoint_connect ( clients [ 64 ], net::endpoint_address ( server ), now );
+	net::endpoint_connect ( clients [ 64 ], net::endpoint_address ( server ), now, why );
 
 	for ( int32_t step = 0; step < 20; step++ ) {
 
@@ -997,6 +1080,8 @@ void tests::transport_tests ( suite& into ) {
 	into.add ( "links_time_out_when_the_other_side_goes_quiet", links_time_out_when_the_other_side_goes_quiet );
 	into.add ( "disconnect_reaches_the_other_side", disconnect_reaches_the_other_side );
 	into.add ( "garbage_and_forgeries_open_nothing", garbage_and_forgeries_open_nothing );
+	into.add ( "nothing_opens_without_system_randomness", nothing_opens_without_system_randomness );
+	into.add ( "secrets_come_straight_from_the_system", secrets_come_straight_from_the_system );
 	into.add ( "many_connections_at_once", many_connections_at_once );
 	into.add ( "simulator_follows_its_seed", simulator_follows_its_seed );
 	into.add ( "congestion_backs_off_and_grows_again", congestion_backs_off_and_grows_again );
