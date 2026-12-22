@@ -17,6 +17,7 @@ namespace code {
 		POINTER,
 		REFERENCE,
 		RVALUE,
+		MEMBER_POINTER,
 		CONSTANT,
 		VOLATILE,
 		ARRAY,
@@ -29,7 +30,10 @@ namespace code {
 	enum class fact_role : uint8_t {
 
 		FIELD,
+		STATIC_FIELD,
 		BASE,
+		SHARED_BASE,
+		FAR_SHARED_BASE,
 		NAMED_VALUE,
 		PARAMETER
 
@@ -44,6 +48,20 @@ namespace code {
 		int32_t bit = 0;
 		int32_t bits = 0;
 		int64_t value = 0;
+		uint8_t access = ENTITIES_PUBLIC;
+
+	};
+
+	struct fact_method {
+
+		stock::text name;
+		int32_t callable = -1;
+		int32_t implied = -1;
+		int32_t slot = -1;
+		uint8_t access = ENTITIES_PUBLIC;
+		bool is_virtual = false;
+		bool is_pure = false;
+		bool is_constructor = false;
 
 	};
 
@@ -51,16 +69,21 @@ namespace code {
 
 		fact_kind kind = fact_kind::NOTHING;
 		stock::text name;
+		stock::text unique;
 		int32_t space = -1;
 		int32_t base = -1;
+		int32_t holder = -1;
 		int64_t size = 0;
 		int64_t length = 0;
+		int64_t bases_at = 0;
+		int32_t slots = 0;
 		bool complete = true;
 		bool is_union = false;
 		bool is_class = false;
 		bool is_scoped = false;
 		bool variadic = false;
 		stock::list < fact_member > members;
+		stock::list < fact_method > methods;
 
 	};
 
@@ -103,7 +126,8 @@ namespace code {
 		int32_t space = -1;
 		int32_t holder = -1;
 		int32_t callable = -1;
-		bool is_static = false;
+		int32_t implied = -1;
+		bool is_constructor = false;
 		int32_t file = 0;
 		int32_t line = 0;
 		stock::list < fact_line > lines;
@@ -142,6 +166,8 @@ namespace code {
 		stock::list < int32_t > space_of;
 		stock::list < int32_t > type_of;
 		stock::list < int32_t > sources;
+		stock::list < stock::list < int32_t > > methods_of;
+		stock::list < stock::list < int32_t > > statics_of;
 
 	};
 
@@ -157,9 +183,19 @@ namespace code {
 
 	int32_t facts_type ( facts_gathering& g, int32_t type );
 
+	stock::text facts_unique ( facts_gathering& g, int32_t type );
+
+	int32_t facts_implied ( facts_gathering& g, int32_t function_index );
+
+	void facts_insides ( facts_gathering& g );
+
 	void facts_describe ( facts_gathering& g, int32_t index );
 
 	void facts_describe_record ( facts_gathering& g, int32_t record_index, fact_type& made );
+
+	void facts_describe_bases ( facts_gathering& g, const record& one, fact_type& made );
+
+	void facts_describe_insides ( facts_gathering& g, int32_t record_index, fact_type& made );
 
 	void facts_describe_choice ( facts_gathering& g, int32_t enumeration_index, fact_type& made );
 

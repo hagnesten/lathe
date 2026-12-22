@@ -2,7 +2,9 @@
 #include "code/compile/units/units.h"
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/pdb/database/database.h"
 #include "os/files/files/files.h"
+#include "os/files/folders/folders.h"
 #include "stock/strings/writer/writer.h"
 
 void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
@@ -16,7 +18,8 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 	out.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
 	out.system = os::system_now ( );
 	out.optimize = asked.optimize;
-	out.debug = asked.debug_info && out.system == os::system_kind::LINUX;
+	out.debug = asked.debug_info;
+	os::folder_current ( out.folder );
 
 }
 
@@ -117,6 +120,7 @@ bool code::inhouse_link ( const build_request& asked, const build_result& made, 
 	link_options options;
 	stock::list < stock::text > paths;
 	stock::list < uint8_t > image;
+	stock::list < uint8_t > notes;
 	problems said;
 
 	options.kind = link_kind::DLL;
@@ -124,6 +128,13 @@ bool code::inhouse_link ( const build_request& asked, const build_result& made, 
 	options.output = made.library;
 	options.default_libraries = false;
 	options.debug = asked.debug_info;
+
+	if ( asked.debug_info && options.system == os::system_kind::WINDOWS ) {
+
+		options.notes = &notes;
+		options.notes_path = database_path ( made.library );
+
+	}
 
 	for ( const build_unit& unit : made.units )
 		paths.push ( unit.object );
@@ -137,6 +148,13 @@ bool code::inhouse_link ( const build_request& asked, const build_result& made, 
 		if ( said.errors == 0 )
 			report.add ( problem_level::ERROR, made.library.get ( ), 0, 0, "the Lathe linker failed without saying why" );
 
+		return false;
+
+	}
+
+	if ( options.notes && os::file_replace ( options.notes_path, notes ) != os::file_error::NONE ) {
+
+		report.add ( problem_level::ERROR, options.notes_path.get ( ), 0, 0, "cannot write the debug information" );
 		return false;
 
 	}

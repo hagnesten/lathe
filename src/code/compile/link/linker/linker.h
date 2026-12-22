@@ -49,10 +49,13 @@
 #define LINK_MADE_CONFIG 5
 #define LINK_MADE_COOKIE 6
 #define LINK_MADE_COMMON 7
+#define LINK_MADE_NOTES 8
+#define LINK_MADE_COUNT 9
 #define LINK_DIRECTORY_EXPORT 0
 #define LINK_DIRECTORY_IMPORT 1
 #define LINK_DIRECTORY_EXCEPTION 3
 #define LINK_DIRECTORY_RELOCATIONS 5
+#define LINK_DIRECTORY_NOTES 6
 #define LINK_DIRECTORY_TLS 9
 #define LINK_DIRECTORY_CONFIG 10
 #define LINK_DIRECTORY_ADDRESSES 12
@@ -95,6 +98,8 @@ namespace code {
 		stock::list < stock::text > libraries;
 		stock::list < link_known_import > known;
 		stock::writer* map = nullptr;
+		stock::list < uint8_t >* notes = nullptr;
+		stock::text notes_path;
 		stock::text start_name;
 		stock::text end_name;
 		const coff_object* start = nullptr;
@@ -229,7 +234,7 @@ namespace code {
 		stock::list < link_piece > pieces;
 		link_output outputs [ LINK_OUT_COUNT ];
 		stock::list < int64_t > fixups;
-		int32_t made [ 8 ] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+		int32_t made [ LINK_MADE_COUNT ] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 		int64_t directories [ LINK_DIRECTORY_COUNT * 2 ] = { };
 		int64_t headers = 0;
 		int64_t image_size = 0;

@@ -1,5 +1,6 @@
 #include "code/compile/link/layout/layout.h"
 #include "code/compile/link/elf_image/elf_image.h"
+#include "code/compile/link/pdb/database/database.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/paths/paths.h"
@@ -15,7 +16,7 @@ int32_t code::layout_output_of ( const coff_section& one ) {
 	if ( one.flags & ( COFF_LINK_REMOVE | COFF_LINK_INFO ) )
 		return -1;
 
-	const char* dropped [ 10 ] = { ".debug$", COFF_NOTES, ".llvm_addrsig", ".llvm.", ".gfids", ".giats", ".gljmp", ".gehcont", ".sxdata", ".voltbl" };
+	const char* dropped [ 9 ] = { COFF_NOTES, ".llvm_addrsig", ".llvm.", ".gfids", ".giats", ".gljmp", ".gehcont", ".sxdata", ".voltbl" };
 
 	for ( const char* name : dropped )
 		if ( one.name.starts ( name ) )
@@ -52,7 +53,7 @@ int32_t code::layout_made_piece ( link_state& s, int32_t made, int32_t output, i
 	piece.zero = zero;
 	piece.sequence = s.pieces.count ( ) - 1;
 
-	if ( made >= 0 && made < 8 )
+	if ( made >= 0 && made < LINK_MADE_COUNT )
 		s.made [ made ] = s.pieces.count ( ) - 1;
 
 	return s.pieces.count ( ) - 1;
@@ -222,6 +223,9 @@ void code::layout_pieces ( link_state& s ) {
 
 	if ( !s.imports.empty ( ) )
 		layout_import_sizes ( s );
+
+	if ( s.options.notes )
+		layout_made_piece ( s, LINK_MADE_NOTES, LINK_OUT_READ_ONLY, 2, database_entry_size ( s.options.notes_path ), 8, false );
 
 	if ( !s.exports.empty ( ) )
 		layout_export_sizes ( s );

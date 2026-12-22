@@ -4,6 +4,7 @@
 #include "code/compile/link/image/image.h"
 #include "code/compile/link/map/map.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/pdb/database/database.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/essentials/basics/basics.h"
@@ -975,6 +976,9 @@ bool code::link_run ( link_state& s, stock::list < uint8_t >& out ) {
 		return false;
 
 	}
+
+	if ( s.options.notes )
+		database_write ( s, *s.options.notes );
 
 	if ( linux )
 		elf_image_write ( s, out );

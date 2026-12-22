@@ -49,14 +49,15 @@ The code lives in `src/code/compile`:
 | `back/encode`, `back/assemble` | x86-64 encoding, frames, prologues, epilogues and unwind codes |
 | `front/statements/assembly`, `back/listing` | `asm` statements and the assembler for their text |
 | `middle/wide` | 128-bit integers split into pairs of 64-bit values |
-| `debug/facts`, `debug/dwarf` | What a debugger is told about a unit; its DWARF sections |
+| `debug/facts`, `debug/dwarf`, `debug/codeview` | What a debugger is told about a unit; its DWARF sections for Linux, its CodeView sections for Windows |
 | `back/generate` | One unit from IR to machine code |
 | `link/memory` | Loading a unit's code into executable memory, for tests and tools |
 | `link/objects` | A unit's machine code and data as a COFF object: sections, symbols, relocations, COMDATs and unwind data |
 | `link/coff`, `link/archives` | Reading and writing COFF objects (regular and big), reading archives and short import entries |
 | `link/elf_object` | Reading and writing the objects of Linux |
 | `link/elf_image`, `link/elf_sections` | The ELF file; its section headers and symbols for a debugger |
-| `link/notes` | Joining the debug sections of all objects |
+| `link/notes` | Joining the DWARF sections of all objects |
+| `link/pdb` | The PDB file of a Windows image: `types` (one copy of each type), `modules` (each object's functions, variables and lines), `hashes` (looking names up), `container` (the file's blocks) and `database` (all of it together) |
 | `link/linker`, `link/layout`, `link/image` | Symbol resolution, sections laid out, relocations applied, imports, exports, exception and relocation directories, the PE file |
 | `link/inspect` | Reading a PE image back, for tests and checks |
 | `link/map` | The addresses of an image's symbols |
@@ -81,7 +82,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
 | `-std=c++20`, `c++23`, `c++26` | The version of the language headers are told (`__cplusplus`), C++20 without it. The compiler takes everything it knows in every version |
 | `-O0` to `-O3` | Accepted and recorded. Every level runs the same passes today (SSA, folding, the identities, dead code); the stages ahead add the rest |
-| `-g` | For Linux, write debug information: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out. Accepted for Windows, where none is written yet |
+| `-g` | Write debug information, in the objects and in the program: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out |
 | `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`); without it, the system Lathe runs on. Any other target is refused by name |
 | `-I`, `-D` | Include folders, in order, and macros (`NAME` is 1, `NAME=value`), as one argument or two. The headers of the newest Visual Studio tools (or of `VCToolsInstallDir`) and Windows SDK come after them |
 | `--dll` | Link a DLL, or a `.so` for Linux; `__declspec ( dllexport )` functions and data are its exports |
@@ -152,6 +153,20 @@ The image is PE32+ for x86-64 with 4 KB sections and 512-byte file alignment, ba
 | Load configuration | Made when code uses `__security_cookie` and nothing defines it: the cookie is the default value the system loader replaces with a random one when the image loads |
 | Checksum | The PE checksum over the whole file |
 
+### Debug information for Windows
+
+With `-g` the objects hold CodeView (`.debug$S` and `.debug$T`), which `link.exe` and `lld-link` read too, and Lathe's linker writes a PDB beside the image and names it there. Visual Studio, WinDbg and everything else that reads PDB files through Windows' `dbghelp.dll` or Microsoft's DIA find:
+
+| What | How |
+| --- | --- |
+| Lines | One row for each statement, with the prologue marked. No columns, as in the files of MSVC |
+| Functions and variables | Full names with their namespaces and classes, parameters, blocks, the `this` pointer, thread variables, and public names for everything another object can see |
+| Types | Classes with bases, virtual bases, fields, bit-fields, static members and methods, virtual tables, unions, enums, arrays, functions and pointers to members. Each is stored once however many units use it |
+| Other objects | The CodeView of MSVC and clang is taken in with their own types and lines. Objects whose types are in a file of their own (`/Zi`) keep their functions and lines without types |
+| Identity | The PDB's identity is the SHA-256 of what it holds, so the same link gives the same two files |
+
+The code is the same with and without `-g` from `-O1` on. A PDB holds no checksums of the source files, so a debugger does not notice a source that changed after the build.
+
 ### Programs for Linux
 
 The same sections become an ELF file that the system's loader (`/lib64/ld-linux-x86-64.so.2`) can place anywhere:
@@ -191,7 +206,7 @@ lathe build <module> <files...> --compiler lathe [--release]
 lathe ship --project game.project --compiler lathe
 ```
 
-A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL, or a shared library on Linux, with no entry and no default libraries. clang and lld are not needed for this path. On Linux the module has debug information unless it is shipped; no PDB is written yet.
+A project records the choice on its own line, `compiler lathe`; `lathe ship --project`, the editor's Ship and the editor's live module all build with it. Each unit is compiled in the Lathe process with the SDK folder and the module's folders as include folders and `LATHE_MODULE=1` defined; the object (`.o`), its dependency list (`.o.d`) and its stamp (`.o.stamp`) sit where clang's would, so up-to-date checks work the same and switching compilers builds everything again. The module is linked as a DLL, or a shared library on Linux, with no entry and no default libraries. clang and lld are not needed for this path. The module has debug information unless it is shipped, on Windows in a PDB beside it.
 
 ## Names
 

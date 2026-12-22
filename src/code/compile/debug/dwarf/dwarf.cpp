@@ -180,7 +180,7 @@ void code::dwarf_members ( dwarf_writing& w, const fact_type& one ) {
 
 	for ( const fact_member& member : one.members ) {
 
-		const uint8_t tags [ 4 ] = { DWARF_TAG_MEMBER, DWARF_TAG_BASE_CLASS, DWARF_TAG_NAMED_VALUE, DWARF_TAG_PARAMETER };
+		const uint8_t tags [ 7 ] = { DWARF_TAG_MEMBER, DWARF_TAG_MEMBER, DWARF_TAG_BASE_CLASS, DWARF_TAG_BASE_CLASS, DWARF_TAG_BASE_CLASS, DWARF_TAG_NAMED_VALUE, DWARF_TAG_PARAMETER };
 
 		dwarf_open ( w, tags [ static_cast < int32_t > ( member.role ) ], false );
 		dwarf_name ( w, DWARF_NAME, member.name );
@@ -201,7 +201,7 @@ void code::dwarf_members ( dwarf_writing& w, const fact_type& one ) {
 			dwarf_number ( w, DWARF_BIT_AT, static_cast < uint64_t > ( member.offset * 8 + member.bit ) );
 			dwarf_number ( w, DWARF_BIT_SIZE, static_cast < uint64_t > ( member.bits ) );
 
-		} else if ( member.role == fact_role::FIELD || member.role == fact_role::BASE ) {
+		} else if ( member.role != fact_role::NAMED_VALUE && member.role != fact_role::PARAMETER ) {
 
 			dwarf_number ( w, DWARF_MEMBER_AT, static_cast < uint64_t > ( member.offset ) );
 
@@ -405,13 +405,10 @@ void code::dwarf_declared ( dwarf_writing& w, int32_t type ) {
 		dwarf_flag ( w, DWARF_DECLARED );
 		dwarf_close ( w );
 
-		for ( const fact_variable& local : one.variables ) {
-
-			if ( !local.implied )
-				continue;
+		if ( one.implied >= 0 ) {
 
 			dwarf_open ( w, DWARF_TAG_PARAMETER, false );
-			dwarf_typed ( w, local.type );
+			dwarf_typed ( w, one.implied );
 			dwarf_flag ( w, DWARF_IMPLIED );
 			dwarf_close ( w );
 

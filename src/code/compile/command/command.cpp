@@ -3,6 +3,7 @@
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/link/linker/linker.h"
 #include "code/compile/link/objects/objects.h"
+#include "code/compile/link/pdb/database/database.h"
 #include "code/compile/start/start.h"
 #include "code/compile/link/system/system.h"
 #include "jobs/loops/loops.h"
@@ -466,6 +467,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 
 	link_options linking;
 	stock::list < uint8_t > image;
+	stock::list < uint8_t > notes;
 	stock::writer map;
 
 	linking.system = options.system;
@@ -479,8 +481,16 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	linking.stack_reserve = options.stack;
 	linking.debug = options.debug;
 	linking.map = options.map.empty ( ) ? nullptr : &map;
+
 	if ( options.system == os::system_kind::WINDOWS )
 		system_library_folders ( linking.library_folders );
+
+	if ( options.system == os::system_kind::WINDOWS && options.debug ) {
+
+		linking.notes = &notes;
+		linking.notes_path = database_path ( linking.output );
+
+	}
 
 	coff_object start;
 
@@ -537,6 +547,13 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	if ( fine && linking.map && os::file_save ( options.map, map.get ( ), map.size ( ) ) != os::file_error::NONE ) {
 
 		report.add ( problem_level::ERROR, options.map.get ( ), 0, 0, "cannot write the map" );
+		fine = false;
+
+	}
+
+	if ( fine && linking.notes && os::file_replace ( linking.notes_path, notes ) != os::file_error::NONE ) {
+
+		report.add ( problem_level::ERROR, linking.notes_path.get ( ), 0, 0, "cannot write the debug information" );
 		fine = false;
 
 	}

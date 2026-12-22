@@ -18,6 +18,10 @@ namespace code {
 
 	void image_write ( const link_state& s, stock::list < uint8_t >& out );
 
+	bool image_holds ( const link_state& s, int32_t output );
+
+	void image_section_headers ( const link_state& s, stock::list < uint8_t >& out );
+
 	void image_dos_header ( stock::list < uint8_t >& out );
 
 	uint32_t image_checksum ( const uint8_t* bytes, int64_t size, int64_t field );

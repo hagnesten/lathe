@@ -1,6 +1,7 @@
 #include "code/compile/units/units.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/debug/codeview/codeview.h"
 #include "code/compile/debug/dwarf/dwarf.h"
 #include "code/compile/link/objects/objects.h"
 #include "stock/memory/allocator/allocator.h"
@@ -24,13 +25,17 @@ bool code::units_finish ( translation& t, const char* source, const unit_setting
 
 	objects_from_unit ( t.module, made, source, out, placed );
 
-	if ( t.module.debug && t.module.system == os::system_kind::LINUX ) {
+	if ( t.module.debug ) {
 
 		unit_facts facts;
 
 		facts_gather ( t, made, facts );
 		facts.folder = settings.folder;
-		dwarf_write ( facts, made, t.module, placed, out );
+
+		if ( t.module.system == os::system_kind::LINUX )
+			dwarf_write ( facts, made, t.module, placed, out );
+		else
+			codeview_write ( facts, made, t.module, placed, out );
 
 	}
 

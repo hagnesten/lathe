@@ -1,5 +1,6 @@
 #include "code/compile/debug/facts/facts.h"
 #include "code/compile/front/declarations/classes/classes.h"
+#include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/signatures/signatures.h"
@@ -104,6 +105,53 @@ int32_t code::facts_type ( facts_gathering& g, int32_t type ) {
 
 }
 
+stock::text code::facts_unique ( facts_gathering& g, int32_t type ) {
+
+	stock::writer name;
+
+	mangle_descriptor_name ( *g.t, type, name );
+	return name.take ( );
+
+}
+
+int32_t code::facts_implied ( facts_gathering& g, int32_t function_index ) {
+
+	const function& one = g.t->functions [ function_index ];
+	uint8_t qualifiers = static_cast < uint8_t > ( ( one.flags & FUNCTION_CONST ? TYPES_CONST : 0 ) | ( one.flags & FUNCTION_VOLATILE ? TYPES_VOLATILE : 0 ) );
+
+	if ( one.record < 0 || ( one.flags & ( FUNCTION_STATIC | FUNCTION_SELF ) ) )
+		return -1;
+
+	return facts_type ( g, types_pointer ( g.t->types, types_qualified ( g.t->types, g.t->records [ one.record ].type, qualifiers ) ) );
+
+}
+
+void code::facts_insides ( facts_gathering& g ) {
+
+	g.methods_of.resize ( g.t->records.count ( ) );
+	g.statics_of.resize ( g.t->records.count ( ) );
+
+	for ( int32_t i = 0; i < g.t->functions.count ( ); i++ ) {
+
+		const function& one = g.t->functions [ i ];
+
+		if ( one.record >= 0 && one.name >= 0 && one.template_index < 0 && one.this_table < 0 && ( one.flags & FUNCTION_IMPLICIT ) == 0 )
+			g.methods_of [ one.record ].push ( i );
+
+	}
+
+	for ( int32_t i = 0; i < g.t->variables.count ( ); i++ ) {
+
+		const variable& one = g.t->variables [ i ];
+		const code::scope& around = g.t->scopes [ one.scope ];
+
+		if ( one.name >= 0 && one.storage == storage_kind::GLOBAL && around.kind == scope_kind::RECORD )
+			g.statics_of [ around.entity ].push ( i );
+
+	}
+
+}
+
 void code::facts_describe ( facts_gathering& g, int32_t index ) {
 
 	int32_t type = g.sources [ index ];
@@ -138,6 +186,16 @@ void code::facts_describe ( facts_gathering& g, int32_t index ) {
 			made.kind = one.kind == type_kind::POINTER ? fact_kind::POINTER : one.kind == type_kind::REFERENCE ? fact_kind::REFERENCE : fact_kind::RVALUE;
 			made.base = facts_type ( g, one.base );
 			made.size = 8;
+			break;
+
+		case type_kind::MEMBER:
+
+			scopes_write_type ( *g.t, type, name );
+			made.kind = fact_kind::MEMBER_POINTER;
+			made.name = name.take ( );
+			made.base = facts_type ( g, one.base );
+			made.holder = facts_type ( g, one.entity );
+			made.size = scopes_size ( *g.t, type );
 			break;
 
 		case type_kind::ARRAY:
@@ -202,6 +260,7 @@ void code::facts_describe_record ( facts_gathering& g, int32_t record_index, fac
 	stock::writer name;
 
 	made.kind = fact_kind::RECORD;
+	made.unique = facts_unique ( g, one.type );
 	made.space = facts_inside ( g, one.members, name );
 	made.name = name.take ( );
 	made.is_union = one.is_union;
@@ -212,29 +271,7 @@ void code::facts_describe_record ( facts_gathering& g, int32_t record_index, fac
 		return;
 
 	made.size = one.size;
-
-	for ( int32_t i = 0; i < one.bases.count ( ); i++ ) {
-
-		if ( one.base_virtual [ i ] )
-			continue;
-
-		fact_member& base = made.members.emplace ( );
-
-		base.role = fact_role::BASE;
-		base.type = facts_type ( g, g.t->records [ one.bases [ i ] ].type );
-		base.offset = one.base_offsets [ i ];
-
-	}
-
-	for ( int32_t i = 0; i < one.vbases.count ( ); i++ ) {
-
-		fact_member& base = made.members.emplace ( );
-
-		base.role = fact_role::BASE;
-		base.type = facts_type ( g, g.t->records [ one.vbases [ i ] ].type );
-		base.offset = one.vbase_offsets [ i ];
-
-	}
+	facts_describe_bases ( g, one, made );
 
 	for ( int32_t at : one.fields ) {
 
@@ -252,6 +289,93 @@ void code::facts_describe_record ( facts_gathering& g, int32_t record_index, fac
 		member.offset = part.offset;
 		member.bit = part.bits.first;
 		member.bits = part.bits.count;
+		member.access = part.access;
+
+	}
+
+	if ( !g.methods_of.empty ( ) )
+		facts_describe_insides ( g, record_index, made );
+
+}
+
+void code::facts_describe_bases ( facts_gathering& g, const record& one, fact_type& made ) {
+
+	for ( int32_t i = 0; i < one.bases.count ( ); i++ ) {
+
+		if ( one.base_virtual [ i ] )
+			continue;
+
+		fact_member& base = made.members.emplace ( );
+
+		base.role = fact_role::BASE;
+		base.type = facts_type ( g, g.t->records [ one.bases [ i ] ].type );
+		base.offset = one.base_offsets [ i ];
+		base.access = one.base_access [ i ];
+
+	}
+
+	for ( int32_t i = 0; i < one.vbases.count ( ); i++ ) {
+
+		fact_member& base = made.members.emplace ( );
+
+		base.role = fact_role::FAR_SHARED_BASE;
+		base.type = facts_type ( g, g.t->records [ one.vbases [ i ] ].type );
+		base.offset = one.vbase_offsets [ i ];
+		base.value = one.vbtable_order.find ( one.vbases [ i ] ) + 1;
+
+		for ( int32_t b = 0; b < one.bases.count ( ); b++ ) {
+
+			if ( !one.base_virtual [ b ] || one.bases [ b ] != one.vbases [ i ] )
+				continue;
+
+			base.role = fact_role::SHARED_BASE;
+			base.access = one.base_access [ b ];
+
+		}
+
+	}
+
+	if ( !one.vbases.empty ( ) )
+		made.bases_at = one.vbptr;
+
+}
+
+void code::facts_describe_insides ( facts_gathering& g, int32_t record_index, fact_type& made ) {
+
+	const record& one = g.t->records [ record_index ];
+	int32_t inherited = one.primary >= 0 ? g.t->records [ one.primary ].slots.count ( ) : 0;
+
+	if ( one.vfptr != ENTITIES_NO_VFPTR && one.primary < 0 )
+		made.slots = one.slots.count ( );
+
+	for ( int32_t at : g.statics_of [ record_index ] ) {
+
+		const variable& part = g.t->variables [ at ];
+		fact_member& member = made.members.emplace ( );
+
+		member.role = fact_role::STATIC_FIELD;
+		member.name = stock::text ( names_letters ( g.t->names, part.name ) );
+		member.type = facts_type ( g, part.type );
+		member.access = part.access;
+
+	}
+
+	for ( int32_t at : g.methods_of [ record_index ] ) {
+
+		const function& part = g.t->functions [ at ];
+		fact_method& method = made.methods.emplace ( );
+		stock::writer name;
+		int32_t slot = one.slots.find ( at );
+
+		signatures_name ( *g.t, at, name );
+		method.name = name.take ( );
+		method.callable = facts_type ( g, part.type );
+		method.implied = facts_implied ( g, at );
+		method.slot = slot >= inherited ? slot : -1;
+		method.access = part.access;
+		method.is_virtual = ( part.flags & FUNCTION_VIRTUAL ) != 0;
+		method.is_pure = ( part.flags & FUNCTION_PURE ) != 0;
+		method.is_constructor = ( part.flags & FUNCTION_CONSTRUCTOR ) != 0;
 
 	}
 
@@ -263,6 +387,7 @@ void code::facts_describe_choice ( facts_gathering& g, int32_t enumeration_index
 	stock::writer name;
 
 	made.kind = fact_kind::CHOICE;
+	made.unique = facts_unique ( g, one.type );
 	made.is_scoped = one.scoped;
 	made.space = facts_inside ( g, one.scope, name );
 
@@ -354,7 +479,8 @@ void code::facts_function ( facts_gathering& g, const ir_function& from, const a
 	made.generated = generated;
 	made.space = facts_space ( g, one.scope );
 	made.holder = facts_holder ( g, one.scope );
-	made.is_static = ( one.flags & FUNCTION_STATIC ) != 0;
+	made.implied = facts_implied ( g, written );
+	made.is_constructor = ( one.flags & FUNCTION_CONSTRUCTOR ) != 0;
 	signatures_name ( *g.t, written, name );
 	made.name = name.take ( );
 	made.callable = facts_type ( g, one.type );
@@ -420,6 +546,16 @@ void code::facts_gather ( translation& t, const generated_unit& made, unit_facts
 	g.out = &out;
 	g.file_of.fill ( t.source.files.count ( ), -1 );
 	g.space_of.fill ( t.scopes.count ( ), -1 );
+
+	int32_t own = 0;
+
+	while ( own + 1 < t.source.files.count ( ) && t.source.files [ own ].path.starts ( "<" ) )
+		own++;
+
+	facts_file ( g, own );
+
+	if ( t.module.system == os::system_kind::WINDOWS )
+		facts_insides ( g );
 
 	for ( int32_t i = 0; i < made.functions.count ( ); i++ ) {
 

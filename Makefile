@@ -82,6 +82,7 @@ SOURCES = \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
+	src/code/compile/debug/codeview/codeview.cpp \
 	src/code/compile/debug/dwarf/dwarf.cpp \
 	src/code/compile/debug/facts/facts.cpp \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
@@ -185,6 +186,11 @@ SOURCES = \
 	src/code/compile/link/memory/memory.cpp \
 	src/code/compile/link/notes/notes.cpp \
 	src/code/compile/link/objects/objects.cpp \
+	src/code/compile/link/pdb/container/container.cpp \
+	src/code/compile/link/pdb/database/database.cpp \
+	src/code/compile/link/pdb/hashes/hashes.cpp \
+	src/code/compile/link/pdb/modules/modules.cpp \
+	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
 	src/code/compile/middle/ir/ir.cpp \
@@ -1087,6 +1093,7 @@ SOURCES = \
 	src/tests/window_input_tests/window_input_tests.cpp \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
 	src/tests/window_tests/window_tests.cpp \
+	src/tests/windows_note_tests/windows_note_tests.cpp \
 	src/tests/wiring_tests/wiring_tests.cpp \
 	src/tests/world_tests/world_tests.cpp \
 	src/tests/writing_tests/writing_tests.cpp \
@@ -1321,6 +1328,7 @@ HEADERS = \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
+	src/code/compile/debug/codeview/codeview.h \
 	src/code/compile/debug/dwarf/dwarf.h \
 	src/code/compile/debug/facts/facts.h \
 	src/code/compile/front/abbreviated/abbreviated.h \
@@ -1426,6 +1434,11 @@ HEADERS = \
 	src/code/compile/link/memory/memory.h \
 	src/code/compile/link/notes/notes.h \
 	src/code/compile/link/objects/objects.h \
+	src/code/compile/link/pdb/container/container.h \
+	src/code/compile/link/pdb/database/database.h \
+	src/code/compile/link/pdb/hashes/hashes.h \
+	src/code/compile/link/pdb/modules/modules.h \
+	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
 	src/code/compile/middle/evaluate/evaluate.h \
 	src/code/compile/middle/ir/ir.h \
@@ -2354,6 +2367,7 @@ HEADERS = \
 	src/tests/window_input_tests/window_input_tests.h \
 	src/tests/window_scale_tests/window_scale_tests.h \
 	src/tests/window_tests/window_tests.h \
+	src/tests/windows_note_tests/windows_note_tests.h \
 	src/tests/wiring_tests/wiring_tests.h \
 	src/tests/world_tests/world_tests.h \
 	src/tests/writing_tests/writing_tests.h \

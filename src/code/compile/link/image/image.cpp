@@ -64,6 +64,39 @@ uint32_t code::image_checksum_of ( const uint8_t* bytes, int64_t size ) {
 
 }
 
+bool code::image_holds ( const link_state& s, int32_t output ) {
+
+	const link_output& one = s.outputs [ output ];
+
+	return output == LINK_OUT_RELOCATIONS ? !one.bytes.empty ( ) : !one.pieces.empty ( );
+
+}
+
+void code::image_section_headers ( const link_state& s, stock::list < uint8_t >& out ) {
+
+	int64_t file_at = s.headers;
+
+	for ( int32_t o = 0; o < LINK_OUT_COUNT; o++ ) {
+
+		const link_output& one = s.outputs [ o ];
+		int64_t at = out.count ( );
+
+		if ( !image_holds ( s, o ) )
+			continue;
+
+		coff_push_zeros ( out, 40 );
+		stock::bytes_copy ( out.data ( ) + at, one.name.get ( ), one.name.size ( ) );
+		coff_put32 ( out.data ( ) + at + 8, static_cast < uint32_t > ( one.virtual_size ) );
+		coff_put32 ( out.data ( ) + at + 12, static_cast < uint32_t > ( one.rva ) );
+		coff_put32 ( out.data ( ) + at + 16, static_cast < uint32_t > ( one.raw_size ) );
+		coff_put32 ( out.data ( ) + at + 20, static_cast < uint32_t > ( one.raw_size > 0 ? file_at : 0 ) );
+		coff_put32 ( out.data ( ) + at + 36, one.flags );
+		file_at += one.raw_size;
+
+	}
+
+}
+
 void code::image_write ( const link_state& s, stock::list < uint8_t >& out ) {
 
 	stock::list < int32_t > present;
@@ -75,7 +108,7 @@ void code::image_write ( const link_state& s, stock::list < uint8_t >& out ) {
 
 		const link_output& one = s.outputs [ o ];
 
-		if ( o == LINK_OUT_RELOCATIONS ? one.bytes.empty ( ) : one.pieces.empty ( ) )
+		if ( !image_holds ( s, o ) )
 			continue;
 
 		present.push ( o );
@@ -158,23 +191,7 @@ void code::image_write ( const link_state& s, stock::list < uint8_t >& out ) {
 
 	}
 
-	int64_t file_at = s.headers;
-
-	for ( int32_t o : present ) {
-
-		const link_output& one = s.outputs [ o ];
-		int64_t at = out.count ( );
-
-		coff_push_zeros ( out, 40 );
-		stock::bytes_copy ( out.data ( ) + at, one.name.get ( ), one.name.size ( ) );
-		coff_put32 ( out.data ( ) + at + 8, static_cast < uint32_t > ( one.virtual_size ) );
-		coff_put32 ( out.data ( ) + at + 12, static_cast < uint32_t > ( one.rva ) );
-		coff_put32 ( out.data ( ) + at + 16, static_cast < uint32_t > ( one.raw_size ) );
-		coff_put32 ( out.data ( ) + at + 20, static_cast < uint32_t > ( one.raw_size > 0 ? file_at : 0 ) );
-		coff_put32 ( out.data ( ) + at + 36, one.flags );
-		file_at += one.raw_size;
-
-	}
+	image_section_headers ( s, out );
 
 	coff_push_zeros ( out, s.headers - out.count ( ) );
 

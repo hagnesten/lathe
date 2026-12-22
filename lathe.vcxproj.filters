@@ -178,6 +178,9 @@
     <Filter Include="src\code\compile\debug">
       <UniqueIdentifier>{007628C8-09F8-B0E9-5C89-B632AB5A5616}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\debug\codeview">
+      <UniqueIdentifier>{29943EB3-9F20-B34F-282B-87E35715C9A8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\debug\dwarf">
       <UniqueIdentifier>{BEFE5D3F-214A-3C7A-4A56-99FD30D829B4}</UniqueIdentifier>
     </Filter>
@@ -510,6 +513,24 @@
     </Filter>
     <Filter Include="src\code\compile\link\objects">
       <UniqueIdentifier>{42B3C802-EAB1-991D-292C-CAAA656D38AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\pdb">
+      <UniqueIdentifier>{7DF02114-6071-E7D2-02EA-A2534AAA5604}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\pdb\container">
+      <UniqueIdentifier>{574A187D-71E6-87E8-A855-C732255C5837}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\pdb\database">
+      <UniqueIdentifier>{DCCA8CD1-A45A-F5B6-5C54-D388A6383CE6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\pdb\hashes">
+      <UniqueIdentifier>{21CD0720-573A-AE1F-2657-A8EC381A9B7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\pdb\modules">
+      <UniqueIdentifier>{D5C50E08-ED56-405F-9F08-34E54BE4F894}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\pdb\types">
+      <UniqueIdentifier>{CDDF1465-65EB-201C-4CF1-E3602BC18340}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\link\system">
       <UniqueIdentifier>{F2273444-3232-465D-9DDC-5E7F8E16763E}</UniqueIdentifier>
@@ -3556,6 +3577,9 @@
     <Filter Include="src\tests\window_tests">
       <UniqueIdentifier>{CE249E85-BEEB-0568-0B83-BFACC9D769F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\windows_note_tests">
+      <UniqueIdentifier>{D0342AB3-9146-4A30-A9D7-13EBA9E28D25}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\wiring_tests">
       <UniqueIdentifier>{3523605A-E00E-B979-B366-5ECED696F392}</UniqueIdentifier>
     </Filter>
@@ -4323,6 +4347,9 @@
     <ClCompile Include="src\code\compile\command\command.cpp">
       <Filter>src\code\compile\command</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\debug\codeview\codeview.cpp">
+      <Filter>src\code\compile\debug\codeview</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\debug\dwarf\dwarf.cpp">
       <Filter>src\code\compile\debug\dwarf</Filter>
     </ClCompile>
@@ -4631,6 +4658,21 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\objects\objects.cpp">
       <Filter>src\code\compile\link\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\pdb\container\container.cpp">
+      <Filter>src\code\compile\link\pdb\container</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\pdb\database\database.cpp">
+      <Filter>src\code\compile\link\pdb\database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\pdb\hashes\hashes.cpp">
+      <Filter>src\code\compile\link\pdb\hashes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\pdb\modules\modules.cpp">
+      <Filter>src\code\compile\link\pdb\modules</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\pdb\types\types.cpp">
+      <Filter>src\code\compile\link\pdb\types</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\system\system.cpp">
       <Filter>src\code\compile\link\system</Filter>
@@ -7260,6 +7302,9 @@
     <ClCompile Include="src\tests\window_tests\window_tests.cpp">
       <Filter>src\tests\window_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp">
+      <Filter>src\tests\windows_note_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp">
       <Filter>src\tests\wiring_tests</Filter>
     </ClCompile>
@@ -7958,6 +8003,9 @@
     <ClInclude Include="src\code\compile\command\command.h">
       <Filter>src\code\compile\command</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\debug\codeview\codeview.h">
+      <Filter>src\code\compile\debug\codeview</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\debug\dwarf\dwarf.h">
       <Filter>src\code\compile\debug\dwarf</Filter>
     </ClInclude>
@@ -8272,6 +8320,21 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\objects\objects.h">
       <Filter>src\code\compile\link\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\pdb\container\container.h">
+      <Filter>src\code\compile\link\pdb\container</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\pdb\database\database.h">
+      <Filter>src\code\compile\link\pdb\database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\pdb\hashes\hashes.h">
+      <Filter>src\code\compile\link\pdb\hashes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\pdb\modules\modules.h">
+      <Filter>src\code\compile\link\pdb\modules</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\pdb\types\types.h">
+      <Filter>src\code\compile\link\pdb\types</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\system\system.h">
       <Filter>src\code\compile\link\system</Filter>
@@ -11017,6 +11080,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\window_tests\window_tests.h">
       <Filter>src\tests\window_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h">
+      <Filter>src\tests\windows_note_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\wiring_tests\wiring_tests.h">
       <Filter>src\tests\wiring_tests</Filter>

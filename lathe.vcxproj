@@ -76,6 +76,7 @@
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
     <ClCompile Include="src\code\compile\command\command.cpp" />
+    <ClCompile Include="src\code\compile\debug\codeview\codeview.cpp" />
     <ClCompile Include="src\code\compile\debug\dwarf\dwarf.cpp" />
     <ClCompile Include="src\code\compile\debug\facts\facts.cpp" />
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp" />
@@ -179,6 +180,11 @@
     <ClCompile Include="src\code\compile\link\memory\memory.cpp" />
     <ClCompile Include="src\code\compile\link\notes\notes.cpp" />
     <ClCompile Include="src\code\compile\link\objects\objects.cpp" />
+    <ClCompile Include="src\code\compile\link\pdb\container\container.cpp" />
+    <ClCompile Include="src\code\compile\link\pdb\database\database.cpp" />
+    <ClCompile Include="src\code\compile\link\pdb\hashes\hashes.cpp" />
+    <ClCompile Include="src\code\compile\link\pdb\modules\modules.cpp" />
+    <ClCompile Include="src\code\compile\link\pdb\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp" />
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
@@ -1055,6 +1061,7 @@
     <ClCompile Include="src\tests\window_input_tests\window_input_tests.cpp" />
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
+    <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp" />
     <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
@@ -1289,6 +1296,7 @@
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
     <ClInclude Include="src\code\compile\command\command.h" />
+    <ClInclude Include="src\code\compile\debug\codeview\codeview.h" />
     <ClInclude Include="src\code\compile\debug\dwarf\dwarf.h" />
     <ClInclude Include="src\code\compile\debug\facts\facts.h" />
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
@@ -1394,6 +1402,11 @@
     <ClInclude Include="src\code\compile\link\memory\memory.h" />
     <ClInclude Include="src\code\compile\link\notes\notes.h" />
     <ClInclude Include="src\code\compile\link\objects\objects.h" />
+    <ClInclude Include="src\code\compile\link\pdb\container\container.h" />
+    <ClInclude Include="src\code\compile\link\pdb\database\database.h" />
+    <ClInclude Include="src\code\compile\link\pdb\hashes\hashes.h" />
+    <ClInclude Include="src\code\compile\link\pdb\modules\modules.h" />
+    <ClInclude Include="src\code\compile\link\pdb\types\types.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h" />
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
@@ -2309,6 +2322,7 @@
     <ClInclude Include="src\tests\window_input_tests\window_input_tests.h" />
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
+    <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h" />
     <ClInclude Include="src\tests\wiring_tests\wiring_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />

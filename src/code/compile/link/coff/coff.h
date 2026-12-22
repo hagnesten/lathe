@@ -63,7 +63,7 @@
 #define COFF_PICK_EXACT_MATCH 4
 #define COFF_PICK_ASSOCIATIVE 5
 #define COFF_PICK_LARGEST 6
-#define COFF_NOTES ".debug_"
+#define COFF_NOTES ".debug"
 
 #define COFF_WEAK_NO_LIBRARY 1
 #define COFF_WEAK_LIBRARY 2
