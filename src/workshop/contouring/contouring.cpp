@@ -14,52 +14,51 @@
 
 void workshop::contouring_register ( action_registry& registry ) {
 
-	action_definition made;
-	stock::text why;
-	action_argument edit = actions_argument ( "edit", argument_kind::CHOICE, "move puts the point at x and y, insert adds one before it, remove takes it out", false, "move" );
-	action_argument tolerance = actions_argument ( "tolerance", argument_kind::NUMBER, "How far the outline may stray from the picture's edge, in pixels; it grows until 32 points are enough", false, CONTOURING_TOLERANCE );
+	const action_row rows [ ] = {
+		{
+			.name = "outline_add",
+			.title = "Add 2D outline",
+			.description = "Gives an entity a 2D collider of its own shape: a square to start from, or a line of ground 8 meters long. Its points are dragged in the 2D scene view. It is one step.",
+			.menu = "Entity/2D outline",
+			.keywords = "physics 2D polygon edge chain collider ground terrain points shape",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = contouring_add,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity, as @id; none to make one", .fallback = "none" },
+				{ .name = "open", .kind = argument_kind::TRUTH, .tip = "Make it a line of ground, not a filled shape", .fallback = "false" }
+			}
+		},
+		{
+			.name = "outline_point",
+			.title = "Edit outline point",
+			.description = "Moves, adds or removes one point of a 2D outline. It is one step.",
+			.keywords = "physics 2D polygon collider corner vertex insert delete move",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED,
+			.run = contouring_point,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the outline_2d, as @id", .required = true },
+				{ .name = "index", .kind = argument_kind::WHOLE, .tip = "Which point, from 0; none for one past the last" },
+				{ .name = "x", .kind = argument_kind::NUMBER, .tip = "Where across, in the entity's frame; none keeps a moved point's and puts a new one between its neighbors" },
+				{ .name = "y", .kind = argument_kind::NUMBER, .tip = "Where up, in the entity's frame; none as for x" },
+				{ .name = "edit", .kind = argument_kind::CHOICE, .tip = "move puts the point at x and y, insert adds one before it, remove takes it out", .fallback = "move", .choices = "move insert remove" }
+			}
+		},
+		{
+			.name = "outline_trace",
+			.title = "Trace sprite outline",
+			.description = "Gives an entity a 2D collider that follows the edge of its sprite's frame, where the picture is at least half opaque. It takes the largest piece and fills its holes. It is one step.",
+			.menu = "Entity/Trace sprite outline",
+			.keywords = "physics 2D sprite polygon collider generate alpha silhouette auto",
+			.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED | ACTION_NEEDS_PROJECT,
+			.run = contouring_trace,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The entity with the sprite_2d, as @id", .required = true },
+				{ .name = "tolerance", .kind = argument_kind::NUMBER, .tip = "How far the outline may stray from the picture's edge, in pixels; it grows until 32 points are enough", .fallback = CONTOURING_TOLERANCE, .least = 0.0, .most = 1000.0 }
+			}
+		}
+	};
 
-	edit.choices.push ( stock::text ( "move" ) );
-	edit.choices.push ( stock::text ( "insert" ) );
-	edit.choices.push ( stock::text ( "remove" ) );
-	tolerance.least = 0.0;
-	tolerance.most = 1000.0;
-	made.needs = ACTION_NEEDS_DOCUMENT | ACTION_NEEDS_STOPPED;
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity, as @id; none to make one", false, "none" ) );
-	made.arguments.push ( actions_argument ( "open", argument_kind::TRUTH, "Make it a line of ground, not a filled shape", false, "false" ) );
-	made.name = stock::text ( "outline_add" );
-	made.title = stock::text ( "Add 2D outline" );
-	made.description = stock::text ( "Gives an entity a 2D collider of its own shape: a square to start from, or a line of ground 8 meters long. Its points are dragged in the 2D scene view. It is one step." );
-	made.menu = stock::text ( "Entity/2D outline" );
-	made.keywords = stock::text ( "physics 2D polygon edge chain collider ground terrain points shape" );
-	made.run = contouring_add;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the outline_2d, as @id", true, nullptr ) );
-	made.arguments.push ( actions_argument ( "index", argument_kind::WHOLE, "Which point, from 0; none for one past the last", false, nullptr ) );
-	made.arguments.push ( actions_argument ( "x", argument_kind::NUMBER, "Where across, in the entity's frame; none keeps a moved point's and puts a new one between its neighbors", false, nullptr ) );
-	made.arguments.push ( actions_argument ( "y", argument_kind::NUMBER, "Where up, in the entity's frame; none as for x", false, nullptr ) );
-	made.arguments.push ( edit );
-	made.name = stock::text ( "outline_point" );
-	made.title = stock::text ( "Edit outline point" );
-	made.description = stock::text ( "Moves, adds or removes one point of a 2D outline. It is one step." );
-	made.menu = stock::text ( );
-	made.keywords = stock::text ( "physics 2D polygon collider corner vertex insert delete move" );
-	made.run = contouring_point;
-	actions_register ( registry, made, why );
-
-	made.arguments.clear ( );
-	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity with the sprite_2d, as @id", true, nullptr ) );
-	made.arguments.push ( tolerance );
-	made.needs |= ACTION_NEEDS_PROJECT;
-	made.name = stock::text ( "outline_trace" );
-	made.title = stock::text ( "Trace sprite outline" );
-	made.menu = stock::text ( "Entity/Trace sprite outline" );
-	made.description = stock::text ( "Gives an entity a 2D collider that follows the edge of its sprite's frame, where the picture is at least half opaque. It takes the largest piece and fills its holes. It is one step." );
-	made.keywords = stock::text ( "physics 2D sprite polygon collider generate alpha silhouette auto" );
-	made.run = contouring_trace;
-	actions_register ( registry, made, why );
+	actions_rows ( registry, rows );
 
 }
 
