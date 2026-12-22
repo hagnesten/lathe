@@ -941,6 +941,7 @@ SOURCES = \
 	src/tests/shade_parser_tests/shade_parser_tests.cpp \
 	src/tests/shade_processor_tests/shade_processor_tests.cpp \
 	src/tests/shade_spirv_tests/shade_spirv_tests.cpp \
+	src/tests/shadow_edges_tests/shadow_edges_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.cpp \
@@ -2115,6 +2116,7 @@ HEADERS = \
 	src/tests/shade_parser_tests/shade_parser_tests.h \
 	src/tests/shade_processor_tests/shade_processor_tests.h \
 	src/tests/shade_spirv_tests/shade_spirv_tests.h \
+	src/tests/shadow_edges_tests/shadow_edges_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
 	src/tests/shared_pose_tests/shared_pose_tests.h \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.h \

@@ -104,7 +104,7 @@ A ring is drawn again only when something that casts changes or the camera has g
 
 ![A colonnade in low sun with the sun's shadow settings in the inspector: shadows run sharp from the nearest column and carry on down both rows](../media/shadow-rings.png)
 
-Each ring slides only in steps of 32 texels as the camera moves, so shadow edges hold still, and takes in casters up to twice its reach toward the sun, at least 100 meters. A point reads nine samples of its ring for a soft edge.
+Each ring slides only in steps of 32 texels as the camera moves, so shadow edges hold still, and takes in casters up to twice its reach toward the sun, at least 100 meters. A point reads sixteen samples of its ring, weighted by how near they are, for a soft edge without steps. Each is compared with where the surface itself would be at that sample, so round and steep surfaces do not shade themselves.
 
 Point, spot and area lights cast shadows too while their `shadows` is on. They share a second 2048 by 2048 map cut into sixteen 512 by 512 tiles: a spot light takes one tile, looking down its cone with a little room to spare, and a point or area light takes six, one for each side of a cube around it. An area light's shadows are cast from its middle. The lights the drawer ranked nearest get tiles first, and a light that no longer fits goes without shadows that frame. Each tile keeps the distance from its light to the nearest surface, so the view compares distances rather than depths, nine samples a point, with the point nudged along its surface by a little more the farther it is from the light.
 

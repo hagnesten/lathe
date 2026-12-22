@@ -909,6 +909,7 @@
     <ClCompile Include="src\tests\shade_parser_tests\shade_parser_tests.cpp" />
     <ClCompile Include="src\tests\shade_processor_tests\shade_processor_tests.cpp" />
     <ClCompile Include="src\tests\shade_spirv_tests\shade_spirv_tests.cpp" />
+    <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp" />
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp" />
@@ -2069,6 +2070,7 @@
     <ClInclude Include="src\tests\shade_parser_tests\shade_parser_tests.h" />
     <ClInclude Include="src\tests\shade_processor_tests\shade_processor_tests.h" />
     <ClInclude Include="src\tests\shade_spirv_tests\shade_spirv_tests.h" />
+    <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h" />
