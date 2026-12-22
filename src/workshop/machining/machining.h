@@ -53,6 +53,10 @@ namespace workshop {
 
 	bool machining_open ( const action_values& given, machine_edit& out, action_result& result );
 
+	bool machining_whole ( const char* path, machine_edit& out, stock::text& why );
+
+	bool machining_layer_pick ( const action_values& given, machine_edit& edit, action_result& out );
+
 	bool machining_store ( action_context& at, machine_edit& edit, const char* title, action_result& out );
 
 	bool machining_given ( const action_values& given, const char* name );
@@ -118,6 +122,12 @@ namespace workshop {
 	bool machining_event_set ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_event_remove ( action_context& at, const action_values& given, action_result& out );
+
+	bool machining_clip_swap ( action_context& at, const action_values& given, action_result& out );
+
+	void machining_drop ( stock::list < animation::machine_event >& from, const stock::text& clip );
+
+	void machining_carry ( const stock::list < animation::machine_event >& from, const char* clip, const char* to, float stretch, stock::list < animation::machine_event >& into );
 
 	bool machining_edit ( action_context& at, const action_values& given, action_result& out );
 

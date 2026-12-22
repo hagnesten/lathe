@@ -108,7 +108,45 @@ bool animation::machines_read ( const char* letters, int32_t size, machine& out,
 
 	}
 
-	return machines_read_events ( json, "events", "event", out.events, why ) && machines_read_events ( json, "marks", "mark", out.marks, why ) && machines_check ( out, why );
+	if ( !machines_read_swaps ( json, out, why ) || !machines_read_events ( json, "events", "event", out.events, why ) || !machines_read_events ( json, "marks", "mark", out.marks, why ) )
+		return false;
+
+	out.own_events = out.events.count ( );
+	out.own_marks = out.marks.count ( );
+
+	return machines_check ( out, why );
+
+}
+
+bool animation::machines_read_swaps ( const stock::json_document& json, machine& out, stock::text& why ) {
+
+	const char* from = stock::json_text_of ( json, stock::json_member ( json, 0, "from" ) );
+	int32_t clips = stock::json_member ( json, 0, "clips" );
+
+	out.from = stock::text ( from ? from : "" );
+
+	for ( int32_t c = 0; stock::json_item ( json, clips, c ) >= 0; c++ ) {
+
+		int32_t node = stock::json_item ( json, clips, c );
+		const char* clip = stock::json_text_of ( json, stock::json_member ( json, node, "clip" ) );
+		const char* to = stock::json_text_of ( json, stock::json_member ( json, node, "to" ) );
+		machine_swap made;
+
+		if ( !clip || !clip [ 0 ] || !to || !to [ 0 ] ) {
+
+			why = stock::writer ( ).add ( "clip swap " ).number ( c ).add ( " needs a clip and the one it changes to" ).take ( );
+
+			return false;
+
+		}
+
+		made.clip = stock::text ( clip );
+		made.to = stock::text ( to );
+		out.swaps.push ( stock::move ( made ) );
+
+	}
+
+	return true;
 
 }
 
@@ -164,11 +202,13 @@ bool animation::machines_read_layer ( const stock::json_document& json, int32_t 
 	const char* name = stock::json_text_of ( json, stock::json_member ( json, node, "name" ) );
 	const char* weighted = stock::json_text_of ( json, stock::json_member ( json, node, "weight_parameter" ) );
 	const char* start = stock::json_text_of ( json, stock::json_member ( json, node, "start" ) );
+	const char* from = stock::json_text_of ( json, stock::json_member ( json, node, "from" ) );
 	int32_t mask = stock::json_member ( json, node, "mask" );
 	int32_t states = stock::json_member ( json, node, "states" );
 	int32_t transitions = stock::json_member ( json, node, "transitions" );
 
 	out.name = stock::text ( name ? name : "" );
+	out.from = stock::text ( from ? from : "" );
 	out.additive = stock::json_truth_of ( json, stock::json_member ( json, node, "additive" ), false );
 	out.weight = static_cast < float > ( stock::json_number_of ( json, stock::json_member ( json, node, "weight" ), 1.0 ) );
 	out.weight_parameter = weighted ? machines_parameter_find ( into, weighted ) : MACHINES_NONE;
@@ -410,11 +450,14 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 
 	}
 
+	if ( !machines_check_shared ( made, why ) )
+		return false;
+
 	for ( const machine_layer& layer : made.layers ) {
 
-		if ( layer.states.empty ( ) || !stock::is_finite ( layer.weight ) ) {
+		if ( ( layer.states.empty ( ) && layer.from.empty ( ) ) || !stock::is_finite ( layer.weight ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( layer.states.empty ( ) ? " has no states" : " has a weight that is not a number" ).get ( ) );
+			why = stock::text ( stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( stock::is_finite ( layer.weight ) ? " has no states" : " has a weight that is not a number" ).get ( ) );
 
 			return false;
 
@@ -470,6 +513,62 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 
 	}
 
+	return machines_check_marks ( made, why ) && machines_check_events ( made.events, "event", why ) && machines_check_events ( made.marks, "mark", why );
+
+}
+
+bool animation::machines_check_shared ( const machine& made, stock::text& why ) {
+
+	for ( int32_t s = 0; s < made.swaps.count ( ); s++ ) {
+
+		for ( int32_t t = 0; t < s; t++ ) {
+
+			if ( made.swaps [ s ].clip == made.swaps [ t ].clip ) {
+
+				why = stock::writer ( ).add ( "clip " ).add ( made.swaps [ s ].clip ).add ( " is swapped twice" ).take ( );
+
+				return false;
+
+			}
+
+		}
+
+	}
+
+	if ( made.from.empty ( ) && !made.swaps.empty ( ) ) {
+
+		why = stock::text ( "clips are swapped only in a machine made from another; it names none" );
+
+		return false;
+
+	}
+
+	if ( !made.from.empty ( ) && ( !made.parameters.empty ( ) || !made.layers.empty ( ) || !made.root.empty ( ) ) ) {
+
+		why = stock::writer ( ).add ( "the machine takes its states from " ).add ( made.from ).add ( "; change them there, or swap its clips here with machine_clip_swap" ).take ( );
+
+		return false;
+
+	}
+
+	for ( const machine_layer& layer : made.layers ) {
+
+		if ( !layer.from.empty ( ) && !layer.states.empty ( ) ) {
+
+			why = stock::writer ( ).add ( "layer " ).add ( layer.name ).add ( " takes its states from " ).add ( layer.from ).add ( "; change them there" ).take ( );
+
+			return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool animation::machines_check_marks ( const machine& made, stock::text& why ) {
+
 	for ( const machine_event& one : made.marks ) {
 
 		int32_t beside = 0;
@@ -487,7 +586,7 @@ bool animation::machines_check ( const machine& made, stock::text& why ) {
 
 	}
 
-	return machines_check_events ( made.events, "event", why ) && machines_check_events ( made.marks, "mark", why );
+	return true;
 
 }
 
@@ -515,6 +614,18 @@ void animation::machines_write ( const machine& from, stock::text& out ) {
 	to.pretty = true;
 	to.indent = 2;
 	stock::json_begin_object ( to );
+
+	if ( !from.from.empty ( ) ) {
+
+		machines_write_swaps ( to, from );
+		machines_write_events ( to, "events", from.events );
+		machines_write_events ( to, "marks", from.marks );
+		stock::json_end ( to );
+		out = to.out.take ( );
+
+		return;
+
+	}
 
 	if ( !from.root.empty ( ) ) {
 
@@ -587,6 +698,16 @@ void animation::machines_write ( const machine& from, stock::text& out ) {
 
 		}
 
+		if ( !layer.from.empty ( ) ) {
+
+			stock::json_key ( to, "from" );
+			stock::json_write_text ( to, layer.from.get ( ) );
+			stock::json_end ( to );
+
+			continue;
+
+		}
+
 		stock::json_key ( to, "start" );
 		stock::json_write_text ( to, layer.states [ layer.start ].name.get ( ) );
 		stock::json_key ( to, "states" );
@@ -613,6 +734,28 @@ void animation::machines_write ( const machine& from, stock::text& out ) {
 	machines_write_events ( to, "marks", from.marks );
 	stock::json_end ( to );
 	out = stock::text ( to.out.get ( ), to.out.size ( ) );
+
+}
+
+void animation::machines_write_swaps ( stock::json_writer& to, const machine& from ) {
+
+	stock::json_key ( to, "from" );
+	stock::json_write_text ( to, from.from.get ( ) );
+	stock::json_key ( to, "clips" );
+	stock::json_begin_list ( to );
+
+	for ( const machine_swap& one : from.swaps ) {
+
+		stock::json_begin_object ( to );
+		stock::json_key ( to, "clip" );
+		stock::json_write_text ( to, one.clip.get ( ) );
+		stock::json_key ( to, "to" );
+		stock::json_write_text ( to, one.to.get ( ) );
+		stock::json_end ( to );
+
+	}
+
+	stock::json_end ( to );
 
 }
 

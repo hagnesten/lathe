@@ -447,6 +447,34 @@ Each state keeps a phase from 0 to 1 through its clips: on every tick it moves o
 
 A machine that cannot be read, such as one naming a state, parameter or test it does not have, or with a blend below zero or a number that is not one, is refused with the reason, for example `a transition in layer Base goes from Idle to Gone, and the layer has no such state`, and its characters keep their last pose. A changed machine file starts its characters over in their start states.
 
+## Sharing machines
+
+A machine can be made from another, so a guard, a wounded guard and a tired one keep one set of states and each plays its own clips in them:
+
+```
+{
+	"from": "hero.machine",
+	"clips": [ { "clip": "Walk", "to": "Limp" } ],
+	"events": [ { "clip": "Limp", "time": 0.7, "name": "step" } ]
+}
+```
+
+It has every state, transition, layer and parameter of the machine named by `from`, playing `Limp` wherever that one plays `Walk`. Events and marks on clips that are not swapped come along; a swapped clip has those given here. Such a file has no parameters or layers of its own. It can itself be the source of others, up to eight deep.
+
+A single layer can come from another machine too, so many characters share one way of handling a weapon:
+
+```
+{ "name": "Arms", "mask": [ "Spine" ], "weight": 1, "from": "rifle.machine" }
+```
+
+The layer plays the states and transitions of that file's first layer, under its own name, mask and weight. Parameters of the same name in both files are one, starting at the value this file gives; the others are added, within the 16 a machine takes. Events and marks of the clips the layer plays come along.
+
+Changing the source changes everything made from it, in the running editor too, and its characters start over in their start states. A source that is missing, cannot be read or leads back to the machine itself is refused with the reason.
+
+In the State Machine view a shared machine shows its source's graph, which is changed in the source: the first button in the bar opens it. The side lists every clip the source plays with the one played here beside it; picking another runs `machine_clip_swap`, which also carries the events and marks of the old clip over to the same share of the new one, to start from.
+
+![A machine made from another in the State Machine view, its walk swapped for a run](../media/machine-shared.png)
+
 ## Spreads
 
 A spread lays a state's clips out over one or two parameters.
@@ -640,7 +668,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
 | `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |
-| `machine_create path= id=@N` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
+| `machine_create path= id=@N from=` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, or one made from another machine with `from`, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
 | `animation_preview_3d id=@N clip= state= time= layer= x= y= playing=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither; `x` and `y` pick a place in the state's spread, and a state of a later layer is shown over the first layer's start state. It is not a step |
 
@@ -685,7 +713,8 @@ Every change runs an action that rewrites the machine file and is one undo step.
 | `machine_parameter_add path= name= kind= value=` | Adds a number or a trigger |
 | `machine_parameter_set path= name= rename= value=` | Renames a parameter or sets its starting value |
 | `machine_parameter_remove path= name=` | Removes a parameter nothing reads |
-| `machine_layer_add path= name= clip= mask= additive= weight= weight_parameter=` | Adds a layer with one state |
+| `machine_clip_swap path= clip= to= id=@N` | In a machine made from another, plays `to` wherever the other plays `clip`; without `to`, the other's again. The character's clip lengths place the events and marks carried over |
+| `machine_layer_add path= name= clip= from= mask= additive= weight= weight_parameter=` | Adds a layer with one state playing `clip`, or with the states of the machine `from` |
 | `machine_layer_set path= layer= name= mask= additive= weight= weight_parameter=` | Changes a layer; `mask=all` moves every joint |
 | `machine_layer_remove path= layer=` | Removes a layer; a machine keeps one |
 | `machine_event_add path= kind= clip= time= name=` | Puts an event on a clip, or a mark with `kind=mark`. Returns its index |

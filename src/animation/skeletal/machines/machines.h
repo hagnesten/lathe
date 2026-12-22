@@ -98,6 +98,7 @@ namespace animation {
 	struct machine_layer {
 
 		stock::text name;
+		stock::text from;
 		stock::list < stock::text > mask;
 		bool additive = false;
 		float weight = 1.0f;
@@ -118,12 +119,23 @@ namespace animation {
 
 	};
 
+	struct machine_swap {
+
+		stock::text clip;
+		stock::text to;
+
+	};
+
 	struct machine {
 
+		stock::text from;
+		stock::list < machine_swap > swaps;
 		stock::list < machine_parameter > parameters;
 		stock::list < machine_layer > layers;
 		stock::list < machine_event > events;
 		stock::list < machine_event > marks;
+		int32_t own_events = 0;
+		int32_t own_marks = 0;
 		stock::text root;
 		uint64_t stamp = 0;
 
@@ -136,6 +148,8 @@ namespace animation {
 	bool machines_test_find ( const char* name, machine_test& out );
 
 	bool machines_read ( const char* letters, int32_t size, machine& out, stock::text& why );
+
+	bool machines_read_swaps ( const stock::json_document& json, machine& out, stock::text& why );
 
 	bool machines_read_layer ( const stock::json_document& json, int32_t node, machine& into, machine_layer& out, stock::text& why );
 
@@ -151,9 +165,15 @@ namespace animation {
 
 	bool machines_check ( const machine& made, stock::text& why );
 
+	bool machines_check_shared ( const machine& made, stock::text& why );
+
+	bool machines_check_marks ( const machine& made, stock::text& why );
+
 	bool machines_check_events ( const stock::list < machine_event >& events, const char* kind, stock::text& why );
 
 	void machines_write ( const machine& from, stock::text& out );
+
+	void machines_write_swaps ( stock::json_writer& to, const machine& from );
 
 	void machines_write_events ( stock::json_writer& to, const char* list, const stock::list < machine_event >& events );
 

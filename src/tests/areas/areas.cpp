@@ -207,6 +207,7 @@
 #include "tests/turned_tests/turned_tests.h"
 #include "tests/tutoring_tests/tutoring_tests.h"
 #include "tests/typing_tests/typing_tests.h"
+#include "tests/variants_tests/variants_tests.h"
 #include "tests/vorbis_tests/vorbis_tests.h"
 #include "tests/wav_tests/wav_tests.h"
 #include "tests/wide_tests/wide_tests.h"
@@ -429,6 +430,7 @@ void tests::areas_add ( suite& into ) {
 	turned_tests ( into );
 	tutoring_tests ( into );
 	typing_tests ( into );
+	variants_tests ( into );
 	vorbis_tests ( into );
 	wav_tests ( into );
 	wide_tests ( into );

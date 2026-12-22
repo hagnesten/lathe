@@ -93,14 +93,15 @@ void workshop::figures_register ( action_registry& registry ) {
 		{
 			.name = "machine_create",
 			.title = "Create state machine",
-			.description = "Writes a state machine file with one layer and a state for each clip of the character's model, starting in the first, and points the character's animator_3d at it. Pointing at it is one step; the file stays.",
+			.description = "Writes a state machine file with one layer and a state for each clip of the character's model, starting in the first, or with from one that shares another's states and plays its own clips in them, and points the character's animator_3d at it. Pointing at it is one step; the file stays.",
 			.menu = "Component/State machine",
 			.keywords = "state machine animator states transitions graph animation",
 			.needs = editing,
 			.run = figures_machine_create,
 			.arguments = {
 				{ .name = "path", .tip = "The state machine file to write in the game's folder, such as hero.machine", .required = true },
-				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "A character whose clips become the states and whose animator then uses the machine, as @id", .fallback = "none" }
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "A character whose clips become the states and whose animator then uses the machine, as @id", .fallback = "none" },
+				{ .name = "from", .tip = "Another state machine file to share the states, transitions and parameters of; its clips are then swapped with machine_clip_swap" }
 			}
 		},
 		{
@@ -546,6 +547,7 @@ bool workshop::figures_ragdoll_create ( action_context& at, const action_values&
 bool workshop::figures_machine_create ( action_context& at, const action_values& given, action_result& out ) {
 
 	const char* path = given.get ( "path" );
+	const char* from = given.get ( "from" );
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = id ? journal_entity ( *at.doc, id ) : world::entity ( );
 	animation::machine made;
@@ -573,9 +575,20 @@ bool workshop::figures_machine_create ( action_context& at, const action_values&
 	if ( one.valid ( ) && !model )
 		return false;
 
+	const animation::shelf_machine* base = from [ 0 ] ? animation::shelf_machine_find ( from ) : nullptr;
+
+	if ( from [ 0 ] && ( !base || base->failed || stock::equal ( from, path ) ) ) {
+
+		out.message = base && base->failed ? base->problem : stock::text ( "a machine is made from another file than its own" );
+
+		return false;
+
+	}
+
+	made.from = stock::text ( from );
 	layer.name = stock::text ( "Base" );
 
-	for ( int32_t c = 0; model && c < model->clips.count ( ) && c < MACHINES_STATES_MOST; c++ ) {
+	for ( int32_t c = 0; !from [ 0 ] && model && c < model->clips.count ( ) && c < MACHINES_STATES_MOST; c++ ) {
 
 		animation::machine_state state;
 		animation::machine_point point;
@@ -600,7 +613,8 @@ bool workshop::figures_machine_create ( action_context& at, const action_values&
 
 	}
 
-	made.layers.push ( stock::move ( layer ) );
+	if ( !from [ 0 ] )
+		made.layers.push ( stock::move ( layer ) );
 
 	if ( !animation::shelf_machine_save ( path, made, why ) ) {
 
@@ -619,7 +633,11 @@ bool workshop::figures_machine_create ( action_context& at, const action_values&
 	}
 
 	out.value = stock::text ( path );
-	out.message = stock::text ( stock::writer ( ).add ( "wrote a machine of " ).number ( made.layers [ 0 ].states.count ( ) ).add ( " states to " ).add ( path ).get ( ) );
+
+	if ( from [ 0 ] )
+		out.message = stock::writer ( ).add ( "wrote a machine with the states of " ).add ( from ).add ( " to " ).add ( path ).take ( );
+	else
+		out.message = stock::writer ( ).add ( "wrote a machine of " ).number ( made.layers [ 0 ].states.count ( ) ).add ( " states to " ).add ( path ).take ( );
 
 	return true;
 

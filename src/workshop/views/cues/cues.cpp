@@ -198,7 +198,7 @@ bool workshop::views_cues_input ( shell& made, const cue_sheet& sheet, const mot
 	if ( pick.dragging || !pointer.twice )
 		return true;
 
-	pick.index = events.count ( );
+	pick.index = row == CUES_MARKS ? sheet.made->own_marks : sheet.made->own_events;
 	shell_act ( made, stock::writer ( ).add ( views_cues_line ( sheet, "machine_event_add", row ) ).add ( " clip=" ).add ( actions_quoted ( sheet.clip ) ).add ( " time=" ).real ( views_cues_snap ( sheet, ( pointer.x - box.time_left ) / box.scale ) ).add ( " name=" ).add ( views_cues_name ( sheet, row ) ).get ( ) );
 
 	return true;

@@ -2,6 +2,7 @@
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "animation/skeletal/variants/variants.h"
 #include "play/characters/characters.h"
 #include "world/lines/lines.h"
 #include "os/files/files/files.h"
@@ -205,14 +206,15 @@ void workshop::machining_register ( action_registry& registry ) {
 		{
 			.name = "machine_layer_add",
 			.title = "Add layer",
-			.description = "Adds a layer over the others with one state, masked to some joints or adding to the pose, up to 8. It is one step.",
-			.keywords = "state machine layer add mask additive upper body weight",
+			.description = "Adds a layer over the others, with one state or with those of another machine, masked to some joints or adding to the pose, up to 8. It is one step.",
+			.keywords = "state machine layer add mask additive upper body weight shared from",
 			.needs = editing,
 			.run = machining_layer_add,
 			.arguments = {
 				path,
 				{ .name = "name", .tip = "The new layer's name", .required = true },
-				{ .name = "clip", .tip = "The clip its first state plays", .required = true },
+				{ .name = "clip", .tip = "The clip its first state plays; needed without from" },
+				{ .name = "from", .tip = "Another state machine file whose first layer's states and transitions it plays, kept up to date with that file" },
 				{ .name = "mask", .tip = "Joints it moves with everything under them, separated by spaces; every joint when left out" },
 				{ .name = "additive", .kind = argument_kind::TRUTH, .tip = "Whether it adds its change from the rest pose instead of replacing", .fallback = "false" },
 				{ .name = "weight", .kind = argument_kind::NUMBER, .tip = "How much of it shows, 0 to 1", .fallback = "1" },
@@ -283,6 +285,20 @@ void workshop::machining_register ( action_registry& registry ) {
 			.needs = editing,
 			.run = machining_event_remove,
 			.arguments = { path, kind, event }
+		},
+		{
+			.name = "machine_clip_swap",
+			.title = "Swap clip",
+			.description = "In a state machine made from another, plays a different clip wherever the other plays this one, with its events and marks carried over to start from; without to, plays the other's again. It is one step.",
+			.keywords = "state machine clip override swap replace variant shared graph",
+			.needs = editing,
+			.run = machining_clip_swap,
+			.arguments = {
+				path,
+				{ .name = "clip", .tip = "The clip as the machine it is made from names it", .required = true },
+				{ .name = "to", .tip = "The clip to play instead; the other machine's own again when left out" },
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "A character with both clips, whose lengths place the events and marks carried over, as @id", .fallback = "none" }
+			}
 		},
 		{
 			.name = "machine_value",
@@ -369,22 +385,57 @@ bool workshop::machining_load ( const char* path, machine_edit& out, stock::text
 
 bool workshop::machining_open ( const action_values& given, machine_edit& out, action_result& result ) {
 
-	const char* layer = given.get ( "layer" );
-
 	if ( !machining_load ( given.get ( "path" ), out, result.message ) )
 		return false;
 
-	out.layer = layer [ 0 ] ? animation::machines_layer_find ( out.made, layer ) : 0;
+	if ( !out.made.from.empty ( ) ) {
 
-	if ( out.layer < 0 ) {
-
-		result.message = stock::writer ( ).add ( "the machine has no layer named " ).add ( layer ).take ( );
+		result.message = stock::writer ( ).add ( out.path ).add ( " takes its states from " ).add ( out.made.from ).add ( "; change them there, or swap its clips here with machine_clip_swap" ).take ( );
 
 		return false;
 
 	}
 
+	return machining_layer_pick ( given, out, result );
+
+}
+
+bool workshop::machining_whole ( const char* path, machine_edit& out, stock::text& why ) {
+
+	if ( !machining_load ( path, out, why ) )
+		return false;
+
+	const animation::shelf_machine* kept = animation::shelf_machine_find ( path );
+
+	if ( !kept || kept->failed ) {
+
+		why = kept ? kept->problem : stock::text ( "too many state machines are open" );
+
+		return false;
+
+	}
+
+	out.made = kept->made;
+
 	return true;
+
+}
+
+bool workshop::machining_layer_pick ( const action_values& given, machine_edit& edit, action_result& out ) {
+
+	const char* layer = given.get ( "layer" );
+
+	edit.layer = layer [ 0 ] ? animation::machines_layer_find ( edit.made, layer ) : 0;
+
+	if ( edit.layer >= 0 && edit.layer < edit.made.layers.count ( ) )
+		return true;
+
+	if ( edit.made.layers.empty ( ) )
+		out.message = stock::text ( "the machine has no layers" );
+	else
+		out.message = stock::writer ( ).add ( "the machine has no layer named " ).add ( layer ).take ( );
+
+	return false;
 
 }
 
@@ -1128,6 +1179,7 @@ bool workshop::machining_layer_add ( action_context& at, const action_values& gi
 	machine_edit edit;
 	const char* name = given.get ( "name" );
 	const char* clip = given.get ( "clip" );
+	const char* from = given.get ( "from" );
 
 	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
 		return false;
@@ -1147,11 +1199,32 @@ bool workshop::machining_layer_add ( action_context& at, const action_values& gi
 	animation::machine_state state;
 	animation::machine_point point;
 
+	if ( !clip [ 0 ] == !from [ 0 ] ) {
+
+		out.message = stock::text ( "a new layer needs a clip to play or, with from, another machine to take its states from" );
+
+		return false;
+
+	}
+
 	layer.name = stock::text ( name );
-	point.clip = stock::text ( clip );
-	state.name = stock::text ( clip );
-	state.points.push ( point );
-	layer.states.push ( stock::move ( state ) );
+	layer.from = stock::text ( from );
+
+	if ( clip [ 0 ] ) {
+
+		point.clip = stock::text ( clip );
+		state.name = stock::text ( clip );
+		state.points.push ( point );
+		layer.states.push ( stock::move ( state ) );
+
+	} else if ( machine_edit other; stock::equal ( from, edit.path.get ( ) ) || !machining_whole ( from, other, out.message ) ) {
+
+		if ( out.message.empty ( ) )
+			out.message = stock::text ( "a layer cannot take its states from its own machine" );
+
+		return false;
+
+	}
 
 	if ( !machining_layer_values ( edit, given, layer, out ) )
 		return false;
@@ -1233,7 +1306,10 @@ bool workshop::machining_event_find ( const action_values& given, machine_edit& 
 	if ( index >= 0 && index < machining_events ( edit, given ).count ( ) )
 		return true;
 
-	out.message = stock::writer ( ).add ( "the machine has no " ).add ( given.get ( "kind" ) ).add ( " at that index" ).take ( );
+	machine_edit whole;
+	bool shared = index >= 0 && machining_whole ( given.get ( "path" ), whole, out.message ) && index < machining_events ( whole, given ).count ( );
+
+	out.message = stock::writer ( ).add ( shared ? "that " : "the machine has no " ).add ( given.get ( "kind" ) ).add ( shared ? " belongs to the machine this one takes its states from; change it there" : " at that index" ).take ( );
 
 	return false;
 
@@ -1307,6 +1383,126 @@ bool workshop::machining_event_remove ( action_context& at, const action_values&
 
 }
 
+bool workshop::machining_clip_swap ( action_context& at, const action_values& given, action_result& out ) {
+
+	machine_edit edit;
+	machine_edit base;
+	const char* clip = given.get ( "clip" );
+	const char* to = given.get ( "to" );
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = id ? journal_entity ( *at.doc, id ) : world::entity ( );
+
+	if ( !machining_load ( given.get ( "path" ), edit, out.message ) )
+		return false;
+
+	if ( edit.made.from.empty ( ) ) {
+
+		out.message = stock::writer ( ).add ( edit.path ).add ( " has its own states; machine_create from=" ).add ( edit.path ).add ( " makes one whose clips can be swapped" ).take ( );
+
+		return false;
+
+	}
+
+	if ( !machining_whole ( edit.made.from.get ( ), base, out.message ) )
+		return false;
+
+	stock::list < stock::text > clips;
+	stock::text name ( clip );
+
+	animation::variants_clips ( base.made, clips );
+
+	if ( clips.find ( name ) < 0 ) {
+
+		out.message = stock::writer ( ).add ( edit.made.from ).add ( " plays no clip named " ).add ( clip ).take ( );
+
+		return false;
+
+	}
+
+	for ( int32_t i = edit.made.swaps.count ( ) - 1; i >= 0; i-- ) {
+
+		if ( !( edit.made.swaps [ i ].clip == name ) )
+			continue;
+
+		stock::text was = edit.made.swaps [ i ].to;
+		bool used = false;
+
+		edit.made.swaps.remove ( i );
+
+		for ( const stock::text& each : clips )
+			used = used || animation::variants_clip ( edit.made.swaps, each ) == was;
+
+		if ( used )
+			continue;
+
+		machining_drop ( edit.made.events, was );
+		machining_drop ( edit.made.marks, was );
+
+	}
+
+	if ( to [ 0 ] && !( name == to ) ) {
+
+		const animation::shelf_model* model = one.valid ( ) ? play::characters_model ( *at.doc->in, one ) : nullptr;
+		int32_t old = model ? animation::shelf_clip_find ( *model, clip ) : -1;
+		int32_t now = model ? animation::shelf_clip_find ( *model, to ) : -1;
+		float stretch = old >= 0 && now >= 0 && model->clips [ old ].length > 0.0f ? model->clips [ now ].length / model->clips [ old ].length : 1.0f;
+		animation::machine_swap made;
+
+		if ( model && now < 0 ) {
+
+			out.message = stock::writer ( ).add ( "the character has no clip named " ).add ( to ).take ( );
+
+			return false;
+
+		}
+
+		made.clip = name;
+		made.to = stock::text ( to );
+		edit.made.swaps.push ( stock::move ( made ) );
+		machining_carry ( base.made.events, clip, to, stretch, edit.made.events );
+		machining_carry ( base.made.marks, clip, to, stretch, edit.made.marks );
+
+	}
+
+	out.message = stock::writer ( ).add ( clip ).add ( to [ 0 ] && !( name == to ) ? " plays " : " plays as it does in " ).add ( to [ 0 ] && !( name == to ) ? to : edit.made.from.get ( ) ).take ( );
+
+	return machining_store ( at, edit, "Swap clip", out );
+
+}
+
+void workshop::machining_drop ( stock::list < animation::machine_event >& from, const stock::text& clip ) {
+
+	for ( int32_t i = from.count ( ) - 1; i >= 0; i-- )
+		if ( from [ i ].clip == clip )
+			from.remove ( i );
+
+}
+
+void workshop::machining_carry ( const stock::list < animation::machine_event >& from, const char* clip, const char* to, float stretch, stock::list < animation::machine_event >& into ) {
+
+	for ( const animation::machine_event& one : into )
+		if ( one.clip == to )
+			return;
+
+	for ( const animation::machine_event& one : from )
+		if ( one.clip == to )
+			return;
+
+	for ( const animation::machine_event& one : from ) {
+
+		if ( !( one.clip == clip ) )
+			continue;
+
+		animation::machine_event made = one;
+
+		made.clip = stock::text ( to );
+		made.time = one.time * stretch;
+		into.push ( stock::move ( made ) );
+
+	}
+
+}
+
 bool workshop::machining_value ( action_context& at, const action_values& given, action_result& out ) {
 
 	world::world& in = *at.play->in;
@@ -1352,7 +1548,7 @@ bool workshop::machining_edit ( action_context& at, const action_values& given, 
 
 	}
 
-	if ( !machining_open ( given, edit, out ) )
+	if ( !machining_whole ( given.get ( "path" ), edit, out.message ) || !machining_layer_pick ( given, edit, out ) )
 		return false;
 
 	if ( !( at.machine->path == edit.path ) || at.machine->layer != edit.layer ) {

@@ -15,6 +15,7 @@
 #define MACHINE_SIDE 240.0f
 #define MACHINE_SIDE_LEAST 168.0f
 #define MACHINE_SIDE_SHARE 0.4f
+#define MACHINE_NAME_SHARE 0.35f
 #define MACHINE_HINT_ROOM 900.0f
 #define MACHINE_HEAD 9.0f
 #define MACHINE_PICK 6.0f
@@ -24,6 +25,7 @@
 #define MACHINE_MARK 3.0f
 #define MACHINE_STATE_REMOVE 1000
 #define MACHINE_TRANSITION_REMOVE 1001
+#define MACHINE_HELD 2000
 
 namespace workshop {
 
@@ -32,6 +34,12 @@ namespace workshop {
 	void views_machine_follow ( shell& made );
 
 	const animation::machine* views_machine_load ( const shell& made );
+
+	const stock::text& views_machine_lender ( const shell& made, const animation::machine& shown );
+
+	bool views_machine_typed ( shell& made, const char* key, const char* shown, bool held, int32_t index, stock::text& typed );
+
+	void views_machine_swaps ( shell& made, const animation::machine& shown, float width, stock::text& wanted );
 
 	stock::text views_machine_target ( const shell& made, const animation::machine& shown );
 

@@ -1,6 +1,7 @@
 #include "animation/skeletal/shelf/shelf.h"
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "animation/skeletal/retargeting/retargeting.h"
+#include "animation/skeletal/variants/variants.h"
 #include "models/loading/loading.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
@@ -349,25 +350,84 @@ const animation::shelf_machine* animation::shelf_machine_find ( const char* path
 		return nullptr;
 
 	shelf_machine* made = stock::construct < shelf_machine > ( stock::allocate ( sizeof ( shelf_machine ), stock::memory_tag::ASSETS ) );
-	stock::list < uint8_t > bytes;
 
 	made->path = stock::text ( path );
 	made->full = shelf_full ( path );
-
-	if ( os::file_load ( made->full, bytes ) != os::file_error::NONE ) {
-
-		made->failed = true;
-		made->problem = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( made->full ).get ( ) );
-
-	} else {
-
-		made->failed = !machines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), made->made, made->problem );
-
-	}
-
+	made->failed = !shelf_machine_read ( path, 0, made->made, made->sources, made->problem );
 	kept.machines.push ( made );
 
 	return made;
+
+}
+
+bool animation::shelf_machine_read ( const char* path, int32_t depth, machine& out, stock::list < shelf_source >& sources, stock::text& why ) {
+
+	stock::list < uint8_t > bytes;
+	shelf_source source;
+
+	source.full = shelf_full ( path );
+
+	bool found = os::file_load ( source.full, bytes ) == os::file_error::NONE;
+
+	source.stamp = found ? machines_stamp ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) ) : 0;
+	sources.push ( source );
+
+	if ( !found ) {
+
+		why = stock::writer ( ).add ( "cannot read " ).add ( source.full ).take ( );
+
+		return false;
+
+	}
+
+	if ( !machines_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), out, why ) ) {
+
+		if ( depth > 0 )
+			why = stock::writer ( ).add ( path ).add ( ": " ).add ( why ).take ( );
+
+		return false;
+
+	}
+
+	bool shares = !out.from.empty ( );
+
+	for ( const machine_layer& layer : out.layers )
+		shares = shares || !layer.from.empty ( );
+
+	if ( shares && ( depth >= VARIANTS_DEEP || sources.count ( ) >= VARIANTS_FILES ) ) {
+
+		why = stock::writer ( ).add ( "machines are made from one another too deep, or in a circle, at " ).add ( path ).take ( );
+
+		return false;
+
+	}
+
+	if ( !out.from.empty ( ) ) {
+
+		machine base;
+
+		if ( !shelf_machine_read ( out.from.get ( ), depth + 1, base, sources, why ) )
+			return false;
+
+		variants_swap ( out, base );
+
+		return true;
+
+	}
+
+	for ( int32_t l = 0; l < out.layers.count ( ); l++ ) {
+
+		machine linked;
+
+		if ( out.layers [ l ].from.empty ( ) )
+			continue;
+
+		if ( !shelf_machine_read ( out.layers [ l ].from.get ( ), depth + 1, linked, sources, why ) || !variants_link ( out, l, linked, why ) )
+			return false;
+
+	}
+
+	return true;
 
 }
 
@@ -455,7 +515,16 @@ void animation::shelf_forget ( const char* path ) {
 
 	shelf_remove ( kept.ragdolls, [ & ] ( const shelf_ragdoll& one ) { return named ( one ) || rests_on ( *one.model ); } );
 	shelf_remove ( kept.models, rests_on );
-	shelf_remove ( kept.machines, named );
+	shelf_remove ( kept.machines, [ & ] ( const shelf_machine& one ) {
+
+		bool found = named ( one );
+
+		for ( const shelf_source& source : one.sources )
+			found = found || source.full == full;
+
+		return found;
+
+	} );
 
 }
 
@@ -477,10 +546,14 @@ bool animation::shelf_refresh ( const char* path ) {
 
 		for ( const shelf_machine* one : shelf_now.open->machines ) {
 
-			if ( one->full == full ) {
+			for ( const shelf_source& source : one->sources ) {
 
-				stamp = one->made.stamp;
-				kept = true;
+				if ( source.full == full ) {
+
+					stamp = source.stamp;
+					kept = true;
+
+				}
 
 			}
 

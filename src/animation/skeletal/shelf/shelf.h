@@ -54,6 +54,13 @@ namespace animation {
 
 	};
 
+	struct shelf_source {
+
+		stock::text full;
+		uint64_t stamp = 0;
+
+	};
+
 	struct shelf_machine {
 
 		stock::text path;
@@ -61,6 +68,7 @@ namespace animation {
 		bool failed = false;
 		stock::text problem;
 		machine made;
+		stock::list < shelf_source > sources;
 
 	};
 
@@ -120,6 +128,8 @@ namespace animation {
 	bool shelf_moves ( const shelf_model& made, int32_t joint );
 
 	const shelf_machine* shelf_machine_find ( const char* path );
+
+	bool shelf_machine_read ( const char* path, int32_t depth, machine& out, stock::list < shelf_source >& sources, stock::text& why );
 
 	bool shelf_machine_save ( const char* path, const machine& made, stock::text& why );
 

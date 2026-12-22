@@ -57,6 +57,7 @@ SOURCES = \
 	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skeletal/spaces/spaces.cpp \
 	src/animation/skeletal/swaying/swaying.cpp \
+	src/animation/skeletal/variants/variants.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
@@ -837,6 +838,7 @@ SOURCES = \
 	src/tests/turned_tests/turned_tests.cpp \
 	src/tests/tutoring_tests/tutoring_tests.cpp \
 	src/tests/typing_tests/typing_tests.cpp \
+	src/tests/variants_tests/variants_tests.cpp \
 	src/tests/vorbis_data/vorbis_data.cpp \
 	src/tests/vorbis_tests/vorbis_tests.cpp \
 	src/tests/wav_tests/wav_tests.cpp \
@@ -1018,6 +1020,7 @@ HEADERS = \
 	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skeletal/spaces/spaces.h \
 	src/animation/skeletal/swaying/swaying.h \
+	src/animation/skeletal/variants/variants.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
@@ -1826,6 +1829,7 @@ HEADERS = \
 	src/tests/turned_tests/turned_tests.h \
 	src/tests/tutoring_tests/tutoring_tests.h \
 	src/tests/typing_tests/typing_tests.h \
+	src/tests/variants_tests/variants_tests.h \
 	src/tests/vorbis_data/vorbis_data.h \
 	src/tests/vorbis_tests/vorbis_tests.h \
 	src/tests/wav_tests/wav_tests.h \

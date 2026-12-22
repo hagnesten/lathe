@@ -51,6 +51,7 @@
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp" />
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp" />
+    <ClCompile Include="src\animation\skeletal\variants\variants.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
@@ -805,6 +806,7 @@
     <ClCompile Include="src\tests\turned_tests\turned_tests.cpp" />
     <ClCompile Include="src\tests\tutoring_tests\tutoring_tests.cpp" />
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp" />
+    <ClCompile Include="src\tests\variants_tests\variants_tests.cpp" />
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp" />
     <ClCompile Include="src\tests\vorbis_tests\vorbis_tests.cpp" />
     <ClCompile Include="src\tests\wav_tests\wav_tests.cpp" />
@@ -986,6 +988,7 @@
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h" />
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h" />
+    <ClInclude Include="src\animation\skeletal\variants\variants.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
@@ -1780,6 +1783,7 @@
     <ClInclude Include="src\tests\turned_tests\turned_tests.h" />
     <ClInclude Include="src\tests\tutoring_tests\tutoring_tests.h" />
     <ClInclude Include="src\tests\typing_tests\typing_tests.h" />
+    <ClInclude Include="src\tests\variants_tests\variants_tests.h" />
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h" />
     <ClInclude Include="src\tests\vorbis_tests\vorbis_tests.h" />
     <ClInclude Include="src\tests\wav_tests\wav_tests.h" />

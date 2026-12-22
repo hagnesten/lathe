@@ -88,6 +88,9 @@
     <Filter Include="src\animation\skeletal\swaying">
       <UniqueIdentifier>{C4BB8E0C-F558-80D3-10EF-5E56475C67D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\variants">
+      <UniqueIdentifier>{5DA48341-2CE5-3246-7FBE-D4AF1C1110FA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skins">
       <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
     </Filter>
@@ -2752,6 +2755,9 @@
     <Filter Include="src\tests\typing_tests">
       <UniqueIdentifier>{45450CD8-DCE1-D678-4904-E37350358EBC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\variants_tests">
+      <UniqueIdentifier>{DD7C3A42-B3DC-DADE-C643-ABFFDE487B7E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\vorbis_data">
       <UniqueIdentifier>{6EC0CB01-2618-9B38-58CA-40B7F3152964}</UniqueIdentifier>
     </Filter>
@@ -3356,6 +3362,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp">
       <Filter>src\animation\skeletal\swaying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\variants\variants.cpp">
+      <Filter>src\animation\skeletal\variants</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skins\skins.cpp">
       <Filter>src\animation\skins</Filter>
@@ -5619,6 +5628,9 @@
     <ClCompile Include="src\tests\typing_tests\typing_tests.cpp">
       <Filter>src\tests\typing_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\variants_tests\variants_tests.cpp">
+      <Filter>src\tests\variants_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\vorbis_data\vorbis_data.cpp">
       <Filter>src\tests\vorbis_data</Filter>
     </ClCompile>
@@ -6157,6 +6169,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\swaying\swaying.h">
       <Filter>src\animation\skeletal\swaying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\variants\variants.h">
+      <Filter>src\animation\skeletal\variants</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skins\skins.h">
       <Filter>src\animation\skins</Filter>
@@ -8539,6 +8554,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\typing_tests\typing_tests.h">
       <Filter>src\tests\typing_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\variants_tests\variants_tests.h">
+      <Filter>src\tests\variants_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\vorbis_data\vorbis_data.h">
       <Filter>src\tests\vorbis_data</Filter>
