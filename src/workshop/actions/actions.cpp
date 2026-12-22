@@ -315,10 +315,11 @@ bool workshop::actions_check ( const action_definition& one, const action_values
 	for ( const action_argument& argument : one.arguments ) {
 
 		const char* value = given.get ( argument.name.get ( ) );
-		stock::text kept ( value ? value : argument.fallback.get ( ) );
+		bool absent = !value || ( !value [ 0 ] && argument.kind != argument_kind::TEXT );
+		stock::text kept ( absent ? argument.fallback.get ( ) : value );
 		stock::writer said;
 
-		if ( argument.required && ( !value || ( kept.empty ( ) && argument.kind != argument_kind::TEXT ) ) ) {
+		if ( absent && argument.required ) {
 
 			why = stock::text ( said.add ( one.name ).add ( " needs " ).add ( argument.name ).get ( ) );
 
