@@ -43,6 +43,7 @@ The code lives in `src/code/compile`:
 | `front/lower`, `middle/ir` | The IR the front end writes |
 | `middle/sequence` | Moving the code of an assignment's left side after the code of its right side |
 | `middle/ssa`, `middle/optimize` | SSA form and the optimizer |
+| `middle/inlining` | Puts small functions in place of their calls |
 | `middle/evaluate`, `front/constants` | Running `constexpr` calls at compile time on the IR |
 | `middle/library` | The C library functions that built-ins may call at compile time |
 | `front/statics` | Static locals with their guards, globals set at run time |
@@ -90,7 +91,7 @@ Files ending in `.cpp`, `.cc`, `.cxx` or `.c` are compiled; every other file is 
 | `-o file` | The output. Without it an executable or DLL is named after the first input (with no ending for Linux), and `-c` writes `<stem>.obj`, or `<stem>.o` for Linux, in the current folder |
 | `-c` | Compile only; one object per source. `-o` then names the object and needs a single source |
 | `-std=c++20`, `c++23`, `c++26` | The version of the language headers are told (`__cplusplus`), C++20 without it. The compiler takes everything it knows in every version |
-| `-O0` to `-O3` | Accepted and recorded. Every level runs the same passes today (SSA, folding, the identities, dead code); the stages ahead add the rest |
+| `-O0` to `-O3` | `-O0`, the default, keeps every call and only runs SSA, folding, the identities and dead code. `-O1` to `-O3` are the same today: they also put small functions in place of their calls |
 | `-g` | Write debug information, in the objects and in the program: source lines, functions, variables and types. With `-O0` every variable stays in memory for as long as its block runs, so a debugger always finds it; from `-O1` on the code is the same as without `-g`, and a variable kept in a register is shown as optimized out |
 | `-fexceptions` | Take `throw` and `try`, and clean up when an exception passes; `-fno-exceptions` is the default. A Windows program needs the C runtime (`#pragma comment ( lib, "libcmt" )`), a Linux one libstdc++: link the objects with `clang`, `gcc` or `ld.lld`, as `lathe cc` does not link shared libraries yet |
 | `--target` | `x86_64-pc-windows-msvc` (also spelled `x86_64-windows`, `x86_64-windows-msvc`, `x86_64-pc-windows`) or `x86_64-linux-gnu` (`x86_64-linux`, `x86_64-pc-linux-gnu`, `x86_64-unknown-linux-gnu`); without it, the system Lathe runs on. Any other target is refused by name |
@@ -332,6 +333,8 @@ A call to a `constexpr` or `consteval` function whose arguments are constants ru
 The front end writes each function as blocks of instructions on typed values (`b`, `i8` to `i64`, `f32`, `f64`): arithmetic, comparisons, conversions, loads and stores, calls, `phi`, jumps, branches and returns, calls marked as invokes (a call that ends its block, whose block leads both to the code after it and to a landing pad, so SSA, the optimizer and register allocation see the landing pad as reached from the call itself), and the atomic operations `atomic_cas`, `atomic_swap` and `atomic_add` (`lock cmpxchg`, `xchg`, `lock xadd`), `pause` and `fence` (`mfence`), which the optimizer never removes or moves. Locals start as stack slots. `ssa_promote` removes blocks nothing reaches, builds the dominator tree (Cooper, Harvey and Kennedy) and its frontiers, and turns every slot whose address never escapes into SSA values with `phi`s, renaming without recursion so deep code cannot overflow the compiler's stack.
 
 `optimize_function` then repeats, until nothing changes: constant folding (integers wrap at their width; float math runs in the value's own precision with the processor's operations, and is never reassociated or contracted), identities that are exact (`x + 0`, `x * 1`, `x & -1` on integers only; `x + 0.0` is never removed because of `-0.0`), branches on constants become jumps, `phi`s with one value disappear, and values nothing uses are removed.
+
+From `-O1` on, `inlining_prepare` then puts small functions in place of their calls. The functions a function calls are finished first, so a call is replaced by code that is already folded and has its own calls replaced; the caller goes through SSA and the optimizer again, and a block with one way in joins the block before it. A function is small when its instructions, with 5 for each call, come to at most 60 and its locals to 512 bytes, and a caller stops taking in code at 20,000 values. Calls stay calls when they go through a pointer, when the function calls itself (directly or through others) or is marked `noinline` or `naked`, when it cleans up after exceptions or has a `try`, and when it reads its `...` arguments or finds its parameters on the stack. Inside a `try`, or where locals have destructors, the calls within the inlined code lead to the landing pad of the call they replace, so the same cleanups run. A function whose address is taken is inlined where it is called by name and also stays as a function. Each instruction keeps the source line it was written on.
 
 ## Code generation
 

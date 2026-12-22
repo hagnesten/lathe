@@ -664,6 +664,9 @@
     <Filter Include="src\code\compile\middle\evaluate">
       <UniqueIdentifier>{AB879820-F4CE-39F8-0B4D-1D5F02B875D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\middle\inlining">
+      <UniqueIdentifier>{5DC869EF-AC2D-1417-F38E-22458442D050}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\middle\ir">
       <UniqueIdentifier>{3D977A7C-BFE1-6B4E-197C-EB41DC7429A0}</UniqueIdentifier>
     </Filter>
@@ -3523,6 +3526,9 @@
     <Filter Include="src\tests\image_files_tests">
       <UniqueIdentifier>{1A1DA3C1-0FE3-EFD9-A93D-ED8D79906B5F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\inlining_tests">
+      <UniqueIdentifier>{50B97634-B8AD-4FA6-AE28-BC47FCD85DD3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\interface_tests">
       <UniqueIdentifier>{26EB61A7-BE29-95D0-1D5D-399509FEEF5E}</UniqueIdentifier>
     </Filter>
@@ -5594,6 +5600,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\middle\inlining\inlining.cpp">
+      <Filter>src\code\compile\middle\inlining</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp">
       <Filter>src\code\compile\middle\ir</Filter>
@@ -8016,6 +8025,9 @@
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp">
       <Filter>src\tests\image_files_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp">
+      <Filter>src\tests\inlining_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
       <Filter>src\tests\interface_tests</Filter>
     </ClCompile>
@@ -10012,6 +10024,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h">
       <Filter>src\code\compile\middle\evaluate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\middle\inlining\inlining.h">
+      <Filter>src\code\compile\middle\inlining</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\middle\ir\ir.h">
       <Filter>src\code\compile\middle\ir</Filter>
@@ -12547,6 +12562,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h">
       <Filter>src\tests\image_files_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\inlining_tests\inlining_tests.h">
+      <Filter>src\tests\inlining_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\interface_tests\interface_tests.h">
       <Filter>src\tests\interface_tests</Filter>

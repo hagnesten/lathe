@@ -1,4 +1,5 @@
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/middle/inlining/inlining.h"
 #include "code/compile/middle/ssa/ssa.h"
 #include "code/compile/middle/wide/wide.h"
 #include "code/compile/middle/optimize/optimize.h"
@@ -59,14 +60,18 @@ void code::generate_align_slots ( ir_function& into ) {
 
 bool code::generate_function ( ir_module& module, int32_t function_index, int32_t cookie_symbol, generated_function& out, stock::writer& why ) {
 
-	wide_split ( module, function_index );
+	machine_function machine;
+
+	if ( module.optimize )
+		inlining_prepare ( module, function_index, 0 );
+	else
+		wide_split ( module, function_index );
 
 	ir_function& from = module.functions [ function_index ];
-	machine_function machine;
 
 	if ( module.in_memory )
 		ssa_prune ( from );
-	else
+	else if ( !module.optimize )
 		ssa_promote ( from );
 
 	generate_align_slots ( from );

@@ -289,6 +289,19 @@ void tests::exceptions_keep_registers_and_stack ( check& report ) {
 
 }
 
+void tests::exceptions_pass_through_inlined_calls ( check& report ) {
+
+	exceptions_run ( R"(
+		static int raise ( int n ) { if ( n > 2 ) throw n; return n * 10; }
+		static int pass ( int n ) { return raise ( n ) + 1; }
+		void act ( ) {
+			for ( int n = 2; n < 4; n++ ) { try { noted a ( n ); say ( ' ' ); say ( pass ( n ) ); say ( ' ' ); } catch ( int e ) { say ( '!' ); say ( e ); } }
+			try { try { noted b ( 7 ); say ( pass ( 5 ) ); } catch ( char ) { say ( "no" ); } } catch ( int e ) { say ( e ); }
+		}
+	)", "+2 21 -2+3 -3!3+7-75", "[except.ctor] an exception out of a function put in place of its call still destroys the caller's objects", report );
+
+}
+
 void tests::exceptions_stop_at_noexcept ( check& report ) {
 
 	exceptions_run ( R"(
@@ -442,6 +455,7 @@ void tests::exception_tests ( suite& into ) {
 	into.add ( "exceptions_reach_handlers_of_whole_functions", exceptions_reach_handlers_of_whole_functions );
 	into.add ( "exceptions_start_statics_again", exceptions_start_statics_again );
 	into.add ( "exceptions_keep_registers_and_stack", exceptions_keep_registers_and_stack );
+	into.add ( "exceptions_pass_through_inlined_calls", exceptions_pass_through_inlined_calls );
 	into.add ( "exceptions_stop_at_noexcept", exceptions_stop_at_noexcept );
 	into.add ( "exceptions_report_failed_casts", exceptions_report_failed_casts );
 	into.add ( "exceptions_cross_between_compilers", exceptions_cross_between_compilers );

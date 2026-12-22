@@ -298,6 +298,7 @@ void code::wide_instruction ( wide_state& s, int32_t value ) {
 			wide_store ( s, slot, wide_of ( s, one.a ) );
 			into.values [ value ].a = slot;
 			into.values [ value ].flags |= IR_WIDE;
+			into.returning |= IR_WIDE;
 			into.blocks [ into.current ].code.push ( value );
 
 			return;

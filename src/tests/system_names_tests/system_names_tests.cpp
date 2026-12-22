@@ -1,5 +1,18 @@
 #include "tests/system_names_tests/system_names_tests.h"
 #include "tests/compile_link_tests/compile_link_tests.h"
+#include "code/compile/units/units.h"
+
+bool tests::system_names_compile ( const char* letters, code::coff_object& out, check& report ) {
+
+	code::unit_settings settings;
+	code::problems problems;
+
+	settings.system = os::system_kind::LINUX;
+	settings.optimize = false;
+
+	return report.expect ( code::units_compile_text ( "names.cpp", letters, stock::length ( letters ), settings, out, problems ), link_problems_text ( problems ).get ( ) );
+
+}
 
 void tests::system_names_compare ( const char* letters, const char* names, check& report ) {
 
@@ -7,7 +20,7 @@ void tests::system_names_compare ( const char* letters, const char* names, check
 	stock::writer missing;
 	const char* at = names;
 
-	if ( !link_compile ( letters, "names.cpp", made, report, os::system_kind::LINUX ) )
+	if ( !system_names_compile ( letters, made, report ) )
 		return;
 
 	while ( *at != 0 ) {
@@ -147,7 +160,7 @@ void tests::system_names_keep_constraints_apart ( check& report ) {
 	code::coff_object made;
 	int32_t functions = 0;
 
-	if ( !link_compile ( letters, "apart.cpp", made, report, os::system_kind::LINUX ) )
+	if ( !system_names_compile ( letters, made, report ) )
 		return;
 
 	for ( int32_t i = 0; i < made.symbols.count ( ); i++ )

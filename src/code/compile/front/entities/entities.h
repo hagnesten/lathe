@@ -388,6 +388,7 @@ namespace code {
 		int32_t asked_by = -1;
 		int32_t asked_at = 0;
 		bool settled = false;
+		bool apart = false;
 		int32_t lacks = 0;
 		bool requested = false;
 		bool emitted = false;

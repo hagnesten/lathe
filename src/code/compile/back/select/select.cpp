@@ -1703,9 +1703,14 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 	order.push ( from.entry );
 
-	for ( int32_t b = 0; b < from.blocks.count ( ); b++ )
+	for ( int32_t i = 0; i < from.blocks.count ( ); i++ ) {
+
+		int32_t b = from.layout.empty ( ) ? i : from.layout [ i ];
+
 		if ( b != from.entry && from.blocks [ b ].alive )
 			order.push ( b );
+
+	}
 
 	for ( int32_t b : order ) {
 

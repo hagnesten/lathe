@@ -229,6 +229,7 @@ SOURCES = \
 	src/code/compile/link/pdb/types/types.cpp \
 	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
+	src/code/compile/middle/inlining/inlining.cpp \
 	src/code/compile/middle/ir/ir.cpp \
 	src/code/compile/middle/library/library.cpp \
 	src/code/compile/middle/optimize/optimize.cpp \
@@ -1062,6 +1063,7 @@ SOURCES = \
 	src/tests/hiding_tests/hiding_tests.cpp \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
+	src/tests/inlining_tests/inlining_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/joints_tests/joints_tests.cpp \
@@ -1729,6 +1731,7 @@ HEADERS = \
 	src/code/compile/link/pdb/types/types.h \
 	src/code/compile/link/system/system.h \
 	src/code/compile/middle/evaluate/evaluate.h \
+	src/code/compile/middle/inlining/inlining.h \
 	src/code/compile/middle/ir/ir.h \
 	src/code/compile/middle/library/library.h \
 	src/code/compile/middle/optimize/optimize.h \
@@ -2587,6 +2590,7 @@ HEADERS = \
 	src/tests/hiding_tests/hiding_tests.h \
 	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
+	src/tests/inlining_tests/inlining_tests.h \
 	src/tests/interface_tests/interface_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/joints_tests/joints_tests.h \

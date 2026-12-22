@@ -60,6 +60,7 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	t.module.symbols [ symbol ].section = one.section;
 	made.symbol = symbol;
 	made.naked = ( one.flags & FUNCTION_NAKED ) != 0;
+	made.apart = one.apart;
 	made.start = one.body_first >= 0 ? one.body_first : one.place;
 	made.place = made.start;
 

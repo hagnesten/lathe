@@ -1,8 +1,11 @@
 #pragma once
 
 #include "tests/suite/suite.h"
+#include "code/compile/link/coff/coff.h"
 
 namespace tests {
+
+	bool system_names_compile ( const char* letters, code::coff_object& out, check& report );
 
 	void system_names_compare ( const char* letters, const char* names, check& report );
 

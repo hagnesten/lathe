@@ -64,7 +64,7 @@ void tests::coff_objects_survive_a_round_trip ( check& report ) {
 	const char* letters =
 		"int table [ 3 ] = { 1, 2, 3 };\n"
 		"int* middle = &table [ 1 ];\n"
-		"inline int twice ( int x ) {\n\treturn x * 2;\n}\n"
+		"__declspec ( noinline ) inline int twice ( int x ) {\n\treturn x * 2;\n}\n"
 		"extern \"C\" __declspec ( dllexport ) int lathe_value ( int x ) {\n\treturn twice ( x ) + *middle;\n}\n"
 		"extern \"C\" __declspec ( dllexport ) int lathe_shown = 5;\n";
 	code::coff_object made;

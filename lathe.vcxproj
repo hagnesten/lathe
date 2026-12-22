@@ -223,6 +223,7 @@
     <ClCompile Include="src\code\compile\link\pdb\types\types.cpp" />
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp" />
+    <ClCompile Include="src\code\compile\middle\inlining\inlining.cpp" />
     <ClCompile Include="src\code\compile\middle\ir\ir.cpp" />
     <ClCompile Include="src\code\compile\middle\library\library.cpp" />
     <ClCompile Include="src\code\compile\middle\optimize\optimize.cpp" />
@@ -1030,6 +1031,7 @@
     <ClCompile Include="src\tests\hiding_tests\hiding_tests.cpp" />
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
+    <ClCompile Include="src\tests\inlining_tests\inlining_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\joints_tests\joints_tests.cpp" />
@@ -1697,6 +1699,7 @@
     <ClInclude Include="src\code\compile\link\pdb\types\types.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h" />
+    <ClInclude Include="src\code\compile\middle\inlining\inlining.h" />
     <ClInclude Include="src\code\compile\middle\ir\ir.h" />
     <ClInclude Include="src\code\compile\middle\library\library.h" />
     <ClInclude Include="src\code\compile\middle\optimize\optimize.h" />
@@ -2542,6 +2545,7 @@
     <ClInclude Include="src\tests\hiding_tests\hiding_tests.h" />
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
+    <ClInclude Include="src\tests\inlining_tests\inlining_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\joints_tests\joints_tests.h" />

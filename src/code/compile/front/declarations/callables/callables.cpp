@@ -346,6 +346,9 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	}
 
+	if ( given.marks.flags & READ_NO_INLINE )
+		t.functions [ index ].apart = true;
+
 	if ( instantiating )
 		t.instantiated = index;
 

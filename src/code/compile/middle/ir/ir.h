@@ -215,10 +215,19 @@ namespace code {
 
 	};
 
+	enum class ir_stage : uint8_t {
+
+		WRITTEN,
+		WORKING,
+		READY
+
+	};
+
 	struct ir_function {
 
 		stock::list < ir_instruction > values;
 		stock::list < ir_block > blocks;
+		stock::list < int32_t > layout;
 		stock::list < int32_t > operands;
 		stock::list < ir_type > parameters;
 		stock::list < ir_listing > listings;
@@ -237,6 +246,9 @@ namespace code {
 		bool guarded = false;
 		bool wide = false;
 		bool naked = false;
+		bool apart = false;
+		ir_stage stage = ir_stage::WRITTEN;
+		int32_t weight = 0;
 
 	};
 
@@ -283,6 +295,7 @@ namespace code {
 		os::system_kind system = os::system_kind::WINDOWS;
 		bool debug = false;
 		bool in_memory = false;
+		bool optimize = false;
 		stock::list < ir_symbol > symbols;
 		stock::list < ir_function > functions;
 		stock::text directives;
