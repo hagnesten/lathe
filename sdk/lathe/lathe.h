@@ -634,6 +634,12 @@ namespace lathe {
 
 	};
 
+	struct random_settings {
+
+		uint64_t seed = 1;
+
+	};
+
 	struct physics_settings {
 
 		vector3 gravity = { 0.0f, -9.81f, 0.0f };
@@ -1466,6 +1472,8 @@ namespace lathe {
 
 	struct engine;
 
+	struct random_stream;
+
 	struct context {
 
 		const engine* calls = nullptr;
@@ -1573,6 +1581,7 @@ namespace lathe {
 		const char* ( *ui_say ) ( context* at, const char* key, const ui_argument* given, int32_t given_count, bool counted, int64_t amount ) = nullptr;
 		const char* ( *ui_language ) ( context* at, const char* code ) = nullptr;
 		void ( *sound_ask ) ( context* at, const sound_request* request ) = nullptr;
+		void ( *random_start ) ( context* at, const entity* one, random_stream* out ) = nullptr;
 
 	};
 
@@ -2278,6 +2287,105 @@ namespace lathe {
 				return cast_3d ( from, direction, distance, out, layers, ignore.valid ( ) ? ignore : seer );
 
 			return at->calls->ray_cast_seen ( at, &seer, start, toward, distance, layers, &ignore, moment, &out );
+
+		}
+
+	};
+
+	struct random_stream {
+
+		uint64_t state = 0;
+		uint64_t increment = 1;
+
+		uint32_t next ( ) {
+
+			uint64_t old = state;
+
+			state = old * 6364136223846793005ull + increment;
+
+			uint32_t shifted = static_cast < uint32_t > ( ( ( old >> 18 ) ^ old ) >> 27 );
+			uint32_t turn = static_cast < uint32_t > ( old >> 59 );
+
+			return ( shifted >> turn ) | ( shifted << ( ( 32u - turn ) & 31u ) );
+
+		}
+
+		uint32_t below ( uint32_t bound ) {
+
+			if ( bound <= 1 )
+				return 0;
+
+			uint64_t wide = static_cast < uint64_t > ( next ( ) ) * bound;
+			uint32_t floor = ( 0u - bound ) % bound;
+
+			while ( static_cast < uint32_t > ( wide ) < floor )
+				wide = static_cast < uint64_t > ( next ( ) ) * bound;
+
+			return static_cast < uint32_t > ( wide >> 32 );
+
+		}
+
+		int32_t range ( int32_t least, int32_t most ) {
+
+			if ( most <= least )
+				return least;
+
+			uint32_t span = static_cast < uint32_t > ( static_cast < int64_t > ( most ) - least + 1 );
+
+			return span == 0 ? static_cast < int32_t > ( next ( ) ) : static_cast < int32_t > ( static_cast < int64_t > ( least ) + below ( span ) );
+
+		}
+
+		float unit ( ) {
+
+			return static_cast < float > ( next ( ) >> 8 ) * ( 1.0f / 16777216.0f );
+
+		}
+
+		float between ( float least, float most ) {
+
+			return least + ( most - least ) * unit ( );
+
+		}
+
+		bool chance ( float odds ) {
+
+			return unit ( ) < odds;
+
+		}
+
+		vector2 in_circle ( float radius ) {
+
+			vector2 at;
+
+			do {
+
+				at.x = between ( -1.0f, 1.0f );
+				at.y = between ( -1.0f, 1.0f );
+
+			} while ( at.x * at.x + at.y * at.y > 1.0f );
+
+			at.x *= radius;
+			at.y *= radius;
+
+			return at;
+
+		}
+
+	};
+
+	struct random {
+
+		context* at = nullptr;
+
+		random_stream start ( entity one = entity ( ) ) const {
+
+			random_stream made;
+
+			if ( at->calls->random_start )
+				at->calls->random_start ( at, &one, &made );
+
+			return made;
 
 		}
 

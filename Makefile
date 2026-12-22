@@ -825,6 +825,7 @@ SOURCES = \
 	src/tests/stock_tests/stock_tests.cpp \
 	src/tests/store_tests/store_tests.cpp \
 	src/tests/stream_tests/stream_tests.cpp \
+	src/tests/streams_tests/streams_tests.cpp \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
 	src/tests/swaying_tests/swaying_tests.cpp \
@@ -997,6 +998,7 @@ SOURCES = \
 	src/world/schedule/schedule.cpp \
 	src/world/snapshots/snapshots.cpp \
 	src/world/store/store.cpp \
+	src/world/streams/streams.cpp \
 	src/world/tables/tables.cpp \
 	src/world/types/types.cpp \
 	src/world/world/world.cpp
@@ -1823,6 +1825,7 @@ HEADERS = \
 	src/tests/stock_tests/stock_tests.h \
 	src/tests/store_tests/store_tests.h \
 	src/tests/stream_tests/stream_tests.h \
+	src/tests/streams_tests/streams_tests.h \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
 	src/tests/swaying_tests/swaying_tests.h \
@@ -2011,6 +2014,7 @@ HEADERS = \
 	src/world/schedule/schedule.h \
 	src/world/snapshots/snapshots.h \
 	src/world/store/store.h \
+	src/world/streams/streams.h \
 	src/world/tables/tables.h \
 	src/world/types/types.h \
 	src/world/world/world.h

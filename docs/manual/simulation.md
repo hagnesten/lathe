@@ -122,6 +122,45 @@ The tests `a_press_shows_on_the_next_picture`, `running_ahead_leaves_the_game_as
 
 Sub-tick input makes movement, aim and shots land at the moment of the press at any rate. A higher rate still shortens the wait until other players hear about it, and runs collisions, physics and everything the game does once a tick more often.
 
+## Random numbers
+
+A system that takes `lathe::random` draws random numbers that a replay, a rewind and a client's prediction draw again:
+
+```cpp
+[[lathe::system ( tick )]]
+void shoot ( lathe::query < const gun&, aim& > guns, lathe::random dice ) {
+
+	for ( auto [ held, at ] : guns ) {
+
+		lathe::random_stream roll = dice.start ( held.owner );
+		lathe::vector2 off = roll.in_circle ( held.spread );
+
+		at.turn += off.x;
+		at.lift += off.y;
+
+	}
+
+}
+```
+
+`start ( )` gives the system's own stream for this tick, and `start ( entity )` one for that entity, so what one entity draws does not depend on how many others came before it or on which core runs them. A stream follows from the seed, the system's name, the tick and the entity. Nothing is kept between ticks, so there is nothing to save or send.
+
+| Draw | Gives |
+| --- | --- |
+| `next ( )` | 32 random bits |
+| `below ( bound )` | a whole number from 0 up to but not including `bound`, each as likely |
+| `range ( least, most )` | a whole number from `least` to `most`, both included |
+| `unit ( )` | from 0 up to but not including 1 |
+| `between ( least, most )` | a number between the two |
+| `chance ( odds )` | true that often, from 0 for never to 1 for always |
+| `in_circle ( radius )` | a point anywhere in a circle around zero, each as likely |
+
+Starting the same stream twice in one tick gives the same numbers twice, so keep the stream and go on drawing from it. Frame and draw systems see the number of the newest tick, so they draw the same numbers on every frame until the next one.
+
+The seed is `seed` in the `random_settings` resource, 1 until a system sets it. A networked entity's stream follows from its network id, so a client with the server's seed predicts the server's numbers for it. A game that must keep them from players, such as a card game, draws on the server under a seed it does not send.
+
+The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_with_the_tick`, `networked_entities_draw_alike_on_every_machine`, `game_code_draws_the_engine_numbers` and `generator_gives_systems_random_numbers` cover them.
+
 ## Systems at their own rate
 
 Every system, the engine's and the game's, can run every tick, once every few ticks, or not at all. A strategy game might plan its units' routes every 10 ticks while physics runs every tick; a game that does its own movement can turn the engine's physics off and write its own.

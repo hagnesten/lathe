@@ -194,6 +194,8 @@ namespace code {
 
 	bool module_ray_cast_seen ( lathe::context* at, const lathe::entity* seer, const float* from, const float* direction, float distance, uint32_t layers, const lathe::entity* ignore, float moment, lathe::hit* out );
 
+	void module_random_start ( lathe::context* at, const lathe::entity* one, lathe::random_stream* out );
+
 	world::entity module_entity ( lathe::entity which );
 
 	lathe::entity module_entity ( world::entity which );

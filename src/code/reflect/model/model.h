@@ -64,6 +64,7 @@ namespace code {
 		DRAW,
 		SOUNDS,
 		RAYS,
+		RANDOM,
 		UI
 
 	};

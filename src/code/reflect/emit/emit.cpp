@@ -192,7 +192,7 @@ void code::emit_system ( const model& of, int32_t index, stock::writer& out ) {
 
 	for ( const model_parameter& given : one.parameters ) {
 
-		if ( given.kind == parameter_kind::QUERY || given.kind == parameter_kind::RAYS )
+		if ( given.kind == parameter_kind::QUERY || given.kind == parameter_kind::RAYS || given.kind == parameter_kind::RANDOM )
 			for ( const model_term& term : given.terms )
 				( term.write ? writes : reads ).push ( term.type );
 		else if ( given.kind == parameter_kind::RESOURCE_READ || given.kind == parameter_kind::EVENTS )

@@ -2716,6 +2716,9 @@
     <Filter Include="src\tests\stream_tests">
       <UniqueIdentifier>{CB4850D1-A929-0910-DA4C-436ADD982E47}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\streams_tests">
+      <UniqueIdentifier>{DC2AD97B-9B46-6D19-610E-947526F8190F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\subtick_tests">
       <UniqueIdentifier>{57F2BB08-EF58-DEEF-AC61-E779B208DC13}</UniqueIdentifier>
     </Filter>
@@ -3300,6 +3303,9 @@
     </Filter>
     <Filter Include="src\world\store">
       <UniqueIdentifier>{C27C9D76-5175-43F7-2390-A9BC176238AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\streams">
+      <UniqueIdentifier>{4520BBC0-EE12-52D9-DE97-61CD206599CD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\tables">
       <UniqueIdentifier>{F4F775DE-380B-6A39-556C-7AA5250A1079}</UniqueIdentifier>
@@ -5610,6 +5616,9 @@
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp">
       <Filter>src\tests\stream_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\streams_tests\streams_tests.cpp">
+      <Filter>src\tests\streams_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp">
       <Filter>src\tests\subtick_tests</Filter>
     </ClCompile>
@@ -6125,6 +6134,9 @@
     </ClCompile>
     <ClCompile Include="src\world\store\store.cpp">
       <Filter>src\world\store</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\streams\streams.cpp">
+      <Filter>src\world\streams</Filter>
     </ClCompile>
     <ClCompile Include="src\world\tables\tables.cpp">
       <Filter>src\world\tables</Filter>
@@ -8558,6 +8570,9 @@
     <ClInclude Include="src\tests\stream_tests\stream_tests.h">
       <Filter>src\tests\stream_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\streams_tests\streams_tests.h">
+      <Filter>src\tests\streams_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h">
       <Filter>src\tests\subtick_tests</Filter>
     </ClInclude>
@@ -9121,6 +9136,9 @@
     </ClInclude>
     <ClInclude Include="src\world\store\store.h">
       <Filter>src\world\store</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\streams\streams.h">
+      <Filter>src\world\streams</Filter>
     </ClInclude>
     <ClInclude Include="src\world\tables\tables.h">
       <Filter>src\world\tables</Filter>

@@ -40,4 +40,11 @@ namespace world {
 
 	};
 
+	template < >
+	inline constexpr field_row rows_fields < lathe::random_settings > [ ] = {
+
+		ROWS_FIELD ( lathe::random_settings, seed, .tip = "Every system's random numbers follow from it; the same seed gives the same game" )
+
+	};
+
 }

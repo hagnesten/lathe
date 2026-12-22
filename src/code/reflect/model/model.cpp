@@ -502,6 +502,21 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 
 					}
 
+				} else if ( kind.name == "lathe::random" ) {
+
+					const char* touched [ 3 ] = { "lathe::random_settings", "lathe::tick", "lathe::net_entity" };
+
+					given.kind = parameter_kind::RANDOM;
+
+					for ( const char* name : touched ) {
+
+						int32_t type = model_find_type ( out, stock::text ( name ), one.space );
+
+						if ( type != MODEL_NONE )
+							given.terms.push ( model_term { type, false } );
+
+					}
+
 				} else if ( ( kind.name == "lathe::events" || kind.name == "lathe::emit" ) && kind.arguments.count ( ) == 1 ) {
 
 					given.kind = kind.name == "lathe::events" ? parameter_kind::EVENTS : parameter_kind::EMIT;

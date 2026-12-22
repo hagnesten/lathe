@@ -308,10 +308,44 @@ void tests::generator_reads_rays_as_physics_reads ( check& report ) {
 
 }
 
+void tests::generator_gives_systems_random_numbers ( check& report ) {
+
+	code::model made;
+	code::problems problems;
+	const char* code =
+		"#include \"game.h\"\n"
+		"namespace game {\n"
+		"[[lathe::system ( tick )]]\n"
+		"void scatter ( lathe::query < lathe::position&, const mover& > things, lathe::random dice ) { }\n"
+		"}\n";
+
+	if ( !report.expect ( generator_build ( generator_header ( ), code, made, problems ) && problems.errors == 0 && made.systems.count ( ) == 1, "a system may take lathe::random" ) )
+		return;
+
+	const code::model_parameter& dice = made.systems [ 0 ].parameters [ 1 ];
+	int32_t settings = code::model_find_type ( made, stock::text ( "lathe::random_settings" ), stock::text ( ) );
+	stock::writer glue;
+	bool reads = false;
+	bool writes = false;
+
+	for ( const code::model_term& term : dice.terms ) {
+
+		reads = reads || term.type == settings;
+		writes = writes || term.write;
+
+	}
+
+	report.expect ( dice.kind == code::parameter_kind::RANDOM && reads && !writes, "and so reads the seed, after any system that sets it" );
+	code::emit_glue ( made, 0, glue );
+	report.expect ( stock::text ( glue.get ( ) ).find ( "part_1.at = &at;" ) >= 0, "the glue hands it the system's context" );
+
+}
+
 void tests::generator_tests ( suite& into ) {
 
 	into.add ( "generator_model_reads_a_module", generator_model_reads_a_module );
 	into.add ( "generator_reads_rays_as_physics_reads", generator_reads_rays_as_physics_reads );
+	into.add ( "generator_gives_systems_random_numbers", generator_gives_systems_random_numbers );
 	into.add ( "generator_model_reports_mistakes", generator_model_reports_mistakes );
 	into.add ( "generator_suggests_close_names", generator_suggests_close_names );
 	into.add ( "generator_emits_registration_and_glue", generator_emits_registration_and_glue );

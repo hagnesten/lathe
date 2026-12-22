@@ -2,6 +2,7 @@
 #include "world/commands/commands.h"
 #include "world/resources/resources.h"
 #include "world/events/events.h"
+#include "world/streams/streams.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/memory/bytes/bytes.h"
 #include "stock/strings/writer/writer.h"
@@ -51,6 +52,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_say = module_ui_say;
 	host.calls.ui_language = module_ui_language;
 	host.calls.sound_ask = module_sound_ask;
+	host.calls.random_start = module_random_start;
 
 }
 
@@ -380,6 +382,20 @@ const void* code::module_events ( lathe::context* at, int32_t type, int32_t* cou
 		*count = found;
 
 	return first;
+
+}
+
+void code::module_random_start ( lathe::context* at, const lathe::entity* one, lathe::random_stream* out ) {
+
+	module_bridge* bridge = module_bridge_of ( at );
+
+	if ( !bridge || !one || !out )
+		return;
+
+	stock::random_state made = world::stream_start ( *bridge->system->in, bridge->owner->name, module_entity ( *one ) );
+
+	out->state = made.state;
+	out->increment = made.increment;
 
 }
 
