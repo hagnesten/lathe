@@ -74,27 +74,60 @@ void workshop::views_inspector ( shell& made ) {
 	}
 
 	const world::world& in = *shown_world;
-	stock::writer title;
+	inspector_keying keying;
 	stock::text pending;
 	bool many = made.chosen.count ( ) > 1;
 
-	if ( many )
+	views_inspector_head ( made, in, one, pending );
+	gui::scroller ( ui, "fields", INSPECTOR_SECTION_GAP );
+	views_inspector_keying ( made, in, one, keying );
+
+	for ( int32_t type = 0; type < in.types.types.count ( ); type++ )
+		if ( world::scene_saved ( in, type ) && world::world_has ( in, one, type ) && ( !many || views_inspector_shared ( made, in, type ) ) )
+			views_inspector_section ( made, in, one, type, keying, pending );
+
+	if ( !made.play.playing )
+		views_inspector_adding ( made, in, pending );
+
+	gui::end ( ui );
+	gui::end ( ui );
+
+	if ( !pending.empty ( ) )
+		shell_act ( made, pending.get ( ) );
+
+}
+
+void workshop::views_inspector_head ( shell& made, const world::world& in, world::entity one, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	stock::writer named;
+	stock::writer title;
+	bool many = made.chosen.count ( ) > 1;
+
+	if ( many ) {
+
+		named.number ( made.chosen.count ( ) ).add ( " entities" );
 		title.add ( "Editing all " ).number ( made.chosen.count ( ) ).add ( "; \xe2\x80\x94 where they differ" );
-	else
+
+	} else {
+
+		named.add ( naming_title ( in, one ) );
 		title.letter ( '@' ).natural ( made.selected );
+
+	}
 
 	int32_t head = gui::column ( ui, "head", 0.0f, made.look.space_small );
 
 	ui.nodes [ head ].inset = made.look.space_small;
 
 	int32_t line = gui::row ( ui, "name", made.look.space_small );
-	int32_t named = gui::label ( ui, many ? stock::text ( stock::writer ( ).number ( made.chosen.count ( ) ).add ( " entities" ).get ( ) ).get ( ) : naming_title ( in, one ).get ( ) );
+	int32_t name = gui::label ( ui, named.get ( ) );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	gui::with_icon ( ui, named, views_hierarchy_glyph ( in, one ), gui::tone::TEXT_DIM );
-	gui::grow ( ui, named, 1.0f );
-	gui::keep_start ( ui, named );
-	ui.nodes [ named ].want_height = made.look.control_height;
+	gui::with_icon ( ui, name, views_hierarchy_glyph ( in, one ), gui::tone::TEXT_DIM );
+	gui::grow ( ui, name, 1.0f );
+	gui::keep_start ( ui, name );
+	ui.nodes [ name ].want_height = made.look.control_height;
 
 	if ( many && shell_icon_tool ( made, "Show as a table", "view_show", gui::glyph::LIST, gui::tone::NONE ) )
 		pending = stock::text ( "view_show view=table" );
@@ -109,345 +142,391 @@ void workshop::views_inspector ( shell& made ) {
 	ui.nodes [ key_line ].inset = ICON_SIZE + ICON_GAP;
 	gui::keep_start ( ui, key_line );
 	gui::end ( ui );
-	gui::scroller ( ui, "fields", INSPECTOR_SECTION_GAP );
 
-	inspector_keying keying;
+}
 
-	views_inspector_keying ( made, in, one, keying );
+void workshop::views_inspector_section ( shell& made, const world::world& in, world::entity one, int32_t type, inspector_keying& keying, stock::text& pending ) {
 
-	for ( int32_t type = 0; type < in.types.types.count ( ); type++ ) {
+	gui::context& ui = made.ui;
+	const world::type_record& record = in.types.types [ type ];
+	const uint8_t* cell = world::world_read ( in, one, type );
+	bool open = made.folded_sections.find ( record.name ) < 0;
 
-		if ( !world::scene_saved ( in, type ) || !world::world_has ( in, one, type ) || ( many && !views_inspector_shared ( made, in, type ) ) )
-			continue;
+	gui::column ( ui, record.name.get ( ) );
+	views_inspector_section_head ( made, in, type, open, pending );
 
-		const world::type_record& record = in.types.types [ type ];
-		const uint8_t* cell = world::world_read ( in, one, type );
-		bool open = made.folded_sections.find ( record.name ) < 0;
-
-		gui::column ( ui, record.name.get ( ) );
-
-		int32_t header = gui::row ( ui, "header", made.look.space_small );
-		bool started = ui.pointer.down && !ui.was_down;
-		bool header_hovered = ui.nodes [ header ].hovered;
-
-		ui.nodes [ header ].fill = gui::tone::RAISED;
-		ui.nodes [ header ].inset = made.look.space;
-		gui::size ( ui, header, 0.0f, INSPECTOR_HEADER );
-		gui::align ( ui, header, gui::node_align::CENTER );
-		gui::icon ( ui, "fold", open ? gui::glyph::DOWN : gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM );
-
-		int32_t heading = gui::label ( ui, naming_label ( record.name.get ( ) ).get ( ) );
-
-		gui::grow ( ui, heading, 1.0f );
-		gui::keep_start ( ui, heading );
-
-		int32_t remove = ui.nodes.count ( );
-		bool removing = !made.play.playing && type != in.types.parent && shell_icon_tool ( made, "Remove", "component_remove", gui::glyph::REMOVE, gui::tone::NONE );
-
-		if ( removing && many )
-			pending = action_line ( "selection_component_remove" ).text ( "type", record.name ).take ( );
-		else if ( removing )
-			pending = action_line ( "component_remove" ).entity ( "id", made.selected ).text ( "type", record.name ).take ( );
-
-		bool kept = made.play.playing && keeping_find ( made.kept, made.selected, record.name.get ( ) ) >= 0;
-		bool going = made.play.playing && takes_going ( made.takes, made.selected, record.name.get ( ) );
-		int32_t taking = ui.nodes.count ( );
-		stock::list < stock::text > numbers;
-
-		if ( made.play.playing && !made.network.running )
-			animation::fields_list ( in.types, record.name.get ( ), numbers );
-
-		if ( !numbers.empty ( ) && shell_icon_tool ( made, going ? "Stop recording" : "Record into a clip", "play_take", gui::glyph::RECORD, going ? gui::tone::ACCENT : gui::tone::NONE ) )
-			pending = action_line ( "play_take" ).entity ( "id", made.selected ).text ( "fields", record.name ).take ( );
-
-		bool on_taking = !numbers.empty ( ) && ui.nodes [ taking ].hovered;
-		int32_t pin = ui.nodes.count ( );
-
-		if ( made.play.playing && shell_icon_tool ( made, kept ? "Kept after play" : "Keep after play", "play_keep", gui::glyph::PIN, kept ? gui::tone::ACCENT : gui::tone::NONE ) )
-			pending = action_line ( "play_keep" ).entity ( "id", made.selected ).text ( "type", record.name ).take ( );
-
-		bool on_remove = on_taking || ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered ) || ( pin < ui.nodes.count ( ) && ui.nodes [ pin ].hovered );
-
-		gui::end ( ui );
-
-		if ( started && header_hovered && !on_remove ) {
-
-			int32_t at = made.folded_sections.find ( record.name );
-
-			if ( at >= 0 )
-				made.folded_sections.remove ( at );
-			else
-				made.folded_sections.push ( record.name );
-
-		}
-
-		if ( !open ) {
-
-			gui::end ( ui );
-
-			continue;
-
-		}
+	if ( open ) {
 
 		int32_t body = gui::column ( ui, "body", INSPECTOR_ROW_GAP, INSPECTOR_BODY_PADDING );
 
 		ui.nodes [ body ].inset = made.look.space - INSPECTOR_BODY_PADDING;
 
-		for ( int32_t f = 0; cell && f < record.fields.count ( ); f++ ) {
+		for ( int32_t i = 0; cell && i < record.fields.count ( ); i++ )
+			views_inspector_field ( made, in, one, type, record.fields [ i ], cell, keying, pending );
 
-			const world::field_record& field = record.fields [ f ];
-
-			if ( ( type == in.types.animator_3d || type == in.types.morph_3d || type == in.types.rig_3d || type == in.types.stances_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
-
-				if ( field.name == "keys" && type == in.types.morph_3d )
-					views_morphs ( made, in, one, keying, pending );
-				else if ( field.name == "keys" && type == in.types.rig_3d )
-					views_controls ( made, in, one, keying, pending );
-				else if ( field.name == "keys" && type == in.types.stances_3d )
-					views_stances ( made, in, one, keying, pending );
-				else if ( field.name == "keys" )
-					views_parameters ( made, in, one, pending );
-
-				continue;
-
-			}
-
-			if ( type == in.types.gesture_3d && views_gestures_key ( made, in, one, field, pending ) )
-				continue;
-
-			if ( !views_field_wanted ( record, field, cell ) )
-				continue;
-
-			int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
-
-			gui::align ( ui, row, gui::node_align::CENTER );
-
-			int32_t name = gui::label ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
-
-			gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
-			gui::keep_start ( ui, name );
-			ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
-			gui::tip ( ui, name, field.tip );
-
-			stock::writer key;
-			stock::text edited;
-			stock::text shown = views_field_text ( in, field, cell + field.offset );
-			stock::list < stock::text > parts;
-			bool whole = false;
-			int32_t style = views_field_style ( in, field, shown, parts, whole );
-			bool mixed [ INSPECTOR_PARTS_MOST ] = { };
-			bool differs = many && views_inspector_mixed ( made, in, type, field, shown, mixed );
-
-			key.add ( record.name ).letter ( '.' ).add ( field.name );
-
-			if ( style != INSPECTOR_GRADIENT && style != INSPECTOR_CURVE )
-				gui::size ( ui, row, 0.0f, made.look.control_height );
-
-			if ( differs && style != INSPECTOR_NUMBERS )
-				shown = stock::text ( INSPECTOR_MIXED );
-
-			int32_t place = ui.nodes.count ( );
-			bool committed = false;
-
-			if ( field.kind == world::field_kind::BUFFER ) {
-
-				gui::grow ( ui, gui::label ( ui, views_field_buffer ( in, field, cell + field.offset ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
-
-			} else if ( made.play.playing && style == INSPECTOR_GRADIENT ) {
-
-				world::ramp played;
-
-				world::ramp_read ( cell + field.offset, played );
-				views_gradient_shown ( made, played, -1 );
-
-			} else if ( made.play.playing && style == INSPECTOR_CURVE ) {
-
-				world::curve played;
-
-				world::curve_read ( cell + field.offset, played );
-				views_curve_shown ( made, played, -1 );
-
-			} else if ( made.play.playing ) {
-
-				if ( style == INSPECTOR_NAMED ) {
-
-					int64_t value = -1;
-
-					stock::scan_number ( shown.get ( ), shown.size ( ), value );
-
-					if ( value >= 0 && value < field.names.count ( ) )
-						shown = naming_label ( field.names [ static_cast < int32_t > ( value ) ].get ( ) );
-
-				}
-
-				if ( field.color && style == INSPECTOR_NUMBERS && parts.count ( ) == 4 ) {
-
-					double values [ 4 ] = { };
-
-					for ( int32_t i = 0; i < 4; i++ )
-						gui::number_read ( parts [ i ], values [ i ] );
-
-					float shade [ 4 ] = { static_cast < float > ( values [ 0 ] ), static_cast < float > ( values [ 1 ] ), static_cast < float > ( values [ 2 ] ), static_cast < float > ( values [ 3 ] ) };
-
-					gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
-
-				}
-
-				stock::text brief = style == INSPECTOR_NUMBERS && !whole ? views_inspector_brief ( parts ) : shown;
-				int32_t value = gui::label ( ui, brief.get ( ) );
-
-				gui::grow ( ui, value, 1.0f );
-				gui::keep_start ( ui, value );
-
-				if ( !( brief == shown ) )
-					gui::tip ( ui, value, shown.get ( ) );
-
-			} else if ( style == INSPECTOR_CHECK ) {
-
-				if ( gui::check ( ui, key.get ( ), shown == "true" ) )
-					pending = views_field_line ( made, key.get ( ), stock::text ( shown == "true" ? "false" : "true" ) );
-
-				gui::space ( ui, "after", 1.0f );
-
-			} else if ( style == INSPECTOR_NUMBERS ) {
-
-				views_inspector_numbers ( made, key.get ( ), field, parts, whole, mixed, pending );
-
-			} else if ( style == INSPECTOR_GRADIENT ) {
-
-				world::ramp edited_ramp;
-
-				world::ramp_read ( cell + field.offset, edited_ramp );
-
-				int32_t done = views_gradient_bar ( made, key.get ( ), edited_ramp );
-
-				if ( done != PICKER_NONE )
-					views_inspector_apply ( made, views_field_line ( made, key.get ( ), ramping_values ( edited_ramp ) ), done, pending );
-
-			} else if ( style == INSPECTOR_CURVE ) {
-
-				world::curve edited_curve;
-
-				world::curve_read ( cell + field.offset, edited_curve );
-
-				int32_t done = views_curve_graph ( made, key.get ( ), edited_curve );
-
-				if ( done != PICKER_NONE )
-					views_inspector_apply ( made, views_field_line ( made, key.get ( ), bending_values ( edited_curve ) ), done, pending );
-
-			} else if ( style == INSPECTOR_NAMED ) {
-
-				stock::list < stock::text > titles;
-				int64_t value = -1;
-				int32_t picked = -1;
-
-				stock::scan_number ( shown.get ( ), shown.size ( ), value );
-
-				for ( const stock::text& one : field.names )
-					titles.push ( naming_label ( one.get ( ) ) );
-
-				stock::text current = value >= 0 && value < titles.count ( ) ? titles [ static_cast < int32_t > ( value ) ] : shown;
-
-				if ( gui::choice ( ui, key.get ( ), current.get ( ), titles, picked ) && picked >= 0 && picked != value )
-					pending = views_field_line ( made, key.get ( ), stock::text ( stock::writer ( ).number ( picked ).get ( ) ) );
-
-				gui::grow ( ui, place, 1.0f );
-
-			} else {
-
-				committed = gui::field_kept ( gui::text_field ( ui, key.get ( ), shown.get ( ), edited ) );
-				gui::grow ( ui, place, 1.0f );
-
-				if ( field.kind == world::field_kind::ENTITY && field.count == 1 && !ui.nodes [ place ].focused ) {
-
-					world::entity linked = shown.starts ( "@" ) ? world::scenes_find ( in, actions_id ( shown.get ( ) ) ) : world::entity ( );
-
-					ui.nodes [ place ].words = linked.valid ( ) ? naming_title ( in, linked ) : stock::text ( "None" );
-
-				}
-
-				bool pickable = field.count == 1 && ( field.kind == world::field_kind::ENTITY || field.kind == world::field_kind::ASSET || ( field.kind == world::field_kind::TEXT && field.asset != TYPES_ASSET_NONE ) );
-
-				int32_t pick = ui.nodes.count ( );
-
-				if ( pickable && shell_icon_tool ( made, "Pick", "field_pick", gui::glyph::SEARCH, gui::tone::NONE ) )
-					pending = action_line ( "field_pick" ).entity ( "id", made.selected ).text ( "field", key.get ( ) ).take ( );
-
-				if ( pickable ) {
-
-					ui.nodes [ pick ].want_width = made.look.control_height;
-					ui.nodes [ pick ].want_height = made.look.control_height;
-
-				}
-
-			}
-
-			views_inspector_key ( made, in, one, keying, key.get ( ), type != in.types.parent && style != INSPECTOR_GRADIENT, pending );
-			gui::end ( ui );
-
-			if ( style == INSPECTOR_NUMBERS && field.color && parts.count ( ) == 4 && !made.play.playing && made.picking.open && made.picking.key == views_inspector_picking ( made, key.get ( ) ) )
-				views_inspector_picker ( made, key.get ( ), parts, pending );
-
-			if ( style == INSPECTOR_GRADIENT && !made.play.playing ) {
-
-				world::ramp edited_ramp;
-
-				world::ramp_read ( cell + field.offset, edited_ramp );
-
-				int32_t done = views_gradient_key ( made, key.get ( ), edited_ramp );
-
-				if ( done != PICKER_NONE )
-					views_inspector_apply ( made, views_field_line ( made, key.get ( ), ramping_values ( edited_ramp ) ), done, pending );
-
-			}
-
-			if ( style == INSPECTOR_CURVE && !made.play.playing ) {
-
-				world::curve edited_curve;
-
-				world::curve_read ( cell + field.offset, edited_curve );
-
-				int32_t done = views_curve_key ( made, key.get ( ), edited_curve );
-
-				if ( done != PICKER_NONE )
-					views_inspector_apply ( made, views_field_line ( made, key.get ( ), bending_values ( edited_curve ) ), done, pending );
-
-			}
-
-			if ( committed && !( edited == shown ) )
-				pending = views_field_line ( made, key.get ( ), views_field_typed ( field, edited ) );
-
-		}
-
-		gui::end ( ui );
 		gui::end ( ui );
 
 	}
+
+	gui::end ( ui );
+
+}
+
+void workshop::views_inspector_section_head ( shell& made, const world::world& in, int32_t type, bool open, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	const stock::text& name = in.types.types [ type ].name;
+	int32_t header = gui::row ( ui, "header", made.look.space_small );
+	bool pressed = ui.pointer.down && !ui.was_down && ui.nodes [ header ].hovered;
+
+	ui.nodes [ header ].fill = gui::tone::RAISED;
+	ui.nodes [ header ].inset = made.look.space;
+	gui::size ( ui, header, 0.0f, INSPECTOR_HEADER );
+	gui::align ( ui, header, gui::node_align::CENTER );
+	gui::icon ( ui, "fold", open ? gui::glyph::DOWN : gui::glyph::RIGHT, PAINT_ARROW, gui::tone::TEXT_DIM );
+
+	int32_t heading = gui::label ( ui, naming_label ( name.get ( ) ).get ( ) );
+
+	gui::grow ( ui, heading, 1.0f );
+	gui::keep_start ( ui, heading );
+
+	bool on_tool = views_inspector_section_tools ( made, in, type, pending );
+
+	gui::end ( ui );
+
+	if ( !pressed || on_tool )
+		return;
+
+	int32_t folded = made.folded_sections.find ( name );
+
+	if ( folded >= 0 )
+		made.folded_sections.remove ( folded );
+	else
+		made.folded_sections.push ( name );
+
+}
+
+bool workshop::views_inspector_section_tools ( shell& made, const world::world& in, int32_t type, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	const stock::text& name = in.types.types [ type ].name;
+	int32_t first = ui.nodes.count ( );
 
 	if ( !made.play.playing ) {
 
-		gui::column ( ui, "entity tools", 0.0f, made.look.space );
-		stock::text wanted;
-		int32_t place = ui.nodes.count ( );
+		if ( type != in.types.parent && shell_icon_tool ( made, "Remove", "component_remove", gui::glyph::REMOVE, gui::tone::NONE ) )
+			pending = made.chosen.count ( ) > 1 ? action_line ( "selection_component_remove" ).text ( "type", name ).take ( ) : action_line ( "component_remove" ).entity ( "id", made.selected ).text ( "type", name ).take ( );
 
-		bool adding = gui::text_field ( ui, "add component", "", wanted ) == gui::field_end::ENTERED;
-
-		gui::field_hint ( ui, place, "Add component" );
-
-		if ( adding && !wanted.empty ( ) && many )
-			pending = action_line ( "selection_component_add" ).text ( "type", views_inspector_type ( in, wanted ) ).take ( );
-		else if ( adding && !wanted.empty ( ) )
-			pending = action_line ( "component_add" ).entity ( "id", made.selected ).text ( "type", views_inspector_type ( in, wanted ) ).take ( );
-
-		gui::end ( ui );
+		return first < ui.nodes.count ( ) && ui.nodes [ first ].hovered;
 
 	}
 
-	gui::end ( ui );
+	bool kept = keeping_find ( made.kept, made.selected, name.get ( ) ) >= 0;
+	bool going = takes_going ( made.takes, made.selected, name.get ( ) );
+	stock::list < stock::text > numbers;
+
+	if ( !made.network.running )
+		animation::fields_list ( in.types, name.get ( ), numbers );
+
+	if ( !numbers.empty ( ) && shell_icon_tool ( made, going ? "Stop recording" : "Record into a clip", "play_take", gui::glyph::RECORD, going ? gui::tone::ACCENT : gui::tone::NONE ) )
+		pending = action_line ( "play_take" ).entity ( "id", made.selected ).text ( "fields", name ).take ( );
+
+	int32_t pin = ui.nodes.count ( );
+
+	if ( shell_icon_tool ( made, kept ? "Kept after play" : "Keep after play", "play_keep", gui::glyph::PIN, kept ? gui::tone::ACCENT : gui::tone::NONE ) )
+		pending = action_line ( "play_keep" ).entity ( "id", made.selected ).text ( "type", name ).take ( );
+
+	return ui.nodes [ first ].hovered || ui.nodes [ pin ].hovered;
+
+}
+
+void workshop::views_inspector_field ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_keying& keying, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	bool morphs = type == in.types.morph_3d;
+	bool rigged = type == in.types.rig_3d;
+	bool stances = type == in.types.stances_3d;
+
+	if ( ( morphs || rigged || stances || type == in.types.animator_3d ) && ( field.name == "keys" || field.name == "values" ) ) {
+
+		if ( field.name == "keys" && morphs )
+			views_morphs ( made, in, one, keying, pending );
+		else if ( field.name == "keys" && rigged )
+			views_controls ( made, in, one, keying, pending );
+		else if ( field.name == "keys" && stances )
+			views_stances ( made, in, one, keying, pending );
+		else if ( field.name == "keys" )
+			views_parameters ( made, in, one, pending );
+
+		return;
+
+	}
+
+	if ( type == in.types.gesture_3d && views_gestures_key ( made, in, one, field, pending ) )
+		return;
+
+	if ( !views_field_wanted ( in.types.types [ type ], field, cell ) )
+		return;
+
+	int32_t row = gui::row ( ui, field.name.get ( ), made.look.space );
+
+	gui::align ( ui, row, gui::node_align::CENTER );
+
+	int32_t name = gui::label ( ui, naming_label ( field.name.get ( ) ).get ( ), gui::tone::TEXT_DIM );
+
+	gui::size ( ui, name, INSPECTOR_NAME_WIDTH, 0.0f );
+	gui::keep_start ( ui, name );
+	ui.nodes [ name ].inset = PAINT_ARROW + made.look.space_small;
+	gui::tip ( ui, name, field.tip );
+
+	inspector_value value;
+
+	views_inspector_read ( made, in, type, field, cell, value );
+
+	if ( value.style != INSPECTOR_GRADIENT && value.style != INSPECTOR_CURVE )
+		gui::size ( ui, row, 0.0f, made.look.control_height );
+
+	if ( field.kind == world::field_kind::BUFFER )
+		gui::grow ( ui, gui::label ( ui, views_field_buffer ( in, field, cell + field.offset ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
+	else if ( made.play.playing )
+		views_inspector_played ( made, field, cell, value );
+	else
+		views_inspector_edit ( made, in, field, cell, value, pending );
+
+	views_inspector_key ( made, in, one, keying, value.key.get ( ), type != in.types.parent && value.style != INSPECTOR_GRADIENT, pending );
 	gui::end ( ui );
 
-	if ( !pending.empty ( ) )
-		shell_act ( made, pending.get ( ) );
+	if ( made.play.playing )
+		return;
+
+	if ( value.style == INSPECTOR_NUMBERS && field.color && value.parts.count ( ) == 4 && made.picking.open && made.picking.key == views_inspector_picking ( made, value.key.get ( ) ) )
+		views_inspector_picker ( made, value.key.get ( ), value.parts, pending );
+
+	if ( value.style == INSPECTOR_GRADIENT )
+		views_inspector_ramp ( made, value.key.get ( ), cell + field.offset, true, pending );
+
+	if ( value.style == INSPECTOR_CURVE )
+		views_inspector_curve ( made, value.key.get ( ), cell + field.offset, true, pending );
+
+	if ( !value.typed.empty ( ) )
+		pending = value.typed;
+
+}
+
+void workshop::views_inspector_read ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_value& out ) {
+
+	out.key = stock::writer ( ).add ( in.types.types [ type ].name ).letter ( '.' ).add ( field.name ).take ( );
+	out.shown = views_field_text ( in, field, cell + field.offset );
+	out.style = views_field_style ( in, field, out.shown, out.parts, out.whole );
+
+	if ( made.chosen.count ( ) > 1 && views_inspector_mixed ( made, in, type, field, out.shown, out.mixed ) && out.style != INSPECTOR_NUMBERS )
+		out.shown = stock::text ( INSPECTOR_MIXED );
+
+}
+
+void workshop::views_inspector_played ( shell& made, const world::field_record& field, const uint8_t* cell, const inspector_value& value ) {
+
+	gui::context& ui = made.ui;
+	stock::text shown = value.shown;
+
+	if ( value.style == INSPECTOR_GRADIENT ) {
+
+		world::ramp played;
+
+		world::ramp_read ( cell + field.offset, played );
+		views_gradient_shown ( made, played, -1 );
+
+		return;
+
+	}
+
+	if ( value.style == INSPECTOR_CURVE ) {
+
+		world::curve played;
+
+		world::curve_read ( cell + field.offset, played );
+		views_curve_shown ( made, played, -1 );
+
+		return;
+
+	}
+
+	if ( value.style == INSPECTOR_NAMED ) {
+
+		int64_t index = -1;
+
+		stock::scan_number ( shown.get ( ), shown.size ( ), index );
+
+		if ( index >= 0 && index < field.names.count ( ) )
+			shown = naming_label ( field.names [ static_cast < int32_t > ( index ) ].get ( ) );
+
+	}
+
+	if ( field.color && value.style == INSPECTOR_NUMBERS && value.parts.count ( ) == 4 ) {
+
+		float shade [ 4 ] = { };
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+
+			double part = 0.0;
+
+			gui::number_read ( value.parts [ i ], part );
+			shade [ i ] = static_cast < float > ( part );
+
+		}
+
+		gui::swatch ( ui, "swatch", shade, CHECK_SIZE + 4.0f );
+
+	}
+
+	stock::text brief = value.style == INSPECTOR_NUMBERS && !value.whole ? views_inspector_brief ( value.parts ) : shown;
+	int32_t words = gui::label ( ui, brief.get ( ) );
+
+	gui::grow ( ui, words, 1.0f );
+	gui::keep_start ( ui, words );
+
+	if ( !( brief == shown ) )
+		gui::tip ( ui, words, shown.get ( ) );
+
+}
+
+void workshop::views_inspector_edit ( shell& made, const world::world& in, const world::field_record& field, const uint8_t* cell, inspector_value& value, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	const char* key = value.key.get ( );
+
+	if ( value.style == INSPECTOR_CHECK ) {
+
+		if ( gui::check ( ui, key, value.shown == "true" ) )
+			pending = views_field_line ( made, key, stock::text ( value.shown == "true" ? "false" : "true" ) );
+
+		gui::space ( ui, "after", 1.0f );
+
+	} else if ( value.style == INSPECTOR_NUMBERS ) {
+
+		views_inspector_numbers ( made, key, field, value.parts, value.whole, value.mixed, pending );
+
+	} else if ( value.style == INSPECTOR_GRADIENT ) {
+
+		views_inspector_ramp ( made, key, cell + field.offset, false, pending );
+
+	} else if ( value.style == INSPECTOR_CURVE ) {
+
+		views_inspector_curve ( made, key, cell + field.offset, false, pending );
+
+	} else if ( value.style == INSPECTOR_NAMED ) {
+
+		views_inspector_choice ( made, field, value, pending );
+
+	} else {
+
+		views_inspector_words ( made, in, field, value, pending );
+
+	}
+
+}
+
+void workshop::views_inspector_ramp ( shell& made, const char* key, const uint8_t* at, bool stops, stock::text& pending ) {
+
+	world::ramp edited;
+
+	world::ramp_read ( at, edited );
+
+	int32_t done = stops ? views_gradient_key ( made, key, edited ) : views_gradient_bar ( made, key, edited );
+
+	if ( done != PICKER_NONE )
+		views_inspector_apply ( made, views_field_line ( made, key, ramping_values ( edited ) ), done, pending );
+
+}
+
+void workshop::views_inspector_curve ( shell& made, const char* key, const uint8_t* at, bool points, stock::text& pending ) {
+
+	world::curve edited;
+
+	world::curve_read ( at, edited );
+
+	int32_t done = points ? views_curve_key ( made, key, edited ) : views_curve_graph ( made, key, edited );
+
+	if ( done != PICKER_NONE )
+		views_inspector_apply ( made, views_field_line ( made, key, bending_values ( edited ) ), done, pending );
+
+}
+
+void workshop::views_inspector_choice ( shell& made, const world::field_record& field, const inspector_value& value, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	stock::list < stock::text > titles;
+	int64_t index = -1;
+	int32_t picked = -1;
+	int32_t place = ui.nodes.count ( );
+
+	stock::scan_number ( value.shown.get ( ), value.shown.size ( ), index );
+
+	for ( const stock::text& one : field.names )
+		titles.push ( naming_label ( one.get ( ) ) );
+
+	stock::text current = index >= 0 && index < titles.count ( ) ? titles [ static_cast < int32_t > ( index ) ] : value.shown;
+
+	if ( gui::choice ( ui, value.key.get ( ), current.get ( ), titles, picked ) && picked >= 0 && picked != index )
+		pending = views_field_line ( made, value.key.get ( ), stock::writer ( ).number ( picked ).take ( ) );
+
+	gui::grow ( ui, place, 1.0f );
+
+}
+
+void workshop::views_inspector_words ( shell& made, const world::world& in, const world::field_record& field, inspector_value& value, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	stock::text edited;
+	int32_t place = ui.nodes.count ( );
+	bool kept = gui::field_kept ( gui::text_field ( ui, value.key.get ( ), value.shown.get ( ), edited ) );
+	bool entity = field.kind == world::field_kind::ENTITY && field.count == 1;
+
+	gui::grow ( ui, place, 1.0f );
+
+	if ( kept && !( edited == value.shown ) )
+		value.typed = views_field_line ( made, value.key.get ( ), views_field_typed ( field, edited ) );
+
+	if ( entity && !ui.nodes [ place ].focused ) {
+
+		world::entity linked = value.shown.starts ( "@" ) ? world::scenes_find ( in, actions_id ( value.shown.get ( ) ) ) : world::entity ( );
+
+		ui.nodes [ place ].words = linked.valid ( ) ? naming_title ( in, linked ) : stock::text ( "None" );
+
+	}
+
+	if ( !entity && ( field.count != 1 || ( field.kind != world::field_kind::ASSET && ( field.kind != world::field_kind::TEXT || field.asset == TYPES_ASSET_NONE ) ) ) )
+		return;
+
+	int32_t pick = ui.nodes.count ( );
+
+	if ( shell_icon_tool ( made, "Pick", "field_pick", gui::glyph::SEARCH, gui::tone::NONE ) )
+		pending = action_line ( "field_pick" ).entity ( "id", made.selected ).text ( "field", value.key ).take ( );
+
+	ui.nodes [ pick ].want_width = made.look.control_height;
+	ui.nodes [ pick ].want_height = made.look.control_height;
+
+}
+
+void workshop::views_inspector_adding ( shell& made, const world::world& in, stock::text& pending ) {
+
+	gui::context& ui = made.ui;
+	stock::text wanted;
+
+	gui::column ( ui, "entity tools", 0.0f, made.look.space );
+
+	int32_t place = ui.nodes.count ( );
+	bool adding = gui::text_field ( ui, "add component", "", wanted ) == gui::field_end::ENTERED;
+
+	gui::field_hint ( ui, place, "Add component" );
+	gui::end ( ui );
+
+	if ( !adding || wanted.empty ( ) )
+		return;
+
+	stock::text type = views_inspector_type ( in, wanted );
+
+	pending = made.chosen.count ( ) > 1 ? action_line ( "selection_component_add" ).text ( "type", type ).take ( ) : action_line ( "component_add" ).entity ( "id", made.selected ).text ( "type", type ).take ( );
 
 }
 

@@ -30,7 +30,45 @@ namespace workshop {
 
 	};
 
+	struct inspector_value {
+
+		stock::text key;
+		stock::text shown;
+		stock::text typed;
+		stock::list < stock::text > parts;
+		int32_t style = INSPECTOR_TEXT;
+		bool whole = false;
+		bool mixed [ INSPECTOR_PARTS_MOST ] = { };
+
+	};
+
 	void views_inspector ( shell& made );
+
+	void views_inspector_head ( shell& made, const world::world& in, world::entity one, stock::text& pending );
+
+	void views_inspector_section ( shell& made, const world::world& in, world::entity one, int32_t type, inspector_keying& keying, stock::text& pending );
+
+	void views_inspector_section_head ( shell& made, const world::world& in, int32_t type, bool open, stock::text& pending );
+
+	bool views_inspector_section_tools ( shell& made, const world::world& in, int32_t type, stock::text& pending );
+
+	void views_inspector_field ( shell& made, const world::world& in, world::entity one, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_keying& keying, stock::text& pending );
+
+	void views_inspector_read ( const shell& made, const world::world& in, int32_t type, const world::field_record& field, const uint8_t* cell, inspector_value& out );
+
+	void views_inspector_played ( shell& made, const world::field_record& field, const uint8_t* cell, const inspector_value& value );
+
+	void views_inspector_edit ( shell& made, const world::world& in, const world::field_record& field, const uint8_t* cell, inspector_value& value, stock::text& pending );
+
+	void views_inspector_ramp ( shell& made, const char* key, const uint8_t* at, bool stops, stock::text& pending );
+
+	void views_inspector_curve ( shell& made, const char* key, const uint8_t* at, bool points, stock::text& pending );
+
+	void views_inspector_choice ( shell& made, const world::field_record& field, const inspector_value& value, stock::text& pending );
+
+	void views_inspector_words ( shell& made, const world::world& in, const world::field_record& field, inspector_value& value, stock::text& pending );
+
+	void views_inspector_adding ( shell& made, const world::world& in, stock::text& pending );
 
 	bool views_field_wanted ( const world::type_record& record, const world::field_record& field, const uint8_t* cell );
 
