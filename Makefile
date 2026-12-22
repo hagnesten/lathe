@@ -591,6 +591,7 @@ SOURCES = \
 	src/tests/building_tests/building_tests.cpp \
 	src/tests/canvas_tests/canvas_tests.cpp \
 	src/tests/capture_tests/capture_tests.cpp \
+	src/tests/captured_layouts/captured_layouts.cpp \
 	src/tests/choosing_tests/choosing_tests.cpp \
 	src/tests/ciphers_tests/ciphers_tests.cpp \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
@@ -652,6 +653,7 @@ SOURCES = \
 	src/tests/keying_tests/keying_tests.cpp \
 	src/tests/keysyms_tests/keysyms_tests.cpp \
 	src/tests/layering_tests/layering_tests.cpp \
+	src/tests/layouts_tests/layouts_tests.cpp \
 	src/tests/ldtk_tests/ldtk_tests.cpp \
 	src/tests/ledge_tests/ledge_tests.cpp \
 	src/tests/lighting_tests/lighting_tests.cpp \
@@ -1503,6 +1505,7 @@ HEADERS = \
 	src/tests/building_tests/building_tests.h \
 	src/tests/canvas_tests/canvas_tests.h \
 	src/tests/capture_tests/capture_tests.h \
+	src/tests/captured_layouts/captured_layouts.h \
 	src/tests/choosing_tests/choosing_tests.h \
 	src/tests/ciphers_tests/ciphers_tests.h \
 	src/tests/clipboard_tests/clipboard_tests.h \
@@ -1564,6 +1567,7 @@ HEADERS = \
 	src/tests/keying_tests/keying_tests.h \
 	src/tests/keysyms_tests/keysyms_tests.h \
 	src/tests/layering_tests/layering_tests.h \
+	src/tests/layouts_tests/layouts_tests.h \
 	src/tests/ldtk_tests/ldtk_tests.h \
 	src/tests/ledge_tests/ledge_tests.h \
 	src/tests/lighting_tests/lighting_tests.h \
