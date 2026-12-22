@@ -35,10 +35,10 @@ void workshop::views_shortcuts ( shell& made ) {
 	gui::grow ( ui, search, 1.0f );
 
 	if ( picked && !picked->shortcut.empty ( ) && shell_button ( made, "Clear", "shortcut_set" ) )
-		pending = stock::text ( stock::writer ( ).add ( "shortcut_set action=" ).add ( picked->name ).get ( ) );
+		pending = action_line ( "shortcut_set" ).text ( "action", picked->name ).take ( );
 
 	if ( picked && !( picked->shortcut == picked->standard ) && shell_button ( made, "Reset", "shortcut_reset" ) )
-		pending = stock::text ( stock::writer ( ).add ( "shortcut_reset action=" ).add ( picked->name ).get ( ) );
+		pending = action_line ( "shortcut_reset" ).text ( "action", picked->name ).take ( );
 
 	if ( changed && shell_button ( made, "Reset all", "shortcut_reset" ) )
 		pending = stock::text ( "shortcut_reset" );
@@ -71,7 +71,7 @@ void workshop::views_shortcuts ( shell& made ) {
 		int32_t field = ui.nodes.count ( );
 
 		if ( gui::keys_field ( ui, "keys", one.shortcut.get ( ), pressed, i ) && !( pressed == one.shortcut ) )
-			pending = stock::text ( stock::writer ( ).add ( "shortcut_set action=" ).add ( one.name ).add ( " keys=" ).add ( actions_quoted ( pressed ) ).get ( ) );
+			pending = action_line ( "shortcut_set" ).text ( "action", one.name ).text ( "keys", pressed ).take ( );
 
 		if ( ui.nodes [ field ].focused )
 			made.shortcut_picked = one.name;

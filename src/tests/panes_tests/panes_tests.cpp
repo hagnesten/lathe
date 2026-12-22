@@ -368,7 +368,7 @@ void tests::references_action_and_view_find_uses ( check& report ) {
 	made.ui.focus = made.code_editor;
 	made.ui.keys.chords.push ( stock::text ( "Shift+F12" ) );
 	shell_frame_at ( made, nullptr, false );
-	report.expect ( made.references_name == "speed" && made.log.back ( ).starts ( "code_references name=speed" ), "Shift+F12 in the code editor finds the name under the caret" );
+	report.expect ( made.references_name == "speed" && made.log.back ( ).starts ( "code_references name=\"speed\"" ), "Shift+F12 in the code editor finds the name under the caret" );
 	at.game = nullptr;
 	os::folder_remove_tree ( root );
 

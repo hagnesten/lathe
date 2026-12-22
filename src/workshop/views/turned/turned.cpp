@@ -155,10 +155,10 @@ void workshop::views_turned_buttons ( shell& made, stock::text& wanted ) {
 		wanted = turning_command ( kept );
 
 	if ( kept.exists && shell_button ( made, "Turn again", "turned_update" ) )
-		wanted = stock::text ( stock::writer ( ).add ( "turned_update path=" ).add ( actions_quoted ( kept.path ) ).add ( kept.processor ? " processor=true" : "" ).get ( ) );
+		wanted = action_line ( "turned_update" ).text ( "path", kept.path ).truth ( "processor", kept.processor ).take ( );
 
 	if ( kept.exists && kept.sheet.columns > 0 && made.selected && !made.play.playing && shell_button ( made, "Use on selected", "turned_use" ) )
-		wanted = stock::text ( stock::writer ( ).add ( "turned_use id=@" ).natural ( made.selected ).add ( " path=" ).add ( actions_quoted ( kept.path ) ).add ( " row=" ).number ( kept.row ).get ( ) );
+		wanted = action_line ( "turned_use" ).entity ( "id", made.selected ).text ( "path", kept.path ).number ( "row", kept.row ).take ( );
 
 	gui::space ( ui, "turned gap", 1.0f );
 

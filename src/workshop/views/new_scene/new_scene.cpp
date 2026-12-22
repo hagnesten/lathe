@@ -142,6 +142,6 @@ void workshop::views_new_scene ( shell& made ) {
 	made.scene_asked = false;
 	made.scene_shown = false;
 	ui.focus = 0;
-	shell_act ( made, stock::text ( stock::writer ( ).add ( "scene_new path=" ).add ( actions_quoted ( name ) ).add ( " template=" ).add ( actions_quoted ( all [ made.scene_template ].name ) ).get ( ) ).get ( ) );
+	shell_act ( made, action_line ( "scene_new" ).text ( "path", name ).text ( "template", all [ made.scene_template ].name ) );
 
 }

@@ -1040,7 +1040,7 @@ void tests::tiled_loads_external_tilesets_and_side_files ( check& report ) {
 
 	ship::ship_scene_files ( stock::text ( "lathe scene 1\n@1 entity\n@1 tile_map_2d.picture \"art/props.png#grid=16,16,1,2\"\n@2 entity\n@2 my_level.file \"levels/one.tmx\"\n" ), named );
 	report.expect ( named.count ( ) == 2 && named [ 0 ] == "art/props.png" && named [ 1 ] == "levels/one.tmx" && content::kinds_of ( stock::text ( "a.tmx" ) ) == content::asset_kind::MAP && content::kinds_of ( stock::text ( "a.ldtk" ) ) == content::asset_kind::MAP, "shipping takes the picture a part names, and maps a scene names, which ship with their side files" );
-	report.expect ( workshop::listing_kind_of ( stock::text ( "a.tmj" ), false ) == workshop::listing_kind::MAP && workshop::views_content_opener ( stock::text ( "art/level.tmx" ) ) == "entity_create_map path=" && workshop::views_content_opener ( stock::text ( "art/props.tsx" ) ).empty ( ), "the Content view shows maps, and a double click on one makes its entities" );
+	report.expect ( workshop::listing_kind_of ( stock::text ( "a.tmj" ), false ) == workshop::listing_kind::MAP && workshop::views_content_open_line ( stock::text ( "art/level.tmx" ) ) == "entity_create_map path=\"art/level.tmx\"" && workshop::views_content_open_line ( stock::text ( "art/props.tsx" ) ).empty ( ), "the Content view shows maps, and a double click on one makes its entities" );
 	os::folder_remove_tree ( root );
 
 }

@@ -823,7 +823,7 @@ void tests::shell_docks_views_by_dragging_tabs ( check& report ) {
 	int32_t split = game_group == DOCK_NONE ? DOCK_NONE : made.layout.parts [ game_group ].parent;
 
 	report.expect ( game_group != scene_group && split != DOCK_NONE && made.layout.parts [ split ].first == scene_group && made.layout.parts [ split ].across && made.places.count ( ) == 5, "letting go docks it on that side, in a group of its own" );
-	report.expect ( made.log.back ( ).starts ( "view_move view=game to=scene side=right: moved Game to the right of Scene" ) && made.dragging.view == DOCK_NONE, "through view_move, which the console shows" );
+	report.expect ( made.log.back ( ).starts ( "view_move view=\"game\" to=\"scene\" side=\"right\": moved Game to the right of Scene" ) && made.dragging.view == DOCK_NONE, "through view_move, which the console shows" );
 
 	workshop::dock_place game_place;
 

@@ -110,7 +110,7 @@ void tests::profiler_view_records_picks_zooms_and_sorts ( check& report ) {
 	report.expect ( tools::capture_count ( capture ) == 6 && shell_node ( made, gui::node_kind::TEXT, "busy work" ) && shell_node ( made, gui::node_kind::TEXT, "deeper work" ) && shell_node ( made, gui::node_kind::TEXT, "shell" ), "each frame fills the table with its markers, the editor's own among them" );
 
 	profiler_press ( made, profiler_node ( made, gui::node_kind::SELECTABLE, "Self", table_top, 720.0f ) );
-	report.expect ( made.profiling.sort_column == SUMMARY_SELF && made.profiling.sort_down && made.log.back ( ).starts ( "profiler_sort column=self order=down" ), made.log.back ( ).get ( ) );
+	report.expect ( made.profiling.sort_column == SUMMARY_SELF && made.profiling.sort_down && made.log.back ( ).starts ( "profiler_sort column=\"self\" order=\"down\"" ), made.log.back ( ).get ( ) );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	profiler_press ( made, profiler_node ( made, gui::node_kind::SELECTABLE, "Self \xE2\x86\x93", table_top, 720.0f ) );
 	report.expect ( made.profiling.sort_column == SUMMARY_SELF && !made.profiling.sort_down, "a second click on a column turns its order around" );

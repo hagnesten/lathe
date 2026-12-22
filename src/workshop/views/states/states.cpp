@@ -71,7 +71,7 @@ void workshop::views_states ( shell& made ) {
 		made.state_typed = typed;
 
 	if ( ( shell_button ( made, "Save state", "state_save" ) || named == gui::field_end::ENTERED ) && !made.state_typed.empty ( ) )
-		wanted = stock::text ( stock::writer ( ).add ( "state_save name=" ).add ( actions_quoted ( made.state_typed ) ).get ( ) );
+		wanted = action_line ( "state_save" ).text ( "name", made.state_typed ).take ( );
 
 	gui::end ( ui );
 
@@ -110,7 +110,7 @@ void workshop::views_states ( shell& made ) {
 		ui.nodes [ words ].cut_end = true;
 
 		if ( shell_button ( made, "Stop comparing", "state_compare" ) )
-			wanted = stock::text ( "state_compare name=" );
+			wanted = action_line ( "state_compare" ).text ( "name", "" ).take ( );
 
 		gui::end ( ui );
 
@@ -143,7 +143,6 @@ void workshop::views_states_row ( shell& made, const shelved_state& one, stock::
 	gui::context& ui = made.ui;
 	stock::writer key;
 	stock::writer when;
-	stock::text quoted = actions_quoted ( one.name );
 	bool compared = made.shelving.compared == one.name.get ( );
 
 	key.add ( "state " ).add ( one.name );
@@ -176,13 +175,13 @@ void workshop::views_states_row ( shell& made, const shelved_state& one, stock::
 	ui.nodes [ date ].cut_start = true;
 
 	if ( shell_icon_tool ( made, compared ? "Stop comparing" : "Compare with the scene now", "state_compare", gui::glyph::SEARCH, compared ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
-		wanted = stock::text ( stock::writer ( ).add ( "state_compare name=" ).add ( compared ? stock::text ( ) : quoted ).get ( ) );
+		wanted = action_line ( "state_compare" ).text ( "name", compared ? stock::text ( ) : one.name ).take ( );
 
 	if ( shell_icon_tool ( made, "Restore the scene to this state", "state_restore", gui::glyph::UNDO, gui::tone::TEXT_DIM ) )
-		wanted = stock::text ( stock::writer ( ).add ( "state_restore name=" ).add ( quoted ).get ( ) );
+		wanted = action_line ( "state_restore" ).text ( "name", one.name ).take ( );
 
 	if ( shell_icon_tool ( made, "Delete this state", "state_delete", gui::glyph::REMOVE, gui::tone::TEXT_DIM ) )
-		wanted = stock::text ( stock::writer ( ).add ( "state_delete name=" ).add ( quoted ).get ( ) );
+		wanted = action_line ( "state_delete" ).text ( "name", one.name ).take ( );
 
 	gui::end ( ui );
 

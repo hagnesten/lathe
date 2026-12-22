@@ -107,7 +107,7 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	made.ui.keys.chord = stock::text ( "Ctrl+B" );
 	shell_frame_at ( made, &target, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( workshop::actions_find ( registry, "edit_undo" )->shortcut == "Ctrl+B" && made.log.back ( ).starts ( "shortcut_set action=edit_undo keys=\"Ctrl+B\"" ) && made.ui.focus == 0 && shell_field ( made, "Ctrl+B" ), "pressing them runs shortcut_set and the field shows them" );
+	report.expect ( workshop::actions_find ( registry, "edit_undo" )->shortcut == "Ctrl+B" && made.log.back ( ).starts ( "shortcut_set action=\"edit_undo\" keys=\"Ctrl+B\"" ) && made.ui.focus == 0 && shell_field ( made, "Ctrl+B" ), "pressing them runs shortcut_set and the field shows them" );
 
 	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( one ).add ( " field=health.amount values=\"2\"" ).get ( ) ).get ( ) );
 	report.expect ( workshop::shell_shortcut ( made, "Ctrl+B" ) && made.log.back ( ).starts ( "edit_undo" ) && !workshop::shell_shortcut ( made, "Ctrl+Z" ), "and the new keys run the action while the old ones no longer do" );
@@ -135,7 +135,7 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	report.expect ( keying_button ( made, "Clear" ) && !keying_button ( made, "Reset" ) && keying_button ( made, "Reset all" ), "the picked action offers Clear, and Reset all is there while any keys differ" );
 	shell_click ( made, gui::node_kind::BUTTON, "Clear" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( workshop::actions_find ( registry, "edit_redo" )->shortcut.empty ( ) && shell_hinted ( made, "none" ) && made.log.back ( ).starts ( "shortcut_set action=edit_redo" ), "Clear takes its shortcut away" );
+	report.expect ( workshop::actions_find ( registry, "edit_redo" )->shortcut.empty ( ) && shell_hinted ( made, "none" ) && made.log.back ( ).starts ( "shortcut_set action=\"edit_redo\"" ), "Clear takes its shortcut away" );
 
 	const gui::node* reset = keying_button ( made, "Reset" );
 
@@ -146,7 +146,7 @@ void tests::keying_view_edits_shortcuts ( check& report ) {
 	shell_frame_at ( made, &target, false );
 	shell_frame_at ( made, &target, true );
 	shell_frame_at ( made, &target, false );
-	report.expect ( workshop::actions_find ( registry, "edit_redo" )->shortcut == "Ctrl+Y" && made.log.back ( ).starts ( "shortcut_reset action=edit_redo" ), "Reset gives it its own keys back through shortcut_reset" );
+	report.expect ( workshop::actions_find ( registry, "edit_redo" )->shortcut == "Ctrl+Y" && made.log.back ( ).starts ( "shortcut_reset action=\"edit_redo\"" ), "Reset gives it its own keys back through shortcut_reset" );
 
 	shell_click ( made, gui::node_kind::BUTTON, "Reset all" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

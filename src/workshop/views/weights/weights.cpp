@@ -253,6 +253,6 @@ void workshop::views_weights_tools ( shell& made ) {
 	int32_t chosen = picked < 0 ? 0 : picked;
 
 	if ( gui::choice ( ui, "weights bone", names [ chosen ].get ( ), names, chosen ) || picked < 0 )
-		shell_act ( made, stock::writer ( ).add ( "weights_pick bone=@" ).natural ( keys [ chosen ] ).get ( ) );
+		shell_act ( made, action_line ( "weights_pick" ).entity ( "bone", keys [ chosen ] ) );
 
 }

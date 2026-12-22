@@ -149,7 +149,7 @@ void workshop::views_presets_bar ( shell& made, float most, stock::text& wanted 
 		made.presets.typed = typed;
 
 	if ( ( shell_button ( made, "Save preset", "preset_save" ) || named == gui::field_end::ENTERED ) && !made.presets.typed.empty ( ) )
-		wanted = stock::text ( stock::writer ( ).add ( "preset_save id=@" ).natural ( made.selected ).add ( " type=" ).add ( made.presets.chosen ).add ( " name=" ).add ( actions_quoted ( made.presets.typed ) ).get ( ) );
+		wanted = action_line ( "preset_save" ).entity ( "id", made.selected ).text ( "type", made.presets.chosen ).text ( "name", made.presets.typed ).take ( );
 
 	gui::end ( ui );
 
@@ -159,7 +159,6 @@ void workshop::views_presets_row ( shell& made, const preset_file& file, const p
 
 	gui::context& ui = made.ui;
 	stock::writer key;
-	stock::text quoted = actions_quoted ( one.name );
 	bool fallback = file.fallback == one.name;
 
 	key.add ( "preset " ).add ( file.type ).letter ( ' ' ).add ( one.name );
@@ -179,13 +178,13 @@ void workshop::views_presets_row ( shell& made, const preset_file& file, const p
 		gui::label ( ui, "Default", gui::tone::ACCENT );
 
 	if ( shell_icon_tool ( made, "Apply to the selected entities", "preset_apply", gui::glyph::CHECK, gui::tone::TEXT_DIM, !made.chosen.empty ( ) && !made.play.playing ) )
-		wanted = stock::text ( stock::writer ( ).add ( "preset_apply type=" ).add ( file.type ).add ( " name=" ).add ( quoted ).get ( ) );
+		wanted = action_line ( "preset_apply" ).text ( "type", file.type ).text ( "name", one.name ).take ( );
 
 	if ( shell_icon_tool ( made, fallback ? "Stop starting new components from this preset" : "Start new components from this preset", "preset_default", gui::glyph::PIN, fallback ? gui::tone::ACCENT : gui::tone::TEXT_DIM ) )
-		wanted = stock::text ( stock::writer ( ).add ( "preset_default type=" ).add ( file.type ).add ( " name=" ).add ( fallback ? stock::text ( ) : quoted ).get ( ) );
+		wanted = action_line ( "preset_default" ).text ( "type", file.type ).text ( "name", fallback ? stock::text ( ) : one.name ).take ( );
 
 	if ( shell_icon_tool ( made, "Delete this preset", "preset_delete", gui::glyph::REMOVE, gui::tone::TEXT_DIM ) )
-		wanted = stock::text ( stock::writer ( ).add ( "preset_delete type=" ).add ( file.type ).add ( " name=" ).add ( quoted ).get ( ) );
+		wanted = action_line ( "preset_delete" ).text ( "type", file.type ).text ( "name", one.name ).take ( );
 
 	gui::end ( ui );
 

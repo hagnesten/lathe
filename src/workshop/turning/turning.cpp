@@ -1,5 +1,6 @@
 #include "workshop/turning/turning.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/calling/calling.h"
 #include "workshop/playing/playing.h"
 #include "image/palette/palette.h"
 #include "image/png/png.h"
@@ -790,17 +791,15 @@ void workshop::turning_state_check ( turning_state& kept, const stock::text& roo
 
 stock::text workshop::turning_command ( const turning_state& kept ) {
 
-	stock::writer line;
+	action_line line ( "turned_make" );
 
-	line.add ( "turned_make path=" ).add ( actions_quoted ( kept.path ) ).add ( " model=" ).add ( actions_quoted ( kept.model ) );
-	line.add ( " clips=" ).add ( actions_quoted ( kept.clips ) ).add ( " angles=" ).add ( actions_quoted ( kept.angles.empty ( ) ? stock::text ( "0" ) : kept.angles ) );
-	line.add ( " pitch=" ).add ( actions_quoted ( kept.pitch.empty ( ) ? stock::text ( "0" ) : kept.pitch ) ).add ( " rate=" ).add ( actions_quoted ( kept.rate.empty ( ) ? stock::text ( "12" ) : kept.rate ) );
-	line.add ( " cell=" ).add ( actions_quoted ( kept.cell.empty ( ) ? stock::text ( "32" ) : kept.cell ) ).add ( kept.lit ? " light=lit" : " light=flat" );
-	line.add ( " palette=" ).add ( actions_quoted ( kept.palette ) ).add ( " outline=" ).add ( actions_quoted ( kept.outline ) );
+	line.text ( "path", kept.path ).text ( "model", kept.model ).text ( "clips", kept.clips );
+	line.text ( "angles", kept.angles.empty ( ) ? stock::text ( "0" ) : kept.angles );
+	line.text ( "pitch", kept.pitch.empty ( ) ? stock::text ( "0" ) : kept.pitch );
+	line.text ( "rate", kept.rate.empty ( ) ? stock::text ( "12" ) : kept.rate );
+	line.text ( "cell", kept.cell.empty ( ) ? stock::text ( "32" ) : kept.cell );
+	line.text ( "light", kept.lit ? "lit" : "flat" ).text ( "palette", kept.palette ).text ( "outline", kept.outline );
 
-	if ( kept.processor )
-		line.add ( " processor=true" );
-
-	return stock::text ( line.get ( ) );
+	return line.truth ( "processor", kept.processor ).take ( );
 
 }

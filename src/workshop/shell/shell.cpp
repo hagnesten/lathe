@@ -772,14 +772,8 @@ void workshop::shell_drag ( shell& made ) {
 
 		dock_side side = dock_side_at ( place.box, made.look.control_height, ui.pointer.x, ui.pointer.y );
 
-		if ( shell_drop_fine ( made, place.group, side ) ) {
-
-			stock::writer line;
-
-			line.add ( "view_move view=" ).add ( dock_view_key ( drag.view ) ).add ( " to=" ).add ( dock_view_key ( dock_shown ( made.layout, place.group ) ) ).add ( " side=" ).add ( dock_side_key ( side ) );
-			shell_act ( made, line.get ( ) );
-
-		}
+		if ( shell_drop_fine ( made, place.group, side ) )
+			shell_act ( made, action_line ( "view_move" ).text ( "view", dock_view_key ( drag.view ) ).text ( "to", dock_view_key ( dock_shown ( made.layout, place.group ) ) ).text ( "side", dock_side_key ( side ) ) );
 
 	}
 
@@ -1001,7 +995,7 @@ void workshop::shell_bar ( shell& made ) {
 				int64_t tick = stock::round_to_int64 ( picked );
 
 				if ( tick != made.play.ticks )
-					shell_act ( made, stock::text ( stock::writer ( ).add ( "play_rewind tick=" ).number ( tick ).get ( ) ).get ( ) );
+					shell_act ( made, action_line ( "play_rewind" ).number ( "tick", tick ) );
 
 			}
 
@@ -1015,14 +1009,12 @@ void workshop::shell_bar ( shell& made ) {
 
 		if ( shell_tool ( made, "Create", "entity_create", gui::glyph::ADD, gui::tone::NONE ) ) {
 
-			stock::writer line;
-
-			line.add ( "entity_create" );
+			action_line line ( "entity_create" );
 
 			if ( made.selected )
-				line.add ( " parent=@" ).natural ( made.selected );
+				line.entity ( "parent", made.selected );
 
-			shell_act ( made, line.get ( ) );
+			shell_act ( made, line );
 
 		}
 
@@ -1227,7 +1219,7 @@ void workshop::shell_workspaces ( shell& made ) {
 	int32_t picked = -1;
 
 	if ( gui::choice ( ui, "workspace", made.layout.name.empty ( ) ? "Workspace" : made.layout.name.get ( ), made.workspace_names, picked ) && picked < made.workspace_names.count ( ) )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "workspace_use name=" ).add ( actions_quoted ( made.workspace_names [ picked ] ) ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "workspace_use" ).text ( "name", made.workspace_names [ picked ] ) );
 
 	gui::tip ( ui, at, shell_tip ( made, "workspace_use" ).get ( ) );
 
@@ -1323,13 +1315,11 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 		if ( slash <= 0 || one.menu.part ( 0, slash ) != top )
 			continue;
 
-		stock::writer line;
+		action_line line ( one.name.get ( ) );
 		stock::text why;
 		bool ready = actions_needs_met ( one, *made.at, why );
 		const action_argument* choice = nullptr;
 		int32_t open = 0;
-
-		line.add ( one.name );
 
 		for ( const action_argument& argument : one.arguments ) {
 
@@ -1339,7 +1329,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 			if ( argument.kind == argument_kind::ENTITY ) {
 
 				if ( made.selected )
-					line.letter ( ' ' ).add ( argument.name ).add ( "=@" ).natural ( made.selected );
+					line.entity ( argument.name.get ( ), made.selected );
 				else
 					ready = false;
 
@@ -1372,7 +1362,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 				}
 
 				entry.words = stock::text ( words.get ( ) );
-				entry.line = stock::text ( stock::writer ( ).add ( line.get ( ) ).letter ( ' ' ).add ( choice->name ).letter ( '=' ).add ( value ).get ( ) );
+				entry.line = action_line ( line ).text ( choice->name.get ( ), value ).take ( );
 				entry.tip = one.description;
 				entry.ready = ready;
 				entry.shape = shell_action_glyph ( one.name, value );
@@ -1388,7 +1378,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 		entry.words = open > 0 ? stock::text ( stock::writer ( ).add ( one.title ).add ( PAINT_DOTS ).get ( ) ) : one.title;
 		entry.keys = one.shortcut;
-		entry.line = open > 0 ? stock::text ( stock::writer ( ).add ( line.get ( ) ).letter ( ' ' ).get ( ) ) : stock::text ( line.get ( ) );
+		entry.line = open > 0 ? stock::text ( stock::writer ( ).add ( line.take ( ) ).letter ( ' ' ).get ( ) ) : line.take ( );
 		entry.asks = open > 0;
 		entry.ready = ready;
 		entry.tip = one.description;
@@ -1414,7 +1404,7 @@ void workshop::shell_menu_entries ( const shell& made, const stock::text& top, s
 
 		listed++;
 		entry.words = stock::text ( stock::writer ( ).number ( listed ).add ( "  " ).add ( one.name ).get ( ) );
-		entry.line = stock::text ( stock::writer ( ).add ( "project_open path=" ).add ( actions_quoted ( one.path ) ).get ( ) );
+		entry.line = action_line ( "project_open" ).text ( "path", one.path ).take ( );
 		entry.tip = one.place.empty ( ) ? one.path : one.place;
 		entry.ready = true;
 		entry.shape = one.pinned ? gui::glyph::PIN : gui::glyph::GAME;
@@ -1548,7 +1538,6 @@ void workshop::shell_context_menu ( shell& made ) {
 		return;
 
 	uint64_t id = made.context.id;
-	stock::writer line;
 
 	made.context.open = false;
 
@@ -1562,13 +1551,11 @@ void workshop::shell_context_menu ( shell& made ) {
 	}
 
 	if ( picked == 0 )
-		line.add ( "entity_create parent=@" ).natural ( id );
+		shell_act ( made, action_line ( "entity_create" ).entity ( "parent", id ) );
 	else if ( picked == 2 )
-		line.add ( "entity_move id=@" ).natural ( id );
+		shell_act ( made, action_line ( "entity_move" ).entity ( "id", id ) );
 	else
-		line.add ( "entity_destroy id=@" ).natural ( id );
-
-	shell_act ( made, line.get ( ) );
+		shell_act ( made, action_line ( "entity_destroy" ).entity ( "id", id ) );
 
 }
 
@@ -1732,9 +1719,9 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 	const drop_area& scene = made.scene_drop;
 	const drop_area& tree = made.tree_drop;
 	gui::pointer_state at = made.ui.pointer;
-	stock::writer line;
+	action_line line ( "entity_place" );
 
-	line.add ( "entity_place path=" ).add ( actions_quoted ( made.carrying.path ) );
+	line.text ( "path", made.carrying.path );
 
 	if ( scene.seen && gui::input_hits ( at, scene.x, scene.y, scene.width, scene.height ) ) {
 
@@ -1755,7 +1742,7 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 			if ( ground )
 				where [ 1 ] = 0.0;
 
-			line.add ( " x=" ).real ( where [ 0 ] ).add ( " y=" ).real ( where [ 1 ] ).add ( " z=" ).real ( where [ 2 ] ).add ( " space=3d" );
+			line.real ( "x", where [ 0 ] ).real ( "y", where [ 1 ] ).real ( "z", where [ 2 ] ).text ( "space", "3d" );
 
 		} else {
 
@@ -1763,13 +1750,13 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 			double wy = 0.0;
 
 			views_scene_to_world ( made.camera, scene.x, scene.y, scene.width, scene.height, px, py, wx, wy );
-			line.add ( " x=" ).real ( stock::round ( wx * 1000.0 ) / 1000.0 ).add ( " y=" ).real ( stock::round ( wy * 1000.0 ) / 1000.0 ).add ( " space=2d" );
+			line.real ( "x", stock::round ( wx * 1000.0 ) / 1000.0 ).real ( "y", stock::round ( wy * 1000.0 ) / 1000.0 ).text ( "space", "2d" );
 
 		}
 
 	} else if ( tree.seen && gui::input_hits ( at, tree.x, tree.y, tree.width, tree.height ) ) {
 
-		line.add ( made.scene_3d ? " space=3d" : " space=2d" );
+		line.text ( "space", made.scene_3d ? "3d" : "2d" );
 
 	} else {
 
@@ -1777,7 +1764,7 @@ bool workshop::shell_carry_drop ( shell& made, float px, float py ) {
 
 	}
 
-	shell_act ( made, line.get ( ) );
+	shell_act ( made, line );
 
 	return true;
 
@@ -1795,7 +1782,7 @@ void workshop::shell_reference_pick ( shell& made, const find_hit& hit ) {
 	else
 		values = targeting_text_value ( hit.line );
 
-	shell_act ( made, stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( target.entity ).add ( " field=" ).add ( target.field ).add ( " values=" ).add ( actions_quoted ( values ) ).get ( ) ).get ( ) );
+	shell_act ( made, action_line ( "field_set" ).entity ( "id", target.entity ).text ( "field", target.field ).text ( "values", values ) );
 
 }
 
@@ -1817,7 +1804,7 @@ void workshop::shell_finder_pick ( shell& made, const find_hit& hit ) {
 
 	if ( hit.kind == FINDING_FILE && hit.path.ends ( ".scene" ) ) {
 
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "scene_open path=" ).add ( actions_quoted ( hit.path ) ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "scene_open" ).text ( "path", hit.path ) );
 
 		return;
 
@@ -2025,6 +2012,12 @@ void workshop::shell_act ( shell& made, const char* line ) {
 
 	if ( made.selected && made.doc && !journal_entity ( *made.doc, made.selected ).valid ( ) )
 		made.selected = 0;
+
+}
+
+void workshop::shell_act ( shell& made, const action_line& line ) {
+
+	shell_act ( made, line.words.get ( ) );
 
 }
 
@@ -2277,15 +2270,13 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
 		}
 
-		stock::writer line;
-
-		line.add ( one.name );
+		action_line line ( one.name.get ( ) );
 
 		for ( const action_argument& argument : one.arguments )
 			if ( argument.required && argument.kind == argument_kind::ENTITY && argument.name == "id" && made.selected )
-				line.add ( " id=@" ).natural ( made.selected );
+				line.entity ( "id", made.selected );
 
-		shell_act ( made, line.get ( ) );
+		shell_act ( made, line );
 
 		return true;
 
@@ -2296,7 +2287,7 @@ bool workshop::shell_shortcut ( shell& made, const char* chord ) {
 
 	if ( bookmarking_key ( chord, slot, setting ) && made.doc ) {
 
-		shell_act ( made, stock::text ( stock::writer ( ).add ( setting ? "view_bookmark_set slot=" : "view_bookmark_go slot=" ).number ( slot ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( setting ? "view_bookmark_set" : "view_bookmark_go" ).number ( "slot", slot ) );
 
 		return true;
 

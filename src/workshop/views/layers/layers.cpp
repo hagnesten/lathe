@@ -62,9 +62,6 @@ void workshop::views_layers_row ( shell& made, const world::world& in, int32_t t
 	bool hidden = false;
 	bool locked = false;
 	stock::writer key;
-	stock::writer hide;
-	stock::writer lock;
-	stock::writer pick;
 
 	for ( const stock::text& one : made.hiding.hidden_layers )
 		hidden = hidden || one == name.get ( );
@@ -73,20 +70,17 @@ void workshop::views_layers_row ( shell& made, const world::world& in, int32_t t
 		locked = locked || one == name.get ( );
 
 	key.add ( "layer " ).add ( name );
-	hide.add ( "layer_hide layer=" ).add ( name );
-	lock.add ( "layer_lock layer=" ).add ( name );
-	pick.add ( "layer_select layer=" ).add ( name );
 
 	int32_t line = gui::row ( ui, key.get ( ), made.look.space_small );
 
 	gui::align ( ui, line, gui::node_align::CENTER );
-	views_hierarchy_mark ( made, "eye", true, hidden ? "Show the layer in the scene views" : "Hide the layer in the scene views", "layer_hide", hide.get ( ), hidden ? gui::glyph::HIDDEN : gui::glyph::EYE, hidden );
-	views_hierarchy_mark ( made, "lock", true, locked ? "Unlock the layer in the scene views" : "Lock the layer in the scene views", "layer_lock", lock.get ( ), gui::glyph::LOCK, locked );
+	views_hierarchy_mark ( made, "eye", true, hidden ? "Show the layer in the scene views" : "Hide the layer in the scene views", "layer_hide", action_line ( "layer_hide" ).text ( "layer", name ), hidden ? gui::glyph::HIDDEN : gui::glyph::EYE, hidden );
+	views_hierarchy_mark ( made, "lock", true, locked ? "Unlock the layer in the scene views" : "Lock the layer in the scene views", "layer_lock", action_line ( "layer_lock" ).text ( "layer", name ), gui::glyph::LOCK, locked );
 
 	int32_t title = ui.nodes.count ( );
 
 	if ( gui::selectable ( ui, layering_label ( name ).get ( ), false, type ) )
-		shell_act ( made, pick.get ( ) );
+		shell_act ( made, action_line ( "layer_select" ).text ( "layer", name ) );
 
 	gui::grow ( ui, title, 1.0f );
 	ui.nodes [ title ].cut_end = true;

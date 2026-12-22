@@ -1,4 +1,5 @@
 #include "tests/registry_tests/registry_tests.h"
+#include "workshop/calling/calling.h"
 #include "stock/strings/writer/writer.h"
 
 void tests::registry_runs_commands_as_steps ( check& report ) {
@@ -215,6 +216,30 @@ void tests::registry_builds_actions_from_rows ( check& report ) {
 
 }
 
+void tests::registry_reads_back_built_lines ( check& report ) {
+
+	const char* values [ ] = { "", "plain", "two words", "a \"quoted\" word", "C:\\games\\new \\", "id=@5 shown=true", "one\ttab\nand a line" };
+
+	for ( const char* value : values ) {
+
+		stock::text line = workshop::action_line ( "lamp_set" ).text ( "before", "x" ).text ( "value", value ).truth ( "after", true ).take ( );
+		workshop::action_values read;
+		stock::text name;
+		stock::text why;
+
+		if ( !report.expect ( workshop::actions_parse ( line.get ( ), name, read, why ) && read.values.count ( ) == 3, line.get ( ) ) )
+			continue;
+
+		report.expect ( name == "lamp_set" && read.values [ 0 ] == "x" && read.values [ 1 ] == value && read.values [ 2 ] == "true", "a value comes back as it was given, whatever letters it holds" );
+
+	}
+
+	stock::text numbers = workshop::action_line ( "lamp_set" ).entity ( "id", 7 ).natural ( "count", 12 ).number ( "level", -3 ).real ( "size", 0.5 ).truth ( "lit", false ).take ( );
+
+	report.expect ( numbers == "lamp_set id=@7 count=12 level=-3 size=0.5 lit=false", numbers.get ( ) );
+
+}
+
 void tests::registry_tests ( suite& into ) {
 
 	into.add ( "registry_runs_commands_as_steps", registry_runs_commands_as_steps );
@@ -222,5 +247,6 @@ void tests::registry_tests ( suite& into ) {
 	into.add ( "registry_describes_tools_for_mcp", registry_describes_tools_for_mcp );
 	into.add ( "registry_finds_actions", registry_finds_actions );
 	into.add ( "registry_builds_actions_from_rows", registry_builds_actions_from_rows );
+	into.add ( "registry_reads_back_built_lines", registry_reads_back_built_lines );
 
 }

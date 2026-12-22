@@ -82,7 +82,7 @@ void workshop::views_references ( shell& made ) {
 			made.references_picked = i;
 
 			if ( ui.pointer.twice )
-				opening = stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
+				opening = action_line ( "code_edit" ).text ( "file", one.file ).number ( "line", one.line ).take ( );
 
 		}
 

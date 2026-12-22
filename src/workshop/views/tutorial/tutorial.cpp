@@ -105,7 +105,7 @@ void workshop::views_tutorial_choices ( shell& made, stock::text& wanted ) {
 		gui::label ( ui, steps.get ( ), gui::tone::TEXT_DIM );
 
 		if ( shell_button ( made, "Start", "tutorial_start" ) )
-			wanted = stock::text ( stock::writer ( ).add ( "tutorial_start name=" ).add ( actions_quoted ( one.name ) ).get ( ) );
+			wanted = action_line ( "tutorial_start" ).text ( "name", one.name ).take ( );
 
 		gui::end ( ui );
 

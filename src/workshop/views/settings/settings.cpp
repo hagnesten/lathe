@@ -106,7 +106,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	int32_t at = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "theme", theme_words [ stock::clamp ( made.theme_mode, 0, 2 ) ], options, picked ) && picked >= 0 && picked < 3 )
-		wanted = stock::text ( stock::writer ( ).add ( "theme_use theme=" ).add ( themes [ picked ] ).get ( ) );
+		wanted = action_line ( "theme_use" ).text ( "theme", themes [ picked ] ).take ( );
 
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
@@ -126,7 +126,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	picked = -1;
 
 	if ( gui::choice ( ui, "size", shown.get ( ), options, picked ) && picked >= 0 && picked < 7 )
-		wanted = stock::text ( stock::writer ( ).add ( "zoom_set percent=" ).number ( sizes [ picked ] ).get ( ) );
+		wanted = action_line ( "zoom_set" ).number ( "percent", sizes [ picked ] ).take ( );
 
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
@@ -141,7 +141,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	picked = -1;
 
 	if ( gui::choice ( ui, "rate", pacing_rate_name ( made.frame_cap ).get ( ), options, picked ) && picked >= 0 && picked < PACING_RATES )
-		wanted = stock::text ( stock::writer ( ).add ( "game_frame_rate fps=" ).add ( options [ picked ] ).get ( ) );
+		wanted = action_line ( "game_frame_rate" ).text ( "fps", options [ picked ] ).take ( );
 
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
@@ -158,7 +158,7 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	picked = -1;
 
 	if ( gui::choice ( ui, "hdr", display_range_word ( made.hdr_range ), options, picked ) && picked >= 0 && picked < DISPLAY_RANGES )
-		wanted = stock::text ( stock::writer ( ).add ( "display_hdr range=" ).add ( gpu::color_range_name ( static_cast < gpu::color_range > ( picked ) ) ).get ( ) );
+		wanted = action_line ( "display_hdr" ).text ( "range", gpu::color_range_name ( static_cast < gpu::color_range > ( picked ) ) ).take ( );
 
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
@@ -220,13 +220,13 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 		int32_t at = ui.nodes.count ( );
 
 		if ( gui::field_kept ( gui::text_field ( ui, "every", shown.get ( ), typed ) ) && !( typed == stock::text ( shown.get ( ) ) ) )
-			wanted = stock::text ( stock::writer ( ).add ( "system_set name=" ).add ( actions_quoted ( one.name ) ).add ( " every=" ).add ( actions_quoted ( typed ) ).add ( on ? " on=on" : " on=off" ).get ( ) );
+			wanted = action_line ( "system_set" ).text ( "name", one.name ).text ( "every", typed ).text ( "on", on ? "on" : "off" ).take ( );
 
 		ui.nodes [ at ].want_width = SETTINGS_EVERY_WIDTH;
 		gui::tip ( ui, at, "Ticks between runs; 1 runs it every tick" );
 
 		if ( gui::check ( ui, "on", on ) )
-			wanted = stock::text ( stock::writer ( ).add ( "system_set name=" ).add ( actions_quoted ( one.name ) ).add ( " every=" ).number ( every ).add ( on ? " on=off" : " on=on" ).get ( ) );
+			wanted = action_line ( "system_set" ).text ( "name", one.name ).number ( "every", every ).text ( "on", on ? "off" : "on" ).take ( );
 
 		gui::end ( ui );
 
@@ -244,7 +244,7 @@ void workshop::views_settings_text ( shell& made, const char* key, const char* n
 	int32_t at = ui.nodes.count ( );
 
 	if ( gui::field_kept ( gui::text_field ( ui, field, value.get ( ), typed ) ) && !( typed == value ) )
-		wanted = stock::text ( stock::writer ( ).add ( "project_set field=" ).add ( field ).add ( " value=" ).add ( actions_quoted ( typed ) ).get ( ) );
+		wanted = action_line ( "project_set" ).text ( "field", field ).text ( "value", typed ).take ( );
 
 	gui::grow ( ui, at, 1.0f );
 
@@ -297,7 +297,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	int32_t at = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "compiler", game.compiler == code::build_compiler::LATHE ? "lathe" : "clang", options, picked ) && picked >= 0 && picked < 2 )
-		wanted = stock::text ( stock::writer ( ).add ( "project_set field=compiler value=" ).add ( options [ picked ] ).get ( ) );
+		wanted = action_line ( "project_set" ).text ( "field", "compiler" ).text ( "value", options [ picked ] ).take ( );
 
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );

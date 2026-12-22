@@ -52,17 +52,18 @@ void workshop::views_ship ( shell& made ) {
 	if ( !ship && !server )
 		return;
 
-	stock::writer line;
+	action_line line ( "game_ship" );
 
-	line.add ( server ? "game_ship server=true" : "game_ship" );
+	if ( server )
+		line.truth ( "server", true );
 
 	if ( !made.ship_folder.empty ( ) )
-		line.add ( " out=" ).add ( actions_quoted ( made.ship_folder ) );
+		line.text ( "out", made.ship_folder );
 
 	if ( !made.ship_since.empty ( ) )
-		line.add ( " since=" ).add ( actions_quoted ( made.ship_since ) );
+		line.text ( "since", made.ship_since );
 
-	shell_act ( made, line.get ( ) );
+	shell_act ( made, line );
 
 }
 

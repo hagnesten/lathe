@@ -130,7 +130,7 @@ void workshop::views_game_bar ( shell& made ) {
 	int32_t shape = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "aspect", pacing_shape_title ( made.game_shape ), shapes, shaped ) && shaped >= 0 && shaped < PACING_SHAPES )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "game_aspect aspect=" ).add ( pacing_shape_name ( shaped ) ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "game_aspect" ).text ( "aspect", pacing_shape_name ( shaped ) ) );
 
 	gui::tip ( ui, shape, shell_tip ( made, "game_aspect" ).get ( ) );
 
@@ -179,7 +179,7 @@ void workshop::views_game_bar ( shell& made ) {
 	int32_t chosen = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "frame rate", rates [ pacing_rate_index ( made.frame_cap ) ].get ( ), rates, picked ) && picked >= 0 && picked < PACING_RATES )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "game_frame_rate fps=" ).add ( pacing_rate_name ( pacing_rate_value ( picked ) ) ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "game_frame_rate" ).text ( "fps", pacing_rate_name ( pacing_rate_value ( picked ) ) ) );
 
 	gui::tip ( ui, chosen, shell_tip ( made, "game_frame_rate" ).get ( ) );
 	gui::end ( ui );

@@ -24,6 +24,6 @@ namespace workshop {
 
 	void views_hierarchy_marks ( shell& made, int32_t row, uint64_t id );
 
-	void views_hierarchy_mark ( shell& made, const char* key, bool shown, const char* words, const char* name, const char* command, gui::glyph shape, bool on );
+	void views_hierarchy_mark ( shell& made, const char* key, bool shown, const char* words, const char* name, const action_line& command, gui::glyph shape, bool on );
 
 }

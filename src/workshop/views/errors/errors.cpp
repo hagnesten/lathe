@@ -160,6 +160,6 @@ gui::tone workshop::views_errors_tone ( code::problem_level level ) {
 
 stock::text workshop::views_errors_open_line ( const code::problem& one ) {
 
-	return stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
+	return action_line ( "code_edit" ).text ( "file", one.file ).number ( "line", one.line ).take ( );
 
 }

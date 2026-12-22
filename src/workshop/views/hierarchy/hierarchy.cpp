@@ -9,7 +9,6 @@
 #include "gui/widgets/field/field.h"
 #include "gui/widgets/tree/tree.h"
 #include "gui/widgets/icon/icon.h"
-#include "stock/formats/lines/lines.h"
 #include "world/scenes/scenes.h"
 #include "stock/containers/sorting/sorting.h"
 #include "stock/strings/writer/writer.h"
@@ -161,20 +160,20 @@ void workshop::views_hierarchy_drag ( shell& made ) {
 
 		if ( edge == 0 ) {
 
-			shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( moved ).add ( " parent=@" ).natural ( place.id ).get ( ) ).get ( ) );
+			shell_act ( made, action_line ( "entity_move" ).entity ( "id", moved ).entity ( "parent", place.id ) );
 
 			return;
 
 		}
 
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_reorder id=@" ).natural ( moved ).add ( " beside=@" ).natural ( place.id ).add ( edge > 0 ? " after=true" : " after=false" ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "entity_reorder" ).entity ( "id", moved ).entity ( "beside", place.id ).truth ( "after", edge > 0 ) );
 
 		return;
 
 	}
 
 	if ( one.valid ( ) && world::hierarchy_parent ( in, one ).valid ( ) && dock_box_hit ( made.rows_box, ui.pointer.x, ui.pointer.y ) )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_move id=@" ).natural ( moved ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "entity_move" ).entity ( "id", moved ) );
 
 }
 
@@ -199,17 +198,13 @@ void workshop::views_hierarchy_marks ( shell& made, int32_t row, uint64_t id ) {
 	bool near = last && ui.pointer.inside && ui.pointer.x >= last->x && ui.pointer.x < last->x + last->width && ui.pointer.y >= last->y && ui.pointer.y < last->y + last->height;
 	bool hidden = made.hiding.hidden.find ( id ) >= 0;
 	bool locked = made.hiding.locked.find ( id ) >= 0;
-	stock::writer hide;
-	stock::writer lock;
 
-	hide.add ( "entity_hide ids=@" ).natural ( id );
-	lock.add ( "entity_lock ids=@" ).natural ( id );
-	views_hierarchy_mark ( made, "eye", near || hidden, hidden ? "Show in the scene views" : "Hide in the scene views", "entity_hide", hide.get ( ), hidden ? gui::glyph::HIDDEN : gui::glyph::EYE, hidden );
-	views_hierarchy_mark ( made, "lock", near || locked, locked ? "Unlock in the scene views" : "Lock in the scene views", "entity_lock", lock.get ( ), gui::glyph::LOCK, locked );
+	views_hierarchy_mark ( made, "eye", near || hidden, hidden ? "Show in the scene views" : "Hide in the scene views", "entity_hide", action_line ( "entity_hide" ).entity ( "ids", id ), hidden ? gui::glyph::HIDDEN : gui::glyph::EYE, hidden );
+	views_hierarchy_mark ( made, "lock", near || locked, locked ? "Unlock in the scene views" : "Lock in the scene views", "entity_lock", action_line ( "entity_lock" ).entity ( "ids", id ), gui::glyph::LOCK, locked );
 
 }
 
-void workshop::views_hierarchy_mark ( shell& made, const char* key, bool shown, const char* words, const char* name, const char* command, gui::glyph shape, bool on ) {
+void workshop::views_hierarchy_mark ( shell& made, const char* key, bool shown, const char* words, const char* name, const action_line& command, gui::glyph shape, bool on ) {
 
 	gui::context& ui = made.ui;
 
@@ -286,14 +281,8 @@ void workshop::views_hierarchy_row ( shell& made, world::entity one, int32_t dep
 
 			made.renaming = 0;
 
-			if ( !typed.empty ( ) && !( typed == name ) ) {
-
-				stock::lines_writer quoted;
-
-				stock::lines_text ( quoted, typed.get ( ) );
-				shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_rename id=@" ).natural ( id ).add ( " name=" ).add ( quoted.out.get ( ) ).get ( ) ).get ( ) );
-
-			}
+			if ( !typed.empty ( ) && !( typed == name ) )
+				shell_act ( made, action_line ( "entity_rename" ).entity ( "id", id ).text ( "name", typed ) );
 
 		}
 

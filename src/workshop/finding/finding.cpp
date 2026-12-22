@@ -1,4 +1,5 @@
 #include "workshop/finding/finding.h"
+#include "workshop/calling/calling.h"
 #include "workshop/naming/naming.h"
 #include "world/scenes/scenes.h"
 #include "world/lines/lines.h"
@@ -258,26 +259,27 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 			continue;
 
 		find_hit hit;
+		action_line line ( one.name.get ( ) );
 		bool open = false;
 
-		for ( const action_argument& argument : one.arguments )
-			open = open || ( argument.required && !( argument.kind == argument_kind::ENTITY && argument.name == "id" && !at.selection.empty ( ) ) );
+		for ( const action_argument& argument : one.arguments ) {
+
+			if ( !argument.required )
+				continue;
+
+			if ( argument.kind == argument_kind::ENTITY && argument.name == "id" && !at.selection.empty ( ) )
+				line.entity ( "id", at.selection [ 0 ] );
+			else
+				open = true;
+
+		}
 
 		hit.kind = FINDING_ACTION;
 		hit.words = one.title;
 		hit.detail = one.shortcut.empty ( ) ? stock::text ( "action" ) : stock::text ( stock::writer ( ).add ( "action  " ).add ( one.shortcut ).get ( ) );
-		hit.line = one.name;
-
-		for ( const action_argument& argument : one.arguments )
-			if ( argument.required && argument.kind == argument_kind::ENTITY && argument.name == "id" && !at.selection.empty ( ) )
-				hit.line = stock::text ( stock::writer ( ).add ( hit.line ).add ( " id=@" ).natural ( at.selection [ 0 ] ).get ( ) );
-
+		hit.line = open ? stock::text ( stock::writer ( ).add ( line.take ( ) ).letter ( ' ' ).get ( ) ) : line.take ( );
 		hit.asks = open;
 		hit.ready = actions_needs_met ( one, at, why );
-
-		if ( open )
-			hit.line = stock::text ( stock::writer ( ).add ( hit.line ).letter ( ' ' ).get ( ) );
-
 		out.push ( hit );
 
 	}

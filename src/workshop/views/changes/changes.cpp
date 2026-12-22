@@ -93,7 +93,7 @@ void workshop::views_changes ( shell& made ) {
 	if ( gui::button ( ui, staged > 0 ? "Commit Staged" : "Commit All" ) && !message.empty ( ) && ( staged > 0 || worked > 0 ) ) {
 
 		state.message = message;
-		wanted = stock::text ( stock::writer ( ).add ( "git_commit message=" ).add ( actions_quoted ( message ) ).add ( staged > 0 ? "" : " all=true" ).get ( ) );
+		wanted = action_line ( "git_commit" ).text ( "message", message ).truth ( "all", staged == 0 ).take ( );
 
 	}
 
@@ -221,7 +221,7 @@ void workshop::views_changes_list ( shell& made, bool staged, stock::text& wante
 		int32_t at = ui.nodes.count ( );
 
 		if ( gui::button ( ui, staged ? "Unstage All" : "Stage All" ) )
-			wanted = stock::text ( staged ? "git_unstage path=\".\"" : "git_stage path=\".\"" );
+			wanted = action_line ( staged ? "git_unstage" : "git_stage" ).text ( "path", "." ).take ( );
 
 		gui::with_icon ( ui, at, staged ? gui::glyph::REMOVE : gui::glyph::ADD, gui::tone::TEXT_DIM );
 		gui::icon_only ( ui, at );
@@ -274,7 +274,7 @@ void workshop::views_changes_list ( shell& made, bool staged, stock::text& wante
 			int32_t at = ui.nodes.count ( );
 
 			if ( gui::button ( ui, staged ? "Unstage" : "Stage" ) )
-				wanted = stock::text ( stock::writer ( ).add ( staged ? "git_unstage path=" : "git_stage path=" ).add ( actions_quoted ( one.path ) ).get ( ) );
+				wanted = action_line ( staged ? "git_unstage" : "git_stage" ).text ( "path", one.path ).take ( );
 
 			gui::with_icon ( ui, at, staged ? gui::glyph::REMOVE : gui::glyph::ADD, gui::tone::TEXT_DIM );
 			gui::icon_only ( ui, at );
@@ -290,7 +290,7 @@ void workshop::views_changes_list ( shell& made, bool staged, stock::text& wante
 			versioning_show_diff ( state, one.path, staged );
 
 			if ( ui.pointer.twice && mark != 'D' )
-				wanted = stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( stock::path_join ( state.top, one.path ) ) ).get ( ) );
+				wanted = action_line ( "code_edit" ).text ( "file", stock::path_join ( state.top, one.path ) ).take ( );
 
 		}
 

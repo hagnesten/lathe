@@ -376,7 +376,7 @@ void program::editing_demo ( doing_state& state, workshop::shell& made ) {
 	editing_set ( made, turned, "position.value", "-4 -1.5 0" );
 	editing_set ( made, turned, "shape_2d.color", "0.4 0.85 0.5 1" );
 	made.selected = root;
-	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "entity_create parent=@" ).natural ( root ).get ( ) ).get ( ) );
+	workshop::shell_act ( made, workshop::action_line ( "entity_create" ).entity ( "parent", root ) );
 
 	uint64_t child = made.selected;
 
@@ -390,10 +390,7 @@ void program::editing_demo ( doing_state& state, workshop::shell& made ) {
 
 void program::editing_set ( workshop::shell& made, uint64_t id, const char* field, const char* values ) {
 
-	stock::writer line;
-
-	line.add ( "field_set id=@" ).natural ( id ).add ( " field=" ).add ( field ).add ( " values=\"" ).add ( values ).letter ( '"' );
-	workshop::shell_act ( made, line.get ( ) );
+	workshop::shell_act ( made, workshop::action_line ( "field_set" ).entity ( "id", id ).text ( "field", field ).text ( "values", values ) );
 
 }
 
@@ -724,7 +721,7 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 	else if ( chosen == above )
 		chosen = stock::text ( ".." );
 
-	workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "project_set field=" ).add ( field ).add ( " value=" ).add ( workshop::actions_quoted ( chosen ) ).get ( ) ).get ( ) );
+	workshop::shell_act ( made, workshop::action_line ( "project_set" ).text ( "field", field ).text ( "value", chosen ) );
 
 }
 
@@ -743,7 +740,7 @@ void program::editing_profile_browse ( doing_state& state, workshop::shell& made
 	}
 
 	if ( os::dialog_pick ( shown, "Open a profile capture", folder, "Profile captures", "*.profile", false, picked ) && !picked.empty ( ) )
-		workshop::shell_act ( made, stock::text ( stock::writer ( ).add ( "profiler_open file=" ).add ( workshop::actions_quoted ( picked [ 0 ] ) ).get ( ) ).get ( ) );
+		workshop::shell_act ( made, workshop::action_line ( "profiler_open" ).text ( "file", picked [ 0 ] ) );
 
 }
 
@@ -1196,7 +1193,7 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 	}
 
 	made.play.paused = false;
-	workshop::shell_act ( made, stock::writer ( ).add ( "profiler_record frames=" ).number ( frames ).get ( ) );
+	workshop::shell_act ( made, workshop::action_line ( "profiler_record" ).number ( "frames", frames ) );
 
 	for ( int32_t i = 0; i < frames + 2; i++ ) {
 
@@ -1251,7 +1248,7 @@ void program::editing_profile_frames ( workshop::shell& made, int32_t width, int
 	int32_t count = tools::capture_count ( made.profiling.capture );
 
 	if ( count > 3 )
-		workshop::shell_act ( made, stock::writer ( ).add ( "profiler_pick frame=" ).natural ( tools::capture_at ( made.profiling.capture, count - 3 )->number ).get ( ) );
+		workshop::shell_act ( made, workshop::action_line ( "profiler_pick" ).natural ( "frame", tools::capture_at ( made.profiling.capture, count - 3 )->number ) );
 
 	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );
 	workshop::shell_frame ( made, static_cast < float > ( width ) / made.zoom, static_cast < float > ( height ) / made.zoom, away );

@@ -186,14 +186,14 @@ void workshop::views_table ( shell& made ) {
 				int32_t holder = gui::row ( ui, place.get ( ), 0.0f );
 
 				if ( gui::check ( ui, place.get ( ), value == "true", f ) )
-					pending = stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( rows [ r ] ).add ( " field=" ).add ( place.get ( ) ).add ( " values=" ).add ( value == "true" ? "false" : "true" ).get ( ) );
+					pending = action_line ( "field_set" ).entity ( "id", rows [ r ] ).text ( "field", place.get ( ) ).text ( "values", value == "true" ? "false" : "true" ).take ( );
 
 				gui::end ( ui );
 				at = holder;
 
 			} else if ( gui::field_kept ( gui::text_field ( ui, place.get ( ), value.get ( ), typed, f ) ) && !( typed == value ) ) {
 
-				pending = stock::text ( stock::writer ( ).add ( "field_set id=@" ).natural ( rows [ r ] ).add ( " field=" ).add ( place.get ( ) ).add ( " values=" ).add ( actions_quoted ( views_field_typed ( field, typed ) ) ).get ( ) );
+				pending = action_line ( "field_set" ).entity ( "id", rows [ r ] ).text ( "field", place.get ( ) ).text ( "values", views_field_typed ( field, typed ) ).take ( );
 
 			}
 

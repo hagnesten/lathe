@@ -16,6 +16,8 @@ namespace tests {
 
 	void registry_builds_actions_from_rows ( check& report );
 
+	void registry_reads_back_built_lines ( check& report );
+
 	void registry_tests ( suite& into );
 
 }

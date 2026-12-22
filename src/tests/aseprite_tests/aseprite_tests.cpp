@@ -515,7 +515,7 @@ void tests::aseprite_pictures_load_through_the_engine ( check& report ) {
 	os::file_replace ( sheet, png.data ( ), png.count ( ) );
 	report.expect ( graphics::pictures_load ( stock::text ( stock::writer ( ).add ( sheet ).add ( "#grid=1,1,1,1" ).get ( ) ), PICTURES_FULL_SIDE, width, height, rgba ) && width == 2 && height == 2 && rgba [ 0 ] == 11 && rgba [ 4 ] == 31 && rgba [ 8 ] == 13, "#grid= packs tiles cut with a margin and spacing tightly" );
 	report.expect ( content::kinds_of ( stock::text ( "art/hero.aseprite" ) ) == content::asset_kind::PICTURE && content::kinds_of ( stock::text ( "art/hero.ase#slice=hit" ) ) == content::asset_kind::PICTURE, "Aseprite files are pictures to the content database, parts and all" );
-	report.expect ( workshop::listing_kind_of ( stock::text ( "hero.ase" ), false ) == workshop::listing_kind::PICTURE && workshop::views_content_opener ( stock::text ( "art/hero.aseprite" ) ) == "entity_create_sheet path=", "and to the Content view, where a double click makes an animated sprite" );
+	report.expect ( workshop::listing_kind_of ( stock::text ( "hero.ase" ), false ) == workshop::listing_kind::PICTURE && workshop::views_content_open_line ( stock::text ( "art/hero.aseprite" ) ) == "entity_create_sheet path=\"art/hero.aseprite\"", "and to the Content view, where a double click makes an animated sprite" );
 	os::folder_remove_tree ( root );
 
 }

@@ -114,7 +114,7 @@ void workshop::views_profiler_bar ( shell& made, const tools::profile_frame* fra
 	int32_t chosen = ui.nodes.count ( );
 
 	if ( gui::choice ( ui, "profiler frames", rings [ shown ].get ( ), rings, picked ) && picked >= 0 && picked < PROFILER_RINGS )
-		shell_act ( made, stock::writer ( ).add ( "profiler_record frames=" ).number ( sizes [ picked ] ).get ( ) );
+		shell_act ( made, action_line ( "profiler_record" ).number ( "frames", sizes [ picked ] ) );
 
 	gui::tip ( ui, chosen, "How many recent frames the profiler keeps; picking a size starts a fresh recording" );
 
@@ -213,7 +213,7 @@ void workshop::views_profiler_head ( shell& made, const char* words, int32_t col
 
 		bool down = sorted ? !state.sort_down : column != SUMMARY_NAME;
 
-		shell_act ( made, stock::writer ( ).add ( "profiler_sort column=" ).add ( tools::summary_column_name ( column ) ).add ( down ? " order=down" : " order=up" ).get ( ) );
+		shell_act ( made, action_line ( "profiler_sort" ).text ( "column", tools::summary_column_name ( column ) ).text ( "order", down ? "down" : "up" ) );
 
 	}
 
@@ -495,7 +495,7 @@ void workshop::views_profiler_chart_input ( shell& made, float x, float y, float
 	uint64_t number = tools::capture_at ( capture, index )->number;
 
 	if ( number != state.picked )
-		shell_act ( made, stock::writer ( ).add ( "profiler_pick frame=" ).natural ( number ).get ( ) );
+		shell_act ( made, action_line ( "profiler_pick" ).natural ( "frame", number ) );
 
 }
 
@@ -1177,7 +1177,7 @@ void workshop::views_profiler_timeline_input ( shell& made, float x, float y, fl
 
 			double from = stock::max ( 0.0, at - static_cast < double > ( px - box.left ) / static_cast < double > ( stock::max ( 1.0f, box.right - box.left ) ) * span );
 
-			shell_act ( made, stock::writer ( ).add ( "profiler_view from=" ).real ( from / 1.0e6 ).add ( " span=" ).real ( span / 1.0e6 ).get ( ) );
+			shell_act ( made, action_line ( "profiler_view" ).real ( "from", from / 1.0e6 ).real ( "span", span / 1.0e6 ) );
 
 		}
 
@@ -1227,7 +1227,7 @@ void workshop::views_profiler_timeline_input ( shell& made, float x, float y, fl
 	if ( state.panning ) {
 
 		state.panning = false;
-		shell_act ( made, stock::writer ( ).add ( "profiler_view from=" ).real ( state.view_from / 1.0e6 ).add ( " span=" ).real ( state.view_span / 1.0e6 ).get ( ) );
+		shell_act ( made, action_line ( "profiler_view" ).real ( "from", state.view_from / 1.0e6 ).real ( "span", state.view_span / 1.0e6 ) );
 
 		return;
 

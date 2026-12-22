@@ -96,6 +96,6 @@ void workshop::views_history_row ( shell& made, int32_t step, const char* title,
 	gui::end ( ui );
 
 	if ( clicked && !current && !made.play.playing )
-		wanted = stock::text ( stock::writer ( ).add ( "edit_history step=" ).number ( step ).get ( ) );
+		wanted = action_line ( "edit_history" ).number ( "step", step ).take ( );
 
 }

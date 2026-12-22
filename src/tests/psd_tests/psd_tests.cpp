@@ -628,7 +628,7 @@ void tests::psd_pictures_load_layers_by_name ( check& report ) {
 	report.expect ( load ( "#layer=H\xC3\xA4t" ) && width == 4 && height == 1 && rgba [ 4 ] == 13, "a layer's Unicode name finds it" );
 	report.expect ( !load ( "#layer=Nope" ) && !load ( "#slice=hit" ), "a layer that is not there, or a slice, loads nothing" );
 	report.expect ( content::kinds_of ( stock::text ( "art/hero.psd" ) ) == content::asset_kind::PICTURE && content::kinds_of ( stock::text ( "art/hero.psb#layer=Arm" ) ) == content::asset_kind::PICTURE && workshop::listing_kind_of ( stock::text ( "hero.psb" ), false ) == workshop::listing_kind::PICTURE, "Photoshop files are pictures to the content database and the Content view" );
-	report.expect ( workshop::views_content_opener ( stock::text ( "art/hero.psd" ) ) == "entity_create_layers path=", "where a double click makes a character from the layers" );
+	report.expect ( workshop::views_content_open_line ( stock::text ( "art/hero.psd" ) ) == "entity_create_layers path=\"art/hero.psd\"", "where a double click makes a character from the layers" );
 	os::folder_remove_tree ( root );
 
 }

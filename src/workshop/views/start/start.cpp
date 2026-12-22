@@ -107,7 +107,6 @@ void workshop::views_start_row ( shell& made, const hub_entry& one, int32_t grou
 	gui::context& ui = made.ui;
 	stock::writer key;
 	stock::writer when;
-	stock::writer line;
 
 	key.add ( "recent " ).add ( one.path );
 
@@ -193,13 +192,11 @@ void workshop::views_start_row ( shell& made, const hub_entry& one, int32_t grou
 
 	if ( pin ) {
 
-		line.add ( "project_pin path=" ).add ( actions_quoted ( one.path ) ).add ( one.pinned ? " pinned=false" : " pinned=true" );
-		wanted = stock::text ( line.get ( ), line.size ( ) );
+		wanted = action_line ( "project_pin" ).text ( "path", one.path ).truth ( "pinned", !one.pinned ).take ( );
 
 	} else if ( forget ) {
 
-		line.add ( "project_forget path=" ).add ( actions_quoted ( one.path ) );
-		wanted = stock::text ( line.get ( ), line.size ( ) );
+		wanted = action_line ( "project_forget" ).text ( "path", one.path ).take ( );
 
 	} else if ( clicked ) {
 

@@ -96,7 +96,7 @@ void workshop::views_inspector ( shell& made ) {
 		pending = stock::text ( "view_show view=table" );
 
 	if ( !made.play.playing && shell_icon_tool ( made, many ? "Destroy selected" : "Destroy entity", many ? "selection_destroy" : "entity_destroy", gui::glyph::REMOVE, gui::tone::NONE ) )
-		pending = many ? stock::text ( "selection_destroy" ) : stock::text ( stock::writer ( ).add ( "entity_destroy id=@" ).natural ( made.selected ).get ( ) );
+		pending = many ? stock::text ( "selection_destroy" ) : action_line ( "entity_destroy" ).entity ( "id", made.selected ).take ( );
 
 	gui::end ( ui );
 
@@ -141,9 +141,9 @@ void workshop::views_inspector ( shell& made ) {
 		bool removing = !made.play.playing && type != in.types.parent && shell_icon_tool ( made, "Remove", "component_remove", gui::glyph::REMOVE, gui::tone::NONE );
 
 		if ( removing && many )
-			pending = stock::text ( stock::writer ( ).add ( "selection_component_remove type=" ).add ( record.name ).get ( ) );
+			pending = action_line ( "selection_component_remove" ).text ( "type", record.name ).take ( );
 		else if ( removing )
-			pending = stock::text ( stock::writer ( ).add ( "component_remove id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
+			pending = action_line ( "component_remove" ).entity ( "id", made.selected ).text ( "type", record.name ).take ( );
 
 		bool kept = made.play.playing && keeping_find ( made.kept, made.selected, record.name.get ( ) ) >= 0;
 		bool going = made.play.playing && takes_going ( made.takes, made.selected, record.name.get ( ) );
@@ -160,7 +160,7 @@ void workshop::views_inspector ( shell& made ) {
 		int32_t pin = ui.nodes.count ( );
 
 		if ( made.play.playing && shell_icon_tool ( made, kept ? "Kept after play" : "Keep after play", "play_keep", gui::glyph::PIN, kept ? gui::tone::ACCENT : gui::tone::NONE ) )
-			pending = stock::text ( stock::writer ( ).add ( "play_keep id=@" ).natural ( made.selected ).add ( " type=" ).add ( record.name ).get ( ) );
+			pending = action_line ( "play_keep" ).entity ( "id", made.selected ).text ( "type", record.name ).take ( );
 
 		bool on_remove = on_taking || ( remove < ui.nodes.count ( ) && ui.nodes [ remove ].hovered ) || ( pin < ui.nodes.count ( ) && ui.nodes [ pin ].hovered );
 
@@ -345,7 +345,7 @@ void workshop::views_inspector ( shell& made ) {
 				int32_t pick = ui.nodes.count ( );
 
 				if ( pickable && shell_icon_tool ( made, "Pick", "field_pick", gui::glyph::SEARCH, gui::tone::NONE ) )
-					pending = stock::text ( stock::writer ( ).add ( "field_pick id=@" ).natural ( made.selected ).add ( " field=" ).add ( key.get ( ) ).get ( ) );
+					pending = action_line ( "field_pick" ).entity ( "id", made.selected ).text ( "field", key.get ( ) ).take ( );
 
 				if ( pickable ) {
 
@@ -396,9 +396,9 @@ void workshop::views_inspector ( shell& made ) {
 		gui::field_hint ( ui, place, "Add component" );
 
 		if ( adding && !wanted.empty ( ) && many )
-			pending = stock::text ( stock::writer ( ).add ( "selection_component_add type=" ).add ( actions_quoted ( views_inspector_type ( in, wanted ) ) ).get ( ) );
+			pending = action_line ( "selection_component_add" ).text ( "type", views_inspector_type ( in, wanted ) ).take ( );
 		else if ( adding && !wanted.empty ( ) )
-			pending = stock::text ( stock::writer ( ).add ( "component_add id=@" ).natural ( made.selected ).add ( " type=" ).add ( actions_quoted ( views_inspector_type ( in, wanted ) ) ).get ( ) );
+			pending = action_line ( "component_add" ).entity ( "id", made.selected ).text ( "type", views_inspector_type ( in, wanted ) ).take ( );
 
 		gui::end ( ui );
 
@@ -668,7 +668,7 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 			else
 				one.real ( changed );
 
-			line = stock::text ( stock::writer ( ).add ( "selection_field_set field=" ).add ( key ).add ( " part=" ).number ( i ).add ( " values=" ).add ( actions_quoted ( stock::text ( one.get ( ) ) ) ).get ( ) );
+			line = action_line ( "selection_field_set" ).text ( "field", key ).number ( "part", i ).text ( "values", one.get ( ) ).take ( );
 
 		}
 
@@ -829,14 +829,10 @@ stock::text workshop::views_inspector_type ( const world::world& in, const stock
 
 stock::text workshop::views_field_line ( const shell& made, const char* key, const stock::text& values ) {
 
-	stock::writer line;
-
 	if ( made.chosen.count ( ) > 1 )
-		line.add ( "selection_field_set field=" ).add ( key ).add ( " values=" ).add ( actions_quoted ( values ) );
-	else
-		line.add ( "field_set id=@" ).natural ( made.selected ).add ( " field=" ).add ( key ).add ( " values=" ).add ( actions_quoted ( values ) );
+		return action_line ( "selection_field_set" ).text ( "field", key ).text ( "values", values ).take ( );
 
-	return stock::text ( line.get ( ), line.size ( ) );
+	return action_line ( "field_set" ).entity ( "id", made.selected ).text ( "field", key ).text ( "values", values ).take ( );
 
 }
 

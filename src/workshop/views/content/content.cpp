@@ -95,7 +95,7 @@ void workshop::views_content ( shell& made ) {
 	querying_parse ( filter, query );
 
 	if ( !querying_empty ( query ) && query.wrong.empty ( ) && shell_icon_tool ( made, "Save search", "content_search_save", gui::glyph::PIN, gui::tone::NONE ) )
-		shell_act ( made, stock::text ( stock::writer ( ).add ( "content_search_save name=" ).add ( actions_quoted ( filter ) ).add ( " query=" ).add ( actions_quoted ( filter ) ).add ( " replace=true" ).get ( ) ).get ( ) );
+		shell_act ( made, action_line ( "content_search_save" ).text ( "name", filter ).text ( "query", filter ).truth ( "replace", true ) );
 
 	gui::end ( ui );
 
@@ -176,7 +176,7 @@ void workshop::views_content ( shell& made ) {
 
 		}
 
-		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || !views_content_opener ( one.path ).empty ( ) ) )
+		if ( done == TILE_OPENED && ( one.kind == listing_kind::FOLDER || !views_content_open_line ( one.path ).empty ( ) ) )
 			opened = one.path;
 
 	}
@@ -200,11 +200,12 @@ void workshop::views_content ( shell& made ) {
 	if ( opened.empty ( ) )
 		return;
 
-	stock::writer line;
-	stock::text action = views_content_opener ( opened );
+	stock::text line = views_content_open_line ( opened );
 
-	line.add ( action.empty ( ) ? "content_show folder=" : action.get ( ) ).add ( actions_quoted ( opened ) );
-	shell_act ( made, line.get ( ) );
+	if ( line.empty ( ) )
+		shell_act ( made, action_line ( "content_show" ).text ( "folder", opened ) );
+	else
+		shell_act ( made, line.get ( ) );
 
 }
 
@@ -217,30 +218,30 @@ void workshop::views_content_pick ( shell& made, const stock::text& path, listin
 
 }
 
-stock::text workshop::views_content_opener ( const stock::text& path ) {
+stock::text workshop::views_content_open_line ( const stock::text& path ) {
 
 	listing_kind kind = listing_kind_of ( path, false );
 
 	if ( path.ends ( ".scene" ) )
-		return stock::text ( "scene_open path=" );
+		return action_line ( "scene_open" ).text ( "path", path ).take ( );
 
 	if ( kind == listing_kind::CODE )
-		return stock::text ( "code_edit file=" );
+		return action_line ( "code_edit" ).text ( "file", path ).take ( );
 
 	if ( kind == listing_kind::REPLAY )
 		return stock::text ( "play_watch path=" );
 
 	if ( kind == listing_kind::MODEL )
-		return stock::text ( "entity_create_model path=" );
+		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( ".ase" ) || path.ends ( ".aseprite" ) || path.ends ( ".gif" ) )
-		return stock::text ( "entity_create_sheet path=" );
+		return action_line ( "entity_create_sheet" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( ".psd" ) || path.ends ( ".psb" ) )
-		return stock::text ( "entity_create_layers path=" );
+		return action_line ( "entity_create_layers" ).text ( "path", path ).take ( );
 
 	if ( path.ends ( ".tmx" ) || path.ends ( ".tmj" ) || path.ends ( ".ldtk" ) )
-		return stock::text ( "entity_create_map path=" );
+		return action_line ( "entity_create_map" ).text ( "path", path ).take ( );
 
 	return stock::text ( );
 
@@ -364,7 +365,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 		ui.nodes [ at ].tip = one.query;
 
 		if ( done == TREE_PICKED )
-			shell_act ( made, stock::text ( stock::writer ( ).add ( "content_search name=" ).add ( actions_quoted ( one.name ) ).get ( ) ).get ( ) );
+			shell_act ( made, action_line ( "content_search" ).text ( "name", one.name ) );
 
 	}
 
@@ -409,7 +410,7 @@ stock::text workshop::views_content_folders ( shell& made ) {
 
 		}
 
-		if ( twice && !one.folder && !views_content_opener ( one.path ).empty ( ) )
+		if ( twice && !one.folder && !views_content_open_line ( one.path ).empty ( ) )
 			opened = one.path;
 
 		if ( done == TREE_FOLDED && one.folder ) {
@@ -497,7 +498,7 @@ void workshop::views_content_details ( shell& made, bool searching, int32_t foun
 		int32_t field = ui.nodes.count ( );
 
 		if ( gui::field_kept ( gui::text_field ( ui, "labels", shown.get ( ), typed ) ) && !( typed == shown ) )
-			shell_act ( made, stock::text ( stock::writer ( ).add ( "content_label path=" ).add ( actions_quoted ( relative ) ).add ( " labels=" ).add ( actions_quoted ( typed ) ).get ( ) ).get ( ) );
+			shell_act ( made, action_line ( "content_label" ).text ( "path", relative ).text ( "labels", typed ) );
 
 		gui::field_hint ( ui, field, "Add labels" );
 		ui.nodes [ field ].want_width = narrow ? 0.0f : CONTENT_LABELS_WIDTH;

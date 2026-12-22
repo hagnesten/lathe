@@ -275,7 +275,7 @@ void workshop::views_code_problems ( shell& made, bool compact ) {
 		if ( gui::selectable ( ui, row.get ( ), made.problem_picked == i, i ) ) {
 
 			made.problem_picked = i;
-			opening = stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( one.file ) ).add ( " line=" ).number ( one.line ).get ( ) );
+			opening = action_line ( "code_edit" ).text ( "file", one.file ).number ( "line", one.line ).take ( );
 
 		}
 
@@ -506,7 +506,7 @@ bool workshop::views_code_command ( shell& made, text_document& doc, const stock
 		made.code_suggesting = false;
 
 		if ( referencing_word_at ( doc.lines, doc.caret, name ) )
-			shell_act ( made, stock::text ( stock::writer ( ).add ( "code_references name=" ).add ( name ).get ( ) ).get ( ) );
+			shell_act ( made, action_line ( "code_references" ).text ( "name", name ) );
 		else
 			shell_say ( made, "put the caret on a name to find its references" );
 

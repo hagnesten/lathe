@@ -232,7 +232,7 @@ bool workshop::views_palette_input ( shell& made, float x, float y, float width,
 		int32_t index = started ? views_palette_hit ( layout, ui.pointer.x, ui.pointer.y ) : -1;
 
 		if ( index >= 0 )
-			shell_act ( made, stock::writer ( ).add ( "tiles_pick tile=" ).number ( index + 1 ).get ( ) );
+			shell_act ( made, action_line ( "tiles_pick" ).number ( "tile", index + 1 ) );
 
 		return true;
 

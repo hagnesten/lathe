@@ -85,7 +85,7 @@ void workshop::views_output ( shell& made ) {
 		ui.nodes [ at ].inset = made.look.space_small;
 
 		if ( started && ui.pointer.twice && ui.nodes [ at ].hovered && views_output_place ( lines [ i ], file, number ) )
-			opening = stock::text ( stock::writer ( ).add ( "code_edit file=" ).add ( actions_quoted ( file ) ).add ( " line=" ).number ( number ).get ( ) );
+			opening = action_line ( "code_edit" ).text ( "file", file ).number ( "line", number ).take ( );
 
 	}
 

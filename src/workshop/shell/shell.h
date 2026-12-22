@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "gui/nodes/nodes.h"
 #include "workshop/actions/actions.h"
+#include "workshop/calling/calling.h"
 #include "workshop/hiding/hiding.h"
 #include "workshop/shelving/shelving.h"
 #include "workshop/bookmarking/bookmarking.h"
@@ -549,6 +550,8 @@ namespace workshop {
 	void shell_status_part ( shell& made, const char* key, const char* words, gui::glyph shape );
 
 	void shell_act ( shell& made, const char* line );
+
+	void shell_act ( shell& made, const action_line& line );
 
 	void shell_dropped ( shell& made, const stock::list < stock::text >& files );
 
