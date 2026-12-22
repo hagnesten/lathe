@@ -4,6 +4,7 @@
 #include "code/compile/front/bases/bases.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/qualify/qualify.h"
@@ -179,7 +180,7 @@ bool code::construction_hands_off ( translation& t, int32_t record_index, const 
 		if ( given.count ( ) != 1 )
 			read_problem ( t, one.place, "a constructor that hands its work to another constructor may not initialize anything else" );
 
-		if ( construction_arguments ( t, one, arguments ) ) {
+		if ( construction_arguments ( t, t.records [ record_index ].type, one, arguments ) ) {
 
 			t.flag_next = t.emissions [ t.emit ].most_derived;
 			initialize_construct ( t, t.emissions [ t.emit ].this_value, t.records [ record_index ].type, arguments, false, one.place );
@@ -214,12 +215,12 @@ void code::construction_check ( translation& t, int32_t record_index, const stoc
 
 }
 
-bool code::construction_arguments ( translation& t, const member_init& given, stock::list < operand >& out ) {
+bool code::construction_arguments ( translation& t, int32_t type, const member_init& given, stock::list < operand >& out ) {
 
 	templates_element_begin ( t, given.packs, given.element );
 	t.at = given.start;
 
-	bool fine = read_mark ( t, "{" ) ? initialize_braced_arguments ( t, out ) : expressions_arguments ( t, out );
+	bool fine = read_mark ( t, "{" ) ? lists_arguments ( t, type, out ) : expressions_arguments ( t, out );
 
 	templates_element_end ( t, given.packs );
 
@@ -242,7 +243,7 @@ void code::construction_apply ( translation& t, const init_place& at, int32_t ty
 
 	}
 
-	if ( !construction_arguments ( t, given, arguments ) )
+	if ( !construction_arguments ( t, type, given, arguments ) )
 		return;
 
 	if ( initialize_constructors ( t, type ) >= 0 )
@@ -281,7 +282,7 @@ void code::construction_base ( translation& t, const init_place& at, int32_t bas
 
 	stock::list < operand > arguments;
 
-	if ( !construction_arguments ( t, one, arguments ) )
+	if ( !construction_arguments ( t, type, one, arguments ) )
 		return;
 
 	if ( initialize_constructors ( t, type ) >= 0 ) {

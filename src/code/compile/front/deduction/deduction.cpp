@@ -2,6 +2,7 @@
 #include "code/compile/front/constraints/constraints.h"
 #include "code/compile/front/declarations/special/special.h"
 #include "code/compile/front/expressions/access/access.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/reader/reader.h"
@@ -623,8 +624,11 @@ bool code::deduction_class ( translation& t, int32_t pattern, int32_t actual, st
 
 bool code::deduction_argument ( translation& t, int32_t pattern, const operand& argument, stock::list < template_argument >& bound, stock::list < uint8_t >& known ) {
 
-	if ( !types_is_dependent ( t.types, pattern ) || argument.kind == operand_kind::BRACED )
+	if ( !types_is_dependent ( t.types, pattern ) )
 		return true;
+
+	if ( argument.kind == operand_kind::BRACED )
+		return lists_deduce ( t, pattern, argument, bound, known );
 
 	if ( argument.kind == operand_kind::OVERLOADS ) {
 

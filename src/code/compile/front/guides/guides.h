@@ -5,6 +5,14 @@
 
 namespace code {
 
+	enum class guides_form : uint8_t {
+
+		VALUES,
+		BRACED,
+		LIST
+
+	};
+
 	int32_t guides_named ( const translation& t );
 
 	bool guides_declarator ( translation& t, specifiers& given, declarator& named );
@@ -23,7 +31,9 @@ namespace code {
 
 	int32_t guides_fields ( translation& t, int32_t class_template, const stock::list < operand >& arguments, int32_t place );
 
-	int32_t guides_choose ( translation& t, int32_t type, const stock::list < operand >& arguments, bool braced, int32_t place );
+	bool guides_copies ( translation& t, int32_t class_template, const stock::list < operand >& arguments );
+
+	int32_t guides_choose ( translation& t, int32_t type, const stock::list < operand >& arguments, guides_form form, int32_t place );
 
 	int32_t guides_ahead ( translation& t, int32_t type, int32_t place );
 

@@ -26,7 +26,7 @@ namespace code {
 
 	bool construction_hands_off ( translation& t, int32_t record_index, const stock::list < member_init >& given );
 
-	bool construction_arguments ( translation& t, const member_init& given, stock::list < operand >& out );
+	bool construction_arguments ( translation& t, int32_t type, const member_init& given, stock::list < operand >& out );
 
 	void construction_apply ( translation& t, const init_place& at, int32_t type, const member_init& given );
 

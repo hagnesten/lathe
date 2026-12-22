@@ -9,6 +9,7 @@
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/statements/bindings/bindings.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
@@ -289,7 +290,7 @@ void code::statements_elsewhere ( translation& t, const specifiers& given, decla
 bool code::statements_guided ( translation& t, const declarator& named, int32_t& made ) {
 
 	stock::list < operand > arguments;
-	int32_t type = expressions_arguments ( t, arguments ) ? guides_choose ( t, named.type, arguments, false, named.place ) : 0;
+	int32_t type = expressions_arguments ( t, arguments ) ? guides_choose ( t, named.type, arguments, guides_form::VALUES, named.place ) : 0;
 
 	if ( type == 0 )
 		return false;
@@ -337,7 +338,7 @@ bool code::statements_variable ( translation& t, const declarator& named, int32_
 	if ( guides_class ( t, type ) >= 0 && read_mark ( t, "(" ) )
 		return statements_guided ( t, named, made );
 
-	type = closures_is_exact ( t, type ) ? declarations_deduce ( t, type, false ) : guides_ahead ( t, type, named.place );
+	type = closures_is_exact ( t, type ) ? declarations_deduce ( t, type, false ) : lists_auto ( t, guides_ahead ( t, type, named.place ) );
 
 	if ( type == 0 )
 		return false;

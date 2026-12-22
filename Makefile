@@ -123,6 +123,7 @@ SOURCES = \
 	src/code/compile/front/initialize/initialize.cpp \
 	src/code/compile/front/instances/instances.cpp \
 	src/code/compile/front/linkage/linkage.cpp \
+	src/code/compile/front/lists/lists.cpp \
 	src/code/compile/front/literals/literals.cpp \
 	src/code/compile/front/lower/lower.cpp \
 	src/code/compile/front/mangle/mangle.cpp \
@@ -731,6 +732,7 @@ SOURCES = \
 	src/tests/lines_tests/lines_tests.cpp \
 	src/tests/lineup_tests/lineup_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
+	src/tests/list_tests/list_tests.cpp \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
 	src/tests/marks_tests/marks_tests.cpp \
@@ -1113,6 +1115,7 @@ HEADERS = \
 	src/code/compile/front/initialize/initialize.h \
 	src/code/compile/front/instances/instances.h \
 	src/code/compile/front/linkage/linkage.h \
+	src/code/compile/front/lists/lists.h \
 	src/code/compile/front/literals/literals.h \
 	src/code/compile/front/lower/lower.h \
 	src/code/compile/front/mangle/mangle.h \
@@ -1747,6 +1750,7 @@ HEADERS = \
 	src/tests/lines_tests/lines_tests.h \
 	src/tests/lineup_tests/lineup_tests.h \
 	src/tests/links_tests/links_tests.h \
+	src/tests/list_tests/list_tests.h \
 	src/tests/live_tests/live_tests.h \
 	src/tests/machining_tests/machining_tests.h \
 	src/tests/marks_tests/marks_tests.h \

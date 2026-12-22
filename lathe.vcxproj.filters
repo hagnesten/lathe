@@ -310,6 +310,9 @@
     <Filter Include="src\code\compile\front\linkage">
       <UniqueIdentifier>{15E120E0-F783-73B8-14DA-482D62924090}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\lists">
+      <UniqueIdentifier>{6CD29E86-DFAE-A46D-7BEA-62D764FA8FBF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\literals">
       <UniqueIdentifier>{FA7784B6-EDC8-56F8-B0ED-73F3245D062B}</UniqueIdentifier>
     </Filter>
@@ -2431,6 +2434,9 @@
     <Filter Include="src\tests\links_tests">
       <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\list_tests">
+      <UniqueIdentifier>{1404A580-36E1-AE63-9B89-A8175DC7640D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\live_tests">
       <UniqueIdentifier>{5061EC58-FD60-6077-80FF-DC22ECF21152}</UniqueIdentifier>
     </Filter>
@@ -3641,6 +3647,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\linkage\linkage.cpp">
       <Filter>src\code\compile\front\linkage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\lists\lists.cpp">
+      <Filter>src\code\compile\front\lists</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\literals\literals.cpp">
       <Filter>src\code\compile\front\literals</Filter>
@@ -5388,6 +5397,9 @@
     <ClCompile Include="src\tests\links_tests\links_tests.cpp">
       <Filter>src\tests\links_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\list_tests\list_tests.cpp">
+      <Filter>src\tests\list_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\live_tests\live_tests.cpp">
       <Filter>src\tests\live_tests</Filter>
     </ClCompile>
@@ -6529,6 +6541,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\linkage\linkage.h">
       <Filter>src\code\compile\front\linkage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\lists\lists.h">
+      <Filter>src\code\compile\front\lists</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\literals\literals.h">
       <Filter>src\code\compile\front\literals</Filter>
@@ -8389,6 +8404,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\links_tests\links_tests.h">
       <Filter>src\tests\links_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\list_tests\list_tests.h">
+      <Filter>src\tests\list_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\live_tests\live_tests.h">
       <Filter>src\tests\live_tests</Filter>

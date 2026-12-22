@@ -1,4 +1,5 @@
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/middle/sequence/sequence.h"
 #include "code/compile/front/expressions/access/access.h"
@@ -145,7 +146,13 @@ code::operand code::expressions_assignment ( translation& t ) {
 			if ( into )
 				sequence_split ( *lower_function ( t ), order );
 
-			if ( read_mark ( t, "{" ) && piece_mark ( one, "=" ) ) {
+			int32_t list = lists_choose_operator ( t, one.mark, left.type );
+
+			if ( list != 0 ) {
+
+				right = lists_operand ( t, list, false, place );
+
+			} else if ( read_mark ( t, "{" ) && piece_mark ( one, "=" ) ) {
 
 				right = expressions_temporary ( t, types_unqualified ( t.types, left.type ), place );
 

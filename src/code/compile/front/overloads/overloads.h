@@ -18,6 +18,7 @@ namespace code {
 		bool temporary = false;
 		bool from_pointer = false;
 		bool ignored = false;
+		bool list = false;
 
 	};
 

@@ -117,6 +117,7 @@
     <ClCompile Include="src\code\compile\front\initialize\initialize.cpp" />
     <ClCompile Include="src\code\compile\front\instances\instances.cpp" />
     <ClCompile Include="src\code\compile\front\linkage\linkage.cpp" />
+    <ClCompile Include="src\code\compile\front\lists\lists.cpp" />
     <ClCompile Include="src\code\compile\front\literals\literals.cpp" />
     <ClCompile Include="src\code\compile\front\lower\lower.cpp" />
     <ClCompile Include="src\code\compile\front\mangle\mangle.cpp" />
@@ -699,6 +700,7 @@
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
+    <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
@@ -1081,6 +1083,7 @@
     <ClInclude Include="src\code\compile\front\initialize\initialize.h" />
     <ClInclude Include="src\code\compile\front\instances\instances.h" />
     <ClInclude Include="src\code\compile\front\linkage\linkage.h" />
+    <ClInclude Include="src\code\compile\front\lists\lists.h" />
     <ClInclude Include="src\code\compile\front\literals\literals.h" />
     <ClInclude Include="src\code\compile\front\lower\lower.h" />
     <ClInclude Include="src\code\compile\front\mangle\mangle.h" />
@@ -1701,6 +1704,7 @@
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\lineup_tests\lineup_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
+    <ClInclude Include="src\tests\list_tests\list_tests.h" />
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
     <ClInclude Include="src\tests\marks_tests\marks_tests.h" />

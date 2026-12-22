@@ -2,6 +2,7 @@
 #include "code/compile/front/expressions/packs/packs.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/lower/lower.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/narrowing/narrowing.h"
@@ -14,11 +15,14 @@ bool code::aggregates_braced ( translation& t, const init_place& at, int32_t typ
 
 	const type_entry one = types_at ( t.types, types_unqualified ( t.types, type ) );
 
+	if ( lists_element ( t, type ) != 0 )
+		return lists_build ( t, at, type, place );
+
 	if ( initialize_constructors ( t, type ) >= 0 ) {
 
 		stock::list < operand > arguments;
 
-		if ( !initialize_braced_arguments ( t, arguments ) )
+		if ( !lists_arguments ( t, type, arguments ) )
 			return false;
 
 		if ( at.symbol >= 0 ) {

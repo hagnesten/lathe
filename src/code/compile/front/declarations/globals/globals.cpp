@@ -8,6 +8,7 @@
 #include "code/compile/front/guides/guides.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/linkage/linkage.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/mangle/mangle.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/reader/reader.h"
@@ -27,6 +28,11 @@ int32_t code::declarations_constant_type ( translation& t, int32_t type ) {
 }
 
 int32_t code::declarations_deduce ( translation& t, int32_t declared, bool constant ) {
+
+	int32_t listed = lists_auto ( t, declared );
+
+	if ( listed != declared )
+		return listed == 0 ? declared : constant ? types_qualified ( t.types, listed, TYPES_CONST ) : listed;
 
 	const char* close = read_mark ( t, "{" ) ? "}" : read_mark ( t, "(" ) ? ")" : ";";
 

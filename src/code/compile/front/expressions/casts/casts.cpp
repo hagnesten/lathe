@@ -250,7 +250,7 @@ code::operand code::expressions_functional_cast ( translation& t, int32_t given,
 		return expressions_bad ( );
 
 	if ( guides_class ( t, type ) >= 0 )
-		type = guides_choose ( t, type, arguments, false, place );
+		type = guides_choose ( t, type, arguments, guides_form::VALUES, place );
 
 	if ( type == 0 )
 		return expressions_bad ( );

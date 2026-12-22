@@ -4,6 +4,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/expressions/unary/unary.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/statements/blocks/blocks.h"
 #include "code/compile/front/statements/conditions/conditions.h"
 #include "code/compile/front/statements/locals/locals.h"
@@ -281,7 +282,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 	t.at = colon + 1;
 
-	operand range = expressions_parse ( t );
+	operand range = read_mark ( t, "{" ) ? lists_operand ( t, lists_of ( t, t.at ), true, place ) : expressions_parse ( t );
 
 	if ( t.at != close )
 		read_problem ( t, t.at, "expected ) after the range of for" );

@@ -12,6 +12,7 @@ namespace code {
 		int32_t symbol = -1;
 		int64_t offset = 0;
 		bit_span bits;
+		bool keeps = false;
 
 	};
 
@@ -45,6 +46,8 @@ namespace code {
 
 	void initialize_from ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
 
+	void initialize_write_number ( translation& t, int32_t type, const operand& value, uint8_t* bytes );
+
 	bool initialize_constant ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
 
 	bool initialize_constant_reference ( translation& t, const init_place& at, int32_t type, const operand& value, int32_t place );
@@ -77,7 +80,7 @@ namespace code {
 
 	void initialize_copy_vbases ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place );
 
-	void initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target );
+	void initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target, int64_t addend = 0 );
 
 	void initialize_inherited ( translation& t, const init_place& at, int32_t record_index, int32_t constructor, stock::list < operand >& arguments, int32_t place );
 

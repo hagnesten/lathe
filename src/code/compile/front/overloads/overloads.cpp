@@ -6,6 +6,7 @@
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/initialize/initialize.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/ordering/ordering.h"
 #include "code/compile/front/reader/reader.h"
@@ -150,32 +151,16 @@ bool code::overloads_takes_list ( translation& t, const operand& given, int32_t 
 	instances_finish ( t, t.records [ record_index ].type );
 
 	const record holder = t.records [ record_index ];
+	const piece& first = t.tokens [ static_cast < int32_t > ( given.number ) + 1 ];
 	stock::list < operand > values;
-	int32_t back = t.at;
-	int32_t failures = t.quiet_failures;
-	bool discard = t.discard;
 
-	t.at = static_cast < int32_t > ( given.number );
-
-	if ( read_mark ( t, "}", 1 ) || read_mark ( t, ".", 1 ) || !holder.complete ) {
-
-		t.at = back;
-
+	if ( piece_mark ( first, "}" ) || piece_mark ( first, "." ) || !holder.complete )
 		return holder.complete;
 
-	}
+	if ( lists_choose_constructor ( t, holder.type, given ) != 0 )
+		return true;
 
-	t.discard = true;
-	t.quiet++;
-
-	bool fine = initialize_braced_arguments ( t, values ) && t.quiet_failures == failures;
-
-	t.quiet--;
-	t.quiet_failures = failures;
-	t.discard = discard;
-	t.at = back;
-
-	if ( !fine )
+	if ( !lists_values ( t, given, values ) )
 		return false;
 
 	if ( values.count ( ) == 1 && overloads_standard_fit ( t, values [ 0 ], holder.type ).rank != CONVERT_NONE )
@@ -226,38 +211,47 @@ code::argument_fit code::overloads_braced_fit ( translation& t, const operand& g
 	if ( made.reference == type_kind::REFERENCE && !types_is_const ( t.types, target ) )
 		return made;
 
-	type_kind kind = types_kind ( t.types, target );
+	const type_entry shape = types_at ( t.types, target );
+	int32_t element = shape.kind == type_kind::ARRAY ? shape.base : lists_element ( t, target );
 
-	if ( kind == type_kind::RECORD || kind == type_kind::ARRAY ) {
+	made.list = element != 0;
 
-		made.rank = kind == type_kind::ARRAY || overloads_takes_list ( t, given, types_at ( t.types, target ).entity ) ? CONVERT_USER : CONVERT_NONE;
+	if ( shape.kind == type_kind::RECORD && element == 0 ) {
 
-		return made;
-
-	}
-
-	int32_t open = static_cast < int32_t > ( given.number );
-	int32_t close = read_close_of ( t, open );
-
-	if ( close == open + 1 ) {
-
-		made.rank = CONVERT_EXACT;
+		made.rank = overloads_takes_list ( t, given, shape.entity ) ? CONVERT_USER : CONVERT_NONE;
 
 		return made;
 
 	}
 
-	for ( int32_t at = open + 1; at < close; at++ ) {
+	stock::list < operand > values;
 
-		if ( piece_mark ( t.tokens [ at ], "," ) && at + 1 < close )
+	if ( !lists_values ( t, given, values ) || values.count ( ) > ( shape.kind == type_kind::ARRAY ? shape.length : element != 0 ? values.count ( ) : 1 ) )
+		return made;
+
+	made.rank = CONVERT_EXACT;
+
+	for ( const operand& value : values ) {
+
+		argument_fit one = element == 0 && value.kind == operand_kind::BRACED ? argument_fit ( ) : overloads_fit ( t, value, element != 0 ? element : target );
+
+		if ( one.rank == CONVERT_NONE ) {
+
+			made.rank = CONVERT_NONE;
+
 			return made;
 
-		if ( piece_mark ( t.tokens [ at ], "(" ) || piece_mark ( t.tokens [ at ], "[" ) || piece_mark ( t.tokens [ at ], "{" ) )
-			at = read_close_of ( t, at );
+		}
+
+		if ( one.rank > made.rank ) {
+
+			made.rank = one.rank;
+			made.second = one.second;
+			made.through = one.through;
+
+		}
 
 	}
-
-	made.rank = CONVERT_STANDARD;
 
 	return made;
 
@@ -314,6 +308,9 @@ int32_t code::overloads_compare_fits ( translation& t, const argument_fit& a, co
 
 	if ( a.ignored || b.ignored )
 		return 0;
+
+	if ( a.list != b.list && ( a.rank == CONVERT_USER ) == ( b.rank == CONVERT_USER ) )
+		return a.list ? 1 : -1;
 
 	if ( a.rank != b.rank )
 		return a.rank < b.rank ? 1 : -1;

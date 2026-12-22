@@ -138,6 +138,30 @@ void tests::unmade_results_need_no_definition ( check& report ) {
 
 }
 
+void tests::class_templates_are_deduced_whatever_came_before ( check& report ) {
+
+	int32_t good = 0;
+
+	for ( int32_t before = 0; before < 40; before++ ) {
+
+		stock::writer letters;
+		code::translation* unit = stock::create < code::translation > ( );
+		code::unit_settings settings;
+		code::problems problems;
+
+		for ( int32_t i = 0; i < before; i++ )
+			letters.add ( "template < class t > struct other" ).number ( i ).add ( " { t a; };\n" );
+
+		letters.add ( "template < class t > struct v { template < class i > v ( i ) { } v ( t, int ) { } };\nint size = sizeof ( v < int > );\nvoid f ( ) { v made ( 4, 5 ); }\n" );
+		good += code::translate_text ( "before.cpp", letters.get ( ), letters.size ( ), settings, *unit, problems ) ? 1 : 0;
+		stock::destroy ( unit );
+
+	}
+
+	report.same ( good, 40, "the constructors of a class template are found with any number of templates before it" );
+
+}
+
 void tests::static_data_of_imported_classes_is_imported ( check& report ) {
 
 	const char* letters = "template < class t > struct __declspec ( dllimport ) kind { static int id; };\ntemplate < > struct __declspec ( dllimport ) kind < char > { static int id; };\nstruct plain { static int id; };\nint main ( ) { return kind < char >::id + plain::id; }\n";
@@ -160,6 +184,7 @@ void tests::static_data_of_imported_classes_is_imported ( check& report ) {
 	stock::destroy ( unit );
 
 }
+
 void tests::library_form_tests ( suite& into ) {
 
 	into.add ( "several_packs_follow_each_other", several_packs_follow_each_other );
@@ -172,6 +197,7 @@ void tests::library_form_tests ( suite& into ) {
 	into.add ( "null_member_pointers_match_msvc", null_member_pointers_match_msvc );
 	into.add ( "friend_templates_are_told_apart_by_their_spelling", friend_templates_are_told_apart_by_their_spelling );
 	into.add ( "unmade_results_need_no_definition", unmade_results_need_no_definition );
+	into.add ( "class_templates_are_deduced_whatever_came_before", class_templates_are_deduced_whatever_came_before );
 	into.add ( "static_data_of_imported_classes_is_imported", static_data_of_imported_classes_is_imported );
 
 }

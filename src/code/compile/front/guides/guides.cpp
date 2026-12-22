@@ -5,6 +5,7 @@
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/names/names.h"
 #include "code/compile/front/overloads/overloads.h"
 #include "code/compile/front/qualify/qualify.h"
@@ -191,7 +192,10 @@ void code::guides_scan ( translation& t, int32_t class_template ) {
 
 				t.current = holder.scope;
 				t.at = at;
-				t.templates [ class_template ].built.push ( guides_add ( t, parameters, holder.needs ) );
+
+				int32_t made = guides_add ( t, parameters, holder.needs );
+
+				t.templates [ class_template ].built.push ( made );
 				t.templates [ class_template ].guides.pop ( );
 
 			}
@@ -277,7 +281,13 @@ int32_t code::guides_fields ( translation& t, int32_t class_template, const stoc
 
 }
 
-int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < operand >& arguments, bool braced, int32_t place ) {
+bool code::guides_copies ( translation& t, int32_t class_template, const stock::list < operand >& arguments ) {
+
+	return arguments.count ( ) == 1 && types_is_record ( t.types, arguments [ 0 ].type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ) ).entity ].template_index == class_template;
+
+}
+
+int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < operand >& arguments, guides_form form, int32_t place ) {
 
 	int32_t class_template = guides_class ( t, type );
 	uint8_t qualifiers = types_qualifiers ( t.types, type );
@@ -291,7 +301,7 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 		if ( expressions_is_bad ( one ) )
 			return 0;
 
-	if ( arguments.count ( ) == 1 && types_is_record ( t.types, arguments [ 0 ].type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ) ).entity ].template_index == class_template )
+	if ( guides_copies ( t, class_template, arguments ) )
 		return types_qualified ( t.types, types_unqualified ( t.types, arguments [ 0 ].type ), qualifiers );
 
 	guides_scan ( t, class_template );
@@ -308,7 +318,7 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 		made.template_index = guide;
 		made.function = overloads_from_template ( t, guide, callee, arguments.data ( ), arguments.count ( ), place );
 
-		if ( made.function < 0 || !overloads_viable ( t, made.function, nullptr, arguments.data ( ), arguments.count ( ), made.fits ) )
+		if ( made.function < 0 || ( form == guides_form::LIST && lists_taken ( t, made.function ) == 0 ) || !overloads_viable ( t, made.function, nullptr, arguments.data ( ), arguments.count ( ), made.fits ) )
 			continue;
 
 		results.push ( types_at ( t.types, t.functions [ made.function ].type ).base );
@@ -332,7 +342,7 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 
 		int32_t best = overloads_best ( t, constructors );
 
-		if ( best < 0 )
+		if ( best < 0 || ( form == guides_form::LIST && lists_taken ( t, constructors.candidates [ best ].function ) == 0 ) )
 			continue;
 
 		constructors.candidates [ best ].template_index = one;
@@ -349,7 +359,7 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 
 	int32_t result = made >= 0 ? results [ made ] : 0;
 
-	if ( result == 0 && built.empty ( ) && braced )
+	if ( result == 0 && built.empty ( ) && form == guides_form::BRACED )
 		result = guides_fields ( t, class_template, arguments, place );
 
 	t.quiet--;
@@ -357,6 +367,9 @@ int32_t code::guides_choose ( translation& t, int32_t type, const stock::list < 
 
 	if ( result != 0 )
 		return types_qualified ( t.types, result, qualifiers );
+
+	if ( form == guides_form::LIST )
+		return 0;
 
 	stock::writer message;
 
@@ -380,6 +393,13 @@ int32_t code::guides_ahead ( translation& t, int32_t type, int32_t place ) {
 	bool assigned = read_take_mark ( t, "=" );
 	bool braced = read_mark ( t, "{" );
 	stock::list < operand > arguments;
+	stock::list < operand > whole;
+	operand given;
+
+	given.kind = operand_kind::BRACED;
+	given.number = t.at;
+	given.place = t.at;
+	whole.push ( given );
 
 	t.discard = true;
 	t.previewing = true;
@@ -395,6 +415,8 @@ int32_t code::guides_ahead ( translation& t, int32_t type, int32_t place ) {
 	t.previewing = previewing;
 	t.at = start;
 
-	return guides_choose ( t, type, arguments, braced, place );
+	int32_t listed = braced && !guides_copies ( t, guides_class ( t, type ), arguments ) ? guides_choose ( t, type, whole, guides_form::LIST, place ) : 0;
+
+	return listed != 0 ? listed : guides_choose ( t, type, arguments, braced ? guides_form::BRACED : guides_form::VALUES, place );
 
 }

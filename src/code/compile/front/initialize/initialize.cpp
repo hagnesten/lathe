@@ -1,6 +1,7 @@
 #include "code/compile/front/initialize/initialize.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
+#include "code/compile/front/lists/lists.h"
 #include "code/compile/front/literals/literals.h"
 #include "code/compile/front/member_pointers/member_pointers.h"
 #include "code/compile/front/possible/possible.h"
@@ -190,12 +191,13 @@ void code::initialize_part ( translation& t, const init_place& at, int32_t type,
 
 }
 
-void code::initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target ) {
+void code::initialize_relocate ( translation& t, int32_t symbol, int64_t offset, int32_t target, int64_t addend ) {
 
 	ir_relocation moved;
 
 	moved.offset = offset;
 	moved.symbol = target;
+	moved.addend = addend;
 
 	for ( int32_t i = t.module.symbols [ symbol ].relocations.count ( ) - 1; i >= 0; i-- )
 		if ( t.module.symbols [ symbol ].relocations [ i ].offset == moved.offset )
@@ -1080,6 +1082,21 @@ void code::initialize_value ( translation& t, const init_place& at, int32_t type
 
 }
 
+void code::initialize_write_number ( translation& t, int32_t type, const operand& value, uint8_t* bytes ) {
+
+	int64_t size = scopes_size ( t, type );
+	int64_t numbers [ 2 ] = { value.number, value.number < 0 ? -1 : 0 };
+	float narrow = static_cast < float > ( value.real );
+
+	if ( !types_is_floating ( t.types, type ) )
+		stock::bytes_copy ( bytes, numbers, size );
+	else if ( size == 4 )
+		stock::bytes_copy ( bytes, &narrow, 4 );
+	else
+		stock::bytes_copy ( bytes, &value.real, 8 );
+
+}
+
 bool code::initialize_constant ( translation& t, const init_place& at, int32_t type, const operand& given, int32_t place ) {
 
 	ir_symbol& data = t.module.symbols [ at.symbol ];
@@ -1155,26 +1172,6 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 	}
 
-	if ( types_is_floating ( t.types, plain ) ) {
-
-		if ( size == 4 ) {
-
-			float real = static_cast < float > ( value.real );
-
-			stock::bytes_copy ( bytes, &real, 4 );
-
-		} else {
-
-			double real = value.real;
-
-			stock::bytes_copy ( bytes, &real, 8 );
-
-		}
-
-		return true;
-
-	}
-
 	if ( at.bits.count > 0 ) {
 
 		bitfields_write_constant ( bytes, size, at.bits, value.number );
@@ -1191,9 +1188,7 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 	}
 
-	int64_t numbers [ 2 ] = { value.number, value.number < 0 ? -1 : 0 };
-
-	stock::bytes_copy ( bytes, numbers, size );
+	initialize_write_number ( t, plain, value, bytes );
 
 	return true;
 
@@ -1402,8 +1397,9 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 	init_place at;
 
 	at.address = address;
+	at.keeps = true;
 
-	if ( initialize_constructors ( t, type ) >= 0 ) {
+	if ( lists_element ( t, type ) == 0 && initialize_constructors ( t, type ) >= 0 ) {
 
 		stock::list < operand > arguments;
 		bool copying = read_take_mark ( t, "=" );
@@ -1418,7 +1414,7 @@ void code::initialize_local ( translation& t, int32_t address, int32_t type, int
 
 		if ( read_mark ( t, "{" ) ) {
 
-			if ( !initialize_braced_arguments ( t, arguments ) )
+			if ( !lists_arguments ( t, type, arguments ) )
 				return;
 
 		} else if ( read_mark ( t, "(" ) ) {
