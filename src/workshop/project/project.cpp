@@ -83,6 +83,7 @@ void workshop::project_write ( const project& made, stock::lines_writer& out ) {
 	}
 
 	play::timing_write ( made.time, out );
+	play::meeting_write ( made.layers, out );
 	net::rules_write ( made.online, out );
 
 }
@@ -157,6 +158,9 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 	if ( stock::lines_word_is ( document, line, 0, "system" ) )
 		return play::timing_rule_read ( document, line, out.time, why );
 
+	if ( stock::lines_word_is ( document, line, 0, "layer" ) )
+		return play::meeting_read ( document, line, out.layers, why );
+
 	if ( stock::lines_word_is ( document, line, 0, "simulation" ) )
 		return play::timing_read ( document, line, out.time, why );
 
@@ -188,7 +192,7 @@ bool workshop::project_read_line ( const stock::lines_document& document, int32_
 	}
 
 	if ( !fine )
-		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, or simulation or network settings" ).take ( );
+		why = stock::writer ( ).add ( "expected name with a plain file name, scene, module, actions, style, strings or mixer with a path, language with a code, window with a width and height, players from 1 to " ).number ( PROJECT_PLAYERS_MOST ).add ( ", compiler lathe or clang, pictures plain, quick, good or best, a physics layer, or simulation or network settings" ).take ( );
 
 	return fine;
 

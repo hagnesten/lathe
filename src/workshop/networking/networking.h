@@ -16,6 +16,7 @@ namespace workshop {
 		int32_t clients = 2;
 		net::sim_settings conditions;
 		play::timing time;
+		play::meeting_rules layers;
 		net::session_rules rules;
 		input::press_rules presses;
 		play::play_state* first = nullptr;

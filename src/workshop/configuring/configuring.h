@@ -21,6 +21,14 @@ namespace workshop {
 
 	bool configuring_change ( project& changed, const stock::text& field, const stock::text& value, stock::text& why );
 
+	bool configuring_keep ( const action_context& at, project& changed, action_result& out );
+
+	bool configuring_layer ( const action_values& given, const char* argument, const project& in, int32_t& layer, action_result& out );
+
+	bool configuring_layer_name ( action_context& at, const action_values& given, action_result& out );
+
+	bool configuring_layer_touch ( action_context& at, const action_values& given, action_result& out );
+
 	bool configuring_system ( action_context& at, const action_values& given, action_result& out );
 
 }

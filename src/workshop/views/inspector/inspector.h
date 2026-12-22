@@ -14,6 +14,8 @@
 #define INSPECTOR_NAMED 3
 #define INSPECTOR_GRADIENT 4
 #define INSPECTOR_CURVE 5
+#define INSPECTOR_LAYERS 6
+#define INSPECTOR_LAYERS_FIXED 2
 #define INSPECTOR_MIXED "\xe2\x80\x94"
 #define INSPECTOR_PARTS_MOST 16
 #define INSPECTOR_KEYED_MOST 16
@@ -84,6 +86,10 @@ namespace workshop {
 	void views_inspector_key ( shell& made, const world::world& in, world::entity one, inspector_keying& keying, const char* field, bool keyable, stock::text& pending );
 
 	int32_t views_field_style ( const world::world& in, const world::field_record& field, const stock::text& shown, stock::list < stock::text >& parts, bool& whole );
+
+	stock::text views_inspector_layers_shown ( const play::meeting_rules& layers, const world::field_record& field, const stock::text& shown );
+
+	void views_inspector_layers ( shell& made, const char* key, const world::field_record& field, const stock::text& shown, stock::text& pending );
 
 	void views_inspector_numbers ( shell& made, const char* key, const world::field_record& field, const stock::list < stock::text >& parts, bool whole, const bool* mixed, stock::text& pending );
 

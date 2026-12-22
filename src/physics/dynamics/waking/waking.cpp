@@ -70,7 +70,7 @@ void physics::waking_moved ( space& in ) {
 		marks [ touch.b ] |= WAKING_KNOWN;
 		i = waking_gap_before ( in, i, before );
 
-		if ( !asked || stock::abs ( waking_gap ( in, a, b ) - before ) <= WAKING_MOVED )
+		if ( !asked || ( touching_allowed ( in, touch.a, touch.b ) && stock::abs ( waking_gap ( in, a, b ) - before ) <= WAKING_MOVED ) )
 			continue;
 
 		marks [ touch.a ] |= WAKING_WAKE;

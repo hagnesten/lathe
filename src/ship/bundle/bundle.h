@@ -40,6 +40,7 @@ namespace ship {
 		play::timing time;
 		net::session_rules rules;
 		bool server = false;
+		play::meeting_rules layers;
 		code::build_compiler compiler = code::build_compiler::CLANG;
 		graphics::pack_care pictures = graphics::pack_care::PLAIN;
 

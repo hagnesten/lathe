@@ -21,6 +21,7 @@ namespace match {
 		const world::world* authored = nullptr;
 		stock::list < code::module_entry > modules;
 		play::timing time;
+		play::meeting_rules layers;
 		net::session_rules rules;
 		stock::text password;
 		stock::text host_password;

@@ -688,6 +688,7 @@
     <ClCompile Include="src\play\latency\latency.cpp" />
     <ClCompile Include="src\play\lineup\lineup.cpp" />
     <ClCompile Include="src\play\logging\logging.cpp" />
+    <ClCompile Include="src\play\meeting\meeting.cpp" />
     <ClCompile Include="src\play\microphone\microphone.cpp" />
     <ClCompile Include="src\play\morphs\morphs.cpp" />
     <ClCompile Include="src\play\moving\moving.cpp" />
@@ -1124,6 +1125,7 @@
     <ClCompile Include="src\tests\math_space_tests\math_space_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp" />
+    <ClCompile Include="src\tests\meeting_tests\meeting_tests.cpp" />
     <ClCompile Include="src\tests\member_pointer_tests\member_pointer_tests.cpp" />
     <ClCompile Include="src\tests\member_tests\member_tests.cpp" />
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
@@ -2248,6 +2250,7 @@
     <ClInclude Include="src\play\latency\latency.h" />
     <ClInclude Include="src\play\lineup\lineup.h" />
     <ClInclude Include="src\play\logging\logging.h" />
+    <ClInclude Include="src\play\meeting\meeting.h" />
     <ClInclude Include="src\play\microphone\microphone.h" />
     <ClInclude Include="src\play\morphs\morphs.h" />
     <ClInclude Include="src\play\moving\moving.h" />
@@ -2700,6 +2703,7 @@
     <ClInclude Include="src\tests\math_space_tests\math_space_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\mcp_tests\mcp_tests.h" />
+    <ClInclude Include="src\tests\meeting_tests\meeting_tests.h" />
     <ClInclude Include="src\tests\member_pointer_tests\member_pointer_tests.h" />
     <ClInclude Include="src\tests\member_tests\member_tests.h" />
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />

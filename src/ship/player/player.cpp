@@ -112,6 +112,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	state.online.game.modules.clear ( );
 	state.online.game.modules.push ( state.module.entry );
 	state.online.game.time = state.game.time;
+	state.online.game.layers = state.game.layers;
 	state.online.game.rules = state.game.rules;
 	state.online.game.presses = input::actions_rules ( state.play.controls );
 	world::binary_write ( *state.authored, state.online.game.world );
@@ -128,6 +129,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	match::online_listen ( state.online, state.play );
 	state.play.time = state.game.time;
+	state.play.layers = state.game.layers;
 
 	if ( !play::play_open ( state.play, state.online.game.world.data ( ), state.online.game.world.count ( ), state.online.game.modules, true ) ) {
 

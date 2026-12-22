@@ -31,6 +31,7 @@ namespace world {
 		row_words names;
 		bool color = false;
 		int32_t asset = TYPES_ASSET_NONE;
+		field_layers layers = field_layers::NONE;
 		uint8_t replicate = TYPES_REPLICATE_FOLLOW;
 		float step = 0.0f;
 		double least = 0.0;

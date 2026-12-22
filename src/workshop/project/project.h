@@ -6,6 +6,7 @@
 #include "code/build/tools/tools.h"
 #include "graphics/packs/packs.h"
 #include "play/timing/timing.h"
+#include "play/meeting/meeting.h"
 #include "net/sessions/rules/rules.h"
 
 #define PROJECT_VERSION 1
@@ -33,6 +34,7 @@ namespace workshop {
 		code::build_compiler compiler = code::build_compiler::CLANG;
 		graphics::pack_care pictures = graphics::pack_care::GOOD;
 		play::timing time;
+		play::meeting_rules layers;
 		net::session_rules online;
 
 	};

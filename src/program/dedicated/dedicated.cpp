@@ -82,6 +82,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 	game.authored = state.game;
 	code::live_entries ( *state.live, LIVE_NONE, nullptr, game.modules );
 	game.time = state.opened.time;
+	game.layers = state.opened.layers;
 	game.rules = state.opened.online;
 
 	game.root = root;

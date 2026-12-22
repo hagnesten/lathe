@@ -345,6 +345,7 @@ void world::types_add_row ( type_registry& registry, const type_row& row ) {
 
 		made.color = field.options.color;
 		made.asset = field.options.asset;
+		made.layers = field.options.layers;
 		made.replicate = field.options.replicate;
 		made.step = field.options.step;
 		made.least = field.options.least;

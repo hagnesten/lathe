@@ -391,7 +391,7 @@ void workshop::views_inspector_played ( shell& made, const world::world& in, con
 
 	}
 
-	shown = views_field_plain ( in, field, shown );
+	shown = value.style == INSPECTOR_LAYERS ? views_inspector_layers_shown ( made.play.layers, field, shown ) : views_field_plain ( in, field, shown );
 
 	stock::text brief = value.style == INSPECTOR_NUMBERS && !value.whole ? views_inspector_brief ( value.parts ) : shown;
 	int32_t words = gui::label ( ui, brief.get ( ) );
@@ -427,6 +427,13 @@ void workshop::views_inspector_edit ( shell& made, const world::world& in, const
 	} else if ( value.style == INSPECTOR_CURVE ) {
 
 		views_inspector_curve ( made, key, cell + field.offset, false, pending );
+
+	} else if ( value.style == INSPECTOR_LAYERS ) {
+
+		int32_t place = ui.nodes.count ( );
+
+		views_inspector_layers ( made, key, field, value.shown, pending );
+		gui::grow ( ui, place, 1.0f );
 
 	} else if ( value.style == INSPECTOR_NAMED ) {
 
@@ -661,6 +668,9 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 	if ( !field.names.empty ( ) && field.count == 1 )
 		return INSPECTOR_NAMED;
 
+	if ( field.layers != world::field_layers::NONE )
+		return INSPECTOR_LAYERS;
+
 	world::field_kind kind = field.kind;
 	int32_t count = field.count;
 
@@ -708,6 +718,86 @@ int32_t workshop::views_field_style ( const world::world& in, const world::field
 	whole = kind != world::field_kind::FLOAT32 && kind != world::field_kind::FLOAT64;
 
 	return INSPECTOR_NUMBERS;
+
+}
+
+stock::text workshop::views_inspector_layers_shown ( const play::meeting_rules& layers, const world::field_record& field, const stock::text& shown ) {
+
+	int64_t value = 0;
+
+	if ( !stock::scan_number ( shown.get ( ), shown.size ( ), value ).fine )
+		return shown;
+
+	if ( field.layers == world::field_layers::ONE )
+		return value >= 0 && value < SHAPES_LAYERS ? play::meeting_label ( layers, static_cast < int32_t > ( value ) ) : shown;
+
+	int32_t count = 0;
+	int32_t last = 0;
+
+	for ( int32_t i = 0; i < SHAPES_LAYERS; i++ ) {
+
+		if ( ( ( value >> i ) & 1u ) == 0 )
+			continue;
+
+		last = i;
+		count++;
+
+	}
+
+	if ( count == 1 )
+		return play::meeting_label ( layers, last );
+
+	return count == SHAPES_LAYERS ? stock::text ( "All layers" ) : count == 0 ? stock::text ( "No layers" ) : stock::writer ( ).number ( count ).add ( " of " ).number ( SHAPES_LAYERS ).add ( " layers" ).take ( );
+
+}
+
+void workshop::views_inspector_layers ( shell& made, const char* key, const world::field_record& field, const stock::text& shown, stock::text& pending ) {
+
+	const play::meeting_rules plain;
+	const play::meeting_rules& layers = made.at && made.at->game ? made.at->game->layers : plain;
+	bool many = field.layers == world::field_layers::MANY;
+	stock::list < stock::text > titles;
+	stock::list < int32_t > meant;
+	int64_t value = 0;
+	int32_t picked = -1;
+	bool known = stock::scan_number ( shown.get ( ), shown.size ( ), value ).fine;
+
+	if ( many ) {
+
+		titles.push ( stock::text ( "All layers" ) );
+		titles.push ( stock::text ( "No layers" ) );
+
+	}
+
+	for ( int32_t i = 0; i < SHAPES_LAYERS; i++ ) {
+
+		bool on = known && ( many ? ( ( value >> i ) & 1u ) != 0 : value == i );
+
+		if ( i > 0 && !play::meeting_used ( layers, i ) && ( many || !on ) )
+			continue;
+
+		stock::writer title;
+
+		if ( many )
+			title.add ( on ? "Leave out " : "Add " );
+
+		titles.push ( title.add ( play::meeting_label ( layers, i ) ).take ( ) );
+		meant.push ( i );
+
+	}
+
+	if ( !gui::choice ( made.ui, key, views_inspector_layers_shown ( layers, field, shown ).get ( ), titles, picked ) || picked < 0 )
+		return;
+
+	int64_t next = picked == 0 ? 0xFFFFFFFFll : 0ll;
+
+	if ( !many )
+		next = meant [ picked ];
+	else if ( picked >= INSPECTOR_LAYERS_FIXED )
+		next = value ^ ( 1ll << meant [ picked - INSPECTOR_LAYERS_FIXED ] );
+
+	if ( !known || next != value )
+		pending = views_field_line ( made, key, stock::text ( stock::writer ( ).number ( next ).get ( ) ) );
 
 }
 

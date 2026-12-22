@@ -29,7 +29,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.needs = ACTION_NEEDS_WINDOW,
 			.journaled = false,
 			.run = configuring_show,
-			.arguments = { { .name = "page", .kind = argument_kind::CHOICE, .tip = "The page to show: editor for the editor's own settings, project for the open project's", .choices = "editor project" } }
+			.arguments = { { .name = "page", .kind = argument_kind::CHOICE, .tip = "The page to show: editor for the editor's own settings, project for the open project's, physics for its physics layers", .choices = "editor project physics" } }
 		},
 		{
 			.name = "zoom_set",
@@ -78,6 +78,33 @@ void workshop::configuring_register ( action_registry& registry ) {
 				{ .name = "offset", .kind = argument_kind::WHOLE, .tip = "Which of those ticks it runs on, from 0", .fallback = "0", .least = 0.0 },
 				{ .name = "on", .kind = argument_kind::CHOICE, .tip = "off stops it running at all", .fallback = "on", .choices = "on off" }
 			}
+		},
+		{
+			.name = "layer_touch",
+			.title = "Set which physics layers touch",
+			.description = "Makes the colliders of two physics layers touch or pass through each other, kept in the project file and used at once while playing.",
+			.keywords = "physics collision layer matrix mask filter ignore touch",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = configuring_layer_touch,
+			.arguments = {
+				{ .name = "a", .tip = "A physics layer, by its name or its number from 0 to 31", .required = true },
+				{ .name = "b", .tip = "The other, or the same one", .required = true },
+				{ .name = "on", .kind = argument_kind::CHOICE, .tip = "on when the two layers touch, off when they pass through each other", .required = true, .choices = "on off" }
+			}
+		},
+		{
+			.name = "layer_name",
+			.title = "Name a physics layer",
+			.description = "Names one of the 32 physics layers, kept in the project file and shown in the inspector and the Settings view.",
+			.keywords = "physics collision layer name rename filter",
+			.needs = ACTION_NEEDS_PROJECT,
+			.journaled = false,
+			.run = configuring_layer_name,
+			.arguments = {
+				{ .name = "layer", .tip = "The physics layer, by its name or its number from 0 to 31", .required = true },
+				{ .name = "name", .tip = "What to call it; empty takes its name away", .required = true }
+			}
 		}
 	};
 
@@ -85,11 +112,96 @@ void workshop::configuring_register ( action_registry& registry ) {
 
 }
 
+bool workshop::configuring_keep ( const action_context& at, project& changed, action_result& out ) {
+
+	project checked;
+	stock::lines_writer written;
+	stock::text problem;
+
+	project_write ( changed, written );
+
+	if ( !project_read ( written.out.get ( ), written.out.size ( ), checked, problem ) ) {
+
+		out.message = stock::writer ( ).add ( "refused: " ).add ( problem ).take ( );
+
+		return false;
+
+	}
+
+	if ( os::file_replace ( at.game->file, written.out.get ( ), written.out.size ( ) ) != os::file_error::NONE ) {
+
+		out.message = stock::writer ( ).add ( "cannot write " ).add ( at.game->file ).take ( );
+
+		return false;
+
+	}
+
+	*at.game = stock::move ( changed );
+
+	return true;
+
+}
+
+bool workshop::configuring_layer ( const action_values& given, const char* argument, const project& in, int32_t& layer, action_result& out ) {
+
+	layer = play::meeting_find ( in.layers, stock::text ( given.get ( argument ) ) );
+
+	if ( layer == MEETING_NONE )
+		out.message = stock::writer ( ).add ( "no physics layer is called " ).add ( given.get ( argument ) ).add ( "; use a layer's name or a number from 0 to 31" ).take ( );
+
+	return layer != MEETING_NONE;
+
+}
+
+bool workshop::configuring_layer_name ( action_context& at, const action_values& given, action_result& out ) {
+
+	project changed;
+	stock::text name ( given.get ( "name" ) );
+	int32_t layer = 0;
+
+	if ( !project_open ( at.game->file, changed, out.message ) || !configuring_layer ( given, "layer", changed, layer, out ) )
+		return false;
+
+	if ( !play::meeting_name ( changed.layers, layer, name, out.message ) || !configuring_keep ( at, changed, out ) )
+		return false;
+
+	out.message = stock::writer ( ).add ( "layer " ).number ( layer ).add ( name.empty ( ) ? " has no name" : " is called " ).add ( name ).take ( );
+
+	return true;
+
+}
+
+bool workshop::configuring_layer_touch ( action_context& at, const action_values& given, action_result& out ) {
+
+	project changed;
+	int32_t a = 0;
+	int32_t b = 0;
+	bool touch = stock::text ( given.get ( "on" ) ) == "on";
+
+	if ( !project_open ( at.game->file, changed, out.message ) || !configuring_layer ( given, "a", changed, a, out ) || !configuring_layer ( given, "b", changed, b, out ) )
+		return false;
+
+	play::meeting_part ( changed.layers, a, b, !touch );
+
+	if ( !configuring_keep ( at, changed, out ) )
+		return false;
+
+	if ( at.play && at.play->playing ) {
+
+		at.play->layers = at.game->layers;
+		play::meeting_apply ( at.play->layers, *at.play->in );
+
+	}
+
+	out.message = stock::writer ( ).add ( play::meeting_label ( at.game->layers, a ) ).add ( " and " ).add ( play::meeting_label ( at.game->layers, b ) ).add ( touch ? " touch" : " pass through each other" ).take ( );
+
+	return true;
+
+}
+
 bool workshop::configuring_system ( action_context& at, const action_values& given, action_result& out ) {
 
 	project changed;
-	project checked;
-	stock::lines_writer written;
 	stock::text name ( given.get ( "name" ) );
 	int64_t every = 1;
 	int64_t offset = 0;
@@ -110,34 +222,15 @@ bool workshop::configuring_system ( action_context& at, const action_values& giv
 	if ( !play::timing_rule_set ( changed.time, name, static_cast < int32_t > ( every ), static_cast < int32_t > ( offset ), off, out.message ) )
 		return false;
 
-	project_write ( changed, written );
-
-	stock::text problem;
-
-	if ( !project_read ( written.out.get ( ), written.out.size ( ), checked, problem ) ) {
-
-		out.message = stock::text ( stock::writer ( ).add ( "refused: " ).add ( problem ).get ( ) );
-
+	if ( !configuring_keep ( at, changed, out ) )
 		return false;
-
-	}
-
-	if ( os::file_replace ( at.game->file, written.out.get ( ), written.out.size ( ) ) != os::file_error::NONE ) {
-
-		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( at.game->file ).get ( ) );
-
-		return false;
-
-	}
 
 	if ( at.play && at.play->playing ) {
 
-		at.play->time.rules = changed.time.rules;
+		at.play->time.rules = at.game->time.rules;
 		play::timing_apply ( at.play->time, at.play->plan );
 
 	}
-
-	*at.game = stock::move ( changed );
 
 	stock::writer said;
 
@@ -163,7 +256,7 @@ bool workshop::configuring_show ( action_context& at, const action_values& given
 	dock_show ( *at.layout, static_cast < int32_t > ( dock_view::SETTINGS ) );
 
 	if ( at.settings_page && page && page [ 0 ] )
-		*at.settings_page = stock::text ( page ) == "project" ? SETTINGS_PROJECT : SETTINGS_EDITOR;
+		*at.settings_page = stock::text ( page ) == "project" ? SETTINGS_PROJECT : stock::text ( page ) == "physics" ? SETTINGS_PHYSICS : SETTINGS_EDITOR;
 
 	out.message = stock::text ( "showing the settings" );
 
@@ -178,7 +271,7 @@ bool workshop::configuring_zoom ( action_context& at, const action_values& given
 
 	stock::scan_number ( said, stock::length ( said ), percent );
 	*at.zoom = static_cast < float > ( percent ) / 100.0f;
-	out.message = stock::text ( stock::writer ( ).add ( "the interface is at " ).number ( percent ).add ( " percent" ).get ( ) );
+	out.message = stock::writer ( ).add ( "the interface is at " ).number ( percent ).add ( " percent" ).take ( );
 
 	return true;
 
@@ -283,8 +376,6 @@ bool workshop::configuring_change ( project& changed, const stock::text& field, 
 bool workshop::configuring_project ( action_context& at, const action_values& given, action_result& out ) {
 
 	project changed;
-	project checked;
-	stock::lines_writer written;
 	stock::text field ( given.get ( "field" ) );
 	stock::text value ( given.get ( "value" ) );
 
@@ -294,28 +385,10 @@ bool workshop::configuring_project ( action_context& at, const action_values& gi
 	if ( !configuring_change ( changed, field, value, out.message ) )
 		return false;
 
-	project_write ( changed, written );
-
-	stock::text problem;
-
-	if ( !project_read ( written.out.get ( ), written.out.size ( ), checked, problem ) ) {
-
-		out.message = stock::text ( stock::writer ( ).add ( "refused: " ).add ( problem ).get ( ) );
-
+	if ( !configuring_keep ( at, changed, out ) )
 		return false;
 
-	}
-
-	if ( os::file_replace ( at.game->file, written.out.get ( ), written.out.size ( ) ) != os::file_error::NONE ) {
-
-		out.message = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( at.game->file ).get ( ) );
-
-		return false;
-
-	}
-
-	*at.game = stock::move ( changed );
-	out.message = stock::text ( stock::writer ( ).add ( "the project's " ).add ( field ).add ( " is " ).add ( value ).get ( ) );
+	out.message = stock::writer ( ).add ( "the project's " ).add ( field ).add ( " is " ).add ( value ).take ( );
 
 	return true;
 

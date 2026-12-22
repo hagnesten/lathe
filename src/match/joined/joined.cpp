@@ -19,6 +19,7 @@ bool match::joined_open ( joined& of, const match_game& game, const net::sim_set
 		of.play = &of.own;
 
 	of.play->time = game.time;
+	of.play->layers = game.layers;
 	net::rules_join ( game.rules, joining );
 	joining.simulate = hosted_simulated ( conditions );
 	joining.conditions = conditions;

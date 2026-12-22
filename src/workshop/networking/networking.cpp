@@ -108,6 +108,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	game.authored = &authored;
 	game.modules = modules;
 	game.time = setup.time;
+	game.layers = setup.layers;
 	game.rules = setup.rules;
 	game.presses = setup.presses;
 	of.hub = stock::create < net::wire_hub > ( stock::memory_tag::NET );

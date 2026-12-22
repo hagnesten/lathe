@@ -720,6 +720,7 @@ SOURCES = \
 	src/play/latency/latency.cpp \
 	src/play/lineup/lineup.cpp \
 	src/play/logging/logging.cpp \
+	src/play/meeting/meeting.cpp \
 	src/play/microphone/microphone.cpp \
 	src/play/morphs/morphs.cpp \
 	src/play/moving/moving.cpp \
@@ -1156,6 +1157,7 @@ SOURCES = \
 	src/tests/math_space_tests/math_space_tests.cpp \
 	src/tests/math_tools/math_tools.cpp \
 	src/tests/mcp_tests/mcp_tests.cpp \
+	src/tests/meeting_tests/meeting_tests.cpp \
 	src/tests/member_pointer_tests/member_pointer_tests.cpp \
 	src/tests/member_tests/member_tests.cpp \
 	src/tests/memory_tests/memory_tests.cpp \
@@ -2293,6 +2295,7 @@ HEADERS = \
 	src/play/latency/latency.h \
 	src/play/lineup/lineup.h \
 	src/play/logging/logging.h \
+	src/play/meeting/meeting.h \
 	src/play/microphone/microphone.h \
 	src/play/morphs/morphs.h \
 	src/play/moving/moving.h \
@@ -2745,6 +2748,7 @@ HEADERS = \
 	src/tests/math_space_tests/math_space_tests.h \
 	src/tests/math_tools/math_tools.h \
 	src/tests/mcp_tests/mcp_tests.h \
+	src/tests/meeting_tests/meeting_tests.h \
 	src/tests/member_pointer_tests/member_pointer_tests.h \
 	src/tests/member_tests/member_tests.h \
 	src/tests/memory_tests/memory_tests.h \

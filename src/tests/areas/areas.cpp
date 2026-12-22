@@ -163,6 +163,7 @@
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
 #include "tests/mcp_tests/mcp_tests.h"
+#include "tests/meeting_tests/meeting_tests.h"
 #include "tests/member_tests/member_tests.h"
 #include "tests/member_pointer_tests/member_pointer_tests.h"
 #include "tests/memory_tests/memory_tests.h"
@@ -531,6 +532,7 @@ void tests::areas_add ( suite& into ) {
 	math_scalar_tests ( into );
 	math_space_tests ( into );
 	mcp_tests ( into );
+	meeting_tests ( into );
 	member_tests ( into );
 	member_pointer_tests ( into );
 	memory_tests ( into );

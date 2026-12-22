@@ -345,6 +345,7 @@ void workshop::playing_sounds ( action_context& at ) {
 	at.play->hearing.root = at.game ? browsing_root ( *at.game ) : stock::text ( );
 	at.play->hearing.mixer_file = at.game ? project_path ( *at.game, at.game->mixer ) : stock::text ( );
 	at.play->time = at.game ? at.game->time : play::timing ( );
+	at.play->layers = at.game ? at.game->layers : play::meeting_rules ( );
 
 }
 
@@ -411,6 +412,7 @@ bool workshop::playing_begin ( action_context& at, const network_setup* online, 
 		network_setup setup = *online;
 
 		setup.time = at.play->time;
+		setup.layers = at.play->layers;
 		setup.rules = at.game ? at.game->online : net::session_rules ( );
 		setup.presses = input::actions_rules ( at.play->controls );
 		setup.first = at.play;

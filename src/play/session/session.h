@@ -22,6 +22,7 @@
 #include "play/lineup/lineup.h"
 #include "play/telling/telling.h"
 #include "play/timing/timing.h"
+#include "play/meeting/meeting.h"
 
 #define PLAY_MARK_EVERY 30
 #define PLAY_MARKS_MOST 1200
@@ -86,6 +87,7 @@ namespace play {
 		telling_state telling;
 		bool aloud = false;
 		timing time;
+		meeting_rules layers;
 		world::smoothing smooth;
 		lineup_state lineup;
 		world::ahead_state ahead;

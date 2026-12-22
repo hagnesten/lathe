@@ -15,6 +15,7 @@ match::hosted::~hosted ( ) {
 bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_settings& conditions, const os::net_address* at, net::wire_hub* hub, stock::text& why ) {
 
 	of.play.time = game.time;
+	of.play.layers = game.layers;
 	of.play.remembering = false;
 
 	if ( !play::play_open ( of.play, game.world.data ( ), game.world.count ( ), game.modules, game.fresh ) ) {

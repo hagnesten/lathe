@@ -31,6 +31,9 @@ void workshop::views_settings ( shell& made ) {
 	if ( gui::tab ( ui, "project page", "Project", made.settings_page == SETTINGS_PROJECT, false ) )
 		made.settings_page = SETTINGS_PROJECT;
 
+	if ( gui::tab ( ui, "physics page", "Physics", made.settings_page == SETTINGS_PHYSICS, false ) )
+		made.settings_page = SETTINGS_PHYSICS;
+
 	gui::end ( ui );
 
 	int32_t list = gui::scroller ( ui, made.settings_page == SETTINGS_PROJECT ? "project rows" : "editor rows", made.look.space, made.look.space_small );
@@ -41,6 +44,8 @@ void workshop::views_settings ( shell& made ) {
 
 	if ( made.settings_page == SETTINGS_PROJECT )
 		views_settings_project ( made, wanted );
+	else if ( made.settings_page == SETTINGS_PHYSICS )
+		views_settings_physics ( made, wanted );
 	else
 		views_settings_editor ( made, wanted );
 
@@ -247,6 +252,103 @@ void workshop::views_settings_systems ( shell& made, const project& game, stock:
 		gui::end ( ui );
 
 	}
+
+}
+
+void workshop::views_settings_physics ( shell& made, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+
+	if ( !made.at || !made.at->game ) {
+
+		gui::label ( ui, "Open a project to change its physics layers", gui::tone::TEXT_DIM );
+
+		return;
+
+	}
+
+	const project& game = *made.at->game;
+	stock::list < int32_t > shown;
+	int32_t unused = MEETING_NONE;
+
+	for ( int32_t i = 0; i < SHAPES_LAYERS; i++ ) {
+
+		if ( i == 0 || play::meeting_used ( game.layers, i ) )
+			shown.push ( i );
+		else if ( unused == MEETING_NONE )
+			unused = i;
+
+	}
+
+	gui::label ( ui, "Layers", gui::tone::TEXT );
+
+	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
+
+	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "Colliders on two layers touch where their box is checked. Kept in the project; used at once while playing." ), most ).get ( ), gui::tone::TEXT_DIM );
+
+	int32_t head = gui::row ( ui, "layer numbers", made.look.space_small );
+
+	gui::align ( ui, head, gui::node_align::CENTER );
+	gui::size ( ui, gui::label ( ui, "", gui::tone::TEXT_DIM ), SETTINGS_LAYER_NUMBER + SETTINGS_LAYER_NAME + made.look.space_small, 0.0f );
+
+	for ( int32_t c = 0; c < shown.count ( ); c++ ) {
+
+		int32_t number = gui::label ( ui, stock::writer ( ).number ( shown [ c ] ).get ( ), gui::tone::TEXT_DIM, c + 1 );
+
+		gui::size ( ui, number, SETTINGS_LAYER_CELL, 0.0f );
+		ui.nodes [ number ].inset = SETTINGS_LAYER_INSET;
+		gui::tip ( ui, number, play::meeting_label ( game.layers, shown [ c ] ).get ( ) );
+
+	}
+
+	gui::end ( ui );
+
+	for ( int32_t i = 0; i < shown.count ( ); i++ ) {
+
+		int32_t layer = shown [ i ];
+		stock::text name = play::meeting_label ( game.layers, layer );
+		stock::text typed;
+		int32_t row = gui::row ( ui, "layer", made.look.space_small, 0.0f, i );
+
+		gui::align ( ui, row, gui::node_align::CENTER );
+		gui::size ( ui, gui::label ( ui, stock::writer ( ).number ( layer ).get ( ), gui::tone::TEXT_DIM ), SETTINGS_LAYER_NUMBER, 0.0f );
+
+		int32_t field = ui.nodes.count ( );
+
+		if ( gui::field_kept ( gui::text_field ( ui, "name", game.layers.names [ layer ].get ( ), typed ) ) && !( typed == game.layers.names [ layer ] ) )
+			wanted = stock::text ( stock::writer ( ).add ( "layer_name layer=" ).number ( layer ).add ( " name=" ).add ( actions_quoted ( typed ) ).get ( ) );
+
+		ui.nodes [ field ].want_width = SETTINGS_LAYER_NAME;
+		gui::field_hint ( ui, field, name.get ( ) );
+
+		for ( int32_t c = 0; c <= i; c++ ) {
+
+			int32_t other = shown [ c ];
+			bool touch = ( ( game.layers.apart [ layer ] >> other ) & 1u ) == 0;
+			int32_t cell = gui::row ( ui, "cell", 0.0f, 0.0f, c );
+
+			gui::size ( ui, cell, SETTINGS_LAYER_CELL, 0.0f );
+
+			int32_t box = ui.nodes.count ( );
+
+			if ( gui::check ( ui, "touch", touch ) )
+				wanted = stock::text ( stock::writer ( ).add ( "layer_touch a=" ).number ( layer ).add ( " b=" ).number ( other ).add ( touch ? " on=off" : " on=on" ).get ( ) );
+
+			gui::tip ( ui, box, stock::writer ( ).add ( name ).add ( " and " ).add ( play::meeting_label ( game.layers, other ) ).add ( touch ? " touch" : " pass through each other" ).get ( ) );
+			gui::end ( ui );
+
+		}
+
+		gui::end ( ui );
+
+	}
+
+	gui::row ( ui, "layer add" );
+
+	if ( unused != MEETING_NONE && gui::button ( ui, "Add layer" ) )
+		wanted = stock::text ( stock::writer ( ).add ( "layer_name layer=" ).number ( unused ).add ( " name=" ).add ( actions_quoted ( play::meeting_label ( game.layers, unused ) ) ).get ( ) );
+
+	gui::end ( ui );
 
 }
 

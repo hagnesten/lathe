@@ -114,6 +114,9 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 
 	}
 
+	if ( fresh && !meeting_plain ( state.layers ) )
+		meeting_apply ( state.layers, *state.in );
+
 	lathe::tick step;
 	uint8_t* place = world::resource_add ( *state.in, world::types_find ( state.in->types, "tick" ) );
 

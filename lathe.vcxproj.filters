@@ -2353,6 +2353,9 @@
     <Filter Include="src\play\logging">
       <UniqueIdentifier>{C86C08B8-DE21-71C6-63A7-660DA7CC9E2B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\meeting">
+      <UniqueIdentifier>{C91AD03E-2F2F-8FCA-A05A-4E32EE12DB43}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\microphone">
       <UniqueIdentifier>{B5647333-ABA7-C224-4D37-1BBF7FE1260B}</UniqueIdentifier>
     </Filter>
@@ -3822,6 +3825,9 @@
     </Filter>
     <Filter Include="src\tests\mcp_tests">
       <UniqueIdentifier>{914F2380-1FCD-26B2-281D-E8DA1355A4F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\meeting_tests">
+      <UniqueIdentifier>{F3A17843-102C-8F98-A8E7-3EF35CF3B385}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\member_pointer_tests">
       <UniqueIdentifier>{D00B815B-4F74-4BFA-321C-222DDFA0D6F3}</UniqueIdentifier>
@@ -7182,6 +7188,9 @@
     <ClCompile Include="src\play\logging\logging.cpp">
       <Filter>src\play\logging</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\meeting\meeting.cpp">
+      <Filter>src\play\meeting</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\microphone\microphone.cpp">
       <Filter>src\play\microphone</Filter>
     </ClCompile>
@@ -8489,6 +8498,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp">
       <Filter>src\tests\mcp_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\meeting_tests\meeting_tests.cpp">
+      <Filter>src\tests\meeting_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\member_pointer_tests\member_pointer_tests.cpp">
       <Filter>src\tests\member_pointer_tests</Filter>
@@ -11858,6 +11870,9 @@
     <ClInclude Include="src\play\logging\logging.h">
       <Filter>src\play\logging</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\meeting\meeting.h">
+      <Filter>src\play\meeting</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\microphone\microphone.h">
       <Filter>src\play\microphone</Filter>
     </ClInclude>
@@ -13213,6 +13228,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\mcp_tests\mcp_tests.h">
       <Filter>src\tests\mcp_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\meeting_tests\meeting_tests.h">
+      <Filter>src\tests\meeting_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\member_pointer_tests\member_pointer_tests.h">
       <Filter>src\tests\member_pointer_tests</Filter>

@@ -5,6 +5,7 @@
 #include "stock/formats/lines/lines.h"
 #include "play/timing/timing.h"
 #include "net/sessions/rules/rules.h"
+#include "play/meeting/meeting.h"
 
 #define MANIFEST_VERSION 1
 #define MANIFEST_EXTENSION ".game"
@@ -28,6 +29,7 @@ namespace ship {
 		play::timing time;
 		net::session_rules rules;
 		bool server = false;
+		play::meeting_rules layers;
 
 	};
 

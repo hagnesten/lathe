@@ -63,7 +63,7 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_3d, center, .tip = "Where the shape sits from the entity's origin" ),
 		ROWS_FIELD ( lathe::collider_3d, friction, .tip = "Two colliders rub with the square root of the product of their frictions" ),
 		ROWS_FIELD ( lathe::collider_3d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
-		ROWS_FIELD ( lathe::collider_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::collider_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_3d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
 		ROWS_FIELD ( lathe::collider_3d, part, .tip = "Belongs to the body above it in the hierarchy" ),
 		ROWS_FIELD ( lathe::collider_3d, spare, .spare = true ),
@@ -100,7 +100,7 @@ namespace world {
 		ROWS_FIELD ( lathe::collider_2d, center, .tip = "Where the shape sits from the entity's origin" ),
 		ROWS_FIELD ( lathe::collider_2d, friction, .tip = "Two colliders rub with the square root of the product of their frictions" ),
 		ROWS_FIELD ( lathe::collider_2d, bounce, .tip = "Two colliders bounce with the larger bounce" ),
-		ROWS_FIELD ( lathe::collider_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::collider_2d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::collider_2d, sensor, .tip = "Reports what enters and leaves it and pushes nothing" ),
 		ROWS_FIELD ( lathe::collider_2d, part, .tip = "Belongs to the body above it in the hierarchy" ),
 		ROWS_FIELD ( lathe::collider_2d, spare, .spare = true ),
@@ -256,7 +256,7 @@ namespace world {
 		ROWS_FIELD ( lathe::rope_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
 		ROWS_FIELD ( lathe::rope_3d, strength, .least = 0.0, .tip = "The pull that snaps it where it is tightest, in newtons; 0 never snaps" ),
 		ROWS_FIELD ( lathe::rope_3d, cut_at, .least = -1.0, .most = 1.0, .tip = "Cuts it this far along, from 0 at the start to 1 at the end; -1 leaves it whole" ),
-		ROWS_FIELD ( lathe::rope_3d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::rope_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::rope_3d, force, .tip = "The pull it carries where it is tightest, in newtons" ),
 		ROWS_FIELD ( lathe::rope_3d, collide, .tip = "Rests on and wraps around other bodies, except the two it is tied to" ),
 		ROWS_FIELD ( lathe::rope_3d, spare, .spare = true )
@@ -279,7 +279,7 @@ namespace world {
 		ROWS_FIELD ( lathe::rope_2d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
 		ROWS_FIELD ( lathe::rope_2d, strength, .least = 0.0, .tip = "The pull that snaps it where it is tightest, in newtons; 0 never snaps" ),
 		ROWS_FIELD ( lathe::rope_2d, cut_at, .least = -1.0, .most = 1.0, .tip = "Cuts it this far along, from 0 at the start to 1 at the end; -1 leaves it whole" ),
-		ROWS_FIELD ( lathe::rope_2d, layer, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::rope_2d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
 		ROWS_FIELD ( lathe::rope_2d, force, .tip = "The pull it carries where it is tightest, in newtons" ),
 		ROWS_FIELD ( lathe::rope_2d, collide, .tip = "Rests on and wraps around other bodies, except the two it is tied to" ),
 		ROWS_FIELD ( lathe::rope_2d, spare, .spare = true )
@@ -330,7 +330,7 @@ namespace world {
 		ROWS_FIELD ( lathe::force_zone_3d, flow, .tip = "How fast the air or water itself moves, turned with the entity; drag carries bodies along" ),
 		ROWS_FIELD ( lathe::force_zone_3d, drag, .tip = "How fast bodies take on the flow's speed, per second" ),
 		ROWS_FIELD ( lathe::force_zone_3d, turn_drag, .tip = "How fast turning dies away, per second" ),
-		ROWS_FIELD ( lathe::force_zone_3d, layers, .tip = "The physics layers it acts on, a bit each" ),
+		ROWS_FIELD ( lathe::force_zone_3d, layers, .layers = field_layers::MANY, .tip = "The physics layers it acts on" ),
 		ROWS_FIELD ( lathe::force_zone_3d, by_mass, .tip = "Push and pull give every body the same acceleration; off gives the same force" ),
 		ROWS_FIELD ( lathe::force_zone_3d, spare, .spare = true )
 
@@ -348,7 +348,7 @@ namespace world {
 		ROWS_FIELD ( lathe::force_zone_2d, flow, .tip = "How fast the air or water itself moves, turned with the entity; drag carries bodies along" ),
 		ROWS_FIELD ( lathe::force_zone_2d, drag, .tip = "How fast bodies take on the flow's speed, per second" ),
 		ROWS_FIELD ( lathe::force_zone_2d, turn_drag, .tip = "How fast turning dies away, per second" ),
-		ROWS_FIELD ( lathe::force_zone_2d, layers, .tip = "The physics layers it acts on, a bit each" ),
+		ROWS_FIELD ( lathe::force_zone_2d, layers, .layers = field_layers::MANY, .tip = "The physics layers it acts on" ),
 		ROWS_FIELD ( lathe::force_zone_2d, by_mass, .tip = "Push and pull give every body the same acceleration; off gives the same force" ),
 		ROWS_FIELD ( lathe::force_zone_2d, spare, .spare = true )
 
@@ -381,7 +381,7 @@ namespace world {
 		ROWS_FIELD ( lathe::walker, early_jump, .tip = "Seconds before landing in which a jump is remembered" ),
 		ROWS_FIELD ( lathe::walker, gravity_scale, .tip = "0 floats, 2 falls twice as hard" ),
 		ROWS_FIELD ( lathe::walker, mass, .tip = "How hard it pushes the bodies it walks into, in kilograms" ),
-		ROWS_FIELD ( lathe::walker, layers, .tip = "The physics layers it collides with, a bit each" ),
+		ROWS_FIELD ( lathe::walker, layers, .layers = field_layers::MANY, .tip = "The physics layers it collides with" ),
 		ROWS_FIELD ( lathe::walker, wish, .tip = "Where it should go, 1 long for full speed" ),
 		ROWS_FIELD ( lathe::walker, jump, .tip = "Jumps at the start of the next tick" ),
 		ROWS_FIELD ( lathe::walker, crouch, .tip = "Crouches while on" ),
@@ -426,7 +426,7 @@ namespace world {
 		ROWS_FIELD ( lathe::thrown, bounce, .tip = "The part of its speed a bounce gives back" ),
 		ROWS_FIELD ( lathe::thrown, friction, .tip = "How hard surfaces hold it" ),
 		ROWS_FIELD ( lathe::thrown, rest_speed, .tip = "A bounce slower than this slides on instead" ),
-		ROWS_FIELD ( lathe::thrown, layers, .tip = "The physics layers it meets, a bit each" ),
+		ROWS_FIELD ( lathe::thrown, layers, .layers = field_layers::MANY, .tip = "The physics layers it meets" ),
 		ROWS_FIELD ( lathe::thrown, thrower, .tip = "An entity it passes through" ),
 		ROWS_FIELD ( lathe::thrown, ground ),
 		ROWS_FIELD ( lathe::thrown, sliding ),
