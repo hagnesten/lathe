@@ -16,7 +16,7 @@ bool content::naming_look ( const void* given, const stock::text& value, stock::
 
 	if ( kept && !( kept == database_at ( base, stock::path_join ( base.root, file ) ) ) ) {
 
-		now = stock::text ( stock::writer ( ).add ( naming_value ( base, *kept ) ).add ( value.part ( file.size ( ), value.size ( ) - file.size ( ) ) ).get ( ) );
+		now = stock::writer ( ).add ( naming_value ( base, *kept ) ).add ( value.part ( file.size ( ), value.size ( ) - file.size ( ) ) ).take ( );
 
 		return true;
 

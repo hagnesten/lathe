@@ -336,7 +336,7 @@ bool maps::ldtk_levels ( const stock::json_document& json, int32_t list, map_doc
 		const char* source = tmj_text ( json, node, "externalRelPath" );
 
 		if ( out.levels.count ( ) >= LDTK_LEVELS_MOST )
-			return map_fail ( "the project has more than 4096 levels", why );
+			return map_most ( "the project has", LDTK_LEVELS_MOST, "levels", why );
 
 		made.name = stock::text ( name ? name : "" );
 		made.x = tmj_real ( json, node, "worldX", 0.0 );

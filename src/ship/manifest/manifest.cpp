@@ -82,7 +82,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 	if ( !stock::lines_read ( letters, size, document ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.line ).add ( ": " ).add ( document.problem ).get ( ) );
+		why = stock::writer ( ).add ( "line " ).number ( document.line ).add ( ": " ).add ( document.problem ).take ( );
 
 		return false;
 
@@ -170,7 +170,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			if ( !read ) {
 
-				why = stock::text ( stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).get ( ) );
+				why = stock::writer ( ).add ( "line " ).number ( document.lines [ line ].number ).add ( ": " ).add ( problem ).take ( );
 
 				return false;
 

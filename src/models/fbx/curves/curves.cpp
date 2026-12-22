@@ -30,7 +30,7 @@ bool models::fbx_curve_load ( const fbx_file& file, int32_t curve, fbx_curve& ou
 
 	if ( keys != fbx_array_count ( out.values ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "an animation curve has " ).number ( keys ).add ( " key times and " ).number ( fbx_array_count ( out.values ) ).add ( " values" ).get ( ) );
+		why = stock::writer ( ).add ( "an animation curve has " ).number ( keys ).add ( " key times and " ).number ( fbx_array_count ( out.values ) ).add ( " values" ).take ( );
 
 		return false;
 

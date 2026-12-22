@@ -22,7 +22,7 @@ bool models::obj_load ( const stock::text& path, model& out, stock::text& why ) 
 
 	if ( !obj_text ( path, bytes ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -327,7 +327,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		if ( !obj_floats ( letters, words, 1, 3, 3, values ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a point needs three numbers" ).get ( ) );
+			why = stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a point needs three numbers" ).take ( );
 
 			return false;
 
@@ -339,7 +339,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		if ( !obj_floats ( letters, words, 1, 1, 2, values ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a texture place needs a number" ).get ( ) );
+			why = stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a texture place needs a number" ).take ( );
 
 			return false;
 
@@ -351,7 +351,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		if ( !obj_floats ( letters, words, 1, 3, 3, values ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a normal needs three numbers" ).get ( ) );
+			why = stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a normal needs three numbers" ).take ( );
 
 			return false;
 
@@ -363,7 +363,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 		if ( words.count ( ) < 4 || words.count ( ) > OBJ_CORNERS_MOST + 1 ) {
 
-			why = stock::text ( stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a face needs three corners or more" ).get ( ) );
+			why = stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": a face needs three corners or more" ).take ( );
 
 			return false;
 
@@ -377,7 +377,7 @@ bool models::obj_line ( obj_reading& state, const char* letters, int32_t size, s
 
 			if ( !obj_corner_read ( state, letters, words [ i ], one ) ) {
 
-				why = stock::text ( stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": the corner " ).add ( stock::text ( letters + words [ i ].from, words [ i ].size ) ).add ( " names something not read yet" ).get ( ) );
+				why = stock::writer ( ).add ( "line " ).number ( state.line ).add ( ": the corner " ).add ( stock::text ( letters + words [ i ].from, words [ i ].size ) ).add ( " names something not read yet" ).take ( );
 
 				return false;
 

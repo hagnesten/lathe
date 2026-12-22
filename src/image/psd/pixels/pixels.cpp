@@ -79,7 +79,7 @@ bool image::psd_rows ( const uint8_t* bytes, int64_t at, int64_t end, int32_t co
 
 			if ( size > end - at || !psd_unpack ( bytes + at, size, row, plane ) ) {
 
-				why = stock::text ( stock::writer ( ).add ( "row " ).number ( y ).add ( " of run-length pixels is damaged" ).get ( ) );
+				why = stock::writer ( ).add ( "row " ).number ( y ).add ( " of run-length pixels is damaged" ).take ( );
 
 				return false;
 
@@ -95,7 +95,7 @@ bool image::psd_rows ( const uint8_t* bytes, int64_t at, int64_t end, int32_t co
 
 	if ( compression != PSD_ZIP && compression != PSD_ZIP_PREDICTED ) {
 
-		why = stock::text ( stock::writer ( ).add ( "pixels are packed in an unknown way " ).number ( compression ).get ( ) );
+		why = stock::writer ( ).add ( "pixels are packed in an unknown way " ).number ( compression ).take ( );
 
 		return false;
 
@@ -105,7 +105,7 @@ bool image::psd_rows ( const uint8_t* bytes, int64_t at, int64_t end, int32_t co
 
 	if ( failed != stock::inflate_error::NONE || plane.count ( ) != total ) {
 
-		why = stock::text ( stock::writer ( ).add ( "zipped pixels do not inflate: " ).add ( stock::inflate_error_name ( failed ) ).get ( ) );
+		why = stock::writer ( ).add ( "zipped pixels do not inflate: " ).add ( stock::inflate_error_name ( failed ) ).take ( );
 
 		return false;
 
@@ -254,7 +254,7 @@ bool image::psd_layer_picture ( const psd_file& file, const uint8_t* bytes, int3
 
 	if ( width <= 0 || height <= 0 || static_cast < int64_t > ( width ) * height > PSD_PIXELS_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "layer " ).add ( one.name ).add ( " holds no pixels" ).get ( ) );
+		why = stock::writer ( ).add ( "layer " ).add ( one.name ).add ( " holds no pixels" ).take ( );
 
 		return false;
 
@@ -273,7 +273,7 @@ bool image::psd_layer_picture ( const psd_file& file, const uint8_t* bytes, int3
 
 		if ( !psd_plane ( file, bytes, channel, width, height, planes [ slot ], why ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "layer " ).add ( one.name ).add ( ": " ).add ( why ).get ( ) );
+			why = stock::writer ( ).add ( "layer " ).add ( one.name ).add ( ": " ).add ( why ).take ( );
 
 			return false;
 
@@ -513,7 +513,7 @@ bool image::psd_part_picture ( const psd_file& file, const uint8_t* bytes, int32
 
 	if ( right <= left || bottom <= top ) {
 
-		why = stock::text ( stock::writer ( ).add ( "group " ).add ( file.layers [ layer ].name ).add ( " holds no pixels on the canvas" ).get ( ) );
+		why = stock::writer ( ).add ( "group " ).add ( file.layers [ layer ].name ).add ( " holds no pixels on the canvas" ).take ( );
 
 		return false;
 
@@ -543,7 +543,7 @@ bool image::psd_picture ( const uint8_t* bytes, int64_t size, const char* layer,
 
 	if ( found < 0 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file has no layer named " ).add ( layer ).get ( ) );
+		why = stock::writer ( ).add ( "the file has no layer named " ).add ( layer ).take ( );
 
 		return false;
 

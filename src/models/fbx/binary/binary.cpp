@@ -13,7 +13,7 @@ bool models::fbx_binary_is ( const uint8_t* bytes, int64_t size ) {
 
 bool models::fbx_binary_fail ( int64_t at, const char* what, stock::text& why ) {
 
-	why = stock::text ( stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": " ).add ( what ).get ( ) );
+	why = stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": " ).add ( what ).take ( );
 
 	return false;
 
@@ -38,7 +38,7 @@ bool models::fbx_binary_read ( const uint8_t* bytes, int64_t size, fbx_document&
 
 	if ( out.version < FBX_VERSION_LEAST || out.version > FBX_VERSION_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file is FBX version " ).number ( out.version ).add ( "; Lathe reads versions 7100 to 7700" ).get ( ) );
+		why = stock::writer ( ).add ( "the file is FBX version " ).number ( out.version ).add ( "; Lathe reads versions " ).number ( FBX_VERSION_LEAST ).add ( " to " ).number ( FBX_VERSION_MOST ).take ( );
 
 		return false;
 
@@ -225,7 +225,7 @@ bool models::fbx_binary_array ( fbx_binary_run& run, int32_t element, char kind,
 
 		if ( failed != stock::inflate_error::NONE ) {
 
-			why = stock::text ( stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": an array's packed values cannot be unpacked (" ).add ( stock::inflate_error_name ( failed ) ).add ( ")" ).get ( ) );
+			why = stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": an array's packed values cannot be unpacked (" ).add ( stock::inflate_error_name ( failed ) ).add ( ")" ).take ( );
 
 			return false;
 

@@ -104,7 +104,7 @@ bool image::decoding_part_read ( const char* part, decoding_part& out, stock::te
 
 	if ( equals <= 0 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the picture part " ).add ( whole ).add ( " is not written as key=value" ).get ( ) );
+		why = stock::writer ( ).add ( "the picture part " ).add ( whole ).add ( " is not written as key=value" ).take ( );
 
 		return false;
 
@@ -115,7 +115,7 @@ bool image::decoding_part_read ( const char* part, decoding_part& out, stock::te
 
 	if ( !( out.key == "layer" ) && !( out.key == "slice" ) && !( out.key == "grid" ) && !( out.key == "frames" ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a picture part is layer=, slice=, grid= or frames=, not " ).add ( out.key ).letter ( '=' ).get ( ) );
+		why = stock::writer ( ).add ( "a picture part is layer=, slice=, grid= or frames=, not " ).add ( out.key ).letter ( '=' ).take ( );
 
 		return false;
 
@@ -169,7 +169,7 @@ bool image::decoding_read ( const uint8_t* bytes, int64_t size, const char* part
 
 		if ( asked.key == "layer" || asked.key == "slice" ) {
 
-			why = stock::text ( stock::writer ( ).add ( "only Aseprite and Photoshop files have " ).add ( asked.key ).add ( "s to pick" ).get ( ) );
+			why = stock::writer ( ).add ( "only Aseprite and Photoshop files have " ).add ( asked.key ).add ( "s to pick" ).take ( );
 
 			return false;
 
@@ -254,7 +254,7 @@ bool image::decoding_sheet ( const uint8_t* bytes, int64_t size, const decoding_
 
 		if ( only < 0 ) {
 
-			why = stock::text ( stock::writer ( ).add ( "the file has no layer named " ).add ( part.value ).get ( ) );
+			why = stock::writer ( ).add ( "the file has no layer named " ).add ( part.value ).take ( );
 
 			return false;
 
@@ -341,7 +341,7 @@ bool image::decoding_grid ( const picture& from, const char* value, picture& out
 
 	if ( wide <= 0 || high <= 0 || margin < 0 || spacing < 0 || wide > DECODING_GRID_MOST || high > DECODING_GRID_MOST || margin > from.width || spacing > from.width ) {
 
-		why = stock::text ( "a grid's tiles must be 1 to 4096 pixels with a margin and spacing of 0 or more" );
+		why = stock::writer ( ).add ( "a grid's tiles must be 1 to " ).number ( DECODING_GRID_MOST ).add ( " pixels with a margin and spacing of 0 or more" ).take ( );
 
 		return false;
 
@@ -352,7 +352,7 @@ bool image::decoding_grid ( const picture& from, const char* value, picture& out
 
 	if ( columns <= 0 || rows <= 0 || !out.create ( columns * wide, rows * high, layout::RGBA8 ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a " ).number ( from.width ).letter ( 'x' ).number ( from.height ).add ( " picture holds no " ).number ( wide ).letter ( 'x' ).number ( high ).add ( " tiles" ).get ( ) );
+		why = stock::writer ( ).add ( "a " ).number ( from.width ).letter ( 'x' ).number ( from.height ).add ( " picture holds no " ).number ( wide ).letter ( 'x' ).number ( high ).add ( " tiles" ).take ( );
 
 		return false;
 

@@ -31,7 +31,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	if ( os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -41,7 +41,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	if ( !manifest_read ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), state.game, problem ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( path ).add ( ", " ).add ( problem ).get ( ) );
+		why = stock::writer ( ).add ( path ).add ( ", " ).add ( problem ).take ( );
 
 		return false;
 
@@ -73,7 +73,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	if ( world::scenes_load ( *state.authored, state.set, state.game.scene.get ( ), reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), problem ) == SCENE_NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( state.game.scene ).add ( ", " ).add ( problem ).get ( ) );
+		why = stock::writer ( ).add ( state.game.scene ).add ( ", " ).add ( problem ).take ( );
 
 		return false;
 
@@ -86,7 +86,7 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 		if ( !play::play_controls ( state.play, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), problem ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( state.game.actions ).add ( ", " ).add ( problem ).get ( ) );
+			why = stock::writer ( ).add ( state.game.actions ).add ( ", " ).add ( problem ).take ( );
 
 			return false;
 
@@ -198,7 +198,7 @@ bool ship::player_load ( const stock::text& folder, const stock::text& name, sto
 	if ( os::file_load ( path, bytes ) == os::file_error::NONE )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+	why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 	return false;
 

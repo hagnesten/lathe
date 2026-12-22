@@ -60,7 +60,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 	if ( from.empty ( ) || !os::file_exists ( from ) ) {
 
-		made.why = stock::text ( stock::writer ( ).add ( from ).add ( " does not exist" ).get ( ) );
+		made.why = stock::writer ( ).add ( from ).add ( " does not exist" ).take ( );
 		plan.out.push ( made );
 
 		return;
@@ -72,7 +72,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 	if ( !os::file_is_folder ( folder ) ) {
 
-		made.why = stock::text ( stock::writer ( ).add ( folder ).add ( " is not a folder" ).get ( ) );
+		made.why = stock::writer ( ).add ( folder ).add ( " is not a folder" ).take ( );
 		plan.out.push ( made );
 
 		return;
@@ -94,7 +94,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 	if ( folder.starts ( from.get ( ) ) && ( folder.size ( ) == from.size ( ) || folder [ from.size ( ) ] == '/' ) ) {
 
-		made.why = stock::text ( stock::writer ( ).add ( from ).add ( " holds the folder it would go into" ).get ( ) );
+		made.why = stock::writer ( ).add ( from ).add ( " holds the folder it would go into" ).take ( );
 		plan.out.push ( made );
 
 		return;
@@ -103,7 +103,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 	if ( depth >= IMPORTING_DEEPEST ) {
 
-		made.why = stock::text ( stock::writer ( ).add ( from ).add ( " is nested too deep" ).get ( ) );
+		made.why = stock::writer ( ).add ( from ).add ( " is nested too deep" ).take ( );
 		plan.out.push ( made );
 
 		return;
@@ -117,7 +117,7 @@ void content::importing_one ( import_plan& plan, const stock::text& from, const 
 
 	if ( os::folder_create ( made.to ) != os::file_error::NONE || os::folder_list ( from, found ) != os::file_error::NONE ) {
 
-		made.why = stock::text ( stock::writer ( ).add ( "cannot make " ).add ( made.to ).get ( ) );
+		made.why = stock::writer ( ).add ( "cannot make " ).add ( made.to ).take ( );
 		plan.out.push ( made );
 
 		return;
@@ -172,7 +172,7 @@ void content::importing_copy ( import_result& one ) {
 
 	if ( one.to.empty ( ) ) {
 
-		one.why = stock::text ( stock::writer ( ).add ( "no free name for " ).add ( stock::path_name ( one.from ) ).get ( ) );
+		one.why = stock::writer ( ).add ( "no free name for " ).add ( stock::path_name ( one.from ) ).take ( );
 
 		return;
 
@@ -182,7 +182,7 @@ void content::importing_copy ( import_result& one ) {
 
 	if ( !here && os::file_copy ( one.from, one.to, false ) != os::file_error::NONE ) {
 
-		one.why = stock::text ( stock::writer ( ).add ( "cannot copy " ).add ( one.from ).add ( " to " ).add ( one.to ).get ( ) );
+		one.why = stock::writer ( ).add ( "cannot copy " ).add ( one.from ).add ( " to " ).add ( one.to ).take ( );
 
 		return;
 

@@ -9,7 +9,7 @@
 
 bool content::billet_write ( const stock::text& to, stock::list < billet_source >& files, const billet* below, billet_report& report, stock::text& why ) {
 
-	stock::text part = stock::text ( stock::writer ( ).add ( to ).add ( ".part" ).get ( ) );
+	stock::text part = stock::writer ( ).add ( to ).add ( ".part" ).take ( );
 	os::file out;
 	jobs::pool on;
 	os::file_error made = out.open ( part, os::file_mode::CREATE );

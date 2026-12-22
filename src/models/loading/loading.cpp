@@ -56,7 +56,7 @@ bool models::loading_parse ( const stock::text& path, model& out, stock::text& w
 		return gltf_load ( path, out, why );
 
 	out = model ( );
-	why = stock::text ( stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .obj and .fbx files, not " ).add ( stock::path_name ( path ) ).get ( ) );
+	why = stock::writer ( ).add ( "Lathe reads models from .gltf, .glb, .obj and .fbx files, not " ).add ( stock::path_name ( path ) ).take ( );
 
 	return false;
 

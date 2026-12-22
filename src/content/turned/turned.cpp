@@ -16,7 +16,7 @@ stock::text content::turned_output ( const stock::text& path, const char* ending
 
 	stock::text stem = turned_is ( path ) ? path.part ( 0, path.size ( ) - stock::length ( TURNED_ENDING ) ) : path;
 
-	return stock::text ( stock::writer ( ).add ( stem ).add ( ending ).get ( ) );
+	return stock::writer ( ).add ( stem ).add ( ending ).take ( );
 
 }
 
@@ -284,7 +284,7 @@ bool content::turned_load ( const stock::text& file, turned_sheet& out, stock::t
 
 	if ( os::file_size ( file, size ) != os::file_error::NONE || size <= 0 || size > TURNED_BYTES_MOST || os::file_load ( file, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( file ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( file ).take ( );
 
 		return false;
 
@@ -300,7 +300,7 @@ bool content::turned_save ( const stock::text& file, const turned_sheet& from, s
 
 	if ( os::file_replace ( file, written.get ( ), written.size ( ) ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( file ).get ( ) );
+		why = stock::writer ( ).add ( "cannot write " ).add ( file ).take ( );
 
 		return false;
 
@@ -390,7 +390,7 @@ bool content::turned_stale ( const stock::text& root, const stock::text& path, c
 
 		if ( !os::file_exists ( made ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( stock::path_name ( made ) ).add ( " is missing" ).get ( ) );
+			why = stock::writer ( ).add ( stock::path_name ( made ) ).add ( " is missing" ).take ( );
 
 			return true;
 

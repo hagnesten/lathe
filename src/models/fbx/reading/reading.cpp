@@ -28,7 +28,7 @@ bool models::fbx_load ( const stock::text& path, model& out, stock::text& why ) 
 	if ( !fbx_bytes ( path, bytes ) ) {
 
 		out = model ( );
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 

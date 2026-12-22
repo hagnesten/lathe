@@ -11,7 +11,7 @@ bool ship::stamping_file_icon ( const stock::text& path, const stock::list < sta
 
 	if ( os::file_load ( path, program ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -22,7 +22,7 @@ bool ship::stamping_file_icon ( const stock::text& path, const stock::list < sta
 
 	if ( os::file_replace ( path, program.data ( ), program.count ( ) ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
 
 		return false;
 

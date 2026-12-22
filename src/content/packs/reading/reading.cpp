@@ -9,7 +9,7 @@ bool content::billet_open ( const stock::text& path, const billet* below, billet
 
 	if ( opened != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot open " ).add ( path ).add ( ": " ).add ( os::file_error_name ( opened ) ).get ( ) );
+		why = stock::writer ( ).add ( "cannot open " ).add ( path ).add ( ": " ).add ( os::file_error_name ( opened ) ).take ( );
 
 		return false;
 
@@ -17,7 +17,7 @@ bool content::billet_open ( const stock::text& path, const billet* below, billet
 
 	if ( !billet_list_read ( out.file.data, out.file.size, out.list ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( path ).add ( " is damaged or not a billet" ).get ( ) );
+		why = stock::writer ( ).add ( path ).add ( " is damaged or not a billet" ).take ( );
 
 		return false;
 
@@ -25,7 +25,7 @@ bool content::billet_open ( const stock::text& path, const billet* below, billet
 
 	if ( out.list.below != 0 && ( !below || below->list.hash != out.list.below ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( path ).add ( " is a patch for another version of the game" ).get ( ) );
+		why = stock::writer ( ).add ( path ).add ( " is a patch for another version of the game" ).take ( );
 
 		return false;
 
@@ -52,7 +52,7 @@ bool content::billet_open ( const stock::text& path, const billet* below, billet
 			out.blocks.set ( out.list.blocks [ i ].first, i );
 		else if ( !billet_block_at ( out, out.list.blocks [ i ], packed ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( path ).add ( " needs a block the game does not have" ).get ( ) );
+			why = stock::writer ( ).add ( path ).add ( " needs a block the game does not have" ).take ( );
 
 			return false;
 

@@ -18,7 +18,7 @@ bool models::gltf_load ( const stock::text& path, model& out, stock::text& why )
 
 	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size <= 0 || size > GLTF_FILE_MOST || content::mounting_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -44,7 +44,7 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 
 	if ( !stock::json_read ( json, json_size, file.json ) || stock::json_kind_of ( file.json, 0 ) != stock::json_kind::OBJECT ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the glTF JSON cannot be read: " ).add ( file.json.problem ).get ( ) );
+		why = stock::writer ( ).add ( "the glTF JSON cannot be read: " ).add ( file.json.problem ).take ( );
 
 		return false;
 
@@ -294,7 +294,7 @@ bool models::gltf_buffers ( gltf_file& file, const uint8_t* binary, int64_t bina
 		} else if ( !uri || !gltf_uri_bytes ( file, uri, bytes, why ) ) {
 
 			if ( why.empty ( ) )
-				why = stock::text ( stock::writer ( ).add ( "buffer " ).number ( i ).add ( " has nothing to read" ).get ( ) );
+				why = stock::writer ( ).add ( "buffer " ).number ( i ).add ( " has nothing to read" ).take ( );
 
 			return false;
 
@@ -302,7 +302,7 @@ bool models::gltf_buffers ( gltf_file& file, const uint8_t* binary, int64_t bina
 
 		if ( length < 0 || bytes.count ( ) < length ) {
 
-			why = stock::text ( stock::writer ( ).add ( "buffer " ).number ( i ).add ( " is shorter than its byteLength" ).get ( ) );
+			why = stock::writer ( ).add ( "buffer " ).number ( i ).add ( " is shorter than its byteLength" ).take ( );
 
 			return false;
 
@@ -361,7 +361,7 @@ bool models::gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::lis
 
 	if ( relative.find ( ".." ) >= 0 || relative.find ( ":" ) >= 0 || relative.starts ( "/" ) || relative.starts ( "\\" ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the buffer file " ).add ( relative ).add ( " is outside the glTF's folder" ).get ( ) );
+		why = stock::writer ( ).add ( "the buffer file " ).add ( relative ).add ( " is outside the glTF's folder" ).take ( );
 
 		return false;
 
@@ -372,7 +372,7 @@ bool models::gltf_uri_bytes ( const gltf_file& file, const char* uri, stock::lis
 
 	if ( content::mounting_size ( path, size ) != os::file_error::NONE || size > GLTF_FILE_MOST || content::mounting_load ( path, out ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read the buffer file " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read the buffer file " ).add ( path ).take ( );
 
 		return false;
 
@@ -430,7 +430,7 @@ bool models::gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& ou
 
 	if ( index < 0 || accessor < 0 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "there is no accessor " ).number ( index ).get ( ) );
+		why = stock::writer ( ).add ( "there is no accessor " ).number ( index ).take ( );
 
 		return false;
 
@@ -445,7 +445,7 @@ bool models::gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& ou
 
 	if ( element <= 0 || out.count < 0 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "accessor " ).number ( index ).add ( " has no readable type, component or count" ).get ( ) );
+		why = stock::writer ( ).add ( "accessor " ).number ( index ).add ( " has no readable type, component or count" ).take ( );
 
 		return false;
 
@@ -463,7 +463,7 @@ bool models::gltf_accessor ( const gltf_file& file, int32_t index, gltf_view& ou
 	if ( gltf_span ( file, gltf_child ( json, accessor, "bufferView", -1 ), gltf_child ( json, accessor, "byteOffset", 0 ), out.count, out ) )
 		return true;
 
-	why = stock::text ( stock::writer ( ).add ( "accessor " ).number ( index ).add ( " reaches past its buffer" ).get ( ) );
+	why = stock::writer ( ).add ( "accessor " ).number ( index ).add ( " reaches past its buffer" ).take ( );
 
 	return false;
 
@@ -1029,7 +1029,7 @@ bool models::gltf_mesh ( const gltf_file& file, int32_t mesh, int32_t node, int3
 
 	if ( found < 0 || primitives < 0 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "mesh " ).number ( mesh ).add ( " is missing or has no primitives" ).get ( ) );
+		why = stock::writer ( ).add ( "mesh " ).number ( mesh ).add ( " is missing or has no primitives" ).take ( );
 
 		return false;
 
@@ -1317,7 +1317,7 @@ bool models::gltf_targets ( const gltf_file& file, int32_t primitive, int32_t ba
 
 		if ( ( moved >= 0 && ( positions.components != 3 || positions.count != count ) ) || ( turned >= 0 && ( normals.components != 3 || normals.count != count ) ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "morph target " ).number ( t ).add ( " does not have three numbers for each of the mesh's points" ).get ( ) );
+			why = stock::writer ( ).add ( "morph target " ).number ( t ).add ( " does not have three numbers for each of the mesh's points" ).take ( );
 
 			return false;
 
@@ -1769,7 +1769,7 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 			if ( made.node < 0 || made.node >= out.nodes.count ( ) || sampler < 0 || !gltf_accessor ( file, gltf_child ( json, sampler, "input", -1 ), times, why ) || !gltf_accessor ( file, gltf_child ( json, sampler, "output", -1 ), values, why ) ) {
 
 				if ( why.empty ( ) )
-					why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " has a channel without a node or sampler" ).get ( ) );
+					why = stock::writer ( ).add ( "animation " ).number ( a ).add ( " has a channel without a node or sampler" ).take ( );
 
 				return false;
 
@@ -1777,7 +1777,7 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 
 			if ( made.path == MODEL_WEIGHTS && out.nodes [ made.node ].weights.empty ( ) ) {
 
-				why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " moves the morph weights of a node without morph targets" ).get ( ) );
+				why = stock::writer ( ).add ( "animation " ).number ( a ).add ( " moves the morph weights of a node without morph targets" ).take ( );
 
 				return false;
 
@@ -1790,7 +1790,7 @@ bool models::gltf_animations ( const gltf_file& file, model& out, stock::text& w
 
 			if ( times.components != 1 || static_cast < int64_t > ( values.count ) * values.components != wanted || times.count == 0 || ( made.path != MODEL_WEIGHTS && values.components != parts ) ) {
 
-				why = stock::text ( stock::writer ( ).add ( "animation " ).number ( a ).add ( " has keys and values that do not match" ).get ( ) );
+				why = stock::writer ( ).add ( "animation " ).number ( a ).add ( " has keys and values that do not match" ).take ( );
 
 				return false;
 

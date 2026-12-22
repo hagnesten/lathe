@@ -176,7 +176,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 bool ship::ship_fail ( ship_result& result, const char* what, const stock::text& detail ) {
 
 	result.fine = false;
-	result.problem = stock::text ( stock::writer ( ).add ( what ).add ( detail ).get ( ) );
+	result.problem = stock::writer ( ).add ( what ).add ( detail ).take ( );
 
 	return false;
 

@@ -248,7 +248,7 @@ bool content::database_scan ( asset_database& base, const stock::text& root, ass
 
 	if ( !database_walk ( whole, files ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot walk " ).add ( whole ).get ( ) );
+		why = stock::writer ( ).add ( "cannot walk " ).add ( whole ).take ( );
 
 		return false;
 

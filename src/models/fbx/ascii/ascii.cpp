@@ -30,7 +30,7 @@ bool models::fbx_ascii_read ( const char* letters, int64_t size, fbx_document& o
 
 	if ( out.version < FBX_VERSION_LEAST || out.version > FBX_VERSION_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file is FBX version " ).number ( out.version ).add ( "; Lathe reads versions 7100 to 7700" ).get ( ) );
+		why = stock::writer ( ).add ( "the file is FBX version " ).number ( out.version ).add ( "; Lathe reads versions " ).number ( FBX_VERSION_LEAST ).add ( " to " ).number ( FBX_VERSION_MOST ).take ( );
 
 		return false;
 
@@ -42,7 +42,7 @@ bool models::fbx_ascii_read ( const char* letters, int64_t size, fbx_document& o
 
 bool models::fbx_ascii_fail ( const fbx_ascii_run& run, const char* what, stock::text& why ) {
 
-	why = stock::text ( stock::writer ( ).add ( "line " ).number ( run.line ).add ( ": " ).add ( what ).get ( ) );
+	why = stock::writer ( ).add ( "line " ).number ( run.line ).add ( ": " ).add ( what ).take ( );
 
 	return false;
 

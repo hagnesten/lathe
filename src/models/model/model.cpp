@@ -604,7 +604,7 @@ bool models::model_valid ( const model& made, stock::text& why ) {
 
 		if ( index >= static_cast < uint32_t > ( made.vertices.count ( ) ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "an index names vertex " ).natural ( index ).add ( " of " ).number ( made.vertices.count ( ) ).get ( ) );
+			why = stock::writer ( ).add ( "an index names vertex " ).natural ( index ).add ( " of " ).number ( made.vertices.count ( ) ).take ( );
 
 			return false;
 

@@ -42,7 +42,7 @@ uint64_t content::hash_of ( const asset_id& id ) {
 
 stock::text content::ids_text ( const asset_id& id ) {
 
-	return stock::text ( stock::writer ( ).hex ( id.high, 16 ).hex ( id.low, 16 ).get ( ) );
+	return stock::writer ( ).hex ( id.high, 16 ).hex ( id.low, 16 ).take ( );
 
 }
 

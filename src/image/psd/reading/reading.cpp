@@ -117,7 +117,7 @@ bool image::psd_is ( const uint8_t* bytes, int64_t size ) {
 
 bool image::psd_fail ( int64_t at, const char* what, stock::text& why ) {
 
-	why = stock::text ( stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": " ).add ( what ).get ( ) );
+	why = stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": " ).add ( what ).take ( );
 
 	return false;
 
@@ -168,7 +168,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	if ( out.version != 1 && out.version != 2 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file is version " ).number ( out.version ).add ( "; Photoshop files are 1 (PSD) or 2 (PSB)" ).get ( ) );
+		why = stock::writer ( ).add ( "the file is version " ).number ( out.version ).add ( "; Photoshop files are 1 (PSD) or 2 (PSB)" ).take ( );
 
 		return false;
 
@@ -176,7 +176,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	if ( out.mode != PSD_MODE_RGB && out.mode != PSD_MODE_GRAY && out.mode != PSD_MODE_INDEXED ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file is in " ).add ( out.mode >= 0 && out.mode < 10 ? modes [ out.mode ] : "an unknown" ).add ( " color; Lathe reads RGB, grayscale and indexed Photoshop files" ).get ( ) );
+		why = stock::writer ( ).add ( "the file is in " ).add ( out.mode >= 0 && out.mode < 10 ? modes [ out.mode ] : "an unknown" ).add ( " color; Lathe reads RGB, grayscale and indexed Photoshop files" ).take ( );
 
 		return false;
 
@@ -184,7 +184,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	if ( out.depth != 8 && ( out.depth != 16 || out.mode == PSD_MODE_INDEXED ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file has " ).number ( out.depth ).add ( "-bit channels; Lathe reads 8 and 16-bit Photoshop files, indexed ones at 8" ).get ( ) );
+		why = stock::writer ( ).add ( "the file has " ).number ( out.depth ).add ( "-bit channels; Lathe reads 8 and 16-bit Photoshop files, indexed ones at 8" ).take ( );
 
 		return false;
 
@@ -192,7 +192,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	if ( out.channels < 1 || out.channels > PSD_CHANNELS_MOST || ( out.mode == PSD_MODE_RGB && out.channels < 3 ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file has " ).number ( out.channels ).add ( " channels, which its color mode cannot use" ).get ( ) );
+		why = stock::writer ( ).add ( "the file has " ).number ( out.channels ).add ( " channels, which its color mode cannot use" ).take ( );
 
 		return false;
 
@@ -200,7 +200,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	if ( out.width < 1 || out.height < 1 || out.width > side || out.height > side || static_cast < int64_t > ( out.width ) * out.height > PSD_PIXELS_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the canvas is " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( "; Lathe reads canvases up to 67,108,864 pixels" ).get ( ) );
+		why = stock::writer ( ).add ( "the canvas is " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( "; Lathe reads canvases up to " ).number ( PSD_PIXELS_MOST ).add ( " pixels" ).take ( );
 
 		return false;
 
@@ -208,7 +208,7 @@ bool image::psd_read ( const uint8_t* bytes, int64_t size, psd_file& out, stock:
 
 	if ( static_cast < int64_t > ( out.width ) * out.height > size * 256 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file is too small to hold a " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( " picture" ).get ( ) );
+		why = stock::writer ( ).add ( "the file is too small to hold a " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( " picture" ).take ( );
 
 		return false;
 
@@ -349,7 +349,7 @@ bool image::psd_layer_info ( psd_reader& in, int64_t end, psd_file& out, stock::
 	}
 
 	if ( count > PSD_LAYERS_MOST )
-		return psd_fail ( in.at, stock::writer ( ).add ( "the file has " ).number ( count ).add ( " layers; Lathe reads up to 8192" ).get ( ), why );
+		return psd_fail ( in.at, stock::writer ( ).add ( "the file has " ).number ( count ).add ( " layers; Lathe reads up to " ).number ( PSD_LAYERS_MOST ).get ( ), why );
 
 	out.layers.clear ( );
 
@@ -413,7 +413,7 @@ bool image::psd_layer_record ( psd_reader& in, psd_file& out, psd_layer& made, s
 
 	if ( channels > PSD_CHANNELS_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "it has " ).number ( channels ).add ( " channels" ).get ( ) );
+		why = stock::writer ( ).add ( "it has " ).number ( channels ).add ( " channels" ).take ( );
 
 		return false;
 

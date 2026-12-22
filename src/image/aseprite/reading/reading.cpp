@@ -118,7 +118,7 @@ bool image::aseprite_is ( const uint8_t* bytes, int64_t size ) {
 
 bool image::aseprite_fail ( int64_t at, const char* what, stock::text& why ) {
 
-	why = stock::text ( stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": " ).add ( what ).get ( ) );
+	why = stock::writer ( ).add ( "at byte " ).number ( at ).add ( ": " ).add ( what ).take ( );
 
 	return false;
 
@@ -154,7 +154,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 
 	if ( declared > size ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file is cut short: its header says " ).number ( declared ).add ( " bytes but it has " ).number ( size ).get ( ) );
+		why = stock::writer ( ).add ( "the file is cut short: its header says " ).number ( declared ).add ( " bytes but it has " ).number ( size ).take ( );
 
 		return false;
 
@@ -174,7 +174,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 
 	if ( aseprite_pixel_bytes ( out.depth ) == 0 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the color depth is " ).number ( out.depth ).add ( " bits; Aseprite files are 32 (RGBA), 16 (grayscale) or 8 (indexed)" ).get ( ) );
+		why = stock::writer ( ).add ( "the color depth is " ).number ( out.depth ).add ( " bits; Aseprite files are 32 (RGBA), 16 (grayscale) or 8 (indexed)" ).take ( );
 
 		return false;
 
@@ -182,7 +182,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 
 	if ( out.width <= 0 || out.height <= 0 || out.width > ASEPRITE_SIDE_MOST || out.height > ASEPRITE_SIDE_MOST || static_cast < int64_t > ( out.width ) * out.height > ASEPRITE_PIXELS_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the canvas is " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( "; Lathe reads canvases from 1x1 up to 16,777,216 pixels" ).get ( ) );
+		why = stock::writer ( ).add ( "the canvas is " ).number ( out.width ).letter ( 'x' ).number ( out.height ).add ( "; Lathe reads canvases from 1x1 up to " ).number ( ASEPRITE_PIXELS_MOST ).add ( " pixels" ).take ( );
 
 		return false;
 
@@ -190,7 +190,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 
 	if ( frames <= 0 || frames > ASEPRITE_FRAMES_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file has " ).number ( frames ).add ( " frames; Lathe reads 1 to 4096" ).get ( ) );
+		why = stock::writer ( ).add ( "the file has " ).number ( frames ).add ( " frames; Lathe reads 1 to " ).number ( ASEPRITE_FRAMES_MOST ).take ( );
 
 		return false;
 
@@ -232,7 +232,7 @@ bool image::aseprite_read ( const uint8_t* bytes, int64_t size, aseprite_file& o
 		for ( uint32_t c = 0; c < chunks; c++ ) {
 
 			if ( ++chunks_seen > ASEPRITE_CHUNKS_MOST )
-				return aseprite_fail ( chunk_at, "the file has more than 1,048,576 chunks", why );
+				return aseprite_fail ( chunk_at, stock::writer ( ).add ( "the file has more than " ).number ( ASEPRITE_CHUNKS_MOST ).add ( " chunks" ).get ( ), why );
 
 			if ( frame_end - chunk_at < ASEPRITE_CHUNK_HEAD )
 				return aseprite_fail ( chunk_at, stock::writer ( ).add ( "frame " ).number ( f ).add ( " ends before its chunk " ).number ( c ).get ( ), why );
@@ -354,7 +354,7 @@ bool image::aseprite_layer_chunk ( aseprite_run& run, aseprite_reader& in, stock
 
 	if ( made.kind > ASEPRITE_KIND_TILEMAP ) {
 
-		why = stock::text ( stock::writer ( ).add ( "layer " ).add ( made.name ).add ( " is of an unknown type " ).number ( made.kind ).get ( ) );
+		why = stock::writer ( ).add ( "layer " ).add ( made.name ).add ( " is of an unknown type " ).number ( made.kind ).take ( );
 
 		return false;
 
@@ -390,7 +390,7 @@ bool image::aseprite_cel_chunk ( aseprite_run& run, aseprite_reader& in, stock::
 
 	if ( made.layer >= out.layers.count ( ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " names layer " ).number ( made.layer ).add ( " but the file has " ).number ( out.layers.count ( ) ).add ( " layers" ).get ( ) );
+		why = stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " names layer " ).number ( made.layer ).add ( " but the file has " ).number ( out.layers.count ( ) ).add ( " layers" ).take ( );
 
 		return false;
 
@@ -398,7 +398,7 @@ bool image::aseprite_cel_chunk ( aseprite_run& run, aseprite_reader& in, stock::
 
 	if ( kind > 3 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " is of an unknown type " ).number ( kind ).get ( ) );
+		why = stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " is of an unknown type " ).number ( kind ).take ( );
 
 		return false;
 
@@ -412,7 +412,7 @@ bool image::aseprite_cel_chunk ( aseprite_run& run, aseprite_reader& in, stock::
 
 		if ( made.linked >= run.frame ) {
 
-			why = stock::text ( stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " links to frame " ).number ( made.linked ).add ( ", which is not an earlier one" ).get ( ) );
+			why = stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " links to frame " ).number ( made.linked ).add ( ", which is not an earlier one" ).take ( );
 
 			return false;
 
@@ -425,7 +425,7 @@ bool image::aseprite_cel_chunk ( aseprite_run& run, aseprite_reader& in, stock::
 
 		if ( static_cast < int64_t > ( made.width ) * made.height > ASEPRITE_PIXELS_MOST ) {
 
-			why = stock::text ( stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " is " ).number ( made.width ).letter ( 'x' ).number ( made.height ).add ( ", more than 16,777,216 pixels" ).get ( ) );
+			why = stock::writer ( ).add ( "a cel in frame " ).number ( run.frame ).add ( " is " ).number ( made.width ).letter ( 'x' ).number ( made.height ).add ( ", more than " ).number ( ASEPRITE_PIXELS_MOST ).add ( " pixels" ).take ( );
 
 			return false;
 
@@ -442,7 +442,7 @@ bool image::aseprite_cel_chunk ( aseprite_run& run, aseprite_reader& in, stock::
 
 			if ( made.tile_bits != 8 && made.tile_bits != 16 && made.tile_bits != 32 ) {
 
-				why = stock::text ( stock::writer ( ).add ( "a tilemap cel uses " ).number ( made.tile_bits ).add ( " bits a tile; Aseprite uses 8, 16 or 32" ).get ( ) );
+				why = stock::writer ( ).add ( "a tilemap cel uses " ).number ( made.tile_bits ).add ( " bits a tile; Aseprite uses 8, 16 or 32" ).take ( );
 
 				return false;
 
@@ -471,7 +471,7 @@ bool image::aseprite_pixels ( aseprite_run& run, aseprite_reader& in, int64_t ex
 
 	if ( run.inflated + expected > ASEPRITE_BYTES_MOST ) {
 
-		why = stock::text ( "the file's pixels come to more than 512 MB" );
+		why = stock::writer ( ).add ( "the file's pixels come to more than " ).number ( ASEPRITE_BYTES_MOST >> 20 ).add ( " MB" ).take ( );
 
 		return false;
 
@@ -487,7 +487,7 @@ bool image::aseprite_pixels ( aseprite_run& run, aseprite_reader& in, int64_t ex
 
 		if ( !in.has ( expected ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "a cel's raw pixels need " ).number ( expected ).add ( " bytes but its chunk has " ).number ( in.end - in.at ).get ( ) );
+			why = stock::writer ( ).add ( "a cel's raw pixels need " ).number ( expected ).add ( " bytes but its chunk has " ).number ( in.end - in.at ).take ( );
 
 			return false;
 
@@ -504,7 +504,7 @@ bool image::aseprite_pixels ( aseprite_run& run, aseprite_reader& in, int64_t ex
 
 	if ( failed != stock::inflate_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "compressed pixels do not inflate: " ).add ( stock::inflate_error_name ( failed ) ).get ( ) );
+		why = stock::writer ( ).add ( "compressed pixels do not inflate: " ).add ( stock::inflate_error_name ( failed ) ).take ( );
 
 		return false;
 
@@ -512,7 +512,7 @@ bool image::aseprite_pixels ( aseprite_run& run, aseprite_reader& in, int64_t ex
 
 	if ( out.count ( ) != expected ) {
 
-		why = stock::text ( stock::writer ( ).add ( "compressed pixels inflate to " ).number ( out.count ( ) ).add ( " bytes where " ).number ( expected ).add ( " were expected" ).get ( ) );
+		why = stock::writer ( ).add ( "compressed pixels inflate to " ).number ( out.count ( ) ).add ( " bytes where " ).number ( expected ).add ( " were expected" ).take ( );
 
 		return false;
 
@@ -590,7 +590,7 @@ bool image::aseprite_palette_chunk ( aseprite_run& run, aseprite_reader& in, sto
 
 	if ( first > last || last >= 65536 || size > 65536 ) {
 
-		why = stock::text ( stock::writer ( ).add ( "a palette chunk changes colors " ).natural ( first ).add ( " to " ).natural ( last ).add ( " of " ).natural ( size ).get ( ) );
+		why = stock::writer ( ).add ( "a palette chunk changes colors " ).natural ( first ).add ( " to " ).natural ( last ).add ( " of " ).natural ( size ).take ( );
 
 		return false;
 
@@ -647,7 +647,7 @@ bool image::aseprite_tags_chunk ( aseprite_run& run, aseprite_reader& in, stock:
 
 		if ( made.from > made.to || made.to >= ASEPRITE_FRAMES_MOST ) {
 
-			why = stock::text ( stock::writer ( ).add ( "tag " ).add ( made.name ).add ( " runs from frame " ).number ( made.from ).add ( " to " ).number ( made.to ).get ( ) );
+			why = stock::writer ( ).add ( "tag " ).add ( made.name ).add ( " runs from frame " ).number ( made.from ).add ( " to " ).number ( made.to ).take ( );
 
 			return false;
 
@@ -655,7 +655,7 @@ bool image::aseprite_tags_chunk ( aseprite_run& run, aseprite_reader& in, stock:
 
 		if ( made.direction > ASEPRITE_PING_PONG_REVERSE ) {
 
-			why = stock::text ( stock::writer ( ).add ( "tag " ).add ( made.name ).add ( " plays in an unknown direction " ).number ( made.direction ).get ( ) );
+			why = stock::writer ( ).add ( "tag " ).add ( made.name ).add ( " plays in an unknown direction " ).number ( made.direction ).take ( );
 
 			return false;
 
@@ -759,7 +759,7 @@ bool image::aseprite_slice_chunk ( aseprite_run& run, aseprite_reader& in, stock
 
 	if ( keys > ASEPRITE_FRAMES_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "slice " ).add ( made.name ).add ( " has " ).natural ( keys ).add ( " keys, more than the frames it could have" ).get ( ) );
+		why = stock::writer ( ).add ( "slice " ).add ( made.name ).add ( " has " ).natural ( keys ).add ( " keys, more than the frames it could have" ).take ( );
 
 		return false;
 
@@ -819,7 +819,7 @@ bool image::aseprite_tileset_chunk ( aseprite_run& run, aseprite_reader& in, sto
 
 	if ( made.count > ASEPRITE_TILES_MOST || static_cast < int64_t > ( made.width ) * made.height * made.count > ASEPRITE_PIXELS_MOST ) {
 
-		why = stock::text ( stock::writer ( ).add ( "tileset " ).add ( made.name ).add ( " holds " ).number ( made.count ).add ( " tiles of " ).number ( made.width ).letter ( 'x' ).number ( made.height ).add ( ", more than Lathe takes" ).get ( ) );
+		why = stock::writer ( ).add ( "tileset " ).add ( made.name ).add ( " holds " ).number ( made.count ).add ( " tiles of " ).number ( made.width ).letter ( 'x' ).number ( made.height ).add ( ", more than Lathe takes" ).take ( );
 
 		return false;
 
@@ -891,7 +891,7 @@ bool image::aseprite_settle ( aseprite_file& file, stock::text& why ) {
 
 		if ( tag.to >= file.frames.count ( ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "tag " ).add ( tag.name ).add ( " runs to frame " ).number ( tag.to ).add ( " but the file has " ).number ( file.frames.count ( ) ).add ( " frames" ).get ( ) );
+			why = stock::writer ( ).add ( "tag " ).add ( tag.name ).add ( " runs to frame " ).number ( tag.to ).add ( " but the file has " ).number ( file.frames.count ( ) ).add ( " frames" ).take ( );
 
 			return false;
 

@@ -6,7 +6,7 @@
 
 stock::text content::sidecars_path ( const stock::text& source ) {
 
-	return stock::text ( stock::writer ( ).add ( source ).add ( SIDECARS_ENDING ).get ( ) );
+	return stock::writer ( ).add ( source ).add ( SIDECARS_ENDING ).take ( );
 
 }
 
@@ -131,7 +131,7 @@ bool content::sidecars_load ( const stock::text& source, sidecar& out, stock::te
 
 	if ( os::file_size ( path, size ) != os::file_error::NONE || size <= 0 || size > SIDECARS_BYTES_MOST || os::file_load ( path, bytes ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot read " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot read " ).add ( path ).take ( );
 
 		return false;
 
@@ -148,7 +148,7 @@ bool content::sidecars_save ( const stock::text& source, const sidecar& from, st
 
 	if ( os::file_replace ( path, written.get ( ), written.size ( ), flushed ) != os::file_error::NONE ) {
 
-		why = stock::text ( stock::writer ( ).add ( "cannot write " ).add ( path ).get ( ) );
+		why = stock::writer ( ).add ( "cannot write " ).add ( path ).take ( );
 
 		return false;
 

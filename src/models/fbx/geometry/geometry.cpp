@@ -63,7 +63,7 @@ bool models::fbx_mesh ( fbx_file& file, int32_t geometry, int32_t model_object, 
 		if ( ragged || crowded )
 			why = stock::text ( ragged ? "a point has fewer than three numbers" : "it has more points than Lathe takes" );
 
-		why = stock::text ( stock::writer ( ).add ( "in the mesh " ).add ( fbx_object_name ( file, geometry ) ).add ( ", " ).add ( why ).get ( ) );
+		why = stock::writer ( ).add ( "in the mesh " ).add ( fbx_object_name ( file, geometry ) ).add ( ", " ).add ( why ).take ( );
 
 		return false;
 
@@ -330,7 +330,7 @@ bool models::fbx_polygons ( const fbx_document& from, fbx_mesh_run& run, stock::
 
 		if ( point >= run.point_count ) {
 
-			why = stock::text ( stock::writer ( ).add ( "a polygon names point " ).number ( point ).add ( " of " ).number ( run.point_count ).get ( ) );
+			why = stock::writer ( ).add ( "a polygon names point " ).number ( point ).add ( " of " ).number ( run.point_count ).take ( );
 
 			return false;
 

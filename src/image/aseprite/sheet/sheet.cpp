@@ -485,7 +485,7 @@ bool image::aseprite_sheet_make ( const aseprite_file& file, int32_t only, asepr
 
 	if ( widest < 1 || rows > tallest ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the sheet needs " ).number ( total ).add ( " cells of " ).number ( file.width ).letter ( 'x' ).number ( file.height ).add ( ", more than fit in 8192x8192 pixels and 256x256 cells" ).get ( ) );
+		why = stock::writer ( ).add ( "the sheet needs " ).number ( total ).add ( " cells of " ).number ( file.width ).letter ( 'x' ).number ( file.height ).add ( ", more than fit in " ).number ( SHEET_SIDE_MOST ).add ( " pixels and " ).number ( SHEET_GRID_MOST ).add ( " cells each way" ).take ( );
 
 		return false;
 
@@ -563,7 +563,7 @@ bool image::aseprite_slice_picture ( const aseprite_file& file, const char* name
 
 	if ( found < 0 || file.slices [ found ].keys.empty ( ) ) {
 
-		why = stock::text ( stock::writer ( ).add ( "the file has no slice named " ).add ( name ? name : "" ).get ( ) );
+		why = stock::writer ( ).add ( "the file has no slice named " ).add ( name ? name : "" ).take ( );
 
 		return false;
 
@@ -578,7 +578,7 @@ bool image::aseprite_slice_picture ( const aseprite_file& file, const char* name
 
 	if ( right <= left || bottom <= top ) {
 
-		why = stock::text ( stock::writer ( ).add ( "slice " ).add ( name ).add ( " lies outside the canvas" ).get ( ) );
+		why = stock::writer ( ).add ( "slice " ).add ( name ).add ( " lies outside the canvas" ).take ( );
 
 		return false;
 

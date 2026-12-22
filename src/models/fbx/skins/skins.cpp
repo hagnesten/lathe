@@ -46,7 +46,7 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 
 		if ( count != fbx_array_count ( weights ) ) {
 
-			why = stock::text ( stock::writer ( ).add ( "the skin cluster for " ).add ( fbx_object_name ( file, bone ) ).add ( " has a different number of indexes and weights" ).get ( ) );
+			why = stock::writer ( ).add ( "the skin cluster for " ).add ( fbx_object_name ( file, bone ) ).add ( " has a different number of indexes and weights" ).take ( );
 
 			return false;
 
@@ -89,7 +89,7 @@ bool models::fbx_skin_read ( fbx_file& file, int32_t skin_object, int32_t points
 
 			if ( point < 0 || point >= points ) {
 
-				why = stock::text ( stock::writer ( ).add ( "the skin cluster for " ).add ( fbx_object_name ( file, bone ) ).add ( " names point " ).number ( point ).add ( " of " ).number ( points ).get ( ) );
+				why = stock::writer ( ).add ( "the skin cluster for " ).add ( fbx_object_name ( file, bone ) ).add ( " names point " ).number ( point ).add ( " of " ).number ( points ).take ( );
 
 				return false;
 
