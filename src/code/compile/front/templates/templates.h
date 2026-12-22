@@ -12,6 +12,8 @@ namespace code {
 
 	bool templates_parameter_list ( translation& t, int32_t scope, stock::list < template_parameter >& out );
 
+	bool templates_value_parameter ( translation& t, template_parameter& out );
+
 	int32_t templates_placeholder ( translation& t );
 
 	int32_t templates_value_type ( translation& t, int32_t primary, int32_t index, const stock::list < template_argument >& so_far, int32_t given );
@@ -59,6 +61,8 @@ namespace code {
 	bool templates_same_constraints ( const translation& t, int32_t a, int32_t b );
 
 	bool templates_same_tokens ( const translation& t, int32_t a, int32_t b, int32_t a_first, int32_t a_end, int32_t b_first, int32_t b_end );
+
+	void templates_keep_defaults ( translation& t, int32_t template_index, stock::list < template_parameter >& given );
 
 	bool templates_merge ( translation& t, int32_t index, int32_t target );
 

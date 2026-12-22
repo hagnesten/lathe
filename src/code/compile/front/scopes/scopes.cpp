@@ -65,6 +65,23 @@ int32_t code::scopes_head ( const translation& t, int32_t scope, int32_t name ) 
 
 }
 
+int32_t code::scopes_visible ( const translation& t, int32_t symbol ) {
+
+	while ( symbol >= 0 && t.symbols [ symbol ].friend_of >= 0 )
+		symbol = t.symbols [ symbol ].next;
+
+	return symbol;
+
+}
+
+int32_t code::scopes_template_home ( const translation& t, int32_t template_index ) {
+
+	const template_entry& one = t.templates [ template_index ];
+
+	return one.home >= 0 ? one.home : one.scope;
+
+}
+
 int32_t code::scopes_find_used ( const translation& t, int32_t scope, int32_t name, int32_t depth ) {
 
 	if ( depth > 16 )
@@ -72,7 +89,7 @@ int32_t code::scopes_find_used ( const translation& t, int32_t scope, int32_t na
 
 	for ( int32_t used : t.scopes [ scope ].used ) {
 
-		int32_t found = scopes_head ( t, used, name );
+		int32_t found = scopes_visible ( t, scopes_head ( t, used, name ) );
 
 		if ( found < 0 )
 			found = scopes_find_used ( t, used, name, depth + 1 );
@@ -91,7 +108,7 @@ int32_t code::scopes_find_here ( const translation& t, int32_t scope, int32_t na
 	if ( scope < 0 || name < 0 )
 		return -1;
 
-	int32_t found = scopes_head ( t, scope, name );
+	int32_t found = scopes_visible ( t, scopes_head ( t, scope, name ) );
 
 	if ( found >= 0 )
 		return found;
@@ -228,7 +245,7 @@ void code::scopes_write_template ( const translation& t, int32_t template_index,
 	if ( template_index < 0 || template_index >= t.templates.count ( ) )
 		return;
 
-	int32_t owner = t.templates [ template_index ].scope;
+	int32_t owner = scopes_template_home ( t, template_index );
 
 	if ( owner > 0 ) {
 
@@ -691,6 +708,8 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 	int32_t align = 1;
 	int32_t previous = -1;
 	int64_t site = 0;
+	int64_t unit_size = 0;
+	int32_t unit_left = 0;
 
 	bases_collect ( t, record_index );
 
@@ -730,9 +749,9 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 		if ( !t.records [ record_index ].base_virtual [ b ] )
 			site = t.records [ record_index ].base_offsets [ b ] + t.records [ t.records [ record_index ].bases [ b ] ].nv_size;
 
-	for ( int32_t i = 0; i < t.records [ record_index ].fields.count ( ); i++ ) {
+	for ( int32_t i = 0; i < t.records [ record_index ].placed.count ( ); i++ ) {
 
-		int32_t index = t.records [ record_index ].fields [ i ];
+		int32_t index = t.records [ record_index ].placed [ i ];
 		int32_t type = t.fields [ index ].type;
 		int64_t field_size = scopes_size ( t, type );
 		int32_t required = t.fields [ index ].required;
@@ -756,6 +775,32 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 
 			read_problem ( t, t.fields [ index ].place, "a field needs a complete type" );
 			field_size = 0;
+
+		}
+
+		if ( t.fields [ index ].is_bits ) {
+
+			int32_t width = t.fields [ index ].bits.count;
+
+			if ( width == 0 ? unit_size == 0 : unit_size == field_size && width <= unit_left && !t.records [ record_index ].is_union ) {
+
+				t.fields [ index ].offset = offset - unit_size;
+				t.fields [ index ].bits.first = static_cast < int32_t > ( unit_size * 8 ) - unit_left;
+				unit_left -= width;
+
+				continue;
+
+			}
+
+			unit_size = width == 0 ? 0 : field_size;
+			unit_left = static_cast < int32_t > ( field_size * 8 ) - width;
+
+			if ( width == 0 && !t.records [ record_index ].is_union )
+				field_size = 0;
+
+		} else {
+
+			unit_size = 0;
 
 		}
 
@@ -833,6 +878,9 @@ void code::scopes_layout ( translation& t, int32_t record_index, const attribute
 	if ( own || ( has_vbptr && shared < 0 ) )
 		align = stock::max ( align, scopes_placed_align ( t.records [ record_index ], 8, 1 ) );
 
+
+	for ( int32_t index : t.records [ record_index ].aliases )
+		t.fields [ index ].offset = t.fields [ t.fields [ index ].holder ].offset + t.fields [ t.fields [ index ].inner ].offset;
 
 	size = ( size + align - 1 ) / align * align;
 	t.records [ record_index ].nv_size = size;
@@ -1067,6 +1115,10 @@ void code::scopes_inherit_overrider ( translation& t, int32_t record_index, int3
 int32_t code::scopes_field ( const translation& t, int32_t record_index, int32_t name ) {
 
 	for ( int32_t index : t.records [ record_index ].fields )
+		if ( t.fields [ index ].name == name )
+			return index;
+
+	for ( int32_t index : t.records [ record_index ].aliases )
 		if ( t.fields [ index ].name == name )
 			return index;
 

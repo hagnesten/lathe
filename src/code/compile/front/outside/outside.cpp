@@ -304,10 +304,8 @@ void code::outside_apply ( translation& t, int32_t outside_index, int32_t record
 	known.fill ( wanted, 0 );
 	arguments.add ( t.types.arguments.data ( ) + t.records [ record_index ].arguments_first, t.records [ record_index ].arguments_count );
 
-	if ( !deduction_pattern ( t, outside_index, pattern ) || !deduction_arguments ( t, pattern.data ( ), pattern.count ( ), arguments.data ( ), arguments.count ( ), bound, known ) )
+	if ( !deduction_pattern ( t, outside_index, pattern ) || !deduction_arguments ( t, pattern.data ( ), pattern.count ( ), arguments.data ( ), arguments.count ( ), bound, known ) || !deduction_settle ( t, outside_index, bound ) )
 		return;
-
-	deduction_settle ( t, outside_index, bound );
 
 	int32_t emit = t.emit;
 	int32_t instantiating = t.instantiating;

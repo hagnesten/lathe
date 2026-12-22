@@ -6,6 +6,7 @@
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/primary/primary.h"
+#include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/convert/convert.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/initialize/initialize.h"
@@ -17,7 +18,7 @@
 #include "code/compile/front/scopes/scopes.h"
 #include "code/compile/front/types/types.h"
 
-bool code::expressions_store ( translation& t, int32_t address, int32_t type, const operand& value, int32_t place ) {
+bool code::expressions_store ( translation& t, int32_t address, int32_t type, const bit_span& bits, const operand& value, int32_t place ) {
 
 	int32_t plain = types_unqualified ( t.types, type );
 
@@ -48,7 +49,12 @@ bool code::expressions_store ( translation& t, int32_t address, int32_t type, co
 	if ( expressions_is_bad ( converted ) )
 		return false;
 
-	lower_store ( t, address, convert_materialize ( t, converted ) );
+	operand target;
+
+	target.type = plain;
+	target.value = address;
+	target.bits = bits;
+	bitfields_store ( t, target, convert_materialize ( t, converted ) );
 
 	return true;
 
@@ -91,7 +97,7 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 		if ( types_is_record ( t.types, left.type ) )
 			return expressions_assign_record ( t, left, right, place );
 
-		expressions_store ( t, left.value, left.type, right, place );
+		expressions_store ( t, left.value, left.type, left.bits, right, place );
 
 		return left;
 
@@ -99,15 +105,14 @@ code::operand code::expressions_assign ( translation& t, uint32_t mark, const op
 
 	uint32_t base = mark == mark_of ( "<<=" ) ? mark_of ( "<<" ) : mark == mark_of ( ">>=" ) ? mark_of ( ">>" ) : mark & 0xFFu;
 
-	operand current = convert_value ( t, left );
-	operand result = expressions_arithmetic ( t, base, current, right, place );
+	operand result = expressions_arithmetic ( t, base, left, right, place );
 
 	if ( expressions_is_bad ( result ) )
 		return result;
 
 	operand converted = convert_to ( t, result, types_unqualified ( t.types, left.type ), place, true );
 
-	lower_store ( t, left.value, convert_materialize ( t, converted ) );
+	bitfields_store ( t, left, convert_materialize ( t, converted ) );
 
 	return left;
 
@@ -226,7 +231,7 @@ code::operand code::expressions_increment ( translation& t, const operand& targe
 
 	operand converted = convert_to ( t, next, types_unqualified ( t.types, target.type ), place, true );
 
-	lower_store ( t, target.value, convert_materialize ( t, converted ) );
+	bitfields_store ( t, target, convert_materialize ( t, converted ) );
 
 	return post ? old : target;
 
@@ -290,7 +295,7 @@ code::operand code::expressions_unary_operation ( translation& t, uint32_t mark,
 
 	}
 
-	operand value = convert_value ( t, given );
+	operand value = bitfields_promoted ( t, given );
 
 	if ( mark == mark_of ( "+" ) && types_is_pointer ( t.types, value.type ) )
 		return value;

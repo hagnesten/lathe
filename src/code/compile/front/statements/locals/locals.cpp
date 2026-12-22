@@ -1,6 +1,7 @@
 #include "code/compile/front/statements/locals/locals.h"
 #include "code/compile/front/declarations/callables/callables.h"
 #include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
 #include "code/compile/front/expressions/unary/unary.h"
@@ -94,7 +95,7 @@ int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, con
 
 int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t type, const operand& value, int32_t place ) {
 
-	int32_t address = initialize_reference ( t, type, value, place );
+	int32_t address = initialize_reference ( t, type, value, true, place );
 
 	if ( address < 0 && lower_live ( t ) )
 		return -1;
@@ -154,8 +155,14 @@ void code::statements_declaration ( translation& t ) {
 
 	}
 
-	if ( read_take_mark ( t, ";" ) )
+	if ( read_take_mark ( t, ";" ) ) {
+
+		if ( given.defined_type && types_is_record ( t.types, given.type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ].name < 0 )
+			declarations_anonymous_local ( t, given.type );
+
 		return;
+
+	}
 
 	bool is_auto = types_kind ( t.types, types_unqualified ( t.types, given.type ) ) == type_kind::AUTO;
 

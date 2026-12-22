@@ -332,7 +332,7 @@ code::operand code::expressions_closure ( translation& t, int32_t record_index, 
 		if ( captures [ i + 2 ] )
 			lower_store ( t, address, outer.value );
 		else
-			expressions_store ( t, address, slot.type, outer, place );
+			expressions_store ( t, address, slot.type, { }, outer, place );
 
 	}
 

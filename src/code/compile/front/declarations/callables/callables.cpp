@@ -47,7 +47,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 	if ( instantiating ) {
 
 		record = t.templates [ t.instantiating ].record;
-		scope = t.templates [ t.instantiating ].scope;
+		scope = scopes_template_home ( t, t.instantiating );
 		context = t.current;
 
 	} else if ( named.scope >= 0 ) {
@@ -150,7 +150,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		}
 
-		scope = t.templates [ named.template_index ].scope;
+		scope = scopes_template_home ( t, named.template_index );
 		record = t.templates [ named.template_index ].record;
 
 	} else if ( instantiating ) {
@@ -228,6 +228,7 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 			t.symbols [ declared ].entity = index;
 			t.symbols [ declared ].type = named.type;
+			t.symbols [ declared ].friend_of = given.is_friend ? scopes_record_of ( t, given.friend_scope ) : -1;
 
 			if ( record >= 0 && declarations_copies_own ( t, record, named ) && !( read_mark ( t, "=" ) && read_is ( t, KEYWORD_DEFAULT, 1 ) ) )
 				t.records [ record ].user_assign = true;
@@ -240,6 +241,10 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 		made.flags |= flags & ( FUNCTION_EXPORT | FUNCTION_NO_BUILTIN | FUNCTION_INLINE | FUNCTION_NOEXCEPT );
 		made.flags &= ~FUNCTION_IMPLICIT;
+
+		for ( int32_t walk = instantiating || given.is_friend ? -1 : scopes_head ( t, scope, named.name ); walk >= 0; walk = t.symbols [ walk ].next )
+			if ( t.symbols [ walk ].kind == symbol_kind::FUNCTION && t.symbols [ walk ].entity == index )
+				t.symbols [ walk ].friend_of = -1;
 
 		if ( ( flags & FUNCTION_EXTERN_C ) && ( made.flags & FUNCTION_EXTERN_C ) == 0 )
 			read_problem ( t, named.place, "this function was declared before without extern \"C\"" );
@@ -308,6 +313,8 @@ int32_t code::declarations_function ( translation& t, const specifiers& given, d
 
 	if ( instantiating )
 		made.context = context;
+	else if ( given.is_friend )
+		made.context = given.friend_scope;
 	else
 		made.context = named.scope >= 0 ? declarations_inside ( t, named.scope ) : made.context;
 

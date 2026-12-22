@@ -69,10 +69,21 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 	int32_t name_place = t.at;
 	int32_t name = -1;
+	bool direct = expressions_names_class ( t );
+	resolved named;
 
-	if ( read_is ( t, KEYWORD_OPERATOR ) )
+	if ( direct ) {
+
+		if ( !expressions_qualified_member ( t, record_index, named ) )
+			return expressions_bad ( );
+
+		name = named.name;
+
+	} else if ( read_is ( t, KEYWORD_OPERATOR ) ) {
+
 		name = qualify_operator_name ( t );
-	else if ( read_mark ( t, "~" ) ) {
+
+	} else if ( read_mark ( t, "~" ) ) {
 
 		t.at++;
 
@@ -95,13 +106,16 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 
 		return done;
 
-	} else
+	} else {
+
 		name = read_name ( t );
+
+	}
 
 	if ( name < 0 )
 		return expressions_bad ( );
 
-	int32_t found = scopes_find_here ( t, t.records [ record_index ].members, name );
+	int32_t found = direct ? named.symbol : scopes_find_here ( t, t.records [ record_index ].members, name );
 
 	if ( found < 0 ) {
 
@@ -132,8 +146,16 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 		made.object = base.value;
 		made.object_type = base.type;
 		made.lvalue = base.lvalue;
+		made.condition = direct;
 		made.type = types_builtin ( type_kind::VOID );
 		made.place = name_place;
+
+		if ( named.has_arguments ) {
+
+			made.explicit_first = types_store_arguments ( t.types, named.arguments.data ( ), named.arguments.count ( ) );
+			made.explicit_count = named.arguments.count ( );
+
+		}
 
 		int32_t pattern = read_mark ( t, "<" ) ? templates_function_from ( t, found ) : -1;
 
@@ -166,6 +188,42 @@ code::operand code::expressions_member ( translation& t, const operand& object, 
 	read_problem ( t, name_place, "this member is not a value" );
 
 	return expressions_bad ( );
+
+}
+
+bool code::expressions_names_class ( const translation& t ) {
+
+	int32_t at = read_mark ( t, "::" ) ? t.at + 1 : t.at;
+
+	if ( t.tokens [ at ].kind != token_kind::NAME || t.tokens [ at ].name < KEYWORD_FINAL )
+		return false;
+
+	return piece_mark ( t.tokens [ piece_mark ( t.tokens [ at + 1 ], "<" ) ? read_angle_close ( t, at + 1 ) + 1 : at + 1 ], "::" );
+
+}
+
+bool code::expressions_qualified_member ( translation& t, int32_t record_index, resolved& out ) {
+
+	int32_t saved = t.current;
+	int32_t place = t.at;
+
+	if ( scopes_find_here ( t, t.records [ record_index ].members, read_peek ( t ).name ) >= 0 )
+		t.current = t.records [ record_index ].members;
+
+	bool fine = qualify_parse ( t, out, false );
+	int32_t owner = fine && out.scope >= 0 && t.scopes [ out.scope ].kind == scope_kind::RECORD ? t.scopes [ out.scope ].entity : -1;
+
+	t.current = saved;
+
+	if ( fine && owner != record_index && ( owner < 0 || !scopes_is_base ( t, record_index, owner ) ) ) {
+
+		read_problem ( t, place, "this names a member of neither the class nor a base of it" );
+
+		return false;
+
+	}
+
+	return fine;
 
 }
 
@@ -240,6 +298,7 @@ code::operand code::expressions_field ( translation& t, const operand& object, i
 		qualifiers = static_cast < uint8_t > ( qualifiers & ~TYPES_CONST );
 
 	made.lvalue = object.lvalue;
+	made.bits = one.bits;
 	made.type = types_qualified ( t.types, one.type, qualifiers );
 	made.value = lower_offset ( t, start, offset );
 	made.place = place;
@@ -350,6 +409,14 @@ code::operand code::expressions_address_of ( translation& t, const operand& targ
 	if ( target.kind != operand_kind::ADDRESS || !target.lvalue ) {
 
 		read_problem ( t, place, "& needs a value with an address" );
+
+		return expressions_bad ( );
+
+	}
+
+	if ( target.bits.count > 0 ) {
+
+		read_problem ( t, place, "a bit-field has no address" );
 
 		return expressions_bad ( );
 

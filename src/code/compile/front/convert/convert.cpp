@@ -1,4 +1,5 @@
 #include "code/compile/front/convert/convert.h"
+#include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/expressions/primary/primary.h"
 #include "code/compile/front/closures/closures.h"
@@ -230,7 +231,8 @@ code::operand code::convert_value ( translation& t, const operand& from ) {
 	made.kind = operand_kind::VALUE;
 	made.type = types_unqualified ( t.types, from.type );
 	made.global = -1;
-	made.value = lower_load ( t, lower_type ( t, from.type ), from.value );
+	made.value = from.bits.count > 0 ? bitfields_read ( t, from.value, made.type, from.bits ) : lower_load ( t, lower_type ( t, from.type ), from.value );
+	made.bits = { };
 
 	return made;
 
@@ -260,6 +262,9 @@ int32_t code::convert_materialize ( translation& t, const operand& from ) {
 }
 
 code::operand code::convert_address ( translation& t, const operand& from ) {
+
+	if ( from.bits.count > 0 )
+		return convert_address ( t, convert_value ( t, from ) );
 
 	if ( from.kind == operand_kind::ADDRESS )
 		return from;

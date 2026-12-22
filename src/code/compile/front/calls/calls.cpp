@@ -1,4 +1,5 @@
 #include "code/compile/front/calls/calls.h"
+#include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/instances/instances.h"
 #include "code/compile/front/aggregates/aggregates.h"
 #include "code/compile/front/reader/reader.h"
@@ -59,7 +60,7 @@ int32_t code::calls_resolve ( translation& t, const operand& callee, stock::list
 
 	bool with_object = of_class && ( callee.object >= 0 || overloads_implicit_object ( t, object ) );
 
-	overloads_gather ( t, callee, with_object ? &object : nullptr, arguments.data ( ), arguments.count ( ), place, set );
+	overloads_gather ( t, callee, with_object ? &object : nullptr, arguments.data ( ), arguments.count ( ), place, { }, set );
 
 	if ( callee.name >= 0 && !of_class )
 		overloads_gather_associated ( t, callee, arguments.data ( ), arguments.count ( ), place, set );
@@ -210,7 +211,7 @@ int32_t code::calls_pass_rest ( translation& t, const operand& given, int32_t pl
 
 	}
 
-	operand value = convert_value ( t, given );
+	operand value = bitfields_promoted ( t, given );
 
 	if ( types_is_record ( t.types, value.type ) )
 		return calls_pass ( t, value, types_unqualified ( t.types, value.type ), place );
@@ -268,30 +269,7 @@ int32_t code::calls_pass ( translation& t, const operand& given, int32_t type, i
 
 	if ( types_is_reference ( t.types, type ) ) {
 
-		int32_t referred = types_at ( t.types, type ).base;
-		int64_t offset = 0;
-
-		if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) )
-			return value.value;
-
-		if ( value.kind == operand_kind::ADDRESS && convert_base_offset ( t, value.type, referred, false, offset ) )
-			return convert_base_address ( t, value.value, value.type, referred );
-
-		if ( types_is_record ( t.types, referred ) ) {
-
-			read_problem ( t, place, "this value cannot bind to the reference" );
-
-			return -1;
-
-		}
-
-		operand converted = convert_to ( t, value, referred, place, false );
-		int64_t size = scopes_size ( t, referred );
-		int32_t slot = lower_slot ( t, size > 0 ? size : 8, scopes_align ( t, referred ) );
-
-		lower_store ( t, slot, convert_materialize ( t, converted ) );
-
-		return slot;
+		return initialize_reference ( t, type, value, false, place );
 
 	}
 
@@ -587,14 +565,14 @@ code::operand code::calls_function ( translation& t, int32_t function_index, int
 	if ( ( t.functions [ function_index ].flags & FUNCTION_CONSTEXPR ) && !member && constants_call ( t, function_index, arguments, place, folded ) )
 		return folded;
 
-	if ( member && arguments.count ( ) == 1 && comparisons_is_defaulted_equal ( t, function_index ) ) {
+	int32_t compared = comparisons_defaulted_record ( t, function_index );
 
-		operand other = convert_address ( t, arguments [ 0 ] );
+	if ( compared >= 0 ) {
 
-		if ( expressions_is_bad ( other ) )
-			return other;
+		operand other = convert_address ( t, arguments [ member ? 0 : 1 ] );
+		int32_t first = member ? object : convert_address ( t, arguments [ 0 ] ).value;
 
-		return comparisons_default_equal ( t, t.functions [ function_index ].record, object, other.value, place );
+		return comparisons_default_equal ( t, compared, first, other.value, place );
 
 	}
 

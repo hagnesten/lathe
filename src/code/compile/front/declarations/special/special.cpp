@@ -131,6 +131,43 @@ void code::declarations_skip_initializers ( translation& t ) {
 
 }
 
+bool code::declarations_special_words ( translation& t, specifiers& given ) {
+
+	given.place = t.at;
+
+	for ( ;; ) {
+
+		read_join ( given.marks, read_attributes ( t ) );
+
+		if ( read_is ( t, KEYWORD_EXPLICIT ) ) {
+
+			if ( !declarations_explicit ( t, given ) )
+				return false;
+
+		} else if ( read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) ) {
+
+			given.is_constexpr = true;
+			given.is_inline = true;
+			t.at++;
+
+		} else if ( read_take ( t, KEYWORD_INLINE ) ) {
+
+			given.is_inline = true;
+
+		} else if ( read_take ( t, KEYWORD_VIRTUAL ) ) {
+
+			given.is_virtual = true;
+
+		} else {
+
+			return true;
+
+		}
+
+	}
+
+}
+
 bool code::declarations_is_conversion ( const translation& t, int32_t at ) {
 
 	if ( at + 1 >= t.token_count || t.tokens [ at ].kind != token_kind::NAME || t.tokens [ at ].name != KEYWORD_OPERATOR )
@@ -209,35 +246,12 @@ int32_t code::declarations_conversion_name ( translation& t, int32_t type ) {
 
 }
 
-int32_t code::declarations_conversion ( translation& t, int32_t record_index, int32_t qualified_scope, int32_t start ) {
+int32_t code::declarations_conversion ( translation& t, int32_t record_index, int32_t qualified_scope, const specifiers& given ) {
 
-	specifiers given;
 	declarator named;
 	stock::list < int32_t > types;
 	bool variadic = false;
-	bool explicit_given = false;
 
-	given.is_inline = false;
-	given.place = start;
-
-	for ( int32_t k = start; k < t.at; k++ ) {
-
-		if ( t.tokens [ k ].kind != token_kind::NAME )
-			continue;
-
-		if ( t.tokens [ k ].name == KEYWORD_INLINE || t.tokens [ k ].name == KEYWORD_CONSTEXPR || t.tokens [ k ].name == KEYWORD_CONSTEVAL )
-			given.is_inline = true;
-
-		if ( t.tokens [ k ].name == KEYWORD_CONSTEXPR || t.tokens [ k ].name == KEYWORD_CONSTEVAL )
-			given.is_constexpr = true;
-
-		if ( t.tokens [ k ].name == KEYWORD_EXPLICIT )
-			explicit_given = true;
-
-		if ( t.tokens [ k ].name == KEYWORD_VIRTUAL )
-			given.is_virtual = true;
-
-	}
 
 	named.place = t.at;
 	named.scope = qualified_scope;
@@ -305,7 +319,7 @@ int32_t code::declarations_conversion ( translation& t, int32_t record_index, in
 
 	if ( index >= 0 ) {
 
-		t.functions [ index ].flags |= FUNCTION_CONVERSION | ( explicit_given ? FUNCTION_EXPLICIT : 0u );
+		t.functions [ index ].flags |= FUNCTION_CONVERSION | ( given.is_explicit ? FUNCTION_EXPLICIT : 0u );
 
 		if ( t.records [ record_index ].conversions.find ( index ) < 0 )
 			t.records [ record_index ].conversions.push ( index );
@@ -319,41 +333,18 @@ int32_t code::declarations_conversion ( translation& t, int32_t record_index, in
 
 }
 
-int32_t code::declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, int32_t start ) {
+int32_t code::declarations_special ( translation& t, int32_t record_index, int32_t qualified_scope, bool destructor, specifiers& given ) {
 
-	specifiers given;
 	declarator named;
 	stock::list < int32_t > types;
 	bool variadic = false;
 	int32_t inits_first = -1;
 	int32_t inits_end = -1;
-	bool explicit_given = false;
 
-	given.is_inline = false;
-	given.place = start;
-
-	for ( int32_t k = start; k < t.at; k++ ) {
-
-		if ( t.tokens [ k ].kind != token_kind::NAME )
-			continue;
-
-		if ( t.tokens [ k ].name == KEYWORD_INLINE || t.tokens [ k ].name == KEYWORD_CONSTEXPR || t.tokens [ k ].name == KEYWORD_CONSTEVAL )
-			given.is_inline = true;
-
-		if ( t.tokens [ k ].name == KEYWORD_CONSTEXPR || t.tokens [ k ].name == KEYWORD_CONSTEVAL )
-			given.is_constexpr = true;
-
-		if ( t.tokens [ k ].name == KEYWORD_EXPLICIT )
-			explicit_given = true;
-
-		if ( t.tokens [ k ].name == KEYWORD_VIRTUAL )
-			given.is_virtual = true;
-
-	}
 
 	if ( given.is_virtual && !destructor ) {
 
-		read_problem ( t, start, "a constructor cannot be virtual" );
+		read_problem ( t, given.place, "a constructor cannot be virtual" );
 		given.is_virtual = false;
 
 	}
@@ -404,7 +395,7 @@ int32_t code::declarations_special ( translation& t, int32_t record_index, int32
 		function& made = t.functions [ index ];
 		record& owner = t.records [ record_index ];
 
-		made.flags |= ( destructor ? FUNCTION_DESTRUCTOR : FUNCTION_CONSTRUCTOR ) | ( explicit_given ? FUNCTION_EXPLICIT : 0u );
+		made.flags |= ( destructor ? FUNCTION_DESTRUCTOR : FUNCTION_CONSTRUCTOR ) | ( given.is_explicit ? FUNCTION_EXPLICIT : 0u );
 
 		if ( inits_first >= 0 ) {
 

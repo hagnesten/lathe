@@ -16,11 +16,7 @@ namespace code {
 
 	int32_t declarations_record_outside ( translation& t, specifiers& given, int32_t record_index, int32_t marks_first );
 
-	bool declarations_bases ( translation& t, int32_t record_index );
-
 	void declarations_member ( translation& t, int32_t record_index );
-
-	void declarations_field ( translation& t, const specifiers& given, declarator& named, int32_t record_index );
 
 	int32_t declarations_lambda_record ( translation& t );
 

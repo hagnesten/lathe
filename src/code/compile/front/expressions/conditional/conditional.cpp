@@ -1,6 +1,7 @@
 #include "code/compile/front/expressions/conditional/conditional.h"
 #include "code/compile/front/expressions/casts/casts.h"
 #include "code/compile/front/expressions/parse/parse.h"
+#include "code/compile/front/bitfields/bitfields.h"
 #include "code/compile/front/calls/calls.h"
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/convert/convert.h"
@@ -163,7 +164,7 @@ int32_t code::expressions_shared_type ( translation& t, const operand& yes, cons
 		bool discard = t.discard;
 
 		t.discard = true;
-		shared = expressions_shared_scalar ( t, convert_value ( t, yes ), convert_value ( t, no ) );
+		shared = expressions_shared_scalar ( t, bitfields_promoted ( t, yes ), bitfields_promoted ( t, no ) );
 		t.discard = discard;
 
 	}
@@ -225,7 +226,7 @@ int32_t code::expressions_shared_pointer ( translation& t, int32_t yes, int32_t 
 
 bool code::expressions_share_object ( translation& t, const operand& yes, const operand& no, int32_t type ) {
 
-	return yes.lvalue && no.lvalue && yes.kind == operand_kind::ADDRESS && no.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
+	return yes.lvalue && no.lvalue && yes.bits.count == 0 && no.bits.count == 0 && yes.kind == operand_kind::ADDRESS && no.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, yes.type, type ) && convert_same_unqualified ( t, no.type, type );
 
 }
 

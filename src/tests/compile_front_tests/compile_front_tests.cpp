@@ -78,7 +78,7 @@ void tests::names_intern_once_and_keep_keywords_first ( check& report ) {
 
 	}
 
-	report.same ( code::names_find ( names, "name_4321", 9 ), code::KEYWORD_COUNT + SUPPLIED_COUNT + 1 + 4321, "thousands of names stay findable after growing" );
+	report.same ( code::names_find ( names, "name_4321", 9 ), first + 1 + 4321, "thousands of names stay findable after growing" );
 	report.same ( code::names_find ( names, "name_5000", 9 ), -1, "and an unknown name is not found" );
 
 }

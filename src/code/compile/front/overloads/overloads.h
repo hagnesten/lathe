@@ -60,11 +60,11 @@ namespace code {
 
 	bool overloads_viable ( translation& t, int32_t function_index, const operand* object, const operand* arguments, int32_t count, stock::list < argument_fit >& fits );
 
-	void overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, overload_set& into );
+	void overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, const stock::list < int32_t >& befriending, overload_set& into );
 
 	void overloads_space ( const translation& t, int32_t scope, stock::list < int32_t >& spaces );
 
-	void overloads_spaces ( const translation& t, int32_t type, stock::list < int32_t >& spaces, int32_t nesting );
+	void overloads_spaces ( const translation& t, int32_t type, stock::list < int32_t >& spaces, stock::list < int32_t >& classes, int32_t nesting );
 
 	void overloads_gather_associated ( translation& t, const operand& callee, const operand* arguments, int32_t count, int32_t place, overload_set& into );
 

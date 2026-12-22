@@ -1,4 +1,5 @@
 #include "code/compile/front/instances/instances.h"
+#include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/outside/outside.h"
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/reader/reader.h"

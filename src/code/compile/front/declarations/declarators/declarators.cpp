@@ -637,8 +637,12 @@ bool code::declarations_are_values ( translation& t, bool outside ) {
 		bool named = first.kind == token_kind::NAME && first.name >= KEYWORD_FINAL;
 		int32_t found = named ? scopes_find ( t, t.current, first.name ) : -1;
 		bool unknown = named && ( found < 0 || t.symbols [ found ].kind == symbol_kind::PACK );
-		bool type = qualify_starts_type ( t ) && !read_mark ( t, "(", 1 ) && !read_mark ( t, "{", 1 );
+		bool type = qualify_starts_type ( t );
 
+		if ( read_is ( t, KEYWORD_DECLTYPE ) )
+			t.at = read_close_of ( t, t.at + 1 );
+
+		type = type && !read_mark ( t, "(", 1 ) && !read_mark ( t, "{", 1 );
 		t.at = start;
 
 		if ( unknown || type )

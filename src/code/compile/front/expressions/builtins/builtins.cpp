@@ -310,6 +310,9 @@ code::operand code::expressions_offset_of ( translation& t, int32_t place ) {
 
 		}
 
+		if ( t.fields [ found ].is_bits )
+			read_problem ( t, name_place, "a bit-field has no offset in bytes" );
+
 		offset += t.fields [ found ].offset;
 		walk = t.fields [ found ].type;
 

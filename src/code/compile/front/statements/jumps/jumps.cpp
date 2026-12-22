@@ -348,7 +348,7 @@ void code::statements_return ( translation& t ) {
 
 	if ( types_is_reference ( t.types, result ) ) {
 
-		if ( value.kind != operand_kind::ADDRESS || !convert_same_unqualified ( t, value.type, types_referred ( t.types, result ) ) ) {
+		if ( value.kind != operand_kind::ADDRESS ) {
 
 			read_problem ( t, place, "this function returns a reference and needs a value with an address" );
 
@@ -356,7 +356,7 @@ void code::statements_return ( translation& t ) {
 
 		}
 
-		statements_leave ( t, value.value, mark, -1, place );
+		statements_leave ( t, initialize_reference ( t, result, value, false, place ), mark, -1, place );
 
 		return;
 

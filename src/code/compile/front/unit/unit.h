@@ -50,6 +50,7 @@ namespace code {
 		int32_t explicit_first = 0;
 		int32_t explicit_count = -1;
 		int32_t place = 0;
+		bit_span bits;
 
 	};
 

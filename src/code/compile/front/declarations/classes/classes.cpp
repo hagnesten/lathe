@@ -1,6 +1,7 @@
 #include "code/compile/front/declarations/classes/classes.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
+#include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/declarations/specifiers/specifiers.h"
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/names/names.h"
@@ -83,10 +84,11 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 	}
 
 	int32_t index = -1;
+	int32_t holder = given.is_friend ? scopes_enclosing_namespace ( t, t.current ) : t.current;
 
 	if ( name >= 0 ) {
 
-		int32_t found = scopes_find_here ( t, t.current, name );
+		int32_t found = scopes_find_here ( t, holder, name );
 
 		if ( found >= 0 && t.symbols [ found ].kind == symbol_kind::TYPE && types_kind ( t.types, t.symbols [ found ].type ) == type_kind::RECORD ) {
 
@@ -111,19 +113,19 @@ int32_t code::declarations_record ( translation& t, specifiers& given ) {
 		record& made = t.records.emplace ( );
 
 		made.name = name;
-		made.scope = t.current;
+		made.scope = holder;
 		made.is_union = is_union;
 		made.is_class = is_class;
 		made.place = place;
 		made.type = types_record ( t.types, index );
 
-		int32_t members = scopes_add ( t, scope_kind::RECORD, t.current, name, index );
+		int32_t members = scopes_add ( t, scope_kind::RECORD, holder, name, index );
 
 		t.records [ index ].members = members;
 
 		if ( name >= 0 ) {
 
-			int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::TYPE );
+			int32_t declared = scopes_declare ( t, holder, name, symbol_kind::TYPE );
 			int32_t injected = scopes_declare ( t, members, name, symbol_kind::TYPE );
 
 			t.symbols [ declared ].type = t.records [ index ].type;
@@ -168,68 +170,6 @@ int32_t code::declarations_record_outside ( translation& t, specifiers& given, i
 	t.current = outside;
 
 	return made;
-
-}
-
-bool code::declarations_bases ( translation& t, int32_t record_index ) {
-
-	for ( ;; ) {
-
-		bool is_virtual = false;
-		uint8_t access = t.records [ record_index ].is_class ? ENTITIES_PRIVATE : ENTITIES_PUBLIC;
-
-		while ( read_is ( t, KEYWORD_PUBLIC ) || read_is ( t, KEYWORD_PROTECTED ) || read_is ( t, KEYWORD_PRIVATE ) || read_is ( t, KEYWORD_VIRTUAL ) ) {
-
-			is_virtual = is_virtual || read_is ( t, KEYWORD_VIRTUAL );
-
-			if ( !read_is ( t, KEYWORD_VIRTUAL ) )
-				access = read_is ( t, KEYWORD_PUBLIC ) ? ENTITIES_PUBLIC : read_is ( t, KEYWORD_PROTECTED ) ? ENTITIES_PROTECTED : ENTITIES_PRIVATE;
-
-			t.at++;
-
-		}
-
-		int32_t type = 0;
-		int32_t named = t.at;
-
-		if ( !qualify_type ( t, type ) || type == 0 ) {
-
-			read_problem ( t, named, "expected the name of a base class" );
-
-			return false;
-
-		}
-
-		if ( !types_is_record ( t.types, type ) || !scopes_complete ( t, type, named ) ) {
-
-			if ( !types_is_record ( t.types, type ) )
-				read_problem ( t, named, "a base must be a class" );
-
-			return false;
-
-		}
-
-		int32_t base = types_at ( t.types, types_unqualified ( t.types, type ) ).entity;
-
-		if ( base == record_index || t.records [ record_index ].bases.has ( base ) ) {
-
-			read_problem ( t, named, "a class cannot be its own base or name the same base twice" );
-
-			return false;
-
-		}
-
-		t.records [ record_index ].bases.push ( base );
-		t.records [ record_index ].base_offsets.push ( 0 );
-		t.records [ record_index ].base_virtual.push ( is_virtual ? 1 : 0 );
-		t.records [ record_index ].base_access.push ( access );
-		t.scopes [ t.records [ record_index ].members ].used.push ( t.records [ base ].members );
-		read_take_mark ( t, "..." );
-
-		if ( !read_take_mark ( t, "," ) )
-			return true;
-
-	}
 
 }
 
@@ -285,102 +225,6 @@ void code::declarations_record_body ( translation& t, int32_t record_index ) {
 void code::declarations_member ( translation& t, int32_t record_index ) {
 
 	declarations_one ( t, true );
-
-}
-
-void code::declarations_field ( translation& t, const specifiers& given, declarator& named, int32_t record_index ) {
-
-	if ( given.is_static ) {
-
-		specifiers member = given;
-
-		member.is_static = false;
-		member.is_member = true;
-		member.is_extern = !( given.is_inline || given.is_constexpr || read_mark ( t, "=" ) || read_mark ( t, "{" ) );
-
-		if ( t.records [ record_index ].is_lambda || t.records [ record_index ].name < 0 ) {
-
-			read_problem ( t, named.place, "a class without a name cannot have static data members" );
-
-			if ( read_take_mark ( t, "=" ) )
-				read_skip_to ( t, ";" );
-
-			return;
-
-		}
-
-		declarations_global ( t, member, named );
-
-		return;
-
-	}
-
-	type_kind kind = types_kind ( t.types, named.type );
-
-	if ( kind == type_kind::AUTO || kind == type_kind::VOID ) {
-
-		read_problem ( t, named.place, kind == type_kind::VOID ? "a field cannot be void" : "a field cannot take its type from a value" );
-
-		return;
-
-	}
-
-	if ( kind == type_kind::ARRAY && types_at ( t.types, named.type ).length < 0 ) {
-
-		read_problem ( t, named.place, "a field array needs a size" );
-
-		return;
-
-	}
-
-	if ( !scopes_complete ( t, named.type, named.place ) )
-		return;
-
-	if ( scopes_field ( t, record_index, named.name ) >= 0 ) {
-
-		stock::writer message;
-
-		message.add ( "the field " ).add ( names_letters ( t.names, named.name ) ).add ( " is declared twice" );
-		read_problem ( t, named.place, message );
-
-	}
-
-	attribute_set marks = given.marks;
-
-	read_join ( marks, named.marks );
-
-	int32_t required = marks.align > 0 ? read_asked_align ( t, scopes_align ( t, named.type ), marks ) : 1;
-	int32_t index = t.fields.count ( );
-	field& made = t.fields.emplace ( );
-
-	made.name = named.name;
-	made.type = named.type;
-	made.record = record_index;
-	made.required = required;
-	made.place = named.place;
-	made.access = t.records [ record_index ].access;
-	made.is_mutable = given.is_mutable;
-
-	if ( read_take_mark ( t, "=" ) ) {
-
-		t.fields [ index ].init_first = t.at;
-		t.fields [ index ].init_end = read_element_end ( t, t.at, false );
-		t.at = t.fields [ index ].init_end;
-
-	} else if ( read_mark ( t, "{" ) ) {
-
-		t.fields [ index ].init_first = t.at;
-		read_skip_balanced ( t );
-		t.fields [ index ].init_end = t.at;
-
-	}
-
-	t.records [ record_index ].fields.push ( index );
-
-	int32_t declared = scopes_declare ( t, t.records [ record_index ].members, named.name, symbol_kind::FIELD );
-
-	t.symbols [ declared ].entity = index;
-	t.symbols [ declared ].type = named.type;
 
 }
 

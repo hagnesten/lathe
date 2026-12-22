@@ -549,6 +549,7 @@ code::operand code::expressions_variable_place ( translation& t, int32_t index, 
 
 		made.type = types_referred ( t.types, one.type );
 		made.value = lower_load ( t, ir_type::I64, one.address );
+		made.bits = one.bits;
 
 	} else {
 

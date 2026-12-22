@@ -91,6 +91,7 @@
 #include "tests/math_scalar_tests/math_scalar_tests.h"
 #include "tests/math_space_tests/math_space_tests.h"
 #include "tests/mcp_tests/mcp_tests.h"
+#include "tests/member_tests/member_tests.h"
 #include "tests/memory_tests/memory_tests.h"
 #include "tests/meshes_tests/meshes_tests.h"
 #include "tests/mirror_tests/mirror_tests.h"
@@ -296,6 +297,7 @@ void tests::areas_add ( suite& into ) {
 	math_scalar_tests ( into );
 	math_space_tests ( into );
 	mcp_tests ( into );
+	member_tests ( into );
 	memory_tests ( into );
 	meshes_tests ( into );
 	mirror_tests ( into );

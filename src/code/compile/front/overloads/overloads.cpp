@@ -188,7 +188,7 @@ bool code::overloads_takes_list ( translation& t, const operand& given, int32_t 
 
 		callee.kind = operand_kind::OVERLOADS;
 		callee.symbol = constructors;
-		overloads_gather ( t, callee, nullptr, values.data ( ), values.count ( ), given.place, found );
+		overloads_gather ( t, callee, nullptr, values.data ( ), values.count ( ), given.place, { }, found );
 
 		return !found.candidates.empty ( );
 
@@ -483,12 +483,15 @@ bool code::overloads_viable ( translation& t, int32_t function_index, const oper
 
 }
 
-void code::overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, overload_set& into ) {
+void code::overloads_gather ( translation& t, const operand& callee, const operand* object, const operand* arguments, int32_t count, int32_t place, const stock::list < int32_t >& befriending, overload_set& into ) {
 
 	for ( int32_t walk = callee.symbol; walk >= 0; walk = t.symbols [ walk ].next ) {
 
 		const symbol one = t.symbols [ walk ];
 		overload_candidate made;
+
+		if ( one.friend_of >= 0 && !befriending.has ( one.friend_of ) )
+			continue;
 
 		if ( one.kind == symbol_kind::FUNCTION && callee.explicit_count < 0 )
 			made.function = one.entity;
@@ -534,7 +537,7 @@ void code::overloads_space ( const translation& t, int32_t scope, stock::list < 
 
 }
 
-void code::overloads_spaces ( const translation& t, int32_t type, stock::list < int32_t >& spaces, int32_t nesting ) {
+void code::overloads_spaces ( const translation& t, int32_t type, stock::list < int32_t >& spaces, stock::list < int32_t >& classes, int32_t nesting ) {
 
 	const type_entry& one = types_at ( t.types, type );
 
@@ -542,14 +545,14 @@ void code::overloads_spaces ( const translation& t, int32_t type, stock::list < 
 		return;
 
 	if ( one.kind == type_kind::POINTER || one.kind == type_kind::ARRAY || one.kind == type_kind::REFERENCE || one.kind == type_kind::RVALUE )
-		overloads_spaces ( t, one.base, spaces, nesting + 1 );
+		overloads_spaces ( t, one.base, spaces, classes, nesting + 1 );
 
 	if ( one.kind == type_kind::FUNCTION ) {
 
-		overloads_spaces ( t, one.base, spaces, nesting + 1 );
+		overloads_spaces ( t, one.base, spaces, classes, nesting + 1 );
 
 		for ( int32_t i = 0; i < one.count; i++ )
-			overloads_spaces ( t, t.types.lists [ one.first + i ], spaces, nesting + 1 );
+			overloads_spaces ( t, t.types.lists [ one.first + i ], spaces, classes, nesting + 1 );
 
 	}
 
@@ -562,24 +565,26 @@ void code::overloads_spaces ( const translation& t, int32_t type, stock::list < 
 	const record& holder = t.records [ one.entity ];
 
 	overloads_space ( t, holder.scope, spaces );
+	classes.push ( one.entity );
 
 	for ( int32_t base : holder.bases )
-		overloads_spaces ( t, t.records [ base ].type, spaces, nesting + 1 );
+		overloads_spaces ( t, t.records [ base ].type, spaces, classes, nesting + 1 );
 
 	for ( int32_t i = 0; i < holder.arguments_count; i++ )
 		if ( t.types.arguments [ holder.arguments_first + i ].kind == argument_kind::TYPE )
-			overloads_spaces ( t, t.types.arguments [ holder.arguments_first + i ].type, spaces, nesting + 1 );
+			overloads_spaces ( t, t.types.arguments [ holder.arguments_first + i ].type, spaces, classes, nesting + 1 );
 
 }
 
 void code::overloads_gather_associated ( translation& t, const operand& callee, const operand* arguments, int32_t count, int32_t place, overload_set& into ) {
 
 	stock::list < int32_t > spaces;
+	stock::list < int32_t > classes;
 
 	for ( int32_t i = 0; i < count; i++ ) {
 
 		instances_finish ( t, types_unqualified ( t.types, arguments [ i ].type ) );
-		overloads_spaces ( t, arguments [ i ].type, spaces, 0 );
+		overloads_spaces ( t, arguments [ i ].type, spaces, classes, 0 );
 
 	}
 
@@ -588,7 +593,7 @@ void code::overloads_gather_associated ( translation& t, const operand& callee, 
 		operand found = callee;
 
 		found.symbol = scopes_head ( t, space, callee.name );
-		overloads_gather ( t, found, nullptr, arguments, count, place, into );
+		overloads_gather ( t, found, nullptr, arguments, count, place, classes, into );
 
 	}
 
@@ -613,12 +618,12 @@ void code::overloads_gather_operator ( translation& t, uint32_t mark, const oper
 		int32_t members = t.records [ types_at ( t.types, types_unqualified ( t.types, given [ 0 ].type ) ).entity ].members;
 
 		callee.symbol = mark == mark_of ( "=" ) ? scopes_head ( t, members, callee.name ) : scopes_find_here ( t, members, callee.name );
-		overloads_gather ( t, callee, &given [ 0 ], given + 1, count - 1, place, found );
+		overloads_gather ( t, callee, &given [ 0 ], given + 1, count - 1, place, { }, found );
 
 	}
 
 	callee.symbol = scopes_find ( t, scopes_enclosing_namespace ( t, t.current ), callee.name );
-	overloads_gather ( t, callee, nullptr, given, count, place, found );
+	overloads_gather ( t, callee, nullptr, given, count, place, { }, found );
 	overloads_gather_associated ( t, callee, given, count, place, found );
 	into.considered += found.considered;
 

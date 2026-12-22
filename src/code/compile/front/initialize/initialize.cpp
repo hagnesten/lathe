@@ -18,6 +18,7 @@
 #include "code/compile/front/cleanup/cleanup.h"
 #include "code/compile/front/dynamic/dynamic.h"
 #include "code/compile/front/bases/bases.h"
+#include "code/compile/front/bitfields/bitfields.h"
 #include "stock/memory/bytes/bytes.h"
 
 code::init_place code::initialize_at ( const init_place& base, int64_t offset ) {
@@ -25,6 +26,17 @@ code::init_place code::initialize_at ( const init_place& base, int64_t offset ) 
 	init_place made = base;
 
 	made.offset += offset;
+	made.bits = { };
+
+	return made;
+
+}
+
+code::init_place code::initialize_field ( const init_place& base, const field& member ) {
+
+	init_place made = initialize_at ( base, member.offset );
+
+	made.bits = member.bits;
 
 	return made;
 
@@ -40,6 +52,19 @@ void code::initialize_zero ( translation& t, const init_place& at, int64_t size 
 
 	if ( at.symbol >= 0 || size <= 0 )
 		return;
+
+	if ( at.bits.count > 0 ) {
+
+		operand target;
+
+		target.type = types_builtin ( size == 8 ? type_kind::ULLONG : size == 4 ? type_kind::UINT : size == 2 ? type_kind::USHORT : type_kind::UCHAR );
+		target.value = initialize_address ( t, at );
+		target.bits = at.bits;
+		bitfields_store ( t, target, lower_constant ( t, lower_type ( t, target.type ), 0 ) );
+
+		return;
+
+	}
 
 	lower_zero ( t, initialize_address ( t, at ), size );
 
@@ -401,25 +426,29 @@ void code::initialize_copy_as ( translation& t, int32_t to, const operand& from,
 
 }
 
-void code::initialize_parts ( translation& t, int32_t record_index, stock::list < int64_t >& offsets, stock::list < int32_t >& types ) {
+void code::initialize_parts ( translation& t, int32_t record_index, stock::list < object_part >& parts ) {
 
-	offsets.clear ( );
-	types.clear ( );
+	parts.clear ( );
 
 	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ ) {
 
 		if ( t.records [ record_index ].base_virtual [ i ] || scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
 			continue;
 
-		offsets.push ( t.records [ record_index ].base_offsets [ i ] );
-		types.push ( t.records [ t.records [ record_index ].bases [ i ] ].type );
+		object_part& made = parts.emplace ( );
+
+		made.offset = t.records [ record_index ].base_offsets [ i ];
+		made.type = t.records [ t.records [ record_index ].bases [ i ] ].type;
 
 	}
 
 	for ( int32_t index : t.records [ record_index ].fields ) {
 
-		offsets.push ( t.fields [ index ].offset );
-		types.push ( t.fields [ index ].type );
+		object_part& made = parts.emplace ( );
+
+		made.offset = t.fields [ index ].offset;
+		made.type = t.fields [ index ].type;
+		made.bits = t.fields [ index ].bits;
 
 	}
 
@@ -440,38 +469,37 @@ void code::initialize_bases ( translation& t, const init_place& at, int32_t reco
 
 void code::initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place ) {
 
-	stock::list < int64_t > offsets;
-	stock::list < int32_t > types;
+	stock::list < object_part > members;
 	int64_t done = 0;
 	int64_t size = t.records [ record_index ].size;
 	bool gaps = t.records [ record_index ].vbases.empty ( );
 	int32_t parts = 0;
 
-	initialize_parts ( t, record_index, offsets, types );
+	initialize_parts ( t, record_index, members );
 
 	for ( int32_t i = 0; i < t.records [ record_index ].bases.count ( ); i++ )
 		if ( !t.records [ record_index ].base_virtual [ i ] && !scopes_empty ( t, t.records [ record_index ].bases [ i ] ) )
 			parts++;
 
-	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
+	for ( int32_t i = 0; i < members.count ( ); i++ ) {
 
-		if ( gaps && !initialize_copy_nontrivial ( t, types [ i ] ) )
+		if ( gaps && !initialize_copy_nontrivial ( t, members [ i ].type ) )
 			continue;
 
-		if ( gaps && offsets [ i ] > done )
-			lower_copy_range ( t, to, source.value, done, offsets [ i ] );
+		if ( gaps && members [ i ].offset > done )
+			lower_copy_range ( t, to, source.value, done, members [ i ].offset );
 
 		operand part = source;
 
-		part.type = types [ i ];
-		part.value = lower_offset ( t, source.value, offsets [ i ] );
+		part.type = members [ i ].type;
+		part.value = lower_offset ( t, source.value, members [ i ].offset );
 
 		if ( i < parts )
-			initialize_copy_part ( t, lower_offset ( t, to, offsets [ i ] ), part, types [ i ], place );
+			initialize_copy_part ( t, lower_offset ( t, to, members [ i ].offset ), part, members [ i ].type, place );
 		else
-			initialize_copy ( t, lower_offset ( t, to, offsets [ i ] ), part, types [ i ], place );
+			initialize_copy ( t, lower_offset ( t, to, members [ i ].offset ), part, members [ i ].type, place );
 
-		done = offsets [ i ] + ( i < parts ? t.records [ types_at ( t.types, types [ i ] ).entity ].nv_size : scopes_size ( t, types [ i ] ) );
+		done = members [ i ].offset + ( i < parts ? t.records [ types_at ( t.types, members [ i ].type ).entity ].nv_size : scopes_size ( t, members [ i ].type ) );
 
 	}
 
@@ -561,8 +589,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	stock::list < int64_t > offsets;
-	stock::list < int32_t > types;
+	stock::list < object_part > members;
 	int64_t done = t.records [ one.entity ].vfptr != ENTITIES_NO_VFPTR ? 8 : 0;
 	int64_t size = t.records [ one.entity ].size;
 	const stock::list < int32_t > vbases = t.records [ one.entity ].vbases;
@@ -581,25 +608,25 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 
 	}
 
-	initialize_parts ( t, one.entity, offsets, types );
+	initialize_parts ( t, one.entity, members );
 
-	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
+	for ( int32_t i = 0; i < members.count ( ); i++ ) {
 
-		if ( gaps && ( !initialize_assign_nontrivial ( t, types [ i ] ) || offsets [ i ] + scopes_size ( t, types [ i ] ) <= done ) )
+		if ( gaps && ( !initialize_assign_nontrivial ( t, members [ i ].type ) || members [ i ].offset + scopes_size ( t, members [ i ].type ) <= done ) )
 			continue;
 
-		if ( gaps && offsets [ i ] > done )
-			lower_copy_range ( t, target.value, source.value, done, offsets [ i ] );
+		if ( gaps && members [ i ].offset > done )
+			lower_copy_range ( t, target.value, source.value, done, members [ i ].offset );
 
 		operand left = target;
 		operand right = source;
 
-		left.type = types [ i ];
-		left.value = lower_offset ( t, target.value, offsets [ i ] );
-		right.type = types [ i ];
-		right.value = lower_offset ( t, source.value, offsets [ i ] );
-		initialize_assign ( t, left, right, types [ i ], place );
-		done = offsets [ i ] + scopes_size ( t, types [ i ] );
+		left.type = members [ i ].type;
+		left.value = lower_offset ( t, target.value, members [ i ].offset );
+		right.type = members [ i ].type;
+		right.value = lower_offset ( t, source.value, members [ i ].offset );
+		initialize_assign ( t, left, right, members [ i ].type, place );
+		done = members [ i ].offset + scopes_size ( t, members [ i ].type );
 
 	}
 
@@ -760,7 +787,7 @@ bool code::initialize_needs_code ( translation& t, int32_t type ) {
 void code::initialize_member ( translation& t, const init_place& at, int32_t record_index, int32_t field_index, int32_t place ) {
 
 	const field one = t.fields [ field_index ];
-	init_place inner = initialize_at ( at, one.offset );
+	init_place inner = initialize_field ( at, one );
 	replay_state before;
 	int32_t this_value = -1;
 	int32_t this_type = 0;
@@ -838,7 +865,7 @@ void code::initialize_fields_between ( translation& t, const init_place& at, int
 
 		} else if ( zeroed ) {
 
-			initialize_zero ( t, initialize_at ( at, one.offset ), scopes_size ( t, one.type ) );
+			initialize_zero ( t, initialize_field ( at, one ), scopes_size ( t, one.type ) );
 
 			if ( initialize_needs_code ( t, one.type ) )
 				initialize_default ( t, initialize_at ( at, one.offset ), one.type, place );
@@ -1030,6 +1057,14 @@ bool code::initialize_constant ( translation& t, const init_place& at, int32_t t
 
 	}
 
+	if ( at.bits.count > 0 ) {
+
+		bitfields_write_constant ( bytes, size, at.bits, value.number );
+
+		return true;
+
+	}
+
 	int64_t numbers [ 2 ] = { value.number, value.number < 0 ? -1 : 0 };
 
 	stock::bytes_copy ( bytes, numbers, size );
@@ -1070,6 +1105,14 @@ bool code::initialize_reference_fits ( translation& t, int32_t type, const opera
 	if ( expressions_is_bad ( value ) )
 		return false;
 
+	if ( plain && value.bits.count > 0 ) {
+
+		read_problem ( t, place, "a reference that is not const cannot refer to a bit-field" );
+
+		return false;
+
+	}
+
 	if ( value.kind == operand_kind::ADDRESS && ( convert_same_unqualified ( t, value.type, referred ) || convert_base_offset ( t, value.type, referred, false, offset ) ) ) {
 
 		if ( types_is_const ( t.types, value.type ) && !types_is_const ( t.types, referred ) ) {
@@ -1096,7 +1139,7 @@ bool code::initialize_reference_fits ( translation& t, int32_t type, const opera
 
 }
 
-int32_t code::initialize_reference ( translation& t, int32_t type, const operand& value, int32_t place ) {
+int32_t code::initialize_reference ( translation& t, int32_t type, const operand& value, bool keeps, int32_t place ) {
 
 	int32_t referred = types_referred ( t.types, type );
 	int64_t offset = 0;
@@ -1104,12 +1147,15 @@ int32_t code::initialize_reference ( translation& t, int32_t type, const operand
 	if ( !initialize_reference_fits ( t, type, value, place ) )
 		return -1;
 
+	if ( value.bits.count > 0 )
+		return initialize_reference ( t, type, convert_value ( t, value ), keeps, place );
+
 	if ( value.named >= 0 && convert_same_unqualified ( t, value.type, referred ) )
 		return convert_address ( t, value ).value;
 
 	if ( value.kind == operand_kind::ADDRESS && convert_same_unqualified ( t, value.type, referred ) ) {
 
-		if ( value.fresh )
+		if ( value.fresh && keeps )
 			cleanup_keep ( t, value.value, referred );
 
 		return value.value;
@@ -1129,7 +1175,8 @@ int32_t code::initialize_reference ( translation& t, int32_t type, const operand
 	at.address = temporary.value;
 	initialize_from ( t, at, temporary.type, value, place );
 
-	cleanup_keep ( t, temporary.value, referred );
+	if ( keeps )
+		cleanup_keep ( t, temporary.value, referred );
 
 	return temporary.value;
 
@@ -1152,7 +1199,7 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 		int32_t address = initialize_address ( t, at );
 
-		lower_store ( t, address, initialize_reference ( t, type, value, place ) );
+		lower_store ( t, address, initialize_reference ( t, type, value, true, place ) );
 
 		return;
 
@@ -1217,7 +1264,7 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	}
 
-	expressions_store ( t, initialize_address ( t, at ), type, value, place );
+	expressions_store ( t, initialize_address ( t, at ), type, at.bits, value, place );
 
 }
 

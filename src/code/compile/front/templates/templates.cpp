@@ -277,12 +277,17 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 
 		} else {
 
-			specifiers given;
+			bool pattern = t.pattern;
 
+			t.pattern = true;
 			made.is_type = false;
 			made.type_first = t.at;
 
-			if ( !declarations_specifiers ( t, given ) || given.type == 0 ) {
+			bool fine = templates_value_parameter ( t, made );
+
+			t.pattern = pattern;
+
+			if ( !fine ) {
 
 				read_problem ( t, t.at, "expected a template parameter" );
 
@@ -290,22 +295,25 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 
 			}
 
-			made.type_end = t.at;
-			made.value_type = given.type;
-
 		}
 
-		if ( read_take_mark ( t, "..." ) )
-			made.pack = true;
+		if ( made.is_type || made.is_template ) {
 
-		if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL )
-			made.name = read_name ( t );
+			made.pack = read_take_mark ( t, "..." );
+
+			if ( read_peek ( t ).kind == token_kind::NAME && read_peek ( t ).name >= KEYWORD_FINAL )
+				made.name = read_name ( t );
+
+		}
 
 		if ( read_take_mark ( t, "=" ) ) {
 
 			made.default_first = t.at;
 			made.default_end = read_element_end ( t, t.at, true );
 			t.at = made.default_end;
+
+			if ( read_mark ( t, ">>" ) )
+				t.split_at = t.at;
 
 		}
 
@@ -330,7 +338,7 @@ bool code::templates_parameter_list ( translation& t, int32_t scope, stock::list
 		if ( read_take_mark ( t, "," ) )
 			continue;
 
-		if ( read_take_mark ( t, ">" ) )
+		if ( templates_close ( t ) )
 			return true;
 
 		read_expect ( t, ">" );
@@ -374,7 +382,7 @@ int32_t code::templates_value_type ( translation& t, int32_t primary, int32_t in
 
 	replay_state before;
 	stock::list < template_argument > bound = so_far;
-	specifiers made;
+	template_parameter made;
 
 	while ( bound.count ( ) < t.templates [ primary ].parameters.count ( ) )
 		bound.emplace ( );
@@ -383,11 +391,27 @@ int32_t code::templates_value_type ( translation& t, int32_t primary, int32_t in
 	t.current = templates_bind ( t, primary, bound.data ( ), index );
 	t.at = one.type_first;
 
-	bool fine = declarations_specifiers ( t, made ) && made.type != 0;
+	bool fine = templates_value_parameter ( t, made );
 
 	templates_restore ( t, before );
 
-	return fine ? made.type : one.value_type;
+	return fine ? made.value_type : 0;
+
+}
+
+bool code::templates_value_parameter ( translation& t, template_parameter& out ) {
+
+	specifiers given;
+	declarator named;
+
+	if ( !declarations_specifiers ( t, given ) || given.type == 0 || !declarations_declarator ( t, given.type, named, true ) )
+		return false;
+
+	out.value_type = declarations_parameter_type ( t, named.type );
+	out.name = named.name;
+	out.pack = named.pack_parameter;
+
+	return true;
 
 }
 
@@ -715,6 +739,9 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 				int32_t value_type = templates_value_type ( t, primary, i, out, given.type );
 
+				if ( value_type == 0 )
+					return false;
+
 				if ( !types_is_dependent ( t.types, value_type ) )
 					given.value = convert_wrap ( t, given.value, value_type );
 
@@ -752,7 +779,7 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 
 		}
 
-		t.current = templates_bind ( t, primary, so_far.data ( ), i );
+		t.current = templates_bind ( t, one.default_names < 0 ? primary : one.default_names, so_far.data ( ), i );
 		t.at = one.default_first;
 		t.pattern = before.pattern;
 
@@ -767,6 +794,9 @@ bool code::templates_normalize ( translation& t, int32_t template_index, const s
 		if ( made.kind == argument_kind::VALUE ) {
 
 			int32_t value_type = templates_value_type ( t, primary, i, out, made.type );
+
+			if ( value_type == 0 )
+				return false;
 
 			if ( !types_is_dependent ( t.types, value_type ) )
 				made.value = convert_wrap ( t, made.value, value_type );
@@ -1043,7 +1073,7 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 
 	int32_t name = t.templates [ index ].name;
 
-	for ( int32_t walk = scopes_find_here ( t, target, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
+	for ( int32_t walk = scopes_head ( t, target, name ); walk >= 0; walk = t.symbols [ walk ].next ) {
 
 		int32_t before = t.symbols [ walk ].entity;
 
@@ -1063,16 +1093,17 @@ bool code::templates_merge ( translation& t, int32_t index, int32_t target ) {
 		if ( !deduction_function_pattern ( t, before, nullptr, nullptr, old_type, old_pack ) || !deduction_function_pattern ( t, index, nullptr, nullptr, new_type, new_pack ) || old_type != new_type || old_pack != new_pack )
 			continue;
 
-		if ( !body ) {
+		if ( !body && deduction_vague ( t, new_type ) )
+			continue;
 
-			if ( deduction_vague ( t, new_type ) )
-				continue;
+		if ( t.templates [ index ].home < 0 )
+			t.symbols [ walk ].friend_of = -1;
 
+		if ( !body )
 			return true;
 
-		}
-
-		t.templates [ index ].scope = declarations_inside ( t, t.templates [ before ].scope );
+		if ( t.templates [ index ].home < 0 )
+			t.templates [ index ].scope = declarations_inside ( t, scopes_template_home ( t, before ) );
 		t.templates [ before ].definition = index;
 		t.templates [ before ].has_body = true;
 
@@ -1280,6 +1311,14 @@ void code::templates_declaration ( translation& t ) {
 
 	}
 
+	if ( read_is ( t, KEYWORD_FRIEND ) && ( read_is ( t, KEYWORD_STRUCT, 1 ) || read_is ( t, KEYWORD_CLASS, 1 ) || read_is ( t, KEYWORD_UNION, 1 ) ) ) {
+
+		read_skip_statement ( t );
+
+		return;
+
+	}
+
 	if ( read_is ( t, KEYWORD_STRUCT ) || read_is ( t, KEYWORD_CLASS ) || read_is ( t, KEYWORD_UNION ) ) {
 
 		bool is_class = read_is ( t, KEYWORD_CLASS );
@@ -1383,6 +1422,7 @@ void code::templates_declaration ( translation& t ) {
 
 		}
 
+		templates_keep_defaults ( t, primary, parameters );
 		t.templates [ primary ].parameters = parameters;
 
 		if ( read_take_mark ( t, ";" ) )
@@ -1535,7 +1575,17 @@ void code::templates_declaration ( translation& t ) {
 
 	t.templates [ index ].object_flags = named.object_flags;
 
-	int32_t target = named.scope >= 0 ? named.scope : t.current;
+	if ( given.is_friend && ( named.scope >= 0 || named.has_arguments ) )
+		return;
+
+	if ( given.is_friend ) {
+
+		t.templates [ index ].home = scopes_enclosing_namespace ( t, t.current );
+		t.templates [ index ].record = -1;
+
+	}
+
+	int32_t target = named.scope >= 0 ? named.scope : given.is_friend ? t.templates [ index ].home : t.current;
 
 	if ( templates_merge ( t, index, target ) )
 		return;
@@ -1551,5 +1601,35 @@ void code::templates_declaration ( translation& t ) {
 	int32_t declared = scopes_declare ( t, target, named.name, symbol_kind::TEMPLATE );
 
 	t.symbols [ declared ].entity = index;
+	t.symbols [ declared ].friend_of = given.is_friend ? scopes_record_of ( t, t.current ) : -1;
+
+}
+
+void code::templates_keep_defaults ( translation& t, int32_t template_index, stock::list < template_parameter >& given ) {
+
+	const stock::list < template_parameter > before = t.templates [ template_index ].parameters;
+	int32_t names = -1;
+
+	for ( int32_t i = 0; i < before.count ( ) && i < given.count ( ); i++ ) {
+
+		if ( before [ i ].default_first < 0 || given [ i ].default_first >= 0 )
+			continue;
+
+		if ( before [ i ].default_names < 0 && names < 0 ) {
+
+			template_entry made;
+
+			names = t.templates.count ( );
+			made.scope = t.templates [ template_index ].scope;
+			made.parameters = before;
+			t.templates.push ( made );
+
+		}
+
+		given [ i ].default_first = before [ i ].default_first;
+		given [ i ].default_end = before [ i ].default_end;
+		given [ i ].default_names = before [ i ].default_names < 0 ? names : before [ i ].default_names;
+
+	}
 
 }

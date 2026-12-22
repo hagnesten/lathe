@@ -75,6 +75,7 @@ SOURCES = \
 	src/code/compile/command/command.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
+	src/code/compile/front/bitfields/bitfields.cpp \
 	src/code/compile/front/calls/calls.cpp \
 	src/code/compile/front/cleanup/cleanup.cpp \
 	src/code/compile/front/closures/closures.cpp \
@@ -87,6 +88,7 @@ SOURCES = \
 	src/code/compile/front/declarations/declarators/declarators.cpp \
 	src/code/compile/front/declarations/enums/enums.cpp \
 	src/code/compile/front/declarations/globals/globals.cpp \
+	src/code/compile/front/declarations/members/members.cpp \
 	src/code/compile/front/declarations/spaces/spaces.cpp \
 	src/code/compile/front/declarations/special/special.cpp \
 	src/code/compile/front/declarations/specifiers/specifiers.cpp \
@@ -126,6 +128,7 @@ SOURCES = \
 	src/code/compile/front/statements/blocks/blocks.cpp \
 	src/code/compile/front/statements/bodies/bodies.cpp \
 	src/code/compile/front/statements/conditions/conditions.cpp \
+	src/code/compile/front/statements/construction/construction.cpp \
 	src/code/compile/front/statements/jumps/jumps.cpp \
 	src/code/compile/front/statements/locals/locals.cpp \
 	src/code/compile/front/statements/loops/loops.cpp \
@@ -689,6 +692,7 @@ SOURCES = \
 	src/tests/math_space_tests/math_space_tests.cpp \
 	src/tests/math_tools/math_tools.cpp \
 	src/tests/mcp_tests/mcp_tests.cpp \
+	src/tests/member_tests/member_tests.cpp \
 	src/tests/memory_tests/memory_tests.cpp \
 	src/tests/meshes_tests/meshes_tests.cpp \
 	src/tests/mirror_tests/mirror_tests.cpp \
@@ -984,6 +988,7 @@ HEADERS = \
 	src/code/compile/command/command.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
+	src/code/compile/front/bitfields/bitfields.h \
 	src/code/compile/front/calls/calls.h \
 	src/code/compile/front/cleanup/cleanup.h \
 	src/code/compile/front/closures/closures.h \
@@ -996,6 +1001,7 @@ HEADERS = \
 	src/code/compile/front/declarations/declarators/declarators.h \
 	src/code/compile/front/declarations/enums/enums.h \
 	src/code/compile/front/declarations/globals/globals.h \
+	src/code/compile/front/declarations/members/members.h \
 	src/code/compile/front/declarations/spaces/spaces.h \
 	src/code/compile/front/declarations/special/special.h \
 	src/code/compile/front/declarations/specifiers/specifiers.h \
@@ -1036,6 +1042,7 @@ HEADERS = \
 	src/code/compile/front/statements/blocks/blocks.h \
 	src/code/compile/front/statements/bodies/bodies.h \
 	src/code/compile/front/statements/conditions/conditions.h \
+	src/code/compile/front/statements/construction/construction.h \
 	src/code/compile/front/statements/jumps/jumps.h \
 	src/code/compile/front/statements/locals/locals.h \
 	src/code/compile/front/statements/loops/loops.h \
@@ -1626,6 +1633,7 @@ HEADERS = \
 	src/tests/math_space_tests/math_space_tests.h \
 	src/tests/math_tools/math_tools.h \
 	src/tests/mcp_tests/mcp_tests.h \
+	src/tests/member_tests/member_tests.h \
 	src/tests/memory_tests/memory_tests.h \
 	src/tests/meshes_tests/meshes_tests.h \
 	src/tests/mirror_tests/mirror_tests.h \

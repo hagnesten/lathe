@@ -7,6 +7,37 @@
 #include "code/compile/front/templates/templates.h"
 #include "code/compile/front/types/types.h"
 
+bool code::declarations_explicit ( translation& t, specifiers& out ) {
+
+	t.at++;
+	out.is_explicit = true;
+
+	if ( !read_mark ( t, "(" ) )
+		return true;
+
+	if ( t.pattern && templates_dependent ( t, t.at, read_close_of ( t, t.at ) ) ) {
+
+		read_skip_balanced ( t );
+
+		return true;
+
+	}
+
+	operand wanted;
+	bool angle = t.in_angle;
+
+	t.at++;
+	t.in_angle = false;
+
+	bool fine = expressions_constant ( t, wanted );
+
+	t.in_angle = angle;
+	out.is_explicit = wanted.number != 0;
+
+	return fine && read_expect ( t, ")" );
+
+}
+
 bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	int32_t shorts = 0;
@@ -31,10 +62,18 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 		const piece& one = read_peek ( t );
 
+		bool any = named || base != KEYWORD_COUNT || shorts > 0 || longs > 0 || is_signed || is_unsigned || saw_int;
+
+		if ( piece_mark ( one, "::" ) && !any && qualify_type ( t, out.type ) ) {
+
+			named = true;
+
+			continue;
+
+		}
+
 		if ( one.kind != token_kind::NAME )
 			break;
-
-		bool any = named || base != KEYWORD_COUNT || shorts > 0 || longs > 0 || is_signed || is_unsigned || saw_int;
 		int32_t word = one.name;
 
 		if ( word == KEYWORD_CONST ) { out.qualifiers |= TYPES_CONST; t.at++; continue; }
@@ -42,7 +81,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 		if ( word == KEYWORD_TYPEDEF ) { out.is_typedef = true; t.at++; continue; }
 		if ( word == KEYWORD_INLINE ) { out.is_inline = true; t.at++; continue; }
 		if ( word == KEYWORD_CONSTEXPR || word == KEYWORD_CONSTEVAL ) { out.is_constexpr = true; out.is_inline = true; t.at++; continue; }
-		if ( word == KEYWORD_CONSTINIT || word == KEYWORD_REGISTER || word == KEYWORD_EXPLICIT ) { t.at++; continue; }
+		if ( word == KEYWORD_CONSTINIT || word == KEYWORD_REGISTER ) { t.at++; continue; }
 		if ( word == KEYWORD_MUTABLE ) { out.is_mutable = true; t.at++; continue; }
 		if ( word == KEYWORD_STATIC ) { out.is_static = true; t.at++; continue; }
 		if ( word == KEYWORD_FRIEND ) { out.is_friend = true; t.at++; continue; }
@@ -237,18 +276,7 @@ bool code::declarations_specifiers ( translation& t, specifiers& out ) {
 
 	}
 
-	if ( !named && read_mark ( t, "::" ) && base == KEYWORD_COUNT && shorts + longs == 0 && !is_signed && !is_unsigned && !saw_int ) {
 
-		int32_t type = 0;
-
-		if ( qualify_type ( t, type ) ) {
-
-			out.type = type;
-			named = true;
-
-		}
-
-	}
 
 	if ( !named ) {
 

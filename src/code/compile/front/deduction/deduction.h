@@ -7,7 +7,7 @@ namespace code {
 
 	bool deduction_length ( translation& t, int64_t pattern, int64_t actual, stock::list < template_argument >& bound, stock::list < uint8_t >& known );
 
-	void deduction_settle ( translation& t, int32_t template_index, stock::list < template_argument >& bound );
+	bool deduction_settle ( translation& t, int32_t template_index, stock::list < template_argument >& bound );
 
 	bool deduction_fits ( translation& t, int32_t partial, const stock::list < template_argument >& bound, const template_argument* arguments, int32_t count );
 

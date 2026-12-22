@@ -69,6 +69,7 @@
     <ClCompile Include="src\code\compile\command\command.cpp" />
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp" />
     <ClCompile Include="src\code\compile\front\bases\bases.cpp" />
+    <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp" />
     <ClCompile Include="src\code\compile\front\calls\calls.cpp" />
     <ClCompile Include="src\code\compile\front\cleanup\cleanup.cpp" />
     <ClCompile Include="src\code\compile\front\closures\closures.cpp" />
@@ -81,6 +82,7 @@
     <ClCompile Include="src\code\compile\front\declarations\declarators\declarators.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\enums\enums.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\globals\globals.cpp" />
+    <ClCompile Include="src\code\compile\front\declarations\members\members.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\spaces\spaces.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\special\special.cpp" />
     <ClCompile Include="src\code\compile\front\declarations\specifiers\specifiers.cpp" />
@@ -120,6 +122,7 @@
     <ClCompile Include="src\code\compile\front\statements\blocks\blocks.cpp" />
     <ClCompile Include="src\code\compile\front\statements\bodies\bodies.cpp" />
     <ClCompile Include="src\code\compile\front\statements\conditions\conditions.cpp" />
+    <ClCompile Include="src\code\compile\front\statements\construction\construction.cpp" />
     <ClCompile Include="src\code\compile\front\statements\jumps\jumps.cpp" />
     <ClCompile Include="src\code\compile\front\statements\locals\locals.cpp" />
     <ClCompile Include="src\code\compile\front\statements\loops\loops.cpp" />
@@ -657,6 +660,7 @@
     <ClCompile Include="src\tests\math_space_tests\math_space_tests.cpp" />
     <ClCompile Include="src\tests\math_tools\math_tools.cpp" />
     <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp" />
+    <ClCompile Include="src\tests\member_tests\member_tests.cpp" />
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp" />
     <ClCompile Include="src\tests\meshes_tests\meshes_tests.cpp" />
     <ClCompile Include="src\tests\mirror_tests\mirror_tests.cpp" />
@@ -952,6 +956,7 @@
     <ClInclude Include="src\code\compile\command\command.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
+    <ClInclude Include="src\code\compile\front\bitfields\bitfields.h" />
     <ClInclude Include="src\code\compile\front\calls\calls.h" />
     <ClInclude Include="src\code\compile\front\cleanup\cleanup.h" />
     <ClInclude Include="src\code\compile\front\closures\closures.h" />
@@ -964,6 +969,7 @@
     <ClInclude Include="src\code\compile\front\declarations\declarators\declarators.h" />
     <ClInclude Include="src\code\compile\front\declarations\enums\enums.h" />
     <ClInclude Include="src\code\compile\front\declarations\globals\globals.h" />
+    <ClInclude Include="src\code\compile\front\declarations\members\members.h" />
     <ClInclude Include="src\code\compile\front\declarations\spaces\spaces.h" />
     <ClInclude Include="src\code\compile\front\declarations\special\special.h" />
     <ClInclude Include="src\code\compile\front\declarations\specifiers\specifiers.h" />
@@ -1004,6 +1010,7 @@
     <ClInclude Include="src\code\compile\front\statements\blocks\blocks.h" />
     <ClInclude Include="src\code\compile\front\statements\bodies\bodies.h" />
     <ClInclude Include="src\code\compile\front\statements\conditions\conditions.h" />
+    <ClInclude Include="src\code\compile\front\statements\construction\construction.h" />
     <ClInclude Include="src\code\compile\front\statements\jumps\jumps.h" />
     <ClInclude Include="src\code\compile\front\statements\locals\locals.h" />
     <ClInclude Include="src\code\compile\front\statements\loops\loops.h" />
@@ -1580,6 +1587,7 @@
     <ClInclude Include="src\tests\math_space_tests\math_space_tests.h" />
     <ClInclude Include="src\tests\math_tools\math_tools.h" />
     <ClInclude Include="src\tests\mcp_tests\mcp_tests.h" />
+    <ClInclude Include="src\tests\member_tests\member_tests.h" />
     <ClInclude Include="src\tests\memory_tests\memory_tests.h" />
     <ClInclude Include="src\tests\meshes_tests\meshes_tests.h" />
     <ClInclude Include="src\tests\mirror_tests\mirror_tests.h" />

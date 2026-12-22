@@ -1,4 +1,5 @@
 #include "code/compile/front/mangle/mangle.h"
+#include "code/compile/front/scopes/scopes.h"
 
 void code::mangle_number ( int64_t value, stock::writer& out ) {
 
@@ -245,7 +246,7 @@ void code::mangle_argument ( translation& t, mangle_state& state, const template
 	if ( chosen >= 0 && chosen < t.templates.count ( ) && t.templates [ chosen ].name >= 0 ) {
 
 		mangle_piece ( state, names_letters ( t.names, t.templates [ chosen ].name ), names_size ( t.names, t.templates [ chosen ].name ), out );
-		mangle_scope ( t, state, t.templates [ chosen ].scope, out );
+		mangle_scope ( t, state, scopes_template_home ( t, chosen ), out );
 
 	} else {
 

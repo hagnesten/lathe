@@ -157,6 +157,9 @@
     <Filter Include="src\code\compile\front\bases">
       <UniqueIdentifier>{F2866916-88AD-AC84-7D04-609940A33AC2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\front\bitfields">
+      <UniqueIdentifier>{EAD5A06E-0C2E-7058-F497-BBAF064D688C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front\calls">
       <UniqueIdentifier>{DA32DF68-5200-0F7A-B4EE-FB809AA5622D}</UniqueIdentifier>
     </Filter>
@@ -195,6 +198,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\declarations\globals">
       <UniqueIdentifier>{A8D420E7-59F3-8895-5B56-F3E99380B371}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\declarations\members">
+      <UniqueIdentifier>{8F220C07-8C44-E17F-C1B2-B37397254EC4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\declarations\spaces">
       <UniqueIdentifier>{DC6477F4-A093-22AE-116A-5F55C61F6FF2}</UniqueIdentifier>
@@ -321,6 +327,9 @@
     </Filter>
     <Filter Include="src\code\compile\front\statements\conditions">
       <UniqueIdentifier>{3461827E-7632-D971-5038-D986CBD7CEC2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\front\statements\construction">
+      <UniqueIdentifier>{18083BB0-8B2D-A3DA-B16B-47F5F2EEFE1A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\front\statements\jumps">
       <UniqueIdentifier>{25EC52A3-8380-BEC3-7883-7F0073BDB486}</UniqueIdentifier>
@@ -2308,6 +2317,9 @@
     <Filter Include="src\tests\mcp_tests">
       <UniqueIdentifier>{914F2380-1FCD-26B2-281D-E8DA1355A4F7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\member_tests">
+      <UniqueIdentifier>{2F24D6BA-46DE-3C67-F5B5-1E93572295AB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\memory_tests">
       <UniqueIdentifier>{E586556E-E443-86A5-1B26-997801B8E714}</UniqueIdentifier>
     </Filter>
@@ -3255,6 +3267,9 @@
     <ClCompile Include="src\code\compile\front\bases\bases.cpp">
       <Filter>src\code\compile\front\bases</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\front\bitfields\bitfields.cpp">
+      <Filter>src\code\compile\front\bitfields</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\calls\calls.cpp">
       <Filter>src\code\compile\front\calls</Filter>
     </ClCompile>
@@ -3290,6 +3305,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\declarations\globals\globals.cpp">
       <Filter>src\code\compile\front\declarations\globals</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\declarations\members\members.cpp">
+      <Filter>src\code\compile\front\declarations\members</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\declarations\spaces\spaces.cpp">
       <Filter>src\code\compile\front\declarations\spaces</Filter>
@@ -3407,6 +3425,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\conditions\conditions.cpp">
       <Filter>src\code\compile\front\statements\conditions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\front\statements\construction\construction.cpp">
+      <Filter>src\code\compile\front\statements\construction</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\front\statements\jumps\jumps.cpp">
       <Filter>src\code\compile\front\statements\jumps</Filter>
@@ -5019,6 +5040,9 @@
     <ClCompile Include="src\tests\mcp_tests\mcp_tests.cpp">
       <Filter>src\tests\mcp_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\member_tests\member_tests.cpp">
+      <Filter>src\tests\member_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\memory_tests\memory_tests.cpp">
       <Filter>src\tests\memory_tests</Filter>
     </ClCompile>
@@ -5900,6 +5924,9 @@
     <ClInclude Include="src\code\compile\front\bases\bases.h">
       <Filter>src\code\compile\front\bases</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\front\bitfields\bitfields.h">
+      <Filter>src\code\compile\front\bitfields</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\calls\calls.h">
       <Filter>src\code\compile\front\calls</Filter>
     </ClInclude>
@@ -5935,6 +5962,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\globals\globals.h">
       <Filter>src\code\compile\front\declarations\globals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\declarations\members\members.h">
+      <Filter>src\code\compile\front\declarations\members</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\declarations\spaces\spaces.h">
       <Filter>src\code\compile\front\declarations\spaces</Filter>
@@ -6055,6 +6085,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statements\conditions\conditions.h">
       <Filter>src\code\compile\front\statements\conditions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\front\statements\construction\construction.h">
+      <Filter>src\code\compile\front\statements\construction</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\front\statements\jumps\jumps.h">
       <Filter>src\code\compile\front\statements\jumps</Filter>
@@ -7783,6 +7816,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\mcp_tests\mcp_tests.h">
       <Filter>src\tests\mcp_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\member_tests\member_tests.h">
+      <Filter>src\tests\member_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\memory_tests\memory_tests.h">
       <Filter>src\tests\memory_tests</Filter>

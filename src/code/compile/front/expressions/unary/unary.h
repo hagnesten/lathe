@@ -16,6 +16,6 @@ namespace code {
 
 	operand expressions_converted ( translation& t, const operand& value, int32_t place );
 
-	bool expressions_store ( translation& t, int32_t address, int32_t type, const operand& value, int32_t place );
+	bool expressions_store ( translation& t, int32_t address, int32_t type, const bit_span& bits, const operand& value, int32_t place );
 
 }

@@ -11,10 +11,21 @@ namespace code {
 		int32_t address = -1;
 		int32_t symbol = -1;
 		int64_t offset = 0;
+		bit_span bits;
+
+	};
+
+	struct object_part {
+
+		int64_t offset = 0;
+		int32_t type = 0;
+		bit_span bits;
 
 	};
 
 	init_place initialize_at ( const init_place& base, int64_t offset );
+
+	init_place initialize_field ( const init_place& base, const field& member );
 
 	int32_t initialize_address ( translation& t, const init_place& at );
 
@@ -40,7 +51,7 @@ namespace code {
 
 	bool initialize_reference_fits ( translation& t, int32_t type, const operand& value, int32_t place );
 
-	int32_t initialize_reference ( translation& t, int32_t type, const operand& value, int32_t place );
+	int32_t initialize_reference ( translation& t, int32_t type, const operand& value, bool keeps, int32_t place );
 
 	bool initialize_global ( translation& t, int32_t symbol, int32_t type, int32_t place );
 
@@ -76,7 +87,7 @@ namespace code {
 
 	void initialize_copy_fields ( translation& t, int32_t to, const operand& source, int32_t record_index, int32_t place );
 
-	void initialize_parts ( translation& t, int32_t record_index, stock::list < int64_t >& offsets, stock::list < int32_t >& types );
+	void initialize_parts ( translation& t, int32_t record_index, stock::list < object_part >& parts );
 
 	void initialize_bases ( translation& t, const init_place& at, int32_t record_index, int32_t place );
 

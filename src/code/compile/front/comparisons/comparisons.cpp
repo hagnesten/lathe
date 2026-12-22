@@ -7,26 +7,30 @@
 #include "code/compile/front/expressions/unary/unary.h"
 #include "code/compile/front/initialize/initialize.h"
 
-bool code::comparisons_is_defaulted_equal ( translation& t, int32_t function_index ) {
+int32_t code::comparisons_defaulted_record ( translation& t, int32_t function_index ) {
 
 	const function& one = t.functions [ function_index ];
 
-	return ( one.flags & FUNCTION_DEFAULTED ) && one.record >= 0 && one.name == names_intern ( t.names, "operator==" );
+	if ( ( one.flags & FUNCTION_DEFAULTED ) == 0 || one.name != names_intern ( t.names, "operator==" ) )
+		return -1;
+
+	return one.record >= 0 ? one.record : types_at ( t.types, types_unqualified ( t.types, types_referred ( t.types, t.types.lists [ types_at ( t.types, one.type ).first ] ) ) ).entity;
 
 }
 
-bool code::comparisons_part ( translation& t, int32_t type, int32_t left, int32_t right, int32_t place, int32_t& value, int32_t& known ) {
+bool code::comparisons_part ( translation& t, const object_part& part, int32_t left, int32_t right, int32_t place, int32_t& value, int32_t& known ) {
 
 	operand a;
 	operand b;
 
 	a.kind = operand_kind::ADDRESS;
 	a.lvalue = true;
-	a.type = type;
-	a.value = left;
+	a.type = part.type;
+	a.value = lower_offset ( t, left, part.offset );
 	a.place = place;
+	a.bits = part.bits;
 	b = a;
-	b.value = right;
+	b.value = lower_offset ( t, right, part.offset );
 
 	operand compared = expressions_combine ( t, mark_of ( "==" ), a, b, place );
 
@@ -39,32 +43,26 @@ bool code::comparisons_part ( translation& t, int32_t type, int32_t left, int32_
 
 code::operand code::comparisons_default_equal ( translation& t, int32_t record_index, int32_t left, int32_t right, int32_t place ) {
 
-	stock::list < int64_t > offsets;
-	stock::list < int32_t > types;
-	stock::list < int64_t > flat_offsets;
-	stock::list < int32_t > flat_types;
+	stock::list < object_part > parts;
+	stock::list < object_part > flat;
 
-	initialize_parts ( t, record_index, offsets, types );
+	initialize_parts ( t, record_index, parts );
 
-	for ( int32_t i = 0; i < offsets.count ( ); i++ ) {
+	for ( object_part one : parts ) {
 
-		int64_t at = offsets [ i ];
-		int32_t type = types [ i ];
 		int64_t repeat = 1;
 
-		while ( types_kind ( t.types, type ) == type_kind::ARRAY ) {
+		while ( types_kind ( t.types, one.type ) == type_kind::ARRAY ) {
 
-			repeat *= types_at ( t.types, type ).length;
-			type = types_at ( t.types, type ).base;
+			repeat *= types_at ( t.types, one.type ).length;
+			one.type = types_at ( t.types, one.type ).base;
 
 		}
 
-		int64_t size = scopes_size ( t, type );
-
 		for ( int64_t k = 0; k < repeat; k++ ) {
 
-			flat_offsets.push ( at + k * size );
-			flat_types.push ( type );
+			flat.push ( one );
+			one.offset += scopes_size ( t, one.type );
 
 		}
 
@@ -74,17 +72,16 @@ code::operand code::comparisons_default_equal ( translation& t, int32_t record_i
 	stock::list < int32_t > values;
 	bool live = lower_live ( t );
 	int32_t done = live ? lower_block ( t ) : -1;
-	int32_t decided = flat_offsets.empty ( ) ? 1 : -1;
+	int32_t decided = flat.empty ( ) ? 1 : -1;
 
-	for ( int32_t k = 0; k < flat_offsets.count ( ); k++ ) {
+	for ( int32_t k = 0; k < flat.count ( ); k++ ) {
 
 		int32_t value = -1;
 		int32_t known = -1;
-		bool last = k + 1 == flat_offsets.count ( );
+		bool last = k + 1 == flat.count ( );
 
-		int32_t ours = lower_offset ( t, left, flat_offsets [ k ] );
 
-		if ( !comparisons_part ( t, flat_types [ k ], ours, lower_offset ( t, right, flat_offsets [ k ] ), place, value, known ) )
+		if ( !comparisons_part ( t, flat [ k ], left, right, place, value, known ) )
 			return expressions_bad ( );
 
 		if ( known == 0 || ( known > 0 && last ) ) {

@@ -15,6 +15,10 @@ namespace code {
 
 	int32_t scopes_head ( const translation& t, int32_t scope, int32_t name );
 
+	int32_t scopes_visible ( const translation& t, int32_t symbol );
+
+	int32_t scopes_template_home ( const translation& t, int32_t template_index );
+
 	int32_t scopes_find_here ( const translation& t, int32_t scope, int32_t name );
 
 	int32_t scopes_find_used ( const translation& t, int32_t scope, int32_t name, int32_t depth );

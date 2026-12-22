@@ -123,7 +123,11 @@ void code::statements_bind_tuple ( translation& t, const stock::list < int32_t >
 			element.lvalue = true;
 			element.type = types_qualified ( t.types, member.type, qualifiers );
 			element.value = lower_offset ( t, whole.value, member.offset );
-			statements_bind_reference ( t, names [ i ], types_reference ( t.types, element.type ), element, places [ i ] );
+
+			int32_t bound = statements_bind_reference ( t, names [ i ], types_reference ( t.types, element.type ), element, places [ i ] );
+
+			if ( bound >= 0 )
+				t.variables [ bound ].bits = member.bits;
 
 		}
 
@@ -310,7 +314,7 @@ void code::statements_structured ( translation& t, bool by_reference, const oper
 		if ( expressions_is_bad ( copy ) )
 			return;
 
-		expressions_store ( t, copy.value, copy.type, value, place );
+		expressions_store ( t, copy.value, copy.type, { }, value, place );
 		whole = copy;
 
 	}

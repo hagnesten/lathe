@@ -1,6 +1,6 @@
 #include "code/compile/front/declarations/units/units.h"
 #include "code/compile/front/declarations/callables/callables.h"
-#include "code/compile/front/declarations/classes/classes.h"
+#include "code/compile/front/declarations/members/members.h"
 #include "code/compile/front/declarations/declarators/declarators.h"
 #include "code/compile/front/declarations/globals/globals.h"
 #include "code/compile/front/declarations/spaces/spaces.h"
@@ -105,21 +105,28 @@ void code::declarations_one ( translation& t, bool member ) {
 	}
 
 	int32_t record_index = member ? scopes_record_of ( t, t.current ) : -1;
+	specifiers special;
 
 	if ( member && record_index >= 0 && t.instantiating < 0 ) {
 
 		int32_t name = t.records [ record_index ].name;
 		int32_t start = t.at;
 
-		while ( read_is ( t, KEYWORD_EXPLICIT ) || read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_CONSTEVAL ) || read_is ( t, KEYWORD_INLINE ) || read_is ( t, KEYWORD_VIRTUAL ) )
-			t.at++;
+		if ( !declarations_special_words ( t, special ) ) {
+
+			read_skip_statement ( t );
+			read_leave ( t );
+
+			return;
+
+		}
 
 		bool destructor = read_mark ( t, "~" ) && read_is ( t, name, 1 ) && read_mark ( t, "(", 2 );
 		bool constructor = read_is ( t, name ) && read_mark ( t, "(", 1 );
 
 		if ( constructor || destructor ) {
 
-			declarations_special ( t, record_index, -1, destructor, start );
+			declarations_special ( t, record_index, -1, destructor, special );
 			read_leave ( t );
 
 			return;
@@ -128,7 +135,7 @@ void code::declarations_one ( translation& t, bool member ) {
 
 		if ( declarations_is_conversion ( t, t.at ) ) {
 
-			declarations_conversion ( t, record_index, -1, start );
+			declarations_conversion ( t, record_index, -1, special );
 			read_leave ( t );
 
 			return;
@@ -145,8 +152,7 @@ void code::declarations_one ( translation& t, bool member ) {
 		int32_t name_at = -1;
 		int32_t start = t.at;
 
-		while ( read_is ( t, KEYWORD_CONSTEXPR ) || read_is ( t, KEYWORD_INLINE ) )
-			t.at++;
+		declarations_special_words ( t, special );
 
 		int32_t owner = declarations_special_owner ( t, destructor, name_at );
 
@@ -155,9 +161,9 @@ void code::declarations_one ( translation& t, bool member ) {
 			t.at = name_at;
 
 			if ( declarations_is_conversion ( t, name_at ) )
-				declarations_conversion ( t, owner, t.records [ owner ].members, start );
+				declarations_conversion ( t, owner, t.records [ owner ].members, special );
 			else
-				declarations_special ( t, owner, t.records [ owner ].members, destructor, start );
+				declarations_special ( t, owner, t.records [ owner ].members, destructor, special );
 
 			read_leave ( t );
 
@@ -204,8 +210,21 @@ void code::declarations_one ( translation& t, bool member ) {
 
 	}
 
-	if ( read_take_mark ( t, ";" ) ) {
+	if ( given.is_friend && record_index >= 0 ) {
 
+		declarations_friend ( t, given );
+		read_leave ( t );
+
+		return;
+
+	}
+
+	if ( read_mark ( t, ";" ) ) {
+
+		if ( member && record_index >= 0 && given.defined_type && types_is_record ( t.types, given.type ) && t.records [ types_at ( t.types, types_unqualified ( t.types, given.type ) ).entity ].name < 0 )
+			declarations_anonymous ( t, record_index, given.type, start );
+
+		t.at++;
 		read_leave ( t );
 
 		return;
@@ -215,8 +234,14 @@ void code::declarations_one ( translation& t, bool member ) {
 	for ( ;; ) {
 
 		declarator named;
+		bool nameless = member && record_index >= 0 && read_mark ( t, ":" );
 
-		if ( !declarations_declarator ( t, given.type, named, false ) || read_failed ( t ) ) {
+		if ( nameless ) {
+
+			named.type = given.type;
+			named.place = t.at;
+
+		} else if ( !declarations_declarator ( t, given.type, named, false ) || read_failed ( t ) ) {
 
 			read_skip_statement ( t );
 			read_leave ( t );
@@ -225,7 +250,7 @@ void code::declarations_one ( translation& t, bool member ) {
 
 		}
 
-		if ( named.name < 0 ) {
+		if ( named.name < 0 && !nameless ) {
 
 			read_problem ( t, named.place, "this declaration needs a name" );
 			read_skip_statement ( t );

@@ -1,10 +1,15 @@
 #pragma once
 
 #include "code/compile/front/unit/unit.h"
+#include "code/compile/front/qualify/qualify.h"
 
 namespace code {
 
 	operand expressions_member ( translation& t, const operand& object, bool arrow, int32_t place );
+
+	bool expressions_names_class ( const translation& t );
+
+	bool expressions_qualified_member ( translation& t, int32_t record_index, resolved& out );
 
 	operand expressions_scalar_destructor ( translation& t, int32_t type, int32_t place );
 

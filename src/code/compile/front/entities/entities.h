@@ -98,6 +98,7 @@ namespace code {
 		int64_t value = 0;
 		int32_t first = 0;
 		int32_t count = 0;
+		int32_t friend_of = -1;
 
 	};
 
@@ -110,6 +111,13 @@ namespace code {
 		stock::list < int32_t > used;
 		bool inline_namespace = false;
 		bool internal = false;
+
+	};
+
+	struct bit_span {
+
+		int32_t first = 0;
+		int32_t count = 0;
 
 	};
 
@@ -129,6 +137,7 @@ namespace code {
 		uint8_t access = ENTITIES_PUBLIC;
 		int64_t number = 0;
 		double real = 0.0;
+		bit_span bits;
 
 	};
 
@@ -144,6 +153,10 @@ namespace code {
 		int32_t place = 0;
 		uint8_t access = ENTITIES_PUBLIC;
 		bool is_mutable = false;
+		bool is_bits = false;
+		bit_span bits;
+		int32_t holder = -1;
+		int32_t inner = -1;
 
 	};
 
@@ -167,6 +180,8 @@ namespace code {
 		bool leads_zero = false;
 		bool ends_zero = false;
 		stock::list < int32_t > fields;
+		stock::list < int32_t > placed;
+		stock::list < int32_t > aliases;
 		stock::list < int32_t > bases;
 		stock::list < int64_t > base_offsets;
 		stock::list < uint8_t > base_virtual;
@@ -272,6 +287,7 @@ namespace code {
 		int32_t type_end = -1;
 		int32_t default_first = -1;
 		int32_t default_end = -1;
+		int32_t default_names = -1;
 		int32_t constraint = -1;
 		int32_t constraint_first = -1;
 		int32_t constraint_end = -1;
@@ -311,6 +327,7 @@ namespace code {
 		int32_t pattern_end = -1;
 		stock::list < template_instance > instances;
 		int32_t record = -1;
+		int32_t home = -1;
 		int32_t place = 0;
 		int32_t definition = -1;
 		uint32_t object_flags = 0;

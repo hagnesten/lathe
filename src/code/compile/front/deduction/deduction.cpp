@@ -155,7 +155,7 @@ bool code::deduction_length ( translation& t, int64_t pattern, int64_t actual, s
 
 }
 
-void code::deduction_settle ( translation& t, int32_t template_index, stock::list < template_argument >& bound ) {
+bool code::deduction_settle ( translation& t, int32_t template_index, stock::list < template_argument >& bound ) {
 
 	for ( int32_t i = 0; i < bound.count ( ); i++ ) {
 
@@ -164,10 +164,15 @@ void code::deduction_settle ( translation& t, int32_t template_index, stock::lis
 
 		bound [ i ].type = templates_value_type ( t, template_index, i, bound, bound [ i ].type );
 
+		if ( bound [ i ].type == 0 )
+			return false;
+
 		if ( !types_is_dependent ( t.types, bound [ i ].type ) )
 			bound [ i ].value = convert_wrap ( t, bound [ i ].value, bound [ i ].type );
 
 	}
+
+	return true;
 
 }
 
@@ -334,7 +339,8 @@ int32_t code::deduction_choose_partial ( translation& t, int32_t primary, const 
 		if ( !complete )
 			continue;
 
-		deduction_settle ( t, partial, found );
+		if ( !deduction_settle ( t, partial, found ) )
+			continue;
 
 		if ( t.templates [ partial ].checks && !deduction_fits ( t, partial, found, arguments, count ) )
 			continue;
@@ -575,8 +581,6 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 
 	}
 
-	deduction_settle ( t, template_index, bound );
-
 	for ( int32_t i = 0; i < wanted; i++ ) {
 
 		if ( known [ i ] )
@@ -615,7 +619,7 @@ int32_t code::deduction_function ( translation& t, int32_t template_index, const
 
 	}
 
-	if ( !concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
+	if ( !deduction_settle ( t, template_index, bound ) || !concepts_template_holds ( t, template_index, bound.data ( ), bound.count ( ), place ) )
 		return -1;
 
 	return instances_function ( t, template_index, bound.data ( ), bound.count ( ), place );

@@ -252,7 +252,7 @@ void code::statics_refer ( translation& t, int32_t symbol, int32_t type, int32_t
 
 	if ( value.lvalue ) {
 
-		target = initialize_reference ( t, type, value, place );
+		target = initialize_reference ( t, type, value, true, place );
 
 	} else {
 

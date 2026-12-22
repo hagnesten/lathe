@@ -211,17 +211,20 @@ bool code::aggregates_array ( translation& t, const init_place& at, int32_t type
 
 }
 
-int32_t code::aggregates_named_field ( translation& t, int32_t record_index, int32_t next ) {
+int32_t code::aggregates_named_field ( translation& t, int32_t record_index, int32_t next, int32_t& alias ) {
 
 	const stock::list < int32_t > fields = t.records [ record_index ].fields;
 	int32_t name = read_peek ( t, 1 ).name;
+	int32_t found = scopes_field ( t, record_index, name );
 	int32_t chosen = 0;
 	stock::writer message;
 
-	while ( chosen < fields.count ( ) && t.fields [ fields [ chosen ] ].name != name )
+	alias = found >= 0 && t.fields [ found ].holder >= 0 ? found : -1;
+
+	while ( chosen < fields.count ( ) && fields [ chosen ] != ( alias >= 0 ? t.fields [ alias ].holder : found ) )
 		chosen++;
 
-	if ( chosen < fields.count ( ) && chosen >= next ) {
+	if ( chosen < fields.count ( ) && chosen >= ( alias >= 0 ? next - 1 : next ) ) {
 
 		t.at += 2;
 		read_take_mark ( t, "=" );
@@ -287,20 +290,24 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 
 		int32_t start = t.at;
 		int32_t member = count;
+		int32_t alias = -1;
 
 		if ( braced && read_mark ( t, "." ) && read_peek ( t, 1 ).kind == token_kind::NAME ) {
 
-			member = bases + aggregates_named_field ( t, record_index, count > bases ? count - bases : 0 );
+			member = bases + aggregates_named_field ( t, record_index, count > bases ? count - bases : 0, alias );
 
 			if ( member < bases )
 				return false;
 
-			if ( !made.is_union ) {
+			if ( !made.is_union && ( alias < 0 || count <= member ) ) {
 
-				aggregates_rest ( t, at, record_index, bases, count, member, place );
+				aggregates_rest ( t, at, record_index, bases, count, alias < 0 ? member : member + 1, place );
 				count = member;
 
 			}
+
+			if ( alias >= 0 )
+				count = made.is_union ? 0 : member;
 
 		}
 
@@ -319,10 +326,10 @@ bool code::aggregates_record ( translation& t, const init_place& at, int32_t rec
 			}
 
 			bool in_base = member < bases;
-			int64_t offset = in_base ? made.base_offsets [ member ] : t.fields [ made.fields [ member - bases ] ].offset;
-			int32_t type = in_base ? t.records [ made.bases [ member ] ].type : t.fields [ made.fields [ member - bases ] ].type;
+			const field target = in_base ? field ( ) : t.fields [ alias >= 0 ? alias : made.fields [ member - bases ] ];
+			init_place inner = in_base ? initialize_at ( at, made.base_offsets [ member ] ) : initialize_field ( at, target );
 
-			if ( !aggregates_element ( t, initialize_at ( at, offset ), type, from, place ) )
+			if ( !aggregates_element ( t, inner, in_base ? t.records [ made.bases [ member ] ].type : target.type, from, place ) )
 				return false;
 
 			count++;
