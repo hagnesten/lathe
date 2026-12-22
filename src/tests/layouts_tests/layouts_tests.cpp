@@ -118,9 +118,6 @@ void tests::layouts_match_the_model ( check& report ) {
 		bool open = type.register_name == "tick" || type.register_name == "input" || type.register_name == "view";
 		bool same = id != TYPES_NONE && ( open ? type.fields.empty ( ) : layouts_mirrored ( game.types, id, mirror, type ) );
 
-		if ( type.register_name == "net_input" || type.register_name == "sound_3d" || type.register_name == "feet_3d" )
-			same = !same;
-
 		report.expect ( same, stock::writer ( ).add ( type.name ).add ( " has the registry's fields in the model" ).get ( ) );
 
 	}

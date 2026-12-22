@@ -79,7 +79,7 @@ view resource frame size 24 align 8 layout aafff33465b743d1 defaults 1ffe807f2be
 	blend float32 at 8 count 1
 	time float64 at 16 count 1
 shape_2d component tick size 20 align 4 layout 60acbdecd8cfdaed defaults f1d360bc7cfd7a02
-	kind uint32 at 0 count 1
+	kind uint32 at 0 count 1 "box" "circle"
 	color vector4 at 4 count 1 color
 camera_2d component tick size 24 align 4 layout f2001d659e853b8c defaults 1ab2fe6bb985013b
 	height float32 at 0 count 1

@@ -165,7 +165,8 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 	for ( const gui::node& node : made.ui.nodes )
 		numbers += node.kind == gui::node_kind::FIELD ? 1 : 0;
 
-	report.expect ( shell_node ( made, gui::node_kind::SWATCH, nullptr ) != nullptr && numbers == 13, stock::text ( stock::writer ( ).add ( "a color shows a swatch beside its red, green, blue and alpha, each a number: fields " ).number ( numbers ).get ( ) ).get ( ) );
+	report.expect ( shell_node ( made, gui::node_kind::SWATCH, nullptr ) != nullptr && numbers == 12, stock::text ( stock::writer ( ).add ( "a color shows a swatch beside its red, green, blue and alpha, each a number: fields " ).number ( numbers ).get ( ) ).get ( ) );
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "Box" ) != nullptr, "and a shape's kind is picked by its name" );
 
 	int32_t steps = bench.doc.steps.count ( );
 
@@ -235,6 +236,15 @@ void tests::shell_inspector_checks_and_scrubs ( check& report ) {
 	made.ui.keys.enter = true;
 	shell_frame_at ( made, &z, false );
 	report.expect ( journal_text ( bench ).find ( "health.amount 7.0" ) >= 0 && journal_text ( bench ).find ( "spot.where 1.5 -4.0 3.5" ) >= 0, "typing *=2 doubles the number, and any sum works in a number field" );
+
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_click ( made, gui::node_kind::CHOICE, "Box" );
+	report.expect ( made.ui.popup_options.count ( ) == 2 && shell_menu_item ( made, "Box" ) && shell_menu_item ( made, "Circle" ), "pressing a shape's kind lists box and circle" );
+
+	shell_click ( made, gui::node_kind::MENU_ITEM, "Circle" );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	shell_frame_point ( made, 0.0f, 0.0f, false );
+	report.expect ( journal_text ( bench ).find ( "shape_2d.kind 1" ) >= 0 && shell_node ( made, gui::node_kind::CHOICE, "Circle" ), "and picking circle sets it" );
 
 }
 

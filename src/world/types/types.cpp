@@ -1151,6 +1151,8 @@ void world::types_builtin_components ( type_registry& registry ) {
 	type_record shape_2d = add ( "shape_2d", type_clock::TICK, 20, 4, registry.shape_2d );
 
 	shape_2d.fields.push ( field_make ( "kind", field_kind::UINT32, 0 ) );
+	shape_2d.fields.back ( ).names.push ( stock::text ( "box" ) );
+	shape_2d.fields.back ( ).names.push ( stock::text ( "circle" ) );
 	shape_2d.fields.push ( field_color ( "color", 4, registry.vector4 ) );
 	shape_2d.defaults.fill ( 20, 0 );
 

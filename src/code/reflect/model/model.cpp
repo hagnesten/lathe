@@ -671,7 +671,7 @@ void code::model_builtins ( model& into ) {
 	into.types.push ( stock::move ( camera ) );
 
 	const char* solids [ 8 ] = { "mesh_3d", "camera_3d", "light_3d", "model_3d", "animation_3d", "post_3d", "sky_3d", "sound_3d" };
-	const char* members [ 8 ] [ 8 ] = { { "shape", "color", "metal", "rough", "", "", "", "" }, { "field_y", "near", "far", "background", "", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows", "" }, { "path", "", "", "", "", "", "", "" }, { "clip", "time", "speed", "start", "loop", "playing", "", "" }, { "exposure", "tone", "bloom", "bloom_threshold", "vignette", "saturation", "contrast", "smoothing" }, { "top", "horizon", "ground", "intensity", "sun_size", "light", "turn", "picture" }, { "clip", "volume", "pitch", "near", "far", "loop", "playing", "" } };
+	const char* members [ 8 ] [ 8 ] = { { "shape", "color", "metal", "rough", "", "", "", "" }, { "field_y", "near", "far", "background", "", "", "", "" }, { "kind", "color", "intensity", "range", "cone", "inner", "shadows", "" }, { "path", "", "", "", "", "", "", "" }, { "clip", "time", "speed", "start", "loop", "playing", "", "" }, { "exposure", "tone", "bloom", "bloom_threshold", "vignette", "saturation", "contrast", "smoothing" }, { "top", "horizon", "ground", "intensity", "sun_size", "light", "turn", "picture" }, { "clip", "volume", "pitch", "near", "far", "loop", "playing", "bus" } };
 	const model_kind kinds [ 8 ] [ 8 ] = {
 		{ model_kind::UINT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
@@ -680,7 +680,7 @@ void code::model_builtins ( model& into ) {
 		{ model_kind::TEXT, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::FLOAT32, model_kind::UINT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32 },
 		{ model_kind::RECORD, model_kind::RECORD, model_kind::RECORD, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::TEXT },
-		{ model_kind::TEXT, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::FLOAT32 }
+		{ model_kind::TEXT, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::FLOAT32, model_kind::BOOLEAN, model_kind::BOOLEAN, model_kind::TEXT }
 	};
 
 	for ( int32_t s = 0; s < 8; s++ ) {
@@ -869,7 +869,7 @@ void code::model_builtins_skeletal ( model& into ) {
 		{ "active", "ragdolled", "recover", "faded", "mass", "layer", "react", "stiffness", "damping", "description", "state", "back", "reaction", "" },
 		{ "who", "point", "impulse", "", "", "", "", "", "", "", "", "", "", "" }
 	};
-	const char* shapes [ 7 ] = { "xxuuv", "tttfffffbbbKFx", "euuf", "utevvvfuWfi", "ttffffufvb", "bbfffuffftxxx", "evv" };
+	const char* shapes [ 7 ] = { "xxuuv", "tttfffffbbbKFx", "euuf", "utevvvfuWfi", "ttfffufvb", "bbfffuffftxxx", "evv" };
 
 	for ( int32_t t = 0; t < 7; t++ ) {
 
@@ -981,15 +981,15 @@ void code::model_builtins_animation ( model& into ) {
 
 void code::model_builtins_network ( model& into ) {
 
-	const char* names [ 5 ] = { "net_entity", "net_input", "network", "net_peer", "input_event" };
+	const char* names [ 5 ] = { "input_event", "net_entity", "net_input", "network", "net_peer" };
 	const char* members [ 5 ] [ 7 ] = {
+		{ "action", "down", "fraction", "look", "", "", "" },
 		{ "id", "owner", "priority", "distance", "", "", "" },
-		{ "move", "look", "buttons", "pressed", "", "", "" },
+		{ "move", "look", "buttons", "pressed", "event_count", "events", "" },
 		{ "slot", "role", "server_tick", "rtt", "delay", "clients", "corrections" },
-		{ "slot", "joined", "", "", "", "", "" },
-		{ "action", "down", "fraction", "look", "", "", "" }
+		{ "slot", "joined", "", "", "", "", "" }
 	};
-	const char* shapes [ 5 ] = { "uiff", "wwuu", "iulffiu", "ib", "uufw" };
+	const char* shapes [ 5 ] = { "uufw","uiff", "wwuuuE", "iulffiu", "ib" };
 
 	for ( int32_t t = 0; t < 5; t++ ) {
 
@@ -997,8 +997,8 @@ void code::model_builtins_network ( model& into ) {
 
 		made.name = stock::text ( stock::writer ( ).add ( "lathe::" ).add ( names [ t ] ).get ( ) );
 		made.register_name = stock::text ( names [ t ] );
-		made.role = t == 2 ? model_role::RESOURCE : t == 3 ? model_role::EVENT : t == 4 ? model_role::VALUE : model_role::COMPONENT;
-		made.replicated = t == 0;
+		made.role = t == 0 ? model_role::VALUE : t == 3 ? model_role::RESOURCE : t == 4 ? model_role::EVENT : model_role::COMPONENT;
+		made.replicated = t == 1;
 		made.builtin = true;
 
 		for ( int32_t f = 0; f < 7 && members [ t ] [ f ] [ 0 ]; f++ ) {
@@ -1008,7 +1008,8 @@ void code::model_builtins_network ( model& into ) {
 
 			field.name = stock::text ( members [ t ] [ f ] );
 			field.kind = letter == 'u' ? model_kind::UINT32 : letter == 'i' ? model_kind::INT32 : letter == 'f' ? model_kind::FLOAT32 : letter == 'l' ? model_kind::INT64 : letter == 'b' ? model_kind::BOOLEAN : model_kind::RECORD;
-			field.record = letter == 'w' ? 0 : MODEL_NONE;
+			field.record = letter == 'w' ? 0 : letter == 'E' ? model_find_type ( into, stock::text ( "lathe::input_event" ), stock::text ( ) ) : MODEL_NONE;
+			field.count = letter == 'E' ? LATHE_INPUT_EVENTS : 1;
 			made.fields.push ( stock::move ( field ) );
 
 		}
