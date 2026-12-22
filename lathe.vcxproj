@@ -49,6 +49,7 @@
     <ClCompile Include="src\animation\skeletal\shelf\shelf.cpp" />
     <ClCompile Include="src\animation\skeletal\skeletons\skeletons.cpp" />
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp" />
+    <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp" />
     <ClCompile Include="src\animation\skins\skins.cpp" />
     <ClCompile Include="src\animation\weights\weights.cpp" />
     <ClCompile Include="src\code\build\checking\checking.cpp" />
@@ -451,6 +452,7 @@
     <ClCompile Include="src\play\recording\recording.cpp" />
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
+    <ClCompile Include="src\play\swaying\swaying.cpp" />
     <ClCompile Include="src\play\tiling\tiling.cpp" />
     <ClCompile Include="src\play\timing\timing.cpp" />
     <ClCompile Include="src\program\building\building.cpp" />
@@ -781,6 +783,7 @@
     <ClCompile Include="src\tests\stream_tests\stream_tests.cpp" />
     <ClCompile Include="src\tests\subtick_tests\subtick_tests.cpp" />
     <ClCompile Include="src\tests\suite\suite.cpp" />
+    <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp" />
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp" />
     <ClCompile Include="src\tests\tables_text_tests\tables_text_tests.cpp" />
     <ClCompile Include="src\tests\targeting_tests\targeting_tests.cpp" />
@@ -973,6 +976,7 @@
     <ClInclude Include="src\animation\skeletal\shelf\shelf.h" />
     <ClInclude Include="src\animation\skeletal\skeletons\skeletons.h" />
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h" />
+    <ClInclude Include="src\animation\skeletal\swaying\swaying.h" />
     <ClInclude Include="src\animation\skins\skins.h" />
     <ClInclude Include="src\animation\weights\weights.h" />
     <ClInclude Include="src\code\build\checking\checking.h" />
@@ -1401,6 +1405,7 @@
     <ClInclude Include="src\play\recording\recording.h" />
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
+    <ClInclude Include="src\play\swaying\swaying.h" />
     <ClInclude Include="src\play\tiling\tiling.h" />
     <ClInclude Include="src\play\timing\timing.h" />
     <ClInclude Include="src\program\building\building.h" />
@@ -1745,6 +1750,7 @@
     <ClInclude Include="src\tests\stream_tests\stream_tests.h" />
     <ClInclude Include="src\tests\subtick_tests\subtick_tests.h" />
     <ClInclude Include="src\tests\suite\suite.h" />
+    <ClInclude Include="src\tests\swaying_tests\swaying_tests.h" />
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h" />
     <ClInclude Include="src\tests\tables_text_tests\tables_text_tests.h" />
     <ClInclude Include="src\tests\targeting_tests\targeting_tests.h" />

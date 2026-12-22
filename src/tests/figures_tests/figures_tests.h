@@ -37,6 +37,8 @@ namespace tests {
 
 	void characters_are_picked_and_framed_by_their_body ( check& report );
 
+	void swaying_joints_are_added_under_a_character ( check& report );
+
 	void figures_tests ( suite& into );
 
 }

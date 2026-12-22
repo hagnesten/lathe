@@ -18,18 +18,18 @@ void play::posture_tick ( world::world& in ) {
 
 }
 
-void play::posture_goals ( world::world& in, stock::list < posture_goal >& out ) {
+void play::posture_goals ( world::world& in, int32_t type, int32_t order_offset, stock::list < posture_goal >& out ) {
 
 	out.clear ( );
 
-	if ( in.types.ik_3d < 0 || in.types.skeleton_3d < 0 )
+	if ( type < 0 || in.types.skeleton_3d < 0 )
 		return;
 
 	world::query all;
 	world::query_walk walk;
 	world::query_chunk chunk;
 
-	world::query_add ( all, in.types.ik_3d, world::query_access::READ );
+	world::query_add ( all, type, world::query_access::READ );
 
 	while ( world::query_next ( in, all, walk, chunk ) ) {
 
@@ -43,7 +43,7 @@ void play::posture_goals ( world::world& in, stock::list < posture_goal >& out )
 			if ( !made.character.valid ( ) || !world::world_has ( in, made.character, in.types.skeleton_3d ) )
 				continue;
 
-			stock::bytes_copy ( &made.order, world::world_read ( in, made.holder, in.types.ik_3d ) + TYPES_IK_3D_ORDER, 4 );
+			stock::bytes_copy ( &made.order, world::world_read ( in, made.holder, type ) + order_offset, 4 );
 			made.key = world::scene_key ( in, made.holder );
 			out.push ( made );
 
@@ -103,7 +103,7 @@ void play::posture_reach ( world::world& in ) {
 	stock::list < posture_goal > goals;
 	animation::pose posed;
 
-	posture_goals ( in, goals );
+	posture_goals ( in, in.types.ik_3d, TYPES_IK_3D_ORDER, goals );
 
 	for ( const posture_goal& goal : goals ) {
 

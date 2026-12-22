@@ -64,6 +64,19 @@ void workshop::figures_register ( action_registry& registry ) {
 			}
 		},
 		{
+			.name = "sway_create",
+			.title = "Sway a joint",
+			.description = "Adds an entity under a character with a sway_3d, so a joint and everything hanging from it, such as hair, a tail or a cloak, lags behind the character's movement and swings back. It is one step.",
+			.menu = "Component/Swaying joint",
+			.keywords = "sway spring hair tail cloak strap secondary motion jiggle physics character joint",
+			.needs = editing,
+			.run = figures_sway_create,
+			.arguments = {
+				character,
+				{ .name = "joint", .tip = "The topmost joint that sways; empty leaves it to pick in the inspector" }
+			}
+		},
+		{
 			.name = "machine_create",
 			.title = "Create state machine",
 			.description = "Writes a state machine file with one layer and a state for each clip of the character's model, starting in the first, and points the character's animator_3d at it. Pointing at it is one step; the file stays.",
@@ -336,6 +349,53 @@ bool workshop::figures_value_set ( action_context& at, const action_values& give
 	}
 
 	out.message = stock::writer ( ).add ( name ).add ( own ? " starts at " : " starts at the machine's own " ).real ( animation::animators_value ( read.input, *read.made, found ) ).take ( );
+
+	return true;
+
+}
+
+bool workshop::figures_sway_create ( action_context& at, const action_values& given, action_result& out ) {
+
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	const char* joint = given.get ( "joint" );
+	stock::text named = stock::text ( joint ? joint : "" );
+
+	if ( !one.valid ( ) || !world::world_has ( *at.doc->in, one, at.doc->in->types.skeleton_3d ) ) {
+
+		out.message = stock::text ( "no animated character has that id; character_create makes one" );
+
+		return false;
+
+	}
+
+	const animation::shelf_model* model = figures_model ( *at.doc->in, one, out );
+
+	if ( !model )
+		return false;
+
+	if ( !named.empty ( ) && animation::skeletons_find ( model->bones, named.get ( ) ) < 0 ) {
+
+		out.message = stock::writer ( ).add ( "the model has no joint named " ).add ( named ).take ( );
+
+		return false;
+
+	}
+
+	uint64_t made = journal_create ( *at.doc );
+	stock::text title = named.empty ( ) ? stock::text ( "Sway" ) : stock::writer ( ).add ( "Sway " ).add ( named ).take ( );
+	bool fine = made && journal_add ( *at.doc, made, "name" ) && journal_set ( *at.doc, made, "name.value", actions_quoted ( title ).get ( ) ) && journal_move ( *at.doc, made, id, 0 ) && journal_add ( *at.doc, made, "sway_3d" );
+
+	if ( !fine || ( !named.empty ( ) && !journal_set ( *at.doc, made, "sway_3d.joint", actions_quoted ( named ).get ( ) ) ) ) {
+
+		out.message = at.doc->problem;
+
+		return false;
+
+	}
+
+	out.value = stock::writer ( ).letter ( '@' ).natural ( made ).take ( );
+	out.message = stock::writer ( ).add ( "added " ).add ( title ).take ( );
 
 	return true;
 

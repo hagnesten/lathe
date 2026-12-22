@@ -319,7 +319,7 @@ Fitting a clip compares how both models rest. The bodies are turned to face the 
 
 ![A short, wide figure walking with a clip borrowed from the tall one behind it, its body's parts and joints in the Animation view](../media/body.png)
 
-The two figures here and in the pictures below are the ones the self-tests build, 60 joints each, with the clips on the tall one; the short one's body file borrows them. The picture is `lathe --editor --project Walker.project --select Stocky --act view_frame --act body_edit --act "animation_preview_3d id=@5 clip=Walk time=0.1" --shot body.png --size 1920x1080`.
+The figures here and in the pictures below have the skeleton and the clips of the one the self-tests build, 60 joints, under capsule bodies drawn by a script for this page. The clips are on the tall one; the short one's body file borrows them. The picture is `lathe --editor --project Walker.project --select Stocky --act view_frame --act body_edit --act "animation_preview_3d id=@5 clip=Walk time=0.1" --shot body.png --size 1920x1080`.
 
 In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
 
@@ -482,6 +482,31 @@ A `feet_3d` on a character stands its feet on the ground under them each tick, a
 
 Each foot casts a ray straight down in the character's space through the 3D physics world, past the character's own body. Where it hits, the ankle is to stand `height` above the hit; when either foot must go down, and `hips` is on, the root joint is lowered by the larger drop, and each leg is then bent by the two-bone solver so its ankle lands there, the foot keeping its angle. A foot whose ray hits nothing keeps its pose. On a step 0.1 up under the left foot and a hole 0.15 down under the right, the hips of a character standing at 0.95 go down to 0.8 and both ankles stand 0.06 over their ground.
 
+## Swaying hair, tails and cloth strips
+
+A `sway_3d` on an entity under a character makes a joint, and every joint below it, lag behind the character's movement, swing past and settle again, so hair, tails, straps and strips of cloth need no keys. A character can have any number.
+
+![A figure half a second into a run, its braid and tail swinging behind it, and the braid's settings in the inspector](../media/sway.png)
+
+The picture is `lathe --editor --project Walker.project --scene sway.scene --select "Sway Braid 1" --view game --play-ticks 32 --shot sway.png --size 1920x1080`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `joint` | empty | the topmost joint that sways |
+| `pull` | 3 | how fast it swings about its animated pose, in swings a second; lower is looser |
+| `damping` | 0.5 | how soon the swinging dies away; at 1 it returns without swinging past |
+| `air` | 0.1 | how much of the damping comes from the air and not from the body, 0 to 1; more makes hair stream out behind a steady run |
+| `gravity` | 0 | how much of the earth's pull it feels on top of the animated pose; 1 is all of it |
+| `limit` | 1 | the most a joint turns away from its animated pose, in radians |
+| `weight` | 1 | how much of the sway is used, 0 to 1 |
+| `order` | 0 | lower orders are worked out first; equal orders go by stable id |
+| `clear` | on | keeps the swaying joints out of the character's [hit capsules](#hit-boxes) |
+| `state` | empty | where each joint's end is and how fast it moves, kept by the engine |
+
+On each tick, after the goals and the feet, every swaying joint's end is drawn back to where the animated pose puts it by a damped spring, solved so that it stays steady at any step and stiffness, then kept at the bone's length, within the limit and out of the capsules. The ends live in the world and not in the character, so running, turning and jumping all move them; a character moved more than 2 m past its joint's length in one tick takes them along instead. The state is saved, undone, rewound and replayed with the scene.
+
+`sway_create id=@N joint=` adds one under a character, also as Component, Swaying joint.
+
 ## Hit boxes
 
 Every joint a skinned mesh leans on has a hit capsule, made when the model is loaded: from the joint to its first child when that bone is at least 8 cm long, otherwise around the joint's points, wide enough to hold every point that leans on the joint by half or more. Capsules follow the pose kept in the scene, so they are where the character was at the tick of the world they are read from; a world restored from a snapshot of an earlier tick gives that tick's capsules, which is how a server rewinds a shot.
@@ -560,6 +585,7 @@ These actions set a 3D character up; each runs from the Component menu, the cons
 | `character_create id=@N machine= clip=` | Gives an entity with a skinned model a `skeleton_3d` and an `animator_3d`, driven by a machine or playing a clip. One step |
 | `character_value_set id=@N name= value=` | Starts a parameter of the character's machine at a value of its own, or at the machine's again without `value`. One step |
 | `ragdoll_create id=@N path= mass=` | Plans a ragdoll from the skeleton as above and writes it as a ragdoll file, beside the model as `hero.ragdoll` unless a path is given, then names it in the character's `ragdoll_3d.description`. Naming it is one step; the file stays |
+| `sway_create id=@N joint=` | Adds an entity under the character with a `sway_3d` for the joint. One step |
 | `machine_create path= id=@N` | Writes a state machine with one layer and a state for each of the character's clips, in rows of four, and points its `animator_3d` at it. Pointing at it is one step; the file stays |
 | `animation_edit_3d id=@N clip= state= time= playing=` | Shows the character's clips in the Animation view at a clip or a state of its machine's first layer, a time, playing or paused |
 | `animation_preview_3d id=@N clip= state= time= layer= x= y= playing=` | Poses the character as a clip or a state has it at a time while the game is stopped, or at rest with neither; `x` and `y` pick a place in the state's spread, and a state of a later layer is shown over the first layer's start state. It is not a step |

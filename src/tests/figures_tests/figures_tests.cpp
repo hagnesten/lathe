@@ -8,6 +8,7 @@
 #include "animation/skeletal/ragdolls/ragdolls.h"
 #include "world/store/store.h"
 #include "world/lines/lines.h"
+#include "world/links/hierarchy/hierarchy.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
 #include "stock/math/scalar/scalar.h"
@@ -312,11 +313,53 @@ void tests::characters_are_picked_and_framed_by_their_body ( check& report ) {
 
 }
 
+void tests::swaying_joints_are_added_under_a_character ( check& report ) {
+
+	figures_bench made;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	world::world& game = made.bench.game;
+	stock::text who = stock::writer ( ).add ( " id=@" ).natural ( made.hero ).take ( );
+	stock::text wanted = stock::writer ( ).add ( "sway_create" ).add ( who ).add ( " joint=Head" ).take ( );
+
+	report.expect ( !figures_act ( made, wanted.get ( ) ).fine, "a model that is not an animated character yet has nothing to sway" );
+	figures_act ( made, stock::writer ( ).add ( "character_create" ).add ( who ).get ( ) );
+
+	stock::text before = journal_text ( made.bench );
+	workshop::action_result lost = figures_act ( made, stock::writer ( ).add ( "sway_create" ).add ( who ).add ( " joint=Tail" ).get ( ) );
+
+	report.expect ( !lost.fine && lost.message == "the model has no joint named Tail" && journal_text ( made.bench ) == before, "a joint the model does not have is named and nothing is added" );
+
+	workshop::action_result added = figures_act ( made, wanted.get ( ) );
+	world::entity holder = world::scenes_find ( game, workshop::actions_id ( added.value.get ( ) ) );
+
+	if ( report.expect ( added.fine && holder.valid ( ) && world::world_has ( game, holder, game.types.sway_3d ), added.message.get ( ) ) ) {
+
+		world::store_handle joint;
+
+		stock::bytes_copy ( &joint, world::world_read ( game, holder, game.types.sway_3d ), 8 );
+		report.expect ( world::hierarchy_parent ( game, holder ) == world::scenes_find ( game, made.hero ) && stock::text ( world::store_text ( game.data, joint ) ) == "Head", "sway_create adds a sway_3d for the head under the character" );
+
+	}
+
+	report.expect ( figures_act ( made, "edit_undo" ).fine && journal_text ( made.bench ) == before, "and one undo takes it away" );
+	figures_bench_close ( made );
+
+}
+
 void tests::figures_tests ( suite& into ) {
 
 	into.add ( "character_actions_animate_preview_and_undo", character_actions_animate_preview_and_undo );
 	into.add ( "ragdoll_and_machine_actions_write_their_files", ragdoll_and_machine_actions_write_their_files );
 	into.add ( "selected_characters_draw_their_skeleton", selected_characters_draw_their_skeleton );
 	into.add ( "characters_are_picked_and_framed_by_their_body", characters_are_picked_and_framed_by_their_body );
+	into.add ( "swaying_joints_are_added_under_a_character", swaying_joints_are_added_under_a_character );
 
 }

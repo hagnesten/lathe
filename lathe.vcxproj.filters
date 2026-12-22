@@ -82,6 +82,9 @@
     <Filter Include="src\animation\skeletal\spaces">
       <UniqueIdentifier>{F6927442-EF2E-C91B-D392-EAAC722D1C36}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\swaying">
+      <UniqueIdentifier>{C4BB8E0C-F558-80D3-10EF-5E56475C67D5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skins">
       <UniqueIdentifier>{A5DDEA0F-5508-634C-5AC6-FF56EA531C2F}</UniqueIdentifier>
     </Filter>
@@ -1573,6 +1576,9 @@
     <Filter Include="src\play\shadowing">
       <UniqueIdentifier>{6D567412-D504-4F75-D9E5-8087ED00E017}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\swaying">
+      <UniqueIdentifier>{F84C9756-34CB-2D15-F010-176A3485C005}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\tiling">
       <UniqueIdentifier>{CA252460-8294-4A1A-386D-F901C2CF2797}</UniqueIdentifier>
     </Filter>
@@ -2680,6 +2686,9 @@
     <Filter Include="src\tests\suite">
       <UniqueIdentifier>{9341764C-AA07-B936-F38A-244C24D8E437}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\swaying_tests">
+      <UniqueIdentifier>{BDA7C563-5500-EDB8-B1D2-4FE80379C6B3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tabbing_tests">
       <UniqueIdentifier>{56DCCF64-3C92-7229-4E39-B1F4E05FF965}</UniqueIdentifier>
     </Filter>
@@ -3317,6 +3326,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\spaces\spaces.cpp">
       <Filter>src\animation\skeletal\spaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\swaying\swaying.cpp">
+      <Filter>src\animation\skeletal\swaying</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skins\skins.cpp">
       <Filter>src\animation\skins</Filter>
@@ -4524,6 +4536,9 @@
     <ClCompile Include="src\play\shadowing\shadowing.cpp">
       <Filter>src\play\shadowing</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\swaying\swaying.cpp">
+      <Filter>src\play\swaying</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\tiling\tiling.cpp">
       <Filter>src\play\tiling</Filter>
     </ClCompile>
@@ -5514,6 +5529,9 @@
     <ClCompile Include="src\tests\suite\suite.cpp">
       <Filter>src\tests\suite</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\swaying_tests\swaying_tests.cpp">
+      <Filter>src\tests\swaying_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\tabbing_tests\tabbing_tests.cpp">
       <Filter>src\tests\tabbing_tests</Filter>
     </ClCompile>
@@ -6085,6 +6103,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\spaces\spaces.h">
       <Filter>src\animation\skeletal\spaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\swaying\swaying.h">
+      <Filter>src\animation\skeletal\swaying</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skins\skins.h">
       <Filter>src\animation\skins</Filter>
@@ -7370,6 +7391,9 @@
     <ClInclude Include="src\play\shadowing\shadowing.h">
       <Filter>src\play\shadowing</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\swaying\swaying.h">
+      <Filter>src\play\swaying</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\tiling\tiling.h">
       <Filter>src\play\tiling</Filter>
     </ClInclude>
@@ -8401,6 +8425,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\suite\suite.h">
       <Filter>src\tests\suite</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\swaying_tests\swaying_tests.h">
+      <Filter>src\tests\swaying_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tabbing_tests\tabbing_tests.h">
       <Filter>src\tests\tabbing_tests</Filter>

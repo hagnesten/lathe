@@ -1042,6 +1042,22 @@ namespace lathe {
 
 	};
 
+	struct sway_3d {
+
+		text joint;
+		float pull = 3.0f;
+		float damping = 0.5f;
+		float air = 0.1f;
+		float gravity = 0.0f;
+		float limit = 1.0f;
+		float weight = 1.0f;
+		int32_t order = 0;
+		bool clear = true;
+		bool spare [ 3 ] = { };
+		buffer < uint8_t > state;
+
+	};
+
 	struct ragdoll_3d {
 
 		bool active = false;

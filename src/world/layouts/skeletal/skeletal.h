@@ -87,6 +87,23 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::sway_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::sway_3d, joint, .tip = "The topmost joint that sways, with everything below it" ),
+		ROWS_FIELD ( lathe::sway_3d, pull, .tip = "How often a second it would swing about its animated place; 0 lets it hang free" ),
+		ROWS_FIELD ( lathe::sway_3d, damping, .tip = "How fast the swinging dies down; 1 comes back without swinging past" ),
+		ROWS_FIELD ( lathe::sway_3d, air, .least = 0.0, .most = 1.0, .tip = "The share of the damping that comes from still air, so it streams out behind a mover" ),
+		ROWS_FIELD ( lathe::sway_3d, gravity, .tip = "How much of gravity pulls on it" ),
+		ROWS_FIELD ( lathe::sway_3d, limit, .tip = "The farthest a joint turns from its animated pose, in radians" ),
+		ROWS_FIELD ( lathe::sway_3d, weight, .least = 0.0, .most = 1.0, .tip = "How much of the swaying is used" ),
+		ROWS_FIELD ( lathe::sway_3d, order, .tip = "Lower orders sway first" ),
+		ROWS_FIELD ( lathe::sway_3d, clear, .tip = "Keeps it out of the character's body" ),
+		ROWS_FIELD ( lathe::sway_3d, spare, .spare = true ),
+		ROWS_FIELD ( lathe::sway_3d, state )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::ragdoll_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::ragdoll_3d, active, .tip = "Hands the pose to physics" ),

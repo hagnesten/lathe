@@ -55,6 +55,7 @@ SOURCES = \
 	src/animation/skeletal/shelf/shelf.cpp \
 	src/animation/skeletal/skeletons/skeletons.cpp \
 	src/animation/skeletal/spaces/spaces.cpp \
+	src/animation/skeletal/swaying/swaying.cpp \
 	src/animation/skins/skins.cpp \
 	src/animation/weights/weights.cpp \
 	src/code/build/checking/checking.cpp \
@@ -483,6 +484,7 @@ SOURCES = \
 	src/play/recording/recording.cpp \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
+	src/play/swaying/swaying.cpp \
 	src/play/tiling/tiling.cpp \
 	src/play/timing/timing.cpp \
 	src/program/building/building.cpp \
@@ -813,6 +815,7 @@ SOURCES = \
 	src/tests/stream_tests/stream_tests.cpp \
 	src/tests/subtick_tests/subtick_tests.cpp \
 	src/tests/suite/suite.cpp \
+	src/tests/swaying_tests/swaying_tests.cpp \
 	src/tests/tabbing_tests/tabbing_tests.cpp \
 	src/tests/tables_text_tests/tables_text_tests.cpp \
 	src/tests/targeting_tests/targeting_tests.cpp \
@@ -1005,6 +1008,7 @@ HEADERS = \
 	src/animation/skeletal/shelf/shelf.h \
 	src/animation/skeletal/skeletons/skeletons.h \
 	src/animation/skeletal/spaces/spaces.h \
+	src/animation/skeletal/swaying/swaying.h \
 	src/animation/skins/skins.h \
 	src/animation/weights/weights.h \
 	src/code/build/checking/checking.h \
@@ -1447,6 +1451,7 @@ HEADERS = \
 	src/play/recording/recording.h \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
+	src/play/swaying/swaying.h \
 	src/play/tiling/tiling.h \
 	src/play/timing/timing.h \
 	src/program/building/building.h \
@@ -1791,6 +1796,7 @@ HEADERS = \
 	src/tests/stream_tests/stream_tests.h \
 	src/tests/subtick_tests/subtick_tests.h \
 	src/tests/suite/suite.h \
+	src/tests/swaying_tests/swaying_tests.h \
 	src/tests/tabbing_tests/tabbing_tests.h \
 	src/tests/tables_text_tests/tables_text_tests.h \
 	src/tests/targeting_tests/targeting_tests.h \
