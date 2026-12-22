@@ -116,10 +116,10 @@ void physics::space_set_body ( space& in, int32_t index, const body_definition& 
 	uint64_t key = one.key;
 	pose place;
 
-	if ( proxy != TREE_NONE && frame != made.frame ) {
+	if ( proxy != TREE_ABSENT && frame != made.frame ) {
 
 		tree_remove ( space_tree ( in, frame ), proxy );
-		proxy = TREE_NONE;
+		proxy = TREE_ABSENT;
 
 	}
 
@@ -190,7 +190,7 @@ bool physics::space_remove_body ( space& from, int32_t index ) {
 		if ( from.joints [ j ].alive && ( from.joints [ j ].a == index || from.joints [ j ].b == index ) )
 			space_remove_joint ( from, j );
 
-	if ( one->proxy != TREE_NONE )
+	if ( one->proxy != TREE_ABSENT )
 		tree_remove ( space_tree ( from, one->frame ), one->proxy );
 
 	pieces_drop ( from, *one );
@@ -382,7 +382,7 @@ void physics::space_place_box ( space& in, int32_t index ) {
 
 	body& one = in.bodies [ index ];
 
-	if ( one.has_shape && one.proxy != TREE_NONE ) {
+	if ( one.has_shape && one.proxy != TREE_ABSENT ) {
 
 		tree_move ( space_tree ( in, one.frame ), one.proxy, one.box, in.settings.margin );
 
@@ -390,10 +390,10 @@ void physics::space_place_box ( space& in, int32_t index ) {
 
 		one.proxy = tree_insert ( space_tree ( in, one.frame ), bounds_grow ( one.box, in.settings.margin ), index );
 
-	} else if ( one.proxy != TREE_NONE ) {
+	} else if ( one.proxy != TREE_ABSENT ) {
 
 		tree_remove ( space_tree ( in, one.frame ), one.proxy );
-		one.proxy = TREE_NONE;
+		one.proxy = TREE_ABSENT;
 
 	}
 

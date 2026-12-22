@@ -4,7 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "physics/geometry/frames/frames.h"
 
-#define TREE_NONE -1
+#define TREE_ABSENT -1
 #define TREE_STACK 256
 
 namespace physics {
@@ -12,9 +12,9 @@ namespace physics {
 	struct tree_node {
 
 		bounds box;
-		int32_t parent = TREE_NONE;
-		int32_t first = TREE_NONE;
-		int32_t second = TREE_NONE;
+		int32_t parent = TREE_ABSENT;
+		int32_t first = TREE_ABSENT;
+		int32_t second = TREE_ABSENT;
 		int32_t height = -1;
 		int32_t item = -1;
 
@@ -23,8 +23,8 @@ namespace physics {
 	struct tree {
 
 		stock::list < tree_node > nodes;
-		int32_t root = TREE_NONE;
-		int32_t free = TREE_NONE;
+		int32_t root = TREE_ABSENT;
+		int32_t free = TREE_ABSENT;
 		int32_t leaves = 0;
 
 	};

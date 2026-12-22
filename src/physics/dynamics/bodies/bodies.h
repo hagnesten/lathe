@@ -80,7 +80,7 @@ namespace physics {
 		float reach = 0.0f;
 		shape collider;
 		int32_t extras = -1;
-		int32_t proxy = TREE_NONE;
+		int32_t proxy = TREE_ABSENT;
 		bounds box;
 		int32_t motion = BODIES_FIXED;
 		int32_t frame = 0;

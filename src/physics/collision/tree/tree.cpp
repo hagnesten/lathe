@@ -4,8 +4,8 @@
 void physics::tree_clear ( tree& of ) {
 
 	of.nodes.clear ( );
-	of.root = TREE_NONE;
-	of.free = TREE_NONE;
+	of.root = TREE_ABSENT;
+	of.free = TREE_ABSENT;
 	of.leaves = 0;
 
 }
@@ -14,7 +14,7 @@ int32_t physics::tree_allocate ( tree& of ) {
 
 	int32_t made = of.free;
 
-	if ( made == TREE_NONE ) {
+	if ( made == TREE_ABSENT ) {
 
 		of.nodes.push ( tree_node ( ) );
 		made = of.nodes.count ( ) - 1;
@@ -80,10 +80,10 @@ bool physics::tree_move ( tree& of, int32_t leaf, const bounds& tight, float mar
 
 void physics::tree_insert_leaf ( tree& of, int32_t leaf ) {
 
-	if ( of.root == TREE_NONE ) {
+	if ( of.root == TREE_ABSENT ) {
 
 		of.root = leaf;
-		of.nodes [ leaf ].parent = TREE_NONE;
+		of.nodes [ leaf ].parent = TREE_ABSENT;
 
 		return;
 
@@ -129,7 +129,7 @@ void physics::tree_insert_leaf ( tree& of, int32_t leaf ) {
 	of.nodes [ sibling ].parent = made;
 	of.nodes [ leaf ].parent = made;
 
-	if ( old_parent != TREE_NONE ) {
+	if ( old_parent != TREE_ABSENT ) {
 
 		if ( of.nodes [ old_parent ].first == sibling )
 			of.nodes [ old_parent ].first = made;
@@ -150,7 +150,7 @@ void physics::tree_remove_leaf ( tree& of, int32_t leaf ) {
 
 	if ( leaf == of.root ) {
 
-		of.root = TREE_NONE;
+		of.root = TREE_ABSENT;
 
 		return;
 
@@ -160,7 +160,7 @@ void physics::tree_remove_leaf ( tree& of, int32_t leaf ) {
 	int32_t grand = of.nodes [ parent ].parent;
 	int32_t sibling = of.nodes [ parent ].first == leaf ? of.nodes [ parent ].second : of.nodes [ parent ].first;
 
-	if ( grand != TREE_NONE ) {
+	if ( grand != TREE_ABSENT ) {
 
 		if ( of.nodes [ grand ].first == parent )
 			of.nodes [ grand ].first = sibling;
@@ -174,7 +174,7 @@ void physics::tree_remove_leaf ( tree& of, int32_t leaf ) {
 	} else {
 
 		of.root = sibling;
-		of.nodes [ sibling ].parent = TREE_NONE;
+		of.nodes [ sibling ].parent = TREE_ABSENT;
 		tree_release ( of, parent );
 
 	}
@@ -185,7 +185,7 @@ void physics::tree_refit ( tree& of, int32_t from ) {
 
 	int32_t index = from;
 
-	while ( index != TREE_NONE ) {
+	while ( index != TREE_ABSENT ) {
 
 		index = tree_balance ( of, index );
 
@@ -218,7 +218,7 @@ int32_t physics::tree_balance ( tree& of, int32_t a ) {
 		of.nodes [ c ].parent = of.nodes [ a ].parent;
 		of.nodes [ a ].parent = c;
 
-		if ( of.nodes [ c ].parent != TREE_NONE ) {
+		if ( of.nodes [ c ].parent != TREE_ABSENT ) {
 
 			if ( of.nodes [ of.nodes [ c ].parent ].first == a )
 				of.nodes [ of.nodes [ c ].parent ].first = c;
@@ -266,7 +266,7 @@ int32_t physics::tree_balance ( tree& of, int32_t a ) {
 		of.nodes [ b ].parent = of.nodes [ a ].parent;
 		of.nodes [ a ].parent = b;
 
-		if ( of.nodes [ b ].parent != TREE_NONE ) {
+		if ( of.nodes [ b ].parent != TREE_ABSENT ) {
 
 			if ( of.nodes [ of.nodes [ b ].parent ].first == a )
 				of.nodes [ of.nodes [ b ].parent ].first = b;
@@ -314,7 +314,7 @@ void physics::tree_query ( const tree& of, const bounds& area, stock::list < int
 	int32_t stack [ TREE_STACK ];
 	int32_t count = 0;
 
-	if ( of.root == TREE_NONE )
+	if ( of.root == TREE_ABSENT )
 		return;
 
 	stack [ count++ ] = of.root;
@@ -349,7 +349,7 @@ void physics::tree_ray ( const tree& of, stock::vector3 from, stock::vector3 way
 	int32_t stack [ TREE_STACK ];
 	int32_t count = 0;
 
-	if ( of.root == TREE_NONE )
+	if ( of.root == TREE_ABSENT )
 		return;
 
 	stack [ count++ ] = of.root;
@@ -381,7 +381,7 @@ void physics::tree_ray ( const tree& of, stock::vector3 from, stock::vector3 way
 
 int32_t physics::tree_height ( const tree& of ) {
 
-	return of.root == TREE_NONE ? 0 : of.nodes [ of.root ].height;
+	return of.root == TREE_ABSENT ? 0 : of.nodes [ of.root ].height;
 
 }
 
