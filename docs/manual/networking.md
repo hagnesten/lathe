@@ -657,7 +657,7 @@ A slot is kept by a random number of 16 bytes the server gives each player when 
 
 ### Levels a player does not have
 
-A level is a folder under `levels` in the game's folder, with a scene of the same name in it: `levels/arena/arena.scene`. Everything only that level uses lies in its folder; what the scene names elsewhere has to be part of the game. `online.host ( port, only_here, password, "arena" )` plays it, and so do `--host --level arena` and `--serve --level arena` of a shipped game and `lathe serve --level arena`. Shipping copies every level.
+A level is a folder under `levels` in the game's folder, which for a project is the one that holds both the project and its module, with a scene of the same name in it: `levels/arena/arena.scene`. Everything only that level uses lies in its folder; what the scene names elsewhere has to be part of the game. `online.host ( port, only_here, password, "arena" )` plays it, and so do `--host --level arena` and `--serve --level arena` of a shipped game and `lathe serve --level arena`. Shipping copies every level.
 
 A server names its level by a SHA-256 hash of its files. A player who has the same files joins as always. One who lacks some comes back with `network.ended` at `NETWORK_END_LEVEL`, and `level_files` and `level_bytes` say how many files are missing and how large they are together. Nothing is sent until the game, having asked the player, calls `online.fetch ( )`:
 

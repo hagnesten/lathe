@@ -192,7 +192,7 @@ void tests::a_level_that_differs_from_the_games_own_is_refused ( check& report )
 	report.same ( own.count ( ), 10, "asking to fetch it all the same leaves the game's own file as it was" );
 	host.ask ( lathe::online_act::HOST, stock::text ( ), "nowhere" );
 	online_steps ( both, 2, now, 5 );
-	report.expect ( host.at.game.problem == "there is no level nowhere in the game's levels folder", host.at.game.problem.get ( ) );
+	report.expect ( host.at.game.problem == stock::writer ( ).add ( "there is no level nowhere in " ).add ( host.root ).add ( "/levels/" ).take ( ), host.at.game.problem.get ( ) );
 
 }
 

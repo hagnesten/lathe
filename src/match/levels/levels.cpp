@@ -43,7 +43,7 @@ bool match::level_make ( const stock::text& root, const stock::text& name, net::
 
 	if ( !net::levels_name_fine ( name ) || os::folder_walk ( level_folder ( root, name ), entries ) != os::file_error::NONE ) {
 
-		why = stock::writer ( ).add ( "there is no level " ).add ( name ).add ( " in the game's levels folder" ).take ( );
+		why = stock::writer ( ).add ( "there is no level " ).add ( name ).add ( " in " ).add ( stock::path_join ( root, stock::text ( LEVELS_FOLDER ) ) ).take ( );
 
 		return false;
 
