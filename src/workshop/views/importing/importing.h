@@ -17,6 +17,6 @@ namespace workshop {
 
 	void views_importing_links ( shell& made, const char* words, const stock::list < stock::text >& files, bool there );
 
-	stock::text views_importing_place ( const shell& made );
+	stock::text views_importing_line ( const shell& made, action_line& line );
 
 }

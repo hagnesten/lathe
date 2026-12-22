@@ -651,7 +651,7 @@ void program::editing_body_browse ( const doing_state& state, workshop::shell& m
 	made.animation.body_browse = false;
 
 	if ( one.valid ( ) && editing_pick_inside ( state, made, shown, "Pick a model to borrow clips from", "Models", EDITING_MODELS, relative ) )
-		workshop::shell_act ( made, stock::writer ( ).add ( "body_borrow id=@" ).natural ( world::scene_key ( *made.doc->in, one ) ).add ( " path=" ).add ( workshop::actions_quoted ( relative ) ).get ( ) );
+		workshop::shell_act ( made, workshop::action_line ( "body_borrow" ).entity ( "id", world::scene_key ( *made.doc->in, one ) ).text ( "path", relative ) );
 
 }
 

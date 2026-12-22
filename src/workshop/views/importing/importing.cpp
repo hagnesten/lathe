@@ -126,12 +126,12 @@ void workshop::views_importing_head ( shell& made ) {
 
 }
 
-stock::text workshop::views_importing_place ( const shell& made ) {
+stock::text workshop::views_importing_line ( const shell& made, action_line& line ) {
 
 	const tuning_state& tuning = made.tuning;
 	stock::text place = tuning.folder ? stock::path_parent ( tuning.path ) : tuning.path;
 
-	return stock::writer ( ).add ( " files=" ).add ( actions_quoted ( place ) ).add ( " kind=" ).add ( content::kinds_name ( content::kinds_of ( tuning.path ) ) ).take ( );
+	return line.text ( "files", place ).text ( "kind", content::kinds_name ( content::kinds_of ( tuning.path ) ) ).take ( );
 
 }
 
@@ -140,7 +140,6 @@ void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
 	gui::context& ui = made.ui;
 	const tuning_state& tuning = made.tuning;
 	stock::text here = tuning.folder ? stock::path_parent ( tuning.path ) : tuning.path;
-	stock::text place = views_importing_place ( made );
 
 	for ( const content::settled_setting& one : tuning.settled ) {
 
@@ -184,12 +183,12 @@ void workshop::views_importing_rows ( shell& made, stock::text& wanted ) {
 			ui.nodes [ control ].tip = stock::writer ( ).add ( "Set for all in " ).add ( stock::path_name ( one.from ) ).take ( );
 
 		if ( !chosen.empty ( ) )
-			wanted = stock::writer ( ).add ( "import_set name=" ).add ( one.rule->name ).add ( " value=" ).add ( chosen ).add ( place ).take ( );
+			wanted = views_importing_line ( made, action_line ( "import_set" ).text ( "name", one.rule->name ).text ( "value", chosen ) );
 
 		int32_t undo = ui.nodes.count ( );
 
 		if ( shell_icon_tool ( made, "Use the folder's setting", "import_set", gui::glyph::UNDO, gui::tone::NONE, own ) )
-			wanted = stock::writer ( ).add ( "import_set name=" ).add ( one.rule->name ).add ( place ).take ( );
+			wanted = views_importing_line ( made, action_line ( "import_set" ).text ( "name", one.rule->name ) );
 
 		ui.nodes [ undo ].want_width = made.look.control_height;
 		ui.nodes [ undo ].want_height = made.look.control_height;
@@ -203,7 +202,6 @@ void workshop::views_importing_presets ( shell& made, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 	tuning_state& tuning = made.tuning;
-	stock::text place = views_importing_place ( made );
 	stock::list < stock::text > names;
 	stock::text typed;
 	int32_t picked = -1;
@@ -233,7 +231,7 @@ void workshop::views_importing_presets ( shell& made, stock::text& wanted ) {
 		int32_t control = ui.nodes.count ( );
 
 		if ( gui::choice ( ui, "import preset", "Apply a preset", names, picked ) && picked >= 0 && picked < names.count ( ) )
-			wanted = stock::writer ( ).add ( "import_preset_apply name=" ).add ( actions_quoted ( names [ picked ] ) ).add ( place ).take ( );
+			wanted = views_importing_line ( made, action_line ( "import_preset_apply" ).text ( "name", names [ picked ] ) );
 
 		gui::grow ( ui, control, 1.0f );
 		gui::end ( ui );
@@ -255,7 +253,7 @@ void workshop::views_importing_presets ( shell& made, stock::text& wanted ) {
 
 	if ( ( shell_button ( made, "Save preset", "import_preset_save" ) || how == gui::field_end::ENTERED ) && !tuning.typed.empty ( ) ) {
 
-		wanted = stock::writer ( ).add ( "import_preset_save name=" ).add ( actions_quoted ( tuning.typed ) ).add ( place ).take ( );
+		wanted = views_importing_line ( made, action_line ( "import_preset_save" ).text ( "name", tuning.typed ) );
 		tuning.typed = stock::text ( );
 
 	}

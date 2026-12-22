@@ -522,7 +522,7 @@ void tests::cooking_inspector_changes_a_picked_file ( check& report ) {
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
-	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "128" ) && made.log.back ( ).starts ( "import_set name=largest value=128" ), "a pick is written and shown at once" );
+	report.expect ( shell_node ( made, gui::node_kind::CHOICE, "128" ) && made.log.back ( ).starts ( "import_set name=\"largest\" value=\"128\"" ), "a pick is written and shown at once" );
 	shell_click ( made, gui::node_kind::BUTTON, "Use the folder's setting" );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
 	shell_frame_point ( made, 0.0f, 0.0f, false );
