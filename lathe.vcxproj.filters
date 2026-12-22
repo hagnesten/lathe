@@ -1549,6 +1549,24 @@
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\draco">
+      <UniqueIdentifier>{FC668115-6F6E-C04C-24CB-D0F488B99630}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\draco\faces">
+      <UniqueIdentifier>{FD56C24C-2081-5EF9-3C94-BFFA0F8F209A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\draco\order">
+      <UniqueIdentifier>{DB6A09CA-FDB0-28B6-C5B9-D006636220A4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\draco\reading">
+      <UniqueIdentifier>{88882CEE-9ED8-B8F5-6CD6-3AAA39D33126}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\draco\symbols">
+      <UniqueIdentifier>{5DDD8198-121B-A87F-4B36-E62F8FC3D6CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\draco\values">
+      <UniqueIdentifier>{19B3E8F4-620B-EB27-7F3C-AF78B9BC669D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models\embedding">
       <UniqueIdentifier>{1C70EA21-A1D4-99C6-4E2D-01EED5FA456E}</UniqueIdentifier>
     </Filter>
@@ -3675,6 +3693,9 @@
     </Filter>
     <Filter Include="src\tests\dopesheet_tests">
       <UniqueIdentifier>{3330465B-7EED-F767-8B3E-F69CFF6AF6F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\draco_tests">
+      <UniqueIdentifier>{693596DD-9B0D-8C97-9587-371AE4F24C82}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\draping_tests">
       <UniqueIdentifier>{FA49ECE8-A8FB-A479-DC6E-2BB773E95611}</UniqueIdentifier>
@@ -6837,6 +6858,21 @@
     <ClCompile Include="src\match\voices\voices.cpp">
       <Filter>src\match\voices</Filter>
     </ClCompile>
+    <ClCompile Include="src\models\draco\faces\faces.cpp">
+      <Filter>src\models\draco\faces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\draco\order\order.cpp">
+      <Filter>src\models\draco\order</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\draco\reading\reading.cpp">
+      <Filter>src\models\draco\reading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\draco\symbols\symbols.cpp">
+      <Filter>src\models\draco\symbols</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\draco\values\values.cpp">
+      <Filter>src\models\draco\values</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\embedding\embedding.cpp">
       <Filter>src\models\embedding</Filter>
     </ClCompile>
@@ -8627,6 +8663,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp">
       <Filter>src\tests\dopesheet_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\draco_tests\draco_tests.cpp">
+      <Filter>src\tests\draco_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\draping_tests\draping_tests.cpp">
       <Filter>src\tests\draping_tests</Filter>
@@ -11735,6 +11774,21 @@
     <ClInclude Include="src\match\voices\voices.h">
       <Filter>src\match\voices</Filter>
     </ClInclude>
+    <ClInclude Include="src\models\draco\faces\faces.h">
+      <Filter>src\models\draco\faces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\draco\order\order.h">
+      <Filter>src\models\draco\order</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\draco\reading\reading.h">
+      <Filter>src\models\draco\reading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\draco\symbols\symbols.h">
+      <Filter>src\models\draco\symbols</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\draco\values\values.h">
+      <Filter>src\models\draco\values</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\embedding\embedding.h">
       <Filter>src\models\embedding</Filter>
     </ClInclude>
@@ -13627,6 +13681,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h">
       <Filter>src\tests\dopesheet_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\draco_tests\draco_tests.h">
+      <Filter>src\tests\draco_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\draping_tests\draping_tests.h">
       <Filter>src\tests\draping_tests</Filter>

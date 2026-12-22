@@ -6,12 +6,14 @@
 #include "stock/formats/json/json.h"
 #include "stock/math/matrices/matrices.h"
 #include "models/model/model.h"
+#include "models/draco/reading/reading.h"
 
 #define GLTF_MAGIC 0x46546C67u
 #define GLTF_JSON_CHUNK 0x4E4F534Au
 #define GLTF_BIN_CHUNK 0x004E4942u
 #define GLTF_FILE_MOST 1073741824ll
 #define GLTF_FILLED_MOST 268435456ll
+#define GLTF_WOVEN_FACES_MOST 8388608
 #define GLTF_DEPTH_MOST 64
 #define GLTF_BYTE 5120
 #define GLTF_UNSIGNED_BYTE 5121
@@ -75,6 +77,14 @@ namespace models {
 	bool gltf_needs_met ( const gltf_file& file, stock::text& why );
 
 	bool gltf_unpack ( gltf_file& file, stock::text& why );
+
+	bool gltf_woven ( gltf_file& file, stock::text& why );
+
+	bool gltf_woven_one ( gltf_file& file, int32_t primitive, int32_t packing, int64_t& total, stock::text& why );
+
+	bool gltf_woven_put ( gltf_file& file, int32_t index, const draco_mesh& made, const draco_attribute* from, int64_t& total );
+
+	bool gltf_put ( int32_t component, double value, uint8_t* out );
 
 	bool gltf_fill ( gltf_file& file, stock::text& why );
 

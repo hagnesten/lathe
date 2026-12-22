@@ -476,6 +476,11 @@
     <ClCompile Include="src\match\online\online.cpp" />
     <ClCompile Include="src\match\repeating\repeating.cpp" />
     <ClCompile Include="src\match\voices\voices.cpp" />
+    <ClCompile Include="src\models\draco\faces\faces.cpp" />
+    <ClCompile Include="src\models\draco\order\order.cpp" />
+    <ClCompile Include="src\models\draco\reading\reading.cpp" />
+    <ClCompile Include="src\models\draco\symbols\symbols.cpp" />
+    <ClCompile Include="src\models\draco\values\values.cpp" />
     <ClCompile Include="src\models\embedding\embedding.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\attributes\attributes.cpp" />
@@ -1073,6 +1078,7 @@
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dolls_tests\dolls_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
+    <ClCompile Include="src\tests\draco_tests\draco_tests.cpp" />
     <ClCompile Include="src\tests\draping_tests\draping_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
     <ClCompile Include="src\tests\dressing_tests\dressing_tests.cpp" />
@@ -2110,6 +2116,11 @@
     <ClInclude Include="src\match\online\online.h" />
     <ClInclude Include="src\match\repeating\repeating.h" />
     <ClInclude Include="src\match\voices\voices.h" />
+    <ClInclude Include="src\models\draco\faces\faces.h" />
+    <ClInclude Include="src\models\draco\order\order.h" />
+    <ClInclude Include="src\models\draco\reading\reading.h" />
+    <ClInclude Include="src\models\draco\symbols\symbols.h" />
+    <ClInclude Include="src\models\draco\values\values.h" />
     <ClInclude Include="src\models\embedding\embedding.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\attributes\attributes.h" />
@@ -2741,6 +2752,7 @@
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dolls_tests\dolls_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
+    <ClInclude Include="src\tests\draco_tests\draco_tests.h" />
     <ClInclude Include="src\tests\draping_tests\draping_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
     <ClInclude Include="src\tests\dressing_tests\dressing_tests.h" />

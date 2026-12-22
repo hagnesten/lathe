@@ -3,6 +3,7 @@
 #include "models/unpacking/unpacking.h"
 #include "content/packs/mounting/mounting.h"
 #include "stock/codecs/base64/base64.h"
+#include "stock/essentials/endian/endian.h"
 #include "stock/math/transforms/transforms.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
@@ -60,7 +61,7 @@ bool models::gltf_read ( const uint8_t* bytes, int64_t size, const stock::text& 
 
 	}
 
-	if ( !gltf_needs_met ( file, why ) || !gltf_buffers ( file, binary, binary_size, why ) || !gltf_unpack ( file, why ) || !gltf_fill ( file, why ) )
+	if ( !gltf_needs_met ( file, why ) || !gltf_buffers ( file, binary, binary_size, why ) || !gltf_unpack ( file, why ) || !gltf_woven ( file, why ) || !gltf_fill ( file, why ) )
 		return false;
 
 	gltf_nodes ( file, out );
@@ -507,7 +508,7 @@ int32_t models::gltf_packing ( const gltf_file& file, int32_t object ) {
 
 bool models::gltf_needs_met ( const gltf_file& file, stock::text& why ) {
 
-	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "EXT_texture_webp", "MSFT_texture_dds" };
+	const char* const met [ ] = { "KHR_lights_punctual", "KHR_mesh_quantization", "KHR_texture_transform", "EXT_meshopt_compression", "KHR_meshopt_compression", "KHR_draco_mesh_compression", "EXT_texture_webp", "MSFT_texture_dds" };
 	int32_t needs = stock::json_member ( file.json, 0, "extensionsRequired" );
 
 	for ( int32_t one = stock::json_item ( file.json, needs, 0 ); one >= 0; one = file.json.nodes [ one ].next ) {
@@ -606,6 +607,167 @@ bool models::gltf_unpack ( gltf_file& file, stock::text& why ) {
 
 }
 
+bool models::gltf_woven ( gltf_file& file, stock::text& why ) {
+
+	const stock::json_document& json = file.json;
+	int32_t accessors = stock::json_member ( json, 0, "accessors" );
+	int32_t meshes = stock::json_member ( json, 0, "meshes" );
+	int64_t total = 0;
+
+	for ( int32_t accessor = stock::json_item ( json, accessors, 0 ); accessor >= 0; accessor = json.nodes [ accessor ].next )
+		file.filled.push ( -1 );
+
+	for ( int32_t mesh = stock::json_item ( json, meshes, 0 ), m = 0; mesh >= 0; mesh = json.nodes [ mesh ].next, m++ ) {
+
+		int32_t primitives = stock::json_member ( json, mesh, "primitives" );
+
+		for ( int32_t primitive = stock::json_item ( json, primitives, 0 ), p = 0; primitive >= 0; primitive = json.nodes [ primitive ].next, p++ ) {
+
+			int32_t packing = stock::json_member ( json, stock::json_member ( json, primitive, "extensions" ), "KHR_draco_mesh_compression" );
+
+			if ( packing < 0 || gltf_woven_one ( file, primitive, packing, total, why ) )
+				continue;
+
+			why = stock::writer ( ).add ( "the Draco data of mesh " ).number ( m ).add ( ", part " ).number ( p ).add ( ", cannot be read: " ).add ( why ).take ( );
+
+			return false;
+
+		}
+
+	}
+
+	return true;
+
+}
+
+bool models::gltf_woven_one ( gltf_file& file, int32_t primitive, int32_t packing, int64_t& total, stock::text& why ) {
+
+	const stock::json_document& json = file.json;
+	int32_t accessors = stock::json_member ( json, 0, "accessors" );
+	int32_t views = stock::json_member ( json, 0, "bufferViews" );
+	int32_t view = gltf_child ( json, packing, "bufferView", -1 );
+	int32_t uses = stock::json_member ( json, primitive, "attributes" );
+	int32_t named = stock::json_member ( json, packing, "attributes" );
+	int32_t indices = gltf_child ( json, primitive, "indices", -1 );
+	int32_t corners = gltf_child ( json, indices < 0 ? -1 : stock::json_item ( json, accessors, indices ), "count", 0 );
+	int32_t points = gltf_child ( json, stock::json_item ( json, accessors, gltf_child ( json, uses, "POSITION", 0 ) ), "count", 0 );
+	int32_t size = gltf_child ( json, view < 0 ? -1 : stock::json_item ( json, views, view ), "byteLength", 0 );
+	gltf_view bytes;
+	draco_mesh made;
+
+	bytes.component = GLTF_UNSIGNED_BYTE;
+
+	if ( !gltf_span ( file, view, 0, size, bytes ) || bytes.stride != 1 ) {
+
+		why = stock::text ( "it reaches past its buffer" );
+
+		return false;
+
+	}
+
+	if ( corners <= 0 || corners % 3 || corners / 3 > GLTF_WOVEN_FACES_MOST || points <= 0 || points > GLTF_WOVEN_FACES_MOST || gltf_child ( json, primitive, "mode", GLTF_TRIANGLES ) != GLTF_TRIANGLES ) {
+
+		why = stock::text ( "its accessors do not name whole triangles, or name more than Lathe takes" );
+
+		return false;
+
+	}
+
+	if ( !draco_read ( bytes.data, size, corners / 3, points, made, why ) )
+		return false;
+
+	for ( int32_t use = stock::json_item ( json, named, 0 ); use >= 0; use = json.nodes [ use ].next ) {
+
+		const char* name = stock::json_key_of ( json, use );
+		const draco_attribute* from = nullptr;
+
+		for ( const draco_attribute& one : made.attributes )
+			if ( one.id == stock::json_integer_of ( json, use, -1 ) )
+				from = &one;
+
+		if ( !from || !gltf_woven_put ( file, gltf_child ( json, uses, name, -1 ), made, from, total ) ) {
+
+			why = stock::writer ( ).add ( "its " ).add ( name ).add ( " do not match their accessor" ).take ( );
+
+			return false;
+
+		}
+
+	}
+
+	if ( gltf_woven_put ( file, indices, made, nullptr, total ) )
+		return true;
+
+	why = stock::text ( "its triangles do not match their accessor" );
+
+	return false;
+
+}
+
+bool models::gltf_woven_put ( gltf_file& file, int32_t index, const draco_mesh& made, const draco_attribute* from, int64_t& total ) {
+
+	const stock::json_document& json = file.json;
+	int32_t accessor = index < 0 ? -1 : stock::json_item ( json, stock::json_member ( json, 0, "accessors" ), index );
+	int32_t component = gltf_child ( json, accessor, "componentType", 0 );
+	int32_t parts = gltf_type_size ( stock::json_text_of ( json, stock::json_member ( json, accessor, "type" ) ) );
+	int32_t count = from ? made.faces.points : made.faces.faces * 3;
+	int32_t step = gltf_component_size ( component );
+	stock::list < uint8_t > data;
+
+	total += static_cast < int64_t > ( step ) * parts * count;
+
+	if ( accessor < 0 || step <= 0 || gltf_child ( json, accessor, "count", 0 ) != count || parts != ( from ? from->parts : 1 ) || total > GLTF_FILLED_MOST )
+		return false;
+
+	data.fill ( step * parts * count, 0 );
+
+	for ( int32_t e = 0; e < count; e++ ) {
+
+		double row [ DRACO_PARTS_MOST ] = { };
+
+		if ( from )
+			draco_number ( made, *from, e, row );
+		else
+			row [ 0 ] = made.faces.point_of [ e ];
+
+		for ( int32_t k = 0; k < parts; k++ )
+			if ( !gltf_put ( component, row [ k ], data.data ( ) + ( static_cast < int64_t > ( e ) * parts + k ) * step ) )
+				return false;
+
+	}
+
+	file.filled [ index ] = file.buffers.count ( );
+	file.buffers.push ( stock::move ( data ) );
+
+	return true;
+
+}
+
+bool models::gltf_put ( int32_t component, double value, uint8_t* out ) {
+
+	const double least = component == GLTF_BYTE ? -128.0 : component == GLTF_SHORT ? -32768.0 : 0.0;
+	const double most = component == GLTF_BYTE ? 127.0 : component == GLTF_UNSIGNED_BYTE ? 255.0 : component == GLTF_SHORT ? 32767.0 : component == GLTF_UNSIGNED_SHORT ? 65535.0 : 4294967295.0;
+
+	if ( component == GLTF_FLOAT ) {
+
+		stock::write_le32 ( out, stock::float_bits ( static_cast < float > ( value ) ) );
+
+		return true;
+
+	}
+
+	if ( !( value >= least && value <= most ) )
+		return false;
+
+	uint32_t whole = static_cast < uint32_t > ( static_cast < int64_t > ( value ) );
+
+	for ( int32_t b = 0; b < gltf_component_size ( component ); b++ )
+		out [ b ] = static_cast < uint8_t > ( whole >> ( b * 8 ) );
+
+	return true;
+
+}
+
 bool models::gltf_fill ( gltf_file& file, stock::text& why ) {
 
 	const stock::json_document& json = file.json;
@@ -619,13 +781,12 @@ bool models::gltf_fill ( gltf_file& file, stock::text& why ) {
 		int32_t count = gltf_child ( json, accessor, "count", 0 );
 		gltf_view values;
 
-		file.filled.push ( -1 );
 		values.component = gltf_child ( json, accessor, "componentType", 0 );
 		values.components = gltf_type_size ( stock::json_text_of ( json, stock::json_member ( json, accessor, "type" ) ) );
 
 		int32_t element = gltf_component_size ( values.component ) * values.components;
 
-		if ( ( sparse < 0 && under >= 0 ) || element <= 0 || count < 0 )
+		if ( file.filled [ i ] >= 0 || ( sparse < 0 && under >= 0 ) || element <= 0 || count < 0 )
 			continue;
 
 		total += static_cast < int64_t > ( element ) * count;
@@ -679,7 +840,7 @@ bool models::gltf_fill ( gltf_file& file, stock::text& why ) {
 
 		}
 
-		file.filled.back ( ) = file.buffers.count ( );
+		file.filled [ i ] = file.buffers.count ( );
 		file.buffers.push ( stock::move ( made ) );
 
 	}

@@ -482,6 +482,11 @@ SOURCES = \
 	src/match/online/online.cpp \
 	src/match/repeating/repeating.cpp \
 	src/match/voices/voices.cpp \
+	src/models/draco/faces/faces.cpp \
+	src/models/draco/order/order.cpp \
+	src/models/draco/reading/reading.cpp \
+	src/models/draco/symbols/symbols.cpp \
+	src/models/draco/values/values.cpp \
 	src/models/embedding/embedding.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/attributes/attributes.cpp \
@@ -1105,6 +1110,7 @@ SOURCES = \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dolls_tests/dolls_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
+	src/tests/draco_tests/draco_tests.cpp \
 	src/tests/draping_tests/draping_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
 	src/tests/dressing_tests/dressing_tests.cpp \
@@ -2142,6 +2148,11 @@ HEADERS = \
 	src/match/online/online.h \
 	src/match/repeating/repeating.h \
 	src/match/voices/voices.h \
+	src/models/draco/faces/faces.h \
+	src/models/draco/order/order.h \
+	src/models/draco/reading/reading.h \
+	src/models/draco/symbols/symbols.h \
+	src/models/draco/values/values.h \
 	src/models/embedding/embedding.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/attributes/attributes.h \
@@ -2786,6 +2797,7 @@ HEADERS = \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dolls_tests/dolls_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \
+	src/tests/draco_tests/draco_tests.h \
 	src/tests/draping_tests/draping_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \
 	src/tests/dressing_tests/dressing_tests.h \
