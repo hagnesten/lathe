@@ -409,47 +409,29 @@ const shade::type* shade::check_binary ( checker& state, node*& slot ) {
 	node* made = slot;
 	const type* a = check_expression ( state, made->first );
 	const type* b = check_expression ( state, made->second );
-	token_kind operation = made->operation;
 
 	if ( a->kind == type_kind::BROKEN || b->kind == type_kind::BROKEN )
 		return made->of = state.types.broken;
 
-	const type* result = state.types.broken;
+	made->of = binary_result ( state, made, a, b );
+	fold_node ( state, slot );
+
+	return made->of;
+
+}
+
+const shade::type* shade::binary_result ( checker& state, node* made, const type* a, const type* b ) {
+
+	token_kind operation = made->operation;
 
 	switch ( operation ) {
 
 		case token_kind::STAR:
 
-			if ( a->kind == type_kind::MATRIX || b->kind == type_kind::MATRIX ) {
+			if ( a->kind == type_kind::MATRIX || b->kind == type_kind::MATRIX )
+				return matrix_product ( state, made, a, b );
 
-				if ( a->kind == type_kind::MATRIX && b->kind == type_kind::VECTOR && b->of == scalar::FLOAT && a->columns == b->rows )
-					result = type_number ( state.types, scalar::FLOAT, a->rows );
-				else if ( a->kind == type_kind::VECTOR && b->kind == type_kind::MATRIX && a->of == scalar::FLOAT && a->rows == b->rows )
-					result = type_number ( state.types, scalar::FLOAT, b->columns );
-				else if ( a->kind == type_kind::MATRIX && b->kind == type_kind::MATRIX && a->columns == b->rows )
-					result = type_matrix ( state.types, a->rows, b->columns );
-				else if ( a->kind == type_kind::MATRIX && b->kind == type_kind::SCALAR && type_is_number ( b ) && convert_to ( state, made->second, type_number ( state.types, scalar::FLOAT, 1 ), true ) )
-					result = a;
-				else if ( b->kind == type_kind::MATRIX && a->kind == type_kind::SCALAR && type_is_number ( a ) && convert_to ( state, made->first, type_number ( state.types, scalar::FLOAT, 1 ), true ) )
-					result = b;
-
-				if ( !result || result->kind == type_kind::BROKEN ) {
-
-					fail ( *state.report, made->where, "% * % does not fit together", a, b );
-
-					return made->of = state.types.broken;
-
-				}
-
-				made->label = slice { "matrix", 6 };
-
-				return made->of = result;
-
-			}
-
-			result = unify_numbers ( state, made->first, made->second, made->where, "*" );
-
-			break;
+			return unify_numbers ( state, made->first, made->second, made->where, "*" );
 
 		case token_kind::PLUS:
 		case token_kind::MINUS:
@@ -460,131 +442,162 @@ const shade::type* shade::check_binary ( checker& state, node*& slot ) {
 				if ( operation == token_kind::SLASH )
 					convert_to ( state, made->second, type_number ( state.types, scalar::FLOAT, 1 ), true );
 
-				return made->of = a;
+				return a;
 
 			}
 
-			result = unify_numbers ( state, made->first, made->second, made->where, operation == token_kind::PLUS ? "+" : operation == token_kind::MINUS ? "-" : "/" );
+			return unify_numbers ( state, made->first, made->second, made->where, operation == token_kind::PLUS ? "+" : operation == token_kind::MINUS ? "-" : "/" );
 
-			break;
+		case token_kind::PERCENT: {
 
-		case token_kind::PERCENT:
+			const type* result = unify_numbers ( state, made->first, made->second, made->where, "%" );
 
-			result = unify_numbers ( state, made->first, made->second, made->where, "%" );
+			if ( result->kind == type_kind::BROKEN || type_is_whole ( result ) )
+				return result;
 
-			if ( result->kind != type_kind::BROKEN && !type_is_whole ( result ) ) {
+			fail ( *state.report, made->where, "% works on whole numbers; use mod ( ) or fmod ( ) for floats", "%" );
 
-				fail ( *state.report, made->where, "% works on whole numbers; use mod ( ) or fmod ( ) for floats", "%" );
-				result = state.types.broken;
+			return state.types.broken;
 
-			}
+		}
 
-			break;
+		case token_kind::AMPERSAND:
+		case token_kind::BAR:
+		case token_kind::CARET: {
+
+			const type* result = unify_numbers ( state, made->first, made->second, made->where, "a bit operation" );
+
+			if ( result->kind == type_kind::BROKEN || type_is_whole ( result ) )
+				return result;
+
+			fail ( *state.report, made->where, "bit operations work on int and uint, not %", result );
+
+			return state.types.broken;
+
+		}
+
+		case token_kind::SHIFT_LEFT:
+		case token_kind::SHIFT_RIGHT:
+			return shift_result ( state, made, a, b );
+
+		case token_kind::EQUAL_EQUAL:
+		case token_kind::BANG_EQUAL:
+
+			return type_is_truth ( a ) && types_same ( a, b ) ? type_number ( state.types, scalar::BOOL, a->rows ) : comparison_result ( state, made );
 
 		case token_kind::LESS:
 		case token_kind::GREATER:
 		case token_kind::LESS_EQUAL:
 		case token_kind::GREATER_EQUAL:
-
-			result = unify_numbers ( state, made->first, made->second, made->where, "a comparison" );
-
-			if ( result->kind != type_kind::BROKEN )
-				result = type_number ( state.types, scalar::BOOL, result->rows );
-
-			break;
-
-		case token_kind::EQUAL_EQUAL:
-		case token_kind::BANG_EQUAL:
-
-			if ( type_is_truth ( a ) && types_same ( a, b ) )
-				result = type_number ( state.types, scalar::BOOL, a->rows );
-			else if ( ( result = unify_numbers ( state, made->first, made->second, made->where, "a comparison" ) )->kind != type_kind::BROKEN )
-				result = type_number ( state.types, scalar::BOOL, result->rows );
-
-			break;
+			return comparison_result ( state, made );
 
 		case token_kind::AND_AND:
 		case token_kind::BAR_BAR:
 
 			if ( a->kind == type_kind::SCALAR && a->of == scalar::BOOL && b->kind == type_kind::SCALAR && b->of == scalar::BOOL )
-				result = a;
-			else
-				fail ( *state.report, made->where, "&& and || need two bools, not % and %", a, b );
+				return a;
 
-			break;
+			fail ( *state.report, made->where, "&& and || need two bools, not % and %", a, b );
 
-		case token_kind::AMPERSAND:
-		case token_kind::BAR:
-		case token_kind::CARET:
-
-			result = unify_numbers ( state, made->first, made->second, made->where, "a bit operation" );
-
-			if ( result->kind != type_kind::BROKEN && !type_is_whole ( result ) ) {
-
-				fail ( *state.report, made->where, "bit operations work on int and uint, not %", result );
-				result = state.types.broken;
-
-			}
-
-			break;
-
-		case token_kind::SHIFT_LEFT:
-		case token_kind::SHIFT_RIGHT:
-
-			if ( !type_is_whole ( a ) || !type_is_whole ( b ) ) {
-
-				fail ( *state.report, made->where, "shifts work on int and uint, not % and %", a, b );
-
-				break;
-
-			}
-
-			if ( made->second->kind == node_kind::NUMBER && made->second->literal )
-				convert_to ( state, made->second, type_number ( state.types, a->of, 1 ), false );
-
-			if ( b->rows == 1 && a->rows > 1 )
-				made->second = convert_node ( state, made->second, type_number ( state.types, made->second->of->of, a->rows ) );
-
-			result = a;
-
-			break;
+			return state.types.broken;
 
 		default:
 
 			fail ( *state.report, made->where, "this operator is not known here" );
 
-			break;
+			return state.types.broken;
 
 	}
 
-	made->of = result;
+}
 
+const shade::type* shade::comparison_result ( checker& state, node* made ) {
+
+	const type* result = unify_numbers ( state, made->first, made->second, made->where, "a comparison" );
+
+	return result->kind == type_kind::BROKEN ? result : type_number ( state.types, scalar::BOOL, result->rows );
+
+}
+
+const shade::type* shade::matrix_product ( checker& state, node* made, const type* a, const type* b ) {
+
+	const type* real = type_number ( state.types, scalar::FLOAT, 1 );
+	const type* result = nullptr;
+
+	if ( a->kind == type_kind::MATRIX && b->kind == type_kind::VECTOR && b->of == scalar::FLOAT && a->columns == b->rows )
+		result = type_number ( state.types, scalar::FLOAT, a->rows );
+	else if ( a->kind == type_kind::VECTOR && b->kind == type_kind::MATRIX && a->of == scalar::FLOAT && a->rows == b->rows )
+		result = type_number ( state.types, scalar::FLOAT, b->columns );
+	else if ( a->kind == type_kind::MATRIX && b->kind == type_kind::MATRIX && a->columns == b->rows )
+		result = type_matrix ( state.types, a->rows, b->columns );
+	else if ( a->kind == type_kind::MATRIX && b->kind == type_kind::SCALAR && type_is_number ( b ) && convert_to ( state, made->second, real, true ) )
+		result = a;
+	else if ( b->kind == type_kind::MATRIX && a->kind == type_kind::SCALAR && type_is_number ( a ) && convert_to ( state, made->first, real, true ) )
+		result = b;
+
+	if ( !result || result->kind == type_kind::BROKEN ) {
+
+		fail ( *state.report, made->where, "% * % does not fit together", a, b );
+
+		return state.types.broken;
+
+	}
+
+	made->label = slice { "matrix", 6 };
+
+	return result;
+
+}
+
+const shade::type* shade::shift_result ( checker& state, node* made, const type* a, const type* b ) {
+
+	if ( !type_is_whole ( a ) || !type_is_whole ( b ) ) {
+
+		fail ( *state.report, made->where, "shifts work on int and uint, not % and %", a, b );
+
+		return state.types.broken;
+
+	}
+
+	if ( made->second->kind == node_kind::NUMBER && made->second->literal )
+		convert_to ( state, made->second, type_number ( state.types, a->of, 1 ), false );
+
+	if ( b->rows == 1 && a->rows > 1 )
+		made->second = convert_node ( state, made->second, type_number ( state.types, made->second->of->of, a->rows ) );
+
+	return a;
+
+}
+
+void shade::fold_node ( checker& state, node*& slot ) {
+
+	node* made = slot;
 	uint32_t x = 0;
 	uint32_t y = 0;
 	uint32_t out = 0;
 
-	if ( ( operation == token_kind::AND_AND || operation == token_kind::BAR_BAR ) && result->kind == type_kind::SCALAR && node_known ( made->first, x ) ) {
+	if ( made->of->kind != type_kind::SCALAR || !node_known ( made->first, x ) )
+		return;
 
-		bool decided = operation == token_kind::AND_AND ? x == 0 : x != 0;
-		node* kept = decided ? value_node ( state, result, x != 0 ? 1u : 0u, made->where ) : made->second;
+	node* kept = nullptr;
 
-		kept->next = made->next;
-		slot = kept;
+	if ( made->operation == token_kind::AND_AND || made->operation == token_kind::BAR_BAR ) {
 
-		return result;
+		bool decided = made->operation == token_kind::AND_AND ? x == 0 : x != 0;
 
-	}
+		kept = decided ? value_node ( state, made->of, x != 0 ? 1u : 0u, made->where ) : made->second;
 
-	if ( result->kind == type_kind::SCALAR && node_known ( made->first, x ) && node_known ( made->second, y ) && fold_binary ( operation, x, y, made->first->of->of, out ) ) {
+	} else if ( node_known ( made->second, y ) && fold_binary ( made->operation, x, y, made->first->of->of, out ) ) {
 
-		node* folded = value_node ( state, result, out, made->where );
-
-		folded->next = made->next;
-		slot = folded;
+		kept = value_node ( state, made->of, out, made->where );
 
 	}
 
-	return result;
+	if ( !kept )
+		return;
+
+	kept->next = made->next;
+	slot = kept;
 
 }
 
@@ -961,20 +974,12 @@ const shade::type* shade::check_construct ( checker& state, node*& slot, const t
 
 	node* made = slot;
 	int32_t count = 0;
-	int32_t parts = 0;
 	bool broken = false;
 
 	for ( node** at = &made->first; *at; at = &( *at )->next ) {
 
-		const type* each = check_expression ( state, *at );
-
-		broken = broken || each->kind == type_kind::BROKEN;
+		broken = check_expression ( state, *at )->kind == type_kind::BROKEN || broken;
 		count++;
-
-		if ( each->kind == type_kind::SCALAR || each->kind == type_kind::VECTOR )
-			parts += each->rows;
-		else if ( each->kind == type_kind::MATRIX )
-			parts += each->rows * each->columns;
 
 	}
 
@@ -984,153 +989,174 @@ const shade::type* shade::check_construct ( checker& state, node*& slot, const t
 	made->kind = node_kind::CONSTRUCT;
 	made->of = made_type;
 
-	if ( made_type->kind == type_kind::SCALAR ) {
+	bool good = false;
 
-		if ( count != 1 || made->first->of->kind != type_kind::SCALAR ) {
+	switch ( made_type->kind ) {
 
-			fail ( *state.report, made->where, "% takes one scalar", made_type );
-
-			return made->of = state.types.broken;
-
-		}
-
-		node* converted = convert_node ( state, made->first, made_type );
-
-		converted->next = made->next;
-		slot = converted;
-
-		return made_type;
+		case type_kind::SCALAR: good = construct_scalar ( state, slot, count ); break;
+		case type_kind::VECTOR: good = construct_vector ( state, slot, count ); break;
+		case type_kind::MATRIX: good = construct_matrix ( state, made, count ); break;
+		case type_kind::STRUCTURE: good = construct_structure ( state, made, count ); break;
+		default: fail ( *state.report, made->where, "% cannot be made with ( )", made_type ); break;
 
 	}
 
-	if ( made_type->kind == type_kind::VECTOR ) {
+	return good ? made_type : made->of = state.types.broken;
 
-		if ( count == 1 && made->first->of->kind == type_kind::SCALAR ) {
+}
 
-			node* inner = made->first;
+bool shade::construct_scalar ( checker& state, node*& slot, int32_t count ) {
 
-			if ( inner->of->of != made_type->of )
-				inner = convert_node ( state, inner, type_number ( state.types, made_type->of, 1 ) );
+	node* made = slot;
 
-			node* spread = convert_node ( state, inner, made_type );
+	if ( count != 1 || made->first->of->kind != type_kind::SCALAR ) {
 
-			spread->next = made->next;
-			slot = spread;
+		fail ( *state.report, made->where, "% takes one scalar", made->of );
 
-			return made_type;
-
-		}
-
-		if ( parts != made_type->rows ) {
-
-			fail ( *state.report, made->where, "% needs % parts, not %", made_type, made_type->rows, parts );
-
-			return made->of = state.types.broken;
-
-		}
-
-		for ( node** at = &made->first; *at; at = &( *at )->next ) {
-
-			const type* each = ( *at )->of;
-
-			if ( each->kind == type_kind::MATRIX ) {
-
-				fail ( *state.report, ( *at )->where, "a matrix cannot go into %", made_type );
-
-				return made->of = state.types.broken;
-
-			}
-
-			if ( each->of != made_type->of )
-				*at = convert_node ( state, *at, type_number ( state.types, made_type->of, each->rows ) );
-
-		}
-
-		return made_type;
+		return false;
 
 	}
 
-	if ( made_type->kind == type_kind::MATRIX ) {
+	node* converted = convert_node ( state, made->first, made->of );
 
-		if ( count == 1 && made->first->of->kind == type_kind::MATRIX ) {
+	converted->next = made->next;
+	slot = converted;
 
-			made->label = slice { "resize", 6 };
+	return true;
 
-			return made_type;
+}
 
-		}
+bool shade::construct_vector ( checker& state, node*& slot, int32_t count ) {
 
-		const type* column = type_column ( state.types, made_type );
-		bool columns = count == made_type->columns;
+	node* made = slot;
+	const type* wanted = made->of;
 
-		for ( node** at = &made->first; *at && columns; at = &( *at )->next ) {
+	if ( count == 1 && made->first->of->kind == type_kind::SCALAR ) {
 
-			if ( ( *at )->of->kind == type_kind::VECTOR && ( *at )->of->rows == made_type->rows ) {
+		node* inner = made->first;
 
-				if ( ( *at )->of->of != scalar::FLOAT )
-					*at = convert_node ( state, *at, column );
+		if ( inner->of->of != wanted->of )
+			inner = convert_node ( state, inner, type_number ( state.types, wanted->of, 1 ) );
 
-			} else {
+		node* spread = convert_node ( state, inner, wanted );
 
-				columns = false;
+		spread->next = made->next;
+		slot = spread;
 
-			}
-
-		}
-
-		if ( columns )
-			return made_type;
-
-		if ( count == made_type->rows * made_type->columns ) {
-
-			for ( node** at = &made->first; *at; at = &( *at )->next ) {
-
-				if ( ( *at )->of->kind != type_kind::SCALAR ) {
-
-					fail ( *state.report, made->where, "% takes % columns or % numbers", made_type, made_type->columns, made_type->rows * made_type->columns );
-
-					return made->of = state.types.broken;
-
-				}
-
-				convert_to ( state, *at, type_number ( state.types, scalar::FLOAT, 1 ), true );
-
-			}
-
-			made->label = slice { "scalars", 7 };
-
-			return made_type;
-
-		}
-
-		fail ( *state.report, made->where, "% takes % columns or % numbers", made_type, made_type->columns, made_type->rows * made_type->columns );
-
-		return made->of = state.types.broken;
+		return true;
 
 	}
 
-	if ( made_type->kind == type_kind::STRUCTURE ) {
+	int32_t parts = 0;
 
-		if ( count != made_type->field_count ) {
+	for ( node* each = made->first; each; each = each->next ) {
 
-			fail ( *state.report, made->where, "% has % members, not %", made_type, made_type->field_count, count );
-
-			return made->of = state.types.broken;
-
-		}
-
-		int32_t i = 0;
-
-		for ( node** at = &made->first; *at; at = &( *at )->next )
-			convert_to ( state, *at, made_type->fields [ i++ ].of, false );
-
-		return made_type;
+		if ( each->of->kind == type_kind::SCALAR || each->of->kind == type_kind::VECTOR )
+			parts += each->of->rows;
+		else if ( each->of->kind == type_kind::MATRIX )
+			parts += each->of->rows * each->of->columns;
 
 	}
 
-	fail ( *state.report, made->where, "% cannot be made with ( )", made_type );
+	if ( parts != wanted->rows ) {
 
-	return made->of = state.types.broken;
+		fail ( *state.report, made->where, "% needs % parts, not %", wanted, wanted->rows, parts );
+
+		return false;
+
+	}
+
+	for ( node** at = &made->first; *at; at = &( *at )->next ) {
+
+		const type* each = ( *at )->of;
+
+		if ( each->kind == type_kind::MATRIX ) {
+
+			fail ( *state.report, ( *at )->where, "a matrix cannot go into %", wanted );
+
+			return false;
+
+		}
+
+		if ( each->of != wanted->of )
+			*at = convert_node ( state, *at, type_number ( state.types, wanted->of, each->rows ) );
+
+	}
+
+	return true;
+
+}
+
+bool shade::construct_matrix ( checker& state, node* made, int32_t count ) {
+
+	const type* wanted = made->of;
+
+	if ( count == 1 && made->first->of->kind == type_kind::MATRIX ) {
+
+		made->label = slice { "resize", 6 };
+
+		return true;
+
+	}
+
+	const type* column = type_column ( state.types, wanted );
+	bool columns = count == wanted->columns;
+
+	for ( node** at = &made->first; *at && columns; at = &( *at )->next ) {
+
+		columns = ( *at )->of->kind == type_kind::VECTOR && ( *at )->of->rows == wanted->rows;
+
+		if ( columns && ( *at )->of->of != scalar::FLOAT )
+			*at = convert_node ( state, *at, column );
+
+	}
+
+	if ( columns )
+		return true;
+
+	bool numbers = count == wanted->rows * wanted->columns;
+
+	for ( node** at = &made->first; *at && numbers; at = &( *at )->next ) {
+
+		numbers = ( *at )->of->kind == type_kind::SCALAR;
+
+		if ( numbers )
+			convert_to ( state, *at, type_number ( state.types, scalar::FLOAT, 1 ), true );
+
+	}
+
+	if ( !numbers ) {
+
+		fail ( *state.report, made->where, "% takes % columns or % numbers", wanted, wanted->columns, wanted->rows * wanted->columns );
+
+		return false;
+
+	}
+
+	made->label = slice { "scalars", 7 };
+
+	return true;
+
+}
+
+bool shade::construct_structure ( checker& state, node* made, int32_t count ) {
+
+	const type* wanted = made->of;
+
+	if ( count != wanted->field_count ) {
+
+		fail ( *state.report, made->where, "% has % members, not %", wanted, wanted->field_count, count );
+
+		return false;
+
+	}
+
+	int32_t i = 0;
+
+	for ( node** at = &made->first; *at; at = &( *at )->next )
+		convert_to ( state, *at, wanted->fields [ i++ ].of, false );
+
+	return true;
 
 }
 

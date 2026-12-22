@@ -198,30 +198,13 @@ void shade::parse_skip ( parser& from, bool top ) {
 
 shade::node* shade::parse_top ( parser& from ) {
 
-	spot where = parse_spot ( from );
 	slice tag;
-	spot tag_where;
+	spot tag_where = parse_spot ( from );
 
-	if ( parse_accept ( from, token_kind::LEFT_BRACKET ) ) {
+	if ( parse_is ( from, token_kind::LEFT_BRACKET ) )
+		tag = parse_tag ( from, tag_where );
 
-		tag_where = parse_spot ( from );
-		tag = parse_name ( from );
-		parse_expect ( from, token_kind::RIGHT_BRACKET );
-
-		if ( parse_is ( from, token_kind::LEFT_BRACKET ) && !from.broken )
-			fail ( *from.report, parse_spot ( from ), "a resource takes only one frequency tag" );
-
-		while ( parse_accept ( from, token_kind::LEFT_BRACKET ) ) {
-
-			parse_name ( from );
-			parse_expect ( from, token_kind::RIGHT_BRACKET );
-
-		}
-
-		where = parse_spot ( from );
-
-	}
-
+	spot where = parse_spot ( from );
 	token_kind kind = parse_peek ( from, 0 ).kind;
 	node* made = nullptr;
 
@@ -247,7 +230,7 @@ shade::node* shade::parse_top ( parser& from ) {
 		}
 
 		case token_kind::STRUCTURE:
-		case token_kind::UNIFORM: {
+		case token_kind::UNIFORM:
 
 			from.at++;
 			made = node_new ( *from.memory, kind == token_kind::STRUCTURE ? node_kind::STRUCTURE : node_kind::UNIFORM, where );
@@ -261,10 +244,8 @@ shade::node* shade::parse_top ( parser& from ) {
 
 			return made;
 
-		}
-
 		case token_kind::CONST:
-		case token_kind::OPTION: {
+		case token_kind::OPTION:
 
 			from.at++;
 			made = parse_field ( from, kind == token_kind::CONST ? node_kind::CONSTANT : node_kind::OPTION, false );
@@ -277,77 +258,16 @@ shade::node* shade::parse_top ( parser& from ) {
 
 			return made;
 
-		}
-
 		case token_kind::VERTEX:
 		case token_kind::PIXEL:
-		case token_kind::COMPUTE: {
-
-			node* group = nullptr;
+		case token_kind::COMPUTE:
 
 			from.at++;
 
-			if ( kind == token_kind::COMPUTE )
-				group = parse_arguments ( from );
+			return parse_named ( from, kind, kind == token_kind::COMPUTE ? parse_arguments ( from ) : nullptr, tag, tag_where );
 
-			node* returns = parse_type ( from );
-			spot named = parse_spot ( from );
-			slice name = parse_name ( from );
-
-			if ( from.broken )
-				return nullptr;
-
-			return parse_function ( from, kind, group, returns, name, named );
-
-		}
-
-		case token_kind::NAME: {
-
-			node* written = parse_type ( from );
-			spot named = parse_spot ( from );
-			slice name = parse_name ( from );
-
-			if ( from.broken )
-				return nullptr;
-
-			if ( parse_is ( from, token_kind::LEFT_PAREN ) ) {
-
-				if ( tag.size > 0 )
-					fail ( *from.report, tag_where, "only resources take a frequency tag" );
-
-				return parse_function ( from, token_kind::END, nullptr, written, name, named );
-
-			}
-
-			made = node_new ( *from.memory, node_kind::RESOURCE, named );
-			made->first = written;
-			made->name = name;
-			made->label = tag;
-
-			node* last = nullptr;
-
-			while ( parse_is ( from, token_kind::LEFT_BRACKET ) && !from.broken ) {
-
-				from.at++;
-
-				node* size = parse_expression ( from );
-
-				parse_expect ( from, token_kind::RIGHT_BRACKET );
-
-				if ( last )
-					last->next = size;
-				else
-					made->second = size;
-
-				last = size;
-
-			}
-
-			parse_expect ( from, token_kind::SEMICOLON );
-
-			return made;
-
-		}
+		case token_kind::NAME:
+			return parse_named ( from, token_kind::END, nullptr, tag, tag_where );
 
 		default:
 			parse_problem ( from, "a declaration" );
@@ -355,6 +275,74 @@ shade::node* shade::parse_top ( parser& from ) {
 			return nullptr;
 
 	}
+
+}
+
+shade::slice shade::parse_tag ( parser& from, spot& where ) {
+
+	parse_expect ( from, token_kind::LEFT_BRACKET );
+	where = parse_spot ( from );
+
+	slice tag = parse_name ( from );
+
+	parse_expect ( from, token_kind::RIGHT_BRACKET );
+
+	if ( parse_is ( from, token_kind::LEFT_BRACKET ) && !from.broken )
+		fail ( *from.report, parse_spot ( from ), "a resource takes only one frequency tag" );
+
+	while ( parse_accept ( from, token_kind::LEFT_BRACKET ) ) {
+
+		parse_name ( from );
+		parse_expect ( from, token_kind::RIGHT_BRACKET );
+
+	}
+
+	return tag;
+
+}
+
+shade::node* shade::parse_named ( parser& from, token_kind stage, node* group, slice tag, spot tag_where ) {
+
+	node* written = parse_type ( from );
+	spot where = parse_spot ( from );
+	slice name = parse_name ( from );
+
+	if ( from.broken )
+		return nullptr;
+
+	if ( stage != token_kind::END )
+		return parse_function ( from, stage, group, written, name, where );
+
+	if ( parse_is ( from, token_kind::LEFT_PAREN ) ) {
+
+		if ( tag.size > 0 )
+			fail ( *from.report, tag_where, "only resources take a frequency tag" );
+
+		return parse_function ( from, stage, nullptr, written, name, where );
+
+	}
+
+	node* made = node_new ( *from.memory, node_kind::RESOURCE, where );
+	node** next = &made->second;
+
+	made->first = written;
+	made->name = name;
+	made->label = tag;
+
+	while ( parse_is ( from, token_kind::LEFT_BRACKET ) && !from.broken ) {
+
+		from.at++;
+		*next = parse_expression ( from );
+		parse_expect ( from, token_kind::RIGHT_BRACKET );
+
+		if ( *next )
+			next = &( *next )->next;
+
+	}
+
+	parse_expect ( from, token_kind::SEMICOLON );
+
+	return made;
 
 }
 
@@ -557,13 +545,10 @@ shade::node* shade::parse_block ( parser& from ) {
 
 shade::node* shade::parse_statement ( parser& from ) {
 
-	spot where = parse_spot ( from );
-	node* made = nullptr;
-
 	if ( from.depth >= PARSER_DEPTH_MOST ) {
 
 		if ( !from.broken )
-			fail ( *from.report, where, "this is nested too deeply" );
+			fail ( *from.report, parse_spot ( from ), "this is nested too deeply" );
 
 		from.broken = true;
 
@@ -573,146 +558,173 @@ shade::node* shade::parse_statement ( parser& from ) {
 
 	from.depth++;
 
-	switch ( parse_peek ( from, 0 ).kind ) {
+	node* made = parse_statement_kind ( from );
 
-		case token_kind::LEFT_BRACE:
-			made = parse_block ( from );
-			break;
+	from.depth--;
 
-		case token_kind::IF:
-			from.at++;
-			made = node_new ( *from.memory, node_kind::IF, where );
-			parse_expect ( from, token_kind::LEFT_PAREN );
-			made->first = parse_expression ( from );
-			parse_expect ( from, token_kind::RIGHT_PAREN );
+	return made;
 
-			if ( from.broken )
-				break;
+}
 
-			made->second = parse_statement ( from );
+shade::node* shade::parse_statement_kind ( parser& from ) {
 
-			if ( !from.broken && parse_accept ( from, token_kind::ELSE ) )
-				made->third = parse_statement ( from );
+	token_kind kind = parse_peek ( from, 0 ).kind;
 
-			break;
+	switch ( kind ) {
 
-		case token_kind::FOR:
-			from.at++;
-			made = node_new ( *from.memory, node_kind::FOR, where );
-			parse_expect ( from, token_kind::LEFT_PAREN );
-
-			if ( from.broken )
-				break;
-
-			if ( parse_is ( from, token_kind::CONST ) ) {
-
-				from.at++;
-				made->first = parse_declare ( from, true );
-
-			} else if ( parse_is ( from, token_kind::NAME ) && parse_peek ( from, 1 ).kind == token_kind::NAME ) {
-
-				made->first = parse_declare ( from, false );
-
-			} else if ( !parse_accept ( from, token_kind::SEMICOLON ) ) {
-
-				made->first = node_new ( *from.memory, node_kind::EXPRESSION, parse_spot ( from ) );
-				made->first->first = parse_expression ( from );
-				parse_expect ( from, token_kind::SEMICOLON );
-
-			}
-
-			if ( !from.broken && !parse_is ( from, token_kind::SEMICOLON ) )
-				made->second = parse_expression ( from );
-
-			parse_expect ( from, token_kind::SEMICOLON );
-
-			if ( !from.broken && !parse_is ( from, token_kind::RIGHT_PAREN ) )
-				made->third = parse_expression ( from );
-
-			parse_expect ( from, token_kind::RIGHT_PAREN );
-
-			if ( !from.broken )
-				made->fourth = parse_statement ( from );
-
-			break;
-
-		case token_kind::WHILE:
-			from.at++;
-			made = node_new ( *from.memory, node_kind::WHILE, where );
-			parse_expect ( from, token_kind::LEFT_PAREN );
-			made->first = parse_expression ( from );
-			parse_expect ( from, token_kind::RIGHT_PAREN );
-
-			if ( !from.broken )
-				made->fourth = parse_statement ( from );
-
-			break;
-
-		case token_kind::DO:
-			from.at++;
-			made = node_new ( *from.memory, node_kind::DO, where );
-			made->fourth = parse_statement ( from );
-
-			if ( from.broken )
-				break;
-
-			parse_expect ( from, token_kind::WHILE );
-			parse_expect ( from, token_kind::LEFT_PAREN );
-			made->first = parse_expression ( from );
-			parse_expect ( from, token_kind::RIGHT_PAREN );
-			parse_expect ( from, token_kind::SEMICOLON );
-			break;
-
-		case token_kind::BREAK:
-		case token_kind::CONTINUE:
-		case token_kind::DISCARD: {
-
-			token_kind kind = parse_peek ( from, 0 ).kind;
-
-			from.at++;
-			made = node_new ( *from.memory, kind == token_kind::BREAK ? node_kind::BREAK : kind == token_kind::CONTINUE ? node_kind::CONTINUE : node_kind::DISCARD, where );
-			parse_expect ( from, token_kind::SEMICOLON );
-			break;
-
-		}
-
-		case token_kind::RETURN:
-			from.at++;
-			made = node_new ( *from.memory, node_kind::RETURN, where );
-
-			if ( !parse_is ( from, token_kind::SEMICOLON ) )
-				made->first = parse_expression ( from );
-
-			parse_expect ( from, token_kind::SEMICOLON );
-			break;
-
-		case token_kind::SEMICOLON:
-			from.at++;
-			made = node_new ( *from.memory, node_kind::EMPTY, where );
-			break;
+		case token_kind::LEFT_BRACE: return parse_block ( from );
+		case token_kind::IF: return parse_if ( from );
+		case token_kind::FOR: return parse_for ( from );
+		case token_kind::WHILE: return parse_while ( from );
+		case token_kind::DO: return parse_do ( from );
+		case token_kind::BREAK: return parse_mark ( from, node_kind::BREAK );
+		case token_kind::CONTINUE: return parse_mark ( from, node_kind::CONTINUE );
+		case token_kind::DISCARD: return parse_mark ( from, node_kind::DISCARD );
+		case token_kind::RETURN: return parse_return ( from );
+		case token_kind::SEMICOLON: return parse_mark ( from, node_kind::EMPTY );
 
 		case token_kind::CONST:
+
 			from.at++;
-			made = parse_declare ( from, true );
-			break;
+
+			return parse_declare ( from, true );
 
 		default:
-			if ( parse_is ( from, token_kind::NAME ) && parse_peek ( from, 1 ).kind == token_kind::NAME ) {
-
-				made = parse_declare ( from, false );
-
-				break;
-
-			}
-
-			made = node_new ( *from.memory, node_kind::EXPRESSION, where );
-			made->first = parse_expression ( from );
-			parse_expect ( from, token_kind::SEMICOLON );
-			break;
+			return kind == token_kind::NAME && parse_peek ( from, 1 ).kind == token_kind::NAME ? parse_declare ( from, false ) : parse_plain ( from );
 
 	}
 
-	from.depth--;
+}
+
+shade::node* shade::parse_if ( parser& from ) {
+
+	node* made = node_new ( *from.memory, node_kind::IF, parse_spot ( from ) );
+
+	from.at++;
+	made->first = parse_test ( from );
+
+	if ( !from.broken )
+		made->second = parse_statement ( from );
+
+	if ( !from.broken && parse_accept ( from, token_kind::ELSE ) )
+		made->third = parse_statement ( from );
+
+	return made;
+
+}
+
+shade::node* shade::parse_for ( parser& from ) {
+
+	node* made = node_new ( *from.memory, node_kind::FOR, parse_spot ( from ) );
+
+	from.at++;
+	parse_expect ( from, token_kind::LEFT_PAREN );
+
+	if ( from.broken )
+		return made;
+
+	if ( parse_accept ( from, token_kind::CONST ) )
+		made->first = parse_declare ( from, true );
+	else if ( parse_is ( from, token_kind::NAME ) && parse_peek ( from, 1 ).kind == token_kind::NAME )
+		made->first = parse_declare ( from, false );
+	else if ( !parse_accept ( from, token_kind::SEMICOLON ) )
+		made->first = parse_plain ( from );
+
+	if ( !from.broken && !parse_is ( from, token_kind::SEMICOLON ) )
+		made->second = parse_expression ( from );
+
+	parse_expect ( from, token_kind::SEMICOLON );
+
+	if ( !from.broken && !parse_is ( from, token_kind::RIGHT_PAREN ) )
+		made->third = parse_expression ( from );
+
+	parse_expect ( from, token_kind::RIGHT_PAREN );
+
+	if ( !from.broken )
+		made->fourth = parse_statement ( from );
+
+	return made;
+
+}
+
+shade::node* shade::parse_while ( parser& from ) {
+
+	node* made = node_new ( *from.memory, node_kind::WHILE, parse_spot ( from ) );
+
+	from.at++;
+	made->first = parse_test ( from );
+
+	if ( !from.broken )
+		made->fourth = parse_statement ( from );
+
+	return made;
+
+}
+
+shade::node* shade::parse_do ( parser& from ) {
+
+	node* made = node_new ( *from.memory, node_kind::DO, parse_spot ( from ) );
+
+	from.at++;
+	made->fourth = parse_statement ( from );
+
+	if ( from.broken )
+		return made;
+
+	parse_expect ( from, token_kind::WHILE );
+	made->first = parse_test ( from );
+	parse_expect ( from, token_kind::SEMICOLON );
+
+	return made;
+
+}
+
+shade::node* shade::parse_return ( parser& from ) {
+
+	node* made = node_new ( *from.memory, node_kind::RETURN, parse_spot ( from ) );
+
+	from.at++;
+
+	if ( !parse_is ( from, token_kind::SEMICOLON ) )
+		made->first = parse_expression ( from );
+
+	parse_expect ( from, token_kind::SEMICOLON );
+
+	return made;
+
+}
+
+shade::node* shade::parse_mark ( parser& from, node_kind kind ) {
+
+	node* made = node_new ( *from.memory, kind, parse_spot ( from ) );
+
+	from.at++;
+
+	if ( kind != node_kind::EMPTY )
+		parse_expect ( from, token_kind::SEMICOLON );
+
+	return made;
+
+}
+
+shade::node* shade::parse_plain ( parser& from ) {
+
+	node* made = node_new ( *from.memory, node_kind::EXPRESSION, parse_spot ( from ) );
+
+	made->first = parse_expression ( from );
+	parse_expect ( from, token_kind::SEMICOLON );
+
+	return made;
+
+}
+
+shade::node* shade::parse_test ( parser& from ) {
+
+	parse_expect ( from, token_kind::LEFT_PAREN );
+
+	node* made = parse_expression ( from );
+
+	parse_expect ( from, token_kind::RIGHT_PAREN );
 
 	return made;
 

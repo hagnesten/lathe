@@ -154,516 +154,534 @@ int32_t shade::texture_coordinates ( const type* texture, bool with_layer ) {
 
 const shade::type* shade::intrinsic_check ( checker& state, node*& slot, intrinsic which ) {
 
-	node* made = slot;
-	int32_t count = 0;
+	intrinsic_call call { state, slot, which, 0 };
 	bool broken = false;
 
-	for ( node** at = &made->first; *at; at = &( *at )->next ) {
+	for ( node** at = &call.made->first; *at; at = &( *at )->next ) {
 
 		broken = check_expression ( state, *at )->kind == type_kind::BROKEN || broken;
-		count++;
+		call.count++;
 
 	}
 
-	made->kind = node_kind::INTRINSIC;
-	made->intrinsic = static_cast < int32_t > ( which );
+	call.made->kind = node_kind::INTRINSIC;
+	call.made->intrinsic = static_cast < int32_t > ( which );
 
 	if ( broken )
-		return made->of = state.types.broken;
+		return call.made->of = state.types.broken;
 
 	if ( intrinsic_pixel_only ( which ) && state.current )
 		state.current->pixel_only = true;
 
-	auto wants = [ & ] ( int32_t number ) {
+	return call.made->of = intrinsic_result ( call );
 
-		if ( count == number )
-			return true;
+}
 
-		fail ( *state.report, made->where, "% takes % arguments, not %", intrinsic_name ( which ), number, count );
+const shade::type* shade::intrinsic_result ( intrinsic_call& call ) {
 
+	switch ( intrinsic_shape ( call.which ) ) {
+
+		case call_shape::NUMBER: return intrinsic_number_result ( call );
+		case call_shape::REAL: return intrinsic_real_result ( call );
+		case call_shape::WHOLE: return intrinsic_whole_result ( call );
+		case call_shape::VECTOR: return intrinsic_vector_result ( call );
+		case call_shape::MATRIX: return intrinsic_matrix_result ( call );
+		case call_shape::TEXTURE: return intrinsic_texture_result ( call );
+		default: return intrinsic_other_result ( call );
+
+	}
+
+}
+
+bool shade::intrinsic_call::wants ( int32_t number ) {
+
+	if ( count == number )
+		return true;
+
+	fail ( *state.report, made->where, "% takes % arguments, not %", intrinsic_name ( which ), number, count );
+
+	return false;
+
+}
+
+shade::node*& shade::intrinsic_call::argument ( int32_t index ) {
+
+	node** at = &made->first;
+
+	for ( int32_t i = 0; i < index; i++ )
+		at = &( *at )->next;
+
+	return *at;
+
+}
+
+bool shade::intrinsic_call::reals ( int32_t number ) {
+
+	if ( !wants ( number ) )
 		return false;
 
-	};
+	for ( int32_t i = 0; i < number; i++ )
+		if ( !intrinsic_real ( state, argument ( i ) ) )
+			return false;
 
-	auto arg = [ & ] ( int32_t i ) -> node*& {
+	return true;
 
-		node** at = &made->first;
+}
 
-		for ( int32_t k = 0; k < i; k++ )
-			at = &( *at )->next;
+const shade::type* shade::intrinsic_number_result ( intrinsic_call& call ) {
 
-		return *at;
+	checker& state = call.state;
+	const char* name = intrinsic_name ( call.which );
 
-	};
-	const type* broken_type = state.types.broken;
-	const type* real = type_number ( state.types, scalar::FLOAT, 1 );
+	if ( !call.wants ( intrinsic_arguments ( call.which ) ) )
+		return state.types.broken;
 
-	switch ( which ) {
+	if ( call.which == intrinsic::MIN || call.which == intrinsic::MAX )
+		return unify_numbers ( state, call.argument ( 0 ), call.argument ( 1 ), call.made->where, name );
 
-		case intrinsic::FLOOR:
-		case intrinsic::CEIL:
-		case intrinsic::ROUND:
-		case intrinsic::TRUNC:
-		case intrinsic::FRACT:
-		case intrinsic::SQRT:
-		case intrinsic::RSQRT:
-		case intrinsic::EXP:
-		case intrinsic::EXP2:
-		case intrinsic::LOG:
-		case intrinsic::LOG2:
-		case intrinsic::SIN:
-		case intrinsic::COS:
-		case intrinsic::TAN:
-		case intrinsic::ASIN:
-		case intrinsic::ACOS:
-		case intrinsic::ATAN:
-		case intrinsic::SINH:
-		case intrinsic::COSH:
-		case intrinsic::TANH:
-		case intrinsic::SATURATE:
-		case intrinsic::DDX:
-		case intrinsic::DDY:
-		case intrinsic::FWIDTH:
+	if ( call.which == intrinsic::CLAMP ) {
 
-			if ( !wants ( 1 ) || !intrinsic_real ( state, arg ( 0 ) ) )
-				return made->of = broken_type;
+		const type* of = unify_numbers ( state, call.argument ( 0 ), call.argument ( 1 ), call.made->where, name );
 
-			return made->of = arg ( 0 )->of;
+		if ( of->kind == type_kind::BROKEN )
+			return of;
 
-		case intrinsic::ABS:
-		case intrinsic::SIGN:
+		of = unify_numbers ( state, call.argument ( 0 ), call.argument ( 2 ), call.made->where, name );
 
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
+		if ( of->kind != type_kind::BROKEN && !types_same ( call.argument ( 1 )->of, of ) )
+			convert_to ( state, call.argument ( 1 ), of, true );
 
-			if ( !type_is_number ( arg ( 0 )->of ) || arg ( 0 )->of->kind == type_kind::MATRIX || arg ( 0 )->of->of == scalar::UINT ) {
+		return of;
 
-				fail ( *state.report, made->where, "% takes a float or int, not %", intrinsic_name ( which ), arg ( 0 )->of );
+	}
 
-				return made->of = broken_type;
+	const type* of = call.argument ( 0 )->of;
 
-			}
+	if ( !type_is_number ( of ) || of->kind == type_kind::MATRIX || of->of == scalar::UINT ) {
 
-			return made->of = arg ( 0 )->of;
+		fail ( *state.report, call.made->where, "% takes a float or int, not %", name, of );
 
-		case intrinsic::MIN:
-		case intrinsic::MAX:
+		return state.types.broken;
 
-			if ( !wants ( 2 ) )
-				return made->of = broken_type;
+	}
 
-			return made->of = unify_numbers ( state, arg ( 0 ), arg ( 1 ), made->where, intrinsic_name ( which ) );
+	return of;
 
-		case intrinsic::POW:
-		case intrinsic::ATAN2:
-		case intrinsic::MOD:
-		case intrinsic::FMOD:
-		case intrinsic::STEP: {
+}
 
-			if ( !wants ( 2 ) || !intrinsic_real ( state, arg ( 0 ) ) || !intrinsic_real ( state, arg ( 1 ) ) )
-				return made->of = broken_type;
+const shade::type* shade::intrinsic_real_result ( intrinsic_call& call ) {
 
-			return made->of = unify_numbers ( state, arg ( 0 ), arg ( 1 ), made->where, intrinsic_name ( which ) );
+	int32_t number = intrinsic_arguments ( call.which );
 
-		}
+	if ( !call.reals ( number ) )
+		return call.state.types.broken;
 
-		case intrinsic::CLAMP: {
+	if ( number == 3 )
+		return intrinsic_blend_result ( call );
 
-			if ( !wants ( 3 ) )
-				return made->of = broken_type;
+	if ( number == 2 )
+		return unify_numbers ( call.state, call.argument ( 0 ), call.argument ( 1 ), call.made->where, intrinsic_name ( call.which ) );
 
-			const type* of = unify_numbers ( state, arg ( 0 ), arg ( 1 ), made->where, "clamp" );
+	return call.argument ( 0 )->of;
 
-			if ( of->kind == type_kind::BROKEN )
-				return made->of = of;
+}
 
-			of = unify_numbers ( state, arg ( 0 ), arg ( 2 ), made->where, "clamp" );
+const shade::type* shade::intrinsic_blend_result ( intrinsic_call& call ) {
 
-			if ( of->kind != type_kind::BROKEN && !types_same ( arg ( 1 )->of, of ) )
-				convert_to ( state, arg ( 1 ), of, true );
+	const type* of = call.argument ( call.which == intrinsic::LERP ? 0 : 2 )->of;
 
-			return made->of = of;
+	for ( int32_t i = 0; i < 3; i++ ) {
+
+		node*& argument = call.argument ( i );
+
+		if ( argument->of->rows == of->rows )
+			continue;
+
+		if ( argument->of->rows == 1 && of->rows > 1 ) {
+
+			argument = convert_node ( call.state, argument, of );
+
+		} else if ( of->rows == 1 && argument->of->rows > 1 ) {
+
+			of = argument->of;
+			i = -1;
+
+		} else {
+
+			fail ( *call.state.report, call.made->where, "% needs matching sizes", intrinsic_name ( call.which ) );
+
+			return call.state.types.broken;
 
 		}
 
-		case intrinsic::LERP:
-		case intrinsic::SMOOTHSTEP: {
+	}
 
-			if ( !wants ( 3 ) || !intrinsic_real ( state, arg ( 0 ) ) || !intrinsic_real ( state, arg ( 1 ) ) || !intrinsic_real ( state, arg ( 2 ) ) )
-				return made->of = broken_type;
+	return of;
 
-			int32_t shape = which == intrinsic::LERP ? 0 : 2;
-			const type* of = arg ( shape )->of;
+}
 
-			for ( int32_t i = 0; i < 3; i++ ) {
+const shade::type* shade::intrinsic_whole_result ( intrinsic_call& call ) {
 
-				if ( arg ( i )->of->rows == of->rows )
-					continue;
+	if ( !call.wants ( 1 ) )
+		return call.state.types.broken;
 
-				if ( arg ( i )->of->rows == 1 && of->rows > 1 ) {
+	const type* of = call.argument ( 0 )->of;
 
-					arg ( i ) = convert_node ( state, arg ( i ), of );
+	if ( !type_is_whole ( of ) ) {
 
-				} else if ( of->rows == 1 && arg ( i )->of->rows > 1 ) {
+		fail ( *call.state.report, call.made->where, "% takes int or uint, not %", intrinsic_name ( call.which ), of );
 
-					of = arg ( i )->of;
-					i = -1;
+		return call.state.types.broken;
 
-				} else {
+	}
 
-					fail ( *state.report, made->where, "% needs matching sizes", intrinsic_name ( which ) );
+	return of;
 
-					return made->of = broken_type;
+}
 
-				}
+const shade::type* shade::intrinsic_vector_result ( intrinsic_call& call ) {
 
-			}
+	checker& state = call.state;
 
-			return made->of = of;
-
-		}
-
-		case intrinsic::DOT:
-		case intrinsic::DISTANCE:
-
-			if ( !wants ( 2 ) || !intrinsic_real ( state, arg ( 0 ) ) || !intrinsic_real ( state, arg ( 1 ) ) )
-				return made->of = broken_type;
-
-			if ( !types_same ( arg ( 0 )->of, arg ( 1 )->of ) ) {
-
-				fail ( *state.report, made->where, "% needs two vectors of one size, not % and %", intrinsic_name ( which ), arg ( 0 )->of, arg ( 1 )->of );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = real;
-
-		case intrinsic::CROSS: {
-
-			const type* three = type_number ( state.types, scalar::FLOAT, 3 );
-
-			if ( !wants ( 2 ) || !intrinsic_real ( state, arg ( 0 ) ) || !intrinsic_real ( state, arg ( 1 ) ) )
-				return made->of = broken_type;
-
-			if ( arg ( 0 )->of != three || arg ( 1 )->of != three ) {
-
-				fail ( *state.report, made->where, "cross needs two float3" );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = three;
-
-		}
-
-		case intrinsic::LENGTH:
-		case intrinsic::NORMALIZE:
-
-			if ( !wants ( 1 ) || !intrinsic_real ( state, arg ( 0 ) ) )
-				return made->of = broken_type;
-
-			return made->of = which == intrinsic::LENGTH ? real : arg ( 0 )->of;
+	switch ( call.which ) {
 
 		case intrinsic::REFLECT:
 		case intrinsic::REFRACT:
-
-			if ( !wants ( which == intrinsic::REFLECT ? 2 : 3 ) || !intrinsic_real ( state, arg ( 0 ) ) || !intrinsic_real ( state, arg ( 1 ) ) )
-				return made->of = broken_type;
-
-			if ( !types_same ( arg ( 0 )->of, arg ( 1 )->of ) || arg ( 0 )->of->kind != type_kind::VECTOR ) {
-
-				fail ( *state.report, made->where, "% needs two float vectors of one size", intrinsic_name ( which ) );
-
-				return made->of = broken_type;
-
-			}
-
-			if ( which == intrinsic::REFRACT && ( !intrinsic_real ( state, arg ( 2 ) ) || arg ( 2 )->of->rows != 1 ) ) {
-
-				fail ( *state.report, made->where, "refract's third argument is a float" );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = arg ( 0 )->of;
+			return intrinsic_bounce_result ( call );
 
 		case intrinsic::ANY:
 		case intrinsic::ALL:
-
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
-
-			if ( !type_is_truth ( arg ( 0 )->of ) ) {
-
-				fail ( *state.report, made->where, "% takes bools, not %", intrinsic_name ( which ), arg ( 0 )->of );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = type_number ( state.types, scalar::BOOL, 1 );
-
-		case intrinsic::SELECT: {
-
-			if ( !wants ( 3 ) )
-				return made->of = broken_type;
-
-			const type* test = arg ( 0 )->of;
-			const type* of = arg ( 1 )->of;
-
-			if ( !types_same ( arg ( 1 )->of, arg ( 2 )->of ) && type_is_number ( arg ( 1 )->of ) && type_is_number ( arg ( 2 )->of ) )
-				of = unify_numbers ( state, arg ( 1 ), arg ( 2 ), made->where, "select" );
-
-			if ( !type_is_truth ( test ) || ( test->rows != 1 && test->rows != of->rows ) ) {
-
-				fail ( *state.report, made->where, "select's first argument is a bool or a bool vector of the same size" );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = of;
-
-		}
-
-		case intrinsic::TRANSPOSE:
-		case intrinsic::DETERMINANT:
-		case intrinsic::INVERSE: {
-
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
-
-			const type* of = arg ( 0 )->of;
-
-			if ( of->kind != type_kind::MATRIX || of->rows != of->columns ) {
-
-				fail ( *state.report, made->where, "% takes a square matrix, not %", intrinsic_name ( which ), of );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = which == intrinsic::DETERMINANT ? real : of;
-
-		}
-
-		case intrinsic::SAMPLE:
-		case intrinsic::SAMPLE_LEVEL:
-		case intrinsic::SAMPLE_BIAS:
-		case intrinsic::SAMPLE_GRAD:
-		case intrinsic::SAMPLE_COMPARE:
-		case intrinsic::GATHER: {
-
-			int32_t wanted = which == intrinsic::SAMPLE || which == intrinsic::GATHER ? 3 : which == intrinsic::SAMPLE_GRAD ? 5 : 4;
-
-			if ( !wants ( wanted ) )
-				return made->of = broken_type;
-
-			const type* texture = arg ( 0 )->of;
-			const type* filter = arg ( 1 )->of;
-			bool compare = which == intrinsic::SAMPLE_COMPARE;
-
-			if ( texture->kind != type_kind::TEXTURE || texture->depth != compare ) {
-
-				fail ( *state.report, arg ( 0 )->where, "% needs a % texture, not %", intrinsic_name ( which ), compare ? "depth" : "color", texture );
-
-				return made->of = broken_type;
-
-			}
-
-			if ( texture->shape == texture_shape::TWO_D_SAMPLES ) {
-
-				fail ( *state.report, arg ( 0 )->where, "% cannot filter %; load reads one of its samples", intrinsic_name ( which ), texture );
-
-				return made->of = broken_type;
-
-			}
-
-			if ( filter->kind != type_kind::SAMPLER || filter->compare != compare ) {
-
-				fail ( *state.report, arg ( 1 )->where, "% needs a % here, not %", intrinsic_name ( which ), compare ? "sampler_compare" : "sampler", filter );
-
-				return made->of = broken_type;
-
-			}
-
-			const type* coordinates = type_number ( state.types, scalar::FLOAT, texture_coordinates ( texture, true ) );
-
-			if ( !convert_to ( state, arg ( 2 ), coordinates, true ) )
-				return made->of = broken_type;
-
-			if ( which == intrinsic::SAMPLE_LEVEL || which == intrinsic::SAMPLE_BIAS || which == intrinsic::SAMPLE_COMPARE )
-				convert_to ( state, arg ( 3 ), real, true );
-
-			if ( which == intrinsic::SAMPLE_GRAD ) {
-
-				const type* step = type_number ( state.types, scalar::FLOAT, texture_coordinates ( texture, false ) );
-
-				convert_to ( state, arg ( 3 ), step, true );
-				convert_to ( state, arg ( 4 ), step, true );
-
-			}
-
-			if ( compare )
-				return made->of = real;
-
-			return made->of = type_number ( state.types, texture->of, 4 );
-
-		}
-
-		case intrinsic::LOAD: {
-
-			const type* source = arg ( 0 )->of;
-			bool image = source->kind == type_kind::IMAGE;
-
-			if ( source->kind != type_kind::TEXTURE && !image ) {
-
-				fail ( *state.report, made->where, "load reads a texture or an image, not %", source );
-
-				return made->of = broken_type;
-
-			}
-
-			if ( !wants ( image ? 2 : 3 ) )
-				return made->of = broken_type;
-
-			convert_to ( state, arg ( 1 ), type_number ( state.types, scalar::INT, texture_coordinates ( source, true ) ), false );
-
-			if ( !image )
-				convert_to ( state, arg ( 2 ), type_number ( state.types, scalar::INT, 1 ), false );
-
-			return made->of = type_number ( state.types, image ? image_format_scalar ( source->format ) : source->of, 4 );
-
-		}
-
-		case intrinsic::STORE: {
-
-			const type* target = arg ( 0 )->of;
-
-			if ( !wants ( 3 ) )
-				return made->of = broken_type;
-
-			if ( target->kind != type_kind::IMAGE ) {
-
-				fail ( *state.report, made->where, "store writes an image, not %", target );
-
-				return made->of = broken_type;
-
-			}
-
-			convert_to ( state, arg ( 1 ), type_number ( state.types, scalar::INT, texture_coordinates ( target, true ) ), false );
-			convert_to ( state, arg ( 2 ), type_number ( state.types, image_format_scalar ( target->format ), 4 ), true );
-
-			return made->of = state.types.nothing;
-
-		}
-
-		case intrinsic::SIZE:
-		case intrinsic::LEVELS: {
-
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
-
-			const type* source = arg ( 0 )->of;
-
-			if ( source->kind != type_kind::TEXTURE && source->kind != type_kind::IMAGE ) {
-
-				fail ( *state.report, made->where, "% takes a texture or an image, not %", intrinsic_name ( which ), source );
-
-				return made->of = broken_type;
-
-			}
-
-			if ( which == intrinsic::LEVELS && source->shape == texture_shape::TWO_D_SAMPLES ) {
-
-				fail ( *state.report, made->where, "% has one level", source );
-
-				return made->of = broken_type;
-
-			}
-
-			if ( which == intrinsic::LEVELS )
-				return made->of = type_number ( state.types, scalar::INT, 1 );
-
-			int32_t dimensions = source->shape == texture_shape::CUBE ? 2 : source->shape == texture_shape::CUBE_ARRAY ? 3 : texture_coordinates ( source, true );
-
-			return made->of = type_number ( state.types, scalar::INT, dimensions );
-
-		}
-
-		case intrinsic::COUNT_BITS:
-		case intrinsic::FIRST_BIT_LOW:
-		case intrinsic::FIRST_BIT_HIGH:
-		case intrinsic::REVERSE_BITS:
-
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
-
-			if ( !type_is_whole ( arg ( 0 )->of ) ) {
-
-				fail ( *state.report, made->where, "% takes int or uint, not %", intrinsic_name ( which ), arg ( 0 )->of );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = arg ( 0 )->of;
-
-		case intrinsic::AS_FLOAT:
-		case intrinsic::AS_INT:
-		case intrinsic::AS_UINT: {
-
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
-
-			const type* of = arg ( 0 )->of;
-
-			if ( !type_is_number ( of ) || of->kind == type_kind::MATRIX ) {
-
-				fail ( *state.report, made->where, "% takes a number, not %", intrinsic_name ( which ), of );
-
-				return made->of = broken_type;
-
-			}
-
-			scalar to = which == intrinsic::AS_FLOAT ? scalar::FLOAT : which == intrinsic::AS_INT ? scalar::INT : scalar::UINT;
-
-			return made->of = type_number ( state.types, to, of->rows );
-
-		}
-
-		case intrinsic::IS_NAN:
-		case intrinsic::IS_INF:
-
-			if ( !wants ( 1 ) || !intrinsic_real ( state, arg ( 0 ) ) )
-				return made->of = broken_type;
-
-			return made->of = type_number ( state.types, scalar::BOOL, arg ( 0 )->of->rows );
-
-		case intrinsic::BUFFER_COUNT:
-
-			if ( !wants ( 1 ) )
-				return made->of = broken_type;
-
-			if ( arg ( 0 )->of->kind != type_kind::BUFFER ) {
-
-				fail ( *state.report, made->where, "count takes a buffer, not %", arg ( 0 )->of );
-
-				return made->of = broken_type;
-
-			}
-
-			return made->of = type_number ( state.types, scalar::UINT, 1 );
+		case intrinsic::SELECT:
+			return intrinsic_truth_result ( call );
 
 		default:
-
-			fail ( *state.report, made->where, "% is not available yet", intrinsic_name ( which ) );
-
-			return made->of = broken_type;
+			break;
 
 	}
+
+	int32_t number = intrinsic_arguments ( call.which );
+
+	if ( !call.reals ( number ) )
+		return state.types.broken;
+
+	const type* first = call.argument ( 0 )->of;
+
+	if ( call.which == intrinsic::CROSS ) {
+
+		const type* three = type_number ( state.types, scalar::FLOAT, 3 );
+
+		if ( first != three || call.argument ( 1 )->of != three ) {
+
+			fail ( *state.report, call.made->where, "cross needs two float3" );
+
+			return state.types.broken;
+
+		}
+
+		return three;
+
+	}
+
+	if ( number == 2 && !types_same ( first, call.argument ( 1 )->of ) ) {
+
+		fail ( *state.report, call.made->where, "% needs two vectors of one size, not % and %", intrinsic_name ( call.which ), first, call.argument ( 1 )->of );
+
+		return state.types.broken;
+
+	}
+
+	return call.which == intrinsic::NORMALIZE ? first : type_number ( state.types, scalar::FLOAT, 1 );
+
+}
+
+const shade::type* shade::intrinsic_bounce_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+
+	if ( !call.wants ( intrinsic_arguments ( call.which ) ) || !intrinsic_real ( state, call.argument ( 0 ) ) || !intrinsic_real ( state, call.argument ( 1 ) ) )
+		return state.types.broken;
+
+	const type* of = call.argument ( 0 )->of;
+
+	if ( !types_same ( of, call.argument ( 1 )->of ) || of->kind != type_kind::VECTOR ) {
+
+		fail ( *state.report, call.made->where, "% needs two float vectors of one size", intrinsic_name ( call.which ) );
+
+		return state.types.broken;
+
+	}
+
+	if ( call.which == intrinsic::REFRACT && ( !intrinsic_real ( state, call.argument ( 2 ) ) || call.argument ( 2 )->of->rows != 1 ) ) {
+
+		fail ( *state.report, call.made->where, "refract's third argument is a float" );
+
+		return state.types.broken;
+
+	}
+
+	return of;
+
+}
+
+const shade::type* shade::intrinsic_truth_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+
+	if ( !call.wants ( intrinsic_arguments ( call.which ) ) )
+		return state.types.broken;
+
+	const type* test = call.argument ( 0 )->of;
+
+	if ( call.which != intrinsic::SELECT ) {
+
+		if ( !type_is_truth ( test ) ) {
+
+			fail ( *state.report, call.made->where, "% takes bools, not %", intrinsic_name ( call.which ), test );
+
+			return state.types.broken;
+
+		}
+
+		return type_number ( state.types, scalar::BOOL, 1 );
+
+	}
+
+	node*& yes = call.argument ( 1 );
+	const type* of = yes->of;
+	const type* other = call.argument ( 2 )->of;
+
+	if ( !types_same ( of, other ) && type_is_number ( of ) && type_is_number ( other ) )
+		of = unify_numbers ( state, yes, call.argument ( 2 ), call.made->where, "select" );
+
+	if ( !type_is_truth ( test ) || ( test->rows != 1 && test->rows != of->rows ) ) {
+
+		fail ( *state.report, call.made->where, "select's first argument is a bool or a bool vector of the same size" );
+
+		return state.types.broken;
+
+	}
+
+	return of;
+
+}
+
+const shade::type* shade::intrinsic_matrix_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+
+	if ( !call.wants ( 1 ) )
+		return state.types.broken;
+
+	const type* of = call.argument ( 0 )->of;
+
+	if ( of->kind != type_kind::MATRIX || of->rows != of->columns ) {
+
+		fail ( *state.report, call.made->where, "% takes a square matrix, not %", intrinsic_name ( call.which ), of );
+
+		return state.types.broken;
+
+	}
+
+	return call.which == intrinsic::DETERMINANT ? type_number ( state.types, scalar::FLOAT, 1 ) : of;
+
+}
+
+const shade::type* shade::intrinsic_texture_result ( intrinsic_call& call ) {
+
+	switch ( call.which ) {
+
+		case intrinsic::LOAD: return intrinsic_load_result ( call );
+		case intrinsic::STORE: return intrinsic_store_result ( call );
+
+		case intrinsic::SIZE:
+		case intrinsic::LEVELS:
+		case intrinsic::BUFFER_COUNT:
+			return intrinsic_extent_result ( call );
+
+		default: return intrinsic_sample_result ( call );
+
+	}
+
+}
+
+const shade::type* shade::intrinsic_sample_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+	intrinsic which = call.which;
+	const char* name = intrinsic_name ( which );
+	bool compare = which == intrinsic::SAMPLE_COMPARE;
+
+	if ( !call.wants ( which == intrinsic::SAMPLE || which == intrinsic::GATHER ? 3 : which == intrinsic::SAMPLE_GRAD ? 5 : 4 ) )
+		return state.types.broken;
+
+	const type* texture = call.argument ( 0 )->of;
+	const type* filter = call.argument ( 1 )->of;
+
+	if ( texture->kind != type_kind::TEXTURE || texture->depth != compare ) {
+
+		fail ( *state.report, call.argument ( 0 )->where, "% needs a % texture, not %", name, compare ? "depth" : "color", texture );
+
+		return state.types.broken;
+
+	}
+
+	if ( texture->shape == texture_shape::TWO_D_SAMPLES ) {
+
+		fail ( *state.report, call.argument ( 0 )->where, "% cannot filter %; load reads one of its samples", name, texture );
+
+		return state.types.broken;
+
+	}
+
+	if ( filter->kind != type_kind::SAMPLER || filter->compare != compare ) {
+
+		fail ( *state.report, call.argument ( 1 )->where, "% needs a % here, not %", name, compare ? "sampler_compare" : "sampler", filter );
+
+		return state.types.broken;
+
+	}
+
+	const type* real = type_number ( state.types, scalar::FLOAT, 1 );
+
+	if ( !convert_to ( state, call.argument ( 2 ), type_number ( state.types, scalar::FLOAT, texture_coordinates ( texture, true ) ), true ) )
+		return state.types.broken;
+
+	if ( which == intrinsic::SAMPLE_LEVEL || which == intrinsic::SAMPLE_BIAS || compare )
+		convert_to ( state, call.argument ( 3 ), real, true );
+
+	if ( which == intrinsic::SAMPLE_GRAD ) {
+
+		const type* step = type_number ( state.types, scalar::FLOAT, texture_coordinates ( texture, false ) );
+
+		convert_to ( state, call.argument ( 3 ), step, true );
+		convert_to ( state, call.argument ( 4 ), step, true );
+
+	}
+
+	return compare ? real : type_number ( state.types, texture->of, 4 );
+
+}
+
+const shade::type* shade::intrinsic_load_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+	const type* source = call.argument ( 0 )->of;
+	bool image = source->kind == type_kind::IMAGE;
+
+	if ( source->kind != type_kind::TEXTURE && !image ) {
+
+		fail ( *state.report, call.made->where, "load reads a texture or an image, not %", source );
+
+		return state.types.broken;
+
+	}
+
+	if ( !call.wants ( image ? 2 : 3 ) )
+		return state.types.broken;
+
+	convert_to ( state, call.argument ( 1 ), type_number ( state.types, scalar::INT, texture_coordinates ( source, true ) ), false );
+
+	if ( !image )
+		convert_to ( state, call.argument ( 2 ), type_number ( state.types, scalar::INT, 1 ), false );
+
+	return type_number ( state.types, image ? image_format_scalar ( source->format ) : source->of, 4 );
+
+}
+
+const shade::type* shade::intrinsic_store_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+
+	if ( !call.wants ( 3 ) )
+		return state.types.broken;
+
+	const type* target = call.argument ( 0 )->of;
+
+	if ( target->kind != type_kind::IMAGE ) {
+
+		fail ( *state.report, call.made->where, "store writes an image, not %", target );
+
+		return state.types.broken;
+
+	}
+
+	convert_to ( state, call.argument ( 1 ), type_number ( state.types, scalar::INT, texture_coordinates ( target, true ) ), false );
+	convert_to ( state, call.argument ( 2 ), type_number ( state.types, image_format_scalar ( target->format ), 4 ), true );
+
+	return state.types.nothing;
+
+}
+
+const shade::type* shade::intrinsic_extent_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+
+	if ( !call.wants ( 1 ) )
+		return state.types.broken;
+
+	const type* source = call.argument ( 0 )->of;
+
+	if ( call.which == intrinsic::BUFFER_COUNT ) {
+
+		if ( source->kind != type_kind::BUFFER ) {
+
+			fail ( *state.report, call.made->where, "count takes a buffer, not %", source );
+
+			return state.types.broken;
+
+		}
+
+		return type_number ( state.types, scalar::UINT, 1 );
+
+	}
+
+	if ( source->kind != type_kind::TEXTURE && source->kind != type_kind::IMAGE ) {
+
+		fail ( *state.report, call.made->where, "% takes a texture or an image, not %", intrinsic_name ( call.which ), source );
+
+		return state.types.broken;
+
+	}
+
+	if ( call.which == intrinsic::LEVELS && source->shape == texture_shape::TWO_D_SAMPLES ) {
+
+		fail ( *state.report, call.made->where, "% has one level", source );
+
+		return state.types.broken;
+
+	}
+
+	int32_t numbers = 1;
+
+	if ( call.which == intrinsic::SIZE )
+		numbers = source->shape == texture_shape::CUBE ? 2 : source->shape == texture_shape::CUBE_ARRAY ? 3 : texture_coordinates ( source, true );
+
+	return type_number ( state.types, scalar::INT, numbers );
+
+}
+
+const shade::type* shade::intrinsic_other_result ( intrinsic_call& call ) {
+
+	checker& state = call.state;
+
+	if ( call.which == intrinsic::IS_NAN || call.which == intrinsic::IS_INF )
+		return call.reals ( 1 ) ? type_number ( state.types, scalar::BOOL, call.argument ( 0 )->of->rows ) : state.types.broken;
+
+	if ( !call.wants ( 1 ) )
+		return state.types.broken;
+
+	const type* of = call.argument ( 0 )->of;
+
+	if ( !type_is_number ( of ) || of->kind == type_kind::MATRIX ) {
+
+		fail ( *state.report, call.made->where, "% takes a number, not %", intrinsic_name ( call.which ), of );
+
+		return state.types.broken;
+
+	}
+
+	scalar to = call.which == intrinsic::AS_FLOAT ? scalar::FLOAT : call.which == intrinsic::AS_INT ? scalar::INT : scalar::UINT;
+
+	return type_number ( state.types, to, of->rows );
 
 }

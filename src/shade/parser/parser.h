@@ -47,6 +47,10 @@ namespace shade {
 
 	node* parse_top ( parser& from );
 
+	slice parse_tag ( parser& from, spot& where );
+
+	node* parse_named ( parser& from, token_kind stage, node* group, slice tag, spot tag_where );
+
 	node* parse_type ( parser& from );
 
 	node* parse_field ( parser& from, node_kind kind, bool parameter );
@@ -58,6 +62,24 @@ namespace shade {
 	node* parse_block ( parser& from );
 
 	node* parse_statement ( parser& from );
+
+	node* parse_statement_kind ( parser& from );
+
+	node* parse_if ( parser& from );
+
+	node* parse_for ( parser& from );
+
+	node* parse_while ( parser& from );
+
+	node* parse_do ( parser& from );
+
+	node* parse_return ( parser& from );
+
+	node* parse_mark ( parser& from, node_kind kind );
+
+	node* parse_plain ( parser& from );
+
+	node* parse_test ( parser& from );
 
 	node* parse_declare ( parser& from, bool constant );
 

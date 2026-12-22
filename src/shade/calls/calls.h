@@ -94,6 +94,21 @@ namespace shade {
 
 	};
 
+	struct intrinsic_call {
+
+		checker& state;
+		node* made;
+		intrinsic which;
+		int32_t count;
+
+		bool wants ( int32_t number );
+
+		bool reals ( int32_t number );
+
+		node*& argument ( int32_t index );
+
+	};
+
 	intrinsic intrinsic_named ( slice name );
 
 	const char* intrinsic_name ( intrinsic of );
@@ -105,6 +120,36 @@ namespace shade {
 	bool intrinsic_pixel_only ( intrinsic of );
 
 	const type* intrinsic_check ( checker& state, node*& slot, intrinsic which );
+
+	const type* intrinsic_result ( intrinsic_call& call );
+
+	const type* intrinsic_number_result ( intrinsic_call& call );
+
+	const type* intrinsic_real_result ( intrinsic_call& call );
+
+	const type* intrinsic_blend_result ( intrinsic_call& call );
+
+	const type* intrinsic_whole_result ( intrinsic_call& call );
+
+	const type* intrinsic_vector_result ( intrinsic_call& call );
+
+	const type* intrinsic_bounce_result ( intrinsic_call& call );
+
+	const type* intrinsic_truth_result ( intrinsic_call& call );
+
+	const type* intrinsic_matrix_result ( intrinsic_call& call );
+
+	const type* intrinsic_texture_result ( intrinsic_call& call );
+
+	const type* intrinsic_sample_result ( intrinsic_call& call );
+
+	const type* intrinsic_load_result ( intrinsic_call& call );
+
+	const type* intrinsic_store_result ( intrinsic_call& call );
+
+	const type* intrinsic_extent_result ( intrinsic_call& call );
+
+	const type* intrinsic_other_result ( intrinsic_call& call );
 
 	bool intrinsic_real ( checker& state, node*& argument );
 

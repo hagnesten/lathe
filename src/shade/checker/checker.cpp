@@ -426,180 +426,172 @@ void shade::declare_top ( checker& state, node* top ) {
 	switch ( top->kind ) {
 
 		case node_kind::STRUCTURE:
-		case node_kind::UNIFORM: {
-
-			bool block = top->kind == node_kind::UNIFORM;
-			type* made = type_record ( state.types, block ? type_kind::BLOCK : type_kind::STRUCTURE, top->name, top->where );
-			int32_t count = nodes_count ( top->first );
-			int32_t index = 0;
-
-			made->fields = state.memory->many < field > ( count > 0 ? count : 1 );
-			made->field_count = count;
-
-			for ( node* member = top->first; member; member = member->next ) {
-
-				field& each = made->fields [ index ];
-
-				each.name = member->name;
-				each.where = member->where;
-				each.index = index;
-				each.of = type_from ( state, member->first, member->second );
-
-				for ( int32_t i = 0; i < index; i++ )
-					if ( slice_same ( made->fields [ i ].name, each.name ) )
-						fail ( *state.report, member->where, "% already has a member %", top->name, each.name );
-
-				if ( type_is_opaque ( each.of ) )
-					fail ( *state.report, member->where, "a member cannot be %", each.of );
-
-				if ( block && type_holds_truth ( each.of ) )
-					fail ( *state.report, member->where, "bool has no layout in a uniform; use uint" );
-
-				if ( member->label.size > 0 ) {
-
-					each.built = built_in_named ( member->label );
-					each.target = target_named ( member->label );
-
-					if ( each.built == built_in::NONE && each.target < 0 )
-						fail ( *state.report, member->where, "unknown built-in %", member->label );
-
-				}
-
-				index++;
-
-			}
-
-			if ( !block ) {
-
-				for ( type* each = state.structures; each; each = each->next )
-					if ( slice_same ( each->name, made->name ) )
-						fail ( *state.report, top->where, "struct % is already declared", top->name );
-
-				made->next = state.structures;
-				state.structures = made;
-
-				return;
-
-			}
-
-			variable* resource = variable_new ( state, top->name, made, variable_kind::RESOURCE, top->where );
-
-			resource->declared = top;
-			resource->resource = resource_kind::UNIFORM;
-			resource->tag = frequency_named ( state, top->label, top->where );
-
-			if ( global_find ( state, top->name ) )
-				fail ( *state.report, top->where, "% is already declared", top->name );
-
-			scope_add ( state, resource );
-
-			return;
-
-		}
-
-		case node_kind::RESOURCE: {
-
-			const type* of = type_from ( state, top->first, nullptr );
-
-			if ( top->second )
-				fail ( *state.report, top->where, "arrays of resources are not supported" );
-
-			if ( of->kind != type_kind::BROKEN && !type_is_opaque ( of ) ) {
-
-				fail ( *state.report, top->where, "a variable outside functions must be a resource; use const for a constant" );
-
-				return;
-
-			}
-
-			variable* made = variable_new ( state, top->name, of, variable_kind::RESOURCE, top->where );
-
-			made->declared = top;
-			made->tag = frequency_named ( state, top->label, top->where );
-
-			switch ( of->kind ) {
-
-				case type_kind::TEXTURE: made->resource = of->depth ? resource_kind::DEPTH_TEXTURE : resource_kind::TEXTURE; break;
-				case type_kind::IMAGE: made->resource = resource_kind::IMAGE; break;
-				case type_kind::SAMPLER: made->resource = of->compare ? resource_kind::SAMPLER_COMPARE : resource_kind::SAMPLER; break;
-				case type_kind::BUFFER: made->resource = of->writable ? resource_kind::RW_BUFFER : resource_kind::BUFFER; break;
-				default: break;
-
-			}
-
-			if ( global_find ( state, top->name ) )
-				fail ( *state.report, top->where, "% is already declared", top->name );
-
-			scope_add ( state, made );
-
-			return;
-
-		}
-
+		case node_kind::UNIFORM: declare_record ( state, top ); return;
+		case node_kind::RESOURCE: declare_resource ( state, top ); return;
 		case node_kind::CONSTANT:
-		case node_kind::OPTION: {
-
-			bool option = top->kind == node_kind::OPTION;
-			const type* of = type_from ( state, top->first, top->second );
-			variable* made = variable_new ( state, top->name, of, option ? variable_kind::OPTION : variable_kind::CONSTANT, top->where );
-
-			made->declared = top;
-			made->constant = true;
-
-			if ( option && of->kind != type_kind::BROKEN && ( of->kind != type_kind::SCALAR || ( of->of != scalar::BOOL && of->of != scalar::INT ) ) )
-				fail ( *state.report, top->where, "an option is a bool or an int, not %", of );
-
-			if ( top->third ) {
-
-				if ( top->third->kind == node_kind::LIST )
-					check_list ( state, top->third, of );
-				else if ( check_expression ( state, top->third )->kind != type_kind::BROKEN )
-					convert_to ( state, top->third, of, false );
-
-				uint32_t bits = 0;
-
-				if ( node_known ( top->third, bits ) ) {
-
-					made->known = true;
-					made->value = bits;
-
-				} else if ( option || of->kind == type_kind::SCALAR ) {
-
-					fail ( *state.report, top->third->where, "% needs a value known when the shader is compiled", top->name );
-
-				}
-
-			}
-
-			uint32_t given = 0;
-
-			if ( option && option_given ( state, top->name, given ) ) {
-
-				made->known = true;
-				made->value = of->of == scalar::BOOL ? ( given != 0 ? 1u : 0u ) : given;
-
-			}
-
-			if ( global_find ( state, top->name ) )
-				fail ( *state.report, top->where, "% is already declared", top->name );
-
-			scope_add ( state, made );
-
-			return;
-
-		}
-
-		case node_kind::FUNCTION:
-
-			declare_function ( state, top );
-
-			return;
-
-		default:
-
-			return;
+		case node_kind::OPTION: declare_constant ( state, top ); return;
+		case node_kind::FUNCTION: declare_function ( state, top ); return;
+		default: return;
 
 	}
+
+}
+
+void shade::declare_global ( checker& state, variable* made ) {
+
+	if ( global_find ( state, made->name ) )
+		fail ( *state.report, made->where, "% is already declared", made->name );
+
+	scope_add ( state, made );
+
+}
+
+void shade::declare_record ( checker& state, node* top ) {
+
+	bool block = top->kind == node_kind::UNIFORM;
+	type* made = type_record ( state.types, block ? type_kind::BLOCK : type_kind::STRUCTURE, top->name, top->where );
+
+	declare_fields ( state, top, *made );
+
+	if ( !block ) {
+
+		for ( type* each = state.structures; each; each = each->next )
+			if ( slice_same ( each->name, made->name ) )
+				fail ( *state.report, top->where, "struct % is already declared", top->name );
+
+		made->next = state.structures;
+		state.structures = made;
+
+		return;
+
+	}
+
+	variable* resource = variable_new ( state, top->name, made, variable_kind::RESOURCE, top->where );
+
+	resource->declared = top;
+	resource->resource = resource_kind::UNIFORM;
+	resource->tag = frequency_named ( state, top->label, top->where );
+	declare_global ( state, resource );
+
+}
+
+void shade::declare_fields ( checker& state, node* top, type& into ) {
+
+	int32_t count = nodes_count ( top->first );
+	int32_t index = 0;
+
+	into.fields = state.memory->many < field > ( count > 0 ? count : 1 );
+	into.field_count = count;
+
+	for ( node* member = top->first; member; member = member->next ) {
+
+		field& each = into.fields [ index ];
+
+		each.name = member->name;
+		each.where = member->where;
+		each.index = index;
+		each.of = type_from ( state, member->first, member->second );
+
+		for ( int32_t i = 0; i < index; i++ )
+			if ( slice_same ( into.fields [ i ].name, each.name ) )
+				fail ( *state.report, member->where, "% already has a member %", top->name, each.name );
+
+		if ( type_is_opaque ( each.of ) )
+			fail ( *state.report, member->where, "a member cannot be %", each.of );
+
+		if ( top->kind == node_kind::UNIFORM && type_holds_truth ( each.of ) )
+			fail ( *state.report, member->where, "bool has no layout in a uniform; use uint" );
+
+		if ( member->label.size > 0 ) {
+
+			each.built = built_in_named ( member->label );
+			each.target = target_named ( member->label );
+
+			if ( each.built == built_in::NONE && each.target < 0 )
+				fail ( *state.report, member->where, "unknown built-in %", member->label );
+
+		}
+
+		index++;
+
+	}
+
+}
+
+void shade::declare_resource ( checker& state, node* top ) {
+
+	const type* of = type_from ( state, top->first, nullptr );
+
+	if ( top->second )
+		fail ( *state.report, top->where, "arrays of resources are not supported" );
+
+	if ( of->kind != type_kind::BROKEN && !type_is_opaque ( of ) ) {
+
+		fail ( *state.report, top->where, "a variable outside functions must be a resource; use const for a constant" );
+
+		return;
+
+	}
+
+	variable* made = variable_new ( state, top->name, of, variable_kind::RESOURCE, top->where );
+
+	made->declared = top;
+	made->tag = frequency_named ( state, top->label, top->where );
+
+	switch ( of->kind ) {
+
+		case type_kind::TEXTURE: made->resource = of->depth ? resource_kind::DEPTH_TEXTURE : resource_kind::TEXTURE; break;
+		case type_kind::IMAGE: made->resource = resource_kind::IMAGE; break;
+		case type_kind::SAMPLER: made->resource = of->compare ? resource_kind::SAMPLER_COMPARE : resource_kind::SAMPLER; break;
+		case type_kind::BUFFER: made->resource = of->writable ? resource_kind::RW_BUFFER : resource_kind::BUFFER; break;
+		default: break;
+
+	}
+
+	declare_global ( state, made );
+
+}
+
+void shade::declare_constant ( checker& state, node* top ) {
+
+	bool option = top->kind == node_kind::OPTION;
+	const type* of = type_from ( state, top->first, top->second );
+	variable* made = variable_new ( state, top->name, of, option ? variable_kind::OPTION : variable_kind::CONSTANT, top->where );
+	uint32_t given = 0;
+
+	made->declared = top;
+	made->constant = true;
+
+	if ( option && of->kind != type_kind::BROKEN && ( of->kind != type_kind::SCALAR || ( of->of != scalar::BOOL && of->of != scalar::INT ) ) )
+		fail ( *state.report, top->where, "an option is a bool or an int, not %", of );
+
+	if ( top->third ) {
+
+		check_initial ( state, top->third, of );
+		made->known = node_known ( top->third, made->value );
+
+		if ( !made->known && ( option || of->kind == type_kind::SCALAR ) )
+			fail ( *state.report, top->third->where, "% needs a value known when the shader is compiled", top->name );
+
+	}
+
+	if ( option && option_given ( state, top->name, given ) ) {
+
+		made->known = true;
+		made->value = of->of == scalar::BOOL ? ( given != 0 ? 1u : 0u ) : given;
+
+	}
+
+	declare_global ( state, made );
+
+}
+
+void shade::check_initial ( checker& state, node*& slot, const type* of ) {
+
+	if ( slot->kind == node_kind::LIST )
+		check_list ( state, slot, of );
+	else if ( check_expression ( state, slot )->kind != type_kind::BROKEN )
+		convert_to ( state, slot, of, false );
 
 }
 
@@ -622,19 +614,8 @@ void shade::check_declare ( checker& state, node* declared ) {
 
 		if ( each->third ) {
 
-			if ( each->third->kind == node_kind::LIST )
-				check_list ( state, each->third, of );
-			else if ( check_expression ( state, each->third )->kind != type_kind::BROKEN )
-				convert_to ( state, each->third, of, false );
-
-			uint32_t bits = 0;
-
-			if ( declared->constant && node_known ( each->third, bits ) ) {
-
-				made->known = true;
-				made->value = bits;
-
-			}
+			check_initial ( state, each->third, of );
+			made->known = declared->constant && node_known ( each->third, made->value );
 
 		} else if ( declared->constant ) {
 
@@ -653,11 +634,12 @@ void shade::check_statement ( checker& state, node* statement ) {
 	if ( !statement )
 		return;
 
+	scope frame;
+	uint32_t bits = 0;
+
 	switch ( statement->kind ) {
 
-		case node_kind::BLOCK: {
-
-			scope frame;
+		case node_kind::BLOCK:
 
 			scope_open ( state, frame );
 
@@ -667,8 +649,6 @@ void shade::check_statement ( checker& state, node* statement ) {
 			scope_close ( state );
 
 			return;
-
-		}
 
 		case node_kind::DECLARE:
 
@@ -682,13 +662,9 @@ void shade::check_statement ( checker& state, node* statement ) {
 
 			return;
 
-		case node_kind::IF: {
+		case node_kind::IF:
 
-			const type* test = check_expression ( state, statement->first );
-			uint32_t bits = 0;
-
-			if ( test->kind != type_kind::BROKEN && ( test->kind != type_kind::SCALAR || test->of != scalar::BOOL ) )
-				fail ( *state.report, statement->first->where, "if needs a bool, not %", test );
+			check_test ( state, statement->first, "if needs a bool, not %" );
 
 			if ( node_known ( statement->first, bits ) ) {
 
@@ -702,23 +678,13 @@ void shade::check_statement ( checker& state, node* statement ) {
 
 			return;
 
-		}
-
-		case node_kind::FOR: {
-
-			scope frame;
+		case node_kind::FOR:
 
 			scope_open ( state, frame );
 			check_statement ( state, statement->first );
 
-			if ( statement->second ) {
-
-				const type* test = check_expression ( state, statement->second );
-
-				if ( test->kind != type_kind::BROKEN && ( test->kind != type_kind::SCALAR || test->of != scalar::BOOL ) )
-					fail ( *state.report, statement->second->where, "a loop test must be a bool, not %", test );
-
-			}
+			if ( statement->second )
+				check_test ( state, statement->second, "a loop test must be a bool, not %" );
 
 			if ( statement->third )
 				check_expression ( state, statement->third );
@@ -730,23 +696,15 @@ void shade::check_statement ( checker& state, node* statement ) {
 
 			return;
 
-		}
-
 		case node_kind::WHILE:
-		case node_kind::DO: {
+		case node_kind::DO:
 
-			const type* test = check_expression ( state, statement->first );
-
-			if ( test->kind != type_kind::BROKEN && ( test->kind != type_kind::SCALAR || test->of != scalar::BOOL ) )
-				fail ( *state.report, statement->first->where, "a loop test must be a bool, not %", test );
-
+			check_test ( state, statement->first, "a loop test must be a bool, not %" );
 			state.loops++;
 			check_statement ( state, statement->fourth );
 			state.loops--;
 
 			return;
-
-		}
 
 		case node_kind::BREAK:
 		case node_kind::CONTINUE:
@@ -756,29 +714,11 @@ void shade::check_statement ( checker& state, node* statement ) {
 
 			return;
 
-		case node_kind::RETURN: {
+		case node_kind::RETURN:
 
-			const type* wanted = state.current ? state.current->returns : state.types.nothing;
-
-			if ( statement->first ) {
-
-				if ( check_expression ( state, statement->first )->kind == type_kind::BROKEN )
-					return;
-
-				if ( wanted->kind == type_kind::NOTHING )
-					fail ( *state.report, statement->where, "% returns nothing", state.current->name );
-				else
-					convert_to ( state, statement->first, wanted, false );
-
-			} else if ( wanted->kind != type_kind::NOTHING && wanted->kind != type_kind::BROKEN ) {
-
-				fail ( *state.report, statement->where, "% must return %", state.current->name, wanted );
-
-			}
+			check_return ( state, statement );
 
 			return;
-
-		}
 
 		case node_kind::DISCARD:
 
@@ -790,6 +730,37 @@ void shade::check_statement ( checker& state, node* statement ) {
 		default:
 
 			return;
+
+	}
+
+}
+
+void shade::check_test ( checker& state, node*& slot, const char* problem ) {
+
+	const type* test = check_expression ( state, slot );
+
+	if ( test->kind != type_kind::BROKEN && ( test->kind != type_kind::SCALAR || test->of != scalar::BOOL ) )
+		fail ( *state.report, slot->where, problem, test );
+
+}
+
+void shade::check_return ( checker& state, node* statement ) {
+
+	const type* wanted = state.current ? state.current->returns : state.types.nothing;
+
+	if ( statement->first ) {
+
+		if ( check_expression ( state, statement->first )->kind == type_kind::BROKEN )
+			return;
+
+		if ( wanted->kind == type_kind::NOTHING )
+			fail ( *state.report, statement->where, "% returns nothing", state.current->name );
+		else
+			convert_to ( state, statement->first, wanted, false );
+
+	} else if ( wanted->kind != type_kind::NOTHING && wanted->kind != type_kind::BROKEN ) {
+
+		fail ( *state.report, statement->where, "% must return %", state.current->name, wanted );
 
 	}
 

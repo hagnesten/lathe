@@ -25,6 +25,16 @@ namespace shade {
 
 	const type* check_binary ( checker& state, node*& slot );
 
+	const type* binary_result ( checker& state, node* made, const type* a, const type* b );
+
+	const type* comparison_result ( checker& state, node* made );
+
+	const type* matrix_product ( checker& state, node* made, const type* a, const type* b );
+
+	const type* shift_result ( checker& state, node* made, const type* a, const type* b );
+
+	void fold_node ( checker& state, node*& slot );
+
 	const type* check_unary ( checker& state, node*& slot );
 
 	const type* check_assign ( checker& state, node*& slot );
@@ -41,7 +51,15 @@ namespace shade {
 
 	const type* check_call ( checker& state, node*& slot );
 
-	const type* check_construct ( checker& state, node*& slot, const type* made );
+	const type* check_construct ( checker& state, node*& slot, const type* made_type );
+
+	bool construct_scalar ( checker& state, node*& slot, int32_t count );
+
+	bool construct_vector ( checker& state, node*& slot, int32_t count );
+
+	bool construct_matrix ( checker& state, node* made, int32_t count );
+
+	bool construct_structure ( checker& state, node* made, int32_t count );
 
 	const type* check_invoke ( checker& state, node*& slot );
 

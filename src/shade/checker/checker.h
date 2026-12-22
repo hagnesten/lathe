@@ -120,6 +120,16 @@ namespace shade {
 
 	void declare_top ( checker& state, node* top );
 
+	void declare_global ( checker& state, variable* made );
+
+	void declare_record ( checker& state, node* top );
+
+	void declare_fields ( checker& state, node* top, type& into );
+
+	void declare_resource ( checker& state, node* top );
+
+	void declare_constant ( checker& state, node* top );
+
 	const type* type_from ( checker& state, node* written, node* sizes );
 
 	const type* type_named ( checker& state, slice name, node* inner, spot where );
@@ -146,7 +156,13 @@ namespace shade {
 
 	void check_statement ( checker& state, node* statement );
 
+	void check_test ( checker& state, node*& slot, const char* problem );
+
+	void check_return ( checker& state, node* statement );
+
 	void check_declare ( checker& state, node* declared );
+
+	void check_initial ( checker& state, node*& slot, const type* of );
 
 	void check_entry_shape ( checker& state, function* each );
 
