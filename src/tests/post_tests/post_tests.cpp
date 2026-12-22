@@ -7,6 +7,8 @@
 #include "play/drawing/drawing.h"
 #include "world/resources/resources.h"
 #include "stock/math/matrices/matrices.h"
+#include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
+#include "stock/math/roots/roots.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/trigonometry/trigonometry.h"
 #include "stock/memory/bytes/bytes.h"
@@ -130,6 +132,58 @@ void tests::post_tone_curves_bend_bright_light ( check& report ) {
 
 }
 
+float tests::post_hue ( const float* color ) {
+
+	float l = stock::cbrt ( 0.4122214708f * color [ 0 ] + 0.5363325363f * color [ 1 ] + 0.0514459929f * color [ 2 ] );
+	float m = stock::cbrt ( 0.2119034982f * color [ 0 ] + 0.6806995451f * color [ 1 ] + 0.1073969566f * color [ 2 ] );
+	float s = stock::cbrt ( 0.0883024619f * color [ 0 ] + 0.2817188376f * color [ 1 ] + 0.6299787005f * color [ 2 ] );
+	float across = 1.9779984951f * l - 2.4285922050f * m + 0.4505937099f * s;
+	float up = 0.0259040371f * l + 0.7827717662f * m - 0.8086757660f * s;
+
+	return stock::degrees ( stock::atan2 ( up, across ) );
+
+}
+
+void tests::post_bright_colors_keep_their_hue ( check& report ) {
+
+	const float colors [ 4 ] [ 3 ] = { { 0.0f, 0.0f, 1.0f }, { 1.0f, 0.3f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.4f, 0.0f, 1.0f } };
+	const float dim [ 3 ] = { 0.7f, 0.2f, 0.1f };
+	const float white [ 3 ] = { 9.0f, 9.0f, 9.0f };
+	float worst = 0.0f;
+	float neutral = 0.0f;
+	bool brighter = true;
+	float out [ 3 ] = { };
+
+	for ( const auto& color : colors ) {
+
+		float before = 0.0f;
+
+		for ( float strength = 1.0f; strength <= 32.0f; strength *= 2.0f ) {
+
+			const float light [ 3 ] = { color [ 0 ] * strength, color [ 1 ] * strength, color [ 2 ] * strength };
+
+			graphics::post_tone ( POST_TONE_NEUTRAL, light, out );
+			neutral = stock::max ( neutral, stock::abs ( post_hue ( out ) - post_hue ( light ) ) );
+			graphics::post_tone ( POST_TONE_TRUE_HUE, light, out );
+			worst = stock::max ( worst, stock::abs ( post_hue ( out ) - post_hue ( light ) ) );
+
+			float seen = 0.2126f * out [ 0 ] + 0.7152f * out [ 1 ] + 0.0722f * out [ 2 ];
+
+			brighter = brighter && seen > before;
+			before = seen;
+
+		}
+
+	}
+
+	report.expect ( worst < 0.2f && neutral > 15.0f, stock::writer ( ).add ( "from 1 to 32 times white, blue, orange, red and violet turn by at most " ).fixed ( worst, 3 ).add ( " degrees, where the neutral curve turns them by up to " ).fixed ( neutral, 1 ).take ( ).get ( ) );
+	report.expect ( brighter, "and more light is always brighter" );
+	graphics::post_tone ( POST_TONE_TRUE_HUE, dim, out );
+	report.expect ( stock::bytes_equal ( out, dim, 12 ), "light under 0.76 is left as it is" );
+	graphics::post_tone ( POST_TONE_TRUE_HUE, white, out );
+	report.expect ( stock::abs ( out [ 0 ] - 0.9932f ) < 0.0005f && stock::abs ( out [ 0 ] - out [ 2 ] ) < 0.0005f, "nine times white is 1 less 0.24 squared over 8.48, still gray" );
+
+}
 void tests::post_tones_match_on_the_graphics_card ( check& report ) {
 
 	gpu::device on = reference_device_open ( report );
@@ -138,10 +192,10 @@ void tests::post_tones_match_on_the_graphics_card ( check& report ) {
 		return;
 
 	const float light [ 3 ] = { 4.0f, 0.5f, 0.1f };
-	const int32_t tones [ 3 ] = { POST_TONE_NONE, POST_TONE_NEUTRAL, POST_TONE_FILMIC };
-	const char* names [ 3 ] = { "none", "neutral", "filmic" };
+	const int32_t tones [ 4 ] = { POST_TONE_NONE, POST_TONE_NEUTRAL, POST_TONE_FILMIC, POST_TONE_TRUE_HUE };
+	const char* names [ 4 ] = { "none", "neutral", "filmic", "true hue" };
 
-	for ( int32_t t = 0; t < 3; t++ ) {
+	for ( int32_t t = 0; t < 4; t++ ) {
 
 		post_case one;
 		stock::list < uint8_t > pixels;
@@ -599,6 +653,7 @@ void tests::post_small_highlights_hold_steady ( check& report ) {
 void tests::post_tests ( suite& into ) {
 
 	into.add ( "post_tone_curves_bend_bright_light", post_tone_curves_bend_bright_light );
+	into.add ( "post_bright_colors_keep_their_hue", post_bright_colors_keep_their_hue );
 	into.add ( "post_tones_match_on_the_graphics_card", post_tones_match_on_the_graphics_card );
 	into.add ( "post_exposure_scales_light", post_exposure_scales_light );
 	into.add ( "post_shows_light_as_a_screen_does", post_shows_light_as_a_screen_does );

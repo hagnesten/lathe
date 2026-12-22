@@ -11,7 +11,7 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::light_3d_kind > [ ] = { "sun", "point", "spot", "area" };
 
 	template < >
-	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic" };
+	inline constexpr const char* rows_words < lathe::post_3d_tone > [ ] = { "none", "neutral", "filmic", "true_hue" };
 
 	template < >
 	inline constexpr const char* rows_words < lathe::post_3d_anti_aliasing > [ ] = { "aliased", "samples_2", "samples_4", "samples_8", "supersample", "temporal" };

@@ -13,6 +13,7 @@
 #define POST_TONE_NONE 0
 #define POST_TONE_NEUTRAL 1
 #define POST_TONE_FILMIC 2
+#define POST_TONE_TRUE_HUE 3
 #define POST_ALIASED 0
 #define POST_SAMPLES_2 1
 #define POST_SAMPLES_4 2
@@ -177,6 +178,8 @@ namespace graphics {
 	void post_finish_knobs ( const post_settings& settings, float* out );
 
 	void post_tone ( int32_t tone, const float* in, float* out );
+
+	void post_true_hue ( float* color );
 
 	bool post_plain ( const post_settings& settings );
 

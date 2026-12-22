@@ -313,7 +313,8 @@ namespace lathe {
 
 		POST_3D_NONE = 0,
 		POST_3D_NEUTRAL = 1,
-		POST_3D_FILMIC = 2
+		POST_3D_FILMIC = 2,
+		POST_3D_TRUE_HUE = 3
 
 	};
 

@@ -319,7 +319,7 @@ Every 3D view is lit into a half-float picture first, so light brighter than whi
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `exposure` | 0 | stops of light added (1 doubles, -1 halves) before anything else |
-| `tone` | neutral | the curve from light to screen: `none` cuts at white; `neutral` leaves everything below about 0.76 as it is and rolls highlights smoothly toward white, keeping hues; `filmic` is the ACES film fit, with more contrast and white reached at about 7 |
+| `tone` | neutral | the curve from light to screen: `none` cuts at white; `neutral` leaves everything below about 0.76 as it is and rolls highlights smoothly toward white, keeping hues; `filmic` is the ACES film fit, with more contrast and white reached at about 7; `true_hue` rolls off like `neutral` but fades to white without turning the color, so a bright blue lamp does not go violet and fire does not go yellow |
 | `bloom` | 0.3 | how strongly light above the threshold glows into its surroundings; 0 turns bloom off and skips its passes |
 | `bloom_threshold` | 1 | the brightness, after exposure, where glowing starts, with a soft knee half as wide |
 | `vignette` | 0 | how much the corners darken, 0 to 1 |

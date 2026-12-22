@@ -6,6 +6,7 @@
 #include "gpu/drawing/drawing.h"
 #include "tools/profiler/marks/marks.h"
 #include "stock/essentials/basics/basics.h"
+#include "stock/math/roots/roots.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/exponential/exponential.h"
 #include "stock/memory/bytes/bytes.h"
@@ -125,6 +126,21 @@ constinit const char* const graphics::post_shader_source =
 	"\treturn lerp ( c, lerp ( near, far, at.b - slice ), how.y );\n"
 	"}\n"
 	"\n"
+	"float3 post_true_hue ( float3 c ) {\n"
+	"\tfloat peak = max ( max ( c.r, c.g ), c.b );\n"
+	"\tif ( peak < post_knobs.c.x )\n"
+	"\t\treturn c;\n"
+	"\tfloat d = 1.0 - post_knobs.c.x;\n"
+	"\tfloat fresh = 1.0 - d * d / ( peak + d - post_knobs.c.x );\n"
+	"\tfloat fade = 1.0 - 1.0 / ( post_knobs.c.y * ( peak - fresh ) + 1.0 );\n"
+	"\tc = max ( c, float3 ( 0.0 ) ) * ( fresh / peak );\n"
+	"\tfloat3 cones = float3 ( dot ( c, float3 ( 0.4122214708, 0.5363325363, 0.0514459929 ) ), dot ( c, float3 ( 0.2119034982, 0.6806995451, 0.1073969566 ) ), dot ( c, float3 ( 0.0883024619, 0.2817188376, 0.6299787005 ) ) );\n"
+	"\tfloat3 roots = lerp ( pow ( cones, float3 ( 1.0 / 3.0 ) ), float3 ( pow ( fresh, 1.0 / 3.0 ) ), fade );\n"
+	"\tcones = roots * roots * roots;\n"
+	"\tc = float3 ( dot ( cones, float3 ( 4.0767416621, -3.3077115913, 0.2309699292 ) ), dot ( cones, float3 ( -1.2684380046, 2.6097574011, -0.3413193965 ) ), dot ( cones, float3 ( -0.0041960863, -0.7034186147, 1.7076147010 ) ) );\n"
+	"\treturn c * min ( fresh / max ( max ( c.r, c.g ), c.b ), 1.0 );\n"
+	"}\n"
+	"\n"
 	"pixel float4 post_finish ( post_to_pixel from ) {\n"
 	"\tfloat2 place = post_knobs.f.w > 0.5 ? lens_place ( from.uv ) : from.uv;\n"
 	"\tfloat4 seen = sample ( post_source, post_filter, place );\n"
@@ -236,7 +252,9 @@ constinit const char* const graphics::post_shader_source =
 	"\t\tc += sample ( post_glow, post_filter, place ).rgb * post_knobs.a.y * ( post_knobs.e.rgb + sample ( post_dirt, post_filter, from.uv ).rgb * post_knobs.e.w );\n"
 	"\tif ( post_knobs.b.w > 0.5 )\n"
 	"\t\tc = max ( float3 ( dot ( post_grading_row ( 0 ).rgb, c ), dot ( post_grading_row ( 1 ).rgb, c ), dot ( post_grading_row ( 2 ).rgb, c ) ), float3 ( 0.0 ) );\n"
-	"\tif ( post_knobs.a.z > 1.5 ) {\n"
+	"\tif ( post_knobs.a.z > 2.5 ) {\n"
+	"\t\tc = post_true_hue ( c );\n"
+	"\t} else if ( post_knobs.a.z > 1.5 ) {\n"
 	"\t\tc = max ( c, float3 ( 0.0 ) );\n"
 	"\t\tc = ( c * ( c * 2.51 + 0.03 ) ) / ( c * ( c * 2.43 + 0.59 ) + 0.14 );\n"
 	"\t} else if ( post_knobs.a.z > 0.5 ) {\n"
@@ -655,6 +673,41 @@ bool graphics::post_over ( post_drawer& drawer, gpu::commands list, gpu::texture
 
 }
 
+void graphics::post_true_hue ( float* color ) {
+
+	float peak = stock::max ( stock::max ( color [ 0 ], color [ 1 ] ), color [ 2 ] );
+
+	if ( peak < POST_NEUTRAL_START )
+		return;
+
+	float d = 1.0f - POST_NEUTRAL_START;
+	float fresh = 1.0f - d * d / ( peak + d - POST_NEUTRAL_START );
+	float fade = 1.0f - 1.0f / ( POST_NEUTRAL_FADE * ( peak - fresh ) + 1.0f );
+	float r = stock::max ( color [ 0 ], 0.0f ) * fresh / peak;
+	float g = stock::max ( color [ 1 ], 0.0f ) * fresh / peak;
+	float b = stock::max ( color [ 2 ], 0.0f ) * fresh / peak;
+	float white = stock::cbrt ( fresh );
+	float cones [ 3 ] = { 0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * b, 0.2119034982f * r + 0.6806995451f * g + 0.1073969566f * b, 0.0883024619f * r + 0.2817188376f * g + 0.6299787005f * b };
+
+	for ( float& cone : cones ) {
+
+		float root = stock::cbrt ( cone );
+
+		root += ( white - root ) * fade;
+		cone = root * root * root;
+
+	}
+
+	color [ 0 ] = 4.0767416621f * cones [ 0 ] - 3.3077115913f * cones [ 1 ] + 0.2309699292f * cones [ 2 ];
+	color [ 1 ] = -1.2684380046f * cones [ 0 ] + 2.6097574011f * cones [ 1 ] - 0.3413193965f * cones [ 2 ];
+	color [ 2 ] = -0.0041960863f * cones [ 0 ] - 0.7034186147f * cones [ 1 ] + 1.7076147010f * cones [ 2 ];
+
+	float over = stock::max ( stock::max ( color [ 0 ], color [ 1 ] ), color [ 2 ] ) / fresh;
+
+	for ( int32_t i = 0; over > 1.0f && i < 3; i++ )
+		color [ i ] /= over;
+
+}
 void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 
 	float c [ 3 ] = { in [ 0 ], in [ 1 ], in [ 2 ] };
@@ -668,6 +721,10 @@ void graphics::post_tone ( int32_t tone, const float* in, float* out ) {
 			c [ i ] = ( x * ( x * 2.51f + 0.03f ) ) / ( x * ( x * 2.43f + 0.59f ) + 0.14f );
 
 		}
+
+	} else if ( tone == POST_TONE_TRUE_HUE ) {
+
+		post_true_hue ( c );
 
 	} else if ( tone == POST_TONE_NEUTRAL ) {
 

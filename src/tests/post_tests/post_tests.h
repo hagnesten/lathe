@@ -31,6 +31,10 @@ namespace tests {
 
 	void post_tone_curves_bend_bright_light ( check& report );
 
+	float post_hue ( const float* color );
+
+	void post_bright_colors_keep_their_hue ( check& report );
+
 	void post_tones_match_on_the_graphics_card ( check& report );
 
 	void post_exposure_scales_light ( check& report );
