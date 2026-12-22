@@ -15,11 +15,11 @@ namespace code {
 
 	void inhouse_compile_arguments ( const build_request& asked, stock::list < stock::text >& out );
 
-	void inhouse_link_arguments ( const build_result& made, stock::list < stock::text >& out );
+	void inhouse_link_arguments ( const build_request& asked, const build_result& made, stock::list < stock::text >& out );
 
 	bool inhouse_compile ( const build_request& asked, build_unit& unit, build_result& out );
 
-	bool inhouse_link ( const build_result& made, problems& report );
+	bool inhouse_link ( const build_request& asked, const build_result& made, problems& report );
 
 	void inhouse_merge ( const problems& from, problems& into );
 

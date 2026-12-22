@@ -10,6 +10,67 @@ code::ir_function* code::lower_function ( translation& t ) {
 
 }
 
+void code::lower_at ( translation& t, int32_t place ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( into )
+		into->place = place;
+
+}
+
+int32_t code::lower_homes ( translation& t ) {
+
+	const ir_function* into = lower_function ( t );
+
+	return into ? into->homes.count ( ) : 0;
+
+}
+
+void code::lower_home ( translation& t, int32_t name, int32_t type, int32_t address, int32_t place, bool parameter ) {
+
+	ir_function* into = lower_function ( t );
+
+	if ( !t.module.debug || !into || name < 0 || address < 0 )
+		return;
+
+	ir_home home;
+
+	home.value = address;
+	home.name = name;
+	home.type = type;
+	home.place = place;
+	home.parameter = parameter;
+	home.indirect = t.module.in_memory && into->values [ address ].op != ir_op::SLOT;
+
+	if ( home.indirect ) {
+
+		home.value = lower_slot ( t, 8, 8 );
+		lower_store ( t, home.value, address );
+
+	}
+
+	into->homes.push ( home );
+
+}
+void code::lower_close_homes ( translation& t, int32_t before, int32_t first, int32_t last ) {
+
+	ir_function* into = lower_function ( t );
+
+	for ( int32_t i = before; into && i < into->homes.count ( ); i++ ) {
+
+		ir_home& home = into->homes [ i ];
+
+		if ( home.last >= 0 )
+			continue;
+
+		home.first = first;
+		home.last = last;
+
+	}
+
+}
+
 bool code::lower_live ( const translation& t ) {
 
 	return t.emit >= 0 && !t.discard;

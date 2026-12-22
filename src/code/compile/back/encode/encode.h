@@ -18,8 +18,37 @@ namespace code {
 
 	};
 
+	struct encoded_place {
+
+		int32_t offset = 0;
+		int32_t place = -1;
+
+	};
+
+	enum class frame_move : uint8_t {
+
+		PUSHED,
+		GROWN,
+		LEAVING,
+		SHRUNK,
+		POPPED,
+		LEFT
+
+	};
+
+	struct encoded_move {
+
+		int32_t offset = 0;
+		frame_move move = frame_move::GROWN;
+		int32_t reg = -1;
+		int64_t depth = 0;
+
+	};
+
 	struct encode_output {
 
+		stock::list < encoded_place > places;
+		stock::list < encoded_move > moves;
 		stock::list < uint8_t > bytes;
 		stock::list < encode_fixup > fixups;
 

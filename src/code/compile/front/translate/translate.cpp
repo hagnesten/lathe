@@ -13,6 +13,8 @@ void code::translate_settings ( translation& t, const unit_settings& settings, p
 	t.report = &report;
 	t.starts_globals = settings.starts_globals;
 	t.module.system = settings.system;
+	t.module.debug = settings.debug;
+	t.module.in_memory = settings.debug && !settings.optimize;
 
 	out.folders = settings.folders;
 	out.defines = settings.defines;

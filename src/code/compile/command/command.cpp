@@ -6,6 +6,7 @@
 #include "code/compile/start/start.h"
 #include "code/compile/link/system/system.h"
 #include "jobs/loops/loops.h"
+#include "os/files/folders/folders.h"
 #include "os/files/files/files.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/numbers/parsing/parsing.h"
@@ -379,6 +380,11 @@ void code::command_compile ( const command_options& options, const stock::text& 
 	settings.defines = options.defines;
 	settings.language = options.language;
 	settings.optimize = options.level > 0;
+	settings.debug = options.debug;
+
+	if ( options.debug )
+		os::folder_current ( settings.folder );
+
 	settings.starts_globals = true;
 	out.fine = translate_file ( source, settings, *t, out.report );
 
@@ -386,7 +392,7 @@ void code::command_compile ( const command_options& options, const stock::text& 
 		for ( const ir_function& one : t->module.functions )
 			ir_write_function ( t->module, one, out.printed );
 
-	out.fine = out.fine && units_finish ( *t, source.get ( ), out.object, out.report );
+	out.fine = out.fine && units_finish ( *t, source.get ( ), settings, out.object, out.report );
 	stock::destroy ( t );
 
 	if ( !out.fine || !options.compile_only )
@@ -471,6 +477,7 @@ int32_t code::command_run ( const command_options& options, stock::writer& out )
 	linking.exports = options.exports;
 	linking.entry = options.entry;
 	linking.stack_reserve = options.stack;
+	linking.debug = options.debug;
 	linking.map = options.map.empty ( ) ? nullptr : &map;
 	if ( options.system == os::system_kind::WINDOWS )
 		system_library_folders ( linking.library_folders );

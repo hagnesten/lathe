@@ -62,7 +62,11 @@ bool code::generate_function ( ir_module& module, int32_t function_index, int32_
 	ir_function& from = module.functions [ function_index ];
 	machine_function machine;
 
-	ssa_promote ( from );
+	if ( module.in_memory )
+		ssa_prune ( from );
+	else
+		ssa_promote ( from );
+
 	generate_align_slots ( from );
 	optimize_function ( from );
 

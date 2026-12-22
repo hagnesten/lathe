@@ -52,7 +52,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 	t.module.symbols [ symbol ].section = one.section;
 	made.symbol = symbol;
 	made.naked = ( one.flags & FUNCTION_NAKED ) != 0;
-	made.line = t.tokens [ one.body_first >= 0 ? one.body_first : one.place ].line;
+	made.start = one.body_first >= 0 ? one.body_first : one.place;
+	made.place = made.start;
 
 	made.result = returned;
 	made.returning = returning;
@@ -84,6 +85,15 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 		t.emissions [ index ].this_value = passing_take ( t, passed_shape ( ), true );
 		t.emissions [ index ].this_type = types_pointer ( t.types, types_qualified ( t.types, record_type, scopes_object_qualifiers ( one.flags ) & ( TYPES_CONST | TYPES_VOLATILE ) ) );
+
+	}
+
+	if ( member && t.module.in_memory ) {
+
+		int32_t slot = lower_slot ( t, 8, 8 );
+
+		lower_store ( t, slot, t.emissions [ index ].this_value );
+		lower_home ( t, KEYWORD_THIS, t.emissions [ index ].this_type, slot, one.place, true );
 
 	}
 
@@ -159,6 +169,8 @@ int32_t code::statements_begin ( translation& t, int32_t function_index, int32_t
 
 		}
 
+		lower_home ( t, name, parameter_type, t.variables [ variable_index ].address, one.place, true );
+
 		if ( in_pack ) {
 
 			t.pack_variables.push ( variable_index );
@@ -215,6 +227,8 @@ void code::statements_end ( translation& t ) {
 
 	emission& here = t.emissions [ t.emit ];
 	ir_function& made = t.module.functions [ here.ir ];
+
+	lower_close_homes ( t, 0, made.start, t.at );
 
 	made.guarded = here.has_arrays;
 

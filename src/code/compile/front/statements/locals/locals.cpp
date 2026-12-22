@@ -20,6 +20,22 @@
 #include "code/compile/front/statics/statics.h"
 #include "code/compile/front/types/types.h"
 
+void code::statements_name ( translation& t, int32_t index ) {
+
+	const variable made = t.variables [ index ];
+
+	lower_home ( t, made.name, made.type, made.address, made.place, false );
+
+	if ( made.name < 0 )
+		return;
+
+	int32_t declared = scopes_declare ( t, t.current, made.name, symbol_kind::VARIABLE );
+
+	t.symbols [ declared ].entity = index;
+	t.symbols [ declared ].type = made.type;
+
+}
+
 int32_t code::statements_local ( translation& t, int32_t name, int32_t type, int32_t place ) {
 
 	int64_t size = scopes_size ( t, type );
@@ -47,14 +63,7 @@ int32_t code::statements_local ( translation& t, int32_t name, int32_t type, int
 	if ( types_kind ( t.types, type ) == type_kind::ARRAY && t.emit >= 0 )
 		t.emissions [ t.emit ].has_arrays = true;
 
-	if ( name >= 0 ) {
-
-		int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::VARIABLE );
-
-		t.symbols [ declared ].entity = index;
-		t.symbols [ declared ].type = type;
-
-	}
+	statements_name ( t, index );
 
 	return index;
 
@@ -74,14 +83,7 @@ int32_t code::statements_adopt ( translation& t, int32_t name, int32_t type, con
 		made.place = place;
 		made.address = value.value;
 
-		if ( name >= 0 ) {
-
-			int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::VARIABLE );
-
-			t.symbols [ declared ].entity = index;
-			t.symbols [ declared ].type = type;
-
-		}
+		statements_name ( t, index );
 
 		cleanup_release ( t, value.value );
 		cleanup_push ( t, value.value, type );
@@ -120,14 +122,7 @@ int32_t code::statements_bind_reference ( translation& t, int32_t name, int32_t 
 	made.address = lower_slot ( t, 8, 8 );
 	lower_store ( t, t.variables [ index ].address, address );
 
-	if ( name >= 0 ) {
-
-		int32_t declared = scopes_declare ( t, t.current, name, symbol_kind::VARIABLE );
-
-		t.symbols [ declared ].entity = index;
-		t.symbols [ declared ].type = type;
-
-	}
+	statements_name ( t, index );
 
 	return index;
 

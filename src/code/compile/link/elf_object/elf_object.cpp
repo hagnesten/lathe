@@ -141,11 +141,12 @@ bool code::elf_object_add_sections ( elf_reading& r ) {
 
 		const elf_header& one = r.headers [ i ];
 		bool directives = one.name == ELF_OBJECT_DIRECTIVES;
+		bool note = one.name.starts ( COFF_NOTES ) && ( one.flags & ELF_OBJECT_COMPRESSED ) == 0;
 		bool starters = one.name.starts ( ".init_array" );
 		bool zeroed = one.kind == ELF_OBJECT_ZEROED;
 		bool sealed = one.name.starts ( ELF_OBJECT_SEALED ) || starters;
 
-		if ( ( ( one.flags & ELF_OBJECT_LOADED ) == 0 && !directives ) || one.name == ".eh_frame" || one.name.starts ( ".note" ) )
+		if ( ( ( one.flags & ELF_OBJECT_LOADED ) == 0 && !directives && !note ) || one.name == ".eh_frame" || one.name.starts ( ".note" ) )
 			continue;
 
 		if ( one.kind != ELF_OBJECT_BYTES && one.kind != ELF_OBJECT_STARTERS && !zeroed ) {
@@ -166,6 +167,8 @@ bool code::elf_object_add_sections ( elf_reading& r ) {
 
 		if ( directives )
 			flags = COFF_LINK_INFO | COFF_LINK_REMOVE;
+		else if ( note )
+			flags |= COFF_DISCARDABLE;
 		else if ( ( one.flags & ELF_OBJECT_WRITE ) && !sealed )
 			flags |= COFF_WRITE;
 
@@ -357,6 +360,7 @@ bool code::elf_object_relocate ( elf_reading& r, int32_t section, int64_t offset
 
 	stock::list < uint8_t >& bytes = r.out->sections [ section - 1 ].bytes;
 	bool code = ( r.out->sections [ section - 1 ].flags & COFF_EXECUTE ) != 0;
+	bool note = coff_is_note ( r.out->sections [ section - 1 ] );
 	bool wide = kind == ELF_OBJECT_ADDRESS;
 	bool distance = kind == ELF_OBJECT_DISTANCE || kind == ELF_OBJECT_CALL;
 	bool slot = kind == ELF_OBJECT_SLOT || kind == ELF_OBJECT_SLOT_SHORT || kind == ELF_OBJECT_SLOT_LONG;
@@ -364,6 +368,9 @@ bool code::elf_object_relocate ( elf_reading& r, int32_t section, int64_t offset
 	int64_t held = distance || slot || kind == ELF_OBJECT_THREAD_SLOT ? addend + 4 : addend;
 
 	if ( kind == 0 )
+		return true;
+
+	if ( note && ( ( !wide && kind != ELF_OBJECT_ADDRESS32 ) || symbol >= static_cast < uint32_t > ( r.symbols.count ( ) ) || r.symbol_of [ static_cast < int32_t > ( symbol ) ] < 0 ) )
 		return true;
 
 	if ( !wide && !distance && !slot && !thread && ( kind != ELF_OBJECT_ADDRESS32 || code ) ) {
@@ -387,7 +394,7 @@ bool code::elf_object_relocate ( elf_reading& r, int32_t section, int64_t offset
 
 	moved.offset = static_cast < uint32_t > ( offset );
 	moved.symbol = r.symbol_of [ static_cast < int32_t > ( symbol ) ];
-	moved.kind = wide ? COFF_AMD64_ADDR64 : distance || slot ? COFF_AMD64_REL32 : thread ? COFF_AMD64_SECREL : COFF_AMD64_ADDR32NB;
+	moved.kind = wide ? COFF_AMD64_ADDR64 : distance || slot ? COFF_AMD64_REL32 : thread || note ? COFF_AMD64_SECREL : COFF_AMD64_ADDR32NB;
 
 	if ( wide )
 		coff_put64 ( bytes.data ( ) + offset, static_cast < uint64_t > ( held ) );
@@ -501,6 +508,8 @@ code::elf_header code::elf_object_header_of ( const coff_section& one ) {
 
 	if ( made.name == ELF_OBJECT_DIRECTIVES )
 		made.flags = ELF_OBJECT_LEFT_OUT;
+	else if ( coff_is_note ( one ) )
+		made.flags = 0;
 
 	return made;
 
@@ -678,7 +687,7 @@ void code::elf_object_write_sections ( elf_writing& w ) {
 
 			const coff_relocation& moved = one.relocations [ i ];
 			bool function = w.from->symbols [ moved.symbol ].type == COFF_TYPE_FUNCTION;
-			uint32_t kind = moved.kind == COFF_AMD64_ADDR64 ? ELF_OBJECT_ADDRESS : moved.kind == COFF_AMD64_SECREL ? ELF_OBJECT_THREAD_OFFSET : moved.kind == COFF_AMD64_ADDR32NB ? ELF_OBJECT_ADDRESS32 : function ? ELF_OBJECT_CALL : ELF_OBJECT_DISTANCE;
+			uint32_t kind = moved.kind == COFF_AMD64_ADDR64 ? ELF_OBJECT_ADDRESS : moved.kind == COFF_AMD64_SECREL && !coff_is_note ( one ) ? ELF_OBJECT_THREAD_OFFSET : moved.kind == COFF_AMD64_ADDR32NB || moved.kind == COFF_AMD64_SECREL ? ELF_OBJECT_ADDRESS32 : function ? ELF_OBJECT_CALL : ELF_OBJECT_DISTANCE;
 
 			coff_push64 ( *w.out, moved.offset );
 			coff_push32 ( *w.out, kind );

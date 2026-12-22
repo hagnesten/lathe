@@ -63,6 +63,8 @@
 #define COFF_PICK_EXACT_MATCH 4
 #define COFF_PICK_ASSOCIATIVE 5
 #define COFF_PICK_LARGEST 6
+#define COFF_NOTES ".debug_"
+
 #define COFF_WEAK_NO_LIBRARY 1
 #define COFF_WEAK_LIBRARY 2
 #define COFF_WEAK_ALIAS 3
@@ -134,6 +136,8 @@ namespace code {
 	int32_t coff_add_symbol ( coff_object& into, const stock::text& name, int32_t section, uint32_t value, uint8_t storage );
 
 	bool coff_is_global ( const coff_symbol& one );
+
+	bool coff_is_note ( const coff_section& one );
 
 	uint16_t coff_get16 ( const uint8_t* at );
 

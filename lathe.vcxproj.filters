@@ -175,6 +175,15 @@
     <Filter Include="src\code\compile\command">
       <UniqueIdentifier>{EC79A590-03C0-D7C9-5453-2B71CADCACCA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\debug">
+      <UniqueIdentifier>{007628C8-09F8-B0E9-5C89-B632AB5A5616}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\debug\dwarf">
+      <UniqueIdentifier>{BEFE5D3F-214A-3C7A-4A56-99FD30D829B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\debug\facts">
+      <UniqueIdentifier>{6A527316-BA1C-425C-3467-57FA4F80F387}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\front">
       <UniqueIdentifier>{6E89C7E8-9FB8-3AF7-06F2-F029F6006DFB}</UniqueIdentifier>
     </Filter>
@@ -475,6 +484,9 @@
     <Filter Include="src\code\compile\link\elf_object">
       <UniqueIdentifier>{48DEDDEE-034B-5B3A-3222-9726CCA274E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\code\compile\link\elf_sections">
+      <UniqueIdentifier>{362A193B-C3F7-2766-2029-5955D35F6648}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\code\compile\link\image">
       <UniqueIdentifier>{703DB207-33D4-9943-71C3-66BE01AD9247}</UniqueIdentifier>
     </Filter>
@@ -492,6 +504,9 @@
     </Filter>
     <Filter Include="src\code\compile\link\memory">
       <UniqueIdentifier>{F2BB0650-061E-3301-588A-B45CDD6111B9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\code\compile\link\notes">
+      <UniqueIdentifier>{D006C41A-9B23-B8E8-B6B1-AA5FB2305725}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\code\compile\link\objects">
       <UniqueIdentifier>{42B3C802-EAB1-991D-292C-CAAA656D38AC}</UniqueIdentifier>
@@ -3004,6 +3019,9 @@
     <Filter Include="src\tests\links_tests">
       <UniqueIdentifier>{D7E55139-B4A0-44F1-5430-2C74D333EC4A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\linux_note_tests">
+      <UniqueIdentifier>{A3126A06-5A25-9744-AE9B-AB256EDAD241}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\linux_object_tests">
       <UniqueIdentifier>{ADEB4010-56C2-B9E3-E4CC-922F595B7AAE}</UniqueIdentifier>
     </Filter>
@@ -4305,6 +4323,12 @@
     <ClCompile Include="src\code\compile\command\command.cpp">
       <Filter>src\code\compile\command</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\debug\dwarf\dwarf.cpp">
+      <Filter>src\code\compile\debug\dwarf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\debug\facts\facts.cpp">
+      <Filter>src\code\compile\debug\facts</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp">
       <Filter>src\code\compile\front\abbreviated</Filter>
     </ClCompile>
@@ -4581,6 +4605,9 @@
     <ClCompile Include="src\code\compile\link\elf_object\elf_object.cpp">
       <Filter>src\code\compile\link\elf_object</Filter>
     </ClCompile>
+    <ClCompile Include="src\code\compile\link\elf_sections\elf_sections.cpp">
+      <Filter>src\code\compile\link\elf_sections</Filter>
+    </ClCompile>
     <ClCompile Include="src\code\compile\link\image\image.cpp">
       <Filter>src\code\compile\link\image</Filter>
     </ClCompile>
@@ -4598,6 +4625,9 @@
     </ClCompile>
     <ClCompile Include="src\code\compile\link\memory\memory.cpp">
       <Filter>src\code\compile\link\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\code\compile\link\notes\notes.cpp">
+      <Filter>src\code\compile\link\notes</Filter>
     </ClCompile>
     <ClCompile Include="src\code\compile\link\objects\objects.cpp">
       <Filter>src\code\compile\link\objects</Filter>
@@ -6699,6 +6729,9 @@
     <ClCompile Include="src\tests\links_tests\links_tests.cpp">
       <Filter>src\tests\links_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\linux_note_tests\linux_note_tests.cpp">
+      <Filter>src\tests\linux_note_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\linux_object_tests\linux_object_tests.cpp">
       <Filter>src\tests\linux_object_tests</Filter>
     </ClCompile>
@@ -7925,6 +7958,12 @@
     <ClInclude Include="src\code\compile\command\command.h">
       <Filter>src\code\compile\command</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\debug\dwarf\dwarf.h">
+      <Filter>src\code\compile\debug\dwarf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\debug\facts\facts.h">
+      <Filter>src\code\compile\debug\facts</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h">
       <Filter>src\code\compile\front\abbreviated</Filter>
     </ClInclude>
@@ -8207,6 +8246,9 @@
     <ClInclude Include="src\code\compile\link\elf_object\elf_object.h">
       <Filter>src\code\compile\link\elf_object</Filter>
     </ClInclude>
+    <ClInclude Include="src\code\compile\link\elf_sections\elf_sections.h">
+      <Filter>src\code\compile\link\elf_sections</Filter>
+    </ClInclude>
     <ClInclude Include="src\code\compile\link\image\image.h">
       <Filter>src\code\compile\link\image</Filter>
     </ClInclude>
@@ -8224,6 +8266,9 @@
     </ClInclude>
     <ClInclude Include="src\code\compile\link\memory\memory.h">
       <Filter>src\code\compile\link\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\code\compile\link\notes\notes.h">
+      <Filter>src\code\compile\link\notes</Filter>
     </ClInclude>
     <ClInclude Include="src\code\compile\link\objects\objects.h">
       <Filter>src\code\compile\link\objects</Filter>
@@ -10438,6 +10483,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\links_tests\links_tests.h">
       <Filter>src\tests\links_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\linux_note_tests\linux_note_tests.h">
+      <Filter>src\tests\linux_note_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\linux_object_tests\linux_object_tests.h">
       <Filter>src\tests\linux_object_tests</Filter>

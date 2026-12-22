@@ -76,6 +76,8 @@
     <ClCompile Include="src\code\compile\back\machine\machine.cpp" />
     <ClCompile Include="src\code\compile\back\select\select.cpp" />
     <ClCompile Include="src\code\compile\command\command.cpp" />
+    <ClCompile Include="src\code\compile\debug\dwarf\dwarf.cpp" />
+    <ClCompile Include="src\code\compile\debug\facts\facts.cpp" />
     <ClCompile Include="src\code\compile\front\abbreviated\abbreviated.cpp" />
     <ClCompile Include="src\code\compile\front\aggregates\aggregates.cpp" />
     <ClCompile Include="src\code\compile\front\bases\bases.cpp" />
@@ -168,12 +170,14 @@
     <ClCompile Include="src\code\compile\link\coff\coff.cpp" />
     <ClCompile Include="src\code\compile\link\elf_image\elf_image.cpp" />
     <ClCompile Include="src\code\compile\link\elf_object\elf_object.cpp" />
+    <ClCompile Include="src\code\compile\link\elf_sections\elf_sections.cpp" />
     <ClCompile Include="src\code\compile\link\image\image.cpp" />
     <ClCompile Include="src\code\compile\link\inspect\inspect.cpp" />
     <ClCompile Include="src\code\compile\link\layout\layout.cpp" />
     <ClCompile Include="src\code\compile\link\linker\linker.cpp" />
     <ClCompile Include="src\code\compile\link\map\map.cpp" />
     <ClCompile Include="src\code\compile\link\memory\memory.cpp" />
+    <ClCompile Include="src\code\compile\link\notes\notes.cpp" />
     <ClCompile Include="src\code\compile\link\objects\objects.cpp" />
     <ClCompile Include="src\code\compile\link\system\system.cpp" />
     <ClCompile Include="src\code\compile\middle\evaluate\evaluate.cpp" />
@@ -874,6 +878,7 @@
     <ClCompile Include="src\tests\lines_tests\lines_tests.cpp" />
     <ClCompile Include="src\tests\lineup_tests\lineup_tests.cpp" />
     <ClCompile Include="src\tests\links_tests\links_tests.cpp" />
+    <ClCompile Include="src\tests\linux_note_tests\linux_note_tests.cpp" />
     <ClCompile Include="src\tests\linux_object_tests\linux_object_tests.cpp" />
     <ClCompile Include="src\tests\linux_program_tests\linux_program_tests.cpp" />
     <ClCompile Include="src\tests\list_tests\list_tests.cpp" />
@@ -1284,6 +1289,8 @@
     <ClInclude Include="src\code\compile\back\machine\machine.h" />
     <ClInclude Include="src\code\compile\back\select\select.h" />
     <ClInclude Include="src\code\compile\command\command.h" />
+    <ClInclude Include="src\code\compile\debug\dwarf\dwarf.h" />
+    <ClInclude Include="src\code\compile\debug\facts\facts.h" />
     <ClInclude Include="src\code\compile\front\abbreviated\abbreviated.h" />
     <ClInclude Include="src\code\compile\front\aggregates\aggregates.h" />
     <ClInclude Include="src\code\compile\front\bases\bases.h" />
@@ -1378,12 +1385,14 @@
     <ClInclude Include="src\code\compile\link\coff\coff.h" />
     <ClInclude Include="src\code\compile\link\elf_image\elf_image.h" />
     <ClInclude Include="src\code\compile\link\elf_object\elf_object.h" />
+    <ClInclude Include="src\code\compile\link\elf_sections\elf_sections.h" />
     <ClInclude Include="src\code\compile\link\image\image.h" />
     <ClInclude Include="src\code\compile\link\inspect\inspect.h" />
     <ClInclude Include="src\code\compile\link\layout\layout.h" />
     <ClInclude Include="src\code\compile\link\linker\linker.h" />
     <ClInclude Include="src\code\compile\link\map\map.h" />
     <ClInclude Include="src\code\compile\link\memory\memory.h" />
+    <ClInclude Include="src\code\compile\link\notes\notes.h" />
     <ClInclude Include="src\code\compile\link\objects\objects.h" />
     <ClInclude Include="src\code\compile\link\system\system.h" />
     <ClInclude Include="src\code\compile\middle\evaluate\evaluate.h" />
@@ -2122,6 +2131,7 @@
     <ClInclude Include="src\tests\lines_tests\lines_tests.h" />
     <ClInclude Include="src\tests\lineup_tests\lineup_tests.h" />
     <ClInclude Include="src\tests\links_tests\links_tests.h" />
+    <ClInclude Include="src\tests\linux_note_tests\linux_note_tests.h" />
     <ClInclude Include="src\tests\linux_object_tests\linux_object_tests.h" />
     <ClInclude Include="src\tests\linux_program_tests\linux_program_tests.h" />
     <ClInclude Include="src\tests\list_tests\list_tests.h" />

@@ -15,7 +15,7 @@ int32_t code::layout_output_of ( const coff_section& one ) {
 	if ( one.flags & ( COFF_LINK_REMOVE | COFF_LINK_INFO ) )
 		return -1;
 
-	const char* dropped [ 9 ] = { ".debug$", ".llvm_addrsig", ".llvm.", ".gfids", ".giats", ".gljmp", ".gehcont", ".sxdata", ".voltbl" };
+	const char* dropped [ 10 ] = { ".debug$", COFF_NOTES, ".llvm_addrsig", ".llvm.", ".gfids", ".giats", ".gljmp", ".gehcont", ".sxdata", ".voltbl" };
 
 	for ( const char* name : dropped )
 		if ( one.name.starts ( name ) )
@@ -113,7 +113,7 @@ void code::layout_live ( link_state& s ) {
 		link_input& in = *s.inputs [ i ];
 
 		for ( int32_t k = 0; k < in.kept.count ( ); k++ )
-			if ( in.kept [ k ] == 1 && ( !s.options.collect || ( in.object.sections [ k ].flags & COFF_LINK_COMDAT ) == 0 ) )
+			if ( in.kept [ k ] == 1 && !coff_is_note ( in.object.sections [ k ] ) && ( !s.options.collect || ( in.object.sections [ k ].flags & COFF_LINK_COMDAT ) == 0 ) )
 				mark ( i, k );
 
 	}

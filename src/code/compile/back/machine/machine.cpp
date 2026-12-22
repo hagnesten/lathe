@@ -136,6 +136,7 @@ code::machine_instruction& code::machine_add ( machine_function& into, int32_t b
 	made.size = size;
 	made.a = a;
 	made.b = b;
+	made.place = into.place;
 
 	return made;
 

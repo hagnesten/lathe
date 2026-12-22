@@ -288,7 +288,7 @@ bool code::build_module_inhouse ( const build_request& asked, const stock::list 
 	stock::list < stock::text > arguments;
 	stock::list < stock::text > inputs;
 
-	inhouse_link_arguments ( out, arguments );
+	inhouse_link_arguments ( asked, out, arguments );
 
 	for ( const build_unit& unit : out.units )
 		inputs.push ( unit.object );
@@ -307,7 +307,7 @@ bool code::build_module_inhouse ( const build_request& asked, const stock::list 
 	os::file_remove ( stamp );
 	build_log_command ( stock::text ( INHOUSE_LINKER ), arguments, out.log );
 
-	if ( !inhouse_link ( out, out.report ) )
+	if ( !inhouse_link ( asked, out, out.report ) )
 		return false;
 
 	build_stamp_write ( stamp, command );

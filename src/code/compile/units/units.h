@@ -17,7 +17,7 @@ namespace code {
 
 	bool units_compile_text ( const char* name, const char* letters, int32_t size, const unit_settings& settings, coff_object& out, problems& report );
 
-	bool units_finish ( translation& t, const char* source, coff_object& out, problems& report );
+	bool units_finish ( translation& t, const char* source, const unit_settings& settings, coff_object& out, problems& report );
 
 	void units_depends ( const stock::text& object, const stock::list < stock::text >& files, stock::writer& out );
 

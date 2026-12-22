@@ -1,4 +1,5 @@
 #include "code/compile/link/elf_image/elf_image.h"
+#include "code/compile/link/elf_sections/elf_sections.h"
 #include "code/compile/link/layout/layout.h"
 
 int64_t code::elf_image_thread_align ( const link_state& s ) {
@@ -103,7 +104,7 @@ void code::elf_image_tag ( stock::list < uint8_t >& out, int64_t tag, int64_t va
 
 }
 
-int64_t code::elf_image_dynamic ( link_state& s ) {
+code::elf_dynamic code::elf_image_dynamic ( link_state& s ) {
 
 	link_output& out = s.outputs [ LINK_OUT_RELOCATIONS ];
 	bool library = s.options.kind == link_kind::DLL;
@@ -159,12 +160,12 @@ int64_t code::elf_image_dynamic ( link_state& s ) {
 	out.virtual_size = out.bytes.count ( );
 	s.image_size = layout_align ( out.rva + out.virtual_size, LINK_SECTION_ALIGN );
 
-	return start;
+	return { library ? 0 : static_cast < int64_t > ( sizeof ( ELF_IMAGE_LOADER ) ), names_at - out.rva, names.count ( ), start };
 
 }
 void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 
-	int64_t dynamic_start = elf_image_dynamic ( s );
+	elf_dynamic linking = elf_image_dynamic ( s );
 	bool library = s.options.kind == link_kind::DLL;
 	stock::list < elf_segment > segments;
 	stock::list < const link_output* > present;
@@ -227,10 +228,10 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 		if ( &one == &dynamic ) {
 
 			made.kind = ELF_IMAGE_DYNAMIC;
-			made.filled = one.bytes.count ( ) - dynamic_start;
+			made.filled = one.bytes.count ( ) - linking.start;
 			made.size = made.filled;
-			made.file_at += dynamic_start;
-			made.rva += dynamic_start;
+			made.file_at += linking.start;
+			made.rva += linking.start;
 			made.align = 8;
 			segments.push ( made );
 
@@ -292,5 +293,8 @@ void code::elf_image_write ( link_state& s, stock::list < uint8_t >& out ) {
 		out.add ( one->bytes.data ( ), one->bytes.count ( ) );
 
 	}
+
+	if ( s.options.debug )
+		elf_sections_write ( s, linking, out );
 
 }

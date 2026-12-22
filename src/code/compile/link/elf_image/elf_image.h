@@ -53,6 +53,15 @@ namespace code {
 
 	};
 
+	struct elf_dynamic {
+
+		int64_t loader_size = 0;
+		int64_t names = 0;
+		int64_t names_size = 0;
+		int64_t start = 0;
+
+	};
+
 	int64_t elf_image_thread_align ( const link_state& s );
 
 	int64_t elf_image_thread_offset ( const link_state& s, int64_t rva );
@@ -61,7 +70,7 @@ namespace code {
 	int64_t elf_image_symbols ( link_state& s, stock::list < uint8_t >& names );
 	int64_t elf_image_hashes ( link_state& s );
 	void elf_image_tag ( stock::list < uint8_t >& out, int64_t tag, int64_t value );
-	int64_t elf_image_dynamic ( link_state& s );
+	elf_dynamic elf_image_dynamic ( link_state& s );
 
 	void elf_image_write ( link_state& s, stock::list < uint8_t >& out );
 

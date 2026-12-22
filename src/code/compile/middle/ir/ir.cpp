@@ -156,6 +156,7 @@ int32_t code::ir_add ( ir_function& into, ir_op op, ir_type type, int32_t a, int
 	made.a = a;
 	made.b = b;
 	made.c = c;
+	made.place = into.place;
 	into.wide = into.wide || type == ir_type::I128;
 
 	if ( op == ir_op::CONSTANT || op == ir_op::SYMBOL || op == ir_op::PARAMETER || op == ir_op::SLOT || op == ir_op::INCOMING || op == ir_op::OUTGOING ) {

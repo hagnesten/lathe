@@ -35,6 +35,7 @@ void code::statements_block ( translation& t ) {
 
 	}
 
+	lower_at ( t, t.at );
 	cleanup_leave_scope ( t, t.current, true, t.at );
 	read_expect ( t, "}" );
 	t.current = saved;
@@ -56,7 +57,11 @@ void code::statements_one ( translation& t ) {
 	read_skip_attributes ( t );
 
 	int32_t place = t.at;
+	int32_t homes = lower_homes ( t );
+	bool declares = false;
 	const piece& one = read_peek ( t );
+
+	lower_at ( t, place );
 
 	if ( assembly_naked ( t ) && !piece_mark ( one, ";" ) && one.name != KEYWORD_ASM ) {
 
@@ -192,6 +197,7 @@ void code::statements_one ( translation& t ) {
 
 	} else if ( statements_starts_declaration ( t ) ) {
 
+		declares = true;
 		t.at = first;
 		statements_declaration ( t );
 
@@ -208,6 +214,9 @@ void code::statements_one ( translation& t ) {
 		cleanup_flush ( t, mark, place );
 
 	}
+
+	if ( !declares )
+		lower_close_homes ( t, homes, place, t.at - 1 );
 
 	read_leave ( t );
 

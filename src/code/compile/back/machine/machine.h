@@ -161,7 +161,7 @@ namespace code {
 		machine_operand b;
 		int32_t target = -1;
 		int32_t unwind = -1;
-		int32_t line = 0;
+		int32_t place = -1;
 		uint32_t clobbers = 0;
 		uint32_t reads = 0;
 
@@ -214,10 +214,12 @@ namespace code {
 		stock::list < uint8_t > classes;
 		stock::list < int32_t > hints;
 		stock::list < machine_slot > slots;
+		stock::list < int32_t > homes;
 		machine_rules rules = machine_rules_of ( os::system_kind::WINDOWS );
 		int64_t outgoing = 0;
 		bool calls = false;
 		int32_t parameters = 0;
+		int32_t place = -1;
 		uint32_t saved = 0;
 		int32_t spills = 0;
 		bool guarded = false;

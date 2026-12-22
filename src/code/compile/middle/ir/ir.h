@@ -146,6 +146,7 @@ namespace code {
 		int32_t c = -1;
 		int32_t first = 0;
 		int32_t count = 0;
+		int32_t place = -1;
 		int64_t number = 0;
 		int64_t extra = 0;
 
@@ -178,6 +179,19 @@ namespace code {
 
 	};
 
+	struct ir_home {
+
+		int32_t value = -1;
+		int32_t name = -1;
+		int32_t type = 0;
+		int32_t place = -1;
+		int32_t first = -1;
+		int32_t last = -1;
+		bool parameter = false;
+		bool indirect = false;
+
+	};
+
 	struct ir_function {
 
 		stock::list < ir_instruction > values;
@@ -185,12 +199,14 @@ namespace code {
 		stock::list < int32_t > operands;
 		stock::list < ir_type > parameters;
 		stock::list < ir_listing > listings;
+		stock::list < ir_home > homes;
 		ir_type result = ir_type::NONE;
 		uint16_t returning = 0;
 		int32_t symbol = -1;
 		int32_t current = -1;
 		int32_t entry = 0;
-		int32_t line = 0;
+		int32_t start = -1;
+		int32_t place = -1;
 		int32_t exception_slot = -1;
 		int32_t handler = -1;
 		bool guarded = false;
@@ -239,6 +255,8 @@ namespace code {
 	struct ir_module {
 
 		os::system_kind system = os::system_kind::WINDOWS;
+		bool debug = false;
+		bool in_memory = false;
 		stock::list < ir_symbol > symbols;
 		stock::list < ir_function > functions;
 		stock::text directives;

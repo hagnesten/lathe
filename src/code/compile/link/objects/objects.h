@@ -10,7 +10,7 @@
 
 namespace code {
 
-	void objects_from_unit ( const ir_module& module, const generated_unit& code, const char* source, coff_object& out );
+	void objects_from_unit ( const ir_module& module, const generated_unit& code, const char* source, coff_object& out, stock::list < int32_t >& mine );
 
 	void objects_unwind_sections ( coff_object& out, int32_t function_section, int32_t function_symbol, int64_t code_size, const stock::list < uint8_t >& unwind, bool comdat, int32_t handler_at = -1, int32_t handler_symbol = -1 );
 

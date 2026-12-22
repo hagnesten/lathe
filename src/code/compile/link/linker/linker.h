@@ -87,6 +87,7 @@ namespace code {
 		bool default_libraries = true;
 		bool dynamic_base = true;
 		bool high_entropy = true;
+		bool debug = false;
 		uint64_t stack_reserve = 1048576;
 		uint64_t stack_commit = 4096;
 		stock::list < stock::text > exports;

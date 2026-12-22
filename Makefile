@@ -82,6 +82,8 @@ SOURCES = \
 	src/code/compile/back/machine/machine.cpp \
 	src/code/compile/back/select/select.cpp \
 	src/code/compile/command/command.cpp \
+	src/code/compile/debug/dwarf/dwarf.cpp \
+	src/code/compile/debug/facts/facts.cpp \
 	src/code/compile/front/abbreviated/abbreviated.cpp \
 	src/code/compile/front/aggregates/aggregates.cpp \
 	src/code/compile/front/bases/bases.cpp \
@@ -174,12 +176,14 @@ SOURCES = \
 	src/code/compile/link/coff/coff.cpp \
 	src/code/compile/link/elf_image/elf_image.cpp \
 	src/code/compile/link/elf_object/elf_object.cpp \
+	src/code/compile/link/elf_sections/elf_sections.cpp \
 	src/code/compile/link/image/image.cpp \
 	src/code/compile/link/inspect/inspect.cpp \
 	src/code/compile/link/layout/layout.cpp \
 	src/code/compile/link/linker/linker.cpp \
 	src/code/compile/link/map/map.cpp \
 	src/code/compile/link/memory/memory.cpp \
+	src/code/compile/link/notes/notes.cpp \
 	src/code/compile/link/objects/objects.cpp \
 	src/code/compile/link/system/system.cpp \
 	src/code/compile/middle/evaluate/evaluate.cpp \
@@ -906,6 +910,7 @@ SOURCES = \
 	src/tests/lines_tests/lines_tests.cpp \
 	src/tests/lineup_tests/lineup_tests.cpp \
 	src/tests/links_tests/links_tests.cpp \
+	src/tests/linux_note_tests/linux_note_tests.cpp \
 	src/tests/linux_object_tests/linux_object_tests.cpp \
 	src/tests/linux_program_tests/linux_program_tests.cpp \
 	src/tests/list_tests/list_tests.cpp \
@@ -1316,6 +1321,8 @@ HEADERS = \
 	src/code/compile/back/machine/machine.h \
 	src/code/compile/back/select/select.h \
 	src/code/compile/command/command.h \
+	src/code/compile/debug/dwarf/dwarf.h \
+	src/code/compile/debug/facts/facts.h \
 	src/code/compile/front/abbreviated/abbreviated.h \
 	src/code/compile/front/aggregates/aggregates.h \
 	src/code/compile/front/bases/bases.h \
@@ -1410,12 +1417,14 @@ HEADERS = \
 	src/code/compile/link/coff/coff.h \
 	src/code/compile/link/elf_image/elf_image.h \
 	src/code/compile/link/elf_object/elf_object.h \
+	src/code/compile/link/elf_sections/elf_sections.h \
 	src/code/compile/link/image/image.h \
 	src/code/compile/link/inspect/inspect.h \
 	src/code/compile/link/layout/layout.h \
 	src/code/compile/link/linker/linker.h \
 	src/code/compile/link/map/map.h \
 	src/code/compile/link/memory/memory.h \
+	src/code/compile/link/notes/notes.h \
 	src/code/compile/link/objects/objects.h \
 	src/code/compile/link/system/system.h \
 	src/code/compile/middle/evaluate/evaluate.h \
@@ -2167,6 +2176,7 @@ HEADERS = \
 	src/tests/lines_tests/lines_tests.h \
 	src/tests/lineup_tests/lineup_tests.h \
 	src/tests/links_tests/links_tests.h \
+	src/tests/linux_note_tests/linux_note_tests.h \
 	src/tests/linux_object_tests/linux_object_tests.h \
 	src/tests/linux_program_tests/linux_program_tests.h \
 	src/tests/list_tests/list_tests.h \

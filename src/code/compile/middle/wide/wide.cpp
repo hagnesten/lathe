@@ -36,6 +36,7 @@ void code::wide_split ( ir_module& module, int32_t function_index ) {
 			bool jumps = i + 1 < code.count ( ) && into.values [ code [ i + 1 ] ].op == ir_op::JUMP;
 
 			s.after = jumps ? static_cast < int32_t > ( into.values [ code [ i + 1 ] ].number ) : -1;
+			into.place = into.values [ code [ i ] ].place;
 			wide_instruction ( s, code [ i ] );
 
 		}

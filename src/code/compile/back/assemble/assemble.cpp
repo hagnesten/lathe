@@ -105,6 +105,7 @@ bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, 
 		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
 		codes.push ( static_cast < uint8_t > ( 0 | ( frame.pushed [ i ] << 4 ) ) );
 		codes.push ( 0 );
+		out.moves.push ( { out.bytes.count ( ), frame_move::PUSHED, frame.pushed [ i ], 16 + 8 * i } );
 
 	}
 
@@ -146,6 +147,8 @@ bool code::assemble_prologue ( encode_output& out, const assemble_frame& frame, 
 
 		if ( !encode_one ( out, one, false ) )
 			return false;
+
+		out.moves.push ( { out.bytes.count ( ), frame_move::GROWN, -1, frame.size + 8 * frame.push_count + 8 } );
 
 		codes.push ( static_cast < uint8_t > ( out.bytes.count ( ) ) );
 
@@ -231,6 +234,8 @@ bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, 
 
 	machine_instruction one;
 
+	out.moves.push ( { out.bytes.count ( ), frame_move::LEAVING } );
+
 	if ( frame.cookie >= 0 ) {
 
 		one.op = machine_op::MOV;
@@ -287,6 +292,8 @@ bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, 
 		if ( !encode_one ( out, one, false ) )
 			return false;
 
+		out.moves.push ( { out.bytes.count ( ), frame_move::SHRUNK, -1, 8 * frame.push_count + 8 } );
+
 	}
 
 	for ( int32_t i = frame.push_count - 1; i >= 0; i-- ) {
@@ -298,9 +305,12 @@ bool code::assemble_epilogue ( encode_output& out, const assemble_frame& frame, 
 		if ( !encode_one ( out, one, false ) )
 			return false;
 
+		out.moves.push ( { out.bytes.count ( ), frame_move::POPPED, frame.pushed [ i ], 8 + 8 * i } );
+
 	}
 
 	encode_byte ( out, 0xC3 );
+	out.moves.push ( { out.bytes.count ( ), frame_move::LEFT } );
 
 	return true;
 
@@ -315,6 +325,8 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 
 	out.bytes.clear ( );
 	out.fixups.clear ( );
+	out.places.clear ( );
+	out.moves.clear ( );
 	block_offsets.fill ( blocks + 1, 0 );
 	jump_fixups.clear ( );
 	landing.clear ( );
@@ -342,6 +354,9 @@ bool code::assemble_body ( machine_function& from, const assemble_frame& frame, 
 		block_offsets [ b ] = out.bytes.count ( );
 
 		for ( const machine_instruction& given : from.blocks [ b ].code ) {
+
+			if ( given.place >= 0 && ( out.places.empty ( ) || out.places.back ( ).place != given.place ) )
+				out.places.push ( { out.bytes.count ( ), given.place } );
 
 			if ( given.op == machine_op::RET ) {
 
@@ -465,6 +480,7 @@ void code::assemble_naked ( const machine_function& from, assembled_function& ou
 				assemble_listing ( encoded, from.listings [ one.target ] );
 
 	assemble_relocate ( encoded, out );
+	out.homes.fill ( from.homes.count ( ), -1 );
 
 }
 
@@ -633,6 +649,13 @@ bool code::assemble_function ( machine_function& from, int32_t cookie_symbol, as
 	}
 
 	assemble_relocate ( encoded, out );
+	out.places = stock::move ( encoded.places );
+	out.moves = stock::move ( encoded.moves );
+	out.homes.clear ( );
+
+	for ( int32_t slot : from.homes )
+		out.homes.push ( slot >= 0 ? from.slots [ slot ].offset : -1 );
+
 	out.prologue = prologue;
 	out.frame = frame.size;
 	out.landing.clear ( );

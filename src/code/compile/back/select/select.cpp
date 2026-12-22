@@ -1622,6 +1622,7 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 	out.rules = machine_rules_of ( module.system );
 	out.parameters = from.parameters.count ( );
 	out.listings = from.listings.data ( );
+	out.place = from.start;
 
 	for ( int32_t v = 0; v < from.values.count ( ); v++ ) {
 
@@ -1640,6 +1641,9 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 		s.slot_of [ v ] = out.slots.count ( ) - 1;
 
 	}
+
+	for ( const ir_home& one : from.homes )
+		out.homes.push ( s.uses [ one.value ] > 0 ? s.slot_of [ one.value ] : -1 );
 
 	out.exception_slot = from.exception_slot >= 0 ? s.slot_of [ from.exception_slot ] : -1;
 
@@ -1679,8 +1683,12 @@ bool code::select_function ( ir_module& module, int32_t function_index, machine_
 
 		s.current = s.first_block [ b ];
 
-		for ( int32_t at : from.blocks [ b ].code )
+		for ( int32_t at : from.blocks [ b ].code ) {
+
+			out.place = from.values [ at ].place;
 			select_instruction ( s, at );
+
+		}
 
 		s.last_block [ b ] = s.current;
 

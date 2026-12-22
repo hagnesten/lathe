@@ -1,10 +1,11 @@
 #include "code/compile/units/units.h"
 #include "code/compile/front/translate/translate.h"
 #include "code/compile/back/generate/generate.h"
+#include "code/compile/debug/dwarf/dwarf.h"
 #include "code/compile/link/objects/objects.h"
 #include "stock/memory/allocator/allocator.h"
 
-bool code::units_finish ( translation& t, const char* source, coff_object& out, problems& report ) {
+bool code::units_finish ( translation& t, const char* source, const unit_settings& settings, coff_object& out, problems& report ) {
 
 	generated_unit made;
 	stock::writer why;
@@ -19,7 +20,19 @@ bool code::units_finish ( translation& t, const char* source, coff_object& out, 
 
 	}
 
-	objects_from_unit ( t.module, made, source, out );
+	stock::list < int32_t > placed;
+
+	objects_from_unit ( t.module, made, source, out, placed );
+
+	if ( t.module.debug && t.module.system == os::system_kind::LINUX ) {
+
+		unit_facts facts;
+
+		facts_gather ( t, made, facts );
+		facts.folder = settings.folder;
+		dwarf_write ( facts, made, t.module, placed, out );
+
+	}
 
 	return true;
 
@@ -36,7 +49,7 @@ bool code::units_compile_file ( const stock::text& path, const unit_settings& se
 		if ( !one.path.empty ( ) && one.path [ 0 ] != '<' )
 			files.push ( one.path );
 
-	fine = fine && units_finish ( *t, path.get ( ), out, report );
+	fine = fine && units_finish ( *t, path.get ( ), settings, out, report );
 	stock::destroy ( t );
 
 	return fine;
@@ -48,7 +61,7 @@ bool code::units_compile_text ( const char* name, const char* letters, int32_t s
 	translation* t = stock::create < translation > ( stock::memory_tag::CODE );
 	bool fine = translate_text ( name, letters, size, settings, *t, report );
 
-	fine = fine && units_finish ( *t, name, out, report );
+	fine = fine && units_finish ( *t, name, settings, out, report );
 	stock::destroy ( t );
 
 	return fine;

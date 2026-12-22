@@ -16,6 +16,7 @@ void code::inhouse_settings ( const build_request& asked, unit_settings& out ) {
 	out.defines.push ( stock::text ( "LATHE_MODULE=1" ) );
 	out.system = os::system_now ( );
 	out.optimize = asked.optimize;
+	out.debug = asked.debug_info && out.system == os::system_kind::LINUX;
 
 }
 
@@ -35,13 +36,20 @@ void code::inhouse_compile_arguments ( const build_request& asked, stock::list <
 
 	out.push ( stock::text ( settings.optimize ? "-O2" : "-O0" ) );
 
+	if ( settings.debug )
+		out.push ( stock::text ( "-g" ) );
+
 }
 
-void code::inhouse_link_arguments ( const build_result& made, stock::list < stock::text >& out ) {
+void code::inhouse_link_arguments ( const build_request& asked, const build_result& made, stock::list < stock::text >& out ) {
 
 	out.clear ( );
 	out.push ( stock::writer ( ).add ( "version " ).number ( UNITS_COMPILER_VERSION ).take ( ) );
 	out.push ( stock::text ( "/dll" ) );
+
+	if ( asked.debug_info )
+		out.push ( stock::text ( "/debug" ) );
+
 	out.push ( stock::writer ( ).add ( "/out:" ).add ( made.library ).take ( ) );
 
 	for ( const build_unit& unit : made.units )
@@ -104,7 +112,7 @@ bool code::inhouse_compile ( const build_request& asked, build_unit& unit, build
 
 }
 
-bool code::inhouse_link ( const build_result& made, problems& report ) {
+bool code::inhouse_link ( const build_request& asked, const build_result& made, problems& report ) {
 
 	link_options options;
 	stock::list < stock::text > paths;
@@ -115,6 +123,7 @@ bool code::inhouse_link ( const build_result& made, problems& report ) {
 	options.system = os::system_now ( );
 	options.output = made.library;
 	options.default_libraries = false;
+	options.debug = asked.debug_info;
 
 	for ( const build_unit& unit : made.units )
 		paths.push ( unit.object );

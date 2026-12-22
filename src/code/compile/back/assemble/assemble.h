@@ -26,6 +26,9 @@ namespace code {
 
 		stock::list < uint8_t > bytes;
 		stock::list < assembled_relocation > relocations;
+		stock::list < encoded_place > places;
+		stock::list < encoded_move > moves;
+		stock::list < int64_t > homes;
 		stock::list < uint8_t > unwind;
 		stock::list < int32_t > landing;
 		int32_t prologue = 0;

@@ -127,6 +127,12 @@ int32_t code::coff_add_symbol ( coff_object& into, const stock::text& name, int3
 
 }
 
+bool code::coff_is_note ( const coff_section& one ) {
+
+	return one.name.starts ( COFF_NOTES );
+
+}
+
 bool code::coff_is_global ( const coff_symbol& one ) {
 
 	return one.storage == COFF_STORAGE_EXTERNAL || one.storage == COFF_STORAGE_WEAK_EXTERNAL;

@@ -110,9 +110,8 @@ void code::objects_unwind_sections ( coff_object& out, int32_t function_section,
 
 }
 
-void code::objects_from_unit ( const ir_module& module, const generated_unit& code, const char* source, coff_object& out ) {
+void code::objects_from_unit ( const ir_module& module, const generated_unit& code, const char* source, coff_object& out, stock::list < int32_t >& mine ) {
 
-	stock::list < int32_t > mine;
 	stock::list < int32_t > code_of;
 	stock::list < int32_t > section_of;
 	stock::writer directives;

@@ -118,6 +118,7 @@ void code::statements_do ( translation& t ) {
 	statements_loop_body ( t, exit, test );
 	lower_jump ( t, test );
 	lower_enter ( t, test );
+	lower_at ( t, t.at );
 
 	if ( !read_take ( t, KEYWORD_WHILE ) ) {
 
@@ -230,6 +231,9 @@ void code::statements_for ( translation& t ) {
 	if ( !read_mark ( t, ";" ) ) {
 
 		int32_t place = t.at;
+
+		lower_at ( t, place );
+
 		operand condition = expressions_parse ( t );
 		int32_t value = -1;
 
@@ -260,6 +264,7 @@ void code::statements_for ( translation& t ) {
 	int32_t after = t.at;
 
 	t.at = step_first;
+	lower_at ( t, step_first );
 
 	if ( t.at < close )
 		expressions_unused ( t, expressions_parse ( t ) );
@@ -446,6 +451,7 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 	t.current = saved;
 	lower_jump ( t, step );
 	lower_enter ( t, step );
+	lower_at ( t, place );
 
 	operand moving = expressions_variable ( t, begin_variable, place );
 

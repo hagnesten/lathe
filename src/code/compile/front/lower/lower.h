@@ -6,6 +6,14 @@ namespace code {
 
 	ir_function* lower_function ( translation& t );
 
+	void lower_at ( translation& t, int32_t place );
+
+	int32_t lower_homes ( translation& t );
+
+	void lower_home ( translation& t, int32_t name, int32_t type, int32_t address, int32_t place, bool parameter );
+
+	void lower_close_homes ( translation& t, int32_t before, int32_t first, int32_t last );
+
 	bool lower_live ( const translation& t );
 
 	ir_type lower_type ( const translation& t, int32_t type );
