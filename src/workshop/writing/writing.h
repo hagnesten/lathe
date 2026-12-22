@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "workshop/coloring/coloring.h"
 
 #define WRITING_UNDO_MOST 4096
 #define WRITING_TAB_WIDTH 4
@@ -92,6 +93,8 @@ namespace workshop {
 	int32_t writing_tabs ( const stock::text& line );
 
 	int32_t writing_depth ( const text_document& doc, text_spot at, bool statement, int32_t& opener );
+
+	int32_t writing_statement_head ( const text_document& doc, const stock::list < code_token >& tokens, int32_t last );
 
 	void writing_reindent ( text_document& doc, int32_t row, int32_t tabs );
 

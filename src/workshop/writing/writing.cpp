@@ -472,18 +472,22 @@ int32_t workshop::writing_depth ( const text_document& doc, text_spot at, bool s
 
 	}
 
-	if ( !statement || last < 0 )
-		return depth;
+	int32_t head = statement && last >= 0 ? writing_statement_head ( doc, tokens, last ) : -1;
+
+	return head >= 0 ? writing_tabs ( doc.lines [ tokens [ head ].line ] ) + 1 : depth;
+
+}
+
+int32_t workshop::writing_statement_head ( const text_document& doc, const stock::list < code_token >& tokens, int32_t last ) {
 
 	const code_token& end = tokens [ last ];
-	const stock::text& line = doc.lines [ end.line ];
-	stock::text word ( line.get ( ) + end.from, end.to - end.from );
+	stock::text word ( doc.lines [ end.line ].get ( ) + end.from, end.to - end.from );
 
 	if ( end.kind == code_token_kind::WORD && ( word == "else" || word == "do" ) )
-		return writing_tabs ( line ) + 1;
+		return last;
 
 	if ( end.kind != code_token_kind::MARK || !( word == ")" ) )
-		return depth;
+		return -1;
 
 	int32_t level = 0;
 
@@ -506,20 +510,17 @@ int32_t workshop::writing_depth ( const text_document& doc, text_spot at, bool s
 				named--;
 
 			if ( named < 0 || tokens [ named ].kind != code_token_kind::WORD )
-				return depth;
+				return -1;
 
 			stock::text head ( doc.lines [ tokens [ named ].line ].get ( ) + tokens [ named ].from, tokens [ named ].to - tokens [ named ].from );
 
-			if ( head == "if" || head == "for" || head == "while" )
-				return writing_tabs ( doc.lines [ tokens [ named ].line ] ) + 1;
-
-			return depth;
+			return head == "if" || head == "for" || head == "while" ? named : -1;
 
 		}
 
 	}
 
-	return depth;
+	return -1;
 
 }
 
