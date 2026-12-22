@@ -5,6 +5,7 @@
 #include "workshop/editors/editors.h"
 #include "workshop/pacing/pacing.h"
 #include "workshop/display/display.h"
+#include "workshop/makers/makers.h"
 #include "play/session/session.h"
 #include "gpu/surfaces/surfaces.h"
 #include "gui/widgets/boxes/boxes.h"
@@ -85,7 +86,10 @@ int32_t workshop::views_settings_row ( shell& made, const char* key, const char*
 
 	gui::align ( ui, row, gui::node_align::CENTER );
 	gui::size ( ui, words, views_settings_label_width ( made ), 0.0f );
-	gui::label ( ui, name, gui::tone::TEXT );
+
+	int32_t called = gui::label ( ui, name, gui::tone::TEXT );
+
+	ui.nodes [ called ].cut_end = true;
 
 	if ( note [ 0 ] )
 		gui::label ( ui, gui::floating_wrap ( ui, stock::text ( note ), views_settings_label_width ( made ) ).get ( ), gui::tone::TEXT_DIM );
@@ -200,9 +204,39 @@ void workshop::views_settings_editor ( shell& made, stock::text& wanted ) {
 	ui.nodes [ at ].want_width = views_settings_control_width ( made );
 	gui::end ( ui );
 
+	for ( int32_t i = 0; i < MAKERS_KINDS; i++ )
+		views_settings_maker ( made, i, wanted );
+
 	float most = made.settings_room > 0.0f ? made.settings_room - made.look.space * 2.0f : SETTINGS_LABEL_WIDTH * 2.0f;
 
-	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "These are kept in appearance.lines in Lathe's settings folder and apply to every project." ), most ).get ( ), gui::tone::TEXT_DIM );
+	gui::label ( ui, gui::floating_wrap ( ui, stock::text ( "These are kept in Lathe's settings folder and apply to every project." ), most ).get ( ), gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_settings_maker ( shell& made, int32_t which, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	const maker_facts& one = makers_facts [ which ];
+	stock::text typed;
+	stock::text now = made.at && which < made.at->makers.count ( ) ? made.at->makers [ which ] : stock::text ( );
+
+	views_settings_row ( made, one.name, one.title, one.note );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, one.name, now.get ( ), typed ) ) && !( typed == now ) )
+		wanted = action_line ( "program_set" ).text ( "kind", one.name ).text ( "path", typed ).take ( );
+
+	gui::field_hint ( ui, at, "The system's program for it" );
+	gui::grow ( ui, at, 1.0f );
+
+	int32_t pick = ui.nodes.count ( );
+
+	if ( gui::button ( ui, "Browse..." ) )
+		made.settings_browse = stock::writer ( ).add ( MAKERS_BROWSE ).add ( one.name ).take ( );
+
+	gui::tip ( ui, pick, "Pick it with the system's file dialog" );
+	gui::end ( ui );
 
 }
 

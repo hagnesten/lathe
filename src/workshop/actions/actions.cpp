@@ -33,6 +33,7 @@
 #include "workshop/opening/opening.h"
 #include "workshop/keying/keying.h"
 #include "workshop/equipping/equipping.h"
+#include "workshop/makers/makers.h"
 #include "workshop/making/making.h"
 #include "workshop/flattening/flattening.h"
 #include "workshop/editors/editors.h"
@@ -933,6 +934,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	finding_register ( registry );
 	opening_register ( registry );
 	keying_register ( registry );
+	makers_register ( registry );
 	making_register ( registry );
 	equipping_register ( registry );
 	flattening_register ( registry );

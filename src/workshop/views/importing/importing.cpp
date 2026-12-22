@@ -1,5 +1,6 @@
 #include "workshop/views/importing/importing.h"
 #include "workshop/browsing/browsing.h"
+#include "workshop/makers/makers.h"
 #include "workshop/naming/naming.h"
 #include "workshop/querying/querying.h"
 #include "workshop/remarks/remarks.h"
@@ -121,6 +122,9 @@ void workshop::views_importing_head ( shell& made ) {
 		tuning.path = stock::text ( );
 
 	gui::end ( ui );
+
+	if ( makers_of ( content::kinds_of ( tuning.path ) ) >= 0 )
+		views_importing_edit ( made );
 
 	if ( content::kinds_of ( tuning.path ) == content::asset_kind::MODEL )
 		views_importing_export ( made );
@@ -623,6 +627,25 @@ void workshop::views_importing_instead ( shell& made, const stock::text& lost, s
 
 	if ( here && !tuning.sought.empty ( ) && tuning.others.empty ( ) )
 		gui::label ( ui, "No other file of this kind has that in its name", gui::tone::TEXT_DIM );
+
+}
+
+void workshop::views_importing_edit ( shell& made ) {
+
+	gui::context& ui = made.ui;
+	stock::text where = makers_said ( *made.at, content::kinds_of ( made.tuning.path ) );
+	int32_t line = gui::row ( ui, "file edit", made.look.space_small );
+
+	gui::align ( ui, line, gui::node_align::CENTER );
+	gui::grow ( ui, gui::label ( ui, stock::writer ( ).add ( "In " ).add ( where ).take ( ).get ( ), gui::tone::TEXT_DIM ), 1.0f );
+
+	int32_t button = ui.nodes.count ( );
+
+	if ( gui::button ( ui, "Edit" ) )
+		shell_act ( made, action_line ( "content_edit" ).text ( "file", querying_relative ( browsing_root ( *made.at->game ), made.tuning.path ) ) );
+
+	gui::tip ( ui, button, "Open the file there; what you save comes back into the scene by itself. The settings pick the program" );
+	gui::end ( ui );
 
 }
 

@@ -1249,6 +1249,7 @@
     <ClCompile Include="src\tests\live_tests\live_tests.cpp" />
     <ClCompile Include="src\tests\lobes_tests\lobes_tests.cpp" />
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp" />
+    <ClCompile Include="src\tests\makers_tests\makers_tests.cpp" />
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp" />
     <ClCompile Include="src\tests\match_feed_tests\match_feed_tests.cpp" />
     <ClCompile Include="src\tests\materials_tests\materials_tests.cpp" />
@@ -1567,6 +1568,7 @@
     <ClCompile Include="src\workshop\listing\listing.cpp" />
     <ClCompile Include="src\workshop\logbook\logbook.cpp" />
     <ClCompile Include="src\workshop\machining\machining.cpp" />
+    <ClCompile Include="src\workshop\makers\makers.cpp" />
     <ClCompile Include="src\workshop\making\making.cpp" />
     <ClCompile Include="src\workshop\mcp\mcp.cpp" />
     <ClCompile Include="src\workshop\merging\merging.cpp" />
@@ -3003,6 +3005,7 @@
     <ClInclude Include="src\tests\live_tests\live_tests.h" />
     <ClInclude Include="src\tests\lobes_tests\lobes_tests.h" />
     <ClInclude Include="src\tests\machining_tests\machining_tests.h" />
+    <ClInclude Include="src\tests\makers_tests\makers_tests.h" />
     <ClInclude Include="src\tests\marks_tests\marks_tests.h" />
     <ClInclude Include="src\tests\match_feed_tests\match_feed_tests.h" />
     <ClInclude Include="src\tests\materials_tests\materials_tests.h" />
@@ -3323,6 +3326,7 @@
     <ClInclude Include="src\workshop\listing\listing.h" />
     <ClInclude Include="src\workshop\logbook\logbook.h" />
     <ClInclude Include="src\workshop\machining\machining.h" />
+    <ClInclude Include="src\workshop\makers\makers.h" />
     <ClInclude Include="src\workshop\making\making.h" />
     <ClInclude Include="src\workshop\mcp\mcp.h" />
     <ClInclude Include="src\workshop\merging\merging.h" />

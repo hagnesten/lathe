@@ -1281,6 +1281,7 @@ SOURCES = \
 	src/tests/live_tests/live_tests.cpp \
 	src/tests/lobes_tests/lobes_tests.cpp \
 	src/tests/machining_tests/machining_tests.cpp \
+	src/tests/makers_tests/makers_tests.cpp \
 	src/tests/marks_tests/marks_tests.cpp \
 	src/tests/match_feed_tests/match_feed_tests.cpp \
 	src/tests/materials_tests/materials_tests.cpp \
@@ -1599,6 +1600,7 @@ SOURCES = \
 	src/workshop/listing/listing.cpp \
 	src/workshop/logbook/logbook.cpp \
 	src/workshop/machining/machining.cpp \
+	src/workshop/makers/makers.cpp \
 	src/workshop/making/making.cpp \
 	src/workshop/mcp/mcp.cpp \
 	src/workshop/merging/merging.cpp \
@@ -3048,6 +3050,7 @@ HEADERS = \
 	src/tests/live_tests/live_tests.h \
 	src/tests/lobes_tests/lobes_tests.h \
 	src/tests/machining_tests/machining_tests.h \
+	src/tests/makers_tests/makers_tests.h \
 	src/tests/marks_tests/marks_tests.h \
 	src/tests/match_feed_tests/match_feed_tests.h \
 	src/tests/materials_tests/materials_tests.h \
@@ -3368,6 +3371,7 @@ HEADERS = \
 	src/workshop/listing/listing.h \
 	src/workshop/logbook/logbook.h \
 	src/workshop/machining/machining.h \
+	src/workshop/makers/makers.h \
 	src/workshop/making/making.h \
 	src/workshop/mcp/mcp.h \
 	src/workshop/merging/merging.h \

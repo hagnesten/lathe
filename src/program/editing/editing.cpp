@@ -55,6 +55,7 @@
 #include "os/window/clipboard/clipboard.h"
 #include "os/window/monitor_hdr/monitor_hdr.h"
 #include "workshop/display/display.h"
+#include "workshop/makers/makers.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/memory/bytes/bytes.h"
@@ -315,6 +316,9 @@ bool program::editing_arrange ( doing_state& state, workshop::shell& made, const
 
 	if ( window && workshop::keying_file ( state.at.shortcuts ) )
 		workshop::keying_load ( state.registry, state.at.shortcuts );
+
+	if ( window && workshop::makers_file ( state.at.makers_kept ) )
+		workshop::makers_load ( state.at );
 
 	if ( !workspace )
 		return true;
@@ -761,6 +765,17 @@ void program::editing_graph_browse ( const doing_state& state, workshop::shell& 
 
 }
 
+void program::editing_maker_browse ( workshop::shell& made, os::window* shown, const stock::text& kind ) {
+
+	stock::list < stock::text > picked;
+
+	if ( !os::dialog_supported ( ) )
+		workshop::shell_say ( made, "type the path in the field; there is no file dialog here" );
+	else if ( shown && os::dialog_pick ( shown, "Pick the program", stock::text ( ), "Programs", MAKERS_PROGRAMS, false, picked ) )
+		workshop::shell_act ( made, workshop::action_line ( "program_set" ).text ( "kind", kind ).text ( "path", stock::path_normalize ( picked [ 0 ] ) ) );
+
+}
+
 void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
 
 	stock::text field = made.settings_browse;
@@ -769,6 +784,14 @@ void program::editing_settings_browse ( doing_state& state, workshop::shell& mad
 	stock::text relative;
 
 	made.settings_browse = stock::text ( );
+
+	if ( field.starts ( MAKERS_BROWSE ) ) {
+
+		editing_maker_browse ( made, shown, field.part ( stock::length ( MAKERS_BROWSE ), field.size ( ) - stock::length ( MAKERS_BROWSE ) ) );
+
+		return;
+
+	}
 
 	if ( !state.at.game )
 		return;

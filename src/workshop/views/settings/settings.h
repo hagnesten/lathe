@@ -33,6 +33,8 @@ namespace workshop {
 
 	void views_settings_checks ( shell& made, const project& game, stock::text& wanted );
 
+	void views_settings_maker ( shell& made, int32_t which, stock::text& wanted );
+
 	void views_settings_systems ( shell& made, const project& game, stock::text& wanted );
 
 	void views_settings_physics ( shell& made, stock::text& wanted );

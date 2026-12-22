@@ -4222,6 +4222,9 @@
     <Filter Include="src\tests\machining_tests">
       <UniqueIdentifier>{9EE81B93-C699-CA7F-DB64-661260F4F7A2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\makers_tests">
+      <UniqueIdentifier>{C5D86284-5236-BFC4-DA32-0E77785F273C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\marks_tests">
       <UniqueIdentifier>{DC0FF3B3-0F46-42C3-4C77-B7AE5E4849FF}</UniqueIdentifier>
     </Filter>
@@ -5196,6 +5199,9 @@
     </Filter>
     <Filter Include="src\workshop\machining">
       <UniqueIdentifier>{04C311C5-9FB2-0167-66C9-150CA674A6D1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\makers">
+      <UniqueIdentifier>{01B8BA0D-6831-92D8-020A-B59051D4F61E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\making">
       <UniqueIdentifier>{2E1D1A4D-1AAE-B4A6-363F-8BAA8A13BD3A}</UniqueIdentifier>
@@ -9432,6 +9438,9 @@
     <ClCompile Include="src\tests\machining_tests\machining_tests.cpp">
       <Filter>src\tests\machining_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\makers_tests\makers_tests.cpp">
+      <Filter>src\tests\makers_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\marks_tests\marks_tests.cpp">
       <Filter>src\tests\marks_tests</Filter>
     </ClCompile>
@@ -10385,6 +10394,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\machining\machining.cpp">
       <Filter>src\workshop\machining</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\makers\makers.cpp">
+      <Filter>src\workshop\makers</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\making\making.cpp">
       <Filter>src\workshop\making</Filter>
@@ -14690,6 +14702,9 @@
     <ClInclude Include="src\tests\machining_tests\machining_tests.h">
       <Filter>src\tests\machining_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\makers_tests\makers_tests.h">
+      <Filter>src\tests\makers_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\marks_tests\marks_tests.h">
       <Filter>src\tests\marks_tests</Filter>
     </ClInclude>
@@ -15649,6 +15664,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\machining\machining.h">
       <Filter>src\workshop\machining</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\makers\makers.h">
+      <Filter>src\workshop\makers</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\making\making.h">
       <Filter>src\workshop\making</Filter>

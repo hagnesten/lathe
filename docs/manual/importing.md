@@ -105,6 +105,17 @@ The Output view's **Imports** lists what each file with settings took: made, fro
 
 The picture above is `lathe --editor --project Meadow.project --content art/icons/heart.png --shot docs/media/import-settings.png --size 1920x1080 --reference`.
 
+## Editing a file in another program
+
+**Edit** in the inspector of a model, picture or sound opens it in the program picked for its kind on the Editor page of the settings, or in the one the system uses for it. What is saved there comes back into the scene by itself, also while the game plays.
+
+With [Kiln](https://github.com/hagnesten/kiln) picked for models, Edit opens the model there. Export it over the file it came from and every scene that has it changes at once. A shipped game started with `--follow` takes the same file in ([ship.md](ship.md#changing-files-while-a-shipped-game-runs)). Blender, 3ds Max and Maya work the same way through glTF, FBX or USD: Lathe does not read `.blend`, `.max` or `.ma` files.
+
+| Command | What it does |
+| --- | --- |
+| `program_set kind=models path=C:/tools/Kiln.exe` | Picks the program for models, pictures or sounds; without a path, the system's own |
+| `content_edit file=art/lamp.glb` | Opens the file in it |
+
 ## Checks
 
 Pick **Checks** in the Output view and press the check mark beside it to look through every file of the game. It runs beside your work and lists what is wrong; a double click shows the file in the Content view. A second look opens only what changed.

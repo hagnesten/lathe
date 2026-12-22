@@ -139,6 +139,8 @@ namespace program {
 
 	void editing_recovery ( doing_state& state, workshop::shell& made );
 
+	void editing_maker_browse ( workshop::shell& made, os::window* shown, const stock::text& kind );
+
 	void editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
 	bool editing_pick_inside ( const doing_state& state, workshop::shell& made, os::window* shown, const char* title, const char* kinds, const char* pattern, stock::text& out );

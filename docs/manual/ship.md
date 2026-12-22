@@ -71,6 +71,7 @@ The Checks list warns when a file outside a part uses one inside it ([importing.
 | --- | --- |
 | `part_list` | Lists the parts with their folders |
 | `part_set folder=levels/forest [name=forest] [was=wood]` | Adds a part, or changes the one named by `was` |
+| `project_set field=host value="http://files.example.com/kite"` | Says which web folder a shipped game gets its parts from; without a value, none |
 | `part_drop name=forest` | Ships its files with the rest of the game again |
 
 ### Extra content

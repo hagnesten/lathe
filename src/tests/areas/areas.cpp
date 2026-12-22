@@ -178,6 +178,7 @@
 #include "tests/live_tests/live_tests.h"
 #include "tests/lobes_tests/lobes_tests.h"
 #include "tests/machining_tests/machining_tests.h"
+#include "tests/makers_tests/makers_tests.h"
 #include "tests/marks_tests/marks_tests.h"
 #include "tests/match_feed_tests/match_feed_tests.h"
 #include "tests/materials_tests/materials_tests.h"
@@ -594,6 +595,7 @@ void tests::areas_add ( suite& into ) {
 	live_tests ( into );
 	lobes_tests ( into );
 	machining_tests ( into );
+	makers_tests ( into );
 	marks_tests ( into );
 	match_feed_tests ( into );
 	materials_tests ( into );

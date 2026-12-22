@@ -211,6 +211,8 @@ namespace workshop {
 		previewing_state* previewing = nullptr;
 		action_registry* registry = nullptr;
 		stock::text shortcuts;
+		stock::list < stock::text > makers;
+		stock::text makers_kept;
 
 	};
 
