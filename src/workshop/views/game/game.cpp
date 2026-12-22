@@ -250,11 +250,11 @@ bool workshop::views_game_show ( const game_tile& tile, gui::stage& stage, code:
 	else
 		input::stamps_window ( held.changes, made.held.changes.window_start, made.held.changes.window_length );
 
-	bool ahead = playing && ( tile.guest ? networking_ahead ( made.network, *tile.guest, held ) : play::answering_begin ( play, held ) );
+	bool ahead = playing && ( tile.guest ? match::joined_ahead ( *tile.guest, held, networking_now ( made.network ) ) : play::answering_begin ( play, held ) );
 
 	if ( tile.guest ) {
 
-		double part = networking_part ( made.network, *tile.guest );
+		double part = match::joined_part ( *tile.guest, networking_now ( made.network ) );
 
 		time += ( part - 1.0 ) * tile.guest->session.step;
 		net::client_side_view_begin ( tile.guest->session, part );

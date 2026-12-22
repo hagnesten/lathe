@@ -63,6 +63,7 @@ namespace code {
 		RESOURCE_WRITE,
 		DRAW,
 		SOUNDS,
+		ONLINE,
 		RAYS,
 		RANDOM,
 		UI

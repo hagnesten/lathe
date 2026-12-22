@@ -29,11 +29,12 @@ void tests::ship_manifests_read_back ( check& report ) {
 	game.actions = stock::text ( "keys.actions" );
 	game.width = 800;
 	game.height = 600;
+	game.rules.players = 10.0;
 	ship::manifest_write ( game, out );
 
 	bool read = ship::manifest_read ( out.out.get ( ), out.out.size ( ), back, why );
 
-	report.expect ( read && back.name == "Spark Run" && back.scene == "level one.scene" && back.module == "game.dll" && back.actions == "keys.actions" && back.width == 800 && back.height == 600, why.empty ( ) ? "a game reads back as it was written" : why.get ( ) );
+	report.expect ( read && back.name == "Spark Run" && back.scene == "level one.scene" && back.module == "game.dll" && back.actions == "keys.actions" && back.width == 800 && back.height == 600 && back.rules.players == 10.0, why.empty ( ) ? "a game reads back as it was written" : why.get ( ) );
 
 	stock::lines_writer bare;
 

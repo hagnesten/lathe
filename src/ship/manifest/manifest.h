@@ -4,6 +4,7 @@
 #include "stock/strings/text/text.h"
 #include "stock/formats/lines/lines.h"
 #include "play/timing/timing.h"
+#include "net/sessions/rules/rules.h"
 
 #define MANIFEST_VERSION 1
 #define MANIFEST_EXTENSION ".game"
@@ -25,6 +26,7 @@ namespace ship {
 		int32_t width = 1280;
 		int32_t height = 720;
 		play::timing time;
+		net::session_rules rules;
 
 	};
 

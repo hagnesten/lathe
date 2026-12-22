@@ -1,0 +1,96 @@
+#include "match/hosted/hosted.h"
+
+match::hosted::~hosted ( ) {
+
+	play::play_stop ( play );
+
+}
+
+bool match::hosted_open ( hosted& of, const match_game& game, const net::sim_settings& conditions, const os::net_address* at, net::wire_hub* hub, stock::text& why ) {
+
+	of.play.time = game.time;
+	of.play.remembering = false;
+
+	if ( !play::play_open ( of.play, game.world.data ( ), game.world.count ( ), game.modules, true ) ) {
+
+		why = of.play.problem;
+
+		return false;
+
+	}
+
+	net::server_settings serving;
+
+	net::rules_serve ( game.rules, serving );
+	serving.simulate = hosted_simulated ( conditions );
+	serving.conditions = conditions;
+	serving.moments = game.time.moments;
+	serving.moments.whole = game.whole;
+
+	if ( !net::server_side_open ( of.server, *of.play.in, of.play.plan, serving, at, hub, why ) ) {
+
+		play::play_stop ( of.play );
+
+		return false;
+
+	}
+
+	of.next_at = 0;
+	of.play.host.output.rewinder = &of.server;
+	of.play.host.output.ray_seen = net::server_side_ray_given;
+
+	return true;
+
+}
+
+bool match::hosted_tick ( hosted& of, int64_t now ) {
+
+	play::hearing_begin ( of.play.hearing, of.server.tick + 1, play::hearing_moment::TICK );
+	play::hearing_pass ( of.play.hearing, of.server.step );
+
+	if ( net::server_side_tick ( of.server, now ) )
+		return true;
+
+	of.play.problem = of.server.problem;
+
+	return false;
+
+}
+
+bool match::hosted_update ( hosted& of, int64_t now ) {
+
+	int64_t step = static_cast < int64_t > ( of.server.step * 1.0e9 );
+
+	if ( of.next_at == 0 || now - of.next_at > step * HOSTED_TICKS_MOST )
+		of.next_at = now;
+
+	for ( ; now >= of.next_at; of.next_at += step )
+		if ( !hosted_tick ( of, now ) )
+			return false;
+
+	return true;
+
+}
+
+os::net_address match::hosted_door ( const hosted& of ) {
+
+	os::net_address door = net::endpoint_address ( of.server.link );
+
+	return os::address_is_every ( door ) ? os::address_loopback ( door.family, door.port ) : door;
+
+}
+
+void match::hosted_close ( hosted& of, int64_t now ) {
+
+	net::server_side_close ( of.server, now );
+	of.play.host.output.rewinder = nullptr;
+	of.play.host.output.ray_seen = nullptr;
+	play::play_stop ( of.play );
+
+}
+
+bool match::hosted_simulated ( const net::sim_settings& conditions ) {
+
+	return conditions.delay > 0 || conditions.jitter > 0 || conditions.loss > 0.0f;
+
+}

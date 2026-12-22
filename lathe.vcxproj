@@ -307,6 +307,9 @@
     <ClCompile Include="src\maps\tiled\data\data.cpp" />
     <ClCompile Include="src\maps\tiled\tmj\tmj.cpp" />
     <ClCompile Include="src\maps\tiled\tmx\tmx.cpp" />
+    <ClCompile Include="src\match\hosted\hosted.cpp" />
+    <ClCompile Include="src\match\joined\joined.cpp" />
+    <ClCompile Include="src\match\online\online.cpp" />
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp" />
     <ClCompile Include="src\models\fbx\binary\binary.cpp" />
     <ClCompile Include="src\models\fbx\document\document.cpp" />
@@ -346,7 +349,6 @@
     <ClCompile Include="src\net\replication\spawns\spawns.cpp" />
     <ClCompile Include="src\net\replication\states\states.cpp" />
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp" />
-    <ClCompile Include="src\net\sessions\listening\listening.cpp" />
     <ClCompile Include="src\net\sessions\rules\rules.cpp" />
     <ClCompile Include="src\net\sessions\server_side\server_side.cpp" />
     <ClCompile Include="src\net\sessions\ticking\ticking.cpp" />
@@ -391,6 +393,7 @@
     <ClCompile Include="src\os\process\machine\machine.cpp" />
     <ClCompile Include="src\os\process\machine_lock\machine_lock.cpp" />
     <ClCompile Include="src\os\process\spawn\spawn.cpp" />
+    <ClCompile Include="src\os\process\stopping\stopping.cpp" />
     <ClCompile Include="src\os\process\subsystem\subsystem.cpp" />
     <ClCompile Include="src\os\random\entropy\entropy.cpp" />
     <ClCompile Include="src\os\start\runtime\runtime.cpp" />
@@ -716,6 +719,7 @@
     <ClCompile Include="src\tests\navigation_tests\navigation_tests.cpp" />
     <ClCompile Include="src\tests\numbers_tests\numbers_tests.cpp" />
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp" />
+    <ClCompile Include="src\tests\online_tests\online_tests.cpp" />
     <ClCompile Include="src\tests\os_tests\os_tests.cpp" />
     <ClCompile Include="src\tests\pacing_tests\pacing_tests.cpp" />
     <ClCompile Include="src\tests\pad_hub_tests\pad_hub_tests.cpp" />
@@ -1266,6 +1270,9 @@
     <ClInclude Include="src\maps\tiled\data\data.h" />
     <ClInclude Include="src\maps\tiled\tmj\tmj.h" />
     <ClInclude Include="src\maps\tiled\tmx\tmx.h" />
+    <ClInclude Include="src\match\hosted\hosted.h" />
+    <ClInclude Include="src\match\joined\joined.h" />
+    <ClInclude Include="src\match\online\online.h" />
     <ClInclude Include="src\models\fbx\ascii\ascii.h" />
     <ClInclude Include="src\models\fbx\binary\binary.h" />
     <ClInclude Include="src\models\fbx\document\document.h" />
@@ -1306,7 +1313,6 @@
     <ClInclude Include="src\net\replication\spawns\spawns.h" />
     <ClInclude Include="src\net\replication\states\states.h" />
     <ClInclude Include="src\net\sessions\client_side\client_side.h" />
-    <ClInclude Include="src\net\sessions\listening\listening.h" />
     <ClInclude Include="src\net\sessions\rules\rules.h" />
     <ClInclude Include="src\net\sessions\server_side\server_side.h" />
     <ClInclude Include="src\net\sessions\ticking\ticking.h" />
@@ -1351,6 +1357,7 @@
     <ClInclude Include="src\os\process\machine\machine.h" />
     <ClInclude Include="src\os\process\machine_lock\machine_lock.h" />
     <ClInclude Include="src\os\process\spawn\spawn.h" />
+    <ClInclude Include="src\os\process\stopping\stopping.h" />
     <ClInclude Include="src\os\process\subsystem\subsystem.h" />
     <ClInclude Include="src\os\random\entropy\entropy.h" />
     <ClInclude Include="src\os\start\runtime\runtime.h" />
@@ -1706,6 +1713,7 @@
     <ClInclude Include="src\tests\navigation_tests\navigation_tests.h" />
     <ClInclude Include="src\tests\numbers_tests\numbers_tests.h" />
     <ClInclude Include="src\tests\obj_tests\obj_tests.h" />
+    <ClInclude Include="src\tests\online_tests\online_tests.h" />
     <ClInclude Include="src\tests\os_tests\os_tests.h" />
     <ClInclude Include="src\tests\pacing_tests\pacing_tests.h" />
     <ClInclude Include="src\tests\pad_hub_tests\pad_hub_tests.h" />

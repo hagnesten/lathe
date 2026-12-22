@@ -120,9 +120,9 @@ void tests::a_networked_recording_shows_what_each_side_had ( check& report ) {
 
 	for ( int32_t t = 0; t < 64 * 6; t++ ) {
 
-		double place [ 3 ] = { ( playing.server->tick + 1 ) * 0.125, 0.0, 0.0 };
+		double place [ 3 ] = { ( playing.served->server.tick + 1 ) * 0.125, 0.0, 0.0 };
 
-		stock::bytes_copy ( world::world_write ( *playing.served->in, runner, playing.served->in->types.position ), place, 24 );
+		stock::bytes_copy ( world::world_write ( *playing.served->play.in, runner, playing.served->play.in->types.position ), place, 24 );
 
 		if ( t == 64 * 4 )
 			workshop::networking_record ( playing );
@@ -193,9 +193,9 @@ void tests::a_recording_plays_the_sounds_of_its_ticks ( check& report ) {
 	play::hearing_start ( state, false );
 	play::hearing_start ( again, false );
 	state.noting = true;
-	play::hearing_pass ( state, 1, play::hearing_moment::AHEAD );
+	play::hearing_begin ( state, 1, play::hearing_moment::AHEAD );
 	play::hearing_output_play ( &state, "coin", 0.5f, 1.0f );
-	play::hearing_pass ( state, 1, play::hearing_moment::TICK );
+	play::hearing_begin ( state, 1, play::hearing_moment::TICK );
 	play::hearing_output_play ( &state, "coin", 0.5f, 1.0f );
 	play::hearing_output_play ( &state, "coin", 0.25f, 2.0f );
 	state.hushed = true;

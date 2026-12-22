@@ -45,85 +45,6 @@ world::entity tests::sessions_avatar ( world::world& in, int32_t slot ) {
 
 }
 
-void tests::listen_server_plays_a_local_and_a_remote_client ( check& report ) {
-
-	sessions_world served;
-	sessions_world local;
-	sessions_world remote;
-	net::listen_session listening;
-	net::client_side visitor;
-	net::server_settings serving;
-	net::client_settings joining;
-	stock::text why;
-
-	sessions_prepare ( served, true );
-	sessions_prepare ( local, false );
-	sessions_prepare ( remote, false );
-
-	if ( !report.expect ( net::listen_open ( listening, served.in, served.plan, local.in, local.plan, serving, joining, os::address_loopback ( os::address_family::V4, 0 ), os::clock_now ( ), why ), why.empty ( ) ? "a listen server opens on loopback with its own player" : why.get ( ) ) )
-		return;
-
-	if ( !report.expect ( net::client_side_open ( visitor, remote.in, remote.plan, joining, net::endpoint_address ( listening.server.link ), nullptr, os::clock_now ( ), why ), "a second player joins it over UDP" ) )
-		return;
-
-	bool made [ 2 ] = { false, false };
-	int64_t deadline = os::clock_now ( ) + 4000000000ll;
-	net::steady_input forward;
-	double walked = 0.0;
-
-	forward.given.move = { 0.0f, 1.0f };
-
-	while ( os::clock_now ( ) < deadline ) {
-
-		int64_t now = os::clock_now ( );
-
-		net::listen_update ( listening, now, { &forward, net::client_side_steady } );
-		net::client_side_update ( visitor, now, nullptr );
-
-		for ( int32_t slot = 0; slot < 2; slot++ ) {
-
-			if ( !made [ slot ] && slot < listening.server.seats.count ( ) && listening.server.seats [ slot ].active ) {
-
-				sessions_avatar ( served.in, slot );
-				made [ slot ] = true;
-
-			}
-
-		}
-
-		world::entity mine = net::client_side_owned ( listening.local );
-		uint32_t mine_net = mine.valid ( ) ? net::ids_net ( listening.local.replicas.ids, mine ) : 0;
-		world::entity seen = mine_net ? net::ids_local ( visitor.replicas.ids, mine_net ) : world::entity ( );
-		const uint8_t* place = seen.valid ( ) ? world::world_read ( remote.in, seen, remote.in.types.position ) : nullptr;
-
-		if ( place ) {
-
-			double where [ 3 ] = { };
-
-			stock::bytes_copy ( where, place, 24 );
-			walked = where [ 2 ];
-
-		}
-
-		if ( walked > 2.0 && net::client_side_owned ( visitor ).valid ( ) )
-			break;
-
-		os::udp_socket* sockets [ 2 ] = { &listening.server.link.wire.socket, &visitor.link.wire.socket };
-		bool ready [ 2 ] = { };
-
-		os::udp_wait ( sockets, 2, 2000000ll, ready );
-
-	}
-
-	report.expect ( listening.local.welcomed && visitor.welcomed && net::server_side_clients ( listening.server ) == 2, "the server's own player and the visitor are both in" );
-	report.expect ( walked > 2.0, stock::text ( stock::writer ( ).add ( "the visitor sees the host's player walk forward: " ).fixed ( walked, 2 ).add ( " m" ).get ( ) ).get ( ) );
-	report.expect ( net::client_side_owned ( visitor ).valid ( ), "and has its own player to steer" );
-	report.expect ( os::address_is_loopback ( net::endpoint_address ( listening.server.link ) ), "all of it on loopback" );
-	net::client_side_close ( visitor, os::clock_now ( ) );
-	net::listen_close ( listening, os::clock_now ( ) );
-
-}
-
 void tests::serve_reads_its_address_options ( check& report ) {
 
 	stock::list < stock::text > given;
@@ -174,16 +95,16 @@ void tests::editor_plays_a_server_and_clients_in_process ( check& report ) {
 	stock::text said = workshop::networking_report ( playing );
 	int32_t mirrored = 0;
 
-	for ( workshop::network_guest* guest : playing.guests )
+	for ( match::joined* guest : playing.guests )
 		mirrored += guest->session.welcomed && guest->session.replicas.spawns == 3 ? 1 : 0;
 
-	report.same ( net::server_side_clients ( *playing.server ), 2, "both clients join over the in-process network" );
-	report.expect ( playing.server->step == 1.0 / 128.0 && playing.guests [ 1 ]->session.step == 1.0 / 128.0 && playing.guests [ 1 ]->session.moments.most == 12, "server and clients run at the project's 128 ticks a second and keep its 12 changes a tick" );
+	report.same ( net::server_side_clients ( playing.served->server ), 2, "both clients join over the in-process network" );
+	report.expect ( playing.served->server.step == 1.0 / 128.0 && playing.guests [ 1 ]->session.step == 1.0 / 128.0 && playing.guests [ 1 ]->session.moments.most == 12, "server and clients run at the project's 128 ticks a second and keep its 12 changes a tick" );
 	report.same ( mirrored, 2, "and each holds the three replicated entities of the scene, from the server and not from its own copy" );
 	report.expect ( said.find ( "player 2 rtt" ) >= 0 && said.find ( "corrections" ) >= 0, stock::text ( stock::writer ( ).add ( "the status tells each connection's round trip, loss, rates, snapshot and corrections: " ).add ( said ).get ( ) ).get ( ) );
 
 	workshop::networking_end ( playing );
-	report.expect ( !playing.running && playing.guests.empty ( ) && !playing.server, "and stopping throws it all away" );
+	report.expect ( !playing.running && playing.guests.empty ( ) && !playing.served, "and stopping throws it all away" );
 
 }
 
@@ -327,7 +248,7 @@ void tests::play_hosts_the_players_of_the_project ( check& report ) {
 	report.expect ( made.network.guests [ 0 ]->play == &made.play, "one press of Play starts a server and two players, and the first player's game is the one the other views show" );
 	workshop::shell_play_ticks ( made, 60 );
 	shell_frame_at ( made, nullptr, false );
-	report.same ( net::server_side_clients ( *made.network.server ), 2, "both join" );
+	report.same ( net::server_side_clients ( made.network.served->server ), 2, "both join" );
 	report.expect ( shell_node ( made, gui::node_kind::TEXT, "Player 1" ) && shell_node ( made, gui::node_kind::TEXT, "Player 2" ), "the Game view shows a picture for each" );
 	report.expect ( !workshop::actions_command ( registry, at, "play_rewind tick=1" ).fine, "going back is refused" );
 	report.expect ( workshop::actions_command ( registry, at, "play_status" ).message.find ( "player 2 rtt" ) > 0, "the status tells each player's connection" );
@@ -404,7 +325,6 @@ void tests::sessions_tests ( suite& into ) {
 	into.add ( "play_hosts_the_players_of_the_project", play_hosts_the_players_of_the_project );
 	into.add ( "profiler_counts_the_networked_game", profiler_counts_the_networked_game );
 
-	into.add ( "listen_server_plays_a_local_and_a_remote_client", listen_server_plays_a_local_and_a_remote_client );
 	into.add ( "serve_reads_its_address_options", serve_reads_its_address_options );
 	into.add ( "editor_plays_a_server_and_clients_in_process", editor_plays_a_server_and_clients_in_process );
 

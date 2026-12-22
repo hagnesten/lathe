@@ -115,18 +115,18 @@ void workshop::shooting_rows ( const network_play& of, stock::list < shot_row >&
 	if ( !of.running )
 		return;
 
-	for ( const net::shot& ruled : of.server->shots.kept ) {
+	for ( const net::shot& ruled : of.served->server.shots.kept ) {
 
 		shot_row row;
 
 		row.ruled = &ruled;
 
-		for ( const network_guest* guest : of.guests )
+		for ( const match::joined* guest : of.guests )
 			if ( guest->session.slot == ruled.slot )
 				row.seen = net::shots_match ( guest->session.shots, ruled );
 
 		if ( row.seen )
-			row.verdict = net::shots_judge ( *row.seen, &ruled, of.server->tick );
+			row.verdict = net::shots_judge ( *row.seen, &ruled, of.served->server.tick );
 		else
 			row.verdict.ruling = net::shot_ruling::UNMATCHED;
 
@@ -134,17 +134,17 @@ void workshop::shooting_rows ( const network_play& of, stock::list < shot_row >&
 
 	}
 
-	for ( const network_guest* guest : of.guests ) {
+	for ( const match::joined* guest : of.guests ) {
 
 		for ( const net::shot& seen : guest->session.shots.kept ) {
 
-			if ( net::shots_match ( of.server->shots, seen ) )
+			if ( net::shots_match ( of.served->server.shots, seen ) )
 				continue;
 
 			shot_row row;
 
 			row.seen = &seen;
-			row.verdict = net::shots_judge ( seen, nullptr, of.server->tick );
+			row.verdict = net::shots_judge ( seen, nullptr, of.served->server.tick );
 			out.push ( row );
 
 		}
@@ -230,7 +230,7 @@ void workshop::shooting_hit ( const network_play& of, const net::shot* one, stoc
 void workshop::shooting_rewound ( const network_play& of, const shot_row& row, stock::writer& out ) {
 
 	if ( row.ruled )
-		out.fixed ( net::shots_rewound ( *row.ruled ) * of.server->step * 1000.0, 0 ).add ( " ms" );
+		out.fixed ( net::shots_rewound ( *row.ruled ) * of.served->server.step * 1000.0, 0 ).add ( " ms" );
 	else
 		out.letter ( '-' );
 
@@ -253,7 +253,7 @@ void workshop::shooting_result ( const network_play& of, const shot_row& row, st
 			break;
 
 		case net::shot_ruling::TOO_OLD:
-			out.add ( "The player saw " ).fixed ( row.verdict.apart * of.server->step * 1000.0, 0 ).add ( " ms further back than the server keeps" );
+			out.add ( "The player saw " ).fixed ( row.verdict.apart * of.served->server.step * 1000.0, 0 ).add ( " ms further back than the server keeps" );
 			break;
 
 		case net::shot_ruling::SHOOTER_APART:

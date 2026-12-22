@@ -221,7 +221,7 @@ namespace workshop {
 	struct game_tile {
 
 		shell* made = nullptr;
-		network_guest* guest = nullptr;
+		match::joined* guest = nullptr;
 
 	};
 
@@ -444,6 +444,8 @@ namespace workshop {
 		stock::text assets_seen;
 
 	};
+
+	void shell_online_asked ( void* given, const lathe::online_request& request );
 
 	void shell_start ( shell& made, document* doc, const action_registry& registry, action_context& at, const fonts::face* font, bool dark );
 

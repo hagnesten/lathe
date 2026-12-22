@@ -10,10 +10,11 @@ typedef __UINT32_TYPE__ uint32_t;
 typedef unsigned long long uint64_t;
 typedef __SIZE_TYPE__ size_t;
 
-#define LATHE_SDK_VERSION 4u
+#define LATHE_SDK_VERSION 5u
 #define LATHE_QUERY_TERMS 16
 #define LATHE_INPUT_EVENTS 32
 #define LATHE_INPUT_NO_ACTION 32u
+#define LATHE_ONLINE_PORT 27015
 #define LATHE_STRETCH_TURNING 0.004
 #define LATHE_PI 3.14159265f
 
@@ -1258,6 +1259,19 @@ namespace lathe {
 
 	};
 
+	enum network_end : uint32_t {
+
+		NETWORK_END_NONE = 0,
+		NETWORK_END_LEFT = 1,
+		NETWORK_END_CLOSED = 2,
+		NETWORK_END_LOST = 3,
+		NETWORK_END_FULL = 4,
+		NETWORK_END_VERSION = 5,
+		NETWORK_END_STRANGER = 6,
+		NETWORK_END_FAILED = 7
+
+	};
+
 	struct network {
 
 		int32_t slot = -1;
@@ -1269,6 +1283,9 @@ namespace lathe {
 		uint32_t corrections = 0;
 		uint32_t guesses = 0;
 		uint32_t wrong_guesses = 0;
+		bool joining = false;
+		bool spare [ 3 ] = { };
+		uint32_t ended = NETWORK_END_NONE;
 
 	};
 
@@ -1340,6 +1357,23 @@ namespace lathe {
 		float pitch = 1.0f;
 		float seconds = 0.0f;
 		const char* setting = nullptr;
+
+	};
+
+	enum class online_act : int32_t {
+
+		HOST,
+		JOIN,
+		LEAVE
+
+	};
+
+	struct online_request {
+
+		online_act act = online_act::LEAVE;
+		const char* address = nullptr;
+		int32_t port = LATHE_ONLINE_PORT;
+		bool only_here = false;
 
 	};
 
@@ -1583,6 +1617,7 @@ namespace lathe {
 		const char* ( *ui_language ) ( context* at, const char* code ) = nullptr;
 		void ( *sound_ask ) ( context* at, const sound_request* request ) = nullptr;
 		void ( *random_start ) ( context* at, const entity* one, random_stream* out ) = nullptr;
+		void ( *online_ask ) ( context* at, const online_request* request ) = nullptr;
 
 	};
 
@@ -2252,6 +2287,46 @@ namespace lathe {
 
 			if ( at->calls->sound_ask )
 				at->calls->sound_ask ( at, &request );
+
+		}
+
+	};
+
+	struct online {
+
+		context* at = nullptr;
+
+		void host ( int32_t port = LATHE_ONLINE_PORT, bool only_here = false ) const {
+
+			online_request made;
+
+			made.act = online_act::HOST;
+			made.port = port;
+			made.only_here = only_here;
+			ask ( made );
+
+		}
+
+		void join ( const char* address ) const {
+
+			online_request made;
+
+			made.act = online_act::JOIN;
+			made.address = address;
+			ask ( made );
+
+		}
+
+		void leave ( ) const {
+
+			ask ( online_request ( ) );
+
+		}
+
+		void ask ( const online_request& request ) const {
+
+			if ( at->calls->online_ask )
+				at->calls->online_ask ( at, &request );
 
 		}
 

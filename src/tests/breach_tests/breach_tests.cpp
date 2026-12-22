@@ -243,18 +243,18 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 
 		if ( report.expect ( workshop::networking_begin ( playing, *state.doc.in, modules, setup, why ), why.get ( ) ) ) {
 
-			int64_t step = static_cast < int64_t > ( playing.server->step * 1.0e9 );
+			int64_t step = static_cast < int64_t > ( playing.served->server.step * 1.0e9 );
 			int64_t ticks = step > 0 ? static_cast < int64_t > ( BREACH_TESTS_SECONDS ) * 1000000000ll / step : 0;
 			int64_t settle = step > 0 ? static_cast < int64_t > ( BREACH_TESTS_SETTLE ) * 1000000000ll / step : 0;
 			bool fine = true;
 
 			for ( int64_t t = 0; t < ticks + settle && fine; t++ ) {
 
-				fine = net::server_side_tick ( *playing.server, playing.now );
+				fine = net::server_side_tick ( playing.served->server, playing.now );
 
 				for ( int32_t i = 0; i < playing.guests.count ( ); i++ ) {
 
-					workshop::network_guest& guest = *playing.guests [ i ];
+					match::joined& guest = *playing.guests [ i ];
 					lathe::input given = breach_bot ( *guest.play->in, guest.session, t, i, t < ticks );
 
 					net::client_side_update ( guest.session, playing.now, &given );
@@ -265,12 +265,12 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 
 			}
 
-			breach_board truth = breach_read_board ( *playing.served->in );
+			breach_board truth = breach_read_board ( *playing.served->play.in );
 			int32_t agreeing = 0;
-			stock::text hash = breach_state_hash ( *playing.server );
+			stock::text hash = breach_state_hash ( playing.served->server );
 			stock::writer note;
 
-			for ( workshop::network_guest* guest : playing.guests ) {
+			for ( match::joined* guest : playing.guests ) {
 
 				breach_board seen = breach_read_board ( *guest->play->in );
 
@@ -280,8 +280,8 @@ void tests::breach_bots_agree_on_the_score ( check& report ) {
 
 			note.add ( "  four bots over 80 ms, jitter and 2% loss for " ).number ( BREACH_TESTS_SECONDS ).add ( " s: round " ).number ( truth.round ).add ( ", red " ).number ( truth.red ).add ( ", blue " ).number ( truth.blue ).add ( ", server state " ).add ( hash ).letter ( '\n' );
 			os::console_write ( note.get ( ), note.size ( ) );
-			report.expect ( fine, playing.server->problem.get ( ) );
-			report.same ( net::server_side_clients ( *playing.server ), 4, "all four bots stay connected" );
+			report.expect ( fine, playing.served->server.problem.get ( ) );
+			report.same ( net::server_side_clients ( playing.served->server ), 4, "all four bots stay connected" );
 			report.expect ( truth.found && truth.frags > 0 && truth.round > 1, stock::text ( stock::writer ( ).add ( "they fight through more than one round: " ).number ( truth.frags ).add ( " frags by round " ).number ( truth.round ).get ( ) ).get ( ) );
 			report.same ( agreeing, 4, "every client's scoreboard agrees with the server's" );
 			report.same ( hash, "88ad64b140f662b9", "the server's replicated state ends in the same bits on every system and build" );

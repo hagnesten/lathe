@@ -1,0 +1,53 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "stock/strings/text/text.h"
+#include "code/loader/host/host.h"
+#include "play/session/session.h"
+#include "net/sessions/server_side/server_side.h"
+#include "net/sessions/rules/rules.h"
+
+#define HOSTED_TICKS_MOST 4
+
+namespace match {
+
+	struct match_game {
+
+		stock::list < uint8_t > world;
+		stock::list < code::module_entry > modules;
+		play::timing time;
+		net::session_rules rules;
+		uint32_t whole = 0;
+
+	};
+
+	struct hosted {
+
+		play::play_state play;
+		net::server_side server;
+		int64_t next_at = 0;
+
+		hosted ( ) = default;
+
+		hosted ( const hosted& ) = delete;
+
+		hosted& operator = ( const hosted& ) = delete;
+
+		~hosted ( );
+
+	};
+
+	bool hosted_open ( hosted& of, const match_game& game, const net::sim_settings& conditions, const os::net_address* at, net::wire_hub* hub, stock::text& why );
+
+	bool hosted_tick ( hosted& of, int64_t now );
+
+	bool hosted_update ( hosted& of, int64_t now );
+
+	os::net_address hosted_door ( const hosted& of );
+
+	void hosted_close ( hosted& of, int64_t now );
+
+	bool hosted_simulated ( const net::sim_settings& conditions );
+
+}

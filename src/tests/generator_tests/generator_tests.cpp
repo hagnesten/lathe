@@ -166,6 +166,7 @@ void tests::generator_model_reports_mistakes ( check& report ) {
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::query < game::score& > q ) { }", "not a component" ), "a query of a resource" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( frame )]] void f ( lathe::draw paint ) { }", "runs in the draw phase" ), "painting outside the draw phase" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( draw )]] void f ( lathe::sounds noise ) { }", "cannot play sounds" ), "sounds from a draw system" );
+	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( lathe::online party ) { }", "the only one that can host" ), "hosting from a tick system, which prediction runs again" );
 	report.expect ( generator_refuses ( plain, "[[lathe::system ( tick )]] void f ( const lathe::view& seen ) { }", "cannot see frame state" ), "the view read on the tick" );
 
 	code::model made;

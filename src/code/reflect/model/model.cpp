@@ -487,6 +487,13 @@ bool code::model_build ( const char* module_name, const stock::list < model_sour
 					if ( made.when == model_phase::DRAW )
 						fail ( one.file, one.line, one.column, made.name.get ( ), " draws and cannot play sounds; play them from the frame phase", nullptr );
 
+				} else if ( kind.name == "lathe::online" ) {
+
+					given.kind = parameter_kind::ONLINE;
+
+					if ( made.when != model_phase::FRAME )
+						fail ( one.file, one.line, one.column, made.name.get ( ), " is not in the frame phase, the only one that can host, join or leave a game", nullptr );
+
 				} else if ( kind.name == "lathe::rays" ) {
 
 					const char* touched [ 18 ] = { "lathe::position", "lathe::rotation", "lathe::scale", "lathe::position_2d", "lathe::rotation_2d", "lathe::scale_2d", "lathe::rigid_body_3d", "lathe::collider_3d", "lathe::rigid_body_2d", "lathe::collider_2d", "lathe::tile_map_2d", "lathe::parent", "lathe::children", "lathe::physics_settings", "lathe::flatten_3d", "lathe::mesh_3d", "lathe::plane_3d", "lathe::handover_2d" };

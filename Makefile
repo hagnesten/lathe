@@ -313,6 +313,9 @@ SOURCES = \
 	src/maps/tiled/data/data.cpp \
 	src/maps/tiled/tmj/tmj.cpp \
 	src/maps/tiled/tmx/tmx.cpp \
+	src/match/hosted/hosted.cpp \
+	src/match/joined/joined.cpp \
+	src/match/online/online.cpp \
 	src/models/fbx/ascii/ascii.cpp \
 	src/models/fbx/binary/binary.cpp \
 	src/models/fbx/document/document.cpp \
@@ -352,7 +355,6 @@ SOURCES = \
 	src/net/replication/spawns/spawns.cpp \
 	src/net/replication/states/states.cpp \
 	src/net/sessions/client_side/client_side.cpp \
-	src/net/sessions/listening/listening.cpp \
 	src/net/sessions/rules/rules.cpp \
 	src/net/sessions/server_side/server_side.cpp \
 	src/net/sessions/ticking/ticking.cpp \
@@ -424,6 +426,7 @@ SOURCES = \
 	src/os/process/machine/machine.cpp \
 	src/os/process/machine_lock/machine_lock.cpp \
 	src/os/process/spawn/spawn.cpp \
+	src/os/process/stopping/stopping.cpp \
 	src/os/process/subsystem/subsystem.cpp \
 	src/os/random/entropy/entropy.cpp \
 	src/os/start/runtime/runtime.cpp \
@@ -748,6 +751,7 @@ SOURCES = \
 	src/tests/navigation_tests/navigation_tests.cpp \
 	src/tests/numbers_tests/numbers_tests.cpp \
 	src/tests/obj_tests/obj_tests.cpp \
+	src/tests/online_tests/online_tests.cpp \
 	src/tests/os_tests/os_tests.cpp \
 	src/tests/pacing_tests/pacing_tests.cpp \
 	src/tests/pad_hub_tests/pad_hub_tests.cpp \
@@ -1298,6 +1302,9 @@ HEADERS = \
 	src/maps/tiled/data/data.h \
 	src/maps/tiled/tmj/tmj.h \
 	src/maps/tiled/tmx/tmx.h \
+	src/match/hosted/hosted.h \
+	src/match/joined/joined.h \
+	src/match/online/online.h \
 	src/models/fbx/ascii/ascii.h \
 	src/models/fbx/binary/binary.h \
 	src/models/fbx/document/document.h \
@@ -1338,7 +1345,6 @@ HEADERS = \
 	src/net/replication/spawns/spawns.h \
 	src/net/replication/states/states.h \
 	src/net/sessions/client_side/client_side.h \
-	src/net/sessions/listening/listening.h \
 	src/net/sessions/rules/rules.h \
 	src/net/sessions/server_side/server_side.h \
 	src/net/sessions/ticking/ticking.h \
@@ -1414,6 +1420,7 @@ HEADERS = \
 	src/os/process/machine/machine.h \
 	src/os/process/machine_lock/machine_lock.h \
 	src/os/process/spawn/spawn.h \
+	src/os/process/stopping/stopping.h \
 	src/os/process/subsystem/subsystem.h \
 	src/os/random/entropy/entropy.h \
 	src/os/start/runtime/runtime.h \
@@ -1752,6 +1759,7 @@ HEADERS = \
 	src/tests/navigation_tests/navigation_tests.h \
 	src/tests/numbers_tests/numbers_tests.h \
 	src/tests/obj_tests/obj_tests.h \
+	src/tests/online_tests/online_tests.h \
 	src/tests/os_tests/os_tests.h \
 	src/tests/pacing_tests/pacing_tests.h \
 	src/tests/pad_hub_tests/pad_hub_tests.h \

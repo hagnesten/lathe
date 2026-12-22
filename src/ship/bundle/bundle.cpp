@@ -74,6 +74,7 @@ bool ship::ship_make ( const ship_request& asked, const code::toolset& tools, sh
 	game.width = asked.width;
 	game.height = asked.height;
 	game.time = asked.time;
+	game.rules = asked.rules;
 
 	if ( !manifest_file_name ( game.scene ) || ( !asked.actions.empty ( ) && !manifest_file_name ( game.actions ) ) || ( !asked.mixer.empty ( ) && !manifest_file_name ( game.mixer ) ) )
 		return ship_fail ( result, "the scene, action and mixer files need plain names: ", asked.scene );

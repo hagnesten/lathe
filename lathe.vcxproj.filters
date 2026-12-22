@@ -991,6 +991,18 @@
     <Filter Include="src\maps\tiled\tmx">
       <UniqueIdentifier>{50D99380-C21A-7CC1-970C-BCEA176EA708}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\match">
+      <UniqueIdentifier>{FDDDCEFD-83EB-592E-B1E0-F53F22343B57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\match\hosted">
+      <UniqueIdentifier>{998D1127-C4CD-5014-3471-A859B82111C6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\match\joined">
+      <UniqueIdentifier>{0F90E409-D596-DB44-2527-96C770977250}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\match\online">
+      <UniqueIdentifier>{1659C169-8E4B-5956-AE7B-1EDEC02D4E03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\models">
       <UniqueIdentifier>{499922C2-4078-42CE-3BC3-672DFE0C8A7E}</UniqueIdentifier>
     </Filter>
@@ -1140,9 +1152,6 @@
     </Filter>
     <Filter Include="src\net\sessions\client_side">
       <UniqueIdentifier>{7AEFEE61-3C66-75DD-25FA-26FB2B4188C4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\net\sessions\listening">
-      <UniqueIdentifier>{AB2C248A-A920-798D-6D9B-4B2606AD6529}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\net\sessions\rules">
       <UniqueIdentifier>{072D6159-0E88-09A5-876F-AB61E68C16BE}</UniqueIdentifier>
@@ -1308,6 +1317,9 @@
     </Filter>
     <Filter Include="src\os\process\spawn">
       <UniqueIdentifier>{88EE8B05-A9D6-71D3-EF12-F1C4A795E37B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\os\process\stopping">
+      <UniqueIdentifier>{A1A4E7D5-2277-AB20-21CE-DF7DA62852AC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\os\process\subsystem">
       <UniqueIdentifier>{E419CF2E-5CFB-5308-8BB0-EAB573329818}</UniqueIdentifier>
@@ -2484,6 +2496,9 @@
     </Filter>
     <Filter Include="src\tests\obj_tests">
       <UniqueIdentifier>{19A07B1C-871C-0A9F-A706-7580F9E76DD1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\online_tests">
+      <UniqueIdentifier>{B72192B3-D5FC-C65C-2E3A-0D3355D712E3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\os_tests">
       <UniqueIdentifier>{2E8E1BF6-C983-031D-1F28-A1AAE0EB21F3}</UniqueIdentifier>
@@ -4170,6 +4185,15 @@
     <ClCompile Include="src\maps\tiled\tmx\tmx.cpp">
       <Filter>src\maps\tiled\tmx</Filter>
     </ClCompile>
+    <ClCompile Include="src\match\hosted\hosted.cpp">
+      <Filter>src\match\hosted</Filter>
+    </ClCompile>
+    <ClCompile Include="src\match\joined\joined.cpp">
+      <Filter>src\match\joined</Filter>
+    </ClCompile>
+    <ClCompile Include="src\match\online\online.cpp">
+      <Filter>src\match\online</Filter>
+    </ClCompile>
     <ClCompile Include="src\models\fbx\ascii\ascii.cpp">
       <Filter>src\models\fbx\ascii</Filter>
     </ClCompile>
@@ -4286,9 +4310,6 @@
     </ClCompile>
     <ClCompile Include="src\net\sessions\client_side\client_side.cpp">
       <Filter>src\net\sessions\client_side</Filter>
-    </ClCompile>
-    <ClCompile Include="src\net\sessions\listening\listening.cpp">
-      <Filter>src\net\sessions\listening</Filter>
     </ClCompile>
     <ClCompile Include="src\net\sessions\rules\rules.cpp">
       <Filter>src\net\sessions\rules</Filter>
@@ -4421,6 +4442,9 @@
     </ClCompile>
     <ClCompile Include="src\os\process\spawn\spawn.cpp">
       <Filter>src\os\process\spawn</Filter>
+    </ClCompile>
+    <ClCompile Include="src\os\process\stopping\stopping.cpp">
+      <Filter>src\os\process\stopping</Filter>
     </ClCompile>
     <ClCompile Include="src\os\process\subsystem\subsystem.cpp">
       <Filter>src\os\process\subsystem</Filter>
@@ -5396,6 +5420,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\obj_tests\obj_tests.cpp">
       <Filter>src\tests\obj_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\online_tests\online_tests.cpp">
+      <Filter>src\tests\online_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\os_tests\os_tests.cpp">
       <Filter>src\tests\os_tests</Filter>
@@ -7043,6 +7070,15 @@
     <ClInclude Include="src\maps\tiled\tmx\tmx.h">
       <Filter>src\maps\tiled\tmx</Filter>
     </ClInclude>
+    <ClInclude Include="src\match\hosted\hosted.h">
+      <Filter>src\match\hosted</Filter>
+    </ClInclude>
+    <ClInclude Include="src\match\joined\joined.h">
+      <Filter>src\match\joined</Filter>
+    </ClInclude>
+    <ClInclude Include="src\match\online\online.h">
+      <Filter>src\match\online</Filter>
+    </ClInclude>
     <ClInclude Include="src\models\fbx\ascii\ascii.h">
       <Filter>src\models\fbx\ascii</Filter>
     </ClInclude>
@@ -7162,9 +7198,6 @@
     </ClInclude>
     <ClInclude Include="src\net\sessions\client_side\client_side.h">
       <Filter>src\net\sessions\client_side</Filter>
-    </ClInclude>
-    <ClInclude Include="src\net\sessions\listening\listening.h">
-      <Filter>src\net\sessions\listening</Filter>
     </ClInclude>
     <ClInclude Include="src\net\sessions\rules\rules.h">
       <Filter>src\net\sessions\rules</Filter>
@@ -7297,6 +7330,9 @@
     </ClInclude>
     <ClInclude Include="src\os\process\spawn\spawn.h">
       <Filter>src\os\process\spawn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\os\process\stopping\stopping.h">
+      <Filter>src\os\process\stopping</Filter>
     </ClInclude>
     <ClInclude Include="src\os\process\subsystem\subsystem.h">
       <Filter>src\os\process\subsystem</Filter>
@@ -8362,6 +8398,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\obj_tests\obj_tests.h">
       <Filter>src\tests\obj_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\online_tests\online_tests.h">
+      <Filter>src\tests\online_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\os_tests\os_tests.h">
       <Filter>src\tests\os_tests</Filter>

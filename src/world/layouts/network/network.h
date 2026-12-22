@@ -42,7 +42,10 @@ namespace world {
 		ROWS_FIELD ( lathe::network, clients ),
 		ROWS_FIELD ( lathe::network, corrections ),
 		ROWS_FIELD ( lathe::network, guesses ),
-		ROWS_FIELD ( lathe::network, wrong_guesses )
+		ROWS_FIELD ( lathe::network, wrong_guesses ),
+		ROWS_FIELD ( lathe::network, joining ),
+		ROWS_FIELD ( lathe::network, spare, .spare = true ),
+		ROWS_FIELD ( lathe::network, ended )
 
 	};
 

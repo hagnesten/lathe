@@ -8,6 +8,7 @@
 #define WIN32_STD_OUTPUT 0xFFFFFFF5u
 #define WIN32_STD_ERROR 0xFFFFFFF4u
 #define WIN32_PARENT_CONSOLE 0xFFFFFFFFu
+#define WIN32_CONSOLE_CLOSE 2u
 #define WIN32_MEM_COMMIT 0x1000u
 #define WIN32_MEM_RESERVE 0x2000u
 #define WIN32_MEM_DECOMMIT 0x4000u
@@ -125,6 +126,8 @@ extern "C" {
 	__declspec ( dllimport ) int32_t __stdcall SetConsoleOutputCP ( uint32_t code_page );
 
 	__declspec ( dllimport ) int32_t __stdcall AttachConsole ( uint32_t process );
+
+	__declspec ( dllimport ) int32_t __stdcall SetConsoleCtrlHandler ( int32_t ( __stdcall *heard ) ( uint32_t kind ), int32_t adding );
 
 	__declspec ( dllimport ) int32_t __stdcall SetStdHandle ( uint32_t which, void* handle );
 

@@ -77,6 +77,8 @@ void net::ticking_network ( world::world& in, const network_facts& facts ) {
 	stock::bytes_copy ( cell + 28, &facts.corrections, 4 );
 	stock::bytes_copy ( cell + 32, &facts.guesses, 4 );
 	stock::bytes_copy ( cell + 36, &facts.wrong_guesses, 4 );
+	cell [ 40 ] = facts.joining ? 1 : 0;
+	stock::bytes_copy ( cell + 44, &facts.ended, 4 );
 
 }
 

@@ -33,6 +33,7 @@ namespace ship {
 		int32_t width = 1280;
 		int32_t height = 720;
 		play::timing time;
+		net::session_rules rules;
 		code::build_compiler compiler = code::build_compiler::CLANG;
 
 	};

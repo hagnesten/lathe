@@ -219,7 +219,46 @@ lathe serve --project game/project/game.project [--port 27015] [--public] [--cli
 
 It builds the game code, starts the scene and runs it at the tick rate of its `tick` resource. It listens on `127.0.0.1` unless `--public` is given, which listens on every interface (and may make the system's firewall ask whether to allow it). `--clients` is how many players it takes, in place of the project's setting, and `--ticks` stops it after that many ticks. Every ten seconds it prints its tick, its players and the size of its last snapshot.
 
-A listen server, where one player hosts and plays in the same program, is a server and a client in one process: the server opens its socket, and the host's own client joins it through `127.0.0.1` like any other, with its own world, so the host's game is predicted and drawn exactly as a visitor's is. In engine code this is `net::listen_open`, then `net::listen_update` once a frame with the host's input.
+The server ends when it is told to stop (Ctrl+C, closing its console, or `SIGTERM` on Linux) and tells its players that it closed. A shipped game is its own dedicated server with `--serve` ([ship.md](ship.md#running-a-shipped-game)).
+
+## Hosting and joining from the game
+
+A frame system with a `lathe::online` parameter hosts, joins and leaves, for example from a menu:
+
+```
+[[lathe::system ( frame )]]
+void game::party ( lathe::ui out, lathe::online party, const lathe::network& net ) {
+	if ( out.button ( "Host" ) )
+		party.host ( );
+	if ( out.button ( "Join" ) )
+		party.join ( "192.168.1.20" );
+	if ( net.joining )
+		out.label ( "Joining" );
+	if ( net.ended == lathe::NETWORK_END_FULL )
+		out.label ( "That game is full" );
+}
+```
+
+| Call | Does |
+| --- | --- |
+| `host ( port, only_here )` | Starts a server in this program and joins it as its first player. The port is 27015 unless given, and 0 takes a free one. `only_here` listens on `127.0.0.1` alone; without it the system's firewall may ask whether to allow the game |
+| `join ( address )` | Joins a server at an IPv4 or IPv6 address, with `:port` when it is not 27015. Host names are not looked up |
+| `leave ( )` | Leaves the game. Whoever hosts it ends it for everyone |
+
+The game that asked goes on running while `network.joining` is set, so a menu stays alive. When the first snapshot has arrived, a world of the online game takes its place, made from the same scene and code. When the online game ends for any reason, the scene starts again offline, and `network.ended` says why:
+
+| `network.ended` | The game |
+| --- | --- |
+| `NETWORK_END_NONE` | has not been online, or is joining |
+| `NETWORK_END_LEFT` | was left with `leave` |
+| `NETWORK_END_CLOSED` | was closed by its server |
+| `NETWORK_END_LOST` | was not answered, or stopped being |
+| `NETWORK_END_FULL` | had no place left |
+| `NETWORK_END_VERSION` | has other types or another version than this one |
+| `NETWORK_END_STRANGER` | was not the server it was expected to be |
+| `NETWORK_END_FAILED` | could not start: a bad address or port, or one in use. The console has the reason |
+
+The host's own player joins through `127.0.0.1` with its own world, so its game is predicted and drawn as a visitor's is and its shots are checked like anyone's. In the editor these calls only say so in the status line; choose how many players to play with beside Play instead. The code is in `src/match`.
 
 ## Playing over the network in the editor
 

@@ -60,6 +60,12 @@
 #include "stock/strings/writer/writer.h"
 #include "stock/strings/paths/paths.h"
 
+void workshop::shell_online_asked ( void* given, const lathe::online_request& ) {
+
+	static_cast < shell* > ( given )->status = stock::text ( "The game asked to host, join or leave, which only a shipped game does; pick a number of players beside Play to play it online here" );
+
+}
+
 void workshop::shell_start ( shell& made, document* doc, const action_registry& registry, action_context& at, const fonts::face* font, bool dark ) {
 
 	made.doc = doc;
@@ -70,6 +76,8 @@ void workshop::shell_start ( shell& made, document* doc, const action_registry& 
 	made.look = dark ? gui::style_dark ( ) : gui::style_light ( );
 	made.theme_mode = dark ? ARRANGING_THEME_DARK : ARRANGING_THEME_LIGHT;
 	made.status = stock::text ( doc ? "Ready" : "No scene is open" );
+	made.play.host.output.party = &made;
+	made.play.host.output.online_ask = shell_online_asked;
 	at.play = &made.play;
 	at.network = &made.network;
 	at.modules = &made.modules;

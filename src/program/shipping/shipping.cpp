@@ -48,6 +48,7 @@ int32_t program::shipping_run ( const stock::list < stock::text >& arguments ) {
 		asked.height = game.height;
 		asked.compiler = game.compiler;
 		asked.time = game.time;
+		asked.rules = game.online;
 		asked.content = workshop::browsing_root ( game );
 		asked.style = workshop::project_path ( game, game.style );
 		asked.strings = workshop::project_path ( game, game.strings );

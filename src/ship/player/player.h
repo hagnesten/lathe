@@ -11,6 +11,7 @@
 #include "code/live/screen/screen.h"
 #include "fonts/file/face/face.h"
 #include "play/session/session.h"
+#include "match/online/online.h"
 #include "ship/manifest/manifest.h"
 
 namespace ship {
@@ -28,6 +29,7 @@ namespace ship {
 		stock::list < uint8_t > font_bytes;
 		fonts::face font;
 		code::live_screen screen;
+		match::online online;
 
 		player_state ( ) = default;
 
@@ -42,6 +44,8 @@ namespace ship {
 	bool player_open ( player_state& state, const stock::text& path, stock::text& why );
 
 	bool player_load ( const stock::text& folder, const stock::text& name, stock::list < uint8_t >& bytes, stock::text& why );
+
+	void player_dress ( void* given, play::play_state& play );
 
 	bool player_ticks ( player_state& state, int32_t ticks, const input::device_frame* now );
 

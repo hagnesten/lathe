@@ -1,10 +1,12 @@
 #include "ship/player/player.h"
 #include "animation/skeletal/shelf/shelf.h"
 #include "world/snapshots/snapshots.h"
+#include "world/binary/binary.h"
 #include "world/lines/lines.h"
 #include "fonts/builtin/pixel/pixel.h"
 #include "play/interface/interface.h"
 #include "os/files/files/files.h"
+#include "os/time/clock/clock.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -44,9 +46,6 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	if ( !code::load_in_place ( stock::path_join ( state.folder, state.game.module ), state.module, why ) )
 		return false;
 
-	stock::list < code::module_entry > modules;
-
-	modules.push ( state.module.entry );
 	state.authored = stock::create < world::world > ( stock::memory_tag::WORLD );
 	world::world_start ( *state.authored );
 	code::module_host_start ( state.authored_host, *state.authored, state.authored_plan );
@@ -88,8 +87,17 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	}
 
 	state.screen.font = &state.font;
-	play::interface_style_load ( state.play.stage, state.folder, state.game.style );
-	play::interface_strings_load ( state.play.stage, state.folder, state.game.strings, state.game.language );
+	state.play.remembering = false;
+	state.online.given = &state;
+	state.online.dress = player_dress;
+	state.online.alone = &state.play;
+	state.online.game.modules.clear ( );
+	state.online.game.modules.push ( state.module.entry );
+	state.online.game.time = state.game.time;
+	state.online.game.rules = state.game.rules;
+	state.online.game.whole = input::actions_whole ( state.play.controls );
+	world::binary_write ( *state.authored, state.online.game.world );
+	player_dress ( &state, state.play );
 
 	if ( !state.play.stage.sheet_problem.empty ( ) ) {
 
@@ -99,12 +107,10 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	}
 
-	state.play.remembering = false;
-	state.play.hearing.root = state.folder;
-	state.play.hearing.mixer_file = state.game.mixer.empty ( ) ? stock::text ( ) : stock::path_join ( state.folder, state.game.mixer );
+	match::online_listen ( state.online, state.play );
 	state.play.time = state.game.time;
 
-	if ( !play::play_start ( state.play, *state.authored, modules ) ) {
+	if ( !play::play_open ( state.play, state.online.game.world.data ( ), state.online.game.world.count ( ), state.online.game.modules, true ) ) {
 
 		why = state.play.problem;
 
@@ -113,6 +119,17 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 	}
 
 	return true;
+
+}
+
+void ship::player_dress ( void* given, play::play_state& play ) {
+
+	const player_state& state = *static_cast < const player_state* > ( given );
+
+	play.hearing.root = state.folder;
+	play.hearing.mixer_file = state.game.mixer.empty ( ) ? stock::text ( ) : stock::path_join ( state.folder, state.game.mixer );
+	play::interface_style_load ( play.stage, state.folder, state.game.style );
+	play::interface_strings_load ( play.stage, state.folder, state.game.strings, state.game.language );
 
 }
 
@@ -149,15 +166,19 @@ void ship::player_draw ( player_state& state, graphics::canvas& paint, float wid
 
 	paint.content_root = state.folder;
 	animation::shelf_root ( state.folder );
-	state.screen.stage = &state.play.stage;
 
-	if ( state.play.in )
-		play::play_draw ( *state.play.in, state.play.plan, state.play.host, state.screen, paint, 0.0f, 0.0f, width, height, time, &state.play.smooth );
+	play::play_state& shown = match::online_shown ( state.online );
+
+	state.screen.stage = &shown.stage;
+
+	if ( shown.in )
+		play::play_draw ( *shown.in, shown.plan, shown.host, state.screen, paint, 0.0f, 0.0f, width, height, time, state.online.playing ? nullptr : &shown.smooth );
 
 }
 
 void ship::player_close ( player_state& state ) {
 
+	match::online_drop ( state.online, os::clock_now ( ) );
 	play::play_stop ( state.play );
 	state.play.controlled = false;
 	code::module_host_stop ( state.authored_host );

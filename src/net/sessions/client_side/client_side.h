@@ -71,6 +71,7 @@ namespace net {
 		bool open = false;
 		bool welcomed = false;
 		bool refused = false;
+		link_end ended = link_end::NONE;
 		int32_t slot = -1;
 		double step = 0.0;
 		int32_t snapshot_every = 1;

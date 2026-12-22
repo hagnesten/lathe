@@ -1,7 +1,8 @@
 #pragma once
 
 #include "tests/suite/suite.h"
-#include "net/sessions/listening/listening.h"
+#include "world/schedule/schedule.h"
+#include "world/world/world.h"
 
 namespace tests {
 
@@ -15,8 +16,6 @@ namespace tests {
 	void sessions_prepare ( sessions_world& made, bool server );
 
 	world::entity sessions_avatar ( world::world& in, int32_t slot );
-
-	void listen_server_plays_a_local_and_a_remote_client ( check& report );
 
 	void serve_reads_its_address_options ( check& report );
 

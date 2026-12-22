@@ -218,7 +218,7 @@ bool workshop::playing_record ( action_context& at, const action_values& given, 
 	else if ( !play::recording_start ( *at.play, out.message ) )
 		return false;
 
-	out.message = stock::text ( stock::writer ( ).add ( "recording from tick " ).number ( online ? at.network->server->tick : at.play->ticks ).get ( ) );
+	out.message = stock::text ( stock::writer ( ).add ( "recording from tick " ).number ( online ? at.network->served->server.tick : at.play->ticks ).get ( ) );
 
 	return true;
 

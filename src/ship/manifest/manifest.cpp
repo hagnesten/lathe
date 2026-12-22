@@ -62,6 +62,7 @@ void ship::manifest_write ( const game_manifest& game, stock::lines_writer& out 
 	stock::lines_integer ( out, game.height );
 	stock::lines_end ( out );
 	play::timing_write ( game.time, out );
+	net::rules_write ( game.rules, out );
 
 }
 
@@ -147,10 +148,17 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 			}
 
-		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) ) {
+		} else if ( stock::lines_word_is ( document, line, 0, "simulation" ) || stock::lines_word_is ( document, line, 0, "system" ) || stock::lines_word_is ( document, line, 0, "network" ) ) {
 
 			stock::text problem;
-			bool read = stock::lines_word_is ( document, line, 0, "system" ) ? play::timing_rule_read ( document, line, out.time, problem ) : play::timing_read ( document, line, out.time, problem );
+			bool read = false;
+
+			if ( stock::lines_word_is ( document, line, 0, "network" ) )
+				read = net::rules_read ( document, line, out.rules, problem );
+			else if ( stock::lines_word_is ( document, line, 0, "system" ) )
+				read = play::timing_rule_read ( document, line, out.time, problem );
+			else
+				read = play::timing_read ( document, line, out.time, problem );
 
 			if ( !read ) {
 
@@ -168,7 +176,7 @@ bool ship::manifest_read ( const char* letters, int32_t size, game_manifest& out
 
 		if ( !fine ) {
 
-			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, or simulation settings" );
+			said.add ( "line " ).number ( document.lines [ line ].number ).add ( ": expected name, scene, module, actions, style, strings or mixer with a file name beside the game, language with a code, window with a width and height, or simulation or network settings" );
 			why = stock::text ( said.get ( ), said.size ( ) );
 
 			return false;

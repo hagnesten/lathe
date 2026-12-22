@@ -1,8 +1,6 @@
 #include "workshop/networking/networking.h"
 #include "workshop/playing/playing.h"
 #include "workshop/project/project.h"
-#include "input/stamps/stamps.h"
-#include "play/answering/answering.h"
 #include "play/recording/recording.h"
 #include "stock/math/scalar/scalar.h"
 #include "world/binary/binary.h"
@@ -73,15 +71,16 @@ bool workshop::networking_open ( action_context& at, const action_values& given,
 
 bool workshop::networking_begin ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, const network_setup& setup, stock::text& why ) {
 
+	match::match_game game;
+
 	networking_end ( of );
-
-	stock::list < uint8_t > bytes;
-
-	world::binary_write ( authored, bytes );
+	world::binary_write ( authored, game.world );
+	game.modules = modules;
+	game.time = setup.time;
+	game.rules = setup.rules;
+	game.whole = setup.whole;
 	of.hub = stock::create < net::wire_hub > ( stock::memory_tag::NET );
-	of.served = stock::create < play::play_state > ( stock::memory_tag::NET );
-	of.server = stock::create < net::server_side > ( stock::memory_tag::NET );
-	of.served->time = setup.time;
+	of.served = stock::create < match::hosted > ( stock::memory_tag::NET );
 	of.setup = setup;
 	of.steered = 0;
 	of.now = 1000000000ll;
@@ -89,26 +88,8 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 	of.counted_sent = 0;
 	of.counted_received = 0;
 	of.picked = net::shot ( );
-	of.server->shots.on = true;
 
-	if ( !play::play_open ( *of.served, bytes.data ( ), bytes.count ( ), modules, true ) ) {
-
-		why = of.served->problem;
-		networking_end ( of );
-
-		return false;
-
-	}
-
-	net::server_settings serving;
-
-	net::rules_serve ( setup.rules, serving );
-	serving.simulate = setup.conditions.delay > 0 || setup.conditions.jitter > 0 || setup.conditions.loss > 0.0f;
-	serving.conditions = setup.conditions;
-	serving.moments = setup.time.moments;
-	serving.moments.whole = setup.whole;
-
-	if ( !net::server_side_open ( *of.server, *of.served->in, of.served->plan, serving, nullptr, of.hub, why ) ) {
+	if ( !match::hosted_open ( *of.served, game, setup.conditions, nullptr, of.hub, why ) ) {
 
 		networking_end ( of );
 
@@ -116,16 +97,16 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 	}
 
-	of.served->host.output.rewinder = of.server;
-	of.served->host.output.ray_seen = net::server_side_ray_given;
+	of.served->server.shots.on = true;
 
 	for ( int32_t i = 0; i < setup.clients && i < PROJECT_PLAYERS_MOST; i++ ) {
 
-		network_guest* guest = stock::create < network_guest > ( stock::memory_tag::NET );
-		net::client_settings joining;
+		match::joined* guest = stock::create < match::joined > ( stock::memory_tag::NET );
+		net::sim_settings conditions = setup.conditions;
 
 		of.guests.push ( guest );
 		guest->play = i == 0 && setup.first ? setup.first : &guest->own;
+		conditions.seed += 1 + i;
 
 		if ( guest->play == &guest->own ) {
 
@@ -140,16 +121,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		}
 
-		net::rules_join ( setup.rules, joining );
-		joining.simulate = serving.simulate;
-		joining.conditions = setup.conditions;
-		joining.conditions.seed = setup.conditions.seed + 1 + i;
-		guest->play->time = setup.time;
-
-		if ( !play::play_open ( *guest->play, bytes.data ( ), bytes.count ( ), modules, true ) || !net::client_side_open ( guest->session, *guest->play->in, guest->play->plan, joining, net::endpoint_address ( of.server->link ), of.hub, of.now, why ) ) {
-
-			if ( why.empty ( ) )
-				why = guest->play->problem;
+		if ( !match::joined_open ( *guest, game, conditions, match::hosted_door ( *of.served ), of.hub, of.now, why ) ) {
 
 			networking_end ( of );
 
@@ -157,14 +129,7 @@ bool workshop::networking_begin ( network_play& of, const world::world& authored
 
 		}
 
-	}
-
-	for ( network_guest* guest : of.guests ) {
-
 		guest->session.shots.on = true;
-		guest->session.rerunning = &guest->play->hearing.hushed;
-		guest->play->host.output.rewinder = &guest->session;
-		guest->play->host.output.ray_seen = net::client_side_ray_given;
 
 	}
 
@@ -179,12 +144,12 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 	if ( !of.running )
 		return false;
 
-	play::hearing_pass ( of.served->hearing, of.server->tick + 1, play::hearing_moment::TICK );
+	net::server_side& server = of.served->server;
 
-	if ( !net::server_side_tick ( *of.server, of.now ) ) {
+	if ( !match::hosted_tick ( *of.served, of.now ) ) {
 
 		if ( of.setup.first )
-			of.setup.first->problem = of.server->problem;
+			of.setup.first->problem = server.problem;
 
 		return false;
 
@@ -192,18 +157,12 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
 
-		network_guest& guest = *of.guests [ i ];
-		network_hand hand;
+		match::joined& guest = *of.guests [ i ];
 
-		hand.play = guest.play;
-		hand.held = i == of.steered ? held : nullptr;
-		hand.ahead = held ? held->changes.window_start + held->changes.window_length - of.now : 0;
-		net::client_side_update ( guest.session, of.now, { &hand, networking_sample } );
-		guest.play->hearing.moment = play::hearing_moment::FRAME;
-		play::hearing_tick ( guest.play->hearing, *guest.play->in, of.server->step );
+		match::joined_update ( guest, of.now, i == of.steered ? held : nullptr, held ? held->changes.window_start + held->changes.window_length - of.now : 0 );
 
-		for ( const net::shot& one : of.server->shots.kept )
-			if ( one.tick == of.server->tick )
+		for ( const net::shot& one : server.shots.kept )
+			if ( one.tick == server.tick )
 				net::client_side_ask ( guest.session, one );
 
 	}
@@ -211,7 +170,7 @@ bool workshop::networking_tick ( network_play& of, const input::device_frame* he
 	if ( of.recording )
 		networking_record_tick ( of );
 
-	of.now += static_cast < int64_t > ( of.server->step * 1.0e9 );
+	of.now += static_cast < int64_t > ( server.step * 1.0e9 );
 
 	return true;
 
@@ -221,8 +180,8 @@ void workshop::networking_record ( network_play& of ) {
 
 	of.tape = world::world_replay ( );
 	of.tape.reels.resize ( of.guests.count ( ) + 1 );
-	world::reel_start ( of.tape.reels [ 0 ], RECORDING_SERVER, *of.served->in );
-	of.served->hearing.noting = true;
+	world::reel_start ( of.tape.reels [ 0 ], RECORDING_SERVER, *of.served->play.in );
+	of.served->play.hearing.noting = true;
 
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
 
@@ -238,11 +197,11 @@ void workshop::networking_record ( network_play& of ) {
 
 void workshop::networking_record_tick ( network_play& of ) {
 
-	bool kept = play::recording_state ( of.tape.reels [ 0 ], *of.served, of.server->tick );
+	bool kept = play::recording_state ( of.tape.reels [ 0 ], of.served->play, of.served->server.tick );
 
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
 
-		network_guest& guest = *of.guests [ i ];
+		match::joined& guest = *of.guests [ i ];
 
 		if ( !guest.session.welcomed )
 			continue;
@@ -261,9 +220,9 @@ void workshop::networking_record_tick ( network_play& of ) {
 void workshop::networking_record_end ( network_play& of ) {
 
 	of.recording = false;
-	play::recording_end ( *of.served );
+	play::recording_end ( of.served->play );
 
-	for ( network_guest* guest : of.guests )
+	for ( match::joined* guest : of.guests )
 		play::recording_end ( *guest->play );
 
 	for ( int32_t i = of.tape.reels.count ( ) - 1; i >= 0; i-- )
@@ -272,64 +231,20 @@ void workshop::networking_record_end ( network_play& of ) {
 
 }
 
-void workshop::networking_sample ( void* given, int64_t start, int64_t length, lathe::input& out ) {
-
-	network_hand& hand = *static_cast < network_hand* > ( given );
-	input::device_frame frame;
-
-	if ( hand.held ) {
-
-		frame = *hand.held;
-		input::stamps_window ( frame.changes, start + hand.ahead, length );
-
-	}
-
-	play::play_input ( *hand.play, &frame, out );
-	hand.play->ticks++;
-	play::hearing_begin ( hand.play->hearing, hand.play->ticks, play::hearing_moment::TICK );
-
-}
-
 int64_t workshop::networking_unread ( const network_play& of, int64_t until ) {
 
 	if ( !of.running || of.guests [ of.steered ]->session.sampled_to == 0 )
 		return until;
 
-	int64_t last = of.now - static_cast < int64_t > ( of.server->step * 1.0e9 );
+	int64_t last = of.now - static_cast < int64_t > ( of.served->server.step * 1.0e9 );
 
 	return until - stock::max ( last - of.guests [ of.steered ]->session.sampled_to, 0ll );
 
 }
 
-bool workshop::networking_ahead ( network_play& of, network_guest& guest, const input::device_frame& held ) {
+int64_t workshop::networking_now ( const network_play& of ) {
 
-	net::client_side& session = guest.session;
-	int64_t until = of.now + of.waited - static_cast < int64_t > ( of.server->step * 1.0e9 );
-	int64_t real = held.changes.window_start + held.changes.window_length;
-	input::device_frame frame = held;
-	lathe::input given;
-
-	if ( session.sampled_to == 0 || until <= session.sampled_to )
-		return false;
-
-	input::stamps_window ( frame.changes, session.sampled_to + real - until, until - session.sampled_to );
-
-	if ( !play::answering_prepare ( *guest.play, frame, given ) )
-		return false;
-
-	net::client_side_give ( session, net::client_side_owned ( session ), given );
-	session.seen_time = session.view_time;
-	play::answering_run ( *guest.play );
-
-	return true;
-
-}
-
-double workshop::networking_part ( const network_play& of, const network_guest& guest ) {
-
-	double step = of.server->step * 1.0e9;
-
-	return stock::clamp ( ( static_cast < double > ( of.now + of.waited - guest.session.next_at ) ) / step, 0.0, 1.0 );
+	return of.now + of.waited - static_cast < int64_t > ( of.served->server.step * 1.0e9 );
 
 }
 
@@ -343,12 +258,9 @@ bool workshop::networking_again ( network_play& of, const world::world& authored
 
 void workshop::networking_end ( network_play& of ) {
 
-	for ( network_guest* guest : of.guests ) {
+	for ( match::joined* guest : of.guests ) {
 
-		net::client_side_close ( guest->session, of.now );
-		play::play_stop ( *guest->play );
-		guest->play->host.output.rewinder = nullptr;
-		guest->play->host.output.ray_seen = nullptr;
+		match::joined_close ( *guest, of.now );
 		stock::destroy ( guest );
 
 	}
@@ -357,20 +269,16 @@ void workshop::networking_end ( network_play& of ) {
 	of.tape = world::world_replay ( );
 	of.recording = false;
 
-	if ( of.server ) {
+	if ( of.served ) {
 
-		net::server_side_close ( *of.server, of.now );
-		stock::destroy ( of.server );
+		match::hosted_close ( *of.served, of.now );
+		stock::destroy ( of.served );
 
 	}
-
-	if ( of.served )
-		stock::destroy ( of.served );
 
 	if ( of.hub )
 		stock::destroy ( of.hub );
 
-	of.server = nullptr;
 	of.served = nullptr;
 	of.hub = nullptr;
 	of.running = false;
@@ -379,7 +287,7 @@ void workshop::networking_end ( network_play& of ) {
 
 void workshop::networking_counts ( network_play& of, tools::profile_counts& into ) {
 
-	if ( !of.running || !of.server )
+	if ( !of.running )
 		return;
 
 	int64_t sent = 0;
@@ -388,14 +296,14 @@ void workshop::networking_counts ( network_play& of, tools::profile_counts& into
 	double loss = 0.0;
 	int32_t measured = 0;
 
-	for ( const net::link& one : of.server->link.links ) {
+	for ( const net::link& one : of.served->server.link.links ) {
 
 		sent += one.counters.sent_bytes + one.counters.sent_packets * PACKETS_WIRE_OVERHEAD;
 		received += one.counters.received_bytes + one.counters.received_packets * PACKETS_WIRE_OVERHEAD;
 
 	}
 
-	for ( network_guest* guest : of.guests ) {
+	for ( match::joined* guest : of.guests ) {
 
 		const net::link* server = net::endpoint_link ( guest->session.link, 0 );
 
@@ -410,12 +318,12 @@ void workshop::networking_counts ( network_play& of, tools::profile_counts& into
 
 	}
 
-	into.links = net::server_side_clients ( *of.server );
+	into.links = net::server_side_clients ( of.served->server );
 	into.sent += sent - of.counted_sent;
 	into.received += received - of.counted_received;
 	into.rtt = measured > 0 ? static_cast < int32_t > ( rtt / measured / 1000.0 ) : 0;
 	into.loss = measured > 0 ? static_cast < int32_t > ( loss / measured * 10000.0 ) : 0;
-	into.snapshot = of.server->last_snapshot;
+	into.snapshot = of.served->server.last_snapshot;
 	of.counted_sent = sent;
 	of.counted_received = received;
 
@@ -438,7 +346,7 @@ stock::text workshop::networking_report ( const network_play& of ) {
 	if ( !of.running )
 		return stock::text ( "no networked game is playing" );
 
-	out.add ( "server tick " ).number ( of.server->tick ).add ( ", " ).number ( net::server_side_clients ( *of.server ) ).add ( " players, last snapshot " ).number ( of.server->last_snapshot ).add ( " bytes" );
+	out.add ( "server tick " ).number ( of.served->server.tick ).add ( ", " ).number ( net::server_side_clients ( of.served->server ) ).add ( " players, last snapshot " ).number ( of.served->server.last_snapshot ).add ( " bytes" );
 
 	for ( int32_t i = 0; i < of.guests.count ( ); i++ ) {
 
@@ -451,7 +359,7 @@ stock::text workshop::networking_report ( const network_play& of ) {
 
 }
 
-void workshop::networking_describe ( const network_guest& guest, stock::writer& out ) {
+void workshop::networking_describe ( const match::joined& guest, stock::writer& out ) {
 
 	const net::client_side& one = guest.session;
 	const net::link* server = net::endpoint_link ( one.link, 0 );

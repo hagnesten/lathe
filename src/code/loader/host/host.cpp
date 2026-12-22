@@ -53,6 +53,7 @@ void code::module_host_start ( module_host& host, world::world& in, world::sched
 	host.calls.ui_language = module_ui_language;
 	host.calls.sound_ask = module_sound_ask;
 	host.calls.random_start = module_random_start;
+	host.calls.online_ask = module_online_ask;
 
 }
 
@@ -529,6 +530,15 @@ void code::module_sound_ask ( lathe::context* at, const lathe::sound_request* re
 
 	if ( out && out->sound_ask && request )
 		out->sound_ask ( out->listener ? out->listener : out->given, *request );
+
+}
+
+void code::module_online_ask ( lathe::context* at, const lathe::online_request* request ) {
+
+	module_output* out = module_output_of ( at );
+
+	if ( out && out->online_ask && request )
+		out->online_ask ( out->party, *request );
 
 }
 

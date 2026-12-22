@@ -47,7 +47,7 @@ void tests::a_shot_is_kept_by_the_player_and_the_server ( check& report ) {
 			return;
 
 		report.expect ( one.net == runner && net::shots_judge ( one, other, bench.match.authority.tick ).ruling == net::shot_ruling::AGREED, "both hit the runner" );
-		report.expect ( stock::abs ( one.seen - other->seen ) < 1.0e-4 && stock::abs ( here->place [ 0 ] - there->place [ 0 ] ) < 0.02, "at the moment and the place the player saw it" );
+		report.expect ( stock::abs ( one.seen - other->seen ) < 1.0e-4 && stock::abs ( here->place [ 0 ] - there->place [ 0 ] ) < 0.02, stock::writer ( ).add ( "at the moment and the place the player saw it: " ).fixed ( one.seen - other->seen, 6 ).add ( " ticks and " ).fixed ( here->place [ 0 ] - there->place [ 0 ], 4 ).add ( " m apart" ).get ( ) );
 		report.expect ( net::shots_rewound ( *other ) / PREDICTION_RATE > 0.2, "more than the 200 ms round trip back" );
 
 	}
@@ -180,7 +180,7 @@ void tests::the_network_view_lists_and_picks_shots ( check& report ) {
 	old.net = 7;
 	old.owner = made.network.guests [ 0 ]->session.slot;
 	old.seen = 6.5;
-	net::shots_add ( made.network.server->shots, old );
+	net::shots_add ( made.network.served->server.shots, old );
 	net::shots_add ( made.network.guests [ 1 ]->session.shots, old );
 	net::shots_add ( made.network.guests [ 1 ]->session.shots, late );
 

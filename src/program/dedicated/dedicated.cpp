@@ -1,12 +1,10 @@
 #include "program/dedicated/dedicated.h"
 #include "program/commands/commands.h"
 #include "program/doing/doing.h"
-#include "net/sessions/server_side/server_side.h"
-#include "net/sessions/rules/rules.h"
-#include "play/session/session.h"
-#include "code/live/session/session.h"
 #include "os/process/console/console.h"
+#include "os/process/stopping/stopping.h"
 #include "os/time/clock/clock.h"
+#include "world/binary/binary.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
@@ -14,7 +12,7 @@
 bool program::dedicated_address ( const stock::list < stock::text >& arguments, os::net_address& out, stock::text& why ) {
 
 	const char* given = option_value ( arguments, "--port" );
-	uint32_t port = DEDICATED_PORT;
+	uint32_t port = LATHE_ONLINE_PORT;
 
 	if ( given ) {
 
@@ -38,23 +36,9 @@ bool program::dedicated_address ( const stock::list < stock::text >& arguments, 
 
 int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) {
 
-	stock::text why;
-	os::net_address at;
-	stock::writer said;
-
 	if ( !option_value ( arguments, "--project" ) ) {
 
-		said.add ( "lathe serve needs a project: lathe serve --project <file> [--port n] [--public] [--clients n] [--ticks n]\n" );
-		os::console_error ( said.get ( ), said.size ( ) );
-
-		return 1;
-
-	}
-
-	if ( !dedicated_address ( arguments, at, why ) ) {
-
-		said.add ( "lathe: " ).add ( why ).letter ( '\n' );
-		os::console_error ( said.get ( ), said.size ( ) );
+		dedicated_fail ( "lathe serve needs a project", stock::text ( "lathe serve --project <file> [--port n] [--public] [--clients n] [--ticks n]" ) );
 
 		return 1;
 
@@ -72,77 +56,91 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	}
 
-	play::play_state* play = stock::create < play::play_state > ( stock::memory_tag::NET );
-	net::server_side* server = stock::create < net::server_side > ( stock::memory_tag::NET );
-	stock::list < code::module_entry > modules;
-	int32_t code = 0;
+	match::match_game game;
+	play::play_state* controls = stock::create < play::play_state > ( stock::memory_tag::NET );
 
-	code::live_entries ( *state.live, LIVE_NONE, nullptr, modules );
-	state.at.play = play;
-	state.at.modules = &modules;
-	doing_controls ( state, *play );
+	doing_controls ( state, *controls );
+	game.whole = input::actions_whole ( controls->controls );
+	stock::destroy ( controls );
+	world::binary_write ( *state.game, game.world );
+	code::live_entries ( *state.live, LIVE_NONE, nullptr, game.modules );
+	game.time = state.opened.time;
+	game.rules = state.opened.online;
 
-	workshop::action_result started = workshop::actions_command ( state.registry, state.at, "play_start paused=true" );
+	int32_t code = dedicated_serve ( arguments, state.opened.name, game );
 
-	net::server_settings settings;
+	doing_close ( state );
 
-	net::rules_serve ( state.opened.online, settings );
-	settings.link.links_most = stock::clamp ( option_number ( arguments, "--clients", settings.link.links_most ), 1, 1024 );
-	settings.moments = play->time.moments;
-	settings.moments.whole = input::actions_whole ( play->controls );
+	return code;
 
-	if ( !started.fine || !play->in ) {
+}
 
-		said.add ( "lathe: the game did not start: " ).add ( started.message ).letter ( '\n' );
-		code = 1;
+int32_t program::dedicated_serve ( const stock::list < stock::text >& arguments, const stock::text& name, match::match_game& game ) {
 
-	} else if ( !net::server_side_open ( *server, *play->in, play->plan, settings, &at, nullptr, why ) ) {
+	const net::rule_setting& players = *net::rules_find ( "server_players" );
+	os::net_address at;
+	stock::text why;
 
-		said.add ( "lathe: the server did not open on " ).add ( os::address_print ( at ) ).add ( ": " ).add ( why ).letter ( '\n' );
-		code = 1;
+	if ( const char* clients = option_value ( arguments, "--clients" ) ) {
 
-	}
+		if ( !net::rules_set ( game.rules, stock::text ( players.field ), stock::text ( clients ), why ) ) {
 
-	if ( code != 0 ) {
+			dedicated_fail ( "--clients was not taken", why );
 
-		os::console_error ( said.get ( ), said.size ( ) );
-		stock::destroy ( server );
-		state.at.play = nullptr;
-		stock::destroy ( play );
-		doing_close ( state );
-
-		return code;
-
-	}
-
-	play->host.output.rewinder = server;
-	play->host.output.ray_seen = net::server_side_ray_given;
-
-	int64_t step = static_cast < int64_t > ( server->step * 1.0e9 );
-	int32_t most = option_number ( arguments, "--ticks", 0 );
-	int64_t next = os::clock_now ( );
-	int64_t reported = next;
-	int32_t done = 0;
-
-	said.add ( "lathe: serving " ).add ( state.opened.name.empty ( ) ? "the game" : state.opened.name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( server->link ) ) ).add ( " at " ).fixed ( 1.0 / server->step, 2 ).add ( " ticks a second for up to " ).number ( settings.link.links_most ).add ( " players\n" );
-	os::console_write ( said.get ( ), said.size ( ) );
-
-	while ( most <= 0 || done < most ) {
-
-		os::clock_rest_until ( next );
-
-		if ( !net::server_side_tick ( *server, os::clock_now ( ) ) ) {
-
-			stock::writer failed;
-
-			failed.add ( "lathe: the tick failed: " ).add ( server->problem ).letter ( '\n' );
-			os::console_error ( failed.get ( ), failed.size ( ) );
-			code = 1;
-
-			break;
+			return 1;
 
 		}
 
+	}
+
+	if ( !dedicated_address ( arguments, at, why ) ) {
+
+		dedicated_fail ( "the server has no address", why );
+
+		return 1;
+
+	}
+
+	match::hosted* made = stock::create < match::hosted > ( stock::memory_tag::NET );
+	int32_t code = 1;
+
+	if ( match::hosted_open ( *made, game, net::sim_settings ( ), &at, nullptr, why ) ) {
+
+		stock::writer said;
+
+		said.add ( "lathe: serving " ).add ( name.empty ( ) ? "the game" : name.get ( ) ).add ( " on " ).add ( os::address_print ( net::endpoint_address ( made->server.link ) ) );
+		said.add ( " at " ).fixed ( 1.0 / made->server.step, 2 ).add ( " ticks a second for up to " ).number ( made->server.settings.link.links_most ).add ( " players\n" );
+		os::console_write ( said.get ( ), said.size ( ) );
+		code = dedicated_loop ( *made, option_number ( arguments, "--ticks", 0 ) );
+		match::hosted_close ( *made, os::clock_now ( ) );
+
+	} else {
+
+		dedicated_fail ( stock::writer ( ).add ( "the server did not open on " ).add ( os::address_print ( at ) ).get ( ), why );
+
+	}
+
+	stock::destroy ( made );
+
+	return code;
+
+}
+
+int32_t program::dedicated_loop ( match::hosted& of, int32_t most ) {
+
+	net::server_side& server = of.server;
+	int64_t step = static_cast < int64_t > ( server.step * 1.0e9 );
+	int64_t next = os::clock_now ( );
+	int64_t reported = next;
+	int32_t done = 0;
+	bool fine = true;
+
+	os::stopping_begin ( );
+
+	while ( fine && ( most <= 0 || done < most ) && !os::stopping_asked ( ) ) {
+
+		os::clock_rest_until ( next );
+		fine = match::hosted_tick ( of, os::clock_now ( ) );
 		done++;
 		next += step;
 
@@ -155,7 +153,7 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 			stock::writer line;
 
-			line.add ( "lathe: tick " ).number ( server->tick ).add ( ", " ).number ( net::server_side_clients ( *server ) ).add ( " players, last snapshot " ).number ( server->last_snapshot ).add ( " bytes\n" );
+			line.add ( "lathe: tick " ).number ( server.tick ).add ( ", " ).number ( net::server_side_clients ( server ) ).add ( " players, last snapshot " ).number ( server.last_snapshot ).add ( " bytes\n" );
 			os::console_write ( line.get ( ), line.size ( ) );
 			reported = now;
 
@@ -163,19 +161,23 @@ int32_t program::dedicated_run ( const stock::list < stock::text >& arguments ) 
 
 	}
 
+	if ( !fine )
+		dedicated_fail ( "the tick failed", of.play.problem );
+
 	stock::writer ended;
 
 	ended.add ( "lathe: stopped after " ).number ( done ).add ( " ticks\n" );
 	os::console_write ( ended.get ( ), ended.size ( ) );
-	net::server_side_close ( *server, os::clock_now ( ) );
-	play->host.output.rewinder = nullptr;
-	play->host.output.ray_seen = nullptr;
-	workshop::actions_command ( state.registry, state.at, "play_stop" );
-	stock::destroy ( server );
-	state.at.play = nullptr;
-	stock::destroy ( play );
-	doing_close ( state );
 
-	return code;
+	return fine ? 0 : 1;
+
+}
+
+void program::dedicated_fail ( const char* what, const stock::text& why ) {
+
+	stock::writer said;
+
+	said.add ( "lathe: " ).add ( what ).add ( ": " ).add ( why ).letter ( '\n' );
+	os::console_error ( said.get ( ), said.size ( ) );
 
 }

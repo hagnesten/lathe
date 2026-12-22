@@ -1,6 +1,7 @@
 #include "program/running/running.h"
 #include "program/commands/commands.h"
 #include "program/capture/capture.h"
+#include "program/dedicated/dedicated.h"
 #include "graphics/offscreen/offscreen.h"
 #include "os/window/window/window.h"
 #include "os/window/window_events/window_events.h"
@@ -15,7 +16,6 @@
 #include "gpu/surfaces/surfaces.h"
 #include "input/devices/devices.h"
 #include "play/interface/interface.h"
-#include "play/answering/answering.h"
 #include "stock/memory/allocator/allocator.h"
 #include "stock/strings/paths/paths.h"
 #include "stock/strings/writer/writer.h"
@@ -64,9 +64,17 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 
 		result = fine ? 0 : 1;
 
-	} else {
+	} else if ( option_given ( arguments, "--serve" ) ) {
+
+		result = dedicated_serve ( arguments, state->game.name, state->online.game );
+
+	} else if ( running_online ( *state, arguments, why ) ) {
 
 		result = running_window ( *state, option_number ( arguments, "--frames", 0 ) );
+
+	} else {
+
+		out.add ( why ).letter ( '\n' );
 
 	}
 
@@ -74,6 +82,25 @@ int32_t program::running_run ( const stock::text& game, const stock::list < stoc
 	stock::destroy ( state );
 
 	return result;
+
+}
+
+bool program::running_online ( ship::player_state& state, const stock::list < stock::text >& arguments, stock::text& why ) {
+
+	match::online_wish& wish = state.online.wish;
+	const char* server = option_value ( arguments, "--join" );
+	os::net_address at;
+
+	if ( !dedicated_address ( arguments, at, why ) )
+		return false;
+
+	wish.asked = server != nullptr || option_given ( arguments, "--host" );
+	wish.act = server ? lathe::online_act::JOIN : lathe::online_act::HOST;
+	wish.address = stock::text ( server ? server : "" );
+	wish.port = at.port;
+	wish.only_here = !os::address_is_every ( at );
+
+	return true;
 
 }
 
@@ -179,7 +206,7 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 		while ( os::event_next ( got ) ) {
 
 			input::stamps_note ( held.changes, got );
-			play::interface_event ( state.play.stage, got );
+			play::interface_event ( match::online_shown ( state.online ).stage, got );
 
 			if ( got.kind == os::event_kind::CLOSE_REQUESTED ) {
 
@@ -209,14 +236,17 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 
 		int64_t interval = play::timing_interval ( state.play.time );
 
+		play::play_state& steered = match::online_shown ( state.online );
+
 		input::devices_sample ( shown, pads_on ? &pads : nullptr, now, held );
 
-		if ( state.play.controlled )
-			play::interface_steer ( state.play.stage, state.play.controls, state.play.steering, held, static_cast < double > ( now - began ) / 1e9 );
-		waiting += now - previous;
+		if ( steered.controlled )
+			play::interface_steer ( steered.stage, steered.controls, steered.steering, held, static_cast < double > ( now - began ) / 1e9 );
+
+		waiting = state.online.playing ? 0 : waiting + now - previous;
 		previous = now;
 
-		if ( frames > 0 )
+		if ( frames > 0 && !state.online.playing )
 			waiting = interval;
 
 		while ( waiting >= interval && steps < state.play.time.catch_up ) {
@@ -245,7 +275,19 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			waiting = 0;
 
 		input::stamps_window ( held.changes, now - waiting, frames > 0 ? 0 : waiting );
-		play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
+		match::online_update ( state.online, now, &held );
+
+		if ( state.online.playing )
+			input::stamps_prune ( held.changes, state.online.player->session.sampled_to );
+		else
+			play::play_blend ( state.play, frames > 0 ? interval : waiting, interval );
+
+		if ( !state.online.problem.empty ( ) ) {
+
+			dedicated_fail ( "the online game", state.online.problem );
+			state.online.problem = stock::text ( );
+
+		}
 
 		gpu::frame_begin ( on );
 
@@ -259,16 +301,18 @@ int32_t program::running_window ( ship::player_state& state, int32_t frames ) {
 			gpu::pass_desc pass;
 
 			graphics::canvas_begin ( paint, width, height );
-			state.play.stage.traced = false;
-			state.play.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
-			bool ahead = play::answering_begin ( state.play, held );
+
+			play::play_state& drawing = match::online_shown ( state.online );
+
+			drawing.stage.traced = false;
+			drawing.stage.pointer.time = static_cast < double > ( now - began ) / 1e9;
+
+			bool ahead = match::online_view_begin ( state.online, held, now );
 
 			ship::player_draw ( state, paint, static_cast < float > ( width ), static_cast < float > ( height ), static_cast < double > ( now - began ) / 1e9 );
+			match::online_view_end ( state.online, ahead );
+			play::interface_settle ( drawing.stage );
 
-			if ( ahead )
-				play::answering_end ( state.play );
-
-			play::interface_settle ( state.play.stage );
 			graphics::canvas_upload ( paint, list );
 			pass.colors [ 0 ].target = gpu::texture_view ( on, image );
 			pass.colors [ 0 ].clear.real [ 3 ] = 1.0f;

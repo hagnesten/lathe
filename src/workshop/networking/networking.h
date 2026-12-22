@@ -5,9 +5,8 @@
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
 #include "play/session/session.h"
-#include "net/sessions/server_side/server_side.h"
-#include "net/sessions/client_side/client_side.h"
-#include "net/sessions/rules/rules.h"
+#include "match/hosted/hosted.h"
+#include "match/joined/joined.h"
 #include "tools/profiler/frames/frames.h"
 
 namespace workshop {
@@ -23,35 +22,12 @@ namespace workshop {
 
 	};
 
-	struct network_guest {
-
-		play::play_state own;
-		play::play_state* play = nullptr;
-		net::client_side session;
-
-		network_guest ( ) = default;
-
-		network_guest ( const network_guest& ) = delete;
-
-		network_guest& operator = ( const network_guest& ) = delete;
-
-	};
-
-	struct network_hand {
-
-		play::play_state* play = nullptr;
-		const input::device_frame* held = nullptr;
-		int64_t ahead = 0;
-
-	};
-
 	struct network_play {
 
 		bool running = false;
 		net::wire_hub* hub = nullptr;
-		play::play_state* served = nullptr;
-		net::server_side* server = nullptr;
-		stock::list < network_guest* > guests;
+		match::hosted* served = nullptr;
+		stock::list < match::joined* > guests;
 		network_setup setup;
 		int32_t steered = 0;
 		int64_t now = 0;
@@ -86,13 +62,9 @@ namespace workshop {
 
 	void networking_record_end ( network_play& of );
 
-	void networking_sample ( void* given, int64_t start, int64_t length, lathe::input& out );
-
 	int64_t networking_unread ( const network_play& of, int64_t until );
 
-	bool networking_ahead ( network_play& of, network_guest& guest, const input::device_frame& held );
-
-	double networking_part ( const network_play& of, const network_guest& guest );
+	int64_t networking_now ( const network_play& of );
 
 	bool networking_again ( network_play& of, const world::world& authored, const stock::list < code::module_entry >& modules, stock::text& why );
 
@@ -102,7 +74,7 @@ namespace workshop {
 
 	stock::text networking_report ( const network_play& of );
 
-	void networking_describe ( const network_guest& guest, stock::writer& out );
+	void networking_describe ( const match::joined& guest, stock::writer& out );
 
 	void networking_counts ( network_play& of, tools::profile_counts& into );
 

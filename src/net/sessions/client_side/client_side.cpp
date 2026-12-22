@@ -143,9 +143,17 @@ void net::client_side_listen ( client_side& of, int64_t now ) {
 
 	endpoint_update ( of.link, now );
 
-	for ( const link_event& happened : of.link.events )
-		if ( happened.kind == link_event_kind::ENDED && of.problem.empty ( ) )
+	for ( const link_event& happened : of.link.events ) {
+
+		if ( happened.kind != link_event_kind::ENDED )
+			continue;
+
+		of.ended = happened.why;
+
+		if ( of.problem.empty ( ) )
 			of.problem = stock::text ( link_end_name ( happened.why ) );
+
+	}
 
 	of.link.events.clear ( );
 

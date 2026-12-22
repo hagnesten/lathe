@@ -1,0 +1,74 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/strings/text/text.h"
+#include "sdk/lathe/lathe.h"
+#include "input/devices/devices.h"
+#include "play/session/session.h"
+#include "match/hosted/hosted.h"
+#include "match/joined/joined.h"
+
+namespace match {
+
+	struct online_wish {
+
+		bool asked = false;
+		lathe::online_act act = lathe::online_act::LEAVE;
+		stock::text address;
+		int32_t port = LATHE_ONLINE_PORT;
+		bool only_here = false;
+
+	};
+
+	struct online {
+
+		match_game game;
+		play::play_state* alone = nullptr;
+		void* given = nullptr;
+		void ( *dress ) ( void* given, play::play_state& play ) = nullptr;
+		hosted* served = nullptr;
+		joined* player = nullptr;
+		bool playing = false;
+		lathe::network_end ended = lathe::NETWORK_END_NONE;
+		stock::text problem;
+		online_wish wish;
+
+		online ( ) = default;
+
+		online ( const online& ) = delete;
+
+		online& operator = ( const online& ) = delete;
+
+		~online ( );
+
+	};
+
+	void online_listen ( online& of, play::play_state& play );
+
+	void online_hear ( void* given, const lathe::online_request& one );
+
+	bool online_host ( online& of, const os::net_address& at, int64_t now );
+
+	bool online_join ( online& of, const os::net_address& server, int64_t now );
+
+	void online_leave ( online& of, lathe::network_end why, int64_t now );
+
+	void online_update ( online& of, int64_t now, const input::device_frame* held );
+
+	void online_grant ( online& of, int64_t now );
+
+	bool online_over ( const online& of, lathe::network_end& why );
+
+	void online_tell ( online& of );
+
+	play::play_state& online_shown ( online& of );
+
+	bool online_view_begin ( online& of, const input::device_frame& held, int64_t now );
+
+	void online_view_end ( online& of, bool ahead );
+
+	void online_drop ( online& of, int64_t now );
+
+	lathe::network_end online_end_of ( net::link_end why );
+
+}

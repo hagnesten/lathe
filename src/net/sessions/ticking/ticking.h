@@ -19,6 +19,8 @@ namespace net {
 		uint32_t corrections = 0;
 		uint32_t guesses = 0;
 		uint32_t wrong_guesses = 0;
+		bool joining = false;
+		uint32_t ended = 0;
 
 	};
 
