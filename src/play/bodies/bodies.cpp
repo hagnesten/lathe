@@ -1,5 +1,6 @@
 #include "play/bodies/bodies.h"
 #include "play/drawing/drawing.h"
+#include "play/sharing/sharing.h"
 #include "play/tiling/tiling.h"
 #include "play/flattening/flatten/flatten.h"
 #include "play/flattening/handover/handover.h"
@@ -237,10 +238,9 @@ bool play::bodies_shape_2d ( const uint8_t* collider, stock::vector3 scale, phys
 
 }
 
-void play::bodies_define ( const world::world& in, world::entity one, int32_t body_type, bool flat, physics::body_definition& out ) {
+void play::bodies_define ( const world::world& in, world::entity one, const world::placed_transform& placed, int32_t body_type, bool flat, physics::body_definition& out ) {
 
 	const uint8_t* rigid = body_type >= 0 ? world::world_read ( in, one, body_type ) : nullptr;
-	world::placed_transform placed = drawing_place ( in, one );
 
 	out = physics::body_definition ( );
 	out.key = bodies_key ( one );
@@ -300,92 +300,41 @@ void play::bodies_define ( const world::world& in, world::entity one, int32_t bo
 void play::bodies_step ( world::world& in, float step, bool flat ) {
 
 	int32_t slot = flat ? BODIES_CONTACTS_2D : BODIES_CONTACTS_3D;
-	stock::list < world::entity > owners;
-	stock::list < uint8_t > resting;
-	physics::space space;
+	shared_space& shared = sharing_of ( in, flat );
+	os::write_hold hold ( shared.guard );
+	physics::space& space = shared.space;
 
-	if ( !bodies_build ( in, flat, space, owners, resting ) )
-		return;
-
+	sharing_refresh ( in, shared );
+	bodies_settings ( in, flat, space.settings );
 	bodies_load ( in, slot, space );
 
-	if ( !owners.empty ( ) )
+	if ( physics::space_count ( space ) > 0 )
 		physics::space_step ( space, step );
 
-	for ( int32_t i = 0; i < owners.count ( ); i++ ) {
+	for ( int32_t i : sharing_order ( shared ) ) {
 
 		const physics::body& moved = space.bodies [ i ];
 
-		if ( moved.kind == physics::body_kind::STATIC || ( resting [ i ] && moved.sleeping ) )
+		if ( moved.kind == physics::body_kind::STATIC )
 			continue;
 
-		bodies_write_back ( in, owners [ i ], moved, flat );
+		if ( moved.motion != BODIES_FIXED )
+			shared.changed.push ( shared.owners [ i ] );
+
+		if ( !shared.resting [ i ] || !moved.sleeping )
+			bodies_write_back ( in, shared.owners [ i ], moved, flat );
 
 	}
 
 	bodies_save ( in, slot, space );
-	bodies_post ( in, space, owners, flat );
-
-}
-
-bool play::bodies_build ( world::world& in, bool flat, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting ) {
-
-	int32_t body_type = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
-	int32_t collider_type = flat ? in.types.collider_2d : in.types.collider_3d;
-	physics::space_settings settings;
-
-	owners.clear ( );
-	resting.clear ( );
-
-	if ( body_type < 0 && collider_type < 0 )
-		return false;
-
-	bodies_gather ( in, body_type, collider_type, owners );
-
-	if ( flat )
-		flatten_leave_out ( in, owners );
-
-	handover_leave_out ( in, owners, flat );
-	bodies_settings ( in, flat, settings );
-	physics::space_start ( space, settings );
-
-	for ( world::entity one : owners ) {
-
-		physics::body_definition made;
-		const uint8_t* collider = collider_type >= 0 ? world::world_read ( in, one, collider_type ) : nullptr;
-		world::placed_transform placed = drawing_place ( in, one );
-
-		bodies_define ( in, one, body_type, flat, made );
-		made.has_shape = collider && ( flat ? bodies_shape_2d ( collider, placed.scale, made.collider ) : bodies_shape_3d ( collider, placed.scale, space, made.collider ) );
-		made.sleeping = made.sleeping && made.has_shape;
-
-		int32_t index = physics::space_add_body ( space, made );
-		physics::body& added = space.bodies [ index ];
-
-		if ( flat && added.kind == physics::body_kind::DYNAMIC && made.has_shape && made.collider.kind == physics::shape_kind::SPHERE ) {
-
-			float disc = 0.5f * added.mass * made.collider.radius * made.collider.radius;
-
-			added.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, disc > 0.0f ? 1.0f / disc : 0.0f } );
-
-		}
-
-		resting.push ( made.sleeping ? 1 : 0 );
-
-	}
-
-	if ( flat )
-		bodies_tiles ( in, space, owners, resting );
-
-	return true;
+	bodies_post ( in, space, shared.owners, flat );
+	space.contacts.clear ( );
+	space.events.clear ( );
 
 }
 
 bool play::bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out ) {
 
-	stock::list < world::entity > owners;
-	stock::list < uint8_t > resting;
-	physics::space space;
 	stock::vector3 start = { from [ 0 ], from [ 1 ], flat ? 0.0f : from [ 2 ] };
 	stock::vector3 toward = { direction [ 0 ], direction [ 1 ], flat ? 0.0f : direction [ 2 ] };
 	float length = stock::length ( toward );
@@ -395,24 +344,22 @@ bool play::bodies_ray ( world::world& in, bool flat, const float* from, const fl
 	if ( flat && flatten_find ( in ).valid ( ) )
 		return flatten_ray ( in, from, direction, distance, layers, ignore, out );
 
-	if ( !( length > 0.0f ) || !( distance > 0.0f ) || !bodies_build ( in, flat, space, owners, resting ) )
+	if ( !( length > 0.0f ) || !( distance > 0.0f ) )
 		return false;
 
+	shared_reading shared ( in, flat );
 	physics::query_filter filter;
 	physics::query_hit found;
 
 	filter.layers = layers;
-
-	for ( int32_t i = 0; ignore.valid ( ) && i < owners.count ( ) && filter.skip == SPACE_NONE; i++ )
-		if ( owners [ i ] == ignore && i < space.bodies.count ( ) && !( space.bodies [ i ].key & BODIES_TILE_KEY ) )
-			filter.skip = i;
+	filter.skip = sharing_find ( shared.of, ignore );
 
 	stock::vector3 reach = toward * ( distance / length );
 
-	if ( !physics::queries_ray ( space, start, start + reach, filter, found ) || !found.hit || found.body < 0 || found.body >= owners.count ( ) )
+	if ( !physics::queries_ray ( shared.of.space, start, start + reach, filter, found ) )
 		return false;
 
-	world::entity what = owners [ found.body ];
+	world::entity what = shared.of.owners [ found.body ];
 
 	stock::bytes_copy ( &out.what, &what, 8 );
 	out.point = { found.point.x, found.point.y, flat ? 0.0f : found.point.z };

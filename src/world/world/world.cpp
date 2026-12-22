@@ -24,15 +24,20 @@ void world::world_start ( world& into ) {
 	into.tick = 1;
 	world_replaced ( into );
 	types_builtin ( into.types );
+	stamps_reset ( into.stamps );
 	world_table_for ( into, nullptr, 0 );
 
 }
 
 void world::world_release ( world& of ) {
 
+	for ( world_companion& one : of.companions )
+		one.release ( one.state );
+
 	for ( table& one : of.tables )
 		table_release ( one );
 
+	of.companions.clear ( );
 	of.tables.clear ( );
 	of.signatures.clear ( );
 	of.resources.clear ( );
@@ -165,6 +170,7 @@ world::entity world::world_create_with ( world& into, const int32_t* types, int3
 
 	}
 
+	world_touch_chunk ( into, into.tables [ index ], chunk );
 	slot->table = index;
 	slot->chunk = chunk;
 	slot->row = row;
@@ -185,6 +191,8 @@ bool world::world_destroy ( world& from, entity which ) {
 	for ( int32_t c = 0; c < rows.columns.count ( ); c++ )
 		if ( rows.columns [ c ].size > 0 )
 			world_release_handles ( from, rows.columns [ c ].type, table_cell ( rows, slot->chunk, slot->row, c ) );
+
+	world_touch_chunk ( from, rows, slot->chunk );
 
 	entity moved = table_remove ( rows, from.tick, slot->chunk, slot->row );
 
@@ -226,6 +234,9 @@ bool world::world_move ( world& in, entity which, int32_t table_index ) {
 			stock::bytes_copy ( table_cell ( after, chunk, row, c ), table_cell ( before, slot->chunk, slot->row, old ), after.columns [ c ].size );
 
 	}
+
+	world_touch_chunk ( in, after, chunk );
+	world_touch_chunk ( in, before, slot->chunk );
 
 	entity moved = table_remove ( before, in.tick, slot->chunk, slot->row );
 
@@ -355,6 +366,7 @@ uint8_t* world::world_write ( world& in, entity which, int32_t type ) {
 		return nullptr;
 
 	table_mark ( at.chunks [ slot->chunk ], column, in.tick );
+	at.chunks [ slot->chunk ].touched [ column ] = stamps_touch ( in.stamps, type );
 
 	return table_cell ( at, slot->chunk, slot->row, column );
 
@@ -369,6 +381,27 @@ int32_t world::world_count ( const world& in ) {
 bool world::world_shown ( const world& in, entity one ) {
 
 	return !in.shown || in.shown ( in.shown_given, in, one );
+
+}
+
+void world::world_touch_chunk ( world& in, table& rows, int32_t chunk ) {
+
+	for ( int32_t c = 0; c < rows.columns.count ( ); c++ )
+		rows.chunks [ chunk ].touched [ c ] = stamps_touch ( in.stamps, rows.columns [ c ].type );
+
+}
+
+void* world::world_companion_of ( world& in, companion_make make, companion_release release ) {
+
+	stock::spin_hold hold ( in.stamps.guard );
+
+	for ( const world_companion& one : in.companions )
+		if ( one.release == release )
+			return one.state;
+
+	in.companions.push ( world_companion { make ( ), release } );
+
+	return in.companions.back ( ).state;
 
 }
 

@@ -714,6 +714,7 @@ SOURCES = \
 	src/play/session/session.cpp \
 	src/play/shadowing/shadowing.cpp \
 	src/play/shaping/shaping.cpp \
+	src/play/sharing/sharing.cpp \
 	src/play/shelf/shelf.cpp \
 	src/play/sloshing/sloshing.cpp \
 	src/play/solids/solids.cpp \
@@ -1218,6 +1219,7 @@ SOURCES = \
 	src/tests/shadow_edges_tests/shadow_edges_tests.cpp \
 	src/tests/shapes_tests/shapes_tests.cpp \
 	src/tests/shared_pose_tests/shared_pose_tests.cpp \
+	src/tests/shared_space_tests/shared_space_tests.cpp \
 	src/tests/sharing_tests/sharing_tests.cpp \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.cpp \
 	src/tests/shell_inspector_tests/shell_inspector_tests.cpp \
@@ -1532,6 +1534,7 @@ SOURCES = \
 	src/world/scenes/scenes.cpp \
 	src/world/schedule/schedule.cpp \
 	src/world/snapshots/snapshots.cpp \
+	src/world/stamps/stamps.cpp \
 	src/world/store/store.cpp \
 	src/world/streams/streams.cpp \
 	src/world/tables/tables.cpp \
@@ -2235,6 +2238,7 @@ HEADERS = \
 	src/play/session/session.h \
 	src/play/shadowing/shadowing.h \
 	src/play/shaping/shaping.h \
+	src/play/sharing/sharing.h \
 	src/play/shelf/shelf.h \
 	src/play/sloshing/sloshing.h \
 	src/play/solids/solids.h \
@@ -2753,6 +2757,7 @@ HEADERS = \
 	src/tests/shadow_edges_tests/shadow_edges_tests.h \
 	src/tests/shapes_tests/shapes_tests.h \
 	src/tests/shared_pose_tests/shared_pose_tests.h \
+	src/tests/shared_space_tests/shared_space_tests.h \
 	src/tests/sharing_tests/sharing_tests.h \
 	src/tests/shell_hierarchy_tests/shell_hierarchy_tests.h \
 	src/tests/shell_inspector_tests/shell_inspector_tests.h \
@@ -3084,6 +3089,7 @@ HEADERS = \
 	src/world/scenes/scenes.h \
 	src/world/schedule/schedule.h \
 	src/world/snapshots/snapshots.h \
+	src/world/stamps/stamps.h \
 	src/world/store/store.h \
 	src/world/streams/streams.h \
 	src/world/tables/tables.h \

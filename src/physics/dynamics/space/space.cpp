@@ -53,11 +53,21 @@ int32_t physics::space_add_body ( space& into, const body_definition& made ) {
 
 	}
 
-	body& one = into.bodies [ index ];
+	space_set_body ( into, index, made );
+
+	return index;
+
+}
+
+void physics::space_set_body ( space& in, int32_t index, const body_definition& made ) {
+
+	body& one = in.bodies [ index ];
+	int32_t proxy = one.proxy;
 	pose place;
 
 	one = body ( );
-	one.key = made.key != 0 ? made.key : into.next_key++;
+	one.proxy = proxy;
+	one.key = made.key != 0 ? made.key : in.next_key++;
 	one.kind = made.kind;
 	one.alive = true;
 	one.can_sleep = made.can_sleep;
@@ -70,7 +80,7 @@ int32_t physics::space_add_body ( space& into, const body_definition& made ) {
 	one.linear_damping = made.linear_damping;
 	one.angular_damping = made.angular_damping;
 	one.gravity_scale = made.gravity_scale;
-	bodies_mass ( one, space_hull_of ( into, one.collider ), made.mass );
+	bodies_mass ( one, space_hull_of ( in, one.collider ), made.mass );
 	place.position = made.position;
 	place.rotation = made.rotation;
 	bodies_place ( one, place );
@@ -82,9 +92,7 @@ int32_t physics::space_add_body ( space& into, const body_definition& made ) {
 
 	}
 
-	space_update_box ( into, index );
-
-	return index;
+	space_update_box ( in, index );
 
 }
 

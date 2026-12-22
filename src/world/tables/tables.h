@@ -27,6 +27,7 @@ namespace world {
 		uint64_t serial = 0;
 		stock::list < uint64_t > written;
 		stock::list < uint32_t > edits;
+		stock::list < uint64_t > touched;
 
 	};
 

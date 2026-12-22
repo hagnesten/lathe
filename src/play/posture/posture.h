@@ -6,7 +6,7 @@
 #include "stock/math/positions/positions.h"
 #include "world/world/world.h"
 #include "world/links/transforms/transforms.h"
-#include "physics/dynamics/space/space.h"
+#include "play/sharing/sharing.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/limbs/limbs.h"
 #include "animation/skeletal/shelf/shelf.h"
@@ -36,7 +36,7 @@ namespace play {
 
 	void posture_feet ( world::world& in, world::entity only );
 
-	bool posture_foot ( world::world& in, physics::space& space, const stock::list < world::entity >& owners, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop );
+	bool posture_foot ( const shared_space& around, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop );
 
 	stock::vector3 posture_to_model ( const world::placed_transform& body, stock::vector3d point );
 

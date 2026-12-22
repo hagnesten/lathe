@@ -1,0 +1,434 @@
+#include "tests/shared_space_tests/shared_space_tests.h"
+#include "play/bodies/bodies.h"
+#include "play/tiling/tiling.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "world/queries/queries.h"
+#include "sdk/lathe/lathe.h"
+#include "os/time/clock/clock.h"
+#include "os/process/console/console.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/strings/writer/writer.h"
+
+uint32_t tests::sharing_dice::roll ( uint32_t sides ) {
+
+	state = state * 1664525u + 1013904223u;
+
+	return ( state >> 8 ) % sides;
+
+}
+
+double tests::sharing_dice::spread ( double reach ) {
+
+	return ( roll ( 2001 ) * 0.001 - 1.0 ) * reach;
+
+}
+
+bool tests::sharing_same_body ( const play::shared_space& a, int32_t i, const play::shared_space& b, int32_t j ) {
+
+	const physics::body& one = a.space.bodies [ i ];
+	const physics::body& two = b.space.bodies [ j ];
+	const physics::hull* first = physics::space_hull_of ( a.space, one.collider );
+	const physics::hull* second = physics::space_hull_of ( b.space, two.collider );
+	bool solid = ( first != nullptr ) == ( second != nullptr );
+
+	if ( first && second )
+		solid = first->points.count ( ) == second->points.count ( ) && stock::bytes_equal ( first->points.data ( ), second->points.data ( ), first->points.count ( ) * static_cast < int64_t > ( sizeof ( stock::vector3 ) ) );
+
+	auto same = [ ] ( const auto& x, const auto& y ) {
+
+		return stock::bytes_equal ( &x, &y, sizeof ( x ) );
+
+	};
+
+	return solid && one.key == two.key && one.kind == two.kind && one.sleeping == two.sleeping && one.has_shape == two.has_shape && one.locks == two.locks
+		&& same ( one.place, two.place ) && same ( one.center, two.center ) && same ( one.velocity, two.velocity ) && same ( one.angular_velocity, two.angular_velocity )
+		&& same ( one.mass, two.mass ) && same ( one.inverse_inertia, two.inverse_inertia ) && same ( one.sleep_time, two.sleep_time ) && same ( one.reach, two.reach )
+		&& same ( one.box, two.box ) && one.collider.kind == two.collider.kind && same ( one.collider.half, two.collider.half ) && same ( one.collider.radius, two.collider.radius )
+		&& one.collider.layer == two.collider.layer && one.collider.sensor == two.collider.sensor && a.resting [ i ] == b.resting [ j ];
+
+}
+
+bool tests::sharing_same ( world::world& game, bool flat, stock::text& why ) {
+
+	play::shared_reading kept ( game, flat );
+	play::shared_space fresh;
+	stock::writer line;
+
+	fresh.flat = flat;
+	play::sharing_refresh ( game, fresh );
+
+	stock::list < int32_t > first = play::sharing_order ( kept.of );
+	stock::list < int32_t > second = play::sharing_order ( fresh );
+
+	if ( first.count ( ) != second.count ( ) ) {
+
+		line.number ( first.count ( ) ).add ( " bodies were kept where the world has " ).number ( second.count ( ) );
+		why = line.take ( );
+
+		return false;
+
+	}
+
+	for ( int32_t i = 0; i < first.count ( ); i++ ) {
+
+		if ( sharing_same_body ( kept.of, first [ i ], fresh, second [ i ] ) )
+			continue;
+
+		line.add ( "the kept body of entity " ).number ( fresh.owners [ second [ i ] ].index ).add ( " differs from a fresh one" );
+		why = line.take ( );
+
+		return false;
+
+	}
+
+	if ( !physics::tree_valid ( kept.of.space.broad ) || kept.of.space.broad.leaves != fresh.space.broad.leaves ) {
+
+		why = stock::text ( "the kept tree does not hold every body once" );
+
+		return false;
+
+	}
+
+	return true;
+
+}
+
+void tests::sharing_edit ( bodies_bench& bench, stock::list < world::entity >& things, sharing_dice& dice ) {
+
+	world::world& game = bench.game;
+	int32_t at = static_cast < int32_t > ( dice.roll ( static_cast < uint32_t > ( things.count ( ) ) ) );
+	world::entity one = things [ at ];
+	bool flat = world::world_has ( game, one, game.types.position_2d );
+
+	switch ( dice.roll ( 10 ) ) {
+
+		case 0: {
+
+			const double place [ 3 ] = { dice.spread ( 9.0 ), dice.spread ( 9.0 ), dice.spread ( 9.0 ) };
+
+			stock::bytes_copy ( world::world_write ( game, one, flat ? game.types.position_2d : game.types.position ), place, flat ? 16 : 24 );
+
+			break;
+
+		}
+
+		case 1: {
+
+			const float size [ 3 ] = { static_cast < float > ( 1.0 + dice.spread ( 0.5 ) ), static_cast < float > ( 1.0 + dice.spread ( 0.5 ) ), 1.0f };
+
+			stock::bytes_copy ( world::world_add ( game, one, flat ? game.types.scale_2d : game.types.scale ), size, flat ? 8 : 12 );
+
+			break;
+
+		}
+
+		case 2: {
+
+			uint32_t shape = dice.roll ( flat ? 3 : 5 );
+			uint8_t* cell = world::world_write ( game, one, flat ? game.types.collider_2d : game.types.collider_3d );
+
+			if ( cell )
+				stock::bytes_copy ( cell, &shape, 4 );
+
+			break;
+
+		}
+
+		case 3:
+
+			world::hierarchy_destroy_tree ( game, one );
+
+			for ( int32_t i = things.count ( ) - 1; i >= 0; i-- )
+				if ( !world::entities_alive ( game.entities, things [ i ] ) )
+					things.remove ( i );
+
+			break;
+
+		case 4:
+		case 5:
+
+			things.push ( dice.roll ( 2 ) ? bodies_solid ( game, dice.spread ( 9.0 ), dice.spread ( 9.0 ), dice.spread ( 9.0 ), dice.roll ( 5 ), dice.roll ( 2 ) == 0 ) : bodies_flat ( game, dice.spread ( 9.0 ), dice.spread ( 9.0 ), dice.roll ( 3 ), dice.roll ( 2 ) == 0 ) );
+
+			break;
+
+		case 6: {
+
+			int32_t type = flat ? game.types.rigid_body_2d : game.types.rigid_body_3d;
+
+			if ( world::world_has ( game, one, type ) )
+				world::world_remove ( game, one, type );
+			else
+				world::world_add ( game, one, type );
+
+			break;
+
+		}
+
+		case 7: {
+
+			world::entity above = things [ static_cast < int32_t > ( dice.roll ( static_cast < uint32_t > ( things.count ( ) ) ) ) ];
+
+			if ( !world::hierarchy_descends ( game, above, one ) )
+				world::hierarchy_set_parent ( game, one, above, 0 );
+
+			break;
+
+		}
+
+		case 8: {
+
+			lathe::handover_2d state;
+
+			state.free = dice.roll ( 2 ) == 0;
+			stock::bytes_copy ( world::world_add ( game, one, game.types.handover_2d ), &state, sizeof ( state ) );
+
+			break;
+
+		}
+
+		default:
+
+			bodies_run ( bench, 1 );
+
+			break;
+
+	}
+
+	if ( things.count ( ) < 4 )
+		things.push ( bodies_solid ( game, dice.spread ( 9.0 ), 2.0, 0.0, TYPES_COLLIDER_CYLINDER, true ) );
+
+}
+
+void tests::sharing_keeps_up_with_any_edit ( check& report ) {
+
+	bodies_bench bench;
+	stock::list < world::entity > things;
+	sharing_dice dice;
+	stock::text why;
+	int32_t round = 0;
+	bool same = true;
+
+	bodies_bench_start ( bench );
+
+	for ( int32_t i = 0; i < 24; i++ )
+		things.push ( i % 2 ? bodies_solid ( bench.game, i * 1.5 - 9.0, 1.0, 0.0, static_cast < uint32_t > ( i % 5 ), i % 3 != 0 ) : bodies_flat ( bench.game, i * 1.5 - 9.0, 1.0, static_cast < uint32_t > ( i % 3 ), i % 3 != 0 ) );
+
+	for ( ; round < SHARING_ROUNDS && same; round++ ) {
+
+		for ( uint32_t edits = 1 + dice.roll ( 4 ); edits > 0; edits-- )
+			sharing_edit ( bench, things, dice );
+
+		same = sharing_same ( bench.game, false, why ) && sharing_same ( bench.game, true, why );
+
+	}
+
+	stock::writer line;
+
+	line.add ( "after each of 400 rounds of moving, resizing, reshaping, adding, removing, parenting and stepping, the shared space holds what a fresh one would" );
+
+	if ( !same )
+		line.add ( ": in round " ).number ( round ).add ( " " ).add ( why );
+
+	report.expect ( same, line.get ( ) );
+
+}
+
+void tests::sharing_follows_parents_and_tiles ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	stock::text why;
+
+	bodies_bench_start ( bench );
+
+	world::entity cart = world::world_create ( game );
+	world::entity arm = world::world_create ( game );
+	const double start [ 3 ] = { 1.0, 0.0, 0.0 };
+	const double moved [ 3 ] = { 40.0, 0.0, 0.0 };
+
+	stock::bytes_copy ( world::world_add ( game, cart, game.types.position ), start, 24 );
+	stock::bytes_copy ( world::world_add ( game, arm, game.types.position ), start, 24 );
+
+	world::entity hand = bodies_solid ( game, 0.0, 0.0, 0.0, TYPES_COLLIDER_BOX, false );
+
+	world::hierarchy_set_parent ( game, arm, cart, 0 );
+	world::hierarchy_set_parent ( game, hand, arm, 0 );
+
+	auto across = [ & ] ( bool flat ) {
+
+		const float from [ 3 ] = { -10.0f, 0.0f, 0.0f };
+		const float toward [ 3 ] = { 1.0f, 0.0f, 0.0f };
+		lathe::hit hit;
+
+		return play::bodies_ray ( game, flat, from, toward, 1000.0f, 0xFFFFFFFFu, world::entity ( ), hit ) ? hit.distance : -1.0f;
+
+	};
+
+	report.close ( across ( false ), 11.5, 1.0e-4, "a ray meets a collider two parents deep, 2 meters along and half a meter wide" );
+	stock::bytes_copy ( world::world_write ( game, cart, game.types.position ), moved, 24 );
+	report.close ( across ( false ), 50.5, 1.0e-4, "moving the topmost parent, which has no collider, moves it for the next ray" );
+	world::world_destroy ( game, arm );
+	report.close ( across ( false ), 9.5, 1.0e-4, "and destroying the parent between them leaves it at its own place" );
+
+	lathe::tile_map_2d tiles;
+	world::entity map = world::world_create ( game );
+	const double corner [ 2 ] = { 0.0, -0.5 };
+	const double shifted [ 2 ] = { 5.0, -0.5 };
+
+	tiles.width = 8;
+	tiles.height = 1;
+	tiles.cell = { 1.0f, 1.0f };
+	tiles.solid = true;
+	stock::bytes_copy ( world::world_add ( game, map, game.types.position_2d ), corner, 16 );
+	stock::bytes_copy ( world::world_add ( game, map, game.types.tile_map_2d ), &tiles, sizeof ( tiles ) );
+	report.expect ( across ( true ) < 0.0f, "an empty tile map stops nothing" );
+	play::tiling_set ( game, map, 3, 0, 1 );
+	report.close ( across ( true ), 13.0, 1.0e-4, "a tile set in column 3 stops the next ray" );
+	play::tiling_set ( game, map, 1, 0, 1 );
+	report.close ( across ( true ), 11.0, 1.0e-4, "one set nearer stops the one after" );
+	stock::bytes_copy ( world::world_write ( game, map, game.types.position_2d ), shifted, 16 );
+	report.close ( across ( true ), 16.0, 1.0e-4, "and moving the map moves its tiles" );
+	report.expect ( sharing_same ( game, true, why ), "with the same bodies a fresh space has" );
+
+}
+
+void tests::sharing_sees_each_write_of_one_system ( check& report ) {
+
+	bodies_bench bench;
+	world::world& game = bench.game;
+	world::system_record made;
+	stock::list < float > seen;
+
+	bodies_bench_start ( bench );
+	bodies_solid ( game, 0.0, 0.0, 0.0, TYPES_COLLIDER_SPHERE, false );
+	made.name = stock::text ( "mover" );
+	made.given = &seen;
+	made.run = [ ] ( world::system_context& context ) {
+
+		world::world& in = *context.in;
+		stock::list < float >& out = *static_cast < stock::list < float >* > ( context.record->given );
+		world::query all;
+		world::query_walk walk;
+		world::query_chunk chunk;
+
+		world::query_add ( all, in.types.collider_3d, world::query_access::READ );
+		world::query_add ( all, in.types.position, world::query_access::WRITE );
+		world::query_next ( in, all, walk, chunk );
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+
+			const double place [ 3 ] = { 0.0, i * 2.0, 0.0 };
+			const float from [ 3 ] = { 0.0f, 100.0f, 0.0f };
+			const float down [ 3 ] = { 0.0f, -1.0f, 0.0f };
+			lathe::hit hit;
+
+			stock::bytes_copy ( chunk.arrays [ 1 ], place, 24 );
+			play::bodies_ray ( in, false, from, down, 1000.0f, 0xFFFFFFFFu, world::entity ( ), hit );
+			out.push ( hit.distance );
+
+		}
+
+	};
+	world::schedule_add ( bench.plan, made );
+	world::schedule_build ( bench.plan );
+	bodies_run ( bench, 1 );
+	report.same ( seen.count ( ), 4, "the system casts four rays" );
+
+	for ( int32_t i = 0; i < seen.count ( ); i++ )
+		report.close ( seen [ i ], 99.5 - i * 2.0, 1.0e-3, "a system that keeps one pointer and moves a ball between its rays sees each move" );
+
+}
+
+void tests::sharing_cast ( world::system_context& context ) {
+
+	sharing_rays& rays = *static_cast < sharing_rays* > ( context.record->given );
+	sharing_dice dice;
+	int64_t began = os::clock_now ( );
+
+	rays.met = 0;
+
+	for ( int32_t i = 0; i < rays.count; i++ ) {
+
+		const float from [ 3 ] = { static_cast < float > ( dice.spread ( 40.0 ) ), 30.0f, static_cast < float > ( dice.spread ( 40.0 ) ) };
+		const float toward [ 3 ] = { static_cast < float > ( dice.spread ( 1.0 ) ), -1.0f, static_cast < float > ( dice.spread ( 1.0 ) ) };
+		lathe::hit hit;
+
+		rays.met += play::bodies_ray ( *context.in, false, from, toward, 100.0f, 0xFFFFFFFFu, world::entity ( ), hit ) ? 1 : 0;
+
+	}
+
+	rays.taken = os::clock_now ( ) - began;
+
+}
+
+void tests::sharing_casts_ten_thousand_rays_a_tick ( check& report ) {
+
+	bodies_bench bench;
+	bodies_bench alone;
+	world::system_record made;
+	sharing_rays rays;
+	stock::list < int64_t > times;
+
+	bodies_bench* both [ 2 ] = { &bench, &alone };
+
+	for ( bodies_bench* one : both ) {
+
+		bodies_bench_start ( *one );
+		bodies_size ( one->game, bodies_solid ( one->game, 0.0, -0.5, 0.0, TYPES_COLLIDER_BOX, false ), 100.0f, 1.0f, 100.0f );
+
+		for ( int32_t i = 0; i < 1000; i++ )
+			bodies_solid ( one->game, ( i % 10 ) * 1.5 - 6.75, 0.6 + ( ( i / 10 ) % 10 ) * 1.5, ( i / 100 ) * 1.5 - 6.75, TYPES_COLLIDER_BOX, true );
+
+	}
+
+	rays.count = SHARING_RAYS;
+	made.name = stock::text ( "looker" );
+	made.given = &rays;
+	made.run = sharing_cast;
+	made.after.push ( stock::text ( BODIES_SYSTEM ) );
+	world::schedule_add ( bench.plan, made );
+	world::schedule_build ( bench.plan );
+
+	for ( int32_t tick = 0; tick < 60; tick++ ) {
+
+		bodies_run ( bench, 1 );
+		times.push ( rays.taken );
+
+	}
+
+	bodies_run ( alone, 60 );
+	stock::sort_stable ( times, [ ] ( int64_t a, int64_t b ) {
+
+		return a < b;
+
+	} );
+
+#if defined ( LATHE_CHECKS )
+	double budget = 60.0;
+#else
+	double budget = 10.0;
+#endif
+
+	double middle = static_cast < double > ( times [ times.count ( ) / 2 ] ) / 1.0e6;
+	double slowest = static_cast < double > ( times.back ( ) ) / 1.0e6;
+	stock::writer line;
+	stock::writer note;
+
+	line.add ( "10000 rays a tick into 1000 moving boxes take under " ).fixed ( budget, 0 ).add ( " ms on one core, the median tick took " ).fixed ( middle, 2 ).add ( " ms and the slowest " ).fixed ( slowest, 2 ).add ( " ms" );
+	note.add ( "  " ).add ( line.get ( ) ).letter ( '\n' );
+	os::console_write ( note.get ( ), note.size ( ) );
+	report.expect ( middle < budget, line.get ( ) );
+	report.expect ( rays.met > SHARING_RAYS / 2, "most of the rays meet the ground or a box" );
+	report.expect ( bodies_hash ( bench.game ) == bodies_hash ( alone.game ), "and casting them leaves the world in the same bits as never casting" );
+
+}
+
+void tests::shared_space_tests ( suite& into ) {
+
+	into.add ( "sharing_keeps_up_with_any_edit", sharing_keeps_up_with_any_edit );
+	into.add ( "sharing_follows_parents_and_tiles", sharing_follows_parents_and_tiles );
+	into.add ( "sharing_sees_each_write_of_one_system", sharing_sees_each_write_of_one_system );
+	into.add ( "sharing_casts_ten_thousand_rays_a_tick", sharing_casts_ten_thousand_rays_a_tick );
+
+}

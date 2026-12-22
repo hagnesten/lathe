@@ -416,7 +416,7 @@ bool play::flatten_build ( world::world& in, const lathe::flatten_3d& settings, 
 		world::placed_transform placed = world::transforms_world ( in, one );
 		stock::vector2 at = silhouettes_place ( view, placed.position );
 
-		bodies_define ( in, one, in.types.rigid_body_2d, true, made );
+		bodies_define ( in, one, placed, in.types.rigid_body_2d, true, made );
 		made.position = { at.x, at.y, 0.0f };
 		made.rotation = stock::axis_angle ( { 0.0f, 0.0f, 1.0f }, flatten_roll ( placed.rotation ) );
 		made.has_shape = collider && bodies_shape_2d ( collider, placed.scale, made.collider );

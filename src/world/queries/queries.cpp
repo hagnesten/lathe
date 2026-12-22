@@ -129,8 +129,12 @@ bool world::query_next ( world& in, query& of, query_walk& walk, query_chunk& ou
 			if ( rows.columns [ column ].size > 0 )
 				out.arrays [ t ] = place.memory + rows.columns [ column ].offset;
 
-			if ( term.access == query_access::WRITE )
+			if ( term.access == query_access::WRITE ) {
+
 				table_mark ( place, column, in.tick );
+				place.touched [ column ] = stamps_touch ( in.stamps, term.type );
+
+			}
 
 		}
 

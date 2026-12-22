@@ -2329,6 +2329,9 @@
     <Filter Include="src\play\shaping">
       <UniqueIdentifier>{B4502B7E-51C9-9E3D-1E14-F698E93B08E2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\play\sharing">
+      <UniqueIdentifier>{45CECBF7-DB9F-2D6E-52A2-72536429ADFD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\play\shelf">
       <UniqueIdentifier>{B0963FC3-3236-FDA0-AE71-922B32A4D8C2}</UniqueIdentifier>
     </Filter>
@@ -3997,6 +4000,9 @@
     <Filter Include="src\tests\shared_pose_tests">
       <UniqueIdentifier>{BB21CD6B-F987-08E3-863A-02DB6EAC8813}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\shared_space_tests">
+      <UniqueIdentifier>{B6D116F2-8B99-A701-B814-78B633FFA0DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\sharing_tests">
       <UniqueIdentifier>{5F1618D2-67AC-670C-08CE-9A467AFC5ADB}</UniqueIdentifier>
     </Filter>
@@ -5016,6 +5022,9 @@
     </Filter>
     <Filter Include="src\world\snapshots">
       <UniqueIdentifier>{DCD45823-C11D-6622-4A98-8B4A1A763F99}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\stamps">
+      <UniqueIdentifier>{2FF1623D-3D25-7E39-3E56-6DFDBA4A1570}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\world\store">
       <UniqueIdentifier>{C27C9D76-5175-43F7-2390-A9BC176238AD}</UniqueIdentifier>
@@ -6999,6 +7008,9 @@
     <ClCompile Include="src\play\shaping\shaping.cpp">
       <Filter>src\play\shaping</Filter>
     </ClCompile>
+    <ClCompile Include="src\play\sharing\sharing.cpp">
+      <Filter>src\play\sharing</Filter>
+    </ClCompile>
     <ClCompile Include="src\play\shelf\shelf.cpp">
       <Filter>src\play\shelf</Filter>
     </ClCompile>
@@ -8511,6 +8523,9 @@
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp">
       <Filter>src\tests\shared_pose_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\shared_space_tests\shared_space_tests.cpp">
+      <Filter>src\tests\shared_space_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp">
       <Filter>src\tests\sharing_tests</Filter>
     </ClCompile>
@@ -9452,6 +9467,9 @@
     </ClCompile>
     <ClCompile Include="src\world\snapshots\snapshots.cpp">
       <Filter>src\world\snapshots</Filter>
+    </ClCompile>
+    <ClCompile Include="src\world\stamps\stamps.cpp">
+      <Filter>src\world\stamps</Filter>
     </ClCompile>
     <ClCompile Include="src\world\store\store.cpp">
       <Filter>src\world\store</Filter>
@@ -11519,6 +11537,9 @@
     <ClInclude Include="src\play\shaping\shaping.h">
       <Filter>src\play\shaping</Filter>
     </ClInclude>
+    <ClInclude Include="src\play\sharing\sharing.h">
+      <Filter>src\play\sharing</Filter>
+    </ClInclude>
     <ClInclude Include="src\play\shelf\shelf.h">
       <Filter>src\play\shelf</Filter>
     </ClInclude>
@@ -13073,6 +13094,9 @@
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h">
       <Filter>src\tests\shared_pose_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\shared_space_tests\shared_space_tests.h">
+      <Filter>src\tests\shared_space_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\sharing_tests\sharing_tests.h">
       <Filter>src\tests\sharing_tests</Filter>
     </ClInclude>
@@ -14065,6 +14089,9 @@
     </ClInclude>
     <ClInclude Include="src\world\snapshots\snapshots.h">
       <Filter>src\world\snapshots</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\stamps\stamps.h">
+      <Filter>src\world\stamps</Filter>
     </ClInclude>
     <ClInclude Include="src\world\store\store.h">
       <Filter>src\world\store</Filter>

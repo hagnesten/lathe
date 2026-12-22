@@ -682,6 +682,7 @@
     <ClCompile Include="src\play\session\session.cpp" />
     <ClCompile Include="src\play\shadowing\shadowing.cpp" />
     <ClCompile Include="src\play\shaping\shaping.cpp" />
+    <ClCompile Include="src\play\sharing\sharing.cpp" />
     <ClCompile Include="src\play\shelf\shelf.cpp" />
     <ClCompile Include="src\play\sloshing\sloshing.cpp" />
     <ClCompile Include="src\play\solids\solids.cpp" />
@@ -1186,6 +1187,7 @@
     <ClCompile Include="src\tests\shadow_edges_tests\shadow_edges_tests.cpp" />
     <ClCompile Include="src\tests\shapes_tests\shapes_tests.cpp" />
     <ClCompile Include="src\tests\shared_pose_tests\shared_pose_tests.cpp" />
+    <ClCompile Include="src\tests\shared_space_tests\shared_space_tests.cpp" />
     <ClCompile Include="src\tests\sharing_tests\sharing_tests.cpp" />
     <ClCompile Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.cpp" />
     <ClCompile Include="src\tests\shell_inspector_tests\shell_inspector_tests.cpp" />
@@ -1500,6 +1502,7 @@
     <ClCompile Include="src\world\scenes\scenes.cpp" />
     <ClCompile Include="src\world\schedule\schedule.cpp" />
     <ClCompile Include="src\world\snapshots\snapshots.cpp" />
+    <ClCompile Include="src\world\stamps\stamps.cpp" />
     <ClCompile Include="src\world\store\store.cpp" />
     <ClCompile Include="src\world\streams\streams.cpp" />
     <ClCompile Include="src\world\tables\tables.cpp" />
@@ -2190,6 +2193,7 @@
     <ClInclude Include="src\play\session\session.h" />
     <ClInclude Include="src\play\shadowing\shadowing.h" />
     <ClInclude Include="src\play\shaping\shaping.h" />
+    <ClInclude Include="src\play\sharing\sharing.h" />
     <ClInclude Include="src\play\shelf\shelf.h" />
     <ClInclude Include="src\play\sloshing\sloshing.h" />
     <ClInclude Include="src\play\solids\solids.h" />
@@ -2708,6 +2712,7 @@
     <ClInclude Include="src\tests\shadow_edges_tests\shadow_edges_tests.h" />
     <ClInclude Include="src\tests\shapes_tests\shapes_tests.h" />
     <ClInclude Include="src\tests\shared_pose_tests\shared_pose_tests.h" />
+    <ClInclude Include="src\tests\shared_space_tests\shared_space_tests.h" />
     <ClInclude Include="src\tests\sharing_tests\sharing_tests.h" />
     <ClInclude Include="src\tests\shell_hierarchy_tests\shell_hierarchy_tests.h" />
     <ClInclude Include="src\tests\shell_inspector_tests\shell_inspector_tests.h" />
@@ -3039,6 +3044,7 @@
     <ClInclude Include="src\world\scenes\scenes.h" />
     <ClInclude Include="src\world\schedule\schedule.h" />
     <ClInclude Include="src\world\snapshots\snapshots.h" />
+    <ClInclude Include="src\world\stamps\stamps.h" />
     <ClInclude Include="src\world\store\store.h" />
     <ClInclude Include="src\world\streams\streams.h" />
     <ClInclude Include="src\world\tables\tables.h" />

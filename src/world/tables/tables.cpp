@@ -113,6 +113,7 @@ int32_t world::table_chunk_make ( table& into, uint64_t tick ) {
 	made.serial = table_serial.add ( 1 );
 	made.written.fill ( into.columns.count ( ), tick );
 	made.edits.fill ( into.columns.count ( ), 0u );
+	made.touched.fill ( into.columns.count ( ), 0 );
 	into.chunks.push ( stock::move ( made ) );
 
 	return into.chunks.count ( ) - 1;

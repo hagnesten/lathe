@@ -317,6 +317,7 @@ bool world::binary_read ( world& into, const uint8_t* bytes, int64_t size, stock
 	reader.bytes = bytes;
 	reader.size = bytes && size > 0 ? size : 0;
 	world_replaced ( into );
+	stamps_touch_all ( into.stamps );
 
 	auto fail = [ & ] ( const char* what ) {
 

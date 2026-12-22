@@ -212,6 +212,8 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 	int64_t now = schedule_tick_number ( in );
 
+	stamps_fit ( in.stamps, in.types.types.count ( ) );
+
 	for ( int32_t s : order )
 		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_now ( of.systems [ s ], now, of.held ) )
 			schedule_resources ( in, of.systems [ s ] );
@@ -364,16 +366,20 @@ void world::schedule_system_job ( void* given ) {
 	if ( !context->record || !context->record->run )
 		return;
 
-	if ( !tools::marks_on ( ) ) {
+	uint64_t began = stamps_begin ( context->in->stamps );
+
+	if ( tools::marks_on ( ) ) {
+
+		tools::mark_scope marked ( tools::marks_name_cached ( context->record->name, context->marked, context->marked_in ), tools::mark_group::SYSTEM );
 
 		context->record->run ( *context );
 
-		return;
+	} else {
+
+		context->record->run ( *context );
 
 	}
 
-	tools::mark_scope marked ( tools::marks_name_cached ( context->record->name, context->marked, context->marked_in ), tools::mark_group::SYSTEM );
-
-	context->record->run ( *context );
+	stamps_end ( context->in->stamps, began );
 
 }

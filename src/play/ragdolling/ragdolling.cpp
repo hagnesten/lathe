@@ -2,6 +2,7 @@
 #include "play/characters/characters.h"
 #include "play/hitting/hitting.h"
 #include "play/bodies/bodies.h"
+#include "play/sharing/sharing.h"
 #include "animation/skeletal/poses/poses.h"
 #include "world/events/events.h"
 #include "world/store/store.h"
@@ -266,16 +267,19 @@ bool play::ragdolling_calm_pose ( const world::world& in, world::entity one, con
 void play::ragdolling_simulate ( world::world& in, stock::list < ragdolling_doll >& dolls, const stock::list < ragdolling_push >& pushes, float step ) {
 
 	physics::space space;
-	stock::list < world::entity > owners;
-	stock::list < uint8_t > resting;
 
-	if ( !bodies_build ( in, false, space, owners, resting ) )
-		return;
+	{
 
-	for ( int32_t i = owners.count ( ) - 1; i >= 0; i-- )
+		shared_reading around ( in, false );
+
+		space = around.of.space;
+
 		for ( const ragdolling_doll& doll : dolls )
-			if ( owners [ i ] == doll.one )
-				physics::space_remove_body ( space, i );
+			physics::space_remove_body ( space, sharing_find ( around.of, doll.one ) );
+
+	}
+
+	bodies_settings ( in, false, space.settings );
 
 	for ( ragdolling_doll& doll : dolls ) {
 

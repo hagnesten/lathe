@@ -8,10 +8,22 @@
 #include "world/entities/entities.h"
 #include "world/tables/tables.h"
 #include "world/store/store.h"
+#include "world/stamps/stamps.h"
 
 #define WORLD_TYPES_MOST 256
 
 namespace world {
+
+	typedef void* ( *companion_make ) ( );
+
+	typedef void ( *companion_release ) ( void* state );
+
+	struct world_companion {
+
+		void* state = nullptr;
+		companion_release release = nullptr;
+
+	};
 
 	struct world_resource {
 
@@ -57,6 +69,8 @@ namespace world {
 		stock::list < look > looks;
 		uint64_t tick = 1;
 		uint64_t edition = 0;
+		world_stamps stamps;
+		stock::list < world_companion > companions;
 		const smoothing* smooth = nullptr;
 		entity_shown shown = nullptr;
 		const void* shown_given = nullptr;
@@ -110,5 +124,9 @@ namespace world {
 	void world_release_handles ( world& in, int32_t type, uint8_t* cell );
 
 	bool world_shown ( const world& in, entity one );
+
+	void world_touch_chunk ( world& in, table& rows, int32_t chunk );
+
+	void* world_companion_of ( world& in, companion_make make, companion_release release );
 
 }

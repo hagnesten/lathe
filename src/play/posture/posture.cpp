@@ -201,12 +201,8 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 	if ( walkers.empty ( ) )
 		return;
 
-	physics::space space;
-	stock::list < world::entity > owners;
-	stock::list < uint8_t > resting;
+	shared_reading around ( in, false );
 	animation::pose posed;
-
-	bodies_build ( in, false, space, owners, resting );
 
 	for ( world::entity one : walkers ) {
 
@@ -228,7 +224,7 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 		stock::bytes_copy ( &pole, cell + 36, 12 );
 
 		for ( int32_t f = 0; f < 2; f++ )
-			found [ f ] = feet [ f ] >= 0 && posture_foot ( in, space, owners, one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
+			found [ f ] = feet [ f ] >= 0 && posture_foot ( around.of, one, *model, body, posed, feet [ f ], cell, wanted [ f ], drops [ f ] );
 
 		if ( !found [ 0 ] && !found [ 1 ] )
 			continue;
@@ -259,7 +255,7 @@ void play::posture_feet ( world::world& in, world::entity only ) {
 
 }
 
-bool play::posture_foot ( world::world& in, physics::space& space, const stock::list < world::entity >& owners, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
+bool play::posture_foot ( const shared_space& around, world::entity character, const animation::shelf_model& model, const world::placed_transform& body, animation::pose& posed, int32_t foot, const uint8_t* cell, stock::vector3& wanted, float& drop ) {
 
 	stock::list < stock::transform > places;
 	float height = 0.0f;
@@ -285,12 +281,9 @@ bool play::posture_foot ( world::world& in, physics::space& space, const stock::
 	physics::query_hit hit;
 
 	filter.layers = layers;
+	filter.skip = sharing_find ( around, character );
 
-	for ( int32_t i = 0; i < owners.count ( ) && filter.skip == SPACE_NONE; i++ )
-		if ( owners [ i ] == character )
-			filter.skip = i;
-
-	if ( !physics::queries_ray ( space, start, end, filter, hit ) || !hit.hit )
+	if ( !physics::queries_ray ( around.space, start, end, filter, hit ) || !hit.hit )
 		return false;
 
 	stock::vector3 ground = posture_to_model ( body, { static_cast < double > ( hit.point.x ), static_cast < double > ( hit.point.y ), static_cast < double > ( hit.point.z ) } );

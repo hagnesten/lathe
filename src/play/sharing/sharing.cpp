@@ -1,0 +1,497 @@
+#include "play/sharing/sharing.h"
+#include "play/bodies/bodies.h"
+#include "play/drawing/drawing.h"
+#include "play/tiling/tiling.h"
+#include "play/flattening/flatten/flatten.h"
+#include "play/flattening/handover/handover.h"
+#include "world/links/hierarchy/hierarchy.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/containers/sorting/sorting.h"
+#include "stock/memory/bytes/bytes.h"
+#include "stock/essentials/basics/basics.h"
+
+play::shared_reading::shared_reading ( world::world& in, bool flat ) : of ( sharing_of ( in, flat ) ) {
+
+	of.guard.take_shared ( );
+
+	if ( !sharing_stale ( in, of ) )
+		return;
+
+	of.guard.give_shared ( );
+	of.guard.take ( );
+	alone = true;
+	sharing_refresh ( in, of );
+
+}
+
+play::shared_reading::~shared_reading ( ) {
+
+	if ( alone )
+		of.guard.give ( );
+	else
+		of.guard.give_shared ( );
+
+}
+
+void* play::sharing_make ( ) {
+
+	shared_spaces* made = stock::create < shared_spaces > ( stock::memory_tag::WORLD );
+
+	made->flat.flat = true;
+	made->drawn_flat.flat = true;
+
+	return made;
+
+}
+
+void play::sharing_release ( void* state ) {
+
+	stock::destroy ( static_cast < shared_spaces* > ( state ) );
+
+}
+
+play::shared_space& play::sharing_of ( world::world& in, bool flat ) {
+
+	shared_spaces* all = static_cast < shared_spaces* > ( world::world_companion_of ( in, sharing_make, sharing_release ) );
+
+	if ( in.smooth )
+		return flat ? all->drawn_flat : all->drawn_solid;
+
+	return flat ? all->flat : all->solid;
+
+}
+
+void play::sharing_types ( const world::world& in, bool flat, int32_t* out ) {
+
+	const world::type_registry& types = in.types;
+	const int32_t all [ SHARING_TYPES ] = {
+
+		types.position, types.rotation, types.scale, types.position_2d, types.rotation_2d, types.scale_2d, types.parent, types.handover_2d,
+		flat ? types.rigid_body_2d : types.rigid_body_3d,
+		flat ? types.collider_2d : types.collider_3d,
+		flat ? types.tile_map_2d : types.plane_3d,
+		flat ? types.flatten_3d : TYPES_NONE
+
+	};
+
+	stock::bytes_copy ( out, all, sizeof ( all ) );
+
+}
+
+bool play::sharing_stale ( const world::world& in, const shared_space& of ) {
+
+	if ( !of.built || ( in.smooth && ( of.smooth != in.smooth || of.blend != in.smooth->blend || of.tick != in.tick ) ) )
+		return true;
+
+	int32_t types [ SHARING_TYPES ] = { };
+
+	sharing_types ( in, of.flat, types );
+
+	for ( int32_t type : types )
+		if ( world::stamps_open ( in.stamps, type, of.seen ) )
+			return true;
+
+	return false;
+
+}
+
+void play::sharing_refresh ( world::world& in, shared_space& of ) {
+
+	if ( !sharing_stale ( in, of ) )
+		return;
+
+	uint64_t seen = in.stamps.settled.load ( );
+	bool whole = in.smooth || ( of.flat && flatten_find ( in ).valid ( ) );
+
+	if ( whole || of.whole || !of.built || !sharing_scan ( in, of ) || !sharing_follow ( in, of ) ) {
+
+		of.whole = whole;
+		sharing_rebuild ( in, of );
+
+	}
+
+	of.built = true;
+	of.seen = seen;
+	of.tick = in.tick;
+	of.smooth = in.smooth;
+	of.blend = in.smooth ? in.smooth->blend : 1.0f;
+
+}
+
+void play::sharing_rebuild ( world::world& in, shared_space& of ) {
+
+	physics::space_settings settings;
+	stock::list < world::entity > found;
+
+	bodies_settings ( in, of.flat, settings );
+	physics::space_start ( of.space, settings );
+	of.owners.clear ( );
+	of.resting.clear ( );
+	of.forms.clear ( );
+	of.free_hulls.clear ( );
+	of.where.clear ( );
+	of.tables.clear ( );
+	of.maps.clear ( );
+	bodies_gather ( in, of.flat ? in.types.rigid_body_2d : in.types.rigid_body_3d, of.flat ? in.types.collider_2d : in.types.collider_3d, found );
+
+	if ( of.flat )
+		flatten_leave_out ( in, found );
+
+	handover_leave_out ( in, found, of.flat );
+
+	for ( world::entity one : found )
+		sharing_put ( in, of, one, SPACE_NONE );
+
+	if ( of.flat )
+		bodies_tiles ( in, of.space, of.owners, of.resting );
+
+	of.forms.resize ( of.owners.count ( ) );
+
+	if ( !of.whole )
+		sharing_scan ( in, of );
+
+	for ( world::entity one : of.changed ) {
+
+		uint64_t hash = of.flat ? sharing_tiles ( in, one ) : 0;
+
+		if ( hash != 0 )
+			of.maps.push ( shared_map { one, hash } );
+
+	}
+
+	of.changed.clear ( );
+
+}
+
+bool play::sharing_scan ( world::world& in, shared_space& of ) {
+
+	int32_t types [ SHARING_TYPES ] = { };
+	bool kept = true;
+
+	sharing_types ( in, of.flat, types );
+
+	while ( of.tables.count ( ) < in.tables.count ( ) ) {
+
+		const world::table& rows = in.tables [ of.tables.count ( ) ];
+		shared_table& known = of.tables.emplace ( );
+
+		auto has = [ & ] ( int32_t type ) {
+
+			return type >= 0 && world::table_column_of ( rows, type ) != TABLE_NO_COLUMN;
+
+		};
+
+		known.above = has ( in.types.children );
+		known.watched = known.above || has ( types [ 8 ] ) || has ( types [ 9 ] ) || ( of.flat && has ( types [ 10 ] ) );
+
+		for ( int32_t type : types )
+			if ( known.watched && has ( type ) )
+				known.columns.push ( world::table_column_of ( rows, type ) );
+
+	}
+
+	for ( int32_t t = 0; t < of.tables.count ( ); t++ ) {
+
+		shared_table& known = of.tables [ t ];
+		const world::table& rows = in.tables [ t ];
+
+		if ( !known.watched )
+			continue;
+
+		for ( int32_t c = 0; c < stock::max ( rows.chunks.count ( ), known.chunks.count ( ) ); c++ ) {
+
+			if ( c >= known.chunks.count ( ) )
+				known.chunks.emplace ( );
+
+			bool open = !of.built || in.stamps.everything >= of.seen || c >= rows.chunks.count ( ) || known.chunks [ c ].rows != rows.chunks [ c ].rows;
+
+			for ( int32_t i = 0; !open && i < known.columns.count ( ); i++ )
+				open = rows.chunks [ c ].touched [ known.columns [ i ] ] >= of.seen;
+
+			if ( open )
+				kept = sharing_scan_chunk ( in, of, rows, c, known, known.chunks [ c ] ) && kept;
+
+		}
+
+		known.chunks.cut ( rows.chunks.count ( ) );
+
+	}
+
+	return kept;
+
+}
+
+bool play::sharing_scan_chunk ( const world::world& in, shared_space& of, const world::table& rows, int32_t chunk, shared_table& known, shared_chunk& kept ) {
+
+	const world::table_chunk* place = chunk < rows.chunks.count ( ) ? &rows.chunks [ chunk ] : nullptr;
+	int32_t held = place ? place->rows : 0;
+	int32_t shared = stock::min ( held, kept.rows );
+	bool tiles = of.flat && in.types.tile_map_2d >= 0 && world::table_column_of ( rows, in.types.tile_map_2d ) != TABLE_NO_COLUMN;
+	int32_t width = static_cast < int32_t > ( sizeof ( world::entity ) );
+	bool followed = true;
+
+	for ( int32_t column : known.columns )
+		width += rows.columns [ column ].size;
+
+	kept.bytes.resize ( width * rows.capacity );
+
+	world::entity* before = reinterpret_cast < world::entity* > ( kept.bytes.data ( ) );
+	const world::entity* now = place ? world::table_entities ( rows, chunk ) : nullptr;
+
+	for ( int32_t r = 0; r < stock::max ( held, kept.rows ); r++ ) {
+
+		if ( r < shared && before [ r ] == now [ r ] && !tiles )
+			continue;
+
+		if ( r < kept.rows ) {
+
+			of.changed.push ( before [ r ] );
+			followed = followed && ( !known.above || world::entities_alive ( in.entities, before [ r ] ) );
+
+		}
+
+		if ( r < held )
+			of.changed.push ( now [ r ] );
+
+	}
+
+	int32_t at = static_cast < int32_t > ( sizeof ( world::entity ) ) * rows.capacity;
+
+	for ( int32_t column : known.columns ) {
+
+		int32_t size = rows.columns [ column ].size;
+		uint8_t* old = kept.bytes.data ( ) + at;
+		const uint8_t* fresh = place ? place->memory + rows.columns [ column ].offset : nullptr;
+
+		if ( shared > 0 && !stock::bytes_equal ( old, fresh, static_cast < int64_t > ( size ) * shared ) )
+			for ( int32_t r = 0; r < shared; r++ )
+				if ( !stock::bytes_equal ( old + static_cast < int64_t > ( size ) * r, fresh + static_cast < int64_t > ( size ) * r, size ) )
+					of.changed.push ( now [ r ] );
+
+		if ( held > 0 )
+			stock::bytes_copy ( old, fresh, static_cast < int64_t > ( size ) * held );
+
+		at += size * rows.capacity;
+
+	}
+
+	if ( held > 0 )
+		stock::bytes_copy ( before, now, static_cast < int64_t > ( sizeof ( world::entity ) ) * held );
+
+	kept.rows = held;
+
+	return followed;
+
+}
+
+uint64_t play::sharing_tiles ( const world::world& in, world::entity map ) {
+
+	tiling_map read;
+
+	if ( !tiling_read ( in, map, read ) || !read.solid || !read.cells )
+		return 0;
+
+	world::placed_transform placed = drawing_place ( in, map );
+	const float size [ 2 ] = { read.cell [ 0 ], read.cell [ 1 ] };
+	const uint32_t facts [ 5 ] = { read.width, read.height, read.stored_width, read.stored_height, read.layer };
+	uint64_t hash = stock::hash_bytes ( &placed, sizeof ( placed ), 1 );
+
+	hash = stock::hash_bytes ( size, sizeof ( size ), hash );
+	hash = stock::hash_bytes ( facts, sizeof ( facts ), hash );
+
+	return stock::hash_bytes ( read.cells, static_cast < int64_t > ( read.stored_width ) * read.stored_height * 2, hash );
+
+}
+
+bool play::sharing_tiles_kept ( const world::world& in, const shared_space& of, world::entity map ) {
+
+	uint64_t hash = 0;
+
+	for ( const shared_map& known : of.maps )
+		if ( known.one == map )
+			hash = known.hash;
+
+	return sharing_tiles ( in, map ) == hash;
+
+}
+
+bool play::sharing_belongs ( const world::world& in, world::entity one, bool flat ) {
+
+	int32_t body = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
+	int32_t collider = flat ? in.types.collider_2d : in.types.collider_3d;
+
+	if ( !( body >= 0 && world::world_has ( in, one, body ) ) && !( collider >= 0 && world::world_has ( in, one, collider ) ) )
+		return false;
+
+	return in.types.handover_2d < 0 || !world::world_has ( in, one, in.types.handover_2d ) || handover_free ( in, one ) != flat;
+
+}
+
+bool play::sharing_follow ( world::world& in, shared_space& of ) {
+
+	int32_t slots = in.entities.slots.count ( );
+
+	for ( world::entity one : of.changed )
+		slots = stock::max ( slots, static_cast < int32_t > ( one.index ) + 1 );
+
+	of.asked.fill ( slots, 0 );
+
+	for ( int32_t i = 0; i < of.changed.count ( ); i++ ) {
+
+		world::entity one = of.changed [ i ];
+
+		if ( of.flat && !sharing_tiles_kept ( in, of, one ) )
+			return false;
+
+		if ( of.asked [ static_cast < int32_t > ( one.index ) ] )
+			continue;
+
+		of.asked [ static_cast < int32_t > ( one.index ) ] = 1;
+		sharing_place ( in, of, one.index );
+
+		const world::entity* below = nullptr;
+		int32_t count = world::hierarchy_children ( in, world::entities_at ( in.entities, one.index ), below );
+
+		for ( int32_t c = 0; c < count; c++ )
+			if ( world::entities_alive ( in.entities, below [ c ] ) )
+				of.changed.push ( below [ c ] );
+
+	}
+
+	of.changed.clear ( );
+
+	return true;
+
+}
+
+void play::sharing_place ( world::world& in, shared_space& of, uint32_t index ) {
+
+	world::entity now = world::entities_at ( in.entities, index );
+	int32_t slot = static_cast < int32_t > ( index );
+	int32_t at = slot < of.where.count ( ) ? of.where [ slot ] : SPACE_NONE;
+	bool belongs = now.valid ( ) && sharing_belongs ( in, now, of.flat );
+
+	if ( at != SPACE_NONE && !( belongs && of.owners [ at ] == now ) ) {
+
+		sharing_take_out ( of, at );
+		at = SPACE_NONE;
+
+	}
+
+	if ( belongs )
+		sharing_put ( in, of, now, at );
+
+}
+
+void play::sharing_put ( world::world& in, shared_space& of, world::entity one, int32_t at ) {
+
+	int32_t body_type = of.flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
+	int32_t collider_type = of.flat ? in.types.collider_2d : in.types.collider_3d;
+	int32_t size = of.flat ? TYPES_COLLIDER_2D_SIZE : TYPES_COLLIDER_3D_SIZE;
+	const uint8_t* collider = collider_type >= 0 ? world::world_read ( in, one, collider_type ) : nullptr;
+	physics::body_definition made;
+	shared_form form;
+	world::placed_transform placed = drawing_place ( in, one );
+	int32_t old_hull = SHAPES_NO_HULL;
+
+	bodies_define ( in, one, placed, body_type, of.flat, made );
+	form.scale = placed.scale;
+
+	if ( collider )
+		stock::bytes_copy ( form.collider, collider, size );
+
+	if ( at != SPACE_NONE )
+		old_hull = of.space.bodies [ at ].collider.hull;
+
+	if ( collider && at != SPACE_NONE && of.space.bodies [ at ].has_shape && stock::bytes_equal ( &form, &of.forms [ at ], sizeof ( form ) ) ) {
+
+		made.has_shape = true;
+		made.collider = of.space.bodies [ at ].collider;
+
+	} else {
+
+		made.has_shape = collider && ( of.flat ? bodies_shape_2d ( collider, form.scale, made.collider ) : bodies_shape_3d ( collider, form.scale, of.space, made.collider ) );
+
+		if ( made.collider.hull != SHAPES_NO_HULL && !of.free_hulls.empty ( ) ) {
+
+			int32_t open = of.free_hulls.back ( );
+
+			of.free_hulls.pop ( );
+			of.space.hulls [ open ] = stock::move ( of.space.hulls.back ( ) );
+			of.space.hulls.pop ( );
+			made.collider.hull = open;
+
+		}
+
+		if ( old_hull != SHAPES_NO_HULL )
+			of.free_hulls.push ( old_hull );
+
+	}
+
+	made.sleeping = made.sleeping && made.has_shape;
+
+	if ( at == SPACE_NONE )
+		at = physics::space_add_body ( of.space, made );
+	else
+		physics::space_set_body ( of.space, at, made );
+
+	physics::body& added = of.space.bodies [ at ];
+
+	if ( of.flat && added.kind == physics::body_kind::DYNAMIC && made.has_shape && made.collider.kind == physics::shape_kind::SPHERE ) {
+
+		float disc = 0.5f * added.mass * made.collider.radius * made.collider.radius;
+
+		added.inverse_inertia = stock::diagonal ( { 0.0f, 0.0f, disc > 0.0f ? 1.0f / disc : 0.0f } );
+
+	}
+
+	of.owners.resize ( of.space.bodies.count ( ) );
+	of.resting.resize ( of.space.bodies.count ( ) );
+	of.forms.resize ( of.space.bodies.count ( ) );
+	of.owners [ at ] = one;
+	of.resting [ at ] = made.sleeping ? 1 : 0;
+	of.forms [ at ] = form;
+
+	while ( of.where.count ( ) <= static_cast < int32_t > ( one.index ) )
+		of.where.push ( SPACE_NONE );
+
+	of.where [ static_cast < int32_t > ( one.index ) ] = at;
+
+}
+
+void play::sharing_take_out ( shared_space& of, int32_t at ) {
+
+	if ( of.space.bodies [ at ].collider.hull != SHAPES_NO_HULL )
+		of.free_hulls.push ( of.space.bodies [ at ].collider.hull );
+
+	of.where [ static_cast < int32_t > ( of.owners [ at ].index ) ] = SPACE_NONE;
+	of.owners [ at ] = world::entity ( );
+	physics::space_remove_body ( of.space, at );
+
+}
+
+int32_t play::sharing_find ( const shared_space& of, world::entity one ) {
+
+	int32_t at = one.valid ( ) && static_cast < int32_t > ( one.index ) < of.where.count ( ) ? of.where [ static_cast < int32_t > ( one.index ) ] : SPACE_NONE;
+
+	return at != SPACE_NONE && of.owners [ at ] == one ? at : SPACE_NONE;
+
+}
+
+stock::list < int32_t > play::sharing_order ( const shared_space& of ) {
+
+	stock::list < int32_t > order;
+
+	for ( int32_t i = 0; i < of.space.bodies.count ( ); i++ )
+		if ( of.space.bodies [ i ].alive )
+			order.push ( i );
+
+	stock::sort_stable ( order, [ & ] ( int32_t a, int32_t b ) {
+
+		return of.space.bodies [ a ].key < of.space.bodies [ b ].key;
+
+	} );
+
+	return order;
+
+}

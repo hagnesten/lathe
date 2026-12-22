@@ -67,6 +67,7 @@ bool world::snapshot_restore ( world& into, const snapshot& from ) {
 
 	world_tables_cut ( into, kept );
 	world_replaced ( into );
+	stamps_touch_all ( into.stamps );
 
 	for ( int32_t i = 0; i < from.tables.count ( ); i++ ) {
 

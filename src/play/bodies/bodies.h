@@ -35,11 +35,9 @@ namespace play {
 
 	bool bodies_shape_2d ( const uint8_t* collider, stock::vector3 scale, physics::shape& out );
 
-	void bodies_define ( const world::world& in, world::entity one, int32_t body_type, bool flat, physics::body_definition& out );
+	void bodies_define ( const world::world& in, world::entity one, const world::placed_transform& placed, int32_t body_type, bool flat, physics::body_definition& out );
 
 	void bodies_step ( world::world& in, float step, bool flat );
-
-	bool bodies_build ( world::world& in, bool flat, physics::space& space, stock::list < world::entity >& owners, stock::list < uint8_t >& resting );
 
 	bool bodies_ray ( world::world& in, bool flat, const float* from, const float* direction, float distance, uint32_t layers, world::entity ignore, lathe::hit& out );
 

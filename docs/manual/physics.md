@@ -28,7 +28,7 @@ Two built-in components make an entity take part, each editable in the inspector
 
 Collider sizes are multiplied by the entity's world scale, so a `collider_3d` with the defaults fits a `mesh_3d` of any shape and size. A collider with no rigid body is static: the ground, walls and other scenery need nothing else. A rigid body with no collider falls through everything.
 
-Each tick the engine system `lathe_physics` places every body by its entity's world transform, steps them all, and writes back `position`, `rotation`, `velocity`, `angular_velocity`, `sleep_time` and `asleep` of the bodies that moved. A body under a parent keeps its place in the parent's frame. Bodies, colliders and contacts are found again on every tick from the components, so a body appears, changes or disappears the moment its components do. Static bodies are never written.
+Each tick the engine system `lathe_physics` places every body by its entity's world transform, steps them all, and writes back `position`, `rotation`, `velocity`, `angular_velocity`, `sleep_time` and `asleep` of the bodies that moved. A body under a parent keeps its place in the parent's frame. The components are the whole truth: a body appears, changes or disappears as soon as its components do, and only the bodies whose components changed are read again. Static bodies are never written.
 
 Kinematic bodies move by their `velocity` and `angular_velocity`, not by setting `position`, so the bodies they carry get the motion too. A sleeping body wakes when something awake touches it, when its velocity is set, or when something it rested on goes away; to move a sleeping body by hand, set `asleep` off too.
 
@@ -88,7 +88,7 @@ void game::jump ( lathe::query < const lathe::position_2d&, lathe::rigid_body_2d
 }
 ```
 
-`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal` and the `distance` along the ray. Sensors are passed over. A ray sees the world as it is when it is cast, built from the components each time, so it gives the same answer in a replay or after a rewind; a system taking `lathe::rays` reads transforms, bodies, colliders and tile maps, which the schedule orders it by.
+`cast_2d ( from, direction, distance, out, layers, ignore )` and `cast_3d` take the start, a direction of any length, how far to look, a hit to fill, the layers the ray meets (all by default) and an entity to pass through, such as the one casting. They return whether anything was met; the hit holds the entity (`what`, a tile map's own entity for its tiles), the `point`, the surface's `normal` and the `distance` along the ray. Sensors are passed over. A ray sees the world as it is when it is cast, including what the system casting it has just written, and gives the same answer in a replay or after a rewind. All rays of a tick share one search tree, so casting thousands is cheap; it is cheapest in a system that does not write transforms, bodies or colliders between its rays. A system taking `lathe::rays` reads transforms, bodies, colliders and tile maps, which the schedule orders it by.
 
 ## Settings and layers
 

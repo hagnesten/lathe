@@ -1,0 +1,128 @@
+#pragma once
+
+#include "stock/essentials/integers/integers.h"
+#include "stock/containers/list/list.h"
+#include "os/threading/locks/locks.h"
+#include "world/world/world.h"
+#include "world/links/smoothing/smoothing.h"
+#include "physics/dynamics/space/space.h"
+
+#define SHARING_TYPES 12
+#define SHARING_FORM_BYTES 64
+
+namespace play {
+
+	struct shared_form {
+
+		stock::vector3 scale;
+		uint8_t collider [ SHARING_FORM_BYTES ] = { };
+
+	};
+
+	struct shared_chunk {
+
+		int32_t rows = 0;
+		stock::list < uint8_t > bytes;
+
+	};
+
+	struct shared_map {
+
+		world::entity one;
+		uint64_t hash = 0;
+
+	};
+
+	struct shared_table {
+
+		bool watched = false;
+		bool above = false;
+		stock::list < int32_t > columns;
+		stock::list < shared_chunk > chunks;
+
+	};
+
+	struct shared_space {
+
+		os::shared_lock guard;
+		bool flat = false;
+		bool built = false;
+		bool whole = false;
+		uint64_t seen = 0;
+		uint64_t tick = 0;
+		const world::smoothing* smooth = nullptr;
+		float blend = 1.0f;
+		physics::space space;
+		stock::list < world::entity > owners;
+		stock::list < uint8_t > resting;
+		stock::list < shared_form > forms;
+		stock::list < int32_t > free_hulls;
+		stock::list < int32_t > where;
+		stock::list < shared_table > tables;
+		stock::list < shared_map > maps;
+		stock::list < world::entity > changed;
+		stock::list < uint8_t > asked;
+
+	};
+
+	struct shared_spaces {
+
+		shared_space solid;
+		shared_space flat;
+		shared_space drawn_solid;
+		shared_space drawn_flat;
+
+	};
+
+	struct shared_reading {
+
+		shared_space& of;
+		bool alone = false;
+
+		shared_reading ( world::world& in, bool flat );
+
+		~shared_reading ( );
+
+		shared_reading ( const shared_reading& ) = delete;
+
+		shared_reading& operator = ( const shared_reading& ) = delete;
+
+	};
+
+	void* sharing_make ( );
+
+	void sharing_release ( void* state );
+
+	shared_space& sharing_of ( world::world& in, bool flat );
+
+	void sharing_types ( const world::world& in, bool flat, int32_t* out );
+
+	bool sharing_stale ( const world::world& in, const shared_space& of );
+
+	void sharing_refresh ( world::world& in, shared_space& of );
+
+	void sharing_rebuild ( world::world& in, shared_space& of );
+
+	bool sharing_scan ( world::world& in, shared_space& of );
+
+	bool sharing_scan_chunk ( const world::world& in, shared_space& of, const world::table& rows, int32_t chunk, shared_table& known, shared_chunk& kept );
+
+	uint64_t sharing_tiles ( const world::world& in, world::entity map );
+
+	bool sharing_tiles_kept ( const world::world& in, const shared_space& of, world::entity map );
+
+	bool sharing_belongs ( const world::world& in, world::entity one, bool flat );
+
+	bool sharing_follow ( world::world& in, shared_space& of );
+
+	void sharing_place ( world::world& in, shared_space& of, uint32_t index );
+
+	void sharing_put ( world::world& in, shared_space& of, world::entity one, int32_t at );
+
+	void sharing_take_out ( shared_space& of, int32_t at );
+
+	int32_t sharing_find ( const shared_space& of, world::entity one );
+
+	stock::list < int32_t > sharing_order ( const shared_space& of );
+
+}

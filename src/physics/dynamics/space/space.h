@@ -127,6 +127,8 @@ namespace physics {
 
 	int32_t space_add_body ( space& into, const body_definition& made );
 
+	void space_set_body ( space& in, int32_t index, const body_definition& made );
+
 	bool space_remove_body ( space& from, int32_t index );
 
 	body* space_body ( space& in, int32_t index );
