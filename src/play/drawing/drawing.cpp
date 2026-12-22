@@ -745,6 +745,7 @@ void play::drawing_scene_view ( world::world& in, const drawing_eye& eye, float 
 	out.post = eye.post;
 	out.camera = eye.camera;
 	drawing_light ( in, eye.place, out.light );
+	drawing_shared_gather ( in, out.shared );
 	out.light.time = static_cast < float > ( drawing_seconds ( in, 0.0 ) );
 	solids_gather ( in, kept.standing );
 	out.standing = &kept.standing;
@@ -1145,6 +1146,32 @@ void play::drawing_light ( world::world& in, const stock::vector3d& origin, grap
 	}
 
 	drawing_lamps_choose ( lamps, out );
+
+}
+
+void play::drawing_shared_gather ( world::world& in, stock::list < models::material_shared >& out ) {
+
+	world::query_walk walk;
+	world::query_chunk chunk;
+
+	while ( in.types.shared_value >= 0 && world::query_each ( in, in.types.shared_value, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::shared_value from;
+			models::material_shared made;
+
+			world::cells_read ( in, chunk.ids [ r ], in.types.shared_value, from );
+
+			const char* name = world::store_text ( in.data, reinterpret_cast < const world::store_handle& > ( from.name ) );
+
+			made.name = stock::name ( name ? name : "" );
+			stock::bytes_copy ( made.values, &from.value, 16 );
+			out.push ( made );
+
+		}
+
+	}
 
 }
 

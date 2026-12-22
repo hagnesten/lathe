@@ -423,6 +423,13 @@ namespace lathe {
 
 	};
 
+	struct shared_value {
+
+		text name;
+		vector4 value;
+
+	};
+
 	struct lens_3d {
 
 		float bend = 0.0f;

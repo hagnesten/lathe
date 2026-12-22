@@ -17,6 +17,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.lines.clear ( );
 	view.over_items.clear ( );
 	view.over_lines.clear ( );
+	view.shared.clear ( );
 
 }
 
@@ -834,8 +835,12 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 	bool fine = meshes_fill ( paint.meshes, list );
 
 	paint.meshes.content_root = paint.content_root;
+	paint.meshes.shared.clear ( );
 
 	for ( int32_t s = 0; s < paint.scene_count; s++ ) {
+
+		for ( const models::material_shared& one : paint.scenes [ s ].view.shared )
+			paint.meshes.shared.push ( one );
 
 		for ( const mesh_item& item : paint.scenes [ s ].view.items ) {
 

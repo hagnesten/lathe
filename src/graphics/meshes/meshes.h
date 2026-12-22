@@ -324,6 +324,7 @@ namespace graphics {
 		stock::list < material_slot > looks;
 		stock::list < gpu::bind_set > kept_looks;
 		stock::list < gpu::pipeline > kept_pipelines;
+		stock::list < models::material_shared > shared;
 		stock::list < paint_slot > paints;
 		stock::list < uint8_t > paint_bytes;
 		uint64_t paint_versions = 0;

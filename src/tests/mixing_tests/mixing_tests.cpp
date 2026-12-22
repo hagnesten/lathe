@@ -79,7 +79,7 @@ void tests::mixing_pointer ( mixing_bench& made, float x, float y, bool down, bo
 	pointer.inside = true;
 	pointer.down = down;
 	pointer.twice = twice;
-	workshop::shell_frame ( made.made, 1920.0f, 1080.0f, pointer );
+	workshop::shell_frame ( made.made, 1920.0f, made.high, pointer );
 
 }
 

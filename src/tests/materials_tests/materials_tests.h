@@ -17,6 +17,7 @@ namespace tests {
 		graphics::mesh_light light;
 		const char* later = nullptr;
 		int32_t frame = 0;
+		stock::list < models::material_shared > shared;
 
 	};
 
@@ -57,6 +58,8 @@ namespace tests {
 	void materials_match_on_the_graphics_card ( check& report );
 
 	void materials_are_painted_by_code ( check& report );
+
+	void materials_follow_shared_values ( check& report );
 
 	void materials_say_what_is_wrong_with_code ( check& report );
 

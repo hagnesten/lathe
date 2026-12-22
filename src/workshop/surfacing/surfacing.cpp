@@ -36,7 +36,7 @@ void workshop::surfacing_register ( action_registry& registry ) {
 			.keywords = "material color picture metal rough glow bumps tiling blend cutout",
 			.needs = edits,
 			.run = surfacing_set,
-			.arguments = { path, field, { .name = "value", .tip = "The new value; an empty one takes a picture away" } }
+			.arguments = { path, field, { .name = "value", .tip = "The new value; an empty one takes a picture away. After numbers, shared and a name follows a shared value of the scene" } }
 		},
 		{
 			.name = "material_clear",
@@ -63,7 +63,7 @@ void workshop::surfacing_register ( action_registry& registry ) {
 			.keywords = "material shader parameter uniform value picture",
 			.needs = edits,
 			.run = surfacing_knob,
-			.arguments = { path, { .name = "name", .tip = "The name it has in the .shade file", .required = true }, { .name = "value", .tip = "Up to four numbers separated by spaces, or a picture's path; none takes it out" } }
+			.arguments = { path, { .name = "name", .tip = "The name it has in the .shade file", .required = true }, { .name = "value", .tip = "Up to four numbers separated by spaces, or a picture's path; none takes it out. After numbers, shared and a name follows a shared value of the scene" } }
 		},
 		{
 			.name = "material_from",
@@ -211,7 +211,10 @@ bool workshop::surfacing_set ( action_context& at, const action_values& given, a
 
 	}
 
+	const models::material_link* link = models::material_link_find ( read, stock::text ( given.get ( "field" ) ) );
+
 	models::material_field_copy ( read, field, edit.made );
+	models::material_link_put ( edit.made, stock::text ( given.get ( "field" ) ), link ? link->value : stock::text ( ) );
 	edit.made.set |= 1u << field;
 	out.message = stock::writer ( ).add ( "changed " ).add ( given.get ( "field" ) ).add ( " of " ).add ( edit.path ).take ( );
 
@@ -256,6 +259,9 @@ bool workshop::surfacing_knob ( action_context& at, const action_values& given, 
 		if ( edit.made.knobs [ i ].name == name )
 			edit.made.knobs.remove ( i );
 
+	if ( value.empty ( ) )
+		models::material_link_put ( edit.made, name, value );
+
 	if ( !value.empty ( ) ) {
 
 		stock::text numbers = stock::writer ( ).add ( "lathe material 1\nset " ).add ( name ).letter ( ' ' ).add ( value ).letter ( '\n' ).take ( );
@@ -274,7 +280,10 @@ bool workshop::surfacing_knob ( action_context& at, const action_values& given, 
 
 		}
 
+		const models::material_link* link = models::material_link_find ( read, name );
+
 		models::material_knob_put ( edit.made, read.knobs [ 0 ] );
+		models::material_link_put ( edit.made, name, link ? link->value : stock::text ( ) );
 
 	}
 
@@ -292,6 +301,7 @@ bool workshop::surfacing_clear ( action_context& at, const action_values& given,
 		return false;
 
 	edit.made.set &= ~( 1u << models::material_field_find ( given.get ( "field" ) ) );
+	models::material_link_put ( edit.made, stock::text ( given.get ( "field" ) ), stock::text ( ) );
 	out.message = stock::writer ( ).add ( "cleared " ).add ( given.get ( "field" ) ).add ( " of " ).add ( edit.path ).take ( );
 
 	return surfacing_store ( at, edit, "Clear part of material", out );

@@ -41,6 +41,7 @@ namespace graphics {
 		post_settings post;
 		uint64_t camera = 0;
 		double time = 0.0;
+		stock::list < models::material_shared > shared;
 
 	};
 

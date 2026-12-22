@@ -119,7 +119,8 @@ namespace gui {
 		LAYERS,
 		CURVE,
 		NETWORK,
-		SPEECH
+		SPEECH,
+		LINK
 
 	};
 

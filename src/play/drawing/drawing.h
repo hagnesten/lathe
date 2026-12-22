@@ -146,6 +146,8 @@ namespace play {
 
 	void drawing_grading_read ( const world::world& in, const lathe::grading_3d& from, graphics::grading_settings& out );
 
+	void drawing_shared_gather ( world::world& in, stock::list < models::material_shared >& out );
+
 	void drawing_sky_read ( world::world& in, graphics::mesh_light& out );
 
 	void drawing_light ( world::world& in, const stock::vector3d& origin, graphics::mesh_light& out );

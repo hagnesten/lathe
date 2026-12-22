@@ -20,6 +20,7 @@ namespace tests {
 		fonts::face font;
 		stock::text folder;
 		stock::text root;
+		float high = 1080.0f;
 
 	};
 

@@ -151,7 +151,7 @@ void tests::surfacing_view_drags_types_and_clears ( check& report ) {
 	mixing_pointer ( made, x + 40.0f, y, false );
 	mixing_pointer ( made, 0.0f, 0.0f, false );
 	report.expect ( made.bench.doc.at == 1 && made.made.surfacing.own.rough == dragged, "letting go writes it in one step" );
-	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Rough" ), gui::node_kind::BUTTON, nullptr ) );
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Rough" ), gui::node_kind::BUTTON, "Clear" ) );
 	report.expect ( surfacing_file ( made, "wet.material" ) == "lathe material 1\nfrom \"stone.material\"\n" && made.made.surfacing.laid.rough == 0.75f, "the arrow at the end takes it out, so the other material's shows" );
 	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Metal" ), gui::node_kind::FIELD, nullptr ) );
 	mixing_type ( made, "0.5" );
@@ -247,7 +247,8 @@ void tests::surfacing_code_shows_its_values ( check& report ) {
 	workshop::shell_act ( made.made, "material_knob path=wet.material name=moss_color value=\"0.2 0.4 0.1\"" );
 	workshop::shell_act ( made.made, "material_knob path=wet.material name=speckle_data value=\"art/specks 2.png\"" );
 	report.expect ( surfacing_file ( made, "wet.material" ) == "lathe material 1\nfrom \"stone.material\"\nrough 0.125\ncode \"moss.shade\"\nset moss_color 0.2 0.4 0.1\nset speckle_data \"art/specks 2.png\"\n", surfacing_file ( made, "wet.material" ).get ( ) );
-	surfacing_show ( made, 1920.0f, 2400.0f );
+	made.high = 2400.0f;
+	surfacing_show ( made, 1920.0f, made.high );
 
 	const gui::node* height = surfacing_row ( made, "Height" );
 
@@ -255,6 +256,12 @@ void tests::surfacing_code_shows_its_values ( check& report ) {
 	mixing_click ( made, mixing_within ( made, height, gui::node_kind::FIELD, nullptr ) );
 	mixing_type ( made, "1.5" );
 	report.expect ( surfacing_file ( made, "wet.material" ).find ( "set height 1.5\n" ) >= 0, surfacing_file ( made, "wet.material" ).get ( ) );
+
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Rough" ), gui::node_kind::BUTTON, "Shared value" ) );
+	mixing_pointer ( made, 0.0f, 0.0f, false );
+	mixing_click ( made, mixing_within ( made, surfacing_row ( made, "Shared value" ), gui::node_kind::FIELD, nullptr ) );
+	mixing_type ( made, "wetness" );
+	report.expect ( surfacing_file ( made, "wet.material" ).find ( "rough 0.125 shared wetness\n" ) >= 0 && surfacing_row ( made, "Shared value" ), surfacing_file ( made, "wet.material" ).get ( ) );
 
 	const float sizes [ 2 ] [ 2 ] = { { 1920.0f, 2400.0f }, { 1100.0f, 2400.0f } };
 
@@ -267,6 +274,8 @@ void tests::surfacing_code_shows_its_values ( check& report ) {
 
 	}
 
+	workshop::shell_act ( made.made, "material_set path=wet.material field=rough value=0.5" );
+	report.expect ( surfacing_file ( made, "wet.material" ).find ( "rough 0.5\n" ) >= 0, "plain numbers end the link" );
 	workshop::shell_act ( made.made, "material_knob path=wet.material name=height" );
 	report.expect ( surfacing_file ( made, "wet.material" ).find ( "height" ) < 0, "an empty value takes it out" );
 	workshop::shell_act ( made.made, "material_code path=wet.material value=gone.shade" );

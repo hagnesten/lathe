@@ -145,6 +145,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::shared_value > [ ] = {
+
+		ROWS_FIELD ( lathe::shared_value, name, .tip = "The one word materials ask for it by" ),
+		ROWS_FIELD ( lathe::shared_value, value, .tip = "The number in x, or a color's red, green, blue and opacity" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::lens_3d > [ ] = {
 
 		ROWS_FIELD ( lathe::lens_3d, bend, .least = -1.0, .most = 1.0, .tip = "Above 0 bulges the picture out, below pinches it in" ),

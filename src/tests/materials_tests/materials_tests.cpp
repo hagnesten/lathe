@@ -6,6 +6,7 @@
 #include "models/materials/materials.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
+#include "play/drawing/drawing.h"
 #include "play/solids/solids.h"
 #include "stock/math/inverse_trigonometry/inverse_trigonometry.h"
 #include "stock/math/matrices/matrices.h"
@@ -95,6 +96,7 @@ bool tests::materials_fill ( graphics::canvas& paint, gpu::commands list, void* 
 	view.eye [ 2 ] = 3.0f;
 	view.light = one.light;
 	view.items = one.items;
+	view.shared = one.shared;
 	view.standing = one.kept.used > 0 ? &one.kept : nullptr;
 
 	return graphics::canvas_scene ( paint, view, 0.0f, 0.0f, MATERIALS_TEST_SIZE, MATERIALS_TEST_SIZE );
@@ -507,6 +509,49 @@ void tests::materials_are_painted_by_code ( check& report ) {
 
 }
 
+void tests::materials_follow_shared_values ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	graphics::scene_keep kept;
+	models::material made;
+	models::material child;
+	stock::list < stock::text > files;
+	stock::list < uint8_t > pixels;
+	stock::text why;
+	const char* words = "lathe material 1\ncolor 1.0 0.0 0.0 1.0 shared team\nrough 0.75 shared wetness\ncode \"level.shade\"\nset level 0.25 shared wetness\n";
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	report.expect ( models::material_parse ( words, stock::length ( words ), made, why ) && models::material_text ( made ) == words && made.rough == 0.75f, "links to shared values read and write back word for word, beside the numbers used without them" );
+
+	bool written = materials_write ( one, "one.material", words ) && materials_write ( one, "level.shade", "[material] uniform a { float level; }\nsurface paint ( surface made, surface_place at ) {\n\tmade.color.b = a.level;\n\treturn made;\n}\n" ) && materials_write ( one, "child.material", "lathe material 1\nfrom \"one.material\"\nrough 0.5\n" );
+
+	report.expect ( written && models::material_load ( one.root, "child.material", child, files, why ) && child.links.count ( ) == 2 && !models::material_link_find ( child, stock::text ( "rough" ) ), "a material made from it keeps the links of all but what it sets itself" );
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+	report.expect ( materials_draw ( report, on, one, pixels ) && materials_near ( pixels, 32, 255, 0, 137, 1 ), "without shared values its own numbers show, a quarter of the light being 137" );
+	world::world_start ( game );
+
+	world::entity team = world::world_create_with ( game, &game.types.shared_value, 1 );
+	world::entity wet = world::world_create_with ( game, &game.types.shared_value, 1 );
+	lathe::shared_value set;
+
+	world::store_text_set ( game.data, reinterpret_cast < world::store_handle& > ( set.name ), "team" );
+	set.value = { 0.0f, 1.0f, 0.0f, 1.0f };
+	stock::bytes_copy ( world::world_write ( game, team, game.types.shared_value ), &set, sizeof ( set ) );
+	set = lathe::shared_value ( );
+	world::store_text_set ( game.data, reinterpret_cast < world::store_handle& > ( set.name ), "wetness" );
+	set.value.x = 1.0f;
+	stock::bytes_copy ( world::world_write ( game, wet, game.types.shared_value ), &set, sizeof ( set ) );
+	play::drawing_shared_gather ( game, one.shared );
+	report.expect ( one.shared.count ( ) == 2 && materials_draw ( report, on, one, pixels ) && materials_near ( pixels, 32, 0, 255, 255, 1 ), "the scene's values take their place, in a field and in what the code reads" );
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 	materials_case one;
@@ -545,6 +590,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_change_when_their_file_does", materials_change_when_their_file_does );
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );
+	into.add ( "materials_follow_shared_values", materials_follow_shared_values );
 	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
 
 }

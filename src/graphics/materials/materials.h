@@ -45,6 +45,7 @@ namespace graphics {
 		gpu::bind_set painted;
 		uint64_t painted_version = 0;
 		uint32_t painted_pictures [ MATERIAL_PICTURES + PAINTS_PICTURES_MOST ] = { };
+		uint64_t shared_key = 0;
 		bool sent = false;
 		bool failed = false;
 		stock::text problem;

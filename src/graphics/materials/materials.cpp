@@ -3,6 +3,7 @@
 #include "graphics/shadows/shadows.h"
 #include "gpu/frames/frames.h"
 #include "gpu/formats/formats.h"
+#include "stock/codecs/hashing/hashing.h"
 #include "stock/math/scalar/scalar.h"
 #include "stock/math/vectors/vectors.h"
 #include "stock/memory/bytes/bytes.h"
@@ -79,7 +80,7 @@ bool graphics::materials_same ( const mesh_drawer& drawer, const material_slot& 
 	materials_values ( one.look, before );
 	materials_values ( look, after );
 
-	if ( !( one.look.code == look.code ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
+	if ( !( one.look.code == look.code ) || !look.links.empty ( ) || !one.look.links.empty ( ) || !stock::bytes_equal ( &before, &after, MATERIALS_VALUE_BYTES ) )
 		return false;
 
 	if ( one.paint < 0 )
@@ -172,20 +173,24 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 bool graphics::materials_upload ( mesh_drawer& drawer, gpu::commands list ) {
 
 	bool fine = true;
+	uint64_t key = stock::hash_bytes ( drawer.shared.data ( ), static_cast < int64_t > ( drawer.shared.count ( ) ) * static_cast < int64_t > ( sizeof ( models::material_shared ) ) );
 
 	for ( material_slot& one : drawer.looks ) {
 
-		if ( one.failed || one.sent )
+		if ( one.failed || ( one.sent && ( one.look.links.empty ( ) || one.shared_key == key ) ) )
 			continue;
 
 		material_values values;
+		models::material look = one.look;
 
-		materials_values ( one.look, values );
+		models::material_share ( look, drawer.shared.data ( ), drawer.shared.count ( ) );
+		one.shared_key = key;
+		materials_values ( look, values );
 		one.sent = materials_send ( drawer, list, &values, MATERIALS_VALUE_BYTES, one.values );
 
 		if ( one.paint >= 0 && drawer.paints [ one.paint ].program.value_bytes > 0 ) {
 
-			paints_values ( drawer.paints [ one.paint ].program, one.look, drawer.paint_bytes );
+			paints_values ( drawer.paints [ one.paint ].program, look, drawer.paint_bytes );
 
 			if ( one.paint_room != drawer.paint_bytes.count ( ) ) {
 

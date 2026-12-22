@@ -45,11 +45,15 @@ namespace workshop {
 
 	void views_material_numbers ( shell& made, int32_t field, stock::text& wanted );
 
-	void views_material_value ( shell& made, const stock::text& line, float* values, int32_t count, bool color, float least, float most, stock::text& wanted );
+	void views_material_value ( shell& made, const stock::text& line, const stock::text& part, float* values, int32_t count, bool color, float least, float most, stock::text& wanted );
 
-	stock::text views_material_numbered ( const stock::text& line, const float* values, int32_t count );
+	stock::text views_material_numbered ( const shell& made, const stock::text& line, const stock::text& part, const float* values, int32_t count );
 
-	void views_material_color ( shell& made, const stock::text& line, float* values, int32_t count, stock::text& wanted );
+	void views_material_link ( shell& made, const stock::text& part );
+
+	void views_material_shared ( shell& made, const stock::text& line, const stock::text& part, const float* values, int32_t count, stock::text& wanted );
+
+	void views_material_color ( shell& made, const stock::text& line, const stock::text& part, float* values, int32_t count, stock::text& wanted );
 
 	void views_material_picture ( shell& made, const stock::text& line, const stock::text& shown, const char* browse, stock::text& wanted );
 

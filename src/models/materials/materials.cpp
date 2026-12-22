@@ -49,7 +49,10 @@ bool models::material_field_read ( const stock::lines_document& read, int32_t li
 
 	const material_field& known = material_fields [ field ];
 
-	if ( stock::lines_tokens ( read, line ) != known.count + 1 )
+	bool counted = known.kind == material_kind::NUMBER || known.kind == material_kind::COLOR;
+	int32_t tokens = counted ? material_link_read ( read, line, out ) : stock::lines_tokens ( read, line );
+
+	if ( tokens != known.count + 1 )
 		return false;
 
 	if ( known.kind == material_kind::CHOICE ) {
@@ -118,6 +121,7 @@ void models::material_field_write ( const material& from, int32_t field, stock::
 		for ( int32_t i = 0; i < known.count; i++ )
 			stock::lines_number ( out, reinterpret_cast < const float* > ( at ) [ i ] );
 
+	material_link_write ( from, stock::text ( known.name ), out );
 	stock::lines_end ( out );
 
 }
@@ -130,6 +134,93 @@ void models::material_field_copy ( const material& from, int32_t field, material
 		into.pictures [ known.offset ] = from.pictures [ known.offset ];
 	else
 		stock::bytes_copy ( reinterpret_cast < uint8_t* > ( &into ) + known.offset, reinterpret_cast < const uint8_t* > ( &from ) + known.offset, known.count * 4 );
+
+}
+
+const models::material_link* models::material_link_find ( const material& from, const stock::text& part ) {
+
+	for ( const material_link& one : from.links )
+		if ( one.part == part )
+			return &one;
+
+	return nullptr;
+
+}
+
+void models::material_link_put ( material& into, const stock::text& part, const stock::text& value ) {
+
+	for ( int32_t i = into.links.count ( ) - 1; i >= 0; i-- )
+		if ( into.links [ i ].part == part )
+			into.links.remove ( i );
+
+	if ( !value.empty ( ) )
+		into.links.push ( material_link { part, value } );
+
+}
+
+int32_t models::material_link_read ( const stock::lines_document& read, int32_t line, material& out ) {
+
+	int32_t tokens = stock::lines_tokens ( read, line );
+	int32_t part = stock::lines_word_is ( read, line, 0, "set" ) ? 1 : 0;
+
+	if ( tokens < 4 + part || !stock::lines_word_is ( read, line, tokens - 2, "shared" ) )
+		return tokens;
+
+	const stock::lines_token* name = stock::lines_token_at ( read, line, part );
+	const stock::lines_token* value = stock::lines_token_at ( read, line, tokens - 1 );
+
+	if ( name->kind != stock::lines_kind::WORD || value->kind != stock::lines_kind::WORD )
+		return tokens;
+
+	material_link_put ( out, stock::text ( stock::lines_letters ( read, name ), name->text_size ), stock::text ( stock::lines_letters ( read, value ), value->text_size ) );
+
+	return tokens - 2;
+
+}
+
+void models::material_link_write ( const material& from, const stock::text& part, stock::lines_writer& out ) {
+
+	const material_link* link = material_link_find ( from, part );
+
+	if ( !link )
+		return;
+
+	stock::lines_word ( out, "shared" );
+	stock::lines_word ( out, link->value.get ( ) );
+
+}
+
+void models::material_share ( material& into, const material_shared* shared, int32_t count ) {
+
+	for ( const material_link& link : into.links ) {
+
+		stock::name name ( link.value );
+		int32_t field = material_field_find ( link.part.get ( ) );
+
+		for ( int32_t i = 0; i < count; i++ ) {
+
+			if ( !( shared [ i ].name == name ) )
+				continue;
+
+			if ( field >= 0 ) {
+
+				const material_field& known = material_fields [ field ];
+				float* at = reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &into ) + known.offset );
+
+				for ( int32_t c = 0; c < known.count; c++ )
+					at [ c ] = stock::clamp ( shared [ i ].values [ c ], known.least, known.most );
+
+				continue;
+
+			}
+
+			for ( material_knob& knob : into.knobs )
+				if ( knob.name == link.part )
+					stock::bytes_copy ( knob.values, shared [ i ].values, 16 );
+
+		}
+
+	}
 
 }
 
@@ -164,7 +255,7 @@ bool models::material_knob_read ( const stock::lines_document& read, int32_t lin
 
 	const stock::lines_token* name = stock::lines_token_at ( read, line, 1 );
 	const stock::lines_token* first = stock::lines_token_at ( read, line, 2 );
-	int32_t count = stock::lines_tokens ( read, line ) - 2;
+	int32_t count = material_link_read ( read, line, out ) - 2;
 	material_knob made;
 
 	if ( !name || !first || name->kind != stock::lines_kind::WORD || count > 4 || out.knobs.count ( ) >= MATERIAL_KNOBS_MOST )
@@ -199,7 +290,7 @@ bool models::material_knob_read ( const stock::lines_document& read, int32_t lin
 
 }
 
-void models::material_knob_write ( const material_knob& from, stock::lines_writer& out ) {
+void models::material_knob_write ( const material& look, const material_knob& from, stock::lines_writer& out ) {
 
 	stock::lines_word ( out, "set" );
 	stock::lines_word ( out, from.name.get ( ) );
@@ -210,6 +301,7 @@ void models::material_knob_write ( const material_knob& from, stock::lines_write
 	for ( int32_t i = 0; i < from.count; i++ )
 		stock::lines_number ( out, from.values [ i ] );
 
+	material_link_write ( look, from.name, out );
 	stock::lines_end ( out );
 
 }
@@ -294,7 +386,7 @@ stock::text models::material_text ( const material& from ) {
 	}
 
 	for ( const material_knob& one : from.knobs )
-		material_knob_write ( one, out );
+		material_knob_write ( from, one, out );
 
 	return stock::text ( out.out.get ( ), out.out.size ( ) );
 
@@ -344,6 +436,15 @@ bool models::material_load ( const stock::text& root, const stock::text& path, m
 
 	if ( out.code.empty ( ) )
 		out.code = parent.code;
+
+	for ( const material_link& one : parent.links ) {
+
+		int32_t field = material_field_find ( one.part.get ( ) );
+
+		if ( field >= 0 ? !( out.set & 1u << field ) : !material_knob_find ( out, one.part ) )
+			out.links.push ( one );
+
+	}
 
 	for ( const material_knob& one : parent.knobs )
 		if ( !material_knob_find ( out, one.name ) )

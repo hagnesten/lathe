@@ -221,8 +221,17 @@ void workshop::views_material_row ( shell& made, int32_t field, stock::text& wan
 
 	gui::end ( ui );
 
+	if ( known.kind == models::material_kind::PICTURE || known.kind == models::material_kind::CHOICE )
+		return;
+
+	float* values = reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + known.offset );
+	stock::text line = views_material_line ( made, "material_set", field );
+	stock::text part ( known.name );
+
 	if ( known.kind == models::material_kind::COLOR )
-		views_material_color ( made, views_material_line ( made, "material_set", field ), reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + known.offset ), known.count, wanted );
+		views_material_color ( made, line, part, values, known.count, wanted );
+
+	views_material_shared ( made, line, part, values, known.count, wanted );
 
 }
 
@@ -231,11 +240,11 @@ void workshop::views_material_numbers ( shell& made, int32_t field, stock::text&
 	const models::material_field& known = models::material_fields [ field ];
 	float* values = reinterpret_cast < float* > ( reinterpret_cast < uint8_t* > ( &made.surfacing.laid ) + known.offset );
 
-	views_material_value ( made, views_material_line ( made, "material_set", field ), values, known.count, known.kind == models::material_kind::COLOR, known.least, known.most, wanted );
+	views_material_value ( made, views_material_line ( made, "material_set", field ), stock::text ( known.name ), values, known.count, known.kind == models::material_kind::COLOR, known.least, known.most, wanted );
 
 }
 
-void workshop::views_material_value ( shell& made, const stock::text& line, float* values, int32_t count, bool color, float least, float most, stock::text& wanted ) {
+void workshop::views_material_value ( shell& made, const stock::text& line, const stock::text& part, float* values, int32_t count, bool color, float least, float most, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
 
@@ -276,14 +285,17 @@ void workshop::views_material_value ( shell& made, const stock::text& line, floa
 		values [ i ] = stock::clamp ( static_cast < float > ( stock::round ( out * 1000.0 ) / 1000.0 ), least, most );
 
 		if ( done == NUMBER_DONE )
-			wanted = views_material_numbered ( line, values, count );
+			wanted = views_material_numbered ( made, line, part, values, count );
 
 	}
 
+	views_material_link ( made, part );
+
 }
 
-stock::text workshop::views_material_numbered ( const stock::text& line, const float* values, int32_t count ) {
+stock::text workshop::views_material_numbered ( const shell& made, const stock::text& line, const stock::text& part, const float* values, int32_t count ) {
 
+	const models::material_link* link = models::material_link_find ( made.surfacing.laid, part );
 	stock::writer out;
 
 	out.add ( line ).add ( " value=\"" );
@@ -291,11 +303,58 @@ stock::text workshop::views_material_numbered ( const stock::text& line, const f
 	for ( int32_t i = 0; i < count; i++ )
 		out.add ( i > 0 ? " " : "" ).real ( values [ i ] );
 
+	if ( link )
+		out.add ( " shared " ).add ( link->value );
+
 	return out.letter ( '"' ).take ( );
 
 }
 
-void workshop::views_material_color ( shell& made, const stock::text& line, float* values, int32_t count, stock::text& wanted ) {
+void workshop::views_material_link ( shell& made, const stock::text& part ) {
+
+	surfacing_sheet& sheet = made.surfacing;
+	bool linked = models::material_link_find ( sheet.laid, part ) != nullptr;
+	int32_t at = made.ui.nodes.count ( );
+
+	if ( shell_icon_tool ( made, "Shared value", "", gui::glyph::LINK, linked ? gui::tone::ACCENT : gui::tone::NONE ) )
+		sheet.linking = sheet.linking == part ? stock::text ( ) : part;
+
+	gui::size ( made.ui, at, made.look.control_height, made.look.control_height );
+	gui::tip ( made.ui, at, "Follow a shared value of the scene" );
+
+}
+
+void workshop::views_material_shared ( shell& made, const stock::text& line, const stock::text& part, const float* values, int32_t count, stock::text& wanted ) {
+
+	gui::context& ui = made.ui;
+	surfacing_sheet& sheet = made.surfacing;
+	const models::material_link* link = models::material_link_find ( sheet.laid, part );
+	stock::text shown = link ? link->value : stock::text ( );
+	stock::text typed;
+
+	if ( !link && !( sheet.linking == part ) )
+		return;
+
+	views_material_named ( made, stock::writer ( ).add ( part ).add ( " shared" ).take ( ).get ( ), "Shared value", "The name of a Shared Value in the scene; the numbers above are used when there is none", gui::tone::TEXT_DIM );
+
+	int32_t at = ui.nodes.count ( );
+
+	if ( gui::field_kept ( gui::text_field ( ui, "shared name", shown.get ( ), typed ) ) && !( typed == shown ) ) {
+
+		models::material_link_put ( sheet.laid, part, typed );
+		wanted = views_material_numbered ( made, line, part, values, count );
+		sheet.linking = stock::text ( );
+
+	}
+
+	gui::field_hint ( ui, at, "None" );
+	gui::grow ( ui, at, 1.0f );
+	gui::size ( ui, gui::space ( ui, "no undo", 0.0f ), made.look.control_height, 0.0f );
+	gui::end ( ui );
+
+}
+
+void workshop::views_material_color ( shell& made, const stock::text& line, const stock::text& part, float* values, int32_t count, stock::text& wanted ) {
 
 	double rgba [ 4 ] = { values [ 0 ], values [ 1 ], values [ 2 ], count > 3 ? values [ 3 ] : 1.0 };
 
@@ -311,7 +370,7 @@ void workshop::views_material_color ( shell& made, const stock::text& line, floa
 		values [ i ] = static_cast < float > ( stock::clamp ( rgba [ i ], 0.0, 1.0 ) );
 
 	if ( done == PICKER_DONE )
-		wanted = views_material_numbered ( line, values, count );
+		wanted = views_material_numbered ( made, line, part, values, count );
 
 }
 
@@ -366,12 +425,14 @@ void workshop::views_material_knob ( shell& made, const graphics::paint_knob& kn
 	shown.name = knob.name;
 	shown.count = knob.count;
 	views_material_named ( made, knob.name.get ( ), naming_label ( knob.name.get ( ) ).get ( ), "A value the code reads", own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
-	views_material_value ( made, line, shown.values, knob.count, knob.color, -MATERIAL_VIEW_KNOB_MOST, MATERIAL_VIEW_KNOB_MOST, wanted );
+	views_material_value ( made, line, knob.name, shown.values, knob.count, knob.color, -MATERIAL_VIEW_KNOB_MOST, MATERIAL_VIEW_KNOB_MOST, wanted );
 	views_material_undo ( made, own, "material_knob", line, wanted );
 	gui::end ( made.ui );
 
 	if ( knob.color )
-		views_material_color ( made, line, shown.values, knob.count, wanted );
+		views_material_color ( made, line, knob.name, shown.values, knob.count, wanted );
+
+	views_material_shared ( made, line, knob.name, shown.values, knob.count, wanted );
 
 	if ( set )
 		models::material_knob_put ( sheet.laid, shown );

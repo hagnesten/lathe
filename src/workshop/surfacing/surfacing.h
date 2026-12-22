@@ -30,6 +30,7 @@ namespace workshop {
 		models::material own;
 		models::material laid;
 		graphics::paint_program paint;
+		stock::text linking;
 		stock::text browse;
 		graphics::solid shape = graphics::solid::SPHERE;
 		float turn = 0.6f;

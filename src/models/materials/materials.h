@@ -3,6 +3,7 @@
 #include "stock/essentials/integers/integers.h"
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
+#include "stock/strings/names/names.h"
 #include "stock/formats/lines/lines.h"
 
 #define MATERIAL_ENDING ".material"
@@ -39,6 +40,20 @@ namespace models {
 
 	};
 
+	struct material_link {
+
+		stock::text part;
+		stock::text value;
+
+	};
+
+	struct material_shared {
+
+		stock::name name;
+		float values [ 4 ] = { };
+
+	};
+
 	struct material_knob {
 
 		stock::text name;
@@ -66,6 +81,7 @@ namespace models {
 		stock::text from;
 		stock::text code;
 		stock::list < material_knob > knobs;
+		stock::list < material_link > links;
 		uint32_t set = 0;
 
 	};
@@ -95,13 +111,23 @@ namespace models {
 
 	void material_field_copy ( const material& from, int32_t field, material& into );
 
+	const material_link* material_link_find ( const material& from, const stock::text& part );
+
+	void material_link_put ( material& into, const stock::text& part, const stock::text& value );
+
+	int32_t material_link_read ( const stock::lines_document& read, int32_t line, material& out );
+
+	void material_link_write ( const material& from, const stock::text& part, stock::lines_writer& out );
+
+	void material_share ( material& into, const material_shared* shared, int32_t count );
+
 	const material_knob* material_knob_find ( const material& from, const stock::text& name );
 
 	void material_knob_put ( material& into, const material_knob& one );
 
 	bool material_knob_read ( const stock::lines_document& read, int32_t line, material& out );
 
-	void material_knob_write ( const material_knob& from, stock::lines_writer& out );
+	void material_knob_write ( const material& look, const material_knob& from, stock::lines_writer& out );
 
 	bool material_parse ( const char* letters, int32_t size, material& out, stock::text& why );
 

@@ -82,6 +82,18 @@ A material sets what the code reads by name: `set height 1.5`, `set moss_color 0
 
 Saving the file changes the scene at once. When the code has a mistake, the Material view shows its file, line and reason, and the scene keeps the last code that worked. A shadow follows the material's own picture and `cutout`, not what the code makes of the opacity.
 
+## Values shared by the whole scene
+
+A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:
+
+```
+rough 0.8 shared wetness
+color 0.7 0.1 0.1 1.0 shared team_color
+set height 1.5 shared moss_height
+```
+
+When the value changes, in the editor or from a script, every material that names it changes in the next picture, so one number can wet a whole street. A field with one number takes the value's `x`, a color its red, green, blue and opacity, both held in the field's range. The numbers in the file are used where the scene has no such value. In the Material view, the link button at the end of a row opens a line for the name.
+
 ## Materials made from others
 
 `from "materials/brick.material"` starts from another material: every field the file does not set comes from that one, and so on up. A wall that differs from the brick only in its tiling is three lines long, and follows when the brick changes. A material cannot be made from itself, directly or through others.
