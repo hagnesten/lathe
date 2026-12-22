@@ -21,7 +21,7 @@ bool play::answering_prepare ( play_state& state, const input::device_frame& hel
 		return false;
 
 	stock::bytes_copy ( &now, told, sizeof ( lathe::tick ) );
-	now.step = timing_step ( state.time ) * static_cast < double > ( length ) / static_cast < double > ( timing_interval ( state.time ) );
+	now.step = timing_step ( state.time ) * static_cast < double > ( length ) / static_cast < double > ( timing_interval_now ( state.time, state.in ) );
 	now.number = state.ticks + 1;
 	stock::bytes_copy ( told, &now, sizeof ( lathe::tick ) );
 	play_apply_presses ( state );

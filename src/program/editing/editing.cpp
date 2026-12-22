@@ -1945,7 +1945,8 @@ void program::editing_advance ( workshop::shell& made, int64_t now, int64_t elap
 
 	}
 
-	int64_t interval = play::timing_interval ( made.play.time );
+	const world::world* paced = made.network.running ? nullptr : made.play.in;
+	int64_t interval = play::timing_interval_now ( made.play.time, paced );
 
 	waiting += play::hearing_elapsed ( made.play.hearing, made.play.time.by_sound, elapsed );
 
@@ -1958,6 +1959,7 @@ void program::editing_advance ( workshop::shell& made, int64_t now, int64_t elap
 		waiting -= interval;
 		workshop::shell_presses ( made, now - waiting, start );
 		input::stamps_prune ( made.held.changes, workshop::networking_unread ( made.network, now - waiting ) );
+		interval = play::timing_interval_now ( made.play.time, paced );
 
 	}
 

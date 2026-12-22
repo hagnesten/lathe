@@ -4,6 +4,8 @@
 #include "workshop/configuring/configuring.h"
 #include "ship/manifest/manifest.h"
 #include "world/resources/resources.h"
+#include "world/cells/cells.h"
+#include "world/snapshots/snapshots.h"
 #include "play/drawing/drawing.h"
 #include "os/files/files/files.h"
 #include "os/files/folders/folders.h"
@@ -204,10 +206,10 @@ void tests::timing_systems_run_at_their_own_rate ( check& report ) {
 	stopped.off = true;
 	stopped.when = world::phase::DRAW;
 
-	report.expect ( !world::schedule_runs_now ( every_third, 1 ) && !world::schedule_runs_now ( every_third, 2 ) && world::schedule_runs_now ( every_third, 3 ) && world::schedule_runs_now ( every_third, 6 ), "once every 3 ticks runs on ticks 3, 6, 9" );
-	report.expect ( world::schedule_runs_now ( late, 1 ) && world::schedule_runs_now ( late, 4 ) && !world::schedule_runs_now ( late, 3 ), "an offset of 1 moves it to ticks 1, 4, 7, so slow systems can share the load" );
-	report.expect ( world::schedule_runs_now ( drawn, 2 ), "drawing runs every frame whatever its rate" );
-	report.expect ( !world::schedule_runs_now ( stopped, 3 ), "a system that is off never runs, drawing or not" );
+	report.expect ( !world::schedule_runs_now ( every_third, 1, false ) && !world::schedule_runs_now ( every_third, 2, false ) && world::schedule_runs_now ( every_third, 3, false ) && world::schedule_runs_now ( every_third, 6, false ), "once every 3 ticks runs on ticks 3, 6, 9" );
+	report.expect ( world::schedule_runs_now ( late, 1, false ) && world::schedule_runs_now ( late, 4, false ) && !world::schedule_runs_now ( late, 3, false ), "an offset of 1 moves it to ticks 1, 4, 7, so slow systems can share the load" );
+	report.expect ( world::schedule_runs_now ( drawn, 2, false ), "drawing runs every frame whatever its rate" );
+	report.expect ( !world::schedule_runs_now ( stopped, 3, false ), "a system that is off never runs, drawing or not" );
 
 	world::world game;
 	world::schedule plan;
@@ -237,6 +239,107 @@ void tests::timing_systems_run_at_their_own_rate ( check& report ) {
 	stock::bytes_copy ( world::resource_add ( game, game.types.tick ), &clock, sizeof ( lathe::tick ) );
 	world::schedule_tick ( plan, game, nullptr );
 	report.same ( runs, 3, "and not at all once it is off" );
+
+}
+
+void tests::timing_toggle_pause ( world::system_context& context ) {
+
+	timing_pauser* kept = static_cast < timing_pauser* > ( context.record->given );
+	int64_t now = world::schedule_tick_number ( *context.in );
+	lathe::flow told;
+
+	kept->runs++;
+
+	if ( now != kept->from && now != kept->to )
+		return;
+
+	told.paused = now == kept->from;
+	stock::bytes_copy ( world::resource_add ( *context.in, context.in->types.flow ), &told, sizeof ( lathe::flow ) );
+
+}
+
+void tests::timing_games_pause_and_slow_themselves ( check& report ) {
+
+	world::world authored;
+	play::play_state play;
+	stock::list < code::module_entry > none;
+	lathe::position at;
+	lathe::rigid_body_3d body;
+	lathe::collider_3d shape;
+	lathe::flow told;
+	timing_pauser menu;
+	world::system_record pauser;
+	stock::text why;
+	world::system_record counted;
+	int32_t runs = 0;
+
+	world::world_start ( authored );
+
+	world::entity ball = world::world_create ( authored );
+
+	stock::bytes_copy ( world::world_add ( authored, ball, authored.types.position ), &at, sizeof ( lathe::position ) );
+	stock::bytes_copy ( world::world_add ( authored, ball, authored.types.rigid_body_3d ), &body, sizeof ( lathe::rigid_body_3d ) );
+	stock::bytes_copy ( world::world_add ( authored, ball, authored.types.collider_3d ), &shape, sizeof ( lathe::collider_3d ) );
+
+	if ( !report.expect ( play::play_start ( play, authored, none ), "the game starts" ) )
+		return;
+
+	menu.from = 10;
+	menu.to = 40;
+	pauser.name = stock::text ( "menu" );
+	pauser.run = timing_toggle_pause;
+	pauser.given = &menu;
+	pauser.always = true;
+	counted.name = stock::text ( "count" );
+	counted.run = timing_count_runs;
+	counted.given = &runs;
+	world::schedule_add ( play.plan, pauser );
+	world::schedule_add ( play.plan, counted );
+
+	for ( int32_t i = 0; i < 10; i++ )
+		play::play_tick ( play, nullptr );
+
+	world::cells_read ( *play.in, ball, play.in->types.position, at );
+
+	double fallen = at.value.y;
+
+	report.expect ( fallen < 0.0 && runs == 10, "a game that pauses itself still finishes the tick it did so in" );
+
+	for ( int32_t i = 0; i < 30; i++ )
+		play::play_tick ( play, nullptr );
+
+	world::cells_read ( *play.in, ball, play.in->types.position, at );
+	report.expect ( at.value.y == fallen && runs == 10, "while it is paused physics and other systems stand still" );
+	report.expect ( menu.runs == 40 && play.ticks == 40, "but a system marked always goes on, and its ticks are counted, so a replay holds the pause too" );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		play::play_tick ( play, nullptr );
+
+	world::cells_read ( *play.in, ball, play.in->types.position, at );
+	report.expect ( at.value.y < fallen && runs == 15, "that system can let the game go on" );
+
+	uint64_t before = world::snapshot_hash ( *play.in );
+
+	report.expect ( play::play_rewind ( play, 20, why ) && play::play_rewind ( play, 45, why ) && world::snapshot_hash ( *play.in ) == before, "and going back into the pause and forward again gives the same world" );
+
+	play::timing slower;
+	play::timing half;
+
+	slower.speed = 0.25;
+	half.speed = 0.5;
+	told.speed = 0.25f;
+	stock::bytes_copy ( world::resource_add ( *play.in, play.in->types.flow ), &told, sizeof ( lathe::flow ) );
+	report.same ( play::timing_interval_now ( play.time, play.in ), play::timing_interval ( slower ), "at a quarter of the speed a tick takes four times as long" );
+	play.time.speed = 2.0;
+	report.same ( play::timing_interval_now ( play.time, play.in ), play::timing_interval ( half ), "on top of the project's own speed" );
+	told.speed = 0.0f;
+	stock::bytes_copy ( world::resource_add ( *play.in, play.in->types.flow ), &told, sizeof ( lathe::flow ) );
+	report.same ( play::timing_interval_now ( play.time, play.in ), play::timing_interval ( play.time ), "a speed of 0 or less is no speed, so the project's counts" );
+	told.speed = 0.25f;
+	told.paused = 1;
+	stock::bytes_copy ( world::resource_add ( *play.in, play.in->types.flow ), &told, sizeof ( lathe::flow ) );
+	report.same ( play::timing_interval_now ( play.time, play.in ), play::timing_interval ( play.time ), "and a menu answers at full speed even when the game was slow" );
+	play::play_stop ( play );
 
 }
 
@@ -404,6 +507,7 @@ void tests::timing_tests ( suite& into ) {
 	into.add ( "timing_projects_and_games_keep_their_rate", timing_projects_and_games_keep_their_rate );
 	into.add ( "timing_play_runs_at_the_project_rate", timing_play_runs_at_the_project_rate );
 	into.add ( "timing_systems_run_at_their_own_rate", timing_systems_run_at_their_own_rate );
+	into.add ( "timing_games_pause_and_slow_themselves", timing_games_pause_and_slow_themselves );
 	into.add ( "timing_system_rules_are_kept_and_applied", timing_system_rules_are_kept_and_applied );
 	into.add ( "timing_system_set_writes_the_project", timing_system_set_writes_the_project );
 	into.add ( "timing_seed_is_kept_and_reaches_the_game", timing_seed_is_kept_and_reaches_the_game );

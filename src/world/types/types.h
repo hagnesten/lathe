@@ -293,6 +293,7 @@ namespace world {
 		int32_t handover_2d = TYPES_NONE;
 		int32_t flat_3d = TYPES_NONE;
 		int32_t depth_3d = TYPES_NONE;
+		int32_t flow = TYPES_NONE;
 		int32_t random_settings = TYPES_NONE;
 
 	};

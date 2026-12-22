@@ -179,6 +179,9 @@ bool world::schedule_run_phase ( schedule& of, world& in, phase which, jobs::poo
 	const stock::list < int32_t >& order = of.order [ static_cast < int32_t > ( which ) ];
 	bool marked = order.count ( ) > 0 && tools::marks_on ( );
 
+	if ( which == phase::BEFORE_TICK )
+		of.held = schedule_paused ( in );
+
 	if ( marked )
 		tools::marks_begin ( phase_name ( which ), tools::mark_group::PHASE );
 
@@ -210,7 +213,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 	int64_t now = schedule_tick_number ( in );
 
 	for ( int32_t s : order )
-		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_now ( of.systems [ s ], now ) )
+		if ( !schedule_alone ( of.systems [ s ] ) && schedule_runs_now ( of.systems [ s ], now, of.held ) )
 			schedule_resources ( in, of.systems [ s ] );
 
 	if ( on && on->running ( ) && order.count ( ) > 1 ) {
@@ -223,7 +226,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 
 			const system_record& one = of.systems [ s ];
 
-			if ( !schedule_runs_now ( one, now ) )
+			if ( !schedule_runs_now ( one, now, of.held ) )
 				continue;
 
 			schedule_touches ( in, one, reads, writes );
@@ -237,7 +240,7 @@ bool world::schedule_run_order ( schedule& of, world& in, const stock::list < in
 	} else {
 
 		for ( int32_t s : order )
-			if ( schedule_runs_now ( of.systems [ s ], now ) )
+			if ( schedule_runs_now ( of.systems [ s ], now, of.held ) )
 				schedule_system_job ( &of.contexts [ s ] );
 
 	}
@@ -324,12 +327,22 @@ int64_t world::schedule_tick_number ( const world& in ) {
 
 }
 
-bool world::schedule_runs_now ( const system_record& one, int64_t tick ) {
+bool world::schedule_paused ( const world& in ) {
 
-	if ( one.off )
+	lathe::flow told;
+
+	return cells_resource ( in, in.types.flow, told ) && told.paused != 0;
+
+}
+
+bool world::schedule_runs_now ( const system_record& one, int64_t tick, bool held ) {
+
+	bool shown = one.when == phase::FRAME || one.when == phase::DRAW;
+
+	if ( one.off || ( held && !shown && !one.always ) )
 		return false;
 
-	if ( one.every <= 1 || one.when == phase::FRAME || one.when == phase::DRAW )
+	if ( one.every <= 1 || shown )
 		return true;
 
 	int64_t step = one.every;

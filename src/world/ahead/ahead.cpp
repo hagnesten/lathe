@@ -75,6 +75,7 @@ void world::ahead_run ( ahead_state& of, schedule& plan, world& in ) {
 	stock::list < stock::list < uint8_t > > events;
 	const phase phases [ 3 ] = { phase::BEFORE_TICK, phase::TICK, phase::AFTER_TICK };
 	int64_t now = schedule_tick_number ( in );
+	bool held = schedule_paused ( in );
 
 	for ( event_queue& queue : in.events ) {
 
@@ -89,7 +90,7 @@ void world::ahead_run ( ahead_state& of, schedule& plan, world& in ) {
 
 			const system_record& one = plan.systems [ s ];
 
-			if ( !one.ahead || !schedule_runs_now ( one, now ) )
+			if ( !one.ahead || !schedule_runs_now ( one, now, held ) )
 				continue;
 
 			plan.contexts [ s ].in = &in;

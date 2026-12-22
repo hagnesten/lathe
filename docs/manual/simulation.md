@@ -47,6 +47,30 @@ Systems that multiply by `now.step` keep real time at any rate. The engine's own
 
 The test `timing_play_runs_at_the_project_rate` drops a ball for one second at 30 and at 120 ticks a second and checks that it falls about 4.9 meters either way.
 
+## Pausing and slowing the game
+
+A game changes its own speed through the `flow` resource. `speed` multiplies the project's: 0.25 is slow motion, 2 is twice as fast. A tick keeps its length, there are only fewer or more of them a second, so slow motion plays the same game and a replay of it gives the same world.
+
+Setting `paused` to anything but 0 stops the game from the next tick on. Ticks go on, but only the systems marked `always` run in them; physics, animation and every other system stand still. `frame` and `draw` systems run as before, so the menu is drawn, and an `always` system hears the button that ends the pause:
+
+```cpp
+[[lathe::system ( before_tick, always )]]
+void pause_game ( const lathe::input& given, lathe::flow& game ) {
+
+	if ( ( given.pressed & PAUSE ) != 0 )
+		game.paused = game.paused == 0;
+
+}
+```
+
+- The tick that sets `paused` is finished first, so a pause never cuts a tick in half.
+- Paused ticks are counted and kept with their input, so replays and rewinding hold the pause too.
+- While paused, ticks come at the project's own speed, so a menu opened in slow motion answers at once.
+- A `speed` of 0 or less counts as 1; to stop, pause. Together with the project's, the speed stays between 0.01 and 100.
+- In a networked game the server's ticks keep the project's pace, whatever `speed` says.
+
+The test `timing_games_pause_and_slow_themselves` covers it.
+
 ## Drawing between ticks
 
 Frames rarely line up with ticks: at 20 ticks a second on a 144 Hz screen, seven frames show each tick. With `smooth` on, which is the default, the engine keeps where every entity with a `position` was at the start of the newest tick, and each frame draws it part of the way from there to where it is now, by how far the clock has got toward the next tick. Motion looks as smooth as the screen allows at any tick rate, at the cost of showing the world up to one tick late.

@@ -1,6 +1,8 @@
 #include "play/timing/timing.h"
+#include "world/cells/cells.h"
 #include "os/random/entropy/entropy.h"
 #include "os/time/clock/clock.h"
+#include "stock/math/scalar/scalar.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
@@ -15,6 +17,21 @@ int64_t play::timing_interval ( const timing& with ) {
 	double speed = with.speed > 0.0 ? with.speed : 1.0;
 
 	return static_cast < int64_t > ( TIMING_SECOND * timing_step ( with ) / speed + 0.5 );
+
+}
+
+int64_t play::timing_interval_now ( const timing& with, const world::world* in ) {
+
+	lathe::flow told;
+
+	if ( !in || !world::cells_resource ( *in, in->types.flow, told ) || told.paused != 0 || !( told.speed > 0.0f ) )
+		return timing_interval ( with );
+
+	timing paced = with;
+
+	paced.speed = stock::clamp ( ( with.speed > 0.0 ? with.speed : 1.0 ) * static_cast < double > ( told.speed ), TIMING_SPEED_LEAST, TIMING_SPEED_MOST );
+
+	return timing_interval ( paced );
 
 }
 

@@ -179,7 +179,7 @@ bool program::running_step ( running_turn& of, int64_t now ) {
 	ship::player_state& state = of.state;
 	play::delay_watch& presses = state.presses;
 	play::play_state& steered = match::online_shown ( state.online );
-	int64_t interval = play::timing_interval ( state.play.time );
+	int64_t interval = play::timing_interval_now ( state.play.time, state.play.in );
 	int32_t steps = 0;
 
 	play::delays_read ( presses, of.held.changes, now );
@@ -210,6 +210,7 @@ bool program::running_step ( running_turn& of, int64_t now ) {
 		of.waiting -= interval;
 		play::delays_tick ( presses, now - of.waiting, start, os::clock_now ( ), -1 );
 		input::stamps_prune ( of.held.changes, now - of.waiting );
+		interval = play::timing_interval_now ( state.play.time, state.play.in );
 		steps++;
 
 	}

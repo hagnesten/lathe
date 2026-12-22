@@ -48,6 +48,7 @@ namespace world {
 		bool ahead = false;
 		bool ordered = false;
 		bool alone = false;
+		bool always = false;
 
 	};
 
@@ -70,6 +71,7 @@ namespace world {
 		stock::list < command_list > lists;
 		stock::list < system_context > contexts;
 		bool built = false;
+		bool held = false;
 		stock::text problem;
 
 	};
@@ -96,7 +98,9 @@ namespace world {
 
 	int64_t schedule_tick_number ( const world& in );
 
-	bool schedule_runs_now ( const system_record& one, int64_t tick );
+	bool schedule_paused ( const world& in );
+
+	bool schedule_runs_now ( const system_record& one, int64_t tick, bool held );
 
 	bool schedule_tick ( schedule& of, world& in, jobs::pool* on );
 

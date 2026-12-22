@@ -333,6 +333,7 @@ void tests::splitting_refuses_what_depends_on_order ( check& report ) {
 	report.expect ( generator_build ( header, "[[lathe::system ( tick, parallel )]] void f ( lathe::query < lathe::scale& > q, lathe::query < const lathe::position& > r, lathe::commands make, const lathe::tick& now ) { }", made, problems ), "a system that writes only its own entities is taken" );
 	code::emit_module ( made, out );
 	report.expect ( stock::text ( out.get ( ), out.size ( ) ).find ( "info.parallel = true;" ) >= 0, "and is registered as split" );
+	report.expect ( generator_refuses ( header, "[[lathe::system ( frame, always )]] void f ( const lathe::view& v ) { }", "paused or not" ), "a frame system needs no always" );
 
 }
 

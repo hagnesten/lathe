@@ -43,6 +43,14 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::flow > [ ] = {
+
+		ROWS_FIELD ( lathe::flow, speed, .tip = "How fast the game runs against the clock, on top of the project's own speed. A tick keeps its length, there are only more or fewer of them a second" ),
+		ROWS_FIELD ( lathe::flow, paused, .tip = "While it is not 0, only the tick systems marked always run" )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::random_settings > [ ] = {
 
 		ROWS_FIELD ( lathe::random_settings, seed, .tip = "Every system's random numbers follow from it; the same seed gives the same game" )
