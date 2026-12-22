@@ -4,6 +4,8 @@
 #include "stock/containers/list/list.h"
 #include "stock/containers/table/table.h"
 #include "stock/strings/text/text.h"
+#include "graphics/pieces/pieces.h"
+#include "graphics/sights/sights.h"
 #include "image/picture/picture.h"
 #include "gpu/resources/resources.h"
 #include "gpu/device/device.h"
@@ -62,6 +64,9 @@ namespace graphics {
 		bool loading = false;
 		bool again = false;
 		int32_t cell = -1;
+		bool live = false;
+		stock::list < live_piece > pieces;
+		picture_sight sight;
 		bool held = false;
 		bool spare = false;
 		stock::text problem;
@@ -142,6 +147,8 @@ namespace graphics {
 	bool pictures_fill ( picture_cache& cache, gpu::device on, picture_slot& slot, int32_t width, int32_t height, stock::list < uint8_t >&& pixels );
 
 	int32_t pictures_live ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t width, int32_t height, const uint8_t* rgba, uint64_t version );
+
+	int32_t pictures_live_pieces ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t width, int32_t height, stock::list < live_piece >&& pieces );
 
 	int32_t pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path );
 

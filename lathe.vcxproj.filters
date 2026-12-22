@@ -1300,6 +1300,9 @@
     <Filter Include="src\graphics\pictures">
       <UniqueIdentifier>{B3BDFCB2-67BA-55FD-DA0B-C9287B24B5BF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\pieces">
+      <UniqueIdentifier>{8C3AC55B-D335-C409-5803-EE1A8737B7CC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\post">
       <UniqueIdentifier>{89845BF7-D52F-5DFC-DACF-5BC87D6AFE59}</UniqueIdentifier>
     </Filter>
@@ -1332,6 +1335,9 @@
     </Filter>
     <Filter Include="src\graphics\sheets">
       <UniqueIdentifier>{1F0F8ACF-7DE0-994A-D2C1-EBF0ABC366CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\sights">
+      <UniqueIdentifier>{C80996DF-457B-63EE-B3C4-0B2C97B01804}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\skies">
       <UniqueIdentifier>{57A27DD5-AF1A-2062-27E0-A0BB5591BCFB}</UniqueIdentifier>
@@ -5221,6 +5227,9 @@
     <Filter Include="src\tests\tiff_tests">
       <UniqueIdentifier>{E0F071D6-BC64-BFB1-98BD-34925B218B57}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\tiled_films_tests">
+      <UniqueIdentifier>{37794B63-E36B-46E3-C925-E2AA097CF1ED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\tiled_tests">
       <UniqueIdentifier>{B22B4751-E805-1A30-93A6-AB4C4C280DDC}</UniqueIdentifier>
     </Filter>
@@ -7344,6 +7353,9 @@
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
       <Filter>src\graphics\pictures</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\pieces\pieces.cpp">
+      <Filter>src\graphics\pieces</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\post\post.cpp">
       <Filter>src\graphics\post</Filter>
     </ClCompile>
@@ -7376,6 +7388,9 @@
     </ClCompile>
     <ClCompile Include="src\graphics\sheets\sheets.cpp">
       <Filter>src\graphics\sheets</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\sights\sights.cpp">
+      <Filter>src\graphics\sights</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
       <Filter>src\graphics\skies</Filter>
@@ -10839,6 +10854,9 @@
     <ClCompile Include="src\tests\tiff_tests\tiff_tests.cpp">
       <Filter>src\tests\tiff_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\tiled_films_tests\tiled_films_tests.cpp">
+      <Filter>src\tests\tiled_films_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp">
       <Filter>src\tests\tiled_tests</Filter>
     </ClCompile>
@@ -12908,6 +12926,9 @@
     <ClInclude Include="src\graphics\pictures\pictures.h">
       <Filter>src\graphics\pictures</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\pieces\pieces.h">
+      <Filter>src\graphics\pieces</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\post\post.h">
       <Filter>src\graphics\post</Filter>
     </ClInclude>
@@ -12940,6 +12961,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\sheets\sheets.h">
       <Filter>src\graphics\sheets</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\sights\sights.h">
+      <Filter>src\graphics\sights</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\skies\skies.h">
       <Filter>src\graphics\skies</Filter>
@@ -16513,6 +16537,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\tiff_tests\tiff_tests.h">
       <Filter>src\tests\tiff_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\tiled_films_tests\tiled_films_tests.h">
+      <Filter>src\tests\tiled_films_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h">
       <Filter>src\tests\tiled_tests</Filter>

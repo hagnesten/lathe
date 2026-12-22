@@ -21,6 +21,7 @@ namespace films {
 		int32_t height = 0;
 		double rate = 0.0;
 		bool sharp = false;
+		bool tiled = false;
 		bool silent = false;
 
 	};

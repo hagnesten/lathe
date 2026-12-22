@@ -95,7 +95,7 @@ bool films::making_run ( const making_order& order, making_state& state, making_
 	if ( !same && !frame_make ( sized, shape ) )
 		return false;
 
-	if ( !on.start ( 0 ) || !reel_start ( to, order.to, shape, top, bottom, why ) ) {
+	if ( !on.start ( 0 ) || !reel_start ( to, order.to, shape, top, bottom, order.tiled, why ) ) {
 
 		on.stop ( );
 		return false;

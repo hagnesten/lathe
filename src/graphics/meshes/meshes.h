@@ -11,6 +11,8 @@
 #include "graphics/instances/instances.h"
 #include "graphics/lamps/lamps.h"
 #include "graphics/lampshades/lampshades.h"
+#include "graphics/pieces/pieces.h"
+#include "graphics/sights/sights.h"
 #include "graphics/sampling/sampling.h"
 #include "graphics/solids/solids.h"
 #include "graphics/batches/batches.h"
@@ -213,6 +215,10 @@ namespace graphics {
 		int32_t kept_width = 0;
 		int32_t kept_height = 0;
 		uint64_t live_version = 0;
+		stock::list < live_piece > pieces;
+		int32_t live_levels = 0;
+		int32_t kept_levels = 0;
+		picture_sight sight;
 
 	};
 
@@ -515,6 +521,10 @@ namespace graphics {
 	bool meshes_live_wanted ( const mesh_drawer& drawer, stock::name path, uint64_t version );
 
 	void meshes_live ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version );
+
+	void meshes_live_pieces ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, int32_t levels, const stock::list < live_piece >& pieces, uint64_t version );
+
+	bool meshes_live_texture ( mesh_drawer& drawer, mesh_picture_slot& one );
 
 	bool meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mesh_picture_slot& one );
 

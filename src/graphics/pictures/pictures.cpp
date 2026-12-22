@@ -151,6 +151,33 @@ int32_t graphics::pictures_live ( picture_cache& cache, gpu::device on, const st
 
 }
 
+int32_t graphics::pictures_live_pieces ( picture_cache& cache, gpu::device on, const stock::text& key, int32_t width, int32_t height, stock::list < live_piece >&& pieces ) {
+
+	if ( width <= 0 || height <= 0 || width > PICTURES_FULL_SIDE || height > PICTURES_FULL_SIDE )
+		return -1;
+
+	int32_t at = pictures_known ( cache, key );
+
+	if ( at < 0 )
+		at = pictures_room ( cache, on, key );
+
+	if ( at < 0 )
+		return -1;
+
+	picture_slot& slot = cache.slots [ at ];
+	bool fits = slot.texture.value && slot.width == width && slot.height == height;
+
+	slot.width = width;
+	slot.height = height;
+	slot.live = true;
+	slot.failed = !fits && !pictures_texture ( cache, on, slot );
+	slot.waiting = false;
+	slot.pieces = stock::move ( pieces );
+
+	return slot.failed ? -1 : at;
+
+}
+
 int32_t graphics::pictures_reload ( picture_cache& cache, gpu::device on, const stock::text& path ) {
 
 	stock::text wanted = stock::path_normalize ( path );
@@ -716,6 +743,11 @@ bool graphics::pictures_upload ( picture_cache& cache, gpu::device on, gpu::comm
 	pictures_follow ( cache, on );
 
 	for ( picture_slot& slot : cache.slots ) {
+
+		for ( const live_piece& one : slot.pieces )
+			fine = pieces_upload ( on, list, slot.texture, slot.width, slot.height, 1, one ) && fine;
+
+		slot.pieces.clear ( );
 
 		if ( !slot.waiting )
 			continue;

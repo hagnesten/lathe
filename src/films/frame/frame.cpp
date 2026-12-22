@@ -58,6 +58,54 @@ bool films::frame_make ( frame& out, const frame_shape& shape ) {
 
 }
 
+films::frame_shape films::frame_level ( const frame_shape& shape, int32_t level ) {
+
+	frame_shape made = shape;
+
+	made.width = stock::max ( shape.width >> level, 1 );
+	made.height = stock::max ( shape.height >> level, 1 );
+
+	return made;
+
+}
+
+bool films::frame_halve ( const frame& from, frame& out ) {
+
+	frame_shape shape = frame_level ( from.shape, 1 );
+
+	if ( !frame_shape_same ( out.shape, shape ) && !frame_make ( out, shape ) )
+		return false;
+
+	out.opaque = from.opaque;
+
+	for ( int32_t p = 0; p < FRAME_PLANES; p++ ) {
+
+		const frame_plane& in = from.planes [ p ];
+		frame_plane& to = out.planes [ p ];
+
+		for ( int32_t y = 0; y < to.height; y++ ) {
+
+			const uint8_t* above = in.bytes.data ( ) + static_cast < int64_t > ( stock::min ( y * 2, in.height - 1 ) ) * in.width;
+			const uint8_t* below = in.bytes.data ( ) + static_cast < int64_t > ( stock::min ( y * 2 + 1, in.height - 1 ) ) * in.width;
+			uint8_t* line = to.bytes.data ( ) + static_cast < int64_t > ( y ) * to.width;
+
+			for ( int32_t x = 0; x < to.width; x++ ) {
+
+				int32_t left = stock::min ( x * 2, in.width - 1 );
+				int32_t right = stock::min ( x * 2 + 1, in.width - 1 );
+
+				line [ x ] = static_cast < uint8_t > ( ( above [ left ] + above [ right ] + below [ left ] + below [ right ] + 2 ) >> 2 );
+
+			}
+
+		}
+
+	}
+
+	return true;
+
+}
+
 void films::frame_shares ( frame_matrix matrix, double& red, double& blue ) {
 
 	red = matrix == frame_matrix::BT601 ? 0.299 : matrix == frame_matrix::BT709 ? 0.2126 : 0.2627;

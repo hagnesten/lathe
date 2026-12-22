@@ -655,6 +655,7 @@ void graphics::meshes_live ( mesh_drawer& drawer, stock::name path, int32_t widt
 			continue;
 
 		one.live = levels;
+		one.live_levels = levels.count ( );
 		one.live_version = version;
 		one.live_width = width;
 		one.live_height = height;
@@ -664,33 +665,62 @@ void graphics::meshes_live ( mesh_drawer& drawer, stock::name path, int32_t widt
 
 }
 
-bool graphics::meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mesh_picture_slot& one ) {
+void graphics::meshes_live_pieces ( mesh_drawer& drawer, stock::name path, int32_t width, int32_t height, int32_t levels, const stock::list < live_piece >& pieces, uint64_t version ) {
 
-	if ( !one.texture.value || one.kept_width != one.live_width || one.kept_height != one.live_height ) {
+	for ( mesh_picture_slot& one : drawer.picture_files ) {
 
-		gpu::texture_desc desc;
+		if ( !( one.path == path ) || !one.shown )
+			continue;
 
-		if ( one.texture.value )
-			gpu::texture_destroy ( drawer.on, one.texture );
-
-		desc.width = one.live_width;
-		desc.height = one.live_height;
-		desc.mips = one.live.count ( );
-		desc.pixels = gpu::format::RGBA8_SRGB;
-		desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
-		desc.name = "film picture";
-		one.texture = gpu::texture_make ( drawer.on, desc );
-		one.kept_width = one.live_width;
-		one.kept_height = one.live_height;
+		one.pieces = pieces;
+		one.live.clear ( );
+		one.live_version = version;
+		one.live_width = width;
+		one.live_height = height;
+		one.live_levels = levels;
+		one.failed = false;
 
 	}
 
-	bool sent = one.texture.value != 0;
+}
+
+bool graphics::meshes_live_texture ( mesh_drawer& drawer, mesh_picture_slot& one ) {
+
+	gpu::texture_desc desc;
+
+	if ( one.texture.value && one.kept_width == one.live_width && one.kept_height == one.live_height && one.kept_levels == one.live_levels )
+		return true;
+
+	if ( one.texture.value )
+		gpu::texture_destroy ( drawer.on, one.texture );
+
+	desc.width = one.live_width;
+	desc.height = one.live_height;
+	desc.mips = one.live_levels;
+	desc.pixels = gpu::format::RGBA8_SRGB;
+	desc.uses = GPU_TEXTURE_SAMPLED | GPU_TEXTURE_COPY_TARGET;
+	desc.name = "film picture";
+	one.texture = gpu::texture_make ( drawer.on, desc );
+	one.kept_width = one.live_width;
+	one.kept_height = one.live_height;
+	one.kept_levels = one.live_levels;
+
+	return one.texture.value != 0;
+
+}
+
+bool graphics::meshes_live_upload ( mesh_drawer& drawer, gpu::commands list, mesh_picture_slot& one ) {
+
+	bool sent = meshes_live_texture ( drawer, one );
 
 	for ( int32_t i = 0; sent && i < one.live.count ( ); i++ )
 		sent = gpu::upload_to_texture ( list, one.texture, i, 0, one.live [ i ].data ( ), stock::max ( one.live_width >> i, 1 ) * 4 );
 
+	for ( int32_t i = 0; sent && i < one.pieces.count ( ); i++ )
+		sent = pieces_upload ( drawer.on, list, one.texture, one.live_width, one.live_height, one.live_levels, one.pieces [ i ] );
+
 	one.live.clear ( );
+	one.pieces.clear ( );
 	one.uploaded = sent;
 	one.failed = !sent;
 
@@ -714,7 +744,7 @@ bool graphics::meshes_pictures_upload ( mesh_drawer& drawer, gpu::commands list 
 
 	for ( mesh_picture_slot& one : drawer.picture_files ) {
 
-		if ( !one.live.empty ( ) ) {
+		if ( !one.live.empty ( ) || !one.pieces.empty ( ) ) {
 
 			meshes_live_upload ( drawer, list, one );
 			continue;

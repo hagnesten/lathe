@@ -54,6 +54,8 @@ namespace play {
 		int64_t touched = -1;
 		int32_t unwatched = 0;
 		bool sent = false;
+		int64_t made = -1;
+		films::roll_view view;
 
 	};
 
@@ -117,6 +119,10 @@ namespace play {
 	stock::text screening_key ( const graphics::canvas& paint, const stock::text& name );
 
 	void screening_show_one ( screening_state& state, const stock::text& path, const stock::text& name, const lathe::film& one, graphics::canvas& paint );
+
+	void screening_look_at ( screening_screen& screen, graphics::canvas& paint, const stock::text& key );
+
+	void screening_show_part ( screening_state& state, screening_screen& screen, const films::roll_frame& frame, graphics::canvas& paint, const stock::text& key );
 
 	bool screening_watched ( screening_screen& screen, graphics::canvas& paint, const stock::text& key );
 

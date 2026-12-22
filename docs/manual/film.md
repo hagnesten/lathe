@@ -71,14 +71,23 @@ The project file and the shipped `.game` file keep each as a line, `intro "art/l
 | `width`, `height` | Another size; one of them alone keeps the shape |
 | `rate` | Frames a second. Files keep their own; pictures play at 24 |
 | `sharp` | Keeps color at full size, for text and flat art; without it color is kept at half the width and height |
+| `tiled` | Also keeps smaller sizes, and plays by reading only what is seen; see below |
 | `silent` | Leaves the sound out |
 
-`lathe film <from> [to.film] [--sound file] [--quality 80] [--size WxH] [--rate n] [--sharp] [--silent]` does it from a terminal. `film_facts path=...` tells the size, frames, rate, length and sound of any film, and why it is silent when its sound cannot be read.
+`lathe film <from> [to.film] [--sound file] [--quality 80] [--size WxH] [--rate n] [--sharp] [--tiled] [--silent]` does it from a terminal. `film_facts path=...` tells the size, frames, rate, length and sound of any film, and why it is silent when its sound cannot be read.
 
 `.y4m` files are read with 8, 10 or 12 bits, in 4:2:0, 4:2:2, 4:4:4, 4:4:4 with alpha and gray. Most video programs write them. A frame that is the same as the one before is stored once.
+
+## Very large films
+
+A film made with `tiled=true` keeps, beside its full size, one of half that, a quarter and so on down to 256 pixels. While it plays, Lathe looks at how large the film is on the screen and which part of it is inside the view, and reads and unpacks only the tiles of that part, at the size that is needed. A film of 7680 by 4320 pixels on a wall that is 800 pixels wide on the screen costs what one of 960 by 540 does, and standing right in front of it costs the tiles in front of you. It takes about a third more room on the disk.
+
+Sprites and upright cards are looked at exactly; on other shapes the whole film is read, at the size of the view. Tiles just outside the view are read too, so slow moves stay sharp. After a fast one the new part is soft for a few frames until its tiles are there. At most 8192 pixels of a side are shown at once; larger films, up to 16384 a side, show their next smaller size from near by.
 
 ## The file
 
 A `.film` file starts with a head of 64 bytes, then the frames, the sound as a WAV file, and an index with the place and size of each frame. Frames are made of tiles of 256 by 256 pixels that are unpacked at the same time on several threads. Each tile goes through an integer transform of 8 by 8 pixels, whose numbers are rounded by the quality and then packed with rANS. The arithmetic is whole numbers only, so every machine shows the same pixels.
+
+A tiled film gives each frame a table with the size of every tile, the smallest size of the picture first, and its index also tells how long that table is.
 
 Films of every kind ship as they are, and [checks](importing.md#checks) read four frames of each.

@@ -409,6 +409,7 @@ SOURCES = \
 	src/graphics/paints/paints.cpp \
 	src/graphics/panels/panels.cpp \
 	src/graphics/pictures/pictures.cpp \
+	src/graphics/pieces/pieces.cpp \
 	src/graphics/post/post.cpp \
 	src/graphics/readying/readying.cpp \
 	src/graphics/reflections/reflections.cpp \
@@ -420,6 +421,7 @@ SOURCES = \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/sheaves/sheaves.cpp \
 	src/graphics/sheets/sheets.cpp \
+	src/graphics/sights/sights.cpp \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
@@ -1600,6 +1602,7 @@ SOURCES = \
 	src/tests/threads_tests/threads_tests.cpp \
 	src/tests/ties_tests/ties_tests.cpp \
 	src/tests/tiff_tests/tiff_tests.cpp \
+	src/tests/tiled_films_tests/tiled_films_tests.cpp \
 	src/tests/tiled_tests/tiled_tests.cpp \
 	src/tests/tiling_tests/tiling_tests.cpp \
 	src/tests/timing_tests/timing_tests.cpp \
@@ -2291,6 +2294,7 @@ HEADERS = \
 	src/graphics/paints/paints.h \
 	src/graphics/panels/panels.h \
 	src/graphics/pictures/pictures.h \
+	src/graphics/pieces/pieces.h \
 	src/graphics/post/post.h \
 	src/graphics/readying/readying.h \
 	src/graphics/reflections/reflections.h \
@@ -2302,6 +2306,7 @@ HEADERS = \
 	src/graphics/shapes/shapes.h \
 	src/graphics/sheaves/sheaves.h \
 	src/graphics/sheets/sheets.h \
+	src/graphics/sights/sights.h \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
@@ -3506,6 +3511,7 @@ HEADERS = \
 	src/tests/threads_tests/threads_tests.h \
 	src/tests/ties_tests/ties_tests.h \
 	src/tests/tiff_tests/tiff_tests.h \
+	src/tests/tiled_films_tests/tiled_films_tests.h \
 	src/tests/tiled_tests/tiled_tests.h \
 	src/tests/tiling_tests/tiling_tests.h \
 	src/tests/timing_tests/timing_tests.h \

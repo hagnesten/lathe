@@ -315,6 +315,8 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 		screen->path = path;
 		screen->shown = -1;
 		screen->sent = false;
+		screen->made = -1;
+		screen->view = films::roll_view ( );
 		screen->roll->levels = true;
 
 		if ( !films::rolling_start ( *screen->roll, screening_full ( state, path ), 0.0, why ) ) {
@@ -338,10 +340,16 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 	if ( !screening_watched ( *screen, paint, key ) )
 		return;
 
+	if ( films::reader_tiled ( screen->roll->from ) )
+		screening_look_at ( *screen, paint, key );
+
 	const films::roll_frame* frame = films::rolling_show ( *screen->roll, one.time, one.loop, patience );
 
 	if ( !frame )
 		return;
+
+	if ( films::reader_tiled ( screen->roll->from ) )
+		return screening_show_part ( state, *screen, *frame, paint, key );
 
 	if ( frame->which != screen->shown )
 		screen->version++;
@@ -358,6 +366,72 @@ void play::screening_show_one ( screening_state& state, const stock::text& path,
 	const int32_t* at = paint.pictures.places.find ( key );
 
 	screen->touched = at ? paint.pictures.slots [ *at ].used : -1;
+
+}
+
+void play::screening_look_at ( screening_screen& screen, graphics::canvas& paint, const stock::text& key ) {
+
+	graphics::picture_sight sight = graphics::canvas_sight ( paint, key, screen.name );
+	const films::frame_shape& shape = screen.roll->from.shape;
+
+	if ( graphics::sights_seen ( sight ) ) {
+
+		screen.view.left = sight.left;
+		screen.view.top = sight.top;
+		screen.view.right = sight.right;
+		screen.view.bottom = sight.bottom;
+		screen.view.across = stock::max ( static_cast < double > ( sight.across ), static_cast < double > ( sight.down ) * shape.width / shape.height );
+
+	} else if ( paint.pictures.patient ) {
+
+		screen.view = films::roll_view { .across = ROLLING_PATIENT };
+
+	}
+
+	films::rolling_look ( *screen.roll, screen.view );
+
+}
+
+void play::screening_show_part ( screening_state& state, screening_screen& screen, const films::roll_frame& frame, graphics::canvas& paint, const stock::text& key ) {
+
+	films::frame_shape whole = films::frame_level ( screen.roll->from.shape, frame.part.level );
+	stock::list < films::roll_piece > filled;
+	stock::list < graphics::live_piece > pieces;
+	bool sharp = films::rolling_fill ( *screen.roll, frame, filled );
+	int32_t levels = sharp ? frame.levels.count ( ) : 1;
+
+	if ( frame.made == screen.made && filled.empty ( ) && screen.sent && paint.pictures.places.has ( key ) && !( paint.meshes_tried && graphics::meshes_live_wanted ( paint.meshes, stock::name ( screen.name.get ( ) ), screen.version ) ) )
+		return;
+
+	if ( sharp ) {
+
+		for ( films::roll_piece& one : filled )
+			pieces.push ( graphics::live_piece { one.x, one.y, one.width, one.height, stock::move ( one.levels ) } );
+
+		pieces.push ( graphics::live_piece { frame.part.left * PRESSING_TILE, frame.part.top * PRESSING_TILE, frame.width, frame.height, frame.levels } );
+
+	} else {
+
+		graphics::live_piece small;
+
+		whole.width = frame.small_width;
+		whole.height = frame.small_height;
+		small.width = frame.small_width;
+		small.height = frame.small_height;
+		small.levels.push ( frame.small );
+		pieces.push ( stock::move ( small ) );
+
+	}
+
+	screen.version++;
+	screen.shown = frame.which;
+	screen.made = sharp ? frame.made : -1;
+	screen.sent = graphics::canvas_live_pieces ( paint, key, screen.name, whole.width, whole.height, levels, stock::move ( pieces ), screen.version );
+	state.shown++;
+
+	const int32_t* at = paint.pictures.places.find ( key );
+
+	screen.touched = at ? paint.pictures.slots [ *at ].used : -1;
 
 }
 

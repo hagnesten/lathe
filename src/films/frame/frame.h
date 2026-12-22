@@ -5,7 +5,7 @@
 #define FRAME_PLANES 4
 #define FRAME_ALPHA 3
 #define FRAME_SIDE_MOST 16384
-#define FRAME_PIXELS_MOST 67108864ll
+#define FRAME_PIXELS_MOST 142606336ll
 #define FRAME_FIXED 14
 
 namespace films {
@@ -75,6 +75,10 @@ namespace films {
 	void frame_plane_size ( const frame_shape& shape, int32_t plane, int32_t& width, int32_t& height );
 
 	bool frame_make ( frame& out, const frame_shape& shape );
+
+	frame_shape frame_level ( const frame_shape& shape, int32_t level );
+
+	bool frame_halve ( const frame& from, frame& out );
 
 	void frame_shares ( frame_matrix matrix, double& red, double& blue );
 

@@ -398,6 +398,18 @@ bool films::reader_paint ( reader& of, const uint8_t* rgba, int32_t width, int32
 
 }
 
+bool films::reader_tiled ( const reader& of ) {
+
+	return of.kind == reader_kind::REEL && of.reel.head.levels > 0;
+
+}
+
+bool films::reader_read_part ( reader& of, int32_t which, const reel_part& part, jobs::pool& on, frame& out, stock::text& why ) {
+
+	return reel_read_part ( of.reel, of.file, which, part, on, out, why );
+
+}
+
 int32_t films::reader_at ( const reader& of, double time ) {
 
 	if ( of.starts.empty ( ) ) {

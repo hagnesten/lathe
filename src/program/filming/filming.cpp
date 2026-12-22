@@ -28,6 +28,7 @@ int32_t program::filming_run ( const stock::list < stock::text >& arguments ) {
 	order.sound = sound ? code::build_absolute ( stock::text ( sound ) ) : stock::text ( );
 	order.quality = option_number ( arguments, "--quality", option_value ( arguments, "--quality" ) ? 0 : MAKING_QUALITY );
 	order.sharp = option_given ( arguments, "--sharp" );
+	order.tiled = option_given ( arguments, "--tiled" );
 	order.silent = option_given ( arguments, "--silent" );
 
 	if ( order.quality < 1 || order.quality > 100 )

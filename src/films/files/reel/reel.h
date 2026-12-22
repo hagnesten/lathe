@@ -12,7 +12,11 @@
 #define REEL_MARK 0x4D4C464Cu
 #define REEL_VERSION 1
 #define REEL_HEAD 64
+#define REEL_VERSION_TILED 2
+#define REEL_LEVELS_MOST 16
+#define REEL_GAP 65536
 #define REEL_PLACE 12
+#define REEL_PLACE_TILED 16
 #define REEL_FRAMES_MOST 16777216
 #define REEL_FRAME_MOST 0x20000000ll
 #define REEL_RATE_MOST 1000000u
@@ -23,6 +27,17 @@ namespace films {
 
 		int64_t at = 0;
 		int64_t size = 0;
+		int64_t head = 0;
+
+	};
+
+	struct reel_part {
+
+		int32_t level = 0;
+		int32_t left = 0;
+		int32_t top = 0;
+		int32_t across = 0;
+		int32_t down = 0;
 
 	};
 
@@ -35,6 +50,7 @@ namespace films {
 		int64_t index_at = 0;
 		int64_t sound_at = 0;
 		int64_t sound_size = 0;
+		int32_t levels = 0;
 
 	};
 
@@ -46,6 +62,7 @@ namespace films {
 		stock::text unfinished;
 		stock::list < reel_place > places;
 		stock::list < uint8_t > last;
+		stock::list < frame > smaller;
 		int64_t at = 0;
 
 	};
@@ -55,6 +72,10 @@ namespace films {
 		reel_head head;
 		stock::list < reel_place > places;
 		stock::list < uint8_t > bytes;
+		stock::list < uint8_t > block;
+		int32_t opened = -1;
+		int64_t opened_head = 0;
+		bool opened_opaque = false;
 		press_scratch* scratch = nullptr;
 
 		reel_reader ( ) = default;
@@ -73,7 +94,7 @@ namespace films {
 
 	bool reel_head_read ( const uint8_t* from, reel_head& out, stock::text& why );
 
-	bool reel_start ( reel_writer& to, const stock::text& path, const frame_shape& shape, uint32_t rate, uint32_t per, stock::text& why );
+	bool reel_start ( reel_writer& to, const stock::text& path, const frame_shape& shape, uint32_t rate, uint32_t per, bool tiled, stock::text& why );
 
 	bool reel_put ( reel_writer& to, const void* bytes, int64_t size, stock::text& why );
 
@@ -88,6 +109,20 @@ namespace films {
 	bool reel_open ( reel_reader& to, const sound::supply& from, stock::text& why );
 
 	bool reel_read ( reel_reader& of, const sound::supply& from, int32_t which, jobs::pool& on, frame& out, stock::text& why );
+
+	int32_t reel_levels ( const frame_shape& shape );
+
+	int32_t reel_first ( const reel_head& head, int32_t level );
+
+	reel_part reel_whole ( const frame_shape& shape, int32_t level );
+
+	frame_shape reel_part_shape ( const frame_shape& shape, const reel_part& part );
+
+	bool reel_open_frame ( reel_reader& of, const sound::supply& from, int32_t which, stock::text& why );
+
+	bool reel_gather ( reel_reader& of, const sound::supply& from, const reel_place& place, const reel_part& part );
+
+	bool reel_read_part ( reel_reader& of, const sound::supply& from, int32_t which, const reel_part& part, jobs::pool& on, frame& out, stock::text& why );
 
 	int32_t reel_at ( const reel_head& head, double time );
 

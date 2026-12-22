@@ -62,6 +62,7 @@ void workshop::filming_register ( action_registry& registry ) {
 				{ .name = "height", .kind = argument_kind::NUMBER, .tip = "Pixels high; 0 keeps the size, or follows the width", .fallback = "0" },
 				{ .name = "rate", .kind = argument_kind::NUMBER, .tip = "Frames a second; 0 keeps the file's own, which is 24 for pictures", .fallback = "0" },
 				{ .name = "sharp", .kind = argument_kind::TRUTH, .tip = "Keeps color at full size, for text and flat art", .fallback = "false" },
+				{ .name = "tiled", .kind = argument_kind::TRUTH, .tip = "Also keeps smaller sizes and reads only the parts that are seen, for very large films", .fallback = "false" },
 				{ .name = "silent", .kind = argument_kind::TRUTH, .tip = "Leaves its sound out", .fallback = "false" }
 			}
 		},
@@ -156,6 +157,7 @@ bool workshop::filming_facts ( action_context& at, const action_values& given, a
 
 	lines.add ( "width\t" ).number ( from.shape.width ).add ( "\nheight\t" ).number ( from.shape.height ).add ( "\nframes\t" ).number ( from.frames ).add ( "\nrate\t" ).fixed ( from.rate, 3 );
 	lines.add ( "\nlength\t" ).fixed ( from.length, 3 ).add ( "\nclear\t" ).add ( from.shape.alpha ? "yes" : "no" ).add ( "\nchannels\t" ).number ( from.channels ).add ( "\nsamples\t" ).number ( from.samples ).letter ( '\n' );
+	lines.add ( "tiled\t" ).add ( films::reader_tiled ( from ) ? "yes" : "no" ).letter ( '\n' );
 	lines.add ( "unheard\t" ).add ( from.unheard ).letter ( '\n' );
 	out.value = lines.take ( );
 	out.message = stock::writer ( ).add ( stock::path_name ( full ) ).add ( " is " ).number ( from.shape.width ).letter ( 'x' ).number ( from.shape.height ).add ( ", " ).fixed ( from.length, 1 ).add ( from.channels > 0 ? " s with sound" : from.unheard.empty ( ) ? " s with no sound" : " s; " ).add ( from.unheard ).take ( );
@@ -209,6 +211,7 @@ bool workshop::filming_convert ( action_context& at, const action_values& given,
 		order.rate = stock::clamp ( number, 0.0, 1000.0 );
 
 	order.sharp = stock::equal ( given.get ( "sharp" ) ? given.get ( "sharp" ) : "", "true" );
+	order.tiled = stock::equal ( given.get ( "tiled" ) ? given.get ( "tiled" ) : "", "true" );
 	order.silent = stock::equal ( given.get ( "silent" ) ? given.get ( "silent" ) : "", "true" );
 	films::making_begin ( job, order );
 

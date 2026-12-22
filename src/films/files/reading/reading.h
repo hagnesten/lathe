@@ -98,6 +98,10 @@ namespace films {
 
 	bool reader_read ( reader& of, int32_t which, jobs::pool& on, frame& out, stock::text& why );
 
+	bool reader_tiled ( const reader& of );
+
+	bool reader_read_part ( reader& of, int32_t which, const reel_part& part, jobs::pool& on, frame& out, stock::text& why );
+
 	int32_t reader_at ( const reader& of, double time );
 
 	double reader_time ( const reader& of, int32_t which );

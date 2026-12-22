@@ -328,7 +328,7 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 	if ( at < 0 || size [ 0 ] <= 0.0f || size [ 1 ] <= 0.0f )
 		return false;
 
-	const picture_slot& slot = paint.pictures.slots [ at ];
+	picture_slot& slot = paint.pictures.slots [ at ];
 	sprite one;
 
 	one.page = slot.texture;
@@ -348,6 +348,10 @@ bool graphics::canvas_game_picture ( canvas& paint, const stock::text& path, con
 		one.tint [ c ] = tint [ c ];
 
 	canvas_sprite_placed ( paint, one, crisp );
+
+	if ( slot.live )
+		sights_sprite ( slot.sight, ( crisp ? paint.crisp : paint.sprites ).requests.back ( ), window, paint.clips [ paint.clip_depth - 1 ] );
+
 	canvas_normal_note ( paint, ( crisp ? paint.crisp : paint.sprites ).requests.back ( ), normals, window );
 
 	return true;
@@ -552,7 +556,12 @@ bool graphics::canvas_game_mesh ( canvas& paint, const stock::text& path, const 
 	for ( int32_t c = 0; tint && c < 4; c++ )
 		color [ c ] = tint [ c ];
 
-	run.page = paint.pictures.slots [ at ].texture;
+	picture_slot& slot = paint.pictures.slots [ at ];
+
+	if ( slot.live )
+		sights_whole ( slot.sight, static_cast < float > ( paint.width ), static_cast < float > ( paint.height ) );
+
+	run.page = slot.texture;
 	run.first = drawer.vertices.count ( );
 	run.crisp = crisp;
 
@@ -587,6 +596,63 @@ bool graphics::canvas_live ( canvas& paint, const stock::text& key, const stock:
 		meshes_live ( paint.meshes, stock::name ( name.get ( ) ), width, height, levels, version );
 
 	return pictures_live ( paint.pictures, paint.on, key, width, height, levels [ 0 ].data ( ), version ) >= 0;
+
+}
+
+bool graphics::canvas_live_pieces ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, int32_t levels, stock::list < live_piece >&& pieces, uint64_t version ) {
+
+	if ( pieces.empty ( ) )
+		return false;
+
+	if ( paint.pictures.patient )
+		meshes_picture_file ( paint.meshes, stock::name ( name.get ( ) ), true );
+
+	if ( paint.meshes_tried || paint.pictures.patient )
+		meshes_live_pieces ( paint.meshes, stock::name ( name.get ( ) ), width, height, levels, pieces, version );
+
+	return pictures_live_pieces ( paint.pictures, paint.on, key, width, height, stock::move ( pieces ) ) >= 0;
+
+}
+
+graphics::picture_sight graphics::canvas_sight ( canvas& paint, const stock::text& key, const stock::text& name ) {
+
+	const int32_t* at = paint.pictures.places.find ( key );
+	picture_sight made;
+
+	if ( at ) {
+
+		sights_join ( made, paint.pictures.slots [ *at ].sight );
+		paint.pictures.slots [ *at ].sight = picture_sight ( );
+
+	}
+
+	for ( mesh_picture_slot& one : paint.meshes.picture_files ) {
+
+		if ( !( one.path == stock::name ( name.get ( ) ) ) )
+			continue;
+
+		sights_join ( made, one.sight );
+		one.sight = picture_sight ( );
+
+	}
+
+	return made;
+
+}
+
+void graphics::canvas_sight_item ( canvas& paint, const mesh_item& item, const scene_view& view, int32_t width, int32_t height ) {
+
+	int32_t at = meshes_picture_file ( paint.meshes, item.picture );
+
+	if ( at < 0 || paint.meshes.picture_files [ at ].live_version == 0 )
+		return;
+
+	picture_sight& sight = paint.meshes.picture_files [ at ].sight;
+
+	if ( item.file.empty ( ) && item.shape == solid::CARD )
+		sights_card ( sight, item.model, view.view_projection, static_cast < float > ( width ), static_cast < float > ( height ) );
+	else
+		sights_whole ( sight, static_cast < float > ( width ), static_cast < float > ( height ) );
 
 }
 
@@ -922,8 +988,7 @@ bool graphics::canvas_scenes_render ( canvas& paint, gpu::commands list ) {
 				meshes_file ( paint.meshes, item.file );
 
 			materials_file ( paint.meshes, item.material );
-
-			meshes_picture_file ( paint.meshes, item.picture );
+			canvas_sight_item ( paint, item, paint.scenes [ s ].view, paint.targets [ paint.scenes [ s ].target ].width, paint.targets [ paint.scenes [ s ].target ].height );
 			meshes_picture_file ( paint.meshes, item.bumps, false );
 			meshes_picture_file ( paint.meshes, item.depths, false );
 

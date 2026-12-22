@@ -34,7 +34,7 @@ bool tests::filming_film ( const stock::text& folder, const char* name, int32_t 
 	shape.chroma = films::frame_chroma::FULL;
 	films::making_rate ( rate, top, bottom );
 
-	bool fine = on.start ( 1 ) && films::frame_make ( one, shape ) && films::reel_start ( to, stock::path_join ( folder, name ), shape, top, bottom, why );
+	bool fine = on.start ( 1 ) && films::frame_make ( one, shape ) && films::reel_start ( to, stock::path_join ( folder, name ), shape, top, bottom, false, why );
 
 	rgba.fill ( shape.width * shape.height * 4, static_cast < uint8_t > ( 255 ) );
 

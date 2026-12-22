@@ -22,7 +22,7 @@ void films::reel_head_write ( const reel_head& from, uint8_t* out ) {
 
 	stock::bytes_zero ( out, REEL_HEAD );
 	stock::write_le32 ( out, REEL_MARK );
-	stock::write_le16 ( out + 4, REEL_VERSION );
+	stock::write_le16 ( out + 4, from.levels > 0 ? REEL_VERSION_TILED : REEL_VERSION );
 	out [ 6 ] = static_cast < uint8_t > ( from.shape.chroma );
 	out [ 7 ] = static_cast < uint8_t > ( from.shape.matrix );
 	out [ 8 ] = from.shape.wide ? 1 : 0;
@@ -36,6 +36,7 @@ void films::reel_head_write ( const reel_head& from, uint8_t* out ) {
 	stock::write_le64 ( out + 32, static_cast < uint64_t > ( from.index_at ) );
 	stock::write_le64 ( out + 40, static_cast < uint64_t > ( from.sound_at ) );
 	stock::write_le64 ( out + 48, static_cast < uint64_t > ( from.sound_size ) );
+	out [ 56 ] = static_cast < uint8_t > ( from.levels );
 
 }
 
@@ -53,7 +54,9 @@ bool films::reel_head_read ( const uint8_t* from, reel_head& out, stock::text& w
 
 	}
 
-	if ( stock::read_le16 ( from + 4 ) != REEL_VERSION || stock::read_le16 ( from + 10 ) != PRESSING_TILE ) {
+	bool tiled = stock::read_le16 ( from + 4 ) == REEL_VERSION_TILED;
+
+	if ( ( !tiled && stock::read_le16 ( from + 4 ) != REEL_VERSION ) || stock::read_le16 ( from + 10 ) != PRESSING_TILE ) {
 
 		why = stock::text ( "it was made by a newer Lathe" );
 		return false;
@@ -82,8 +85,9 @@ bool films::reel_head_read ( const uint8_t* from, reel_head& out, stock::text& w
 	out.index_at = static_cast < int64_t > ( stock::read_le64 ( from + 32 ) );
 	out.sound_at = static_cast < int64_t > ( stock::read_le64 ( from + 40 ) );
 	out.sound_size = static_cast < int64_t > ( stock::read_le64 ( from + 48 ) );
+	out.levels = tiled ? from [ 56 ] : 0;
 
-	if ( !frame_shape_fine ( out.shape ) || out.rate == 0 || out.rate > REEL_RATE_MOST || out.per == 0 || out.per > REEL_RATE_MOST || out.index_at < REEL_HEAD || out.sound_at < 0 || out.sound_size < 0 )
+	if ( !frame_shape_fine ( out.shape ) || out.rate == 0 || out.rate > REEL_RATE_MOST || out.per == 0 || out.per > REEL_RATE_MOST || out.index_at < REEL_HEAD || out.sound_at < 0 || out.sound_size < 0 || out.levels != ( tiled ? reel_levels ( out.shape ) : 0 ) )
 		return false;
 
 	why = stock::text ( );
@@ -92,7 +96,7 @@ bool films::reel_head_read ( const uint8_t* from, reel_head& out, stock::text& w
 
 }
 
-bool films::reel_start ( reel_writer& to, const stock::text& path, const frame_shape& shape, uint32_t rate, uint32_t per, stock::text& why ) {
+bool films::reel_start ( reel_writer& to, const stock::text& path, const frame_shape& shape, uint32_t rate, uint32_t per, bool tiled, stock::text& why ) {
 
 	uint8_t head [ REEL_HEAD ] = { };
 
@@ -101,10 +105,13 @@ bool films::reel_start ( reel_writer& to, const stock::text& path, const frame_s
 	to.head.shape = shape;
 	to.head.rate = rate;
 	to.head.per = per;
+	to.head.levels = tiled ? reel_levels ( shape ) : 0;
 	to.path = path;
 	to.unfinished = stock::writer ( ).add ( path ).add ( ".unfinished" ).take ( );
 	to.places.clear ( );
 	to.last.clear ( );
+	to.smaller.clear ( );
+	to.smaller.resize ( stock::max ( to.head.levels - 1, 0 ) );
 	to.at = 0;
 
 	if ( !frame_shape_fine ( shape ) || rate == 0 || rate > REEL_RATE_MOST || per == 0 || per > REEL_RATE_MOST ) {
@@ -153,7 +160,26 @@ bool films::reel_add ( reel_writer& to, const frame& one, int32_t quality, jobs:
 
 	}
 
-	press_frame ( one, quality, on, bytes );
+	stock::list < const frame* > levels;
+
+	for ( int32_t i = 0; i < to.smaller.count ( ); i++ ) {
+
+		if ( !frame_halve ( i == 0 ? one : to.smaller [ i - 1 ], to.smaller [ i ] ) ) {
+
+			why = stock::text ( "there is not enough memory for its smaller sizes" );
+			reel_drop ( to );
+			return false;
+
+		}
+
+	}
+
+	for ( int32_t i = to.smaller.count ( ) - 1; i >= 0; i-- )
+		levels.push ( &to.smaller [ i ] );
+
+	levels.push ( &one );
+
+	int64_t head = press_frames ( levels, quality, on, bytes );
 
 	if ( !to.places.empty ( ) && bytes.count ( ) == to.last.count ( ) && stock::bytes_equal ( bytes.data ( ), to.last.data ( ), bytes.count ( ) ) ) {
 
@@ -162,7 +188,7 @@ bool films::reel_add ( reel_writer& to, const frame& one, int32_t quality, jobs:
 
 	}
 
-	to.places.push ( reel_place { to.at, bytes.count ( ) } );
+	to.places.push ( reel_place { to.at, bytes.count ( ), head } );
 	to.last = stock::move ( bytes );
 
 	return reel_put ( to, to.last.data ( ), to.last.count ( ), why );
@@ -190,12 +216,17 @@ bool films::reel_finish ( reel_writer& to, const stock::list < uint8_t >& sound,
 
 	to.head.index_at = to.at;
 	to.head.frames = to.places.count ( );
-	index.resize ( to.places.count ( ) * REEL_PLACE );
+	int32_t each = to.head.levels > 0 ? REEL_PLACE_TILED : REEL_PLACE;
+
+	index.resize ( to.places.count ( ) * each );
 
 	for ( int32_t i = 0; i < to.places.count ( ); i++ ) {
 
-		stock::write_le64 ( index.data ( ) + i * REEL_PLACE, static_cast < uint64_t > ( to.places [ i ].at ) );
-		stock::write_le32 ( index.data ( ) + i * REEL_PLACE + 8, static_cast < uint32_t > ( to.places [ i ].size ) );
+		stock::write_le64 ( index.data ( ) + i * each, static_cast < uint64_t > ( to.places [ i ].at ) );
+		stock::write_le32 ( index.data ( ) + i * each + 8, static_cast < uint32_t > ( to.places [ i ].size ) );
+
+		if ( to.head.levels > 0 )
+			stock::write_le32 ( index.data ( ) + i * each + 12, static_cast < uint32_t > ( to.places [ i ].head ) );
 
 	}
 
@@ -257,18 +288,21 @@ bool films::reel_open ( reel_reader& to, const sound::supply& from, stock::text&
 	if ( !reel_head_read ( bytes.data ( ), to.head, why ) )
 		return false;
 
-	if ( !reel_take ( from, to.head.index_at, static_cast < int64_t > ( to.head.frames ) * REEL_PLACE, bytes ) ) {
+	int32_t each = to.head.levels > 0 ? REEL_PLACE_TILED : REEL_PLACE;
+
+	if ( !reel_take ( from, to.head.index_at, static_cast < int64_t > ( to.head.frames ) * each, bytes ) ) {
 
 		why = stock::text ( "it is cut short" );
 		return false;
 
 	}
 
+	to.opened = -1;
 	to.places.clear ( );
 	to.places.reserve ( to.head.frames );
 
 	for ( int32_t i = 0; i < to.head.frames; i++ )
-		to.places.push ( reel_place { static_cast < int64_t > ( stock::read_le64 ( bytes.data ( ) + i * REEL_PLACE ) ), stock::read_le32 ( bytes.data ( ) + i * REEL_PLACE + 8 ) } );
+		to.places.push ( reel_place { static_cast < int64_t > ( stock::read_le64 ( bytes.data ( ) + i * each ) ), stock::read_le32 ( bytes.data ( ) + i * each + 8 ), to.head.levels > 0 ? stock::read_le32 ( bytes.data ( ) + i * each + 12 ) : 0 } );
 
 	if ( !to.scratch )
 		to.scratch = stock::create < press_scratch > ( stock::memory_tag::ASSETS );
@@ -281,6 +315,9 @@ bool films::reel_read ( reel_reader& of, const sound::supply& from, int32_t whic
 
 	const reel_place& place = of.places [ stock::clamp ( which, 0, of.head.frames - 1 ) ];
 
+	if ( of.head.levels > 0 )
+		return reel_read_part ( of, from, which, reel_whole ( of.head.shape, 0 ), on, out, why );
+
 	if ( !frame_shape_same ( out.shape, of.head.shape ) && !frame_make ( out, of.head.shape ) )
 		return false;
 
@@ -292,6 +329,154 @@ bool films::reel_read ( reel_reader& of, const sound::supply& from, int32_t whic
 	}
 
 	if ( !unpress_frame ( of.bytes.data ( ), of.bytes.count ( ), *of.scratch, on, out, why ) ) {
+
+		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " is damaged" ).take ( );
+		return false;
+
+	}
+
+	out.time = reel_time ( of.head, which );
+
+	return true;
+
+}
+
+int32_t films::reel_levels ( const frame_shape& shape ) {
+
+	int32_t levels = 1;
+
+	for ( int32_t side = stock::max ( shape.width, shape.height ); side > PRESSING_TILE; side >>= 1 )
+		levels++;
+
+	return levels;
+
+}
+
+int32_t films::reel_first ( const reel_head& head, int32_t level ) {
+
+	int32_t before = 0;
+
+	for ( int32_t i = head.levels - 1; i > level; i-- )
+		before += press_count ( frame_level ( head.shape, i ) );
+
+	return before;
+
+}
+
+films::reel_part films::reel_whole ( const frame_shape& shape, int32_t level ) {
+
+	frame_shape here = frame_level ( shape, level );
+
+	return reel_part { level, 0, 0, press_across ( here.width ), press_across ( here.height ) };
+
+}
+
+films::frame_shape films::reel_part_shape ( const frame_shape& shape, const reel_part& part ) {
+
+	frame_shape here = frame_level ( shape, part.level );
+
+	here.width = stock::min ( here.width - part.left * PRESSING_TILE, part.across * PRESSING_TILE );
+	here.height = stock::min ( here.height - part.top * PRESSING_TILE, part.down * PRESSING_TILE );
+
+	return here;
+
+}
+
+bool films::reel_open_frame ( reel_reader& of, const sound::supply& from, int32_t which, stock::text& why ) {
+
+	int32_t at = stock::clamp ( which, 0, of.head.frames - 1 );
+	const reel_place& place = of.places [ at ];
+	int64_t head = 0;
+
+	if ( of.opened == at )
+		return true;
+
+	of.opened = -1;
+
+	if ( place.head > place.size || !reel_take ( from, place.at, place.head, of.block ) ) {
+
+		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " cannot be read" ).take ( );
+		return false;
+
+	}
+
+	if ( !press_head_read ( of.block.data ( ), of.block.count ( ), reel_first ( of.head, -1 ), *of.scratch, of.opened_opaque, head ) || head != place.head || of.scratch->places.back ( ) != place.size - head ) {
+
+		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " is damaged" ).take ( );
+		return false;
+
+	}
+
+	of.opened = at;
+
+	return true;
+
+}
+
+bool films::reel_gather ( reel_reader& of, const sound::supply& from, const reel_place& place, const reel_part& part ) {
+
+	const stock::list < int64_t >& places = of.scratch->places;
+	stock::list < press_piece >& pieces = of.scratch->pieces;
+	int32_t wide = press_across ( frame_level ( of.head.shape, part.level ).width );
+	int32_t first = reel_first ( of.head, part.level ) + part.top * wide + part.left;
+	int64_t begin = places [ first ];
+	int64_t end = begin;
+
+	of.bytes.clear ( );
+	pieces.clear ( );
+
+	for ( int32_t row = 0; row <= part.down; row++ ) {
+
+		int64_t next = row < part.down ? places [ first + row * wide ] : end + REEL_GAP + 1;
+
+		if ( next - end > REEL_GAP ) {
+
+			if ( !reel_take ( from, place.at + place.head + begin, end - begin, of.block ) )
+				return false;
+
+			of.bytes.add ( of.block.data ( ), of.block.count ( ) );
+			begin = next;
+
+		}
+
+		if ( row == part.down )
+			break;
+
+		int64_t base = of.bytes.count ( ) - begin;
+
+		for ( int32_t i = 0; i < part.across; i++ ) {
+
+			int64_t at = places [ first + row * wide + i ];
+
+			pieces.push ( press_piece { part.left + i, part.top + row, base + at, places [ first + row * wide + i + 1 ] - at } );
+
+		}
+
+		end = places [ first + row * wide + part.across ];
+
+	}
+
+	return true;
+
+}
+
+bool films::reel_read_part ( reel_reader& of, const sound::supply& from, int32_t which, const reel_part& part, jobs::pool& on, frame& out, stock::text& why ) {
+
+	frame_shape shape = reel_part_shape ( of.head.shape, part );
+
+	if ( !reel_open_frame ( of, from, which, why ) || ( !frame_shape_same ( out.shape, shape ) && !frame_make ( out, shape ) ) )
+		return false;
+
+	if ( !reel_gather ( of, from, of.places [ of.opened ], part ) ) {
+
+		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " cannot be read" ).take ( );
+		return false;
+
+	}
+
+	out.opaque = !shape.alpha || of.opened_opaque;
+
+	if ( !press_pieces_join ( *of.scratch, of.bytes.data ( ), of.scratch->pieces, frame_level ( of.head.shape, part.level ), part.left, part.top, on, out ) ) {
 
 		why = stock::writer ( ).add ( "frame " ).number ( which ).add ( " is damaged" ).take ( );
 		return false;

@@ -244,6 +244,12 @@ namespace graphics {
 
 	bool canvas_live ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, const stock::list < stock::list < uint8_t > >& levels, uint64_t version );
 
+	bool canvas_live_pieces ( canvas& paint, const stock::text& key, const stock::text& name, int32_t width, int32_t height, int32_t levels, stock::list < live_piece >&& pieces, uint64_t version );
+
+	picture_sight canvas_sight ( canvas& paint, const stock::text& key, const stock::text& name );
+
+	void canvas_sight_item ( canvas& paint, const mesh_item& item, const scene_view& view, int32_t width, int32_t height );
+
 	int32_t canvas_reload ( canvas& paint, const stock::text& path );
 
 	void canvas_material ( canvas& paint, stock::name path, const models::material& look );

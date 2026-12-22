@@ -268,7 +268,7 @@ void tests::films_are_kept_in_a_file ( check& report ) {
 
 	shape.width = 300;
 	shape.height = 170;
-	fine = fine && films::frame_make ( one, shape ) && films::reel_start ( to, path, shape, 30000, 1001, why );
+	fine = fine && films::frame_make ( one, shape ) && films::reel_start ( to, path, shape, 30000, 1001, false, why );
 
 	for ( int32_t i = 0; i < 6; i++ ) {
 

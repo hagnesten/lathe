@@ -403,6 +403,7 @@
     <ClCompile Include="src\graphics\paints\paints.cpp" />
     <ClCompile Include="src\graphics\panels\panels.cpp" />
     <ClCompile Include="src\graphics\pictures\pictures.cpp" />
+    <ClCompile Include="src\graphics\pieces\pieces.cpp" />
     <ClCompile Include="src\graphics\post\post.cpp" />
     <ClCompile Include="src\graphics\readying\readying.cpp" />
     <ClCompile Include="src\graphics\reflections\reflections.cpp" />
@@ -414,6 +415,7 @@
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp" />
     <ClCompile Include="src\graphics\sheets\sheets.cpp" />
+    <ClCompile Include="src\graphics\sights\sights.cpp" />
     <ClCompile Include="src\graphics\skies\skies.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\slices\slices.cpp" />
@@ -1568,6 +1570,7 @@
     <ClCompile Include="src\tests\threads_tests\threads_tests.cpp" />
     <ClCompile Include="src\tests\ties_tests\ties_tests.cpp" />
     <ClCompile Include="src\tests\tiff_tests\tiff_tests.cpp" />
+    <ClCompile Include="src\tests\tiled_films_tests\tiled_films_tests.cpp" />
     <ClCompile Include="src\tests\tiled_tests\tiled_tests.cpp" />
     <ClCompile Include="src\tests\tiling_tests\tiling_tests.cpp" />
     <ClCompile Include="src\tests\timing_tests\timing_tests.cpp" />
@@ -2259,6 +2262,7 @@
     <ClInclude Include="src\graphics\paints\paints.h" />
     <ClInclude Include="src\graphics\panels\panels.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
+    <ClInclude Include="src\graphics\pieces\pieces.h" />
     <ClInclude Include="src\graphics\post\post.h" />
     <ClInclude Include="src\graphics\readying\readying.h" />
     <ClInclude Include="src\graphics\reflections\reflections.h" />
@@ -2270,6 +2274,7 @@
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sheaves\sheaves.h" />
     <ClInclude Include="src\graphics\sheets\sheets.h" />
+    <ClInclude Include="src\graphics\sights\sights.h" />
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
@@ -3461,6 +3466,7 @@
     <ClInclude Include="src\tests\threads_tests\threads_tests.h" />
     <ClInclude Include="src\tests\ties_tests\ties_tests.h" />
     <ClInclude Include="src\tests\tiff_tests\tiff_tests.h" />
+    <ClInclude Include="src\tests\tiled_films_tests\tiled_films_tests.h" />
     <ClInclude Include="src\tests\tiled_tests\tiled_tests.h" />
     <ClInclude Include="src\tests\tiling_tests\tiling_tests.h" />
     <ClInclude Include="src\tests\timing_tests\timing_tests.h" />
