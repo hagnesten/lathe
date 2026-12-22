@@ -3,7 +3,7 @@
 #include "code/compile/back/encode/encode.h"
 #include "code/compile/middle/ir/ir.h"
 
-#define LISTING_FORM_COUNT 52
+#define LISTING_FORM_COUNT 54
 #define LISTING_FIXED_COUNT 38
 #define LISTING_CONDITION_COUNT 30
 
@@ -28,7 +28,8 @@ namespace code {
 		JUMP,
 		CALL,
 		PUSH,
-		POP
+		POP,
+		VECTOR_MOVE
 
 	};
 

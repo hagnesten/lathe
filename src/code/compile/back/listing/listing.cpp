@@ -54,7 +54,9 @@ constinit const code::listing_form code::listing_forms [ LISTING_FORM_COUNT ] = 
 	{ "pop", listing_shape::POP },
 	{ "set", listing_shape::CONDITIONAL_SET },
 	{ "cmov", listing_shape::CONDITIONAL_MOVE },
-	{ "j", listing_shape::CONDITIONAL_JUMP }
+	{ "j", listing_shape::CONDITIONAL_JUMP },
+	{ "movups", listing_shape::VECTOR_MOVE, 0x10 },
+	{ "movaps", listing_shape::VECTOR_MOVE, 0x28 }
 
 };
 
@@ -180,6 +182,15 @@ int32_t code::listing_register ( const stock::text& name, uint8_t& width ) {
 
 	int32_t number = 0;
 	int32_t at = 1;
+
+	for ( int32_t i = MACHINE_XMM0; i <= MACHINE_XMM15 && name.starts ( "xmm" ); i++ ) {
+
+		width = 16;
+
+		if ( stock::writer ( ).add ( "xmm" ).number ( i - MACHINE_XMM0 ).take ( ) == name )
+			return i;
+
+	}
 
 	while ( at < size && at < 3 && name [ at ] >= '0' && name [ at ] <= '9' )
 		number = number * 10 + name [ at++ ] - '0';
@@ -388,7 +399,7 @@ bool code::listing_memory ( listing_state& s, machine_operand& out ) {
 
 		if ( s.at < s.end && *s.at == '%' ) {
 
-			if ( !listing_operand ( s, reg ) || reg.kind != machine_kind::REGISTER || reg.size < 4 || ( s.address != 0 && s.address != reg.size ) )
+			if ( !listing_operand ( s, reg ) || reg.kind != machine_kind::REGISTER || reg.size < 4 || reg.size > 8 || ( s.address != 0 && s.address != reg.size ) )
 				return false;
 
 			s.address = reg.size;
@@ -731,6 +742,10 @@ bool code::listing_encode ( const listing_form& form, uint8_t size, stock::list 
 
 	const machine_operand& from = given [ 0 ];
 	const machine_operand& to = given.back ( );
+
+	if ( ( size == 16 ) != ( form.shape == listing_shape::VECTOR_MOVE ) )
+		return false;
+
 	bool single = given.count ( ) == 1 && from.kind != machine_kind::IMMEDIATE;
 	bool pair = given.count ( ) == 2 && to.kind != machine_kind::IMMEDIATE && !( from.kind == machine_kind::MEMORY && to.kind == machine_kind::MEMORY );
 	bool into_register = pair && to.kind == machine_kind::REGISTER && from.kind != machine_kind::IMMEDIATE && size > 1;
@@ -823,6 +838,16 @@ bool code::listing_encode ( const listing_form& form, uint8_t size, stock::list 
 			opcode [ 0 ] = 0xFF;
 
 			return single && size == 8 && encode_form ( out, 0, false, opcode, 1, form.shape == listing_shape::CALL ? 2 : 4, from, false, 0 );
+
+		case listing_shape::VECTOR_MOVE: {
+
+			bool stores = to.kind == machine_kind::MEMORY;
+
+			opcode [ 1 ] = static_cast < uint8_t > ( form.opcode + ( stores ? 1 : 0 ) );
+
+			return pair && encode_form ( out, 0, false, opcode, 2, encode_number ( stores ? from.reg : to.reg ), stores ? to : from, false, 0 );
+
+		}
 
 		case listing_shape::PUSH:
 		case listing_shape::POP:

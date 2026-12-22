@@ -170,15 +170,6 @@ bool code::assembly_clobber ( translation& t, assembly_parts& out ) {
 	uint8_t width = 0;
 	int32_t reg = name.empty ( ) ? -1 : listing_register ( name, width );
 
-	for ( int32_t i = MACHINE_XMM0; i <= MACHINE_XMM15 && reg < 0; i++ ) {
-
-		stock::writer vector;
-
-		vector.add ( "xmm" ).number ( i - MACHINE_XMM0 );
-		reg = name == vector.get ( ) ? i : -1;
-
-	}
-
 	if ( reg < 0 || reg == MACHINE_RSP ) {
 
 		stock::writer message;

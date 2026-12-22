@@ -48,6 +48,9 @@ void tests::assembly_lines_become_the_manuals_bytes ( check& report ) {
 		{ "movsl", "a5" },
 		{ "rdtscp", "0f 01 f9" },
 		{ "mfence", "0f ae f0" },
+		{ "movups %xmm6, 512(%rdx)", "0f 11 b2 00 02 00 00" },
+		{ "movaps 16(%rsp), %xmm15", "44 0f 28 7c 24 10" },
+		{ "movaps %xmm1, %xmm2", "0f 28 d1" },
 		{ ".byte 0xf4, 1", "f4 01" },
 		{ "1: decl %ecx; jnz 1b", "ff c9 75 fc" },
 		{ "jmp 2f\n\tnop\n2: ret\n", "eb 01 90 c3" }
@@ -96,6 +99,10 @@ void tests::assembly_lines_that_make_no_sense_are_refused ( check& report ) {
 		{ "movl (%rax,%rcx,3), %ecx", "cannot assemble movl (%rax,%rcx,3), %ecx" },
 		{ "movl $5, %eax trailing", "cannot assemble movl $5, %eax trailing" },
 		{ "nop\n\tfrobnicate %rax", "cannot assemble frobnicate %rax" },
+		{ "mov %xmm0, %xmm1", "cannot assemble mov %xmm0, %xmm1" },
+		{ "movups %rax, %xmm1", "cannot assemble movups %rax, %xmm1" },
+		{ "movups %xmm16, (%rax)", "cannot assemble movups %xmm16, (%rax)" },
+		{ "movl (%xmm0), %eax", "cannot assemble movl (%xmm0), %eax" },
 		{ "jmp 3f; 2: ret", "no label for the jump to 3f" }
 	};
 
