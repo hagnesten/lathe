@@ -1459,6 +1459,18 @@
     <Filter Include="src\models\obj">
       <UniqueIdentifier>{E751D699-BE05-3942-1A18-8678C7A80A12}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\models\wires">
+      <UniqueIdentifier>{4C02ADF4-E91F-D99A-8D1A-C37529933466}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\wires\files">
+      <UniqueIdentifier>{DDA35FF4-A52B-A519-8C7B-46E7BF260215}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\wires\kinds">
+      <UniqueIdentifier>{CC4FB1FA-1D67-AC26-575C-F590FFEB3D5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\models\wires\weaving">
+      <UniqueIdentifier>{D415B244-6A27-BE38-46B2-10FF1AAFB60B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\navigation">
       <UniqueIdentifier>{7A5D654F-D7F6-ABB3-D14B-CE81A6762D49}</UniqueIdentifier>
     </Filter>
@@ -3325,6 +3337,9 @@
     <Filter Include="src\tests\graph_tests">
       <UniqueIdentifier>{18E1EC5D-3C17-8CDA-177D-9F66CB19645F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\graphing_tests">
+      <UniqueIdentifier>{D2ECBE28-4092-18BE-7366-AF6ECF572DFE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\grips_tests">
       <UniqueIdentifier>{458F372C-88FB-B486-0313-E817EF070627}</UniqueIdentifier>
     </Filter>
@@ -4051,6 +4066,9 @@
     <Filter Include="src\tests\windows_note_tests">
       <UniqueIdentifier>{D0342AB3-9146-4A30-A9D7-13EBA9E28D25}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\wires_tests">
+      <UniqueIdentifier>{435CA44E-FE6E-7BF6-8ADD-8380F6CE6480}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\wiring_tests">
       <UniqueIdentifier>{3523605A-E00E-B979-B366-5ECED696F392}</UniqueIdentifier>
     </Filter>
@@ -4185,6 +4203,9 @@
     </Filter>
     <Filter Include="src\workshop\gestures">
       <UniqueIdentifier>{F10BD48F-93DA-B0DD-F967-41D8FBB706AF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\graphing">
+      <UniqueIdentifier>{3DA92423-6A60-6F73-B26A-44EBFA3350B7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\grips">
       <UniqueIdentifier>{4C00A447-0A75-2911-D87C-78F806A27538}</UniqueIdentifier>
@@ -4482,6 +4503,9 @@
     </Filter>
     <Filter Include="src\workshop\views\gradient">
       <UniqueIdentifier>{A47FD37A-7B97-9831-D74A-1C147EF57F2E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\graph">
+      <UniqueIdentifier>{84A8ED19-ADED-1D99-5A4A-2219E6D1E1DE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\grips">
       <UniqueIdentifier>{BE513F1E-FB68-4FC1-6BD8-2730096E29C2}</UniqueIdentifier>
@@ -6032,6 +6056,15 @@
     </ClCompile>
     <ClCompile Include="src\models\obj\obj.cpp">
       <Filter>src\models\obj</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\wires\files\files.cpp">
+      <Filter>src\models\wires\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\wires\kinds\kinds.cpp">
+      <Filter>src\models\wires\kinds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\models\wires\weaving\weaving.cpp">
+      <Filter>src\models\wires\weaving</Filter>
     </ClCompile>
     <ClCompile Include="src\navigation\building\heights\heights.cpp">
       <Filter>src\navigation\building\heights</Filter>
@@ -7593,6 +7626,9 @@
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp">
       <Filter>src\tests\graph_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp">
+      <Filter>src\tests\graphing_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp">
       <Filter>src\tests\grips_tests</Filter>
     </ClCompile>
@@ -8313,6 +8349,9 @@
     <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp">
       <Filter>src\tests\windows_note_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\wires_tests\wires_tests.cpp">
+      <Filter>src\tests\wires_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp">
       <Filter>src\tests\wiring_tests</Filter>
     </ClCompile>
@@ -8435,6 +8474,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\gestures\gestures.cpp">
       <Filter>src\workshop\gestures</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\graphing\graphing.cpp">
+      <Filter>src\workshop\graphing</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\grips\grips.cpp">
       <Filter>src\workshop\grips</Filter>
@@ -8723,6 +8765,9 @@
     </ClCompile>
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp">
       <Filter>src\workshop\views\gradient</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workshop\views\graph\graph.cpp">
+      <Filter>src\workshop\views\graph</Filter>
     </ClCompile>
     <ClCompile Include="src\workshop\views\grips\grips.cpp">
       <Filter>src\workshop\views\grips</Filter>
@@ -10249,6 +10294,15 @@
     </ClInclude>
     <ClInclude Include="src\models\obj\obj.h">
       <Filter>src\models\obj</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\wires\files\files.h">
+      <Filter>src\models\wires\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\wires\kinds\kinds.h">
+      <Filter>src\models\wires\kinds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\models\wires\weaving\weaving.h">
+      <Filter>src\models\wires\weaving</Filter>
     </ClInclude>
     <ClInclude Include="src\navigation\building\heights\heights.h">
       <Filter>src\navigation\building\heights</Filter>
@@ -11903,6 +11957,9 @@
     <ClInclude Include="src\tests\graph_tests\graph_tests.h">
       <Filter>src\tests\graph_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\graphing_tests\graphing_tests.h">
+      <Filter>src\tests\graphing_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\grips_tests\grips_tests.h">
       <Filter>src\tests\grips_tests</Filter>
     </ClInclude>
@@ -12626,6 +12683,9 @@
     <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h">
       <Filter>src\tests\windows_note_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\wires_tests\wires_tests.h">
+      <Filter>src\tests\wires_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\wiring_tests\wiring_tests.h">
       <Filter>src\tests\wiring_tests</Filter>
     </ClInclude>
@@ -12751,6 +12811,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\gestures\gestures.h">
       <Filter>src\workshop\gestures</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\graphing\graphing.h">
+      <Filter>src\workshop\graphing</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\grips\grips.h">
       <Filter>src\workshop\grips</Filter>
@@ -13042,6 +13105,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\gradient\gradient.h">
       <Filter>src\workshop\views\gradient</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\graph\graph.h">
+      <Filter>src\workshop\views\graph</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\grips\grips.h">
       <Filter>src\workshop\views\grips</Filter>

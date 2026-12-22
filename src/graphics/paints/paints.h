@@ -8,6 +8,7 @@
 #include "gpu/device/device.h"
 #include "graphics/sampling/sampling.h"
 #include "models/materials/materials.h"
+#include "models/wires/weaving/weaving.h"
 #include "shade/program/program.h"
 
 #define PAINTS_MOST 256
@@ -33,6 +34,7 @@ namespace graphics {
 		int32_t offset = 0;
 		int32_t count = 0;
 		bool color = false;
+		float usual [ 4 ] = { };
 
 	};
 
@@ -41,6 +43,7 @@ namespace graphics {
 		stock::text name;
 		int32_t binding = 0;
 		bool shown = true;
+		stock::text usual;
 
 	};
 
@@ -55,6 +58,9 @@ namespace graphics {
 		int32_t value_bytes = 0;
 		int32_t value_binding = -1;
 		bool layered = false;
+		stock::list < models::wire_usual > usual;
+		stock::text woven_problem;
+		uint64_t woven_at = 0;
 		shade::result made;
 		stock::text problem;
 
@@ -79,6 +85,16 @@ namespace graphics {
 	};
 
 	bool paints_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source );
+
+	bool paints_file_read ( paint_program& into, const stock::text& path, stock::text& source );
+
+	bool paints_part ( void* given, const stock::text& path, stock::text& source );
+
+	bool paints_weave ( paint_program& into, stock::text& source );
+
+	void paints_usual ( paint_program& into );
+
+	const stock::text& paints_picture ( const models::material& look, const paint_picture& of );
 
 	bool paints_learn ( paint_program& into );
 

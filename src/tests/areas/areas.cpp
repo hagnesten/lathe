@@ -101,6 +101,7 @@
 #include "tests/gradient_tests/gradient_tests.h"
 #include "tests/grading_tests/grading_tests.h"
 #include "tests/graph_tests/graph_tests.h"
+#include "tests/graphing_tests/graphing_tests.h"
 #include "tests/grips_tests/grips_tests.h"
 #include "tests/guessing_tests/guessing_tests.h"
 #include "tests/gui_tests/gui_tests.h"
@@ -328,6 +329,7 @@
 #include "tests/window_input_tests/window_input_tests.h"
 #include "tests/window_scale_tests/window_scale_tests.h"
 #include "tests/windows_note_tests/windows_note_tests.h"
+#include "tests/wires_tests/wires_tests.h"
 #include "tests/wiring_tests/wiring_tests.h"
 #include "tests/world_tests/world_tests.h"
 #include "tests/writing_tests/writing_tests.h"
@@ -439,6 +441,7 @@ void tests::areas_add ( suite& into ) {
 	gradient_tests ( into );
 	grading_tests ( into );
 	graph_tests ( into );
+	graphing_tests ( into );
 	grips_tests ( into );
 	guessing_tests ( into );
 	gui_tests ( into );
@@ -666,6 +669,7 @@ void tests::areas_add ( suite& into ) {
 	window_input_tests ( into );
 	window_scale_tests ( into );
 	windows_note_tests ( into );
+	wires_tests ( into );
 	wiring_tests ( into );
 	world_tests ( into );
 	writing_tests ( into );

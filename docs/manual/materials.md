@@ -246,6 +246,65 @@ A script or an animation may change them at any time. Meshes with different numb
 ## Values shared by the whole scene
 
 A material can follow numbers the scene holds. Add a `shared_value` to any entity, give it a one-word `name` and a `value`, and write that name after the numbers of a field or of a `set` line:
+## Material graphs
+
+![The Material Graph view with a mossy stone: noise and cells mixed into its color, roughness and bumps](../media/material-graph.png)
+
+A graph paints a material with nodes in place of written code. It is a `.wires` file, named where a `.shade` file would be: `code "graphs/moss.wires"`. Everything said above about code holds for it: it runs at every pixel after the material's own fields and pictures, its named values are set with `set`, saving it changes the scene at once, and a mistake keeps the last graph that worked.
+
+```
+lathe wires 1
+@1 surface 600.0 0.0
+@1 color from @2
+@1 rough 0.8
+@2 mix 300.0 40.0
+@2 a 0.3 0.3 0.32
+@2 b from @3
+@2 share from @4
+@3 color 0.0 80.0
+@3 name "moss"
+@3 value 0.2 0.4 0.1 1.0
+@4 noise 0.0 200.0
+@4 size 0.5
+@4 detail 4.0
+```
+
+A line with a kind and two numbers puts a node at that place in the view. The lines after it say what each input has: up to four numbers, or `from` another node and, when that node gives more than one thing, the name of the output. An input left out has its usual value; an input of the `surface` node left out keeps what the material says. Only the nodes that lead to the surface are run.
+
+Numbers fit themselves to where they go. One number fills every part of a color or place, a longer value gives its first parts, and a shorter one gets zeros, with 1 for opacity.
+
+| Group | Nodes |
+| --- | --- |
+| Surface | `surface`: what the material is in the end; anything left alone keeps the material's own value<br>`start`: what the material's own fields and pictures say |
+| Values | `number`: one number; with a name, each material can set its own<br>`numbers`: one to four numbers; with a name, each material can set its own<br>`color`: a color; with a name, each material can set its own |
+| Pictures | `picture`: the colors of a picture<br>`data`: the numbers of a picture that is not color, such as a mask or a height<br>`bumps`: a normal map, as the direction the surface faces<br>`deepen`: moves the picture's place as if a height picture, white high and black low, were carved this many meters into the surface |
+| Places | `place`: where the pixel is and which way it faces<br>`time`: the seconds the game has run<br>`own`: the four numbers of the entity<br>`move`: repeats and shifts a picture's place<br>`turn`: turns a picture's place about its middle, in degrees |
+| Math | `add`: a and b together<br>`take`: a without b<br>`times`: a times b<br>`over`: a by b, and 0 where b is 0<br>`power`: a to the power of b, with a held at 0 or more<br>`least`: the smaller of two<br>`most`: the larger of two<br>`whole`: the whole number at or below<br>`left`: what is above the whole number, from 0 to just under 1<br>`size`: the size of a number, never below 0<br>`root`: the square root, and 0 below 0<br>`sine`: a wave from -1 to 1 that repeats every 1<br>`cosine`: the same wave a quarter ahead |
+| Shaping | `mix`: from a to b by a share from 0 to 1<br>`invert`: 1 without a<br>`hold`: never below least or above most<br>`range`: stretches the numbers from low to high onto 0 to 1, and holds the rest there<br>`ease`: as range, with a soft start and end<br>`above`: 1 where a is at or above the edge and 0 elsewhere<br>`gray`: how bright a color is to the eye<br>`vivid`: 0 makes a color gray, 1 keeps it and more makes it stronger |
+| Vectors | `split`: the numbers of a color or a place one by one<br>`join`: up to four numbers as one<br>`dot`: how far two directions agree, from -1 to 1<br>`cross`: the direction square to both<br>`unit`: the same direction at a length of 1<br>`length`: how long it is<br>`apart`: how far apart two places are<br>`rim`: 0 where the surface faces the eye and 1 at its edge |
+| Patterns | `noise`: soft random patches in space, from 0 to 1, about this many meters across<br>`cells`: cells like stones or scales: how far it is to the nearest middle, how far to the edge, and a random number for each<br>`checks`: squares of 0 and 1<br>`bricks`: 1 on a brick and 0 in the gap, with a random number for each brick<br>`band`: soft stripes from 0 to 1 along a number |
+| Parts | `part`: another graph used as one node, with its own inputs and outputs<br>`input`: what this graph is given when another uses it<br>`output`: what this graph gives back when another uses it |
+
+`number`, `numbers`, `color`, `picture`, `data`, `bumps` and `deepen` may have a `name` of lowercase letters, digits and underscores. Each material that uses the graph can then set its own: a color named `moss` is set with `set moss_color 0.1 0.3 0.1 1`, and a data picture named `wear` with `set wear_data "pictures/wear.png"`. A material that sets nothing gets what the graph holds.
+
+`deepen` makes bricks and cobbles look carved in as the camera passes: join its `uv` to the pictures that should follow. It looks along 24 steps into the height picture, so steep views of deep carvings show steps, and the outline of the mesh stays as it is.
+
+A graph with `input` and `output` nodes can be used in others as one `part` node. The part has an input for each `input` and an output for each `output`, by their names, and changing the file changes every graph that uses it. Parts may be up to eight deep.
+
+### The Material Graph view
+
+Window > Material Graph shows a graph beside a list of every node. Click a name in the list to add it. Drag from the dot of an output to an input to connect them; drag a wire off its input to move it, or let it go over nothing to take it out. Drag a node by its head, drag the ground to move the view and turn the wheel to zoom. The picked node's values are at the top of the list. A red border marks the node a mistake is in. The number of steps at the top is how many instructions the whole surface takes, light and shadows included, with loops counted once.
+
+| Action | Does |
+| --- | --- |
+| `graph_new path=graphs/moss.wires` | Makes a graph and shows it |
+| `graph_open path=graphs/moss.wires` | Shows one |
+| `graph_add path=graphs/moss.wires kind=noise x=0 y=200` | Adds a node; the result is its number |
+| `graph_link path=graphs/moss.wires from=4 output=noise to=2 input=share` | Connects two nodes |
+| `graph_set path=graphs/moss.wires node=2 part=a value="0.3 0.3 0.32"` | Sets an input, or a node's `value`, `name`, `picture` or `file`; an empty value takes it, or its wire, out |
+| `graph_move path=graphs/moss.wires node=2 x=300 y=40` | Moves a node |
+| `graph_remove path=graphs/moss.wires node=4` | Takes a node and its wires out |
+
 
 ```
 rough 0.8 shared wetness
@@ -258,6 +317,7 @@ When the value changes, in the editor or from a script, every material that name
 ## Materials made from others
 
 `from "materials/brick.material"` starts from another material: every field the file does not set comes from that one, and so on up. A wall that differs from the brick only in its tiling is three lines long, and follows when the brick changes. A material cannot be made from itself, directly or through others.
+
 
 ## The Material view
 

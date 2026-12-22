@@ -43,6 +43,7 @@
 #include "workshop/cutting/cutting.h"
 #include "workshop/trying/trying.h"
 #include "workshop/surfacing/surfacing.h"
+#include "workshop/graphing/graphing.h"
 #include "workshop/referencing/referencing.h"
 #include "workshop/versioning/versioning.h"
 #include "workshop/recovering/recovering.h"
@@ -399,6 +400,7 @@ namespace workshop {
 		stock::list < uint64_t > shaped;
 		stock::text stance;
 		surfacing_sheet surfacing;
+		graphing_sheet graphing;
 		mixing_sheet mixing;
 		turning_state turning;
 		previewing_state previewing;

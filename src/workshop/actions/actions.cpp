@@ -75,6 +75,7 @@
 #include "workshop/gathering/gathering.h"
 #include "workshop/motioning/motioning.h"
 #include "workshop/surfacing/surfacing.h"
+#include "workshop/graphing/graphing.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/formats/lines/lines.h"
 #include "stock/strings/writer/writer.h"
@@ -962,6 +963,7 @@ void workshop::actions_builtin ( action_registry& registry ) {
 	driving_register ( registry );
 	gathering_register ( registry );
 	surfacing_register ( registry );
+	graphing_register ( registry );
 
 }
 

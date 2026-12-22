@@ -411,6 +411,10 @@ void ship::ship_material ( const stock::text& content, const stock::text& file, 
 
 	for ( const models::material_knob& one : made.knobs )
 		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
+	for ( const models::wire_usual& one : paint.usual )
+		if ( !one.picture.empty ( ) && named.find ( one.picture ) < 0 )
+			named.push ( one.picture );
+
 			named.push ( one.picture );
 
 }

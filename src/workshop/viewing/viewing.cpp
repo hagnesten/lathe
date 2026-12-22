@@ -7,6 +7,7 @@
 #include "workshop/views/content/content.h"
 #include "workshop/views/errors/errors.h"
 #include "workshop/views/game/game.h"
+#include "workshop/views/graph/graph.h"
 #include "workshop/views/hierarchy/hierarchy.h"
 #include "workshop/views/history/history.h"
 #include "workshop/views/inspector/inspector.h"
@@ -68,7 +69,8 @@ const workshop::view_row workshop::viewing_rows [ DOCK_VIEWS ] = {
 	{ dock_view::WAVE, "wave", "Wave", gui::glyph::SOUND, view_home::MIDDLE, views_wave },
 	{ dock_view::RIG, "rig", "Rig", gui::glyph::CURVE, view_home::MIDDLE, views_wiring },
 	{ dock_view::ROVE, "rove", "Rove", gui::glyph::MOVE, view_home::MIDDLE, views_roving },
-	{ dock_view::MATERIAL, "material", "Material", gui::glyph::BUCKET, view_home::MIDDLE, views_material }
+	{ dock_view::MATERIAL, "material", "Material", gui::glyph::BUCKET, view_home::MIDDLE, views_material },
+	{ dock_view::GRAPH, "graph", "Material Graph", gui::glyph::SHADER, view_home::MIDDLE, views_graph }
 };
 
 const workshop::view_row* workshop::viewing_row ( int32_t view ) {

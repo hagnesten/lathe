@@ -1560,6 +1560,38 @@ void tests::gui_tips_and_choices ( check& report ) {
 
 }
 
+void tests::gui_paragraphs_break_between_words ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+	float wide = 0.0f;
+	float tall = 0.0f;
+	int32_t said = 0;
+	fonts::face font;
+	stock::list < uint8_t > bytes;
+
+	fonts::pixel_font_open ( bytes, font );
+
+	for ( int32_t frame = 0; frame < 2; frame++ ) {
+
+		gui::nodes_begin ( ui, look, &font, 400.0f, 300.0f, nowhere );
+		gui::layout_text ( ui, "one two three", look.text, wide, tall );
+
+		int32_t side = gui::panel ( ui, "side", gui::tone::PANEL, 0.0f, 0.0f );
+
+		gui::size ( ui, side, wide, 0.0f );
+		said = gui::paragraph ( ui, "one two three four unbreakablewords five" );
+		gui::end ( ui );
+		gui::nodes_end ( ui );
+
+	}
+
+	report.expect ( ui.nodes [ said ].words == "one two three\nfour\nunbreakablewords\nfive", ui.nodes [ said ].words.get ( ) );
+	report.expect ( stock::abs ( ui.nodes [ said ].height - tall * 4.0f ) < 4.0f, stock::writer ( ).add ( "four lines take four lines' height, but for rounding: " ).number ( ui.nodes [ said ].height ).add ( " and " ).number ( tall * 4.0f ).take ( ).get ( ) );
+
+}
+
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -1574,6 +1606,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_sliders_follow_the_pointer", gui_sliders_follow_the_pointer );
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
 	into.add ( "gui_scrollers_go_sideways", gui_scrollers_go_sideways );
+	into.add ( "gui_paragraphs_break_between_words", gui_paragraphs_break_between_words );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
 	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );

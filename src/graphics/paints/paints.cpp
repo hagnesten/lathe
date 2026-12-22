@@ -55,8 +55,6 @@ constinit const char* const graphics::paints_plain_source =
 bool graphics::paints_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source ) {
 
 	paint_program& into = *static_cast < paint_program* > ( context );
-	stock::text file = stock::path_normalize ( stock::path_is_absolute ( name ) || into.root.empty ( ) ? stock::text ( name ) : stock::path_join ( into.root, name ) );
-	stock::list < uint8_t > bytes;
 
 	path = stock::text ( name );
 
@@ -67,6 +65,18 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 		return true;
 
 	}
+
+	if ( !paints_file_read ( into, path, source ) )
+		return false;
+
+	return !models::wires_is ( path ) || paints_weave ( into, source );
+
+}
+
+bool graphics::paints_file_read ( paint_program& into, const stock::text& path, stock::text& source ) {
+
+	stock::text file = stock::path_normalize ( stock::path_is_absolute ( path ) || into.root.empty ( ) ? path : stock::path_join ( into.root, path ) );
+	stock::list < uint8_t > bytes;
 
 	if ( into.files.find ( file ) < 0 ) {
 
@@ -81,6 +91,57 @@ bool graphics::paints_read ( void* context, const char* name, const char* from, 
 	source.set ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 	return true;
+
+}
+
+bool graphics::paints_part ( void* given, const stock::text& path, stock::text& source ) {
+
+	return paints_file_read ( *static_cast < paint_program* > ( given ), path, source );
+
+}
+
+bool graphics::paints_weave ( paint_program& into, stock::text& source ) {
+
+	models::wire_graph read;
+	models::woven made;
+
+	if ( models::wires_parse ( source.get ( ), source.size ( ), read, made.problem ) && models::weaving_run ( read, paints_part, &into, made ) ) {
+
+		into.usual = stock::move ( made.usual );
+		source = stock::move ( made.source );
+
+		return true;
+
+	}
+
+	into.woven_problem = stock::move ( made.problem );
+	into.woven_at = made.at;
+
+	return false;
+
+}
+
+void graphics::paints_usual ( paint_program& into ) {
+
+	for ( const models::wire_usual& one : into.usual ) {
+
+		for ( paint_knob& knob : into.knobs )
+			if ( knob.name == one.name )
+				stock::bytes_copy ( knob.usual, one.values, 16 );
+
+		for ( paint_picture& picture : into.pictures )
+			if ( picture.name == one.name )
+				picture.usual = one.picture;
+
+	}
+
+}
+
+const stock::text& graphics::paints_picture ( const models::material& look, const paint_picture& of ) {
+
+	const models::material_knob* set = models::material_knob_find ( look, of.name );
+
+	return set ? set->picture : of.usual;
 
 }
 
@@ -134,6 +195,8 @@ bool graphics::paints_learn ( paint_program& into ) {
 
 	}
 
+	paints_usual ( into );
+
 	if ( into.pictures.count ( ) <= PAINTS_PICTURES_MOST )
 		return true;
 
@@ -175,6 +238,14 @@ bool graphics::paints_compile ( const stock::text& root, const stock::text& code
 		return paints_learn ( out );
 
 	const shade::error& first = out.made.errors [ 0 ];
+
+	if ( !out.woven_problem.empty ( ) ) {
+
+		out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( out.woven_problem ).take ( );
+
+		return false;
+
+	}
 
 	if ( first.file == asked.file )
 		out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( first.message ).take ( );
@@ -302,15 +373,13 @@ void graphics::paints_values ( const paint_program& of, const models::material& 
 	for ( const paint_knob& knob : of.knobs ) {
 
 		const models::material_knob* set = models::material_knob_find ( look, knob.name );
+		const float* from = set ? set->values : knob.usual;
 		float values [ 4 ] = { };
 
-		if ( !set )
-			continue;
-
 		if ( knob.color )
-			gpu::format_srgb_light ( set->values, values );
+			gpu::format_srgb_light ( from, values );
 		else
-			stock::bytes_copy ( values, set->values, 16 );
+			stock::bytes_copy ( values, from, 16 );
 
 		stock::bytes_copy ( out.data ( ) + knob.offset, values, static_cast < int64_t > ( knob.count ) * 4 );
 
@@ -370,8 +439,7 @@ gpu::bind_set graphics::paints_set ( mesh_drawer& drawer, material_slot& look, c
 	for ( int32_t p = 0; p < from.program.pictures.count ( ); p++ ) {
 
 		const paint_picture& one = from.program.pictures [ p ];
-		const models::material_knob* set = models::material_knob_find ( look.look, one.name );
-		gpu::texture found = set ? meshes_picture_found ( drawer, stock::name ( set->picture ), one.shown ) : gpu::texture ( );
+		gpu::texture found = meshes_picture_found ( drawer, stock::name ( paints_picture ( look.look, one ) ), one.shown );
 
 		key [ MESH_MATERIAL_PICTURES + p ] = found.value ? found.value : drawer.white.value;
 

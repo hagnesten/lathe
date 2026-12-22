@@ -232,14 +232,8 @@ void graphics::materials_gather ( mesh_drawer& drawer ) {
 
 		layering_gather ( drawer, one.look );
 
-		for ( const paint_picture& picture : drawer.paints [ one.paint ].program.pictures ) {
-
-			const models::material_knob* set = models::material_knob_find ( one.look, picture.name );
-
-			if ( set )
-				meshes_picture_file ( drawer, stock::name ( set->picture ), picture.shown );
-
-		}
+		for ( const paint_picture& picture : drawer.paints [ one.paint ].program.pictures )
+			meshes_picture_file ( drawer, stock::name ( paints_picture ( one.look, picture ) ), picture.shown );
 
 	}
 

@@ -153,6 +153,8 @@ namespace program {
 
 	void editing_profile_browse ( doing_state& state, workshop::shell& made, os::window* shown );
 
+	void editing_graph_browse ( const doing_state& state, workshop::shell& made, os::window* shown );
+
 	stock::text editing_recent_file ( const stock::list < stock::text >& arguments, bool window );
 
 	void editing_pick_project ( doing_state& state, workshop::shell& made, os::window* shown );

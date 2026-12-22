@@ -268,6 +268,9 @@ stock::text workshop::views_content_open_line ( const stock::text& path ) {
 	if ( kind == listing_kind::MODEL )
 		return action_line ( "entity_create_model" ).text ( "path", path ).take ( );
 
+	if ( models::wires_is ( path ) )
+		return stock::text ( "graph_open path=" );
+
 	if ( kind == listing_kind::MATERIAL )
 		return stock::text ( "material_open path=" );
 

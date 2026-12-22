@@ -455,6 +455,9 @@ SOURCES = \
 	src/models/materials/materials.cpp \
 	src/models/model/model.cpp \
 	src/models/obj/obj.cpp \
+	src/models/wires/files/files.cpp \
+	src/models/wires/kinds/kinds.cpp \
+	src/models/wires/weaving/weaving.cpp \
 	src/navigation/building/heights/heights.cpp \
 	src/navigation/building/openings/openings.cpp \
 	src/navigation/building/outlines/outlines.cpp \
@@ -1001,6 +1004,7 @@ SOURCES = \
 	src/tests/gradient_tests/gradient_tests.cpp \
 	src/tests/grading_tests/grading_tests.cpp \
 	src/tests/graph_tests/graph_tests.cpp \
+	src/tests/graphing_tests/graphing_tests.cpp \
 	src/tests/grips_tests/grips_tests.cpp \
 	src/tests/guessing_tests/guessing_tests.cpp \
 	src/tests/gui_tests/gui_tests.cpp \
@@ -1241,6 +1245,7 @@ SOURCES = \
 	src/tests/window_scale_tests/window_scale_tests.cpp \
 	src/tests/window_tests/window_tests.cpp \
 	src/tests/windows_note_tests/windows_note_tests.cpp \
+	src/tests/wires_tests/wires_tests.cpp \
 	src/tests/wiring_tests/wiring_tests.cpp \
 	src/tests/world_tests/world_tests.cpp \
 	src/tests/writing_tests/writing_tests.cpp \
@@ -1282,6 +1287,7 @@ SOURCES = \
 	src/workshop/flattening/flattening.cpp \
 	src/workshop/gathering/gathering.cpp \
 	src/workshop/gestures/gestures.cpp \
+	src/workshop/graphing/graphing.cpp \
 	src/workshop/grips/grips.cpp \
 	src/workshop/guessing/guessing.cpp \
 	src/workshop/handling/handling.cpp \
@@ -1378,6 +1384,7 @@ SOURCES = \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
 	src/workshop/views/gradient/gradient.cpp \
+	src/workshop/views/graph/graph.cpp \
 	src/workshop/views/grips/grips.cpp \
 	src/workshop/views/guesses/guesses.cpp \
 	src/workshop/views/hidden/hidden.cpp \
@@ -1888,6 +1895,9 @@ HEADERS = \
 	src/models/materials/materials.h \
 	src/models/model/model.h \
 	src/models/obj/obj.h \
+	src/models/wires/files/files.h \
+	src/models/wires/kinds/kinds.h \
+	src/models/wires/weaving/weaving.h \
 	src/navigation/building/heights/heights.h \
 	src/navigation/building/openings/openings.h \
 	src/navigation/building/outlines/outlines.h \
@@ -2452,6 +2462,7 @@ HEADERS = \
 	src/tests/gradient_tests/gradient_tests.h \
 	src/tests/grading_tests/grading_tests.h \
 	src/tests/graph_tests/graph_tests.h \
+	src/tests/graphing_tests/graphing_tests.h \
 	src/tests/grips_tests/grips_tests.h \
 	src/tests/guessing_tests/guessing_tests.h \
 	src/tests/gui_tests/gui_tests.h \
@@ -2693,6 +2704,7 @@ HEADERS = \
 	src/tests/window_scale_tests/window_scale_tests.h \
 	src/tests/window_tests/window_tests.h \
 	src/tests/windows_note_tests/windows_note_tests.h \
+	src/tests/wires_tests/wires_tests.h \
 	src/tests/wiring_tests/wiring_tests.h \
 	src/tests/world_tests/world_tests.h \
 	src/tests/writing_tests/writing_tests.h \
@@ -2735,6 +2747,7 @@ HEADERS = \
 	src/workshop/flattening/flattening.h \
 	src/workshop/gathering/gathering.h \
 	src/workshop/gestures/gestures.h \
+	src/workshop/graphing/graphing.h \
 	src/workshop/grips/grips.h \
 	src/workshop/guessing/guessing.h \
 	src/workshop/handling/handling.h \
@@ -2832,6 +2845,7 @@ HEADERS = \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \
 	src/workshop/views/gradient/gradient.h \
+	src/workshop/views/graph/graph.h \
 	src/workshop/views/grips/grips.h \
 	src/workshop/views/guesses/guesses.h \
 	src/workshop/views/hidden/hidden.h \

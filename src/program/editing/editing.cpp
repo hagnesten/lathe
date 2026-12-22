@@ -647,8 +647,8 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 	bool material = field == "path" || field == "from" || field.starts ( "layer" ) && field != "layers";
 	bool code = field == "code";
 	const char* title = material ? "Pick a material" : code ? "Pick the code" : "Pick a picture";
-	const char* kinds = material ? "Materials" : code ? "Shader code" : "Pictures";
-	const char* pattern = material ? "*.material" : code ? "*.shade" : "*.png;*.jpg;*.bmp;*.tga";
+	const char* kinds = material ? "Materials" : code ? "Shader code and graphs" : "Pictures";
+	const char* pattern = material ? "*.material" : code ? "*.shade;*.wires" : "*.png;*.jpg;*.bmp;*.tga";
 
 	made.surfacing.browse = stock::text ( );
 
@@ -669,6 +669,27 @@ void program::editing_material_browse ( const doing_state& state, workshop::shel
 }
 
 void program::editing_settings_browse ( doing_state& state, workshop::shell& made, os::window* shown ) {
+
+void program::editing_graph_browse ( const doing_state& state, workshop::shell& made, os::window* shown ) {
+
+	stock::text part = made.graphing.browse;
+	stock::text relative;
+	stock::writer line;
+	bool graph = !( part == "picture" );
+
+	made.graphing.browse = stock::text ( );
+
+	if ( !editing_pick_inside ( state, made, shown, graph ? "Pick a material graph" : "Pick a picture", graph ? "Material graphs" : "Pictures", graph ? "*.wires" : "*.png;*.jpg;*.bmp;*.tga", relative ) )
+		return;
+
+	if ( part == "path" )
+		line.add ( "graph_open path=" );
+	else
+		line.add ( "graph_set path=" ).add ( workshop::actions_quoted ( made.graphing.path ) ).add ( " node=" ).natural ( made.graphing.picked ).add ( " part=" ).add ( part ).add ( " value=" );
+
+	workshop::shell_act ( made, line.add ( workshop::actions_quoted ( relative ) ).get ( ) );
+
+}
 
 	stock::text field = made.settings_browse;
 	stock::list < stock::text > picked;
@@ -1607,6 +1628,9 @@ int32_t program::editing_window ( doing_state& state, workshop::shell& made, int
 		if ( made.start_wanted ) {
 
 			made.start_wanted = false;
+
+		if ( !made.graphing.browse.empty ( ) && feed.empty ( ) )
+			editing_graph_browse ( state, made, shown );
 
 			if ( !made.hub ) {
 

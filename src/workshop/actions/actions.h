@@ -58,6 +58,8 @@ namespace workshop {
 
 	struct surfacing_sheet;
 
+	struct graphing_sheet;
+
 	struct network_play;
 
 	struct share_session;
@@ -147,6 +149,7 @@ namespace workshop {
 		cutting_sheet* cutting = nullptr;
 		trying_state* trying = nullptr;
 		surfacing_sheet* surfacing = nullptr;
+		graphing_sheet* graphing = nullptr;
 		network_play* network = nullptr;
 		share_session* sharing = nullptr;
 		assistant_session* assistant = nullptr;

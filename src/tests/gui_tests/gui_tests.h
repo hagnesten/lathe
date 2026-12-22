@@ -117,6 +117,8 @@ namespace tests {
 
 	void gui_tips_and_choices ( check& report );
 
+	void gui_paragraphs_break_between_words ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

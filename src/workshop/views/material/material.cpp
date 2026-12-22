@@ -405,10 +405,22 @@ void workshop::views_material_code ( shell& made, stock::text& wanted ) {
 	stock::text line = stock::writer ( ).add ( "material_code path=" ).add ( actions_quoted ( sheet.path ) ).take ( );
 
 	views_material_title ( made, "Code" );
-	views_material_named ( made, "code", "Code", "A .shade file whose paint function changes the surface at each pixel", sheet.own.code.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
+	views_material_named ( made, "code", "Code", "A .shade file whose paint function changes the surface at each pixel, or a .wires graph", sheet.own.code.empty ( ) ? gui::tone::TEXT_DIM : gui::tone::TEXT );
 	views_material_picture ( made, line, sheet.laid.code, "code", wanted );
 	views_material_undo ( made, !sheet.own.code.empty ( ), "material_code", line, wanted );
 	gui::end ( made.ui );
+
+	if ( models::wires_is ( sheet.laid.code ) ) {
+
+		gui::row ( made.ui, "material graph", made.look.space_small );
+		gui::size ( made.ui, gui::space ( made.ui, "material graph name", 0.0f ), MATERIAL_VIEW_NAME, 0.0f );
+
+		if ( shell_button ( made, "Open graph", "graph_open" ) )
+			wanted = stock::writer ( ).add ( "graph_open path=" ).add ( actions_quoted ( sheet.laid.code ) ).take ( );
+
+		gui::end ( made.ui );
+
+	}
 
 	if ( !sheet.paint.problem.empty ( ) )
 		made.ui.nodes [ gui::label ( made.ui, sheet.paint.problem.get ( ), gui::tone::DANGER ) ].wraps = true;
@@ -417,7 +429,8 @@ void workshop::views_material_code ( shell& made, stock::text& wanted ) {
 		views_material_knob ( made, knob, wanted );
 
 	for ( const graphics::paint_picture& picture : sheet.paint.pictures )
-		views_material_knob_picture ( made, picture, wanted );
+		if ( !picture.name.starts ( WEAVING_PICTURE ) )
+			views_material_knob_picture ( made, picture, wanted );
 
 }
 
@@ -431,6 +444,8 @@ void workshop::views_material_knob ( shell& made, const graphics::paint_knob& kn
 
 	if ( set )
 		shown = *set;
+	else
+		stock::bytes_copy ( shown.values, knob.usual, 16 );
 
 	shown.name = knob.name;
 	shown.count = knob.count;
@@ -447,8 +462,8 @@ void workshop::views_material_knob ( shell& made, const graphics::paint_knob& kn
 	if ( set )
 		models::material_knob_put ( sheet.laid, shown );
 	else
-		for ( float value : shown.values )
-			if ( value != 0.0f )
+		for ( int32_t i = 0; i < 4; i++ )
+			if ( shown.values [ i ] != knob.usual [ i ] )
 				models::material_knob_put ( sheet.laid, shown );
 
 }
@@ -456,12 +471,11 @@ void workshop::views_material_knob ( shell& made, const graphics::paint_knob& kn
 void workshop::views_material_knob_picture ( shell& made, const graphics::paint_picture& picture, stock::text& wanted ) {
 
 	const surfacing_sheet& sheet = made.surfacing;
-	const models::material_knob* set = models::material_knob_find ( sheet.laid, picture.name );
 	bool own = models::material_knob_find ( sheet.own, picture.name ) != nullptr;
 	stock::text line = views_material_knob_line ( made, picture.name );
 
 	views_material_named ( made, picture.name.get ( ), naming_label ( picture.name.get ( ) ).get ( ), "A picture the code reads", own ? gui::tone::TEXT : gui::tone::TEXT_DIM );
-	views_material_picture ( made, line, set ? set->picture : stock::text ( ), picture.name.get ( ), wanted );
+	views_material_picture ( made, line, graphics::paints_picture ( sheet.laid, picture ), picture.name.get ( ), wanted );
 	views_material_undo ( made, own, "material_knob", line, wanted );
 	gui::end ( made.ui );
 

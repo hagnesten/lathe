@@ -449,6 +449,9 @@
     <ClCompile Include="src\models\materials\materials.cpp" />
     <ClCompile Include="src\models\model\model.cpp" />
     <ClCompile Include="src\models\obj\obj.cpp" />
+    <ClCompile Include="src\models\wires\files\files.cpp" />
+    <ClCompile Include="src\models\wires\kinds\kinds.cpp" />
+    <ClCompile Include="src\models\wires\weaving\weaving.cpp" />
     <ClCompile Include="src\navigation\building\heights\heights.cpp" />
     <ClCompile Include="src\navigation\building\openings\openings.cpp" />
     <ClCompile Include="src\navigation\building\outlines\outlines.cpp" />
@@ -969,6 +972,7 @@
     <ClCompile Include="src\tests\gradient_tests\gradient_tests.cpp" />
     <ClCompile Include="src\tests\grading_tests\grading_tests.cpp" />
     <ClCompile Include="src\tests\graph_tests\graph_tests.cpp" />
+    <ClCompile Include="src\tests\graphing_tests\graphing_tests.cpp" />
     <ClCompile Include="src\tests\grips_tests\grips_tests.cpp" />
     <ClCompile Include="src\tests\guessing_tests\guessing_tests.cpp" />
     <ClCompile Include="src\tests\gui_tests\gui_tests.cpp" />
@@ -1209,6 +1213,7 @@
     <ClCompile Include="src\tests\window_scale_tests\window_scale_tests.cpp" />
     <ClCompile Include="src\tests\window_tests\window_tests.cpp" />
     <ClCompile Include="src\tests\windows_note_tests\windows_note_tests.cpp" />
+    <ClCompile Include="src\tests\wires_tests\wires_tests.cpp" />
     <ClCompile Include="src\tests\wiring_tests\wiring_tests.cpp" />
     <ClCompile Include="src\tests\world_tests\world_tests.cpp" />
     <ClCompile Include="src\tests\writing_tests\writing_tests.cpp" />
@@ -1250,6 +1255,7 @@
     <ClCompile Include="src\workshop\flattening\flattening.cpp" />
     <ClCompile Include="src\workshop\gathering\gathering.cpp" />
     <ClCompile Include="src\workshop\gestures\gestures.cpp" />
+    <ClCompile Include="src\workshop\graphing\graphing.cpp" />
     <ClCompile Include="src\workshop\grips\grips.cpp" />
     <ClCompile Include="src\workshop\guessing\guessing.cpp" />
     <ClCompile Include="src\workshop\handling\handling.cpp" />
@@ -1346,6 +1352,7 @@
     <ClCompile Include="src\workshop\views\game\game.cpp" />
     <ClCompile Include="src\workshop\views\gestures\gestures.cpp" />
     <ClCompile Include="src\workshop\views\gradient\gradient.cpp" />
+    <ClCompile Include="src\workshop\views\graph\graph.cpp" />
     <ClCompile Include="src\workshop\views\grips\grips.cpp" />
     <ClCompile Include="src\workshop\views\guesses\guesses.cpp" />
     <ClCompile Include="src\workshop\views\hidden\hidden.cpp" />
@@ -1856,6 +1863,9 @@
     <ClInclude Include="src\models\materials\materials.h" />
     <ClInclude Include="src\models\model\model.h" />
     <ClInclude Include="src\models\obj\obj.h" />
+    <ClInclude Include="src\models\wires\files\files.h" />
+    <ClInclude Include="src\models\wires\kinds\kinds.h" />
+    <ClInclude Include="src\models\wires\weaving\weaving.h" />
     <ClInclude Include="src\navigation\building\heights\heights.h" />
     <ClInclude Include="src\navigation\building\openings\openings.h" />
     <ClInclude Include="src\navigation\building\outlines\outlines.h" />
@@ -2407,6 +2417,7 @@
     <ClInclude Include="src\tests\gradient_tests\gradient_tests.h" />
     <ClInclude Include="src\tests\grading_tests\grading_tests.h" />
     <ClInclude Include="src\tests\graph_tests\graph_tests.h" />
+    <ClInclude Include="src\tests\graphing_tests\graphing_tests.h" />
     <ClInclude Include="src\tests\grips_tests\grips_tests.h" />
     <ClInclude Include="src\tests\guessing_tests\guessing_tests.h" />
     <ClInclude Include="src\tests\gui_tests\gui_tests.h" />
@@ -2648,6 +2659,7 @@
     <ClInclude Include="src\tests\window_scale_tests\window_scale_tests.h" />
     <ClInclude Include="src\tests\window_tests\window_tests.h" />
     <ClInclude Include="src\tests\windows_note_tests\windows_note_tests.h" />
+    <ClInclude Include="src\tests\wires_tests\wires_tests.h" />
     <ClInclude Include="src\tests\wiring_tests\wiring_tests.h" />
     <ClInclude Include="src\tests\world_tests\world_tests.h" />
     <ClInclude Include="src\tests\writing_tests\writing_tests.h" />
@@ -2690,6 +2702,7 @@
     <ClInclude Include="src\workshop\flattening\flattening.h" />
     <ClInclude Include="src\workshop\gathering\gathering.h" />
     <ClInclude Include="src\workshop\gestures\gestures.h" />
+    <ClInclude Include="src\workshop\graphing\graphing.h" />
     <ClInclude Include="src\workshop\grips\grips.h" />
     <ClInclude Include="src\workshop\guessing\guessing.h" />
     <ClInclude Include="src\workshop\handling\handling.h" />
@@ -2787,6 +2800,7 @@
     <ClInclude Include="src\workshop\views\game\game.h" />
     <ClInclude Include="src\workshop\views\gestures\gestures.h" />
     <ClInclude Include="src\workshop\views\gradient\gradient.h" />
+    <ClInclude Include="src\workshop\views\graph\graph.h" />
     <ClInclude Include="src\workshop\views\grips\grips.h" />
     <ClInclude Include="src\workshop\views\guesses\guesses.h" />
     <ClInclude Include="src\workshop\views\hidden\hidden.h" />
