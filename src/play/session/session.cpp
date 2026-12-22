@@ -114,6 +114,18 @@ bool play::play_open ( play_state& state, const uint8_t* bytes, int32_t size, co
 	if ( place )
 		stock::bytes_copy ( place, &step, sizeof ( lathe::tick ) );
 
+	if ( fresh && state.time.seed != TIMING_SEED && !world::resource_read ( *state.in, state.in->types.random_settings ) ) {
+
+		lathe::random_settings random;
+		uint8_t* cell = world::resource_add ( *state.in, state.in->types.random_settings );
+
+		random.seed = timing_seed ( state.time );
+
+		if ( cell )
+			stock::bytes_copy ( cell, &random, sizeof ( lathe::random_settings ) );
+
+	}
+
 	state.playing = true;
 	state.paused = false;
 	state.ticks = fresh ? 0 : step.number;

@@ -16,6 +16,8 @@
 #define TIMING_SPEED_MOST 100.0
 #define TIMING_SECOND 1000000000.0
 #define TIMING_EVERY_MOST 1000
+#define TIMING_SEED 1
+#define TIMING_SEED_NEW 0
 
 namespace play {
 
@@ -35,6 +37,7 @@ namespace play {
 		double speed = 1.0;
 		bool smooth = true;
 		bool by_sound = false;
+		int64_t seed = TIMING_SEED;
 		input::moment_rules moments;
 		stock::list < system_rule > rules;
 
@@ -43,6 +46,8 @@ namespace play {
 	double timing_step ( const timing& with );
 
 	int64_t timing_interval ( const timing& with );
+
+	uint64_t timing_seed ( const timing& with );
 
 	bool timing_default ( const timing& with );
 

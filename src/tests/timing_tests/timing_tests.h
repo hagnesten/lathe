@@ -23,6 +23,10 @@ namespace tests {
 
 	void timing_system_set_writes_the_project ( check& report );
 
+	uint64_t timing_play_seed ( int64_t seed, uint64_t authored_seed );
+
+	void timing_seed_is_kept_and_reaches_the_game ( check& report );
+
 	void timing_tests ( suite& into );
 
 }

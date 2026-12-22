@@ -1,4 +1,6 @@
 #include "play/timing/timing.h"
+#include "os/random/entropy/entropy.h"
+#include "os/time/clock/clock.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/strings/writer/writer.h"
 
@@ -16,11 +18,25 @@ int64_t play::timing_interval ( const timing& with ) {
 
 }
 
+uint64_t play::timing_seed ( const timing& with ) {
+
+	uint64_t made = 0;
+
+	if ( with.seed != TIMING_SEED_NEW )
+		return static_cast < uint64_t > ( with.seed );
+
+	if ( !os::entropy_fill ( &made, sizeof ( made ) ) )
+		made = static_cast < uint64_t > ( os::clock_now ( ) );
+
+	return made == 0 ? TIMING_SEED : made;
+
+}
+
 bool play::timing_default ( const timing& with ) {
 
 	timing plain;
 
-	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
+	return with.rate == plain.rate && with.catch_up == plain.catch_up && with.speed == plain.speed && with.smooth == plain.smooth && with.by_sound == plain.by_sound && with.seed == plain.seed && with.moments.on == plain.moments.on && with.moments.most == plain.moments.most;
 
 }
 
@@ -58,6 +74,14 @@ bool play::timing_check ( const timing& with, stock::text& why ) {
 
 	}
 
+	if ( with.seed < TIMING_SEED_NEW ) {
+
+		why = stock::text ( "the seed is a whole number from 1, or new for another one at every start" );
+
+		return false;
+
+	}
+
 	return true;
 
 }
@@ -87,6 +111,8 @@ void play::timing_write ( const timing& with, stock::lines_writer& out ) {
 
 		}
 
+		stock::lines_word ( out, "seed" );
+		stock::lines_integer ( out, with.seed );
 		stock::lines_end ( out );
 
 	}
@@ -314,9 +340,13 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 			out.moments.most = static_cast < int32_t > ( value->integer );
 
+		} else if ( stock::lines_word_is ( document, line, at, "seed" ) && whole ) {
+
+			out.seed = value->integer;
+
 		} else {
 
-			why = stock::text ( "simulation knows rate, catch_up and changes as whole numbers, speed, and smooth, sub_tick and by_sound as 0 or 1" );
+			why = stock::text ( "simulation knows rate, catch_up, changes and seed as whole numbers, speed, and smooth, sub_tick and by_sound as 0 or 1" );
 
 			return false;
 
@@ -330,7 +360,7 @@ bool play::timing_read ( const stock::lines_document& document, int32_t line, ti
 
 bool play::timing_field ( const stock::text& field ) {
 
-	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes";
+	return field == "tick_rate" || field == "catch_up" || field == "speed" || field == "smooth" || field == "sub_tick" || field == "by_sound" || field == "changes" || field == "seed";
 
 }
 
@@ -369,6 +399,18 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 		changed.speed = real;
 
+	} else if ( field == "seed" ) {
+
+		if ( !( value == "new" ) && ( !counted || whole < 1 ) ) {
+
+			why = stock::text ( "the seed is a whole number from 1, or new for another one at every start" );
+
+			return false;
+
+		}
+
+		changed.seed = counted ? whole : TIMING_SEED_NEW;
+
 	} else if ( !counted ) {
 
 		why = stock::text ( stock::writer ( ).add ( "the " ).add ( field ).add ( " is a whole number" ).get ( ) );
@@ -389,7 +431,7 @@ bool play::timing_set ( timing& into, const stock::text& field, const stock::tex
 
 	} else {
 
-		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound and changes" );
+		why = stock::text ( "the simulation settings are tick_rate, catch_up, speed, smooth, sub_tick, by_sound, changes and seed" );
 
 		return false;
 

@@ -343,6 +343,60 @@ void tests::timing_system_set_writes_the_project ( check& report ) {
 
 }
 
+uint64_t tests::timing_play_seed ( int64_t seed, uint64_t authored_seed ) {
+
+	world::world authored;
+	play::play_state play;
+	stock::list < code::module_entry > none;
+	lathe::random_settings settings;
+
+	world::world_start ( authored );
+	settings.seed = authored_seed;
+
+	if ( authored_seed != 0 )
+		stock::bytes_copy ( world::resource_add ( authored, authored.types.random_settings ), &settings, sizeof ( lathe::random_settings ) );
+
+	play.time.seed = seed;
+
+	if ( !play::play_start ( play, authored, none ) )
+		return 0;
+
+	const uint8_t* cell = world::resource_read ( *play.in, play.in->types.random_settings );
+
+	if ( !cell )
+		return 0;
+
+	stock::bytes_copy ( &settings, cell, sizeof ( lathe::random_settings ) );
+
+	return settings.seed;
+
+}
+
+void tests::timing_seed_is_kept_and_reaches_the_game ( check& report ) {
+
+	play::timing set;
+	play::timing back;
+	stock::lines_writer written;
+	stock::lines_document document;
+	stock::text why;
+
+	report.expect ( play::timing_set ( set, stock::text ( "seed" ), stock::text ( "9000000000" ), why ) && set.seed == 9000000000, "the seed is set by name, past 32 bits too" );
+	play::timing_write ( set, written );
+	report.expect ( stock::lines_read ( written.out.get ( ), written.out.size ( ), document ) && play::timing_read ( document, 0, back, why ) && back.seed == 9000000000, "and is kept in the file" );
+	report.expect ( !play::timing_set ( set, stock::text ( "seed" ), stock::text ( "0" ), why ) && !play::timing_set ( set, stock::text ( "seed" ), stock::text ( "-4" ), why ) && !play::timing_set ( set, stock::text ( "seed" ), stock::text ( "dice" ), why ) && set.seed == 9000000000, "zero, a negative number and another word are refused, and nothing changes" );
+	report.expect ( play::timing_set ( set, stock::text ( "seed" ), stock::text ( "new" ), why ) && set.seed == TIMING_SEED_NEW, "new is taken" );
+
+	report.expect ( timing_play_seed ( TIMING_SEED, 0 ) == 0, "a game with the default seed gets no resource, so its state hashes as before" );
+	report.expect ( timing_play_seed ( 77, 0 ) == 77, "play starts with the project's seed" );
+	report.expect ( timing_play_seed ( 77, 5 ) == 5, "a world that brings its own seed keeps it" );
+
+	uint64_t first = timing_play_seed ( TIMING_SEED_NEW, 0 );
+	uint64_t second = timing_play_seed ( TIMING_SEED_NEW, 0 );
+
+	report.expect ( first != 0 && second != 0 && first != second, "and with new, two starts draw two seeds" );
+
+}
+
 void tests::timing_tests ( suite& into ) {
 
 	into.add ( "timing_settings_read_write_and_refuse", timing_settings_read_write_and_refuse );
@@ -352,5 +406,6 @@ void tests::timing_tests ( suite& into ) {
 	into.add ( "timing_systems_run_at_their_own_rate", timing_systems_run_at_their_own_rate );
 	into.add ( "timing_system_rules_are_kept_and_applied", timing_system_rules_are_kept_and_applied );
 	into.add ( "timing_system_set_writes_the_project", timing_system_set_writes_the_project );
+	into.add ( "timing_seed_is_kept_and_reaches_the_game", timing_seed_is_kept_and_reaches_the_game );
 
 }

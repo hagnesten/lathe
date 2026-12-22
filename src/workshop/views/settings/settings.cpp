@@ -299,13 +299,19 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 	if ( gui::choice ( ui, "compiler", game.compiler == code::build_compiler::LATHE ? "lathe" : "clang", options, picked ) && picked >= 0 && picked < 2 )
 		wanted = action_line ( "project_set" ).text ( "field", "compiler" ).text ( "value", options [ picked ] ).take ( );
 
-	ui.nodes [ at ].want_width = views_settings_control_width ( made );
+	gui::grow ( ui, at, 1.0f );
 	gui::end ( ui );
 
 	stock::writer rate;
 	stock::writer catch_up;
 	stock::writer speed;
 	stock::writer changes;
+	stock::writer seed;
+
+	if ( game.time.seed == TIMING_SEED_NEW )
+		seed.add ( "new" );
+	else
+		seed.number ( game.time.seed );
 
 	changes.number ( game.time.moments.most );
 	rate.number ( game.time.rate );
@@ -333,6 +339,7 @@ void workshop::views_settings_project ( shell& made, stock::text& wanted ) {
 
 	gui::end ( ui );
 	views_settings_text ( made, "changes row", "Changes a tick", "Most input changes one tick keeps, 1 to 32", stock::text ( changes.get ( ) ), "changes", false, wanted );
+	views_settings_text ( made, "seed row", "Random seed", "A number, or new for another each start", stock::text ( seed.get ( ) ), "seed", false, wanted );
 	gui::label ( ui, "Network", gui::tone::TEXT );
 
 	for ( const net::rule_setting& one : net::rules_settings ) {

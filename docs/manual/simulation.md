@@ -17,12 +17,15 @@ The tick rate is how many ticks run each second, from 1 to 1000; 60 by default. 
 | `sub_tick` | on | Keep the moment inside the tick at which input changed ([below](#sub-tick-input)) |
 | `by_sound` | off | Take the time from the sound device, for games played to music ([sound.md](sound.md#ticks-from-the-sound)) |
 | `changes` | 16 | The most input changes one tick keeps, from 1 to 32 |
+| `seed` | 1 | What [random numbers](#random-numbers) follow from: a whole number from 1, or `new` for another one at every start |
 
 Change them on the Project page of the Settings view (`settings_show page=project`; the picture above is `lathe --editor --project <file> --act "settings_show page=project" --shot docs/media/settings-project.png --size 1920x1080`), or with `project_set field=tick_rate value=128` from the console, `lathe do` or MCP. They are kept in the project file as one line, written only when something differs from the defaults:
 
 ```
-simulation rate 128 catch_up 5 speed 1.0 smooth 1 sub_tick 1 changes 16
+simulation rate 128 catch_up 5 speed 1.0 smooth 1 sub_tick 1 changes 16 seed 1
 ```
+
+In the file, `seed 0` stands for `new`.
 
 The editor uses them from the next Play, and `lathe ship` copies them into the shipped game's `.game` file, so a shipped game runs at the rate it was made at.
 
@@ -192,9 +195,11 @@ In a system split with `parallel`, `start ( )` gives each block of entities a st
 
 Starting the same stream twice in one tick gives the same numbers twice, so keep the stream and go on drawing from it. Frame and draw systems see the number of the newest tick, so they draw the same numbers on every frame until the next one.
 
-The seed is `seed` in the `random_settings` resource, 1 until a system sets it. A networked entity's stream follows from its network id, so a client with the server's seed predicts the server's numbers for it. A game that must keep them from players, such as a card game, draws on the server under a seed it does not send.
+The seed is the project's `seed` setting ([above](#tick-rate)), 1 unless it is changed. With a number, every start of the game draws the same numbers, which is what a test or a daily challenge wants; with `new`, each start draws others. Play puts it in the `random_settings` resource, where a system can read it, to show or save it, or set another one. A world that already holds `random_settings` keeps its own, and a recording keeps the seed it was made with.
 
-The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_with_the_tick`, `networked_entities_draw_alike_on_every_machine`, `game_code_draws_the_engine_numbers` and `generator_gives_systems_random_numbers` cover them.
+A networked game that predicts random numbers needs a number here for now: with `new`, the server and each player draw a seed of their own. A networked entity's stream follows from its network id, so a client with the server's seed predicts the server's numbers for it. A game that must keep them from players, such as a card game, draws on the server under a seed it does not send.
+
+The tests `systems_draw_from_streams_of_their_own`, `random_streams_come_back_with_the_tick`, `networked_entities_draw_alike_on_every_machine`, `game_code_draws_the_engine_numbers`, `generator_gives_systems_random_numbers` and `timing_seed_is_kept_and_reaches_the_game` cover them.
 
 ## Systems at their own rate
 

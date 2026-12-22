@@ -13,7 +13,7 @@ void workshop::configuring_register ( action_registry& registry ) {
 	for ( const project_text& one : project_texts )
 		fields.add ( one.field ).letter ( ' ' );
 
-	fields.add ( "width height players compiler tick_rate catch_up speed smooth sub_tick by_sound changes feed relay" );
+	fields.add ( "width height players compiler tick_rate catch_up speed smooth sub_tick by_sound changes seed feed relay" );
 
 	for ( const net::rule_setting& one : net::rules_settings )
 		fields.letter ( ' ' ).add ( one.field );
@@ -55,13 +55,13 @@ void workshop::configuring_register ( action_registry& registry ) {
 			.name = "project_set",
 			.title = "Change project setting",
 			.description = "Changes one of the open project's settings and writes its .project file; a setting that would make the project unreadable is refused.",
-			.keywords = "project settings name scene module actions mixer window compiler tick rate hz simulation speed catch up",
+			.keywords = "project settings name scene module actions mixer window compiler tick rate hz simulation speed catch up random seed",
 			.needs = ACTION_NEEDS_PROJECT,
 			.journaled = false,
 			.run = configuring_project,
 			.arguments = {
 				{ .name = "field", .kind = argument_kind::CHOICE, .tip = "The project setting to change", .required = true, .choices = fields.get ( ) },
-				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder, a whole number of pixels, 1 to 4 for players, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick and by_sound, component names with commas between them for feed, an address for relay, or a number for the network settings", .required = true }
+				{ .name = "value", .tip = "Its new value: a name, a path from the project's folder, a whole number of pixels, 1 to 4 for players, clang or lathe, ticks a second for tick_rate, ticks run at most a frame for catch_up, a speed where 1 is real time, input changes kept a tick for changes, on or off for smooth, sub_tick and by_sound, a whole number or new for seed, component names with commas between them for feed, an address for relay, or a number for the network settings", .required = true }
 			}
 		},
 		{
