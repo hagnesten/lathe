@@ -334,11 +334,20 @@ void tests::content_finder_finds_actions_entities_and_files ( check& report ) {
 		workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, title, hits );
 
 		for ( const workshop::find_hit& hit : hits )
-			found = found || ( hit.words == title && hit.line.starts ( "settings_show " ) );
+			found = found || ( hit.rank == FINDING_SAME && hit.words == title && hit.line.starts ( "settings_show " ) );
 
 		report.expect ( found, stock::writer ( ).add ( title ).add ( " is found as a setting" ).get ( ) );
 
 	}
+
+	workshop::finding_search ( registry, at, &bench.game, bench.scene, game, files, "e", hits );
+
+	bool sorted = hits.count ( ) == FINDING_MOST;
+
+	for ( int32_t i = 1; i < hits.count ( ); i++ )
+		sorted = sorted && hits [ i - 1 ].rank <= hits [ i ].rank;
+
+	report.expect ( sorted && hits [ 0 ].rank == FINDING_STARTS, "the same name comes first, then names that start with the words, hold them, and keywords" );
 
 	shell_bench_open ( bench );
 	shell_frame_point ( made, 0.0f, 0.0f, false );

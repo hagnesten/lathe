@@ -203,6 +203,45 @@ void workshop::finding_files ( const stock::text& root, stock::list < stock::tex
 
 }
 
+int32_t workshop::finding_rank ( const char* words, const char* query ) {
+
+	if ( stock::equal_folded ( words, query ) )
+		return FINDING_SAME;
+
+	int32_t at = 0;
+
+	while ( query [ at ] && stock::lower ( words [ at ] ) == stock::lower ( query [ at ] ) )
+		at++;
+
+	if ( !query [ at ] )
+		return FINDING_STARTS;
+
+	return stock::contains_folded ( words, query ) ? FINDING_HOLDS : FINDING_KEYWORD;
+
+}
+
+bool workshop::finding_fits ( const stock::list < find_hit >& out, int32_t rank ) {
+
+	return out.count ( ) < FINDING_MOST || out.back ( ).rank > rank;
+
+}
+
+void workshop::finding_put ( stock::list < find_hit >& out, find_hit& hit ) {
+
+	if ( out.count ( ) >= FINDING_MOST )
+		out.pop ( );
+
+	int32_t at = out.count ( );
+
+	out.push ( find_hit ( ) );
+
+	for ( ; at > 0 && out [ at - 1 ].rank > hit.rank; at-- )
+		out [ at ] = stock::move ( out [ at - 1 ] );
+
+	out [ at ] = stock::move ( hit );
+
+}
+
 void workshop::finding_settings ( const char* query, bool project, stock::list < find_hit >& out ) {
 
 	const finding_setting rows [ ] = {
@@ -247,7 +286,12 @@ void workshop::finding_setting_add ( const char* query, bool project, const find
 
 	haystack.add ( one.name ).letter ( ' ' ).add ( one.words ).add ( " setting settings" );
 
-	if ( out.count ( ) >= FINDING_MOST || ( !one.editor && !project ) || !stock::contains_folded ( haystack.get ( ), query ) )
+	if ( ( !one.editor && !project ) || !stock::contains_folded ( haystack.get ( ), query ) )
+		return;
+
+	int32_t rank = finding_rank ( one.name, query );
+
+	if ( !finding_fits ( out, rank ) )
 		return;
 
 	find_hit hit;
@@ -256,9 +300,11 @@ void workshop::finding_setting_add ( const char* query, bool project, const find
 	hit.words = stock::text ( one.name );
 	hit.detail = stock::text ( one.editor ? "setting  Editor" : "setting  Project" );
 	hit.line = stock::text ( one.editor ? "settings_show page=editor" : "settings_show page=project" );
-	out.push ( hit );
+	hit.rank = rank;
+	finding_put ( out, hit );
 
 }
+
 void workshop::finding_search ( const action_registry& registry, const action_context& at, const world::world* in, uint32_t scene, const stock::text& root, const stock::list < stock::text >& files, const char* query, stock::list < find_hit >& out ) {
 
 	out.clear ( );
@@ -268,15 +314,17 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 
 	for ( const action_definition& one : registry.actions ) {
 
-		if ( out.count ( ) >= FINDING_MOST )
-			return;
-
 		stock::writer haystack;
 		stock::text why;
 
 		haystack.add ( one.name ).letter ( ' ' ).add ( one.title ).letter ( ' ' ).add ( one.keywords );
 
 		if ( one.name == "finder_open" || !stock::contains_folded ( haystack.get ( ), query ) )
+			continue;
+
+		int32_t rank = finding_rank ( one.title.get ( ), query );
+
+		if ( !finding_fits ( out, rank ) )
 			continue;
 
 		find_hit hit;
@@ -301,7 +349,8 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 		hit.line = open ? stock::text ( stock::writer ( ).add ( line.take ( ) ).letter ( ' ' ).get ( ) ) : line.take ( );
 		hit.asks = open;
 		hit.ready = actions_needs_met ( one, at, why );
-		out.push ( hit );
+		hit.rank = rank;
+		finding_put ( out, hit );
 
 	}
 
@@ -309,7 +358,7 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 
 	if ( in ) {
 
-		for ( int32_t index = 0; index < in->entities.slots.count ( ) && out.count ( ) < FINDING_MOST; index++ ) {
+		for ( int32_t index = 0; index < in->entities.slots.count ( ); index++ ) {
 
 			world::entity one = world::entities_at ( in->entities, static_cast < uint32_t > ( index ) );
 
@@ -318,7 +367,9 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 
 			stock::text title = naming_title ( *in, one );
 
-			if ( !stock::contains_folded ( title.get ( ), query ) )
+			int32_t rank = finding_rank ( title.get ( ), query );
+
+			if ( rank == FINDING_KEYWORD || !finding_fits ( out, rank ) )
 				continue;
 
 			find_hit hit;
@@ -327,7 +378,8 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 			hit.words = title;
 			hit.id = world::scene_key ( *in, one );
 			hit.detail = stock::text ( stock::writer ( ).add ( "entity  @" ).natural ( hit.id ).get ( ) );
-			out.push ( hit );
+			hit.rank = rank;
+			finding_put ( out, hit );
 
 		}
 
@@ -335,19 +387,23 @@ void workshop::finding_search ( const action_registry& registry, const action_co
 
 	for ( const stock::text& file : files ) {
 
-		if ( out.count ( ) >= FINDING_MOST )
-			return;
-
 		if ( !stock::contains_folded ( file.get ( ), query ) )
+			continue;
+
+		stock::text name = stock::path_name ( file );
+		int32_t rank = finding_rank ( name.get ( ), query );
+
+		if ( !finding_fits ( out, rank ) )
 			continue;
 
 		find_hit hit;
 
 		hit.kind = FINDING_FILE;
-		hit.words = stock::path_name ( file );
+		hit.words = name;
 		hit.detail = stock::text ( stock::writer ( ).add ( "file  " ).add ( file ).get ( ) );
 		hit.path = stock::path_join ( root, file );
-		out.push ( hit );
+		hit.rank = rank;
+		finding_put ( out, hit );
 
 	}
 

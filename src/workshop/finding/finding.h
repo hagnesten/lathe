@@ -11,6 +11,10 @@
 #define FINDING_ENTITY 1
 #define FINDING_FILE 2
 #define FINDING_PICK_MOST 64
+#define FINDING_SAME 0
+#define FINDING_STARTS 1
+#define FINDING_HOLDS 2
+#define FINDING_KEYWORD 3
 
 namespace workshop {
 
@@ -24,6 +28,7 @@ namespace workshop {
 		stock::text path;
 		bool ready = true;
 		bool asks = false;
+		int32_t rank = FINDING_KEYWORD;
 
 	};
 
@@ -44,6 +49,12 @@ namespace workshop {
 	void finding_search_for ( const world::world* in, uint32_t scene, const stock::list < stock::text >& files, const find_target& target, const char* query, stock::list < find_hit >& out );
 
 	void finding_files ( const stock::text& root, stock::list < stock::text >& out );
+
+	int32_t finding_rank ( const char* words, const char* query );
+
+	bool finding_fits ( const stock::list < find_hit >& out, int32_t rank );
+
+	void finding_put ( stock::list < find_hit >& out, find_hit& hit );
 
 	void finding_settings ( const char* query, bool project, stock::list < find_hit >& out );
 
