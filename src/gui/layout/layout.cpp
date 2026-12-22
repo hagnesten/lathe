@@ -116,6 +116,9 @@ void gui::layout_arrange ( context& ui, int32_t at, float x, float y, float widt
 	one.width = layout_snap ( width );
 	one.height = layout_snap ( height );
 
+	if ( one.numeric && one.width < LAYOUT_NARROW )
+		one.inset = 0.0f;
+
 	bool row = one.axis == node_axis::ROW;
 	float inner_x = one.x + one.padding + one.inset;
 	float inner_y = one.y + one.padding;

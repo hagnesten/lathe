@@ -283,9 +283,6 @@ void workshop::views_material_value ( shell& made, const stock::text& line, cons
 		gui::grow ( ui, at, 1.0f );
 		ui.nodes [ at ].want_width = 1.0f;
 
-		if ( count == 1 )
-			ui.nodes [ at ].padding = made.look.space;
-
 		if ( ui.nodes [ at ].hovered && !ui.nodes [ at ].focused )
 			made.cursor = SHELL_CURSOR_ACROSS;
 

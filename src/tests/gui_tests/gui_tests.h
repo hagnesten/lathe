@@ -119,6 +119,8 @@ namespace tests {
 
 	void gui_paragraphs_break_between_words ( check& report );
 
+	void gui_numbers_start_where_other_fields_do ( check& report );
+
 	void gui_tests ( suite& into );
 
 }

@@ -876,7 +876,6 @@ void workshop::views_mixer_dial ( shell& made, const char* key, float& value, co
 		shown = stock::writer ( ).real ( value ).take ( );
 	int32_t result = gui::number ( ui, key, shown.get ( ), static_cast < double > ( value ), step, out );
 
-	ui.nodes [ at ].padding = made.look.space;
 	ui.nodes [ at ].want_width = how.width > 0.0f ? how.width : 1.0f;
 	gui::grow ( ui, at, how.width > 0.0f ? 0.0f : 1.0f );
 

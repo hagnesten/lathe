@@ -14,6 +14,7 @@ int32_t gui::number ( context& ui, const char* key, const char* shown, double va
 
 	one.numeric = true;
 	one.padding = ui.look ? ui.look->space_small : 4.0f;
+	one.inset = one.padding;
 	one.want_height = ui.look ? ui.look->control_height : 28.0f;
 
 	if ( ui.focus == one.id ) {

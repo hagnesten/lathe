@@ -4,6 +4,7 @@
 #include "gui/widgets/label/label.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
+#include "gui/widgets/number/number.h"
 #include "gui/widgets/viewport/viewport.h"
 #include "gui/widgets/slider/slider.h"
 #include "gui/widgets/scroller/scroller.h"
@@ -1592,6 +1593,54 @@ void tests::gui_paragraphs_break_between_words ( check& report ) {
 
 }
 
+void tests::gui_numbers_start_where_other_fields_do ( check& report ) {
+
+	gui::context ui;
+	gui::theme look = gui::style_dark ( );
+	gui::pointer_state nowhere;
+	stock::text typed;
+	const float widths [ 2 ] = { 120.0f, 40.0f };
+	int32_t numbers [ 2 ] = { };
+	int32_t words = 0;
+	double out = 0.0;
+	float tall = 0.0f;
+	bool level = true;
+	bool wide = true;
+	bool thin = true;
+
+	for ( int32_t frame = 0; frame < 2; frame++ ) {
+
+		gui::nodes_begin ( ui, look, nullptr, 400.0f, 300.0f, nowhere );
+		words = ui.nodes.count ( );
+		gui::text_field ( ui, "words", "1.0", typed );
+		gui::row ( ui, "numbers" );
+
+		for ( int32_t i = 0; i < 2; i++ ) {
+
+			numbers [ i ] = ui.nodes.count ( );
+			gui::number ( ui, "number", "1.0", 1.0, 0.1, out, i );
+			gui::size ( ui, numbers [ i ], widths [ i ], 0.0f );
+
+		}
+
+		gui::end ( ui );
+		gui::nodes_end ( ui );
+
+		const gui::node& roomy = ui.nodes [ numbers [ 0 ] ];
+		const gui::node& tight = ui.nodes [ numbers [ 1 ] ];
+
+		wide = wide && roomy.width == 120.0f && roomy.padding + roomy.inset == ui.nodes [ words ].padding;
+		thin = thin && tight.width == 40.0f && tight.padding + tight.inset == look.space_small;
+		tall = frame == 0 ? tight.height : tall;
+		level = level && tall > 0.0f && roomy.height == tall && tight.height == tall;
+
+	}
+
+	report.expect ( wide, "a number with room is as far from its field's edge as words are, from its first frame on" );
+	report.expect ( thin, "a narrow one gives its digits more of the width" );
+	report.expect ( level, "and both keep one height from their first frame on" );
+
+}
 void tests::gui_tests ( suite& into ) {
 
 	into.add ( "gui_lays_out_rows_and_columns", gui_lays_out_rows_and_columns );
@@ -1607,6 +1656,7 @@ void tests::gui_tests ( suite& into ) {
 	into.add ( "gui_scrollers_scroll_and_clip", gui_scrollers_scroll_and_clip );
 	into.add ( "gui_scrollers_go_sideways", gui_scrollers_go_sideways );
 	into.add ( "gui_paragraphs_break_between_words", gui_paragraphs_break_between_words );
+	into.add ( "gui_numbers_start_where_other_fields_do", gui_numbers_start_where_other_fields_do );
 	into.add ( "gui_viewports_draw_inside_their_box", gui_viewports_draw_inside_their_box );
 	into.add ( "gui_long_words_end_in_dots", gui_long_words_end_in_dots );
 	into.add ( "gui_tabs_grips_and_overlays", gui_tabs_grips_and_overlays );

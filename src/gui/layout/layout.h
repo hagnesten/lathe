@@ -4,6 +4,7 @@
 #include "gui/nodes/nodes.h"
 
 #define LAYOUT_SCROLL_ROOM 6.0f
+#define LAYOUT_NARROW 56.0f
 
 namespace gui {
 

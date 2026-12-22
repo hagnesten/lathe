@@ -752,9 +752,6 @@ void workshop::views_inspector_numbers ( shell& made, const char* key, const wor
 		gui::grow ( ui, place, 1.0f );
 		gui::end ( ui );
 
-		if ( parts.count ( ) == 1 )
-			ui.nodes [ place ].padding = made.look.space;
-
 		if ( !whole && !ui.nodes [ place ].focused && !( mixed && mixed [ i ] ) && parts [ i ].size ( ) > INSPECTOR_LONG )
 			gui::tip ( ui, place, parts [ i ].get ( ) );
 
