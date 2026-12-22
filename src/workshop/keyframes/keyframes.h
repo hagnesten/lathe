@@ -4,6 +4,7 @@
 #include "stock/containers/list/list.h"
 #include "stock/strings/text/text.h"
 #include "workshop/actions/actions.h"
+#include "workshop/faces/faces.h"
 #include "animation/clips/clips.h"
 #include "animation/fields/fields.h"
 
@@ -157,6 +158,7 @@ namespace workshop {
 		bool figure_body = false;
 		int32_t body_part = 0;
 		bool body_browse = false;
+		face_sheet face;
 
 	};
 

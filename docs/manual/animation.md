@@ -471,6 +471,40 @@ The figures here and in the pictures below have the skeleton and the clips of th
 
 In the Animation view, **Body** shows the parts with their joints on the left, the joints to pick from in the middle and the models borrowed from on the right. `body_part_set`, `body_borrow` and `body_borrow_stop` are the same steps as commands, each undone like any other edit; `body_read` gives the body as JSON, with what keeps a model from being borrowed.
 
+### Borrowed faces
+
+A borrowed clip brings its face along, also where the two faces are controlled differently: one by many morph targets and the other by a few, or by a jaw joint and eye joints. A model with no hips, such as a head on its own, gives and takes only the face.
+
+A control is a morph target, or one way a joint below the head turns or moves. A joint's turns are in degrees and its moves in meters, about and along the axes of the model rather than those of the joint, measured from how the model rests: `turn_x` is a nod whichever way the joint itself points, and opens a jaw where it is positive.
+
+Controls are paired by the words in their names, in any order and with `L` for left and `R` for right, so `jawOpen` drives `Open jaw` and `mouthSmileLeft` drives `Smile_L_mouth`. A target that opens the jaw turns the other model's jaw joint, and a jaw joint sets the other model's target. Controls without a counterpart rest.
+
+Where the names do not tell, a table in the `.body` file does. It takes the place of the pairs found by name for that one model:
+
+```json
+{
+	"borrow": [ "art/actor.glb" ],
+	"faces": [ {
+		"of": "art/actor.glb",
+		"rows": [
+			{ "to": "Jaw", "channel": "turn_x", "from": [ { "of": "jawOpen", "most": 18 } ] },
+			{ "to": "Grin", "from": [ { "of": "mouthSmileLeft", "most": 0.5 }, { "of": "mouthSmileRight", "most": 0.5 } ] }
+		]
+	} ]
+}
+```
+
+| A source | Default | Meaning |
+| --- | --- | --- |
+| `of` | | the morph target or joint it reads |
+| `channel` | `weight` | `weight` for a morph target; `turn_x`, `turn_y`, `turn_z`, `move_x`, `move_y` or `move_z` for a joint |
+| `low`, `high` | 0, 1 | the values read between which it works; past them it holds. `high` may be below `low` |
+| `least`, `most` | 0, 1 | what it sets at `low` and at `high` |
+
+A row's sources are added up. A row's own `channel` says the same of the control it sets.
+
+In the Body page, **Face** beside a borrowed model shows its table in place of the parts: every control of this face with what drives it on the left, and the ranges of the picked one in the middle. **Add a source** lists the controls that move in the other model's clips. The first change writes down the pairs found by name and goes on from there; **Pair by names** drops the table again. `face_map_set`, `face_map_remove` and `face_map_reset` do the same as commands, each one step to undo, and `face_map_read` gives the table as JSON with the range every control moves over.
+
 ## 3D animators
 
 A character is an entity with a `model_3d`, a `skeleton_3d` and an `animator_3d`. On every fixed tick the built-in system `lathe_animate`, after the 2D animators, takes the 3D animators in stable-id order, poses each from its clips and writes the pose into its `skeleton_3d`; the drawer bends the model to that pose. Poses, times, fades and the state of each machine are plain bytes in the scene, so characters save, undo, rewind and replay with everything else, and the same inputs give the same bits on Windows and Linux, in debug and release builds.

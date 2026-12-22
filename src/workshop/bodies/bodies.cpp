@@ -178,6 +178,7 @@ bool workshop::bodies_borrow ( action_context& at, const action_values& given, a
 
 	stock::text path ( given.get ( "path" ) );
 	stock::list < models::model_clip > fitted;
+	animation::shelf_face face;
 	body_edit edit;
 
 	if ( !bodies_open ( at, given, edit, out ) )
@@ -191,7 +192,7 @@ bool workshop::bodies_borrow ( action_context& at, const action_values& given, a
 
 	}
 
-	if ( !animation::shelf_borrow ( edit.model->bones, edit.body, path, fitted, out.message ) )
+	if ( !animation::shelf_borrow ( edit.model->bones, edit.body, path, fitted, face, out.message ) )
 		return false;
 
 	edit.body.borrowed.push ( path );
@@ -222,7 +223,12 @@ bool workshop::bodies_borrow_stop ( action_context& at, const action_values& giv
 
 	}
 
+	int32_t face = animation::faces_find ( edit.body.faces, given.get ( "path" ) );
+
 	edit.body.borrowed.remove ( found );
+
+	if ( face >= 0 )
+		edit.body.faces.remove ( face );
 
 	return bodies_store ( at, edit, "Stop borrowing clips", out );
 

@@ -49,6 +49,9 @@
     <Filter Include="src\animation\skeletal\carrying">
       <UniqueIdentifier>{9B5F4AED-76D6-1747-FA4B-94DB1E6EA6C2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\animation\skeletal\faces">
+      <UniqueIdentifier>{F338429F-3E44-B63C-CEC6-C20CCB9872E6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\animation\skeletal\gestures">
       <UniqueIdentifier>{8B46187A-FC54-F085-4B6A-7B1EAB56893F}</UniqueIdentifier>
     </Filter>
@@ -3142,6 +3145,9 @@
     <Filter Include="src\tests\exr_tools">
       <UniqueIdentifier>{3923852A-687B-1822-5286-75E468C97524}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\faces_tests">
+      <UniqueIdentifier>{0EDA325F-EC66-3DFE-7236-FA83C0398D76}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\fbx_tests">
       <UniqueIdentifier>{E54F5B19-F194-DCFA-1955-0CD10C6517EF}</UniqueIdentifier>
     </Filter>
@@ -4030,6 +4036,9 @@
     <Filter Include="src\workshop\emblem">
       <UniqueIdentifier>{546F8905-1FAA-E622-3ED0-A749A582D033}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workshop\faces">
+      <UniqueIdentifier>{30BA4ACF-CEB9-C21E-FADF-AA8E8EB99A19}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workshop\figures">
       <UniqueIdentifier>{0273EE59-A1D8-F8D6-63D7-7AD9AD84CF9B}</UniqueIdentifier>
     </Filter>
@@ -4317,6 +4326,9 @@
     </Filter>
     <Filter Include="src\workshop\views\events">
       <UniqueIdentifier>{03180B19-2520-5D0F-01AD-67AF9E968B3E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workshop\views\faces">
+      <UniqueIdentifier>{EB13A047-5293-9815-04DE-20421E7DDAFD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workshop\views\flow">
       <UniqueIdentifier>{222662B3-F1E3-E690-248C-CB117B351A35}</UniqueIdentifier>
@@ -4640,6 +4652,9 @@
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\carrying\carrying.cpp">
       <Filter>src\animation\skeletal\carrying</Filter>
+    </ClCompile>
+    <ClCompile Include="src\animation\skeletal\faces\faces.cpp">
+      <Filter>src\animation\skeletal\faces</Filter>
     </ClCompile>
     <ClCompile Include="src\animation\skeletal\gestures\gestures.cpp">
       <Filter>src\animation\skeletal\gestures</Filter>
@@ -7251,6 +7266,9 @@
     <ClCompile Include="src\tests\exr_tools\exr_tools.cpp">
       <Filter>src\tests\exr_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\faces_tests\faces_tests.cpp">
+      <Filter>src\tests\faces_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\fbx_tests\fbx_tests.cpp">
       <Filter>src\tests\fbx_tests</Filter>
     </ClCompile>
@@ -8121,6 +8139,9 @@
     <ClCompile Include="src\workshop\emblem\emblem.cpp">
       <Filter>src\workshop\emblem</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\faces\faces.cpp">
+      <Filter>src\workshop\faces</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\figures\figures.cpp">
       <Filter>src\workshop\figures</Filter>
     </ClCompile>
@@ -8403,6 +8424,9 @@
     <ClCompile Include="src\workshop\views\events\events.cpp">
       <Filter>src\workshop\views\events</Filter>
     </ClCompile>
+    <ClCompile Include="src\workshop\views\faces\faces.cpp">
+      <Filter>src\workshop\views\faces</Filter>
+    </ClCompile>
     <ClCompile Include="src\workshop\views\flow\flow.cpp">
       <Filter>src\workshop\views\flow</Filter>
     </ClCompile>
@@ -8674,6 +8698,9 @@
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\carrying\carrying.h">
       <Filter>src\animation\skeletal\carrying</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animation\skeletal\faces\faces.h">
+      <Filter>src\animation\skeletal\faces</Filter>
     </ClInclude>
     <ClInclude Include="src\animation\skeletal\gestures\gestures.h">
       <Filter>src\animation\skeletal\gestures</Filter>
@@ -11405,6 +11432,9 @@
     <ClInclude Include="src\tests\exr_tools\exr_tools.h">
       <Filter>src\tests\exr_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\faces_tests\faces_tests.h">
+      <Filter>src\tests\faces_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\fbx_tests\fbx_tests.h">
       <Filter>src\tests\fbx_tests</Filter>
     </ClInclude>
@@ -12281,6 +12311,9 @@
     <ClInclude Include="src\workshop\emblem\emblem.h">
       <Filter>src\workshop\emblem</Filter>
     </ClInclude>
+    <ClInclude Include="src\workshop\faces\faces.h">
+      <Filter>src\workshop\faces</Filter>
+    </ClInclude>
     <ClInclude Include="src\workshop\figures\figures.h">
       <Filter>src\workshop\figures</Filter>
     </ClInclude>
@@ -12562,6 +12595,9 @@
     </ClInclude>
     <ClInclude Include="src\workshop\views\events\events.h">
       <Filter>src\workshop\views\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workshop\views\faces\faces.h">
+      <Filter>src\workshop\views\faces</Filter>
     </ClInclude>
     <ClInclude Include="src\workshop\views\flow\flow.h">
       <Filter>src\workshop\views\flow</Filter>

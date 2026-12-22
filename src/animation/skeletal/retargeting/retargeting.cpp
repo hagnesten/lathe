@@ -236,11 +236,28 @@ bool animation::retargeting_clip ( const retarget_plan& plan, const models::mode
 
 	};
 
-	channel_add ( plan.to.body->parts [ ANATOMY_HIPS ], MODEL_MOVE, 3 );
+	bool whole = !plan.links.empty ( );
+
+	if ( whole )
+		channel_add ( plan.to.body->parts [ ANATOMY_HIPS ], MODEL_MOVE, 3 );
 
 	for ( int32_t j = 0; j < plan.links.count ( ); j++ )
 		if ( plan.links [ j ].low >= 0 )
 			channel_add ( j, MODEL_TURN, 4 );
+
+	for ( int32_t joint : plan.face.joints ) {
+
+		if ( !whole || plan.links [ joint ].low < 0 )
+			channel_add ( joint, MODEL_TURN, 4 );
+
+		if ( !whole || joint != plan.to.body->parts [ ANATOMY_HIPS ] )
+			channel_add ( joint, MODEL_MOVE, 3 );
+
+	}
+
+	for ( int32_t j = 0; !plan.face.map.rows.empty ( ) && j < plan.to.bones->joints.count ( ); j++ )
+		if ( plan.to.bones->joints [ j ].weights > 0 )
+			channel_add ( j, MODEL_WEIGHTS, plan.to.bones->joints [ j ].weights );
 
 	for ( int32_t s = 0; s < samples; s++ ) {
 
@@ -248,7 +265,14 @@ bool animation::retargeting_clip ( const retarget_plan& plan, const models::mode
 
 		skeletons_rest ( *plan.from.bones, given );
 		sampling_clip ( *plan.from.bones, from, time, given );
-		retargeting_pose ( plan, given, made );
+
+		if ( whole )
+			retargeting_pose ( plan, given, made );
+		else
+			skeletons_rest ( *plan.to.bones, made );
+
+		if ( plan.face.to )
+			faces_lay ( plan.face, given, made );
 
 		for ( models::model_channel& one : out.channels ) {
 
@@ -256,7 +280,9 @@ bool animation::retargeting_clip ( const retarget_plan& plan, const models::mode
 
 			one.times.push ( time );
 
-			if ( one.path == MODEL_MOVE )
+			if ( one.path == MODEL_WEIGHTS )
+				one.values.add ( made.weights.data ( ) + plan.to.bones->joints [ one.node ].weight_first, one.parts );
+			else if ( one.path == MODEL_MOVE )
 				one.values.add ( &local.position.x, 3 );
 			else
 				one.values.add ( &local.rotation.x, 4 );

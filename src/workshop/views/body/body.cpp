@@ -1,4 +1,6 @@
 #include "workshop/views/body/body.h"
+#include "workshop/calling/calling.h"
+#include "workshop/views/faces/faces.h"
 #include "gui/widgets/boxes/boxes.h"
 #include "gui/widgets/button/button.h"
 #include "gui/widgets/field/field.h"
@@ -14,10 +16,24 @@ void workshop::views_body ( shell& made, uint64_t id, const animation::shelf_mod
 	gui::context& ui = made.ui;
 	const gui::node* last = gui::nodes_before ( ui, ui.nodes [ ui.open.back ( ) ].id );
 	bool narrow = last && last->width < BODY_NARROW;
+	const animation::shelf_face* face = animation::shelf_face_find ( model, made.animation.face.path.get ( ) );
 	int32_t columns = gui::row ( ui, "body", made.look.space_small );
 
+	auto middle = [ & ] {
+
+		if ( face )
+			views_faces_sources ( made, id, model, *face, wanted );
+		else
+			views_body_joints ( made, id, model, wanted );
+
+	};
+
 	gui::grow ( ui, columns, 1.0f );
-	views_body_parts ( made, model );
+
+	if ( face )
+		views_faces_controls ( made, model, *face );
+	else
+		views_body_parts ( made, model );
 
 	if ( narrow ) {
 
@@ -25,12 +41,12 @@ void workshop::views_body ( shell& made, uint64_t id, const animation::shelf_mod
 		gui::column ( ui, "body borrowed", made.look.space_small, made.look.space_small );
 		views_body_borrowed ( made, id, model, wanted );
 		gui::end ( ui );
-		views_body_joints ( made, id, model, wanted );
+		middle ( );
 		gui::end ( ui );
 
 	} else {
 
-		views_body_joints ( made, id, model, wanted );
+		middle ( );
 		gui::scroller ( ui, "body borrowed", made.look.space_small, made.look.space_small );
 		views_body_borrowed ( made, id, model, wanted );
 		gui::end ( ui );
@@ -104,18 +120,17 @@ void workshop::views_body_joints ( shell& made, uint64_t id, const animation::sh
 	gui::context& ui = made.ui;
 	stock::text part = animation::anatomy_part_name ( made.animation.body_part );
 	int32_t held = model.body.parts [ made.animation.body_part ];
-	stock::writer line;
+	action_line line = action_line ( "body_part_set" ).entity ( "id", id ).text ( "part", part );
 
-	line.add ( "body_part_set id=@" ).natural ( id ).add ( " part=" ).add ( actions_quoted ( part ) ).add ( " joint=" );
 	gui::scroller ( ui, "body joints", 0.0f, made.look.space_small );
 	gui::label ( ui, stock::writer ( ).add ( "Joint of the " ).add ( part ).get ( ), gui::tone::TEXT_DIM );
 
 	if ( gui::selectable ( ui, "None", held < 0, model.bones.joints.count ( ) ) && held >= 0 )
-		wanted = line.add ( "\"\"" ).take ( );
+		wanted = line.text ( "joint", "" ).take ( );
 
 	for ( int32_t j = 0; j < model.bones.joints.count ( ); j++ )
 		if ( gui::selectable ( ui, views_body_joint ( model, j ), held == j, j ) && held != j )
-			wanted = line.add ( actions_quoted ( model.bones.joints [ j ].name ) ).take ( );
+			wanted = line.text ( "joint", model.bones.joints [ j ].name ).take ( );
 
 	gui::end ( ui );
 
@@ -124,7 +139,6 @@ void workshop::views_body_joints ( shell& made, uint64_t id, const animation::sh
 void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::shelf_model& model, stock::text& wanted ) {
 
 	gui::context& ui = made.ui;
-	stock::text target = stock::writer ( ).add ( " id=@" ).natural ( id ).add ( " path=" ).take ( );
 	stock::text typed;
 
 	gui::label ( ui, "Clips borrowed from", gui::tone::TEXT_DIM );
@@ -139,8 +153,32 @@ void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::
 		gui::grow ( ui, name, 1.0f );
 		gui::keep_end ( ui, name );
 
+		const animation::shelf_face* face = animation::shelf_face_find ( model, path.get ( ) );
+		bool shown = face && made.animation.face.path == path;
+		int32_t button = ui.nodes.count ( );
+
+		if ( face && gui::button ( ui, "Face" ) )
+			wanted = action_line ( "face_map_edit" ).text ( "path", shown ? stock::text ( ) : path ).take ( );
+
+		if ( shown )
+			ui.nodes [ button ].fill = gui::tone::ACCENT_SOFT;
+
 		if ( gui::button ( ui, "Remove" ) )
-			wanted = stock::writer ( ).add ( "body_borrow_stop" ).add ( target ).add ( actions_quoted ( path ) ).take ( );
+			wanted = action_line ( "body_borrow_stop" ).entity ( "id", id ).text ( "path", path ).take ( );
+
+		gui::end ( ui );
+
+		if ( !shown )
+			continue;
+
+		int32_t pairs = gui::row ( ui, "face pairs", made.look.space_small, 0.0f, b );
+		int32_t how = gui::label ( ui, face->own ? "Face set by hand" : "Face paired by names", gui::tone::TEXT_DIM );
+
+		gui::align ( ui, pairs, gui::node_align::CENTER );
+		gui::grow ( ui, how, 1.0f );
+
+		if ( face->own && gui::button ( ui, "Pair by names" ) )
+			wanted = action_line ( "face_map_reset" ).entity ( "id", id ).text ( "path", path ).take ( );
 
 		gui::end ( ui );
 
@@ -151,7 +189,7 @@ void workshop::views_body_borrowed ( shell& made, uint64_t id, const animation::
 	int32_t field = ui.nodes.count ( );
 
 	if ( gui::text_field ( ui, "body borrow path", "", typed ) == gui::field_end::ENTERED && !typed.empty ( ) )
-		wanted = stock::writer ( ).add ( "body_borrow" ).add ( target ).add ( actions_quoted ( typed ) ).take ( );
+		wanted = action_line ( "body_borrow" ).entity ( "id", id ).text ( "path", typed ).take ( );
 
 	gui::field_hint ( ui, field, "Model with clips" );
 	gui::grow ( ui, field, 1.0f );

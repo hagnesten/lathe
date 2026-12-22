@@ -350,7 +350,7 @@ bool animation::anatomy_read ( const char* letters, int32_t size, const skeleton
 	anatomy_borrows ( letters, size, into.borrowed );
 	anatomy_finish ( bones, into );
 
-	return true;
+	return faces_read ( json, stock::json_member ( json, 0, "faces" ), into.faces, why );
 
 }
 
@@ -400,7 +400,15 @@ void animation::anatomy_write ( const anatomy& from, const skeleton& bones, stoc
 		stock::json_write_text ( to, path.get ( ) );
 
 	stock::json_end ( to );
+
+	if ( !from.faces.empty ( ) ) {
+
+		stock::json_key ( to, "faces" );
+		faces_write ( from.faces, to );
+
+	}
+
 	stock::json_end ( to );
-	out = stock::text ( to.out.get ( ), to.out.size ( ) );
+	out =stock::text ( to.out.get ( ), to.out.size ( ) );
 
 }

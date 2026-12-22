@@ -9,6 +9,7 @@
 #include "models/model/model.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/faces/faces.h"
 
 #define RETARGETING_RATE 60.0f
 #define RETARGETING_SAMPLES_MOST 36000
@@ -41,6 +42,7 @@ namespace animation {
 		stock::list < retarget_link > links;
 		stock::quaternion facing;
 		float size = 1.0f;
+		face_plan face;
 
 	};
 

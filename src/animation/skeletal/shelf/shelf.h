@@ -9,6 +9,7 @@
 #include "models/model/model.h"
 #include "animation/skeletal/skeletons/skeletons.h"
 #include "animation/skeletal/anatomy/anatomy.h"
+#include "animation/skeletal/faces/faces.h"
 #include "animation/skeletal/mirroring/mirroring.h"
 #include "animation/skeletal/packing/packing.h"
 #include "animation/skeletal/machines/machines.h"
@@ -35,6 +36,14 @@ namespace animation {
 
 	};
 
+	struct shelf_face {
+
+		face_map map;
+		stock::list < face_reach > from;
+		bool own = false;
+
+	};
+
 	struct shelf_model {
 
 		stock::text path;
@@ -55,6 +64,7 @@ namespace animation {
 		stock::text body_full;
 		uint64_t body_stamp = 0;
 		stock::text body_problem;
+		stock::list < shelf_face > faces;
 		int32_t clips_own = 0;
 		stock::list < float > clip_lengths;
 		motion_set motions;
@@ -134,9 +144,13 @@ namespace animation {
 
 	bool shelf_motions ( const stock::text& full, motion_set& out, uint64_t& stamp, stock::text& why );
 
-	bool shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, stock::text& why );
+	bool shelf_face_fit ( const anatomy& body, const skeleton& from, int32_t head, const stock::list < models::model_clip >& clips, const skeleton& to, face_plan& out, shelf_face& face, stock::text& why );
+
+	bool shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, shelf_face& face, stock::text& why );
 
 	void shelf_clips_borrow ( shelf_model& made );
+
+	const shelf_face* shelf_face_find ( const shelf_model& in, const char* path );
 
 	const shelf_model* shelf_model_find ( const char* path );
 

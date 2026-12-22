@@ -44,6 +44,7 @@ SOURCES = \
 	src/animation/skeletal/anatomy/anatomy.cpp \
 	src/animation/skeletal/animators/animators.cpp \
 	src/animation/skeletal/carrying/carrying.cpp \
+	src/animation/skeletal/faces/faces.cpp \
 	src/animation/skeletal/gestures/gestures.cpp \
 	src/animation/skeletal/grips/grips.cpp \
 	src/animation/skeletal/hitboxes/hitboxes.cpp \
@@ -940,6 +941,7 @@ SOURCES = \
 	src/tests/exposure_tests/exposure_tests.cpp \
 	src/tests/exr_tests/exr_tests.cpp \
 	src/tests/exr_tools/exr_tools.cpp \
+	src/tests/faces_tests/faces_tests.cpp \
 	src/tests/fbx_tests/fbx_tests.cpp \
 	src/tests/fbx_tools/fbx_tools.cpp \
 	src/tests/feeding_tests/feeding_tests.cpp \
@@ -1230,6 +1232,7 @@ SOURCES = \
 	src/workshop/echoing/echoing.cpp \
 	src/workshop/editors/editors.cpp \
 	src/workshop/emblem/emblem.cpp \
+	src/workshop/faces/faces.cpp \
 	src/workshop/figures/figures.cpp \
 	src/workshop/filling/filling.cpp \
 	src/workshop/finding/finding.cpp \
@@ -1324,6 +1327,7 @@ SOURCES = \
 	src/workshop/views/driving/driving.cpp \
 	src/workshop/views/errors/errors.cpp \
 	src/workshop/views/events/events.cpp \
+	src/workshop/views/faces/faces.cpp \
 	src/workshop/views/flow/flow.cpp \
 	src/workshop/views/game/game.cpp \
 	src/workshop/views/gestures/gestures.cpp \
@@ -1416,6 +1420,7 @@ HEADERS = \
 	src/animation/skeletal/anatomy/anatomy.h \
 	src/animation/skeletal/animators/animators.h \
 	src/animation/skeletal/carrying/carrying.h \
+	src/animation/skeletal/faces/faces.h \
 	src/animation/skeletal/gestures/gestures.h \
 	src/animation/skeletal/grips/grips.h \
 	src/animation/skeletal/hitboxes/hitboxes.h \
@@ -2339,6 +2344,7 @@ HEADERS = \
 	src/tests/exposure_tests/exposure_tests.h \
 	src/tests/exr_tests/exr_tests.h \
 	src/tests/exr_tools/exr_tools.h \
+	src/tests/faces_tests/faces_tests.h \
 	src/tests/fbx_tests/fbx_tests.h \
 	src/tests/fbx_tools/fbx_tools.h \
 	src/tests/feeding_tests/feeding_tests.h \
@@ -2631,6 +2637,7 @@ HEADERS = \
 	src/workshop/echoing/echoing.h \
 	src/workshop/editors/editors.h \
 	src/workshop/emblem/emblem.h \
+	src/workshop/faces/faces.h \
 	src/workshop/figures/figures.h \
 	src/workshop/filling/filling.h \
 	src/workshop/finding/finding.h \
@@ -2725,6 +2732,7 @@ HEADERS = \
 	src/workshop/views/driving/driving.h \
 	src/workshop/views/errors/errors.h \
 	src/workshop/views/events/events.h \
+	src/workshop/views/faces/faces.h \
 	src/workshop/views/flow/flow.h \
 	src/workshop/views/game/game.h \
 	src/workshop/views/gestures/gestures.h \

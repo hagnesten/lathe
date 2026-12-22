@@ -150,19 +150,49 @@ bool animation::shelf_motions ( const stock::text& full, motion_set& out, uint64
 
 }
 
-bool animation::shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, stock::text& why ) {
+bool animation::shelf_face_fit ( const anatomy& body, const skeleton& from, int32_t head, const stock::list < models::model_clip >& clips, const skeleton& to, face_plan& out, shelf_face& face, stock::text& why ) {
+
+	int32_t own = faces_find ( body.faces, face.map.path.get ( ) );
+
+	faces_reaches ( from, head, clips, face.from );
+	face.own = own >= 0;
+
+	if ( face.own )
+		face.map = body.faces [ own ];
+	else
+		faces_fill ( face.from, to, body.parts [ ANATOMY_HEAD ], face.map );
+
+	return faces_plan ( face.map, from, to, out, why );
+
+}
+
+bool animation::shelf_borrow ( const skeleton& bones, const anatomy& body, const stock::text& path, stock::list < models::model_clip >& out, shelf_face& face, stock::text& why ) {
 
 	models::model from;
 	skeleton from_bones;
 	anatomy from_body;
 	motion_set from_motions;
 	retarget_plan plan;
+	face_plan worn;
 	stock::text full = shelf_full ( path.get ( ) );
 	stock::text problem;
 	uint64_t stamp = 0;
-	bool fine = models::model_load ( full, from, problem ) && skeletons_make ( from, from_bones, problem ) && shelf_body ( full, from_bones, from_body, stamp, problem ) && shelf_motions ( full, from_motions, stamp, problem ) && retargeting_plan ( from_bones, from_body, bones, body, plan, problem );
+	bool fine = models::model_load ( full, from, problem ) && skeletons_make ( from, from_bones, problem ) && shelf_body ( full, from_bones, from_body, stamp, problem ) && shelf_motions ( full, from_motions, stamp, problem );
 
-	motions_apply ( from_motions, from_bones, from.clips );
+	if ( fine ) {
+
+		motions_apply ( from_motions, from_bones, from.clips );
+		face.map.path = path;
+		fine = shelf_face_fit ( body, from_bones, from_body.parts [ ANATOMY_HEAD ], from.clips, bones, worn, face, problem );
+
+		bool faces_only = ( from_body.parts [ ANATOMY_HIPS ] < 0 || body.parts [ ANATOMY_HIPS ] < 0 ) && !face.from.empty ( );
+
+		fine = fine && ( faces_only || retargeting_plan ( from_bones, from_body, bones, body, plan, problem ) );
+		plan.from.bones = &from_bones;
+		plan.to.bones = &bones;
+		plan.face = stock::move ( worn );
+
+	}
 
 	for ( int32_t c = 0; fine && c < from.clips.count ( ); c++ ) {
 
@@ -185,15 +215,28 @@ void animation::shelf_clips_borrow ( shelf_model& made ) {
 	for ( const stock::text& path : made.body.borrowed ) {
 
 		stock::list < models::model_clip > fitted;
+		shelf_face face;
 
-		if ( !shelf_borrow ( made.bones, made.body, path, fitted, made.body_problem ) )
+		if ( !shelf_borrow ( made.bones, made.body, path, fitted, face, made.body_problem ) )
 			continue;
+
+		made.faces.push ( stock::move ( face ) );
 
 		for ( models::model_clip& clip : fitted )
 			if ( shelf_clip_find ( made, clip.name.get ( ) ) < 0 )
 				made.clips.push ( stock::move ( clip ) );
 
 	}
+
+}
+
+const animation::shelf_face* animation::shelf_face_find ( const shelf_model& in, const char* path ) {
+
+	for ( const shelf_face& one : in.faces )
+		if ( path && one.map.path == path )
+			return &one;
+
+	return nullptr;
 
 }
 
