@@ -10,6 +10,7 @@
 #include "play/morphs/morphs.h"
 #include "play/stepping/stepping.h"
 #include "play/lineup/lineup.h"
+#include "play/drape_looks/drape_looks.h"
 #include "play/rope_looks/rope_looks.h"
 #include "play/tiling/tiling.h"
 #include "play/shadowing/shadowing.h"
@@ -874,6 +875,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	sloshing_gather ( in, eye.place, out.items );
 	finishing_gather ( in, eye.place, out.items );
 	rope_looks_gather ( in, eye.place, out.items );
+	drape_looks_gather ( in, eye.place, out.items );
 	drawing_sprites_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), out.items );
 	drawing_particles_gather ( in, eye.place, stock::rotate ( eye.turn, { 0.0f, 0.0f, -1.0f } ), 0.0, out.items );
 

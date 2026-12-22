@@ -324,6 +324,7 @@
     <ClCompile Include="src\graphics\shadows\shadows.cpp" />
     <ClCompile Include="src\graphics\shapes\shapes.cpp" />
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp" />
+    <ClCompile Include="src\graphics\sheets\sheets.cpp" />
     <ClCompile Include="src\graphics\skies\skies.cpp" />
     <ClCompile Include="src\graphics\skinning\skinning.cpp" />
     <ClCompile Include="src\graphics\slices\slices.cpp" />
@@ -640,6 +641,15 @@
     <ClCompile Include="src\physics\moving\arcs\arcs.cpp" />
     <ClCompile Include="src\physics\moving\flying\flying.cpp" />
     <ClCompile Include="src\physics\moving\walking\walking.cpp" />
+    <ClCompile Include="src\physics\soft\blowing\blowing.cpp" />
+    <ClCompile Include="src\physics\soft\filling\filling.cpp" />
+    <ClCompile Include="src\physics\soft\folding\folding.cpp" />
+    <ClCompile Include="src\physics\soft\forms\forms.cpp" />
+    <ClCompile Include="src\physics\soft\pressing\pressing.cpp" />
+    <ClCompile Include="src\physics\soft\softness\softness.cpp" />
+    <ClCompile Include="src\physics\soft\squeezing\squeezing.cpp" />
+    <ClCompile Include="src\physics\soft\tearing\tearing.cpp" />
+    <ClCompile Include="src\physics\soft\weaving\weaving.cpp" />
     <ClCompile Include="src\physics\vehicles\driving\driving.cpp" />
     <ClCompile Include="src\physics\vehicles\engines\engines.cpp" />
     <ClCompile Include="src\physics\vehicles\tires\tires.cpp" />
@@ -654,6 +664,8 @@
     <ClCompile Include="src\play\conductor\conductor.cpp" />
     <ClCompile Include="src\play\control\control.cpp" />
     <ClCompile Include="src\play\delays\delays.cpp" />
+    <ClCompile Include="src\play\drape_looks\drape_looks.cpp" />
+    <ClCompile Include="src\play\draping\draping.cpp" />
     <ClCompile Include="src\play\drawing\drawing.cpp" />
     <ClCompile Include="src\play\driving\driving.cpp" />
     <ClCompile Include="src\play\finishing\finishing.cpp" />
@@ -971,6 +983,7 @@
     <ClCompile Include="src\tests\clipboard_tests\clipboard_tests.cpp" />
     <ClCompile Include="src\tests\clips_tests\clips_tests.cpp" />
     <ClCompile Include="src\tests\closure_tests\closure_tests.cpp" />
+    <ClCompile Include="src\tests\cloth_tests\cloth_tests.cpp" />
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp" />
     <ClCompile Include="src\tests\coded_tests\coded_tests.cpp" />
     <ClCompile Include="src\tests\compile_back_tests\compile_back_tests.cpp" />
@@ -998,6 +1011,7 @@
     <ClCompile Include="src\tests\desk_tests\desk_tests.cpp" />
     <ClCompile Include="src\tests\docking_tests\docking_tests.cpp" />
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp" />
+    <ClCompile Include="src\tests\draping_tests\draping_tests.cpp" />
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp" />
     <ClCompile Include="src\tests\dressing_tests\dressing_tests.cpp" />
     <ClCompile Include="src\tests\driver_tests\driver_tests.cpp" />
@@ -1061,6 +1075,7 @@
     <ClCompile Include="src\tests\history_tests\history_tests.cpp" />
     <ClCompile Include="src\tests\image_files_tests\image_files_tests.cpp" />
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp" />
+    <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp" />
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp" />
     <ClCompile Include="src\tests\joint_tests\joint_tests.cpp" />
     <ClCompile Include="src\tests\jointing_tests\jointing_tests.cpp" />
@@ -1852,6 +1867,7 @@
     <ClInclude Include="src\graphics\shadows\shadows.h" />
     <ClInclude Include="src\graphics\shapes\shapes.h" />
     <ClInclude Include="src\graphics\sheaves\sheaves.h" />
+    <ClInclude Include="src\graphics\sheets\sheets.h" />
     <ClInclude Include="src\graphics\skies\skies.h" />
     <ClInclude Include="src\graphics\skinning\skinning.h" />
     <ClInclude Include="src\graphics\slices\slices.h" />
@@ -2189,6 +2205,15 @@
     <ClInclude Include="src\physics\moving\arcs\arcs.h" />
     <ClInclude Include="src\physics\moving\flying\flying.h" />
     <ClInclude Include="src\physics\moving\walking\walking.h" />
+    <ClInclude Include="src\physics\soft\blowing\blowing.h" />
+    <ClInclude Include="src\physics\soft\filling\filling.h" />
+    <ClInclude Include="src\physics\soft\folding\folding.h" />
+    <ClInclude Include="src\physics\soft\forms\forms.h" />
+    <ClInclude Include="src\physics\soft\pressing\pressing.h" />
+    <ClInclude Include="src\physics\soft\softness\softness.h" />
+    <ClInclude Include="src\physics\soft\squeezing\squeezing.h" />
+    <ClInclude Include="src\physics\soft\tearing\tearing.h" />
+    <ClInclude Include="src\physics\soft\weaving\weaving.h" />
     <ClInclude Include="src\physics\vehicles\driving\driving.h" />
     <ClInclude Include="src\physics\vehicles\engines\engines.h" />
     <ClInclude Include="src\physics\vehicles\tires\tires.h" />
@@ -2203,6 +2228,8 @@
     <ClInclude Include="src\play\conductor\conductor.h" />
     <ClInclude Include="src\play\control\control.h" />
     <ClInclude Include="src\play\delays\delays.h" />
+    <ClInclude Include="src\play\drape_looks\drape_looks.h" />
+    <ClInclude Include="src\play\draping\draping.h" />
     <ClInclude Include="src\play\drawing\drawing.h" />
     <ClInclude Include="src\play\driving\driving.h" />
     <ClInclude Include="src\play\finishing\finishing.h" />
@@ -2535,6 +2562,7 @@
     <ClInclude Include="src\tests\clipboard_tests\clipboard_tests.h" />
     <ClInclude Include="src\tests\clips_tests\clips_tests.h" />
     <ClInclude Include="src\tests\closure_tests\closure_tests.h" />
+    <ClInclude Include="src\tests\cloth_tests\cloth_tests.h" />
     <ClInclude Include="src\tests\codec_tests\codec_tests.h" />
     <ClInclude Include="src\tests\coded_tests\coded_tests.h" />
     <ClInclude Include="src\tests\compile_back_tests\compile_back_tests.h" />
@@ -2562,6 +2590,7 @@
     <ClInclude Include="src\tests\desk_tests\desk_tests.h" />
     <ClInclude Include="src\tests\docking_tests\docking_tests.h" />
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h" />
+    <ClInclude Include="src\tests\draping_tests\draping_tests.h" />
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h" />
     <ClInclude Include="src\tests\dressing_tests\dressing_tests.h" />
     <ClInclude Include="src\tests\driver_tests\driver_tests.h" />
@@ -2625,6 +2654,7 @@
     <ClInclude Include="src\tests\history_tests\history_tests.h" />
     <ClInclude Include="src\tests\image_files_tests\image_files_tests.h" />
     <ClInclude Include="src\tests\interface_tests\interface_tests.h" />
+    <ClInclude Include="src\tests\jellies_tests\jellies_tests.h" />
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h" />
     <ClInclude Include="src\tests\joint_tests\joint_tests.h" />
     <ClInclude Include="src\tests\jointing_tests\jointing_tests.h" />

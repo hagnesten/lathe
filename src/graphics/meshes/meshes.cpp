@@ -537,7 +537,7 @@ int32_t graphics::meshes_instances_write ( mesh_drawer& drawer, const mesh_item*
 
 		for ( int32_t i = 0; i < count; i++ ) {
 
-			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || meshes_apart ( items [ i ] ) || items [ i ].blend != MESH_BLEND_OPAQUE )
+			if ( static_cast < int32_t > ( items [ i ].shape ) != shape || ( casters_only && !items [ i ].casts ) || !items [ i ].file.empty ( ) || items [ i ].sheet.get ( ) || meshes_apart ( items [ i ] ) || items [ i ].blend != MESH_BLEND_OPAQUE )
 				continue;
 
 			mesh_instance made = meshes_instance ( items [ i ] );
@@ -726,7 +726,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 	int32_t wanted = 0;
 
 	for ( int32_t i = 0; i < count; i++ )
-		if ( items [ i ].file.empty ( ) && meshes_apart ( items [ i ] ) )
+		if ( items [ i ].file.empty ( ) && !items [ i ].sheet.get ( ) && meshes_apart ( items [ i ] ) )
 			wanted++;
 
 	if ( wanted == 0 )
@@ -741,7 +741,7 @@ bool graphics::meshes_draw_pictures ( mesh_drawer& drawer, gpu::commands list, c
 
 		const mesh_item& one = items [ i ];
 
-		if ( !one.file.empty ( ) || !meshes_apart ( one ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
+		if ( !one.file.empty ( ) || one.sheet.get ( ) || !meshes_apart ( one ) || materials_blend ( drawer, one ) != MESH_BLEND_OPAQUE || ( casters_only ? !one.casts || reliefs_deep ( drawer, one ) : reliefs_item ( one ) ) )
 			continue;
 
 		gpu::bind_set look = meshes_item_set ( drawer, one, casters_only );
@@ -1988,6 +1988,7 @@ void graphics::meshes_end ( mesh_drawer& drawer ) {
 	gpu::buffer_destroy ( drawer.on, drawer.points );
 	gpu::buffer_destroy ( drawer.on, drawer.indices );
 	instances_drop ( drawer.on, drawer.instances );
+	sheets_end ( drawer );
 	instances_drop ( drawer.on, drawer.lamp_memory );
 	drawer = mesh_drawer ( );
 
@@ -2171,7 +2172,7 @@ bool graphics::meshes_draw ( mesh_drawer& drawer, gpu::commands list, const floa
 	drawer.painting = -1;
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count );
+	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count );
 
 }
 

@@ -278,6 +278,9 @@ namespace world {
 		int32_t one_way_2d = TYPES_NONE;
 		int32_t vehicle = TYPES_NONE;
 		int32_t vehicle_wheel = TYPES_NONE;
+		int32_t cloth_3d = TYPES_NONE;
+		int32_t soft_body_3d = TYPES_NONE;
+		int32_t soft_pin_3d = TYPES_NONE;
 		int32_t force_zone_3d = TYPES_NONE;
 		int32_t force_zone_2d = TYPES_NONE;
 		int32_t walker_order = TYPES_NONE;

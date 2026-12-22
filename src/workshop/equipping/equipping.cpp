@@ -79,10 +79,9 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.run = equipping_thrown;
 	actions_register ( registry, made, why );
 
-	const char* zones [ EQUIPPING_ZONE_KINDS ] = { "push", "draw", "water" };
-	action_argument kind_of_zone = actions_argument ( "kind", argument_kind::CHOICE, "What it does to the bodies inside: push blows them one way, draw pulls them to its middle, water floats the light ones", false, "push" );
+	action_argument kind_of_zone = actions_argument ( "kind", argument_kind::CHOICE, "What it does to the bodies inside: push drives them one way, draw pulls them to its middle, water floats the light ones, wind blows on cloth", false, "push" );
 
-	for ( const char* one : zones )
+	for ( const char* one : equipping_zone_kinds )
 		kind_of_zone.choices.push ( stock::text ( one ) );
 
 	made.arguments.clear ( );
@@ -91,7 +90,7 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.arguments.push ( actions_argument ( "flat", argument_kind::TRUTH, "With no entity, make it for the 2D world", false, "false" ) );
 	made.name = stock::text ( "zone_add" );
 	made.title = stock::text ( "Add force zone" );
-	made.description = stock::text ( "Makes the space of an entity push, draw or float the bodies inside, with a sensor collider that fits what it shows. With no entity it makes one: a wind or a pull 4 meters wide, or water 10 meters wide and 2 deep. It is one step." );
+	made.description = stock::text ( "Makes the space of an entity push, draw or float the bodies inside, with a sensor collider that fits what it shows. With no entity it makes one: a push or a pull 4 meters wide, water 10 meters wide and 2 deep, or a wind that blows everywhere. It is one step." );
 	made.menu = stock::text ( "Entity/Force zone" );
 	made.keywords = stock::text ( "physics force zone field area wind fan gravity magnet explosion water buoyancy float swim river current drag" );
 	made.run = equipping_zone;
@@ -124,6 +123,38 @@ void workshop::equipping_register ( action_registry& registry ) {
 	made.menu = stock::text ( "Entity/Rope" );
 	made.keywords = stock::text ( "physics rope cable chain wire cord string crane winch hang swing bridge cut snap" );
 	made.run = equipping_rope;
+	actions_register ( registry, made, why );
+
+	action_argument held = actions_argument ( "hold", argument_kind::CHOICE, "What of a sheet stays with its entity: nothing, its top edge, its upper corners, its left edge or all four edges", false, "top" );
+
+	for ( const char* one : equipping_cloth_holds )
+		held.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( held );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to make cloth, as @id; none to make a sheet", false, "none" ) );
+	made.name = stock::text ( "cloth_add" );
+	made.title = stock::text ( "Add cloth" );
+	made.description = stock::text ( "Makes an entity cloth: a sheet 2 meters wide, or the model it shows. With no entity it makes a sheet 3 meters up. It is one step." );
+	made.menu = stock::text ( "Entity/Cloth" );
+	made.keywords = stock::text ( "physics cloth fabric flag curtain cape banner sail sheet tablecloth drape textile" );
+	made.run = equipping_cloth;
+	actions_register ( registry, made, why );
+
+	action_argument filled = actions_argument ( "shape", argument_kind::CHOICE, "What to make with no entity: a ball or a box", false, "ball" );
+
+	for ( const char* one : equipping_soft_shapes )
+		filled.choices.push ( stock::text ( one ) );
+
+	made.arguments.clear ( );
+	made.arguments.push ( filled );
+	made.arguments.push ( actions_argument ( "id", argument_kind::ENTITY, "The entity to make soft, as @id; none to make one a meter wide", false, "none" ) );
+	made.name = stock::text ( "soft_add" );
+	made.title = stock::text ( "Add soft body" );
+	made.description = stock::text ( "Makes an entity a soft body: the ball, box or model it shows, in place of its rigid body and collider. With no entity it makes one 3 meters up. It is one step." );
+	made.menu = stock::text ( "Entity/Soft body" );
+	made.keywords = stock::text ( "physics soft body jelly rubber foam squishy deform bounce flesh balloon tire" );
+	made.run = equipping_soft;
 	actions_register ( registry, made, why );
 
 	const char* cars [ EQUIPPING_VEHICLE_KINDS ] = { "wheels", "tracks", "hover" };
@@ -406,8 +437,8 @@ bool workshop::equipping_thrown ( action_context& at, const action_values& given
 bool workshop::equipping_zone ( action_context& at, const action_values& given, action_result& out ) {
 
 	const world::world& in = *at.doc->in;
-	const char* words [ EQUIPPING_ZONE_KINDS ] = { "0", "1", "2" };
-	const char* names [ EQUIPPING_ZONE_KINDS ] = { "\"Wind\"", "\"Pull\"", "\"Water\"" };
+	const char* words [ EQUIPPING_ZONE_KINDS ] = { "0", "1", "2", "0" };
+	const char* names [ EQUIPPING_ZONE_KINDS ] = { "\"Push\"", "\"Pull\"", "\"Water\"", "\"Wind\"" };
 	uint64_t id = actions_id ( given.get ( "id" ) );
 	world::entity one = journal_entity ( *at.doc, id );
 	bool flat = id ? world::world_has ( in, one, in.types.position_2d ) : stock::equal ( given.get ( "flat" ), "true" );
@@ -437,17 +468,21 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 		return refuse ( "the entity has a physics body; put the zone on an entity under it" );
 
 	for ( int32_t i = 0; i < EQUIPPING_ZONE_KINDS; i++ )
-		if ( stock::equal ( given.get ( "kind" ), world::types_at ( in.types, in.types.force_zone_3d )->fields [ 0 ].names [ i ].get ( ) ) )
+		if ( stock::equal ( given.get ( "kind" ), equipping_zone_kinds [ i ] ) )
 			kind = i;
 
 	bool water = kind == lathe::ZONE_WATER;
+	bool wind = kind == EQUIPPING_ZONE_WIND;
 	bool fine = true;
+
+	if ( flat && wind )
+		return refuse ( "wind blows on cloth, which is only in the 3D world" );
 
 	if ( !id ) {
 
 		id = journal_create ( *at.doc );
 		fine = journal_set ( *at.doc, id, "name.value", names [ kind ] ) && set ( "position.value", "position_2d.value", flat ? ( water ? "0 -1" : "0 2" ) : ( water ? "0 -1 0" : "0 2 0" ) );
-		fine = fine && set ( "collider_3d.size", "collider_2d.size", flat ? ( water ? "10 2" : "4 4" ) : ( water ? "10 2 10" : "4 4 4" ) );
+		fine = fine && ( wind || set ( "collider_3d.size", "collider_2d.size", flat ? ( water ? "10 2" : "4 4" ) : ( water ? "10 2 10" : "4 4 4" ) ) );
 
 	} else if ( !world::world_has ( in, one, flat ? in.types.collider_2d : in.types.collider_3d ) ) {
 
@@ -457,7 +492,10 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 
 	}
 
-	fine = fine && set ( "collider_3d.sensor", "collider_2d.sensor", "true" ) && set ( "force_zone_3d.kind", "force_zone_2d.kind", words [ kind ] );
+	fine = fine && ( ( wind && !one.valid ( ) ) || set ( "collider_3d.sensor", "collider_2d.sensor", "true" ) ) && set ( "force_zone_3d.kind", "force_zone_2d.kind", words [ kind ] );
+
+	if ( wind )
+		fine = fine && journal_set ( *at.doc, id, "force_zone_3d.push", "0 0 0" ) && journal_set ( *at.doc, id, "force_zone_3d.flow", "4 0 0" ) && journal_set ( *at.doc, id, "force_zone_3d.gust", "0.4" );
 
 	if ( water )
 		fine = fine && set ( "force_zone_3d.drag", "force_zone_2d.drag", "2" ) && set ( "force_zone_3d.turn_drag", "force_zone_2d.turn_drag", "2" );
@@ -466,7 +504,7 @@ bool workshop::equipping_zone ( action_context& at, const action_values& given, 
 		return false;
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
-	out.message = stock::text ( water ? "bodies lighter than its density float in it" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
+	out.message = stock::text ( water ? "bodies lighter than its density float in it" : wind ? "cloth blows along its arrow" : kind == lathe::ZONE_DRAW ? "bodies inside are pulled to its middle" : "bodies inside are pushed along its arrow" );
 
 	return true;
 
@@ -574,6 +612,135 @@ bool workshop::equipping_rope ( action_context& at, const action_values& given, 
 
 	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
 	out.message = stock::text ( to ? "tied the two with a rope" : "tied a rope that hangs free" );
+
+	return true;
+
+}
+
+bool workshop::equipping_cloth ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	int32_t hold = 0;
+	bool fine = true;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && world::world_has ( in, one, in.types.cloth_3d ) )
+		return refuse ( "the entity is already cloth" );
+
+	if ( id && !world::world_has ( in, one, in.types.position ) )
+		return refuse ( "cloth is a 3D entity" );
+
+	for ( int32_t i = 0; i < EQUIPPING_CLOTH_HOLDS; i++ )
+		if ( stock::equal ( given.get ( "hold" ), equipping_cloth_holds [ i ] ) )
+			hold = i;
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+		fine = journal_set ( *at.doc, id, "name.value", "\"Cloth\"" ) && journal_set ( *at.doc, id, "position.value", "0 3 0" );
+
+	} else if ( world::world_has ( in, one, in.types.model_3d ) ) {
+
+		stock::writer path;
+
+		path.letter ( '"' ).add ( equipping_model_of ( in, one ) ).letter ( '"' );
+		fine = journal_set ( *at.doc, id, "cloth_3d.model", path.get ( ) ) && journal_remove ( *at.doc, id, "model_3d" );
+
+	}
+
+	if ( !fine || !journal_set ( *at.doc, id, "cloth_3d.hold", stock::writer ( ).number ( hold ).get ( ) ) )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "hold it at more places with entities that carry a soft_pin_3d" );
+
+	return true;
+
+}
+
+bool workshop::equipping_soft ( action_context& at, const action_values& given, action_result& out ) {
+
+	const world::world& in = *at.doc->in;
+	uint64_t id = actions_id ( given.get ( "id" ) );
+	world::entity one = journal_entity ( *at.doc, id );
+	uint32_t shape = stock::equal ( given.get ( "shape" ), equipping_soft_shapes [ lathe::SOFT_BOX ] ) ? lathe::SOFT_BOX : lathe::SOFT_BALL;
+	bool fine = true;
+
+	auto refuse = [ & ] ( const char* why ) {
+
+		out.message = stock::text ( why );
+
+		return false;
+
+	};
+
+	auto set = [ & ] ( const char* field, const char* value ) {
+
+		fine = fine && journal_set ( *at.doc, id, field, value );
+
+	};
+
+	if ( id && !one.valid ( ) )
+		return refuse ( "there is no entity with that id in the document" );
+
+	if ( id && ( world::world_has ( in, one, in.types.soft_body_3d ) || world::world_has ( in, one, in.types.cloth_3d ) ) )
+		return refuse ( "the entity is already soft" );
+
+	if ( !id ) {
+
+		id = journal_create ( *at.doc );
+		set ( "name.value", "\"Soft body\"" );
+		set ( "position.value", "0 3 0" );
+
+	} else if ( world::world_has ( in, one, in.types.model_3d ) ) {
+
+		shape = lathe::SOFT_MODEL;
+		set ( "soft_body_3d.model", stock::writer ( ).letter ( '"' ).add ( equipping_model_of ( in, one ) ).letter ( '"' ).get ( ) );
+
+	} else {
+
+		const uint8_t* bytes = world::world_read ( in, one, in.types.mesh_3d );
+		lathe::mesh_3d shown;
+
+		if ( bytes )
+			stock::bytes_copy ( &shown, bytes, sizeof ( shown ) );
+
+		if ( !bytes || ( shown.shape != lathe::MESH_3D_SPHERE && shown.shape != lathe::MESH_3D_CUBE ) )
+			return refuse ( "the entity shows no ball, box or model to make soft" );
+
+		shape = shown.shape == lathe::MESH_3D_SPHERE ? lathe::SOFT_BALL : lathe::SOFT_BOX;
+		set ( "soft_body_3d.color", stock::writer ( ).real ( shown.color.x ).letter ( ' ' ).real ( shown.color.y ).letter ( ' ' ).real ( shown.color.z ).letter ( ' ' ).real ( shown.color.w ).get ( ) );
+		set ( "soft_body_3d.metal", stock::writer ( ).real ( shown.metal ).get ( ) );
+		set ( "soft_body_3d.rough", stock::writer ( ).real ( shown.rough ).get ( ) );
+
+	}
+
+	const int32_t types [ EQUIPPING_SOFT_PARTS ] = { in.types.model_3d, in.types.mesh_3d, in.types.rigid_body_3d, in.types.collider_3d };
+	const char* parts [ EQUIPPING_SOFT_PARTS ] = { "model_3d", "mesh_3d", "rigid_body_3d", "collider_3d" };
+
+	for ( int32_t i = 0; i < EQUIPPING_SOFT_PARTS; i++ )
+		if ( one.valid ( ) && world::world_has ( in, one, types [ i ] ) )
+			fine = fine && journal_remove ( *at.doc, id, parts [ i ] );
+
+	set ( "soft_body_3d.shape", stock::writer ( ).natural ( shape ).get ( ) );
+
+	if ( !fine )
+		return false;
+
+	out.value = stock::text ( stock::writer ( ).letter ( '@' ).natural ( id ).get ( ) );
+	out.message = stock::text ( "its stiffness says how hard it is to squeeze" );
 
 	return true;
 

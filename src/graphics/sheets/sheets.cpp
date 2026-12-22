@@ -1,0 +1,118 @@
+#include "graphics/sheets/sheets.h"
+#include "gpu/drawing/drawing.h"
+#include "gpu/frames/frames.h"
+#include "graphics/meshes/meshes.h"
+#include "stock/codecs/hashing/hashing.h"
+#include "stock/math/scalar/scalar.h"
+#include "stock/memory/bytes/bytes.h"
+
+void graphics::sheets_point ( mesh_sheet& into, const float* position, const float* normal, const float* uv ) {
+
+	bool level = stock::abs ( normal [ 1 ] ) > stock::abs ( normal [ 0 ] );
+	stock::vector3 across = level ? stock::vector3 { 0.0f, normal [ 2 ], -normal [ 1 ] } : stock::vector3 { -normal [ 2 ], 0.0f, normal [ 0 ] };
+
+	into.points.add ( position, 3 );
+	into.points.add ( normal, 3 );
+	into.points.add ( uv, 2 );
+	across = stock::normalize ( across );
+	into.points.add ( &across.x, 3 );
+	into.points.push ( 1.0f );
+
+}
+
+void graphics::sheets_seal ( mesh_sheet& of ) {
+
+	of.key = stock::hash_bytes ( of.corners.data ( ), static_cast < int64_t > ( of.corners.count ( ) ) * 4, stock::hash_bytes ( of.points.data ( ), static_cast < int64_t > ( of.points.count ( ) ) * 4 ) );
+
+}
+
+const graphics::sheet_place* graphics::sheets_put ( mesh_drawer& drawer, const mesh_sheet& sheet ) {
+
+	sheet_state& state = drawer.sheets;
+	int64_t points = static_cast < int64_t > ( sheet.points.count ( ) ) * 4;
+	int64_t corners = static_cast < int64_t > ( sheet.corners.count ( ) ) * 4;
+
+	if ( state.frame != gpu::frame_number ( drawer.on ) ) {
+
+		state.frame = gpu::frame_number ( drawer.on );
+		state.memory.name = "sheets";
+		state.memory.uses = GPU_BUFFER_VERTEX | GPU_BUFFER_INDEX;
+		state.placed.clear ( );
+
+	}
+
+	for ( const sheet_place& one : state.placed )
+		if ( one.key == sheet.key )
+			return &one;
+
+	sheet_place made;
+	uint8_t* into = instances_take ( drawer.on, state.memory, points + corners, made.points );
+
+	if ( !into )
+		return nullptr;
+
+	made.key = sheet.key;
+	made.buffer = state.memory.buffer;
+	made.corners = made.points + points;
+	stock::bytes_copy ( into, sheet.points.data ( ), points );
+	stock::bytes_copy ( into + points, sheet.corners.data ( ), corners );
+
+	return &state.placed.push ( made );
+
+}
+
+bool graphics::sheets_draw ( mesh_drawer& drawer, gpu::commands list, const mesh_item* items, int32_t count, bool casters_only ) {
+
+	int32_t wanted = 0;
+
+	auto drawn = [ & ] ( const mesh_item& one ) {
+
+		return one.sheet.get ( ) && !one.sheet.get ( )->corners.empty ( ) && ( !casters_only || one.casts );
+
+	};
+
+	for ( int32_t i = 0; i < count; i++ )
+		wanted += drawn ( items [ i ] ) ? 1 : 0;
+
+	if ( wanted == 0 )
+		return true;
+
+	int64_t offset = 0;
+	uint8_t* into = instances_take ( drawer.on, drawer.instances, static_cast < int64_t > ( wanted ) * MESH_INSTANCE_BYTES, offset );
+	int32_t written = 0;
+	bool fine = into != nullptr && gpu::vertices_set ( list, 1, drawer.instances.buffer, offset );
+
+	for ( int32_t i = 0; fine && i < count; i++ ) {
+
+		const mesh_item& one = items [ i ];
+
+		if ( !drawn ( one ) )
+			continue;
+
+		gpu::bind_set look = meshes_item_set ( drawer, one, casters_only );
+
+		if ( !look.value )
+			continue;
+
+		const sheet_place* place = sheets_put ( drawer, *one.sheet.get ( ) );
+		mesh_instance made = meshes_instance ( one );
+
+		if ( !place )
+			return false;
+
+		stock::bytes_copy ( into + static_cast < int64_t > ( written ) * MESH_INSTANCE_BYTES, &made, MESH_INSTANCE_BYTES );
+		fine = ( casters_only || meshes_paint ( drawer, list, one ) ) && gpu::bind_set_use ( list, 2, look ) && gpu::vertices_set ( list, 0, place->buffer, place->points ) && gpu::indices_set ( list, place->buffer, place->corners, true ) && gpu::draw_indexed ( list, one.sheet.get ( )->corners.count ( ), 1, 0, 0, written );
+		written++;
+		drawer.draws++;
+
+	}
+
+	return fine;
+
+}
+
+void graphics::sheets_end ( mesh_drawer& drawer ) {
+
+	instances_drop ( drawer.on, drawer.sheets.memory );
+
+}

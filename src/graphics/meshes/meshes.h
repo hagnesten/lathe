@@ -23,6 +23,8 @@
 #include "graphics/packs/packs.h"
 #include "graphics/wind/wind.h"
 #include "stock/containers/lookup/lookup.h"
+#include "graphics/sheets/sheets.h"
+#include "stock/containers/shared/shared.h"
 #include "models/model/model.h"
 #include "models/flesh/flesh.h"
 #include "image/picture/picture.h"
@@ -142,6 +144,7 @@ namespace graphics {
 		float fill = 0.0f;
 		float lean [ 2 ] = { };
 		float top [ 4 ] = { };
+		stock::shared < mesh_sheet > sheet;
 
 	};
 
@@ -382,6 +385,7 @@ namespace graphics {
 		stock::list < mesh_model_slot > files;
 		skin_state skinned;
 		relief_state reliefs;
+		sheet_state sheets;
 		stock::text content_root;
 		gpu::texture white;
 		gpu::texture flat;

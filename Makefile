@@ -330,6 +330,7 @@ SOURCES = \
 	src/graphics/shadows/shadows.cpp \
 	src/graphics/shapes/shapes.cpp \
 	src/graphics/sheaves/sheaves.cpp \
+	src/graphics/sheets/sheets.cpp \
 	src/graphics/skies/skies.cpp \
 	src/graphics/skinning/skinning.cpp \
 	src/graphics/slices/slices.cpp \
@@ -672,6 +673,15 @@ SOURCES = \
 	src/physics/moving/arcs/arcs.cpp \
 	src/physics/moving/flying/flying.cpp \
 	src/physics/moving/walking/walking.cpp \
+	src/physics/soft/blowing/blowing.cpp \
+	src/physics/soft/filling/filling.cpp \
+	src/physics/soft/folding/folding.cpp \
+	src/physics/soft/forms/forms.cpp \
+	src/physics/soft/pressing/pressing.cpp \
+	src/physics/soft/softness/softness.cpp \
+	src/physics/soft/squeezing/squeezing.cpp \
+	src/physics/soft/tearing/tearing.cpp \
+	src/physics/soft/weaving/weaving.cpp \
 	src/physics/vehicles/driving/driving.cpp \
 	src/physics/vehicles/engines/engines.cpp \
 	src/physics/vehicles/tires/tires.cpp \
@@ -686,6 +696,8 @@ SOURCES = \
 	src/play/conductor/conductor.cpp \
 	src/play/control/control.cpp \
 	src/play/delays/delays.cpp \
+	src/play/drape_looks/drape_looks.cpp \
+	src/play/draping/draping.cpp \
 	src/play/drawing/drawing.cpp \
 	src/play/driving/driving.cpp \
 	src/play/finishing/finishing.cpp \
@@ -1003,6 +1015,7 @@ SOURCES = \
 	src/tests/clipboard_tests/clipboard_tests.cpp \
 	src/tests/clips_tests/clips_tests.cpp \
 	src/tests/closure_tests/closure_tests.cpp \
+	src/tests/cloth_tests/cloth_tests.cpp \
 	src/tests/codec_tests/codec_tests.cpp \
 	src/tests/coded_tests/coded_tests.cpp \
 	src/tests/compile_back_tests/compile_back_tests.cpp \
@@ -1030,6 +1043,7 @@ SOURCES = \
 	src/tests/desk_tests/desk_tests.cpp \
 	src/tests/docking_tests/docking_tests.cpp \
 	src/tests/dopesheet_tests/dopesheet_tests.cpp \
+	src/tests/draping_tests/draping_tests.cpp \
 	src/tests/drawing_tests/drawing_tests.cpp \
 	src/tests/dressing_tests/dressing_tests.cpp \
 	src/tests/driver_tests/driver_tests.cpp \
@@ -1093,6 +1107,7 @@ SOURCES = \
 	src/tests/history_tests/history_tests.cpp \
 	src/tests/image_files_tests/image_files_tests.cpp \
 	src/tests/interface_tests/interface_tests.cpp \
+	src/tests/jellies_tests/jellies_tests.cpp \
 	src/tests/jobs_tests/jobs_tests.cpp \
 	src/tests/joint_tests/joint_tests.cpp \
 	src/tests/jointing_tests/jointing_tests.cpp \
@@ -1884,6 +1899,7 @@ HEADERS = \
 	src/graphics/shadows/shadows.h \
 	src/graphics/shapes/shapes.h \
 	src/graphics/sheaves/sheaves.h \
+	src/graphics/sheets/sheets.h \
 	src/graphics/skies/skies.h \
 	src/graphics/skinning/skinning.h \
 	src/graphics/slices/slices.h \
@@ -2234,6 +2250,15 @@ HEADERS = \
 	src/physics/moving/arcs/arcs.h \
 	src/physics/moving/flying/flying.h \
 	src/physics/moving/walking/walking.h \
+	src/physics/soft/blowing/blowing.h \
+	src/physics/soft/filling/filling.h \
+	src/physics/soft/folding/folding.h \
+	src/physics/soft/forms/forms.h \
+	src/physics/soft/pressing/pressing.h \
+	src/physics/soft/softness/softness.h \
+	src/physics/soft/squeezing/squeezing.h \
+	src/physics/soft/tearing/tearing.h \
+	src/physics/soft/weaving/weaving.h \
 	src/physics/vehicles/driving/driving.h \
 	src/physics/vehicles/engines/engines.h \
 	src/physics/vehicles/tires/tires.h \
@@ -2248,6 +2273,8 @@ HEADERS = \
 	src/play/conductor/conductor.h \
 	src/play/control/control.h \
 	src/play/delays/delays.h \
+	src/play/drape_looks/drape_looks.h \
+	src/play/draping/draping.h \
 	src/play/drawing/drawing.h \
 	src/play/driving/driving.h \
 	src/play/finishing/finishing.h \
@@ -2580,6 +2607,7 @@ HEADERS = \
 	src/tests/clipboard_tests/clipboard_tests.h \
 	src/tests/clips_tests/clips_tests.h \
 	src/tests/closure_tests/closure_tests.h \
+	src/tests/cloth_tests/cloth_tests.h \
 	src/tests/codec_tests/codec_tests.h \
 	src/tests/coded_tests/coded_tests.h \
 	src/tests/compile_back_tests/compile_back_tests.h \
@@ -2607,6 +2635,7 @@ HEADERS = \
 	src/tests/desk_tests/desk_tests.h \
 	src/tests/docking_tests/docking_tests.h \
 	src/tests/dopesheet_tests/dopesheet_tests.h \
+	src/tests/draping_tests/draping_tests.h \
 	src/tests/drawing_tests/drawing_tests.h \
 	src/tests/dressing_tests/dressing_tests.h \
 	src/tests/driver_tests/driver_tests.h \
@@ -2670,6 +2699,7 @@ HEADERS = \
 	src/tests/history_tests/history_tests.h \
 	src/tests/image_files_tests/image_files_tests.h \
 	src/tests/interface_tests/interface_tests.h \
+	src/tests/jellies_tests/jellies_tests.h \
 	src/tests/jobs_tests/jobs_tests.h \
 	src/tests/joint_tests/joint_tests.h \
 	src/tests/jointing_tests/jointing_tests.h \

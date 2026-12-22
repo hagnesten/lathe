@@ -30,6 +30,7 @@ namespace physics {
 		bool by_mass = false;
 		float density = 0.0f;
 		stock::vector3 flow;
+		float gust = 0.0f;
 		float drag = 0.0f;
 		float turn_drag = 0.0f;
 
@@ -46,6 +47,8 @@ namespace physics {
 	void zones_wake_box ( space& in, const bounds& box );
 
 	void zones_run ( space& in, const zone& of, float step );
+
+	stock::vector3 zones_force ( const zone& of, stock::vector3 at, float mass );
 
 	void zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step );
 

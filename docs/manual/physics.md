@@ -160,6 +160,63 @@ A rope that snaps sends a `joint_break` event with its entity in `joint` and the
 
 `rope_2d` is the same rope in the 2D world, drawn in front of the scene.
 
+## Cloth
+
+![The scene view paused while a flag flies from its pole, a ball rolls through a curtain, a tablecloth lies over a crate and a cape follows its wearer](../media/cloth.png)
+
+A `cloth_3d` turns its entity into cloth: a flat sheet, or a model cut from the same material. It hangs, folds, lies over other bodies and pushes them, flies in the wind and can tear. **Entity > Cloth** (`cloth_add hold=top`) adds a sheet, or makes cloth of the model an entity shows with `id=@...`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `model` | none | the model it is cut from; empty for a sheet |
+| `picture`, `color`, `metal`, `rough` | none, light gray, 0, 0.9 | how it looks, from both sides |
+| `size` | 2 2 | a sheet's width and height in meters |
+| `columns`, `rows` | 24, 24 | the cells of a sheet, up to 255 each way; more fold finer and cost more |
+| `hold` | top | what of a sheet stays with the entity: `loose` nothing, `top` the top edge, `corners` the two upper corners, `side` the left edge, `round` all four |
+| `weight` | 0.2 | kilograms a square meter: 0.05 for silk, 0.2 for cotton, 0.6 for leather |
+| `stretch`, `shear` | 0.005, 0.05 | the share it lengthens along its threads and along its diagonals when each meter of width pulls with 100 newtons |
+| `bend` | 0.05 | how hard it is to fold, in newton millimeters: 0.005 for silk, 0.05 for cotton, 1 for leather |
+| `strength` | 0 | the pull that tears it, in newtons a meter of width; 0 never tears |
+| `damping` | 0.2 | the share of its speed it loses each second besides the air |
+| `air` | 1.2 | the density of the air around it; 0 for none, and then no wind |
+| `thickness`, `friction` | 0.01, 0.4 | how far it stays from what it touches, and how it rubs on it |
+| `rate` | 480 | how many times a second it is solved |
+| `layer`, `collide` | 0, on | what it touches |
+| `folds` | off | keeps its own layers apart, for cloth that falls on itself |
+
+A `soft_pin_3d` holds cloth with an entity of its own: a hook, a hand, or the bone of a character for a cape. It takes every point within its `radius` when it appears, and always the nearest one, and carries them along from then on. It holds what `held` names, or the nearest cloth above it in the hierarchy. Destroying the pin lets go.
+
+Wind is a [force zone](#force-zones) with a `flow`: `zone_add kind=wind` adds one that blows everywhere, and one with a collider blows only inside it. `gust` makes it swell and turn as it passes, so flags flutter. A flow needs no `drag` to blow on cloth. Pushes and pulls act on cloth as on one body, and in water it sinks slowly and drifts with the current.
+
+Cloth that is pulled harder than its `strength` parts where the strain is greatest, at up to eight points a tick, and a tear runs on while the pull lasts.
+
+A resting cloth sleeps until its pins, its settings or something it touches move. When its entity jumps, faster than 250 meters a second, the cloth goes with it as it hangs. Cloths pass through each other, and rays and sweeps do not meet them. A cloth meets other bodies at its points, so thin things and sharp edges can show through between them; more cells or a greater `thickness` hide them.
+
+## Soft bodies
+
+![Paused in the scene view: soft balls and boxes of different stiffness lie squeezed under crates, the chosen one drawn with the cage of its outer cells](../media/soft-bodies.png)
+
+A `soft_body_3d` turns its entity into something that gives way: jelly, foam, rubber, flesh. It is a ball, a box or a closed model, filled with a lattice of cells that squeeze, stretch and swell. It lies on other bodies and pushes them, and its entity moves and turns with it, so cameras, lights and children follow. **Entity > Soft body** (`soft_add shape=ball`) adds one, or makes the ball, box or model of an entity soft with `id=@...`; its rigid body and collider go.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `shape` | ball | `ball`, `box` or `model` |
+| `size` | 1 1 1 | the full size of a ball or box in meters |
+| `model` | none | the closed model a `model` shape fills |
+| `picture`, `color`, `metal`, `rough` | none, light gray, 0, 0.4 | how it looks |
+| `cells` | 6 | cells along its longest side, up to 32; more bend finer and cost more |
+| `mass` | 1 | kilograms |
+| `stiffness` | 20 | how hard it is to squeeze, in kilopascals: 5 for jelly, 50 for a foam toy, 1000 for rubber |
+| `bulge` | 0.4 | how much it swells sideways when squeezed: 0 for cork, 0.2 for foam, 0.4 for flesh, 0.49 for rubber, which keeps its volume |
+| `damping` | 0.2 | the share of its speed it loses each second |
+| `air` | 0 | the density of the air that slows it and blows on it; 1.2 for outdoor air |
+| `friction` | 0.6 | how it rubs on other bodies |
+| `rate` | 480 | how many times a second it is solved; very stiff bodies need more |
+| `layer`, `collide` | 0, on | what it touches |
+
+[Pins](#cloth) hold a soft body as they hold cloth, [force zones](#force-zones) pull it, and in water it floats as deep as it weighs. Moving its entity, from a script or the editor, moves it whole and keeps its shape and speed. It sleeps when it rests.
+
+Soft bodies and cloths pass through each other, and rays and sweeps do not meet them. Each meets rigid bodies at the points of its surface.
 ## Force zones
 
 ![The scene view paused at tick 240: a raft carrying a crate, a ball and a barrel float in a block of water and drift with its flow, and a stone lies on the bottom](../media/force-zones.png)
@@ -174,7 +231,8 @@ A `force_zone_3d` acts on every dynamic body inside the collider of its own enti
 | `near` | 1 | for draw, the distance at which the pull is full; closer in, it eases to nothing at the middle |
 | `fade` | none | for draw, how the pull falls off farther out than `near`: not at all, with the distance, or with its square |
 | `density` | 1000 | for water, kilograms a cubic meter |
-| `flow` | 0 0 0 | how fast the air or water itself moves, turned with the entity |
+| `flow` | 0 0 0 | how fast the air or water itself moves, turned with the entity; it blows on [cloth](#cloth) |
+| `gust` | 0 | how much the air swells and turns as it passes cloth: 0 is steady, 1 is stormy |
 | `drag`, `turn_drag` | 0, 0 | how fast a body takes on the flow's speed and stops turning, per second |
 | `layers` | all | the physics layers it acts on, a bit each |
 | `by_mass` | on | push and pull give every body the same acceleration, in meters a second squared; off gives every body the same force, in newtons |

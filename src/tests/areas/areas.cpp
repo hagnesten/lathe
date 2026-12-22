@@ -33,6 +33,7 @@
 #include "tests/clipboard_tests/clipboard_tests.h"
 #include "tests/clips_tests/clips_tests.h"
 #include "tests/closure_tests/closure_tests.h"
+#include "tests/cloth_tests/cloth_tests.h"
 #include "tests/codec_tests/codec_tests.h"
 #include "tests/coded_tests/coded_tests.h"
 #include "tests/compile_back_tests/compile_back_tests.h"
@@ -60,6 +61,7 @@
 #include "tests/desk_tests/desk_tests.h"
 #include "tests/docking_tests/docking_tests.h"
 #include "tests/dopesheet_tests/dopesheet_tests.h"
+#include "tests/draping_tests/draping_tests.h"
 #include "tests/drawing_tests/drawing_tests.h"
 #include "tests/dressing_tests/dressing_tests.h"
 #include "tests/driver_tests/driver_tests.h"
@@ -119,6 +121,7 @@
 #include "tests/history_tests/history_tests.h"
 #include "tests/image_files_tests/image_files_tests.h"
 #include "tests/interface_tests/interface_tests.h"
+#include "tests/jellies_tests/jellies_tests.h"
 #include "tests/jobs_tests/jobs_tests.h"
 #include "tests/joint_tests/joint_tests.h"
 #include "tests/jointing_tests/jointing_tests.h"
@@ -401,6 +404,7 @@ void tests::areas_add ( suite& into ) {
 	clipboard_tests ( into );
 	clips_tests ( into );
 	closure_tests ( into );
+	cloth_tests ( into );
 	codec_tests ( into );
 	coded_tests ( into );
 	compile_back_tests ( into );
@@ -428,6 +432,7 @@ void tests::areas_add ( suite& into ) {
 	desk_tests ( into );
 	docking_tests ( into );
 	dopesheet_tests ( into );
+	draping_tests ( into );
 	drawing_tests ( into );
 	dressing_tests ( into );
 	driver_tests ( into );
@@ -487,6 +492,7 @@ void tests::areas_add ( suite& into ) {
 	history_tests ( into );
 	image_files_tests ( into );
 	interface_tests ( into );
+	jellies_tests ( into );
 	jobs_tests ( into );
 	joint_tests ( into );
 	jointing_tests ( into );

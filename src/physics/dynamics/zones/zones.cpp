@@ -111,25 +111,13 @@ void physics::zones_run ( space& in, const zone& of, float step ) {
 
 }
 
-void physics::zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step ) {
+stock::vector3 physics::zones_force ( const zone& of, stock::vector3 at, float mass ) {
 
-	float grip = 1.0f;
 	stock::vector3 force;
 
-	if ( of.kind == zone_kind::WATER ) {
+	if ( of.kind == zone_kind::DRAW ) {
 
-		sunk under = zones_sunk ( in, one, line );
-
-		if ( !( under.volume > 0.0f ) )
-			return;
-
-		grip = of.density * under.volume / one.mass;
-		force = in.settings.gravity * ( -of.density * under.volume );
-		one.torque = one.torque + stock::cross ( under.center - one.center, force );
-
-	} else if ( of.kind == zone_kind::DRAW ) {
-
-		stock::vector3 way = of.place.position - one.center;
+		stock::vector3 way = of.place.position - at;
 		float distance = stock::length ( way );
 		float eased = stock::min ( distance, of.near );
 		float strength = of.pull;
@@ -146,8 +134,31 @@ void physics::zones_push ( const space& in, body& one, const zone& of, const wat
 
 	}
 
-	if ( of.by_mass && of.kind != zone_kind::WATER )
-		force = force * one.mass;
+	return of.by_mass ? force * mass : force;
+
+}
+
+void physics::zones_push ( const space& in, body& one, const zone& of, const water_line& line, float step ) {
+
+	float grip = 1.0f;
+	stock::vector3 force;
+
+	if ( of.kind == zone_kind::WATER ) {
+
+		sunk under = zones_sunk ( in, one, line );
+
+		if ( !( under.volume > 0.0f ) )
+			return;
+
+		grip = of.density * under.volume / one.mass;
+		force = in.settings.gravity * ( -of.density * under.volume );
+		one.torque = one.torque + stock::cross ( under.center - one.center, force );
+
+	} else {
+
+		force = zones_force ( of, one.center, one.mass );
+
+	}
 
 	float held = grip * of.drag / ( 1.0f + grip * of.drag * step );
 	float turned = grip * of.turn_drag * step;

@@ -53,6 +53,7 @@ namespace world {
 		lathe::buffer < uint8_t > zones_2d;
 		lathe::buffer < uint8_t > ropes_3d;
 		lathe::buffer < uint8_t > ropes_2d;
+		lathe::buffer < uint8_t > cloths;
 
 	};
 

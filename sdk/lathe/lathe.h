@@ -1175,6 +1175,83 @@ namespace lathe {
 
 	};
 
+	enum cloth_hold : uint32_t {
+
+		CLOTH_LOOSE = 0,
+		CLOTH_TOP = 1,
+		CLOTH_CORNERS = 2,
+		CLOTH_SIDE = 3,
+		CLOTH_ROUND = 4
+
+	};
+
+	struct cloth_3d {
+
+		text model;
+		text picture;
+		vector4 color = { 0.8f, 0.8f, 0.8f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.9f;
+		vector2 size = { 2.0f, 2.0f };
+		int32_t columns = 24;
+		int32_t rows = 24;
+		uint32_t hold = CLOTH_TOP;
+		float weight = 0.2f;
+		float stretch = 0.005f;
+		float shear = 0.05f;
+		float bend = 0.05f;
+		float strength = 0.0f;
+		float damping = 0.2f;
+		float air = 1.2f;
+		float thickness = 0.01f;
+		float friction = 0.4f;
+		float rate = 480.0f;
+		uint32_t layer = 0;
+		bool collide = true;
+		bool folds = false;
+		bool spare [ 6 ] = { };
+
+	};
+
+	enum soft_shape : uint32_t {
+
+		SOFT_BALL = 0,
+		SOFT_BOX = 1,
+		SOFT_MODEL = 2
+
+	};
+
+	struct soft_body_3d {
+
+		uint32_t shape = SOFT_BALL;
+		vector3 size = { 1.0f, 1.0f, 1.0f };
+		text model;
+		text picture;
+		vector4 color = { 0.8f, 0.8f, 0.8f, 1.0f };
+		float metal = 0.0f;
+		float rough = 0.4f;
+		int32_t cells = 6;
+		float mass = 1.0f;
+		float stiffness = 20.0f;
+		float bulge = 0.4f;
+		float damping = 0.2f;
+		float air = 0.0f;
+		float friction = 0.6f;
+		float rate = 480.0f;
+		uint32_t layer = 0;
+		bool collide = true;
+		bool spare [ 3 ] = { };
+
+	};
+
+	struct soft_pin_3d {
+
+		entity held;
+		float radius = 0.1f;
+		uint32_t spare = 0;
+
+	};
+
 	enum zone_kind : uint32_t {
 
 		ZONE_PUSH = 0,
@@ -1200,6 +1277,7 @@ namespace lathe {
 		uint32_t fade = ZONE_FADE_NONE;
 		float density = 1000.0f;
 		vector3 flow;
+		float gust = 0.0f;
 		float drag = 0.0f;
 		float turn_drag = 0.0f;
 		uint32_t layers = 0xFFFFFFFFu;

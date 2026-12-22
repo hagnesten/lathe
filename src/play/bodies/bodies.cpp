@@ -9,6 +9,7 @@
 #include "play/settling/settling.h"
 #include "play/jointing/jointing.h"
 #include "play/zoning/zoning.h"
+#include "play/draping/draping.h"
 #include "play/vehicles/vehicles.h"
 #include "play/surfacing/surfacing.h"
 #include "play/tiling/tiling.h"
@@ -43,7 +44,7 @@ void play::bodies_add ( world::schedule& plan, const world::type_registry* types
 
 	if ( types ) {
 
-		const int32_t reads [ 21 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d };
+		const int32_t reads [ 24 ] = { types->tick, types->physics_settings, types->collider_3d, types->collider_2d, types->scale, types->scale_2d, types->parent, types->children, types->tile_map_2d, types->flatten_3d, types->plane_3d, types->handover_2d, types->joint_axes_3d, types->joint_pose_3d, types->force_zone_3d, types->force_zone_2d, types->conveyor_3d, types->conveyor_2d, types->one_way_3d, types->one_way_2d, types->outline_2d, types->cloth_3d, types->soft_body_3d, types->soft_pin_3d };
 		const int32_t writes [ 16 ] = { types->position, types->rotation, types->position_2d, types->rotation_2d, types->rigid_body_3d, types->rigid_body_2d, types->physics_state, types->collision_3d, types->collision_2d, types->joint_3d, types->joint_2d, types->joint_break, types->vehicle, types->vehicle_wheel, types->rope_3d, types->rope_2d };
 
 		for ( int32_t type : reads )
@@ -519,6 +520,9 @@ void play::bodies_step ( world::world& in, float step, bool flat, jobs::pool* wo
 	zoning_run ( in, shared, step );
 	vehicles_run ( in, shared, step );
 
+	if ( !flat )
+		draping_run ( in, shared, step, workers );
+
 	if ( physics::space_count ( space ) > 0 )
 		physics::space_step ( space, step, workers );
 
@@ -747,6 +751,20 @@ void play::bodies_into_parent ( const world::world& in, world::entity above, sto
 
 }
 
+void play::bodies_put_place ( world::world& in, world::entity one, const stock::vector3d& position, stock::quaternion rotation ) {
+
+	uint8_t* cell = world::world_has ( in, one, in.types.position ) ? world::world_write ( in, one, in.types.position ) : world::world_add ( in, one, in.types.position );
+
+	if ( cell )
+		stock::bytes_copy ( cell, &position, 24 );
+
+	cell = world::world_has ( in, one, in.types.rotation ) ? world::world_write ( in, one, in.types.rotation ) : world::world_add ( in, one, in.types.rotation );
+
+	if ( cell )
+		stock::bytes_copy ( cell, &rotation, 16 );
+
+}
+
 void play::bodies_write_back ( world::world& in, world::entity one, const physics::body& moved, bool flat ) {
 
 	int32_t body_type = flat ? in.types.rigid_body_2d : in.types.rigid_body_3d;
@@ -792,15 +810,7 @@ void play::bodies_write_back ( world::world& in, world::entity one, const physic
 
 	} else {
 
-		uint8_t* cell = world::world_has ( in, one, in.types.position ) ? world::world_write ( in, one, in.types.position ) : world::world_add ( in, one, in.types.position );
-
-		if ( cell )
-			stock::bytes_copy ( cell, &position, 24 );
-
-		cell = world::world_has ( in, one, in.types.rotation ) ? world::world_write ( in, one, in.types.rotation ) : world::world_add ( in, one, in.types.rotation );
-
-		if ( cell )
-			stock::bytes_copy ( cell, &rotation, 16 );
+		bodies_put_place ( in, one, position, rotation );
 
 	}
 

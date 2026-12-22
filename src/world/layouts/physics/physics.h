@@ -33,6 +33,12 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::vehicle_split > [ ] = { "open", "limited", "locked" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::cloth_hold > [ ] = { "loose", "top", "corners", "side", "round" };
+
+	template < >
+	inline constexpr const char* rows_words < lathe::soft_shape > [ ] = { "ball", "box", "model" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::zone_kind > [ ] = { "push", "draw", "water" };
 
 	template < >
@@ -431,7 +437,8 @@ namespace world {
 		ROWS_FIELD ( lathe::force_zone_3d, near, .tip = "For draw, the distance at which the pull is full, in meters; it eases to nothing at the middle" ),
 		ROWS_FIELD ( lathe::force_zone_3d, fade, .names = rows_names < lathe::zone_fade > ( ), .tip = "For draw, how the pull falls off farther out than near" ),
 		ROWS_FIELD ( lathe::force_zone_3d, density, .tip = "For water, kilograms a cubic meter; lighter bodies float" ),
-		ROWS_FIELD ( lathe::force_zone_3d, flow, .tip = "How fast the air or water itself moves, turned with the entity; drag carries bodies along" ),
+		ROWS_FIELD ( lathe::force_zone_3d, flow, .tip = "How fast the air or water itself moves, turned with the entity; drag carries bodies along, and it blows on cloth" ),
+		ROWS_FIELD ( lathe::force_zone_3d, gust, .least = 0.0, .tip = "How much the air swells and turns as it passes cloth: 0 is steady, 1 is stormy" ),
 		ROWS_FIELD ( lathe::force_zone_3d, drag, .tip = "How fast bodies take on the flow's speed, per second" ),
 		ROWS_FIELD ( lathe::force_zone_3d, turn_drag, .tip = "How fast turning dies away, per second" ),
 		ROWS_FIELD ( lathe::force_zone_3d, layers, .layers = field_layers::MANY, .tip = "The physics layers it acts on" ),
@@ -561,6 +568,68 @@ namespace world {
 	};
 
 	template < >
+	inline constexpr field_row rows_fields < lathe::cloth_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::cloth_3d, model, .asset = TYPES_ASSET_MODEL, .tip = "The model it is cut from; empty for a flat sheet" ),
+		ROWS_FIELD ( lathe::cloth_3d, picture, .asset = TYPES_ASSET_PICTURE ),
+		ROWS_FIELD ( lathe::cloth_3d, color ),
+		ROWS_FIELD ( lathe::cloth_3d, metal, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::cloth_3d, rough, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::cloth_3d, size, .least = 0.001, .tip = "A sheet's width and height, in meters; changing it lays the sheet again" ),
+		ROWS_FIELD ( lathe::cloth_3d, columns, .least = 1.0, .most = 255.0, .tip = "Cells across a sheet; more fold finer and cost more" ),
+		ROWS_FIELD ( lathe::cloth_3d, rows, .least = 1.0, .most = 255.0, .tip = "Cells down a sheet; more fold finer and cost more" ),
+		ROWS_FIELD ( lathe::cloth_3d, hold, .names = rows_names < lathe::cloth_hold > ( ), .tip = "What of a sheet stays with its entity: nothing, its top edge, its two upper corners, its left edge, or all four edges" ),
+		ROWS_FIELD ( lathe::cloth_3d, weight, .least = 0.001, .tip = "Kilograms a square meter: 0.05 silk, 0.2 cotton, 0.6 leather" ),
+		ROWS_FIELD ( lathe::cloth_3d, stretch, .least = 0.0, .tip = "The share it lengthens when each meter of its width pulls with 100 newtons" ),
+		ROWS_FIELD ( lathe::cloth_3d, shear, .least = 0.0, .tip = "The same along its diagonals; more drapes softer" ),
+		ROWS_FIELD ( lathe::cloth_3d, bend, .least = 0.0, .tip = "How hard it is to fold, in newton millimeters: 0.005 silk, 0.05 cotton, 1 leather" ),
+		ROWS_FIELD ( lathe::cloth_3d, strength, .least = 0.0, .tip = "The pull that tears it, in newtons a meter of width: 100 paper, 1000 thin cotton; 0 never tears" ),
+		ROWS_FIELD ( lathe::cloth_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second besides the air" ),
+		ROWS_FIELD ( lathe::cloth_3d, air, .least = 0.0, .tip = "The density of the air it moves in, in kilograms a cubic meter; 0 for none, and then no wind" ),
+		ROWS_FIELD ( lathe::cloth_3d, thickness, .least = 0.001, .tip = "How far it stays from what it touches, in meters" ),
+		ROWS_FIELD ( lathe::cloth_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::cloth_3d, rate, .least = 30.0, .most = 3840.0, .tip = "How many times a second it is solved; more is stiffer and costs more" ),
+		ROWS_FIELD ( lathe::cloth_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::cloth_3d, collide, .tip = "Rests on and pushes other bodies" ),
+		ROWS_FIELD ( lathe::cloth_3d, folds, .tip = "Keeps its own layers apart where it folds; costs about as much again" ),
+		ROWS_FIELD ( lathe::cloth_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::soft_body_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::soft_body_3d, shape, .names = rows_names < lathe::soft_shape > ( ) ),
+		ROWS_FIELD ( lathe::soft_body_3d, size, .least = 0.001, .tip = "A ball's or box's full size, in meters; changing it makes the body anew" ),
+		ROWS_FIELD ( lathe::soft_body_3d, model, .asset = TYPES_ASSET_MODEL, .tip = "The closed model a model shape fills" ),
+		ROWS_FIELD ( lathe::soft_body_3d, picture, .asset = TYPES_ASSET_PICTURE ),
+		ROWS_FIELD ( lathe::soft_body_3d, color ),
+		ROWS_FIELD ( lathe::soft_body_3d, metal, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::soft_body_3d, rough, .least = 0.0, .most = 1.0 ),
+		ROWS_FIELD ( lathe::soft_body_3d, cells, .least = 1.0, .most = 32.0, .tip = "Cells along its longest side; more bend finer and cost more" ),
+		ROWS_FIELD ( lathe::soft_body_3d, mass, .least = 0.001, .tip = "Kilograms" ),
+		ROWS_FIELD ( lathe::soft_body_3d, stiffness, .least = 0.001, .tip = "How hard it is to squeeze, in kilopascals: 5 jelly, 50 a foam toy, 1000 rubber" ),
+		ROWS_FIELD ( lathe::soft_body_3d, bulge, .least = 0.0, .most = 0.495, .tip = "How much it swells sideways when squeezed: 0 cork, 0.2 foam, 0.4 flesh, 0.49 rubber, which keeps its volume" ),
+		ROWS_FIELD ( lathe::soft_body_3d, damping, .least = 0.0, .tip = "The share of its speed it loses each second" ),
+		ROWS_FIELD ( lathe::soft_body_3d, air, .least = 0.0, .tip = "The density of the air that slows it and blows on it; 0 for none, 1.2 for outdoor air" ),
+		ROWS_FIELD ( lathe::soft_body_3d, friction, .least = 0.0, .tip = "Two colliders rub with the square root of the product of their frictions" ),
+		ROWS_FIELD ( lathe::soft_body_3d, rate, .least = 30.0, .most = 3840.0, .tip = "How many times a second it is solved; more is stiffer and costs more" ),
+		ROWS_FIELD ( lathe::soft_body_3d, layer, .layers = field_layers::ONE, .least = 0.0, .most = 31.0, .tip = "The physics layer, 0 to 31" ),
+		ROWS_FIELD ( lathe::soft_body_3d, collide, .tip = "Rests on and pushes other bodies" ),
+		ROWS_FIELD ( lathe::soft_body_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::soft_pin_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::soft_pin_3d, held, .tip = "The cloth or soft body it holds; none for the nearest one above it" ),
+		ROWS_FIELD ( lathe::soft_pin_3d, radius, .least = 0.0, .tip = "Holds every point this near when it appears, in meters, and always the nearest one" ),
+		ROWS_FIELD ( lathe::soft_pin_3d, spare, .spare = true )
+
+	};
+
+	template < >
 	inline constexpr field_row rows_fields < lathe::physics_settings > [ ] = {
 
 		ROWS_FIELD ( lathe::physics_settings, gravity ),
@@ -580,7 +649,8 @@ namespace world {
 		ROWS_FIELD ( own_physics_state, zones_3d ),
 		ROWS_FIELD ( own_physics_state, zones_2d ),
 		ROWS_FIELD ( own_physics_state, ropes_3d ),
-		ROWS_FIELD ( own_physics_state, ropes_2d )
+		ROWS_FIELD ( own_physics_state, ropes_2d ),
+		ROWS_FIELD ( own_physics_state, cloths )
 
 	};
 

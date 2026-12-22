@@ -7,6 +7,7 @@
 #include "world/world/world.h"
 #include "world/links/smoothing/smoothing.h"
 #include "physics/dynamics/space/space.h"
+#include "physics/dynamics/zones/zones.h"
 #include "play/strands/strands.h"
 
 #define SHARING_TYPES 16
@@ -97,6 +98,8 @@ namespace play {
 		stock::list < shared_joint > joints;
 		stock::list < shared_rope > ropes;
 		stock::list < uint8_t > roped;
+		stock::list < physics::zone > zones;
+		stock::list < uint64_t > zone_marks;
 		int32_t ground = SPACE_NONE;
 		jobs::gang gang;
 		stock::list < shared_form > forms;

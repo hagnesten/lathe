@@ -9,11 +9,21 @@
 #define EQUIPPING_BODY_PART 3
 #define EQUIPPING_THIN_BOX "thin box collider"
 #define EQUIPPING_JOINT_KINDS 11
-#define EQUIPPING_ZONE_KINDS 3
+#define EQUIPPING_ZONE_KINDS 4
+#define EQUIPPING_ZONE_WIND 3
+#define EQUIPPING_CLOTH_HOLDS 5
+#define EQUIPPING_SOFT_SHAPES 2
+#define EQUIPPING_SOFT_PARTS 4
 #define EQUIPPING_VEHICLE_KINDS 3
 #define EQUIPPING_TRACK_WHEELS 5
 
 namespace workshop {
+
+	inline constexpr const char* equipping_zone_kinds [ EQUIPPING_ZONE_KINDS ] = { "push", "draw", "water", "wind" };
+
+	inline constexpr const char* equipping_cloth_holds [ EQUIPPING_CLOTH_HOLDS ] = { "loose", "top", "corners", "side", "round" };
+
+	inline constexpr const char* equipping_soft_shapes [ EQUIPPING_SOFT_SHAPES ] = { "ball", "box" };
 
 	void equipping_register ( action_registry& registry );
 
@@ -32,6 +42,10 @@ namespace workshop {
 	bool equipping_surface ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_rope ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_soft ( action_context& at, const action_values& given, action_result& out );
+
+	bool equipping_cloth ( action_context& at, const action_values& given, action_result& out );
 
 	bool equipping_vehicle ( action_context& at, const action_values& given, action_result& out );
 

@@ -76,6 +76,161 @@ void play::forming_take ( const forming_model& from, stock::vector3 scale, const
 	forms.push ( out );
 
 }
+
+bool play::forming_find_cloth ( const char* path, const forming_weave& want, forming_cloth& out ) {
+
+	stock::spin_hold held ( forming_now.guard );
+	const forming_model* from = path [ 0 ] ? &forming_model_of ( path ) : nullptr;
+
+	out = forming_cloth ( );
+	out.model = from ? from->hash : 0;
+	out.want = want;
+
+	if ( from && from->failed ) {
+
+		out.problem = from->problem;
+
+		return false;
+
+	}
+
+	if ( !forming_now.open )
+		forming_now.open = stock::create < forming_shelf > ( stock::memory_tag::ASSETS );
+
+	if ( !forming_known_cloth ( out ) ) {
+
+		if ( want.kind == soft_kind::CLOTH )
+			forming_weave_cloth ( from, out );
+		else
+			forming_fill_body ( from, out );
+
+		forming_keep_cloth ( out );
+
+	}
+
+	return out.problem.empty ( );
+
+}
+
+bool play::forming_tear_cloth ( const physics::soft_rips& rips, forming_cloth& cloth ) {
+
+	stock::spin_hold held ( forming_now.guard );
+	stock::shared < physics::soft_form > whole = cloth.form;
+	physics::soft_form form;
+	int32_t points = whole.get ( )->rest.count ( ) + rips.splits.count ( );
+
+	for ( int32_t from : rips.splits )
+		if ( from < 0 || from >= whole.get ( )->rest.count ( ) )
+			return false;
+
+	for ( const physics::soft_tear& tear : rips.tears )
+		if ( tear.corner < 0 || tear.corner >= whole.get ( )->faces.count ( ) * 3 || tear.point < 0 || tear.point >= points )
+			return false;
+
+	cloth.torn = stock::hash_bytes ( rips.splits.data ( ), static_cast < int64_t > ( rips.splits.count ( ) ) * 4 );
+	cloth.torn = stock::hash_bytes ( rips.tears.data ( ), static_cast < int64_t > ( rips.tears.count ( ) ) * sizeof ( physics::soft_tear ), cloth.torn );
+
+	if ( forming_known_cloth ( cloth ) )
+		return true;
+
+	physics::weaving_torn ( *whole.get ( ), rips, cloth.want.how, cloth.model == 0, form );
+	cloth.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
+	forming_keep_cloth ( cloth );
+
+	return true;
+
+}
+
+bool play::forming_known_cloth ( forming_cloth& out ) {
+
+	for ( const forming_cloth& one : forming_now.open->cloths ) {
+
+		if ( one.model != out.model || one.torn != out.torn || one.want != out.want )
+			continue;
+
+		out = one;
+
+		return true;
+
+	}
+
+	return false;
+
+}
+
+void play::forming_keep_cloth ( const forming_cloth& made ) {
+
+	stock::list < forming_cloth >& cloths = forming_now.open->cloths;
+
+	if ( cloths.count ( ) == FORMING_FORMS_MOST ) {
+
+		int32_t kept = 0;
+
+		for ( forming_cloth& one : cloths )
+			if ( one.form.holders ( ) > 1 )
+				cloths [ kept++ ] = one;
+
+		cloths.cut ( kept );
+
+	}
+
+	cloths.push ( made );
+
+}
+
+void play::forming_fill_body ( const forming_model* from, forming_cloth& made ) {
+
+	physics::soft_form form;
+	physics::fill_surface surface;
+	const forming_weave& want = made.want;
+
+	if ( want.kind == soft_kind::BALL )
+		physics::filling_ball ( want.size * want.scale, want.inside.cells, surface );
+
+	if ( want.kind == soft_kind::BOX )
+		physics::filling_box ( want.size * want.scale, want.inside.cells, surface );
+
+	if ( from ) {
+
+		for ( stock::vector3 point : from->points )
+			surface.points.push ( point * want.scale );
+
+		surface.pictures = from->pictures;
+		surface.corners = from->corners;
+
+	}
+
+	if ( physics::filling_body ( surface, want.inside, form, made.problem ) )
+		made.shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
+
+	made.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
+
+}
+
+void play::forming_weave_cloth ( const forming_model* from, forming_cloth& made ) {
+
+	stock::list < stock::vector3 > points;
+	physics::soft_form form;
+	const forming_weave& want = made.want;
+
+	if ( from ) {
+
+		for ( stock::vector3 point : from->points )
+			points.push ( point * want.scale );
+
+		physics::weaving_model ( points.data ( ), from->pictures.data ( ), points.count ( ), from->corners.data ( ), from->corners.count ( ) / 3, want.how, form, made.problem );
+
+	} else {
+
+		physics::weaving_sheet ( { want.size.x * want.scale.x, want.size.y * want.scale.y }, want.columns, want.rows, want.how, form );
+
+	}
+
+	made.shape = stock::hash_bytes ( form.rest.data ( ), static_cast < int64_t > ( form.rest.count ( ) ) * sizeof ( stock::vector3 ) );
+	made.form = stock::shared < physics::soft_form > ( stock::move ( form ), stock::memory_tag::ASSETS );
+
+}
+
 void play::forming_forget ( const char* path ) {
 
 	stock::text full = animation::shelf_path ( path );
@@ -140,6 +295,9 @@ void play::forming_read ( forming_model& made ) {
 
 	for ( const models::model_vertex& one : data.vertices )
 		made.points.push ( { one.position [ 0 ], one.position [ 1 ], one.position [ 2 ] } );
+
+	for ( const models::model_vertex& one : data.vertices )
+		made.pictures.push ( { one.uv [ 0 ], one.uv [ 1 ] } );
 
 	for ( uint32_t one : data.indices )
 		made.corners.push ( static_cast < int32_t > ( one ) );

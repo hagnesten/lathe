@@ -38,7 +38,7 @@ bool play::zone_lines ( const world::world& in, world::entity one, bool flat, st
 
 	stock::vector3 middle = ( box.least + box.most ) * 0.5f;
 
-	if ( what.drag > 0.0f )
+	if ( what.drag > 0.0f || stock::length ( what.flow ) > 0.0f )
 		zone_lines_arrow ( at, what.kind == physics::zone_kind::WATER ? stock::vector3 { middle.x, box.most.y, middle.z } : middle, what.flow, flat, origin, out );
 
 	return !out.empty ( );

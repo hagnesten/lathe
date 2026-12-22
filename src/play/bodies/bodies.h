@@ -25,6 +25,7 @@
 #define BODIES_ZONES_2D 5
 #define BODIES_ROPES_3D 6
 #define BODIES_ROPES_2D 7
+#define BODIES_CLOTHS 8
 #define BODIES_TILE_KEY 0x8000000000000000ull
 
 namespace play {
@@ -74,6 +75,8 @@ namespace play {
 	void bodies_save ( world::world& in, int32_t slot, const stock::list < uint8_t >& bytes );
 
 	void bodies_into_parent ( const world::world& in, world::entity above, stock::vector3d& position, stock::quaternion& rotation );
+
+	void bodies_put_place ( world::world& in, world::entity one, const stock::vector3d& position, stock::quaternion rotation );
 
 	void bodies_write_back ( world::world& in, world::entity one, const physics::body& moved, bool flat );
 

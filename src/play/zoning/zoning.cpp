@@ -14,8 +14,11 @@ void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 	stock::list < world::entity > found;
 	stock::list < zoning_record > before;
 	stock::list < zoning_record > now;
-	stock::list < physics::zone > zones;
+	stock::list < physics::zone >& zones = of.zones;
 	stock::list < uint8_t > bytes;
+
+	zones.clear ( );
+	of.zone_marks.clear ( );
 
 	moving_gather ( in, of.flat ? in.types.force_zone_2d : in.types.force_zone_3d, found );
 	before.resize ( size / static_cast < int32_t > ( sizeof ( zoning_record ) ) );
@@ -34,6 +37,7 @@ void play::zoning_run ( world::world& in, shared_space& of, float step ) {
 		record.box = physics::zones_box ( of.space, made );
 		zones.push ( made );
 		now.push ( record );
+		of.zone_marks.push ( record.hash );
 
 	}
 
@@ -81,6 +85,7 @@ void play::zoning_settings ( const world::world& in, world::entity one, bool fla
 	out.fade = static_cast < int32_t > ( stock::min ( what.fade, static_cast < uint32_t > ( lathe::ZONE_FADE_SQUARE ) ) );
 	out.density = stock::max ( what.density, 0.0f );
 	out.flow = { what.flow.x, what.flow.y, what.flow.z };
+	out.gust = stock::max ( what.gust, 0.0f );
 	out.drag = stock::max ( what.drag, 0.0f );
 	out.turn_drag = stock::max ( what.turn_drag, 0.0f );
 	out.layers = what.layers;

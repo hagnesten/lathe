@@ -1027,6 +1027,9 @@
     <Filter Include="src\graphics\sheaves">
       <UniqueIdentifier>{6EBE6993-9E02-94E0-DA0C-27ED9885A1E2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\graphics\sheets">
+      <UniqueIdentifier>{1F0F8ACF-7DE0-994A-D2C1-EBF0ABC366CD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\graphics\skies">
       <UniqueIdentifier>{57A27DD5-AF1A-2062-27E0-A0BB5591BCFB}</UniqueIdentifier>
     </Filter>
@@ -2194,6 +2197,36 @@
     <Filter Include="src\physics\moving\walking">
       <UniqueIdentifier>{4305F2DA-5C85-0806-03C7-A28B59EF2331}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\physics\soft">
+      <UniqueIdentifier>{BCCC61B6-828D-8EE0-EAE5-CF392550BBCB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\blowing">
+      <UniqueIdentifier>{09BF0923-4C6B-FAB5-9A4B-42BD17C04B32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\filling">
+      <UniqueIdentifier>{4063896E-5583-E4F0-AC8F-C27F509A3440}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\folding">
+      <UniqueIdentifier>{A4E6E4BB-20CE-9A4C-93D9-08797A062219}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\forms">
+      <UniqueIdentifier>{40B3B019-A515-8747-82E6-ECA1E92564C6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\pressing">
+      <UniqueIdentifier>{7562886A-EF7A-964F-AA49-AC6C45613F76}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\softness">
+      <UniqueIdentifier>{BD38583C-9781-CD0A-F548-3F168DBFD3D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\squeezing">
+      <UniqueIdentifier>{85B5D955-9FC1-FD8A-1F3B-E654041F2441}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\tearing">
+      <UniqueIdentifier>{FADB0711-BA33-DBDD-2A2D-78B0D439E246}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\physics\soft\weaving">
+      <UniqueIdentifier>{46AEDE00-B252-A309-02C3-CF21B421F474}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\physics\vehicles">
       <UniqueIdentifier>{91779298-41DA-9BA3-E8BE-E480D3603F38}</UniqueIdentifier>
     </Filter>
@@ -2241,6 +2274,12 @@
     </Filter>
     <Filter Include="src\play\delays">
       <UniqueIdentifier>{841A0994-3D63-5B3E-FDC4-E1E05A7CBE93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\drape_looks">
+      <UniqueIdentifier>{38B56826-7C6C-99D6-8F7A-BF2A46454565}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\play\draping">
+      <UniqueIdentifier>{894610B2-8105-A4F1-7B34-39DD74490B53}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\play\drawing">
       <UniqueIdentifier>{A353D958-52D9-88C0-0F54-0CE186E55077}</UniqueIdentifier>
@@ -3352,6 +3391,9 @@
     <Filter Include="src\tests\closure_tests">
       <UniqueIdentifier>{DE44A877-671A-A300-E1F9-7E417D0268B4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\tests\cloth_tests">
+      <UniqueIdentifier>{6E93A0AF-C4F4-E7E8-7860-ADE8A0B94900}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\tests\codec_tests">
       <UniqueIdentifier>{C8F2F88C-3C34-29D4-EA1F-729E97674360}</UniqueIdentifier>
     </Filter>
@@ -3432,6 +3474,9 @@
     </Filter>
     <Filter Include="src\tests\dopesheet_tests">
       <UniqueIdentifier>{3330465B-7EED-F767-8B3E-F69CFF6AF6F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\draping_tests">
+      <UniqueIdentifier>{FA49ECE8-A8FB-A479-DC6E-2BB773E95611}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\drawing_tests">
       <UniqueIdentifier>{A1C1EF8D-FCAC-0AB9-084B-E7D8A4BF4F9E}</UniqueIdentifier>
@@ -3621,6 +3666,9 @@
     </Filter>
     <Filter Include="src\tests\interface_tests">
       <UniqueIdentifier>{26EB61A7-BE29-95D0-1D5D-399509FEEF5E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\tests\jellies_tests">
+      <UniqueIdentifier>{CC960128-4849-21AE-DBD7-6D32A41A6C10}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\tests\jobs_tests">
       <UniqueIdentifier>{662B9040-9B5F-7DE6-85E6-A052F202866A}</UniqueIdentifier>
@@ -6051,6 +6099,9 @@
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp">
       <Filter>src\graphics\sheaves</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\sheets\sheets.cpp">
+      <Filter>src\graphics\sheets</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
       <Filter>src\graphics\skies</Filter>
     </ClCompile>
@@ -6999,6 +7050,33 @@
     <ClCompile Include="src\physics\moving\walking\walking.cpp">
       <Filter>src\physics\moving\walking</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\soft\blowing\blowing.cpp">
+      <Filter>src\physics\soft\blowing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\filling\filling.cpp">
+      <Filter>src\physics\soft\filling</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\folding\folding.cpp">
+      <Filter>src\physics\soft\folding</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\forms\forms.cpp">
+      <Filter>src\physics\soft\forms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\pressing\pressing.cpp">
+      <Filter>src\physics\soft\pressing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\softness\softness.cpp">
+      <Filter>src\physics\soft\softness</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\squeezing\squeezing.cpp">
+      <Filter>src\physics\soft\squeezing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\tearing\tearing.cpp">
+      <Filter>src\physics\soft\tearing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\soft\weaving\weaving.cpp">
+      <Filter>src\physics\soft\weaving</Filter>
+    </ClCompile>
     <ClCompile Include="src\physics\vehicles\driving\driving.cpp">
       <Filter>src\physics\vehicles\driving</Filter>
     </ClCompile>
@@ -7040,6 +7118,12 @@
     </ClCompile>
     <ClCompile Include="src\play\delays\delays.cpp">
       <Filter>src\play\delays</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\drape_looks\drape_looks.cpp">
+      <Filter>src\play\drape_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\play\draping\draping.cpp">
+      <Filter>src\play\draping</Filter>
     </ClCompile>
     <ClCompile Include="src\play\drawing\drawing.cpp">
       <Filter>src\play\drawing</Filter>
@@ -7992,6 +8076,9 @@
     <ClCompile Include="src\tests\closure_tests\closure_tests.cpp">
       <Filter>src\tests\closure_tests</Filter>
     </ClCompile>
+    <ClCompile Include="src\tests\cloth_tests\cloth_tests.cpp">
+      <Filter>src\tests\cloth_tests</Filter>
+    </ClCompile>
     <ClCompile Include="src\tests\codec_tests\codec_tests.cpp">
       <Filter>src\tests\codec_tests</Filter>
     </ClCompile>
@@ -8072,6 +8159,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\dopesheet_tests\dopesheet_tests.cpp">
       <Filter>src\tests\dopesheet_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\draping_tests\draping_tests.cpp">
+      <Filter>src\tests\draping_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\drawing_tests\drawing_tests.cpp">
       <Filter>src\tests\drawing_tests</Filter>
@@ -8261,6 +8351,9 @@
     </ClCompile>
     <ClCompile Include="src\tests\interface_tests\interface_tests.cpp">
       <Filter>src\tests\interface_tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\tests\jellies_tests\jellies_tests.cpp">
+      <Filter>src\tests\jellies_tests</Filter>
     </ClCompile>
     <ClCompile Include="src\tests\jobs_tests\jobs_tests.cpp">
       <Filter>src\tests\jobs_tests</Filter>
@@ -10631,6 +10724,9 @@
     <ClInclude Include="src\graphics\sheaves\sheaves.h">
       <Filter>src\graphics\sheaves</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\sheets\sheets.h">
+      <Filter>src\graphics\sheets</Filter>
+    </ClInclude>
     <ClInclude Include="src\graphics\skies\skies.h">
       <Filter>src\graphics\skies</Filter>
     </ClInclude>
@@ -11642,6 +11738,33 @@
     <ClInclude Include="src\physics\moving\walking\walking.h">
       <Filter>src\physics\moving\walking</Filter>
     </ClInclude>
+    <ClInclude Include="src\physics\soft\blowing\blowing.h">
+      <Filter>src\physics\soft\blowing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\filling\filling.h">
+      <Filter>src\physics\soft\filling</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\folding\folding.h">
+      <Filter>src\physics\soft\folding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\forms\forms.h">
+      <Filter>src\physics\soft\forms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\pressing\pressing.h">
+      <Filter>src\physics\soft\pressing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\softness\softness.h">
+      <Filter>src\physics\soft\softness</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\squeezing\squeezing.h">
+      <Filter>src\physics\soft\squeezing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\tearing\tearing.h">
+      <Filter>src\physics\soft\tearing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\soft\weaving\weaving.h">
+      <Filter>src\physics\soft\weaving</Filter>
+    </ClInclude>
     <ClInclude Include="src\physics\vehicles\driving\driving.h">
       <Filter>src\physics\vehicles\driving</Filter>
     </ClInclude>
@@ -11683,6 +11806,12 @@
     </ClInclude>
     <ClInclude Include="src\play\delays\delays.h">
       <Filter>src\play\delays</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\drape_looks\drape_looks.h">
+      <Filter>src\play\drape_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\play\draping\draping.h">
+      <Filter>src\play\draping</Filter>
     </ClInclude>
     <ClInclude Include="src\play\drawing\drawing.h">
       <Filter>src\play\drawing</Filter>
@@ -12680,6 +12809,9 @@
     <ClInclude Include="src\tests\closure_tests\closure_tests.h">
       <Filter>src\tests\closure_tests</Filter>
     </ClInclude>
+    <ClInclude Include="src\tests\cloth_tests\cloth_tests.h">
+      <Filter>src\tests\cloth_tests</Filter>
+    </ClInclude>
     <ClInclude Include="src\tests\codec_tests\codec_tests.h">
       <Filter>src\tests\codec_tests</Filter>
     </ClInclude>
@@ -12760,6 +12892,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\dopesheet_tests\dopesheet_tests.h">
       <Filter>src\tests\dopesheet_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\draping_tests\draping_tests.h">
+      <Filter>src\tests\draping_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\drawing_tests\drawing_tests.h">
       <Filter>src\tests\drawing_tests</Filter>
@@ -12949,6 +13084,9 @@
     </ClInclude>
     <ClInclude Include="src\tests\interface_tests\interface_tests.h">
       <Filter>src\tests\interface_tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tests\jellies_tests\jellies_tests.h">
+      <Filter>src\tests\jellies_tests</Filter>
     </ClInclude>
     <ClInclude Include="src\tests\jobs_tests\jobs_tests.h">
       <Filter>src\tests\jobs_tests</Filter>
