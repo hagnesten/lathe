@@ -569,6 +569,8 @@ The State Machine view (`view_show view=machine`, or `machine_edit path= layer=`
 
 Spread clips on a selected state (`machine_edit path= state= spread=true`) shows where its clips sit instead. Over one parameter the plot draws each clip's share from 0 to 100% along it; over two it is a plane, with a line from the value being tried to each clip that plays there, thicker for a larger share. Dragging a clip moves it, snapped to a tenth of a grid line, and a clip dragged past its neighbor changes places with it. Dragging anywhere else tries a value: the shares follow it, and the selected character is posed there, or keeps playing when Play is on. The side picks the parameters and lists the clips with their shares; the selected clip's place, speed and clip can be typed or picked, the clip mirrored or removed.
 
+While the game plays, the view follows the selected character. A bar along the bottom of its state's box shows how far through its cycle it is; during a fade the state it leaves has one too, growing fainter, and the transition it took is lit. The side shows the parameters as they are at that moment: typing a value, or Set on a trigger, runs `machine_value id= name= value=`, which changes the playing character and not the file. A spread shows the shares the character plays with.
+
 A `.machine` file changed outside the editor is read again when it is saved, and the status line says so. A file that no longer reads shows its problem in the view.
 
 Every change runs an action that rewrites the machine file and is one undo step. Undo and redo write the file back byte for byte, and characters using it read the new file on their next tick:

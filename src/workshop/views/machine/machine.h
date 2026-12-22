@@ -5,6 +5,7 @@
 #include "stock/strings/writer/writer.h"
 #include "graphics/canvas/canvas.h"
 #include "animation/skeletal/machines/machines.h"
+#include "play/characters/characters.h"
 #include "workshop/shell/shell.h"
 
 #define MACHINE_BOX_WIDTH 150.0f
@@ -37,6 +38,8 @@ namespace workshop {
 	stock::text views_machine_state_line ( const shell& made, const animation::machine& shown, const char* action, const stock::text& state );
 
 	uint64_t views_machine_character ( const shell& made );
+
+	bool views_machine_live ( const shell& made, const animation::machine& shown, play::character_work& out );
 
 	void views_machine_bar ( shell& made, const animation::machine* shown, stock::text& wanted );
 

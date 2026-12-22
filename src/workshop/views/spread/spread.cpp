@@ -150,10 +150,11 @@ float workshop::views_spread_round ( float value ) {
 
 void workshop::views_spread_probe ( const shell& made, const animation::machine& shown, const animation::machine_state& state, float* out ) {
 
-	animation::animator_input input;
+	play::character_work running;
+	bool tried = made.machine.probed && !views_machine_live ( made, shown, running );
 
-	out [ 0 ] = made.machine.probed ? made.machine.probe [ 0 ] : animation::animators_value ( input, shown, state.x );
-	out [ 1 ] = made.machine.probed ? made.machine.probe [ 1 ] : animation::animators_value ( input, shown, state.y );
+	out [ 0 ] = tried ? made.machine.probe [ 0 ] : animation::animators_value ( running.input, shown, state.x );
+	out [ 1 ] = tried ? made.machine.probe [ 1 ] : animation::animators_value ( running.input, shown, state.y );
 
 }
 

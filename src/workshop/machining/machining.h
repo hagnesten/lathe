@@ -85,6 +85,8 @@ namespace workshop {
 
 	bool machining_point_remove ( action_context& at, const action_values& given, action_result& out );
 
+	bool machining_value ( action_context& at, const action_values& given, action_result& out );
+
 	bool machining_transition_add ( action_context& at, const action_values& given, action_result& out );
 
 	bool machining_transition_set ( action_context& at, const action_values& given, action_result& out );

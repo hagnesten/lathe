@@ -87,20 +87,21 @@ void workshop::views_machine_follow ( shell& made ) {
 
 	sheet.followed = made.selected;
 
-	if ( !made.doc || !made.doc->in || !made.selected )
+	const world::world* in = shell_world ( made );
+
+	if ( !in || !made.selected )
 		return;
 
-	const world::world& in = *made.doc->in;
-	world::entity one = world::scenes_find ( in, made.selected );
+	world::entity one = world::scenes_find ( *in, made.selected );
 
-	if ( !one.valid ( ) || in.types.animator_3d < 0 || !world::world_has ( in, one, in.types.animator_3d ) )
+	if ( !one.valid ( ) || in->types.animator_3d < 0 || !world::world_has ( *in, one, in->types.animator_3d ) )
 		return;
 
 	world::store_handle handle;
 
-	stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.animator_3d ), 8 );
+	stock::bytes_copy ( &handle, world::world_read ( *in, one, in->types.animator_3d ), 8 );
 
-	const char* path = world::store_text ( in.data, handle );
+	const char* path = world::store_text ( in->data, handle );
 
 	if ( !path || !path [ 0 ] || sheet.path == path )
 		return;
@@ -149,22 +150,31 @@ stock::text workshop::views_machine_state_line ( const shell& made, const animat
 
 uint64_t workshop::views_machine_character ( const shell& made ) {
 
-	if ( !made.doc || !made.doc->in || !made.selected )
+	const world::world* in = shell_world ( made );
+
+	if ( !in || !made.selected )
 		return 0;
 
-	const world::world& in = *made.doc->in;
-	world::entity one = world::scenes_find ( in, made.selected );
+	world::entity one = world::scenes_find ( *in, made.selected );
 
-	if ( !one.valid ( ) || in.types.skeleton_3d < 0 || !world::world_has ( in, one, in.types.skeleton_3d ) || !world::world_has ( in, one, in.types.animator_3d ) )
+	if ( !one.valid ( ) || in->types.skeleton_3d < 0 || !world::world_has ( *in, one, in->types.skeleton_3d ) || !world::world_has ( *in, one, in->types.animator_3d ) )
 		return 0;
 
 	world::store_handle handle;
 
-	stock::bytes_copy ( &handle, world::world_read ( in, one, in.types.animator_3d ), 8 );
+	stock::bytes_copy ( &handle, world::world_read ( *in, one, in->types.animator_3d ), 8 );
 
-	const char* path = world::store_text ( in.data, handle );
+	const char* path = world::store_text ( in->data, handle );
 
 	return path && made.machine.path == path ? made.selected : 0;
+
+}
+
+bool workshop::views_machine_live ( const shell& made, const animation::machine& shown, play::character_work& out ) {
+
+	uint64_t id = made.play.playing && made.play.in ? views_machine_character ( made ) : 0;
+
+	return id && play::characters_work_read ( *made.play.in, world::scenes_find ( *made.play.in, id ), out ) && animation::animators_fits ( shown, out.run );
 
 }
 
@@ -255,10 +265,12 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 	const animation::machine_layer& layer = shown.layers [ sheet.layer ];
 	int32_t side = gui::scroller ( ui, "machine side", made.look.space_small, made.look.space_small );
 	stock::text typed;
+	play::character_work running;
+	bool live = views_machine_live ( made, shown, running );
 
 	gui::size ( ui, side, width, 0.0f );
 	gui::grow ( ui, side, 0.0f );
-	gui::label ( ui, "Parameters" );
+	gui::label ( ui, live ? "Parameters now" : "Parameters" );
 
 	if ( shown.parameters.empty ( ) )
 		gui::label ( ui, "None yet", gui::tone::TEXT_DIM );
@@ -268,18 +280,30 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		const animation::machine_parameter& one = shown.parameters [ p ];
 		bool trigger = one.kind == animation::machine_value::TRIGGER;
 		int32_t line = gui::row ( ui, "machine parameter", made.look.space_small );
+		float now = live ? animation::animators_value ( running.input, shown, p ) : one.value;
 		stock::writer value;
+		stock::writer change;
 
 		gui::align ( ui, line, gui::node_align::CENTER );
 		gui::size ( ui, gui::label ( ui, one.name.get ( ), gui::tone::TEXT, p ), stock::round ( width * 0.35f ), 0.0f );
-		value.real ( one.value );
+		value.real ( now );
+
+		if ( live )
+			change.add ( "machine_value id=@" ).natural ( made.selected );
+		else
+			change.add ( "machine_parameter_set path=" ).add ( path );
+
+		change.add ( " name=" ).add ( actions_quoted ( one.name ) ).add ( " value=" );
 
 		if ( trigger )
-			gui::label ( ui, "trigger", gui::tone::TEXT_DIM, p );
+			gui::label ( ui, live && now != 0.0f ? "set" : "trigger", gui::tone::TEXT_DIM, p );
 		else if ( gui::field_kept ( gui::text_field ( ui, "machine parameter value", value.get ( ), typed, p ) ) && !( typed == value.get ( ) ) )
-			wanted = stock::writer ( ).add ( "machine_parameter_set path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( one.name ) ).add ( " value=" ).add ( actions_quoted ( typed ) ).take ( );
+			wanted = change.add ( actions_quoted ( typed ) ).take ( );
 
-		if ( gui::button ( ui, "Remove", p ) )
+		if ( live && trigger && gui::button ( ui, "Set", p ) )
+			wanted = change.add ( "1" ).take ( );
+
+		if ( !live && gui::button ( ui, "Remove", p ) )
 			wanted = stock::writer ( ).add ( "machine_parameter_remove path=" ).add ( path ).add ( " name=" ).add ( actions_quoted ( one.name ) ).take ( );
 
 		gui::end ( ui );
@@ -357,17 +381,17 @@ void workshop::views_machine_side ( shell& made, const animation::machine& shown
 		gui::label ( ui, route.get ( ), gui::tone::TEXT_DIM );
 		gui::label ( ui, "When, such as speed above 2", gui::tone::TEXT_DIM, 2 );
 
-		if ( gui::field_kept ( gui::text_field ( ui, "machine transition when", when.get ( ), typed ) ) &&!( typed == when.get ( ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition when", when.get ( ), typed ) ) && !( typed == when.get ( ) ) )
 			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( " when=" ).add ( typed.empty ( ) ? stock::text ( "none" ) : actions_quoted ( typed ) ).take ( );
 
 		gui::label ( ui, "Blend seconds", gui::tone::TEXT_DIM, 3 );
 
-		if ( gui::field_kept ( gui::text_field ( ui, "machine transition blend", blend.get ( ), typed ) ) &&!( typed == blend.get ( ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition blend", blend.get ( ), typed ) ) && !( typed == blend.get ( ) ) )
 			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( " blend=" ).add ( actions_quoted ( typed ) ).take ( );
 
 		gui::label ( ui, "Exit share, below 0 leaves at once", gui::tone::TEXT_DIM, 4 );
 
-		if ( gui::field_kept ( gui::text_field ( ui, "machine transition exit", exit.get ( ), typed ) ) &&!( typed == exit.get ( ) ) )
+		if ( gui::field_kept ( gui::text_field ( ui, "machine transition exit", exit.get ( ), typed ) ) && !( typed == exit.get ( ) ) )
 			wanted = stock::writer ( ).add ( "machine_transition_set" ).add ( place ).add ( " exit=" ).add ( actions_quoted ( typed ) ).take ( );
 
 		gui::row ( ui, "machine transition buttons", made.look.space_small );
@@ -504,12 +528,25 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 	const animation::machine& shown = kept->made;
 	const animation::machine_layer& layer = shown.layers [ sheet.layer ];
 	float ends [ 4 ] = { };
+	play::character_work running;
+	animation::animator_layer now;
+
+	now.state = MACHINES_NONE;
+
+	if ( views_machine_live ( made, shown, running ) )
+		now = running.run.layers [ sheet.layer ];
 
 	graphics::canvas_clip_push ( paint, x, y, width, height );
 
-	for ( int32_t t = 0; t < layer.transitions.count ( ); t++ )
-		if ( views_machine_ends ( made, layer, layer.transitions [ t ], x, y, ends ) )
-			views_machine_arrow ( paint, ends, t == sheet.transition ? 2.0f : 1.5f, t == sheet.transition ? accent : dim );
+	for ( int32_t t = 0; t < layer.transitions.count ( ); t++ ) {
+
+		const animation::machine_transition& one = layer.transitions [ t ];
+		bool bright = t == sheet.transition || ( now.previous >= 0 && one.to == now.state && ( one.from == now.previous || one.from == MACHINES_ANY ) );
+
+		if ( views_machine_ends ( made, layer, one, x, y, ends ) )
+			views_machine_arrow ( paint, ends, bright ? 2.0f : 1.5f, bright ? accent : dim );
+
+	}
 
 	if ( sheet.drag == MACHINING_DRAG_LINK ) {
 
@@ -565,6 +602,16 @@ void workshop::views_machine_draw ( void* given, graphics::canvas& paint, float 
 
 			if ( !plain )
 				views_scene_words ( made, paint, clips.get ( ), left + made.look.space, line + made.look.text, dim );
+
+		}
+
+		if ( s >= 0 && ( s == now.state || s == now.previous ) ) {
+
+			float share = animation::animators_share ( now );
+			float phase = s == now.state ? now.phase : now.previous_phase;
+			const float faded [ 4 ] = { accent [ 0 ], accent [ 1 ], accent [ 2 ], accent [ 3 ] * ( s == now.state ? share : 1.0f - share ) };
+
+			graphics::canvas_rectangle ( paint, left, top + MACHINE_BOX_HEIGHT - MACHINE_MARK, MACHINE_BOX_WIDTH * phase, MACHINE_MARK, faded );
 
 		}
 

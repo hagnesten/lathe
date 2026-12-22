@@ -2,6 +2,8 @@
 #include "workshop/journal/journal.h"
 #include "workshop/rigging/rigging.h"
 #include "animation/skeletal/shelf/shelf.h"
+#include "play/characters/characters.h"
+#include "world/lines/lines.h"
 #include "os/files/files/files.h"
 #include "stock/numbers/parsing/parsing.h"
 #include "stock/math/scalar/scalar.h"
@@ -240,6 +242,20 @@ void workshop::machining_register ( action_registry& registry ) {
 			.needs = editing,
 			.run = machining_layer_remove,
 			.arguments = { path, { .name = "layer", .tip = "The layer, by name", .required = true } }
+		},
+		{
+			.name = "machine_value",
+			.title = "Set running value",
+			.description = "Sets a parameter of a character's state machine while the game plays, as a script would; the file keeps its starting value.",
+			.keywords = "state machine parameter trigger play live value try",
+			.needs = ACTION_NEEDS_PLAYING,
+			.journaled = false,
+			.run = machining_value,
+			.arguments = {
+				{ .name = "id", .kind = argument_kind::ENTITY, .tip = "The playing character, as @id", .required = true },
+				{ .name = "name", .tip = "The parameter", .required = true },
+				{ .name = "value", .kind = argument_kind::NUMBER, .tip = "Its new value; anything but 0 sets a trigger", .required = true }
+			}
 		},
 		{
 			.name = "machine_edit",
@@ -1156,6 +1172,39 @@ bool workshop::machining_layer_remove ( action_context& at, const action_values&
 	edit.made.layers.remove ( edit.layer );
 
 	return machining_store ( at, edit, "Remove layer", out );
+
+}
+
+bool workshop::machining_value ( action_context& at, const action_values& given, action_result& out ) {
+
+	world::world& in = *at.play->in;
+	play::character_work one;
+
+	if ( !play::characters_work_read ( in, world::scenes_find ( in, actions_id ( given.get ( "id" ) ) ), one ) || !one.made ) {
+
+		out.message = stock::text ( "no playing character with a state machine has that id" );
+
+		return false;
+
+	}
+
+	int32_t found = animation::machines_parameter_find ( *one.made, given.get ( "name" ) );
+
+	if ( found < 0 ) {
+
+		out.message = stock::writer ( ).add ( "the machine has no parameter named " ).add ( given.get ( "name" ) ).take ( );
+
+		return false;
+
+	}
+
+	float value = static_cast < float > ( rigging_number ( given, "value", 0.0 ) );
+
+	animation::animators_value_set ( one.input, one.made->parameters [ found ].key, value );
+	play::characters_input_write ( in, one.one, one.input );
+	out.message = stock::writer ( ).add ( given.get ( "name" ) ).add ( " is now " ).real ( value ).take ( );
+
+	return true;
 
 }
 

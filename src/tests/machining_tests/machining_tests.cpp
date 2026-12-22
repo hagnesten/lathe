@@ -476,6 +476,71 @@ void tests::spread_view_moves_clips_and_tries_values ( check& report ) {
 	figures_bench_close ( made );
 
 }
+void tests::state_machine_view_follows_the_playing_character ( check& report ) {
+
+	figures_bench made;
+	workshop::shell shell;
+	stock::list < uint8_t > bytes;
+	fonts::face font;
+
+	if ( !figures_bench_open ( report, made ) ) {
+
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	figures_act ( made, stock::writer ( ).add ( "character_create id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, stock::writer ( ).add ( "machine_create path=hero.machine id=@" ).natural ( made.hero ).get ( ) );
+	figures_act ( made, "machine_parameter_add path=hero.machine name=pace" );
+	figures_act ( made, "machine_parameter_add path=hero.machine name=jump kind=trigger" );
+	figures_act ( made, "machine_transition_add path=hero.machine from=Idle to=Walk when=\"pace above 1\" blend=0.5" );
+	fonts::pixel_font_open ( bytes, font );
+	workshop::shell_start ( shell, &made.bench.doc, made.registry, made.at, &font, true );
+	shell.selected = made.hero;
+	workshop::shell_act ( shell, "machine_edit path=hero.machine" );
+
+	stock::text act = stock::writer ( ).add ( "machine_value id=@" ).natural ( made.hero ).add ( " name=pace value=2" ).take ( );
+
+	workshop::shell_act ( shell, act.get ( ) );
+	report.expect ( shell.status == "this needs the game to be playing; run play_start first", "a running value is refused while the game is stopped" );
+	shell.play.in = &made.bench.game;
+	shell.play.playing = true;
+	play::characters_tick ( made.bench.game, 0.1f );
+
+	const animation::machine* kept = machining_kept ( );
+	play::character_work running;
+
+	if ( !report.expect ( kept && workshop::views_machine_live ( shell, *kept, running ) && running.run.layers [ 0 ].state == 0, "playing, the view reads the character's state: it stands in Idle" ) ) {
+
+		shell.play.in = nullptr;
+		figures_bench_close ( made );
+
+		return;
+
+	}
+
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	workshop::shell_act ( shell, "machine_edit path=hero.machine" );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	machining_pointer ( shell, 0.0f, 0.0f, false, false );
+	report.expect ( shell_node ( shell, gui::node_kind::TEXT, "Parameters now" ) != nullptr && shell_node ( shell, gui::node_kind::BUTTON, "Set" ) != nullptr && shell_node ( shell, gui::node_kind::BUTTON, "Remove" ) == nullptr, "the side shows the values as they are now, with a button to set the trigger and none that would change the file" );
+
+	stock::text before = machining_file ( made );
+
+	workshop::shell_act ( shell, act.get ( ) );
+	play::characters_tick ( made.bench.game, 0.1f );
+	report.expect ( workshop::views_machine_live ( shell, *kept, running ) && running.run.layers [ 0 ].state == 1 && running.run.layers [ 0 ].previous == 0 && animation::animators_value ( running.input, *kept, 0 ) == 2.0f, "machine_value sets pace to 2 and the next tick starts the fade from Idle to Walk" );
+	report.expect ( machining_file ( made ) == before && kept->parameters [ 0 ].value == 0.0f, "and the file still starts pace at 0" );
+	workshop::shell_act ( shell, stock::writer ( ).add ( "machine_value id=@" ).natural ( made.hero ).add ( " name=none value=2" ).get ( ) );
+	report.expect ( shell.status == "the machine has no parameter named none", shell.status.get ( ) );
+	shell.play.playing = false;
+	shell.play.in = nullptr;
+	report.expect ( !workshop::views_machine_live ( shell, *kept, running ), "stopped, the view shows the file alone" );
+	figures_bench_close ( made );
+
+}
 
 void tests::hand_edited_machines_are_read_again ( check& report ) {
 
@@ -521,6 +586,7 @@ void tests::machining_tests ( suite& into ) {
 	into.add ( "state_machine_view_moves_and_connects_states", state_machine_view_moves_and_connects_states );
 	into.add ( "animation_view_shows_3d_clips_and_scrubs", animation_view_shows_3d_clips_and_scrubs );
 	into.add ( "spread_view_moves_clips_and_tries_values", spread_view_moves_clips_and_tries_values );
+	into.add ( "state_machine_view_follows_the_playing_character", state_machine_view_follows_the_playing_character );
 	into.add ( "hand_edited_machines_are_read_again", hand_edited_machines_are_read_again );
 
 }
