@@ -136,6 +136,8 @@ bool ship::player_open ( player_state& state, const stock::text& path, stock::te
 
 	}
 
+	world::assets_share ( *state.authored, *state.play.in );
+
 	return true;
 
 }
