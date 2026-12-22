@@ -4,8 +4,8 @@
 #include "sdk/lathe/lathe.h"
 #include "world/types/types.h"
 
-#define ROWS_FIELD( type, member, ... ) world::rows_field < decltype ( type::member ) > ( #member, __builtin_offsetof ( type, member ), { __VA_ARGS__ } )
-#define ROWS_TYPE( type, slot, ... ) world::rows_type < type > ( #slot, &world::type_registry::slot, { __VA_ARGS__ } )
+#define ROWS_FIELD( type, member, ... ) rows_field < decltype ( type::member ) > ( #member, __builtin_offsetof ( type, member ), { __VA_ARGS__ } )
+#define ROWS_TYPE( type, slot, ... ) rows_type < type > ( #slot, &type_registry::slot, { __VA_ARGS__ } )
 
 namespace world {
 

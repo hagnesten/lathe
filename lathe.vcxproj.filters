@@ -2965,6 +2965,15 @@
     <Filter Include="src\world\layouts">
       <UniqueIdentifier>{DE38CF71-A7AA-DE3A-F8ED-827DE958C5B9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\world\layouts\drawing">
+      <UniqueIdentifier>{9EFCCF95-C4F7-C4C0-EF82-60634BFE439C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\drawing_2d">
+      <UniqueIdentifier>{5F937E51-A73A-602C-3C06-781CECCD8648}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\world\layouts\hearing">
+      <UniqueIdentifier>{55D8D2C8-03E2-37EF-A40A-0214014DF109}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\world\layouts\listing">
       <UniqueIdentifier>{0122C4FD-EFF1-0B77-920E-6D28E53B0FD6}</UniqueIdentifier>
     </Filter>
@@ -8260,6 +8269,15 @@
     </ClInclude>
     <ClInclude Include="src\world\events\events.h">
       <Filter>src\world\events</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\drawing\drawing.h">
+      <Filter>src\world\layouts\drawing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h">
+      <Filter>src\world\layouts\drawing_2d</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\layouts\hearing\hearing.h">
+      <Filter>src\world\layouts\hearing</Filter>
     </ClInclude>
     <ClInclude Include="src\world\layouts\listing\listing.h">
       <Filter>src\world\layouts\listing</Filter>

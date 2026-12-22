@@ -1772,6 +1772,9 @@
     <ClInclude Include="src\world\commands\commands.h" />
     <ClInclude Include="src\world\entities\entities.h" />
     <ClInclude Include="src\world\events\events.h" />
+    <ClInclude Include="src\world\layouts\drawing\drawing.h" />
+    <ClInclude Include="src\world\layouts\drawing_2d\drawing_2d.h" />
+    <ClInclude Include="src\world\layouts\hearing\hearing.h" />
     <ClInclude Include="src\world\layouts\listing\listing.h" />
     <ClInclude Include="src\world\layouts\own\own.h" />
     <ClInclude Include="src\world\layouts\physics\physics.h" />

@@ -1,8 +1,23 @@
 #include "world/layouts/listing/listing.h"
+#include "world/layouts/drawing/drawing.h"
+#include "world/layouts/drawing_2d/drawing_2d.h"
+#include "world/layouts/hearing/hearing.h"
 #include "world/layouts/physics/physics.h"
 
 constinit const world::type_row world::listing_rows [ ] = {
 
+	ROWS_TYPE ( lathe::mesh_3d, mesh_3d ),
+	ROWS_TYPE ( lathe::camera_3d, camera_3d ),
+	ROWS_TYPE ( lathe::light_3d, light_3d ),
+	ROWS_TYPE ( lathe::model_3d, model_3d ),
+	ROWS_TYPE ( lathe::animation_3d, animation_3d ),
+	ROWS_TYPE ( lathe::post_3d, post_3d ),
+	ROWS_TYPE ( lathe::sky_3d, sky_3d ),
+	ROWS_TYPE ( lathe::sprite_3d, sprite_3d ),
+	ROWS_TYPE ( lathe::sound_3d, sound_3d ),
+	ROWS_TYPE ( lathe::particles_3d, particles_3d ),
+	ROWS_TYPE ( lathe::sprite_2d, sprite_2d ),
+	ROWS_TYPE ( lathe::flipbook, flipbook ),
 	ROWS_TYPE ( lathe::rigid_body_3d, rigid_body_3d ),
 	ROWS_TYPE ( lathe::collider_3d, collider_3d ),
 	ROWS_TYPE ( lathe::rigid_body_2d, rigid_body_2d ),

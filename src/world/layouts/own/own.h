@@ -2,8 +2,46 @@
 
 #include "stock/essentials/integers/integers.h"
 #include "sdk/lathe/lathe.h"
+#include "world/entities/entities.h"
 
 namespace world {
+
+	struct own_parent {
+
+		::world::entity entity;
+		int32_t order = 0;
+		int32_t spare = 0;
+
+	};
+
+	struct own_children {
+
+		lathe::buffer < lathe::entity > list;
+
+	};
+
+	struct own_scene_entry {
+
+		uint64_t id = 0;
+		uint32_t scene = 0;
+		uint32_t spare = 0;
+
+	};
+
+	struct own_pattern_member {
+
+		uint64_t pattern = 0;
+		uint64_t source = 0;
+		uint64_t instance = 0;
+		lathe::text overrides;
+
+	};
+
+	struct own_name {
+
+		lathe::text value;
+
+	};
 
 	struct own_physics_state {
 
