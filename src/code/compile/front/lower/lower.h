@@ -34,6 +34,8 @@ namespace code {
 
 	void lower_copy ( translation& t, int32_t to, int32_t from, int64_t size );
 
+	void lower_copy_range ( translation& t, int32_t to, int32_t from, int64_t first, int64_t end );
+
 	void lower_zero ( translation& t, int32_t to, int64_t size );
 
 	int32_t lower_offset ( translation& t, int32_t address, int64_t offset );

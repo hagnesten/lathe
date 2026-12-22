@@ -480,11 +480,21 @@ void code::calls_store_vfptr ( translation& t, int32_t address, int32_t type ) {
 
 	int32_t record_index = one.entity;
 
-	if ( t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR )
-		lower_store ( t, lower_offset ( t, address, t.records [ record_index ].vfptr ), lower_symbol ( t, calls_vtable ( t, record_index ) ) );
+	if ( t.records [ record_index ].vfptr != ENTITIES_NO_VFPTR ) {
 
-	for ( int32_t k = 0; k < t.records [ record_index ].table_offsets.count ( ); k++ )
-		lower_store ( t, calls_table_address ( t, address, record_index, k ), lower_symbol ( t, dynamic_secondary_vtable ( t, record_index, k ) ) );
+		int32_t place = lower_offset ( t, address, t.records [ record_index ].vfptr );
+
+		lower_store ( t, place, lower_symbol ( t, calls_vtable ( t, record_index ) ) );
+
+	}
+
+	for ( int32_t k = 0; k < t.records [ record_index ].table_offsets.count ( ); k++ ) {
+
+		int32_t place = calls_table_address ( t, address, record_index, k );
+
+		lower_store ( t, place, lower_symbol ( t, dynamic_secondary_vtable ( t, record_index, k ) ) );
+
+	}
 
 }
 

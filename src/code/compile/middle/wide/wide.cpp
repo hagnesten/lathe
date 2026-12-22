@@ -97,7 +97,9 @@ int32_t code::wide_make_divide ( ir_module& module ) {
 
 	int32_t top = ir_load ( into, ir_type::I128, given );
 	int32_t bottom = ir_load ( into, ir_type::I128, by );
-	int32_t highs = ir_add ( into, ir_op::OR, ir_type::I64, ir_load ( into, ir_type::I64, ir_offset ( into, given, 8 ) ), ir_load ( into, ir_type::I64, ir_offset ( into, by, 8 ) ) );
+	int32_t top_high = ir_load ( into, ir_type::I64, ir_offset ( into, given, 8 ) );
+	int32_t bottom_high = ir_load ( into, ir_type::I64, ir_offset ( into, by, 8 ) );
+	int32_t highs = ir_add ( into, ir_op::OR, ir_type::I64, top_high, bottom_high );
 	int32_t short_enough = ir_add ( into, ir_op::EXTEND_U, ir_type::I64, ir_add ( into, ir_op::EQ, ir_type::B, highs, none ) );
 	int32_t by_zero = ir_add ( into, ir_op::EXTEND_U, ir_type::I64, ir_add ( into, ir_op::EQ, ir_type::B, bottom, nothing ) );
 
@@ -116,7 +118,8 @@ int32_t code::wide_make_divide ( ir_module& module ) {
 	int32_t left = ir_phi ( into, ir_type::I128 );
 	int32_t turns = ir_phi ( into, ir_type::I64 );
 	int32_t carry = ir_add ( into, ir_op::TRUNCATE, ir_type::I64, ir_add ( into, ir_op::SHR_U, ir_type::I128, left, last ) );
-	int32_t moved = ir_add ( into, ir_op::OR, ir_type::I128, ir_add ( into, ir_op::SHL, ir_type::I128, left, one ), ir_add ( into, ir_op::SHR_U, ir_type::I128, digits, last ) );
+	int32_t raised = ir_add ( into, ir_op::SHL, ir_type::I128, left, one );
+	int32_t moved = ir_add ( into, ir_op::OR, ir_type::I128, raised, ir_add ( into, ir_op::SHR_U, ir_type::I128, digits, last ) );
 	int32_t shifted = ir_add ( into, ir_op::SHL, ir_type::I128, digits, one );
 	int32_t fits = ir_add ( into, ir_op::EXTEND_U, ir_type::I64, ir_add ( into, ir_op::GE_U, ir_type::B, moved, bottom ) );
 	int32_t takes = ir_add ( into, ir_op::NE, ir_type::B, ir_add ( into, ir_op::OR, ir_type::I64, carry, fits ), none );
@@ -369,7 +372,10 @@ code::wide_pair code::wide_plus ( wide_state& s, const wide_pair& a, const wide_
 	wide_pair made;
 
 	made.low = wide_add ( s, ir_op::ADD, a.low, b.low );
-	made.high = wide_add ( s, ir_op::ADD, wide_add ( s, ir_op::ADD, a.high, b.high ), wide_test ( s, ir_op::LT_U, made.low, a.low ) );
+
+	int32_t highs = wide_add ( s, ir_op::ADD, a.high, b.high );
+
+	made.high = wide_add ( s, ir_op::ADD, highs, wide_test ( s, ir_op::LT_U, made.low, a.low ) );
 
 	return made;
 
@@ -380,7 +386,10 @@ code::wide_pair code::wide_minus ( wide_state& s, const wide_pair& a, const wide
 	wide_pair made;
 
 	made.low = wide_add ( s, ir_op::SUB, a.low, b.low );
-	made.high = wide_add ( s, ir_op::SUB, wide_add ( s, ir_op::SUB, a.high, b.high ), wide_test ( s, ir_op::LT_U, a.low, b.low ) );
+
+	int32_t highs = wide_add ( s, ir_op::SUB, a.high, b.high );
+
+	made.high = wide_add ( s, ir_op::SUB, highs, wide_test ( s, ir_op::LT_U, a.low, b.low ) );
 
 	return made;
 
@@ -389,7 +398,8 @@ code::wide_pair code::wide_minus ( wide_state& s, const wide_pair& a, const wide
 code::wide_pair code::wide_times ( wide_state& s, const wide_pair& a, const wide_pair& b ) {
 
 	wide_pair made;
-	int32_t crossed = wide_add ( s, ir_op::ADD, wide_add ( s, ir_op::MUL, a.low, b.high ), wide_add ( s, ir_op::MUL, a.high, b.low ) );
+	int32_t rising = wide_add ( s, ir_op::MUL, a.low, b.high );
+	int32_t crossed = wide_add ( s, ir_op::ADD, rising, wide_add ( s, ir_op::MUL, a.high, b.low ) );
 
 	made.low = wide_add ( s, ir_op::MUL, a.low, b.low );
 	made.high = wide_add ( s, ir_op::ADD, wide_add ( s, ir_op::MUL_HIGH_U, a.low, b.low ), crossed );
@@ -439,7 +449,8 @@ code::wide_pair code::wide_shift ( wide_state& s, ir_op op, const wide_pair& a, 
 	int32_t fill = op == ir_op::SHR_S ? wide_add ( s, ir_op::SHR_S, a.high, wide_number ( s, 63 ) ) : wide_number ( s, 0 );
 	int32_t near = left ? a.low : a.high;
 	int32_t far = left ? a.high : a.low;
-	int32_t crossing = wide_add ( s, left ? ir_op::SHR_U : ir_op::SHL, wide_add ( s, left ? ir_op::SHR_U : ir_op::SHL, near, wide_number ( s, 1 ) ), wide_add ( s, ir_op::XOR, by, wide_number ( s, 63 ) ) );
+	int32_t halved = wide_add ( s, left ? ir_op::SHR_U : ir_op::SHL, near, wide_number ( s, 1 ) );
+	int32_t crossing = wide_add ( s, left ? ir_op::SHR_U : ir_op::SHL, halved, wide_add ( s, ir_op::XOR, by, wide_number ( s, 63 ) ) );
 	int32_t moved = wide_add ( s, op, near, by );
 	int32_t joined = wide_add ( s, ir_op::OR, wide_add ( s, left ? ir_op::SHL : ir_op::SHR_U, far, by ), crossing );
 	int32_t whole = ir_add ( into, ir_op::NE, ir_type::B, wide_add ( s, ir_op::AND, by, wide_number ( s, 64 ) ), wide_number ( s, 0 ) );
@@ -481,7 +492,8 @@ code::wide_pair code::wide_quotient ( wide_state& s, ir_op op, const wide_pair& 
 
 int32_t code::wide_less ( wide_state& s, bool is_signed, const wide_pair& a, const wide_pair& b ) {
 
-	int32_t tied = wide_add ( s, ir_op::AND, wide_test ( s, ir_op::EQ, a.high, b.high ), wide_test ( s, ir_op::LT_U, a.low, b.low ) );
+	int32_t equal = wide_test ( s, ir_op::EQ, a.high, b.high );
+	int32_t tied = wide_add ( s, ir_op::AND, equal, wide_test ( s, ir_op::LT_U, a.low, b.low ) );
 
 	return wide_add ( s, ir_op::OR, wide_test ( s, is_signed ? ir_op::LT_S : ir_op::LT_U, a.high, b.high ), tied );
 

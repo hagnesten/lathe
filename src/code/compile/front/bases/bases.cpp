@@ -184,7 +184,12 @@ void code::bases_store_vbptrs ( translation& t, int32_t address, int32_t record_
 	if ( address < 0 || !lower_live ( t ) )
 		return;
 
-	for ( int32_t k = 0; k < t.records [ record_index ].vbptr_offsets.count ( ); k++ )
-		lower_store ( t, lower_offset ( t, address, t.records [ record_index ].vbptr_offsets [ k ] ), lower_symbol ( t, bases_vbtable ( t, record_index, k ) ) );
+	for ( int32_t k = 0; k < t.records [ record_index ].vbptr_offsets.count ( ); k++ ) {
+
+		int32_t place = lower_offset ( t, address, t.records [ record_index ].vbptr_offsets [ k ] );
+
+		lower_store ( t, place, lower_symbol ( t, bases_vbtable ( t, record_index, k ) ) );
+
+	}
 
 }

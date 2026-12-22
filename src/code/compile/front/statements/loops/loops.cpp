@@ -356,9 +356,16 @@ void code::statements_range_for ( translation& t, int32_t declaration, int32_t c
 
 		}
 
-		pointers = types_is_pointer ( t.types, convert_value ( t, first ).type );
-		begin_variable = statements_adopt ( t, -1, types_unqualified ( t.types, pointers ? convert_value ( t, first ).type : first.type ), pointers ? convert_value ( t, first ) : first, place );
-		end_variable = statements_adopt ( t, -1, types_unqualified ( t.types, pointers ? convert_value ( t, last ).type : last.type ), pointers ? convert_value ( t, last ) : last, place );
+		if ( !types_is_record ( t.types, first.type ) ) {
+
+			first = convert_value ( t, first );
+			last = convert_value ( t, last );
+
+		}
+
+		pointers = types_is_pointer ( t.types, first.type );
+		begin_variable = statements_adopt ( t, -1, types_unqualified ( t.types, first.type ), first, place );
+		end_variable = statements_adopt ( t, -1, types_unqualified ( t.types, last.type ), last, place );
 
 	} else {
 

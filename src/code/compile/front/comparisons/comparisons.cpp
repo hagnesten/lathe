@@ -82,7 +82,9 @@ code::operand code::comparisons_default_equal ( translation& t, int32_t record_i
 		int32_t known = -1;
 		bool last = k + 1 == flat_offsets.count ( );
 
-		if ( !comparisons_part ( t, flat_types [ k ], lower_offset ( t, left, flat_offsets [ k ] ), lower_offset ( t, right, flat_offsets [ k ] ), place, value, known ) )
+		int32_t ours = lower_offset ( t, left, flat_offsets [ k ] );
+
+		if ( !comparisons_part ( t, flat_types [ k ], ours, lower_offset ( t, right, flat_offsets [ k ] ), place, value, known ) )
 			return expressions_bad ( );
 
 		if ( known == 0 || ( known > 0 && last ) ) {

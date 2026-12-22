@@ -457,7 +457,7 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 			continue;
 
 		if ( gaps && offsets [ i ] > done )
-			lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), offsets [ i ] - done );
+			lower_copy_range ( t, to, source.value, done, offsets [ i ] );
 
 		operand part = source;
 
@@ -474,7 +474,7 @@ void code::initialize_copy_fields ( translation& t, int32_t to, const operand& s
 	}
 
 	if ( gaps && size > done )
-		lower_copy ( t, lower_offset ( t, to, done ), lower_offset ( t, source.value, done ), size - done );
+		lower_copy_range ( t, to, source.value, done, size );
 
 }
 
@@ -587,7 +587,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 			continue;
 
 		if ( gaps && offsets [ i ] > done )
-			lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), offsets [ i ] - done );
+			lower_copy_range ( t, target.value, source.value, done, offsets [ i ] );
 
 		operand left = target;
 		operand right = source;
@@ -602,7 +602,7 @@ void code::initialize_assign ( translation& t, const operand& to, const operand&
 	}
 
 	if ( gaps && size > done )
-		lower_copy ( t, lower_offset ( t, target.value, done ), lower_offset ( t, source.value, done ), size - done );
+		lower_copy_range ( t, target.value, source.value, done, size );
 
 }
 
@@ -927,7 +927,9 @@ void code::initialize_default ( translation& t, const init_place& at, int32_t ty
 
 	init_place element;
 
-	element.address = lower_add ( t, ir_op::ADD, ir_type::I64, initialize_address ( t, at ), lower_add ( t, ir_op::MUL, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, size ) ) );
+	int32_t first = initialize_address ( t, at );
+
+	element.address = lower_add ( t, ir_op::ADD, ir_type::I64, first, lower_add ( t, ir_op::MUL, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, size ) ) );
 	initialize_default ( t, element, one.base, place );
 	lower_store ( t, counter, lower_add ( t, ir_op::ADD, ir_type::I64, lower_load ( t, ir_type::I64, counter ), lower_constant ( t, ir_type::I64, 1 ) ) );
 	lower_jump ( t, head );
@@ -1150,7 +1152,9 @@ void code::initialize_from ( translation& t, const init_place& at, int32_t type,
 
 	if ( types_is_reference ( t.types, type ) ) {
 
-		lower_store ( t, initialize_address ( t, at ), initialize_reference ( t, type, value, place ) );
+		int32_t address = initialize_address ( t, at );
+
+		lower_store ( t, address, initialize_reference ( t, type, value, place ) );
 
 		return;
 

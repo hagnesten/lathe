@@ -210,7 +210,8 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 			}
 
 			int64_t size = scopes_size ( t, types_at ( t.types, left.type ).base );
-			int32_t difference = lower_add ( t, ir_op::SUB, ir_type::I64, convert_materialize ( t, left ), convert_materialize ( t, right ) );
+			int32_t from = convert_materialize ( t, left );
+	int32_t difference = lower_add ( t, ir_op::SUB, ir_type::I64, from, convert_materialize ( t, right ) );
 			operand made;
 
 			made.kind = operand_kind::VALUE;
@@ -340,7 +341,9 @@ code::operand code::expressions_arithmetic ( translation& t, uint32_t mark, cons
 
 	made.kind = operand_kind::VALUE;
 	made.type = common;
-	made.value = lower_add ( t, op, type, convert_materialize ( t, a ), shift ? convert_materialize ( t, convert_arithmetic ( t, b, common ) ) : convert_materialize ( t, b ) );
+	int32_t first = convert_materialize ( t, a );
+
+	made.value = lower_add ( t, op, type, first, convert_materialize ( t, shift ? convert_arithmetic ( t, b, common ) : b ) );
 
 	return made;
 

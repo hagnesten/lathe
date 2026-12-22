@@ -197,6 +197,14 @@ void code::lower_copy ( translation& t, int32_t to, int32_t from, int64_t size )
 
 }
 
+void code::lower_copy_range ( translation& t, int32_t to, int32_t from, int64_t first, int64_t end ) {
+
+	int32_t target = lower_offset ( t, to, first );
+
+	lower_copy ( t, target, lower_offset ( t, from, first ), end - first );
+
+}
+
 void code::lower_zero ( translation& t, int32_t to, int64_t size ) {
 
 	ir_function* into = lower_function ( t );
