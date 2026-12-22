@@ -2,6 +2,7 @@
 #include "tests/gpu_reference_tests/gpu_reference_tests.h"
 #include "tests/gpu_tests/gpu_tests.h"
 #include "graphics/offscreen/offscreen.h"
+#include "gpu/formats/formats.h"
 #include "image/tga/tga.h"
 #include "models/materials/materials.h"
 #include "os/files/files/files.h"
@@ -64,7 +65,7 @@ graphics::mesh_item tests::materials_pane ( const char* material, float across, 
 
 }
 
-void tests::materials_kept ( world::world& in, const char* material, float away, const float* color ) {
+world::entity tests::materials_kept ( world::world& in, const char* material, float away, const float* color ) {
 
 	const int32_t types [ 4 ] = { in.types.position, in.types.scale, in.types.mesh_3d, in.types.material_3d };
 	const double place [ 3 ] = { 0.0, 0.0, away };
@@ -77,6 +78,8 @@ void tests::materials_kept ( world::world& in, const char* material, float away,
 	stock::bytes_copy ( world::world_write ( in, one, in.types.scale ), scale, 12 );
 	stock::bytes_copy ( world::world_write ( in, one, in.types.mesh_3d ) + 4, color, 16 );
 	stock::bytes_copy ( world::world_write ( in, one, in.types.material_3d ), &named, 8 );
+
+	return one;
 
 }
 
@@ -566,6 +569,64 @@ void tests::materials_follow_shared_values ( check& report ) {
 
 }
 
+void tests::materials_face_right_on_squashed_shapes ( check& report ) {
+
+	materials_case one;
+	world::world game;
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	const float across = 16.5f / 96.0f;
+	stock::list < uint8_t > pixels;
+	gpu::device on = reference_device_open ( report );
+
+	if ( !gpu::device_valid ( on ) || !materials_begin ( report, one ) )
+		return;
+
+	bool written = materials_write ( one, "one.material", "lathe material 1\n" );
+	float a = across * across + 25.0f;
+	float away = ( 75.0f - stock::sqrt ( 75.0f * 75.0f - a * 224.0f ) ) / a;
+	stock::vector3 facing = stock::normalize ( stock::vector3 { across * away, 0.0f, ( 3.0f - away ) * 25.0f } );
+	int32_t red = static_cast < int32_t > ( gpu::format_srgb_encode ( facing.x * 0.5f + 0.5f ) * 255.0f + 0.5f );
+	int32_t blue = static_cast < int32_t > ( gpu::format_srgb_encode ( facing.z * 0.5f + 0.5f ) * 255.0f + 0.5f );
+
+	one.light.output = MESH_OUTPUT_NORMAL;
+	one.items.push ( materials_pane ( "one.material", 2.0f, 0.0f ) );
+	one.items [ 0 ].shape = graphics::solid::SPHERE;
+	one.items [ 0 ].model [ 10 ] = 0.4f;
+
+	for ( int32_t kept = 0; written && kept < 2; kept++ ) {
+
+		if ( kept == 1 ) {
+
+			const float scale [ 3 ] = { 2.0f, 2.0f, 0.4f };
+			const int32_t sphere = static_cast < int32_t > ( graphics::solid::SPHERE );
+
+			one.items.clear ( );
+			world::world_start ( game );
+
+			world::entity made = materials_kept ( game, "one.material", 0.0f, white );
+
+			stock::bytes_copy ( world::world_write ( game, made, game.types.scale ), scale, 12 );
+			stock::bytes_copy ( world::world_write ( game, made, game.types.mesh_3d ), &sphere, 4 );
+			play::solids_gather ( game, one.kept );
+
+		}
+
+		if ( !materials_draw ( report, on, one, pixels ) )
+			break;
+
+		stock::writer said;
+
+		said.add ( kept == 1 ? "so does a kept one," : "a ball squashed to a fifth faces the way its flat side does," ).add ( " worked out as " ).number ( red ).add ( " 188 " ).number ( blue ).add ( " and drawn as" );
+		materials_say_a_pixel ( pixels, 48, said );
+		report.expect ( materials_near ( pixels, 48, red, 188, blue, 3 ), said.get ( ) );
+
+	}
+
+	gpu::device_close ( on );
+	os::folder_remove_tree ( one.root );
+
+}
+
 void tests::materials_say_what_is_wrong_with_code ( check& report ) {
 
 	materials_case one;
@@ -605,6 +666,7 @@ void tests::materials_tests ( suite& into ) {
 	into.add ( "materials_match_on_the_graphics_card", materials_match_on_the_graphics_card );
 	into.add ( "materials_are_painted_by_code", materials_are_painted_by_code );
 	into.add ( "materials_follow_shared_values", materials_follow_shared_values );
+	into.add ( "materials_face_right_on_squashed_shapes", materials_face_right_on_squashed_shapes );
 	into.add ( "materials_say_what_is_wrong_with_code", materials_say_what_is_wrong_with_code );
 
 }

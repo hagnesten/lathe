@@ -29,7 +29,7 @@ namespace tests {
 
 	graphics::mesh_item materials_pane ( const char* material, float across, float away );
 
-	void materials_kept ( world::world& in, const char* material, float away, const float* color );
+	world::entity materials_kept ( world::world& in, const char* material, float away, const float* color );
 
 	bool materials_fill ( graphics::canvas& paint, gpu::commands list, void* given );
 
@@ -60,6 +60,8 @@ namespace tests {
 	void materials_are_painted_by_code ( check& report );
 
 	void materials_follow_shared_values ( check& report );
+
+	void materials_face_right_on_squashed_shapes ( check& report );
 
 	void materials_say_what_is_wrong_with_code ( check& report );
 
